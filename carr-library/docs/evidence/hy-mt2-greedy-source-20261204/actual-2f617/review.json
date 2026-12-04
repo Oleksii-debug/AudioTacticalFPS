@@ -1,0 +1,827 @@
+{
+  "schema": "res09-hymt2-greedy-source-evidence-review/1",
+  "status": "SOURCE81_ORIGINALS_VERIFIED",
+  "authority": "Independent subagent original-byte/node/runtime review; root admission remains separate",
+  "run_id": 47316177303,
+  "attempt": 1,
+  "control": "2f6174267d24560f76cc282147e5227c9e54ff52",
+  "control_tree": "7e9034fc866288f8d484c4272059b999f4829c35",
+  "product": {
+    "commit": "2236079cb9979eca4833bfa293b02c2c60523247",
+    "tree": "5eb3fe67062dd340c6397588354fa5a027ecf44d",
+    "source_tree": "1464dcdd4e47c9a48332ddd58ce7ce174c28fe7c",
+    "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+    "ci_check_blob": "6b501eec6e4fcfbf6113af484135e428bf517878"
+  },
+  "manifest": {
+    "bytes": 14401,
+    "sha256": "25b54b81280145dc8c7d14d469b6905b6c9606fb3e56bdc546eab3570f5fc735"
+  },
+  "evaluation_recipe": {
+    "id": "hymt2-greedy-temperature-0-v1",
+    "label": "Prospective greedy temperature 0 comparison; quality not accepted",
+    "sampling": {
+      "temperature": 0,
+      "seed": 42,
+      "top_k": 20,
+      "top_p": 0.6,
+      "min_p": 0,
+      "repeat_penalty": 1.05,
+      "presence_penalty": 0,
+      "frequency_penalty": 0,
+      "repeat_last_n": 2048
+    },
+    "default_recipe": "hymt2-recommended-temperature-0.7-v1",
+    "baseline_source_lock_sha256": "0b754c5e047814206e7531801a9f0f725388b30717b48b95bcac09c102f4d2ad",
+    "input": {
+      "path": "carr-library/packaging/hymt2-qualification/evaluation-recipes.json",
+      "bytes": 1182,
+      "sha256": "31745c6fd6780d4c03c87a6272e32f719f67e478aaf6a089d7313b3ed8158cb4"
+    },
+    "quality_acceptance": "NOT_ACCEPTED"
+  },
+  "actual_source_identity": {
+    "product": {
+      "commit": "2236079cb9979eca4833bfa293b02c2c60523247",
+      "tree": "5eb3fe67062dd340c6397588354fa5a027ecf44d",
+      "clean": true,
+      "application_installed": false,
+      "application_source_tree": "1464dcdd4e47c9a48332ddd58ce7ce174c28fe7c",
+      "base_product": "0c5c8fa6a22f7456a960084a8d4980a20575bb2d"
+    },
+    "control_commit": "2f6174267d24560f76cc282147e5227c9e54ff52",
+    "control_tree": "7e9034fc866288f8d484c4272059b999f4829c35",
+    "compiled_inputs": {
+      "product/carr-library/scripts/res09_hymt2_protocol.py": {
+        "bytes": 13493,
+        "sha256": "7085137a0fb5aa935b2de38cf5d346ca6de6ea1e46ada35ee656a63445f37cb5",
+        "blob": "2d86d645b09e1ab0e6ad06c847704e48ab3ee17f"
+      },
+      "product/carr-library/scripts/res09_hymt2_assets.py": {
+        "bytes": 15687,
+        "sha256": "8da2fcfedadd6947f91e7411e392554d428af24a6210a803d8111ecad2d46c6d",
+        "blob": "00b1d20f8d73259603fc91a208eb468a98d8011f"
+      },
+      "product/carr-library/scripts/res09_hymt2_gguf.py": {
+        "bytes": 17840,
+        "sha256": "7bbf9df020486701027b91c60e4bc468a8f800d4fa1a653f6a9c4ab75118e00c",
+        "blob": "a10327206912bece4177e247bd8d45bcc87f83cb"
+      },
+      "product/carr-library/scripts/res09_hymt2_runtime_probe.py": {
+        "bytes": 16379,
+        "sha256": "041f83ede86ea3c2aebaaced3b31e5bc75b7b6a785c7e228d73cf54be15446d5",
+        "blob": "2e786af3ca8d470e5e466f32ab50e812cf94528f"
+      },
+      "product/carr-library/scripts/qualify_res09_hymt2_source.py": {
+        "bytes": 47013,
+        "sha256": "831c42cab1ef978d6e994a6d973399d1075a4c542bacc8ec2fe8fdf77224e1c4",
+        "blob": "7ca60f7df5ae570e80213aeaddebdf6df4d651b4"
+      },
+      "product/carr-library/tests/packaging/test_res09_hymt2_protocol.py": {
+        "bytes": 16817,
+        "sha256": "dfb95b001a3f0bad4b831f48efafaf42e1c2c79554d7e61804f111423b26eee1",
+        "blob": "5335ccf12c06a230e88e599cf29061ee41fc5f5a"
+      },
+      "product/carr-library/tests/packaging/test_res09_hymt2_gguf.py": {
+        "bytes": 14850,
+        "sha256": "1b6a21a273e01ec9393f412055ffad0ac113ee574a028e1de2c440073018f055",
+        "blob": "2f70980658751cc96db8c08363ac43fb31ae66af"
+      },
+      "product/carr-library/tests/packaging/test_res09_hymt2_source_qualification.py": {
+        "bytes": 38260,
+        "sha256": "b04209fba536c9b7d45cbcd6b0dab2c710a728419dcb391034977140b843aebd",
+        "blob": "4a50c91c79b770c19963b5ceb7fc97fbcff932f9"
+      },
+      "product/carr-library/tests/loopback/test_hymt2_native_protocol.py": {
+        "bytes": 25271,
+        "sha256": "787b9021126cc35c4069f35e5e051abed0312b7485698b8f6351da6ca8f8a48f",
+        "blob": "cf91e20e83456986d6c3232b8ba627acd1f46788"
+      },
+      "product/carr-library/packaging/setup_local_model.py": {
+        "bytes": 26051,
+        "sha256": "8e15702a9b45fb1a2b514abe8cb52148177709b6d7dbb89977e265978efd4a8c",
+        "blob": "4368425132eb7ac37d9b7e6fd3889ea1f71b1982"
+      },
+      "product/carr-library/scripts/ci_check.py": {
+        "bytes": 30681,
+        "sha256": "689c197e8b619ff6a3ea1ab53f4b68bb2ff3a23de756102333ea4067184de01e",
+        "blob": "6b501eec6e4fcfbf6113af484135e428bf517878"
+      },
+      "product/carr-library/scripts/res09_quality_cases.py": {
+        "bytes": 13346,
+        "sha256": "701c2ff0d0eb6376acd4a3d79c873d80df9befe9bde024bce8ca977d93a858fd",
+        "blob": "38e65befbed5872258cb8a0da12fa882f98d9a25"
+      },
+      "product/carr-library/scripts/res09_hplt_holdout.json": {
+        "bytes": 3155,
+        "sha256": "01a3f05ece4111748d415671d7de7492c34fab8778289fca3248d56fa09c1ea6",
+        "blob": "2062a6b23edb2fb83cb5b75413ceeb422468dd7b"
+      },
+      "product/carr-library/scripts/res09_translategemma_holdout.json": {
+        "bytes": 3576,
+        "sha256": "db0e0e7b1efd96f9bb8a53225f0b2547865f4727a3a4479e78960b61006e171f",
+        "blob": "d0a7658c7528708076f9476f6c97a873d688d91b"
+      },
+      "product/carr-library/packaging/hymt2-qualification/source-lock.json": {
+        "bytes": 13482,
+        "sha256": "0b754c5e047814206e7531801a9f0f725388b30717b48b95bcac09c102f4d2ad",
+        "blob": "955dcd015b26a217ac6b5123e40483dc18688d10"
+      },
+      "product/carr-library/packaging/hymt2-qualification-requirements.lock": {
+        "bytes": 344,
+        "sha256": "73780315c51544cbd1507e0c251157405825659aaf6daba53c33029fc858e297",
+        "blob": "4efd2832ccdc23930b42244044bc2dea9a5d8fb4"
+      },
+      "product/carr-library/packaging/hymt2-qualification/evaluation-recipes.json": {
+        "bytes": 1182,
+        "sha256": "31745c6fd6780d4c03c87a6272e32f719f67e478aaf6a089d7313b3ed8158cb4",
+        "blob": "4ae70b66e6739d9bae04faa2534d4c958b2dce12"
+      },
+      "product/carr-library/tests/packaging/test_res09_hymt2_recipes.py": {
+        "bytes": 19938,
+        "sha256": "4747dc30f70c263005d8e22670df0d1d5164c39a67fc9e3636ce1e5906425695",
+        "blob": "e1d92efdfbf617cc3701ce3bff7f888177cf583d"
+      },
+      "control/carr-library/scripts/qualify_res09_hymt2_receiver.py": {
+        "bytes": 47322,
+        "sha256": "bf7e708f3912f675c99c84d8b190a46e77305fd964e4e3e5fc36b8979acfc6a5",
+        "blob": "6806bd7041292e49acf9404b583749f6c263cd66"
+      },
+      "control/carr-library/tests/packaging/test_hymt2_receiver.py": {
+        "bytes": 30120,
+        "sha256": "1b20174cc9212bf37b1c726c65e2fffc423f43ca504f7d8808344c60799ee1e8",
+        "blob": "d2029ad95c531d63b8dc29da15075a50a94c8a56"
+      }
+    }
+  },
+  "all_actual_method_ids": [
+    "carr-library/tests/packaging/test_hymt2_receiver.py::ReceiverOracles.test_direct_native_selection_cannot_bypass_any_original_source_receipt",
+    "carr-library/tests/packaging/test_hymt2_receiver.py::ReceiverOracles.test_exact_manifest_retains_all_56_product_and_six_receiver_methods",
+    "carr-library/tests/packaging/test_hymt2_receiver.py::ReceiverOracles.test_finalization_reopens_original_nodes_logs_process_and_source_identity",
+    "carr-library/tests/packaging/test_hymt2_receiver.py::ReceiverOracles.test_native_cannot_drop_original_case_hide_refusal_or_promote_quality",
+    "carr-library/tests/packaging/test_hymt2_receiver.py::ReceiverOracles.test_native_command_failure_stays_primary_after_parent_framing_failure",
+    "carr-library/tests/packaging/test_hymt2_receiver.py::ReceiverOracles.test_native_requires_actual_source_runtime_owners_and_effective_loaded_eog",
+    "carr-library/tests/packaging/test_hymt2_receiver.py::ReceiverOracles.test_parent_frames_complete_source_bound_files_after_exact_settled_owner",
+    "carr-library/tests/packaging/test_hymt2_receiver.py::ReceiverOracles.test_parent_reopened_provenance_and_mutated_inventory_are_retained_without_admission",
+    "carr-library/tests/packaging/test_hymt2_receiver.py::ReceiverOracles.test_parent_requires_positive_exact_owner_before_any_evidence",
+    "carr-library/tests/packaging/test_hymt2_receiver.py::ReceiverOracles.test_real_whole_unittest_adapter_refuses_failure_skip_xfail_xpass_and_subtest",
+    "carr-library/tests/packaging/test_res09_hymt2_protocol.py::HyMT2ProtocolContracts.test_admitted_tokens_and_completion_request_own_their_lists",
+    "carr-library/tests/packaging/test_res09_hymt2_protocol.py::HyMT2ProtocolContracts.test_ambiguous_tokenizer_response_is_refused",
+    "carr-library/tests/packaging/test_res09_hymt2_protocol.py::HyMT2ProtocolContracts.test_bounded_json_rejects_duplicates_nonfinite_invalid_utf8_and_overflow",
+    "carr-library/tests/packaging/test_res09_hymt2_protocol.py::HyMT2ProtocolContracts.test_changed_missing_duplicate_or_untyped_metadata_cannot_admit_tokens",
+    "carr-library/tests/packaging/test_res09_hymt2_protocol.py::HyMT2ProtocolContracts.test_changed_original_request_is_not_accepted_as_the_fixed_protocol",
+    "carr-library/tests/packaging/test_res09_hymt2_protocol.py::HyMT2ProtocolContracts.test_complete_exact_prompt_completion_preserves_original_output",
+    "carr-library/tests/packaging/test_res09_hymt2_protocol.py::HyMT2ProtocolContracts.test_completion_request_has_fixed_original_limits_and_sampling",
+    "carr-library/tests/packaging/test_res09_hymt2_protocol.py::HyMT2ProtocolContracts.test_completion_settings_cannot_replace_fixed_sampling_or_stop_rules",
+    "carr-library/tests/packaging/test_res09_hymt2_protocol.py::HyMT2ProtocolContracts.test_context_input_bound_is_exact_and_cannot_be_bypassed_with_boolean_ids",
+    "carr-library/tests/packaging/test_res09_hymt2_protocol.py::HyMT2ProtocolContracts.test_extra_bos_eos_system_turn_and_invalid_token_shapes_are_refused",
+    "carr-library/tests/packaging/test_res09_hymt2_protocol.py::HyMT2ProtocolContracts.test_identifier_multisets_are_checked_without_claiming_translation_quality",
+    "carr-library/tests/packaging/test_res09_hymt2_protocol.py::HyMT2ProtocolContracts.test_incomplete_foreign_or_untyped_completion_outcomes_fail",
+    "carr-library/tests/packaging/test_res09_hymt2_protocol.py::HyMT2ProtocolContracts.test_input_controls_empty_oversize_and_undeclared_directions_fail",
+    "carr-library/tests/packaging/test_res09_hymt2_protocol.py::HyMT2ProtocolContracts.test_native_float32_sampling_receipts_are_admitted_without_tolerance",
+    "carr-library/tests/packaging/test_res09_hymt2_protocol.py::HyMT2ProtocolContracts.test_native_tokenization_explicitly_uses_the_full_turn_without_auto_tokens",
+    "carr-library/tests/packaging/test_res09_hymt2_protocol.py::HyMT2ProtocolContracts.test_nonfinite_or_negative_native_timings_are_refused",
+    "carr-library/tests/packaging/test_res09_hymt2_protocol.py::HyMT2ProtocolContracts.test_official_single_user_prompt_preserves_complete_source_bytes",
+    "carr-library/tests/packaging/test_res09_hymt2_protocol.py::HyMT2ProtocolContracts.test_original_token_counts_and_completion_budget_are_required",
+    "carr-library/tests/packaging/test_res09_hymt2_protocol.py::HyMT2ProtocolContracts.test_processed_prompt_rejects_extra_bos_changed_source_or_wrong_template",
+    "carr-library/tests/packaging/test_res09_hymt2_protocol.py::HyMT2ProtocolContracts.test_the_exact_single_dense_bpe_model_declaration_is_required",
+    "carr-library/tests/packaging/test_res09_hymt2_gguf.py::HyMT2GgufContracts.test_absent_changed_or_additional_raw_roles_refuse_instead_of_repair",
+    "carr-library/tests/packaging/test_res09_hymt2_gguf.py::HyMT2GgufContracts.test_actual_loaded_print_info_roles_and_eog_are_required_including_native_default",
+    "carr-library/tests/packaging/test_res09_hymt2_gguf.py::HyMT2GgufContracts.test_cancellation_keeps_caller_owned_stream_without_native_or_template_execution",
+    "carr-library/tests/packaging/test_res09_hymt2_gguf.py::HyMT2GgufContracts.test_complete_actual_id_header_is_inert_and_bound_to_original_template",
+    "carr-library/tests/packaging/test_res09_hymt2_gguf.py::HyMT2GgufContracts.test_duplicate_keys_named_tokens_and_wrong_array_types_refuse",
+    "carr-library/tests/packaging/test_res09_hymt2_gguf.py::HyMT2GgufContracts.test_fixed_artifact_eos_only_correction_preserves_original_eot_and_header",
+    "carr-library/tests/packaging/test_res09_hymt2_gguf.py::HyMT2GgufContracts.test_inconsistent_dollar_eog_and_ambiguous_native_heuristic_are_not_admitted",
+    "carr-library/tests/packaging/test_res09_hymt2_gguf.py::HyMT2GgufContracts.test_noncanonical_boolean_nonfinite_nested_and_oversize_arrays_refuse",
+    "carr-library/tests/packaging/test_res09_hymt2_gguf.py::HyMT2GgufContracts.test_official_architecture_layer_attention_vocabulary_template_and_qk_admission",
+    "carr-library/tests/packaging/test_res09_hymt2_gguf.py::HyMT2GgufContracts.test_tampered_observation_role_and_token_string_bindings_refuse",
+    "carr-library/tests/packaging/test_res09_hymt2_gguf.py::HyMT2GgufContracts.test_tensor_directory_alignment_dimensions_and_offsets_are_bounded",
+    "carr-library/tests/packaging/test_res09_hymt2_gguf.py::HyMT2GgufContracts.test_truncation_version_inventory_and_header_allowance_refuse",
+    "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py::HyMT2ControllerContracts.test_authentic_originals_are_copied_before_first_fixed_transport_boundary",
+    "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py::HyMT2ControllerContracts.test_consent_refuses_before_source_or_download_mutation",
+    "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py::HyMT2ControllerContracts.test_current_source_admission_uses_exact_checkout_and_sanitized_git",
+    "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py::HyMT2ControllerContracts.test_exact_original_inspection_model_runtime_and_protocol_inputs_are_bound",
+    "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py::HyMT2ControllerContracts.test_fixed_command_eos_only_override_and_environment_preserve_all_budgets",
+    "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py::HyMT2ControllerContracts.test_observed_nonzero_stays_primary_across_log_and_receipt_retention_failures",
+    "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py::HyMT2ControllerContracts.test_original_frames_keep_raw_bytes_and_preserve_read_failure_through_close",
+    "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py::HyMT2ControllerContracts.test_parent_authority_waits_for_reader_close_and_retains_first_failure",
+    "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py::HyMT2ControllerContracts.test_parent_handoff_real_child_keeps_large_originals_out_of_ordinary_logs",
+    "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py::HyMT2ControllerContracts.test_parent_mode_failed_run_preserves_original_without_dumping_all_files",
+    "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py::HyMT2ControllerContracts.test_parent_pair_validation_is_quiet_and_still_refuses_changed_originals",
+    "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py::HyMT2ControllerContracts.test_pending_cleanup_retains_inputs_through_errors_and_interrupts",
+    "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py::HyMT2ControllerContracts.test_public_evidence_keeps_exact_original_metadata_and_refuses_binary_extra",
+    "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py::HyMT2ControllerContracts.test_quiescence_predicate_interrupt_keeps_original_input_and_logs_owned",
+    "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py::HyMT2ControllerContracts.test_quiet_and_failed_real_commands_keep_settlement_and_first_error",
+    "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py::HyMT2ControllerContracts.test_readiness_requires_owned_bind_loaded_tokens_and_live_server",
+    "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py::HyMT2ControllerContracts.test_real_spawn_failure_settles_before_retained_inputs_and_logs_close",
+    "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py::HyMT2ControllerContracts.test_tampered_original_metadata_and_disk_refuse_before_transport",
+    "carr-library/tests/packaging/test_res09_hymt2_recipes.py::HyMT2RecipeContracts.test_actual_response_temperature_must_match_explicit_selected_recipe",
+    "carr-library/tests/packaging/test_res09_hymt2_recipes.py::HyMT2RecipeContracts.test_changed_capped_and_nonordinary_recipe_inputs_are_refused",
+    "carr-library/tests/packaging/test_res09_hymt2_recipes.py::HyMT2RecipeContracts.test_greedy_refuses_dynamic_stochastic_and_changed_sampler_receipts",
+    "carr-library/tests/packaging/test_res09_hymt2_recipes.py::HyMT2RecipeContracts.test_one_case_binds_recipe_and_actual_settings_without_adding_payload_metadata",
+    "carr-library/tests/packaging/test_res09_hymt2_recipes.py::HyMT2RecipeContracts.test_owner_failure_preserves_recipe_input_originals_and_first_error",
+    "carr-library/tests/packaging/test_res09_hymt2_recipes.py::HyMT2RecipeContracts.test_pinned_recipe_input_preserves_baseline_and_only_changes_temperature",
+    "carr-library/tests/packaging/test_res09_hymt2_recipes.py::HyMT2RecipeContracts.test_real_cli_and_probe_argv_keep_explicit_recipe_and_refuse_unknown",
+    "carr-library/tests/packaging/test_res09_hymt2_recipes.py::HyMT2RecipeContracts.test_recipe_reader_retains_original_read_error_across_close_and_rejects_close_failure",
+    "carr-library/tests/packaging/test_res09_hymt2_recipes.py::HyMT2RecipeContracts.test_requests_keep_source_token_vector_limits_and_only_selected_temperature",
+    "carr-library/tests/packaging/test_res09_hymt2_recipes.py::HyMT2RecipeContracts.test_unknown_recipe_refuses_before_any_source_or_case_mutation",
+    "carr-library/tests/loopback/test_hymt2_native_protocol.py::HyMT2LoopbackContracts.test_actual_ambiguous_tokenizer_refuses_before_any_completion",
+    "carr-library/tests/loopback/test_hymt2_native_protocol.py::HyMT2LoopbackContracts.test_actual_oversized_and_malformed_response_keeps_observed_bytes",
+    "carr-library/tests/loopback/test_hymt2_native_protocol.py::HyMT2LoopbackContracts.test_actual_redirect_refuses_and_records_original_failure",
+    "carr-library/tests/loopback/test_hymt2_native_protocol.py::HyMT2LoopbackContracts.test_delayed_headers_body_and_partial_bytes_share_one_absolute_deadline",
+    "carr-library/tests/loopback/test_hymt2_native_protocol.py::HyMT2LoopbackContracts.test_identifier_refusal_retains_original_response_and_next_case",
+    "carr-library/tests/loopback/test_hymt2_native_protocol.py::HyMT2LoopbackContracts.test_original_frame_gate_refuses_missing_changed_or_duplicate_evidence",
+    "carr-library/tests/loopback/test_hymt2_native_protocol.py::HyMT2LoopbackContracts.test_post_read_deadline_refuses_late_data_and_eof_before_complete_receipt",
+    "carr-library/tests/loopback/test_hymt2_native_protocol.py::HyMT2LoopbackContracts.test_raw_write_and_close_faults_preserve_first_error_and_short_write",
+    "carr-library/tests/loopback/test_hymt2_native_protocol.py::HyMT2LoopbackContracts.test_real_http_all_96_cases_keep_raw_requests_outputs_and_no_references",
+    "carr-library/tests/loopback/test_hymt2_native_protocol.py::HyMT2LoopbackContracts.test_real_http_greedy_all_96_keep_exact_sources_and_only_change_temperature",
+    "carr-library/tests/loopback/test_hymt2_native_protocol.py::HyMT2LoopbackContracts.test_second_official_eos_inside_token_vector_stops_before_completion"
+  ],
+  "all_original70_ids_retained": true,
+  "platforms": {
+    "linux": {
+      "job_id": 144983705289,
+      "conclusion": "success",
+      "methods": 81,
+      "whole_modules": 6,
+      "passed": 81,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "expected_failures": 0,
+      "unexpected_successes": 0,
+      "outer_frames": 177,
+      "original_files": 29,
+      "nested_streams": 6,
+      "nested_frames": 48,
+      "actual_source_inputs": 20,
+      "compiled_python_inputs": 15,
+      "before_after_identities_equal_for_all_11_phase_receipts": true,
+      "cross_platform_source_identity_equal": true,
+      "actual_runtime": {
+        "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+        "executable": "/home/runner/work/_temp/res09-hymt2-python/environment/bin/python",
+        "prefix": "/home/runner/work/_temp/res09-hymt2-python/environment",
+        "base_prefix": "/opt/hostedtoolcache/Python/3.11.18/x64",
+        "application_distribution": "ABSENT",
+        "dependencies": [
+          {
+            "name": "filelock",
+            "version": "3.29.0"
+          },
+          {
+            "name": "pip",
+            "version": "24.0"
+          },
+          {
+            "name": "setuptools",
+            "version": "79.0.1"
+          }
+        ],
+        "filelock_origin": "/home/runner/work/_temp/res09-hymt2-python/environment/lib/python3.11/site-packages/filelock/__init__.py"
+      },
+      "modules": [
+        {
+          "module": "carr-library/tests/packaging/test_hymt2_receiver.py",
+          "methods": 10,
+          "whole_unittest_summary": {
+            "count": 10,
+            "seconds": 0.205,
+            "status": "OK"
+          },
+          "literal_ids_match": true,
+          "source_before_after_equal": true,
+          "process": {
+            "pid": 2952,
+            "returncode": 0,
+            "owned_family_settled": true,
+            "seconds": 1.2055191239999914,
+            "command": [
+              "/home/runner/work/_temp/res09-hymt2-python/environment/bin/python",
+              "-I",
+              "-B",
+              "-X",
+              "utf8",
+              "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_res09_hymt2_receiver.py",
+              "--phase",
+              "child",
+              "--group",
+              "oracles",
+              "--module",
+              "carr-library/tests/packaging/test_hymt2_receiver.py",
+              "--product",
+              "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product",
+              "--control-commit",
+              "2f6174267d24560f76cc282147e5227c9e54ff52",
+              "--evidence",
+              "/home/runner/work/_temp/res09-hymt2-evidence/oracles-00"
+            ]
+          },
+          "nested_original_frames": 8
+        },
+        {
+          "module": "carr-library/tests/packaging/test_res09_hymt2_protocol.py",
+          "methods": 20,
+          "whole_unittest_summary": {
+            "count": 20,
+            "seconds": 0.011,
+            "status": "OK"
+          },
+          "literal_ids_match": true,
+          "source_before_after_equal": true,
+          "process": {
+            "pid": 3403,
+            "returncode": 0,
+            "owned_family_settled": true,
+            "seconds": 0.805037917000007,
+            "command": [
+              "/home/runner/work/_temp/res09-hymt2-python/environment/bin/python",
+              "-I",
+              "-B",
+              "-X",
+              "utf8",
+              "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_res09_hymt2_receiver.py",
+              "--phase",
+              "child",
+              "--group",
+              "common",
+              "--module",
+              "carr-library/tests/packaging/test_res09_hymt2_protocol.py",
+              "--product",
+              "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product",
+              "--control-commit",
+              "2f6174267d24560f76cc282147e5227c9e54ff52",
+              "--evidence",
+              "/home/runner/work/_temp/res09-hymt2-evidence/common-00"
+            ]
+          },
+          "nested_original_frames": 8
+        },
+        {
+          "module": "carr-library/tests/packaging/test_res09_hymt2_gguf.py",
+          "methods": 12,
+          "whole_unittest_summary": {
+            "count": 12,
+            "seconds": 0.251,
+            "status": "OK"
+          },
+          "literal_ids_match": true,
+          "source_before_after_equal": true,
+          "process": {
+            "pid": 3641,
+            "returncode": 0,
+            "owned_family_settled": true,
+            "seconds": 1.0023490549999963,
+            "command": [
+              "/home/runner/work/_temp/res09-hymt2-python/environment/bin/python",
+              "-I",
+              "-B",
+              "-X",
+              "utf8",
+              "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_res09_hymt2_receiver.py",
+              "--phase",
+              "child",
+              "--group",
+              "common",
+              "--module",
+              "carr-library/tests/packaging/test_res09_hymt2_gguf.py",
+              "--product",
+              "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product",
+              "--control-commit",
+              "2f6174267d24560f76cc282147e5227c9e54ff52",
+              "--evidence",
+              "/home/runner/work/_temp/res09-hymt2-evidence/common-01"
+            ]
+          },
+          "nested_original_frames": 8
+        },
+        {
+          "module": "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py",
+          "methods": 18,
+          "whole_unittest_summary": {
+            "count": 18,
+            "seconds": 1.604,
+            "status": "OK"
+          },
+          "literal_ids_match": true,
+          "source_before_after_equal": true,
+          "process": {
+            "pid": 3879,
+            "returncode": 0,
+            "owned_family_settled": true,
+            "seconds": 2.4043965110000016,
+            "command": [
+              "/home/runner/work/_temp/res09-hymt2-python/environment/bin/python",
+              "-I",
+              "-B",
+              "-X",
+              "utf8",
+              "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_res09_hymt2_receiver.py",
+              "--phase",
+              "child",
+              "--group",
+              "common",
+              "--module",
+              "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py",
+              "--product",
+              "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product",
+              "--control-commit",
+              "2f6174267d24560f76cc282147e5227c9e54ff52",
+              "--evidence",
+              "/home/runner/work/_temp/res09-hymt2-evidence/common-02"
+            ]
+          },
+          "nested_original_frames": 8
+        },
+        {
+          "module": "carr-library/tests/packaging/test_res09_hymt2_recipes.py",
+          "methods": 10,
+          "whole_unittest_summary": {
+            "count": 10,
+            "seconds": 0.799,
+            "status": "OK"
+          },
+          "literal_ids_match": true,
+          "source_before_after_equal": true,
+          "process": {
+            "pid": 4686,
+            "returncode": 0,
+            "owned_family_settled": true,
+            "seconds": 1.6032227550000044,
+            "command": [
+              "/home/runner/work/_temp/res09-hymt2-python/environment/bin/python",
+              "-I",
+              "-B",
+              "-X",
+              "utf8",
+              "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_res09_hymt2_receiver.py",
+              "--phase",
+              "child",
+              "--group",
+              "common",
+              "--module",
+              "carr-library/tests/packaging/test_res09_hymt2_recipes.py",
+              "--product",
+              "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product",
+              "--control-commit",
+              "2f6174267d24560f76cc282147e5227c9e54ff52",
+              "--evidence",
+              "/home/runner/work/_temp/res09-hymt2-evidence/common-03"
+            ]
+          },
+          "nested_original_frames": 8
+        },
+        {
+          "module": "carr-library/tests/loopback/test_hymt2_native_protocol.py",
+          "methods": 11,
+          "whole_unittest_summary": {
+            "count": 11,
+            "seconds": 9.387,
+            "status": "OK"
+          },
+          "literal_ids_match": true,
+          "source_before_after_equal": true,
+          "process": {
+            "pid": 5440,
+            "returncode": 0,
+            "owned_family_settled": true,
+            "seconds": 10.222889676999998,
+            "command": [
+              "/home/runner/work/_temp/res09-hymt2-python/environment/bin/python",
+              "-I",
+              "-B",
+              "-X",
+              "utf8",
+              "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_res09_hymt2_receiver.py",
+              "--phase",
+              "child",
+              "--group",
+              "loopback",
+              "--module",
+              "carr-library/tests/loopback/test_hymt2_native_protocol.py",
+              "--product",
+              "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product",
+              "--control-commit",
+              "2f6174267d24560f76cc282147e5227c9e54ff52",
+              "--evidence",
+              "/home/runner/work/_temp/res09-hymt2-evidence/loopback-00"
+            ]
+          },
+          "nested_original_frames": 8
+        }
+      ],
+      "native_step": {
+        "name": "Separately reviewed explicit greedy native entrance only - retain all unchanged 96 cases",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 14,
+        "started_at": "2026-12-04T10:29:35Z",
+        "completed_at": "2026-12-04T10:29:35Z"
+      }
+    },
+    "windows": {
+      "job_id": 144983704989,
+      "conclusion": "success",
+      "methods": 81,
+      "whole_modules": 6,
+      "passed": 81,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "expected_failures": 0,
+      "unexpected_successes": 0,
+      "outer_frames": 177,
+      "original_files": 29,
+      "nested_streams": 6,
+      "nested_frames": 48,
+      "actual_source_inputs": 20,
+      "compiled_python_inputs": 15,
+      "before_after_identities_equal_for_all_11_phase_receipts": true,
+      "cross_platform_source_identity_equal": true,
+      "actual_runtime": {
+        "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+        "executable": "D:\\a\\_temp\\res09-hymt2-python\\environment\\Scripts\\python.exe",
+        "prefix": "D:\\a\\_temp\\res09-hymt2-python\\environment",
+        "base_prefix": "D:\\a\\_temp\\res09-hymt2-python\\expanded\\python",
+        "application_distribution": "ABSENT",
+        "dependencies": [
+          {
+            "name": "filelock",
+            "version": "3.29.0"
+          },
+          {
+            "name": "pip",
+            "version": "26.3"
+          },
+          {
+            "name": "setuptools",
+            "version": "79.0.1"
+          }
+        ],
+        "filelock_origin": "D:\\a\\_temp\\res09-hymt2-python\\environment\\Lib\\site-packages\\filelock\\__init__.py"
+      },
+      "modules": [
+        {
+          "module": "carr-library/tests/packaging/test_hymt2_receiver.py",
+          "methods": 10,
+          "whole_unittest_summary": {
+            "count": 10,
+            "seconds": 0.86,
+            "status": "OK"
+          },
+          "literal_ids_match": true,
+          "source_before_after_equal": true,
+          "process": {
+            "pid": 3732,
+            "returncode": 0,
+            "owned_family_settled": true,
+            "seconds": 8.780999999999949,
+            "command": [
+              "D:\\a\\_temp\\res09-hymt2-python\\environment\\Scripts\\python.exe",
+              "-I",
+              "-B",
+              "-X",
+              "utf8",
+              "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\qualify_res09_hymt2_receiver.py",
+              "--phase",
+              "child",
+              "--group",
+              "oracles",
+              "--module",
+              "carr-library/tests/packaging/test_hymt2_receiver.py",
+              "--product",
+              "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+              "--control-commit",
+              "2f6174267d24560f76cc282147e5227c9e54ff52",
+              "--evidence",
+              "D:\\a\\_temp\\res09-hymt2-evidence\\oracles-00"
+            ]
+          },
+          "nested_original_frames": 8
+        },
+        {
+          "module": "carr-library/tests/packaging/test_res09_hymt2_protocol.py",
+          "methods": 20,
+          "whole_unittest_summary": {
+            "count": 20,
+            "seconds": 0.017,
+            "status": "OK"
+          },
+          "literal_ids_match": true,
+          "source_before_after_equal": true,
+          "process": {
+            "pid": 4804,
+            "returncode": 0,
+            "owned_family_settled": true,
+            "seconds": 7.5470000000000255,
+            "command": [
+              "D:\\a\\_temp\\res09-hymt2-python\\environment\\Scripts\\python.exe",
+              "-I",
+              "-B",
+              "-X",
+              "utf8",
+              "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\qualify_res09_hymt2_receiver.py",
+              "--phase",
+              "child",
+              "--group",
+              "common",
+              "--module",
+              "carr-library/tests/packaging/test_res09_hymt2_protocol.py",
+              "--product",
+              "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+              "--control-commit",
+              "2f6174267d24560f76cc282147e5227c9e54ff52",
+              "--evidence",
+              "D:\\a\\_temp\\res09-hymt2-evidence\\common-00"
+            ]
+          },
+          "nested_original_frames": 8
+        },
+        {
+          "module": "carr-library/tests/packaging/test_res09_hymt2_gguf.py",
+          "methods": 12,
+          "whole_unittest_summary": {
+            "count": 12,
+            "seconds": 0.363,
+            "status": "OK"
+          },
+          "literal_ids_match": true,
+          "source_before_after_equal": true,
+          "process": {
+            "pid": 1748,
+            "returncode": 0,
+            "owned_family_settled": true,
+            "seconds": 8.061999999999898,
+            "command": [
+              "D:\\a\\_temp\\res09-hymt2-python\\environment\\Scripts\\python.exe",
+              "-I",
+              "-B",
+              "-X",
+              "utf8",
+              "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\qualify_res09_hymt2_receiver.py",
+              "--phase",
+              "child",
+              "--group",
+              "common",
+              "--module",
+              "carr-library/tests/packaging/test_res09_hymt2_gguf.py",
+              "--product",
+              "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+              "--control-commit",
+              "2f6174267d24560f76cc282147e5227c9e54ff52",
+              "--evidence",
+              "D:\\a\\_temp\\res09-hymt2-evidence\\common-01"
+            ]
+          },
+          "nested_original_frames": 8
+        },
+        {
+          "module": "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py",
+          "methods": 18,
+          "whole_unittest_summary": {
+            "count": 18,
+            "seconds": 17.752,
+            "status": "OK"
+          },
+          "literal_ids_match": true,
+          "source_before_after_equal": true,
+          "process": {
+            "pid": 1980,
+            "returncode": 0,
+            "owned_family_settled": true,
+            "seconds": 25.46900000000005,
+            "command": [
+              "D:\\a\\_temp\\res09-hymt2-python\\environment\\Scripts\\python.exe",
+              "-I",
+              "-B",
+              "-X",
+              "utf8",
+              "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\qualify_res09_hymt2_receiver.py",
+              "--phase",
+              "child",
+              "--group",
+              "common",
+              "--module",
+              "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py",
+              "--product",
+              "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+              "--control-commit",
+              "2f6174267d24560f76cc282147e5227c9e54ff52",
+              "--evidence",
+              "D:\\a\\_temp\\res09-hymt2-evidence\\common-02"
+            ]
+          },
+          "nested_original_frames": 8
+        },
+        {
+          "module": "carr-library/tests/packaging/test_res09_hymt2_recipes.py",
+          "methods": 10,
+          "whole_unittest_summary": {
+            "count": 10,
+            "seconds": 9.42,
+            "status": "OK"
+          },
+          "literal_ids_match": true,
+          "source_before_after_equal": true,
+          "process": {
+            "pid": 5292,
+            "returncode": 0,
+            "owned_family_settled": true,
+            "seconds": 17.297000000000025,
+            "command": [
+              "D:\\a\\_temp\\res09-hymt2-python\\environment\\Scripts\\python.exe",
+              "-I",
+              "-B",
+              "-X",
+              "utf8",
+              "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\qualify_res09_hymt2_receiver.py",
+              "--phase",
+              "child",
+              "--group",
+              "common",
+              "--module",
+              "carr-library/tests/packaging/test_res09_hymt2_recipes.py",
+              "--product",
+              "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+              "--control-commit",
+              "2f6174267d24560f76cc282147e5227c9e54ff52",
+              "--evidence",
+              "D:\\a\\_temp\\res09-hymt2-evidence\\common-03"
+            ]
+          },
+          "nested_original_frames": 8
+        },
+        {
+          "module": "carr-library/tests/loopback/test_hymt2_native_protocol.py",
+          "methods": 11,
+          "whole_unittest_summary": {
+            "count": 11,
+            "seconds": 12.846,
+            "status": "OK"
+          },
+          "literal_ids_match": true,
+          "source_before_after_equal": true,
+          "process": {
+            "pid": 5340,
+            "returncode": 0,
+            "owned_family_settled": true,
+            "seconds": 20.563000000000102,
+            "command": [
+              "D:\\a\\_temp\\res09-hymt2-python\\environment\\Scripts\\python.exe",
+              "-I",
+              "-B",
+              "-X",
+              "utf8",
+              "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\qualify_res09_hymt2_receiver.py",
+              "--phase",
+              "child",
+              "--group",
+              "loopback",
+              "--module",
+              "carr-library/tests/loopback/test_hymt2_native_protocol.py",
+              "--product",
+              "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+              "--control-commit",
+              "2f6174267d24560f76cc282147e5227c9e54ff52",
+              "--evidence",
+              "D:\\a\\_temp\\res09-hymt2-evidence\\loopback-00"
+            ]
+          },
+          "nested_original_frames": 8
+        }
+      ],
+      "native_step": {
+        "name": "Separately reviewed explicit greedy native entrance only - retain all unchanged 96 cases",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 14,
+        "started_at": "2026-12-04T10:31:07Z",
+        "completed_at": "2026-12-04T10:31:07Z"
+      }
+    }
+  },
+  "source_only": true,
+  "application_build_install": "NOT_RUN",
+  "model_download": "NOT_RUN",
+  "model_inference": "NOT_RUN",
+  "quality_acceptance": "NOT_ACCEPTED",
+  "native_publication": "NOT_DONE",
+  "retry": "NOT_DONE",
+  "root_independent_acceptance": "PENDING",
+  "prior_transport_source70": {
+    "proof": "21bccd9437e6d4fa71a892cba78b3d7b21fce08c",
+    "root_acceptance": "b861611d7fad2aaf1643e5d552c809612203143b",
+    "unchanged": true
+  },
+  "limits_unchanged": {
+    "cpu_threads": 2,
+    "context_tokens": 2048,
+    "input_tokens": 1280,
+    "output_tokens": 768,
+    "request_seconds": 180,
+    "readiness_seconds": 600,
+    "probe_seconds": 10800,
+    "owner_seconds": 14400,
+    "ordinary_child_log_bytes": 4194304
+  }
+}
