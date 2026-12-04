@@ -1033,6 +1033,48 @@ class ChunkCache:
         # exposing any new payload; quarantine never releases storage allowance.
         self.reserve(payload_size + metadata_size)
         published = []
+        inventory = {}
+        inventory_conflict = False
+        expected = {target: (size, checksum)}
+        expected.update({self.root / item['name']: (item['size'], item['sha256'])
+                         for item in metadata['companions']})
+        possible = (target, self.root / (key + '.mid'),
+                    self.root / (key + '.music.json'))
+
+        def snapshot(path, ownership):
+            from ..native_file_metadata import stream_change_time
+            owner, parent_identity = ownership
+            parent = checked_directory(path.parent).lstat()
+            info = regular_file(path)
+            if ((parent.st_dev, parent.st_ino) != parent_identity
+                    or (info.st_dev, info.st_ino) != owner
+                    or info.st_nlink != 1):
+                raise RuntimeError('Published audio inventory changed; retry.')
+            with verified_reader(path, expected_identity=file_identity(info)) as stream:
+                native_time = stream_change_time(stream)
+            return (_replacement_identity(info), native_time)
+
+        def require_inventory():
+            nonlocal inventory_conflict
+            try:
+                for path, ownership in published:
+                    if snapshot(path, ownership) != inventory[path]:
+                        raise RuntimeError('Published audio inventory changed; retry.')
+                for path in possible:
+                    if path not in expected:
+                        try:
+                            path.lstat()
+                        except FileNotFoundError:
+                            continue
+                        raise RuntimeError('Unexpected published audio companion; retry.')
+            except (OSError, ValueError, RuntimeError):
+                inventory_conflict = True
+                raise
+
+        def guard():
+            check_cancelled(self.cancelled)
+            require_inventory()
+
         try:
             for path, name, identity in prepared:
                 check_cancelled(self.cancelled)
@@ -1043,13 +1085,33 @@ class ChunkCache:
             ownership = publish_new(source, target, cancelled=self.cancelled, expected_identity=source_identity)
             published.append((target, ownership))
             check_cancelled(self.cancelled)
-            atomic_json(receipt, metadata, create_only=True,
-                        guard=lambda: check_cancelled(self.cancelled))
+            # Verify the actual destinations, not only the original/staging
+            # bytes. A callback or another publisher may have changed a path
+            # after publish_new returned. Retain the whole conflicting set
+            # for ordinary recovery rather than deleting a modified inode.
+            try:
+                for path, ownership in published:
+                    admitted = inventory[path] = snapshot(path, ownership)
+                    wanted_size, wanted_hash = expected[path]
+                    if (admitted[0][2] != wanted_size
+                            or sha256_file(path, cancelled=self.cancelled,
+                                           expected_identity=admitted[0][:5]) != wanted_hash):
+                        raise RuntimeError('Published audio inventory checksum changed; retry.')
+            except RenderCancelled:
+                raise
+            except (OSError, ValueError, RuntimeError):
+                inventory_conflict = True
+                raise
+            guard()
+            atomic_json(receipt, metadata, create_only=True, guard=guard)
+            # Do not report a successful seal if a native publication hook
+            # changed the payload during the receipt rename itself.
+            require_inventory()
         except Exception as primary:
             # A directory-sync or identity error can follow the receipt rename.
             # Never destroy the payload of a possibly published receipt. The
             # next get() verifies all bytes; this call still reports failure.
-            retain = False
+            retain = inventory_conflict
             # Stop or a payload publication failure may precede our own
             # receipt attempt but follow an independent receipt publication.
             if published:
