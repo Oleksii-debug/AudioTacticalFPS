@@ -1,0 +1,228 @@
+name: Qwen3 official sampler and historical translation contracts
+
+on:
+  push:
+    branches: ["resonance/qwen3-official-sampler-source-20261204-764ac38"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  translation-source:
+    name: ${{ matrix.os }} / exact Qwen3 and existing translation contracts
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - name: Preserve exact source bytes
+        working-directory: .
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot preserve source bytes.' }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Bind the exact source and declared test dependencies
+        run: |
+          @'
+          import ast, hashlib, importlib.metadata as metadata, json, os, subprocess, sys, tomllib
+          from pathlib import Path
+          
+          root = Path.cwd().parent
+          base = "5339dd90f0600028c3a8adfe97d7d161b6a2ad47"
+          tree = "1d8174ddc6fbec7f67500a9a914c0368906c709b"
+          expected = {
+              "carr-library/src/carr_library/assistant/translation_qwen3.py": "892dbbb514aa7439767daad1cd012d99e888c5ea",
+              "carr-library/src/carr_library/assistant/translation_state.py": "140f2d78305add67cf2c1d3efbbad012766c2bf3",
+              "carr-library/src/carr_library/assistant/translation.py": "b407ae875ff13d06614941a49a0126aa1572c316",
+              "carr-library/tests/loopback/test_translation_qwen3_adapter.py": "a77998a007ca03799f40d4d5e7fafda77f8a5c33"
+          }
+          frozen = {
+              "carr-library/src/carr_library/providers.py": "ab2cc125e3d75efc2b857ae85a367c15f443d416",
+              "carr-library/src/carr_library/ui/api_connections.py": "d9b7230e7d77c59e6e7f3a9fa6101bb0c69340ca",
+              "carr-library/src/carr_library/ui/api_connection_labels.py": "7967860e9ce44ba47ff0da56763bf253c2c938f7",
+              "carr-library/src/carr_library/ui/translation_dialog.py": "1d99a67e5f4bc9a2a8aca389ef4c3aa89afc3ed9",
+              "carr-library/tests/ui/test_api_connections_locale.py": "19b4e3aa23c7699738d0a54776bb68334aaddcd4",
+              "carr-library/tests/ui/test_translation_locale.py": "7095e9161e5d2075dbf0baec2e83d6ea25a03016",
+              "carr-library/scripts/ci_check.py": "f3bf6a47fd01c5a06b8f05bf4005d9f0fda31b7d",
+              "carr-library/tests/packaging/test_ci_check.py": "74937cbfc9faa011810ce6a2ef55b49c2e488032",
+              "carr-library/tests/assistant/test_res09_local_header_budget.py": "297fd09bf01c84b4bf16160970dfb52d1d5044ba",
+              "carr-library/tests/assistant/test_translation_plan_cache.py": "069bdd4e88fb103194251d3ab4e48f8aac3a9e70",
+              "carr-library/src/carr_library/assistant/translation_qwen.py": "ebf4672138a88bb9d1d7c84ae875f74b7478342d",
+              "carr-library/packaging/setup_local_model.py": "056417b51a8a61ae2d2783a532ae5830fc8d376f",
+              "carr-library/src/carr_library/assistant/llm.py": "d64237e0c34d80100eaad6f6b64e34c1b99a55dc",
+              "carr-library/src/carr_library/assistant/translation_setup.py": "91cc01e3f6a2f736caca9534065c8cdcaf8f2e58",
+              "carr-library/src/carr_library/ui/translation_setup.py": "145b1165b7d061b064eb381da06e3b17b9b70732",
+              "carr-library/tests/loopback/test_translation_qwen_adapter.py": "5b8d886bdfb298638faaba949d56e9fb2e4b153e"
+          }
+          workflow = ".github/workflows/resonance-qwen3-translation-source.yml"
+          def git(*args):
+              return subprocess.check_output(["git", "--no-replace-objects", "-C", str(root), *args], timeout=30).decode().strip()
+          head = git("rev-parse", "HEAD")
+          assert head == os.environ["GITHUB_SHA"]
+          assert git("rev-parse", base + "^{tree}") == tree
+          assert set(git("diff", "--name-only", base, head, "--").splitlines()) == set(expected) | {workflow}
+          subprocess.run(["git", "-C", str(root), "diff", "--exit-code", "HEAD", "--"], check=True)
+          before = {}
+          for name, sha in {**expected, **frozen}.items():
+              raw = (root / name).read_bytes()
+              assert hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() == sha == git("rev-parse", head + ":" + name), name
+              if name.endswith(".py"):
+                  value = raw.decode("utf-8")
+                  ast.parse(value, filename=name, feature_version=(3, 11))
+                  compile(value, name, "exec")
+              before[name] = hashlib.sha256(raw).hexdigest()
+          out = Path("qwen3-source-results")
+          out.mkdir()
+          (out / "source-before.json").write_text(json.dumps({"base":base, "qualification_commit":head, "files":before}, indent=2) + "\n", encoding="utf-8")
+          # Execute only the exact original stdlib adapter's pure wire builder.
+          # Golden hashes in the current contracts must match its real old bytes.
+          old_path = "carr-library/src/carr_library/assistant/translation_qwen3.py"
+          old_raw = subprocess.check_output(["git", "--no-replace-objects", "-C", str(root),
+              "show", base + ":" + old_path], timeout=30)
+          assert hashlib.sha1(b"blob " + str(len(old_raw)).encode() + b"\0" + old_raw).hexdigest() == "d8d6ae195d47445b8fa03823c036d9d475e7a06e"
+          old = {"__name__": "_frozen_qwen3_protocol_one"}
+          exec(compile(old_raw.decode("utf-8"), old_path, "exec"), old)
+          current_tests = ast.parse((root / "carr-library/tests/loopback/test_translation_qwen3_adapter.py").read_text(encoding="utf-8"))
+          vectors = [node for node in current_tests.body if isinstance(node, ast.Assign)
+                     and any(isinstance(target, ast.Name) and target.id == "LEGACY_QWEN3_VECTORS" for target in node.targets)]
+          assert len(vectors) == 1
+          vectors = ast.literal_eval(vectors[0].value)
+          assert len(vectors) == 2 and {(row[1], row[2]) for row in vectors} == {("en", "uk"), ("uk", "en")}
+          def digest(value):
+              return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True,
+                  separators=(",", ":"), allow_nan=False).encode("utf-8")).hexdigest()
+          original_profile = dict(id="qwen3-translator", name="Synthetic Qwen3 protocol",
+              provider="qwen3-local-translation", endpoint="http://127.0.0.1:18090",
+              model="qwen3-4b-instruct-2507-q8_0", capabilities=["translation"],
+              credential_ref=None, local=True)
+          old_vectors = []
+          for text, source, target, expected_hash in vectors:
+              actual_hash = digest({"profile":digest(original_profile),
+                  "request":dict(text=text, source=source, target=target, operation="text"),
+                  "protocol":old["PROTOCOL"], "route":"/completion",
+                  "body":old["wire"](text, source, target)})
+              assert actual_hash == expected_hash
+              old_vectors.append(dict(source=source, target=target, fingerprint=actual_hash))
+          (out / "historical-recipe-vectors.json").write_text(
+              json.dumps({"original_blob":"d8d6ae195d47445b8fa03823c036d9d475e7a06e",
+                  "protocol":old["PROTOCOL"], "vectors":old_vectors}, indent=2) + "\n", encoding="utf-8")
+
+          project = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]
+          requirements = list(project["dependencies"])
+          for group in ("test", "sync"):
+              requirements.extend(project["optional-dependencies"][group])
+          subprocess.run([sys.executable, "-m", "pip", "install", *requirements,
+                         "setuptools==84.2.1", "wheel==0.48.0", "packaging==26.4"], check=True)
+          try:
+              metadata.distribution(project["name"])
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit("This gate requires the exact source application, not an installed copy.")
+          subprocess.run([sys.executable, "-m", "pip", "check"], check=True)
+          with (out / "dependencies.json").open("w", encoding="utf-8") as stream:
+              subprocess.run([sys.executable, "-m", "pip", "list", "--format=json"], stdout=stream, check=True)
+          print(json.dumps({"status":"SOURCE_ADMITTED", "qualification_commit":head,
+                            "model_acquisition":"NOT_RUN", "runtime_inference":"NOT_RUN"}, sort_keys=True))
+          '@ | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Source or dependency admission failed.' }
+      - name: Require all complete offline provider, translation and UI modules
+        timeout-minutes: 15
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_translation_plan_cache.py tests/e2e/test_provider_gateway.py tests/e2e/test_provider_budget_transitions.py tests/e2e/test_provider_ledger_lifetime.py tests/e2e/test_provider_transport_boundaries.py tests/e2e/test_provider_transport_contract.py tests/e2e/test_res14_llm_response_admission.py tests/assistant/test_local_llm.py tests/assistant/test_translation.py tests/assistant/test_translation_advanced.py tests/assistant/test_translation_local_wire.py tests/assistant/test_translation_markdown_boundaries.py tests/assistant/test_translation_retained_page_fences.py tests/assistant/test_translation_structure.py tests/assistant/test_res12_translation_preflight.py tests/storage/test_translation_structure_backup.py tests/test_translation_cli.py tests/ui/test_api_connections.py tests/ui/test_api_connections_locale.py tests/ui/test_translation_dialog.py tests/ui/test_translation_advanced.py tests/ui/test_translation_locale.py tests/ui/test_translation_structure.py tests/ui/test_translation_setup.py tests/ui/test_res15_translation_lifecycle.py tests/packaging/test_ci_check.py tests/assistant/test_res09_local_header_budget.py tests/e2e/test_res06_local_llm_wait.py 2>&1 | Tee-Object qwen3-source-results/offline-contracts.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Complete offline translation contracts failed.' }
+      - name: Require both exact Qwen adapters and existing local translation routes
+        timeout-minutes: 8
+        run: |
+          python -B scripts/ci_check.py --allow-loopback --jobs 2 tests/loopback/test_translation_qwen_adapter.py tests/loopback/test_translation_qwen3_adapter.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_managed_translation.py 2>&1 | Tee-Object qwen3-source-results/loopback-contracts.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Complete numeric-loopback contracts failed.' }
+      - name: Recheck source and measure the actual application wheel
+        timeout-minutes: 5
+        run: |
+          @'
+          import hashlib, json, os, runpy, subprocess, sys, zipfile
+          from pathlib import Path
+          root = Path.cwd().parent
+          out = Path("qwen3-source-results")
+          before = json.loads((out / "source-before.json").read_text(encoding="utf-8"))
+          after = {name:hashlib.sha256((root / name).read_bytes()).hexdigest() for name in before["files"]}
+          assert before["files"] == after
+          subprocess.run(["git", "diff", "--exit-code", "HEAD", "--"], check=True)
+          assert subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() == before["qualification_commit"]
+          required_counts = {
+              "tests/assistant/test_res09_local_header_budget.py": 27,
+              "tests/assistant/test_translation_plan_cache.py": 89,
+              "tests/e2e/test_res06_local_llm_wait.py": 31,
+              "tests/e2e/test_provider_gateway.py": 18,
+              "tests/e2e/test_provider_transport_boundaries.py": 12,
+              "tests/e2e/test_provider_transport_contract.py": 2,
+              "tests/e2e/test_provider_ledger_lifetime.py": 2,
+              "tests/loopback/test_translation_qwen_adapter.py": 38,
+              "tests/loopback/test_translation_qwen3_adapter.py": 77,
+              "tests/ui/test_api_connections_locale.py": 19,
+              "tests/ui/test_translation_locale.py": 10
+          }
+          logs = "\n".join((out / name).read_text(encoding="utf-8-sig") for name in ("offline-contracts.txt", "loopback-contracts.txt"))
+          for suite, expected_count in required_counts.items():
+              prefix = "PASS: " + suite + ": junit_passed=" + str(expected_count) + ", failed=0, skipped=0, pytest_exit=0,"
+              assert sum(line.startswith(prefix) for line in logs.splitlines()) == 1, suite
+          
+          result = dict(status="PASS", scope="Complete synthetic source contracts", source=before,
+                        model_acquisition="NOT_RUN", real_model_inference="NOT_RUN", native_ui="NOT_RUN",
+                        old_qwen2_adapter_unchanged=True, generic_provider_unchanged=True,
+                        historical_protocol_one_read_only=True, protocol="qwen3-2507-translation-native-chatml/2",
+                        transport_budget_unchanged=True, required_counts=required_counts)
+          if os.environ["RUNNER_OS"] == "Linux":
+              target = Path(os.environ["RUNNER_TEMP"]) / "qwen3-source-wheel"
+              target.mkdir()
+              subprocess.run([sys.executable, "-I", "-B", "-m", "pip", "wheel", "--no-build-isolation",
+                              "--no-deps", "--wheel-dir", str(target), "."], check=True)
+              wheels = list(target.glob("*.whl"))
+              assert len(wheels) == 1
+              verify = runpy.run_path(str(Path("packaging/source_wheel.py")))["verify_application_wheel"]
+              proof = verify(wheels[0], root, before["qualification_commit"])
+              with zipfile.ZipFile(wheels[0]) as archive:
+                  members = [row for row in archive.infolist() if not row.is_dir()]
+                  assert "carr_library/assistant/translation_qwen3.py" in {row.filename for row in members}
+                  assert archive.read("carr_library/assistant/translation_qwen3.py") == Path("src/carr_library/assistant/translation_qwen3.py").read_bytes()
+                  proof.update(wheel_members=len(members), python_members=sum(row.filename.endswith(".py") for row in members),
+                               sql_members=sum(row.filename.endswith(".sql") for row in members))
+              proof.update(wheel_bytes=wheels[0].stat().st_size, application_installation="NOT_RUN")
+              (out / "source-wheel.json").write_text(json.dumps(proof, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+              print("QWEN3_SOURCE_WHEEL " + json.dumps(proof, sort_keys=True))
+          (out / "result.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          print(json.dumps(result, sort_keys=True))
+          '@ | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Post-run source or actual wheel verification failed.' }
+      - name: Retain only synthetic source and wheel-proof evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: qwen3-translation-source-${{ matrix.os }}-${{ github.run_id }}
+          path: carr-library/qwen3-source-results/
+          if-no-files-found: warn
+          retention-days: 14

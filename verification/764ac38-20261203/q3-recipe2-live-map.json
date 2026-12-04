@@ -1,0 +1,194 @@
+{
+  "schema": "resonance-qwen3-recipe2-active-checkpoint/1",
+  "recorded_utc": "2026-12-04 02:15:43 UTC",
+  "mission": "One official-sampler full64 comparison through the real installed owner kit; no seed search, no model conversion, no default promotion before independent quality review.",
+  "current": {
+    "application": {
+      "commit": "140ca1836b71e6e8aafaca425020b739e4d47c97",
+      "tree": "a9c19eea819ef70806061606eacd1e5c55d3687b",
+      "parent": "bdb09cb875a738431769edcbc9fe7d6e47f466a2",
+      "adapter": "892dbbb514aa7439767daad1cd012d99e888c5ea"
+    },
+    "qualification_commit": "c57bb6f637657f096e4508f92e12d034005a1fb7",
+    "qualification_tree": "b3d175931f8b2e0671ba8d14d1b45e7f6044edf8",
+    "branch": "resonance/qwen3-recipe2-owner-native-20261204-764ac38",
+    "run": 47248322867,
+    "job": 144757200883,
+    "status": "IN_PROGRESS",
+    "latest_observed_success": "Six fixed private converted inputs; native64 verdict still pending."
+  },
+  "application_gates": {
+    "run": 47247326578,
+    "application": "140ca1836b71e6e8aafaca425020b739e4d47c97",
+    "linux": {
+      "job": 144753807324,
+      "tests": 883,
+      "modules": 32,
+      "status": "PASS",
+      "raw": "6e99e9c6d827dbaee4524d6579da9d82ab9e40db"
+    },
+    "windows": {
+      "job": 144753807782,
+      "tests": 883,
+      "modules": 32,
+      "status": "PASS",
+      "raw": "0dea3021b15abd920afa893b1404cc876f51a7bc",
+      "receipt": "ec8f0cc07ad19f063c8be4a1623105a7435eaed7"
+    },
+    "observer_scan": "5ebc65b5aa4279b0de442be0317877160e2cfbc7"
+  },
+  "reports": {
+    "original_greedy_all64": "ea52d995d10eb8e070e1fb1cb14be27be1decbdd",
+    "original_greedy_combined_quality": "4795af6f178766b69ed5f6fbed4743060d0d6703",
+    "actual72_wire_primary_review": "5a8f27b12a9aae2b47db502e1584aab93ae9b7c3",
+    "owner_recipe2_source": "43387f8429fc0f53a632d69c766576042741b11a",
+    "owner_peer": "79ea9791989c8f929cb95ad7408a2be9611badd8",
+    "initial_unpublished_native_candidate": "ccb616b748f1b9378de7273ab00e7623105fb8d8",
+    "final_native_candidate": "7249af6e4a57aff5d08d94026495dbe1213846bb",
+    "final_native_peer": "08798a0fb2e251c46fed525057ccefe1fb92068e",
+    "isolated_publication": "f9caeef3b1b70c7b775725eaefef42130db7aa18",
+    "delivery_candidate_9bb3_compatibility": "44883663a979d06e0648a5c41f12c45489417a3d"
+  },
+  "final_source_pins": {
+    "carr-library/packaging/build_qwen3_owner_kit.py": "72402876b47ea470c4c2c93cb61259606371fd12",
+    "carr-library/packaging/qwen3-translation-setup/QWEN3_OWNER_SETUP.txt": "7c36d13e694eec456b108c2660c100dfd40deb59",
+    "carr-library/packaging/qwen3-translation-setup/SetupQwen3Translation.cmd": "bc8033e7a60fd9708cf50d3eb3108f1fdb50cb35",
+    "carr-library/packaging/qwen3-translation-setup/StartQwen3Translation.cmd": "1c41b5f9d124da114e5bd2da34ab93d9e65d4d1a",
+    "carr-library/packaging/qwen3-translation-setup/qwen3-owner.ps1": "4b66de1c66db90132000530c4816a63cfe609674",
+    "carr-library/packaging/qwen3-translation-setup/setup_qwen3_translation.py.in": "1def596e8680f1035326b6d43361149dbcfebd2b",
+    "carr-library/scripts/prepare_owner_engine_core.ps1": "36b3d87945054f8527876412a1d7d0c82f7fe6fb",
+    "carr-library/scripts/qualification/res09/qualify_qwen3_owner.py": "6dc4758e73daac422f5155457b6f33c1e7de3e10",
+    "carr-library/scripts/qualification/res09/qwen3-input-metadata.json": "727b238dce7c21bc41f8adad551002d0ec6e55bc",
+    "carr-library/scripts/qualification/res09/qwen3_installed_probe.py": "76a52924ddbfc6ebdbbce2d3c26d638d75a68f1b",
+    "carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1": "cc60a76e83f37759a5b40d90ab71b1216421cb5b",
+    "carr-library/scripts/qualify_musicgen_owner_kit.py": "6ee5890205fda2055bb76308a88ce02fd60c2e94",
+    "carr-library/tests/packaging/test_qwen3_owner_kit.py": "838b612f48dc678f43629a5bd1e74b254298bd7b",
+    "carr-library/tests/qualification/test_qwen3_exports.py": "b965cb10fda2197d21c535803146f31714133d11",
+    "carr-library/tests/qualification/test_qwen3_owner.py": "ec51120608f89e203a7818bb77ab9fb05c4e355e",
+    "carr-library/scripts/retain_qwen3_owner_delivery.py": "9d0b52fa32778e5db31e464f3bce6dc5ce7ecf4b",
+    "carr-library/tests/qualification/test_qwen3_owner_delivery.py": "c066a8a69de80080f9568d03c9f42556a9e7054e",
+    "carr-library/scripts/materialize_qwen3_conversion_input.py": "65c106eca9c5c11e835d14c16a1180102367bf0c",
+    "carr-library/tests/packaging/test_qwen3_conversion_inputs.py": "3aefa94f1d1cdadfc67af83100a889039925ef8b",
+    "carr-library/packaging/owner-engine-inputs/qwen3-conversion.json": "90ca6422bb658d4cad9b326096bcb4b368defb93",
+    "carr-library/scripts/publish_owner_draft.py": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+    "carr-library/tests/packaging/test_owner_draft_delivery.py": "5200ea7f3539e827d108e8721896d9749a3ecf32"
+  },
+  "caller_workflow": {
+    "base": "d316b18dc2bc206966a99c4fbf306801bb345a03",
+    "sha": "d40591f875794856558eb1ee84d480b7f65dd080",
+    "bytes": 21755,
+    "sha256": "c7e6edb7460553e43968fe8a1d2ed38fbcb049c11d15a87e8da07423b320eb3a",
+    "transforms": [
+      {
+        "before": "branches: [\"resonance/qwen3-owner-native-20261203-764ac38\"]",
+        "after": "branches: [\"resonance/qwen3-recipe2-owner-native-20261204-764ac38\"]"
+      },
+      {
+        "before": "name: Qwen3 installed owner full64 qualification",
+        "after": "name: Qwen3 recipe2 installed owner full64 qualification"
+      },
+      {
+        "before": "              \".github/workflows/resonance-qwen3-owner-source.yml\": \"5e99495491bec443eb57d4dc85a231c8673325f8\",\n              \"carr-library/packaging/build_qwen3_owner_kit.py\": \"e9a64c5ce3d77b456e502e3a356bcf9775fa1743\",\n",
+        "after": "              \"carr-library/packaging/build_qwen3_owner_kit.py\": \"e9a64c5ce3d77b456e502e3a356bcf9775fa1743\",\n"
+      },
+      {
+        "before": "Bind every source and run all65 isolated stdlib contracts",
+        "after": "Bind every source and run all68 isolated stdlib contracts"
+      },
+      {
+        "before": "(\"carr-library/tests/packaging/test_qwen3_owner_kit.py\",15)",
+        "after": "(\"carr-library/tests/packaging/test_qwen3_owner_kit.py\",18)"
+      },
+      {
+        "before": "assert report[\"tests\"]==65",
+        "after": "assert report[\"tests\"]==68"
+      },
+      {
+        "before": "e9a64c5ce3d77b456e502e3a356bcf9775fa1743",
+        "after": "72402876b47ea470c4c2c93cb61259606371fd12"
+      },
+      {
+        "before": "4aca5e05f9be37faf6fde0d3506e0ac374b9bb57",
+        "after": "7c36d13e694eec456b108c2660c100dfd40deb59"
+      },
+      {
+        "before": "900906505ee24d8f158900f0d20eab73bd8b9b74",
+        "after": "1def596e8680f1035326b6d43361149dbcfebd2b"
+      },
+      {
+        "before": "49161b611f426cb5e0054cce2a752674c144ec54",
+        "after": "838b612f48dc678f43629a5bd1e74b254298bd7b"
+      },
+      {
+        "before": "          ref: f07e394bbcdb731d62d7df84d6f918a5e4bef162\n",
+        "after": "          ref: 140ca1836b71e6e8aafaca425020b739e4d47c97\n"
+      },
+      {
+        "before": "          if ((git -C $application rev-parse HEAD).Trim() -cne 'f07e394bbcdb731d62d7df84d6f918a5e4bef162') { throw 'The consuming application commit differs.' }\n",
+        "after": "          if ((git -C $application rev-parse HEAD).Trim() -cne '140ca1836b71e6e8aafaca425020b739e4d47c97') { throw 'The consuming application commit differs.' }\n"
+      },
+      {
+        "before": "          if ((git -C $application rev-parse 'HEAD^{tree}').Trim() -cne 'f00a52ed397723c3234d51fd11d5e1a6d393b731') { throw 'The consuming application tree differs.' }\n",
+        "after": "          if ((git -C $application rev-parse 'HEAD^{tree}').Trim() -cne 'a9c19eea819ef70806061606eacd1e5c55d3687b') { throw 'The consuming application tree differs.' }\n"
+      },
+      {
+        "before": "          base=\"f07e394bbcdb731d62d7df84d6f918a5e4bef162\"\n",
+        "after": "          base=\"140ca1836b71e6e8aafaca425020b739e4d47c97\"\n"
+      },
+      {
+        "before": "          tree=\"f00a52ed397723c3234d51fd11d5e1a6d393b731\"\n",
+        "after": "          tree=\"a9c19eea819ef70806061606eacd1e5c55d3687b\"\n"
+      },
+      {
+        "before": "          python -I -B -X utf8 carr-library/packaging/build_qwen3_owner_kit.py --qualification-source (Join-Path (Get-Location).Path 'carr-library') --qualification-commit $env:GITHUB_SHA --application-commit f07e394bbcdb731d62d7df84d6f918a5e4bef162 --application-tree f00a52ed397723c3234d51fd11d5e1a6d393b731 --converted-inputs (Join-Path $env:Q3_OWNER_STAGE 'converted-inputs') --conversion-provenance-sha256 2e15c96782b1955c8d7d552cd9ae4adf551e1fd24b4a0dec6708f2147d880b9d --runtime-archive (Join-Path $env:Q3_OWNER_STAGE 'llama-b6000-bin-win-cpu-x64.zip') --output (Join-Path $env:Q3_OWNER_STAGE 'kit') --receipt (Join-Path $env:Q3_OWNER_EVIDENCE 'kit-build.json')\n",
+        "after": "          python -I -B -X utf8 carr-library/packaging/build_qwen3_owner_kit.py --qualification-source (Join-Path (Get-Location).Path 'carr-library') --qualification-commit $env:GITHUB_SHA --application-commit 140ca1836b71e6e8aafaca425020b739e4d47c97 --application-tree a9c19eea819ef70806061606eacd1e5c55d3687b --converted-inputs (Join-Path $env:Q3_OWNER_STAGE 'converted-inputs') --conversion-provenance-sha256 2e15c96782b1955c8d7d552cd9ae4adf551e1fd24b4a0dec6708f2147d880b9d --runtime-archive (Join-Path $env:Q3_OWNER_STAGE 'llama-b6000-bin-win-cpu-x64.zip') --output (Join-Path $env:Q3_OWNER_STAGE 'kit') --receipt (Join-Path $env:Q3_OWNER_EVIDENCE 'kit-build.json')\n"
+      },
+      {
+        "before": "          python -I -B -X utf8 carr-library/scripts/publish_owner_draft.py --repository $env:GITHUB_REPOSITORY --application-repository Oleksii-debug/AudioTacticalFPS --application-commit f07e394bbcdb731d62d7df84d6f918a5e4bef162 --artifact-dir (Join-Path $env:Q3_OWNER_STAGE 'private-ready') --manifest (Join-Path $env:Q3_OWNER_STAGE 'private-ready/private-handoff-manifest.json') --receipt (Join-Path $env:Q3_OWNER_EVIDENCE 'private-ready-publication.json')\n",
+        "after": "          python -I -B -X utf8 carr-library/scripts/publish_owner_draft.py --repository $env:GITHUB_REPOSITORY --application-repository Oleksii-debug/AudioTacticalFPS --application-commit 140ca1836b71e6e8aafaca425020b739e4d47c97 --artifact-dir (Join-Path $env:Q3_OWNER_STAGE 'private-ready') --manifest (Join-Path $env:Q3_OWNER_STAGE 'private-ready/private-handoff-manifest.json') --receipt (Join-Path $env:Q3_OWNER_EVIDENCE 'private-ready-publication.json')\n"
+      },
+      {
+        "before": "f1738b47af17f3a12587cb4cdc732da746aab4e5",
+        "after": "36b3d87945054f8527876412a1d7d0c82f7fe6fb"
+      },
+      {
+        "before": "0a23d0da3164cd93e60d0bc36744ccfdb3d6576d",
+        "after": "6ee5890205fda2055bb76308a88ce02fd60c2e94"
+      },
+      {
+        "before": "102a39a85d7de88520fed8ac67e351ae3708546a",
+        "after": "76a52924ddbfc6ebdbbce2d3c26d638d75a68f1b"
+      },
+      {
+        "before": "ed2433e681033207124e0f9aa590be20b70a94bc",
+        "after": "65c106eca9c5c11e835d14c16a1180102367bf0c"
+      },
+      {
+        "before": "6c6420cf570a1822a5f357b6cc06424c82a640aa",
+        "after": "6dc4758e73daac422f5155457b6f33c1e7de3e10"
+      },
+      {
+        "before": "3494df9af90bc56079993b718741d2d9920ccb81",
+        "after": "9d0b52fa32778e5db31e464f3bce6dc5ce7ecf4b"
+      }
+    ]
+  },
+  "original_artifact_reader": {
+    "blob": "367598a7b8eea4610942391cb5c34e9042259e49",
+    "parent_commit": "a461f1c529f437895bcdee0aa348318282afa533",
+    "path": ".github/workflows/resonance-inspect-qwen3-converted-inputs.yml",
+    "next": "Rebind only to exact current artifact metadata after run completion; no archive execution. Read complete64 and all72 raw request/response fields."
+  },
+  "reviewers": {
+    "en_uk32": "product_failures",
+    "uk_en32": "root",
+    "independent72_wire": "runtime_completion"
+  },
+  "remaining": [
+    "Observe native result and preserve original raw logs/artifact metadata.",
+    "Recover complete original artifact through bounded data-only reader.",
+    "Review each unchanged source/reference/derivative row and compare all72 wires to greedy baseline.",
+    "Bind actual private owner delivery and retain precise140ca versus byte-identical9bb3 source scope.",
+    "Do not promote on functional PASS alone."
+  ]
+}

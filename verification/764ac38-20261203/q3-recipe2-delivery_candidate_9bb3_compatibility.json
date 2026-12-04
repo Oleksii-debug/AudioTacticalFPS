@@ -1,0 +1,46 @@
+{
+  "schema": "resonance-qwen3-recipe2-delivery-source-compatibility/1",
+  "status": "EXACT_SOURCE_COMPATIBILITY_ONLY",
+  "actual_comparison": {
+    "application": "140ca1836b71e6e8aafaca425020b739e4d47c97",
+    "tree": "a9c19eea819ef70806061606eacd1e5c55d3687b",
+    "qualifier": "c57bb6f637657f096e4508f92e12d034005a1fb7",
+    "run": 47248322867,
+    "native": "IN_PROGRESS",
+    "quality": "PENDING"
+  },
+  "delivery_candidate": {
+    "application": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+    "tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa",
+    "parent_proof": "04a21a09cd4ccfdbebfeef26ac6614c7e6041acc"
+  },
+  "complete_leaf_counts": {
+    "comparison": 3259,
+    "delivery": 3258
+  },
+  "changes": [
+    {
+      "path": "carr-library/scripts/windows_incremental_backup_smoke.py",
+      "before": "e78256bd238edc9ccb65174116a723b97ab3ab0a",
+      "after": "67f5a0d619985893bcdc64c621d4ba5f8455e2b9",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_incremental_backup_native_probe.py",
+      "before": "6c76208d0e7f3fd8fe4717f6d60c03b994675e69",
+      "after": "3ab576fee10994cf300591bf1835e31709403012",
+      "mode": "100644"
+    }
+  ],
+  "removed": [
+    {
+      "path": ".github/workflows/resonance-qwen3-translation-source.yml",
+      "sha": "432e57db4a51d3749c53652eb666b1c48423afc2"
+    }
+  ],
+  "identical_source_leaves": 530,
+  "identical_packaging_leaves": 121,
+  "all_protected_modes_types_blobs_identical": true,
+  "owner_admission": "Generated Setup uses the installed CORE marker/lease and exact Qwen3 adapter/model/protocol2. No fixed whole-wheel SHA or f07/140ca commit condition is embedded in the delivered Setup/Start templates.",
+  "scope": "This proves byte compatibility of all production and packaging, not native execution under the delivery commit. Original native140ca identity and independent64 quality outcome remain explicit. No rebind or replay performed."
+}

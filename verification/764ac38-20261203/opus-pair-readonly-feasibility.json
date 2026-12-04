@@ -1,0 +1,184 @@
+{
+  "schema": "resonance-opus-specialist-pair-readonly-feasibility/1",
+  "status": "FEASIBLE_WITH_SEPARATE_MODEL_ADMISSION_AND_UNTESTED_QUALITY",
+  "authorization_scope": "Read-only official metadata, stock source and existing application/qualification hooks. No new model download, conversion, inference, profile/default change or publication of model assets.",
+  "application_base": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+  "relevant_nine_sources_identical_in_recipe2_app": "140ca1836b71e6e8aafaca425020b739e4d47c97",
+  "same_sources_verified": true,
+  "models": [
+    {
+      "direction": "en->uk",
+      "repository": "Helsinki-NLP/opus-mt-en-uk",
+      "observed_revision": "634fdc4b28bf0c8a1d4359cbbcfb29190a09dc0e",
+      "weights": {
+        "name": "pytorch_model.bin",
+        "bytes": 305081481,
+        "sha256": "1fc8dc07ff5880253c0a51946f28ee4977efb84fa4e4586258994845b7384780"
+      },
+      "stated_hf_license": "Apache-2.0",
+      "architecture": "MarianMTModel / transformer-align",
+      "maximum_positions": 512,
+      "official_generation_beams": 4,
+      "original_archive": "https://object.pouta.csc.fi/OPUS-MT-models/en-uk/opus-2020-01-08.zip"
+    },
+    {
+      "direction": "uk->en",
+      "repository": "Helsinki-NLP/opus-mt-uk-en",
+      "observed_revision": "1b9a2a0d1aa2a329d8476d2be5c7b0b27d5397b0",
+      "weights": {
+        "name": "pytorch_model.bin",
+        "bytes": 305081481,
+        "sha256": "db67251736c28c6c703ce2ad11fbf2134f0d95b7ef053352d9e9df0f1b7ec633"
+      },
+      "stated_hf_license": "Apache-2.0",
+      "architecture": "MarianMTModel / transformer-align",
+      "maximum_positions": 512,
+      "official_generation_beams": 6,
+      "original_archive": "https://object.pouta.csc.fi/OPUS-MT-models/uk-en/opus-2020-01-16.zip"
+    }
+  ],
+  "model_evidence_limits": [
+    "Revision links, complete filenames, model configs and LFS pointer size/SHA were inspected through official pages. Direct commit-pinned HF API/raw metadata endpoints were unavailable through the browser search tool.",
+    "No safetensors file appears in either reviewed official file inventory. The .bin files use PyTorch serialization; the web pickle scanner is not an execution-safety proof.",
+    "A future acquisition lock must revalidate the fixed revision and all small-file identities. The original NPZ archives were not downloaded or inspected; archive size, digest and complete inner member inventory remain unmeasured."
+  ],
+  "total_two_official_pytorch_weight_bytes": 610162962,
+  "required_hf_inputs": [
+    "pytorch_model.bin",
+    "config.json",
+    "generation_config.json",
+    "source.spm",
+    "target.spm",
+    "vocab.json",
+    "tokenizer_config.json",
+    "README.md",
+    "explicit source/license attribution notices"
+  ],
+  "license_distinction": {
+    "hf_converted_repositories": "Both exact official model cards state Apache-2.0.",
+    "original_opus_archives": "The official Helsinki-NLP/OPUS-MT-train repository says its pretrained model distribution is CC-BY 4.0. Do not assign the HF Apache-only metadata to the original NPZ archives.",
+    "implementation_effect": "Preserve source-specific license and attribution/change notices in the companion provenance and owner kit. No model redistribution was performed by this assessment.",
+    "official_source": "https://github.com/Helsinki-NLP/OPUS-MT-train/blob/master/README.md"
+  },
+  "stock_conversion": {
+    "ctranslate2": {
+      "version": "4.9.1",
+      "commit": "88e735ac42a2a97c7c10daec4e7ce9db49edf562",
+      "transformers_converter_blob": "1a0f5a88c952df5da72ed9fcd0b00e972bbeec63",
+      "marian_converter_blob": "08f4d4e93c715d84e0239b87ae51d7b0548d7b86"
+    },
+    "preferred_concrete_route": "Adapt the existing safely qualified M2M conversion structure to the exact MarianMTModel and slow MarianTokenizer classes, using the two fixed local model directories in an isolated offline conversion process.",
+    "existing_safe_converter": {
+      "repository": "Oleksii-debug/AudioTacticalFPS",
+      "commit": "be3adae400ef31d6639aac083b0db16aada8d80c",
+      "tree": "c23a6f490eeb27033f24d951d2b8cca2ecf74901",
+      "source": "bb2c6f0fe3267f059201c1c60f4a7c5242319df2",
+      "prepare": "385bfde2803f47863c555019295c98ca09f4631d",
+      "comparison": "680970504984588210615f9ce6eff68f6896f7ff",
+      "versions": {
+        "python": "3.12 conversion environment",
+        "torch": "2.9.1+cpu",
+        "transformers": "4.57.6",
+        "ctranslate2": "4.9.1",
+        "sentencepiece": "0.2.3",
+        "numpy": "1.26.4"
+      },
+      "explicit_flags": {
+        "weights_only": true,
+        "TORCH_FORCE_WEIGHTS_ONLY_LOAD": "1",
+        "local_files_only": true,
+        "trust_remote_code": false,
+        "use_safetensors": false,
+        "dtype": "float32"
+      },
+      "properties": [
+        "Exact complete input file set and byte/Git hashes before and after",
+        "Stock framework files and wheel closure bound by digest",
+        "Network namespace denial and owned process/deadline",
+        "Only the expected model and tokenizer hooks used",
+        "Fresh output directory, full converted inventory, no quality verdict from conversion"
+      ]
+    },
+    "necessary_changes": [
+      "Model family/class/config and exact two input inventories, not the safety flags or old M2M weights",
+      "Pin the Marian tokenizer module source and any normalizer dependency instead of the M2M tokenizer module",
+      "Use local directories; the stock CT2 --revision argument is passed to model loading but its AutoConfig, tokenizer and copy-file paths do not uniformly receive that revision. Local fixed snapshots plus offline mode avoid mixed revisions.",
+      "No activation-scales file, trust_remote_code, custom pickle globals or weights_only=False fallback."
+    ],
+    "alternative_npz_route": {
+      "stock_api": "ctranslate2.converters.MarianConverter(model_path, vocab_paths)",
+      "required": "Original unconverted Marian .npz plus exact source/target YAML vocabularies and associated source/target SentencePiece/normalization files.",
+      "safe_source": "Stock converter calls numpy.load with its default allow_pickle=False and yaml.safe_load for special:model.yml. It rejects unsupported architecture settings.",
+      "source_eos": "Stock original Marian conversion sets add_source_eos=True.",
+      "limitations": "No marian-conv output support; preserve CC-BY attribution. Archive/member digests, exact original model config and normalization recipe must first be measured. Not executed."
+    }
+  },
+  "tokenization_and_recipe": {
+    "source": "Use each direction's source.spm and the exact Marian vocabulary mapping; decoder output uses that direction's target.spm. The two direction models must not be swapped or treated as a single bidirectional checkpoint.",
+    "stock_marian_tokenizer": "https://github.com/huggingface/transformers/blob/v4.57.6/src/transformers/models/marian/tokenization_marian.py",
+    "normalization": "The stock slow tokenizer initializes MosesPunctNormalizer when sacremoses is installed and otherwise falls back with a warning. The chosen normalization/dependency state must be pinned and recorded; do not silently claim equivalence for a raw SentencePiece shortcut.",
+    "eos": "For Transformers-converted models, include the tokenizer's single </s> in the input. For original Marian-converted models, CT2 adds source EOS itself. Preserve the distinction to prevent missing/double EOS.",
+    "markers": "These two bilingual models need the selected direction/model, not MADLAD <2uk>/<2en> or M2M __uk__/__en__ prefix handling.",
+    "bounds": "Explicit token preflight at the model's 512-position limit, never silent truncation. Existing exact source coverage and whitespace/structure preservation can be retained with a model-specific token-aware segmentation policy. Strict real EOS completion and finite output bounds remain required.",
+    "generation": "Official generation configs use beam 4 EN->UK and beam 6 UK->EN, renormalize_logits=True, with 512 maximum length. Stock CT2 conversion does not itself prove equivalent generation settings; freeze and test one declared recipe, with no best-of retries or output repair.",
+    "measured_performance": "NOT_MEASURED. The two original weight files total about 610 MB; converted int8 size, RAM, time and disk peak remain unmeasured."
+  },
+  "integration": {
+    "reusable_without_semantic_change": [
+      "Existing LOCAL_TRANSLATION_PROVIDER='libretranslate-local' typed LocalTranslationRequest, explicit en/uk language catalog and /translate JSON q/source/target/format=text contract",
+      "Provider fingerprint, zero-cost LOCAL_ONLY approval, ledger, cancellation, durable translation jobs and exports",
+      "Owned process start/stop, Windows family ownership, stdin lifetime lease, health nonce/manifest/PID identity, numeric loopback and resource reservation",
+      "Exact wheel/file/manifest inventories and native DLL activation"
+    ],
+    "current_model_specific_gates": [
+      "translation_setup.py pins ENGINE=madlad-local, MODEL_REPOSITORY/MODEL_REVISION, exact MODEL_FILES, worker/core bytes and interpreter identity",
+      "translation_runtime.py derives MADLAD profile/model/health revision, startup180s and 4GiB reservation",
+      "translation_worker.py admits only madlad-local, loads one spiece.model and madlad_core.py",
+      "madlad_core.py injects target marker and uses MADLAD-specific segment/token/beam limits",
+      "audio/model_manifest.py and runtime_settings.py have explicit engine allowlists and review_parameters dispatch",
+      "UI setup/registration names and current quality labels explicitly describe MADLAD"
+    ],
+    "minimal_viable_owner_integration": "A distinct reviewed specialist-pair runtime/manifest/core with two fixed direction models and an explicit user-selected local translation profile. Reuse the existing ownership and HTTP contract while retaining independent model identity. A ready owner kit can expose the generic existing local profile; full in-app managed registration additionally requires a new admitted engine and its exact setup/review dispatch. The existing MADLAD identity/quality failure cannot be relabelled.",
+    "source_pins": {
+      "worker": "87e354e48cddb4175afdcbabc270a6852160ff6a",
+      "assets": "f4d0b650afd8a17b2acdb4ff2094f0675fbc37d9",
+      "runtime": "11c366da446cceb6cdf41c69d3cdbb09d76778a1",
+      "setup": "91cc01e3f6a2f736caca9534065c8cdcaf8f2e58",
+      "local": "62841bdeba2aebc9900f5ecff84cad01e42f7d5f"
+    },
+    "additional_source_pins": {
+      "madlad_core": "7858ef53320287bd767b1f146a7f1ab4fd1ce036",
+      "providers": "ab2cc125e3d75efc2b857ae85a367c15f443d416",
+      "runtime_settings": "3b989fba4c7556c8f8102ca8ebc205b043b7495d",
+      "model_manifest": "8b4a3a7f9a3645a37730f9c6a285718e825045cd"
+    },
+    "native_test_obligation": "If separately authorized after the sole Qwen3/2 comparison, use the same frozen 64 source cases and independent linguistic review, plus the existing installed-origin, ownership, network and full export checks. Prior M2M/NLLB quality failures remain unchanged and are not replayed."
+  },
+  "primary_sources": [
+    "https://huggingface.co/Helsinki-NLP/opus-mt-en-uk",
+    "https://huggingface.co/Helsinki-NLP/opus-mt-uk-en",
+    "https://huggingface.co/Helsinki-NLP/opus-mt-en-uk/commit/634fdc4b28bf0c8a1d4359cbbcfb29190a09dc0e",
+    "https://huggingface.co/Helsinki-NLP/opus-mt-uk-en/commit/1b9a2a0d1aa2a329d8476d2be5c7b0b27d5397b0",
+    "https://huggingface.co/Helsinki-NLP/opus-mt-en-uk/raw/main/pytorch_model.bin",
+    "https://huggingface.co/Helsinki-NLP/opus-mt-uk-en/raw/main/pytorch_model.bin",
+    "https://huggingface.co/Helsinki-NLP/opus-mt-en-uk/blob/main/config.json",
+    "https://huggingface.co/Helsinki-NLP/opus-mt-uk-en/blob/main/config.json",
+    "https://github.com/Helsinki-NLP/OPUS-MT-train/blob/master/models/en-uk/README.md",
+    "https://github.com/Helsinki-NLP/OPUS-MT-train/blob/master/models/uk-en/README.md",
+    "https://github.com/Helsinki-NLP/OPUS-MT-train/blob/master/README.md",
+    "https://opennmt.net/CTranslate2/guides/transformers.html",
+    "https://opennmt.net/CTranslate2/guides/marian.html",
+    "https://github.com/OpenNMT/CTranslate2/blob/88e735ac42a2a97c7c10daec4e7ce9db49edf562/python/ctranslate2/converters/marian.py",
+    "https://github.com/OpenNMT/CTranslate2/blob/88e735ac42a2a97c7c10daec4e7ce9db49edf562/python/ctranslate2/converters/transformers.py",
+    "https://huggingface.co/docs/transformers/model_doc/marian",
+    "https://huggingface.co/docs/transformers/main_classes/model",
+    "https://docs.pytorch.org/docs/2.15/notes/serialization.html",
+    "https://numpy.org/doc/2.4/reference/generated/numpy.load.html"
+  ],
+  "acquisition": "NOT_RUN",
+  "conversion": "NOT_RUN",
+  "inference": "NOT_RUN",
+  "quality": "NOT_EVALUATED",
+  "application_mutation": "NONE",
+  "model_publication": "NONE"
+}

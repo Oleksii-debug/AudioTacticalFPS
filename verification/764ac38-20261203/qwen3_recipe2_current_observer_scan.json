@@ -1,0 +1,831 @@
+{
+  "schema": "qwen3-recipe2-current-observer-scan/1",
+  "application": "140ca1836b71e6e8aafaca425020b739e4d47c97",
+  "tree": "a9c19eea819ef70806061606eacd1e5c55d3687b",
+  "scope": "Bounded source scan of 41 current translation/Qwen production, UI, helper and regression modules plus providers and API connections; this is not a claim to scan unrelated historical qualification branches.",
+  "patterns": [
+    "qwen3-2507-translation-native-chatml/[12]",
+    "carr-translation-job/[67]",
+    "carr-translation-languages/[56]",
+    "QWEN3",
+    "qwen3",
+    "temperature",
+    "top_p",
+    "top_k"
+  ],
+  "files": 41,
+  "hits": 123,
+  "sources": [
+    {
+      "path": "carr-library/scripts/res09_qwen_runtime_probe.py",
+      "sha": "6ca3c1403d68b1f7fd70a6562dd9822ba28b6bef",
+      "characters": 10984,
+      "hits": []
+    },
+    {
+      "path": "carr-library/scripts/windows_translation_smoke.py",
+      "sha": "4be2d478226f892d78c4ea515867d85aa63f6dd6",
+      "characters": 18342,
+      "hits": []
+    },
+    {
+      "path": "carr-library/scripts/windows_translation_v3_smoke.py",
+      "sha": "e89f8cd8f3bb961529fa14568fe55e040ca3b7b8",
+      "characters": 16603,
+      "hits": []
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation.py",
+      "sha": "b407ae875ff13d06614941a49a0126aa1572c316",
+      "characters": 35855,
+      "hits": [
+        {
+          "line": 19,
+          "text": "    QWEN_SCHEMA, QWEN_CACHE_SCHEMA, QWEN3_SCHEMA, QWEN3_CACHE_SCHEMA, LEGACY_QWEN3_SCHEMA, profile_splitter,"
+        },
+        {
+          "line": 28,
+          "text": "    LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER, QWEN3_TRANSLATION_PROVIDER,"
+        },
+        {
+          "line": 44,
+          "text": "    return (QWEN3_CACHE_SCHEMA if profile.provider == QWEN3_TRANSLATION_PROVIDER else"
+        },
+        {
+          "line": 229,
+          "text": "        schema = (QWEN3_SCHEMA if profile.provider == QWEN3_TRANSLATION_PROVIDER else"
+        },
+        {
+          "line": 241,
+          "text": "        if schema in (ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, QWEN3_SCHEMA):"
+        },
+        {
+          "line": 354,
+          "text": "            if job['schema'] == LEGACY_QWEN3_SCHEMA:"
+        },
+        {
+          "line": 527,
+          "text": "                        if job['schema'] == LEGACY_QWEN3_SCHEMA else"
+        },
+        {
+          "line": 529,
+          "text": "                        if job['profile']['provider'] == QWEN3_TRANSLATION_PROVIDER else"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_assets.py",
+      "sha": "f4d0b650afd8a17b2acdb4ff2094f0675fbc37d9",
+      "characters": 10239,
+      "hits": []
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_literals.py",
+      "sha": "ae794ffb16428082e23805d9ff4a5fa0a2ebddd3",
+      "characters": 5697,
+      "hits": []
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_local.py",
+      "sha": "62841bdeba2aebc9900f5ecff84cad01e42f7d5f",
+      "characters": 7280,
+      "hits": []
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+      "sha": "ebf4672138a88bb9d1d7c84ae875f74b7478342d",
+      "characters": 10410,
+      "hits": [
+        {
+          "line": 68,
+          "text": "            'temperature': 0, 'seed': 42, 'top_k': 1, 'top_p': 1, 'min_p': 0,"
+        },
+        {
+          "line": 171,
+          "text": "    expected = {'max_tokens': MAX_OUTPUT_TOKENS, 'seed': 42, 'temperature': 0,"
+        },
+        {
+          "line": 172,
+          "text": "                'top_k': 1, 'top_p': 1, 'min_p': 0, 'repeat_penalty': 1,"
+        },
+        {
+          "line": 179,
+          "text": "            or any(type(settings.get(key)) is not int for key in ('max_tokens', 'seed', 'top_k'))"
+        },
+        {
+          "line": 181,
+          "text": "                   for key in ('temperature', 'top_p', 'min_p', 'repeat_penalty'))"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_qwen3.py",
+      "sha": "892dbbb514aa7439767daad1cd012d99e888c5ea",
+      "characters": 10719,
+      "hits": [
+        {
+          "line": 12,
+          "text": "ADAPTER = 'qwen3-local-translation'"
+        },
+        {
+          "line": 13,
+          "text": "MODEL = 'qwen3-4b-instruct-2507-q8_0'"
+        },
+        {
+          "line": 14,
+          "text": "PROTOCOL = 'qwen3-2507-translation-native-chatml/2'"
+        },
+        {
+          "line": 69,
+          "text": "            'temperature': 0.7, 'seed': 42, 'top_k': 20, 'top_p': 0.8, 'min_p': 0,"
+        },
+        {
+          "line": 175,
+          "text": "                'temperature': struct.unpack('!f', struct.pack('!f', 0.7))[0],"
+        },
+        {
+          "line": 176,
+          "text": "                'top_k': 20, 'top_p': struct.unpack('!f', struct.pack('!f', 0.8))[0],"
+        },
+        {
+          "line": 184,
+          "text": "            or any(type(settings.get(key)) is not int for key in ('max_tokens', 'seed', 'top_k'))"
+        },
+        {
+          "line": 186,
+          "text": "                   for key in ('temperature', 'top_p', 'min_p', 'repeat_penalty'))"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_runtime.py",
+      "sha": "11c366da446cceb6cdf41c69d3cdbb09d76778a1",
+      "characters": 12406,
+      "hits": []
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_setup.py",
+      "sha": "91cc01e3f6a2f736caca9534065c8cdcaf8f2e58",
+      "characters": 16956,
+      "hits": []
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "sha": "140f2d78305add67cf2c1d3efbbad012766c2bf3",
+      "characters": 36994,
+      "hits": [
+        {
+          "line": 25,
+          "text": "                         LOCAL_TRANSLATION_PROVIDER, QWEN_TRANSLATION_PROVIDER, QWEN3_TRANSLATION_PROVIDER,"
+        },
+        {
+          "line": 43,
+          "text": "LEGACY_QWEN3_SCHEMA = 'carr-translation-job/6'"
+        },
+        {
+          "line": 44,
+          "text": "QWEN3_SCHEMA = 'carr-translation-job/7'"
+        },
+        {
+          "line": 47,
+          "text": "LEGACY_QWEN3_CACHE_SCHEMA = 'carr-translation-languages/5'"
+        },
+        {
+          "line": 48,
+          "text": "QWEN3_CACHE_SCHEMA = 'carr-translation-languages/6'"
+        },
+        {
+          "line": 115,
+          "text": "    if provider == QWEN3_TRANSLATION_PROVIDER:"
+        },
+        {
+          "line": 116,
+          "text": "        from .translation_qwen3 import split_text as qwen3_split_text"
+        },
+        {
+          "line": 117,
+          "text": "        return qwen3_split_text"
+        },
+        {
+          "line": 184,
+          "text": "    if profile.provider == QWEN3_TRANSLATION_PROVIDER:"
+        },
+        {
+          "line": 185,
+          "text": "        from . import translation_qwen3 as adapter"
+        },
+        {
+          "line": 187,
+          "text": "        request_wire = providers._qwen3_translation_wire"
+        },
+        {
+          "line": 205,
+          "text": "                               providers.QWEN3_TRANSLATION_PROVIDER)"
+        },
+        {
+          "line": 273,
+          "text": "def _legacy_qwen3_plan(value, profile):"
+        },
+        {
+          "line": 275,
+          "text": "    from .translation_qwen3 import messages, rendered_prompt"
+        },
+        {
+          "line": 287,
+          "text": "        body = {'model': 'qwen3-4b-instruct-2507-q8_0', 'prompt': prompt, 'stream': False,"
+        },
+        {
+          "line": 288,
+          "text": "                'temperature': 0, 'seed': 42, 'top_k': 1, 'top_p': 1, 'min_p': 0,"
+        },
+        {
+          "line": 301,
+          "text": "            'protocol': 'qwen3-2507-translation-native-chatml/1',"
+        },
+        {
+          "line": 336,
+          "text": "    local = value.get('schema') in (LOCAL_SCHEMA, QWEN_SCHEMA, LEGACY_QWEN3_SCHEMA, QWEN3_SCHEMA)"
+        },
+        {
+          "line": 337,
+          "text": "    structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, LEGACY_QWEN3_SCHEMA, QWEN3_SCHEMA)"
+        },
+        {
+          "line": 346,
+          "text": "    if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, LEGACY_QWEN3_SCHEMA, QWEN3_SCHEMA)"
+        },
+        {
+          "line": 365,
+          "text": "    qwen = value['schema'] in (QWEN_SCHEMA, LEGACY_QWEN3_SCHEMA, QWEN3_SCHEMA)"
+        },
+        {
+          "line": 375,
+          "text": "    expected_provider = (QWEN3_TRANSLATION_PROVIDER if value['schema'] in (LEGACY_QWEN3_SCHEMA, QWEN3_SCHEMA) else"
+        },
+        {
+          "line": 385,
+          "text": "        parts, mask, part_hashes = (_legacy_qwen3_plan(value, profile)"
+        },
+        {
+          "line": 386,
+          "text": "            if value['schema'] == LEGACY_QWEN3_SCHEMA else _qwen_plan(value, profile, glossary))"
+        },
+        {
+          "line": 465,
+          "text": "            or value['schema'] not in (CACHE_SCHEMA, ADVANCED_CACHE_SCHEMA, LOCAL_CACHE_SCHEMA, QWEN_CACHE_SCHEMA, LEGACY_QWEN3_CACHE_SCHEMA, QWEN3_CACHE_SCHEMA)"
+        },
+        {
+          "line": 473,
+          "text": "    local = value['schema'] in (LOCAL_CACHE_SCHEMA, QWEN_CACHE_SCHEMA, LEGACY_QWEN3_CACHE_SCHEMA, QWEN3_CACHE_SCHEMA)"
+        },
+        {
+          "line": 479,
+          "text": "    if value['schema'] in (LEGACY_QWEN3_CACHE_SCHEMA, QWEN3_CACHE_SCHEMA):"
+        },
+        {
+          "line": 480,
+          "text": "        from .translation_qwen3 import languages"
+        },
+        {
+          "line": 482,
+          "text": "            QWEN3_TRANSLATION_PROVIDER, value['endpoint'], value['model'], ('translation',), local=True)"
+        },
+        {
+          "line": 624,
+          "text": "        if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, LEGACY_QWEN3_SCHEMA, QWEN3_SCHEMA):"
+        },
+        {
+          "line": 655,
+          "text": "        if value.get('schema') == LEGACY_QWEN3_SCHEMA:"
+        },
+        {
+          "line": 664,
+          "text": "        schema = (QWEN3_CACHE_SCHEMA if profile.provider == QWEN3_TRANSLATION_PROVIDER else"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_structure.py",
+      "sha": "14180814455addc6e47f9dbb0bf74fa62a291078",
+      "characters": 24240,
+      "hits": []
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_worker.py",
+      "sha": "87e354e48cddb4175afdcbabc270a6852160ff6a",
+      "characters": 11618,
+      "hits": []
+    },
+    {
+      "path": "carr-library/src/carr_library/translation_cli.py",
+      "sha": "8389dcd78aab5d918606f6b2b74b402835521a55",
+      "characters": 12654,
+      "hits": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+      "sha": "1d99a67e5f4bc9a2a8aca389ef4c3aa89afc3ed9",
+      "characters": 31857,
+      "hits": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_labels.py",
+      "sha": "b81f1a49cfc4993b604a6debb031ad4a469b28d3",
+      "characters": 12261,
+      "hits": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_setup.py",
+      "sha": "145b1165b7d061b064eb381da06e3b17b9b70732",
+      "characters": 15194,
+      "hits": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_sources.py",
+      "sha": "4a35be99e6fa69153ed077a5ced74dd177382d38",
+      "characters": 12106,
+      "hits": []
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res12_translation_preflight.py",
+      "sha": "6f0f83cc9ffeebc9ce449b18ff8e8c7cd6a867d2",
+      "characters": 5399,
+      "hits": []
+    },
+    {
+      "path": "carr-library/tests/assistant/test_translation.py",
+      "sha": "fc702cc97b487f0c3a6b176e780f27a7f0fc2917",
+      "characters": 20672,
+      "hits": []
+    },
+    {
+      "path": "carr-library/tests/assistant/test_translation_advanced.py",
+      "sha": "721cfd55dfd08561f1f94efe8724a4fbdd36ff81",
+      "characters": 14561,
+      "hits": []
+    },
+    {
+      "path": "carr-library/tests/assistant/test_translation_local_wire.py",
+      "sha": "32ce732bcbd79bce26bb4b1870ef3557be5cf74c",
+      "characters": 3513,
+      "hits": []
+    },
+    {
+      "path": "carr-library/tests/assistant/test_translation_markdown_boundaries.py",
+      "sha": "9ae363d688d0eb02b8761cc7c71aaa1ced9793c4",
+      "characters": 4058,
+      "hits": []
+    },
+    {
+      "path": "carr-library/tests/assistant/test_translation_plan_cache.py",
+      "sha": "069bdd4e88fb103194251d3ab4e48f8aac3a9e70",
+      "characters": 14536,
+      "hits": [
+        {
+          "line": 10,
+          "text": "from carr_library.assistant import translation_qwen, translation_qwen3"
+        },
+        {
+          "line": 17,
+          "text": "@pytest.fixture(params=[translation_qwen, translation_qwen3], ids=['qwen', 'qwen3'])"
+        },
+        {
+          "line": 43,
+          "text": "        schema=state.QWEN3_SCHEMA if adapter is translation_qwen3 else state.QWEN_SCHEMA,"
+        },
+        {
+          "line": 173,
+          "text": "    request_type = (providers.Qwen3TranslationRequest if adapter is translation_qwen3"
+        },
+        {
+          "line": 315,
+          "text": "    values = [make_job(tmp_path, adapter) for adapter in (translation_qwen, translation_qwen3)]"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_translation_retained_page_fences.py",
+      "sha": "7392a76a91fa86ebe8c02885e9f41e9dce39a530",
+      "characters": 4769,
+      "hits": []
+    },
+    {
+      "path": "carr-library/tests/assistant/test_translation_structure.py",
+      "sha": "f04d575656d57b45dbcbe51bb3317c9704ef7124",
+      "characters": 14021,
+      "hits": []
+    },
+    {
+      "path": "carr-library/tests/loopback/test_managed_translation.py",
+      "sha": "a4cafda3c5a759078597f880ba290ec4e0e53096",
+      "characters": 21342,
+      "hits": []
+    },
+    {
+      "path": "carr-library/tests/loopback/test_translation_local_adapter.py",
+      "sha": "78e15b3231544f41ba3e8866af0b678eb74ccca1",
+      "characters": 19963,
+      "hits": []
+    },
+    {
+      "path": "carr-library/tests/loopback/test_translation_qwen3_adapter.py",
+      "sha": "a77998a007ca03799f40d4d5e7fafda77f8a5c33",
+      "characters": 35630,
+      "hits": [
+        {
+          "line": 14,
+          "text": "from carr_library.assistant import translation_qwen3 as qwen"
+        },
+        {
+          "line": 23,
+          "text": "    return ProviderProfile(**(dict(id='qwen3-translator', name='Synthetic Qwen3 protocol',"
+        },
+        {
+          "line": 51,
+          "text": "            'temperature': struct.unpack('!f', struct.pack('!f', body['temperature']))[0],"
+        },
+        {
+          "line": 52,
+          "text": "            'top_k': body['top_k'],"
+        },
+        {
+          "line": 53,
+          "text": "            'top_p': struct.unpack('!f', struct.pack('!f', body['top_p']))[0],"
+        },
+        {
+          "line": 118,
+          "text": "    assert initial['schema'] == 'carr-translation-job/7'"
+        },
+        {
+          "line": 152,
+          "text": "        assert body['temperature'] == 0.7 and body['seed'] == 42 and not body['stream']"
+        },
+        {
+          "line": 153,
+          "text": "        assert body['top_p'] == 0.8 and body['top_k'] == 20 and body['min_p'] == 0"
+        },
+        {
+          "line": 334,
+          "text": "def test_qwen3_profile_cannot_claim_the_original_model_alias(local):"
+        },
+        {
+          "line": 344,
+          "text": "def test_qwen3_cache_and_job_cannot_be_relabelled_as_original_qwen(local):"
+        },
+        {
+          "line": 349,
+          "text": "    assert cache['schema'] == 'carr-translation-languages/6'"
+        },
+        {
+          "line": 355,
+          "text": "    assert job['schema'] == 'carr-translation-job/7'"
+        },
+        {
+          "line": 384,
+          "text": "def test_an_original_model_reply_is_not_accepted_for_qwen3(local):"
+        },
+        {
+          "line": 398,
+          "text": "def test_qwen3_protocol_changes_cannot_mutate_the_original_adapter(monkeypatch):"
+        },
+        {
+          "line": 403,
+          "text": "    assert (new['temperature'], new['top_p'], new['top_k'], new['min_p'], new['seed']) == (0.7, 0.8, 20, 0, 42)"
+        },
+        {
+          "line": 404,
+          "text": "    assert dict(new, model=old['model'], temperature=old['temperature'],"
+        },
+        {
+          "line": 405,
+          "text": "                top_p=old['top_p'], top_k=old['top_k']) == old"
+        },
+        {
+          "line": 414,
+          "text": "LEGACY_QWEN3_VECTORS = ("
+        },
+        {
+          "line": 425,
+          "text": "    return {'model': 'qwen3-4b-instruct-2507-q8_0', 'prompt': prompt, 'stream': False,"
+        },
+        {
+          "line": 426,
+          "text": "        'temperature': 0, 'seed': 42, 'top_k': 1, 'top_p': 1, 'min_p': 0,"
+        },
+        {
+          "line": 441,
+          "text": "        'protocol': 'qwen3-2507-translation-native-chatml/1',"
+        },
+        {
+          "line": 457,
+          "text": "    value['schema'] = 'carr-translation-job/6'"
+        },
+        {
+          "line": 481,
+          "text": "@pytest.mark.parametrize('text,source,target,expected', LEGACY_QWEN3_VECTORS)"
+        },
+        {
+          "line": 490,
+          "text": "    assert state._legacy_qwen3_plan(value, selected)[2] == (expected,)"
+        },
+        {
+          "line": 494,
+          "text": "        return dict(original(*args), temperature=0.9, top_p=0.6, top_k=7,"
+        },
+        {
+          "line": 498,
+          "text": "    assert state._legacy_qwen3_plan(value, selected)[2] == (expected,)"
+        },
+        {
+          "line": 507,
+          "text": "    assert qwen.PROTOCOL == 'qwen3-2507-translation-native-chatml/2'"
+        },
+        {
+          "line": 508,
+          "text": "    assert body['temperature'] == 0.7 and type(body['temperature']) is float"
+        },
+        {
+          "line": 509,
+          "text": "    assert body['top_p'] == 0.8 and type(body['top_p']) is float"
+        },
+        {
+          "line": 510,
+          "text": "    assert body['top_k'] == 20 and type(body['top_k']) is int"
+        },
+        {
+          "line": 513,
+          "text": "    assert value['generation_settings']['temperature'] == 0.699999988079071"
+        },
+        {
+          "line": 514,
+          "text": "    assert value['generation_settings']['top_p'] == 0.800000011920929"
+        },
+        {
+          "line": 519,
+          "text": "@pytest.mark.parametrize('field', ['temperature', 'top_p'])"
+        },
+        {
+          "line": 538,
+          "text": "        wrong = 0 if field == 'temperature' else 1"
+        },
+        {
+          "line": 584,
+          "text": "        return dict(original(*args), temperature=0.9, top_p=0.6, top_k=7, future_field=True)"
+        },
+        {
+          "line": 650,
+          "text": "        value['schema'] = 'carr-translation-job/7'"
+        },
+        {
+          "line": 654,
+          "text": "        value['schema'] = 'carr-translation-job/6'"
+        },
+        {
+          "line": 666,
+          "text": "    value['schema'] = 'carr-translation-languages/5'"
+        },
+        {
+          "line": 683,
+          "text": "    assert json.loads(path.read_text(encoding='utf-8'))['schema'] == 'carr-translation-languages/6'"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/loopback/test_translation_qwen_adapter.py",
+      "sha": "5b8d886bdfb298638faaba949d56e9fb2e4b153e",
+      "characters": 15963,
+      "hits": [
+        {
+          "line": 49,
+          "text": "            'temperature': body['temperature'], 'top_k': body['top_k'], 'top_p': body['top_p'],"
+        },
+        {
+          "line": 148,
+          "text": "        assert body['temperature'] == 0 and body['seed'] == 42 and not body['stream']"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_translation_structure_backup.py",
+      "sha": "ee122f3ca2d2c27e494dc7f77a698948f1cbbaed",
+      "characters": 4767,
+      "hits": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_res15_translation_lifecycle.py",
+      "sha": "5530166bd2048feb1644a3abd3a915109dbcd024",
+      "characters": 6503,
+      "hits": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_advanced.py",
+      "sha": "f45d9fe081a4d0851667d5995ab406a2b3c4da9a",
+      "characters": 8915,
+      "hits": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_dialog.py",
+      "sha": "4a32b02d4234b2959c19013770f5b37e8f3b50a8",
+      "characters": 9402,
+      "hits": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_locale.py",
+      "sha": "7095e9161e5d2075dbf0baec2e83d6ea25a03016",
+      "characters": 12922,
+      "hits": [
+        {
+          "line": 238,
+          "text": "    ('translation_qwen3', 'http://127.0.0.1:18090'),"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_setup.py",
+      "sha": "fbf2897181822067f7a88b6ae3601776b7bb41bd",
+      "characters": 6769,
+      "hits": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_structure.py",
+      "sha": "fda75e652d975c47c56670e24ab17f48120f0453",
+      "characters": 13229,
+      "hits": []
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "sha": "ab2cc125e3d75efc2b857ae85a367c15f443d416",
+      "characters": 81565,
+      "hits": [
+        {
+          "line": 57,
+          "text": "QWEN3_TRANSLATION_PROVIDER = 'qwen3-local-translation'"
+        },
+        {
+          "line": 58,
+          "text": "QWEN_TRANSLATION_PROVIDERS = (QWEN_TRANSLATION_PROVIDER, QWEN3_TRANSLATION_PROVIDER)"
+        },
+        {
+          "line": 216,
+          "text": "        if self.provider == QWEN3_TRANSLATION_PROVIDER:"
+        },
+        {
+          "line": 217,
+          "text": "            from .assistant.translation_qwen3 import MODEL"
+        },
+        {
+          "line": 553,
+          "text": "    temperature: int = 0"
+        },
+        {
+          "line": 559,
+          "text": "        if type(self.temperature) is not int or self.temperature != 0:"
+        },
+        {
+          "line": 560,
+          "text": "            raise ProviderError('Local planning requires fixed integer-zero temperature.')"
+        },
+        {
+          "line": 667,
+          "text": "            from .assistant.translation_qwen3 import wire"
+        },
+        {
+          "line": 673,
+          "text": "        from .assistant.translation_qwen3 import PROTOCOL"
+        },
+        {
+          "line": 674,
+          "text": "        route, body = _qwen3_translation_wire(profile, self)"
+        },
+        {
+          "line": 679,
+          "text": "def _qwen3_translation_wire(profile, request):"
+        },
+        {
+          "line": 680,
+          "text": "    from .assistant.translation_qwen3 import wire"
+        },
+        {
+          "line": 681,
+          "text": "    if profile.provider != QWEN3_TRANSLATION_PROVIDER or type(request) is not Qwen3TranslationRequest:"
+        },
+        {
+          "line": 732,
+          "text": "    if profile.provider == QWEN3_TRANSLATION_PROVIDER:"
+        },
+        {
+          "line": 877,
+          "text": "        _qwen3_translation_wire(profile, request)"
+        },
+        {
+          "line": 878,
+          "text": "        from .assistant.translation_qwen3 import response as qwen3_response"
+        },
+        {
+          "line": 880,
+          "text": "            return qwen3_response(raw, operation=request.operation, text=request.text,"
+        },
+        {
+          "line": 1368,
+          "text": "                or (profile.provider == QWEN3_TRANSLATION_PROVIDER and type(request) is not Qwen3TranslationRequest)"
+        },
+        {
+          "line": 1390,
+          "text": "            route, body = _qwen3_translation_wire(profile, request)"
+        },
+        {
+          "line": 1408,
+          "text": "                body['temperature'] = request.temperature"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/api_connections.py",
+      "sha": "d9b7230e7d77c59e6e7f3a9fa6101bb0c69340ca",
+      "characters": 21676,
+      "hits": [
+        {
+          "line": 18,
+          "text": "                         LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER, QWEN3_TRANSLATION_PROVIDER,"
+        },
+        {
+          "line": 207,
+          "text": "            elif provider == QWEN3_TRANSLATION_PROVIDER:"
+        },
+        {
+          "line": 208,
+          "text": "                from ..assistant.translation_qwen3 import MODEL"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/api_connection_labels.py",
+      "sha": "7967860e9ce44ba47ff0da56763bf253c2c938f7",
+      "characters": 9006,
+      "hits": []
+    }
+  ],
+  "conclusions": [
+    {
+      "category": "Current executable Qwen3 recipe",
+      "paths": [
+        "src/carr_library/assistant/translation_qwen3.py",
+        "src/carr_library/providers.py"
+      ],
+      "finding": "Only dedicated adapter carries protocol/2 and official decimal wire values; providers imports current protocol/wire/response dynamically and remains byte-identical to APP5339. LocalPlanRequest's separate integer-zero sampler is intentional and untouched."
+    },
+    {
+      "category": "Job/cache state and history",
+      "paths": [
+        "src/carr_library/assistant/translation_state.py",
+        "src/carr_library/assistant/translation.py"
+      ],
+      "finding": "Current executable jobs/cache use /7 and /6. Remaining /1 protocol and job/6/cache/5 literals are explicit frozen historical read/export/backup validation; incomplete legacy resume/save and old language-cache live use refuse before authority or network. Export envelope remains carr-translation-export/4 with truthful old/new protocol labels."
+    },
+    {
+      "category": "Current tests",
+      "paths": [
+        "tests/loopback/test_translation_qwen3_adapter.py",
+        "tests/assistant/test_translation_plan_cache.py"
+      ],
+      "finding": "Live assertions now require /2, job/7, cache/6 and exact official decimal/binary32 settings. Old values in appended regressions are intentional immutable golden/history/refusal fixtures. Existing 89 cache tests derive schemas dynamically; actual both-OS PASS verifies unchanged cache admission."
+    },
+    {
+      "category": "Unchanged Qwen2.5 route",
+      "paths": [
+        "src/carr_library/assistant/translation_qwen.py",
+        "tests/loopback/test_translation_qwen_adapter.py",
+        "scripts/res09_qwen_runtime_probe.py"
+      ],
+      "finding": "Original greedy0/1/1 sampler and probe remain explicitly bound to original Qwen2.5 module/adapter; they do not observe the new Qwen3 owner path and must not be rewritten."
+    },
+    {
+      "category": "UI and generic helpers",
+      "paths": [
+        "src/carr_library/ui/api_connections.py",
+        "src/carr_library/ui/translation_dialog.py",
+        "src/carr_library/ui/translation_labels.py",
+        "tests/ui/test_translation_locale.py",
+        "scripts/windows_translation_smoke.py",
+        "scripts/windows_translation_v3_smoke.py"
+      ],
+      "finding": "Current keyboard-selectable Qwen3 route keeps its own model alias and port18090. No remaining literal old Qwen3 recipe/job/cache observer was found in these current callers; generic service helpers obtain runtime schemas from current modules."
+    },
+    {
+      "category": "Separate owner qualification",
+      "finding": "Dedicated installed Qwen3 probe and Setup/kit/controller protocol admission are owned by product_failures and are separately source-bound to APP140ca. The original generic probe6ca remains unchanged. The native64 comparison and quality result are not inferred from this scan."
+    }
+  ],
+  "source_gate": {
+    "run": 47247326578,
+    "windows_receipt": "ec8f0cc07ad19f063c8be4a1623105a7435eaed7",
+    "linux_receipt": "02c42e9fdb0e88042d2c39480d6be20b5b4abd3c",
+    "complete_modules_per_os": 32,
+    "passed_per_os": 883,
+    "failed": 0,
+    "skipped": 0
+  },
+  "additional_source_changes": "NONE",
+  "historical_receipt_changes": "NONE",
+  "native_model_quality": "PENDING"
+}

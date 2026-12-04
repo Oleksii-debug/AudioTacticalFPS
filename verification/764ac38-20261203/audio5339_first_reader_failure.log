@@ -1,0 +1,249 @@
+﻿2026-12-04T01:53:51.2530603Z Current runner version: '2.338.2'
+2026-12-04T01:53:51.2571249Z ##[group]Runner Image Provisioner
+2026-12-04T01:53:51.2572830Z Hosted Compute Agent
+2026-12-04T01:53:51.2573960Z Version: 20261111.635
+2026-12-04T01:53:51.2575558Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T01:53:51.2576974Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T01:53:51.2578275Z Worker ID: {f704d0c9-6c07-4334-bc14-260c0c834f30}
+2026-12-04T01:53:51.2579751Z Region: eastus
+2026-12-04T01:53:51.2580770Z Cloud: Azure
+2026-12-04T01:53:51.2581874Z ##[endgroup]
+2026-12-04T01:53:51.2584767Z ##[group]Operating System
+2026-12-04T01:53:51.2585857Z Ubuntu
+2026-12-04T01:53:51.2586871Z 24.04.5
+2026-12-04T01:53:51.2587791Z LTS
+2026-12-04T01:53:51.2589136Z ##[endgroup]
+2026-12-04T01:53:51.2590219Z ##[group]Runner Image
+2026-12-04T01:53:51.2591236Z Image: ubuntu-24.04
+2026-12-04T01:53:51.2592302Z Version: 20261129.29.1
+2026-12-04T01:53:51.2594795Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-04T01:53:51.2597657Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-04T01:53:51.2599558Z ##[endgroup]
+2026-12-04T01:53:51.2601532Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T01:53:51.2604948Z Actions: read
+2026-12-04T01:53:51.2606053Z Metadata: read
+2026-12-04T01:53:51.2607172Z ##[endgroup]
+2026-12-04T01:53:51.2610464Z Secret source: Actions
+2026-12-04T01:53:51.2612230Z Cache mode: write
+2026-12-04T01:53:51.2613436Z Prepare workflow directory
+2026-12-04T01:53:51.3111243Z Prepare all required actions
+2026-12-04T01:53:51.3289197Z Complete job name: Original audio current5339 / data only
+2026-12-04T01:53:51.4568180Z ##[group]Run python3 -I -B - <<'PY'
+2026-12-04T01:53:51.4570014Z [36;1mpython3 -I -B - <<'PY'[0m
+2026-12-04T01:53:51.4570663Z [36;1mimport hashlib[0m
+2026-12-04T01:53:51.4571355Z [36;1mimport io[0m
+2026-12-04T01:53:51.4571952Z [36;1mimport json[0m
+2026-12-04T01:53:51.4572578Z [36;1mimport os[0m
+2026-12-04T01:53:51.4573344Z [36;1mfrom pathlib import PurePosixPath, PureWindowsPath[0m
+2026-12-04T01:53:51.4574291Z [36;1mimport stat[0m
+2026-12-04T01:53:51.4575047Z [36;1mfrom urllib.error import HTTPError, URLError[0m
+2026-12-04T01:53:51.4575864Z [36;1mfrom urllib.parse import urlsplit[0m
+2026-12-04T01:53:51.4576831Z [36;1mfrom urllib.request import HTTPRedirectHandler, Request, build_opener[0m
+2026-12-04T01:53:51.4577817Z [36;1mimport xml.etree.ElementTree as ET[0m
+2026-12-04T01:53:51.4578540Z [36;1mimport zipfile[0m
+2026-12-04T01:53:51.4579183Z [36;1m[0m
+2026-12-04T01:53:51.4579801Z [36;1mREPOSITORY = "Oleksii-debug/AudioTacticalFPS"[0m
+2026-12-04T01:53:51.4580795Z [36;1mRUN = int(os.environ.pop("ORIGINAL_RUN"))[0m
+2026-12-04T01:53:51.4581579Z [36;1mJOB = int(os.environ.pop("ORIGINAL_JOB"))[0m
+2026-12-04T01:53:51.4582396Z [36;1mSOURCE = os.environ.pop("ORIGINAL_SOURCE")[0m
+2026-12-04T01:53:51.4583259Z [36;1mARTIFACT_ID = int(os.environ.pop("ORIGINAL_ARTIFACT"))[0m
+2026-12-04T01:53:51.4584394Z [36;1mEXPECTED_SIZE = int(os.environ.pop("ORIGINAL_BYTES"))[0m
+2026-12-04T01:53:51.4585485Z [36;1mEXPECTED_SHA = os.environ.pop("ORIGINAL_SHA256")[0m
+2026-12-04T01:53:51.4586353Z [36;1mCONCLUSION = os.environ.pop("ORIGINAL_CONCLUSION")[0m
+2026-12-04T01:53:51.4587285Z [36;1mEXPECTED_NAME = "carr-audio-" + SOURCE + "-1"[0m
+2026-12-04T01:53:51.4588226Z [36;1mUSER_AGENT = "Resonance-audio120-junit-evidence-inspection"[0m
+2026-12-04T01:53:51.4589044Z [36;1m[0m
+2026-12-04T01:53:51.4589671Z [36;1mdef require(value, message):[0m
+2026-12-04T01:53:51.4590323Z [36;1m    if not value:[0m
+2026-12-04T01:53:51.4590933Z [36;1m        raise RuntimeError(message)[0m
+2026-12-04T01:53:51.4591741Z [36;1m[0m
+2026-12-04T01:53:51.4592257Z [36;1mdef unique(pairs):[0m
+2026-12-04T01:53:51.4592973Z [36;1m    result = {}[0m
+2026-12-04T01:53:51.4593572Z [36;1m    for key, value in pairs:[0m
+2026-12-04T01:53:51.4594743Z [36;1m        require(key not in result, "Duplicate JSON field in original evidence.")[0m
+2026-12-04T01:53:51.4673831Z [36;1m        result[key] = value[0m
+2026-12-04T01:53:51.4675112Z [36;1m    return result[0m
+2026-12-04T01:53:51.4675976Z [36;1m[0m
+2026-12-04T01:53:51.4676753Z [36;1mdef bad_constant(value):[0m
+2026-12-04T01:53:51.4678072Z [36;1m    raise ValueError("Nonfinite JSON value in original evidence.")[0m
+2026-12-04T01:53:51.4679361Z [36;1m[0m
+2026-12-04T01:53:51.4679865Z [36;1mclass NoRedirect(HTTPRedirectHandler):[0m
+2026-12-04T01:53:51.4680689Z [36;1m    def redirect_request(self, req, fp, code, msg, headers, newurl):[0m
+2026-12-04T01:53:51.4681436Z [36;1m        return None[0m
+2026-12-04T01:53:51.4681915Z [36;1m[0m
+2026-12-04T01:53:51.4682393Z [36;1mopener = build_opener(NoRedirect())[0m
+2026-12-04T01:53:51.4683029Z [36;1mtoken = os.environ.pop("GH_TOKEN")[0m
+2026-12-04T01:53:51.4683934Z [36;1mheaders = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",[0m
+2026-12-04T01:53:51.4685307Z [36;1m           "X-GitHub-Api-Version": "2022-11-28", "User-Agent": USER_AGENT}[0m
+2026-12-04T01:53:51.4686172Z [36;1mbase = "https://api.github.com/repos/" + REPOSITORY[0m
+2026-12-04T01:53:51.4686805Z [36;1m[0m
+2026-12-04T01:53:51.4687226Z [36;1mdef api_json(path):[0m
+2026-12-04T01:53:51.4687707Z [36;1m    try:[0m
+2026-12-04T01:53:51.4688409Z [36;1m        with opener.open(Request(base + path, headers=headers), timeout=30) as response:[0m
+2026-12-04T01:53:51.4689493Z [36;1m            require(response.status == 200, "Original metadata status is not successful.")[0m
+2026-12-04T01:53:51.4690353Z [36;1m            data = response.read(1024**2 + 1)[0m
+2026-12-04T01:53:51.4691456Z [36;1m    except (HTTPError, URLError, TimeoutError, OSError):[0m
+2026-12-04T01:53:51.4692383Z [36;1m        raise RuntimeError("Original metadata could not be retrieved.") from None[0m
+2026-12-04T01:53:51.4693415Z [36;1m    require(len(data) <= 1024**2, "Original metadata exceeds its bounded size.")[0m
+2026-12-04T01:53:51.4694764Z [36;1m    return json.loads(data.decode("utf-8"), object_pairs_hook=unique, parse_constant=bad_constant)[0m
+2026-12-04T01:53:51.4695650Z [36;1m[0m
+2026-12-04T01:53:51.4696137Z [36;1mrun = api_json("/actions/runs/" + str(RUN))[0m
+2026-12-04T01:53:51.4696966Z [36;1mrequire(run["id"] == RUN and run["head_sha"] == SOURCE and run["run_attempt"] == 1[0m
+2026-12-04T01:53:51.4697913Z [36;1m        and run["status"] == "completed" and run["conclusion"] == CONCLUSION[0m
+2026-12-04T01:53:51.4698782Z [36;1m        and run["path"] == ".github/workflows/carr-audio.yml",[0m
+2026-12-04T01:53:51.4699621Z [36;1m        "Original run does not match the fixed complete audio gate.")[0m
+2026-12-04T01:53:51.4700400Z [36;1mjob = api_json("/actions/jobs/" + str(JOB))[0m
+2026-12-04T01:53:51.4701201Z [36;1mrequire(job["id"] == JOB and job["run_id"] == RUN and job["head_sha"] == SOURCE[0m
+2026-12-04T01:53:51.4702145Z [36;1m        and job["status"] == "completed" and job["conclusion"] == CONCLUSION[0m
+2026-12-04T01:53:51.4703032Z [36;1m        and job["name"] == "Windows / actual SAPI / FFmpeg / native Studio",[0m
+2026-12-04T01:53:51.4703877Z [36;1m        "Original job identity differs.")[0m
+2026-12-04T01:53:51.4704924Z [36;1msteps = {row["number"]: row for row in job["steps"]}[0m
+2026-12-04T01:53:51.4705827Z [36;1mrequire(all(steps[number]["conclusion"] == "success" for number in range(1, 15))[0m
+2026-12-04T01:53:51.4706988Z [36;1m        and steps[15]["name"] == "Run provider safety, source integrity and audio recovery regressions"[0m
+2026-12-04T01:53:51.4707932Z [36;1m        and steps[15]["conclusion"] == CONCLUSION,[0m
+2026-12-04T01:53:51.4708661Z [36;1m        "Original native/source step outcomes differ.")[0m
+2026-12-04T01:53:51.4709458Z [36;1martifact = api_json("/actions/artifacts/" + str(ARTIFACT_ID))[0m
+2026-12-04T01:53:51.4710401Z [36;1mrequire(artifact["id"] == ARTIFACT_ID and artifact["name"] == EXPECTED_NAME[0m
+2026-12-04T01:53:51.4711283Z [36;1m        and artifact["size_in_bytes"] == EXPECTED_SIZE[0m
+2026-12-04T01:53:51.4712232Z [36;1m        and artifact["digest"] == "sha256:" + EXPECTED_SHA[0m
+2026-12-04T01:53:51.4712928Z [36;1m        and artifact["expired"] is False[0m
+2026-12-04T01:53:51.4713583Z [36;1m        and artifact["workflow_run"]["id"] == RUN[0m
+2026-12-04T01:53:51.4714568Z [36;1m        and artifact["workflow_run"]["head_sha"] == SOURCE,[0m
+2026-12-04T01:53:51.4715286Z [36;1m        "Original artifact metadata differs.")[0m
+2026-12-04T01:53:51.4716198Z [36;1mrequest = Request(base + "/actions/artifacts/" + str(ARTIFACT_ID) + "/zip", headers=headers)[0m
+2026-12-04T01:53:51.4717059Z [36;1mresponse = None[0m
+2026-12-04T01:53:51.4717571Z [36;1mtry:[0m
+2026-12-04T01:53:51.4718079Z [36;1m    response = opener.open(request, timeout=30)[0m
+2026-12-04T01:53:51.4718716Z [36;1mexcept HTTPError as error:[0m
+2026-12-04T01:53:51.4719261Z [36;1m    if error.code != 302:[0m
+2026-12-04T01:53:51.4719791Z [36;1m        error.close()[0m
+2026-12-04T01:53:51.4720672Z [36;1m        raise RuntimeError("The GitHub artifact API did not return the expected download.") from None[0m
+2026-12-04T01:53:51.4721644Z [36;1m    location = error.headers.get("Location", "")[0m
+2026-12-04T01:53:51.4722266Z [36;1m    error.close()[0m
+2026-12-04T01:53:51.4722778Z [36;1m    parsed = urlsplit(location)[0m
+2026-12-04T01:53:51.4723571Z [36;1m    require(parsed.scheme == "https" and parsed.hostname and not parsed.username[0m
+2026-12-04T01:53:51.4724731Z [36;1m            and not parsed.password and not parsed.fragment,[0m
+2026-12-04T01:53:51.4725558Z [36;1m            "The artifact redirect is not an ordinary HTTPS download.")[0m
+2026-12-04T01:53:51.4726596Z [36;1m    request = Request(location, headers={"User-Agent": USER_AGENT})[0m
+2026-12-04T01:53:51.4727378Z [36;1m    try:[0m
+2026-12-04T01:53:51.4727923Z [36;1m        response = opener.open(request, timeout=30)[0m
+2026-12-04T01:53:51.4728615Z [36;1m    except (HTTPError, URLError, TimeoutError):[0m
+2026-12-04T01:53:51.4729528Z [36;1m        raise RuntimeError("The original artifact object could not be retrieved.") from None[0m
+2026-12-04T01:53:51.4730413Z [36;1mexcept (URLError, TimeoutError):[0m
+2026-12-04T01:53:51.4731225Z [36;1m    raise RuntimeError("The GitHub artifact API could not be reached.") from None[0m
+2026-12-04T01:53:51.4732015Z [36;1mfinally:[0m
+2026-12-04T01:53:51.4732451Z [36;1m    del token[0m
+2026-12-04T01:53:51.4732960Z [36;1m    headers.pop("Authorization", None)[0m
+2026-12-04T01:53:51.4733532Z [36;1mtry:[0m
+2026-12-04T01:53:51.4733964Z [36;1m    with response:[0m
+2026-12-04T01:53:51.4734870Z [36;1m        require(response.status == 200, "The original artifact status is not successful.")[0m
+2026-12-04T01:53:51.4735859Z [36;1m        raw = response.read(EXPECTED_SIZE + 1)[0m
+2026-12-04T01:53:51.4736602Z [36;1mexcept (OSError, TimeoutError):[0m
+2026-12-04T01:53:51.4737430Z [36;1m    raise RuntimeError("The original artifact download did not complete.") from None[0m
+2026-12-04T01:53:51.4738534Z [36;1mrequire(len(raw) == EXPECTED_SIZE and hashlib.sha256(raw).hexdigest() == EXPECTED_SHA,[0m
+2026-12-04T01:53:51.4739560Z [36;1m        "Original artifact bytes differ from the fixed audio run.")[0m
+2026-12-04T01:53:51.4740256Z [36;1m[0m
+2026-12-04T01:53:51.4740678Z [36;1mfiles, selected = {}, {}[0m
+2026-12-04T01:53:51.4741307Z [36;1mwith zipfile.ZipFile(io.BytesIO(raw)) as archive:[0m
+2026-12-04T01:53:51.4741972Z [36;1m    entries = archive.infolist()[0m
+2026-12-04T01:53:51.4742600Z [36;1m    names = [row.filename for row in entries][0m
+2026-12-04T01:53:51.4743356Z [36;1m    require(0 < len(entries) <= 2000 and len(set(names)) == len(names)[0m
+2026-12-04T01:53:51.4744439Z [36;1m            and len({name.casefold() for name in names}) == len(names),[0m
+2026-12-04T01:53:51.4745233Z [36;1m            "Unexpected original evidence inventory.")[0m
+2026-12-04T01:53:51.4746016Z [36;1m    require(sum(row.file_size for row in entries) <= 64 * 1024**2,[0m
+2026-12-04T01:53:51.4746832Z [36;1m            "Original evidence exceeds the read-only bound.")[0m
+2026-12-04T01:53:51.4747681Z [36;1m    for entry in entries:[0m
+2026-12-04T01:53:51.4748270Z [36;1m        name = PurePosixPath(entry.filename)[0m
+2026-12-04T01:53:51.4748979Z [36;1m        require(entry.filename and not name.is_absolute()[0m
+2026-12-04T01:53:51.4749730Z [36;1m                and not PureWindowsPath(entry.filename).drive[0m
+2026-12-04T01:53:51.4750509Z [36;1m                and ".." not in name.parts and "\\" not in entry.filename[0m
+2026-12-04T01:53:51.4751342Z [36;1m                and "\x00" not in entry.filename and not entry.flag_bits & 1[0m
+2026-12-04T01:53:51.4752287Z [36;1m                and stat.S_IFMT(entry.external_attr >> 16) in (0, stat.S_IFREG, stat.S_IFDIR)[0m
+2026-12-04T01:53:51.4753305Z [36;1m                and entry.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)[0m
+2026-12-04T01:53:51.4754274Z [36;1m                and 0 <= entry.file_size <= 32 * 1024**2,[0m
+2026-12-04T01:53:51.4754969Z [36;1m                "Unexpected original archive member.")[0m
+2026-12-04T01:53:51.4755602Z [36;1m        if entry.is_dir():[0m
+2026-12-04T01:53:51.4756125Z [36;1m            continue[0m
+2026-12-04T01:53:51.4756650Z [36;1m        data = archive.read(entry)[0m
+2026-12-04T01:53:51.4757407Z [36;1m        require(len(data) == entry.file_size, "Truncated evidence member.")[0m
+2026-12-04T01:53:51.4758439Z [36;1m        files[entry.filename] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}[0m
+2026-12-04T01:53:51.4759428Z [36;1m        if name.name in ("audio-source.xml", "audio-collection.json"):[0m
+2026-12-04T01:53:51.4760471Z [36;1m            require(name.name not in selected, "Ambiguous original report path.")[0m
+2026-12-04T01:53:51.4761324Z [36;1m            selected[name.name] = (entry.filename, data)[0m
+2026-12-04T01:53:51.4761960Z [36;1m[0m
+2026-12-04T01:53:51.4762575Z [36;1mrequire(set(selected) == {"audio-source.xml", "audio-collection.json"},[0m
+2026-12-04T01:53:51.4763442Z [36;1m        "The original complete audio reports are missing.")[0m
+2026-12-04T01:53:51.4764463Z [36;1mxml_path, xml_bytes = selected["audio-source.xml"][0m
+2026-12-04T01:53:51.4765392Z [36;1mrequire(b"<!DOCTYPE" not in xml_bytes.upper() and b"<!ENTITY" not in xml_bytes.upper(),[0m
+2026-12-04T01:53:51.4766351Z [36;1m        "Original JUnit contains an unsupported declaration.")[0m
+2026-12-04T01:53:51.4767078Z [36;1mroot = ET.fromstring(xml_bytes)[0m
+2026-12-04T01:53:51.4767873Z [36;1mrequire(root.tag in ("testsuites", "testsuite"), "Original JUnit root differs.")[0m
+2026-12-04T01:53:51.4768890Z [36;1msuites = [root] if root.tag == "testsuite" else list(root.findall("testsuite"))[0m
+2026-12-04T01:53:51.4769849Z [36;1mrequire(suites and len(suites) <= 100, "Original JUnit suites differ.")[0m
+2026-12-04T01:53:51.4770628Z [36;1mcases = list(root.iter("testcase"))[0m
+2026-12-04T01:53:51.4771428Z [36;1mrequire(0 < len(cases) <= 100000, "Original JUnit case count exceeds its bound.")[0m
+2026-12-04T01:53:51.4772258Z [36;1mfailures, errors, skipped = [], [], [][0m
+2026-12-04T01:53:51.4772855Z [36;1mpassed = 0[0m
+2026-12-04T01:53:51.4773312Z [36;1mfor case in cases:[0m
+2026-12-04T01:53:51.4774265Z [36;1m    outcomes = [element for element in case if element.tag in ("failure", "error", "skipped")][0m
+2026-12-04T01:53:51.4775285Z [36;1m    if not outcomes:[0m
+2026-12-04T01:53:51.4775788Z [36;1m        passed += 1[0m
+2026-12-04T01:53:51.4776293Z [36;1m    for element in outcomes:[0m
+2026-12-04T01:53:51.4776961Z [36;1m        record = {"case": dict(case.attrib), "kind": element.tag,[0m
+2026-12-04T01:53:51.4777879Z [36;1m                  "attributes": dict(element.attrib), "text": "".join(element.itertext())}[0m
+2026-12-04T01:53:51.4779073Z [36;1m        (failures if element.tag == "failure" else errors if element.tag == "error" else skipped).append(record)[0m
+2026-12-04T01:53:51.4780211Z [36;1mcollection_path, collection_bytes = selected["audio-collection.json"][0m
+2026-12-04T01:53:51.4781426Z [36;1mrequire(len(collection_bytes) <= 64 * 1024, "Original collection report exceeds its bound.")[0m
+2026-12-04T01:53:51.4782450Z [36;1mcollection = json.loads(collection_bytes.decode("utf-8-sig"),[0m
+2026-12-04T01:53:51.4783319Z [36;1m                        object_pairs_hook=unique, parse_constant=bad_constant)[0m
+2026-12-04T01:53:51.4784495Z [36;1mdeclared = {key: sum(int(suite.attrib.get(key, "0")) for suite in suites)[0m
+2026-12-04T01:53:51.4785390Z [36;1m            for key in ("tests", "failures", "errors", "skipped")}[0m
+2026-12-04T01:53:51.4786264Z [36;1mactual = {"tests": len(cases), "passed": passed, "failures": len(failures),[0m
+2026-12-04T01:53:51.4787115Z [36;1m          "errors": len(errors), "skipped": len(skipped)}[0m
+2026-12-04T01:53:51.4787747Z [36;1mreport = {[0m
+2026-12-04T01:53:51.4788291Z [36;1m    "inspection": "COMPLETE_ORIGINAL_ARTIFACT_READ",[0m
+2026-12-04T01:53:51.4789109Z [36;1m    "repository": REPOSITORY, "source_commit": SOURCE, "run_id": RUN,[0m
+2026-12-04T01:53:51.4790044Z [36;1m    "run_attempt": 1, "job_id": JOB, "original_run_conclusion": run["conclusion"],[0m
+2026-12-04T01:53:51.4790891Z [36;1m    "original_job_conclusion": job["conclusion"],[0m
+2026-12-04T01:53:51.4791831Z [36;1m    "original_job_started_at": job["started_at"], "original_job_completed_at": job["completed_at"],[0m
+2026-12-04T01:53:51.4792888Z [36;1m    "original_regression_step": {key: steps[15].get(key) for key in[0m
+2026-12-04T01:53:51.4793761Z [36;1m        ("number", "name", "conclusion", "started_at", "completed_at")},[0m
+2026-12-04T01:53:51.4795073Z [36;1m    "first_fourteen_steps": [{key: steps[number].get(key) for key in[0m
+2026-12-04T01:53:51.4795949Z [36;1m        ("number", "name", "conclusion")} for number in range(1, 15)],[0m
+2026-12-04T01:53:51.4796787Z [36;1m    "artifact_id": ARTIFACT_ID, "artifact_name": EXPECTED_NAME,[0m
+2026-12-04T01:53:51.4797629Z [36;1m    "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,[0m
+2026-12-04T01:53:51.4798488Z [36;1m    "archive_members": len(entries), "ordinary_files": len(files),[0m
+2026-12-04T01:53:51.4799403Z [36;1m    "files": files, "junit_path": xml_path, "collection_path": collection_path,[0m
+2026-12-04T01:53:51.4800437Z [36;1m    "collection": collection, "junit_suites": [dict(suite.attrib) for suite in suites],[0m
+2026-12-04T01:53:51.4801387Z [36;1m    "declared_counts": declared, "observed_counts": actual,[0m
+2026-12-04T01:53:51.4802334Z [36;1m    "declared_counts_match_cases": all(declared[key] == actual[key] for key in declared),[0m
+2026-12-04T01:53:51.4803379Z [36;1m    "collection_matches_junit": collection.get("collected") == len(cases),[0m
+2026-12-04T01:53:51.4804703Z [36;1m    "complete_failures": failures, "complete_errors": errors, "complete_skips": skipped,[0m
+2026-12-04T01:53:51.4805812Z [36;1m    "new_tests_or_native_execution": "NOT_RUN", "artifact_payload_execution": "NOT_RUN",[0m
+2026-12-04T01:53:51.4806606Z [36;1m}[0m
+2026-12-04T01:53:51.4807242Z [36;1mencoded = json.dumps(report, ensure_ascii=True, sort_keys=True, indent=2)[0m
+2026-12-04T01:53:51.4808121Z [36;1mrequire(len(encoded.encode("utf-8")) <= 8 * 1024**2,[0m
+2026-12-04T01:53:51.4808932Z [36;1m        "Original evidence projection exceeds the output bound.")[0m
+2026-12-04T01:53:51.4809817Z [36;1msafe = encoded.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")[0m
+2026-12-04T01:53:51.4810838Z [36;1mrequire(json.loads(safe) == report, "Safe original evidence serialization changed values.")[0m
+2026-12-04T01:53:51.4811833Z [36;1mprint("AUDIO120_ORIGINAL_EVIDENCE_JSON_BEGIN", flush=True)[0m
+2026-12-04T01:53:51.4812536Z [36;1mprint(safe, flush=True)[0m
+2026-12-04T01:53:51.4813187Z [36;1mprint("AUDIO120_ORIGINAL_EVIDENCE_JSON_END", flush=True)[0m
+2026-12-04T01:53:51.4813856Z [36;1mPY[0m
+2026-12-04T01:53:51.5647106Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T01:53:51.5648152Z env:
+2026-12-04T01:53:51.5652605Z   GH_TOKEN: ***
+2026-12-04T01:53:51.5653059Z   ORIGINAL_RUN: 47235162900
+2026-12-04T01:53:51.5653810Z   ORIGINAL_JOB: 144712221127
+2026-12-04T01:53:51.5654571Z   ORIGINAL_SOURCE: 5339dd90f0600028c3a8adfe97d7d161b6a2ad47
+2026-12-04T01:53:51.5655216Z   ORIGINAL_ARTIFACT: 15792467748
+2026-12-04T01:53:51.5655713Z   ORIGINAL_BYTES: 315570
+2026-12-04T01:53:51.5656423Z   ORIGINAL_SHA256: 447dc0168df8b26525c0f3d9179b2eae116340027c49f5c8c3f3bce7c159c0ba
+2026-12-04T01:53:51.5657231Z   ORIGINAL_CONCLUSION: success
+2026-12-04T01:53:51.5657720Z ##[endgroup]
+2026-12-04T01:53:52.2569856Z Traceback (most recent call last):
+2026-12-04T01:53:52.2570677Z   File "<stdin>", line 69, in <module>
+2026-12-04T01:53:52.2571349Z   File "<stdin>", line 26, in require
+2026-12-04T01:53:52.2572084Z RuntimeError: Original native/source step outcomes differ.
+2026-12-04T01:53:52.2729774Z ##[error]Process completed with exit code 1.
+2026-12-04T01:53:52.2901150Z Cleaning up orphan processes

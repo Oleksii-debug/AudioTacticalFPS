@@ -1,0 +1,106 @@
+{
+  "schema": "resonance-delivery-candidate-composition/1",
+  "base_commit": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+  "base_tree": "1d8174ddc6fbec7f67500a9a914c0368906c709b",
+  "candidate_tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa",
+  "branch": "carr/v3-acceptance-delivery-764ac38-20261204",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_qwen3.py",
+      "before": "d8d6ae195d47445b8fa03823c036d9d475e7a06e",
+      "sha": "892dbbb514aa7439767daad1cd012d99e888c5ea"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "before": "2a99052305002e91bb831bc14b3eb39bb32f9395",
+      "sha": "140f2d78305add67cf2c1d3efbbad012766c2bf3"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation.py",
+      "before": "9b422bb28e2ebece69ba916fba2727f3897f2353",
+      "sha": "b407ae875ff13d06614941a49a0126aa1572c316"
+    },
+    {
+      "path": "carr-library/tests/loopback/test_translation_qwen3_adapter.py",
+      "before": "2e0690db32491274b269568db541aa9e4e9df528",
+      "sha": "a77998a007ca03799f40d4d5e7fafda77f8a5c33"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res12_translation_preflight.py",
+      "before": "41a645a0d36101a784e57d835939a84c936114a1",
+      "sha": "6f0f83cc9ffeebc9ce449b18ff8e8c7cd6a867d2"
+    },
+    {
+      "path": "carr-library/scripts/windows_incremental_backup_smoke.py",
+      "before": "e78256bd238edc9ccb65174116a723b97ab3ab0a",
+      "sha": "67f5a0d619985893bcdc64c621d4ba5f8455e2b9"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_incremental_backup_native_probe.py",
+      "before": "6c76208d0e7f3fd8fe4717f6d60c03b994675e69",
+      "sha": "3ab576fee10994cf300591bf1835e31709403012"
+    }
+  ],
+  "full_union": {
+    "base_leaves": 3258,
+    "candidate_leaves": 3258,
+    "exact_replacements": 7,
+    "unchanged_leaves": 3251,
+    "all_modes_types_shas": true
+  },
+  "qualified_qwen_app": {
+    "commit": "140ca1836b71e6e8aafaca425020b739e4d47c97",
+    "tree": "a9c19eea819ef70806061606eacd1e5c55d3687b",
+    "complete_tree_difference": [
+      {
+        "path": ".github/workflows/resonance-qwen3-translation-source.yml",
+        "before": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "432e57db4a51d3749c53652eb666b1c48423afc2"
+        },
+        "after": null
+      },
+      {
+        "path": "carr-library/scripts/windows_incremental_backup_smoke.py",
+        "before": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e78256bd238edc9ccb65174116a723b97ab3ab0a"
+        },
+        "after": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "67f5a0d619985893bcdc64c621d4ba5f8455e2b9"
+        }
+      },
+      {
+        "path": "carr-library/tests/packaging/test_incremental_backup_native_probe.py",
+        "before": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "6c76208d0e7f3fd8fe4717f6d60c03b994675e69"
+        },
+        "after": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "3ab576fee10994cf300591bf1835e31709403012"
+        }
+      }
+    ],
+    "all_production_source_leaves_identical": 530,
+    "all_packaging_leaves_identical": 121,
+    "original_native_identity_preserved": true
+  },
+  "source_proofs": {
+    "qwen_source_packet": "17bcab9b5a3531a08a64d350f89b3abba126e03e",
+    "qwen_source_peer": "e842be70eea247abb4eef3172501099b8df532ef",
+    "qwen_fixture_packet": "028fb8a5fa82ad62ace5c9a21e8c799af196edce",
+    "qwen_fixture_peer": "cce482a76172fa46cad1ac8e5480ae77a75c4e52",
+    "qwen_source_publication": "355b547fde9287a81820153fa989b53e8ef91a82",
+    "wx_actual": "16f4a3b06392c1d3f42decfcd653f859a2a655b0",
+    "wx_native_raw": "9d56715d13ab6e91bb0a2249882ad0d3e5ed977f"
+  },
+  "scope": "Isolated full delivery build in parallel with exact140ca Qwen3 semantic comparison. Existing original CI and private standardSetup retention unchanged. No main/default promotion until quality review; no new native model execution asserted.",
+  "main_ref_mutated": false
+}

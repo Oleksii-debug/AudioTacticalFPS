@@ -1,0 +1,27 @@
+{
+  "schema": "resonance-qwen3-recipe2-owner-independent-peer/1",
+  "reviewer": "runtime_completion",
+  "status": "CLEAR_SOURCE_SCOPE",
+  "packet": "43387f8429fc0f53a632d69c766576042741b11a",
+  "source": {
+    "template": "1def596e8680f1035326b6d43361149dbcfebd2b",
+    "builder": "72402876b47ea470c4c2c93cb61259606371fd12",
+    "guide": "7c36d13e694eec456b108c2660c100dfd40deb59",
+    "tests": "838b612f48dc678f43629a5bd1e74b254298bd7b"
+  },
+  "independent_checks": [
+    "Fetched every complete before/after blob and independently applied and reversed all 1+2+2+3 unique transforms.",
+    "The template only changes its installed adapter protocol equality from /1 to /2; exact lock, model/adapter identity, licenses, manifest full equality, runtime ownership and network behavior stay unchanged.",
+    "The generated manifest already records the active adapter protocol; verified_runtime compares the complete manifest before inventory or payload holds, so an old /1 manifest cannot be relabeled or admitted.",
+    "Read all 18 contract methods. The original 15 method bodies are unchanged; three added methods use AST-selected actual generated inputs/_files/_manifest/verified_runtime functions and six actual constants, whose dependencies are all supplied.",
+    "The real-file fixtures have valid lock/hash/license/model identifiers, assert ten selected AST definitions, and exercise admission, unknown/untyped/old protocol refusal, unchanged input bytes, and old runtime refusal before payload inventory/hold.",
+    "Builder render_setup accepts text and emits compiled UTF-8 bytes; ast.parse(bytes) is supported and the selected functions have no unresolved annotations. The supplied read/decode/plain/inventory APIs match actual call sites.",
+    "Read complete bilingual guide: new compatibility, fresh Setup/Preview and historical read/export instructions are explicit; no quality promotion or replacement of Qwen2.5 is introduced."
+  ],
+  "scope_limits": [
+    "This is a source/API peer, not execution or native model evidence.",
+    "The guide's historical read/export behavior remains dependent on the separately reviewed protocol/2 application compatibility implementation.",
+    "The final consuming app binding, actual 68 source cases, original64 native cases and independent translation quality review remain pending."
+  ],
+  "concrete_blockers": []
+}

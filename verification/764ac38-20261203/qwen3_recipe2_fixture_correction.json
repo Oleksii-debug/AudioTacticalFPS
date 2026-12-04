@@ -1,0 +1,45 @@
+{
+  "schema": "resonance-qwen3-source-fixture-schema-correction/1",
+  "parent": "bdb09cb875a738431769edcbc9fe7d6e47f466a2",
+  "parent_tree": "e73dbc6b02a8ae83d4372f93f3357d50db9e05e0",
+  "original_run": 47246842819,
+  "original_linux_job": 144752162096,
+  "original_full_raw": "c1fe6507fb5234f5feb7a0df31cbb03320492ab3",
+  "cause": "All28 existing local preflight tests use a fake Store whose loaded job lacks schema. Real TranslationStore.load validates schema before return. The new historical admission guard reads that existing required field; no production fallback is introduced.",
+  "files": [
+    {
+      "path": "carr-library/tests/assistant/test_res12_translation_preflight.py",
+      "before": "41a645a0d36101a784e57d835939a84c936114a1",
+      "after": "6f0f83cc9ffeebc9ce449b18ff8e8c7cd6a867d2",
+      "transforms": [
+        {
+          "before": "job = dict(status=",
+          "after": "job = dict(schema=mod.LOCAL_SCHEMA, status=",
+          "count": 3
+        }
+      ],
+      "tests": 28,
+      "all_assertions_unchanged": true
+    },
+    {
+      "path": ".github/workflows/resonance-qwen3-translation-source.yml",
+      "before": "e0206414883abf4313e7abef0cd0e4614ea19e19",
+      "after": "432e57db4a51d3749c53652eb666b1c48423afc2",
+      "transforms": [
+        {
+          "before": "              \"carr-library/tests/loopback/test_translation_qwen3_adapter.py\": \"a77998a007ca03799f40d4d5e7fafda77f8a5c33\"\n",
+          "after": "              \"carr-library/tests/loopback/test_translation_qwen3_adapter.py\": \"a77998a007ca03799f40d4d5e7fafda77f8a5c33\",\n              \"carr-library/tests/assistant/test_res12_translation_preflight.py\": \"6f0f83cc9ffeebc9ce449b18ff8e8c7cd6a867d2\"\n",
+          "count": 1
+        },
+        {
+          "before": "\"tests/assistant/test_translation_plan_cache.py\": 89,",
+          "after": "\"tests/assistant/test_translation_plan_cache.py\": 89,\n              \"tests/assistant/test_res12_translation_preflight.py\": 28,",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "production_and_new77_tests_unchanged": true,
+  "original_windows": "IN_PROGRESS_NOT_CANCELLED",
+  "rerun": "Pending exact corrected source; no model/native/default claim"
+}

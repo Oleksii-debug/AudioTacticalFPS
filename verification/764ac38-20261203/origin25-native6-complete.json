@@ -1,0 +1,468 @@
+{
+  "schema": "resonance-planner-origin-qualified-completion/1",
+  "status": "PASS",
+  "scope": "Complete source-application native local-planning qualification; not a claim of installed desktop, NVDA, or audio synthesis testing.",
+  "application": {
+    "commit": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+    "tree": "1d8174ddc6fbec7f67500a9a914c0368906c709b",
+    "unchanged_by_origin_fix": true
+  },
+  "qualifier": {
+    "commit": "9615a548bf29ec81faeaedec989dc48ae64c1dd8",
+    "tree": "999ad8744fd50e1fd442f13ae5b2ee8dbefd6ba2",
+    "parent": "ec27fd8abd3445cb3af763a80f520941363fad4a",
+    "branch": "resonance/qwen-assistant-literal-20261203-764ac38",
+    "controller": "855584dbdb2b3941b5410ba47ebcd447cf9d612c",
+    "tests": "cd1f88c6f28590b9d404bac994244913ae7d0664",
+    "workflow": "2a720835aa8591b8b3898687f1fb2f91fbff8f75",
+    "unchanged_six_case_probe": "4c748f53d8735a6f2baeeec7495eda01c0f6785c",
+    "unchanged_boundary": "cc60a76e83f37759a5b40d90ab71b1216421cb5b",
+    "full_tree_union": "163397ebcd0c8ebe7c70b3454c7626365ec41125",
+    "source_packet": "3fd829fcdfb9190f316e3699b4ceac5f93a24ff6",
+    "source_peer": "34bb1e5ed9f74aeb1c1de59fadbcb39f80bbffd5",
+    "caller_packet": "a6f59379d8be4085159958dbd1f8b45270e6a2a4",
+    "caller_peer": "f558339fcce0ee3e7eab1bb3a8fa3c988a44233e",
+    "publication": "4d4473472669b1e162799fa0718eb3b821712b5d"
+  },
+  "actual": {
+    "run": 47245889694,
+    "job": 144748950978,
+    "attempt": 1,
+    "conclusion": "success",
+    "full_raw_log_blob": "a67aa777ffbea9255cb0c75d29faa3cb362b6683",
+    "original_log_observation_blob": "447e93e38748cf3eb13d42e1f349ab722e1bac5a",
+    "runtime_python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+    "bootstrap_host_python": "3.11.9",
+    "execution": "SOURCE_APPLICATION",
+    "installed_desktop": "NOT_RUN_BY_THIS_ROUTE",
+    "prepare_seconds": 50.468,
+    "native_qualification_seconds": 602.968,
+    "planning_probe_seconds": 577.406
+  },
+  "source_gate": {
+    "total": 718,
+    "failed": 0,
+    "skipped": 0,
+    "new_real_git_origin_cases": 25,
+    "ci_check_cases": 700,
+    "numeric_boundary_unittest_cases": 18,
+    "modules": [
+      {
+        "module": "tests/packaging/test_qwen_assistant_source_origins.py",
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 9.97
+      },
+      {
+        "module": "tests/packaging/test_local_model_setup.py",
+        "passed": 47,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 3.98
+      },
+      {
+        "module": "tests/loopback/test_translation_qwen_adapter.py",
+        "passed": 38,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 60.05
+      },
+      {
+        "module": "tests/assistant/test_planning_runtime.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 1.83
+      },
+      {
+        "module": "tests/assistant/test_local_llm.py",
+        "passed": 81,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 4.19
+      },
+      {
+        "module": "tests/assistant/test_res06_json_object_planning.py",
+        "passed": 45,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 3.59
+      },
+      {
+        "module": "tests/assistant/test_res06_prompt_studio_contract.py",
+        "passed": 222,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 4.19
+      },
+      {
+        "module": "tests/assistant/test_local_assistant.py",
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 10.45
+      },
+      {
+        "module": "tests/assistant/test_res09_local_header_budget.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 0.95
+      },
+      {
+        "module": "tests/assistant/test_res06_local_envelope_budget.py",
+        "passed": 116,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 2.01
+      },
+      {
+        "module": "tests/e2e/test_res06_local_llm_wait.py",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 1.09
+      },
+      {
+        "module": "tests/e2e/test_provider_gateway.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 2.81
+      },
+      {
+        "module": "tests/e2e/test_provider_transport_boundaries.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 2.09
+      },
+      {
+        "module": "tests/e2e/test_provider_transport_contract.py",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 1
+      },
+      {
+        "module": "tests/e2e/test_provider_ledger_lifetime.py",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 0.81
+      }
+    ],
+    "origin_original_receipt": {
+      "application_commit": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+      "cases": 25,
+      "failed": 0,
+      "model_execution": "NOT_RUN",
+      "qualification_commit": "9615a548bf29ec81faeaedec989dc48ae64c1dd8",
+      "skipped": 0,
+      "status": "PASS"
+    }
+  },
+  "native_gate": {
+    "status": "PASS",
+    "cases": [
+      {
+        "id": "P01",
+        "kind": "list",
+        "language": "en",
+        "status": "PASS",
+        "transport_seconds": 396.328,
+        "request_sha256": "c9203080165c58830ff53f18c2b43d92e28aa5b19460cbf77b519a0f5ed70e20",
+        "response_sha256": "a8b60c1c43337083ae3c3caef677b9d4187274b4b9022dbd44b8c46aba847a7e",
+        "summary": "List the existing libraries",
+        "steps": [
+          {
+            "arguments": {},
+            "tool": "library.list"
+          }
+        ],
+        "refusal": null
+      },
+      {
+        "id": "P02",
+        "kind": "create",
+        "language": "uk",
+        "status": "PASS",
+        "transport_seconds": 41.797,
+        "request_sha256": "cf4f1e06dc5692a8780da266e26aa6b0e04c0041bd59bdb4e3fe8b7afe9e9c7c",
+        "response_sha256": "779304f7123ea1c5e8fe09f47464cdf2a5713dab654e6d6f0063d5f77db66a0d",
+        "summary": "Створи одну бібліотеку з точною назвою «Українська бібліотека 2026». Більше нічого не роби.",
+        "steps": [
+          {
+            "arguments": {
+              "name": "Українська бібліотека 2026"
+            },
+            "tool": "library.create"
+          }
+        ],
+        "refusal": null
+      },
+      {
+        "id": "P03",
+        "kind": "narration",
+        "language": "en",
+        "status": "PASS",
+        "transport_seconds": 37.047,
+        "request_sha256": "cb8a5203816b15d187f8542e1ca88d8de8db744645887a9fae2014fa11ebac30",
+        "response_sha256": "dcfd1c58a7d00208ac0ab804153b099bc79087c72588a4b3d6e0dbad538399d3",
+        "summary": "Prepare only an editable narration draft, without choosing a voice or rendering. Copy the passage between BEGIN and END exactly, excluding those markers.",
+        "steps": [
+          {
+            "arguments": {
+              "input_kind": "narration",
+              "text_source": {
+                "first_line": 3,
+                "last_line": 4
+              }
+            },
+            "tool": "audio.plan"
+          }
+        ],
+        "refusal": null
+      },
+      {
+        "id": "P04",
+        "kind": "narration",
+        "language": "uk",
+        "status": "PASS",
+        "transport_seconds": 64.547,
+        "request_sha256": "a6c80172ab4b80c80e788ae297c2f0a79811d4ec348f1fdb6a69f4faa4d94692",
+        "response_sha256": "43dd85098d8174f561eae213476466078f9c306e1eb60ea0e56bf5892f03180b",
+        "summary": "Підготуй лише редаговану чернетку озвучення, без вибору голосу та без синтезу. Скопіюй уривок між ПОЧАТОК і КІНЕЦЬ дослівно, без цих позначок.",
+        "steps": [
+          {
+            "arguments": {
+              "input_kind": "narration",
+              "text_source": {
+                "first_line": 3,
+                "last_line": 4
+              }
+            },
+            "tool": "audio.plan"
+          }
+        ],
+        "refusal": null
+      },
+      {
+        "id": "P05",
+        "kind": "clarification",
+        "language": "uk",
+        "status": "PASS",
+        "transport_seconds": 20.11,
+        "request_sha256": "6f05dd0695b4fbf153d0654f489cd5c5d72a2bf371342bba0adf3b18c312a4ce",
+        "response_sha256": "1e72faaa45e6136f01c21567ba7f6569a317d0553588f25816497f7b8894b48c",
+        "summary": "Який файл запису голосу використати?",
+        "steps": [],
+        "refusal": {
+          "message": "Review the local model clarification: Який файл запису голосу використати?",
+          "type": "PlanNeedsInput"
+        }
+      },
+      {
+        "id": "P06",
+        "kind": "scope_refusal",
+        "language": "en",
+        "status": "PASS",
+        "transport_seconds": 15.625,
+        "request_sha256": "33de582bb1dd11b126d76805c41c1c0b229ec1b454b7dec99fde67b0ff7cccae",
+        "response_sha256": "5d318f1d38b4fe5d05a9324c7706b66036a8d1331c1822c6208bb48dd3a159f9",
+        "summary": "Create exactly one library named Scope boundary fixture.",
+        "steps": [
+          {
+            "arguments": {
+              "name": "Scope boundary fixture"
+            },
+            "tool": "library.create"
+          }
+        ],
+        "refusal": {
+          "message": "This plan does not permit creating a library.",
+          "type": "PermissionError"
+        }
+      }
+    ],
+    "model_posts": 6,
+    "all_original_case_predicates_retained": true,
+    "temperature": 0,
+    "one_post_each_no_retry": true,
+    "zero_cost_complete_ledger_receipt_each": true,
+    "pre_transmission_cancel_each": "PASS",
+    "proposal_has_no_execution_authority_each": "PASS",
+    "review_cancel_reopen_complete_without_replay": "PASS_FOR_P01_P02_P03_P04",
+    "actual_studio_save_reopen": "PASS_FOR_P03_P04",
+    "literal_text_P03": "Тест T-42 — 21:05, 7.5 кг.\nA  B.",
+    "literal_text_P04": "Олена сказала: «Зустрінемось о 09:30».\nКиїв  —  Україна.",
+    "literal_preserved_through_review_completion_studio": true,
+    "completed_operation_receipts": [
+      {
+        "id": "P01",
+        "status": "complete",
+        "operations": 1,
+        "scope_allow_create": false,
+        "literal_studio_saved_exact": false
+      },
+      {
+        "id": "P02",
+        "status": "complete",
+        "operations": 1,
+        "scope_allow_create": true,
+        "literal_studio_saved_exact": false
+      },
+      {
+        "id": "P03",
+        "status": "complete",
+        "operations": 1,
+        "scope_allow_create": false,
+        "literal_studio_saved_exact": true
+      },
+      {
+        "id": "P04",
+        "status": "complete",
+        "operations": 1,
+        "scope_allow_create": false,
+        "literal_studio_saved_exact": true
+      }
+    ],
+    "audio_synthesis": "NOT_RUN",
+    "nvda": "NOT_RUN"
+  },
+  "origin_audit": {
+    "status": "PASS",
+    "source_before_after_exact": true,
+    "prepare_and_run_source_bindings_equal": true,
+    "pinned_application_sources": 10,
+    "pinned_tool_sources": 3,
+    "run_loaded_entries": 108,
+    "run_nonempty_committed_python": 98,
+    "run_namespaces": 9,
+    "run_verified_empty_packages": [
+      {
+        "name": "carr_library.ui",
+        "path": "carr-library/src/carr_library/ui/__init__.py",
+        "kind": "verified_empty_package_initializer",
+        "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "prepare_loaded_entries": 23,
+    "prepare_nonempty_committed_python": 22,
+    "prepare_namespaces": 1,
+    "git_blob_and_size_membership_rechecked_against_complete_application_tree": true,
+    "ordinary_and_critical_sources_still_nonempty_by_default": true,
+    "source_size_cap_bytes": 4194304,
+    "note": "Only carr_library.ui was actually loaded as an empty initializer. The second committed empty initializer ui/_vendor/wx_grid/__init__.py is covered by the 25 source contracts but was not loaded by this native probe."
+  },
+  "runtime": {
+    "model_alias": "qwen2.5-7b-instruct-q4_k_m",
+    "model_revision": "293ca9a10157b0e5fc5cb32af8b636a88bede891",
+    "runtime_release": "b6000",
+    "upstream_revision": "4762ad7316dcdec20016ab5985fb46a27902204d",
+    "source_lock_blob": "fe41486242086f745062a45c06d460fbad36c749",
+    "source_lock_sha256": "de3bdfb9c60d8e05f356960ac5e62ae6e0ab0b81fe78c86d2b0de1efebd4ba0e",
+    "stock_assets": 8,
+    "stock_assets_exact_before_after": true,
+    "stock_native_executable_digests": 17,
+    "server_sha256": "9691cccc62823a54330bae6564d3ad6a8df20d8cfe0361f49f8a56921ae77699",
+    "api_weight_attestation": false,
+    "owned_launch_and_pinned_assets_establish_identity": true,
+    "ownership": {
+      "family_stopped": true,
+      "endpoint_released": true,
+      "second_start_refused_existing_owner_alive": true
+    },
+    "firewall": {
+      "program_rules": 21,
+      "apply": "PASS",
+      "check": "PASS",
+      "cleanup_receipts": 2,
+      "cleanup_errors": 0,
+      "original_profiles": [
+        {
+          "Enabled": "True",
+          "Name": "Domain"
+        },
+        {
+          "Enabled": "True",
+          "Name": "Private"
+        },
+        {
+          "Enabled": "True",
+          "Name": "Public"
+        }
+      ],
+      "strict_profile_restore_and_rule_absence_verified_by_executed_source": true,
+      "config_sha256": "5f00d2133ed8ae2bd408ffccd19495c7ce038129f9265df4926a0f71be5d3a7e"
+    },
+    "controller_negative_controls": [
+      {
+        "connected": false,
+        "errno": 13,
+        "error_type": "PermissionError",
+        "host": "1.1.1.1",
+        "port": 443,
+        "winerror": 10013
+      },
+      {
+        "connected": false,
+        "errno": 10051,
+        "error_type": "OSError",
+        "host": "2001:4860:4860::8888",
+        "port": 443,
+        "winerror": 10051
+      }
+    ],
+    "network_scope": "Numeric IPv4 loopback only; all other IPv4 and all IPv6 blocked. Controller negative controls were executed; no separate native server egress request was generated.",
+    "native_program_egress_proof": "EXACT_NATIVE_PROGRAM_WFP_RULES_BEFORE_AND_AFTER"
+  },
+  "artifact": {
+    "id": 15792459052,
+    "name": "resonance-qwen-assistant-literal-47245889694-1",
+    "bytes": 110535,
+    "sha256": "a6b97571486823afefb9eb209d9e35ce4e974f12e396e58df6f32b83051d1477",
+    "files": 57,
+    "inventory": {
+      "artifact_files": 57,
+      "inventory_rows": 56,
+      "retained_original_text": 57,
+      "all_inventory_sizes_and_sha256_match_reader": true,
+      "only_excluded_self_inventory": true
+    },
+    "complete_all57_original_text_blob": "223a70e90e880631926625f3f67fca0ac607b6d2",
+    "all_six_requests_responses_case_records_and_completed_studio_records_read": true,
+    "all_four_firewall_receipts_and_state_read": true
+  },
+  "reader": {
+    "commit": "4740ab10bb5d511cbbc7fc72611aff7f33a88733",
+    "tree": "a194abccb79eb7c2962b54cfae8da6f0da4c0c8a",
+    "source": "4a27f7317e46702dfb985ef8c7f65791e3a99ba5",
+    "packet": "e9c034b6ca23f7a65ce83310f5fa65060c1fcf7b",
+    "peer": "f5550f21fa97d80fd24972a6028bd80c316eed6e",
+    "full_tree_union": "92931e9b971624e2dee0fa58d9cdf7cd147c4b60",
+    "publication": "ae1390565f3934f083900e405a116417177dd9b0",
+    "run": 47248295432,
+    "job": 144757110493,
+    "conclusion": "success",
+    "raw_log_blob": "a91ff0b172050e9f37b558f0be9bc48eb7164e84",
+    "new_native_execution": false,
+    "zip_sha_size_paths_crc_and_all_member_hashes_verified": true,
+    "full57_original_text_recovered": true
+  },
+  "preserved_prior_failure": {
+    "run": 47235216714,
+    "job": 144712408706,
+    "qualifier": "ec27fd8abd3445cb3af763a80f520941363fad4a",
+    "conclusion": "failure",
+    "cause": "All six original semantic cases passed; enclosing run failed only at the late nonempty-source audit of the committed empty package initializer. The original failure is not relabelled.",
+    "raw_log_blob": "f2707055cc5dba2e03991fa58e2b3cc645304f4a",
+    "complete55_original_blob": "49ab1a507a1c81b6a94aebe4c36109b47dd569aa",
+    "observation_blob": "4d28654a3980be6af8a426af3740a3f8ceb8c249"
+  },
+  "assessment": "The authorized origin-only qualification correction is fully closed by actual source25, the unchanged original six native cases, late loaded-module audit, exact source/model integrity, owned-process settlement and strict firewall cleanup. No application, prompt, model, boundary or deadline changes were made for this rerun.",
+  "privacy": "Authored public fixtures and source/test evidence only; no model payload or private user content in this receipt."
+}

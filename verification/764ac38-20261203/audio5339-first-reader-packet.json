@@ -1,0 +1,72 @@
+{
+  "schema": "resonance-audio5339-original-artifact-reader-source/1",
+  "base_application": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+  "base_tree": "1d8174ddc6fbec7f67500a9a914c0368906c709b",
+  "path": ".github/workflows/resonance-inspect-audio5339-junit.yml",
+  "before": "230074155f2ba666672a24350d52324ffb261b61",
+  "after": "96b910c34d9834f5d1336a2a4ba925a1dfe71ffd",
+  "transforms": [
+    {
+      "before": "name: Inspect original audio120 JUnit evidence",
+      "after": "name: Inspect original audio completion evidence",
+      "count": 1
+    },
+    {
+      "before": "resonance/inspect-audio120-junit-20261203-764ac38",
+      "after": "resonance/inspect-audio5339-junit-20261204-764ac38",
+      "count": 1
+    },
+    {
+      "before": ".github/workflows/resonance-inspect-audio120-junit.yml",
+      "after": ".github/workflows/resonance-inspect-audio5339-junit.yml",
+      "count": 1
+    },
+    {
+      "before": "  inspect:\n    runs-on: ubuntu-24.04",
+      "after": "  inspect:\n    name: Original audio ${{ matrix.label }} / data only\n    strategy:\n      fail-fast: false\n      matrix:\n        include:\n          - label: current5339\n            run: 47235162900\n            job: 144712221127\n            source: 5339dd90f0600028c3a8adfe97d7d161b6a2ad47\n            artifact: 15792467748\n            bytes: 315570\n            sha256: 447dc0168df8b26525c0f3d9179b2eae116340027c49f5c8c3f3bce7c159c0ba\n            conclusion: success\n          - label: previousd90\n            run: 47228699504\n            job: 144689721395\n            source: d90f5a0b92839415a9042947260abb28aa788132\n            artifact: 15792665046\n            bytes: 314701\n            sha256: 16c9978dcb49b4c50dcc71e44f41427cf0b59a863aef3ab7e133550eb583a369\n            conclusion: failure\n    runs-on: ubuntu-24.04",
+      "count": 1
+    },
+    {
+      "before": "      - name: Read the exact failed audio artifact without executing its contents",
+      "after": "      - name: Read the exact completed audio artifact without executing its contents",
+      "count": 1
+    },
+    {
+      "before": "          GH_TOKEN: ${{ github.token }}",
+      "after": "          GH_TOKEN: ${{ github.token }}\n          ORIGINAL_RUN: ${{ matrix.run }}\n          ORIGINAL_JOB: ${{ matrix.job }}\n          ORIGINAL_SOURCE: ${{ matrix.source }}\n          ORIGINAL_ARTIFACT: ${{ matrix.artifact }}\n          ORIGINAL_BYTES: ${{ matrix.bytes }}\n          ORIGINAL_SHA256: ${{ matrix.sha256 }}\n          ORIGINAL_CONCLUSION: ${{ matrix.conclusion }}",
+      "count": 1
+    },
+    {
+      "before": "          RUN = 47195643280\n          JOB = 144572859504\n          SOURCE = \"f88517d9f64c7b2139ba6d23f4796f8f987edf26\"\n          ARTIFACT_ID = 15778816711\n          EXPECTED_SIZE = 314851\n          EXPECTED_SHA = \"f88d66fbfa0c9885899f5f75bcb0f25414f83da1316a13003a0840be65dad67a\"",
+      "after": "          RUN = int(os.environ.pop(\"ORIGINAL_RUN\"))\n          JOB = int(os.environ.pop(\"ORIGINAL_JOB\"))\n          SOURCE = os.environ.pop(\"ORIGINAL_SOURCE\")\n          ARTIFACT_ID = int(os.environ.pop(\"ORIGINAL_ARTIFACT\"))\n          EXPECTED_SIZE = int(os.environ.pop(\"ORIGINAL_BYTES\"))\n          EXPECTED_SHA = os.environ.pop(\"ORIGINAL_SHA256\")\n          CONCLUSION = os.environ.pop(\"ORIGINAL_CONCLUSION\")",
+      "count": 1
+    },
+    {
+      "before": "run[\"status\"] == \"completed\" and run[\"conclusion\"] == \"failure\"",
+      "after": "run[\"status\"] == \"completed\" and run[\"conclusion\"] == CONCLUSION",
+      "count": 1
+    },
+    {
+      "before": "\"Original run does not match the failed complete audio gate.\"",
+      "after": "\"Original run does not match the fixed complete audio gate.\"",
+      "count": 1
+    },
+    {
+      "before": "job[\"status\"] == \"completed\" and job[\"conclusion\"] == \"failure\"",
+      "after": "job[\"status\"] == \"completed\" and job[\"conclusion\"] == CONCLUSION",
+      "count": 1
+    },
+    {
+      "before": "and steps[15][\"conclusion\"] == \"failure\",",
+      "after": "and steps[15][\"conclusion\"] == CONCLUSION,",
+      "count": 1
+    },
+    {
+      "before": "\"Original artifact bytes differ from the failed audio run.\"",
+      "after": "\"Original artifact bytes differ from the fixed audio run.\"",
+      "count": 1
+    }
+  ],
+  "source_scope": "Two fixed existing completed artifacts, full raw ZIP size/SHA/CRC/inventory, exact metadata run/job/attempt/head/conclusion, complete JUnit failures/errors/skips and actual vs declared/collection counts retained. No extraction/execution/test changes, no rerun/cancellation; original data-only transport/encoding/bounds unchanged.",
+  "status": "SOURCE_ONLY_NOT_RUN"
+}

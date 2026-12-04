@@ -1,0 +1,51 @@
+{
+  "schema": "resonance-audio5339-inconsistent-step-data-reader/1",
+  "parent": "07a8a9262f9a05c577931232afdcd935195cf2b2",
+  "parent_tree": "de622651b3b30c8264dc65317fa56930e1183e8f",
+  "path": ".github/workflows/resonance-inspect-audio5339-junit.yml",
+  "before": "96b910c34d9834f5d1336a2a4ba925a1dfe71ffd",
+  "after": "718830df8dc0ddb2a9eed3ef576b8a9d63675398",
+  "transforms": [
+    {
+      "before": "          - label: previousd90\n            run: 47228699504\n            job: 144689721395\n            source: d90f5a0b92839415a9042947260abb28aa788132\n            artifact: 15792665046\n            bytes: 314701\n            sha256: 16c9978dcb49b4c50dcc71e44f41427cf0b59a863aef3ab7e133550eb583a369\n            conclusion: failure\n",
+      "after": "",
+      "count": 1,
+      "inverse_anchor": "            conclusion: success\n"
+    },
+    {
+      "before": "          require(all(steps[number][\"conclusion\"] == \"success\" for number in range(1, 15))\n                  and steps[15][\"name\"] == \"Run provider safety, source integrity and audio recovery regressions\"\n                  and steps[15][\"conclusion\"] == CONCLUSION,\n                  \"Original native/source step outcomes differ.\")",
+      "after": "          require(CONCLUSION == \"success\" and all(number in steps for number in range(1, 16))\n                  and len(steps) == len(job[\"steps\"])\n                  and steps[15][\"name\"] == \"Run provider safety, source integrity and audio recovery regressions\",\n                  \"Original completed-job step identities differ.\")\n          # The original API currently reports completed SUCCESS while retaining\n          # active/pending step rows. Preserve that contradiction as metadata;\n          # never turn it into per-step/native success or block data-only hashes.\n          step_metadata_consistent = all(steps[number][\"status\"] == \"completed\"\n              and steps[number][\"conclusion\"] == \"success\" for number in range(1, 16))\n          step_metadata_state = (\"CONSISTENT_COMPLETED_STEPS\" if step_metadata_consistent else\n              \"INCONSISTENT_COMPLETED_JOB_WITH_INCOMPLETE_STEP_METADATA\")",
+      "count": 1
+    },
+    {
+      "before": "          files, selected = {}, {}",
+      "after": "          TEXT_MEMBERS = set([\n              \"audio-collection.json\",\n              \"audio-fixture-collection.txt\",\n              \"audio-source-last-end.txt\",\n              \"audio-source-last-start.txt\",\n              \"local-translation-http.txt\",\n              \"native-audio.txt\",\n              \"native-audiobook-metadata.txt\",\n              \"native-book-batch.txt\",\n              \"native-clip-editor.txt\",\n              \"native-effect-controls.txt\",\n              \"native-large-source.txt\",\n              \"native-legacy-queue.json\",\n              \"native-legacy-queue.txt\",\n              \"native-live-reading.txt\",\n              \"native-local-translation.json\",\n              \"native-local-translation.txt\",\n              \"native-managed-queue.json\",\n              \"native-managed-queue.txt\",\n              \"native-media-conversion.txt\",\n              \"native-mp3-boundaries.txt\",\n              \"native-playback-controls.txt\",\n              \"native-playback.txt\",\n              \"native-reader-appearance.txt\",\n              \"native-recorded-reading.txt\",\n              \"native-recording.txt\",\n              \"native-schedule.json\",\n              \"native-schedule.txt\",\n              \"native-speech-preparation.json\",\n              \"native-speech-preparation.txt\",\n              \"native-templates.json\",\n              \"native-templates.txt\",\n              \"native-translation.json\",\n              \"native-translation.txt\",\n              \"receipt-installed.txt\",\n              \"strict-recording-controls.txt\"\n          ])\n          files, selected, original_texts = {}, {}, {}",
+      "count": 1
+    },
+    {
+      "before": "                  files[entry.filename] = {\"bytes\": len(data), \"sha256\": hashlib.sha256(data).hexdigest()}",
+      "after": "                  files[entry.filename] = {\"bytes\": len(data), \"sha256\": hashlib.sha256(data).hexdigest()}\n                  if name.name in TEXT_MEMBERS:\n                      require(name.name not in original_texts and len(data) <= 1024**2,\n                              \"Ambiguous or oversized original native/text report.\")\n                      value = data.decode(\"utf-8\")\n                      require(value.encode(\"utf-8\") == data, \"Original report UTF-8 roundtrip differs.\")\n                      original_texts[name.name] = {\"path\": entry.filename, \"text\": value}",
+      "count": 1
+    },
+    {
+      "before": "          require(set(selected) == {\"audio-source.xml\", \"audio-collection.json\"},",
+      "after": "          require(set(original_texts) == TEXT_MEMBERS\n                  and sum(len(row[\"text\"].encode(\"utf-8\")) for row in original_texts.values()) <= 4 * 1024**2,\n                  \"Complete bounded original text/native reports are missing or oversized.\")\n          require(set(selected) == {\"audio-source.xml\", \"audio-collection.json\"},",
+      "count": 1
+    },
+    {
+      "before": "              \"original_job_conclusion\": job[\"conclusion\"],",
+      "after": "              \"original_job_conclusion\": job[\"conclusion\"],\n              \"original_job_steps\": job[\"steps\"], \"step_metadata_consistency\": step_metadata_state,\n              \"per_step_or_native_success_from_job_metadata\": \"NOT_INFERRED\",",
+      "count": 1
+    },
+    {
+      "before": "              \"files\": files, \"junit_path\": xml_path, \"collection_path\": collection_path,",
+      "after": "              \"files\": files, \"retained_original_texts\": original_texts,\n              \"junit_path\": xml_path, \"collection_path\": collection_path,",
+      "count": 1
+    }
+  ],
+  "actual_failed_reader_raw": "5e0dd53739afa3b129c7a3b5fa7fe26f949c5dbf",
+  "inconsistent_metadata_receipt": "53442081562208286b39d23f0b4995ab241fbbaa",
+  "completed_d90_report": "16cd2d2c63c8853c96aa5a982285edee9ce40d4e",
+  "scope": "Read current fixed5339 artifact only. Preserve complete original API step metadata and explicitly label consistency; no native/per-step success inference from top-level job. Exact run/job/head/attempt/conclusion/size/SHA/CRC and all network/ZIP/output bounds retained. Add all35 known bounded original native/text reports with full UTF8 roundtrip and existing all36member hashes. No original job rerun or payload execution.",
+  "status": "SOURCE_ONLY_NOT_RUN"
+}

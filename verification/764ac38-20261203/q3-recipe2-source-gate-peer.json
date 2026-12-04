@@ -1,0 +1,49 @@
+{
+  "schema": "resonance-qwen3-recipe2-source-caller-root-peer/1",
+  "verdict": "CLEAR_FOR_ISOLATED_SOURCE_QUALIFICATION",
+  "application_base": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+  "workflow": "e0206414883abf4313e7abef0cd0e4614ea19e19",
+  "packet": "23a3a044ba59c364da3a5a882af001d3a74afec9",
+  "source_packet": "17bcab9b5a3531a08a64d350f89b3abba126e03e",
+  "source_peer": "e842be70eea247abb4eef3172501099b8df532ef",
+  "root_source_inverses": [
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_qwen3.py",
+      "transforms": 4,
+      "append": false,
+      "exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "transforms": 14,
+      "append": false,
+      "exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation.py",
+      "transforms": 3,
+      "append": false,
+      "exact": true
+    },
+    {
+      "path": "carr-library/tests/loopback/test_translation_qwen3_adapter.py",
+      "transforms": 7,
+      "append": true,
+      "exact": true
+    }
+  ],
+  "workflow_exact_transform_count": 8,
+  "workflow_forward_inverse": true,
+  "main_tree_untruncated": true,
+  "main_leaves": 3258,
+  "frozen_pins_verified": 16,
+  "changed_source_bases_verified": 4,
+  "checks": [
+    "Complete original32 module selectors and all existing timeout/process policies byte-exact; strict77 Qwen3 and89 cache retained",
+    "Separate isolated workflow adds no main/default mutation",
+    "Exact oldd8d6 module bytes executed for pure oldwire golden fingerprints before dependencies/model; no current historical helper used as oracle",
+    "Protocol2 decimal request wire and exactbinary32 native response fields reviewed; generic provider andQwen2 source byte-exact",
+    "History remains read/export/backup with source/provenance validation; incompleteoldsave/resume refused before live binding; freshapproval/cache identity required"
+  ],
+  "scope": "Static source/caller peer only. Actual source bothOS and controlledoriginal64 native quality remain pending."
+}

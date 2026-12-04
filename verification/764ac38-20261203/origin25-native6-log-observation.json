@@ -1,0 +1,164 @@
+{
+  "schema": "resonance-origin-native-complete-log-observation/1",
+  "status": "ACTUAL_LOG_PASS_FULL_ARTIFACT_AUDIT_PENDING",
+  "application": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+  "application_tree": "1d8174ddc6fbec7f67500a9a914c0368906c709b",
+  "qualification": "9615a548bf29ec81faeaedec989dc48ae64c1dd8",
+  "run": 47245889694,
+  "job": 144748950978,
+  "attempt": 1,
+  "full_raw": "a67aa777ffbea9255cb0c75d29faa3cb362b6683",
+  "source_origin": {
+    "application_commit": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+    "cases": 25,
+    "failed": 0,
+    "model_execution": "NOT_RUN",
+    "qualification_commit": "9615a548bf29ec81faeaedec989dc48ae64c1dd8",
+    "skipped": 0,
+    "status": "PASS"
+  },
+  "source_modules": [
+    {
+      "module": "tests/packaging/test_qwen_assistant_source_origins.py",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 9.97
+    },
+    {
+      "module": "tests/packaging/test_local_model_setup.py",
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 3.98
+    },
+    {
+      "module": "tests/loopback/test_translation_qwen_adapter.py",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 60.05
+    },
+    {
+      "module": "tests/assistant/test_planning_runtime.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.83
+    },
+    {
+      "module": "tests/assistant/test_local_llm.py",
+      "passed": 81,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 4.19
+    },
+    {
+      "module": "tests/assistant/test_res06_json_object_planning.py",
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 3.59
+    },
+    {
+      "module": "tests/assistant/test_res06_prompt_studio_contract.py",
+      "passed": 222,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 4.19
+    },
+    {
+      "module": "tests/assistant/test_local_assistant.py",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 10.45
+    },
+    {
+      "module": "tests/assistant/test_res09_local_header_budget.py",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.95
+    },
+    {
+      "module": "tests/assistant/test_res06_local_envelope_budget.py",
+      "passed": 116,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2.01
+    },
+    {
+      "module": "tests/e2e/test_res06_local_llm_wait.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.09
+    },
+    {
+      "module": "tests/e2e/test_provider_gateway.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2.81
+    },
+    {
+      "module": "tests/e2e/test_provider_transport_boundaries.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2.09
+    },
+    {
+      "module": "tests/e2e/test_provider_transport_contract.py",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1
+    },
+    {
+      "module": "tests/e2e/test_provider_ledger_lifetime.py",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.81
+    }
+  ],
+  "source_ci_cases": 700,
+  "numeric_boundary_cases": 18,
+  "total_source_cases": 718,
+  "execution_python": "3.11.18",
+  "host_bootstrap_python": "3.11.9",
+  "prepare": [
+    {
+      "application_commit": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+      "execution": "SOURCE_APPLICATION",
+      "model_requests": 0,
+      "planning_cases": 0,
+      "planning_semantics": "EXACT_AUTHORED_FIXTURES",
+      "stage": "prepare",
+      "status": "PASS"
+    }
+  ],
+  "native": {
+    "application_commit": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+    "execution": "SOURCE_APPLICATION",
+    "model_requests": 6,
+    "planning_cases": 6,
+    "planning_semantics": "EXACT_AUTHORED_FIXTURES",
+    "stage": "run",
+    "status": "PASS"
+  },
+  "artifact": {
+    "id": 15792459052,
+    "files": 57,
+    "bytes": 110535,
+    "sha256": "a6b97571486823afefb9eb209d9e35ce4e974f12e396e58df6f32b83051d1477"
+  },
+  "remaining": "Read all57 original members and explicitly audit final source identities, loaded modules, six semantics, all wire/ledger receipts, owned process and WFP settlement; no more native execution requested.",
+  "original_failure": {
+    "run": 47235216714,
+    "status": "FAIL",
+    "observation": "4d28654a3980be6af8a426af3740a3f8ceb8c249"
+  }
+}

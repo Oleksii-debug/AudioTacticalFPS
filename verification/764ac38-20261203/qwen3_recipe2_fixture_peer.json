@@ -1,0 +1,20 @@
+{
+  "schema": "resonance-qwen3-preflight-fixture-independent-peer/1",
+  "reviewer": "runtime_completion",
+  "status": "CLEAR_SOURCE_SCOPE",
+  "packet": "028fb8a5fa82ad62ace5c9a21e8c799af196edce",
+  "test_before": "41a645a0d36101a784e57d835939a84c936114a1",
+  "test_after": "6f0f83cc9ffeebc9ce449b18ff8e8c7cd6a867d2",
+  "workflow_before": "e0206414883abf4313e7abef0cd0e4614ea19e19",
+  "workflow_after": "432e57db4a51d3749c53652eb666b1c48423afc2",
+  "checks": [
+    "Fetched all four complete blobs and independently applied and reversed the three identical job-dictionary insertions and both workflow insertions.",
+    "Read the full fake Store and all28 tests (24+3+1). Each tested local job now carries mod.LOCAL_SCHEMA, matching the existing mandatory real TranslationStore.load field and the intended LibreTranslate profile fixture.",
+    "The entire existing test bodies/assertions, pending/cancellation/admission/no-replay behavior and synthetic primary exception checks are otherwise byte-identical.",
+    "The service imports LOCAL_SCHEMA and the newly added legacy guard is reached before binding; this fixture now enters its intended original branch without weakening the production guard.",
+    "The source workflow already selects the complete module. The only workflow changes bind its new source blob and require exact28 passed/zero failed/zero skipped; production, all new77 tests, golden-vector derivation and original deadlines remain unchanged."
+  ],
+  "actual_execution": "PENDING_NOT_CLAIMED",
+  "original_failure_raw": "c1fe6507fb5234f5feb7a0df31cbb03320492ab3",
+  "concrete_blockers": []
+}

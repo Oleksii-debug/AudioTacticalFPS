@@ -1,0 +1,79 @@
+{
+  "schema": "resonance-qwen3-official-sampler-source-workflow/1",
+  "source_packet": "17bcab9b5a3531a08a64d350f89b3abba126e03e",
+  "base": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+  "base_tree": "1d8174ddc6fbec7f67500a9a914c0368906c709b",
+  "workflow": {
+    "path": ".github/workflows/resonance-qwen3-translation-source.yml",
+    "before": "1ace31a4d29576a8ad7b998a134b997f4426da0f",
+    "after": "e0206414883abf4313e7abef0cd0e4614ea19e19",
+    "transforms": [
+      {
+        "before": "name: Explicit Qwen3 translation source contracts",
+        "after": "name: Qwen3 official sampler and historical translation contracts",
+        "count": 1
+      },
+      {
+        "before": "branches: [\"resonance/qwen3-translation-source-20261203-764ac38\"]",
+        "after": "branches: [\"resonance/qwen3-official-sampler-source-20261204-764ac38\"]",
+        "count": 1
+      },
+      {
+        "before": "base = \"f88517d9f64c7b2139ba6d23f4796f8f987edf26\"",
+        "after": "base = \"5339dd90f0600028c3a8adfe97d7d161b6a2ad47\"",
+        "count": 1
+      },
+      {
+        "before": "tree = \"1480979e6d5319e521cb95226ae1b3bfe5e9ee73\"",
+        "after": "tree = \"1d8174ddc6fbec7f67500a9a914c0368906c709b\"",
+        "count": 1
+      },
+      {
+        "before": "          expected = {\n              \"carr-library/src/carr_library/providers.py\": \"7cfb937e936f6d1273c9ebc04a45fc95f6f7def2\",\n              \"carr-library/src/carr_library/assistant/translation_state.py\": \"2a99052305002e91bb831bc14b3eb39bb32f9395\",\n              \"carr-library/src/carr_library/assistant/translation.py\": \"9b422bb28e2ebece69ba916fba2727f3897f2353\",\n              \"carr-library/src/carr_library/ui/api_connections.py\": \"d9b7230e7d77c59e6e7f3a9fa6101bb0c69340ca\",\n              \"carr-library/src/carr_library/ui/api_connection_labels.py\": \"7967860e9ce44ba47ff0da56763bf253c2c938f7\",\n              \"carr-library/src/carr_library/ui/translation_dialog.py\": \"1d99a67e5f4bc9a2a8aca389ef4c3aa89afc3ed9\",\n              \"carr-library/tests/ui/test_api_connections_locale.py\": \"19b4e3aa23c7699738d0a54776bb68334aaddcd4\",\n              \"carr-library/tests/ui/test_translation_locale.py\": \"7095e9161e5d2075dbf0baec2e83d6ea25a03016\",\n              \"carr-library/scripts/ci_check.py\": \"f3bf6a47fd01c5a06b8f05bf4005d9f0fda31b7d\",\n              \"carr-library/tests/packaging/test_ci_check.py\": \"74937cbfc9faa011810ce6a2ef55b49c2e488032\",\n              \"carr-library/src/carr_library/assistant/translation_qwen3.py\": \"d8d6ae195d47445b8fa03823c036d9d475e7a06e\",\n              \"carr-library/tests/loopback/test_translation_qwen3_adapter.py\": \"2e0690db32491274b269568db541aa9e4e9df528\",\n              \"carr-library/tests/assistant/test_res09_local_header_budget.py\": \"297fd09bf01c84b4bf16160970dfb52d1d5044ba\",\n              \"carr-library/tests/assistant/test_translation_plan_cache.py\": \"069bdd4e88fb103194251d3ab4e48f8aac3a9e70\"\n          }\n          frozen = {\n              \"carr-library/src/carr_library/assistant/translation_qwen.py\": \"ebf4672138a88bb9d1d7c84ae875f74b7478342d\",\n              \"carr-library/packaging/setup_local_model.py\": \"056417b51a8a61ae2d2783a532ae5830fc8d376f\",\n              \"carr-library/src/carr_library/assistant/llm.py\": \"7b60fa4ea537320bce87ec6a69e0487808b7c1b1\",\n              \"carr-library/src/carr_library/assistant/translation_setup.py\": \"91cc01e3f6a2f736caca9534065c8cdcaf8f2e58\",\n              \"carr-library/src/carr_library/ui/translation_setup.py\": \"145b1165b7d061b064eb381da06e3b17b9b70732\",\n              \"carr-library/tests/loopback/test_translation_qwen_adapter.py\": \"5b8d886bdfb298638faaba949d56e9fb2e4b153e\"\n          }\n",
+        "after": "          expected = {\n              \"carr-library/src/carr_library/assistant/translation_qwen3.py\": \"892dbbb514aa7439767daad1cd012d99e888c5ea\",\n              \"carr-library/src/carr_library/assistant/translation_state.py\": \"140f2d78305add67cf2c1d3efbbad012766c2bf3\",\n              \"carr-library/src/carr_library/assistant/translation.py\": \"b407ae875ff13d06614941a49a0126aa1572c316\",\n              \"carr-library/tests/loopback/test_translation_qwen3_adapter.py\": \"a77998a007ca03799f40d4d5e7fafda77f8a5c33\"\n          }\n          frozen = {\n              \"carr-library/src/carr_library/providers.py\": \"ab2cc125e3d75efc2b857ae85a367c15f443d416\",\n              \"carr-library/src/carr_library/ui/api_connections.py\": \"d9b7230e7d77c59e6e7f3a9fa6101bb0c69340ca\",\n              \"carr-library/src/carr_library/ui/api_connection_labels.py\": \"7967860e9ce44ba47ff0da56763bf253c2c938f7\",\n              \"carr-library/src/carr_library/ui/translation_dialog.py\": \"1d99a67e5f4bc9a2a8aca389ef4c3aa89afc3ed9\",\n              \"carr-library/tests/ui/test_api_connections_locale.py\": \"19b4e3aa23c7699738d0a54776bb68334aaddcd4\",\n              \"carr-library/tests/ui/test_translation_locale.py\": \"7095e9161e5d2075dbf0baec2e83d6ea25a03016\",\n              \"carr-library/scripts/ci_check.py\": \"f3bf6a47fd01c5a06b8f05bf4005d9f0fda31b7d\",\n              \"carr-library/tests/packaging/test_ci_check.py\": \"74937cbfc9faa011810ce6a2ef55b49c2e488032\",\n              \"carr-library/tests/assistant/test_res09_local_header_budget.py\": \"297fd09bf01c84b4bf16160970dfb52d1d5044ba\",\n              \"carr-library/tests/assistant/test_translation_plan_cache.py\": \"069bdd4e88fb103194251d3ab4e48f8aac3a9e70\",\n              \"carr-library/src/carr_library/assistant/translation_qwen.py\": \"ebf4672138a88bb9d1d7c84ae875f74b7478342d\",\n              \"carr-library/packaging/setup_local_model.py\": \"056417b51a8a61ae2d2783a532ae5830fc8d376f\",\n              \"carr-library/src/carr_library/assistant/llm.py\": \"d64237e0c34d80100eaad6f6b64e34c1b99a55dc\",\n              \"carr-library/src/carr_library/assistant/translation_setup.py\": \"91cc01e3f6a2f736caca9534065c8cdcaf8f2e58\",\n              \"carr-library/src/carr_library/ui/translation_setup.py\": \"145b1165b7d061b064eb381da06e3b17b9b70732\",\n              \"carr-library/tests/loopback/test_translation_qwen_adapter.py\": \"5b8d886bdfb298638faaba949d56e9fb2e4b153e\"\n          }\n",
+        "count": 1
+      },
+      {
+        "before": "          (out / \"source-before.json\").write_text(json.dumps({\"base\":base, \"qualification_commit\":head, \"files\":before}, indent=2) + \"\\n\", encoding=\"utf-8\")",
+        "after": "          (out / \"source-before.json\").write_text(json.dumps({\"base\":base, \"qualification_commit\":head, \"files\":before}, indent=2) + \"\\n\", encoding=\"utf-8\")\n          # Execute only the exact original stdlib adapter's pure wire builder.\n          # Golden hashes in the current contracts must match its real old bytes.\n          old_path = \"carr-library/src/carr_library/assistant/translation_qwen3.py\"\n          old_raw = subprocess.check_output([\"git\", \"--no-replace-objects\", \"-C\", str(root),\n              \"show\", base + \":\" + old_path], timeout=30)\n          assert hashlib.sha1(b\"blob \" + str(len(old_raw)).encode() + b\"\\0\" + old_raw).hexdigest() == \"d8d6ae195d47445b8fa03823c036d9d475e7a06e\"\n          old = {\"__name__\": \"_frozen_qwen3_protocol_one\"}\n          exec(compile(old_raw.decode(\"utf-8\"), old_path, \"exec\"), old)\n          current_tests = ast.parse((root / \"carr-library/tests/loopback/test_translation_qwen3_adapter.py\").read_text(encoding=\"utf-8\"))\n          vectors = [node for node in current_tests.body if isinstance(node, ast.Assign)\n                     and any(isinstance(target, ast.Name) and target.id == \"LEGACY_QWEN3_VECTORS\" for target in node.targets)]\n          assert len(vectors) == 1\n          vectors = ast.literal_eval(vectors[0].value)\n          assert len(vectors) == 2 and {(row[1], row[2]) for row in vectors} == {(\"en\", \"uk\"), (\"uk\", \"en\")}\n          def digest(value):\n              return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True,\n                  separators=(\",\", \":\"), allow_nan=False).encode(\"utf-8\")).hexdigest()\n          original_profile = dict(id=\"qwen3-translator\", name=\"Synthetic Qwen3 protocol\",\n              provider=\"qwen3-local-translation\", endpoint=\"http://127.0.0.1:18090\",\n              model=\"qwen3-4b-instruct-2507-q8_0\", capabilities=[\"translation\"],\n              credential_ref=None, local=True)\n          old_vectors = []\n          for text, source, target, expected_hash in vectors:\n              actual_hash = digest({\"profile\":digest(original_profile),\n                  \"request\":dict(text=text, source=source, target=target, operation=\"text\"),\n                  \"protocol\":old[\"PROTOCOL\"], \"route\":\"/completion\",\n                  \"body\":old[\"wire\"](text, source, target)})\n              assert actual_hash == expected_hash\n              old_vectors.append(dict(source=source, target=target, fingerprint=actual_hash))\n          (out / \"historical-recipe-vectors.json\").write_text(\n              json.dumps({\"original_blob\":\"d8d6ae195d47445b8fa03823c036d9d475e7a06e\",\n                  \"protocol\":old[\"PROTOCOL\"], \"vectors\":old_vectors}, indent=2) + \"\\n\", encoding=\"utf-8\")\n",
+        "count": 1
+      },
+      {
+        "before": "\"tests/loopback/test_translation_qwen3_adapter.py\": 44",
+        "after": "\"tests/loopback/test_translation_qwen3_adapter.py\": 77",
+        "count": 1
+      },
+      {
+        "before": "old_qwen2_adapter_unchanged=True, transport_budget_unchanged=True, required_counts=required_counts)",
+        "after": "old_qwen2_adapter_unchanged=True, generic_provider_unchanged=True,\n                        historical_protocol_one_read_only=True, protocol=\"qwen3-2507-translation-native-chatml/2\",\n                        transport_budget_unchanged=True, required_counts=required_counts)",
+        "count": 1
+      }
+    ]
+  },
+  "expected": {
+    "carr-library/src/carr_library/assistant/translation_qwen3.py": "892dbbb514aa7439767daad1cd012d99e888c5ea",
+    "carr-library/src/carr_library/assistant/translation_state.py": "140f2d78305add67cf2c1d3efbbad012766c2bf3",
+    "carr-library/src/carr_library/assistant/translation.py": "b407ae875ff13d06614941a49a0126aa1572c316",
+    "carr-library/tests/loopback/test_translation_qwen3_adapter.py": "a77998a007ca03799f40d4d5e7fafda77f8a5c33"
+  },
+  "frozen": {
+    "carr-library/src/carr_library/providers.py": "ab2cc125e3d75efc2b857ae85a367c15f443d416",
+    "carr-library/src/carr_library/ui/api_connections.py": "d9b7230e7d77c59e6e7f3a9fa6101bb0c69340ca",
+    "carr-library/src/carr_library/ui/api_connection_labels.py": "7967860e9ce44ba47ff0da56763bf253c2c938f7",
+    "carr-library/src/carr_library/ui/translation_dialog.py": "1d99a67e5f4bc9a2a8aca389ef4c3aa89afc3ed9",
+    "carr-library/tests/ui/test_api_connections_locale.py": "19b4e3aa23c7699738d0a54776bb68334aaddcd4",
+    "carr-library/tests/ui/test_translation_locale.py": "7095e9161e5d2075dbf0baec2e83d6ea25a03016",
+    "carr-library/scripts/ci_check.py": "f3bf6a47fd01c5a06b8f05bf4005d9f0fda31b7d",
+    "carr-library/tests/packaging/test_ci_check.py": "74937cbfc9faa011810ce6a2ef55b49c2e488032",
+    "carr-library/tests/assistant/test_res09_local_header_budget.py": "297fd09bf01c84b4bf16160970dfb52d1d5044ba",
+    "carr-library/tests/assistant/test_translation_plan_cache.py": "069bdd4e88fb103194251d3ab4e48f8aac3a9e70",
+    "carr-library/src/carr_library/assistant/translation_qwen.py": "ebf4672138a88bb9d1d7c84ae875f74b7478342d",
+    "carr-library/packaging/setup_local_model.py": "056417b51a8a61ae2d2783a532ae5830fc8d376f",
+    "carr-library/src/carr_library/assistant/llm.py": "d64237e0c34d80100eaad6f6b64e34c1b99a55dc",
+    "carr-library/src/carr_library/assistant/translation_setup.py": "91cc01e3f6a2f736caca9534065c8cdcaf8f2e58",
+    "carr-library/src/carr_library/ui/translation_setup.py": "145b1165b7d061b064eb381da06e3b17b9b70732",
+    "carr-library/tests/loopback/test_translation_qwen_adapter.py": "5b8d886bdfb298638faaba949d56e9fb2e4b153e"
+  },
+  "scope": "Complete original32 source modules both OS, same25minute job/15minute offline/8minute loopback/5minute post bounds and unchanged ci_check. Adds pure originald8d6 vector derivation; full77 Q3 plus original89 immutable-plan controls. No model acquisition/inference/default promotion.",
+  "status": "NOT_RUN"
+}

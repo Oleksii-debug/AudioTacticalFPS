@@ -1,0 +1,254 @@
+{
+  "schema": "resonance-qwen3-official-sampler-source/1",
+  "application_base": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+  "base_tree": "1d8174ddc6fbec7f67500a9a914c0368906c709b",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_qwen3.py",
+      "base": "d8d6ae195d47445b8fa03823c036d9d475e7a06e",
+      "candidate": "892dbbb514aa7439767daad1cd012d99e888c5ea",
+      "utf8_bytes": 10729,
+      "sha256": "5d0284b11adf7469e4bbc15da83e30eda00c8a3522e0b3922156f42f9bb8140c",
+      "transforms": [
+        {
+          "before": "import re\n",
+          "after": "import re\nimport struct\n",
+          "count": 1
+        },
+        {
+          "before": "PROTOCOL = 'qwen3-2507-translation-native-chatml/1'",
+          "after": "PROTOCOL = 'qwen3-2507-translation-native-chatml/2'",
+          "count": 1
+        },
+        {
+          "before": "'temperature': 0, 'seed': 42, 'top_k': 1, 'top_p': 1, 'min_p': 0,",
+          "after": "'temperature': 0.7, 'seed': 42, 'top_k': 20, 'top_p': 0.8, 'min_p': 0,",
+          "count": 1
+        },
+        {
+          "before": "    expected = {'max_tokens': MAX_OUTPUT_TOKENS, 'seed': 42, 'temperature': 0,\n                'top_k': 1, 'top_p': 1, 'min_p': 0, 'repeat_penalty': 1,",
+          "after": "    # b6000 parses these sampler fields into C++ float and echoes binary32.\n    # Compare that exact roundtrip, not a tolerance or rounded decimal.\n    expected = {'max_tokens': MAX_OUTPUT_TOKENS, 'seed': 42,\n                'temperature': struct.unpack('!f', struct.pack('!f', 0.7))[0],\n                'top_k': 20, 'top_p': struct.unpack('!f', struct.pack('!f', 0.8))[0],\n                'min_p': 0, 'repeat_penalty': 1,",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "base": "2a99052305002e91bb831bc14b3eb39bb32f9395",
+      "candidate": "140f2d78305add67cf2c1d3efbbad012766c2bf3",
+      "utf8_bytes": 36994,
+      "sha256": "68977ca1e2582147dc8d73021a53a7cbeb5ee843f7f2aff3f31d2ff0e6b45c6f",
+      "transforms": [
+        {
+          "before": "QWEN3_SCHEMA = 'carr-translation-job/6'",
+          "after": "LEGACY_QWEN3_SCHEMA = 'carr-translation-job/6'\nQWEN3_SCHEMA = 'carr-translation-job/7'",
+          "count": 1
+        },
+        {
+          "before": "QWEN3_CACHE_SCHEMA = 'carr-translation-languages/5'",
+          "after": "LEGACY_QWEN3_CACHE_SCHEMA = 'carr-translation-languages/5'\nQWEN3_CACHE_SCHEMA = 'carr-translation-languages/6'",
+          "count": 1
+        },
+        {
+          "before": "\ndef _hash(value):",
+          "after": "\ndef _legacy_qwen3_plan(value, profile):\n    \"\"\"Read-only protocol/1 hashes; never reconstruct executable authority.\"\"\"\n    from .translation_qwen3 import messages, rendered_prompt\n    parts, mask = job_parts(value)\n    hashes = []\n    for part, remote in zip(parts, mask):\n        if not remote:\n            hashes.append(None)\n            continue\n        # Only the sampler changed. Freeze every old wire key/value here;\n        # current executable wire additions cannot relabel historical receipts.\n        prompt = rendered_prompt(messages(part, value['source_language'], value['target_language']))\n        if len(prompt.encode('utf-8')) + 64 > 2048:\n            raise ValueError('The historical Qwen3 source exceeds its input allowance.')\n        body = {'model': 'qwen3-4b-instruct-2507-q8_0', 'prompt': prompt, 'stream': False,\n                'temperature': 0, 'seed': 42, 'top_k': 1, 'top_p': 1, 'min_p': 0,\n                'repeat_penalty': 1, 'n_predict': 1536,\n                'cache_prompt': False, 'ignore_eos': False, 'stop': [],\n                'response_fields': ['index', 'content', 'model', 'prompt', 'stop', 'stop_type',\n                    'stopping_word', 'truncated', 'tokens_evaluated',\n                    'tokens_predicted', 'generation_settings'],\n                'json_schema': {'type': 'object',\n                    'properties': {'translation': {'type': 'string', 'minLength': 1}},\n                    'required': ['translation'], 'additionalProperties': False}}\n        request = {'text': part, 'source': value['source_language'],\n                   'target': value['target_language'], 'operation': 'text'}\n        hashes.append(text_hash(canonical({\n            'profile': profile.fingerprint, 'request': request,\n            'protocol': 'qwen3-2507-translation-native-chatml/1',\n            'route': '/completion', 'body': body})))\n    return tuple(parts), tuple(mask), tuple(hashes)\n\n\ndef _hash(value):",
+          "count": 1
+        },
+        {
+          "before": "local = value.get('schema') in (LOCAL_SCHEMA, QWEN_SCHEMA, QWEN3_SCHEMA)",
+          "after": "local = value.get('schema') in (LOCAL_SCHEMA, QWEN_SCHEMA, LEGACY_QWEN3_SCHEMA, QWEN3_SCHEMA)",
+          "count": 1
+        },
+        {
+          "before": "structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, QWEN3_SCHEMA)",
+          "after": "structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, LEGACY_QWEN3_SCHEMA, QWEN3_SCHEMA)",
+          "count": 1
+        },
+        {
+          "before": "value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, QWEN3_SCHEMA)",
+          "after": "value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, LEGACY_QWEN3_SCHEMA, QWEN3_SCHEMA)",
+          "count": 1
+        },
+        {
+          "before": "qwen = value['schema'] in (QWEN_SCHEMA, QWEN3_SCHEMA)",
+          "after": "qwen = value['schema'] in (QWEN_SCHEMA, LEGACY_QWEN3_SCHEMA, QWEN3_SCHEMA)",
+          "count": 1
+        },
+        {
+          "before": "QWEN3_TRANSLATION_PROVIDER if value['schema'] == QWEN3_SCHEMA else",
+          "after": "QWEN3_TRANSLATION_PROVIDER if value['schema'] in (LEGACY_QWEN3_SCHEMA, QWEN3_SCHEMA) else",
+          "count": 1
+        },
+        {
+          "before": "        parts, mask, part_hashes = _qwen_plan(value, profile, glossary)",
+          "after": "        parts, mask, part_hashes = (_legacy_qwen3_plan(value, profile)\n            if value['schema'] == LEGACY_QWEN3_SCHEMA else _qwen_plan(value, profile, glossary))",
+          "count": 1
+        },
+        {
+          "before": "value['schema'] not in (CACHE_SCHEMA, ADVANCED_CACHE_SCHEMA, LOCAL_CACHE_SCHEMA, QWEN_CACHE_SCHEMA, QWEN3_CACHE_SCHEMA)",
+          "after": "value['schema'] not in (CACHE_SCHEMA, ADVANCED_CACHE_SCHEMA, LOCAL_CACHE_SCHEMA, QWEN_CACHE_SCHEMA, LEGACY_QWEN3_CACHE_SCHEMA, QWEN3_CACHE_SCHEMA)",
+          "count": 1
+        },
+        {
+          "before": "local = value['schema'] in (LOCAL_CACHE_SCHEMA, QWEN_CACHE_SCHEMA, QWEN3_CACHE_SCHEMA)",
+          "after": "local = value['schema'] in (LOCAL_CACHE_SCHEMA, QWEN_CACHE_SCHEMA, LEGACY_QWEN3_CACHE_SCHEMA, QWEN3_CACHE_SCHEMA)",
+          "count": 1
+        },
+        {
+          "before": "if value['schema'] == QWEN3_CACHE_SCHEMA:",
+          "after": "if value['schema'] in (LEGACY_QWEN3_CACHE_SCHEMA, QWEN3_CACHE_SCHEMA):",
+          "count": 1
+        },
+        {
+          "before": "if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, QWEN3_SCHEMA):",
+          "after": "if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, LEGACY_QWEN3_SCHEMA, QWEN3_SCHEMA):",
+          "count": 1
+        },
+        {
+          "before": "    def save(self, value, *, new=False):\n        value['updated'] = now()",
+          "after": "    def save(self, value, *, new=False):\n        if value.get('schema') == LEGACY_QWEN3_SCHEMA:\n            raise ValueError('The previous Qwen3 recipe is read-only. Review a new translation job.')\n        value['updated'] = now()",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation.py",
+      "base": "9b422bb28e2ebece69ba916fba2727f3897f2353",
+      "candidate": "b407ae875ff13d06614941a49a0126aa1572c316",
+      "utf8_bytes": 35855,
+      "sha256": "75f05bc7b035ad6341de0c8857c611d3adf73418a57c9a650b79e2cbe9c40641",
+      "transforms": [
+        {
+          "before": "    QWEN_SCHEMA, QWEN_CACHE_SCHEMA, QWEN3_SCHEMA, QWEN3_CACHE_SCHEMA, profile_splitter,",
+          "after": "    QWEN_SCHEMA, QWEN_CACHE_SCHEMA, QWEN3_SCHEMA, QWEN3_CACHE_SCHEMA, LEGACY_QWEN3_SCHEMA, profile_splitter,",
+          "count": 1
+        },
+        {
+          "before": "            if job['status'] == 'complete':\n                return self._summary(job)\n            profile = self._binding(job)",
+          "after": "            if job['status'] == 'complete':\n                return self._summary(job)\n            if job['schema'] == LEGACY_QWEN3_SCHEMA:\n                raise ValueError('The previous Qwen3 recipe is read-only. Review a new translation job.')\n            profile = self._binding(job)",
+          "count": 1
+        },
+        {
+          "before": "local_protocol=('Qwen3-4B-Instruct-2507 / llama.cpp b6000 native ChatML translation v1; adapter-defined en/uk directions'\n                        if job['profile']['provider'] == QWEN3_TRANSLATION_PROVIDER else",
+          "after": "local_protocol=('Qwen3-4B-Instruct-2507 / llama.cpp b6000 native ChatML translation v1; adapter-defined en/uk directions'\n                        if job['schema'] == LEGACY_QWEN3_SCHEMA else\n                        'Qwen3-4B-Instruct-2507 / llama.cpp b6000 native ChatML translation v2; official sampler 0.7/0.8/20/0; seed 42; adapter-defined en/uk directions'\n                        if job['profile']['provider'] == QWEN3_TRANSLATION_PROVIDER else",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/loopback/test_translation_qwen3_adapter.py",
+      "base": "2e0690db32491274b269568db541aa9e4e9df528",
+      "candidate": "a77998a007ca03799f40d4d5e7fafda77f8a5c33",
+      "utf8_bytes": 35723,
+      "sha256": "08c87ec9f7a924a541685fa088e3e3d56b7b616c6f5eec90128b3e7d904614fb",
+      "transforms": [
+        {
+          "before": "import json\n",
+          "after": "import json\nimport math\nimport struct\n",
+          "count": 1
+        },
+        {
+          "before": "'temperature': body['temperature'], 'top_k': body['top_k'], 'top_p': body['top_p'],",
+          "after": "'temperature': struct.unpack('!f', struct.pack('!f', body['temperature']))[0],\n            'top_k': body['top_k'],\n            'top_p': struct.unpack('!f', struct.pack('!f', body['top_p']))[0],",
+          "count": 1
+        },
+        {
+          "before": "assert initial['schema'] == 'carr-translation-job/6'",
+          "after": "assert initial['schema'] == 'carr-translation-job/7'",
+          "count": 1
+        },
+        {
+          "before": "assert body['temperature'] == 0 and body['seed'] == 42 and not body['stream']",
+          "after": "assert body['temperature'] == 0.7 and body['seed'] == 42 and not body['stream']\n        assert body['top_p'] == 0.8 and body['top_k'] == 20 and body['min_p'] == 0",
+          "count": 1
+        },
+        {
+          "before": "assert cache['schema'] == 'carr-translation-languages/5'",
+          "after": "assert cache['schema'] == 'carr-translation-languages/6'",
+          "count": 1
+        },
+        {
+          "before": "assert job['schema'] == 'carr-translation-job/6'",
+          "after": "assert job['schema'] == 'carr-translation-job/7'",
+          "count": 1
+        },
+        {
+          "before": "    assert dict(new, model=old['model']) == old",
+          "after": "    assert (new['temperature'], new['top_p'], new['top_k'], new['min_p'], new['seed']) == (0.7, 0.8, 20, 0, 42)\n    assert dict(new, model=old['model'], temperature=old['temperature'],\n                top_p=old['top_p'], top_k=old['top_k']) == old",
+          "count": 1
+        }
+      ],
+      "append": "\n\n# These protocol/1 vectors bind the frozen four-field request and full native\n# body to the original d8d6 adapter. The source gate rederives both using that\n# exact original module before testing this sampler revision.\nLEGACY_QWEN3_VECTORS = (\n    ('Keep the original wording.', 'en', 'uk',\n     '793289f6f14b484377b650d4778525f1047c2c958b5c5dda94a3a7fa7929f952'),\n    ('Збережіть початковий текст.', 'uk', 'en',\n     '597d8f009e8fef5ff6ac839c556fc12f7356d199bea8d547eb0fc54880c33d39'),\n)\n\n\ndef _original_wire(text, source, target):\n    # Independent frozen fixture recipe: no production historical-hash helper.\n    prompt = qwen.rendered_prompt(qwen.messages(text, source, target))\n    return {'model': 'qwen3-4b-instruct-2507-q8_0', 'prompt': prompt, 'stream': False,\n        'temperature': 0, 'seed': 42, 'top_k': 1, 'top_p': 1, 'min_p': 0,\n        'repeat_penalty': 1, 'n_predict': 1536, 'cache_prompt': False,\n        'ignore_eos': False, 'stop': [],\n        'response_fields': ['index', 'content', 'model', 'prompt', 'stop', 'stop_type',\n            'stopping_word', 'truncated', 'tokens_evaluated', 'tokens_predicted',\n            'generation_settings'],\n        'json_schema': {'type': 'object',\n            'properties': {'translation': {'type': 'string', 'minLength': 1}},\n            'required': ['translation'], 'additionalProperties': False}}\n\n\ndef _original_fingerprint(selected, text='', source='auto', target='en', operation='text'):\n    from hashlib import sha256\n    value = {'profile': selected.fingerprint,\n        'request': {'text': text, 'source': source, 'target': target, 'operation': operation},\n        'protocol': 'qwen3-2507-translation-native-chatml/1',\n        'route': '/v1/models' if operation == 'languages' else '/completion',\n        'body': {} if operation == 'languages' else _original_wire(text, source, target)}\n    return sha256(json.dumps(value, ensure_ascii=False, sort_keys=True,\n                            separators=(',', ':'), allow_nan=False).encode('utf-8')).hexdigest()\n\n\ndef _historical_job(local, *, completed=False, text='Keep the original wording.',\n                    structure=None, source='en', target='uk'):\n    from hashlib import sha256\n    from carr_library.assistant.state import atomic_json\n    from carr_library.assistant.translation_state import text_hash\n    permit = translation_approval(local.profile, text, source, target, 0, structure=structure)\n    identity = local.service.submit(local.profile, text, source, target,\n                                    approval=permit, structure=structure)\n    value = deepcopy(local.service.jobs.load(identity))\n    value['schema'] = 'carr-translation-job/6'\n    parts, mask = job_parts(value)\n    fingerprints = [\n        _original_fingerprint(local.profile, part, source, target) if remote else None\n        for part, remote in zip(parts, mask)]\n    value['approval']['request_hashes'] = [item for item in fingerprints if item is not None]\n    if completed:\n        value['status'] = 'complete'\n        value['receipts'] = []\n        for index, (part, remote) in enumerate(zip(parts, mask)):\n            response = (json.dumps(reply(_original_wire(part, source, target)),\n                ensure_ascii=False, sort_keys=True).encode('utf-8') if remote else None)\n            value['receipts'].append({\n                'index': index, 'source_sha256': text_hash(part), 'text': part,\n                'translation_sha256': text_hash(part), 'detected_source': None,\n                'operation_id': identity + '_' + str(index) if remote else None,\n                'request_hash': fingerprints[index],\n                'response_sha256': sha256(response).hexdigest() if remote else None})\n    # Historical bytes arrive through disk/restore, never through current save.\n    validate_translation_job(value)\n    atomic_json(local.service.jobs.path(identity), value)\n    return identity, value\n\n\n@pytest.mark.parametrize('text,source,target,expected', LEGACY_QWEN3_VECTORS)\ndef test_frozen_previous_recipe_fingerprints_are_readable_but_not_current(\n        text, source, target, expected, monkeypatch):\n    from dataclasses import asdict\n    from carr_library.assistant import translation_state as state\n    selected = profile()\n    assert _original_fingerprint(selected, text, source, target) == expected\n    value = dict(source_text=text, structure=capture_text(text), profile=asdict(selected),\n                 source_language=source, target_language=target)\n    assert state._legacy_qwen3_plan(value, selected)[2] == (expected,)\n    assert translation_request(selected, text, source, target).fingerprint(selected) != expected\n    original = qwen.wire\n    def changed(*args):\n        return dict(original(*args), temperature=0.9, top_p=0.6, top_k=7,\n                    future_field='must not enter historical hashes')\n    monkeypatch.setattr(qwen, 'wire', changed)\n    monkeypatch.setattr(qwen, 'PROTOCOL', qwen.PROTOCOL + '-changed')\n    assert state._legacy_qwen3_plan(value, selected)[2] == (expected,)\n\n\n@pytest.mark.parametrize('source,target,text', [\n    ('en', 'uk', 'Keep the original wording.'),\n    ('uk', 'en', 'Збережіть початковий текст.'),\n])\ndef test_official_decimal_wire_requires_exact_native_binary32_receipt(source, target, text):\n    body = qwen.wire(text, source, target)\n    assert qwen.PROTOCOL == 'qwen3-2507-translation-native-chatml/2'\n    assert body['temperature'] == 0.7 and type(body['temperature']) is float\n    assert body['top_p'] == 0.8 and type(body['top_p']) is float\n    assert body['top_k'] == 20 and type(body['top_k']) is int\n    assert body['min_p'] == 0 and body['seed'] == 42\n    value = reply(body)\n    assert value['generation_settings']['temperature'] == 0.699999988079071\n    assert value['generation_settings']['top_p'] == 0.800000011920929\n    assert qwen.response(json.dumps(value).encode(), operation='text',\n                         text=text, source=source, target=target)['text'] == text\n\n\n@pytest.mark.parametrize('field', ['temperature', 'top_p'])\n@pytest.mark.parametrize('damage', ['decimal', 'binary64-neighbor', 'binary32-neighbor',\n                                    'bool', 'nonfinite', 'old-recipe'])\ndef test_sampler_receipt_refuses_rounding_tolerance_or_wrong_recipe(field, damage):\n    body = qwen.wire('Original source.', 'en', 'uk')\n    value = reply(body)\n    actual = value['generation_settings'][field]\n    if damage == 'decimal':\n        wrong = body[field]\n    elif damage == 'binary64-neighbor':\n        wrong = math.nextafter(actual, math.inf)\n    elif damage == 'binary32-neighbor':\n        bits = struct.unpack('!I', struct.pack('!f', actual))[0]\n        wrong = struct.unpack('!f', struct.pack('!I', bits + 1))[0]\n    elif damage == 'bool':\n        wrong = True\n    elif damage == 'nonfinite':\n        wrong = float('nan')\n    else:\n        wrong = 0 if field == 'temperature' else 1\n    value['generation_settings'][field] = wrong\n    with pytest.raises(ValueError):\n        qwen.response(json.dumps(value).encode(), operation='text',\n                      text='Original source.', source='en', target='uk')\n\n\n@pytest.mark.parametrize('state', ['queued', 'paused', 'running', 'attention', 'pending'])\ndef test_previous_incomplete_job_is_read_only_before_any_live_admission(local, monkeypatch, state):\n    from carr_library.assistant.state import atomic_json\n    identity, value = _historical_job(local)\n    value['status'] = 'attention' if state == 'pending' else state\n    if state == 'pending':\n        value['pending'] = {'index': 0, 'operation_id': identity + '_0'}\n    atomic_json(local.service.jobs.path(identity), value)\n    before = local.service.jobs.path(identity).read_bytes()\n    calls = len(local.state.calls)\n    ledger = local.service.gateway.ledger.report(identity)\n    def forbidden(*args, **kwargs):\n        pytest.fail('Historical recipe continuation must fail before live binding or ledger admission.')\n    monkeypatch.setattr(local.service, '_binding', forbidden)\n    monkeypatch.setattr(local.service, '_operations', forbidden)\n    with pytest.raises(ValueError, match='read-only.*new translation job'):\n        local.service.resume(identity)\n    copy = deepcopy(value)\n    with pytest.raises(ValueError, match='read-only'):\n        local.service.jobs.save(copy)\n    assert copy == value\n    assert local.service.jobs.load(identity) == value\n    assert local.service.jobs.path(identity).read_bytes() == before\n    assert local.service.gateway.ledger.report(identity) == ledger\n    assert len(local.state.calls) == calls\n\n\n@pytest.mark.parametrize('source,target,text', [\n    ('en', 'uk', 'First original line.\\r\\nSecond original line.\\n'),\n    ('uk', 'en', 'Перший початковий рядок.\\r\\nДругий початковий рядок.\\n'),\n])\ndef test_previous_completed_job_exports_original_bytes_without_a_model(\n        local, tmp_path, monkeypatch, source, target, text):\n    identity, value = _historical_job(local, completed=True, text=text,\n                                      source=source, target=target)\n    before = local.service.jobs.path(identity).read_bytes()\n    calls = len(local.state.calls)\n    original = qwen.wire\n    def changed(*args):\n        return dict(original(*args), temperature=0.9, top_p=0.6, top_k=7, future_field=True)\n    monkeypatch.setattr(qwen, 'wire', changed)\n    monkeypatch.setattr(qwen, 'PROTOCOL', qwen.PROTOCOL + '-future')\n    assert local.service.jobs.load(identity) == value\n    assert local.service.resume(identity)['status'] == 'complete'\n    assert any(row['id'] == identity for row in local.service.list())\n    output = tmp_path / 'previous-export'\n    local.service.export(identity, output)\n    assert (output / 'original.txt').read_bytes() == text.encode('utf-8')\n    assert (output / 'translated.txt').read_bytes() == text.encode('utf-8')\n    provenance = json.loads((output / 'translation-provenance.json').read_text(encoding='utf-8'))\n    assert 'translation v1;' in provenance['local_protocol']\n    assert provenance['chunks'][0]['request_hash'] == value['receipts'][0]['request_hash']\n    assert local.service.jobs.path(identity).read_bytes() == before\n    assert len(local.state.calls) == calls\n\n\ndef test_previous_complete_backup_retains_exact_history_without_rebinding_permission(local, tmp_path):\n    from carr_library.assistant.translation_structure import source_text\n    from carr_library.library_backup import create_backup, restore_backup, verify_backup\n    from tests.storage.test_translation_structure_backup import selection\n    app, workspace, book, document = selection(local.service)\n    identity, value = _historical_job(local, completed=True, text=source_text(document),\n                                      structure=document)\n    before = local.service.jobs.path(identity).read_bytes()\n    calls = len(local.state.calls)\n    backup, restored_root = tmp_path / 'previous-backup', tmp_path / 'previous-restored'\n    checksum = create_backup(app, backup)\n    verify_backup(backup, checksum)\n    restore_backup(backup, restored_root, checksum)\n    restored = TranslationService(restored_root)\n    assert restored.jobs.path(identity).read_bytes() == before\n    assert restored.jobs.load(identity) == value\n    assert not (restored_root / 'api-connections.json').exists()\n    assert restored.gateway.ledger.report(identity) == []\n    restored.export(identity, tmp_path / 'previous-restored-export')\n    assert (tmp_path / 'previous-restored-export/original.txt').read_bytes() == source_text(document).encode()\n    assert restored.jobs.path(identity).read_bytes() == before and len(local.state.calls) == calls\n\n\n@pytest.mark.parametrize('damage', ['source', 'approval', 'request', 'output', 'order'])\ndef test_previous_receipts_are_freshly_validated_after_current_plan_cache_hit(local, damage):\n    current = submit(local, 'Keep the original wording.')\n    validate_translation_job(local.service.jobs.load(current))\n    identity, value = _historical_job(local, completed=True)\n    validate_translation_job(value)\n    damaged = deepcopy(value)\n    if damage == 'source':\n        damaged['source_sha256'] = '0' * 64\n    elif damage == 'approval':\n        damaged['approval']['request_hashes'][0] = '0' * 64\n    elif damage == 'request':\n        damaged['receipts'][0]['request_hash'] = '0' * 64\n    elif damage == 'output':\n        damaged['receipts'][0]['translation_sha256'] = '0' * 64\n    else:\n        damaged['receipts'][0]['index'] = 1\n    with pytest.raises(ValueError):\n        validate_translation_job(damaged)\n    assert local.service.jobs.load(identity) == value and len(local.state.calls) == 1\n\n\n@pytest.mark.parametrize('historical', [False, True])\ndef test_recipe_schema_relabel_cannot_reuse_approval_or_receipts(local, historical):\n    if historical:\n        identity, value = _historical_job(local, completed=True)\n        value['schema'] = 'carr-translation-job/7'\n    else:\n        identity = submit(local, 'Keep the original wording.')\n        value = deepcopy(local.service.jobs.load(identity))\n        value['schema'] = 'carr-translation-job/6'\n    with pytest.raises(ValueError, match='approval'):\n        validate_translation_job(value)\n    assert len(local.state.calls) == 1\n\n\ndef test_previous_cache_and_discovery_approval_require_explicit_fresh_review(local):\n    from dataclasses import replace\n    from carr_library.assistant.state import atomic_json\n    from carr_library.assistant.translation_state import validate_language_cache\n    path = local.service.jobs.cache_path(local.profile)\n    value = json.loads(path.read_text(encoding='utf-8'))\n    value['schema'] = 'carr-translation-languages/5'\n    value['request_hash'] = _original_fingerprint(local.profile, operation='languages')\n    validate_language_cache(value)\n    atomic_json(path, value)\n    before = path.read_bytes()\n    calls = len(local.state.calls)\n    with pytest.raises(ValueError, match='refresh languages'):\n        local.service.languages(local.profile)\n    fresh = language_approval(local.profile)\n    old = replace(fresh, request_hashes=(value['request_hash'],))\n    assert old.request_hashes != fresh.request_hashes\n    with pytest.raises(PermissionError, match='Approve'):\n        local.service.refresh_languages(local.profile, approval=old)\n    with pytest.raises(ValueError, match='exact selected profile'):\n        local.service.jobs.save_cache(local.profile, value)\n    assert path.read_bytes() == before and len(local.state.calls) == calls\n    assert local.service.refresh_languages(local.profile, approval=fresh) == tuple(qwen.languages())\n    assert json.loads(path.read_text(encoding='utf-8'))['schema'] == 'carr-translation-languages/6'\n    assert len(local.state.calls) == calls + 1\n\n\ndef test_previous_text_approval_cannot_publish_or_execute_a_current_job(local):\n    from dataclasses import replace\n    from carr_library.assistant.translation_state import job_parts\n    original = 'Keep the original wording.'\n    fresh = translation_approval(local.profile, original, 'en', 'uk', 0)\n    old = replace(fresh, request_hashes=(\n        _original_fingerprint(local.profile, original, 'en', 'uk'),))\n    before = local.service.jobs.identities()\n    with pytest.raises(ValueError, match='approval'):\n        local.service.submit(local.profile, original, 'en', 'uk', approval=old)\n    assert local.service.jobs.identities() == before and len(local.state.calls) == 1\n",
+      "original_cases": 44,
+      "new_cases": 33,
+      "full_cases": 77
+    }
+  ],
+  "official_recipe": {
+    "protocol": "qwen3-2507-translation-native-chatml/2",
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "min_p": 0,
+    "seed": 42,
+    "readme": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/blob/cdbee75f17c01a7cc42f958dc650907174af0554/README.md",
+    "native_float_source_commit": "4762ad7316dcdec20016ab5985fb46a27902204d"
+  },
+  "history": {
+    "old_job": "carr-translation-job/6",
+    "new_job": "carr-translation-job/7",
+    "old_cache": "carr-translation-languages/5",
+    "new_cache": "carr-translation-languages/6",
+    "export_envelope": "carr-translation-export/4 unchanged",
+    "old_incomplete": "Read/list/backup only; save and resume refused before mutable/live work; review fresh job",
+    "old_complete": "Read/list/backup/restore/export and passive complete summary; no migration, regeneration or authority rebinding",
+    "legacy_body": "Full old wire key/value shape frozen, unchanged shared prompt/framing/splitter only",
+    "executable_old_request": "NONE"
+  },
+  "preserved": {
+    "generic_provider_blob": "ab2cc125e3d75efc2b857ae85a367c15f443d416",
+    "qwen2_adapter_blob": "ebf4672138a88bb9d1d7c84ae875f74b7478342d",
+    "cache89_blob": "069bdd4e88fb103194251d3ab4e48f8aac3a9e70",
+    "frozen64_workload": "UNCHANGED"
+  },
+  "golden_vectors": [
+    {
+      "text": "Keep the original wording.",
+      "source": "en",
+      "target": "uk",
+      "profile": {
+        "id": "qwen3-translator",
+        "name": "Synthetic Qwen3 protocol",
+        "provider": "qwen3-local-translation",
+        "endpoint": "http://127.0.0.1:18090",
+        "model": "qwen3-4b-instruct-2507-q8_0",
+        "capabilities": [
+          "translation"
+        ],
+        "credential_ref": null,
+        "local": true
+      },
+      "expected_sha256": "793289f6f14b484377b650d4778525f1047c2c958b5c5dda94a3a7fa7929f952"
+    },
+    {
+      "text": "Збережіть початковий текст.",
+      "source": "uk",
+      "target": "en",
+      "profile": {
+        "id": "qwen3-translator",
+        "name": "Synthetic Qwen3 protocol",
+        "provider": "qwen3-local-translation",
+        "endpoint": "http://127.0.0.1:18090",
+        "model": "qwen3-4b-instruct-2507-q8_0",
+        "capabilities": [
+          "translation"
+        ],
+        "credential_ref": null,
+        "local": true
+      },
+      "expected_sha256": "597d8f009e8fef5ff6ac839c556fc12f7356d199bea8d547eb0fc54880c33d39"
+    }
+  ],
+  "status": "SOURCE_ONLY_NOT_RUN",
+  "main_ref_mutated": false
+}

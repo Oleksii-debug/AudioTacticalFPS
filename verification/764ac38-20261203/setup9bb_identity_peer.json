@@ -1,0 +1,97 @@
+{
+  "schema": "independent-final-standard-setup-9bb-identity-peer/1",
+  "reviewer": "release_state",
+  "status": "NO_CONCRETE_SOURCE_BLOCKER",
+  "packet": "f50c02a35f4352618469a280fdadd6822a62eddc",
+  "baseline_packet": "f0e8708dc6c3f580a65615850faf4bb07ab2d670",
+  "baseline_peer": "d2cb5867ca48dc8a639675aaa8b6125ec21a371d",
+  "application": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+  "tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa",
+  "proofs": [
+    {
+      "path": "carr-library/scripts/prepare_setup_nvda_core.ps1",
+      "before": "e5ab443fa59f893473a472bcb350db6be518f53b",
+      "after": "103dcc68c6894d8947d108922d369f82c61a65eb",
+      "changes": 2,
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "chars": 10352,
+      "sha256": "5250958b1f1788245c4ed2007cb4e0304e7a693820fad83eeda1efcd3c816c2c"
+    },
+    {
+      "path": "carr-library/scripts/qualify_setup_nvda_installed_identity.py",
+      "before": "fb6b8ecd0ff12ca1f1a1bac229b4c6c8043e3d54",
+      "after": "504248217e601b2a4aea79e6515c1ef88adc44c4",
+      "changes": 2,
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "chars": 25408,
+      "sha256": "3317279ef4e3f1fa4c05f199b4126551d25861bfa7599429824bc09b86965f40"
+    },
+    {
+      "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+      "before": "832e6081b6a51207c71fd1926aa8eaf1e3c7c24b",
+      "after": "bce5344d7ff4d5c848a00ae02c668edf17cda546",
+      "changes": 3,
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "chars": 45469,
+      "sha256": "abb62ded0a83a5c6503233a7d7769d3777f0aa10007c7e5d4911e894c6706eba"
+    },
+    {
+      "path": "carr-library/scripts/read_standard_setup_owner_assets.py",
+      "before": "3f5879cc735322153836462f5e87ca6e4fddabca",
+      "after": "11b672caac63af7d52f4a271bf6426e51eb8f53d",
+      "changes": 2,
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "chars": 8370,
+      "sha256": "d8d230afc0486aeb3b1e07718b998399fe8dd5b3a665ea8f39b1479ef6193034"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+      "before": "746fb177ff46f3440cfcb8619b5a8ee54a84c407",
+      "after": "746fb177ff46f3440cfcb8619b5a8ee54a84c407",
+      "changes": 0,
+      "forward": "EXACT",
+      "inverse": "EXACT",
+      "chars": 17493,
+      "sha256": "36231000e4864e7aeea11bbde9d966d344cd4133fcd62214e1164d1d38b2af72"
+    }
+  ],
+  "proof": {
+    "unique_literal_changes": 9,
+    "complete_before_after_pairs_fetched": 4,
+    "full_forward_inverse_exact": true,
+    "unchanged_test_methods": 17,
+    "application_commit_tree_parent_readback": true,
+    "application_full_tree_untruncated": true,
+    "application_leaves": 3258,
+    "exact_source_identity_with_qualified140ca": 530,
+    "exact_packaging_identity_with_qualified140ca": 121,
+    "matching_admission_blob_reference": true,
+    "counts": {
+      "python": 475,
+      "payload": 547,
+      "archive_including_record": 564,
+      "installed_excluding_single_record": 563
+    },
+    "frozen_current_application_paths": {
+      "carr-library/scripts/windows_installed_nvda_smoke.py": "b522f8f3aead468577110d6cba392d27e1a5fc67",
+      "carr-library/scripts/windows_standard_installer_smoke.py": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023",
+      "carr-library/scripts/retain_standard_setup.py": "6b47aa300106252ddb693b04cd9560151d440c9e",
+      "carr-library/packaging/windows_installer/setup.iss.in": "4b8ad93718e4e04e088478648247552ca1969ac8",
+      "carr-library/tests/ui/nvda_capture_plugin.py": "81461ceb09294396ce7ccbc39954719a38c2ab31"
+    }
+  },
+  "scope": "Independent complete-text inverse review of identity-only rebind and source/count/frozen-helper admission. All native wizard actions, generated-speech matching, ownership/cleanup, visibility guards, deadlines and original54 source gate bodies remain unchanged. No independent wheel hashes are equated.",
+  "execution": {
+    "new_source": "NOT_RUN; identity-only source proof",
+    "real_wizard_nvda": "PENDING_EXACT_PRIVATE5_ASSET_CONTRACT",
+    "workflow": "UNBOUND_UNPUBLISHED",
+    "windows_shell_smartscreen": "NOT_RUN",
+    "manual_acceptance": "NOT_RUN"
+  },
+  "historical_source54": "0da079b9af3894ae4b4de5814ebc4b95c897261c",
+  "quality_promotion": "PENDING_SEPARATE_QWEN3_COMPARISON"
+}
