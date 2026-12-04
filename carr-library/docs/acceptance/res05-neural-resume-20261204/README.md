@@ -53,3 +53,29 @@ Source review began at `395684cf64d782095ac7dabe914b99eb9e31e48e`. Nine addition
 Native FluidSynth shared-library component: **8 successful actual renders and 2 expected failures**, Linux, original worker extracted from product music.py Git blob `bce0f29e3a56766a4e70edbc5b8ba916c1aa150a`, extracted worker Git blob (without its leading newline) `61959bc05f7c1095d866c840e853d4c95b741b80`. Runtime 2.4.4 (Debian 2.4.4+dfsg-1+deb13u1), library SHA256 `d1842aa8e4a303f054ae1740414839ed2881484c81ce5e78e4ef6f648278fca5`; TimGM6mb 1.3-5 SHA256 `c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854`. Debian package copyright identifies SoundFont as GPL-2, not blanket output or distribution clearance. No runtime, SoundFont, model or WAV uploaded.
 
 Synthetic one-note SMFs in Unicode paths, seven programs and seven sample rates (8–48 kHz), one-second-plus-one-frame requests: 8/8 exact native 64-frame-rounded stereo PCM16 geometry, repeat PCM SHA256 identical, 0 overloads. Generation wall 0.050–0.097 s, child RSS 31616 KiB, LUFS -35.5…-27.7, true peak -25.6…-20.0 dBFS. Wrong runtime version and truncated 64-byte SoundFont: both exit 1 before WAV publication. These are native worker calls, not the complete product lock/manifest/render/publication route. Actual model weights, neural resume/inference, physical disk exhaustion, OS-level network isolation, native Windows UI, listening and NVDA remain NOT_RUN in this follow-up.
+
+
+## Follow-up — 2026-12-04, independent PCM and companion acceptance
+
+Reviewed current product source `5f1e57322b70a64f6a03a17c908ed5774e4ee515`; the existing qualification PR's exact starting helper and test blobs `2dfdd16843a7d6a4e6977e5d25df8b11ce8a3e24` and `901f14ec2c3c81c9f20cb3a184514ac0c634ee7a` were recovered from prior local evidence and matched GitHub before editing. The 52 historical cases passed locally. Ten new negative cases reproduced acceptance of silent PCM, clipped PCM, mismatched peak, float geometry, non-boolean clipped status, negative loudness range, MIDI/SFX companions after cancellation, and MIDI/SFX companions after completed neural generation. The helper now independently checks the exact PCM16 peak while hashing bounded blocks, agrees with the production measurement contract, and rejects unrelated companions without deleting them. Production audio/UI sources are unchanged.
+
+Command in an isolated directory containing the exact helper and tests:
+
+    python -B -m pytest -q -p no:cacheprovider
+
+Before fix: 52 PASS, 10 FAIL (negative cases unexpectedly passed); after fix: **62 PASS, 0 FAIL, 0 SKIP, 0.60 s** (Linux, CPython 3.13.5, pytest 9.0.2). Tested Git blobs: helper `2fb4aadd7d3eeba92a827e3f48cd6b1acab32988`; tests `e4914d848eb2143635aa8ae6b89ffe8d904ba080`. Both equal GitHub candidate `1d30a5d5169ebfd636523d0cf98f1ac38f3dd486`. Baseline log SHA256 `96618247bec08fa8e2b8791fe2034385e2891bc79088222782821f5c7fd35372`; final log SHA256 `88d4505b4aa12c066da89bc9995ec54080f675ee2772a89c42728ed1d28e01e6`.
+
+Real native FFmpeg 7.1.5 component measurement, from carr-library (Linux, GNU time and /usr/bin/ffmpeg):
+
+    PYTHONPATH=scripts python -B docs/acceptance/res05-neural-resume-20261204/native_pcm_check.py
+
+Actual command in the isolated local evidence directory was `python -B native_pcm_check.py`; exact script blob `a0a39eb3fc3d6a6d41eb0778806a40fc823782ca`. Four 2-second mono PCM16 recordings at 48000 Hz, 96000 frames each; independent integer-by-integer calculation matched the streaming peak and splitting at frame 12345 preserved the concatenated sample SHA256 for all four. Generation process elapsed/RSS measured separately from loudness.
+
+| Signal | PCM16 peak | LUFS | True peak dBTP | Generate seconds | RSS KiB | Peak gate |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| tone | 8190 | -15.75 | -12.04 | 0.1041 | 32768 | PASS |
+| quiet | 410 | -41.75 | -38.05 | 0.0989 | 32768 | PASS |
+| silence | 0 | -inf | -inf | 0.1079 | 32516 | expected reject |
+| clipping | 32768 | -1.35 | +0.10 | 0.0951 | 32800 | expected reject |
+
+Native result JSON SHA256 `ff69775c5a8fd0bf27f94e2305af3fa5d50b0c538c99d331babde75787bad07b`. These are real synthetic DSP signals, not generated musical compositions, product routing or neural inference. **DONE: source qualification-helper regression and native PCM component check only.** Real ACE-Step and MusicGen short/resume inference in this environment, long neural continuity, native Windows/UI/NVDA, listening, complete rights review and physical disk exhaustion remain NOT_RUN. AudioCraft and ACE-Step Python packages are absent; direct GitHub DNS access failed. No full application build, installation or download of model assets.
