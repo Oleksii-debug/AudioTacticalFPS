@@ -1,0 +1,128 @@
+{
+  "schema": "resonance-gemma4-stock-template-projection-root-peer/1",
+  "status": "CLEAR_SOURCE_CORRECTION_ONLY_ACTUAL275_AND_NATIVE_ACCEPTANCE_REQUIRED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "application_commit": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+  "packet_blob": "56575f07ac8f985e734a289c0a1adcba43a5ac95",
+  "reviewed_core": {
+    "path": "carr-library/scripts/qualification/gemma4/gemma4_core.py",
+    "baseline": "c47ff8f837ada52773414084f92f4948019cd7e2",
+    "blob": "fe53971734eb7255615e715477d6592decead1fd",
+    "bytes": 41585,
+    "sha256": "9bc0f71c4a14f21683b8da3a6987e46954e361fcc9a669684310a2271e57d5c4"
+  },
+  "independently_verified": {
+    "forward_exact": true,
+    "inverse_exact": true,
+    "core_sha256": "9bc0f71c4a14f21683b8da3a6987e46954e361fcc9a669684310a2271e57d5c4",
+    "core_bytes": 41585,
+    "primary_membership_verified": true,
+    "actual_projection_exact": true
+  },
+  "original_evidence": {
+    "failed_run": 47336006655,
+    "failed_job": 145051416721,
+    "diagnostic": {
+      "blob": "571f585d8a1203f8eeb36d0380a87ff9f74ab9e4",
+      "bytes": 25584,
+      "sha256": "c90a6b5db71e75f00da92f735799a1abf7e742025b40fe125a44b3ab8ed54ca4"
+    },
+    "raw_template": {
+      "blob": "4741bf6e4132ba23a5537f9d6e74e9a6d613d7cd",
+      "bytes": 18683,
+      "sha256": "ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4"
+    },
+    "API_template": {
+      "bytes": 18682,
+      "sha256": "6a1015c47ccfcfa67c3b772385bccee357a4d37c3cda37bd202e9047f391ab82",
+      "projection": "Exactly raw template without its one final LF; all other bytes equal."
+    },
+    "native_bodies": [
+      {
+        "sequence": 1,
+        "method": "GET",
+        "route": "/props",
+        "status": 200,
+        "request_bytes": 0,
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "response_bytes": 21095,
+        "response_sha256": "bf49e1b527425b469943b0cdb47528f0db2f8e32800fa268d1708fc783dd6807",
+        "complete": true,
+        "closed": true
+      },
+      {
+        "sequence": 2,
+        "method": "GET",
+        "route": "/v1/models",
+        "status": 200,
+        "request_bytes": 0,
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "response_bytes": 789,
+        "response_sha256": "12f2cc3ba34e7452db718abee42340ce4004afae2e0dd3839d821724cc81a1b0",
+        "complete": true,
+        "closed": true
+      }
+    ]
+  },
+  "primary_membership": {
+    "commit": "171527522610996f5f0acf12334e185156ca8f44",
+    "tree": "171527522610996f5f0acf12334e185156ca8f44",
+    "paths": [
+      {
+        "path": "common/jinja/lexer.cpp",
+        "blob": "8007631534cecace322beb5a794111454a14e854"
+      },
+      {
+        "path": "common/chat.cpp",
+        "blob": "9e810d6d098b3990a21b8e9aa6e3a8122b65720c"
+      },
+      {
+        "path": "tools/server/server-context.cpp",
+        "blob": "a9040260c4d82f4769c65d897c0666b68e1ce883"
+      }
+    ],
+    "truncated": false
+  },
+  "primary_content": [
+    {
+      "repository": "ggml-org/llama.cpp",
+      "commit": "171527522610996f5f0acf12334e185156ca8f44",
+      "path": "common/jinja/lexer.cpp",
+      "git_blob": "8007631534cecace322beb5a794111454a14e854",
+      "bytes": 11980,
+      "sha256": "9cb9d3fe394541a8fca6cd752cbb701dc21497a1b933e6e956d4271af0f73fe8"
+    },
+    {
+      "repository": "ggml-org/llama.cpp",
+      "commit": "171527522610996f5f0acf12334e185156ca8f44",
+      "path": "common/chat.cpp",
+      "git_blob": "9e810d6d098b3990a21b8e9aa6e3a8122b65720c",
+      "bytes": 88868,
+      "sha256": "d48cb80799e544df95bdb7465e19f96af2d280c454623b367ac8a722ad38d3db"
+    },
+    {
+      "repository": "ggml-org/llama.cpp",
+      "commit": "171527522610996f5f0acf12334e185156ca8f44",
+      "path": "tools/server/server-context.cpp",
+      "git_blob": "a9040260c4d82f4769c65d897c0666b68e1ce883",
+      "bytes": 309965,
+      "sha256": "3248652e419d73d0bc18dd32a2c8aab9f6fe6eec691394ae0232517073ab26d3"
+    }
+  ],
+  "conclusions": [
+    "The exact recorded /props.chat_template equals every raw GGUF template byte except its single terminal LF. There is no CR in the fixed raw template.",
+    "Pinned b12774 Jinja lexer removes that single LF; common_chat_template stores lexer_res.source, common_chat_templates_source returns that source, and get_res_props publishes it.",
+    "Exactly two bounded source transformations apply and invert losslessly: the API_CHAT_TEMPLATE declaration and the single strict equality operand.",
+    "The raw template literal and canonical raw metadata SHA stay unchanged. template_sha256 identifies the independently held raw template; native_api_weight_attestation remains false.",
+    "Strict API equality accepts only this one exact fixed representation. All remaining native identity, model path, architecture, endpoint, six-call startup, rendered frame, token controls, completion metadata, EOS, output-byte and sampling checks are unchanged.",
+    "No worker/session implementation, geometry, model, application or output-repair behavior changed."
+  ],
+  "complementary_fixture_peer": "5dceb27a3fe24f601a69705eebba8c8209da1653",
+  "scope_limits": {
+    "tests_executed_here": false,
+    "new_model_or_native_calls": 0,
+    "native_readiness": false,
+    "semantic_acceptance": false
+  },
+  "caller_required": "Use exact existing qualified Windows wheel a0f4875d8270975b1e2b52e946963eb2d06c3afe7d950a2678671cf4aa68e580 via unchanged reader; review all dependent pins and final caller before actual275/native run."
+}

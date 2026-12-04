@@ -1,0 +1,1031 @@
+                     type:{{ format_argument(item_value | upper) }}\\n                                {%- else -%}\\n                                    type:{{ format_argument(item_value | map('upper') | list) }}\\n                                {%- endif -%}\\n                            {%- else -%}\\n                                {{ item_key }}:{{ format_argument(item_value) }}\\n                            {%- endif -%}\\n                        {%- endif -%}\\n                    {%- endfor -%}\\n                    }\\n                {%- endif -%}\\n            {%- endif -%}\\n            {%- if value['nullable'] %}\\n                {%- if add_comma %},{%- else -%} {%- set add_comma = true -%} {% endif -%}\\n                nullable:true\\n            {%- endif -%}\\n            {%- if value['type'] | upper == 'OBJECT' -%}\\n                {%- if value['properties'] is defined and value['properties'] is mapping -%}\\n                    {%- if add_comma %},{%- else -%} {%- set add_comma = true -%} {% endif -%}\\n                    properties:{\\n                    {{- format_parameters(value['properties'], value['required'] | default([])) -}}\\n                    }\\n                {%- elif value is mapping -%}\\n                    {%- if add_comma %},{%- else -%} {%- set add_comma = true -%} {% endif -%}\\n                    properties:{\\n                    {{- format_parameters(value, value['required'] | default([]), filter_keys=true) -}}\\n                    }\\n                {%- endif -%}\\n                {%- if value['required'] -%}\\n                    {%- if add_comma %},{%- else -%} {%- set add_comma = true -%} {% endif -%}\\n                    required:[\\n                    {%- for item in value['required'] | default([]) -%}\\n                        <|\\\"|>{{- item -}}<|\\\"|>\\n                        {%- if not loop.last %},{% endif -%}\\n                    {%- endfor -%}\\n                    ]\\n                {%- endif -%}\\n            {%- endif -%}\\n            {%- if add_comma %},{%- else -%} {%- set add_comma = true -%} {% endif -%}\\n            type:<|\\\"|>{{ value['type'] | upper }}<|\\\"|>}\\n        {%- endif -%}\\n    {%- endfor -%}\\n{%- endmacro -%}\\n{%- macro format_function_declaration(tool_data) -%}\\n    declaration:{{- tool_data['function']['name'] -}}{description:<|\\\"|>{{- tool_data['function']['description'] -}}<|\\\"|>\\n    {%- set params = tool_data['function']['parameters'] -%}\\n    {%- if params -%}\\n        ,parameters:{\\n        {%- if params['properties'] -%}\\n            properties:{ {{- format_parameters(params['properties'], params['required']) -}} },\\n        {%- endif -%}\\n        {%- if params['required'] -%}\\n            required:[\\n            {%- for item in params['required'] -%}\\n                <|\\\"|>{{- item -}}<|\\\"|>\\n                {{- ',' if not loop.last -}}\\n            {%- endfor -%}\\n            ],\\n        {%- endif -%}\\n        {%- if params['type'] -%}\\n            type:<|\\\"|>{{- params['type'] | upper -}}<|\\\"|>}\\n        {%- endif -%}\\n    {%- endif -%}\\n    {%- if 'response' in tool_data['function'] -%}\\n        {%- set response_declaration = tool_data['function']['response'] -%}\\n        ,response:{\\n        {%- if response_declaration['description'] -%}\\n            description:<|\\\"|>{{- response_declaration['description'] -}}<|\\\"|>,\\n        {%- endif -%}\\n        {%- if response_declaration['type'] | upper == 'OBJECT' -%}\\n            type:<|\\\"|>{{- response_declaration['type'] | upper -}}<|\\\"|>}\\n        {%- endif -%}\\n    {%- endif -%}\\n    }\\n{%- endmacro -%}\\n{%- macro format_argument(argument, escape_keys=True) -%}\\n    {%- if argument is none -%}\\n        {{- 'null' -}}\\n    {%- elif argument is string -%}\\n        {{- '<|\\\"|>' + argument + '<|\\\"|>' -}}\\n    {%- elif argument is boolean -%}\\n        {{- 'true' if argument else 'false' -}}\\n    {%- elif argument is mapping -%}\\n        {{- '{' -}}\\n        {%- set ns = namespace(found_first=false) -%}\\n        {%- for key, value in argument | dictsort -%}\\n            {%- if ns.found_first %},{% endif -%}\\n            {%- set ns.found_first = true -%}\\n            {%- if escape_keys -%}\\n                {{- '<|\\\"|>' + key + '<|\\\"|>' -}}\\n            {%- else -%}\\n                {{- key -}}\\n            {%- endif -%}\\n            :{{- format_argument(value, escape_keys=escape_keys) -}}\\n        {%- endfor -%}\\n        {{- '}' -}}\\n    {%- elif argument is sequence -%}\\n        {{- '[' -}}\\n        {%- for item in argument -%}\\n            {{- format_argument(item, escape_keys=escape_keys) -}}\\n            {%- if not loop.last %},{% endif -%}\\n        {%- endfor -%}\\n        {{- ']' -}}\\n    {%- else -%}\\n        {{- argument -}}\\n    {%- endif -%}\\n{%- endmacro -%}\\n{%- macro strip_thinking(text) -%}\\n    {%- set ns = namespace(result='') -%}\\n    {%- for part in text.split('<channel|>') -%}\\n        {%- if '<|channel>' in part -%}\\n            {%- set ns.result = ns.result + part.split('<|channel>')[0] -%}\\n        {%- else -%}\\n            {%- set ns.result = ns.result + part -%}\\n        {%- endif -%}\\n    {%- endfor -%}\\n    {{- ns.result | trim -}}\\n{%- endmacro -%}\\n\\n{%- macro format_tool_response_block(tool_name, response) -%}\\n    {{- '<|tool_response>' -}}\\n    {%- if response is mapping -%}\\n        {{- 'response:' + tool_name + '{' -}}\\n        {%- for key, value in response | dictsort -%}\\n            {{- key -}}:{{- format_argument(value, escape_keys=False) -}}\\n            {%- if not loop.last %},{% endif -%}\\n        {%- endfor -%}\\n        {{- '}' -}}\\n    {%- else -%}\\n        {{- 'response:' + tool_name + '{value:' + format_argument(response, escape_keys=False) + '}' -}}\\n    {%- endif -%}\\n    {{- '<tool_response|>' -}}\\n{%- endmacro -%}\\n\\n{\u0023- ===== SETUP ===== -\u0023}\\n{%- set ns = namespace(prev_message_type=None, prev_non_tool_role=None) -%}\\n{%- set loop_messages = messages -%}\\n{%- set enable_thinking = enable_thinking | default(false) -%}\\n{%- set preserve_thinking = preserve_thinking | default(false) -%}\\n{{- bos_token -}}\\n{\u0023- Handle System/Tool Definitions Block -\u0023}\\n{%- if enable_thinking or tools or (messages and messages[0]['role'] in ['system', 'developer']) -%}\\n    {{- '<|turn>system\\\\n' -}}\\n    {\u0023- Inject Thinking token at the very top of the FIRST system turn -\u0023}\\n    {%- if enable_thinking -%}\\n        {{- '<|think|>\\\\n' -}}\\n        {%- set ns.prev_message_type = 'think' -%}\\n    {%- endif -%}\\n    {%- if messages and messages[0]['role'] in ['system', 'developer'] -%}\\n        {%- if messages[0]['content'] is string -%}\\n            {{- messages[0]['content'] | trim -}}\\n        {%- elif messages[0]['content'] is sequence -%}\\n            {%- for item in messages[0]['content'] -%}\\n                {{- item['text'] | trim + ' '-}}\\n            {%- endfor -%}\\n        {%- endif -%}\\n        {%- set loop_messages = messages[1:] -%}\\n    {%- endif -%}\\n    {%- if tools -%}\\n        {%- for tool in tools %}\\n            {{- '<|tool>' -}}\\n            {{- format_function_declaration(tool) | trim -}}\\n            {{- '<tool|>' -}}\\n        {%- endfor %}\\n        {%- set ns.prev_message_type = 'tool' -%}\\n    {%- endif -%}\\n    {{- '<turn|>\\\\n' -}}\\n{%- endif %}\\n\\n{\u0023- Pre-scan: find last user message index for reasoning guard -\u0023}\\n{%- set ns_turn = namespace(last_user_idx=-1) -%}\\n{%- for i in range(loop_messages | length) -%}\\n    {%- if loop_messages[i]['role'] == 'user' -%}\\n        {%- set ns_turn.last_user_idx = i -%}\\n    {%- endif -%}\\n{%- endfor -%}\\n\\n{\u0023- Loop through messages -\u0023}\\n{%- for message in loop_messages -%}\\n    {%- if message['role'] != 'tool' -%}\\n    {%- set ns.prev_message_type = None -%}\\n    {%- set role = 'model' if message['role'] == 'assistant' else message['role'] -%}\\n    {\u0023- Detect continuation using tracked state \u2014 O(1) instead of O(n) backward scan -\u0023}\\n    {%- set continue_same_model_turn = (role == 'model' and ns.prev_non_tool_role == 'assistant') -%}\\n    {%- if not continue_same_model_turn -%}\\n        {{- '<|turn>' + role + '\\\\n' }}\\n\\n    {%- endif -%}\\n\\n    {\u0023- Render reasoning/reasoning_content as thinking channel -\u0023}\\n    {%- set thinking_text = message.get('reasoning') or message.get('reasoning_content') -%}\\n    {%- set thinking_gate = (loop.index0 > ns_turn.last_user_idx) or (preserve_thinking and message.get('tool_calls')) -%}\\n    {%- if thinking_text and thinking_gate -%}\\n        {{- '<|channel>thought\\\\n' + thinking_text + '\\\\n<channel|>' -}}\\n    {%- endif -%}\\n\\n            {%- if message.get('tool_calls') -%}\\n                {%- for tool_call in message.get('tool_calls') -%}\\n                    {%- set function = tool_call['function'] -%}\\n                    {{- '<|tool_call>call:' + function['name'] + '{' -}}\\n                    {%- if function['arguments'] is mapping -%}\\n                        {%- set ns_args = namespace(found_first=false) -%}\\n                        {%- for key, value in function['arguments'] | dictsort -%}\\n                            {%- if ns_args.found_first %},{% endif -%}\\n                            {%- set ns_args.found_first = true -%}\\n                            {{- key -}}:{{- format_argument(value, escape_keys=False) -}}\\n                        {%- endfor -%}\\n                    {%- elif function['arguments'] is none -%}\\n                    {%- else -%}\\n                        {{- raise_exception(\\n                            \\\"chat_template: tool_calls[].function.arguments must be a \\\"\\n                            \\\"JSON object (mapping), not a string. Deserialize arguments \\\"\\n                            \\\"before passing to the template.\\\"\\n                        ) -}}\\n                    {%- endif -%}\\n                    {{- '}<tool_call|>' -}}\\n                {%- endfor -%}\\n                {%- set ns.prev_message_type = 'tool_call' -%}\\n            {%- endif -%}\\n\\n            {%- set ns_tr_out = namespace(flag=false) -%}\\n            {%- if message.get('tool_responses') -%}\\n                {\u0023- Legacy: tool_responses embedded on the assistant message (Google/Gemma native) -\u0023}\\n                {%- for tool_response in message.get('tool_responses') -%}\\n                    {{- format_tool_response_block(tool_response['name'] | default('unknown', true), tool_response['response']) -}}\\n                    {%- set ns_tr_out.flag = true -%}\\n                    {%- set ns.prev_message_type = 'tool_response' -%}\\n                {%- endfor -%}\\n            {%- elif message.get('tool_calls') -%}\\n                {\u0023- OpenAI Chat Completions: forward-scan consecutive role:tool messages -\u0023}\\n                {%- set ns_tool_scan = namespace(stopped=false) -%}\\n                {%- for k in range(loop.index0 + 1, loop_messages | length) -%}\\n                    {%- if ns_tool_scan.stopped -%}\\n                    {%- elif loop_messages[k]['role'] != 'tool' -%}\\n                        {%- set ns_tool_scan.stopped = true -%}\\n                    {%- else -%}\\n                        {%- set follow = loop_messages[k] -%}\\n                        {\u0023- Resolve tool_call_id to function name -\u0023}\\n                        {%- set ns_tname = namespace(name=follow.get('name') or 'unknown') -%}\\n                        {%- for tc in message.get('tool_calls') -%}\\n                            {%- if tc.get('id') == follow.get('tool_call_id') -%}\\n                                {%- set ns_tname.name = tc['function']['name'] -%}\\n                            {%- endif -%}\\n                        {%- endfor -%}\\n                        {\u0023- Handle content as string or content-parts array -\u0023}\\n                        {%- set tool_body = follow.get('content') -%}\\n                        {%- if tool_body is string -%}\\n                            {{- format_tool_response_block(ns_tname.name, tool_body) -}}\\n                        {%- elif tool_body is sequence and tool_body is not string -%}\\n                            {%- set ns_txt = namespace(s='') -%}\\n                            {%- for part in tool_body -%}\\n                                {%- if part.get('type') == 'text' -%}\\n                                    {%- set ns_txt.s = ns_txt.s + (part.get('text') | default('')) -%}\\n                                {%- endif -%}\\n                            {%- endfor -%}\\n                            {{- format_tool_response_block(ns_tname.name, ns_txt.s) -}}\\n                            {%- for part in tool_body -%}\\n                                {%- if part.get('type') in ['image', 'image_url'] -%}\\n                                    {{- '<|image|>' -}}\\n                                {%- elif part.get('type') in ['audio', 'input_audio'] -%}\\n                                    {{- '<|audio|>' -}}\\n                                {%- elif part.get('type') == 'video' -%}\\n                                    {{- '<|video|>' -}}\\n                                {%- endif -%}\\n                            {%- endfor -%}\\n                        {%- else -%}\\n                            {{- format_tool_response_block(ns_tname.name, tool_body) -}}\\n                        {%- endif -%}\\n                        {%- set ns_tr_out.flag = true -%}\\n                        {%- set ns.prev_message_type = 'tool_response' -%}\\n                    {%- endif -%}\\n                {%- endfor -%}\\n            {%- endif -%}\\n\\n            {%- set captured_content -%}\\n            {%- if message.get('content') is string -%}\\n                {%- if role == 'model' -%}\\n                    {{- strip_thinking(message['content']) -}}\\n                {%- else -%}\\n                    {{- message['content'] | trim -}}\\n                {%- endif -%}\\n            {%- elif message.get('content') is sequence -%}\\n                {%- for item in message['content'] -%}\\n                    {%- if item.get('type') == 'text' -%}\\n                        {%- if role == 'model' -%}\\n                            {{- strip_thinking(item['text']) -}}\\n                        {%- else -%}\\n                            {{- item['text'] | trim -}}\\n                        {%- endif -%}\\n                    {%- elif item.get('type') in ['image', 'image_url'] -%}\\n                        {{- '<|image|>' -}}\\n                    {%- elif item.get('type') in ['audio', 'input_audio'] -%}\\n                        {{- '<|audio|>' -}}\\n                    {%- elif item.get('type') == 'video' -%}\\n                        {{- '<|video|>' -}}\\n                    {%- endif -%}\\n                {%- endfor -%}\\n            {%- endif -%}\\n            {%- endset -%}\\n\\n            {{- captured_content -}}\\n            {%- set has_content = captured_content | trim | length > 0 -%}\\n\\n        {\u0023- Forward-scan: find next non-tool message role for continuation detection -\u0023}\\n        {%- set next_nt = namespace(role=None, found=false) -%}\\n        {%- for j in range(loop.index0 + 1, loop_messages | length) -%}\\n            {%- if not next_nt.found -%}\\n                {%- if loop_messages[j]['role'] != 'tool' -%}\\n                    {%- set next_nt.role = loop_messages[j]['role'] -%}\\n                    {%- set next_nt.found = true -%}\\n                {%- endif -%}\\n            {%- endif -%}\\n        {%- endfor -%}\\n\\n        {%- set continues_into_next = (\\n            role == 'model'\\n            and next_nt.role == 'assistant'\\n            and (not message.get('tool_calls') or ns_tr_out.flag)\\n        ) -%}\\n\\n        {%- if ns.prev_message_type == 'tool_call' and not ns_tr_out.flag -%}\\n            {{- '<|tool_response>' -}}\\n        {%- elif continues_into_next -%}\\n        {%- elif not (ns_tr_out.flag and not has_content and not next_nt.found) -%}\\n            {{- '<turn|>\\\\n' -}}\\n        {%- endif -%}\\n\\n    {\u0023- Track previous non-tool role for next iteration (avoids O(n) backward scan) -\u0023}\\n    {%- set ns.prev_non_tool_role = message['role'] -%}\\n    {%- endif -%}\\n{%- endfor -%}\\n\\n{%- if add_generation_prompt -%}\\n    {%- if ns.prev_message_type != 'tool_response' and ns.prev_message_type != 'tool_call' -%}\\n        {{- '<|turn>model\\\\n' -}}\\n        {%- if not enable_thinking -%}\\n            {{- '<|channel>thought\\\\n<channel|>' -}}\\n        {%- endif -%}\\n    {%- elif ns.prev_message_type == 'tool_response' and enable_thinking -%}\\n        {{- '<|channel>thought\\\\n' -}}\\n    {%- endif -%}\\n{%- endif -%}\\n\",\r\n      \"protocol_template_admitted\": false\r\n    },\r\n    \"vocabulary_count\": 262144,\r\n    \"bos_token_id\": 2,\r\n    \"eos_token_id\": 1,\r\n    \"end_of_turn_token_id\": 106,\r\n    \"control_tokens\": {\r\n      \"<bos>\": 2,\r\n      \"<eos>\": 1,\r\n      \"<turn|>\": 106,\r\n      \"<|turn>\": 105,\r\n      \"<|channel>\": 100,\r\n      \"<channel|>\": 101,\r\n      \"<|think|>\": 98,\r\n      \"<|tool_call>\": 48,\r\n      \"<tool_call|>\": 49,\r\n      \"<|tool_response>\": 50,\r\n      \"<tool_response|>\": 51,\r\n      \"<|tool>\": 46,\r\n      \"<tool|>\": 47,\r\n      \"<|\\\"|>\": 52\r\n    },\r\n    \"arrays\": {\r\n      \"general.tags\": {\r\n        \"count\": 1,\r\n        \"canonical_sha256\": \"f70d706cb8c00407df8a621bad38af6de6045634de3a25675823e2778cc7c181\"\r\n      },\r\n      \"gemma4.attention.head_count_kv\": {\r\n        \"count\": 48,\r\n        \"canonical_sha256\": \"a7b7b4531ff501a68976c41652bf30dfcebbe6820572701d7073343bbdc1ebd3\"\r\n      },\r\n      \"gemma4.attention.sliding_window_pattern\": {\r\n        \"count\": 48,\r\n        \"canonical_sha256\": \"29a1775aaeb091f1ebc4fb3bfe8f039769718e70d27ef9afc3545ba473375c28\"\r\n      },\r\n      \"tokenizer.ggml.suppress_tokens\": {\r\n        \"count\": 2,\r\n        \"canonical_sha256\": \"542f0b046fd700b9d9e5e940cff987afa4ae7b784b788d41787d4192f0b15c85\"\r\n      },\r\n      \"tokenizer.ggml.tokens\": {\r\n        \"count\": 262144,\r\n        \"canonical_sha256\": \"474974086337d2f7e17ff4c4d8118155e14a437156b1a8fd9b741b958e58596d\"\r\n      },\r\n      \"tokenizer.ggml.scores\": {\r\n        \"count\": 262144,\r\n        \"canonical_sha256\": \"d7bd0b39adf85edbc803da96a16826888fe09d5ca7a3bec34c57adf6e98f5fb6\"\r\n      },\r\n      \"tokenizer.ggml.token_type\": {\r\n        \"count\": 262144,\r\n        \"canonical_sha256\": \"c500ab4040de089232485282cba386189ec96028607fa052e80e55a2bdc4c0bb\"\r\n      },\r\n      \"tokenizer.ggml.merges\": {\r\n        \"count\": 514906,\r\n        \"canonical_sha256\": \"abd87f9b4f7b8d2f350f156cf377968551ec9d29758a1163566d159f058f29ca\"\r\n      }\r\n    },\r\n    \"full_tensor_payload_verified\": false\r\n  }\r\n}\r\n\u0414\u0430\u043b\u0456 \u0432\u0456\u0434\u043a\u0440\u0438\u0439\u0442\u0435 StartGemma4Translation.cmd / Next open StartGemma4Translation.cmd.\r\n",
+    "official-native-input.json": "{\n  \"asset\": \"llama-b12774-bin-win-cpu-x64.zip\",\n  \"capacity_before\": {\n    \"context_tokens\": 8192,\n    \"free_disk_bytes\": 156850159616,\n    \"free_memory_bytes\": 14147153920,\n    \"kv_cache_bytes\": 1073741824,\n    \"model_missing\": true,\n    \"peak_memory\": \"NOT_MEASURED\",\n    \"required_free_disk_bytes\": 9289772101,\n    \"required_free_memory_bytes\": 10197104768,\n    \"schema\": \"resonance-gemma4-capacity/1\",\n    \"scratch_reserve_bytes\": 2147483648,\n    \"status\": \"PASS\",\n    \"total_memory_bytes\": 17174360064\n  },\n  \"complete_native_inventory\": {\n    \"all_crc_checked\": true,\n    \"all_member_bytes_rechecked\": true,\n    \"expanded_bytes\": 66366237,\n    \"file_count\": 52,\n    \"files\": {\n      \"LICENSE-LLVM-OpenMP\": {\n        \"bytes\": 19741,\n        \"sha256\": \"fdad1758a9e1f9d5a81e18879b3406772115edc92c24bfa36b70c654f325e8e4\"\n      },\n      \"ggml-base.dll\": {\n        \"bytes\": 849920,\n        \"pe_machine\": 34404,\n        \"sha256\": \"3a8cfdb34d404cb2ec844a184e857b60336de407ca018ec37b3c10882eb59a67\"\n      },\n      \"ggml-cpu-alderlake.dll\": {\n        \"bytes\": 1502720,\n        \"pe_machine\": 34404,\n        \"sha256\": \"2246b3d61947cc77fc8c053bcd0015dfff39d1ebb38b9c7a75c40caec666fb53\"\n      },\n      \"ggml-cpu-cannonlake.dll\": {\n        \"bytes\": 1737728,\n        \"pe_machine\": 34404,\n        \"sha256\": \"ef40121189b72020aec77e67a2388fec76088a9068b2ff2de0ac3ea2c06f2661\"\n      },\n      \"ggml-cpu-cascadelake.dll\": {\n        \"bytes\": 1706496,\n        \"pe_machine\": 34404,\n        \"sha256\": \"581897158c338521d2d685c37f2fd194c6074eb444fc50b20f1f6527b0045a5d\"\n      },\n      \"ggml-cpu-cooperlake.dll\": {\n        \"bytes\": 1715712,\n        \"pe_machine\": 34404,\n        \"sha256\": \"4f7f463c14f1ca6d16e8c6a2b2f957809b9e4be37c005918b2d97a3fb196111d\"\n      },\n      \"ggml-cpu-haswell.dll\": {\n        \"bytes\": 1508352,\n        \"pe_machine\": 34404,\n        \"sha256\": \"f06fd1895b6b0af11fc0112f4d690aa317826261202d6aa891f17c6720e61c8e\"\n      },\n      \"ggml-cpu-icelake.dll\": {\n        \"bytes\": 1715200,\n        \"pe_machine\": 34404,\n        \"sha256\": \"b0ea1fb51cce3cdc3c370109ee23c485e256b77f8326c7b8d29fc6c51cb3871a\"\n      },\n      \"ggml-cpu-ivybridge.dll\": {\n        \"bytes\": 1376768,\n        \"pe_machine\": 34404,\n        \"sha256\": \"a1b2e99f4ee0c4028d29c7ae9e08773f5a5402a064f03fc503a143f8e38ea8aa\"\n      },\n      \"ggml-cpu-piledriver.dll\": {\n        \"bytes\": 1371136,\n        \"pe_machine\": 34404,\n        \"sha256\": \"7a8191c82bd64fe1bcd0cc95675ba6af7094f07de07eb55192805515fedc5b0a\"\n      },\n      \"ggml-cpu-sandybridge.dll\": {\n        \"bytes\": 1346048,\n        \"pe_machine\": 34404,\n        \"sha256\": \"a0fefbd9bb2ef138075bc012f5dd6c88fbe820898636b1fc14f1aca3bbe7ee03\"\n      },\n      \"ggml-cpu-sapphirerapids.dll\": {\n        \"bytes\": 1994752,\n        \"pe_machine\": 34404,\n        \"sha256\": \"dd4947f2c500038444de4e2d202c3d54a9f10bbc3ca662351082cf910c3e4d19\"\n      },\n      \"ggml-cpu-skylakex.dll\": {\n        \"bytes\": 1729024,\n        \"pe_machine\": 34404,\n        \"sha256\": \"13d486e0a15fd3d7523914435809595b9f808f6e188456e612874e2f40b037fd\"\n      },\n      \"ggml-cpu-sse42.dll\": {\n        \"bytes\": 968704,\n        \"pe_machine\": 34404,\n        \"sha256\": \"fe3ac0798aa2ffa711fc2ef5b62f2fdd701cf0a53f76df58b61c2bd7abffd9ca\"\n      },\n      \"ggml-cpu-x64.dll\": {\n        \"bytes\": 961536,\n        \"pe_machine\": 34404,\n        \"sha256\": \"9f2c6a8b87f24f03bbde96a50cbe6587e91752614b171ca505d6c7f92c06aba3\"\n      },\n      \"ggml-cpu-zen4.dll\": {\n        \"bytes\": 1724416,\n        \"pe_machine\": 34404,\n        \"sha256\": \"85e8f1b7aff02fbfece3eea7cfa14ea076ff2862fd4805fee4eeb6b784a3f665\"\n      },\n      \"ggml-rpc-server.exe\": {\n        \"bytes\": 121344,\n        \"pe_machine\": 34404,\n        \"sha256\": \"23a4b50c3e5c84a31318d01df6b3793b2fe51ab2ea62ced5274928a40c9322ef\"\n      },\n      \"ggml-rpc.dll\": {\n        \"bytes\": 239104,\n        \"pe_machine\": 34404,\n        \"sha256\": \"437ad313a9a51d5c12521d50de7283482933963789dbac9ae71185ce56f5604f\"\n      },\n      \"ggml.dll\": {\n        \"bytes\": 78848,\n        \"pe_machine\": 34404,\n        \"sha256\": \"3def3e6741d886efd04c541f27549000517f43ea27e87bd6dba4618d8c094657\"\n      },\n      \"libomp.dll\": {\n        \"bytes\": 856064,\n        \"pe_machine\": 34404,\n        \"sha256\": \"1e4222f195d84e7355109d778e751dfe3c085e42c947f7fe3d7853181329dd40\"\n      },\n      \"llama-batched-bench-impl.dll\": {\n        \"bytes\": 62464,\n        \"pe_machine\": 34404,\n        \"sha256\": \"0af7000d21c242065093497c85e04ea3a088092a9f3c4a9cdbd916c83ab37e7c\"\n      },\n      \"llama-batched-bench.exe\": {\n        \"bytes\": 10240,\n        \"pe_machine\": 34404,\n        \"sha256\": \"8583eaaa8bedfc8eadda259e971e2737e2bf485fb7ca4510e38bde01628c0353\"\n      },\n      \"llama-bench-impl.dll\": {\n        \"bytes\": 408576,\n        \"pe_machine\": 34404,\n        \"sha256\": \"890ce3ef4c2eb6bc018729fd2eff5272d653a37727aa67bcb1a19fa1b9021ff4\"\n      },\n      \"llama-bench.exe\": {\n        \"bytes\": 9728,\n        \"pe_machine\": 34404,\n        \"sha256\": \"cbe4386f02c0991843305f89dcf8f10dfd91b413b6e5a5e8715b5b6634ef6073\"\n      },\n      \"llama-cli-impl.dll\": {\n        \"bytes\": 3417088,\n        \"pe_machine\": 34404,\n        \"sha256\": \"cd5f4a9c9b0942c132158e7412d4b48f1b984f9e12117adddaa70061d909ca26\"\n      },\n      \"llama-cli.exe\": {\n        \"bytes\": 9728,\n        \"pe_machine\": 34404,\n        \"sha256\": \"dde0681a0a8ff551bd4f53cd49a29cd246a9814d8fbc8fcfcd16d4a75c30fd8f\"\n      },\n      \"llama-common.dll\": {\n        \"bytes\": 8748032,\n        \"pe_machine\": 34404,\n        \"sha256\": \"842187e84dd1dbf1c6c810b4f61807cd23c006dcc6fe2761b9059237cd841599\"\n      },\n      \"llama-completion-impl.dll\": {\n        \"bytes\": 142848,\n        \"pe_machine\": 34404,\n        \"sha256\": \"368bcc6f62fdf858f21975e5404c17c36e2c07fb5d375294239518ed73eb2e71\"\n      },\n      \"llama-completion.exe\": {\n        \"bytes\": 10240,\n        \"pe_machine\": 34404,\n        \"sha256\": \"b0a1ff649af9e4b8ccaf08efc2ef76588449edbc14dce469b342870a525a582c\"\n      },\n      \"llama-connect.exe\": {\n        \"bytes\": 11473920,\n        \"pe_machine\": 34404,\n        \"sha256\": \"9f2bdd778f96971995a80add8d6b2478c156f799933337a19dbf80cdaad21b1d\"\n      },\n      \"llama-fit-params-impl.dll\": {\n        \"bytes\": 48128,\n        \"pe_machine\": 34404,\n        \"sha256\": \"df5344947e58da8c01a7dbff29fa039d12dc6e525b39bbe33d7fc6ecaf2fbe8e\"\n      },\n      \"llama-fit-params.exe\": {\n        \"bytes\": 10240,\n        \"pe_machine\": 34404,\n        \"sha256\": \"defd6279dd6733e12ce45446f9a436362ef6be3376c67a4fbe1fa47758deb27c\"\n      },\n      \"llama-gemma3-cli.exe\": {\n        \"bytes\": 27648,\n        \"pe_machine\": 34404,\n        \"sha256\": \"9f554ff6bef1253187cb5be8c2528fb87162342d477900130a08063491469f56\"\n      },\n      \"llama-gguf-split.exe\": {\n        \"bytes\": 61952,\n        \"pe_machine\": 34404,\n        \"sha256\": \"ca1669937300bfb166be8ac89803f6ab1c7e5e6cc8307c2f6533d52ee5e7be89\"\n      },\n      \"llama-imatrix.exe\": {\n        \"bytes\": 256000,\n        \"pe_machine\": 34404,\n        \"sha256\": \"510932d629375f04ebceebe7b098a5a4f908af93a4128219fbd9e219d785529c\"\n      },\n      \"llama-llava-cli.exe\": {\n        \"bytes\": 27648,\n        \"pe_machine\": 34404,\n        \"sha256\": \"9f554ff6bef1253187cb5be8c2528fb87162342d477900130a08063491469f56\"\n      },\n      \"llama-minicpmv-cli.exe\": {\n        \"bytes\": 27648,\n        \"pe_machine\": 34404,\n        \"sha256\": \"9f554ff6bef1253187cb5be8c2528fb87162342d477900130a08063491469f56\"\n      },\n      \"llama-mtmd-cli.exe\": {\n        \"bytes\": 98304,\n        \"pe_machine\": 34404,\n        \"sha256\": \"817a0936818f28997e6834310adcd7f40f76cbbf58af90aa8732dbfd9e0491c8\"\n      },\n      \"llama-mtmd-debug.exe\": {\n        \"bytes\": 57344,\n        \"pe_machine\": 34404,\n        \"sha256\": \"8dfd00a272d0ad86266ae70bf13d665eb04b7693ae5628302ec1082511ae5111\"\n      },\n      \"llama-perplexity-impl.dll\": {\n        \"bytes\": 198656,\n        \"pe_machine\": 34404,\n        \"sha256\": \"a6d49be3e79da5e17b9d0c661db9f3a3190d7c3e07acf8f6a24f5df5ea66fdd5\"\n      },\n      \"llama-perplexity.exe\": {\n        \"bytes\": 10240,\n        \"pe_machine\": 34404,\n        \"sha256\": \"86ca03a5e332749b5f697a759d96b528ece04f1ef89fa2c97b38842a52ed339f\"\n      },\n      \"llama-quantize-impl.dll\": {\n        \"bytes\": 166912,\n        \"pe_machine\": 34404,\n        \"sha256\": \"c21f09d0117471991e36d66a4248580fae7a8911f45ce9bf7fd8b362f570ff0d\"\n      },\n      \"llama-quantize.exe\": {\n        \"bytes\": 10240,\n        \"pe_machine\": 34404,\n        \"sha256\": \"a8393eb1b29810c1e89e401312ea2e8ed012ee3fff8f69f81d8b7874495252fa\"\n      },\n      \"llama-qwen2vl-cli.exe\": {\n        \"bytes\": 27648,\n        \"pe_machine\": 34404,\n        \"sha256\": \"9f554ff6bef1253187cb5be8c2528fb87162342d477900130a08063491469f56\"\n      },\n      \"llama-results.exe\": {\n        \"bytes\": 48128,\n        \"pe_machine\": 34404,\n        \"sha256\": \"90d907205bc52a304fc72759f4f10b6b17048d9104f4fde6ecc9c4af40be16cd\"\n      },\n      \"llama-server-impl.dll\": {\n        \"bytes\": 9923584,\n        \"pe_machine\": 34404,\n        \"sha256\": \"db162747c9b0936f41a8d907e7ef6020b7431c5b0cff779754a0125f62719dd9\"\n      },\n      \"llama-server.exe\": {\n        \"bytes\": 10240,\n        \"pe_machine\": 34404,\n        \"sha256\": \"e5c47db6b4fe11fab4892da887d77afe358e1b3f90f0425307972d4711ab6da3\"\n      },\n      \"llama-tokenize.exe\": {\n        \"bytes\": 60416,\n        \"pe_machine\": 34404,\n        \"sha256\": \"87b070ba05386fb09cd2d7b874a22e92a0ddfb36143018f02ecc8f97b3972da3\"\n      },\n      \"llama-tts.exe\": {\n        \"bytes\": 49664,\n        \"pe_machine\": 34404,\n        \"sha256\": \"783d598e93545ce5f718557585072a9968605511ac15376c9d49f11a236c20bd\"\n      },\n      \"llama.dll\": {\n        \"bytes\": 4271104,\n        \"pe_machine\": 34404,\n        \"sha256\": \"99cce170a625d228983c3fa7fc3429ffc41779c3f8839883611a5d57d27531bb\"\n      },\n      \"llama.exe\": {\n        \"bytes\": 105984,\n        \"pe_machine\": 34404,\n        \"sha256\": \"02c587575efa1b4275c507440a98f53e117acd80d8da1fbfa4fc53693c4b47d6\"\n      },\n      \"mtmd.dll\": {\n        \"bytes\": 3052032,\n        \"pe_machine\": 34404,\n        \"sha256\": \"c03b6d1fc850d9a345cb4e554aaac2dc1b4cdc05ac1f819e07dac473a93aa70e\"\n      }\n    },\n    \"native_execution\": \"NOT_RUN\",\n    \"schema\": \"resonance-gemma4-native-archive/1\",\n    \"status\": \"PASS\"\n  },\n  \"model_download\": \"NOT_RUN\",\n  \"model_execution\": \"NOT_RUN\",\n  \"native\": {\n    \"archive\": \"llama-b12774-bin-win-cpu-x64.zip\",\n    \"archive_bytes\": 25288075,\n    \"archive_sha256\": \"44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836\",\n    \"commit\": \"171527522610996f5f0acf12334e185156ca8f44\",\n    \"executable\": \"native/llama-server.exe\",\n    \"repository\": \"ggml-org/llama.cpp\",\n    \"tag\": \"b12774\"\n  },\n  \"schema\": \"resonance-gemma4-native-input-acquisition/1\",\n  \"status\": \"PASS\",\n  \"transfer\": {\n    \"bytes\": 25288075,\n    \"complete_model_verified\": false,\n    \"scope\": \"complete_pinned_asset\",\n    \"sha256\": \"44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836\"\n  }\n}\n",
+    "private-windows-application-wheel-publication.json": "{\r\n  \"application_commit\": \"48f08eea2b57d42e83d45493fda24c9df9db3898\",\r\n  \"application_repository\": \"Oleksii-debug/AudioTacticalFPS\",\r\n  \"assets\": [\r\n    {\r\n      \"bytes\": 2737344,\r\n      \"id\": 832118738,\r\n      \"name\": \"universal_research_library-0.2.0.dev3-py3-none-any.whl\",\r\n      \"sha256\": \"a0f4875d8270975b1e2b52e946963eb2d06c3afe7d950a2678671cf4aa68e580\"\r\n    },\r\n    {\r\n      \"bytes\": 2880,\r\n      \"id\": 832118946,\r\n      \"name\": \"Resonance-WindowsApplicationWheel-48f08eea2b57.json\",\r\n      \"sha256\": \"c0527da7be900ddffccf58e29b88a21973d7d52abebf0b7bafa47f6f90661dae\"\r\n    }\r\n  ],\r\n  \"container_commit\": \"576c60ad86bae377cf5645908ad18e2c86aa72b8\",\r\n  \"id\": 469146961,\r\n  \"owner_url\": \"https://github.com/Oleksii-debug/AudioTacticalFPS/releases/tag/untagged-da69be493b62d30ecebe\",\r\n  \"probe_only\": false,\r\n  \"repository\": \"Oleksii-debug/AudioTacticalFPS\",\r\n  \"schema\": 1,\r\n  \"status\": \"PASS\",\r\n  \"tag\": \"resonance-owner-47336006655-1-e81de382\",\r\n  \"visibility_probe\": \"PASS_ANONYMOUS_404\"\r\n}\r\n",
+    "private-windows-application-wheel-rate-wait.json": "{\n  \"cumulative_wait_seconds\": 0.0,\n  \"numeric_observer_blob\": \"2b42f92e6ce47808215ae489dc9aacddb8a35f2e\",\n  \"numeric_observer_scope\": \"Unchanged observation component; outer wait policy is disclosed separately.\",\n  \"publisher_blob\": \"7abbd74f15771e593894add35c5b6873ea5d23b0\",\n  \"publisher_class_restored\": true,\n  \"publisher_guards_changed\": false,\n  \"qualification_commit\": \"d8f30e356734c04daab4db57c9c3b209b4656241\",\n  \"records\": [\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 5000,\n        \"x-ratelimit-remaining\": 4985,\n        \"x-ratelimit-reset\": 1796389816\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388084,\n      \"sequence\": 1,\n      \"stage\": \"repository_metadata\",\n      \"started_at_epoch\": 1796388083,\n      \"status\": 200\n    },\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 5000,\n        \"x-ratelimit-remaining\": 4984,\n        \"x-ratelimit-reset\": 1796389816\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388084,\n      \"sequence\": 2,\n      \"stage\": \"default_container_commit\",\n      \"started_at_epoch\": 1796388084,\n      \"status\": 200\n    },\n    {\n      \"authenticated\": false,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 60,\n        \"x-ratelimit-remaining\": 58,\n        \"x-ratelimit-reset\": 1796391622\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388085,\n      \"sequence\": 3,\n      \"stage\": \"application_source_commit\",\n      \"started_at_epoch\": 1796388084,\n      \"status\": 200\n    },\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"POST\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 5000,\n        \"x-ratelimit-remaining\": 4996,\n        \"x-ratelimit-reset\": 1796390605\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388085,\n      \"sequence\": 4,\n      \"stage\": \"draft_creation\",\n      \"started_at_epoch\": 1796388085,\n      \"status\": 201\n    },\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 5000,\n        \"x-ratelimit-remaining\": 4995,\n        \"x-ratelimit-reset\": 1796390605\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388086,\n      \"sequence\": 5,\n      \"stage\": \"draft_metadata\",\n      \"started_at_epoch\": 1796388086,\n      \"status\": 200\n    },\n    {\n      \"authenticated\": false,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 60,\n        \"x-ratelimit-remaining\": 57,\n        \"x-ratelimit-reset\": 1796391622\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388086,\n      \"sequence\": 6,\n      \"stage\": \"anonymous_draft_visibility\",\n      \"started_at_epoch\": 1796388086,\n      \"status\": 404\n    },\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 5000,\n        \"x-ratelimit-remaining\": 4994,\n        \"x-ratelimit-reset\": 1796390605\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388086,\n      \"sequence\": 7,\n      \"stage\": \"draft_metadata\",\n      \"started_at_epoch\": 1796388086,\n      \"status\": 200\n    },\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 5000,\n        \"x-ratelimit-remaining\": 4993,\n        \"x-ratelimit-reset\": 1796390605\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388087,\n      \"sequence\": 8,\n      \"stage\": \"draft_metadata\",\n      \"started_at_epoch\": 1796388086,\n      \"status\": 200\n    },\n    {\n      \"authenticated\": false,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 60,\n        \"x-ratelimit-remaining\": 56,\n        \"x-ratelimit-reset\": 1796391622\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388087,\n      \"sequence\": 9,\n      \"stage\": \"anonymous_draft_visibility\",\n      \"started_at_epoch\": 1796388087,\n      \"status\": 404\n    },\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 5000,\n        \"x-ratelimit-remaining\": 4992,\n        \"x-ratelimit-reset\": 1796390605\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388087,\n      \"sequence\": 10,\n      \"stage\": \"draft_metadata\",\n      \"started_at_epoch\": 1796388087,\n      \"status\": 200\n    },\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"uploads.github.com\",\n      \"method\": \"POST\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": null,\n        \"x-ratelimit-remaining\": null,\n        \"x-ratelimit-reset\": null\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": null,\n        \"x-ratelimit-remaining\": null,\n        \"x-ratelimit-reset\": null\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388088,\n      \"sequence\": 11,\n      \"stage\": \"asset_upload\",\n      \"started_at_epoch\": 1796388087,\n      \"status\": 201\n    },\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 5000,\n        \"x-ratelimit-remaining\": 4983,\n        \"x-ratelimit-reset\": 1796389816\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388088,\n      \"sequence\": 12,\n      \"stage\": \"asset_metadata\",\n      \"started_at_epoch\": 1796388088,\n      \"status\": 200\n    },\n    {\n      \"authenticated\": false,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 60,\n        \"x-ratelimit-remaining\": 55,\n        \"x-ratelimit-reset\": 1796391622\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388088,\n      \"sequence\": 13,\n      \"stage\": \"anonymous_asset_metadata_visibility\",\n      \"started_at_epoch\": 1796388088,\n      \"status\": 404\n    },\n    {\n      \"authenticated\": false,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 60,\n        \"x-ratelimit-remaining\": 54,\n        \"x-ratelimit-reset\": 1796391622\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388089,\n      \"sequence\": 14,\n      \"stage\": \"anonymous_asset_binary_visibility\",\n      \"started_at_epoch\": 1796388089,\n      \"status\": 404\n    },\n    {\n      \"authenticated\": false,\n      \"closed\": true,\n      \"host\": \"github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": null,\n        \"x-ratelimit-remaining\": null,\n        \"x-ratelimit-reset\": null\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": null,\n        \"x-ratelimit-remaining\": null,\n        \"x-ratelimit-reset\": null\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388089,\n      \"sequence\": 15,\n      \"stage\": \"anonymous_browser_download_visibility\",\n      \"started_at_epoch\": 1796388089,\n      \"status\": 404\n    },\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 5000,\n        \"x-ratelimit-remaining\": 4989,\n        \"x-ratelimit-reset\": 1796390605\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388089,\n      \"sequence\": 16,\n      \"stage\": \"draft_metadata\",\n      \"started_at_epoch\": 1796388089,\n      \"status\": 200\n    },\n    {\n      \"authenticated\": false,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 60,\n        \"x-ratelimit-remaining\": 53,\n        \"x-ratelimit-reset\": 1796391622\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388090,\n      \"sequence\": 17,\n      \"stage\": \"anonymous_draft_visibility\",\n      \"started_at_epoch\": 1796388090,\n      \"status\": 404\n    },\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 5000,\n        \"x-ratelimit-remaining\": 4988,\n        \"x-ratelimit-reset\": 1796390605\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388090,\n      \"sequence\": 18,\n      \"stage\": \"draft_metadata\",\n      \"started_at_epoch\": 1796388090,\n      \"status\": 200\n    },\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 5000,\n        \"x-ratelimit-remaining\": 4987,\n        \"x-ratelimit-reset\": 1796390605\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388090,\n      \"sequence\": 19,\n      \"stage\": \"draft_metadata\",\n      \"started_at_epoch\": 1796388090,\n      \"status\": 200\n    },\n    {\n      \"authenticated\": false,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 60,\n        \"x-ratelimit-remaining\": 52,\n        \"x-ratelimit-reset\": 1796391622\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388090,\n      \"sequence\": 20,\n      \"stage\": \"anonymous_draft_visibility\",\n      \"started_at_epoch\": 1796388090,\n      \"status\": 404\n    },\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 5000,\n        \"x-ratelimit-remaining\": 4986,\n        \"x-ratelimit-reset\": 1796390605\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388091,\n      \"sequence\": 21,\n      \"stage\": \"draft_metadata\",\n      \"started_at_epoch\": 1796388091,\n      \"status\": 200\n    },\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"uploads.github.com\",\n      \"method\": \"POST\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": null,\n        \"x-ratelimit-remaining\": null,\n        \"x-ratelimit-reset\": null\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": null,\n        \"x-ratelimit-remaining\": null,\n        \"x-ratelimit-reset\": null\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388092,\n      \"sequence\": 22,\n      \"stage\": \"asset_upload\",\n      \"started_at_epoch\": 1796388091,\n      \"status\": 201\n    },\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 5000,\n        \"x-ratelimit-remaining\": 4982,\n        \"x-ratelimit-reset\": 1796389816\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388092,\n      \"sequence\": 23,\n      \"stage\": \"asset_metadata\",\n      \"started_at_epoch\": 1796388092,\n      \"status\": 200\n    },\n    {\n      \"authenticated\": false,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 60,\n        \"x-ratelimit-remaining\": 51,\n        \"x-ratelimit-reset\": 1796391622\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388092,\n      \"sequence\": 24,\n      \"stage\": \"anonymous_asset_metadata_visibility\",\n      \"started_at_epoch\": 1796388092,\n      \"status\": 404\n    },\n    {\n      \"authenticated\": false,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 60,\n        \"x-ratelimit-remaining\": 50,\n        \"x-ratelimit-reset\": 1796391622\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388093,\n      \"sequence\": 25,\n      \"stage\": \"anonymous_asset_binary_visibility\",\n      \"started_at_epoch\": 1796388092,\n      \"status\": 404\n    },\n    {\n      \"authenticated\": false,\n      \"closed\": true,\n      \"host\": \"github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": null,\n        \"x-ratelimit-remaining\": null,\n        \"x-ratelimit-reset\": null\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": null,\n        \"x-ratelimit-remaining\": null,\n        \"x-ratelimit-reset\": null\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388093,\n      \"sequence\": 26,\n      \"stage\": \"anonymous_browser_download_visibility\",\n      \"started_at_epoch\": 1796388093,\n      \"status\": 404\n    },\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 5000,\n        \"x-ratelimit-remaining\": 4983,\n        \"x-ratelimit-reset\": 1796390605\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388093,\n      \"sequence\": 27,\n      \"stage\": \"draft_metadata\",\n      \"started_at_epoch\": 1796388093,\n      \"status\": 200\n    },\n    {\n      \"authenticated\": false,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 60,\n        \"x-ratelimit-remaining\": 49,\n        \"x-ratelimit-reset\": 1796391622\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388094,\n      \"sequence\": 28,\n      \"stage\": \"anonymous_draft_visibility\",\n      \"started_at_epoch\": 1796388093,\n      \"status\": 404\n    },\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 5000,\n        \"x-ratelimit-remaining\": 4982,\n        \"x-ratelimit-reset\": 1796390605\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388094,\n      \"sequence\": 29,\n      \"stage\": \"draft_metadata\",\n      \"started_at_epoch\": 1796388094,\n      \"status\": 200\n    },\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 5000,\n        \"x-ratelimit-remaining\": 4981,\n        \"x-ratelimit-reset\": 1796390605\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388094,\n      \"sequence\": 30,\n      \"stage\": \"draft_metadata\",\n      \"started_at_epoch\": 1796388094,\n      \"status\": 200\n    },\n    {\n      \"authenticated\": false,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 60,\n        \"x-ratelimit-remaining\": 48,\n        \"x-ratelimit-reset\": 1796391622\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388094,\n      \"sequence\": 31,\n      \"stage\": \"anonymous_draft_visibility\",\n      \"started_at_epoch\": 1796388094,\n      \"status\": 404\n    },\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 5000,\n        \"x-ratelimit-remaining\": 4980,\n        \"x-ratelimit-reset\": 1796390605\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388095,\n      \"sequence\": 32,\n      \"stage\": \"draft_metadata\",\n      \"started_at_epoch\": 1796388094,\n      \"status\": 200\n    },\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"uploads.github.com\",\n      \"method\": \"POST\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": null,\n        \"x-ratelimit-remaining\": null,\n        \"x-ratelimit-reset\": null\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": null,\n        \"x-ratelimit-remaining\": null,\n        \"x-ratelimit-reset\": null\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388096,\n      \"sequence\": 33,\n      \"stage\": \"asset_upload\",\n      \"started_at_epoch\": 1796388095,\n      \"status\": 201\n    },\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 5000,\n        \"x-ratelimit-remaining\": 4981,\n        \"x-ratelimit-reset\": 1796389816\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388096,\n      \"sequence\": 34,\n      \"stage\": \"asset_metadata\",\n      \"started_at_epoch\": 1796388096,\n      \"status\": 200\n    },\n    {\n      \"authenticated\": false,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 60,\n        \"x-ratelimit-remaining\": 47,\n        \"x-ratelimit-reset\": 1796391622\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388096,\n      \"sequence\": 35,\n      \"stage\": \"anonymous_asset_metadata_visibility\",\n      \"started_at_epoch\": 1796388096,\n      \"status\": 404\n    },\n    {\n      \"authenticated\": false,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 60,\n        \"x-ratelimit-remaining\": 46,\n        \"x-ratelimit-reset\": 1796391622\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388097,\n      \"sequence\": 36,\n      \"stage\": \"anonymous_asset_binary_visibility\",\n      \"started_at_epoch\": 1796388097,\n      \"status\": 404\n    },\n    {\n      \"authenticated\": false,\n      \"closed\": true,\n      \"host\": \"github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": null,\n        \"x-ratelimit-remaining\": null,\n        \"x-ratelimit-reset\": null\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": null,\n        \"x-ratelimit-remaining\": null,\n        \"x-ratelimit-reset\": null\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388097,\n      \"sequence\": 37,\n      \"stage\": \"anonymous_browser_download_visibility\",\n      \"started_at_epoch\": 1796388097,\n      \"status\": 404\n    },\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 5000,\n        \"x-ratelimit-remaining\": 4977,\n        \"x-ratelimit-reset\": 1796390605\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388097,\n      \"sequence\": 38,\n      \"stage\": \"draft_metadata\",\n      \"started_at_epoch\": 1796388097,\n      \"status\": 200\n    },\n    {\n      \"authenticated\": false,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 60,\n        \"x-ratelimit-remaining\": 45,\n        \"x-ratelimit-reset\": 1796391622\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388098,\n      \"sequence\": 39,\n      \"stage\": \"anonymous_draft_visibility\",\n      \"started_at_epoch\": 1796388098,\n      \"status\": 404\n    },\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 5000,\n        \"x-ratelimit-remaining\": 4976,\n        \"x-ratelimit-reset\": 1796390605\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388098,\n      \"sequence\": 40,\n      \"stage\": \"draft_metadata\",\n      \"started_at_epoch\": 1796388098,\n      \"status\": 200\n    },\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"DELETE\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 5000,\n        \"x-ratelimit-remaining\": 4975,\n        \"x-ratelimit-reset\": 1796390605\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388098,\n      \"sequence\": 41,\n      \"stage\": \"asset_deletion\",\n      \"started_at_epoch\": 1796388098,\n      \"status\": 204\n    },\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 5000,\n        \"x-ratelimit-remaining\": 4974,\n        \"x-ratelimit-reset\": 1796390605\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388099,\n      \"sequence\": 42,\n      \"stage\": \"draft_metadata\",\n      \"started_at_epoch\": 1796388098,\n      \"status\": 200\n    },\n    {\n      \"authenticated\": false,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 60,\n        \"x-ratelimit-remaining\": 44,\n        \"x-ratelimit-reset\": 1796391622\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388099,\n      \"sequence\": 43,\n      \"stage\": \"anonymous_draft_visibility\",\n      \"started_at_epoch\": 1796388099,\n      \"status\": 404\n    },\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 5000,\n        \"x-ratelimit-remaining\": 4973,\n        \"x-ratelimit-reset\": 1796390605\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388099,\n      \"sequence\": 44,\n      \"stage\": \"draft_metadata\",\n      \"started_at_epoch\": 1796388099,\n      \"status\": 200\n    },\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 5000,\n        \"x-ratelimit-remaining\": 4972,\n        \"x-ratelimit-reset\": 1796390605\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796388099,\n      \"sequence\": 45,\n      \"stage\": \"final_asset_inventory\",\n      \"started_at_epoch\": 1796388099,\n      \"status\": 200\n    }\n  ],\n  \"response_bodies_retained\": false,\n  \"retry_or_wait_added\": true,\n  \"schema\": \"resonance-owner-publisher-rate-wait/1\",\n  \"server_wait_policy\": {\n    \"credentials_changed\": false,\n    \"eligible\": \"anonymous_api_get_exhausted_quota_with_explicit_reset\",\n    \"genuine_original_expected_status_required\": true,\n    \"max_cumulative_wait_seconds\": 3605,\n    \"max_retries_per_identical_get\": 2,\n    \"max_sleep_seconds\": 30,\n    \"max_wait_events\": 8,\n    \"post_delete_upload_retries\": false\n  },\n  \"source_after\": {\n    \"carr-library/scripts/observe_owner_publisher.py\": {\n      \"bytes\": 10634,\n      \"git_blob\": \"2b42f92e6ce47808215ae489dc9aacddb8a35f2e\",\n      \"sha256\": \"245008ad731adf0976a06cd9790372e19c6284cb6c12fec7c7b26177550c144f\"\n    },\n    \"carr-library/scripts/publish_owner_draft.py\": {\n      \"bytes\": 17101,\n      \"git_blob\": \"7abbd74f15771e593894add35c5b6873ea5d23b0\",\n      \"sha256\": \"313ef8b5f83f3d2e3f1e61de9f423a929e0f2771a201a02a1e46c660a34a67ef\"\n    },\n    \"carr-library/scripts/wait_owner_publisher.py\": {\n      \"bytes\": 15402,\n      \"git_blob\": \"f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf\",\n      \"sha256\": \"4c555428aceed051c94a3a66c2fbeb25045fec08647ea186c6d35d37e2da8500\"\n    }\n  },\n  \"source_before\": {\n    \"carr-library/scripts/observe_owner_publisher.py\": {\n      \"bytes\": 10634,\n      \"git_blob\": \"2b42f92e6ce47808215ae489dc9aacddb8a35f2e\",\n      \"sha256\": \"245008ad731adf0976a06cd9790372e19c6284cb6c12fec7c7b26177550c144f\"\n    },\n    \"carr-library/scripts/publish_owner_draft.py\": {\n      \"bytes\": 17101,\n      \"git_blob\": \"7abbd74f15771e593894add35c5b6873ea5d23b0\",\n      \"sha256\": \"313ef8b5f83f3d2e3f1e61de9f423a929e0f2771a201a02a1e46c660a34a67ef\"\n    },\n    \"carr-library/scripts/wait_owner_publisher.py\": {\n      \"bytes\": 15402,\n      \"git_blob\": \"f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf\",\n      \"sha256\": \"4c555428aceed051c94a3a66c2fbeb25045fec08647ea186c6d35d37e2da8500\"\n    }\n  },\n  \"status\": \"PASS_ORIGINAL_PUBLISHER_WITH_SERVER_WAIT\",\n  \"waits\": []\n}\n",
+    "source/source-contracts.json": "{\n  \"status\": \"PASS\",\n  \"scope\": \"SOURCE_CONTRACTS_ONLY\",\n  \"source_commit\": \"d8f30e356734c04daab4db57c9c3b209b4656241\",\n  \"application_commit\": \"48f08eea2b57d42e83d45493fda24c9df9db3898\",\n  \"application_tree\": \"9cc9e4fdd5bf4fc45bc0c988042891531b76edeb\",\n  \"tests\": 274,\n  \"modules\": [\n    {\n      \"path\": \"carr-library/tests/qualification/test_gemma4_inputs.py\",\n      \"status\": \"PASS\",\n      \"tests\": 22,\n      \"skipped\": 0\n    },\n    {\n      \"path\": \"carr-library/tests/qualification/test_gemma4_owner_setup.py\",\n      \"status\": \"PASS\",\n      \"tests\": 35,\n      \"skipped\": 0\n    },\n    {\n      \"path\": \"carr-library/tests/qualification/test_gemma4_owner_launcher.py\",\n      \"status\": \"PASS\",\n      \"tests\": 17,\n      \"skipped\": 0\n    },\n    {\n      \"path\": \"carr-library/tests/qualification/test_gemma4_protocol.py\",\n      \"status\": \"PASS\",\n      \"tests\": 32,\n      \"skipped\": 0\n    },\n    {\n      \"path\": \"carr-library/tests/qualification/test_gemma4_worker.py\",\n      \"status\": \"PASS\",\n      \"tests\": 34,\n      \"skipped\": 0\n    },\n    {\n      \"path\": \"carr-library/tests/qualification/test_gemma4_owner_builder.py\",\n      \"status\": \"PASS\",\n      \"tests\": 21,\n      \"skipped\": 0\n    },\n    {\n      \"path\": \"carr-library/tests/qualification/test_gemma4_installed_probe.py\",\n      \"status\": \"PASS\",\n      \"tests\": 8,\n      \"skipped\": 0\n    },\n    {\n      \"path\": \"carr-library/tests/qualification/test_gemma4_owner_controller.py\",\n      \"status\": \"PASS\",\n      \"tests\": 8,\n      \"skipped\": 0\n    },\n    {\n      \"path\": \"carr-library/tests/qualification/test_gemma4_exports.py\",\n      \"status\": \"PASS\",\n      \"tests\": 14,\n      \"skipped\": 0\n    },\n    {\n      \"path\": \"carr-library/tests/qualification/test_gemma4_session.py\",\n      \"status\": \"PASS\",\n      \"tests\": 18,\n      \"skipped\": 0\n    },\n    {\n      \"path\": \"carr-library/tests/qualification/test_gemma4_native_pe.py\",\n      \"status\": \"PASS\",\n      \"tests\": 18,\n      \"skipped\": 0\n    },\n    {\n      \"path\": \"carr-library/tests/qualification/test_gemma4_owner_delivery.py\",\n      \"status\": \"PASS\",\n      \"tests\": 4,\n      \"skipped\": 0\n    },\n    {\n      \"path\": \"carr-library/tests/packaging/test_owner_draft_delivery.py\",\n      \"status\": \"PASS\",\n      \"tests\": 13,\n      \"skipped\": 0\n    },\n    {\n      \"path\": \"carr-library/tests/packaging/test_owner_publisher_observation.py\",\n      \"status\": \"PASS\",\n      \"tests\": 6,\n      \"skipped\": 0\n    },\n    {\n      \"path\": \"carr-library/tests/packaging/test_owner_publisher_rate_wait.py\",\n      \"status\": \"PASS\",\n      \"tests\": 24,\n      \"skipped\": 0\n    }\n  ],\n  \"source_before\": {\n    \"carr-library/packaging/gemma4-setup/setup_gemma4_translation.py.in\": {\n      \"bytes\": 40122,\n      \"sha256\": \"31e9d4f113a47753457b56721aee7d5ee6ebb63ab508e8b1369e180ec4c947a0\",\n      \"git_blob\": \"db340b0e794dda186709b1bfbf0d3dc2a78ec7e1\"\n    },\n    \"carr-library/tests/qualification/test_gemma4_owner_setup.py\": {\n      \"bytes\": 33038,\n      \"sha256\": \"dab9b4a943ef7b43a29dcb9ebf52162e99252cd48a3a64b71261693eaa9f0a59\",\n      \"git_blob\": \"764731b58dd28f817a372d9a857b9416a81dfd19\"\n    },\n    \"carr-library/tests/qualification/test_gemma4_owner_launcher.py\": {\n      \"bytes\": 14877,\n      \"sha256\": \"7924caacd92c87ffacee614eb18c7bf10d85a830d31c71d82ea4cadd190149af\",\n      \"git_blob\": \"c01ee7b4737378c3af527ef2543203cde83931b8\"\n    },\n    \"carr-library/packaging/gemma4-setup/gemma4-owner.ps1\": {\n      \"bytes\": 2083,\n      \"sha256\": \"dcf8750ffc221fd471085d563aa1a2f246d5a74835e10524971a50a1aba22b25\",\n      \"git_blob\": \"4c475e785f1cbae993a1436ed5362139f9a50c43\"\n    },\n    \"carr-library/packaging/gemma4-setup/SetupGemma4Translation.cmd\": {\n      \"bytes\": 207,\n      \"sha256\": \"d464828a15669d60febedaf9a143393b16bd917fac8aa1d19642f53d449a80f0\",\n      \"git_blob\": \"ff6d6c6897ecb7d30fc8b9bde018d5a559a9d00e\"\n    },\n    \"carr-library/packaging/gemma4-setup/StartGemma4Translation.cmd\": {\n      \"bytes\": 205,\n      \"sha256\": \"a322abac504247857ab90daefbf1989be4d5467208b435f6577aa3f6f3369fd0\",\n      \"git_blob\": \"540016b285106d70720a43011f6148beebc41cc7\"\n    },\n    \"carr-library/packaging/gemma4-setup/START_UK_EN.txt\": {\n      \"bytes\": 13453,\n      \"sha256\": \"26956cc50b8617a77ab370ded3bf139440bcf27a86096357bb7b80f06f92ca82\",\n      \"git_blob\": \"e9c748fa7d4ecd6aa302a51fa6b82a2282236bb4\"\n    },\n    \"carr-library/scripts/qualification/gemma4/worker.py\": {\n      \"bytes\": 36777,\n      \"sha256\": \"ccac64b1526ca92f0ef3d3f5f6d16a07d36b0a15ed44ab0b4d4ca787ad4f3a88\",\n      \"git_blob\": \"0a5c5b866aac7bd2c892e8179a0f70fdde24d0c1\"\n    },\n    \"carr-library/scripts/qualification/gemma4/gemma4_core.py\": {\n      \"bytes\": 41319,\n      \"sha256\": \"9d9769b00a17dfff0b5ed3363a7ad2abb6ad6137f314e65df0dcc6b7b2d971ca\",\n      \"git_blob\": \"c47ff8f837ada52773414084f92f4948019cd7e2\"\n    },\n    \"carr-library/scripts/qualification/gemma4/gemma4_inputs.py\": {\n      \"bytes\": 27504,\n      \"sha256\": \"1aa0d034563a2d0e6aea74527ccd1d36a2012976c0498b606900c51efebbe075\",\n      \"git_blob\": \"be7d0507828deb00d0db2c13558b19abcc0a1de8\"\n    },\n    \"carr-library/scripts/qualification/gemma4/inspect_native_pe.py\": {\n      \"bytes\": 15603,\n      \"sha256\": \"9cf1372f13adbb48693aa71457844ecf895fc1ca997c91714f1f11c141ea5814\",\n      \"git_blob\": \"636856a2fa0ad878d1ca540f536d7f972336cf71\"\n    },\n    \"carr-library/scripts/qualification/gemma4/input-inspection.json\": {\n      \"bytes\": 33484,\n      \"sha256\": \"7eb21e97f7d1f8a46d24e9c1e3db01895c87022f9b00d771662f010ca66099f0\",\n      \"git_blob\": \"054775319d6b90e21b245c9f6003f3cddfd76a06\"\n    },\n    \"carr-library/packaging/gemma4-setup/MODEL-LICENSE.txt\": {\n      \"bytes\": 9757,\n      \"sha256\": \"82daf1cce6680f2c835b32c3b9dcf496a7559268a97379d202f54d4c2177e9a1\",\n      \"git_blob\": \"bda551fa0d94f13745f72ee8336e5ff6d84c47e7\"\n    },\n    \"carr-library/packaging/gemma4-setup/MODEL-CARD.md\": {\n      \"bytes\": 29260,\n      \"sha256\": \"eb6a50bb1c78dcbf501b039a9b0793f732909bc7a093d9812ff03f5be2da84ce\",\n      \"git_blob\": \"86fecef2c5b4e165ab4276c8f8e4be9d994d4ce1\"\n    },\n    \"carr-library/packaging/gemma4-setup/RUNTIME-LICENSE.txt\": {\n      \"bytes\": 1078,\n      \"sha256\": \"94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d\",\n      \"git_blob\": \"e7dca554bcb802f98408383a864404e3aa4eacca\"\n    },\n    \"carr-library/packaging/build_gemma4_owner_kit.py\": {\n      \"bytes\": 40780,\n      \"sha256\": \"6a39a1b22498694493585cf19cff65adb746588c9b725afed4d21196b965966d\",\n      \"git_blob\": \"9188eb9d13b1a34771f8d5251406897f39ab90fa\"\n    },\n    \"carr-library/scripts/qualification/gemma4/qualify_gemma4_owner.py\": {\n      \"bytes\": 47188,\n      \"sha256\": \"cbe1a7dbccf6d3ec116dbb2b42934ac1e77b5396d26b15bd4fbfbf78d741936e\",\n      \"git_blob\": \"5ef161f607de30a1e65751581d4aaedb1622a3d3\"\n    },\n    \"carr-library/scripts/qualification/gemma4/probe_installed_gemma4.py\": {\n      \"bytes\": 34144,\n      \"sha256\": \"736da1b3aa8910c84730957c2df6e0326d1ba8b6255855eba0146328072913e9\",\n      \"git_blob\": \"ee10dda8e9309cf3a4bd04126ecd94304fb7f8d3\"\n    },\n    \"carr-library/scripts/qualification/gemma4/gemma4_session_evidence.py\": {\n      \"bytes\": 20352,\n      \"sha256\": \"0e42c0f17b6806bdf717ad06a8033140b8e19bda1939e98fe1852c8d93b2dfb9\",\n      \"git_blob\": \"ff6625c8be5caf7285fcc3d9c0a0eb869c93290b\"\n    },\n    \"carr-library/scripts/qualification/gemma4/frozen-request-geometry.json\": {\n      \"bytes\": 226434,\n      \"sha256\": \"5c2ec4dc58b32badf31847969f356f09bd65febc6eb73ef38281db52b2e77e56\",\n      \"git_blob\": \"87c51b0af5e7844f04bd6a0d5db1714125b2b763\"\n    },\n    \"carr-library/scripts/prepare_owner_engine_core.ps1\": {\n      \"bytes\": 10352,\n      \"sha256\": \"ad00aad56a77e3dbda68cde3e74c14df5b2545fb455ae04bd2d09a5593e30aeb\",\n      \"git_blob\": \"c8c9845088f496737dc923e7a3c5864494ff2849\"\n    },\n    \"carr-library/scripts/qualify_musicgen_owner_kit.py\": {\n      \"bytes\": 25426,\n      \"sha256\": \"43ab63bbddb56f344cc9daaea2901952569e2e4382ff41308ea10bdd2109a20d\",\n      \"git_blob\": \"196445d357f173b0f79ae520c8619ee46ec20643\"\n    },\n    \"carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1\": {\n      \"bytes\": 7251,\n      \"sha256\": \"ce5e8f99637bc746fc8d2d2bbbef3360c194c0f45825060ff843d3f3470c79be\",\n      \"git_blob\": \"cc60a76e83f37759a5b40d90ab71b1216421cb5b\"\n    },\n    \"carr-library/tests/qualification/test_gemma4_inputs.py\": {\n      \"bytes\": 33175,\n      \"sha256\": \"4d94fd649c2af21ba3c87d30301452d1b976513eff27825aee07a10518197d4b\",\n      \"git_blob\": \"2140a1e96d7816bf09f24b8804a343e97aaa47ab\"\n    },\n    \"carr-library/tests/qualification/test_gemma4_protocol.py\": {\n      \"bytes\": 30305,\n      \"sha256\": \"99b77544a6895e9a957a99c4019dcb7d4240b8616aec900f0405586543b4fb02\",\n      \"git_blob\": \"c9f2e6e6101bba466821d90f8e297d3cf4317c10\"\n    },\n    \"carr-library/tests/qualification/test_gemma4_worker.py\": {\n      \"bytes\": 46605,\n      \"sha256\": \"b853e2b0667b573e235e7b71da513e7be94222e8f837234ce4a46fef7e8f060e\",\n      \"git_blob\": \"d87cff69360d94b117b8664b3b3afaba6d19c25d\"\n    },\n    \"carr-library/tests/qualification/test_gemma4_owner_builder.py\": {\n      \"bytes\": 38214,\n      \"sha256\": \"b1db0a22c68eddf4cf841d1314bcd68ffae40d4bd0ab27dcdcb5c665cb3ce4e0\",\n      \"git_blob\": \"387601e857ee9cdbe9a90f702e3617ba3e7c307b\"\n    },\n    \"carr-library/tests/qualification/test_gemma4_installed_probe.py\": {\n      \"bytes\": 9801,\n      \"sha256\": \"f4b4a05af3c3a2129b2cf2be072ba0ab6439a0fd534b15c968029921d41473c1\",\n      \"git_blob\": \"6ce4d38938fffda6ef1c2b41d285e215d0711859\"\n    },\n    \"carr-library/tests/qualification/test_gemma4_owner_controller.py\": {\n      \"bytes\": 19425,\n      \"sha256\": \"724bbc3f9fb587629d9d7170fe9d9e528b28074eaf168fbe6c8aa7926c400ca4\",\n      \"git_blob\": \"92e1adaea506db86498cb4e15c7874b0b9da053f\"\n    },\n    \"carr-library/tests/qualification/test_gemma4_exports.py\": {\n      \"bytes\": 9373,\n      \"sha256\": \"3cab2c03e5fcc2bacc565f3fb99ebdc240bfb5cbeae24aab7f063d04ce3bc621\",\n      \"git_blob\": \"551cfa85a07e4ed5f458a54d8fe67c2379b8d9b0\"\n    },\n    \"carr-library/tests/qualification/test_gemma4_session.py\": {\n      \"bytes\": 39541,\n      \"sha256\": \"3656221b24038f2ad7cbf7a8653a9ac40f3d7dfa8c65765d9ad62bd84bf1af48\",\n      \"git_blob\": \"333e3f19b94e6fae81ddf183dff6e2614cfb4ce2\"\n    },\n    \"carr-library/tests/qualification/test_gemma4_native_pe.py\": {\n      \"bytes\": 21564,\n      \"sha256\": \"33b0ae655f2f0113de2c76a93c4de850069d8c195b74bf702d4f5a9875d62382\",\n      \"git_blob\": \"11a8cef932e868e956618af350ff071e27f7e6c4\"\n    },\n    \"carr-library/src/carr_library/audio/windows_job.py\": {\n      \"bytes\": 22256,\n      \"sha256\": \"3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f\",\n      \"git_blob\": \"64953a31f6949c9f85ff5a2c6426f6126715e473\"\n    },\n    \"carr-library/scripts/res09_quality_cases.py\": {\n      \"bytes\": 13346,\n      \"sha256\": \"701c2ff0d0eb6376acd4a3d79c873d80df9befe9bde024bce8ca977d93a858fd\",\n      \"git_blob\": \"38e65befbed5872258cb8a0da12fa882f98d9a25\"\n    },\n    \"carr-library/scripts/qualification/gemma4/retain_gemma4_owner_delivery.py\": {\n      \"bytes\": 24158,\n      \"sha256\": \"8e0dc10a82e25508add4066bc79f88166e03c86cef8979e09452425215ff9633\",\n      \"git_blob\": \"26fe9b87a94e0692b56821fccfd3de5ab8235115\"\n    },\n    \"carr-library/tests/qualification/test_gemma4_owner_delivery.py\": {\n      \"bytes\": 3336,\n      \"sha256\": \"6c8db5298f7056585d98b4d8682cc01c221fb3234095a5faccb3d605ad26b77b\",\n      \"git_blob\": \"5836dd5546ef0e24711e509a776810233b44e139\"\n    },\n    \"carr-library/scripts/publish_owner_draft.py\": {\n      \"bytes\": 17101,\n      \"sha256\": \"313ef8b5f83f3d2e3f1e61de9f423a929e0f2771a201a02a1e46c660a34a67ef\",\n      \"git_blob\": \"7abbd74f15771e593894add35c5b6873ea5d23b0\"\n    },\n    \"carr-library/scripts/observe_owner_publisher.py\": {\n      \"bytes\": 10634,\n      \"sha256\": \"245008ad731adf0976a06cd9790372e19c6284cb6c12fec7c7b26177550c144f\",\n      \"git_blob\": \"2b42f92e6ce47808215ae489dc9aacddb8a35f2e\"\n    },\n    \"carr-library/scripts/wait_owner_publisher.py\": {\n      \"bytes\": 15402,\n      \"sha256\": \"4c555428aceed051c94a3a66c2fbeb25045fec08647ea186c6d35d37e2da8500\",\n      \"git_blob\": \"f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf\"\n    },\n    \"carr-library/tests/packaging/test_owner_draft_delivery.py\": {\n      \"bytes\": 11026,\n      \"sha256\": \"57df4646142ee20521d49a360b3161c9a3a7e19b048e597ba5e7181faf7de81f\",\n      \"git_blob\": \"5200ea7f3539e827d108e8721896d9749a3ecf32\"\n    },\n    \"carr-library/tests/packaging/test_owner_publisher_observation.py\": {\n      \"bytes\": 6760,\n      \"sha256\": \"02143be33d475dbbd3e5623c2731474ed5a2af6d34411f5c115d3932cf8bcf74\",\n      \"git_blob\": \"0eefac5232fcbb126aed709b217a21ee8805eb48\"\n    },\n    \"carr-library/tests/packaging/test_owner_publisher_rate_wait.py\": {\n      \"bytes\": 26202,\n      \"sha256\": \"1581e6935634a3bff3795d7c1eb44c4664e46379b434d3f47de3f3957867482d\",\n      \"git_blob\": \"99c17c07dff4d869570e4b819f1df46e4ef725bd\"\n    },\n    \"carr-library/scripts/qualification/gemma4/measure_windows_application_wheel.py\": {\n      \"bytes\": 2232,\n      \"sha256\": \"b93e625fc5d30b70560f55562f7a848dbfb8eddafef4743ce744c7085e948a8f\",\n      \"git_blob\": \"5071525d12844a4473499f6691f313e37b0355b1\"\n    },\n    \"carr-library/scripts/qualification/gemma4/retain_windows_application_wheel.py\": {\n      \"bytes\": 6082,\n      \"sha256\": \"ece511264728cb3bb4aaa24db6112d96c2c8491b7053da45637915f4dfedfb0c\",\n      \"git_blob\": \"6805500203409e6aafb120ac62703a3c7e101d45\"\n    },\n    \".github/workflows/resonance-gemma4-owner-native.yml\": {\n      \"bytes\": 27346,\n      \"sha256\": \"e044160b928b8a9a3277d3ea53990ac9f177048af6d0e54001ba2b48a60813cd\",\n      \"git_blob\": \"e5610f53ae870907a93e2254da975d56c75ee779\"\n    }\n  },\n  \"source_after\": {\n    \"carr-library/packaging/gemma4-setup/setup_gemma4_translation.py.in\": {\n      \"bytes\": 40122,\n      \"sha256\": \"31e9d4f113a47753457b56721aee7d5ee6ebb63ab508e8b1369e180ec4c947a0\",\n      \"git_blob\": \"db340b0e794dda186709b1bfbf0d3dc2a78ec7e1\"\n    },\n    \"carr-library/tests/qualification/test_gemma4_owner_setup.py\": {\n      \"bytes\": 33038,\n      \"sha256\": \"dab9b4a943ef7b43a29dcb9ebf52162e99252cd48a3a64b71261693eaa9f0a59\",\n      \"git_blob\": \"764731b58dd28f817a372d9a857b9416a81dfd19\"\n    },\n    \"carr-library/tests/qualification/test_gemma4_owner_launcher.py\": {\n      \"bytes\": 14877,\n      \"sha256\": \"7924caacd92c87ffacee614eb18c7bf10d85a830d31c71d82ea4cadd190149af\",\n      \"git_blob\": \"c01ee7b4737378c3af527ef2543203cde83931b8\"\n    },\n    \"carr-library/packaging/gemma4-setup/gemma4-owner.ps1\": {\n      \"bytes\": 2083,\n      \"sha256\": \"dcf8750ffc221fd471085d563aa1a2f246d5a74835e10524971a50a1aba22b25\",\n      \"git_blob\": \"4c475e785f1cbae993a1436ed5362139f9a50c43\"\n    },\n    \"carr-library/packaging/gemma4-setup/SetupGemma4Translation.cmd\": {\n      \"bytes\": 207,\n      \"sha256\": \"d464828a15669d60febedaf9a143393b16bd917fac8aa1d19642f53d449a80f0\",\n      \"git_blob\": \"ff6d6c6897ecb7d30fc8b9bde018d5a559a9d00e\"\n    },\n    \"carr-library/packaging/gemma4-setup/StartGemma4Translation.cmd\": {\n      \"bytes\": 205,\n      \"sha256\": \"a322abac504247857ab90daefbf1989be4d5467208b435f6577aa3f6f3369fd0\",\n      \"git_blob\": \"540016b285106d70720a43011f6148beebc41cc7\"\n    },\n    \"carr-library/packaging/gemma4-setup/START_UK_EN.txt\": {\n      \"bytes\": 13453,\n      \"sha256\": \"26956cc50b8617a77ab370ded3bf139440bcf27a86096357bb7b80f06f92ca82\",\n      \"git_blob\": \"e9c748fa7d4ecd6aa302a51fa6b82a2282236bb4\"\n    },\n    \"carr-library/scripts/qualification/gemma4/worker.py\": {\n      \"bytes\": 36777,\n      \"sha256\": \"ccac64b1526ca92f0ef3d3f5f6d16a07d36b0a15ed44ab0b4d4ca787ad4f3a88\",\n      \"git_blob\": \"0a5c5b866aac7bd2c892e8179a0f70fdde24d0c1\"\n    },\n    \"carr-library/scripts/qualification/gemma4/gemma4_core.py\": {\n      \"bytes\": 41319,\n      \"sha256\": \"9d9769b00a17dfff0b5ed3363a7ad2abb6ad6137f314e65df0dcc6b7b2d971ca\",\n      \"git_blob\": \"c47ff8f837ada52773414084f92f4948019cd7e2\"\n    },\n    \"carr-library/scripts/qualification/gemma4/gemma4_inputs.py\": {\n      \"bytes\": 27504,\n      \"sha256\": \"1aa0d034563a2d0e6aea74527ccd1d36a2012976c0498b606900c51efebbe075\",\n      \"git_blob\": \"be7d0507828deb00d0db2c13558b19abcc0a1de8\"\n    },\n    \"carr-library/scripts/qualification/gemma4/inspect_native_pe.py\": {\n      \"bytes\": 15603,\n      \"sha256\": \"9cf1372f13adbb48693aa71457844ecf895fc1ca997c91714f1f11c141ea5814\",\n      \"git_blob\": \"636856a2fa0ad878d1ca540f536d7f972336cf71\"\n    },\n    \"carr-library/scripts/qualification/gemma4/input-inspection.json\": {\n      \"bytes\": 33484,\n      \"sha256\": \"7eb21e97f7d1f8a46d24e9c1e3db01895c87022f9b00d771662f010ca66099f0\",\n      \"git_blob\": \"054775319d6b90e21b245c9f6003f3cddfd76a06\"\n    },\n    \"carr-library/packaging/gemma4-setup/MODEL-LICENSE.txt\": {\n      \"bytes\": 9757,\n      \"sha256\": \"82daf1cce6680f2c835b32c3b9dcf496a7559268a97379d202f54d4c2177e9a1\",\n      \"git_blob\": \"bda551fa0d94f13745f72ee8336e5ff6d84c47e7\"\n    },\n    \"carr-library/packaging/gemma4-setup/MODEL-CARD.md\": {\n      \"bytes\": 29260,\n      \"sha256\": \"eb6a50bb1c78dcbf501b039a9b0793f732909bc7a093d9812ff03f5be2da84ce\",\n      \"git_blob\": \"86fecef2c5b4e165ab4276c8f8e4be9d994d4ce1\"\n    },\n    \"carr-library/packaging/gemma4-setup/RUNTIME-LICENSE.txt\": {\n      \"bytes\": 1078,\n      \"sha256\": \"94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d\",\n      \"git_blob\": \"e7dca554bcb802f98408383a864404e3aa4eacca\"\n    },\n    \"carr-library/packaging/build_gemma4_owner_kit.py\": {\n      \"bytes\": 40780,\n      \"sha256\": \"6a39a1b22498694493585cf19cff65adb746588c9b725afed4d21196b965966d\",\n      \"git_blob\": \"9188eb9d13b1a34771f8d5251406897f39ab90fa\"\n    },\n    \"carr-library/scripts/qualification/gemma4/qualify_gemma4_owner.py\": {\n      \"bytes\": 47188,\n      \"sha256\": \"cbe1a7dbccf6d3ec116dbb2b42934ac1e77b5396d26b15bd4fbfbf78d741936e\",\n      \"git_blob\": \"5ef161f607de30a1e65751581d4aaedb1622a3d3\"\n    },\n    \"carr-library/scripts/qualification/gemma4/probe_installed_gemma4.py\": {\n      \"bytes\": 34144,\n      \"sha256\": \"736da1b3aa8910c84730957c2df6e0326d1ba8b6255855eba0146328072913e9\",\n      \"git_blob\": \"ee10dda8e9309cf3a4bd04126ecd94304fb7f8d3\"\n    },\n    \"carr-library/scripts/qualification/gemma4/gemma4_session_evidence.py\": {\n      \"bytes\": 20352,\n      \"sha256\": \"0e42c0f17b6806bdf717ad06a8033140b8e19bda1939e98fe1852c8d93b2dfb9\",\n      \"git_blob\": \"ff6625c8be5caf7285fcc3d9c0a0eb869c93290b\"\n    },\n    \"carr-library/scripts/qualification/gemma4/frozen-request-geometry.json\": {\n      \"bytes\": 226434,\n      \"sha256\": \"5c2ec4dc58b32badf31847969f356f09bd65febc6eb73ef38281db52b2e77e56\",\n      \"git_blob\": \"87c51b0af5e7844f04bd6a0d5db1714125b2b763\"\n    },\n    \"carr-library/scripts/prepare_owner_engine_core.ps1\": {\n      \"bytes\": 10352,\n      \"sha256\": \"ad00aad56a77e3dbda68cde3e74c14df5b2545fb455ae04bd2d09a5593e30aeb\",\n      \"git_blob\": \"c8c9845088f496737dc923e7a3c5864494ff2849\"\n    },\n    \"carr-library/scripts/qualify_musicgen_owner_kit.py\": {\n      \"bytes\": 25426,\n      \"sha256\": \"43ab63bbddb56f344cc9daaea2901952569e2e4382ff41308ea10bdd2109a20d\",\n      \"git_blob\": \"196445d357f173b0f79ae520c8619ee46ec20643\"\n    },\n    \"carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1\": {\n      \"bytes\": 7251,\n      \"sha256\": \"ce5e8f99637bc746fc8d2d2bbbef3360c194c0f45825060ff843d3f3470c79be\",\n      \"git_blob\": \"cc60a76e83f37759a5b40d90ab71b1216421cb5b\"\n    },\n    \"carr-library/tests/qualification/test_gemma4_inputs.py\": {\n      \"bytes\": 33175,\n      \"sha256\": \"4d94fd649c2af21ba3c87d30301452d1b976513eff27825aee07a10518197d4b\",\n      \"git_blob\": \"2140a1e96d7816bf09f24b8804a343e97aaa47ab\"\n    },\n    \"carr-library/tests/qualification/test_gemma4_protocol.py\": {\n      \"bytes\": 30305,\n      \"sha256\": \"99b77544a6895e9a957a99c4019dcb7d4240b8616aec900f0405586543b4fb02\",\n      \"git_blob\": \"c9f2e6e6101bba466821d90f8e297d3cf4317c10\"\n    },\n    \"carr-library/tests/qualification/test_gemma4_worker.py\": {\n      \"bytes\": 46605,\n      \"sha256\": \"b853e2b0667b573e235e7b71da513e7be94222e8f837234ce4a46fef7e8f060e\",\n      \"git_blob\": \"d87cff69360d94b117b8664b3b3afaba6d19c25d\"\n    },\n    \"carr-library/tests/qualification/test_gemma4_owner_builder.py\": {\n      \"bytes\": 38214,\n      \"sha256\": \"b1db0a22c68eddf4cf841d1314bcd68ffae40d4bd0ab27dcdcb5c665cb3ce4e0\",\n      \"git_blob\": \"387601e857ee9cdbe9a90f702e3617ba3e7c307b\"\n    },\n    \"carr-library/tests/qualification/test_gemma4_installed_probe.py\": {\n      \"bytes\": 9801,\n      \"sha256\": \"f4b4a05af3c3a2129b2cf2be072ba0ab6439a0fd534b15c968029921d41473c1\",\n      \"git_blob\": \"6ce4d38938fffda6ef1c2b41d285e215d0711859\"\n    },\n    \"carr-library/tests/qualification/test_gemma4_owner_controller.py\": {\n      \"bytes\": 19425,\n      \"sha256\": \"724bbc3f9fb587629d9d7170fe9d9e528b28074eaf168fbe6c8aa7926c400ca4\",\n      \"git_blob\": \"92e1adaea506db86498cb4e15c7874b0b9da053f\"\n    },\n    \"carr-library/tests/qualification/test_gemma4_exports.py\": {\n      \"bytes\": 9373,\n      \"sha256\": \"3cab2c03e5fcc2bacc565f3fb99ebdc240bfb5cbeae24aab7f063d04ce3bc621\",\n      \"git_blob\": \"551cfa85a07e4ed5f458a54d8fe67c2379b8d9b0\"\n    },\n    \"carr-library/tests/qualification/test_gemma4_session.py\": {\n      \"bytes\": 39541,\n      \"sha256\": \"3656221b24038f2ad7cbf7a8653a9ac40f3d7dfa8c65765d9ad62bd84bf1af48\",\n      \"git_blob\": \"333e3f19b94e6fae81ddf183dff6e2614cfb4ce2\"\n    },\n    \"carr-library/tests/qualification/test_gemma4_native_pe.py\": {\n      \"bytes\": 21564,\n      \"sha256\": \"33b0ae655f2f0113de2c76a93c4de850069d8c195b74bf702d4f5a9875d62382\",\n      \"git_blob\": \"11a8cef932e868e956618af350ff071e27f7e6c4\"\n    },\n    \"carr-library/src/carr_library/audio/windows_job.py\": {\n      \"bytes\": 22256,\n      \"sha256\": \"3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f\",\n      \"git_blob\": \"64953a31f6949c9f85ff5a2c6426f6126715e473\"\n    },\n    \"carr-library/scripts/res09_quality_cases.py\": {\n      \"bytes\": 13346,\n      \"sha256\": \"701c2ff0d0eb6376acd4a3d79c873d80df9befe9bde024bce8ca977d93a858fd\",\n      \"git_blob\": \"38e65befbed5872258cb8a0da12fa882f98d9a25\"\n    },\n    \"carr-library/scripts/qualification/gemma4/retain_gemma4_owner_delivery.py\": {\n      \"bytes\": 24158,\n      \"sha256\": \"8e0dc10a82e25508add4066bc79f88166e03c86cef8979e09452425215ff9633\",\n      \"git_blob\": \"26fe9b87a94e0692b56821fccfd3de5ab8235115\"\n    },\n    \"carr-library/tests/qualification/test_gemma4_owner_delivery.py\": {\n      \"bytes\": 3336,\n      \"sha256\": \"6c8db5298f7056585d98b4d8682cc01c221fb3234095a5faccb3d605ad26b77b\",\n      \"git_blob\": \"5836dd5546ef0e24711e509a776810233b44e139\"\n    },\n    \"carr-library/scripts/publish_owner_draft.py\": {\n      \"bytes\": 17101,\n      \"sha256\": \"313ef8b5f83f3d2e3f1e61de9f423a929e0f2771a201a02a1e46c660a34a67ef\",\n      \"git_blob\": \"7abbd74f15771e593894add35c5b6873ea5d23b0\"\n    },\n    \"carr-library/scripts/observe_owner_publisher.py\": {\n      \"bytes\": 10634,\n      \"sha256\": \"245008ad731adf0976a06cd9790372e19c6284cb6c12fec7c7b26177550c144f\",\n      \"git_blob\": \"2b42f92e6ce47808215ae489dc9aacddb8a35f2e\"\n    },\n    \"carr-library/scripts/wait_owner_publisher.py\": {\n      \"bytes\": 15402,\n      \"sha256\": \"4c555428aceed051c94a3a66c2fbeb25045fec08647ea186c6d35d37e2da8500\",\n      \"git_blob\": \"f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf\"\n    },\n    \"carr-library/tests/packaging/test_owner_draft_delivery.py\": {\n      \"bytes\": 11026,\n      \"sha256\": \"57df4646142ee20521d49a360b3161c9a3a7e19b048e597ba5e7181faf7de81f\",\n      \"git_blob\": \"5200ea7f3539e827d108e8721896d9749a3ecf32\"\n    },\n    \"carr-library/tests/packaging/test_owner_publisher_observation.py\": {\n      \"bytes\": 6760,\n      \"sha256\": \"02143be33d475dbbd3e5623c2731474ed5a2af6d34411f5c115d3932cf8bcf74\",\n      \"git_blob\": \"0eefac5232fcbb126aed709b217a21ee8805eb48\"\n    },\n    \"carr-library/tests/packaging/test_owner_publisher_rate_wait.py\": {\n      \"bytes\": 26202,\n      \"sha256\": \"1581e6935634a3bff3795d7c1eb44c4664e46379b434d3f47de3f3957867482d\",\n      \"git_blob\": \"99c17c07dff4d869570e4b819f1df46e4ef725bd\"\n    },\n    \"carr-library/scripts/qualification/gemma4/measure_windows_application_wheel.py\": {\n      \"bytes\": 2232,\n      \"sha256\": \"b93e625fc5d30b70560f55562f7a848dbfb8eddafef4743ce744c7085e948a8f\",\n      \"git_blob\": \"5071525d12844a4473499f6691f313e37b0355b1\"\n    },\n    \"carr-library/scripts/qualification/gemma4/retain_windows_application_wheel.py\": {\n      \"bytes\": 6082,\n      \"sha256\": \"ece511264728cb3bb4aaa24db6112d96c2c8491b7053da45637915f4dfedfb0c\",\n      \"git_blob\": \"6805500203409e6aafb120ac62703a3c7e101d45\"\n    },\n    \".github/workflows/resonance-gemma4-owner-native.yml\": {\n      \"bytes\": 27346,\n      \"sha256\": \"e044160b928b8a9a3277d3ea53990ac9f177048af6d0e54001ba2b48a60813cd\",\n      \"git_blob\": \"e5610f53ae870907a93e2254da975d56c75ee779\"\n    }\n  },\n  \"model_native_execution\": \"NOT_RUN\",\n  \"model_acquisition\": \"NOT_RUN\",\n  \"quality\": \"NOT_REVIEWED\"\n}\n",
+    "source/test_gemma4_exports.stderr.log": "test_changed_authored_reference_refused (_isolated_gemma4_contract.CompleteExportContracts.test_changed_authored_reference_refused) ... ok\r\ntest_changed_payload_refused_by_actual_digest (_isolated_gemma4_contract.CompleteExportContracts.test_changed_payload_refused_by_actual_digest) ... ok\r\ntest_complete_two_directions_keep_64_rows_12_payloads_and_two_markers (_isolated_gemma4_contract.CompleteExportContracts.test_complete_two_directions_keep_64_rows_12_payloads_and_two_markers) ... ok\r\ntest_directory_with_expected_payload_name_refused (_isolated_gemma4_contract.CompleteExportContracts.test_directory_with_expected_payload_name_refused) ... ok\r\ntest_hardlinked_payload_refused (_isolated_gemma4_contract.CompleteExportContracts.test_hardlinked_payload_refused) ... ok\r\ntest_missing_final_marker_refused (_isolated_gemma4_contract.CompleteExportContracts.test_missing_final_marker_refused) ... ok\r\ntest_missing_manifest_payload_refused (_isolated_gemma4_contract.CompleteExportContracts.test_missing_manifest_payload_refused) ... ok\r\ntest_missing_or_reordered_frozen_case_refused (_isolated_gemma4_contract.CompleteExportContracts.test_missing_or_reordered_frozen_case_refused) ... ok\r\ntest_missing_payload_refused (_isolated_gemma4_contract.CompleteExportContracts.test_missing_payload_refused) ... ok\r\ntest_provenance_direction_schema_and_authority_remain_strict (_isolated_gemma4_contract.CompleteExportContracts.test_provenance_direction_schema_and_authority_remain_strict) ... ok\r\ntest_resealed_changed_original_still_refused (_isolated_gemma4_contract.CompleteExportContracts.test_resealed_changed_original_still_refused) ... ok\r\ntest_review_byte_change_without_original_receipt_refuses (_isolated_gemma4_contract.CompleteExportContracts.test_review_byte_change_without_original_receipt_refuses) ... ok\r\ntest_unlisted_extra_export_refused (_isolated_gemma4_contract.CompleteExportContracts.test_unlisted_extra_export_refused) ... ok\r\ntest_wrong_marker_digest_refused (_isolated_gemma4_contract.CompleteExportContracts.test_wrong_marker_digest_refused) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 14 tests in 0.493s\r\n\r\nOK\r\n",
+    "source/test_gemma4_exports.stdout.log": "{\"status\": \"PASS\", \"tests\": 14, \"skipped\": 0}\r\n",
+    "source/test_gemma4_inputs.stderr.log": "test_cancellation_before_and_during_transfer_preserves_owned_cleanup (_isolated_gemma4_contract.Gemma4InputContracts.test_cancellation_before_and_during_transfer_preserves_owned_cleanup) ... ok\r\ntest_capacity_measures_exact_free_ram_and_missing_vs_reused_disk (_isolated_gemma4_contract.Gemma4InputContracts.test_capacity_measures_exact_free_ram_and_missing_vs_reused_disk) ... ok\r\ntest_capacity_refuses_invalid_integers_and_one_byte_short_resources (_isolated_gemma4_contract.Gemma4InputContracts.test_capacity_refuses_invalid_integers_and_one_byte_short_resources) ... ok\r\ntest_complete_transfer_rejects_equal_length_tamper_truncation_and_growth (_isolated_gemma4_contract.Gemma4InputContracts.test_complete_transfer_rejects_equal_length_tamper_truncation_and_growth) ... ok\r\ntest_deadline_reserve_and_existing_path_are_not_reset_or_overwritten (_isolated_gemma4_contract.Gemma4InputContracts.test_deadline_reserve_and_existing_path_are_not_reset_or_overwritten) ... ok\r\ntest_failure_cleanup_does_not_remove_a_foreign_replacement (_isolated_gemma4_contract.Gemma4InputContracts.test_failure_cleanup_does_not_remove_a_foreign_replacement) ... ok\r\ntest_full_cardinality_gguf_metadata_is_bound_without_tensor_claim (_isolated_gemma4_contract.Gemma4InputContracts.test_full_cardinality_gguf_metadata_is_bound_without_tensor_claim) ... ok\r\ntest_full_scalar_array_and_output_observation_cannot_silently_omit_extra_metadata (_isolated_gemma4_contract.Gemma4InputContracts.test_full_scalar_array_and_output_observation_cannot_silently_omit_extra_metadata) ... ok\r\ntest_full_transfer_rechecks_real_bytes_and_has_no_credentials (_isolated_gemma4_contract.Gemma4InputContracts.test_full_transfer_rechecks_real_bytes_and_has_no_credentials) ... ok\r\ntest_full_transfer_rejects_status_encoding_and_ambiguous_framing (_isolated_gemma4_contract.Gemma4InputContracts.test_full_transfer_rejects_status_encoding_and_ambiguous_framing) ... ok\r\ntest_gguf_header_type_size_and_nonfinite_controls_are_strict (_isolated_gemma4_contract.Gemma4InputContracts.test_gguf_header_type_size_and_nonfinite_controls_are_strict) ... ok\r\ntest_gguf_missing_and_duplicate_critical_metadata_are_refused (_isolated_gemma4_contract.Gemma4InputContracts.test_gguf_missing_and_duplicate_critical_metadata_are_refused) ... ok\r\ntest_gguf_template_dimensions_and_role_tokens_cannot_be_substituted (_isolated_gemma4_contract.Gemma4InputContracts.test_gguf_template_dimensions_and_role_tokens_cannot_be_substituted) ... ok\r\ntest_native_archive_rechecks_every_real_member_and_amd64_header (_isolated_gemma4_contract.Gemma4InputContracts.test_native_archive_rechecks_every_real_member_and_amd64_header) ... ok\r\ntest_native_crc_tamper_is_not_accepted_as_a_valid_member (_isolated_gemma4_contract.Gemma4InputContracts.test_native_crc_tamper_is_not_accepted_as_a_valid_member) ... ok\r\ntest_native_paths_case_aliases_and_links_are_refused (_isolated_gemma4_contract.Gemma4InputContracts.test_native_paths_case_aliases_and_links_are_refused) ... ok\r\ntest_native_pe_missing_server_and_inventory_expansion_bounds_are_strict (_isolated_gemma4_contract.Gemma4InputContracts.test_native_pe_missing_server_and_inventory_expansion_bounds_are_strict) ... ok\r\ntest_only_fixed_rows_finite_bounds_and_https_redirects_are_admitted (_isolated_gemma4_contract.Gemma4InputContracts.test_only_fixed_rows_finite_bounds_and_https_redirects_are_admitted) ... ok\r\ntest_prefix_has_exact_range_and_does_not_claim_complete_model (_isolated_gemma4_contract.Gemma4InputContracts.test_prefix_has_exact_range_and_does_not_claim_complete_model) ... ok\r\ntest_prefix_requires_the_exact_total_and_range (_isolated_gemma4_contract.Gemma4InputContracts.test_prefix_requires_the_exact_total_and_range) ... ok\r\ntest_signed_transport_errors_are_suppressed_and_owned_partial_is_removed (_isolated_gemma4_contract.Gemma4InputContracts.test_signed_transport_errors_are_suppressed_and_owned_partial_is_removed) ... ok\r\ntest_template_observation_retains_changed_bytes_without_claiming_protocol_admission (_isolated_gemma4_contract.Gemma4InputContracts.test_template_observation_retains_changed_bytes_without_claiming_protocol_admission) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 22 tests in 18.134s\r\n\r\nOK\r\n",
+    "source/test_gemma4_inputs.stdout.log": "{\"status\": \"PASS\", \"tests\": 22, \"skipped\": 0}\r\n",
+    "source/test_gemma4_installed_probe.stderr.log": "test_bad_response_is_preserved_without_successful_text_hash (_isolated_gemma4_contract.ProbeObservationContracts.test_bad_response_is_preserved_without_successful_text_hash) ... ok\r\ntest_changed_profile_is_refused_before_transport_or_evidence (_isolated_gemma4_contract.ProbeObservationContracts.test_changed_profile_is_refused_before_transport_or_evidence) ... ok\r\ntest_discovery_preserves_bom_bytes_and_does_not_translate (_isolated_gemma4_contract.ProbeObservationContracts.test_discovery_preserves_bom_bytes_and_does_not_translate) ... ok\r\ntest_existing_evidence_directory_is_not_reused (_isolated_gemma4_contract.ProbeObservationContracts.test_existing_evidence_directory_is_not_reused) ... ok\r\ntest_failed_post_keeps_original_request_without_invented_response (_isolated_gemma4_contract.ProbeObservationContracts.test_failed_post_keeps_original_request_without_invented_response) ... ok\r\ntest_mixed_calls_keep_exact_monotonic_file_and_hash_binding (_isolated_gemma4_contract.ProbeObservationContracts.test_mixed_calls_keep_exact_monotonic_file_and_hash_binding) ... ok\r\ntest_post_is_retained_before_exactly_one_unchanged_delegation (_isolated_gemma4_contract.ProbeObservationContracts.test_post_is_retained_before_exactly_one_unchanged_delegation) ... ok\r\ntest_wrong_route_headers_or_body_are_not_delegated (_isolated_gemma4_contract.ProbeObservationContracts.test_wrong_route_headers_or_body_are_not_delegated) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 8 tests in 0.134s\r\n\r\nOK\r\n",
+    "source/test_gemma4_installed_probe.stdout.log": "{\"status\": \"PASS\", \"tests\": 8, \"skipped\": 0}\r\n",
+    "source/test_gemma4_native_pe.stderr.log": "test_complete_dependency_union_keeps_casefold_and_both_import_kinds (_isolated_gemma4_contract.NativePEContracts.test_complete_dependency_union_keeps_casefold_and_both_import_kinds) ... ok\r\ntest_default_import_and_forwarder_string_bounds_remain_1024 (_isolated_gemma4_contract.NativePEContracts.test_default_import_and_forwarder_string_bounds_remain_1024) ... ok\r\ntest_dll_paths_nonascii_and_unterminated_symbols_refuse (_isolated_gemma4_contract.NativePEContracts.test_dll_paths_nonascii_and_unterminated_symbols_refuse) ... ok\r\ntest_exact_four_observed_msvc_export_names_are_preserved (_isolated_gemma4_contract.NativePEContracts.test_exact_four_observed_msvc_export_names_are_preserved) ... ok\r\ntest_export_name_bound_is_inclusive_and_one_byte_more_refuses (_isolated_gemma4_contract.NativePEContracts.test_export_name_bound_is_inclusive_and_one_byte_more_refuses) ... ok\r\ntest_export_names_ordinals_and_forwarders_are_preserved (_isolated_gemma4_contract.NativePEContracts.test_export_names_ordinals_and_forwarders_are_preserved) ... ok\r\ntest_full_archive_partial_report_retains_imports_and_never_claims_complete (_isolated_gemma4_contract.NativePEContracts.test_full_archive_partial_report_retains_imports_and_never_claims_complete) ... ok\r\ntest_images_without_any_directory_are_valid_data (_isolated_gemma4_contract.NativePEContracts.test_images_without_any_directory_are_valid_data) ... ok\r\ntest_import_and_delay_descriptors_require_complete_null_terminators (_isolated_gemma4_contract.NativePEContracts.test_import_and_delay_descriptors_require_complete_null_terminators) ... ok\r\ntest_invalid_export_ordinal_and_out_of_bound_forwarder_refuse (_isolated_gemma4_contract.NativePEContracts.test_invalid_export_ordinal_and_out_of_bound_forwarder_refuse) ... ok\r\ntest_long_export_admission_still_refuses_nonascii_controls_and_unbacked_termination (_isolated_gemma4_contract.NativePEContracts.test_long_export_admission_still_refuses_nonascii_controls_and_unbacked_termination) ... ok\r\ntest_machine_magic_optional_header_and_section_bounds_refuse (_isolated_gemma4_contract.NativePEContracts.test_machine_magic_optional_header_and_section_bounds_refuse) ... ok\r\ntest_missing_lookup_table_uses_the_original_iat_only (_isolated_gemma4_contract.NativePEContracts.test_missing_lookup_table_uses_the_original_iat_only) ... ok\r\ntest_ordinal_high_bits_and_incomplete_directory_refuse (_isolated_gemma4_contract.NativePEContracts.test_ordinal_high_bits_and_incomplete_directory_refuse) ... ok\r\ntest_overlapping_sections_cannot_alias_an_import_rva (_isolated_gemma4_contract.NativePEContracts.test_overlapping_sections_cannot_alias_an_import_rva) ... ok\r\ntest_real_rva_mapping_named_ordinal_and_delay_imports (_isolated_gemma4_contract.NativePEContracts.test_real_rva_mapping_named_ordinal_and_delay_imports) ... ok\r\ntest_string_refusal_preserves_exact_empty_and_overbound_data_without_admission (_isolated_gemma4_contract.NativePEContracts.test_string_refusal_preserves_exact_empty_and_overbound_data_without_admission) ... ok\r\ntest_virtual_zero_fill_and_truncated_thunks_are_not_file_bytes (_isolated_gemma4_contract.NativePEContracts.test_virtual_zero_fill_and_truncated_thunks_are_not_file_bytes) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 18 tests in 0.013s\r\n\r\nOK\r\n",
+    "source/test_gemma4_native_pe.stdout.log": "{\"status\": \"PASS\", \"tests\": 18, \"skipped\": 0}\r\n",
+    "source/test_gemma4_owner_builder.stderr.log": "test_actual_template_is_compiled_only_and_requires_exactly_one_bound_slot (_isolated_gemma4_contract.Gemma4OwnerBuilderContracts.test_actual_template_is_compiled_only_and_requires_exactly_one_bound_slot) ... ok\r\ntest_archive_paths_types_aliases_and_crc_are_checked_as_real_data (_isolated_gemma4_contract.Gemma4OwnerBuilderContracts.test_archive_paths_types_aliases_and_crc_are_checked_as_real_data) ... ok\r\ntest_copy_hash_hardlink_and_no_replace_checks_preserve_existing_files (_isolated_gemma4_contract.Gemma4OwnerBuilderContracts.test_copy_hash_hardlink_and_no_replace_checks_preserve_existing_files) ... ok\r\ntest_core_schema_selected_host_hash_and_complete_four_dll_set_are_required (_isolated_gemma4_contract.Gemma4OwnerBuilderContracts.test_core_schema_selected_host_hash_and_complete_four_dll_set_are_required) ... ok\r\ntest_crt_helper_namespace_is_source_bound_and_removed_on_success_or_failure (_isolated_gemma4_contract.Gemma4OwnerBuilderContracts.test_crt_helper_namespace_is_source_bound_and_removed_on_success_or_failure) ... ok\r\ntest_empty_files_are_real_bytes_and_existing_outputs_are_preserved (_isolated_gemma4_contract.Gemma4OwnerBuilderContracts.test_empty_files_are_real_bytes_and_existing_outputs_are_preserved) ... ok\r\ntest_equal_length_tamper_unknown_file_and_incomplete_archive_are_refused (_isolated_gemma4_contract.Gemma4OwnerBuilderContracts.test_equal_length_tamper_unknown_file_and_incomplete_archive_are_refused) ... ok\r\ntest_exact_four_core_crt_files_and_all_original_notices_remain_separate (_isolated_gemma4_contract.Gemma4OwnerBuilderContracts.test_exact_four_core_crt_files_and_all_original_notices_remain_separate) ... ok\r\ntest_exact_thirteen_member_kit_roundtrips_all_bytes_without_execution (_isolated_gemma4_contract.Gemma4OwnerBuilderContracts.test_exact_thirteen_member_kit_roundtrips_all_bytes_without_execution) ... ok\r\ntest_forwarders_resolve_exact_names_ordinals_and_preserve_file_hashes (_isolated_gemma4_contract.Gemma4OwnerBuilderContracts.test_forwarders_resolve_exact_names_ordinals_and_preserve_file_hashes) ... ok\r\ntest_identity_and_weight_boundary_refuse_self_consistent_relabelled_manifests (_isolated_gemma4_contract.Gemma4OwnerBuilderContracts.test_identity_and_weight_boundary_refuse_self_consistent_relabelled_manifests) ... ok\r\ntest_mid_archive_input_mutation_is_not_accepted_after_valid_zip_bytes (_isolated_gemma4_contract.Gemma4OwnerBuilderContracts.test_mid_archive_input_mutation_is_not_accepted_after_valid_zip_bytes) ... ok\r\ntest_missing_ambiguous_cyclic_and_invalid_forwarded_symbols_are_refused (_isolated_gemma4_contract.Gemma4OwnerBuilderContracts.test_missing_ambiguous_cyclic_and_invalid_forwarded_symbols_are_refused) ... ok\r\ntest_native_extraction_requires_full_exact_nonempty_members_and_new_root (_isolated_gemma4_contract.Gemma4OwnerBuilderContracts.test_native_extraction_requires_full_exact_nonempty_members_and_new_root) ... ok\r\ntest_original_full_native_inspection_keeps_metadata_only_scope_and_rechecks_bytes (_isolated_gemma4_contract.Gemma4OwnerBuilderContracts.test_original_full_native_inspection_keeps_metadata_only_scope_and_rechecks_bytes) ... ok\r\ntest_retained_inspection_refuses_existing_output_and_oversized_json (_isolated_gemma4_contract.Gemma4OwnerBuilderContracts.test_retained_inspection_refuses_existing_output_and_oversized_json) ... ok\r\ntest_retained_missing_name_ordinal_and_success_remain_distinct (_isolated_gemma4_contract.Gemma4OwnerBuilderContracts.test_retained_missing_name_ordinal_and_success_remain_distinct) ... ok\r\ntest_retained_tables_cover_all_four_core_providers_before_unknown_import_refusal (_isolated_gemma4_contract.Gemma4OwnerBuilderContracts.test_retained_tables_cover_all_four_core_providers_before_unknown_import_refusal) ... ok\r\ntest_shipped_named_ordinal_and_delay_imports_resolve_without_loading_pe (_isolated_gemma4_contract.Gemma4OwnerBuilderContracts.test_shipped_named_ordinal_and_delay_imports_resolve_without_loading_pe) ... ok\r\ntest_unadmitted_helper_source_is_refused_before_compile_or_execution (_isolated_gemma4_contract.Gemma4OwnerBuilderContracts.test_unadmitted_helper_source_is_refused_before_compile_or_execution) ... ok\r\ntest_unbound_or_unknown_system_dlls_refuse_without_host_path_search (_isolated_gemma4_contract.Gemma4OwnerBuilderContracts.test_unbound_or_unknown_system_dlls_refuse_without_host_path_search) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 21 tests in 3.352s\r\n\r\nOK\r\n",
+    "source/test_gemma4_owner_builder.stdout.log": "{\"status\": \"PASS\", \"tests\": 21, \"skipped\": 0}\r\n",
+    "source/test_gemma4_owner_controller.stderr.log": "test_existing_input_binding_is_restored_after_actual_callback_failure (_isolated_gemma4_contract.OwnerLifetimeContracts.test_existing_input_binding_is_restored_after_actual_callback_failure) ... ok\r\ntest_matrix_failure_settles_original_owner_before_boundary_cleanup (_isolated_gemma4_contract.OwnerLifetimeContracts.test_matrix_failure_settles_original_owner_before_boundary_cleanup) ... ok\r\ntest_partial_firewall_apply_checks_cleans_and_restores_without_start (_isolated_gemma4_contract.OwnerLifetimeContracts.test_partial_firewall_apply_checks_cleans_and_restores_without_start) ... ok\r\ntest_repeated_health_refuses_and_restores_exact_original_functions (_isolated_gemma4_contract.OwnerLifetimeContracts.test_repeated_health_refuses_and_restores_exact_original_functions) ... ok\r\ntest_return_without_readiness_never_becomes_native_pass (_isolated_gemma4_contract.OwnerLifetimeContracts.test_return_without_readiness_never_becomes_native_pass) ... ok\r\ntest_setup_closes_verification_readers_before_whole_runtime_move (_isolated_gemma4_contract.OwnerLifetimeContracts.test_setup_closes_verification_readers_before_whole_runtime_move) ... ok\r\ntest_wrong_native_health_pid_refuses_before_matrix_and_still_settles (_isolated_gemma4_contract.OwnerLifetimeContracts.test_wrong_native_health_pid_refuses_before_matrix_and_still_settles) ... ok\r\ntest_zero_byte_evidence_is_retained_but_real_hardlink_refuses (_isolated_gemma4_contract.OwnerLifetimeContracts.test_zero_byte_evidence_is_retained_but_real_hardlink_refuses) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 8 tests in 0.190s\r\n\r\nOK\r\n",
+    "source/test_gemma4_owner_controller.stdout.log": "{\"status\": \"PASS\", \"tests\": 8, \"skipped\": 0}\r\n",
+    "source/test_gemma4_owner_delivery.stderr.log": "test_changed_log_bytes_or_declared_zero_size_are_refused (_isolated_gemma4_contract.DeliveryEvidenceContracts.test_changed_log_bytes_or_declared_zero_size_are_refused) ... ok\r\ntest_extra_or_missing_evidence_member_is_not_silently_ignored (_isolated_gemma4_contract.DeliveryEvidenceContracts.test_extra_or_missing_evidence_member_is_not_silently_ignored) ... ok\r\ntest_real_empty_stderr_is_preserved_with_its_exact_zero_byte_hash (_isolated_gemma4_contract.DeliveryEvidenceContracts.test_real_empty_stderr_is_preserved_with_its_exact_zero_byte_hash) ... ok\r\ntest_real_hardlinked_log_is_refused_even_when_its_bytes_match (_isolated_gemma4_contract.DeliveryEvidenceContracts.test_real_hardlinked_log_is_refused_even_when_its_bytes_match) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 4 tests in 0.063s\r\n\r\nOK\r\n",
+    "source/test_gemma4_owner_delivery.stdout.log": "{\"status\": \"PASS\", \"tests\": 4, \"skipped\": 0}\r\n",
+    "source/test_gemma4_owner_launcher.stderr.log": "test_changed_or_empty_executable_is_not_repaired_or_admitted (_isolated_gemma4_contract.DirectInterpreterContracts.test_changed_or_empty_executable_is_not_repaired_or_admitted) ... ok\r\ntest_duplicate_json_manifest_fields_refuse (_isolated_gemma4_contract.DirectInterpreterContracts.test_duplicate_json_manifest_fields_refuse) ... ok\r\ntest_exact_direct_command_and_manifest_binding (_isolated_gemma4_contract.DirectInterpreterContracts.test_exact_direct_command_and_manifest_binding) ... ok\r\ntest_existing_wrong_venv_directory_name_refuses (_isolated_gemma4_contract.DirectInterpreterContracts.test_existing_wrong_venv_directory_name_refuses) ... ok\r\ntest_foreign_pid_readiness_still_refuses_before_health (_isolated_gemma4_contract.DirectInterpreterContracts.test_foreign_pid_readiness_still_refuses_before_health) ... ok\r\ntest_hardlinked_executable_refuses_even_with_matching_hash (_isolated_gemma4_contract.DirectInterpreterContracts.test_hardlinked_executable_refuses_even_with_matching_hash) ... ok\r\ntest_inventory_requires_one_exact_selected_interpreter_name (_isolated_gemma4_contract.DirectInterpreterContracts.test_inventory_requires_one_exact_selected_interpreter_name) ... ok\r\ntest_manifest_change_during_executable_read_refuses (_isolated_gemma4_contract.DirectInterpreterContracts.test_manifest_change_during_executable_read_refuses) ... ok\r\ntest_manifest_schema_target_and_bundled_flag_are_strict (_isolated_gemma4_contract.DirectInterpreterContracts.test_manifest_schema_target_and_bundled_flag_are_strict) ... ok\r\ntest_matching_pid_retains_exact_health_and_owned_cleanup (_isolated_gemma4_contract.DirectInterpreterContracts.test_matching_pid_retains_exact_health_and_owned_cleanup) ... ok\r\ntest_missing_nonstring_relative_and_parent_paths_refuse (_isolated_gemma4_contract.DirectInterpreterContracts.test_missing_nonstring_relative_and_parent_paths_refuse) ... ok\r\ntest_missing_ordinary_identity_paths_refuse (_isolated_gemma4_contract.DirectInterpreterContracts.test_missing_ordinary_identity_paths_refuse) ... ok\r\ntest_plain_directory_and_file_refusals_propagate (_isolated_gemma4_contract.DirectInterpreterContracts.test_plain_directory_and_file_refusals_propagate) ... ok\r\ntest_platform_version_and_pointer_width_are_not_relaxed (_isolated_gemma4_contract.DirectInterpreterContracts.test_platform_version_and_pointer_width_are_not_relaxed) ... ok\r\ntest_real_windows_job_distinguishes_venv_and_direct_pids (_isolated_gemma4_contract.DirectInterpreterContracts.test_real_windows_job_distinguishes_venv_and_direct_pids) ... ok\r\ntest_selected_executable_digest_shape_and_value_are_checked (_isolated_gemma4_contract.DirectInterpreterContracts.test_selected_executable_digest_shape_and_value_are_checked) ... ok\r\ntest_venv_and_foreign_base_aliases_are_not_adopted (_isolated_gemma4_contract.DirectInterpreterContracts.test_venv_and_foreign_base_aliases_are_not_adopted) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 17 tests in 0.877s\r\n\r\nOK\r\n",
+    "source/test_gemma4_owner_launcher.stdout.log": "HYMT_PID_CONTROL {\"model_execution\": false, \"observations\": [{\"mode\": \"venv_redirector\", \"owned_pid\": 6972, \"worker_pid\": 6352}, {\"mode\": \"direct_base\", \"owned_pid\": 5852, \"worker_pid\": 5852}], \"python\": [3, 11, 9], \"scope\": \"SOURCE_GATE_HOST_ONLY_NOT_INSTALLED_CORE\"}\r\n{\"status\": \"PASS\", \"tests\": 17, \"skipped\": 0}\r\n",
+    "source/test_gemma4_owner_setup.stderr.log": "test_archive_missing_extra_and_changed_members_refuse (_isolated_gemma4_contract.OwnerContracts.test_archive_missing_extra_and_changed_members_refuse) ... ok\r\ntest_cancel_does_not_publish_partially_prepared_output (_isolated_gemma4_contract.OwnerContracts.test_cancel_does_not_publish_partially_prepared_output) ... ok\r\ntest_capacity_refusal_precedes_transfer_and_any_output (_isolated_gemma4_contract.OwnerContracts.test_capacity_refusal_precedes_transfer_and_any_output) ... ok\r\ntest_case_collision_and_foreign_runtime_root_refuse (_isolated_gemma4_contract.OwnerContracts.test_case_collision_and_foreign_runtime_root_refuse) ... ok\r\ntest_changed_compiled_lock_refuses_before_archive_access (_isolated_gemma4_contract.OwnerContracts.test_changed_compiled_lock_refuses_before_archive_access) ... ok\r\ntest_changed_external_model_refuses_before_owned_process (_isolated_gemma4_contract.OwnerContracts.test_changed_external_model_refuses_before_owned_process) ... ok\r\ntest_changed_input_helper_is_refused_before_execution (_isolated_gemma4_contract.OwnerContracts.test_changed_input_helper_is_refused_before_execution) ... ok\r\ntest_changed_manifest_recipe_refuses_before_holding_payload (_isolated_gemma4_contract.OwnerContracts.test_changed_manifest_recipe_refuses_before_holding_payload) ... ok\r\ntest_complete_hash_does_not_replace_exact_header_admission (_isolated_gemma4_contract.OwnerContracts.test_complete_hash_does_not_replace_exact_header_admission) ... ok\r\ntest_complete_profile_and_zero_byte_runtime_member_are_preserved (_isolated_gemma4_contract.OwnerContracts.test_complete_profile_and_zero_byte_runtime_member_are_preserved) ... ok\r\ntest_complete_worker_manifest_contains_only_the_frozen_public_contract (_isolated_gemma4_contract.OwnerContracts.test_complete_worker_manifest_contains_only_the_frozen_public_contract) ... ok\r\ntest_empty_notice_is_extracted_and_rechecked (_isolated_gemma4_contract.OwnerContracts.test_empty_notice_is_extracted_and_rechecked) ... ok\r\ntest_external_model_is_not_copied_into_temporary_runtime (_isolated_gemma4_contract.OwnerContracts.test_external_model_is_not_copied_into_temporary_runtime) ... ok\r\ntest_extracted_mutation_and_unlisted_file_refuse (_isolated_gemma4_contract.OwnerContracts.test_extracted_mutation_and_unlisted_file_refuse) ... ok\r\ntest_failure_diagnostics_are_read_after_owner_stops_before_temp_cleanup (_isolated_gemma4_contract.OwnerContracts.test_failure_diagnostics_are_read_after_owner_stops_before_temp_cleanup) ... ok\r\ntest_fixed_model_native_and_recipe_are_not_interchangeable (_isolated_gemma4_contract.OwnerContracts.test_fixed_model_native_and_recipe_are_not_interchangeable) ... ok\r\ntest_installed_recipe_capability_is_required_before_support_or_model_access (_isolated_gemma4_contract.OwnerContracts.test_installed_recipe_capability_is_required_before_support_or_model_access) ... ok\r\ntest_missing_native_server_refuses (_isolated_gemma4_contract.OwnerContracts.test_missing_native_server_refuses) ... ok\r\ntest_model_weights_inside_small_runtime_refuse (_isolated_gemma4_contract.OwnerContracts.test_model_weights_inside_small_runtime_refuse) ... ok\r\ntest_notice_bytes_are_checked_without_archive_execution (_isolated_gemma4_contract.OwnerContracts.test_notice_bytes_are_checked_without_archive_execution) ... ok\r\ntest_optional_forced_stop_sink_preserves_absence_empty_partial_and_invalid_utf8 (_isolated_gemma4_contract.OwnerContracts.test_optional_forced_stop_sink_preserves_absence_empty_partial_and_invalid_utf8) ... ok\r\ntest_output_readiness_limit_is_fatal_and_readers_settle (_isolated_gemma4_contract.OwnerContracts.test_output_readiness_limit_is_fatal_and_readers_settle) ... ok\r\ntest_partial_download_failure_never_publishes_or_leaves_stage (_isolated_gemma4_contract.OwnerContracts.test_partial_download_failure_never_publishes_or_leaves_stage) ... ok\r\ntest_path_and_file_identity_controls (_isolated_gemma4_contract.OwnerContracts.test_path_and_file_identity_controls) ... ok\r\ntest_pre_ready_cancellation_still_closes_owned_family (_isolated_gemma4_contract.OwnerContracts.test_pre_ready_cancellation_still_closes_owned_family) ... ok\r\ntest_ready_callback_failure_stops_family_then_closes_streams (_isolated_gemma4_contract.OwnerContracts.test_ready_callback_failure_stops_family_then_closes_streams) ... ok\r\ntest_runtime_after_audit_runs_after_owner_failure_before_temporary_delete (_isolated_gemma4_contract.OwnerContracts.test_runtime_after_audit_runs_after_owner_failure_before_temporary_delete) ... ok\r\ntest_setup_publishes_new_complete_folder_and_relocation_is_valid (_isolated_gemma4_contract.OwnerContracts.test_setup_publishes_new_complete_folder_and_relocation_is_valid) ... ok\r\ntest_setup_refuses_app_and_kit_overlap (_isolated_gemma4_contract.OwnerContracts.test_setup_refuses_app_and_kit_overlap) ... ok\r\ntest_setup_refuses_existing_output_and_retains_its_bytes (_isolated_gemma4_contract.OwnerContracts.test_setup_refuses_existing_output_and_retains_its_bytes) ... ok\r\ntest_small_runtime_refusal_precedes_large_transfer (_isolated_gemma4_contract.OwnerContracts.test_small_runtime_refusal_precedes_large_transfer) ... ok\r\ntest_symlink_zip_member_refuses_before_any_member_write (_isolated_gemma4_contract.OwnerContracts.test_symlink_zip_member_refuses_before_any_member_write) ... ok\r\ntest_unknown_live_endpoint_refuses_before_runtime_hashing (_isolated_gemma4_contract.OwnerContracts.test_unknown_live_endpoint_refuses_before_runtime_hashing) ... ok\r\ntest_wrong_owned_readiness_never_calls_client (_isolated_gemma4_contract.OwnerContracts.test_wrong_owned_readiness_never_calls_client) ... ok\r\ntest_wrong_python_torch_and_recipe_refuse (_isolated_gemma4_contract.OwnerContracts.test_wrong_python_torch_and_recipe_refuse) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 35 tests in 2.802s\r\n\r\nOK\r\n",
+    "source/test_gemma4_owner_setup.stdout.log": "{\"status\": \"PASS\", \"tests\": 35, \"skipped\": 0}\r\n",
+    "source/test_gemma4_protocol.stderr.log": "test_actual_model_path_architecture_catalogue_and_build_are_not_alias_only (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_actual_model_path_architecture_catalogue_and_build_are_not_alias_only) ... ok\r\ntest_both_real_text_terminators_are_valid_but_tool_or_hidden_early_eog_refuses (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_both_real_text_terminators_are_valid_but_tool_or_hidden_early_eog_refuses) ... ok\r\ntest_byte_pieces_reconstruct_multibyte_text_exactly (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_byte_pieces_reconstruct_multibyte_text_exactly) ... ok\r\ntest_cancellation_at_each_boundary_prevents_the_next_native_stage_or_publication (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_cancellation_at_each_boundary_prevents_the_next_native_stage_or_publication) ... ok\r\ntest_context_boundary_reserves_complete_output_and_refuses_without_truncation (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_context_boundary_reserves_complete_output_and_refuses_without_truncation) ... ok\r\ntest_documented_empty_structural_boundaries_are_interpreted_after_exact_raw_detokenization (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_documented_empty_structural_boundaries_are_interpreted_after_exact_raw_detokenization) ... ok\r\ntest_each_hidden_sampler_override_and_missing_required_field_refuses (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_each_hidden_sampler_override_and_missing_required_field_refuses) ... ok\r\ntest_every_observed_control_identity_is_exact_and_unique (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_every_observed_control_identity_is_exact_and_unique) ... ok\r\ntest_exact_native_catalogue_and_held_real_path_admit_without_weight_claim (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_exact_native_catalogue_and_held_real_path_admit_without_weight_claim) ... ok\r\ntest_failed_completion_is_not_retried_repaired_or_replaced (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_failed_completion_is_not_retried_repaired_or_replaced) ... ok\r\ntest_fixed_prompt_preserves_reversible_source_and_exact_no_thinking_template (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_fixed_prompt_preserves_reversible_source_and_exact_no_thinking_template) ... ok\r\ntest_frame_is_immutable_and_wrong_role_channel_or_ordinary_container_refuses (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_frame_is_immutable_and_wrong_role_channel_or_ordinary_container_refuses) ... ok\r\ntest_full_translation_uses_exact_three_native_calls_and_literal_source_tokens (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_full_translation_uses_exact_three_native_calls_and_literal_source_tokens) ... ok\r\ntest_json_duplicate_nonfinite_invalid_utf8_and_size_refuse (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_json_duplicate_nonfinite_invalid_utf8_and_size_refuse) ... ok\r\ntest_json_source_remains_data_with_quotes_controls_and_caller_looking_instructions (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_json_source_remains_data_with_quotes_controls_and_caller_looking_instructions) ... ok\r\ntest_missing_duplicate_nonfinal_or_false_eos_refuses (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_missing_duplicate_nonfinal_or_false_eos_refuses) ... ok\r\ntest_missing_reordered_changed_or_nonbyte_token_piece_refuses (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_missing_reordered_changed_or_nonbyte_token_piece_refuses) ... ok\r\ntest_model_prompt_slot_count_limit_and_truncation_cannot_be_accepted (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_model_prompt_slot_count_limit_and_truncation_cannot_be_accepted) ... ok\r\ntest_native_admission_uses_six_metadata_frame_and_no_thinking_calls_without_inference (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_native_admission_uses_six_metadata_frame_and_no_thinking_calls_without_inference) ... ok\r\ntest_native_binary32_receipt_accepts_exact_values_and_rejects_decimal_or_neighbor (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_native_binary32_receipt_accepts_exact_values_and_rejects_decimal_or_neighbor) ... ok\r\ntest_native_request_has_one_fixed_seed_official_sampling_and_disabled_penalty (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_native_request_has_one_fixed_seed_official_sampling_and_disabled_penalty) ... ok\r\ntest_native_template_rendering_change_refuses_before_any_inference (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_native_template_rendering_change_refuses_before_any_inference) ... ok\r\ntest_nonempty_reasoning_tool_channel_or_unmatched_structural_text_is_never_repaired (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_nonempty_reasoning_tool_channel_or_unmatched_structural_text_is_never_repaired) ... ok\r\ntest_output_token_text_mismatch_never_returns_the_unverified_answer (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_output_token_text_mismatch_never_returns_the_unverified_answer) ... ok\r\ntest_over_context_preflight_never_calls_completion (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_over_context_preflight_never_calls_completion) ... ok\r\ntest_prefix_suffix_byte_or_control_change_refuses_before_frame_admission (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_prefix_suffix_byte_or_control_change_refuses_before_frame_admission) ... ok\r\ntest_source_cap_counts_unicode_characters_without_byte_or_whitespace_loss (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_source_cap_counts_unicode_characters_without_byte_or_whitespace_loss) ... ok\r\ntest_source_control_ids_refuse_even_when_text_pieces_look_correct (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_source_control_ids_refuse_even_when_text_pieces_look_correct) ... ok\r\ntest_source_type_direction_unicode_and_bound_refusals_precede_any_native_request (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_source_type_direction_unicode_and_bound_refusals_precede_any_native_request) ... ok\r\ntest_template_context_multimodal_and_mutable_endpoint_drift_refuse (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_template_context_multimodal_and_mutable_endpoint_drift_refuse) ... ok\r\ntest_valid_complete_response_preserves_output_whitespace (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_valid_complete_response_preserves_output_whitespace) ... ok\r\ntest_wrong_output_count_and_recipe_type_are_rejected_without_tolerance (_isolated_gemma4_contract.Gemma4ProtocolContracts.test_wrong_output_count_and_recipe_type_are_rejected_without_tolerance) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 32 tests in 0.066s\r\n\r\nOK\r\n",
+    "source/test_gemma4_protocol.stdout.log": "{\"status\": \"PASS\", \"tests\": 32, \"skipped\": 0}\r\n",
+    "source/test_gemma4_session.stderr.log": "test_complete_wire_order_catalogue_and_source_direction_counts_are_not_optional (_isolated_gemma4_contract.Gemma4SessionEvidenceContracts.test_complete_wire_order_catalogue_and_source_direction_counts_are_not_optional) ... ok\r\ntest_foreign_dead_or_nonmember_pid_refuses_and_closes_only_its_own_opened_handle (_isolated_gemma4_contract.Gemma4SessionEvidenceContracts.test_foreign_dead_or_nonmember_pid_refuses_and_closes_only_its_own_opened_handle) ... ok\r\ntest_full285_native_bodies_bind_exact93_frozen_sources_and_verbatim_outputs (_isolated_gemma4_contract.Gemma4SessionEvidenceContracts.test_full285_native_bodies_bind_exact93_frozen_sources_and_verbatim_outputs) ... ok\r\ntest_generic_output_trim_or_rewrite_refuses_even_with_matching_new_file_hash (_isolated_gemma4_contract.Gemma4SessionEvidenceContracts.test_generic_output_trim_or_rewrite_refuses_even_with_matching_new_file_hash) ... ok\r\ntest_geometry_identity_is_not_resealed_from_observed_count_or_whitespace (_isolated_gemma4_contract.Gemma4SessionEvidenceContracts.test_geometry_identity_is_not_resealed_from_observed_count_or_whitespace) ... ok\r\ntest_live_identity_lifecycle_loss_and_body_hash_refusals_are_independent (_isolated_gemma4_contract.Gemma4SessionEvidenceContracts.test_live_identity_lifecycle_loss_and_body_hash_refusals_are_independent) ... ok\r\ntest_live_reader_status_encoding_json_and_bound_failures_always_close (_isolated_gemma4_contract.Gemma4SessionEvidenceContracts.test_live_reader_status_encoding_json_and_bound_failures_always_close) ... ok\r\ntest_loaded_host_crt_foreign_path_missing_primary_and_duplicate_modules_refuse (_isolated_gemma4_contract.Gemma4SessionEvidenceContracts.test_loaded_host_crt_foreign_path_missing_primary_and_duplicate_modules_refuse) ... ok\r\ntest_module_buffer_bounds_and_every_stock_settlement_requirement_stay_strict (_isolated_gemma4_contract.Gemma4SessionEvidenceContracts.test_module_buffer_bounds_and_every_stock_settlement_requirement_stay_strict) ... ok\r\ntest_named_native_handle_membership_and_real_shipped_modules_then_exact_settlement (_isolated_gemma4_contract.Gemma4SessionEvidenceContracts.test_named_native_handle_membership_and_real_shipped_modules_then_exact_settlement) ... ok\r\ntest_ordinary_evidence_empty_oversize_hardlink_and_json_ambiguity_refuse (_isolated_gemma4_contract.Gemma4SessionEvidenceContracts.test_ordinary_evidence_empty_oversize_hardlink_and_json_ambiguity_refuse) ... ok\r\ntest_private_live_reader_uses_only_fixed_numeric_route_and_closes_on_every_verdict (_isolated_gemma4_contract.Gemma4SessionEvidenceContracts.test_private_live_reader_uses_only_fixed_numeric_route_and_closes_on_every_verdict) ... ok\r\ntest_real_frozen_geometry_and_real_authored_fixture_bytes_are_unchanged (_isolated_gemma4_contract.Gemma4SessionEvidenceContracts.test_real_frozen_geometry_and_real_authored_fixture_bytes_are_unchanged) ... ok\r\ntest_real_loaded_module_byte_change_hardlink_and_unlisted_local_file_refuse (_isolated_gemma4_contract.Gemma4SessionEvidenceContracts.test_real_loaded_module_byte_change_hardlink_and_unlisted_local_file_refuse) ... ok\r\ntest_real_windows_api_binding_assigns_pointer_safe_signatures_without_loading_a_dll (_isolated_gemma4_contract.Gemma4SessionEvidenceContracts.test_real_windows_api_binding_assigns_pointer_safe_signatures_without_loading_a_dll) ... ok\r\ntest_rehashed_generic_request_cannot_change_source_direction_or_format (_isolated_gemma4_contract.Gemma4SessionEvidenceContracts.test_rehashed_generic_request_cannot_change_source_direction_or_format) ... ok\r\ntest_resealed_native_recipe_prompt_eos_and_detokenized_output_still_refuse (_isolated_gemma4_contract.Gemma4SessionEvidenceContracts.test_resealed_native_recipe_prompt_eos_and_detokenized_output_still_refuse) ... ok\r\ntest_witness_close_failure_retains_handle_for_retry_without_foreign_termination (_isolated_gemma4_contract.Gemma4SessionEvidenceContracts.test_witness_close_failure_retains_handle_for_retry_without_foreign_termination) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 18 tests in 2.517s\r\n\r\nOK\r\n",
+    "source/test_gemma4_session.stdout.log": "{\"status\": \"PASS\", \"tests\": 18, \"skipped\": 0}\r\n",
+    "source/test_gemma4_worker.stderr.log": "test_actual_loopback_http_sends_one_authenticated_request_and_records_only_bodies (_isolated_gemma4_contract.Gemma4WorkerContracts.test_actual_loopback_http_sends_one_authenticated_request_and_records_only_bodies) ... ok\r\ntest_actual_non200_redirect_and_invalid_json_are_recorded_without_retry (_isolated_gemma4_contract.Gemma4WorkerContracts.test_actual_non200_redirect_and_invalid_json_are_recorded_without_retry) ... ok\r\ntest_audit_allows_only_exact_windows_command_and_numeric_owned_socket (_isolated_gemma4_contract.Gemma4WorkerContracts.test_audit_allows_only_exact_windows_command_and_numeric_owned_socket) ... ok\r\ntest_cancelled_inflight_request_stops_native_and_settles_the_reader (_isolated_gemma4_contract.Gemma4WorkerContracts.test_cancelled_inflight_request_stops_native_and_settles_the_reader) ... ok\r\ntest_changed_runtime_model_protocol_and_template_authority_refuse (_isolated_gemma4_contract.Gemma4WorkerContracts.test_changed_runtime_model_protocol_and_template_authority_refuse) ... ok\r\ntest_completed_exchange_rechecks_deadline_cancellation_and_native_lifetime (_isolated_gemma4_contract.Gemma4WorkerContracts.test_completed_exchange_rechecks_deadline_cancellation_and_native_lifetime) ... ok\r\ntest_expired_or_unknown_route_performs_no_native_exchange (_isolated_gemma4_contract.Gemma4WorkerContracts.test_expired_or_unknown_route_performs_no_native_exchange) ... ok\r\ntest_extra_missing_and_equal_length_changed_runtime_files_refuse (_isolated_gemma4_contract.Gemma4WorkerContracts.test_extra_missing_and_equal_length_changed_runtime_files_refuse) ... ok\r\ntest_fatal_entry_flushes_error_after_cleanup_with_real_parent_pipe_open (_isolated_gemma4_contract.Gemma4WorkerContracts.test_fatal_entry_flushes_error_after_cleanup_with_real_parent_pipe_open) ... ok\r\ntest_inventory_escape_case_alias_and_bad_digest_refuse (_isolated_gemma4_contract.Gemma4WorkerContracts.test_inventory_escape_case_alias_and_bad_digest_refuse) ... ok\r\ntest_manifest_authority_flags_schema_and_duplicate_json_refuse (_isolated_gemma4_contract.Gemma4WorkerContracts.test_manifest_authority_flags_schema_and_duplicate_json_refuse) ... ok\r\ntest_native_call_has_one_exchange_and_no_retry_on_protocol_failure (_isolated_gemma4_contract.Gemma4WorkerContracts.test_native_call_has_one_exchange_and_no_retry_on_protocol_failure) ... ok\r\ntest_native_command_is_fixed_cpu_context_and_contains_no_key_or_model_acquisition (_isolated_gemma4_contract.Gemma4WorkerContracts.test_native_command_is_fixed_cpu_context_and_contains_no_key_or_model_acquisition) ... ok\r\ntest_native_environment_cannot_inherit_proxy_alternate_models_or_runtime_overrides (_isolated_gemma4_contract.Gemma4WorkerContracts.test_native_environment_cannot_inherit_proxy_alternate_models_or_runtime_overrides) ... ok\r\ntest_native_process_uses_only_nonbreakaway_flag_exact_image_and_closed_handle_inheritance (_isolated_gemma4_contract.Gemma4WorkerContracts.test_native_process_uses_only_nonbreakaway_flag_exact_image_and_closed_handle_inheritance) ... ok\r\ntest_native_stop_escalates_only_owned_child_and_marks_settlement (_isolated_gemma4_contract.Gemma4WorkerContracts.test_native_stop_escalates_only_owned_child_and_marks_settlement) ... ok\r\ntest_only_native503_is_a_loading_poll_and_wrong200_is_immediate_refusal (_isolated_gemma4_contract.Gemma4WorkerContracts.test_only_native503_is_a_loading_poll_and_wrong200_is_immediate_refusal) ... ok\r\ntest_owned_job_refusal_occurs_before_any_native_process_creation (_isolated_gemma4_contract.Gemma4WorkerContracts.test_owned_job_refusal_occurs_before_any_native_process_creation) ... ok\r\ntest_ready_or_stopping_diagnostic_error_still_stops_native_and_propagates (_isolated_gemma4_contract.Gemma4WorkerContracts.test_ready_or_stopping_diagnostic_error_still_stops_native_and_propagates) ... ok\r\ntest_real_application_four_key_wire_delegates_exact_raw_source_once (_isolated_gemma4_contract.Gemma4WorkerContracts.test_real_application_four_key_wire_delegates_exact_raw_source_once) ... ok\r\ntest_real_bridge_catalogue_health_and_private_diagnostic_routes_are_separate (_isolated_gemma4_contract.Gemma4WorkerContracts.test_real_bridge_catalogue_health_and_private_diagnostic_routes_are_separate) ... ok\r\ntest_real_bridge_invalid_request_never_reaches_native_inference (_isolated_gemma4_contract.Gemma4WorkerContracts.test_real_bridge_invalid_request_never_reaches_native_inference) ... ok\r\ntest_real_bridge_missing_wrong_duplicate_or_extra_format_never_translates (_isolated_gemma4_contract.Gemma4WorkerContracts.test_real_bridge_missing_wrong_duplicate_or_extra_format_never_translates) ... ok\r\ntest_real_complete_runtime_inventory_and_core_identity_are_admitted (_isolated_gemma4_contract.Gemma4WorkerContracts.test_real_complete_runtime_inventory_and_core_identity_are_admitted) ... ok\r\ntest_real_generic_wire_accepts1000_characters_and_refuses1001_before_native_work (_isolated_gemma4_contract.Gemma4WorkerContracts.test_real_generic_wire_accepts1000_characters_and_refuses1001_before_native_work) ... ok\r\ntest_real_hardlink_and_reparse_metadata_are_refused (_isolated_gemma4_contract.Gemma4WorkerContracts.test_real_hardlink_and_reparse_metadata_are_refused) ... ok\r\ntest_real_held_file_hash_size_and_post_admission_bytes (_isolated_gemma4_contract.Gemma4WorkerContracts.test_real_held_file_hash_size_and_post_admission_bytes) ... ok\r\ntest_real_main_static_readiness_and_final_diagnostics_stay_separate (_isolated_gemma4_contract.Gemma4WorkerContracts.test_real_main_static_readiness_and_final_diagnostics_stay_separate) ... ok\r\ntest_real_pipe_lease_stays_alive_while_open_and_exits_on_eof (_isolated_gemma4_contract.Gemma4WorkerContracts.test_real_pipe_lease_stays_alive_while_open_and_exits_on_eof) ... ok\r\ntest_startup_native_failure_retains_private_diagnostics_after_stop_without_ready (_isolated_gemma4_contract.Gemma4WorkerContracts.test_startup_native_failure_retains_private_diagnostics_after_stop_without_ready) ... ok\r\ntest_startup_pipe_has_one_exact_noncredential_lease (_isolated_gemma4_contract.Gemma4WorkerContracts.test_startup_pipe_has_one_exact_noncredential_lease) ... ok\r\ntest_trace_overflow_is_bounded_and_explicit_without_resetting_sequence (_isolated_gemma4_contract.Gemma4WorkerContracts.test_trace_overflow_is_bounded_and_explicit_without_resetting_sequence) ... ok\r\ntest_trace_retains_exact_bodies_hashes_and_closed_attempts_without_headers (_isolated_gemma4_contract.Gemma4WorkerContracts.test_trace_retains_exact_bodies_hashes_and_closed_attempts_without_headers) ... ok\r\ntest_windows_reader_denies_model_replacement_while_held (_isolated_gemma4_contract.Gemma4WorkerContracts.test_windows_reader_denies_model_replacement_while_held) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 34 tests in 1.314s\r\n\r\nOK\r\n",
+    "source/test_gemma4_worker.stdout.log": "{\"status\": \"PASS\", \"tests\": 34, \"skipped\": 0}\r\n",
+    "source/test_owner_draft_delivery.stderr.log": "test_application_identity_is_separate_from_owner_container_repository (_isolated_gemma4_contract.OwnerDraftTests.test_application_identity_is_separate_from_owner_container_repository) ... ok\r\ntest_credentials_cannot_be_sent_to_download_or_arbitrary_host (_isolated_gemma4_contract.OwnerDraftTests.test_credentials_cannot_be_sent_to_download_or_arbitrary_host) ... ok\r\ntest_duplicate_paths_names_and_probe_name_are_rejected (_isolated_gemma4_contract.OwnerDraftTests.test_duplicate_paths_names_and_probe_name_are_rejected) ... ok\r\ntest_linked_payload_is_rejected (_isolated_gemma4_contract.OwnerDraftTests.test_linked_payload_is_rejected) ... ok\r\ntest_manifest_rejects_application_substitution (_isolated_gemma4_contract.OwnerDraftTests.test_manifest_rejects_application_substitution) ... ok\r\ntest_manifest_rejects_missing_or_changed_bytes (_isolated_gemma4_contract.OwnerDraftTests.test_manifest_rejects_missing_or_changed_bytes) ... ok\r\ntest_no_path_traversal_or_windows_path_aliases (_isolated_gemma4_contract.OwnerDraftTests.test_no_path_traversal_or_windows_path_aliases) ... ok\r\ntest_probe_only_rejects_payload_before_any_api_access (_isolated_gemma4_contract.OwnerDraftTests.test_probe_only_rejects_payload_before_any_api_access) ... ok\r\ntest_probe_only_uses_no_owner_payload_and_deletes_its_own_empty_draft (_isolated_gemma4_contract.OwnerDraftTests.test_probe_only_uses_no_owner_payload_and_deletes_its_own_empty_draft) ... ok\r\ntest_real_payload_waits_for_all_anonymous_probe_routes (_isolated_gemma4_contract.OwnerDraftTests.test_real_payload_waits_for_all_anonymous_probe_routes) ... ok\r\ntest_redirect_is_not_followed_and_anonymous_request_has_no_token (_isolated_gemma4_contract.OwnerDraftTests.test_redirect_is_not_followed_and_anonymous_request_has_no_token) ... ok\r\ntest_upload_refuses_input_changed_after_review_before_network (_isolated_gemma4_contract.OwnerDraftTests.test_upload_refuses_input_changed_after_review_before_network) ... ok\r\ntest_visibility_and_remote_digest_failures_never_upload_payload (_isolated_gemma4_contract.OwnerDraftTests.test_visibility_and_remote_digest_failures_never_upload_payload) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 13 tests in 0.057s\r\n\r\nOK\r\n",
+    "source/test_owner_draft_delivery.stdout.log": "{\"status\": \"PASS\", \"tests\": 13, \"skipped\": 0}\r\n",
+    "source/test_owner_publisher_observation.stderr.log": "test_genuine404_passes_only_through_the_unchanged_original_check (_isolated_gemma4_contract.PublisherObservationContracts.test_genuine404_passes_only_through_the_unchanged_original_check) ... ok\r\ntest_malformed_numeric_headers_and_excess_requests_are_refused_or_omitted (_isolated_gemma4_contract.PublisherObservationContracts.test_malformed_numeric_headers_and_excess_requests_are_refused_or_omitted) ... ok\r\ntest_metadata_observation_forwards_exact_request_without_url_body_or_credentials (_isolated_gemma4_contract.PublisherObservationContracts.test_metadata_observation_forwards_exact_request_without_url_body_or_credentials) ... ok\r\ntest_original_anonymous403_remains_refusal_and_class_is_restored (_isolated_gemma4_contract.PublisherObservationContracts.test_original_anonymous403_remains_refusal_and_class_is_restored) ... ok\r\ntest_streaming_upload_method_headers_and_arguments_are_unchanged (_isolated_gemma4_contract.PublisherObservationContracts.test_streaming_upload_method_headers_and_arguments_are_unchanged) ... ok\r\ntest_transport_failure_reports_only_type_and_keeps_original_cleanup (_isolated_gemma4_contract.PublisherObservationContracts.test_transport_failure_reports_only_type_and_keeps_original_cleanup) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 6 tests in 0.002s\r\n\r\nOK\r\n",
+    "source/test_owner_publisher_observation.stdout.log": "{\"status\": \"PASS\", \"tests\": 6, \"skipped\": 0}\r\n",
+    "source/test_owner_publisher_rate_wait.stderr.log": "test_429_needs_the_same_explicit_exhausted_server_reset (_isolated_gemma4_contract.PublisherServerWaitContracts.test_429_needs_the_same_explicit_exhausted_server_reset) ... ok\r\ntest_cancellation_during_wait_closes_and_restores_without_replay (_isolated_gemma4_contract.PublisherServerWaitContracts.test_cancellation_during_wait_closes_and_restores_without_replay) ... ok\r\ntest_cumulative_seconds_bound_is_shared_across_separate_gets (_isolated_gemma4_contract.PublisherServerWaitContracts.test_cumulative_seconds_bound_is_shared_across_separate_gets) ... ok\r\ntest_forward_wall_clock_jump_does_not_skip_monotonic_wait (_isolated_gemma4_contract.PublisherServerWaitContracts.test_forward_wall_clock_jump_does_not_skip_monotonic_wait) ... ok\r\ntest_global_event_cap_is_shared_across_separate_gets (_isolated_gemma4_contract.PublisherServerWaitContracts.test_global_event_cap_is_shared_across_separate_gets) ... ok\r\ntest_hidden_metadata_and_binary_wait_for_actual_404 (_isolated_gemma4_contract.PublisherServerWaitContracts.test_hidden_metadata_and_binary_wait_for_actual_404) ... ok\r\ntest_measured_102_second_reset_closes_then_replays_the_exact_get (_isolated_gemma4_contract.PublisherServerWaitContracts.test_measured_102_second_reset_closes_then_replays_the_exact_get) ... ok\r\ntest_missing_invalid_or_nonexhausted_rate_fields_never_wait (_isolated_gemma4_contract.PublisherServerWaitContracts.test_missing_invalid_or_nonexhausted_rate_fields_never_wait) ... ok\r\ntest_monotonic_regression_refuses_and_restores (_isolated_gemma4_contract.PublisherServerWaitContracts.test_monotonic_regression_refuses_and_restores) ... ok\r\ntest_nonfresh_observation_is_refused_before_any_connection (_isolated_gemma4_contract.PublisherServerWaitContracts.test_nonfresh_observation_is_refused_before_any_connection) ... ok\r\ntest_nonquota_status_wrong_stage_host_auth_body_and_expected_type_do_not_wait (_isolated_gemma4_contract.PublisherServerWaitContracts.test_nonquota_status_wrong_stage_host_auth_body_and_expected_type_do_not_wait) ... ok\r\ntest_observation_failure_during_wait_restores_without_another_request (_isolated_gemma4_contract.PublisherServerWaitContracts.test_observation_failure_during_wait_restores_without_another_request) ... ok\r\ntest_original_body_and_size_failures_are_never_retried (_isolated_gemma4_contract.PublisherServerWaitContracts.test_original_body_and_size_failures_are_never_retried) ... ok\r\ntest_past_or_overbudget_reset_is_refused_but_exact_total_bound_is_finite (_isolated_gemma4_contract.PublisherServerWaitContracts.test_past_or_overbudget_reset_is_refused_but_exact_total_bound_is_finite) ... ok\r\ntest_per_get_cap_preserves_all_three_actual_failures (_isolated_gemma4_contract.PublisherServerWaitContracts.test_per_get_cap_preserves_all_three_actual_failures) ... ok\r\ntest_post_delete_and_real_stream_upload_are_never_retried (_isolated_gemma4_contract.PublisherServerWaitContracts.test_post_delete_and_real_stream_upload_are_never_retried) ... ok\r\ntest_present_malformed_retry_after_is_a_refusal (_isolated_gemma4_contract.PublisherServerWaitContracts.test_present_malformed_retry_after_is_a_refusal) ... ok\r\ntest_reports_omit_request_paths_bodies_tokens_and_unparsed_header_text (_isolated_gemma4_contract.PublisherServerWaitContracts.test_reports_omit_request_paths_bodies_tokens_and_unparsed_header_text) ... ok\r\ntest_stalled_clock_hits_slice_bound_without_retry_or_real_sleep (_isolated_gemma4_contract.PublisherServerWaitContracts.test_stalled_clock_hits_slice_bound_without_retry_or_real_sleep) ... ok\r\ntest_successful_original_200_and_genuine_hidden_404_remain_unchanged (_isolated_gemma4_contract.PublisherServerWaitContracts.test_successful_original_200_and_genuine_hidden_404_remain_unchanged) ... ok\r\ntest_transport_failure_preserves_original_exception_and_cleanup (_isolated_gemma4_contract.PublisherServerWaitContracts.test_transport_failure_preserves_original_exception_and_cleanup) ... ok\r\ntest_valid_retry_after_uses_later_boundary_without_changing_request (_isolated_gemma4_contract.PublisherServerWaitContracts.test_valid_retry_after_uses_later_boundary_without_changing_request) ... ok\r\ntest_visible_200_after_wait_still_fails_original_privacy_verdict (_isolated_gemma4_contract.PublisherServerWaitContracts.test_visible_200_after_wait_still_fails_original_privacy_verdict) ... ok\r\ntest_wall_clock_rollback_cannot_expand_the_total_wait_budget (_isolated_gemma4_contract.PublisherServerWaitContracts.test_wall_clock_rollback_cannot_expand_the_total_wait_budget) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 24 tests in 0.055s\r\n\r\nOK\r\n",
+    "source/test_owner_publisher_rate_wait.stdout.log": "{\"status\": \"PASS\", \"tests\": 24, \"skipped\": 0}\r\n",
+    "windows-application-wheel-handoff.json": "{\n  \"application_commit\": \"48f08eea2b57d42e83d45493fda24c9df9db3898\",\n  \"application_tree\": \"9cc9e4fdd5bf4fc45bc0c988042891531b76edeb\",\n  \"build_tools\": {\n    \"core_dependency_lock\": \"windows-cp311.lock\",\n    \"setuptools\": \"84.2.1\",\n    \"wheel\": \"0.48.0\"\n  },\n  \"installed_identity\": {\n    \"base_executable\": \"D:\\\\a\\\\_temp\\\\resonance-gemma4-owner-47336006655-1\\\\core\\\\prepared\\\\runtime\\\\python.exe\",\n    \"commit\": \"48f08eea2b57d42e83d45493fda24c9df9db3898\",\n    \"core_versions\": {\n      \"bibtexparser\": \"2.1.0\",\n      \"cffi\": \"2.1.1\",\n      \"comtypes\": \"1.5.0\",\n      \"cryptography\": \"50.0.2\",\n      \"defusedxml\": \"0.7.1\",\n      \"filelock\": \"3.29.0\",\n      \"lxml\": \"6.1.3\",\n      \"numpy\": \"2.4.6\",\n      \"pillow\": \"13.0.0\",\n      \"platformdirs\": \"4.10.0\",\n      \"pycparser\": \"3.12\",\n      \"pylatexenc\": \"2.11\",\n      \"pypdf\": \"7.1.1\",\n      \"pypdfium2\": \"5.13.0\",\n      \"python-docx\": \"1.2.0\",\n      \"quickjs-ng\": \"0.18.0.2\",\n      \"typing-extensions\": \"4.16.0\",\n      \"wxpython\": \"4.2.4\"\n    },\n    \"executable\": \"D:\\\\a\\\\_temp\\\\resonance-gemma4-owner-47336006655-1\\\\core\\\\prepared\\\\.venv\\\\Scripts\\\\python.exe\",\n    \"helper_sha256\": \"43ab63bbddb56f344cc9daaea2901952569e2e4382ff41308ea10bdd2109a20d\",\n    \"installed_python_files\": 475,\n    \"installed_wheel_members\": 563,\n    \"manifest_sha256\": \"bbcbdcc9ec6d55aae9abc8fddefe2f059fe84f41752cacdf494566be906d20cb\",\n    \"python\": \"3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]\",\n    \"qualification_commit\": \"d8f30e356734c04daab4db57c9c3b209b4656241\",\n    \"source_proof_sha256\": \"76adac2a041167a00d878274301deee90ef797fe4149dd571e516dabbf0ade82\",\n    \"tree\": \"9cc9e4fdd5bf4fc45bc0c988042891531b76edeb\",\n    \"wheel_archive_members\": 564,\n    \"wheel_sha256\": \"a0f4875d8270975b1e2b52e946963eb2d06c3afe7d950a2678671cf4aa68e580\"\n  },\n  \"qualification_commit\": \"d8f30e356734c04daab4db57c9c3b209b4656241\",\n  \"qualification_job\": \"native64\",\n  \"qualification_run\": 47336006655,\n  \"schema\": \"resonance-qualified-windows-application-wheel/1\",\n  \"source_proof\": {\n    \"payload_files\": 547,\n    \"project_name\": \"universal-research-library\",\n    \"project_version\": \"0.2.0.dev3\",\n    \"required_runtime_files\": 475,\n    \"source_commit\": \"48f08eea2b57d42e83d45493fda24c9df9db3898\",\n    \"source_tree\": \"9cc9e4fdd5bf4fc45bc0c988042891531b76edeb\",\n    \"wheel_sha256\": \"a0f4875d8270975b1e2b52e946963eb2d06c3afe7d950a2678671cf4aa68e580\"\n  },\n  \"source_proof_file_sha256\": \"a7d6c03bfe04571ebbe5fbfc5fb6e48c27efebf15f00c5479609afb576c64c55\",\n  \"stage\": \"INSTALLED_CORE_SOURCE_IDENTITY_PASS\",\n  \"status\": \"PASS\",\n  \"translation_acceptance\": \"PENDING_NATIVE_FULL_CORPUS_AND_SEMANTIC_REVIEW\",\n  \"wheel\": {\n    \"bytes\": 2737344,\n    \"name\": \"universal_research_library-0.2.0.dev3-py3-none-any.whl\",\n    \"sha256\": \"a0f4875d8270975b1e2b52e946963eb2d06c3afe7d950a2678671cf4aa68e580\"\n  },\n  \"whole_installed_identity_before_after_equal\": true\n}\n"
+  },
+  "retained_original_text_chunks": {},
+  "selected_original_child_fields": {
+    "kit-build.json": {
+      "native_dependency_closure_projection": {
+        "omitted_from_display_only": [
+          "images of original native binaries; whole file hash retained"
+        ],
+        "omitted_native_image_names": [
+          "ggml-base.dll",
+          "ggml-cpu-alderlake.dll",
+          "ggml-cpu-cannonlake.dll",
+          "ggml-cpu-cascadelake.dll",
+          "ggml-cpu-cooperlake.dll",
+          "ggml-cpu-haswell.dll",
+          "ggml-cpu-icelake.dll",
+          "ggml-cpu-ivybridge.dll",
+          "ggml-cpu-piledriver.dll",
+          "ggml-cpu-sandybridge.dll",
+          "ggml-cpu-sapphirerapids.dll",
+          "ggml-cpu-skylakex.dll",
+          "ggml-cpu-sse42.dll",
+          "ggml-cpu-x64.dll",
+          "ggml-cpu-zen4.dll",
+          "ggml-rpc-server.exe",
+          "ggml-rpc.dll",
+          "ggml.dll",
+          "libomp.dll",
+          "llama-batched-bench-impl.dll",
+          "llama-batched-bench.exe",
+          "llama-bench-impl.dll",
+          "llama-bench.exe",
+          "llama-cli-impl.dll",
+          "llama-cli.exe",
+          "llama-common.dll",
+          "llama-completion-impl.dll",
+          "llama-completion.exe",
+          "llama-connect.exe",
+          "llama-fit-params-impl.dll",
+          "llama-fit-params.exe",
+          "llama-gemma3-cli.exe",
+          "llama-gguf-split.exe",
+          "llama-imatrix.exe",
+          "llama-llava-cli.exe",
+          "llama-minicpmv-cli.exe",
+          "llama-mtmd-cli.exe",
+          "llama-mtmd-debug.exe",
+          "llama-perplexity-impl.dll",
+          "llama-perplexity.exe",
+          "llama-quantize-impl.dll",
+          "llama-quantize.exe",
+          "llama-qwen2vl-cli.exe",
+          "llama-results.exe",
+          "llama-server-impl.dll",
+          "llama-server.exe",
+          "llama-tokenize.exe",
+          "llama-tts.exe",
+          "llama.dll",
+          "llama.exe",
+          "mtmd.dll"
+        ],
+        "original_fields": {
+          "checked_shipped_symbols": 1220,
+          "host_visual_studio": "NOT_USED",
+          "image_files": {
+            "ggml-base.dll": {
+              "bytes": 849920,
+              "sha256": "3a8cfdb34d404cb2ec844a184e857b60336de407ca018ec37b3c10882eb59a67"
+            },
+            "ggml-cpu-alderlake.dll": {
+              "bytes": 1502720,
+              "sha256": "2246b3d61947cc77fc8c053bcd0015dfff39d1ebb38b9c7a75c40caec666fb53"
+            },
+            "ggml-cpu-cannonlake.dll": {
+              "bytes": 1737728,
+              "sha256": "ef40121189b72020aec77e67a2388fec76088a9068b2ff2de0ac3ea2c06f2661"
+            },
+            "ggml-cpu-cascadelake.dll": {
+              "bytes": 1706496,
+              "sha256": "581897158c338521d2d685c37f2fd194c6074eb444fc50b20f1f6527b0045a5d"
+            },
+            "ggml-cpu-cooperlake.dll": {
+              "bytes": 1715712,
+              "sha256": "4f7f463c14f1ca6d16e8c6a2b2f957809b9e4be37c005918b2d97a3fb196111d"
+            },
+            "ggml-cpu-haswell.dll": {
+              "bytes": 1508352,
+              "sha256": "f06fd1895b6b0af11fc0112f4d690aa317826261202d6aa891f17c6720e61c8e"
+            },
+            "ggml-cpu-icelake.dll": {
+              "bytes": 1715200,
+              "sha256": "b0ea1fb51cce3cdc3c370109ee23c485e256b77f8326c7b8d29fc6c51cb3871a"
+            },
+            "ggml-cpu-ivybridge.dll": {
+              "bytes": 1376768,
+              "sha256": "a1b2e99f4ee0c4028d29c7ae9e08773f5a5402a064f03fc503a143f8e38ea8aa"
+            },
+            "ggml-cpu-piledriver.dll": {
+              "bytes": 1371136,
+              "sha256": "7a8191c82bd64fe1bcd0cc95675ba6af7094f07de07eb55192805515fedc5b0a"
+            },
+            "ggml-cpu-sandybridge.dll": {
+              "bytes": 1346048,
+              "sha256": "a0fefbd9bb2ef138075bc012f5dd6c88fbe820898636b1fc14f1aca3bbe7ee03"
+            },
+            "ggml-cpu-sapphirerapids.dll": {
+              "bytes": 1994752,
+              "sha256": "dd4947f2c500038444de4e2d202c3d54a9f10bbc3ca662351082cf910c3e4d19"
+            },
+            "ggml-cpu-skylakex.dll": {
+              "bytes": 1729024,
+              "sha256": "13d486e0a15fd3d7523914435809595b9f808f6e188456e612874e2f40b037fd"
+            },
+            "ggml-cpu-sse42.dll": {
+              "bytes": 968704,
+              "sha256": "fe3ac0798aa2ffa711fc2ef5b62f2fdd701cf0a53f76df58b61c2bd7abffd9ca"
+            },
+            "ggml-cpu-x64.dll": {
+              "bytes": 961536,
+              "sha256": "9f2c6a8b87f24f03bbde96a50cbe6587e91752614b171ca505d6c7f92c06aba3"
+            },
+            "ggml-cpu-zen4.dll": {
+              "bytes": 1724416,
+              "sha256": "85e8f1b7aff02fbfece3eea7cfa14ea076ff2862fd4805fee4eeb6b784a3f665"
+            },
+            "ggml-rpc-server.exe": {
+              "bytes": 121344,
+              "sha256": "23a4b50c3e5c84a31318d01df6b3793b2fe51ab2ea62ced5274928a40c9322ef"
+            },
+            "ggml-rpc.dll": {
+              "bytes": 239104,
+              "sha256": "437ad313a9a51d5c12521d50de7283482933963789dbac9ae71185ce56f5604f"
+            },
+            "ggml.dll": {
+              "bytes": 78848,
+              "sha256": "3def3e6741d886efd04c541f27549000517f43ea27e87bd6dba4618d8c094657"
+            },
+            "libomp.dll": {
+              "bytes": 856064,
+              "sha256": "1e4222f195d84e7355109d778e751dfe3c085e42c947f7fe3d7853181329dd40"
+            },
+            "llama-batched-bench-impl.dll": {
+              "bytes": 62464,
+              "sha256": "0af7000d21c242065093497c85e04ea3a088092a9f3c4a9cdbd916c83ab37e7c"
+            },
+            "llama-batched-bench.exe": {
+              "bytes": 10240,
+              "sha256": "8583eaaa8bedfc8eadda259e971e2737e2bf485fb7ca4510e38bde01628c0353"
+            },
+            "llama-bench-impl.dll": {
+              "bytes": 408576,
+              "sha256": "890ce3ef4c2eb6bc018729fd2eff5272d653a37727aa67bcb1a19fa1b9021ff4"
+            },
+            "llama-bench.exe": {
+              "bytes": 9728,
+              "sha256": "cbe4386f02c0991843305f89dcf8f10dfd91b413b6e5a5e8715b5b6634ef6073"
+            },
+            "llama-cli-impl.dll": {
+              "bytes": 3417088,
+              "sha256": "cd5f4a9c9b0942c132158e7412d4b48f1b984f9e12117adddaa70061d909ca26"
+            },
+            "llama-cli.exe": {
+              "bytes": 9728,
+              "sha256": "dde0681a0a8ff551bd4f53cd49a29cd246a9814d8fbc8fcfcd16d4a75c30fd8f"
+            },
+            "llama-common.dll": {
+              "bytes": 8748032,
+              "sha256": "842187e84dd1dbf1c6c810b4f61807cd23c006dcc6fe2761b9059237cd841599"
+            },
+            "llama-completion-impl.dll": {
+              "bytes": 142848,
+              "sha256": "368bcc6f62fdf858f21975e5404c17c36e2c07fb5d375294239518ed73eb2e71"
+            },
+            "llama-completion.exe": {
+              "bytes": 10240,
+              "sha256": "b0a1ff649af9e4b8ccaf08efc2ef76588449edbc14dce469b342870a525a582c"
+            },
+            "llama-connect.exe": {
+              "bytes": 11473920,
+              "sha256": "9f2bdd778f96971995a80add8d6b2478c156f799933337a19dbf80cdaad21b1d"
+            },
+            "llama-fit-params-impl.dll": {
+              "bytes": 48128,
+              "sha256": "df5344947e58da8c01a7dbff29fa039d12dc6e525b39bbe33d7fc6ecaf2fbe8e"
+            },
+            "llama-fit-params.exe": {
+              "bytes": 10240,
+              "sha256": "defd6279dd6733e12ce45446f9a436362ef6be3376c67a4fbe1fa47758deb27c"
+            },
+            "llama-gemma3-cli.exe": {
+              "bytes": 27648,
+              "sha256": "9f554ff6bef1253187cb5be8c2528fb87162342d477900130a08063491469f56"
+            },
+            "llama-gguf-split.exe": {
+              "bytes": 61952,
+              "sha256": "ca1669937300bfb166be8ac89803f6ab1c7e5e6cc8307c2f6533d52ee5e7be89"
+            },
+            "llama-imatrix.exe": {
+              "bytes": 256000,
+              "sha256": "510932d629375f04ebceebe7b098a5a4f908af93a4128219fbd9e219d785529c"
+            },
+            "llama-llava-cli.exe": {
+              "bytes": 27648,
+              "sha256": "9f554ff6bef1253187cb5be8c2528fb87162342d477900130a08063491469f56"
+            },
+            "llama-minicpmv-cli.exe": {
+              "bytes": 27648,
+              "sha256": "9f554ff6bef1253187cb5be8c2528fb87162342d477900130a08063491469f56"
+            },
+            "llama-mtmd-cli.exe": {
+              "bytes": 98304,
+              "sha256": "817a0936818f28997e6834310adcd7f40f76cbbf58af90aa8732dbfd9e0491c8"
+            },
+            "llama-mtmd-debug.exe": {
+              "bytes": 57344,
+              "sha256": "8dfd00a272d0ad86266ae70bf13d665eb04b7693ae5628302ec1082511ae5111"
+            },
+            "llama-perplexity-impl.dll": {
+              "bytes": 198656,
+              "sha256": "a6d49be3e79da5e17b9d0c661db9f3a3190d7c3e07acf8f6a24f5df5ea66fdd5"
+            },
+            "llama-perplexity.exe": {
+              "bytes": 10240,
+              "sha256": "86ca03a5e332749b5f697a759d96b528ece04f1ef89fa2c97b38842a52ed339f"
+            },
+            "llama-quantize-impl.dll": {
+              "bytes": 166912,
+              "sha256": "c21f09d0117471991e36d66a4248580fae7a8911f45ce9bf7fd8b362f570ff0d"
+            },
+            "llama-quantize.exe": {
+              "bytes": 10240,
+              "sha256": "a8393eb1b29810c1e89e401312ea2e8ed012ee3fff8f69f81d8b7874495252fa"
+            },
+            "llama-qwen2vl-cli.exe": {
+              "bytes": 27648,
+              "sha256": "9f554ff6bef1253187cb5be8c2528fb87162342d477900130a08063491469f56"
+            },
+            "llama-results.exe": {
+              "bytes": 48128,
+              "sha256": "90d907205bc52a304fc72759f4f10b6b17048d9104f4fde6ecc9c4af40be16cd"
+            },
+            "llama-server-impl.dll": {
+              "bytes": 9923584,
+              "sha256": "db162747c9b0936f41a8d907e7ef6020b7431c5b0cff779754a0125f62719dd9"
+            },
+            "llama-server.exe": {
+              "bytes": 10240,
+              "sha256": "e5c47db6b4fe11fab4892da887d77afe358e1b3f90f0425307972d4711ab6da3"
+            },
+            "llama-tokenize.exe": {
+              "bytes": 60416,
+              "sha256": "87b070ba05386fb09cd2d7b874a22e92a0ddfb36143018f02ecc8f97b3972da3"
+            },
+            "llama-tts.exe": {
+              "bytes": 49664,
+              "sha256": "783d598e93545ce5f718557585072a9968605511ac15376c9d49f11a236c20bd"
+            },
+            "llama.dll": {
+              "bytes": 4271104,
+              "sha256": "99cce170a625d228983c3fa7fc3429ffc41779c3f8839883611a5d57d27531bb"
+            },
+            "llama.exe": {
+              "bytes": 105984,
+              "sha256": "02c587575efa1b4275c507440a98f53e117acd80d8da1fbfa4fc53693c4b47d6"
+            },
+            "msvcp140.dll": {
+              "bytes": 652136,
+              "sha256": "59d325227321d52b9a523ea401ce6787a5d59f78229a0ff3a6f124e5d3445685"
+            },
+            "msvcp140_1.dll": {
+              "bytes": 35696,
+              "sha256": "1c6522f4d005539109aa040f063659704bfda94a224142f50942573cfbcf7ec9"
+            },
+            "mtmd.dll": {
+              "bytes": 3052032,
+              "sha256": "c03b6d1fc850d9a345cb4e554aaac2dc1b4cdc05ac1f819e07dac473a93aa70e"
+            },
+            "vcruntime140.dll": {
+              "bytes": 124544,
+              "sha256": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066"
+            },
+            "vcruntime140_1.dll": {
+              "bytes": 49792,
+              "sha256": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f"
+            }
+          },
+          "native_execution": "NOT_RUN",
+          "requirements": {
+            "advapi32.dll": {
+              "importers": [
+                "ggml-cpu-alderlake.dll",
+                "ggml-cpu-cannonlake.dll",
+                "ggml-cpu-cascadelake.dll",
+                "ggml-cpu-cooperlake.dll",
+                "ggml-cpu-haswell.dll",
+                "ggml-cpu-icelake.dll",
+                "ggml-cpu-ivybridge.dll",
+                "ggml-cpu-piledriver.dll",
+                "ggml-cpu-sandybridge.dll",
+                "ggml-cpu-sapphirerapids.dll",
+                "ggml-cpu-skylakex.dll",
+                "ggml-cpu-sse42.dll",
+                "ggml-cpu-x64.dll",
+                "ggml-cpu-zen4.dll",
+                "llama-connect.exe"
+              ],
+              "kinds": [
+                "imports"
+              ],
+              "names": [
+                "RegCloseKey",
+                "RegOpenKeyExA",
+                "RegQueryValueExA",
+                "SystemFunction036"
+              ],
+              "ordinals": []
+            },
+            "api-ms-win-core-synch-l1-2-0.dll": {
+              "importers": [
+                "llama-connect.exe"
+              ],
+              "kinds": [
+                "imports"
+              ],
+              "names": [
+                "WaitOnAddress",
+                "WakeByAddressAll",
+                "WakeByAddressSingle"
+              ],
+              "ordinals": []
+            },
+            "api-ms-win-crt-convert-l1-1-0.dll": {
+              "importers": [
+                "ggml-base.dll",
+                "ggml-cpu-alderlake.dll",
+                "ggml-cpu-cannonlake.dll",
+                "ggml-cpu-cascadelake.dll",
+                "ggml-cpu-cooperlake.dll",
+                "ggml-cpu-haswell.dll",
+                "ggml-cpu-icelake.dll",
+                "ggml-cpu-ivybridge.dll",
+                "ggml-cpu-piledriver.dll",
+                "ggml-cpu-sandybridge.dll",
+                "ggml-cpu-sapphirerapids.dll",
+                "ggml-cpu-skylakex.dll",
+                "ggml-cpu-sse42.dll",
+                "ggml-cpu-x64.dll",
+                "ggml-cpu-zen4.dll",
+                "ggml-rpc-server.exe",
+                "ggml-rpc.dll",
+                "llama-bench-impl.dll",
+                "llama-cli-impl.dll",
+                "llama-common.dll",
+                "llama-gguf-split.exe",
+                "llama-imatrix.exe",
+                "llama-perplexity-impl.dll",
+                "llama-quantize-impl.dll",
+                "llama-server-impl.dll",
+                "llama.dll",
+                "msvcp140.dll",
+                "mtmd.dll",
+                "vcruntime140.dll"
+              ],
+              "kinds": [
+                "imports"
+              ],
+              "names": [
+                "atof",
+                "atoi",
+                "atol",
+                "strtod",
+                "strtof",
+                "strtol",
+                "strtoll",
+                "strtoul",
+                "strtoull",
+                "wcstod",
+                "wcstof"
+              ],
+              "ordinals": []
+            },
+            "api-ms-win-crt-environment-l1-1-0.dll": {
+              "importers": [
+                "ggml-base.dll",
+                "ggml-cpu-alderlake.dll",
+                "ggml-cpu-cannonlake.dll",
+                "ggml-cpu-cascadelake.dll",
+                "ggml-cpu-cooperlake.dll",
+                "ggml-cpu-haswell.dll",
+                "ggml-cpu-icelake.dll",
+                "ggml-cpu-ivybridge.dll",
+                "ggml-cpu-piledriver.dll",
+                "ggml-cpu-sandybridge.dll",
+                "ggml-cpu-sapphirerapids.dll",
+                "ggml-cpu-skylakex.dll",
+                "ggml-cpu-sse42.dll",
+                "ggml-cpu-x64.dll",
+                "ggml-cpu-zen4.dll",
+                "ggml-rpc-server.exe",
+                "ggml-rpc.dll",
+                "ggml.dll",
+                "llama-bench-impl.dll",
+                "llama-cli-impl.dll",
+                "llama-common.dll",
+                "llama-mtmd-cli.exe",
+                "llama-server-impl.dll",
+                "llama.dll",
+                "llama.exe",
+                "msvcp140.dll",
+                "mtmd.dll"
+              ],
+              "kinds": [
+                "imports"
+              ],
+              "names": [
+                "_putenv_s",
+                "_wgetcwd",
+                "getenv"
+              ],
+              "ordinals": []
+            },
+            "api-ms-win-crt-filesystem-l1-1-0.dll": {
+              "importers": [
+                "ggml-rpc.dll",
+                "llama-cli-impl.dll",
+                "llama-common.dll",
+                "llama-completion-impl.dll",
+                "llama-gguf-split.exe",
+                "llama-imatrix.exe",
+                "llama-perplexity-impl.dll",
+                "llama-quantize-impl.dll",
+                "llama-server-impl.dll",
+                "llama-tokenize.exe",
+                "llama.dll",
+                "msvcp140.dll",
+                "mtmd.dll"
+              ],
+              "kinds": [
+                "imports"
+              ],
+              "names": [
+                "_lock_file",
+                "_unlock_file",
+                "_wchdir",
+                "_wremove",
+                "_wrename",
+                "_wrmdir",
+                "_wstat64i32",
+                "remove",
+                "rename"
+              ],
+              "ordinals": []
+            },
+            "api-ms-win-crt-heap-l1-1-0.dll": {
+              "importers": [
+                "ggml-base.dll",
+                "ggml-cpu-alderlake.dll",
+                "ggml-cpu-cannonlake.dll",
+                "ggml-cpu-cascadelake.dll",
+                "ggml-cpu-cooperlake.dll",
+                "ggml-cpu-haswell.dll",
+                "ggml-cpu-icelake.dll",
+                "ggml-cpu-ivybridge.dll",
+                "ggml-cpu-piledriver.dll",
+                "ggml-cpu-sandybridge.dll",
+                "ggml-cpu-sapphirerapids.dll",
+                "ggml-cpu-skylakex.dll",
+                "ggml-cpu-sse42.dll",
+                "ggml-cpu-x64.dll",
+                "ggml-cpu-zen4.dll",
+                "ggml-rpc-server.exe",
+                "ggml-rpc.dll",
+                "ggml.dll",
+                "llama-batched-bench-impl.dll",
+                "llama-batched-bench.exe",
+                "llama-bench-impl.dll",
+                "llama-bench.exe",
+                "llama-cli-impl.dll",
+                "llama-cli.exe",
+                "llama-common.dll",
+                "llama-completion-impl.dll",
+                "llama-completion.exe",
+                "llama-connect.exe",
+                "llama-fit-params-impl.dll",
+                "llama-fit-params.exe",
+                "llama-gemma3-cli.exe",
+                "llama-gguf-split.exe",
+                "llama-imatrix.exe",
+                "llama-llava-cli.exe",
+                "llama-minicpmv-cli.exe",
+                "llama-mtmd-cli.exe",
+                "llama-mtmd-debug.exe",
+                "llama-perplexity-impl.dll",
+                "llama-perplexity.exe",
+                "llama-quantize-impl.dll",
+                "llama-quantize.exe",
+                "llama-qwen2vl-cli.exe",
+                "llama-results.exe",
+                "llama-server-impl.dll",
+                "llama-server.exe",
+                "llama-tokenize.exe",
+                "llama-tts.exe",
+                "llama.dll",
+                "llama.exe",
+                "msvcp140.dll",
+                "msvcp140_1.dll",
+                "mtmd.dll",
+                "vcruntime140.dll",
+                "vcruntime140_1.dll"
+              ],
+              "kinds": [
+                "imports"
+              ],
+              "names": [
+                "_aligned_free",
+                "_aligned_malloc",
+                "_callnewh",
+                "_set_new_mode",
+                "calloc",
+                "free",
+                "malloc",
+                "realloc"
+              ],
+              "ordinals": []
+            },
+            "api-ms-win-crt-locale-l1-1-0.dll": {
+              "importers": [
+                "ggml-rpc-server.exe",
+                "ggml-rpc.dll",
+                "ggml.dll",
+                "llama-batched-bench-impl.dll",
+                "llama-batched-bench.exe",
+                "llama-bench-impl.dll",
+                "llama-bench.exe",
+                "llama-cli-impl.dll",
+                "llama-cli.exe",
+                "llama-common.dll",
+                "llama-completion-impl.dll",
+                "llama-completion.exe",
+                "llama-connect.exe",
+                "llama-fit-params.exe",
+                "llama-gemma3-cli.exe",
+                "llama-gguf-split.exe",
+                "llama-imatrix.exe",
+                "llama-llava-cli.exe",
+                "llama-minicpmv-cli.exe",
+                "llama-mtmd-cli.exe",
+                "llama-mtmd-debug.exe",
+                "llama-perplexity-impl.dll",
+                "llama-perplexity.exe",
+                "llama-quantize-impl.dll",
+                "llama-quantize.exe",
+                "llama-qwen2vl-cli.exe",
+                "llama-results.exe",
+                "llama-server-impl.dll",
+                "llama-server.exe",
+                "llama-tokenize.exe",
+                "llama-tts.exe",
+                "llama.dll",
+                "llama.exe",
+                "msvcp140.dll"
+              ],
+              "kinds": [
+                "imports"
+              ],
+              "names": [
+                "___lc_codepage_func",
+                "___lc_collate_cp_func",
+                "___lc_locale_name_func",
+                "___mb_cur_max_func",
+                "__pctype_func",
+                "_configthreadlocale",
+                "_lock_locales",
+                "_unlock_locales",
+                "_wsetlocale",
+                "localeconv",
+                "setlocale"
+              ],
+              "ordinals": []
+            },
+            "api-ms-win-crt-math-l1-1-0.dll": {
+              "importers": [
+                "ggml-base.dll",
+                "ggml-cpu-alderlake.dll",
+                "ggml-cpu-cannonlake.dll",
+                "ggml-cpu-cascadelake.dll",
+                "ggml-cpu-cooperlake.dll",
+                "ggml-cpu-haswell.dll",
+                "ggml-cpu-icelake.dll",
+                "ggml-cpu-ivybridge.dll",
+                "ggml-cpu-piledriver.dll",
+                "ggml-cpu-sandybridge.dll",
+                "ggml-cpu-sapphirerapids.dll",
+                "ggml-cpu-skylakex.dll",
+                "ggml-cpu-sse42.dll",
+                "ggml-cpu-x64.dll",
+                "ggml-cpu-zen4.dll",
+                "ggml-rpc-server.exe",
+                "ggml-rpc.dll",
+                "llama-batched-bench.exe",
+                "llama-bench-impl.dll",
+                "llama-bench.exe",
+                "llama-cli-impl.dll",
+                "llama-cli.exe",
+                "llama-common.dll",
+                "llama-completion.exe",
+                "llama-connect.exe",
+                "llama-fit-params.exe",
+                "llama-gemma3-cli.exe",
+                "llama-gguf-split.exe",
+                "llama-imatrix.exe",
+                "llama-llava-cli.exe",
+                "llama-minicpmv-cli.exe",
+                "llama-mtmd-cli.exe",
+                "llama-mtmd-debug.exe",
+                "llama-perplexity-impl.dll",
+                "llama-perplexity.exe",
+                "llama-quantize-impl.dll",
+                "llama-quantize.exe",
+                "llama-qwen2vl-cli.exe",
+                "llama-results.exe",
+                "llama-server-impl.dll",
+                "llama-server.exe",
+                "llama-tokenize.exe",
+                "llama-tts.exe",
+                "llama.dll",
+                "llama.exe",
+                "msvcp140.dll",
+                "mtmd.dll"
+              ],
+              "kinds": [
+                "imports"
+              ],
+              "names": [
+                "__setusermatherr",
+                "_dclass",
+                "_dsign",
+                "_fdclass",
+                "_fdopen",
+                "_fdsign",
+                "_ldclass",
+                "atan2f",
+                "ceil",
+                "ceilf",
+                "cos",
+                "cosf",
+                "erff",
+                "exp",
+                "exp2",
+                "exp2f",
+                "expf",
+                "expm1f",
+                "floor",
+                "floorf",
+                "fmod",
+                "frexp",
+                "ilogbf",
+                "ldexp",
+                "lgamma",
+                "lgammaf",
+                "lgammal",
+                "llround",
+                "log",
+                "log10",
+                "log1p",
+                "log1pf",
+                "log2",
+                "log2f",
+                "logf",
+                "lround",
+                "lroundf",
+                "nearbyint",
+                "nearbyintf",
+                "nextafterf",
+                "pow",
+                "powf",
+                "round",
+                "roundf",
+                "scalbnf",
+                "sin",
+                "sinf",
+                "sqrt",
+                "sqrtf",
+                "tanhf",
+                "truncf"
+              ],
+              "ordinals": []
+            },
+            "api-ms-win-crt-runtime-l1-1-0.dll": {
+              "importers": [
+                "ggml-base.dll",
+                "ggml-cpu-alderlake.dll",
+                "ggml-cpu-cannonlake.dll",
+                "ggml-cpu-cascadelake.dll",
+                "ggml-cpu-cooperlake.dll",
+                "ggml-cpu-haswell.dll",
+                "ggml-cpu-icelake.dll",
+                "ggml-cpu-ivybridge.dll",
+                "ggml-cpu-piledriver.dll",
+                "ggml-cpu-sandybridge.dll",
+                "ggml-cpu-sapphirerapids.dll",
+                "ggml-cpu-skylakex.dll",
+                "ggml-cpu-sse42.dll",
+                "ggml-cpu-x64.dll",
+                "ggml-cpu-zen4.dll",
+                "ggml-rpc-server.exe",
+                "ggml-rpc.dll",
+                "ggml.dll",
+                "llama-batched-bench-impl.dll",
+                "llama-batched-bench.exe",
+                "llama-bench-impl.dll",
+                "llama-bench.exe",
+                "llama-cli-impl.dll",
+                "llama-cli.exe",
+                "llama-common.dll",
+                "llama-completion-impl.dll",
+                "llama-completion.exe",
+                "llama-connect.exe",
+                "llama-fit-params-impl.dll",
+                "llama-fit-params.exe",
+                "llama-gemma3-cli.exe",
+                "llama-gguf-split.exe",
+                "llama-imatrix.exe",
+                "llama-llava-cli.exe",
+                "llama-minicpmv-cli.exe",
+                "llama-mtmd-cli.exe",
+                "llama-mtmd-debug.exe",
+                "llama-perplexity-impl.dll",
+                "llama-perplexity.exe",
+                "llama-quantize-impl.dll",
+                "llama-quantize.exe",
+                "llama-qwen2vl-cli.exe",
+                "llama-results.exe",
+                "llama-server-impl.dll",
+                "llama-server.exe",
+                "llama-tokenize.exe",
+                "llama-tts.exe",
+                "llama.dll",
+                "llama.exe",
+                "msvcp140.dll",
+                "msvcp140_1.dll",
+                "mtmd.dll",
+                "vcruntime140.dll",
+                "vcruntime140_1.dll"
+              ],
+              "kinds": [
+                "imports"
+              ],
+              "names": [
+                "__p___argc",
+                "__p___argv",
+                "_beginthreadex",
+                "_c_exit",
+                "_cexit",
+                "_configure_narrow_argv",
+                "_crt_atexit",
+                "_endthreadex",
+                "_errno",
+                "_execute_onexit_table",
+                "_exit",
+                "_get_initial_narrow_environment",
+                "_get_terminate",
+                "_initialize_narrow_environment",
+                "_initialize_onexit_table",
+                "_initterm",
+                "_initterm_e",
+                "_register_onexit_function",
+                "_register_thread_local_exe_atexit_callback",
+                "_seh_filter_dll",
+                "_seh_filter_exe",
+                "_set_app_type",
+                "_set_new_handler",
+                "abort",
+                "exit",
+                "set_terminate",
+                "strerror",
+                "terminate"
+              ],
+              "ordinals": []
+            },
+            "api-ms-win-crt-stdio-l1-1-0.dll": {
+              "importers": [
+                "ggml-base.dll",
+                "ggml-cpu-alderlake.dll",
+                "ggml-cpu-cannonlake.dll",
+                "ggml-cpu-cascadelake.dll",
+                "ggml-cpu-cooperlake.dll",
+                "ggml-cpu-haswell.dll",
+                "ggml-cpu-icelake.dll",
+                "ggml-cpu-ivybridge.dll",
+                "ggml-cpu-piledriver.dll",
+                "ggml-cpu-sandybridge.dll",
+                "ggml-cpu-sapphirerapids.dll",
+                "ggml-cpu-skylakex.dll",
+                "ggml-cpu-sse42.dll",
+                "ggml-cpu-x64.dll",
+                "ggml-cpu-zen4.dll",
+                "ggml-rpc-server.exe",
+                "ggml-rpc.dll",
+                "llama-batched-bench-impl.dll",
+                "llama-batched-bench.exe",
+                "llama-bench-impl.dll",
+                "llama-bench.exe",
+                "llama-cli-impl.dll",
+                "llama-cli.exe",
+                "llama-common.dll",
+                "llama-completion-impl.dll",
+                "llama-completion.exe",
+                "llama-connect.exe",
+                "llama-fit-params-impl.dll",
+                "llama-fit-params.exe",
+                "llama-gemma3-cli.exe",
+                "llama-gguf-split.exe",
+                "llama-imatrix.exe",
+                "llama-llava-cli.exe",
+                "llama-minicpmv-cli.exe",
+                "llama-mtmd-cli.exe",
+                "llama-mtmd-debug.exe",
+                "llama-perplexity-impl.dll",
+                "llama-perplexity.exe",
+                "llama-quantize-impl.dll",
+                "llama-quantize.exe",
+                "llama-qwen2vl-cli.exe",
+                "llama-results.exe",
+                "llama-server-impl.dll",
+                "llama-server.exe",
+                "llama-tokenize.exe",
+                "llama-tts.exe",
+                "llama.dll",
+                "llama.exe",
+                "msvcp140.dll",
+                "mtmd.dll",
+                "vcruntime140.dll"
+              ],
+              "kinds": [
+                "imports"
+              ],
+              "names": [
+                "__acrt_iob_func",
+                "__p__commode",
+                "__stdio_common_vfprintf",
+                "__stdio_common_vsprintf",
+                "__stdio_common_vsprintf_s",
+                "__stdio_common_vsscanf",
+                "_close",
+                "_dup",
+                "_dup2",
+                "_fileno",
+                "_fseeki64",
+                "_fsopen",
+                "_ftelli64",
+                "_get_osfhandle",
+                "_get_stream_buffer_pointers",
+                "_isatty",
+                "_lseek",
+                "_open_osfhandle",
+                "_read",
+                "_set_fmode",
+                "_setmode",
+                "_wfopen",
+                "_wfopen_s",
+                "_wfsopen",
+                "_write",
+                "_wsopen_dispatch",
+                "fclose",
+                "feof",
+                "ferror",
+                "fflush",
+                "fgetc",
+                "fgetpos",
+                "fgets",
+                "fgetwc",
+                "fopen",
+                "fopen_s",
+                "fputc",
+                "fputs",
+                "fputwc",
+                "fread",
+                "fseek",
+                "fsetpos",
+                "ftell",
+                "fwrite",
+                "putc",
+                "putchar",
+                "puts",
+                "setvbuf",
+                "ungetc",
+                "ungetwc"
+              ],
+              "ordinals": []
+            },
+            "api-ms-win-crt-string-l1-1-0.dll": {
+              "importers": [
+                "ggml-base.dll",
+                "ggml-cpu-alderlake.dll",
+                "ggml-cpu-cannonlake.dll",
+                "ggml-cpu-cascadelake.dll",
+                "ggml-cpu-cooperlake.dll",
+                "ggml-cpu-haswell.dll",
+                "ggml-cpu-icelake.dll",
+                "ggml-cpu-ivybridge.dll",
+                "ggml-cpu-piledriver.dll",
+                "ggml-cpu-sandybridge.dll",
+                "ggml-cpu-sapphirerapids.dll",
+                "ggml-cpu-skylakex.dll",
+                "ggml-cpu-sse42.dll",
+                "ggml-cpu-x64.dll",
+                "ggml-cpu-zen4.dll",
+                "ggml-rpc-server.exe",
+                "ggml-rpc.dll",
+                "ggml.dll",
+                "llama-batched-bench-impl.dll",
+                "llama-bench-impl.dll",
+                "llama-cli-impl.dll",
+                "llama-common.dll",
+                "llama-completion-impl.dll",
+                "llama-fit-params-impl.dll",
+                "llama-gemma3-cli.exe",
+                "llama-gguf-split.exe",
+                "llama-imatrix.exe",
+                "llama-llava-cli.exe",
+                "llama-minicpmv-cli.exe",
+                "llama-mtmd-cli.exe",
+                "llama-mtmd-debug.exe",
+                "llama-perplexity-impl.dll",
+                "llama-quantize-impl.dll",
+                "llama-qwen2vl-cli.exe",
+                "llama-results.exe",
+                "llama-server-impl.dll",
+                "llama-tokenize.exe",
+                "llama-tts.exe",
+                "llama.dll",
+                "llama.exe",
+                "msvcp140.dll",
+                "mtmd.dll",
+                "vcruntime140.dll",
+                "vcruntime140_1.dll"
+              ],
+              "kinds": [
+                "imports"
+              ],
+              "names": [
+                "__strncnt",
+                "_stricmp",
+                "_strnicmp",
+                "_wcsdup",
+                "isalnum",
+                "isalpha",
+                "islower",
+                "isprint",
+                "isspace",
+                "isupper",
+                "iswspace",
+                "isxdigit",
+                "strcmp",
+                "strcpy",
+                "strcpy_s",
+                "strcspn",
+                "strlen",
+                "strncmp",
+                "strncpy",
+                "strnlen",
+                "strpbrk",
+                "tolower",
+                "toupper",
+                "wcscpy_s",
+                "wcslen",
+                "wcsncmp",
+                "wcsnlen"
+              ],
+              "ordinals": []
+            },
+            "api-ms-win-crt-time-l1-1-0.dll": {
+              "importers": [
+                "ggml-base.dll",
+                "llama-batched-bench-impl.dll",
+                "llama-bench-impl.dll",
+                "llama-cli-impl.dll",
+                "llama-common.dll",
+                "llama-completion-impl.dll",
+                "llama-fit-params-impl.dll",
+                "llama-perplexity-impl.dll",
+                "llama-quantize-impl.dll",
+                "llama-server-impl.dll",
+                "msvcp140.dll"
+              ],
+              "kinds": [
+                "imports"
+              ],
+              "names": [
+                "_Getdays",
+                "_Getmonths",
+                "_Gettnames",
+                "_Strftime",
+                "_W_Getdays",

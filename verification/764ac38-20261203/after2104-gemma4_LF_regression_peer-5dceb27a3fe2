@@ -1,0 +1,138 @@
+{
+  "schema": "resonance-gemma4-api-template-fixture-independent-peer/1",
+  "status": "CLEAR_SOURCE_API_FIXTURES",
+  "reviewer": "release_state",
+  "packet": "56575f07ac8f985e734a289c0a1adcba43a5ac95",
+  "scope": "Independent protocol33 regression and worker34/session18 shared fixture API review; root retains the complete production-core and upstream primary-source decision.",
+  "files": [
+    {
+      "name": "core",
+      "path": "carr-library/scripts/qualification/gemma4/gemma4_core.py",
+      "baseline": "c47ff8f837ada52773414084f92f4948019cd7e2",
+      "blob": "fe53971734eb7255615e715477d6592decead1fd",
+      "bytes": 41585,
+      "sha256": "9bc0f71c4a14f21683b8da3a6987e46954e361fcc9a669684310a2271e57d5c4"
+    },
+    {
+      "name": "protocol",
+      "path": "carr-library/tests/qualification/test_gemma4_protocol.py",
+      "baseline": "c9f2e6e6101bba466821d90f8e297d3cf4317c10",
+      "blob": "4d95b7e88049fb7e420615d3b777726f300748be",
+      "bytes": 32518,
+      "sha256": "fb0277a4a71a570b826a25c350bcfe3f500cb866dddde9443ab236520805dc0d"
+    },
+    {
+      "name": "worker-tests",
+      "path": "carr-library/tests/qualification/test_gemma4_worker.py",
+      "baseline": "d87cff69360d94b117b8664b3b3afaba6d19c25d",
+      "blob": "36aa793a73d80e36e8fc0fa2ce50d08f46ff7c10",
+      "bytes": 46609,
+      "sha256": "f922f611bc5a24bf199e83ac5d56601614e9ea3b1fa3a5aed3234bbdd7bf6683"
+    },
+    {
+      "name": "session-tests",
+      "path": "carr-library/tests/qualification/test_gemma4_session.py",
+      "baseline": "333e3f19b94e6fae81ddf183dff6e2614cfb4ce2",
+      "blob": "135a72365fd202299965ea781627c62504142efa",
+      "bytes": 39545,
+      "sha256": "371a58887ebf5848a9a2768f27988a53f0501436fd400dedd946ee9dc35d5634"
+    }
+  ],
+  "full_inverse": [
+    {
+      "name": "core",
+      "full_forward_inverse": "EXACT",
+      "sha256": "9bc0f71c4a14f21683b8da3a6987e46954e361fcc9a669684310a2271e57d5c4",
+      "old_methods": 0,
+      "new_methods": 0,
+      "old_methods_preserved_in_order": true
+    },
+    {
+      "name": "protocol",
+      "full_forward_inverse": "EXACT",
+      "sha256": "fb0277a4a71a570b826a25c350bcfe3f500cb866dddde9443ab236520805dc0d",
+      "old_methods": 32,
+      "new_methods": 33,
+      "old_methods_preserved_in_order": true
+    },
+    {
+      "name": "worker-tests",
+      "full_forward_inverse": "EXACT",
+      "sha256": "f922f611bc5a24bf199e83ac5d56601614e9ea3b1fa3a5aed3234bbdd7bf6683",
+      "old_methods": 34,
+      "new_methods": 34,
+      "old_methods_preserved_in_order": true
+    },
+    {
+      "name": "session-tests",
+      "full_forward_inverse": "EXACT",
+      "sha256": "371a58887ebf5848a9a2768f27988a53f0501436fd400dedd946ee9dc35d5634",
+      "old_methods": 18,
+      "new_methods": 18,
+      "old_methods_preserved_in_order": true
+    }
+  ],
+  "actual_original_evidence": {
+    "failed_run": 47336006655,
+    "failed_job": 145051416721,
+    "sink": {
+      "blob": "571f585d8a1203f8eeb36d0380a87ff9f74ab9e4",
+      "bytes": 25584,
+      "sha256": "c90a6b5db71e75f00da92f735799a1abf7e742025b40fe125a44b3ab8ed54ca4"
+    },
+    "raw_template": {
+      "blob": "4741bf6e4132ba23a5537f9d6e74e9a6d613d7cd",
+      "bytes": 18683,
+      "sha256": "ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4"
+    },
+    "wire": [
+      {
+        "sequence": 1,
+        "route": "/props",
+        "status": 200,
+        "request_bytes": 0,
+        "response_bytes": 21095,
+        "response_sha256": "bf49e1b527425b469943b0cdb47528f0db2f8e32800fa268d1708fc783dd6807",
+        "complete": true,
+        "closed": true
+      },
+      {
+        "sequence": 2,
+        "route": "/v1/models",
+        "status": 200,
+        "request_bytes": 0,
+        "response_bytes": 789,
+        "response_sha256": "12f2cc3ba34e7452db718abee42340ce4004afae2e0dd3839d821724cc81a1b0",
+        "complete": true,
+        "closed": true
+      }
+    ],
+    "raw_and_api": {
+      "raw_bytes": 18683,
+      "raw_sha256": "ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4",
+      "api_bytes": 18682,
+      "api_sha256": "6a1015c47ccfcfa67c3b772385bccee357a4d37c3cda37bd202e9047f391ab82",
+      "actual_props_equal": true,
+      "refusal_variants_distinct": 7
+    }
+  },
+  "checks": {
+    "all_four_original_and_candidate_sources_fetched": true,
+    "all_full_2_2_1_1_forward_and_inverse_transforms_exact": true,
+    "all_bytes_and_sha256_independently_rederived": true,
+    "original_32_protocol_methods_in_same_order_and_original_assertions_preserved": true,
+    "new_protocol_method_reads_real_finite_model_path_and_actual_native_admission": true,
+    "independent_actual_original_props_template_equals_raw_without_single_terminal_lf": true,
+    "raw_gguf_hash_and_byte_count_remain_frozen": true,
+    "all_seven_wrong_api_template_variants_distinct_and_refused_by_exact_comparison": true,
+    "raw_template_plus_extra_lf_existing_refusal_remains_negative": true,
+    "worker34_changes_only_shared_startup_props_fixture": true,
+    "session18_changes_only_shared_native_catalogue_fixture": true,
+    "native_admission_return_shape_keeps_raw_metadata_hash_and_false_weight_attestation": true,
+    "no_worker_implementation_request_recipe_geometry_or_timer_change": true,
+    "current_three_fixture_template_call_sites_inspected": true,
+    "producer_full15_scan_retained_without_claiming_new_full15_independent_scan": true
+  },
+  "blocking_findings": [],
+  "execution": "NOT_RUN; actual complete275 and native model acceptance remain separate."
+}

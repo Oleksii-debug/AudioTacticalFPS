@@ -1,0 +1,455 @@
+{
+  "schema": "resonance-gemma4-stock-template-api-projection-correction/1",
+  "status": "SOURCE_ONLY_AWAITING_INDEPENDENT_PEER_AND_ACTUAL275",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "application_commit": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+  "actual_failed_qualifier": "d8f30e356734c04daab4db57c9c3b209b4656241",
+  "actual_failed_run": 47336006655,
+  "actual_failed_job": 145051416721,
+  "original_recovery_index": "f63e5d0de6eea27afb68d8533f5c5d2b3c5c0487",
+  "original_recovery_actual": "872bcfbbcae0845546b8534c07a76a096bb19131",
+  "cause": {
+    "sink": {
+      "blob": "571f585d8a1203f8eeb36d0380a87ff9f74ab9e4",
+      "bytes": 25584,
+      "sha256": "c90a6b5db71e75f00da92f735799a1abf7e742025b40fe125a44b3ab8ed54ca4"
+    },
+    "raw_template": {
+      "blob": "4741bf6e4132ba23a5537f9d6e74e9a6d613d7cd",
+      "bytes": 18683,
+      "sha256": "ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4"
+    },
+    "API_template": {
+      "bytes": 18682,
+      "sha256": "6a1015c47ccfcfa67c3b772385bccee357a4d37c3cda37bd202e9047f391ab82",
+      "projection": "Exactly raw template without its one final LF; all other bytes equal."
+    },
+    "native_bodies": [
+      {
+        "sequence": 1,
+        "method": "GET",
+        "route": "/props",
+        "status": 200,
+        "request_bytes": 0,
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "response_bytes": 21095,
+        "response_sha256": "bf49e1b527425b469943b0cdb47528f0db2f8e32800fa268d1708fc783dd6807",
+        "complete": true,
+        "closed": true
+      },
+      {
+        "sequence": 2,
+        "method": "GET",
+        "route": "/v1/models",
+        "status": 200,
+        "request_bytes": 0,
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "response_bytes": 789,
+        "response_sha256": "12f2cc3ba34e7452db718abee42340ce4004afae2e0dd3839d821724cc81a1b0",
+        "complete": true,
+        "closed": true
+      }
+    ],
+    "primary": [
+      {
+        "repository": "ggml-org/llama.cpp",
+        "commit": "171527522610996f5f0acf12334e185156ca8f44",
+        "path": "common/jinja/lexer.cpp",
+        "git_blob": "8007631534cecace322beb5a794111454a14e854",
+        "bytes": 11980,
+        "sha256": "9cb9d3fe394541a8fca6cd752cbb701dc21497a1b933e6e956d4271af0f73fe8"
+      },
+      {
+        "repository": "ggml-org/llama.cpp",
+        "commit": "171527522610996f5f0acf12334e185156ca8f44",
+        "path": "common/chat.cpp",
+        "git_blob": "9e810d6d098b3990a21b8e9aa6e3a8122b65720c",
+        "bytes": 88868,
+        "sha256": "d48cb80799e544df95bdb7465e19f96af2d280c454623b367ac8a722ad38d3db"
+      },
+      {
+        "repository": "ggml-org/llama.cpp",
+        "commit": "171527522610996f5f0acf12334e185156ca8f44",
+        "path": "tools/server/server-context.cpp",
+        "git_blob": "a9040260c4d82f4769c65d897c0666b68e1ce883",
+        "bytes": 309965,
+        "sha256": "3248652e419d73d0bc18dd32a2c8aab9f6fe6eec691394ae0232517073ab26d3"
+      }
+    ],
+    "other_fields": {
+      "build": true,
+      "bos": true,
+      "eos": true,
+      "alias": true,
+      "slots": true,
+      "ctx": true,
+      "modalities": true,
+      "all_endpoint_flags": true,
+      "template": false
+    },
+    "models_checks": {
+      "list": true,
+      "exact_alias": true,
+      "object": true,
+      "owner": true,
+      "text_only": true,
+      "n_ctx": true,
+      "n_vocab": true,
+      "n_embd": true
+    },
+    "exact_rejection": "The original raw CHAT_TEMPLATE was compared to /props.chat_template. Stock b12774 publishes its Jinja lexer source, which removes the fixed raw template's one final LF.",
+    "primary_chain": [
+      {
+        "path": "common/jinja/lexer.cpp",
+        "lines": [
+          34,
+          60
+        ],
+        "semantics": "Copies raw source; CR normalization does not apply to this pinned LF-only template; one trailing LF is removed, other whitespace unchanged."
+      },
+      {
+        "path": "common/chat.cpp",
+        "lines": [
+          978,
+          988,
+          1536,
+          1541
+        ],
+        "semantics": "common_chat_template stores lexer_res.source; common_chat_templates_source returns it."
+      },
+      {
+        "path": "tools/server/server-context.cpp",
+        "lines": [
+          5647,
+          5677
+        ],
+        "semantics": "get_res_props returns that exact common_chat_templates_source as chat_template."
+      }
+    ],
+    "new_model_inference_calls": 0
+  },
+  "files": [
+    {
+      "name": "core",
+      "path": "carr-library/scripts/qualification/gemma4/gemma4_core.py",
+      "baseline": "c47ff8f837ada52773414084f92f4948019cd7e2",
+      "baseline_bytes": 41319,
+      "baseline_sha256": "9d9769b00a17dfff0b5ed3363a7ad2abb6ad6137f314e65df0dcc6b7b2d971ca",
+      "bytes": 41585,
+      "sha256": "9bc0f71c4a14f21683b8da3a6987e46954e361fcc9a669684310a2271e57d5c4",
+      "transforms": [
+        {
+          "before": "CHAT_TEMPLATE_SHA256 = 'ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4'",
+          "after": "# Stock b12774's Jinja lexer removes exactly one final LF from its source\n# before /props exposes it. This fixed raw GGUF template ends in one LF and\n# contains no CR. Keep the raw template and its metadata hash unchanged.\nAPI_CHAT_TEMPLATE = CHAT_TEMPLATE[:-1]\nCHAT_TEMPLATE_SHA256 = 'ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4'",
+          "count": 1
+        },
+        {
+          "before": "if (props.get('chat_template') != CHAT_TEMPLATE",
+          "after": "if (props.get('chat_template') != API_CHAT_TEMPLATE",
+          "count": 1
+        }
+      ],
+      "test_methods": 0,
+      "blob": "fe53971734eb7255615e715477d6592decead1fd"
+    },
+    {
+      "name": "protocol",
+      "path": "carr-library/tests/qualification/test_gemma4_protocol.py",
+      "baseline": "c9f2e6e6101bba466821d90f8e297d3cf4317c10",
+      "baseline_bytes": 30305,
+      "baseline_sha256": "99b77544a6895e9a957a99c4019dcb7d4240b8616aec900f0405586543b4fb02",
+      "bytes": 32518,
+      "sha256": "fb0277a4a71a570b826a25c350bcfe3f500cb866dddde9443ab236520805dc0d",
+      "transforms": [
+        {
+          "before": "'chat_template': core.CHAT_TEMPLATE,",
+          "after": "'chat_template': core.API_CHAT_TEMPLATE,",
+          "count": 1
+        },
+        {
+          "before": "\n\nif __name__ == '__main__':\n    unittest.main()\n",
+          "after": "\n    def test_stock_props_template_projection_preserves_raw_metadata_and_refuses_drift(self):\n        # Measured original /props body in failed run 47336006655; no inference\n        # had occurred. These independent hashes distinguish the raw GGUF\n        # template from b12774's exact Jinja-lexer source representation.\n        raw = core.CHAT_TEMPLATE\n        self.assertEqual(len(raw.encode('utf-8')), 18683)\n        self.assertEqual(hashlib.sha256(raw.encode('utf-8')).hexdigest(),\n            'ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4')\n        self.assertNotIn('\\r', raw)\n        self.assertTrue(raw.endswith('\\n'))\n        self.assertFalse(raw.endswith('\\n\\n'))\n        api = raw[:-1]\n        self.assertEqual(len(api.encode('utf-8')), 18682)\n        self.assertEqual(hashlib.sha256(api.encode('utf-8')).hexdigest(),\n            '6a1015c47ccfcfa67c3b772385bccee357a4d37c3cda37bd202e9047f391ab82')\n        self.assertEqual(core.API_CHAT_TEMPLATE, api)\n        with tempfile.TemporaryDirectory() as temporary:\n            model = Path(temporary).resolve(strict=True) / 'official.gguf'\n            model.write_bytes(b'finite source fixture')\n            props, models = catalogue(model)\n            self.assertEqual(props['chat_template'], api)\n            proof = core.native_admission(props, models, model)\n            self.assertEqual(proof['template_sha256'], core.CHAT_TEMPLATE_SHA256)\n            self.assertIs(proof['native_api_weight_attestation'], False)\n            variants = [raw, raw + '\\n', api + ' ', '\\t' + api,\n                        api.replace('\\n', '\\r\\n'),\n                        api.replace('Google Gemma 4 Canonical Chat Template',\n                                    'Changed Gemma 4 Canonical Chat Template', 1),\n                        api[:-1]]\n            for changed in variants:\n                with self.subTest(template=repr(changed[:32]) + repr(changed[-16:])):\n                    self.assertNotEqual(changed, api)\n                    bad = copy.deepcopy(props)\n                    bad['chat_template'] = changed\n                    with self.assertRaises(core.ProtocolError):\n                        core.native_admission(bad, models, model)\n\n\n\nif __name__ == '__main__':\n    unittest.main()\n",
+          "count": 1
+        }
+      ],
+      "test_methods": 33,
+      "blob": "4d95b7e88049fb7e420615d3b777726f300748be"
+    },
+    {
+      "name": "worker-tests",
+      "path": "carr-library/tests/qualification/test_gemma4_worker.py",
+      "baseline": "d87cff69360d94b117b8664b3b3afaba6d19c25d",
+      "baseline_bytes": 46605,
+      "baseline_sha256": "b853e2b0667b573e235e7b71da513e7be94222e8f837234ce4a46fef7e8f060e",
+      "bytes": 46609,
+      "sha256": "f922f611bc5a24bf199e83ac5d56601614e9ea3b1fa3a5aed3234bbdd7bf6683",
+      "transforms": [
+        {
+          "before": "'chat_template': core.CHAT_TEMPLATE,",
+          "after": "'chat_template': core.API_CHAT_TEMPLATE,",
+          "count": 1
+        }
+      ],
+      "test_methods": 34,
+      "blob": "36aa793a73d80e36e8fc0fa2ce50d08f46ff7c10"
+    },
+    {
+      "name": "session-tests",
+      "path": "carr-library/tests/qualification/test_gemma4_session.py",
+      "baseline": "333e3f19b94e6fae81ddf183dff6e2614cfb4ce2",
+      "baseline_bytes": 39541,
+      "baseline_sha256": "3656221b24038f2ad7cbf7a8653a9ac40f3d7dfa8c65765d9ad62bd84bf1af48",
+      "bytes": 39545,
+      "sha256": "371a58887ebf5848a9a2768f27988a53f0501436fd400dedd946ee9dc35d5634",
+      "transforms": [
+        {
+          "before": "\"chat_template\": core.CHAT_TEMPLATE,",
+          "after": "\"chat_template\": core.API_CHAT_TEMPLATE,",
+          "count": 1
+        }
+      ],
+      "test_methods": 18,
+      "blob": "135a72365fd202299965ea781627c62504142efa"
+    }
+  ],
+  "proof": {
+    "all_forward_inverse_exact": true,
+    "all_current15_contract_modules_scanned": true,
+    "scan": [
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_owner_setup.py",
+        "sha": "764731b58dd28f817a372d9a857b9416a81dfd19",
+        "chars": 33038,
+        "hits": []
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_owner_launcher.py",
+        "sha": "c01ee7b4737378c3af527ef2543203cde83931b8",
+        "chars": 14877,
+        "hits": []
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_inputs.py",
+        "sha": "2140a1e96d7816bf09f24b8804a343e97aaa47ab",
+        "chars": 33175,
+        "hits": [
+          {
+            "line": 179,
+            "text": "            (\"tokenizer.chat_template\", 8, cls.template),"
+          },
+          {
+            "line": 404,
+            "text": "        for name in (\"general.architecture\", \"tokenizer.chat_template\", \"tokenizer.ggml.tokens\","
+          },
+          {
+            "line": 420,
+            "text": "            {\"tokenizer.chat_template\": (8, \"not an observable canonical frame\")},"
+          },
+          {
+            "line": 574,
+            "text": "                result = q.inspect_gguf(io.BytesIO(self.gguf({\"tokenizer.chat_template\": (8, text)})))"
+          },
+          {
+            "line": 584,
+            "text": "                q.inspect_gguf(io.BytesIO(self.gguf({\"tokenizer.chat_template\": (8, text)})))"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_protocol.py",
+        "sha": "c9f2e6e6101bba466821d90f8e297d3cf4317c10",
+        "chars": 30183,
+        "hits": [
+          {
+            "line": 63,
+            "text": "    props = {'build_info': 'b12774-171527522', 'chat_template': core.CHAT_TEMPLATE,"
+          },
+          {
+            "line": 65,
+            "text": "        'total_slots': 1, 'default_generation_settings': {'n_ctx': 8192, 'params': {}},"
+          },
+          {
+            "line": 88,
+            "text": "        self.assertEqual(hashlib.sha256(core.CHAT_TEMPLATE.encode()).hexdigest(), core.CHAT_TEMPLATE_SHA256)"
+          },
+          {
+            "line": 89,
+            "text": "        self.assertEqual(len(core.CHAT_TEMPLATE.encode()), 18683)"
+          },
+          {
+            "line": 322,
+            "text": "            self.assertEqual(proof['template_sha256'], core.CHAT_TEMPLATE_SHA256)"
+          },
+          {
+            "line": 332,
+            "text": "            changes = [('chat_template', core.CHAT_TEMPLATE + '\\n'), ('bos_token', 'other'),"
+          },
+          {
+            "line": 337,
+            "text": "                       ('default_generation_settings', {'n_ctx': 4096})]"
+          },
+          {
+            "line": 368,
+            "text": "                if route == '/props': return props"
+          },
+          {
+            "line": 374,
+            "text": "                self.assertEqual(body['chat_template_kwargs'], {'enable_thinking': False})"
+          },
+          {
+            "line": 381,
+            "text": "            self.assertEqual(calls, [('GET', '/props'), ('GET', '/v1/models'),"
+          },
+          {
+            "line": 394,
+            "text": "                if route == '/props': return props"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_worker.py",
+        "sha": "d87cff69360d94b117b8664b3b3afaba6d19c25d",
+        "chars": 46543,
+        "hits": [
+          {
+            "line": 172,
+            "text": "            if route == '/props':"
+          },
+          {
+            "line": 173,
+            "text": "                return {'build_info': 'b12774-171527522', 'chat_template': core.CHAT_TEMPLATE,"
+          },
+          {
+            "line": 175,
+            "text": "                    'total_slots': 1, 'default_generation_settings': {'n_ctx': 8192},"
+          },
+          {
+            "line": 186,
+            "text": "                if body['chat_template_kwargs'] != {'enable_thinking': False}:"
+          },
+          {
+            "line": 413,
+            "text": "                    n._exchange('GET', '/props', None, 2)"
+          },
+          {
+            "line": 440,
+            "text": "            self.assertEqual(n.call('GET', '/props', None, deadline=time.monotonic() + 5), {'ok': True})"
+          },
+          {
+            "line": 514,
+            "text": "                n.call('GET', '/props', None, deadline=time.monotonic() - 1)"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_owner_builder.py",
+        "sha": "387601e857ee9cdbe9a90f702e3617ba3e7c307b",
+        "chars": 38192,
+        "hits": []
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_installed_probe.py",
+        "sha": "6ce4d38938fffda6ef1c2b41d285e215d0711859",
+        "chars": 9773,
+        "hits": []
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_owner_controller.py",
+        "sha": "92e1adaea506db86498cb4e15c7874b0b9da053f",
+        "chars": 19403,
+        "hits": []
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_exports.py",
+        "sha": "551cfa85a07e4ed5f458a54d8fe67c2379b8d9b0",
+        "chars": 9354,
+        "hits": []
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_session.py",
+        "sha": "333e3f19b94e6fae81ddf183dff6e2614cfb4ce2",
+        "chars": 39534,
+        "hits": [
+          {
+            "line": 129,
+            "text": "        \"build_info\": \"b12774-171527522\", \"chat_template\": core.CHAT_TEMPLATE,"
+          },
+          {
+            "line": 131,
+            "text": "        \"total_slots\": 1, \"default_generation_settings\": {\"n_ctx\": 8192},"
+          },
+          {
+            "line": 226,
+            "text": "            (\"GET\", \"/props\", None, props),"
+          },
+          {
+            "line": 235,
+            "text": "                \"chat_template_kwargs\": {\"enable_thinking\": False},"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_native_pe.py",
+        "sha": "11a8cef932e868e956618af350ff071e27f7e6c4",
+        "chars": 21564,
+        "hits": []
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_owner_delivery.py",
+        "sha": "5836dd5546ef0e24711e509a776810233b44e139",
+        "chars": 3336,
+        "hits": []
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_draft_delivery.py",
+        "sha": "5200ea7f3539e827d108e8721896d9749a3ecf32",
+        "chars": 11026,
+        "hits": []
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_publisher_observation.py",
+        "sha": "0eefac5232fcbb126aed709b217a21ee8805eb48",
+        "chars": 6758,
+        "hits": []
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_publisher_rate_wait.py",
+        "sha": "99c17c07dff4d869570e4b819f1df46e4ef725bd",
+        "chars": 26192,
+        "hits": []
+      }
+    ],
+    "only_three_shared_positive_props_fixtures_changed": true,
+    "raw_GGUF_input_fixtures_unchanged": true,
+    "all_existing32_34_18_test_methods_and_assertions_unchanged": true,
+    "one_new_regression": "Exact independently measured raw/API sizes and hashes; valid strict API presentation accepted while original raw LF, extra LF/space/tab/CRLF/internal text/deletion all refused.",
+    "core_delta": "One explicit API_CHAT_TEMPLATE = CHAT_TEMPLATE[:-1] constant with source comment, and one exact equality operand change. No generic strip/normalizer or acceptance alternative.",
+    "raw_template_literal_and_18683B_sha_unchanged": true,
+    "admit_full_six_calls_no_thinking_frame_tokenizer_request_EOS_recipe_methods_unchanged": true,
+    "worker_implementation_0a5c_unchanged": true,
+    "session_evidence_ff6625_unchanged": true,
+    "geometry_87c51_unchanged": true
+  },
+  "counts": {
+    "baseline_source": 274,
+    "correction_source": 275,
+    "protocol": 33,
+    "worker": 34,
+    "session": 18,
+    "other_modules_and_counts_unchanged": true,
+    "native_startup_calls": 6,
+    "native_total_calls": 285,
+    "generic_posts": 93,
+    "generic_wire_records": 94,
+    "authored_quality_cases": 64,
+    "exports": 14,
+    "original_two_long_sources": true
+  },
+  "publication_and_execution": {
+    "refs_changed": false,
+    "tests_run": false,
+    "model_acquired": false,
+    "inference_run": false,
+    "caller_dependent_pin_and_any_provided_wheel_continuation": "Owned separately by product; must be reviewed before actual execution."
+  }
+}

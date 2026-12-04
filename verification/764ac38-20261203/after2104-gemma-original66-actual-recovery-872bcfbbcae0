@@ -1,0 +1,182 @@
+{
+  "schema": "resonance-gemma4-original66-recovery/1",
+  "status": "COMPLETE_RECOVERY_OF_ORIGINAL_NATIVE_FAILURE",
+  "retention_index": "f63e5d0de6eea27afb68d8533f5c5d2b3c5c0487",
+  "original_failure_receipt": "895d87b49d6f35d5488da19b68fd6376ff30c01b",
+  "original_outer_raw": "b355ad7ef11e07a2fba4cd385c2ccdf655c3ff79",
+  "original_status": "FAILURE",
+  "source274": "PASS_ALL_15_COMPLETE_ZERO_SKIP",
+  "setup": {
+    "status": "PASS",
+    "preparation": "PREPARED",
+    "explicit_license_acceptance": true,
+    "full_model_download": {
+      "bytes": 6975879296,
+      "complete_model_verified": true,
+      "scope": "complete_pinned_asset",
+      "sha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b"
+    },
+    "all_files_verified_before_after_move": true,
+    "manifest_bytes_unchanged": true,
+    "old_root_absent": true,
+    "model_temp_copy": false
+  },
+  "native_dependency_status": "PASS_SHIPPED_SYMBOLS",
+  "native_start": {
+    "phases": [
+      {
+        "phase": "lease_read",
+        "elapsed_ms": 0
+      },
+      {
+        "phase": "runtime_verify",
+        "elapsed_ms": 0
+      },
+      {
+        "phase": "runtime_verified",
+        "elapsed_ms": 218
+      },
+      {
+        "phase": "model_verify",
+        "elapsed_ms": 218
+      },
+      {
+        "phase": "model_verified",
+        "elapsed_ms": 6281
+      },
+      {
+        "phase": "capacity_admitted",
+        "elapsed_ms": 6281
+      },
+      {
+        "phase": "listener_bound",
+        "elapsed_ms": 6281
+      },
+      {
+        "phase": "native_start",
+        "elapsed_ms": 6281
+      },
+      {
+        "phase": "native_started",
+        "elapsed_ms": 6281
+      },
+      {
+        "phase": "native_health",
+        "elapsed_ms": 10422
+      },
+      {
+        "phase": "stopping",
+        "elapsed_ms": 10454
+      },
+      {
+        "phase": "stopped",
+        "elapsed_ms": 11016
+      },
+      {
+        "phase": "failed",
+        "elapsed_ms": 11016
+      }
+    ],
+    "terminal_error_type": "ProtocolError",
+    "startup_admission": "NOT_COMPLETED",
+    "native_http_records": [
+      {
+        "sequence": 1,
+        "method": "GET",
+        "route": "/props",
+        "status": 200,
+        "request_bytes": 0,
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "response_bytes": 21095,
+        "response_sha256": "bf49e1b527425b469943b0cdb47528f0db2f8e32800fa268d1708fc783dd6807",
+        "response_complete": true,
+        "connection_closed": true
+      },
+      {
+        "sequence": 2,
+        "method": "GET",
+        "route": "/v1/models",
+        "status": 200,
+        "request_bytes": 0,
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "response_bytes": 789,
+        "response_sha256": "12f2cc3ba34e7452db718abee42340ce4004afae2e0dd3839d821724cc81a1b0",
+        "response_complete": true,
+        "connection_closed": true
+      }
+    ],
+    "native_completion_count": 0,
+    "bridge_health_observations": 0,
+    "start_cli_exit": 1,
+    "native_cleanup_complete_reported": true,
+    "cleanup_error_type": null,
+    "native_alive": false,
+    "capacity": {
+      "additional_workspace_reserve_bytes": 2147483648,
+      "available_commit_bytes": 17446248448,
+      "available_memory_bytes": 14251581440,
+      "configured_native_threads": 2,
+      "kv_cache_estimate_bytes": 1073741824,
+      "logical_cpu_count": 4,
+      "minimum_available_bytes": 10197104768,
+      "total_memory_bytes": 17174360064
+    },
+    "native_memory": {
+      "peak_commit_bytes": 1146572800,
+      "peak_working_set_bytes": 7884435456,
+      "pid": 6760,
+      "private_commit_bytes": 1146564608,
+      "working_set_bytes": 7884435456
+    },
+    "worker_memory": {
+      "peak_commit_bytes": 22089728,
+      "peak_working_set_bytes": 29290496,
+      "pid": 1400,
+      "private_commit_bytes": 19877888,
+      "working_set_bytes": 27242496
+    }
+  },
+  "owner": {
+    "creation_time_private_job": {
+      "creation_time_private_job": true,
+      "launch_count": 1,
+      "pid": 1400
+    },
+    "callable_restoration": "PASS",
+    "firewall_cleanup": [
+      {
+        "status": "PASS",
+        "errors": []
+      }
+    ],
+    "full_ready_session_job_witness": "NOT_REACHED"
+  },
+  "installed_before_after_equal": true,
+  "qualification_source_before_after_equal": true,
+  "early_windows_wheel": {
+    "authority": "39cf1d24dd6d8ce3fdea1950eacfc75dfeb20a98",
+    "original_receipt": "b2b12d0fd99daae141c0ac346e8e2016370b5d4e",
+    "status": "PASS_SEPARATE_SCOPE"
+  },
+  "quality_file_presence": {
+    "core/windows-application-wheel-source-proof.json": "core/windows-application-wheel-source-proof.json",
+    "kit-build.json": "kit-build.json",
+    "native-dependency-inspection.json": "native-dependency-inspection.json",
+    "native/qualification.json": "native/qualification.json",
+    "native/run/all64-review.json": null,
+    "native/run/matrix/quality-review-en-uk.json": null,
+    "native/run/matrix/quality-review-uk-en.json": null,
+    "native/run/native-live-after.json": null,
+    "native/run/native-live-before.json": null,
+    "native/run/native-live-failed.json": null,
+    "native/run/owned-server.log": "native/run/owned-server.log",
+    "native/setup-stderr.log": "native/setup-stderr.log",
+    "native/setup-stdout.log": "native/setup-stdout.log",
+    "official-native-input.json": "official-native-input.json",
+    "private-windows-application-wheel-publication.json": "private-windows-application-wheel-publication.json",
+    "private-windows-application-wheel-rate-wait.json": "private-windows-application-wheel-rate-wait.json",
+    "windows-application-wheel-handoff.json": "windows-application-wheel-handoff.json"
+  },
+  "linguistic_quality": "NOT_RUN_ZERO_COMPLETIONS",
+  "next_scope": "Compare the two original native metadata bodies against exact core/native primary source before any narrow fix; no rerun authorized by this receipt."
+}
