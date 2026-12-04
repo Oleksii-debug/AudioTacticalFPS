@@ -1,0 +1,302 @@
+RUN: required suite: tests/audio/test_res01_named_openvoice_output_authority.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/checkout/carr-library
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_output_unchanged_control[1] FAILED [  9%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_output_unchanged_control[0.5] FAILED [ 18%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_output_unchanged_control[0] FAILED [ 27%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_rejects_late_stage_substitution[1] FAILED [ 36%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_rejects_late_stage_substitution[0.5] FAILED [ 45%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_rejects_stage_mutation_during_final_review[1] FAILED [ 54%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_rejects_stage_mutation_during_final_review[0.5] FAILED [ 63%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_gain_must_preserve_geometry[2399-1] FAILED [ 72%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_gain_must_preserve_geometry[2401-1] FAILED [ 81%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_gain_must_preserve_geometry[2400-2] FAILED [ 90%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_refuses_stereo_transfer FAILED [100%]
+
+=================================== FAILURES ===================================
+____________________ test_named_output_unchanged_control[1] ____________________
+
+local_voice = (<carr_library.audio.kx47_named_voice.NamedOpenVoiceEngine object at 0x7f5a28273c10>, [PosixPath('/tmp/carr-ci-825bspz8/pytest/test_named_output_unchanged_co0/.kx47-voice-5xohdlbk/voice.wav')])
+tmp_path = PosixPath('/tmp/carr-ci-825bspz8/pytest/test_named_output_unchanged_co0')
+volume = 1
+
+    @pytest.mark.parametrize('volume', [1, .5, 0])
+    def test_named_output_unchanged_control(local_voice, tmp_path, volume):
+        engine, stages = local_voice
+        target = tmp_path / 'take.wav'
+        assert engine.synthesize('Тест', target, voice=engine.voice_id, language='uk', volume=volume) == target
+        assert named._wave_info(target)['frames'] == 2400
+        assert not stages[0].parent.exists()
+>       assert engine.cache_identity(engine.voice_id)['adapter'] == 'kx47-registered-voice-5'
+E       AssertionError: assert 'kx47-registered-voice-4' == 'kx47-registered-voice-5'
+E         
+E         - kx47-registered-voice-5
+E         ?                       ^
+E         + kx47-registered-voice-4
+E         ?                       ^
+
+tests/audio/test_res01_named_openvoice_output_authority.py:53: AssertionError
+___________________ test_named_output_unchanged_control[0.5] ___________________
+
+local_voice = (<carr_library.audio.kx47_named_voice.NamedOpenVoiceEngine object at 0x7f5a28207a50>, [PosixPath('/tmp/carr-ci-825bspz8/pytest/test_named_output_unchanged_co1/.kx47-voice-pft3e8rh/voice.wav')])
+tmp_path = PosixPath('/tmp/carr-ci-825bspz8/pytest/test_named_output_unchanged_co1')
+volume = 0.5
+
+    @pytest.mark.parametrize('volume', [1, .5, 0])
+    def test_named_output_unchanged_control(local_voice, tmp_path, volume):
+        engine, stages = local_voice
+        target = tmp_path / 'take.wav'
+        assert engine.synthesize('Тест', target, voice=engine.voice_id, language='uk', volume=volume) == target
+        assert named._wave_info(target)['frames'] == 2400
+        assert not stages[0].parent.exists()
+>       assert engine.cache_identity(engine.voice_id)['adapter'] == 'kx47-registered-voice-5'
+E       AssertionError: assert 'kx47-registered-voice-4' == 'kx47-registered-voice-5'
+E         
+E         - kx47-registered-voice-5
+E         ?                       ^
+E         + kx47-registered-voice-4
+E         ?                       ^
+
+tests/audio/test_res01_named_openvoice_output_authority.py:53: AssertionError
+____________________ test_named_output_unchanged_control[0] ____________________
+
+local_voice = (<carr_library.audio.kx47_named_voice.NamedOpenVoiceEngine object at 0x7f5a28084f90>, [PosixPath('/tmp/carr-ci-825bspz8/pytest/test_named_output_unchanged_co2/.kx47-voice-x31qv4tc/voice.wav')])
+tmp_path = PosixPath('/tmp/carr-ci-825bspz8/pytest/test_named_output_unchanged_co2')
+volume = 0
+
+    @pytest.mark.parametrize('volume', [1, .5, 0])
+    def test_named_output_unchanged_control(local_voice, tmp_path, volume):
+        engine, stages = local_voice
+        target = tmp_path / 'take.wav'
+        assert engine.synthesize('Тест', target, voice=engine.voice_id, language='uk', volume=volume) == target
+        assert named._wave_info(target)['frames'] == 2400
+        assert not stages[0].parent.exists()
+>       assert engine.cache_identity(engine.voice_id)['adapter'] == 'kx47-registered-voice-5'
+E       AssertionError: assert 'kx47-registered-voice-4' == 'kx47-registered-voice-5'
+E         
+E         - kx47-registered-voice-5
+E         ?                       ^
+E         + kx47-registered-voice-4
+E         ?                       ^
+
+tests/audio/test_res01_named_openvoice_output_authority.py:53: AssertionError
+________________ test_named_rejects_late_stage_substitution[1] _________________
+
+local_voice = (<carr_library.audio.kx47_named_voice.NamedOpenVoiceEngine object at 0x7f5a280b2950>, [PosixPath('/tmp/carr-ci-825bspz8/pytest/test_named_rejects_late_stage_0/.kx47-voice-xs9eojtp/voice.wav')])
+tmp_path = PosixPath('/tmp/carr-ci-825bspz8/pytest/test_named_rejects_late_stage_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f5a280b0790>
+volume = 1
+
+    @pytest.mark.parametrize('volume', [1, .5])
+    def test_named_rejects_late_stage_substitution(local_voice, tmp_path, monkeypatch, volume):
+        engine, stages = local_voice
+        original = jobs.publish_noreplace
+    
+        def replace_before_publication(source, destination, **kwargs):
+            replacement = Path(source).with_name('substitute.wav')
+            write_pcm(replacement, sample=b'\x21\x22')
+            replacement.replace(source)
+            return original(source, destination, **kwargs)
+    
+        # The previous adapter delegated to jobs via engines._publish, while the
+        # corrected adapter calls the same publisher through its direct import.
+        monkeypatch.setattr(jobs, 'publish_noreplace', replace_before_publication)
+        monkeypatch.setattr(named, 'publish_noreplace', replace_before_publication)
+        target = tmp_path / 'take.wav'
+>       with pytest.raises(ValueError, match='Publication stage changed'):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/audio/test_res01_named_openvoice_output_authority.py:72: Failed
+_______________ test_named_rejects_late_stage_substitution[0.5] ________________
+
+local_voice = (<carr_library.audio.kx47_named_voice.NamedOpenVoiceEngine object at 0x7f5a27f99150>, [PosixPath('/tmp/carr-ci-825bspz8/pytest/test_named_rejects_late_stage_1/.kx47-voice-f9f76mfy/voice.wav')])
+tmp_path = PosixPath('/tmp/carr-ci-825bspz8/pytest/test_named_rejects_late_stage_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f5a27f9bed0>
+volume = 0.5
+
+    @pytest.mark.parametrize('volume', [1, .5])
+    def test_named_rejects_late_stage_substitution(local_voice, tmp_path, monkeypatch, volume):
+        engine, stages = local_voice
+        original = jobs.publish_noreplace
+    
+        def replace_before_publication(source, destination, **kwargs):
+            replacement = Path(source).with_name('substitute.wav')
+            write_pcm(replacement, sample=b'\x21\x22')
+            replacement.replace(source)
+            return original(source, destination, **kwargs)
+    
+        # The previous adapter delegated to jobs via engines._publish, while the
+        # corrected adapter calls the same publisher through its direct import.
+        monkeypatch.setattr(jobs, 'publish_noreplace', replace_before_publication)
+        monkeypatch.setattr(named, 'publish_noreplace', replace_before_publication)
+        target = tmp_path / 'take.wav'
+>       with pytest.raises(ValueError, match='Publication stage changed'):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/audio/test_res01_named_openvoice_output_authority.py:72: Failed
+___________ test_named_rejects_stage_mutation_during_final_review[1] ___________
+
+local_voice = (<carr_library.audio.kx47_named_voice.NamedOpenVoiceEngine object at 0x7f5a27f9b750>, [PosixPath('/tmp/carr-ci-825bspz8/pytest/test_named_rejects_stage_mutat0/.kx47-voice-j16dlitb/voice.wav')])
+tmp_path = PosixPath('/tmp/carr-ci-825bspz8/pytest/test_named_rejects_stage_mutat0')
+volume = 1
+
+    @pytest.mark.parametrize('volume', [1, .5])
+    def test_named_rejects_stage_mutation_during_final_review(local_voice, tmp_path, volume):
+        engine, stages = local_voice
+        selected = engine._selected
+        calls = []
+    
+        def changed(voice, cancelled):
+            calls.append(voice)
+            if len(calls) == 2:
+                ready = stages[0] if volume == 1 else stages[0].with_name('gain.wav')
+                # Windows may refuse the write due to the reader fence; on POSIX
+                # the fence detects the changed identity when the context exits.
+                write_pcm(ready, sample=b'\x21\x22')
+            return selected(voice, cancelled)
+    
+        engine._selected = changed
+        target = tmp_path / 'take.wav'
+>       with pytest.raises((OSError, RuntimeError, ValueError)):
+E       Failed: DID NOT RAISE any of (<class 'OSError'>, <class 'RuntimeError'>, <class 'ValueError'>)
+
+tests/audio/test_res01_named_openvoice_output_authority.py:95: Failed
+__________ test_named_rejects_stage_mutation_during_final_review[0.5] __________
+
+local_voice = (<carr_library.audio.kx47_named_voice.NamedOpenVoiceEngine object at 0x7f5a27fd0ad0>, [PosixPath('/tmp/carr-ci-825bspz8/pytest/test_named_rejects_stage_mutat1/.kx47-voice-jo29wwfe/voice.wav')])
+tmp_path = PosixPath('/tmp/carr-ci-825bspz8/pytest/test_named_rejects_stage_mutat1')
+volume = 0.5
+
+    @pytest.mark.parametrize('volume', [1, .5])
+    def test_named_rejects_stage_mutation_during_final_review(local_voice, tmp_path, volume):
+        engine, stages = local_voice
+        selected = engine._selected
+        calls = []
+    
+        def changed(voice, cancelled):
+            calls.append(voice)
+            if len(calls) == 2:
+                ready = stages[0] if volume == 1 else stages[0].with_name('gain.wav')
+                # Windows may refuse the write due to the reader fence; on POSIX
+                # the fence detects the changed identity when the context exits.
+                write_pcm(ready, sample=b'\x21\x22')
+            return selected(voice, cancelled)
+    
+        engine._selected = changed
+        target = tmp_path / 'take.wav'
+>       with pytest.raises((OSError, RuntimeError, ValueError)):
+E       Failed: DID NOT RAISE any of (<class 'OSError'>, <class 'RuntimeError'>, <class 'ValueError'>)
+
+tests/audio/test_res01_named_openvoice_output_authority.py:95: Failed
+________________ test_named_gain_must_preserve_geometry[2399-1] ________________
+
+local_voice = (<carr_library.audio.kx47_named_voice.NamedOpenVoiceEngine object at 0x7f5a27fa0990>, [PosixPath('/tmp/carr-ci-825bspz8/pytest/test_named_gain_must_preserve_0/.kx47-voice-1vb_8za4/voice.wav')])
+tmp_path = PosixPath('/tmp/carr-ci-825bspz8/pytest/test_named_gain_must_preserve_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f5a27fa30d0>
+frames = 2399, channels = 1
+
+    @pytest.mark.parametrize('frames,channels', [(2399, 1), (2401, 1), (2400, 2)])
+    def test_named_gain_must_preserve_geometry(local_voice, tmp_path, monkeypatch, frames, channels):
+        engine, stages = local_voice
+        monkeypatch.setattr(named, '_apply_pcm16_gain',
+                            lambda source, target, volume, cancelled: write_pcm(target, frames=frames, channels=channels))
+        target = tmp_path / 'take.wav'
+>       with pytest.raises(ValueError, match='gain changed output geometry'):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/audio/test_res01_named_openvoice_output_authority.py:107: Failed
+________________ test_named_gain_must_preserve_geometry[2401-1] ________________
+
+local_voice = (<carr_library.audio.kx47_named_voice.NamedOpenVoiceEngine object at 0x7f5a2814a590>, [PosixPath('/tmp/carr-ci-825bspz8/pytest/test_named_gain_must_preserve_1/.kx47-voice-qo1ug8dx/voice.wav')])
+tmp_path = PosixPath('/tmp/carr-ci-825bspz8/pytest/test_named_gain_must_preserve_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f5a2814a150>
+frames = 2401, channels = 1
+
+    @pytest.mark.parametrize('frames,channels', [(2399, 1), (2401, 1), (2400, 2)])
+    def test_named_gain_must_preserve_geometry(local_voice, tmp_path, monkeypatch, frames, channels):
+        engine, stages = local_voice
+        monkeypatch.setattr(named, '_apply_pcm16_gain',
+                            lambda source, target, volume, cancelled: write_pcm(target, frames=frames, channels=channels))
+        target = tmp_path / 'take.wav'
+>       with pytest.raises(ValueError, match='gain changed output geometry'):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/audio/test_res01_named_openvoice_output_authority.py:107: Failed
+________________ test_named_gain_must_preserve_geometry[2400-2] ________________
+
+local_voice = (<carr_library.audio.kx47_named_voice.NamedOpenVoiceEngine object at 0x7f5a27f9abd0>, [PosixPath('/tmp/carr-ci-825bspz8/pytest/test_named_gain_must_preserve_2/.kx47-voice-i3q43_lb/voice.wav')])
+tmp_path = PosixPath('/tmp/carr-ci-825bspz8/pytest/test_named_gain_must_preserve_2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f5a27f99f10>
+frames = 2400, channels = 2
+
+    @pytest.mark.parametrize('frames,channels', [(2399, 1), (2401, 1), (2400, 2)])
+    def test_named_gain_must_preserve_geometry(local_voice, tmp_path, monkeypatch, frames, channels):
+        engine, stages = local_voice
+        monkeypatch.setattr(named, '_apply_pcm16_gain',
+                            lambda source, target, volume, cancelled: write_pcm(target, frames=frames, channels=channels))
+        target = tmp_path / 'take.wav'
+>       with pytest.raises(ValueError, match='gain changed output geometry'):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/audio/test_res01_named_openvoice_output_authority.py:107: Failed
+______________________ test_named_refuses_stereo_transfer ______________________
+
+local_voice = (<carr_library.audio.kx47_named_voice.NamedOpenVoiceEngine object at 0x7f5a27fd3650>, [PosixPath('/tmp/carr-ci-825bspz8/pytest/test_named_refuses_stereo_tran0/.kx47-voice-k038aj9x/voice.wav')])
+tmp_path = PosixPath('/tmp/carr-ci-825bspz8/pytest/test_named_refuses_stereo_tran0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f5a27fd0750>
+
+    def test_named_refuses_stereo_transfer(local_voice, tmp_path, monkeypatch):
+        engine, stages = local_voice
+    
+        def stereo(toolkit, recording, embedding, output, **kwargs):
+            write_pcm(output, channels=2)
+            stages.append(output)
+    
+        monkeypatch.setattr(named, 'transfer_voice_profile', stereo)
+        target = tmp_path / 'take.wav'
+>       with pytest.raises(ValueError, match='Unexpected OpenVoice output geometry'):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/audio/test_res01_named_openvoice_output_authority.py:122: Failed
+------------- generated xml file: /tmp/carr-ci-825bspz8/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/audio/test_res01_named_openvoice_output_authority.py::test_named_output_unchanged_control[1]
+0.00s call     tests/audio/test_res01_named_openvoice_output_authority.py::test_named_output_unchanged_control[0.5]
+0.00s call     tests/audio/test_res01_named_openvoice_output_authority.py::test_named_gain_must_preserve_geometry[2400-2]
+0.00s call     tests/audio/test_res01_named_openvoice_output_authority.py::test_named_output_unchanged_control[0]
+0.00s call     tests/audio/test_res01_named_openvoice_output_authority.py::test_named_gain_must_preserve_geometry[2401-1]
+=========================== short test summary info ============================
+FAILED tests/audio/test_res01_named_openvoice_output_authority.py::test_named_output_unchanged_control[1] - AssertionError: assert 'kx47-registered-voice-4' == 'kx47-registered-voice-5'
+  
+  - kx47-registered-voice-5
+  ?                       ^
+  + kx47-registered-voice-4
+  ?                       ^
+FAILED tests/audio/test_res01_named_openvoice_output_authority.py::test_named_output_unchanged_control[0.5] - AssertionError: assert 'kx47-registered-voice-4' == 'kx47-registered-voice-5'
+  
+  - kx47-registered-voice-5
+  ?                       ^
+  + kx47-registered-voice-4
+  ?                       ^
+FAILED tests/audio/test_res01_named_openvoice_output_authority.py::test_named_output_unchanged_control[0] - AssertionError: assert 'kx47-registered-voice-4' == 'kx47-registered-voice-5'
+  
+  - kx47-registered-voice-5
+  ?                       ^
+  + kx47-registered-voice-4
+  ?                       ^
+FAILED tests/audio/test_res01_named_openvoice_output_authority.py::test_named_rejects_late_stage_substitution[1] - Failed: DID NOT RAISE <class 'ValueError'>
+FAILED tests/audio/test_res01_named_openvoice_output_authority.py::test_named_rejects_late_stage_substitution[0.5] - Failed: DID NOT RAISE <class 'ValueError'>
+FAILED tests/audio/test_res01_named_openvoice_output_authority.py::test_named_rejects_stage_mutation_during_final_review[1] - Failed: DID NOT RAISE any of (<class 'OSError'>, <class 'RuntimeError'>, <class 'ValueError'>)
+FAILED tests/audio/test_res01_named_openvoice_output_authority.py::test_named_rejects_stage_mutation_during_final_review[0.5] - Failed: DID NOT RAISE any of (<class 'OSError'>, <class 'RuntimeError'>, <class 'ValueError'>)
+FAILED tests/audio/test_res01_named_openvoice_output_authority.py::test_named_gain_must_preserve_geometry[2399-1] - Failed: DID NOT RAISE <class 'ValueError'>
+FAILED tests/audio/test_res01_named_openvoice_output_authority.py::test_named_gain_must_preserve_geometry[2401-1] - Failed: DID NOT RAISE <class 'ValueError'>
+FAILED tests/audio/test_res01_named_openvoice_output_authority.py::test_named_gain_must_preserve_geometry[2400-2] - Failed: DID NOT RAISE <class 'ValueError'>
+FAILED tests/audio/test_res01_named_openvoice_output_authority.py::test_named_refuses_stereo_transfer - Failed: DID NOT RAISE <class 'ValueError'>
+============================== 11 failed in 0.18s ==============================
+FAIL: tests/audio/test_res01_named_openvoice_output_authority.py: junit_passed=0, failed=11, skipped=0, pytest_exit=1, elapsed_seconds=0.42
+Required suites complete: 1; passed=0; failed=1

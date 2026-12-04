@@ -1,0 +1,374 @@
+{
+  "schema": "canonical-book-capture-source-acceptance/1",
+  "status": "PASS_CANONICAL_SOURCE_SCOPE",
+  "observed_utc": "2026-12-04T21:57:45.006674+00:00",
+  "source": {
+    "schema": "canonical-book-capture-port/1",
+    "base": {
+      "repository": "Oleksii-debug/AudioTacticalFPS",
+      "commit": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+      "tree": "95f9d2495bf7be839a805df9704dc2be660519aa",
+      "leaves": 4578
+    },
+    "donor": {
+      "pr": 2144,
+      "head": "3949b91d08015090ae03fc2a27a05267c62adf15",
+      "merge": "6d1c7db0b5a6e22eaec89899c130a6e947f26552",
+      "branch": "resonance/cloud-handoff",
+      "qualification": "d5515f6f7b09765beeb39bee43635de299faf505",
+      "independent_review": "51cc9767787d95dba3807c2194babb8158963119"
+    },
+    "source_overlay": {
+      "tree": "45d655f9906abcbff77b0351730f7d7d48db2c83",
+      "leaves": 4580,
+      "entries": [
+        {
+          "path": "carr-library/src/carr_library/citations/text_attestation.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "4fa99c4dd6864af70c0631408639877a9473f1a4"
+        },
+        {
+          "path": "carr-library/src/carr_library/reader/_capture_original.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "478121d8bc318cabcb4d581e060d615ddba6c6d6"
+        },
+        {
+          "path": "carr-library/src/carr_library/reader/book_source.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "063a6d7b1cc785515fb527244270204494856017"
+        },
+        {
+          "path": "carr-library/src/carr_library/reader/reading_desk.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "446d27c52deccc72700cba1d836ec9ac5c9f69ff"
+        },
+        {
+          "path": "carr-library/tests/reader/test_res02_capture_original.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "79cea2be0678ff01fa951cc02f5098c821596a07"
+        }
+      ],
+      "preimages": [
+        {
+          "path": "carr-library/src/carr_library/citations/text_attestation.py",
+          "sha": "f6455f37946c692a410740c0107f6a39cdb5ef69"
+        },
+        {
+          "path": "carr-library/src/carr_library/reader/_capture_original.py",
+          "sha": null
+        },
+        {
+          "path": "carr-library/src/carr_library/reader/book_source.py",
+          "sha": "4c26927434a2ec2eea6c63cba80461c6de203f73"
+        },
+        {
+          "path": "carr-library/src/carr_library/reader/reading_desk.py",
+          "sha": "e888079dc1147a05352a5b60a34281f1d6940856"
+        },
+        {
+          "path": "carr-library/tests/reader/test_res02_capture_original.py",
+          "sha": null
+        }
+      ],
+      "unchanged_base_paths": 4575
+    },
+    "scope": "Four exact donor runtime files plus one new 27-case regression module over exact canonical D. No source/workflow/ref/commit activation.",
+    "qualifications_pending": [
+      "Final composed source and isolated installed/native qualification",
+      "Full composed 475-Python installed-bulk count and dependent workflow/helper pins"
+    ],
+    "private_pin_impact": {
+      "scope": "Prior R3/D 39-path inventory is unchanged by these five source entries alone; final composition may change other pins.",
+      "matching_changed_paths": []
+    }
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/citations/text_attestation.py",
+      "before": {
+        "bytes": 2745,
+        "sha256": "554a567d495d25125e4fa5f0b9a9ecd2ca4700d977bf75a9dd95cd75241af3a2",
+        "git_blob": "f6455f37946c692a410740c0107f6a39cdb5ef69"
+      },
+      "after": {
+        "bytes": 3125,
+        "sha256": "875c9adba171156ebd8c6c8ef6a06425c3f75febac420c3ae51998d9aa1d2192",
+        "git_blob": "4fa99c4dd6864af70c0631408639877a9473f1a4"
+      },
+      "exact_donor_bytes": true
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/_capture_original.py",
+      "before": null,
+      "after": {
+        "bytes": 7612,
+        "sha256": "28ed744d71ff8fe4eaa9a2e12a6056ceda16364c78603c5ff232244192dc1d19",
+        "git_blob": "478121d8bc318cabcb4d581e060d615ddba6c6d6"
+      },
+      "exact_donor_bytes": true
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/book_source.py",
+      "before": {
+        "bytes": 18150,
+        "sha256": "bd2ca28f294f88ec5b66cd1d7fef88d0d4e19667da80124f63005e872b52487e",
+        "git_blob": "4c26927434a2ec2eea6c63cba80461c6de203f73"
+      },
+      "after": {
+        "bytes": 19087,
+        "sha256": "6002b7dd6bd188ca0e858e7f6e08ccad74c4bf0f9860ae0f80ebe654435c7c1b",
+        "git_blob": "063a6d7b1cc785515fb527244270204494856017"
+      },
+      "exact_donor_bytes": true
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/reading_desk.py",
+      "before": {
+        "bytes": 12721,
+        "sha256": "c4c0a848218fa635ad3960e8f6b3f83384e8164bf72323977c4e3f70f0d65f8f",
+        "git_blob": "e888079dc1147a05352a5b60a34281f1d6940856"
+      },
+      "after": {
+        "bytes": 13369,
+        "sha256": "43f96cce389a371cb2d7af694ad4c46525e2847335e0a79208391bb7e85ae15b",
+        "git_blob": "446d27c52deccc72700cba1d836ec9ac5c9f69ff"
+      },
+      "exact_donor_bytes": true
+    },
+    {
+      "path": "carr-library/tests/reader/test_res02_capture_original.py",
+      "before": null,
+      "after": {
+        "bytes": 14899,
+        "sha256": "f0a5b22ec39c5059587744c74f80aaa1d0c661b9ca8928935c8a9be20967437c",
+        "git_blob": "79cea2be0678ff01fa951cc02f5098c821596a07"
+      },
+      "exact_donor_bytes": true
+    }
+  ],
+  "patch": {
+    "bytes": 31563,
+    "sha256": "18c991578de39933b05632d9360755e5d1feeb7a6114da159cea94533623cd23",
+    "git_blob": "b9714d73078f1eef2fce635a6cff4af1934baa29"
+  },
+  "validation": {
+    "forward_patch": "PASS",
+    "reverse_patch": "PASS",
+    "all_other_existing_src_bootstrap_bytes_exact_D": true,
+    "baseline": [
+      {
+        "phase": "runtime",
+        "python": "3.11.18",
+        "platform": "Linux",
+        "sqlite": "3.53.1",
+        "source_head": "01691ea24ea919b76aff8083a7fa489ac06ec506"
+      },
+      {
+        "phase": "imported",
+        "pages": 330,
+        "input_bytes": 1983519,
+        "selected_characters": 1983848
+      },
+      {
+        "phase": "capture",
+        "pages": 330,
+        "input_bytes": 1983519,
+        "repeated_full_hashes": 1122,
+        "total_hashed_bytes": 2225508318,
+        "elapsed_seconds": 60.09055722100038,
+        "state": "failed",
+        "error_type": "TimeoutError",
+        "error": "The selected reading sources exceeded their shared deadline."
+      }
+    ],
+    "candidate": [
+      {
+        "phase": "runtime",
+        "python": "3.11.18",
+        "platform": "Linux",
+        "sqlite": "3.53.1",
+        "source_head": "01691ea24ea919b76aff8083a7fa489ac06ec506"
+      },
+      {
+        "phase": "imported",
+        "pages": 330,
+        "input_bytes": 1983519,
+        "selected_characters": 1983848
+      },
+      {
+        "phase": "capture",
+        "pages": 330,
+        "input_bytes": 1983519,
+        "repeated_full_hashes": 2,
+        "total_hashed_bytes": 3967038,
+        "elapsed_seconds": 3.8207941099999516,
+        "state": "complete",
+        "text_characters": 1983848
+      },
+      {
+        "phase": "validate",
+        "pages": 330,
+        "state": "complete",
+        "repeated_full_hashes": 1,
+        "total_hashed_bytes": 1983519,
+        "elapsed_seconds": 2.048955825000121
+      }
+    ],
+    "strict": {
+      "modules": 6,
+      "passed": 140,
+      "failed": 0,
+      "skipped": 0,
+      "suites": [
+        {
+          "path": "tests/citations/test_text_attestation.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.32
+        },
+        {
+          "path": "tests/reader/test_book_source.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.85
+        },
+        {
+          "path": "tests/reader/test_reading_desk.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.52
+        },
+        {
+          "path": "tests/reader/test_res02_desk_admission.py",
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.36
+        },
+        {
+          "path": "tests/reader/test_res02_ordered_selection_snapshot.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.22
+        },
+        {
+          "path": "tests/reader/test_res02_capture_original.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 32.02
+        }
+      ],
+      "command": [
+        "/workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python",
+        "-B",
+        "scripts/ci_check.py",
+        "--jobs",
+        "2",
+        "tests/reader/test_res02_capture_original.py",
+        "tests/citations/test_text_attestation.py",
+        "tests/reader/test_book_source.py",
+        "tests/reader/test_reading_desk.py",
+        "tests/reader/test_res02_desk_admission.py",
+        "tests/reader/test_res02_ordered_selection_snapshot.py"
+      ],
+      "controller_blob": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5",
+      "junit": "Existing strict controller admitted its actual per-case JUnit. Temporary original XMLs were not separately retained; complete original console is retained losslessly."
+    },
+    "prior_donor_1543": "Not rerun; exact donor source hashes and original retained evidence read independently.",
+    "limits": {
+      "capture_seconds": 60,
+      "source_bytes": 67108864,
+      "segments": 1000,
+      "unchanged": true
+    },
+    "installed_or_native_execution": "NOT_RUN for this canonical source port",
+    "models": "NOT_RUN"
+  },
+  "environment_failure": {
+    "result": "NOT_ACCEPTED",
+    "exit": 120,
+    "cause": "Workspace ENOSPC before candidate capture began; original runtime-only log retained.",
+    "repair": "Only this agent-owned reproducible completed legacy PCM fixture copies were removed; their hashes and cleanup record remain local. No source/runtime/resource guard changed."
+  },
+  "originals": {
+    "baseline-330.log": {
+      "bytes": 517,
+      "sha256": "b5fd1d56024b70bbadecac801a310eced3e5b9505d8c1e769a9c339d34ecbe7e",
+      "git_blob": "6b72197cc8f8a1836876e9982e775f39c7d62c10"
+    },
+    "baseline-330.exit": {
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "git_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d"
+    },
+    "candidate-330.log": {
+      "bytes": 592,
+      "sha256": "fb7c4b08bf1da2a65930bd3175af12e946f83764444208fd824dcfad32ee60b6",
+      "git_blob": "35f069a2979d39ffff9d8cfeac5836ad92197757"
+    },
+    "candidate-330.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "git_blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56"
+    },
+    "candidate-330-environment-failure.log": {
+      "bytes": 337,
+      "sha256": "a6d814c3c948161c63371ea35528274bc4fa8a6409fb454910dd8a0e6dee6636",
+      "git_blob": "9e0cd18abc12c68f0775e2439e45dcc24fdb12b6"
+    },
+    "candidate-330-environment-failure.exit": {
+      "bytes": 4,
+      "sha256": "97b912eb4a61df5f806ca6239dde3e1a4f51ad20aced1642cbb83dc510a5fa6b",
+      "git_blob": "52bd8e43afb01d0c9747f1fedf2fc94684ee4cc4"
+    },
+    "strict-six-modules.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "git_blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56"
+    },
+    "strict-six-modules.log": {
+      "bytes": 4033762,
+      "sha256": "c3562928bd1c66bd168288ee6912143f9aa28e9641f3ce62e883c382c2433028",
+      "git_blob": "e167ad8804b700bdd1331c8565fe6fbb2dcc4b13"
+    }
+  },
+  "packaging_projection": {
+    "before": {
+      "admitted": 545,
+      "required": 474,
+      "python": 474
+    },
+    "after": {
+      "admitted": 546,
+      "required": 475,
+      "python": 475
+    },
+    "only_added_destinations": [
+      "carr_library/reader/_capture_original.py"
+    ],
+    "all_old_destinations_exact": true,
+    "recipe_change": false,
+    "binary_wheel_execution": "NOT_RUN"
+  },
+  "publication": {
+    "commit": null,
+    "ref_mutation": false,
+    "workflow_activation": false
+  }
+}

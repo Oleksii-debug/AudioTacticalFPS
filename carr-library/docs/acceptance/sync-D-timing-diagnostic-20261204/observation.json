@@ -1,0 +1,488 @@
+{
+  "schema": "resonance.sync-diagnostic-terminal-observation/1",
+  "status": "SUCCESS",
+  "control": {
+    "commit": "e1c9f5c940f0b60929777d54ce866689354db38a",
+    "tree": "efbf15a3a45c6f55fca9fd4da221bc65284509c4",
+    "branch": "resonance/sync-source-diagnostic-20261204",
+    "workflow": ".github/workflows/resonance-sync-source-diagnostic.yml",
+    "workflow_blob": "ef98d416de9102c7fa92945599b68b75db75a0df",
+    "observer_blob": "dd2430dba7c22c9eb300fa0163b352f98bfa0027"
+  },
+  "application": {
+    "commit": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+    "tree": "95f9d2495bf7be839a805df9704dc2be660519aa",
+    "checked_paths": 2477,
+    "product_files": 684,
+    "all_checked_paths_exact_D_before_and_after": true
+  },
+  "run": 47427112204,
+  "job": 145370408480,
+  "attempt": 1,
+  "event": "push",
+  "actual_steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1,
+      "started_at": "2026-12-04T21:21:04Z",
+      "completed_at": "2026-12-04T21:21:05Z"
+    },
+    {
+      "name": "Preserve exact source bytes",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2,
+      "started_at": "2026-12-04T21:21:05Z",
+      "completed_at": "2026-12-04T21:21:07Z"
+    },
+    {
+      "name": "Check out this diagnostic control only",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3,
+      "started_at": "2026-12-04T21:21:07Z",
+      "completed_at": "2026-12-04T21:21:25Z"
+    },
+    {
+      "name": "Check out exact unchanged canonical D inputs",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4,
+      "started_at": "2026-12-04T21:21:25Z",
+      "completed_at": "2026-12-04T21:21:39Z"
+    },
+    {
+      "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5,
+      "started_at": "2026-12-04T21:21:39Z",
+      "completed_at": "2026-12-04T21:21:39Z"
+    },
+    {
+      "name": "Admit source and the untracked log-only observer",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 6,
+      "started_at": "2026-12-04T21:21:39Z",
+      "completed_at": "2026-12-04T21:21:42Z"
+    },
+    {
+      "name": "Install the unchanged pinned desktop encryption and test dependencies",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 7,
+      "started_at": "2026-12-04T21:21:42Z",
+      "completed_at": "2026-12-04T21:22:16Z"
+    },
+    {
+      "name": "Observe the original source batch under its original 480 second owner",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 8,
+      "started_at": "2026-12-04T21:22:16Z",
+      "completed_at": "2026-12-04T21:28:45Z"
+    },
+    {
+      "name": "Recheck unchanged source and summarize observations without changing the test verdict",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9,
+      "started_at": "2026-12-04T21:28:45Z",
+      "completed_at": "2026-12-04T21:28:46Z"
+    },
+    {
+      "name": "Retain original diagnostic text only",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 10,
+      "started_at": "2026-12-04T21:28:46Z",
+      "completed_at": "2026-12-04T21:28:47Z"
+    },
+    {
+      "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 18,
+      "started_at": "2026-12-04T21:28:47Z",
+      "completed_at": "2026-12-04T21:28:47Z"
+    },
+    {
+      "name": "Post Check out exact unchanged canonical D inputs",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 19,
+      "started_at": "2026-12-04T21:28:47Z",
+      "completed_at": "2026-12-04T21:28:49Z"
+    },
+    {
+      "name": "Post Check out this diagnostic control only",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 20,
+      "started_at": "2026-12-04T21:28:49Z",
+      "completed_at": "2026-12-04T21:28:50Z"
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 21,
+      "started_at": "2026-12-04T21:28:50Z",
+      "completed_at": "2026-12-04T21:28:50Z"
+    }
+  ],
+  "selection": {
+    "collected": 629,
+    "selected": 614,
+    "policy_deselected": 15,
+    "parent_passed": 614,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected_skips": [],
+    "source_process_exit": 0,
+    "original_failed_run_partition_preserved": true
+  },
+  "times": {
+    "pytest_reported_seconds": 387.54,
+    "junit_suite_seconds": 387.45,
+    "observer_configured_to_sessionfinish_seconds": 387.498036,
+    "action_step_seconds": 389,
+    "standalone_total_subprocess_seconds": "NOT_SEPARATELY_INSTRUMENTED",
+    "setup_seconds": 103.55684569999997,
+    "call_seconds": 281.13941809999966,
+    "teardown_seconds": 0.16637360000004264
+  },
+  "events": {
+    "count": 3073,
+    "counts": {
+      "configured": 1,
+      "collection": 1,
+      "start": 614,
+      "report": 1842,
+      "finish": 614,
+      "sessionfinish": 1
+    },
+    "sequences_exact": true,
+    "parent_reports": 1842,
+    "outcomes": {
+      "passed": 1842
+    },
+    "unfinished_starts": [],
+    "malformed_or_partial_lines": []
+  },
+  "top_phases": {
+    "setup": {
+      "count": 614,
+      "sum_seconds": 103.55684569999997,
+      "top5": [
+        {
+          "event": "report",
+          "sequence": 2859,
+          "elapsed_seconds": 296.826654,
+          "nodeid": "tests/storage/test_incremental_backup.py::test_complete_materialization_is_independent_single_link_and_no_clobber",
+          "when": "setup",
+          "report_type": "TestReport",
+          "duration_seconds": 6.110601400000007,
+          "outcome": "passed",
+          "has_wasxfail": false
+        },
+        {
+          "event": "report",
+          "sequence": 2854,
+          "elapsed_seconds": 290.704655,
+          "nodeid": "tests/storage/test_incremental_backup.py::test_hostile_links_are_rejected_without_writing_destination[manifest_hardlink]",
+          "when": "setup",
+          "report_type": "TestReport",
+          "duration_seconds": 5.927608699999951,
+          "outcome": "passed",
+          "has_wasxfail": false
+        },
+        {
+          "event": "report",
+          "sequence": 2819,
+          "elapsed_seconds": 273.961395,
+          "nodeid": "tests/storage/test_incremental_backup.py::test_resealed_descriptor_cannot_introduce_hostile_paths[ancestor_file]",
+          "when": "setup",
+          "report_type": "TestReport",
+          "duration_seconds": 2.684778999999992,
+          "outcome": "passed",
+          "has_wasxfail": false
+        },
+        {
+          "event": "report",
+          "sequence": 2864,
+          "elapsed_seconds": 299.726572,
+          "nodeid": "tests/storage/test_incremental_backup.py::test_cancellation_before_commit_keeps_previous_snapshot_and_no_completed_successor",
+          "when": "setup",
+          "report_type": "TestReport",
+          "duration_seconds": 1.947260799999981,
+          "outcome": "passed",
+          "has_wasxfail": false
+        },
+        {
+          "event": "report",
+          "sequence": 2874,
+          "elapsed_seconds": 307.153025,
+          "nodeid": "tests/storage/test_incremental_backup.py::test_sync_failure_after_visible_commit_reports_published_with_unconfirmed_durability",
+          "when": "setup",
+          "report_type": "TestReport",
+          "duration_seconds": 1.7780225999999857,
+          "outcome": "passed",
+          "has_wasxfail": false
+        }
+      ]
+    },
+    "call": {
+      "count": 614,
+      "sum_seconds": 281.13941809999966,
+      "top5": [
+        {
+          "event": "report",
+          "sequence": 2955,
+          "elapsed_seconds": 368.135349,
+          "nodeid": "tests/storage/test_incremental_backup_cli.py::test_actual_cli_creates_lists_verifies_exports_and_restores_successive_revisions",
+          "when": "call",
+          "report_type": "TestReport",
+          "duration_seconds": 11.342109299999947,
+          "outcome": "passed",
+          "has_wasxfail": false
+        },
+        {
+          "event": "report",
+          "sequence": 2770,
+          "elapsed_seconds": 252.026231,
+          "nodeid": "tests/storage/test_incremental_backup.py::test_changed_and_deleted_sidecars_restore_three_independent_actual_revisions",
+          "when": "call",
+          "report_type": "TestReport",
+          "duration_seconds": 7.551125400000046,
+          "outcome": "passed",
+          "has_wasxfail": false
+        },
+        {
+          "event": "report",
+          "sequence": 135,
+          "elapsed_seconds": 14.39337,
+          "nodeid": "tests/sync/test_cli.py::test_cli_real_publish_inspect_restore_without_echoing_password[True]",
+          "when": "call",
+          "report_type": "TestReport",
+          "duration_seconds": 6.340223800000018,
+          "outcome": "passed",
+          "has_wasxfail": false
+        },
+        {
+          "event": "report",
+          "sequence": 860,
+          "elapsed_seconds": 114.84807,
+          "nodeid": "tests/sync/test_res12_portable_pending_binding.py::test_portable_pending_batch_rebinds_retained_original_to_final_root[CRLF-True]",
+          "when": "call",
+          "report_type": "TestReport",
+          "duration_seconds": 5.4740893999999685,
+          "outcome": "passed",
+          "has_wasxfail": false
+        },
+        {
+          "event": "report",
+          "sequence": 850,
+          "elapsed_seconds": 104.954345,
+          "nodeid": "tests/sync/test_res12_portable_pending_binding.py::test_portable_pending_batch_rebinds_retained_original_to_final_root[LF-True]",
+          "when": "call",
+          "report_type": "TestReport",
+          "duration_seconds": 5.44300949999996,
+          "outcome": "passed",
+          "has_wasxfail": false
+        }
+      ]
+    },
+    "teardown": {
+      "count": 614,
+      "sum_seconds": 0.16637360000004264,
+      "top5": [
+        {
+          "event": "report",
+          "sequence": 3071,
+          "elapsed_seconds": 387.48473,
+          "nodeid": "tests/ui/test_incremental_backup_dialog.py::test_unknown_durability_and_cleanup_outcomes_remain_truthful",
+          "when": "teardown",
+          "report_type": "TestReport",
+          "duration_seconds": 0.0035728000000290194,
+          "outcome": "passed",
+          "has_wasxfail": false
+        },
+        {
+          "event": "report",
+          "sequence": 1321,
+          "elapsed_seconds": 160.199662,
+          "nodeid": "tests/sync/test_res12_protected_archive.py::test_authentication_failure_never_publishes[append]",
+          "when": "teardown",
+          "report_type": "TestReport",
+          "duration_seconds": 0.0008486000000402782,
+          "outcome": "passed",
+          "has_wasxfail": false
+        },
+        {
+          "event": "report",
+          "sequence": 2271,
+          "elapsed_seconds": 234.036788,
+          "nodeid": "tests/ui/test_portable_sync.py::test_native_successor_password_requires_closed_confirmation_and_exact_owned_dialog[not-open]",
+          "when": "teardown",
+          "report_type": "TestReport",
+          "duration_seconds": 0.0005870000000527398,
+          "outcome": "passed",
+          "has_wasxfail": false
+        },
+        {
+          "event": "report",
+          "sequence": 441,
+          "elapsed_seconds": 38.153021,
+          "nodeid": "tests/sync/test_crypto.py::test_missing_optional_dependency_has_actionable_failure_without_plaintext",
+          "when": "teardown",
+          "report_type": "TestReport",
+          "duration_seconds": 0.00047710000001188746,
+          "outcome": "passed",
+          "has_wasxfail": false
+        },
+        {
+          "event": "report",
+          "sequence": 551,
+          "elapsed_seconds": 44.056811,
+          "nodeid": "tests/sync/test_res12_pending_transfer.py::test_disk_full_does_not_admit_unconfirmed_cache_and_retry_succeeds[payload-flush]",
+          "when": "teardown",
+          "report_type": "TestReport",
+          "duration_seconds": 0.0004724000000067008,
+          "outcome": "passed",
+          "has_wasxfail": false
+        }
+      ]
+    }
+  },
+  "module_top10": [
+    {
+      "module": "tests/storage/test_incremental_backup.py",
+      "call": 49.550746000000345,
+      "setup": 66.40217219999954,
+      "teardown": 0.010619499999734217,
+      "sum_seconds": 115.96353769999962
+    },
+    {
+      "module": "tests/sync/test_res12_portable_component_graph.py",
+      "call": 49.48707739999986,
+      "setup": 0.09790939999993498,
+      "teardown": 0.009988200000009329,
+      "sum_seconds": 49.594974999999806
+    },
+    {
+      "module": "tests/sync/test_res12_portable_pending_binding.py",
+      "call": 33.74741399999999,
+      "setup": 0.027322100000048977,
+      "teardown": 0.003168899999934638,
+      "sum_seconds": 33.777904999999976
+    },
+    {
+      "module": "tests/sync/test_service.py",
+      "call": 24.332771400000183,
+      "setup": 9.089924399999859,
+      "teardown": 0.005284399999879952,
+      "sum_seconds": 33.42798019999992
+    },
+    {
+      "module": "tests/sync/test_service_commit_boundaries.py",
+      "call": 17.831726600000138,
+      "setup": 5.314502400000038,
+      "teardown": 0.004098699999985911,
+      "sum_seconds": 23.15032770000016
+    },
+    {
+      "module": "tests/sync/test_res12_portable_restore_copy.py",
+      "call": 10.79501550000009,
+      "setup": 10.845662199999936,
+      "teardown": 0.0027111999999647196,
+      "sum_seconds": 21.64338889999999
+    },
+    {
+      "module": "tests/storage/test_incremental_backup_cli.py",
+      "call": 19.365943600000037,
+      "setup": 0.015927300000043942,
+      "teardown": 0.0016230999999606865,
+      "sum_seconds": 19.38349400000004
+    },
+    {
+      "module": "tests/sync/test_crypto.py",
+      "call": 13.329434700000036,
+      "setup": 0.612640799999923,
+      "teardown": 0.014503300000114905,
+      "sum_seconds": 13.956578800000074
+    },
+    {
+      "module": "tests/sync/test_cli.py",
+      "call": 12.639365500000025,
+      "setup": 0.01519440000001282,
+      "teardown": 0.002101099999975986,
+      "sum_seconds": 12.656661000000014
+    },
+    {
+      "module": "tests/ui/test_incremental_backup_dialog.py",
+      "call": 5.543596399999728,
+      "setup": 5.735710900000299,
+      "teardown": 0.008634999999912907,
+      "sum_seconds": 11.28794229999994
+    }
+  ],
+  "causal_scope": {
+    "original_failure_run": 47421489654,
+    "original_failure_manifest": "80a49f51aea1e2ff4362c5a7b412d90aeef20dbb",
+    "original_failure_status": "FAILURE_RETAINED",
+    "original_limit_seconds": 480,
+    "diagnostic_limit_seconds": 480,
+    "job_limit_minutes": 20,
+    "unique_original_timeout_cause": "NOT_ESTABLISHED",
+    "interpretation": "The unchanged complete source batch finished within its original limit in this diagnostic. This trace measures aggregate setup/call/teardown cost and identifies observed slow cases; it does not reveal the original failed run's missing per-node timings and does not establish that its cause was removed.",
+    "fix_claimed": false,
+    "cap_change": false,
+    "retry_requested": false,
+    "ordinary_D_sync_workflow_rerun": false,
+    "new_global_application_gate": false
+  },
+  "originals": {
+    "run": {
+      "blob": "d1154332c55dd46a640260a39d084489c501492e",
+      "bytes": 13901,
+      "sha256": "95961b0fdf86c3937358134fdd5081d8e603326f1286b39e48c42e82448b9287",
+      "remote_exact": true
+    },
+    "jobs": {
+      "blob": "5d43bfb50d180d401d1791051b134b5627c108c5",
+      "bytes": 3669,
+      "sha256": "b672b105afd6460fff4d871081b432291ae4a47fc9ee771a69c96a3622bc5a0a",
+      "remote_exact": true
+    },
+    "artifacts": {
+      "blob": "095185a8dff203b871ee8990b0ca0d885eb70a1c",
+      "bytes": 820,
+      "sha256": "837eeca69a2d660c972fa823de0b15afd59e67b348f2968a57c6db7a543198a4",
+      "remote_exact": true
+    },
+    "log": {
+      "blob": "a9f5d9f1b3335b71166469c89b945059d9844a3d",
+      "bytes": 283261,
+      "sha256": "0834d0de0905a4059a80ab3eb5d2b868afe7df6027200a4ea9a4d2b194a58cda",
+      "remote_exact": true
+    },
+    "zip_container": {
+      "blob": "f48c7bdc9a60c967141517a5973d5e12f218c389",
+      "bytes": 665485,
+      "sha256": "801058e00fd08c2a607bbd782cad7e30e9a3ec474bd5b34c1392badd0ec37846",
+      "remote_exact": true
+    },
+    "independent_readback": {
+      "blob": "fb34ce23579cb0ef6102c77b2cacd3f6f4ce1967",
+      "bytes": 29631,
+      "sha256": "1c69f2a277af7ea44750bed8a2e3ddca7325ae9240cd5454c8171e5338902ba0",
+      "remote_exact": true
+    }
+  },
+  "original_member_count": 7,
+  "original_member_bytes_preserved": true
+}

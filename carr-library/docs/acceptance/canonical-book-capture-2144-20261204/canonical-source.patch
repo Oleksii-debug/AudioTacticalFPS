@@ -1,0 +1,674 @@
+--- a/carr-library/src/carr_library/citations/text_attestation.py
++++ b/carr-library/src/carr_library/citations/text_attestation.py
+@@ -8,6 +8,26 @@
+ CONFIG = '{"adapter":"strict-utf8-v1","kind":"logical_segment"}'
+ MAX_BYTES = 64 * 1024 * 1024
+ MAX_SEGMENTS = 1000
++
++
++def _source_segments(data, asset_sha256):
++    """Pure original-byte validation shared by ordinary and bounded readers.
++
++    This does not grant source or quotation authority. Its caller still checks
++    the authorized sealed revision, exact configuration and segment count.
++    The returned text is transient; callers may retain only bounded digests.
++    """
++    if (type(data) is not bytes or not 0 < len(data) <= MAX_BYTES
++            or sha256(data).hexdigest() != asset_sha256):
++        return None
++    try:
++        text = data.decode('utf-8-sig', errors='strict')
++    except UnicodeError:
++        return None
++    # Match the existing intake/ingest contract, including CRLF and form feeds.
++    if re.search(r'[\x00-\x08\x0b\x0e-\x1f]', text) or not text.strip():
++        return None
++    return text.split('\f', MAX_SEGMENTS)
+ 
+ 
+ def strict_text_attestor(db, workspace, resolve_asset):
+@@ -40,18 +60,8 @@
+             raise
+         except (OSError, LookupError, ValueError):
+             return False
+-        if (type(data) is not bytes or not 0 < len(data) <= MAX_BYTES
+-                or sha256(data).hexdigest() != identity.asset_sha256):
+-            return False
+-        try:
+-            text = data.decode('utf-8-sig', errors='strict')
+-        except UnicodeError:
+-            return False
+-        # Match the existing intake/ingest contract, including exact CRLF and form feeds.
+-        if re.search(r'[\x00-\x08\x0b\x0e-\x1f]', text) or not text.strip():
+-            return False
+-        segments = text.split('\f', MAX_SEGMENTS)
+-        if len(segments) != row[1] or not 1 <= locator.index <= len(segments):
++        segments = _source_segments(data, identity.asset_sha256)
++        if segments is None or len(segments) != row[1] or not 1 <= locator.index <= len(segments):
+             return False
+         return digest(segments[locator.index - 1]) == raw_sha256
+ 
+--- /dev/null
++++ b/carr-library/src/carr_library/reader/_capture_original.py
+@@ -0,0 +1,154 @@
++"""One capture's held strict-TXT original and bounded segment-hash index.
++
++The owner never survives its context or replaces fresh page/catalog authority.
++Ordinary reading and other extraction adapters retain their existing path.
++"""
++from contextlib import ExitStack, contextmanager
++import os
++
++from ..audio.jobs import file_identity, regular_file, verified_reader
++from ..citations.anchors import Identity, Locator, digest
++from ..citations.text_attestation import CONFIG, MAX_BYTES, MAX_SEGMENTS, _source_segments
++from ..native_file_metadata import stream_change_time
++
++
++class _CaptureOriginal:
++    def __init__(self, library, workspace, cancelled, stack):
++        self.library, self.workspace = library, workspace
++        self.cancelled, self.stack = cancelled, stack
++        self.active = True
++        self.path = self.stream = self.identity = self.native = None
++        self.asset = self.mime = self.size = None
++        self.segments = None
++
++    def _unchanged(self):
++        if not self.active:
++            raise ValueError('The reading-source capture has ended.')
++        if self.stream is None:
++            return
++        # A cached catalog path alone cannot detect an alternate retained name,
++        # hard links, timestamp-restored writes, or replacement of its inode.
++        paths = [path for path in self.library.assets._paths(self.asset)
++                 if os.path.lexists(path)]
++        current = regular_file(self.path)
++        opened = os.fstat(self.stream.fileno())
++        if (paths != [self.path] or self.library.assets.root != self.path.parent
++                or current.st_nlink != 1 or opened.st_nlink != 1
++                or file_identity(current) != self.identity
++                or file_identity(opened) != self.identity
++                or stream_change_time(self.stream) != self.native):
++            raise ValueError('The retained reading original changed during capture.')
++
++    def check(self, cancelled=None):
++        # A callback may run user events and change a source. Verify after it,
++        # before consuming a cached result; a stopped callback starts no I/O.
++        callback = self.cancelled if cancelled is None else cancelled
++        if callback():
++            raise InterruptedError('Reading-source capture cancelled.')
++        self._unchanged()
++
++    def stopped(self):
++        self.check()
++        return False
++
++    def bind(self, library, workspace, cancelled):
++        if not self.active or library is not self.library or workspace != self.workspace:
++            raise ValueError('A capture owner belongs only to its selected library.')
++
++        def stopped():
++            self.check(cancelled)
++            return False
++
++        return stopped
++
++    def retained_source(self, db, identity, *, cancelled):
++        self.check(cancelled)
++        cache = (None if self.stream is None else
++                 {(self.asset, self.mime, self.size): self.path})
++        # This existing entry point still checks workspace, edition, catalog
++        # MIME/size and profile in this page's fresh authorized transaction.
++        path, mime, size = self.library._retained_source(
++            db, self.workspace, identity, checked_assets=cache, cancelled=cancelled)
++        self.check(cancelled)
++        if self.stream is not None:
++            if (identity.asset_sha256, path, mime, size) != (self.asset, self.path, self.mime, self.size):
++                raise ValueError('The retained reading original changed during capture.')
++            return path, mime, size
++        row = db.execute('SELECT r.config FROM revision r JOIN sealed s ON s.revision=r.id '
++            'WHERE r.workspace=? AND r.edition=? AND r.id=? AND r.asset=?',
++            (self.workspace, identity.edition_id, identity.revision, identity.asset_sha256)).fetchone()
++        self.check(cancelled)
++        if mime != 'text/plain' or row is None or row[0] != CONFIG:
++            return path, mime, size
++        if not 0 < size <= MAX_BYTES:
++            raise ValueError('The strict reading original exceeds its byte budget.')
++        before = regular_file(path)
++        if before.st_nlink != 1 or before.st_size != size:
++            raise ValueError('The retained reading original changed before capture.')
++        self.check(cancelled)
++        identity_before = file_identity(before)
++        stream = self.stack.enter_context(verified_reader(path, expected_identity=identity_before))
++        self.path, self.stream, self.identity = path, stream, identity_before
++        self.asset, self.mime, self.size = identity.asset_sha256, mime, size
++        self.native = stream_change_time(stream)
++        self.check(cancelled)
++        blocks, remaining = [], size
++        while remaining:
++            self.check(cancelled)
++            block = stream.read(min(1024 * 1024, remaining))
++            if not block:
++                raise ValueError('The retained reading original was truncated during capture.')
++            blocks.append(block)
++            remaining -= len(block)
++        self.check(cancelled)
++        if stream.read(1):
++            raise ValueError('The retained reading original grew during capture.')
++        segments = _source_segments(b''.join(blocks), self.asset)
++        self.check(cancelled)
++        if segments is None or not 1 <= len(segments) <= MAX_SEGMENTS:
++            raise ValueError('The retained strict-text original failed independent verification.')
++        hashes = []
++        for segment in segments:
++            self.check(cancelled)
++            hashes.append(digest(segment))
++        self.segments = tuple(hashes)
++        self.check(cancelled)
++        return path, mime, size
++
++    def attest(self, db, identity, locator, raw_sha256, *, cancelled):
++        """Reuse only original-derived hashes; recheck current DB authority."""
++        self.check(cancelled)
++        if self.stream is None:
++            return None
++        if (not db.in_transaction or db.execute('PRAGMA read_uncommitted').fetchone()[0]
++                or not isinstance(identity, Identity) or identity.workspace != self.workspace
++                or identity.asset_sha256 != self.asset or not isinstance(locator, Locator)
++                or locator.kind != 'logical_segment' or locator.verified
++                or locator.index > MAX_SEGMENTS):
++            return False
++        # As in the ordinary strict attestor, a count/config/identity mismatch
++        # cannot become verification. Printed labels keep the ordinary guard's
++        # no-approval behavior, even when the underlying TXT bytes are valid.
++        row = db.execute('SELECT r.config,(SELECT count(*) FROM page p WHERE p.revision=r.id) '
++            'FROM revision r JOIN sealed s ON s.revision=r.id '
++            'WHERE r.workspace=? AND r.edition=? AND r.asset=? AND r.id=?',
++            (self.workspace, identity.edition_id, self.asset, identity.revision)).fetchone()
++        self.check(cancelled)
++        return (row is not None and row[0] == CONFIG and row[1] == len(self.segments)
++                and 1 <= locator.index <= len(self.segments)
++                and self.segments[locator.index - 1] == raw_sha256)
++
++
++@contextmanager
++def capture_original(library, workspace, *, cancelled):
++    """Keep verification local to one capture or one final revalidation."""
++    with ExitStack() as stack:
++        owner = _CaptureOriginal(library, workspace, cancelled, stack)
++        try:
++            owner.check()
++            yield owner
++            owner.check()
++        finally:
++            owner.active = False
++            # The stack owns the stream through its normal freshness check and
++            # cleanup, including cancellation or any failed page/attestation.
+--- a/carr-library/src/carr_library/reader/book_source.py
++++ b/carr-library/src/carr_library/reader/book_source.py
+@@ -13,6 +13,7 @@
+ from .reading_desk import ReadingDesk
+ from .reading_state import ReadingLocation
+ from .legacy_reading import validate_anchor
++from ._capture_original import capture_original
+ 
+ MAX_DOCUMENTS = 32
+ MAX_CHARACTERS = 2_000_000
+@@ -109,8 +110,16 @@
+ def _capture(library, workspace, edition, *, topic, first, last, chapter, revision,
+              max_characters, budget):
+     budget.check()
++    with capture_original(library, workspace, cancelled=budget.stopped) as owner:
++        return _capture_owned(library, workspace, edition, topic=topic, first=first,
++            last=last, chapter=chapter, revision=revision, max_characters=max_characters,
++            budget=budget, owner=owner)
++
++
++def _capture_owned(library, workspace, edition, *, topic, first, last, chapter,
++                   revision, max_characters, budget, owner):
+     desk = ReadingDesk(library, workspace, edition, topic=topic, revision=revision,
+-                       cancelled=budget.stopped, timeout=budget.remaining())
++                       cancelled=budget.stopped, timeout=budget.remaining(), _capture_owner=owner)
+     if chapter is not None:
+         if first is not None or last is not None or type(chapter) is not int:
+             raise ValueError('Choose an EPUB chapter or a source-position range, not both.')
+@@ -155,9 +164,17 @@
+     source = validate_capture(source)
+     anchor = source['source_anchor']
+     budget.check()
++    # A new owner authenticates the original again after later captures. Never
++    # carry the first pass's retained handle or segment index into this phase.
++    with capture_original(library, anchor['workspace'], cancelled=budget.stopped) as owner:
++        return _validate_owned(library, source, budget, owner)
++
++
++def _validate_owned(library, source, budget, owner):
++    anchor = source['source_anchor']
+     desk = ReadingDesk(library, anchor['workspace'], anchor['edition'],
+         topic=source['source_topic'], revision=anchor['revision'],
+-        cancelled=budget.stopped, timeout=budget.remaining())
++        cancelled=budget.stopped, timeout=budget.remaining(), _capture_owner=owner)
+     if asdict(desk.metadata) != source['source_metadata'] or desk.title != source['title']:
+         raise ValueError('The selected source metadata changed.')
+     for row in anchor['positions']:
+--- a/carr-library/src/carr_library/reader/reading_desk.py
++++ b/carr-library/src/carr_library/reader/reading_desk.py
+@@ -112,7 +112,7 @@
+     """
+ 
+     def __init__(self, library, workspace, edition, topic=None, revision=None, *,
+-                 cancelled=lambda: False, timeout=60.0):
++                 cancelled=lambda: False, timeout=60.0, _capture_owner=None):
+         self.library = library
+         self.workspace = _id(workspace, 'library identity')
+         self.edition = _id(edition, 'edition identity')
+@@ -121,9 +121,11 @@
+             _id(revision, 'revision identity')
+         if not callable(cancelled):
+             raise ValueError('A cancellation callback is required.')
+-        self.cancelled = cancelled
++        self._capture_owner = _capture_owner
++        self.cancelled = (cancelled if _capture_owner is None else
++                          _capture_owner.bind(library, self.workspace, cancelled))
+         self.timeout = timeout
+-        with library._search_read(workspace, timeout, cancelled) as (db, budget):
++        with library._search_read(workspace, timeout, self.cancelled) as (db, budget):
+             identity, metadata = self._header(db)
+             if revision is not None and identity.revision != revision:
+                 raise ValueError('The saved reading revision is no longer active. Open the book again.')
+@@ -161,7 +163,7 @@
+             if not descriptors:
+                 raise ValueError('The source has no readable pages or exceeds the reader page limit.')
+             budget.check()
+-            library._retained_source(db, workspace, identity, cancelled=budget.stopped)
++            self._retained_source(db, identity, cancelled=budget.stopped)
+             budget.check()
+         self.identity = identity
+         self.metadata = metadata
+@@ -201,6 +203,11 @@
+             raise ValueError('The source metadata is unavailable.')
+         return identity, Metadata(*row)
+ 
++    def _retained_source(self, db, identity, *, cancelled):
++        if self._capture_owner is not None:
++            return self._capture_owner.retained_source(db, identity, cancelled=cancelled)
++        return self.library._retained_source(db, self.workspace, identity, cancelled=cancelled)
++
+     def page(self, ordinal):
+         """Return one complete exact page; native verification is cancellable."""
+         if type(ordinal) is not int or not 1 <= ordinal <= len(self.pages):
+@@ -236,12 +243,14 @@
+             if '\x00' in raw or digest(raw) != expected.text_sha256:
+                 raise ValueError('The stored source text has been damaged.')
+             budget.check()
+-            _, mime, _ = self.library._retained_source(
+-                db, self.workspace, identity, cancelled=budget.stopped)
+-            budget.check()
+-            _, _, attestor = self.library._loaders(db, self.workspace, cancelled=budget.stopped)
+-            budget.check()
+-            verified = attestor(identity, locator, expected.text_sha256) is True
++            _, mime, _ = self._retained_source(db, identity, cancelled=budget.stopped)
++            budget.check()
++            verified = (None if self._capture_owner is None else self._capture_owner.attest(
++                db, identity, locator, expected.text_sha256, cancelled=budget.stopped))
++            if verified is None:
++                _, _, attestor = self.library._loaders(db, self.workspace, cancelled=budget.stopped)
++                budget.check()
++                verified = attestor(identity, locator, expected.text_sha256) is True
+             budget.check()
+             if mime == 'text/plain' and not verified:
+                 raise ValueError('The stored text does not match its original UTF-8 source.')
+--- /dev/null
++++ b/carr-library/tests/reader/test_res02_capture_original.py
+@@ -0,0 +1,350 @@
++"""Real book captures reuse a held original without reusing source authority."""
++from contextlib import contextmanager
++import os
++from pathlib import Path
++
++import pytest
++
++from carr_library.application import LibraryApp
++from carr_library.audio import jobs
++from carr_library.citations.anchors import digest
++from carr_library.reader import _capture_original as original
++from carr_library.reader import book_source as source
++from carr_library.reader.reading_desk import ReadingDesk
++from tests.reader.test_reading_desk import _mutate_page
++
++
++def imported(tmp_path, text='First exact page.\f\fОстання сторінка.\r\n'):
++    app = LibraryApp(tmp_path / 'library')
++    workspace = app.create_workspace('Capture library')
++    book = app.add_text(workspace, 'Synthetic source', text, language='uk', authors=('Author',))
++    assert book['state'] == 'complete'
++    return app, workspace, book
++
++
++@pytest.fixture
++def held_readers(monkeypatch):
++    real = original.verified_reader
++    held = []
++
++    @contextmanager
++    def observed(*args, **kwargs):
++        with real(*args, **kwargs) as stream:
++            held.append(stream)
++            yield stream
++
++    monkeypatch.setattr(original, 'verified_reader', observed)
++    return held
++
++
++def hashes(monkeypatch, app):
++    real = jobs.sha256_file
++    observed = []
++
++    def counted(path, **options):
++        if Path(path).parent == app.assets_dir:
++            observed.append(Path(path).stat().st_size)
++        return real(path, **options)
++
++    monkeypatch.setattr(jobs, 'sha256_file', counted)
++    return observed
++
++
++@pytest.mark.parametrize('count', [1, 25, 330])
++def test_real_capture_default_deadline_has_bounded_full_original_work(tmp_path, monkeypatch, held_readers, count):
++    text = '\f'.join('Page ' + str(i) + '. ' + 'sample text ' * 500 for i in range(count))
++    app, workspace, book = imported(tmp_path, text)
++    observed = hashes(monkeypatch, app)
++    captured = source.capture_source(app, workspace, book['edition'])
++    assert captured['text'] == '\n\n'.join(text.split('\f'))
++    assert len(captured['source_anchor']['positions']) == count
++    # One initial full retained verification per independently owned phase.
++    # The index also hashes its exact held bytes; no wall-clock threshold is
++    # used in this assertion, and the normal operation deadline is unchanged.
++    assert observed == [len(text.encode('utf-8'))] * 2
++    assert len(held_readers) == 2 and all(stream.closed for stream in held_readers)
++    observed.clear()
++    assert source.validate_source(app, captured['text'], captured['source_anchor'],
++                                  captured['source_metadata']) == captured
++    assert observed == [len(text.encode('utf-8'))]
++    assert len(held_readers) == 3 and all(stream.closed for stream in held_readers)
++
++
++@pytest.mark.parametrize('text', [
++    'За́мок\r\nEnglish.\f\f字 📚.\r\n',
++    '\ufeffКиїв\r\n\f\fEnglish.\f',
++    '\f\fA\f\f',
++])
++def test_exact_unicode_bom_crlf_and_empty_segments(tmp_path, held_readers, text):
++    app, workspace, book = imported(tmp_path, text)
++    captured = source.capture_source(app, workspace, book['edition'])
++    expected = text.removeprefix('\ufeff').split('\f')
++    assert captured['text'] == '\n\n'.join(expected)
++    pages = source.source_pages(captured)
++    assert [page['raw_text'] for page in pages] == expected
++    assert [page['location']['text_sha256'] for page in pages] == [digest(page) for page in expected]
++    assert all(page['verified'] for page in pages)
++    assert captured['source_anchor']['quotation_authority'] is False
++    assert all(stream.closed for stream in held_readers)
++
++
++@pytest.mark.parametrize('kind', ['same-size-restored-mtime', 'replacement', 'hardlink',
++                                  'alternate-suffix', 'missing'])
++def test_live_original_mutation_cannot_be_accepted(tmp_path, monkeypatch, held_readers, kind):
++    app, workspace, book = imported(tmp_path)
++    path = app.assets.resolve(book['asset'])
++    before = path.read_bytes()
++    stamp = path.stat()
++    real = ReadingDesk.page
++    changed = False
++    blocked = False
++
++    def page(desk, ordinal):
++        nonlocal changed, blocked
++        result = real(desk, ordinal)
++        if not changed:
++            changed = True
++            try:
++                if kind == 'same-size-restored-mtime':
++                    path.write_bytes(before.replace(b'First', b'Other'))
++                    os.utime(path, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
++                elif kind == 'replacement':
++                    replacement = path.with_name('replacement.txt')
++                    replacement.write_bytes(before)
++                    os.replace(replacement, path)
++                elif kind == 'hardlink':
++                    os.link(path, tmp_path / 'extra-link.txt')
++                elif kind == 'alternate-suffix':
++                    path.with_suffix('.pdf').write_bytes(before)
++                else:
++                    path.unlink()
++            except PermissionError:
++                # The actual Windows immutable reader can prevent the attempted
++                # mutation itself. This is native protection, not a skipped case.
++                assert os.name == 'nt'
++                blocked = True
++        return result
++
++    monkeypatch.setattr(ReadingDesk, 'page', page)
++    try:
++        source.capture_source(app, workspace, book['edition'])
++    except (ValueError, RuntimeError, FileNotFoundError):
++        assert changed and not blocked
++    else:
++        assert changed and blocked and path.read_bytes() == before
++    assert held_readers and all(stream.closed for stream in held_readers)
++
++
++@pytest.mark.parametrize('kind', ['workspace', 'topic', 'metadata'])
++def test_each_page_keeps_fresh_authorization_and_revision(tmp_path, monkeypatch, held_readers, kind):
++    app, workspace, book = imported(tmp_path)
++    topic = app.create_topic(workspace, 'Selected topic')
++    real = ReadingDesk.page
++    changed = False
++
++    def page(desk, ordinal):
++        nonlocal changed
++        result = real(desk, ordinal)
++        if not changed:
++            changed = True
++            if kind == 'workspace':
++                app.archive_workspace(workspace)
++            elif kind == 'topic':
++                with app.topic_transaction(workspace) as tree:
++                    tree.archive(topic)
++            else:
++                app.update_metadata(workspace, book['edition'], title='Changed source metadata')
++        return result
++
++    monkeypatch.setattr(ReadingDesk, 'page', page)
++    with pytest.raises(ValueError):
++        source.capture_source(app, workspace, book['edition'], topic=topic)
++    assert changed and held_readers and all(stream.closed for stream in held_readers)
++
++
++def test_matching_forged_page_and_stored_hash_do_not_override_original(tmp_path, held_readers):
++    app, workspace, book = imported(tmp_path)
++    revision = ReadingDesk(app, workspace, book['edition']).revision
++    _mutate_page(app, revision, 'UPDATE page SET raw=?,digest=? WHERE ordinal=1 AND revision=?',
++                 ('Fabricated text', digest('Fabricated text')))
++    with pytest.raises(ValueError, match='original UTF-8'):
++        source.capture_source(app, workspace, book['edition'])
++    assert held_readers and all(stream.closed for stream in held_readers)
++
++
++def test_index_does_not_approve_printed_label(tmp_path, held_readers):
++    app, workspace, book = imported(tmp_path)
++    revision = ReadingDesk(app, workspace, book['edition']).revision
++    # Keep the actual SQLite constraints valid while corrupting the source's
++    # stored locator kind. A strict TXT index cannot approve physical labels.
++    _mutate_page(app, revision, 'UPDATE page SET physical=ordinal WHERE revision=?', ())
++    _mutate_page(app, revision, 'UPDATE page SET printed=?,verified=? WHERE ordinal=1 AND revision=?',
++                 ('i', 1))
++    with pytest.raises(ValueError, match='original UTF-8'):
++        source.capture_source(app, workspace, book['edition'])
++    assert held_readers and all(stream.closed for stream in held_readers)
++
++
++@pytest.mark.parametrize('phase', ['first-index', 'last-index', 'page'])
++def test_cancellation_releases_all_owned_readers(tmp_path, monkeypatch, held_readers, phase):
++    app, workspace, book = imported(tmp_path)
++    stopped = False
++    calls = 0
++    real_segments = original._source_segments
++    real_page = ReadingDesk.page
++
++    def segments(*args):
++        nonlocal stopped, calls
++        result = real_segments(*args)
++        calls += 1
++        if calls == (2 if phase == 'last-index' else 1) and phase != 'page':
++            stopped = True
++        return result
++
++    def page(*args):
++        nonlocal stopped
++        result = real_page(*args)
++        if phase == 'page':
++            stopped = True
++        return result
++
++    monkeypatch.setattr(original, '_source_segments', segments)
++    monkeypatch.setattr(ReadingDesk, 'page', page)
++    with pytest.raises(InterruptedError):
++        source.capture_source(app, workspace, book['edition'], cancelled=lambda: stopped)
++    assert held_readers and all(stream.closed for stream in held_readers)
++
++
++def test_cancelled_preflight_starts_no_original_reader(tmp_path, held_readers):
++    app, workspace, book = imported(tmp_path)
++    with pytest.raises(InterruptedError):
++        source.capture_source(app, workspace, book['edition'], cancelled=lambda: True)
++    assert held_readers == []
++
++
++def test_new_validation_cannot_reuse_previous_calls_index(tmp_path, held_readers):
++    app, workspace, book = imported(tmp_path)
++    captured = source.capture_source(app, workspace, book['edition'])
++    path = app.assets.resolve(book['asset'])
++    before = path.stat()
++    path.write_bytes(path.read_bytes().replace(b'First', b'Other'))
++    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
++    with pytest.raises(ValueError):
++        source.validate_source(app, captured['text'], captured['source_anchor'], captured['source_metadata'])
++    assert all(stream.closed for stream in held_readers)
++
++
++def test_final_phase_rechecks_original_after_first_owner_closed(tmp_path, monkeypatch, held_readers):
++    app, workspace, book = imported(tmp_path)
++    path = app.assets.resolve(book['asset'])
++    real = source._validate_current
++    changed = False
++
++    def validate(*args):
++        nonlocal changed
++        assert len(held_readers) == 1 and held_readers[0].closed
++        before = path.stat()
++        path.write_bytes(path.read_bytes().replace(b'First', b'Other'))
++        os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
++        changed = True
++        return real(*args)
++
++    monkeypatch.setattr(source, '_validate_current', validate)
++    with pytest.raises(ValueError):
++        source.capture_source(app, workspace, book['edition'])
++    assert changed and all(stream.closed for stream in held_readers)
++
++
++def test_earlier_ordered_source_is_rechecked_after_later_capture(tmp_path, monkeypatch, held_readers):
++    app, workspace, first = imported(tmp_path)
++    second = app.add_text(workspace, 'Second source', 'Second independent source.', language='en')
++    assert second['state'] == 'complete'
++    path = app.assets.resolve(first['asset'])
++    real = source._capture
++
++    def capture(library, selected_workspace, edition, **options):
++        result = real(library, selected_workspace, edition, **options)
++        if edition == second['edition']:
++            # The first document's owner has ended before the next capture.
++            assert all(stream.closed for stream in held_readers)
++            path.write_bytes(path.read_bytes().replace(b'First', b'Other'))
++        return result
++
++    monkeypatch.setattr(source, '_capture', capture)
++    with pytest.raises(ValueError):
++        source.capture_sources(app, [dict(workspace=workspace, edition=book['edition'])
++                                    for book in (first, second)])
++    assert all(stream.closed for stream in held_readers)
++
++
++def test_ordinary_single_page_reader_does_not_open_capture_owner(tmp_path, held_readers):
++    app, workspace, book = imported(tmp_path)
++    desk = ReadingDesk(app, workspace, book['edition'])
++    first = desk.page(1)
++    assert first.verified and first.raw_text == 'First exact page.'
++    assert desk.validate(first.location) == first
++    assert held_readers == []
++
++
++def test_streamed_text_keeps_its_existing_independent_attestor(tmp_path, held_readers, source_child_path):
++    from carr_library.ingest.streamed_text import TextProfile
++    app = LibraryApp(tmp_path / 'library')
++    workspace = app.create_workspace('Streamed source')
++    text = 'За́мок\r\nFirst field.\f\fSecond exact field.'
++    path = tmp_path / 'source.txt'
++    path.write_bytes(text.encode('utf-8'))
++    book = app.import_file(workspace, path, source_profile=TextProfile(), title='Streamed source')
++    assert book['state'] == 'complete'
++    captured = source.capture_source(app, workspace, book['edition'])
++    assert captured['text'] == '\n\n'.join(text.split('\f'))
++    assert all(page['verified'] for page in source.source_pages(captured))
++    assert held_readers == []
++
++
++def test_capture_owner_cannot_be_reused_after_its_phase(tmp_path, held_readers):
++    app, workspace, book = imported(tmp_path)
++    with original.capture_original(app, workspace, cancelled=lambda: False) as owner:
++        with pytest.raises(ValueError, match='selected library'):
++            owner.bind(app, 'another-workspace', lambda: False)
++        desk = ReadingDesk(app, workspace, book['edition'], _capture_owner=owner)
++        assert desk.page(1).verified
++    assert len(held_readers) == 1 and held_readers[0].closed
++    with pytest.raises(ValueError, match='ended'):
++        desk.page(1)
++    with pytest.raises(ValueError, match='selected library'):
++        owner.bind(app, workspace, lambda: False)
++
++
++def test_final_guard_mutation_is_checked_before_capture_return(tmp_path, monkeypatch, held_readers):
++    app, workspace, book = imported(tmp_path)
++    path = app.assets.resolve(book['asset'])
++    real = ReadingDesk.page
++    armed = changed = blocked = False
++
++    def page(desk, ordinal):
++        nonlocal armed
++        result = real(desk, ordinal)
++        if ordinal == 3:
++            armed = True
++        return result
++
++    def guard():
++        nonlocal changed, blocked
++        if armed and not changed:
++            changed = True
++            try:
++                before = path.stat()
++                path.write_bytes(path.read_bytes().replace(b'First', b'Other'))
++                os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
++            except PermissionError:
++                assert os.name == 'nt'
++                blocked = True
++
++    monkeypatch.setattr(ReadingDesk, 'page', page)
++    try:
++        source.capture_source(app, workspace, book['edition'], guard=guard)
++    except (ValueError, RuntimeError):
++        assert changed and not blocked
++    else:
++        assert changed and blocked
++    assert all(stream.closed for stream in held_readers)

@@ -1,0 +1,344 @@
+RUN: required suite: tests/audio/test_res04_consolidation_receipt_bounds.py
+RUN: required suite: tests/storage/test_media_conversion_backup.py::test_partial_media_budget_includes_every_retained_input
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/audio-recent-union-D-20261204/checkout/carr-library
+configfile: pyproject.toml
+collecting ... collected 33 items
+
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-1-8000] PASSED [  3%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-1-11025] PASSED [  6%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-1-44100] PASSED [  9%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-1-96000] PASSED [ 12%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-1-192000] PASSED [ 15%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-2-8000] PASSED [ 18%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-2-11025] PASSED [ 21%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-2-44100] PASSED [ 24%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-2-96000] PASSED [ 27%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-2-192000] PASSED [ 30%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-1-8000] PASSED [ 33%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-1-11025] PASSED [ 36%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-1-44100] PASSED [ 39%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-1-96000] PASSED [ 42%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-1-192000] PASSED [ 45%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-2-8000] PASSED [ 48%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-2-11025] PASSED [ 51%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-2-44100] PASSED [ 54%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-2-96000] PASSED [ 57%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-2-192000] PASSED [ 60%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_rate_outside_actual_pcm_reader[4000] FAILED [ 63%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_rate_outside_actual_pcm_reader[7996] FAILED [ 66%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_rate_outside_actual_pcm_reader[192004] FAILED [ 69%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_rate_outside_actual_pcm_reader[384000] FAILED [ 72%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[1-0] FAILED [ 75%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[1-1] FAILED [ 78%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[1-output] FAILED [ 81%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[44-0] FAILED [ 84%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[44-1] FAILED [ 87%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[44-output] FAILED [ 90%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[45-0] FAILED [ 93%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[45-1] FAILED [ 96%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[45-output] FAILED [100%]
+
+=================================== FAILURES ===================================
+_______________ test_refuse_rate_outside_actual_pcm_reader[4000] _______________
+
+rate = 4000
+
+    @pytest.mark.parametrize('rate', [4000, 7996, 192004, 384000])
+    def test_refuse_rate_outside_actual_pcm_reader(rate):
+>       with pytest.raises(ValueError, match='Consolidation PCM bounds'):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/audio/test_res04_consolidation_receipt_bounds.py:36: Failed
+_______________ test_refuse_rate_outside_actual_pcm_reader[7996] _______________
+
+rate = 7996
+
+    @pytest.mark.parametrize('rate', [4000, 7996, 192004, 384000])
+    def test_refuse_rate_outside_actual_pcm_reader(rate):
+>       with pytest.raises(ValueError, match='Consolidation PCM bounds'):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/audio/test_res04_consolidation_receipt_bounds.py:36: Failed
+______________ test_refuse_rate_outside_actual_pcm_reader[192004] ______________
+
+rate = 192004
+
+    @pytest.mark.parametrize('rate', [4000, 7996, 192004, 384000])
+    def test_refuse_rate_outside_actual_pcm_reader(rate):
+>       with pytest.raises(ValueError, match='Consolidation PCM bounds'):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/audio/test_res04_consolidation_receipt_bounds.py:36: Failed
+______________ test_refuse_rate_outside_actual_pcm_reader[384000] ______________
+
+rate = 384000
+
+    @pytest.mark.parametrize('rate', [4000, 7996, 192004, 384000])
+    def test_refuse_rate_outside_actual_pcm_reader(rate):
+>       with pytest.raises(ValueError, match='Consolidation PCM bounds'):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/audio/test_res04_consolidation_receipt_bounds.py:36: Failed
+____________ test_refuse_byte_count_that_cannot_contain_pcm16[1-0] _____________
+
+row = 0, missing = 1
+
+    @pytest.mark.parametrize('row', [0, 1, 'output'])
+    @pytest.mark.parametrize('missing', [1, 44, 45])
+    def test_refuse_byte_count_that_cannot_contain_pcm16(row, missing):
+        value = receipt()
+        record = value['output'] if row == 'output' else value['inputs'][row]['audio']
+        record['bytes'] -= missing
+>       with pytest.raises(ValueError, match='Consolidation PCM bounds'):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/audio/test_res04_consolidation_receipt_bounds.py:46: Failed
+____________ test_refuse_byte_count_that_cannot_contain_pcm16[1-1] _____________
+
+row = 1, missing = 1
+
+    @pytest.mark.parametrize('row', [0, 1, 'output'])
+    @pytest.mark.parametrize('missing', [1, 44, 45])
+    def test_refuse_byte_count_that_cannot_contain_pcm16(row, missing):
+        value = receipt()
+        record = value['output'] if row == 'output' else value['inputs'][row]['audio']
+        record['bytes'] -= missing
+>       with pytest.raises(ValueError, match='Consolidation PCM bounds'):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/audio/test_res04_consolidation_receipt_bounds.py:46: Failed
+__________ test_refuse_byte_count_that_cannot_contain_pcm16[1-output] __________
+
+row = 'output', missing = 1
+
+    @pytest.mark.parametrize('row', [0, 1, 'output'])
+    @pytest.mark.parametrize('missing', [1, 44, 45])
+    def test_refuse_byte_count_that_cannot_contain_pcm16(row, missing):
+        value = receipt()
+        record = value['output'] if row == 'output' else value['inputs'][row]['audio']
+        record['bytes'] -= missing
+>       with pytest.raises(ValueError, match='Consolidation PCM bounds'):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/audio/test_res04_consolidation_receipt_bounds.py:46: Failed
+____________ test_refuse_byte_count_that_cannot_contain_pcm16[44-0] ____________
+
+row = 0, missing = 44
+
+    @pytest.mark.parametrize('row', [0, 1, 'output'])
+    @pytest.mark.parametrize('missing', [1, 44, 45])
+    def test_refuse_byte_count_that_cannot_contain_pcm16(row, missing):
+        value = receipt()
+        record = value['output'] if row == 'output' else value['inputs'][row]['audio']
+        record['bytes'] -= missing
+>       with pytest.raises(ValueError, match='Consolidation PCM bounds'):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/audio/test_res04_consolidation_receipt_bounds.py:46: Failed
+____________ test_refuse_byte_count_that_cannot_contain_pcm16[44-1] ____________
+
+row = 1, missing = 44
+
+    @pytest.mark.parametrize('row', [0, 1, 'output'])
+    @pytest.mark.parametrize('missing', [1, 44, 45])
+    def test_refuse_byte_count_that_cannot_contain_pcm16(row, missing):
+        value = receipt()
+        record = value['output'] if row == 'output' else value['inputs'][row]['audio']
+        record['bytes'] -= missing
+>       with pytest.raises(ValueError, match='Consolidation PCM bounds'):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/audio/test_res04_consolidation_receipt_bounds.py:46: Failed
+_________ test_refuse_byte_count_that_cannot_contain_pcm16[44-output] __________
+
+row = 'output', missing = 44
+
+    @pytest.mark.parametrize('row', [0, 1, 'output'])
+    @pytest.mark.parametrize('missing', [1, 44, 45])
+    def test_refuse_byte_count_that_cannot_contain_pcm16(row, missing):
+        value = receipt()
+        record = value['output'] if row == 'output' else value['inputs'][row]['audio']
+        record['bytes'] -= missing
+>       with pytest.raises(ValueError, match='Consolidation PCM bounds'):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/audio/test_res04_consolidation_receipt_bounds.py:46: Failed
+____________ test_refuse_byte_count_that_cannot_contain_pcm16[45-0] ____________
+
+row = 0, missing = 45
+
+    @pytest.mark.parametrize('row', [0, 1, 'output'])
+    @pytest.mark.parametrize('missing', [1, 44, 45])
+    def test_refuse_byte_count_that_cannot_contain_pcm16(row, missing):
+        value = receipt()
+        record = value['output'] if row == 'output' else value['inputs'][row]['audio']
+        record['bytes'] -= missing
+>       with pytest.raises(ValueError, match='Consolidation PCM bounds'):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/audio/test_res04_consolidation_receipt_bounds.py:46: Failed
+____________ test_refuse_byte_count_that_cannot_contain_pcm16[45-1] ____________
+
+row = 1, missing = 45
+
+    @pytest.mark.parametrize('row', [0, 1, 'output'])
+    @pytest.mark.parametrize('missing', [1, 44, 45])
+    def test_refuse_byte_count_that_cannot_contain_pcm16(row, missing):
+        value = receipt()
+        record = value['output'] if row == 'output' else value['inputs'][row]['audio']
+        record['bytes'] -= missing
+>       with pytest.raises(ValueError, match='Consolidation PCM bounds'):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/audio/test_res04_consolidation_receipt_bounds.py:46: Failed
+_________ test_refuse_byte_count_that_cannot_contain_pcm16[45-output] __________
+
+row = 'output', missing = 45
+
+    @pytest.mark.parametrize('row', [0, 1, 'output'])
+    @pytest.mark.parametrize('missing', [1, 44, 45])
+    def test_refuse_byte_count_that_cannot_contain_pcm16(row, missing):
+        value = receipt()
+        record = value['output'] if row == 'output' else value['inputs'][row]['audio']
+        record['bytes'] -= missing
+>       with pytest.raises(ValueError, match='Consolidation PCM bounds'):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/audio/test_res04_consolidation_receipt_bounds.py:46: Failed
+------------- generated xml file: /tmp/carr-ci-_c0i_nf6/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-2-11025]
+0.00s call     tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[45-1]
+0.00s call     tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-1-8000]
+0.00s call     tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[44-1]
+0.00s setup    tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-1-8000]
+=========================== short test summary info ============================
+FAILED tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_rate_outside_actual_pcm_reader[4000] - Failed: DID NOT RAISE <class 'ValueError'>
+FAILED tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_rate_outside_actual_pcm_reader[7996] - Failed: DID NOT RAISE <class 'ValueError'>
+FAILED tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_rate_outside_actual_pcm_reader[192004] - Failed: DID NOT RAISE <class 'ValueError'>
+FAILED tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_rate_outside_actual_pcm_reader[384000] - Failed: DID NOT RAISE <class 'ValueError'>
+FAILED tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[1-0] - Failed: DID NOT RAISE <class 'ValueError'>
+FAILED tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[1-1] - Failed: DID NOT RAISE <class 'ValueError'>
+FAILED tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[1-output] - Failed: DID NOT RAISE <class 'ValueError'>
+FAILED tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[44-0] - Failed: DID NOT RAISE <class 'ValueError'>
+FAILED tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[44-1] - Failed: DID NOT RAISE <class 'ValueError'>
+FAILED tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[44-output] - Failed: DID NOT RAISE <class 'ValueError'>
+FAILED tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[45-0] - Failed: DID NOT RAISE <class 'ValueError'>
+FAILED tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[45-1] - Failed: DID NOT RAISE <class 'ValueError'>
+FAILED tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[45-output] - Failed: DID NOT RAISE <class 'ValueError'>
+======================== 13 failed, 20 passed in 0.15s =========================
+FAIL: tests/audio/test_res04_consolidation_receipt_bounds.py: junit_passed=20, failed=13, skipped=0, pytest_exit=1, elapsed_seconds=0.37
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/audio-recent-union-D-20261204/checkout/carr-library
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+tests/storage/test_media_conversion_backup.py::test_partial_media_budget_includes_every_retained_input[over-budget] FAILED [ 33%]
+tests/storage/test_media_conversion_backup.py::test_partial_media_budget_includes_every_retained_input[exact-budget] FAILED [ 66%]
+tests/storage/test_media_conversion_backup.py::test_partial_media_budget_includes_every_retained_input[within-budget] PASSED [100%]
+
+=================================== FAILURES ===================================
+_____ test_partial_media_budget_includes_every_retained_input[over-budget] _____
+
+tmp_path = PosixPath('/tmp/carr-ci-fbml37nc/pytest/test_partial_media_budget_incl0')
+slack = -1
+
+    @pytest.mark.parametrize('slack', [-1, 0, 1], ids=['over-budget', 'exact-budget', 'within-budget'])
+    def test_partial_media_budget_includes_every_retained_input(tmp_path, slack):
+        from carr_library.audio.media_conversion import verified_results
+        from carr_library.audio.media_types import digest, metadata_reserve, validate_definition
+    
+        app, service, identity, _ = prepare(tmp_path, count=2, frames=150000)
+        stop = threading.Event()
+        with pytest.raises(InterruptedError):
+            service.run(identity, cancelled=stop.is_set,
+                progress=lambda done, total, state: stop.set() if done == 1 else None)
+        job = service.root / identity
+        definition = service.definition(identity)
+        receipt_path = job / 'results/000001/receipt.json'
+        receipt = read_json(receipt_path)
+        checkpoint = read_json(job / 'job.json')
+        assert checkpoint['completed'] == 1
+        assert not (job / 'results/000002').exists()
+        retained = sum(row['bytes'] for row in definition['inputs'])
+        output = receipt['output']['bytes']
+        # Bind the synthetic fixture to a new internally consistent reviewed budget.
+        # The serialized allowance can change the metadata reserve by a few bytes.
+        for _ in range(5):
+            definition['allowance']['disk_bytes'] = retained + output + metadata_reserve(definition) + slack
+        budget = definition['allowance']['disk_bytes']
+        assert budget == retained + output + metadata_reserve(definition) + slack
+        assert budget > definition['inputs'][0]['bytes'] + output + metadata_reserve(definition)
+        validate_definition(definition, job_id=identity)
+        checkpoint['definition_sha256'] = receipt['definition_sha256'] = digest(definition)
+        atomic_json(job / 'definition.json', definition)
+        atomic_json(job / 'job.json', checkpoint)
+        atomic_json(receipt_path, receipt)
+        archive = tmp_path / 'boundary-snapshot'
+        if slack <= 0:
+            for verify_inputs in (False, True):
+>               with pytest.raises(ValueError, match='disk allowance'):
+E               Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/storage/test_media_conversion_backup.py:277: Failed
+____ test_partial_media_budget_includes_every_retained_input[exact-budget] _____
+
+tmp_path = PosixPath('/tmp/carr-ci-fbml37nc/pytest/test_partial_media_budget_incl1')
+slack = 0
+
+    @pytest.mark.parametrize('slack', [-1, 0, 1], ids=['over-budget', 'exact-budget', 'within-budget'])
+    def test_partial_media_budget_includes_every_retained_input(tmp_path, slack):
+        from carr_library.audio.media_conversion import verified_results
+        from carr_library.audio.media_types import digest, metadata_reserve, validate_definition
+    
+        app, service, identity, _ = prepare(tmp_path, count=2, frames=150000)
+        stop = threading.Event()
+        with pytest.raises(InterruptedError):
+            service.run(identity, cancelled=stop.is_set,
+                progress=lambda done, total, state: stop.set() if done == 1 else None)
+        job = service.root / identity
+        definition = service.definition(identity)
+        receipt_path = job / 'results/000001/receipt.json'
+        receipt = read_json(receipt_path)
+        checkpoint = read_json(job / 'job.json')
+        assert checkpoint['completed'] == 1
+        assert not (job / 'results/000002').exists()
+        retained = sum(row['bytes'] for row in definition['inputs'])
+        output = receipt['output']['bytes']
+        # Bind the synthetic fixture to a new internally consistent reviewed budget.
+        # The serialized allowance can change the metadata reserve by a few bytes.
+        for _ in range(5):
+            definition['allowance']['disk_bytes'] = retained + output + metadata_reserve(definition) + slack
+        budget = definition['allowance']['disk_bytes']
+        assert budget == retained + output + metadata_reserve(definition) + slack
+        assert budget > definition['inputs'][0]['bytes'] + output + metadata_reserve(definition)
+        validate_definition(definition, job_id=identity)
+        checkpoint['definition_sha256'] = receipt['definition_sha256'] = digest(definition)
+        atomic_json(job / 'definition.json', definition)
+        atomic_json(job / 'job.json', checkpoint)
+        atomic_json(receipt_path, receipt)
+        archive = tmp_path / 'boundary-snapshot'
+        if slack <= 0:
+            for verify_inputs in (False, True):
+>               with pytest.raises(ValueError, match='disk allowance'):
+E               Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/storage/test_media_conversion_backup.py:277: Failed
+------------- generated xml file: /tmp/carr-ci-fbml37nc/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.19s call     tests/storage/test_media_conversion_backup.py::test_partial_media_budget_includes_every_retained_input[exact-budget]
+1.11s call     tests/storage/test_media_conversion_backup.py::test_partial_media_budget_includes_every_retained_input[within-budget]
+0.87s call     tests/storage/test_media_conversion_backup.py::test_partial_media_budget_includes_every_retained_input[over-budget]
+0.00s setup    tests/storage/test_media_conversion_backup.py::test_partial_media_budget_includes_every_retained_input[over-budget]
+0.00s setup    tests/storage/test_media_conversion_backup.py::test_partial_media_budget_includes_every_retained_input[exact-budget]
+=========================== short test summary info ============================
+FAILED tests/storage/test_media_conversion_backup.py::test_partial_media_budget_includes_every_retained_input[over-budget] - Failed: DID NOT RAISE <class 'ValueError'>
+FAILED tests/storage/test_media_conversion_backup.py::test_partial_media_budget_includes_every_retained_input[exact-budget] - Failed: DID NOT RAISE <class 'ValueError'>
+========================= 2 failed, 1 passed in 3.61s ==========================
+FAIL: tests/storage/test_media_conversion_backup.py::test_partial_media_budget_includes_every_retained_input: junit_passed=1, failed=2, skipped=0, pytest_exit=1, elapsed_seconds=3.86
+Required suites complete: 2; passed=0; failed=2

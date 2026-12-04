@@ -1,0 +1,48 @@
+{
+  "source_wheel_recipe": {
+    "before": {
+      "admitted": 545,
+      "required": 474,
+      "python": 474
+    },
+    "after": {
+      "admitted": 546,
+      "required": 475,
+      "python": 475
+    },
+    "only_added_destinations": [
+      "carr_library/reader/_capture_original.py"
+    ],
+    "all_old_destinations_exact": true,
+    "recipe_change": false,
+    "binary_wheel_execution": "NOT_RUN"
+  },
+  "required_composition_updates": [
+    {
+      "path": "carr-library/scripts/installed_bulk_qualification.py",
+      "line": 26,
+      "binding": "EXPECTED_PYTHON_FILES",
+      "before": 474,
+      "after": 475,
+      "note": "Change the actual composed controller count, then update all its Git/SHA consumers. Do not weaken the count assertion."
+    },
+    {
+      "path": ".github/workflows/resonance-installed-bulk-controller-windows.yml",
+      "binding": "installed_bulk_qualification.py Git pin",
+      "note": "Follow the final composed helper identity."
+    },
+    {
+      "path": ".github/workflows/resonance-installed-bulk-original-reader.yml",
+      "binding": "installed_bulk_qualification.py Git pin",
+      "note": "Historical reader/run source identity must remain honest; only future source qualification projections may be rebound."
+    }
+  ],
+  "historical_standalone_count_not_changed": [
+    "carr-library/scripts/diagnose_installed_diarization.py:20 EXPECTED_PYTHON_FILES=474",
+    ".github/workflows/resonance-diarization-installed-diagnostic.yml:89 expected_installed_python_files=474"
+  ],
+  "private": "No PRIVATE contents are copied here. Parent composes any private executable helper hashes only after the final public source exists.",
+  "workflow_edits_in_this_packet": 0,
+  "package_recipe_edits": 0,
+  "no_new_bulk_case_count_inferred": "The new 27-case module is separate from existing bulk selectors; final composition owns any deliberate selector additions."
+}

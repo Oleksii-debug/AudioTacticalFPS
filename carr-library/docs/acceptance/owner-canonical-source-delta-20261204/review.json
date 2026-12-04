@@ -1,0 +1,358 @@
+{
+  "schema": "resonance.owner-canonical-source-delta-review/1",
+  "assembled_utc": "2026-12-04 22:29:00 UTC",
+  "scope": "Bounded read-only source/path/count/dependency-manifest comparison; no qualification run",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base_D": {
+    "commit": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+    "tree": "95f9d2495bf7be839a805df9704dc2be660519aa",
+    "leaves": 4578
+  },
+  "owner": {
+    "branch": "resonance/owner-canonical-convergence-20261204",
+    "commit": "d38aaf8d1e9f007eb3d5c98c07d6b221751d8097",
+    "tree": "204b4c8354a92798c140be5dbf70305b9e48f8e2",
+    "leaves": 4595,
+    "observed_runs": [
+      {
+        "id": 47435253693,
+        "workflow_id": 438995974,
+        "name": "Resonance owner-local Windows installation and delivery",
+        "path": ".github/workflows/resonance-owner-install.yml",
+        "head_sha": "d38aaf8d1e9f007eb3d5c98c07d6b221751d8097",
+        "head_branch": "resonance/owner-canonical-convergence-20261204",
+        "status": "queued",
+        "conclusion": null,
+        "run_attempt": 1,
+        "created_at": "2026-12-04T22:08:00Z",
+        "updated_at": "2026-12-04T22:08:00Z"
+      }
+    ],
+    "one_metadata_read_only": true
+  },
+  "canonical": {
+    "branch": "carr-library",
+    "commit": "437c77688bc846c06df78410fe44a3a201805bb1",
+    "tree": "36eb13e175b60ba389386cd57019a5b4dfd6216c",
+    "leaves": 4707,
+    "committed_at": "2026-12-04T22:22:16Z",
+    "parents": [
+      "d04943f4dd0001ae17738bf2c550f8e95c61b18a",
+      "5e34a7cf4bd94766b2a0e100d88b3dd92ab1189f"
+    ]
+  },
+  "tree_comparison": {
+    "complete_recursive_trees": true,
+    "truncated": false,
+    "path_delta_counts": {
+      "workflows": 6,
+      "docs_other": 97,
+      "scripts": 1,
+      "runtime": 20,
+      "tests": 26
+    },
+    "source_counts": {
+      "D": 528,
+      "owner": 528,
+      "canonical": 529
+    },
+    "bootstrap_22_all_equal": true,
+    "packaging_134_all_equal": true,
+    "pyproject_equal": true,
+    "pyproject_blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+    "runtime_owner_only_paths": [
+      "carr-library/src/carr_library/assistant/service.py",
+      "carr-library/src/carr_library/audio/media_conversion.py",
+      "carr-library/src/carr_library/citations/bibliography_workbench.py",
+      "carr-library/src/carr_library/research/academic_library.py"
+    ],
+    "runtime_canonical_only_paths": [
+      "carr-library/src/carr_library/audio/jobs.py",
+      "carr-library/src/carr_library/citations/text_attestation.py",
+      "carr-library/src/carr_library/conversion/service.py",
+      "carr-library/src/carr_library/ingest/file_pdf_ingest.py",
+      "carr-library/src/carr_library/ingest/pipeline.py",
+      "carr-library/src/carr_library/ingest/streamed_ingest.py",
+      "carr-library/src/carr_library/reader/_capture_original.py",
+      "carr-library/src/carr_library/reader/book_source.py",
+      "carr-library/src/carr_library/reader/reading_desk.py",
+      "carr-library/src/carr_library/storage/revisions.py",
+      "carr-library/src/carr_library/ui/audio_studio.py",
+      "carr-library/src/carr_library/ui/desktop_evidence_panel.py",
+      "carr-library/src/carr_library/ui/narration_editor.py",
+      "carr-library/src/carr_library/ui/playback_queue.py",
+      "carr-library/src/carr_library/ui/productivity.py",
+      "carr-library/src/carr_library/ui/save_all.py"
+    ],
+    "runtime_both_changed_conflicts": []
+  },
+  "controller": {
+    "owner_blob": "91df812243f62f63e17f0c92c3795f87d1d09073",
+    "canonical_blob": "361eb42eb9738e3d8bf28f76c1d2bd4ef4dd8d89",
+    "owner_declared": {
+      "python_files": 474,
+      "A": 6520,
+      "B": 117,
+      "total": 6637
+    },
+    "canonical_declared": {
+      "python_files": 475,
+      "A": 6516,
+      "B": 117,
+      "total": 6633
+    },
+    "exact_shared_selection": {
+      "occurrences": 239,
+      "unique_selectors": 237,
+      "unique_modules": 234,
+      "worker_B_modules": 6,
+      "original_selection_sha256": "adceb62034b2963df654e543a9bd0304a59770000d985edef00dedad3269c9f4",
+      "expanded_selection_sha256": "6b7dceaae6bff20f4cd624276185526b8fa663381bfab282977617f6a47d6ea8"
+    },
+    "difference": "Only declared Python inventory, A/total counts, bibliography explanation and matching total-error string; all controller behavior and selector bytes otherwise identical.",
+    "affected_selected_modules": [
+      "tests/citations/test_bibliography_workbench.py",
+      "tests/citations/test_custom_workbench.py"
+    ],
+    "canonical_only_changed_test_paths_selected_in_existing_bulk": [],
+    "warning": "Declared expected counts are source constants, not an executed union result. A later union must bind its real installed inventory and actual selected collection."
+  },
+  "owner_workflow": {
+    "blob": "fd5851168cce743036e15cbd9e593b4b6519bde9",
+    "commands": [
+      {
+        "line": 52,
+        "installed": false,
+        "allow_loopback": false,
+        "selectors": [
+          "scripts/qualification/test_windows_launcher_command_routing.py"
+        ],
+        "output": "owner-install-results/native-command-routing.txt"
+      },
+      {
+        "line": 66,
+        "installed": false,
+        "allow_loopback": false,
+        "selectors": [
+          "tests/packaging/test_owner_delivery_assembly.py",
+          "tests/packaging/test_local_install_setup.py",
+          "tests/packaging/test_delivery_archive.py",
+          "tests/packaging/test_res14_runtime_transfer_rights.py",
+          "tests/packaging/test_windows_bundle.py",
+          "tests/packaging/test_native_launcher_bundle.py",
+          "tests/test_transcription_setup.py",
+          "tests/ui/test_transcription_setup.py",
+          "tests/ui/test_reader_localization.py",
+          "tests/ui/test_native_nvda_research_keyboard.py",
+          "tests/ui/test_res13_job_control_state.py",
+          "tests/packaging/test_source_wheel.py",
+          "tests/e2e/test_search_operation_budget.py",
+          "tests/audio/test_dordiai_native_child.py",
+          "tests/packaging/test_launcher_command_routing.py",
+          "tests/packaging/test_installer_command_help.py",
+          "tests/assistant/test_resume_control_ownership.py",
+          "tests/assistant/test_local_assistant.py",
+          "tests/assistant/test_scheduling.py",
+          "tests/assistant/test_checkpoint_publication.py",
+          "tests/assistant/test_state_validation.py",
+          "tests/research/test_academic_library.py",
+          "tests/research/test_bibtex_import.py",
+          "tests/research/test_academic_editions.py",
+          "tests/citations/test_bibliography_workbench.py",
+          "tests/citations/test_custom_workbench.py",
+          "tests/assistant/test_res09_chunk_separators.py",
+          "tests/assistant/test_res09_join_consumers.py",
+          "tests/assistant/test_res09_runtime_probe.py",
+          "tests/assistant/test_res09_probe_export_binding.py",
+          "tests/assistant/test_res09_cli_boundaries.py",
+          "tests/assistant/test_res09_export_payload_integrity.py",
+          "tests/assistant/test_res09_export_folder_binding.py",
+          "tests/assistant/test_res09_structured_export_cancellation.py",
+          "tests/assistant/test_res09_inventory_case_boundaries.py",
+          "tests/assistant/test_res09_literal_reconciliation.py",
+          "tests/assistant/test_res09_local_detection_receipts.py",
+          "tests/assistant/test_res09_inline_literals.py",
+          "tests/assistant/test_translation_markdown_boundaries.py",
+          "tests/assistant/test_res09_section_receipts.py",
+          "tests/assistant/test_translation_local_wire.py",
+          "tests/assistant/test_translation.py",
+          "tests/assistant/test_translation_advanced.py",
+          "tests/assistant/test_translation_structure.py",
+          "tests/assistant/test_res09_structure_job_compatibility.py",
+          "tests/assistant/test_res09_resume_admission.py",
+          "tests/storage/test_translation_structure_backup.py",
+          "tests/ui/test_translation_locale.py",
+          "tests/ui/test_res15_translation_lifecycle.py",
+          "tests/packaging/test_incremental_backup_native_probe.py",
+          "tests/ui/test_desktop_handlers.py",
+          "tests/extract/test_document_formats_text.py",
+          "tests/extract/test_document_formats_xml.py",
+          "tests/citations/test_pdf_review_attestation.py",
+          "tests/ui/test_res13_keyboard_refresh_guide.py",
+          "tests/ui/test_res13_job_status_locale.py",
+          "tests/packaging/test_installed_bulk_qualification.py"
+        ],
+        "output": "owner-install-results/source-contracts.txt"
+      },
+      {
+        "line": 68,
+        "installed": false,
+        "allow_loopback": true,
+        "selectors": [
+          "tests/loopback/test_translation_local_adapter.py",
+          "tests/loopback/test_translation_qwen_adapter.py",
+          "tests/assistant/test_res09_runtime_probe_wire.py"
+        ],
+        "output": "owner-install-results/source-translation-loopback.txt"
+      },
+      {
+        "line": 137,
+        "installed": false,
+        "allow_loopback": false,
+        "selectors": [
+          "tests/audio/test_engines.py",
+          "tests/audio/test_sapi_native_worker_admission.py",
+          "tests/reader/test_live_speech.py",
+          "tests/assistant/test_res06_concrete_sapi_voice.py",
+          "tests/audio/test_media_verification_coherence.py",
+          "tests/audio/test_res12_media_graph.py",
+          "tests/audio/test_res12_media_recovery.py",
+          "tests/test_res08_portable_media_names.py",
+          "tests/storage/test_media_conversion_backup.py",
+          "tests/test_res08_read_cancellation.py",
+          "tests/audio/test_res03_render_stop.py",
+          "tests/audio/test_res03_book_error_receipts.py",
+          "tests/audio/test_book_cli.py",
+          "tests/ui/test_book_batch_dialog.py",
+          "tests/audio/test_res03_batch_run.py",
+          "tests/audio/test_res03_batch_stop.py",
+          "tests/audio/test_book_batch.py",
+          "tests/audio/test_res03_book_admission.py",
+          "tests/audio/test_res08_matroska_extent.py",
+          "tests/audio/test_res08_avi_extent.py"
+        ],
+        "output": "owner-install-results/source-sapi-contracts.txt"
+      },
+      {
+        "line": 257,
+        "installed": true,
+        "allow_loopback": false,
+        "selectors": [
+          "tests/e2e/test_semantic_runtime.py",
+          "tests/e2e/test_managed_ocr_import.py",
+          "tests/e2e/test_epub_import.py",
+          "tests/reader/test_res02_long_language_route.py",
+          "tests/test_transcription_setup.py",
+          "tests/ui/test_transcription_setup.py",
+          "tests/ui/test_reader_localization.py",
+          "tests/ui/test_res13_job_control_state.py",
+          "tests/audio/test_engines.py",
+          "tests/audio/test_sapi_native_worker_admission.py",
+          "tests/reader/test_live_speech.py",
+          "tests/assistant/test_res06_concrete_sapi_voice.py",
+          "tests/assistant/test_resume_control_ownership.py",
+          "tests/assistant/test_local_assistant.py",
+          "tests/assistant/test_scheduling.py",
+          "tests/assistant/test_checkpoint_publication.py",
+          "tests/assistant/test_state_validation.py",
+          "tests/research/test_academic_library.py",
+          "tests/research/test_bibtex_import.py",
+          "tests/research/test_academic_editions.py",
+          "tests/citations/test_bibliography_workbench.py",
+          "tests/citations/test_custom_workbench.py",
+          "tests/audio/test_media_verification_coherence.py",
+          "tests/audio/test_res12_media_graph.py",
+          "tests/audio/test_res12_media_recovery.py",
+          "tests/test_res08_portable_media_names.py",
+          "tests/storage/test_media_conversion_backup.py",
+          "tests/test_res08_read_cancellation.py",
+          "tests/assistant/test_res09_chunk_separators.py",
+          "tests/assistant/test_res09_join_consumers.py",
+          "tests/assistant/test_res09_runtime_probe.py",
+          "tests/assistant/test_res09_probe_export_binding.py",
+          "tests/assistant/test_res09_cli_boundaries.py",
+          "tests/assistant/test_res09_export_payload_integrity.py",
+          "tests/assistant/test_res09_export_folder_binding.py",
+          "tests/assistant/test_res09_structured_export_cancellation.py",
+          "tests/assistant/test_res09_inventory_case_boundaries.py",
+          "tests/assistant/test_res09_literal_reconciliation.py",
+          "tests/assistant/test_res09_local_detection_receipts.py",
+          "tests/assistant/test_res09_inline_literals.py",
+          "tests/assistant/test_translation_markdown_boundaries.py",
+          "tests/assistant/test_res09_section_receipts.py",
+          "tests/assistant/test_translation_local_wire.py",
+          "tests/assistant/test_translation.py",
+          "tests/assistant/test_translation_advanced.py",
+          "tests/assistant/test_translation_structure.py",
+          "tests/assistant/test_res09_structure_job_compatibility.py",
+          "tests/assistant/test_res09_resume_admission.py",
+          "tests/storage/test_translation_structure_backup.py",
+          "tests/ui/test_translation_locale.py",
+          "tests/ui/test_res15_translation_lifecycle.py",
+          "tests/packaging/test_incremental_backup_native_probe.py",
+          "tests/audio/test_res03_render_stop.py",
+          "tests/audio/test_res03_book_error_receipts.py",
+          "tests/audio/test_book_cli.py",
+          "tests/ui/test_book_batch_dialog.py",
+          "tests/audio/test_res03_batch_run.py",
+          "tests/audio/test_res03_batch_stop.py",
+          "tests/audio/test_book_batch.py",
+          "tests/audio/test_res03_book_admission.py",
+          "tests/ui/test_desktop_handlers.py",
+          "tests/extract/test_document_formats_text.py",
+          "tests/extract/test_document_formats_xml.py",
+          "tests/citations/test_pdf_review_attestation.py",
+          "tests/ui/test_res13_keyboard_refresh_guide.py",
+          "tests/ui/test_res13_job_status_locale.py",
+          "tests/packaging/test_installed_bulk_qualification.py",
+          "tests/audio/test_res08_matroska_extent.py",
+          "tests/audio/test_res08_avi_extent.py"
+        ],
+        "output": "owner-install-results/installed-contracts.txt"
+      },
+      {
+        "line": 259,
+        "installed": true,
+        "allow_loopback": true,
+        "selectors": [
+          "tests/loopback/test_translation_local_adapter.py",
+          "tests/loopback/test_translation_qwen_adapter.py",
+          "tests/assistant/test_res09_runtime_probe_wire.py"
+        ],
+        "output": "owner-install-results/installed-translation-loopback.txt"
+      }
+    ],
+    "does_not_run_full_installed_bulk": true,
+    "source_offline_modules": 57,
+    "source_loopback_modules": 3,
+    "source_audio_modules": 20,
+    "installed_offline_modules": 69,
+    "installed_loopback_modules": 3,
+    "test_dependency_fix": {
+      "package": "openpyxl==3.1.5",
+      "present_in_download_and_offline_install": true,
+      "host_extras": "test,desktop,sync"
+    },
+    "dependency_scope": "The pinned shipping bootstrap/packaging and pyproject manifests are exact. This inspection does not re-audit all runtime imports or repeat the other owner's 81-file test import-closure review."
+  },
+  "backup_probe": {
+    "canonical_and_owner_blob": "67f5a0d619985893bcdc64c621d4ba5f8455e2b9",
+    "fixture_blob": "3ab576fee10994cf300591bf1835e31709403012",
+    "reviewed_combined_proposal_blob": "a8e6c5d84433dbf1a3f1b3707a441237712764d7",
+    "combined_manifest": "9923b01baad3819637c7de8efeaa3b8cb260cca4",
+    "existing_guard": "67f5 already verifies active IsModal and a live dialog-owned button before dispatch.",
+    "additional_proposal": "The combined source selects active modal dialogs before inspection/dispatch, preserves broader visible-window leak/reentrancy assertions, keeps the native event loop alive across EN/UK frames and retains phase/traceback evidence.",
+    "causality_limit": "The original D EndModal failure predates 67f5. It does not prove a remaining failure in 67f5 or mandate a duplicate build. The combined proposal remains source-only and needs root review."
+  },
+  "recommendation": [
+    "Keep the queued d38 owner run bound to its own source and artifact.",
+    "Compose any later receiver from exact runtime/selector/workflow deltas; do not relabel old owner artifacts as the new canonical composition.",
+    "For the captured canonical+owner guards, source inventory adds one reader Python module; preserve the owner bibliography four-case delta rather than blindly taking canonical6633 or owner474.",
+    "Fresh-read canonical/owner refs before any future authorized integration; this receipt is an immutable observation of the named heads."
+  ],
+  "actions_not_taken": [
+    "No source/test edits in either repository checkout.",
+    "No owner polling loop, new build, test, native/model run, ref update or workflow activation.",
+    "No result from historical C/D/7065/755 is assigned to the new composition."
+  ]
+}

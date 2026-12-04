@@ -1,0 +1,3291 @@
+RUN: required suite: tests/audio/test_res12_production_stage_failure.py
+RUN: required suite: tests/audio/test_res12_production_journal_failure.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/audio-lifecycle-canonical-2141-20261204/checkout/carr-library
+configfile: pyproject.toml
+collecting ... collected 8 items
+
+tests/audio/test_res12_production_journal_failure.py::test_primary_render_failure_survives_failed_journal_and_resumes[before-write-stop] FAILED [ 12%]
+tests/audio/test_res12_production_journal_failure.py::test_primary_render_failure_survives_failed_journal_and_resumes[before-write-engine] FAILED [ 25%]
+tests/audio/test_res12_production_journal_failure.py::test_primary_render_failure_survives_failed_journal_and_resumes[before-write-interrupt] FAILED [ 37%]
+tests/audio/test_res12_production_journal_failure.py::test_primary_render_failure_survives_failed_journal_and_resumes[after-write-stop] FAILED [ 50%]
+tests/audio/test_res12_production_journal_failure.py::test_primary_render_failure_survives_failed_journal_and_resumes[after-write-engine] FAILED [ 62%]
+tests/audio/test_res12_production_journal_failure.py::test_primary_render_failure_survives_failed_journal_and_resumes[after-write-interrupt] FAILED [ 75%]
+tests/audio/test_res12_production_journal_failure.py::test_completed_render_reports_original_journal_error_and_reuses_published_output[False] PASSED [ 87%]
+tests/audio/test_res12_production_journal_failure.py::test_completed_render_reports_original_journal_error_and_reuses_published_output[True] FAILED [100%]
+
+=================================== FAILURES ===================================
+_ test_primary_render_failure_survives_failed_journal_and_resumes[before-write-stop] _
+
+self = <test_res12_production_journal_failure._Engine object at 0x7f0c3d618950>
+text = 'Second resumed.'
+output = PosixPath('/tmp/carr-ci-yqixf6ho/pytest/test_primary_render_failure_su0/.work-wj46iqxp/666e8f28adc74b460d166f17593ebaaa89cd404e3815c212fe2455ac31b02648.wav')
+kwargs = {'cancelled': <function _guard_render_budget.<locals>.guarded_cancelled at 0x7f0c3d832b60>, 'language': 'en', 'pitch': 0, 'rate': 0, ...}
+
+    def synthesize(self, text, output, **kwargs):
+        self.calls.append(text)
+        if text == 'Second resumed.' and self.error is not None:
+>           raise self.error
+E           carr_library.audio.jobs.RenderCancelled: Stop during the second line
+
+tests/audio/test_res12_production_journal_failure.py:36: RenderCancelled
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/carr-ci-yqixf6ho/pytest/test_primary_render_failure_su0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0c3d618210>
+encoder = PosixPath('/usr/bin/ffmpeg'), kind = 'stop', boundary = 'before-write'
+
+    @pytest.mark.parametrize('kind', ['stop', 'engine', 'interrupt'])
+    @pytest.mark.parametrize('boundary', ['before-write', 'after-write'])
+    def test_primary_render_failure_survives_failed_journal_and_resumes(
+            tmp_path, monkeypatch, encoder, kind, boundary):
+        primary = {'stop': RenderCancelled('Stop during the second line'),
+                   'engine': RuntimeError('Synthetic engine failed on the second line'),
+                   'interrupt': KeyboardInterrupt('Interrupt during the second line')}[kind]
+        engine, plan = _Engine(primary), _plan()
+        journal = tmp_path / 'render-journal.json'
+        original = production.atomic_json
+        terminal_attempts = []
+    
+        def fail_terminal_write(path, value, **kwargs):
+            if Path(path) == journal and value.get('state') in ('cancelled', 'failed'):
+                terminal_attempts.append(dict(value))
+                if boundary == 'after-write':
+                    original(path, value, **kwargs)
+                raise OSError(errno.ENOSPC, 'Injected recovery journal failure')
+            return original(path, value, **kwargs)
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(production, 'atomic_json', fail_terminal_write)
+            with pytest.raises(type(primary)) as raised:
+>               production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
+
+tests/audio/test_res12_production_journal_failure.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/production.py:1089: in render_project
+    return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg, cancelled=cancelled,
+src/carr_library/audio/production.py:1912: in _render_locked
+    atomic_json(journal, state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/carr-ci-yqixf6ho/pytest/test_primary_render_failure_su0/render-journal.json')
+value = {'completed_steps': 2, 'message': 'Stop during the second line', 'run_key': '054316cab805464c9cafcaaef4c89d48607bb7f50e9fc1672efac980ce8cd8ee', 'scene_count': 1, ...}
+kwargs = {}
+
+    def fail_terminal_write(path, value, **kwargs):
+        if Path(path) == journal and value.get('state') in ('cancelled', 'failed'):
+            terminal_attempts.append(dict(value))
+            if boundary == 'after-write':
+                original(path, value, **kwargs)
+>           raise OSError(errno.ENOSPC, 'Injected recovery journal failure')
+E           OSError: [Errno 28] Injected recovery journal failure
+
+tests/audio/test_res12_production_journal_failure.py:68: OSError
+_ test_primary_render_failure_survives_failed_journal_and_resumes[before-write-engine] _
+
+self = <test_res12_production_journal_failure._Engine object at 0x7f0c3d82fdd0>
+text = 'Second resumed.'
+output = PosixPath('/tmp/carr-ci-yqixf6ho/pytest/test_primary_render_failure_su1/.work-vd42w1e9/666e8f28adc74b460d166f17593ebaaa89cd404e3815c212fe2455ac31b02648.wav')
+kwargs = {'cancelled': <function _guard_render_budget.<locals>.guarded_cancelled at 0x7f0c3d833ce0>, 'language': 'en', 'pitch': 0, 'rate': 0, ...}
+
+    def synthesize(self, text, output, **kwargs):
+        self.calls.append(text)
+        if text == 'Second resumed.' and self.error is not None:
+>           raise self.error
+E           RuntimeError: Synthetic engine failed on the second line
+
+tests/audio/test_res12_production_journal_failure.py:36: RuntimeError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/carr-ci-yqixf6ho/pytest/test_primary_render_failure_su1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0c3d77fa10>
+encoder = PosixPath('/usr/bin/ffmpeg'), kind = 'engine'
+boundary = 'before-write'
+
+    @pytest.mark.parametrize('kind', ['stop', 'engine', 'interrupt'])
+    @pytest.mark.parametrize('boundary', ['before-write', 'after-write'])
+    def test_primary_render_failure_survives_failed_journal_and_resumes(
+            tmp_path, monkeypatch, encoder, kind, boundary):
+        primary = {'stop': RenderCancelled('Stop during the second line'),
+                   'engine': RuntimeError('Synthetic engine failed on the second line'),
+                   'interrupt': KeyboardInterrupt('Interrupt during the second line')}[kind]
+        engine, plan = _Engine(primary), _plan()
+        journal = tmp_path / 'render-journal.json'
+        original = production.atomic_json
+        terminal_attempts = []
+    
+        def fail_terminal_write(path, value, **kwargs):
+            if Path(path) == journal and value.get('state') in ('cancelled', 'failed'):
+                terminal_attempts.append(dict(value))
+                if boundary == 'after-write':
+                    original(path, value, **kwargs)
+                raise OSError(errno.ENOSPC, 'Injected recovery journal failure')
+            return original(path, value, **kwargs)
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(production, 'atomic_json', fail_terminal_write)
+            with pytest.raises(type(primary)) as raised:
+>               production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
+
+tests/audio/test_res12_production_journal_failure.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/production.py:1089: in render_project
+    return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg, cancelled=cancelled,
+src/carr_library/audio/production.py:1912: in _render_locked
+    atomic_json(journal, state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/carr-ci-yqixf6ho/pytest/test_primary_render_failure_su1/render-journal.json')
+value = {'completed_steps': 2, 'message': 'Synthetic engine failed on the second line', 'run_key': '054316cab805464c9cafcaaef4c89d48607bb7f50e9fc1672efac980ce8cd8ee', 'scene_count': 1, ...}
+kwargs = {}
+
+    def fail_terminal_write(path, value, **kwargs):
+        if Path(path) == journal and value.get('state') in ('cancelled', 'failed'):
+            terminal_attempts.append(dict(value))
+            if boundary == 'after-write':
+                original(path, value, **kwargs)
+>           raise OSError(errno.ENOSPC, 'Injected recovery journal failure')
+E           OSError: [Errno 28] Injected recovery journal failure
+
+tests/audio/test_res12_production_journal_failure.py:68: OSError
+_ test_primary_render_failure_survives_failed_journal_and_resumes[before-write-interrupt] _
+
+self = <test_res12_production_journal_failure._Engine object at 0x7f0c3d6181d0>
+text = 'Second resumed.'
+output = PosixPath('/tmp/carr-ci-yqixf6ho/pytest/test_primary_render_failure_su2/.work-gu9tzzjb/666e8f28adc74b460d166f17593ebaaa89cd404e3815c212fe2455ac31b02648.wav')
+kwargs = {'cancelled': <function _guard_render_budget.<locals>.guarded_cancelled at 0x7f0c3d587380>, 'language': 'en', 'pitch': 0, 'rate': 0, ...}
+
+    def synthesize(self, text, output, **kwargs):
+        self.calls.append(text)
+        if text == 'Second resumed.' and self.error is not None:
+>           raise self.error
+E           KeyboardInterrupt: Interrupt during the second line
+
+tests/audio/test_res12_production_journal_failure.py:36: KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/carr-ci-yqixf6ho/pytest/test_primary_render_failure_su2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0c3d5980d0>
+encoder = PosixPath('/usr/bin/ffmpeg'), kind = 'interrupt'
+boundary = 'before-write'
+
+    @pytest.mark.parametrize('kind', ['stop', 'engine', 'interrupt'])
+    @pytest.mark.parametrize('boundary', ['before-write', 'after-write'])
+    def test_primary_render_failure_survives_failed_journal_and_resumes(
+            tmp_path, monkeypatch, encoder, kind, boundary):
+        primary = {'stop': RenderCancelled('Stop during the second line'),
+                   'engine': RuntimeError('Synthetic engine failed on the second line'),
+                   'interrupt': KeyboardInterrupt('Interrupt during the second line')}[kind]
+        engine, plan = _Engine(primary), _plan()
+        journal = tmp_path / 'render-journal.json'
+        original = production.atomic_json
+        terminal_attempts = []
+    
+        def fail_terminal_write(path, value, **kwargs):
+            if Path(path) == journal and value.get('state') in ('cancelled', 'failed'):
+                terminal_attempts.append(dict(value))
+                if boundary == 'after-write':
+                    original(path, value, **kwargs)
+                raise OSError(errno.ENOSPC, 'Injected recovery journal failure')
+            return original(path, value, **kwargs)
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(production, 'atomic_json', fail_terminal_write)
+            with pytest.raises(type(primary)) as raised:
+>               production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
+
+tests/audio/test_res12_production_journal_failure.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/production.py:1089: in render_project
+    return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg, cancelled=cancelled,
+src/carr_library/audio/production.py:1912: in _render_locked
+    atomic_json(journal, state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/carr-ci-yqixf6ho/pytest/test_primary_render_failure_su2/render-journal.json')
+value = {'completed_steps': 2, 'message': 'Interrupt during the second line', 'run_key': '054316cab805464c9cafcaaef4c89d48607bb7f50e9fc1672efac980ce8cd8ee', 'scene_count': 1, ...}
+kwargs = {}
+
+    def fail_terminal_write(path, value, **kwargs):
+        if Path(path) == journal and value.get('state') in ('cancelled', 'failed'):
+            terminal_attempts.append(dict(value))
+            if boundary == 'after-write':
+                original(path, value, **kwargs)
+>           raise OSError(errno.ENOSPC, 'Injected recovery journal failure')
+E           OSError: [Errno 28] Injected recovery journal failure
+
+tests/audio/test_res12_production_journal_failure.py:68: OSError
+_ test_primary_render_failure_survives_failed_journal_and_resumes[after-write-stop] _
+
+self = <test_res12_production_journal_failure._Engine object at 0x7f0c3d4d40d0>
+text = 'Second resumed.'
+output = PosixPath('/tmp/carr-ci-yqixf6ho/pytest/test_primary_render_failure_su3/.work-xs0uykvv/666e8f28adc74b460d166f17593ebaaa89cd404e3815c212fe2455ac31b02648.wav')
+kwargs = {'cancelled': <function _guard_render_budget.<locals>.guarded_cancelled at 0x7f0c3d5872e0>, 'language': 'en', 'pitch': 0, 'rate': 0, ...}
+
+    def synthesize(self, text, output, **kwargs):
+        self.calls.append(text)
+        if text == 'Second resumed.' and self.error is not None:
+>           raise self.error
+E           carr_library.audio.jobs.RenderCancelled: Stop during the second line
+
+tests/audio/test_res12_production_journal_failure.py:36: RenderCancelled
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/carr-ci-yqixf6ho/pytest/test_primary_render_failure_su3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0c3d4d5e10>
+encoder = PosixPath('/usr/bin/ffmpeg'), kind = 'stop', boundary = 'after-write'
+
+    @pytest.mark.parametrize('kind', ['stop', 'engine', 'interrupt'])
+    @pytest.mark.parametrize('boundary', ['before-write', 'after-write'])
+    def test_primary_render_failure_survives_failed_journal_and_resumes(
+            tmp_path, monkeypatch, encoder, kind, boundary):
+        primary = {'stop': RenderCancelled('Stop during the second line'),
+                   'engine': RuntimeError('Synthetic engine failed on the second line'),
+                   'interrupt': KeyboardInterrupt('Interrupt during the second line')}[kind]
+        engine, plan = _Engine(primary), _plan()
+        journal = tmp_path / 'render-journal.json'
+        original = production.atomic_json
+        terminal_attempts = []
+    
+        def fail_terminal_write(path, value, **kwargs):
+            if Path(path) == journal and value.get('state') in ('cancelled', 'failed'):
+                terminal_attempts.append(dict(value))
+                if boundary == 'after-write':
+                    original(path, value, **kwargs)
+                raise OSError(errno.ENOSPC, 'Injected recovery journal failure')
+            return original(path, value, **kwargs)
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(production, 'atomic_json', fail_terminal_write)
+            with pytest.raises(type(primary)) as raised:
+>               production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
+
+tests/audio/test_res12_production_journal_failure.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/production.py:1089: in render_project
+    return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg, cancelled=cancelled,
+src/carr_library/audio/production.py:1912: in _render_locked
+    atomic_json(journal, state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/carr-ci-yqixf6ho/pytest/test_primary_render_failure_su3/render-journal.json')
+value = {'completed_steps': 2, 'message': 'Stop during the second line', 'run_key': '054316cab805464c9cafcaaef4c89d48607bb7f50e9fc1672efac980ce8cd8ee', 'scene_count': 1, ...}
+kwargs = {}
+
+    def fail_terminal_write(path, value, **kwargs):
+        if Path(path) == journal and value.get('state') in ('cancelled', 'failed'):
+            terminal_attempts.append(dict(value))
+            if boundary == 'after-write':
+                original(path, value, **kwargs)
+>           raise OSError(errno.ENOSPC, 'Injected recovery journal failure')
+E           OSError: [Errno 28] Injected recovery journal failure
+
+tests/audio/test_res12_production_journal_failure.py:68: OSError
+_ test_primary_render_failure_survives_failed_journal_and_resumes[after-write-engine] _
+
+self = <test_res12_production_journal_failure._Engine object at 0x7f0c3d58d4d0>
+text = 'Second resumed.'
+output = PosixPath('/tmp/carr-ci-yqixf6ho/pytest/test_primary_render_failure_su4/.work-jqueampm/666e8f28adc74b460d166f17593ebaaa89cd404e3815c212fe2455ac31b02648.wav')
+kwargs = {'cancelled': <function _guard_render_budget.<locals>.guarded_cancelled at 0x7f0c3d4f4ae0>, 'language': 'en', 'pitch': 0, 'rate': 0, ...}
+
+    def synthesize(self, text, output, **kwargs):
+        self.calls.append(text)
+        if text == 'Second resumed.' and self.error is not None:
+>           raise self.error
+E           RuntimeError: Synthetic engine failed on the second line
+
+tests/audio/test_res12_production_journal_failure.py:36: RuntimeError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/carr-ci-yqixf6ho/pytest/test_primary_render_failure_su4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0c3d58dc90>
+encoder = PosixPath('/usr/bin/ffmpeg'), kind = 'engine'
+boundary = 'after-write'
+
+    @pytest.mark.parametrize('kind', ['stop', 'engine', 'interrupt'])
+    @pytest.mark.parametrize('boundary', ['before-write', 'after-write'])
+    def test_primary_render_failure_survives_failed_journal_and_resumes(
+            tmp_path, monkeypatch, encoder, kind, boundary):
+        primary = {'stop': RenderCancelled('Stop during the second line'),
+                   'engine': RuntimeError('Synthetic engine failed on the second line'),
+                   'interrupt': KeyboardInterrupt('Interrupt during the second line')}[kind]
+        engine, plan = _Engine(primary), _plan()
+        journal = tmp_path / 'render-journal.json'
+        original = production.atomic_json
+        terminal_attempts = []
+    
+        def fail_terminal_write(path, value, **kwargs):
+            if Path(path) == journal and value.get('state') in ('cancelled', 'failed'):
+                terminal_attempts.append(dict(value))
+                if boundary == 'after-write':
+                    original(path, value, **kwargs)
+                raise OSError(errno.ENOSPC, 'Injected recovery journal failure')
+            return original(path, value, **kwargs)
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(production, 'atomic_json', fail_terminal_write)
+            with pytest.raises(type(primary)) as raised:
+>               production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
+
+tests/audio/test_res12_production_journal_failure.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/production.py:1089: in render_project
+    return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg, cancelled=cancelled,
+src/carr_library/audio/production.py:1912: in _render_locked
+    atomic_json(journal, state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/carr-ci-yqixf6ho/pytest/test_primary_render_failure_su4/render-journal.json')
+value = {'completed_steps': 2, 'message': 'Synthetic engine failed on the second line', 'run_key': '054316cab805464c9cafcaaef4c89d48607bb7f50e9fc1672efac980ce8cd8ee', 'scene_count': 1, ...}
+kwargs = {}
+
+    def fail_terminal_write(path, value, **kwargs):
+        if Path(path) == journal and value.get('state') in ('cancelled', 'failed'):
+            terminal_attempts.append(dict(value))
+            if boundary == 'after-write':
+                original(path, value, **kwargs)
+>           raise OSError(errno.ENOSPC, 'Injected recovery journal failure')
+E           OSError: [Errno 28] Injected recovery journal failure
+
+tests/audio/test_res12_production_journal_failure.py:68: OSError
+_ test_primary_render_failure_survives_failed_journal_and_resumes[after-write-interrupt] _
+
+self = <test_res12_production_journal_failure._Engine object at 0x7f0c3d345790>
+text = 'Second resumed.'
+output = PosixPath('/tmp/carr-ci-yqixf6ho/pytest/test_primary_render_failure_su5/.work-azp6fw1t/666e8f28adc74b460d166f17593ebaaa89cd404e3815c212fe2455ac31b02648.wav')
+kwargs = {'cancelled': <function _guard_render_budget.<locals>.guarded_cancelled at 0x7f0c3d586520>, 'language': 'en', 'pitch': 0, 'rate': 0, ...}
+
+    def synthesize(self, text, output, **kwargs):
+        self.calls.append(text)
+        if text == 'Second resumed.' and self.error is not None:
+>           raise self.error
+E           KeyboardInterrupt: Interrupt during the second line
+
+tests/audio/test_res12_production_journal_failure.py:36: KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/carr-ci-yqixf6ho/pytest/test_primary_render_failure_su5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0c3d608050>
+encoder = PosixPath('/usr/bin/ffmpeg'), kind = 'interrupt'
+boundary = 'after-write'
+
+    @pytest.mark.parametrize('kind', ['stop', 'engine', 'interrupt'])
+    @pytest.mark.parametrize('boundary', ['before-write', 'after-write'])
+    def test_primary_render_failure_survives_failed_journal_and_resumes(
+            tmp_path, monkeypatch, encoder, kind, boundary):
+        primary = {'stop': RenderCancelled('Stop during the second line'),
+                   'engine': RuntimeError('Synthetic engine failed on the second line'),
+                   'interrupt': KeyboardInterrupt('Interrupt during the second line')}[kind]
+        engine, plan = _Engine(primary), _plan()
+        journal = tmp_path / 'render-journal.json'
+        original = production.atomic_json
+        terminal_attempts = []
+    
+        def fail_terminal_write(path, value, **kwargs):
+            if Path(path) == journal and value.get('state') in ('cancelled', 'failed'):
+                terminal_attempts.append(dict(value))
+                if boundary == 'after-write':
+                    original(path, value, **kwargs)
+                raise OSError(errno.ENOSPC, 'Injected recovery journal failure')
+            return original(path, value, **kwargs)
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(production, 'atomic_json', fail_terminal_write)
+            with pytest.raises(type(primary)) as raised:
+>               production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
+
+tests/audio/test_res12_production_journal_failure.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/production.py:1089: in render_project
+    return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg, cancelled=cancelled,
+src/carr_library/audio/production.py:1912: in _render_locked
+    atomic_json(journal, state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/carr-ci-yqixf6ho/pytest/test_primary_render_failure_su5/render-journal.json')
+value = {'completed_steps': 2, 'message': 'Interrupt during the second line', 'run_key': '054316cab805464c9cafcaaef4c89d48607bb7f50e9fc1672efac980ce8cd8ee', 'scene_count': 1, ...}
+kwargs = {}
+
+    def fail_terminal_write(path, value, **kwargs):
+        if Path(path) == journal and value.get('state') in ('cancelled', 'failed'):
+            terminal_attempts.append(dict(value))
+            if boundary == 'after-write':
+                original(path, value, **kwargs)
+>           raise OSError(errno.ENOSPC, 'Injected recovery journal failure')
+E           OSError: [Errno 28] Injected recovery journal failure
+
+tests/audio/test_res12_production_journal_failure.py:68: OSError
+_ test_completed_render_reports_original_journal_error_and_reuses_published_output[True] _
+
+tmp_path = PosixPath('/tmp/carr-ci-yqixf6ho/pytest/test_completed_render_reports_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0c3d72e590>
+encoder = PosixPath('/usr/bin/ffmpeg'), recovery_fails = True
+
+    @pytest.mark.parametrize('recovery_fails', [False, True])
+    def test_completed_render_reports_original_journal_error_and_reuses_published_output(
+            tmp_path, monkeypatch, encoder, recovery_fails):
+        plan, engine = _plan(), _Engine()
+        journal = tmp_path / 'render-journal.json'
+        primary = OSError(errno.ENOSPC, 'Injected completed journal failure')
+        original = production.atomic_json
+    
+        def fail_completed_write(path, value, **kwargs):
+            if Path(path) == journal:
+                if value.get('state') == 'complete':
+                    raise primary
+                if recovery_fails and value.get('state') == 'failed':
+                    raise OSError(errno.EIO, 'Injected recovery journal failure')
+            return original(path, value, **kwargs)
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(production, 'atomic_json', fail_completed_write)
+            with pytest.raises(OSError) as raised:
+                production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
+>           assert raised.value is primary
+E           AssertionError: assert OSError(5, 'Injected recovery journal failure') is OSError(28, 'Injected completed journal failure')
+E            +  where OSError(5, 'Injected recovery journal failure') = <ExceptionInfo OSError(5, 'Injected recovery journal failure') tblen=4>.value
+
+tests/audio/test_res12_production_journal_failure.py:121: AssertionError
+------------- generated xml file: /tmp/carr-ci-yqixf6ho/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.77s call     tests/audio/test_res12_production_journal_failure.py::test_completed_render_reports_original_journal_error_and_reuses_published_output[False]
+0.60s call     tests/audio/test_res12_production_journal_failure.py::test_completed_render_reports_original_journal_error_and_reuses_published_output[True]
+0.24s call     tests/audio/test_res12_production_journal_failure.py::test_primary_render_failure_survives_failed_journal_and_resumes[before-write-stop]
+0.18s call     tests/audio/test_res12_production_journal_failure.py::test_primary_render_failure_survives_failed_journal_and_resumes[before-write-interrupt]
+0.18s call     tests/audio/test_res12_production_journal_failure.py::test_primary_render_failure_survives_failed_journal_and_resumes[after-write-interrupt]
+=========================== short test summary info ============================
+FAILED tests/audio/test_res12_production_journal_failure.py::test_primary_render_failure_survives_failed_journal_and_resumes[before-write-stop] - OSError: [Errno 28] Injected recovery journal failure
+FAILED tests/audio/test_res12_production_journal_failure.py::test_primary_render_failure_survives_failed_journal_and_resumes[before-write-engine] - OSError: [Errno 28] Injected recovery journal failure
+FAILED tests/audio/test_res12_production_journal_failure.py::test_primary_render_failure_survives_failed_journal_and_resumes[before-write-interrupt] - OSError: [Errno 28] Injected recovery journal failure
+FAILED tests/audio/test_res12_production_journal_failure.py::test_primary_render_failure_survives_failed_journal_and_resumes[after-write-stop] - OSError: [Errno 28] Injected recovery journal failure
+FAILED tests/audio/test_res12_production_journal_failure.py::test_primary_render_failure_survives_failed_journal_and_resumes[after-write-engine] - OSError: [Errno 28] Injected recovery journal failure
+FAILED tests/audio/test_res12_production_journal_failure.py::test_primary_render_failure_survives_failed_journal_and_resumes[after-write-interrupt] - OSError: [Errno 28] Injected recovery journal failure
+FAILED tests/audio/test_res12_production_journal_failure.py::test_completed_render_reports_original_journal_error_and_reuses_published_output[True] - AssertionError: assert OSError(5, 'Injected recovery journal failure') is OSError(28, 'Injected completed journal failure')
+ +  where OSError(5, 'Injected recovery journal failure') = <ExceptionInfo OSError(5, 'Injected recovery journal failure') tblen=4>.value
+========================= 7 failed, 1 passed in 3.15s ==========================
+FAIL: tests/audio/test_res12_production_journal_failure.py: junit_passed=1, failed=7, skipped=0, pytest_exit=1, elapsed_seconds=3.35
+RUN: required suite: tests/ui/test_library_lifecycle.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/audio-lifecycle-canonical-2141-20261204/checkout/carr-library
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[step-stop] FAILED [  9%]
+tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[step-engine] FAILED [ 18%]
+tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[step-interrupt] FAILED [ 27%]
+tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[workspace-stop] FAILED [ 36%]
+tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[workspace-engine] FAILED [ 45%]
+tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[workspace-interrupt] FAILED [ 54%]
+tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[both-stop] FAILED [ 63%]
+tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[both-engine] FAILED [ 72%]
+tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[both-interrupt] FAILED [ 81%]
+tests/audio/test_res12_production_stage_failure.py::test_cleanup_failure_after_success_stays_visible_and_retained_work_is_reused[step] PASSED [ 90%]
+tests/audio/test_res12_production_stage_failure.py::test_cleanup_failure_after_success_stays_visible_and_retained_work_is_reused[workspace] PASSED [100%]
+
+=================================== FAILURES ===================================
+_ test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[step-stop] _
+
+self = <test_res12_production_stage_failure._PartialEngine object at 0x7f977da17950>
+text = 'Second.'
+output = PosixPath('/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_0/.work-p1jr9bt8/3237ad4e4818889e134c983e05d371be009b174c3c34f6dd22c649e26d639db5.wav')
+kwargs = {'cancelled': <function _guard_render_budget.<locals>.guarded_cancelled at 0x7f977dd323e0>, 'language': 'en', 'pitch': 0, 'rate': 0, ...}
+stream = <wave.Wave_write object at 0x7f977da15890>
+
+    def synthesize(self, text, output, **kwargs):
+        self.calls.append(text)
+        with wave.open(str(output), 'wb') as stream:
+            stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+            stream.writeframes((b'\x00\x01' if text == 'First.' else b'\x00\x02') * 1600)
+        if text == 'Second.' and self.error is not None:
+>           raise self.error
+E           carr_library.audio.jobs.RenderCancelled: Stop after partial synthesis
+
+tests/audio/test_res12_production_stage_failure.py:37: RenderCancelled
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f977e25f0d0>
+encoder = PosixPath('/usr/bin/ffmpeg'), kind = 'stop', cleanup = 'step'
+
+    @pytest.mark.parametrize('kind', ['stop', 'engine', 'interrupt'])
+    @pytest.mark.parametrize('cleanup', ['step', 'workspace', 'both'])
+    def test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails(
+            tmp_path, monkeypatch, encoder, kind, cleanup):
+        primary = {'stop': RenderCancelled('Stop after partial synthesis'),
+                   'engine': RuntimeError('Engine failed after partial synthesis'),
+                   'interrupt': KeyboardInterrupt('Interrupt after partial synthesis')}[kind]
+        engine, plan = _PartialEngine(primary), _plan()
+        unlink, cleanup_directory = Path.unlink, tempfile.TemporaryDirectory.cleanup
+        faults = []
+    
+        def deny_step(path, *args, **kwargs):
+            if (cleanup in ('step', 'both') and engine.calls == ['First.', 'Second.']
+                    and path.parent.name.startswith('.work-') and path.suffix == '.wav'):
+                faults.append('step')
+                raise PermissionError(errno.EACCES, 'Injected partial-stage cleanup failure')
+            return unlink(path, *args, **kwargs)
+    
+        def fail_workspace(directory):
+            cleanup_directory(directory)
+            if cleanup in ('workspace', 'both') and Path(directory.name).parent == tmp_path:
+                faults.append('workspace')
+                raise OSError(errno.EIO, 'Injected workspace cleanup failure')
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(Path, 'unlink', deny_step)
+            patch.setattr(tempfile.TemporaryDirectory, 'cleanup', fail_workspace)
+            with pytest.raises(type(primary)) as raised:
+>               production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
+
+tests/audio/test_res12_production_stage_failure.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/production.py:1089: in render_project
+    return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg, cancelled=cancelled,
+src/carr_library/audio/production.py:1514: in _render_locked
+    raw, raw_info = cached(speech_settings,
+src/carr_library/audio/production.py:1446: in cached
+    stage.unlink()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_0/.work-p1jr9bt8/3237ad4e4818889e134c983e05d371be009b174c3c34f6dd22c649e26d639db5.wav')
+args = (), kwargs = {}
+
+    def deny_step(path, *args, **kwargs):
+        if (cleanup in ('step', 'both') and engine.calls == ['First.', 'Second.']
+                and path.parent.name.startswith('.work-') and path.suffix == '.wav'):
+            faults.append('step')
+>           raise PermissionError(errno.EACCES, 'Injected partial-stage cleanup failure')
+E           PermissionError: [Errno 13] Injected partial-stage cleanup failure
+
+tests/audio/test_res12_production_stage_failure.py:61: PermissionError
+_ test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[step-engine] _
+
+self = <test_res12_production_stage_failure._PartialEngine object at 0x7f977daf5ed0>
+text = 'Second.'
+output = PosixPath('/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_1/.work-lyexz85z/3237ad4e4818889e134c983e05d371be009b174c3c34f6dd22c649e26d639db5.wav')
+kwargs = {'cancelled': <function _guard_render_budget.<locals>.guarded_cancelled at 0x7f977dd33ce0>, 'language': 'en', 'pitch': 0, 'rate': 0, ...}
+stream = <wave.Wave_write object at 0x7f977dc33510>
+
+    def synthesize(self, text, output, **kwargs):
+        self.calls.append(text)
+        with wave.open(str(output), 'wb') as stream:
+            stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+            stream.writeframes((b'\x00\x01' if text == 'First.' else b'\x00\x02') * 1600)
+        if text == 'Second.' and self.error is not None:
+>           raise self.error
+E           RuntimeError: Engine failed after partial synthesis
+
+tests/audio/test_res12_production_stage_failure.py:37: RuntimeError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f977daf4950>
+encoder = PosixPath('/usr/bin/ffmpeg'), kind = 'engine', cleanup = 'step'
+
+    @pytest.mark.parametrize('kind', ['stop', 'engine', 'interrupt'])
+    @pytest.mark.parametrize('cleanup', ['step', 'workspace', 'both'])
+    def test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails(
+            tmp_path, monkeypatch, encoder, kind, cleanup):
+        primary = {'stop': RenderCancelled('Stop after partial synthesis'),
+                   'engine': RuntimeError('Engine failed after partial synthesis'),
+                   'interrupt': KeyboardInterrupt('Interrupt after partial synthesis')}[kind]
+        engine, plan = _PartialEngine(primary), _plan()
+        unlink, cleanup_directory = Path.unlink, tempfile.TemporaryDirectory.cleanup
+        faults = []
+    
+        def deny_step(path, *args, **kwargs):
+            if (cleanup in ('step', 'both') and engine.calls == ['First.', 'Second.']
+                    and path.parent.name.startswith('.work-') and path.suffix == '.wav'):
+                faults.append('step')
+                raise PermissionError(errno.EACCES, 'Injected partial-stage cleanup failure')
+            return unlink(path, *args, **kwargs)
+    
+        def fail_workspace(directory):
+            cleanup_directory(directory)
+            if cleanup in ('workspace', 'both') and Path(directory.name).parent == tmp_path:
+                faults.append('workspace')
+                raise OSError(errno.EIO, 'Injected workspace cleanup failure')
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(Path, 'unlink', deny_step)
+            patch.setattr(tempfile.TemporaryDirectory, 'cleanup', fail_workspace)
+            with pytest.raises(type(primary)) as raised:
+>               production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
+
+tests/audio/test_res12_production_stage_failure.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/production.py:1089: in render_project
+    return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg, cancelled=cancelled,
+src/carr_library/audio/production.py:1514: in _render_locked
+    raw, raw_info = cached(speech_settings,
+src/carr_library/audio/production.py:1446: in cached
+    stage.unlink()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_1/.work-lyexz85z/3237ad4e4818889e134c983e05d371be009b174c3c34f6dd22c649e26d639db5.wav')
+args = (), kwargs = {}
+
+    def deny_step(path, *args, **kwargs):
+        if (cleanup in ('step', 'both') and engine.calls == ['First.', 'Second.']
+                and path.parent.name.startswith('.work-') and path.suffix == '.wav'):
+            faults.append('step')
+>           raise PermissionError(errno.EACCES, 'Injected partial-stage cleanup failure')
+E           PermissionError: [Errno 13] Injected partial-stage cleanup failure
+
+tests/audio/test_res12_production_stage_failure.py:61: PermissionError
+_ test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[step-interrupt] _
+
+self = <test_res12_production_stage_failure._PartialEngine object at 0x7f977dc44250>
+text = 'Second.'
+output = PosixPath('/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_2/.work-z7xbdo2h/3237ad4e4818889e134c983e05d371be009b174c3c34f6dd22c649e26d639db5.wav')
+kwargs = {'cancelled': <function _guard_render_budget.<locals>.guarded_cancelled at 0x7f977da8de40>, 'language': 'en', 'pitch': 0, 'rate': 0, ...}
+stream = <wave.Wave_write object at 0x7f977cf6d190>
+
+    def synthesize(self, text, output, **kwargs):
+        self.calls.append(text)
+        with wave.open(str(output), 'wb') as stream:
+            stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+            stream.writeframes((b'\x00\x01' if text == 'First.' else b'\x00\x02') * 1600)
+        if text == 'Second.' and self.error is not None:
+>           raise self.error
+E           KeyboardInterrupt: Interrupt after partial synthesis
+
+tests/audio/test_res12_production_stage_failure.py:37: KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f977dc444d0>
+encoder = PosixPath('/usr/bin/ffmpeg'), kind = 'interrupt', cleanup = 'step'
+
+    @pytest.mark.parametrize('kind', ['stop', 'engine', 'interrupt'])
+    @pytest.mark.parametrize('cleanup', ['step', 'workspace', 'both'])
+    def test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails(
+            tmp_path, monkeypatch, encoder, kind, cleanup):
+        primary = {'stop': RenderCancelled('Stop after partial synthesis'),
+                   'engine': RuntimeError('Engine failed after partial synthesis'),
+                   'interrupt': KeyboardInterrupt('Interrupt after partial synthesis')}[kind]
+        engine, plan = _PartialEngine(primary), _plan()
+        unlink, cleanup_directory = Path.unlink, tempfile.TemporaryDirectory.cleanup
+        faults = []
+    
+        def deny_step(path, *args, **kwargs):
+            if (cleanup in ('step', 'both') and engine.calls == ['First.', 'Second.']
+                    and path.parent.name.startswith('.work-') and path.suffix == '.wav'):
+                faults.append('step')
+                raise PermissionError(errno.EACCES, 'Injected partial-stage cleanup failure')
+            return unlink(path, *args, **kwargs)
+    
+        def fail_workspace(directory):
+            cleanup_directory(directory)
+            if cleanup in ('workspace', 'both') and Path(directory.name).parent == tmp_path:
+                faults.append('workspace')
+                raise OSError(errno.EIO, 'Injected workspace cleanup failure')
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(Path, 'unlink', deny_step)
+            patch.setattr(tempfile.TemporaryDirectory, 'cleanup', fail_workspace)
+            with pytest.raises(type(primary)) as raised:
+>               production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
+
+tests/audio/test_res12_production_stage_failure.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/production.py:1089: in render_project
+    return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg, cancelled=cancelled,
+src/carr_library/audio/production.py:1514: in _render_locked
+    raw, raw_info = cached(speech_settings,
+src/carr_library/audio/production.py:1446: in cached
+    stage.unlink()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_2/.work-z7xbdo2h/3237ad4e4818889e134c983e05d371be009b174c3c34f6dd22c649e26d639db5.wav')
+args = (), kwargs = {}
+
+    def deny_step(path, *args, **kwargs):
+        if (cleanup in ('step', 'both') and engine.calls == ['First.', 'Second.']
+                and path.parent.name.startswith('.work-') and path.suffix == '.wav'):
+            faults.append('step')
+>           raise PermissionError(errno.EACCES, 'Injected partial-stage cleanup failure')
+E           PermissionError: [Errno 13] Injected partial-stage cleanup failure
+
+tests/audio/test_res12_production_stage_failure.py:61: PermissionError
+_ test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[workspace-stop] _
+
+self = <test_res12_production_stage_failure._PartialEngine object at 0x7f977dacfb10>
+text = 'Second.'
+output = PosixPath('/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_3/.work-edsrncb2/3237ad4e4818889e134c983e05d371be009b174c3c34f6dd22c649e26d639db5.wav')
+kwargs = {'cancelled': <function _guard_render_budget.<locals>.guarded_cancelled at 0x7f977da8e340>, 'language': 'en', 'pitch': 0, 'rate': 0, ...}
+stream = <wave.Wave_write object at 0x7f977d898f50>
+
+    def synthesize(self, text, output, **kwargs):
+        self.calls.append(text)
+        with wave.open(str(output), 'wb') as stream:
+            stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+            stream.writeframes((b'\x00\x01' if text == 'First.' else b'\x00\x02') * 1600)
+        if text == 'Second.' and self.error is not None:
+>           raise self.error
+E           carr_library.audio.jobs.RenderCancelled: Stop after partial synthesis
+
+tests/audio/test_res12_production_stage_failure.py:37: RenderCancelled
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f977dacee90>
+encoder = PosixPath('/usr/bin/ffmpeg'), kind = 'stop', cleanup = 'workspace'
+
+    @pytest.mark.parametrize('kind', ['stop', 'engine', 'interrupt'])
+    @pytest.mark.parametrize('cleanup', ['step', 'workspace', 'both'])
+    def test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails(
+            tmp_path, monkeypatch, encoder, kind, cleanup):
+        primary = {'stop': RenderCancelled('Stop after partial synthesis'),
+                   'engine': RuntimeError('Engine failed after partial synthesis'),
+                   'interrupt': KeyboardInterrupt('Interrupt after partial synthesis')}[kind]
+        engine, plan = _PartialEngine(primary), _plan()
+        unlink, cleanup_directory = Path.unlink, tempfile.TemporaryDirectory.cleanup
+        faults = []
+    
+        def deny_step(path, *args, **kwargs):
+            if (cleanup in ('step', 'both') and engine.calls == ['First.', 'Second.']
+                    and path.parent.name.startswith('.work-') and path.suffix == '.wav'):
+                faults.append('step')
+                raise PermissionError(errno.EACCES, 'Injected partial-stage cleanup failure')
+            return unlink(path, *args, **kwargs)
+    
+        def fail_workspace(directory):
+            cleanup_directory(directory)
+            if cleanup in ('workspace', 'both') and Path(directory.name).parent == tmp_path:
+                faults.append('workspace')
+                raise OSError(errno.EIO, 'Injected workspace cleanup failure')
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(Path, 'unlink', deny_step)
+            patch.setattr(tempfile.TemporaryDirectory, 'cleanup', fail_workspace)
+            with pytest.raises(type(primary)) as raised:
+>               production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
+
+tests/audio/test_res12_production_stage_failure.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/production.py:1089: in render_project
+    return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg, cancelled=cancelled,
+src/carr_library/audio/production.py:1411: in _render_locked
+    with tempfile.TemporaryDirectory(prefix='.work-', dir=root) as temporary:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/tempfile.py:943: in __exit__
+    self.cleanup()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+directory = <TemporaryDirectory '/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_3/.work-edsrncb2'>
+
+    def fail_workspace(directory):
+        cleanup_directory(directory)
+        if cleanup in ('workspace', 'both') and Path(directory.name).parent == tmp_path:
+            faults.append('workspace')
+>           raise OSError(errno.EIO, 'Injected workspace cleanup failure')
+E           OSError: [Errno 5] Injected workspace cleanup failure
+
+tests/audio/test_res12_production_stage_failure.py:68: OSError
+_ test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[workspace-engine] _
+
+self = <test_res12_production_stage_failure._PartialEngine object at 0x7f977cc38210>
+text = 'Second.'
+output = PosixPath('/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_4/.work-7nfz0j7p/3237ad4e4818889e134c983e05d371be009b174c3c34f6dd22c649e26d639db5.wav')
+kwargs = {'cancelled': <function _guard_render_budget.<locals>.guarded_cancelled at 0x7f977dbee160>, 'language': 'en', 'pitch': 0, 'rate': 0, ...}
+stream = <wave.Wave_write object at 0x7f977cc3ac90>
+
+    def synthesize(self, text, output, **kwargs):
+        self.calls.append(text)
+        with wave.open(str(output), 'wb') as stream:
+            stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+            stream.writeframes((b'\x00\x01' if text == 'First.' else b'\x00\x02') * 1600)
+        if text == 'Second.' and self.error is not None:
+>           raise self.error
+E           RuntimeError: Engine failed after partial synthesis
+
+tests/audio/test_res12_production_stage_failure.py:37: RuntimeError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f977cc39350>
+encoder = PosixPath('/usr/bin/ffmpeg'), kind = 'engine', cleanup = 'workspace'
+
+    @pytest.mark.parametrize('kind', ['stop', 'engine', 'interrupt'])
+    @pytest.mark.parametrize('cleanup', ['step', 'workspace', 'both'])
+    def test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails(
+            tmp_path, monkeypatch, encoder, kind, cleanup):
+        primary = {'stop': RenderCancelled('Stop after partial synthesis'),
+                   'engine': RuntimeError('Engine failed after partial synthesis'),
+                   'interrupt': KeyboardInterrupt('Interrupt after partial synthesis')}[kind]
+        engine, plan = _PartialEngine(primary), _plan()
+        unlink, cleanup_directory = Path.unlink, tempfile.TemporaryDirectory.cleanup
+        faults = []
+    
+        def deny_step(path, *args, **kwargs):
+            if (cleanup in ('step', 'both') and engine.calls == ['First.', 'Second.']
+                    and path.parent.name.startswith('.work-') and path.suffix == '.wav'):
+                faults.append('step')
+                raise PermissionError(errno.EACCES, 'Injected partial-stage cleanup failure')
+            return unlink(path, *args, **kwargs)
+    
+        def fail_workspace(directory):
+            cleanup_directory(directory)
+            if cleanup in ('workspace', 'both') and Path(directory.name).parent == tmp_path:
+                faults.append('workspace')
+                raise OSError(errno.EIO, 'Injected workspace cleanup failure')
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(Path, 'unlink', deny_step)
+            patch.setattr(tempfile.TemporaryDirectory, 'cleanup', fail_workspace)
+            with pytest.raises(type(primary)) as raised:
+>               production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
+
+tests/audio/test_res12_production_stage_failure.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/production.py:1089: in render_project
+    return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg, cancelled=cancelled,
+src/carr_library/audio/production.py:1411: in _render_locked
+    with tempfile.TemporaryDirectory(prefix='.work-', dir=root) as temporary:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/tempfile.py:943: in __exit__
+    self.cleanup()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+directory = <TemporaryDirectory '/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_4/.work-7nfz0j7p'>
+
+    def fail_workspace(directory):
+        cleanup_directory(directory)
+        if cleanup in ('workspace', 'both') and Path(directory.name).parent == tmp_path:
+            faults.append('workspace')
+>           raise OSError(errno.EIO, 'Injected workspace cleanup failure')
+E           OSError: [Errno 5] Injected workspace cleanup failure
+
+tests/audio/test_res12_production_stage_failure.py:68: OSError
+_ test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[workspace-interrupt] _
+
+self = <test_res12_production_stage_failure._PartialEngine object at 0x7f977dd733d0>
+text = 'Second.'
+output = PosixPath('/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_5/.work-ya1q2jb0/3237ad4e4818889e134c983e05d371be009b174c3c34f6dd22c649e26d639db5.wav')
+kwargs = {'cancelled': <function _guard_render_budget.<locals>.guarded_cancelled at 0x7f977da8e840>, 'language': 'en', 'pitch': 0, 'rate': 0, ...}
+stream = <wave.Wave_write object at 0x7f977dd709d0>
+
+    def synthesize(self, text, output, **kwargs):
+        self.calls.append(text)
+        with wave.open(str(output), 'wb') as stream:
+            stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+            stream.writeframes((b'\x00\x01' if text == 'First.' else b'\x00\x02') * 1600)
+        if text == 'Second.' and self.error is not None:
+>           raise self.error
+E           KeyboardInterrupt: Interrupt after partial synthesis
+
+tests/audio/test_res12_production_stage_failure.py:37: KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f977dd73050>
+encoder = PosixPath('/usr/bin/ffmpeg'), kind = 'interrupt'
+cleanup = 'workspace'
+
+    @pytest.mark.parametrize('kind', ['stop', 'engine', 'interrupt'])
+    @pytest.mark.parametrize('cleanup', ['step', 'workspace', 'both'])
+    def test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails(
+            tmp_path, monkeypatch, encoder, kind, cleanup):
+        primary = {'stop': RenderCancelled('Stop after partial synthesis'),
+                   'engine': RuntimeError('Engine failed after partial synthesis'),
+                   'interrupt': KeyboardInterrupt('Interrupt after partial synthesis')}[kind]
+        engine, plan = _PartialEngine(primary), _plan()
+        unlink, cleanup_directory = Path.unlink, tempfile.TemporaryDirectory.cleanup
+        faults = []
+    
+        def deny_step(path, *args, **kwargs):
+            if (cleanup in ('step', 'both') and engine.calls == ['First.', 'Second.']
+                    and path.parent.name.startswith('.work-') and path.suffix == '.wav'):
+                faults.append('step')
+                raise PermissionError(errno.EACCES, 'Injected partial-stage cleanup failure')
+            return unlink(path, *args, **kwargs)
+    
+        def fail_workspace(directory):
+            cleanup_directory(directory)
+            if cleanup in ('workspace', 'both') and Path(directory.name).parent == tmp_path:
+                faults.append('workspace')
+                raise OSError(errno.EIO, 'Injected workspace cleanup failure')
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(Path, 'unlink', deny_step)
+            patch.setattr(tempfile.TemporaryDirectory, 'cleanup', fail_workspace)
+            with pytest.raises(type(primary)) as raised:
+>               production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
+
+tests/audio/test_res12_production_stage_failure.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/production.py:1089: in render_project
+    return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg, cancelled=cancelled,
+src/carr_library/audio/production.py:1411: in _render_locked
+    with tempfile.TemporaryDirectory(prefix='.work-', dir=root) as temporary:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/tempfile.py:943: in __exit__
+    self.cleanup()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+directory = <TemporaryDirectory '/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_5/.work-ya1q2jb0'>
+
+    def fail_workspace(directory):
+        cleanup_directory(directory)
+        if cleanup in ('workspace', 'both') and Path(directory.name).parent == tmp_path:
+            faults.append('workspace')
+>           raise OSError(errno.EIO, 'Injected workspace cleanup failure')
+E           OSError: [Errno 5] Injected workspace cleanup failure
+
+tests/audio/test_res12_production_stage_failure.py:68: OSError
+_ test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[both-stop] _
+
+self = <test_res12_production_stage_failure._PartialEngine object at 0x7f977dd6bf50>
+text = 'Second.'
+output = PosixPath('/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_6/.work-xtpnkm0x/3237ad4e4818889e134c983e05d371be009b174c3c34f6dd22c649e26d639db5.wav')
+kwargs = {'cancelled': <function _guard_render_budget.<locals>.guarded_cancelled at 0x7f977da8e980>, 'language': 'en', 'pitch': 0, 'rate': 0, ...}
+stream = <wave.Wave_write object at 0x7f977dc688d0>
+
+    def synthesize(self, text, output, **kwargs):
+        self.calls.append(text)
+        with wave.open(str(output), 'wb') as stream:
+            stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+            stream.writeframes((b'\x00\x01' if text == 'First.' else b'\x00\x02') * 1600)
+        if text == 'Second.' and self.error is not None:
+>           raise self.error
+E           carr_library.audio.jobs.RenderCancelled: Stop after partial synthesis
+
+tests/audio/test_res12_production_stage_failure.py:37: RenderCancelled
+
+During handling of the above exception, another exception occurred:
+
+path = PosixPath('/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_6/.work-xtpnkm0x/3237ad4e4818889e134c983e05d371be009b174c3c34f6dd22c649e26d639db5.wav')
+args = (), kwargs = {}
+
+    def deny_step(path, *args, **kwargs):
+        if (cleanup in ('step', 'both') and engine.calls == ['First.', 'Second.']
+                and path.parent.name.startswith('.work-') and path.suffix == '.wav'):
+            faults.append('step')
+>           raise PermissionError(errno.EACCES, 'Injected partial-stage cleanup failure')
+E           PermissionError: [Errno 13] Injected partial-stage cleanup failure
+
+tests/audio/test_res12_production_stage_failure.py:61: PermissionError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_6')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f977dd68950>
+encoder = PosixPath('/usr/bin/ffmpeg'), kind = 'stop', cleanup = 'both'
+
+    @pytest.mark.parametrize('kind', ['stop', 'engine', 'interrupt'])
+    @pytest.mark.parametrize('cleanup', ['step', 'workspace', 'both'])
+    def test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails(
+            tmp_path, monkeypatch, encoder, kind, cleanup):
+        primary = {'stop': RenderCancelled('Stop after partial synthesis'),
+                   'engine': RuntimeError('Engine failed after partial synthesis'),
+                   'interrupt': KeyboardInterrupt('Interrupt after partial synthesis')}[kind]
+        engine, plan = _PartialEngine(primary), _plan()
+        unlink, cleanup_directory = Path.unlink, tempfile.TemporaryDirectory.cleanup
+        faults = []
+    
+        def deny_step(path, *args, **kwargs):
+            if (cleanup in ('step', 'both') and engine.calls == ['First.', 'Second.']
+                    and path.parent.name.startswith('.work-') and path.suffix == '.wav'):
+                faults.append('step')
+                raise PermissionError(errno.EACCES, 'Injected partial-stage cleanup failure')
+            return unlink(path, *args, **kwargs)
+    
+        def fail_workspace(directory):
+            cleanup_directory(directory)
+            if cleanup in ('workspace', 'both') and Path(directory.name).parent == tmp_path:
+                faults.append('workspace')
+                raise OSError(errno.EIO, 'Injected workspace cleanup failure')
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(Path, 'unlink', deny_step)
+            patch.setattr(tempfile.TemporaryDirectory, 'cleanup', fail_workspace)
+            with pytest.raises(type(primary)) as raised:
+>               production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
+
+tests/audio/test_res12_production_stage_failure.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/production.py:1089: in render_project
+    return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg, cancelled=cancelled,
+src/carr_library/audio/production.py:1411: in _render_locked
+    with tempfile.TemporaryDirectory(prefix='.work-', dir=root) as temporary:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/tempfile.py:943: in __exit__
+    self.cleanup()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+directory = <TemporaryDirectory '/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_6/.work-xtpnkm0x'>
+
+    def fail_workspace(directory):
+        cleanup_directory(directory)
+        if cleanup in ('workspace', 'both') and Path(directory.name).parent == tmp_path:
+            faults.append('workspace')
+>           raise OSError(errno.EIO, 'Injected workspace cleanup failure')
+E           OSError: [Errno 5] Injected workspace cleanup failure
+
+tests/audio/test_res12_production_stage_failure.py:68: OSError
+_ test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[both-engine] _
+
+self = <test_res12_production_stage_failure._PartialEngine object at 0x7f977dc0f0d0>
+text = 'Second.'
+output = PosixPath('/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_7/.work-asv3a10u/3237ad4e4818889e134c983e05d371be009b174c3c34f6dd22c649e26d639db5.wav')
+kwargs = {'cancelled': <function _guard_render_budget.<locals>.guarded_cancelled at 0x7f977dd323e0>, 'language': 'en', 'pitch': 0, 'rate': 0, ...}
+stream = <wave.Wave_write object at 0x7f977dc0d6d0>
+
+    def synthesize(self, text, output, **kwargs):
+        self.calls.append(text)
+        with wave.open(str(output), 'wb') as stream:
+            stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+            stream.writeframes((b'\x00\x01' if text == 'First.' else b'\x00\x02') * 1600)
+        if text == 'Second.' and self.error is not None:
+>           raise self.error
+E           RuntimeError: Engine failed after partial synthesis
+
+tests/audio/test_res12_production_stage_failure.py:37: RuntimeError
+
+During handling of the above exception, another exception occurred:
+
+path = PosixPath('/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_7/.work-asv3a10u/3237ad4e4818889e134c983e05d371be009b174c3c34f6dd22c649e26d639db5.wav')
+args = (), kwargs = {}
+
+    def deny_step(path, *args, **kwargs):
+        if (cleanup in ('step', 'both') and engine.calls == ['First.', 'Second.']
+                and path.parent.name.startswith('.work-') and path.suffix == '.wav'):
+            faults.append('step')
+>           raise PermissionError(errno.EACCES, 'Injected partial-stage cleanup failure')
+E           PermissionError: [Errno 13] Injected partial-stage cleanup failure
+
+tests/audio/test_res12_production_stage_failure.py:61: PermissionError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_7')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f977dc0e4d0>
+encoder = PosixPath('/usr/bin/ffmpeg'), kind = 'engine', cleanup = 'both'
+
+    @pytest.mark.parametrize('kind', ['stop', 'engine', 'interrupt'])
+    @pytest.mark.parametrize('cleanup', ['step', 'workspace', 'both'])
+    def test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails(
+            tmp_path, monkeypatch, encoder, kind, cleanup):
+        primary = {'stop': RenderCancelled('Stop after partial synthesis'),
+                   'engine': RuntimeError('Engine failed after partial synthesis'),
+                   'interrupt': KeyboardInterrupt('Interrupt after partial synthesis')}[kind]
+        engine, plan = _PartialEngine(primary), _plan()
+        unlink, cleanup_directory = Path.unlink, tempfile.TemporaryDirectory.cleanup
+        faults = []
+    
+        def deny_step(path, *args, **kwargs):
+            if (cleanup in ('step', 'both') and engine.calls == ['First.', 'Second.']
+                    and path.parent.name.startswith('.work-') and path.suffix == '.wav'):
+                faults.append('step')
+                raise PermissionError(errno.EACCES, 'Injected partial-stage cleanup failure')
+            return unlink(path, *args, **kwargs)
+    
+        def fail_workspace(directory):
+            cleanup_directory(directory)
+            if cleanup in ('workspace', 'both') and Path(directory.name).parent == tmp_path:
+                faults.append('workspace')
+                raise OSError(errno.EIO, 'Injected workspace cleanup failure')
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(Path, 'unlink', deny_step)
+            patch.setattr(tempfile.TemporaryDirectory, 'cleanup', fail_workspace)
+            with pytest.raises(type(primary)) as raised:
+>               production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
+
+tests/audio/test_res12_production_stage_failure.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/production.py:1089: in render_project
+    return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg, cancelled=cancelled,
+src/carr_library/audio/production.py:1411: in _render_locked
+    with tempfile.TemporaryDirectory(prefix='.work-', dir=root) as temporary:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/tempfile.py:943: in __exit__
+    self.cleanup()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+directory = <TemporaryDirectory '/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_7/.work-asv3a10u'>
+
+    def fail_workspace(directory):
+        cleanup_directory(directory)
+        if cleanup in ('workspace', 'both') and Path(directory.name).parent == tmp_path:
+            faults.append('workspace')
+>           raise OSError(errno.EIO, 'Injected workspace cleanup failure')
+E           OSError: [Errno 5] Injected workspace cleanup failure
+
+tests/audio/test_res12_production_stage_failure.py:68: OSError
+_ test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[both-interrupt] _
+
+self = <test_res12_production_stage_failure._PartialEngine object at 0x7f977db77890>
+text = 'Second.'
+output = PosixPath('/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_8/.work-uo2p5fkt/3237ad4e4818889e134c983e05d371be009b174c3c34f6dd22c649e26d639db5.wav')
+kwargs = {'cancelled': <function _guard_render_budget.<locals>.guarded_cancelled at 0x7f977dbee520>, 'language': 'en', 'pitch': 0, 'rate': 0, ...}
+stream = <wave.Wave_write object at 0x7f977db53490>
+
+    def synthesize(self, text, output, **kwargs):
+        self.calls.append(text)
+        with wave.open(str(output), 'wb') as stream:
+            stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+            stream.writeframes((b'\x00\x01' if text == 'First.' else b'\x00\x02') * 1600)
+        if text == 'Second.' and self.error is not None:
+>           raise self.error
+E           KeyboardInterrupt: Interrupt after partial synthesis
+
+tests/audio/test_res12_production_stage_failure.py:37: KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+path = PosixPath('/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_8/.work-uo2p5fkt/3237ad4e4818889e134c983e05d371be009b174c3c34f6dd22c649e26d639db5.wav')
+args = (), kwargs = {}
+
+    def deny_step(path, *args, **kwargs):
+        if (cleanup in ('step', 'both') and engine.calls == ['First.', 'Second.']
+                and path.parent.name.startswith('.work-') and path.suffix == '.wav'):
+            faults.append('step')
+>           raise PermissionError(errno.EACCES, 'Injected partial-stage cleanup failure')
+E           PermissionError: [Errno 13] Injected partial-stage cleanup failure
+
+tests/audio/test_res12_production_stage_failure.py:61: PermissionError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_8')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f977db76750>
+encoder = PosixPath('/usr/bin/ffmpeg'), kind = 'interrupt', cleanup = 'both'
+
+    @pytest.mark.parametrize('kind', ['stop', 'engine', 'interrupt'])
+    @pytest.mark.parametrize('cleanup', ['step', 'workspace', 'both'])
+    def test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails(
+            tmp_path, monkeypatch, encoder, kind, cleanup):
+        primary = {'stop': RenderCancelled('Stop after partial synthesis'),
+                   'engine': RuntimeError('Engine failed after partial synthesis'),
+                   'interrupt': KeyboardInterrupt('Interrupt after partial synthesis')}[kind]
+        engine, plan = _PartialEngine(primary), _plan()
+        unlink, cleanup_directory = Path.unlink, tempfile.TemporaryDirectory.cleanup
+        faults = []
+    
+        def deny_step(path, *args, **kwargs):
+            if (cleanup in ('step', 'both') and engine.calls == ['First.', 'Second.']
+                    and path.parent.name.startswith('.work-') and path.suffix == '.wav'):
+                faults.append('step')
+                raise PermissionError(errno.EACCES, 'Injected partial-stage cleanup failure')
+            return unlink(path, *args, **kwargs)
+    
+        def fail_workspace(directory):
+            cleanup_directory(directory)
+            if cleanup in ('workspace', 'both') and Path(directory.name).parent == tmp_path:
+                faults.append('workspace')
+                raise OSError(errno.EIO, 'Injected workspace cleanup failure')
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(Path, 'unlink', deny_step)
+            patch.setattr(tempfile.TemporaryDirectory, 'cleanup', fail_workspace)
+            with pytest.raises(type(primary)) as raised:
+>               production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
+
+tests/audio/test_res12_production_stage_failure.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/production.py:1089: in render_project
+    return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg, cancelled=cancelled,
+src/carr_library/audio/production.py:1411: in _render_locked
+    with tempfile.TemporaryDirectory(prefix='.work-', dir=root) as temporary:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/tempfile.py:943: in __exit__
+    self.cleanup()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+directory = <TemporaryDirectory '/tmp/carr-ci-125mk3mg/pytest/test_partial_audio_failure_is_8/.work-uo2p5fkt'>
+
+    def fail_workspace(directory):
+        cleanup_directory(directory)
+        if cleanup in ('workspace', 'both') and Path(directory.name).parent == tmp_path:
+            faults.append('workspace')
+>           raise OSError(errno.EIO, 'Injected workspace cleanup failure')
+E           OSError: [Errno 5] Injected workspace cleanup failure
+
+tests/audio/test_res12_production_stage_failure.py:68: OSError
+------------- generated xml file: /tmp/carr-ci-125mk3mg/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.70s call     tests/audio/test_res12_production_stage_failure.py::test_cleanup_failure_after_success_stays_visible_and_retained_work_is_reused[step]
+0.69s call     tests/audio/test_res12_production_stage_failure.py::test_cleanup_failure_after_success_stays_visible_and_retained_work_is_reused[workspace]
+0.31s call     tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[both-engine]
+0.24s call     tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[step-stop]
+0.21s call     tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[workspace-engine]
+=========================== short test summary info ============================
+FAILED tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[step-stop] - PermissionError: [Errno 13] Injected partial-stage cleanup failure
+FAILED tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[step-engine] - PermissionError: [Errno 13] Injected partial-stage cleanup failure
+FAILED tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[step-interrupt] - PermissionError: [Errno 13] Injected partial-stage cleanup failure
+FAILED tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[workspace-stop] - OSError: [Errno 5] Injected workspace cleanup failure
+FAILED tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[workspace-engine] - OSError: [Errno 5] Injected workspace cleanup failure
+FAILED tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[workspace-interrupt] - OSError: [Errno 5] Injected workspace cleanup failure
+FAILED tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[both-stop] - OSError: [Errno 5] Injected workspace cleanup failure
+FAILED tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[both-engine] - OSError: [Errno 5] Injected workspace cleanup failure
+FAILED tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[both-interrupt] - OSError: [Errno 5] Injected workspace cleanup failure
+========================= 9 failed, 2 passed in 4.12s ==========================
+FAIL: tests/audio/test_res12_production_stage_failure.py: junit_passed=2, failed=9, skipped=0, pytest_exit=1, elapsed_seconds=4.33
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/audio-lifecycle-canonical-2141-20261204/checkout/carr-library
+configfile: pyproject.toml
+collecting ... collected 53 items
+
+tests/ui/test_library_lifecycle.py::test_create_archive_restore_reopen_preserves_original_source_and_saved_note[en] FAILED [  1%]
+tests/ui/test_library_lifecycle.py::test_create_archive_restore_reopen_preserves_original_source_and_saved_note[uk] FAILED [  3%]
+tests/ui/test_library_lifecycle.py::test_duplicate_restore_announces_identity_and_restores_exact_chosen_row[en] FAILED [  5%]
+tests/ui/test_library_lifecycle.py::test_duplicate_restore_announces_identity_and_restores_exact_chosen_row[uk] FAILED [  7%]
+tests/ui/test_library_lifecycle.py::test_invalid_restore_index_cannot_restore_another_library[-1] FAILED [  9%]
+tests/ui/test_library_lifecycle.py::test_invalid_restore_index_cannot_restore_another_library[2] FAILED [ 11%]
+tests/ui/test_library_lifecycle.py::test_invalid_restore_index_cannot_restore_another_library[True] FAILED [ 13%]
+tests/ui/test_library_lifecycle.py::test_invalid_restore_index_cannot_restore_another_library[0.0] FAILED [ 15%]
+tests/ui/test_library_lifecycle.py::test_invalid_restore_index_cannot_restore_another_library[0] FAILED [ 16%]
+tests/ui/test_library_lifecycle.py::test_invalid_restore_index_cannot_restore_another_library[None] FAILED [ 18%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[library-name] FAILED [ 20%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[library-description] FAILED [ 22%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[root-name] FAILED [ 24%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[root-description] PASSED [ 26%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[topic-name] FAILED [ 28%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[topic-description] FAILED [ 30%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[busy-name] FAILED [ 32%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[busy-description] FAILED [ 33%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[closing-name] FAILED [ 35%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[closing-description] FAILED [ 37%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[working-new_library] FAILED [ 39%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[working-archive_library] PASSED [ 41%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[working-unarchive_library] PASSED [ 43%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[working-open_library_folder] FAILED [ 45%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[busy-new_library] FAILED [ 47%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[busy-archive_library] PASSED [ 49%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[busy-unarchive_library] PASSED [ 50%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[busy-open_library_folder] FAILED [ 52%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[_closing-new_library] FAILED [ 54%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[_closing-archive_library] PASSED [ 56%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[_closing-unarchive_library] FAILED [ 58%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[_closing-open_library_folder] FAILED [ 60%]
+tests/ui/test_library_lifecycle.py::test_cancel_returns_to_unsaved_note_without_writing[new_library] FAILED [ 62%]
+tests/ui/test_library_lifecycle.py::test_cancel_returns_to_unsaved_note_without_writing[archive_library] FAILED [ 64%]
+tests/ui/test_library_lifecycle.py::test_cancel_returns_to_unsaved_note_without_writing[unarchive_library] FAILED [ 66%]
+tests/ui/test_library_lifecycle.py::test_cancel_returns_to_unsaved_note_without_writing[open_library_folder] FAILED [ 67%]
+tests/ui/test_library_lifecycle.py::test_archive_rechecks_identity_and_metadata_after_every_confirmation[scope-archive-question] FAILED [ 69%]
+tests/ui/test_library_lifecycle.py::test_archive_rechecks_identity_and_metadata_after_every_confirmation[scope-unsaved-note-question] FAILED [ 71%]
+tests/ui/test_library_lifecycle.py::test_archive_rechecks_identity_and_metadata_after_every_confirmation[metadata-archive-question] FAILED [ 73%]
+tests/ui/test_library_lifecycle.py::test_archive_rechecks_identity_and_metadata_after_every_confirmation[metadata-unsaved-note-question] FAILED [ 75%]
+tests/ui/test_library_lifecycle.py::test_archive_refusal_preserves_dirty_note_and_live_scope FAILED [ 77%]
+tests/ui/test_library_lifecycle.py::test_committed_result_is_retained_when_dirty_note_prevents_open[new_library] FAILED [ 79%]
+tests/ui/test_library_lifecycle.py::test_committed_result_is_retained_when_dirty_note_prevents_open[unarchive_library] FAILED [ 81%]
+tests/ui/test_library_lifecycle.py::test_postcommit_view_failure_is_not_reported_as_failed_write[new_library-created] FAILED [ 83%]
+tests/ui/test_library_lifecycle.py::test_postcommit_view_failure_is_not_reported_as_failed_write[archive_library-archived] FAILED [ 84%]
+tests/ui/test_library_lifecycle.py::test_postcommit_view_failure_is_not_reported_as_failed_write[unarchive_library-restored] FAILED [ 86%]
+tests/ui/test_library_lifecycle.py::test_restore_revalidates_chosen_archived_row_after_dialog[scope] FAILED [ 88%]
+tests/ui/test_library_lifecycle.py::test_restore_revalidates_chosen_archived_row_after_dialog[metadata] FAILED [ 90%]
+tests/ui/test_library_lifecycle.py::test_restore_revalidates_chosen_archived_row_after_dialog[already-restored] FAILED [ 92%]
+tests/ui/test_library_lifecycle.py::test_folder_picker_rejects_context_change_before_any_validation FAILED [ 94%]
+tests/ui/test_library_lifecycle.py::test_folder_worker_cannot_replace_scope_changed_after_validation FAILED [ 96%]
+tests/ui/test_library_lifecycle.py::test_existing_folder_dialog_and_completed_open_are_localized[en] FAILED [ 98%]
+tests/ui/test_library_lifecycle.py::test_existing_folder_dialog_and_completed_open_are_localized[uk] FAILED [100%]
+
+=================================== FAILURES ===================================
+_ test_create_archive_restore_reopen_preserves_original_source_and_saved_note[en] _
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef21877d0>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977045681040'>, ...})
+language = 'en'
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    def test_create_archive_restore_reopen_preserves_original_source_and_saved_note(desktop, language):
+        value, env = desktop
+        value.ui_language = language
+        name, description = 'Research & Українська {raw}', 'Literal description {title} — 10.1234/Example'
+        env['text_dialog'].side_effect = name, description
+        value.new_library(None)
+        workspace = value.active[0]
+        row = next(row for row in value.library.workspaces() if row.id == workspace)
+        assert (row.name, row.description) == (name, description)
+        title = 'Нова бібліотека' if language == 'uk' else 'New library'
+        assert env['text_dialog'].call_args_list[0].args[1:] == (
+            title, 'Назва бібліотеки' if language == 'uk' else 'Library name')
+        assert env['text_dialog'].call_args_list[1].kwargs == {'multiline': True}
+        value.report.assert_not_called()
+        # A successful open keeps the search panel's focus rather than stealing it.
+        value.choice.SetFocus.assert_not_called()
+        topic = value.library.create_topic(workspace, 'Preserved topic')
+        text = 'Unchanged original source text.'
+        value.library.add_text(workspace, 'Source title', text, authors=('Original author',))
+        hit, = value.library.search(workspace, text)
+        evidence = value.library.save_hit(workspace, topic, hit.ref, hit.revision, 'Saved note — {note}')
+        value.archive_library(None)
+>       assert all(row.id != workspace for row in value.library.workspaces())
+E       assert False
+E        +  where False = all(<generator object test_create_archive_restore_reopen_preserves_original_source_and_saved_note.<locals>.<genexpr> at 0x7f4ef18157e0>)
+
+tests/ui/test_library_lifecycle.py:79: AssertionError
+_ test_create_archive_restore_reopen_preserves_original_source_and_saved_note[uk] _
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef211ad90>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977037376080'>, ...})
+language = 'uk'
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    def test_create_archive_restore_reopen_preserves_original_source_and_saved_note(desktop, language):
+        value, env = desktop
+        value.ui_language = language
+        name, description = 'Research & Українська {raw}', 'Literal description {title} — 10.1234/Example'
+        env['text_dialog'].side_effect = name, description
+        value.new_library(None)
+        workspace = value.active[0]
+        row = next(row for row in value.library.workspaces() if row.id == workspace)
+        assert (row.name, row.description) == (name, description)
+        title = 'Нова бібліотека' if language == 'uk' else 'New library'
+        assert env['text_dialog'].call_args_list[0].args[1:] == (
+            title, 'Назва бібліотеки' if language == 'uk' else 'Library name')
+        assert env['text_dialog'].call_args_list[1].kwargs == {'multiline': True}
+        value.report.assert_not_called()
+        # A successful open keeps the search panel's focus rather than stealing it.
+        value.choice.SetFocus.assert_not_called()
+        topic = value.library.create_topic(workspace, 'Preserved topic')
+        text = 'Unchanged original source text.'
+        value.library.add_text(workspace, 'Source title', text, authors=('Original author',))
+        hit, = value.library.search(workspace, text)
+        evidence = value.library.save_hit(workspace, topic, hit.ref, hit.revision, 'Saved note — {note}')
+        value.archive_library(None)
+>       assert all(row.id != workspace for row in value.library.workspaces())
+E       assert False
+E        +  where False = all(<generator object test_create_archive_restore_reopen_preserves_original_source_and_saved_note.<locals>.<genexpr> at 0x7f4ef2494e40>)
+
+tests/ui/test_library_lifecycle.py:79: AssertionError
+_ test_duplicate_restore_announces_identity_and_restores_exact_chosen_row[en] __
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef1a7fa50>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977050234384'>, ...})
+language = 'en'
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    def test_duplicate_restore_announces_identity_and_restores_exact_chosen_row(desktop, language):
+        value, env = desktop
+        value.ui_language = language
+        identities = [value.library.create_workspace('Same {name}') for _ in range(2)]
+        for identity in identities:
+            value.library.archive_workspace(identity)
+        rows = [row for row in value.library.workspaces(include_archived=True) if row.archived]
+        env['wx'].SingleChoiceDialog.return_value.GetSelection.return_value = 1
+        value.unarchive_library(None)
+        labels = env['wx'].SingleChoiceDialog.call_args.args[3]
+>       assert len(set(labels)) == 2
+E       AssertionError: assert 1 == 2
+E        +  where 1 = len({'Same {name}'})
+E        +    where {'Same {name}'} = set(['Same {name}', 'Same {name}'])
+
+tests/ui/test_library_lifecycle.py:109: AssertionError
+_ test_duplicate_restore_announces_identity_and_restores_exact_chosen_row[uk] __
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef248db10>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977042954064'>, ...})
+language = 'uk'
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    def test_duplicate_restore_announces_identity_and_restores_exact_chosen_row(desktop, language):
+        value, env = desktop
+        value.ui_language = language
+        identities = [value.library.create_workspace('Same {name}') for _ in range(2)]
+        for identity in identities:
+            value.library.archive_workspace(identity)
+        rows = [row for row in value.library.workspaces(include_archived=True) if row.archived]
+        env['wx'].SingleChoiceDialog.return_value.GetSelection.return_value = 1
+        value.unarchive_library(None)
+        labels = env['wx'].SingleChoiceDialog.call_args.args[3]
+>       assert len(set(labels)) == 2
+E       AssertionError: assert 1 == 2
+E        +  where 1 = len({'Same {name}'})
+E        +    where {'Same {name}'} = set(['Same {name}', 'Same {name}'])
+
+tests/ui/test_library_lifecycle.py:109: AssertionError
+________ test_invalid_restore_index_cannot_restore_another_library[-1] _________
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef19fa150>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977046283856'>, ...})
+index = -1
+
+    @pytest.mark.parametrize('index', [-1, 2, True, 0.0, '0', None])
+    def test_invalid_restore_index_cannot_restore_another_library(desktop, index):
+        value, env = desktop
+        archived = value.library.create_workspace('Archived')
+        value.library.archive_workspace(archived)
+        env['wx'].SingleChoiceDialog.return_value.GetSelection.return_value = index
+        before = value.library.workspaces(include_archived=True)
+        value.unarchive_library(None)
+>       assert value.library.workspaces(include_archived=True) == before
+E       AssertionError: assert (Workspace(id='ef08f6a84e8d45f2b92dc7a7cbaf521b', name='Archived', description='', archived=False), Workspace(id='6ab00eefcc0040938d0ef2a86e4de7b1', name='Current library', description='', archived=False)) == (Workspace(id='ef08f6a84e8d45f2b92dc7a7cbaf521b', name='Archived', description='', archived=True), Workspace(id='6ab00eefcc0040938d0ef2a86e4de7b1', name='Current library', description='', archived=False))
+E         
+E         At index 0 diff: Workspace(id='ef08f6a84e8d45f2b92dc7a7cbaf521b', name='Archived', description='', archived=False) != Workspace(id='ef08f6a84e8d45f2b92dc7a7cbaf521b', name='Archived', description='', archived=True)
+E         
+E         Full diff:
+E           (
+E               Workspace(
+E                   id='ef08f6a84e8d45f2b92dc7a7cbaf521b',
+E                   name='Archived',
+E                   description='',
+E         -         archived=True,
+E         ?                  ^^^
+E         +         archived=False,
+E         ?                  ^^^^
+E               ),
+E               Workspace(
+E                   id='6ab00eefcc0040938d0ef2a86e4de7b1',
+E                   name='Current library',
+E                   description='',
+E                   archived=False,
+E               ),
+E           )
+
+tests/ui/test_library_lifecycle.py:126: AssertionError
+_________ test_invalid_restore_index_cannot_restore_another_library[2] _________
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef21e0b90>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977043708240'>, ...})
+index = 2
+
+    @pytest.mark.parametrize('index', [-1, 2, True, 0.0, '0', None])
+    def test_invalid_restore_index_cannot_restore_another_library(desktop, index):
+        value, env = desktop
+        archived = value.library.create_workspace('Archived')
+        value.library.archive_workspace(archived)
+        env['wx'].SingleChoiceDialog.return_value.GetSelection.return_value = index
+        before = value.library.workspaces(include_archived=True)
+>       value.unarchive_library(None)
+
+tests/ui/test_library_lifecycle.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef21e0b90>
+event = None
+
+    def unarchive_library(self, event):
+        rows = [w for w in self.library.workspaces(include_archived=True) if w.archived]
+        if not rows:
+            self.report('There are no archived libraries.')
+            return
+        dialog = wx.SingleChoiceDialog(self, 'Choose a library to restore.', 'Archived libraries', [w.name for w in rows])
+        try:
+            if dialog.ShowModal() == wx.ID_OK:
+>               workspace = rows[dialog.GetSelection()].id
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               IndexError: list index out of range
+
+src/carr_library/ui/desktop_app.py:1251: IndexError
+_______ test_invalid_restore_index_cannot_restore_another_library[True] ________
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef1e149d0>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977040783888'>, ...})
+index = True
+
+    @pytest.mark.parametrize('index', [-1, 2, True, 0.0, '0', None])
+    def test_invalid_restore_index_cannot_restore_another_library(desktop, index):
+        value, env = desktop
+        archived = value.library.create_workspace('Archived')
+        value.library.archive_workspace(archived)
+        env['wx'].SingleChoiceDialog.return_value.GetSelection.return_value = index
+        before = value.library.workspaces(include_archived=True)
+>       value.unarchive_library(None)
+
+tests/ui/test_library_lifecycle.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef1e149d0>
+event = None
+
+    def unarchive_library(self, event):
+        rows = [w for w in self.library.workspaces(include_archived=True) if w.archived]
+        if not rows:
+            self.report('There are no archived libraries.')
+            return
+        dialog = wx.SingleChoiceDialog(self, 'Choose a library to restore.', 'Archived libraries', [w.name for w in rows])
+        try:
+            if dialog.ShowModal() == wx.ID_OK:
+>               workspace = rows[dialog.GetSelection()].id
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               IndexError: list index out of range
+
+src/carr_library/ui/desktop_app.py:1251: IndexError
+________ test_invalid_restore_index_cannot_restore_another_library[0.0] ________
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef2988f50>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977050723216'>, ...})
+index = 0.0
+
+    @pytest.mark.parametrize('index', [-1, 2, True, 0.0, '0', None])
+    def test_invalid_restore_index_cannot_restore_another_library(desktop, index):
+        value, env = desktop
+        archived = value.library.create_workspace('Archived')
+        value.library.archive_workspace(archived)
+        env['wx'].SingleChoiceDialog.return_value.GetSelection.return_value = index
+        before = value.library.workspaces(include_archived=True)
+>       value.unarchive_library(None)
+
+tests/ui/test_library_lifecycle.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef2988f50>
+event = None
+
+    def unarchive_library(self, event):
+        rows = [w for w in self.library.workspaces(include_archived=True) if w.archived]
+        if not rows:
+            self.report('There are no archived libraries.')
+            return
+        dialog = wx.SingleChoiceDialog(self, 'Choose a library to restore.', 'Archived libraries', [w.name for w in rows])
+        try:
+            if dialog.ShowModal() == wx.ID_OK:
+>               workspace = rows[dialog.GetSelection()].id
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               TypeError: list indices must be integers or slices, not float
+
+src/carr_library/ui/desktop_app.py:1251: TypeError
+_________ test_invalid_restore_index_cannot_restore_another_library[0] _________
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef20cb710>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977048718608'>, ...})
+index = '0'
+
+    @pytest.mark.parametrize('index', [-1, 2, True, 0.0, '0', None])
+    def test_invalid_restore_index_cannot_restore_another_library(desktop, index):
+        value, env = desktop
+        archived = value.library.create_workspace('Archived')
+        value.library.archive_workspace(archived)
+        env['wx'].SingleChoiceDialog.return_value.GetSelection.return_value = index
+        before = value.library.workspaces(include_archived=True)
+>       value.unarchive_library(None)
+
+tests/ui/test_library_lifecycle.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef20cb710>
+event = None
+
+    def unarchive_library(self, event):
+        rows = [w for w in self.library.workspaces(include_archived=True) if w.archived]
+        if not rows:
+            self.report('There are no archived libraries.')
+            return
+        dialog = wx.SingleChoiceDialog(self, 'Choose a library to restore.', 'Archived libraries', [w.name for w in rows])
+        try:
+            if dialog.ShowModal() == wx.ID_OK:
+>               workspace = rows[dialog.GetSelection()].id
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               TypeError: list indices must be integers or slices, not str
+
+src/carr_library/ui/desktop_app.py:1251: TypeError
+_______ test_invalid_restore_index_cannot_restore_another_library[None] ________
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef1cadd50>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977053976912'>, ...})
+index = None
+
+    @pytest.mark.parametrize('index', [-1, 2, True, 0.0, '0', None])
+    def test_invalid_restore_index_cannot_restore_another_library(desktop, index):
+        value, env = desktop
+        archived = value.library.create_workspace('Archived')
+        value.library.archive_workspace(archived)
+        env['wx'].SingleChoiceDialog.return_value.GetSelection.return_value = index
+        before = value.library.workspaces(include_archived=True)
+>       value.unarchive_library(None)
+
+tests/ui/test_library_lifecycle.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef1cadd50>
+event = None
+
+    def unarchive_library(self, event):
+        rows = [w for w in self.library.workspaces(include_archived=True) if w.archived]
+        if not rows:
+            self.report('There are no archived libraries.')
+            return
+        dialog = wx.SingleChoiceDialog(self, 'Choose a library to restore.', 'Archived libraries', [w.name for w in rows])
+        try:
+            if dialog.ShowModal() == wx.ID_OK:
+>               workspace = rows[dialog.GetSelection()].id
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               TypeError: list indices must be integers or slices, not NoneType
+
+src/carr_library/ui/desktop_app.py:1251: TypeError
+___ test_new_library_cannot_write_after_modal_context_changes[library-name] ____
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef1888d10>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977035940944'>, ...})
+tmp_path = PosixPath('/tmp/carr-ci-g3x04p3q/pytest/test_new_library_cannot_write_0')
+stage = 'name', mutation = 'library'
+
+    @pytest.mark.parametrize('stage', ['name', 'description'])
+    @pytest.mark.parametrize('mutation', ['library', 'root', 'topic', 'busy', 'closing'])
+    def test_new_library_cannot_write_after_modal_context_changes(desktop, tmp_path, stage, mutation):
+        value, env = desktop
+        original = value.library
+        other = LibraryApp(tmp_path / 'other')
+        before = original.workspaces()
+    
+        def change():
+            if mutation == 'library':
+                value.library = other
+            elif mutation == 'root':
+                original.root = tmp_path / 'changed-root'
+            elif mutation == 'topic':
+                value.active = value.active[0], 'another-topic'
+            else:
+                setattr(value, '_closing' if mutation == 'closing' else 'working', True)
+    
+        def dialog(*args, **kwargs):
+            if bool(kwargs.get('multiline')) == (stage == 'description'):
+                change()
+            return 'Literal input'
+    
+        env['text_dialog'].side_effect = dialog
+        original_root = original.root
+        value.new_library(None)
+        original.root = original_root
+>       assert original.workspaces() == before and not other.workspaces()
+E       AssertionError: assert ((Workspace(id='db943864afbb42a2921eff7f360dd46d', name='Current library', description='', archived=False),) == (Workspace(id='db943864afbb42a2921eff7f360dd46d', name='Current library', description='', archived=False),)
+E         
+E         Full diff:
+E           (
+E               Workspace(
+E                   id='db943864afbb42a2921eff7f360dd46d',
+E                   name='Current library',
+E                   description='',
+E                   archived=False,
+E               ),
+E           ) and not (Workspace(id='3a28eabe20e54b2b81714561f55325c9', name='Literal input', description='Literal input', archived=False),))
+E        +  where (Workspace(id='3a28eabe20e54b2b81714561f55325c9', name='Literal input', description='Literal input', archived=False),) = workspaces()
+E        +    where workspaces = <carr_library.application.LibraryApp object at 0x7f4ef186a710>.workspaces
+
+tests/ui/test_library_lifecycle.py:158: AssertionError
+_ test_new_library_cannot_write_after_modal_context_changes[library-description] _
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef1bc8a90>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977048899664'>, ...})
+tmp_path = PosixPath('/tmp/carr-ci-g3x04p3q/pytest/test_new_library_cannot_write_1')
+stage = 'description', mutation = 'library'
+
+    @pytest.mark.parametrize('stage', ['name', 'description'])
+    @pytest.mark.parametrize('mutation', ['library', 'root', 'topic', 'busy', 'closing'])
+    def test_new_library_cannot_write_after_modal_context_changes(desktop, tmp_path, stage, mutation):
+        value, env = desktop
+        original = value.library
+        other = LibraryApp(tmp_path / 'other')
+        before = original.workspaces()
+    
+        def change():
+            if mutation == 'library':
+                value.library = other
+            elif mutation == 'root':
+                original.root = tmp_path / 'changed-root'
+            elif mutation == 'topic':
+                value.active = value.active[0], 'another-topic'
+            else:
+                setattr(value, '_closing' if mutation == 'closing' else 'working', True)
+    
+        def dialog(*args, **kwargs):
+            if bool(kwargs.get('multiline')) == (stage == 'description'):
+                change()
+            return 'Literal input'
+    
+        env['text_dialog'].side_effect = dialog
+        original_root = original.root
+        value.new_library(None)
+        original.root = original_root
+>       assert original.workspaces() == before and not other.workspaces()
+E       AssertionError: assert ((Workspace(id='5142d7015a24468a8bb14e44ea5320fe', name='Current library', description='', archived=False),) == (Workspace(id='5142d7015a24468a8bb14e44ea5320fe', name='Current library', description='', archived=False),)
+E         
+E         Full diff:
+E           (
+E               Workspace(
+E                   id='5142d7015a24468a8bb14e44ea5320fe',
+E                   name='Current library',
+E                   description='',
+E                   archived=False,
+E               ),
+E           ) and not (Workspace(id='2e0f7566472d40929c0ce1c7da0fe268', name='Literal input', description='Literal input', archived=False),))
+E        +  where (Workspace(id='2e0f7566472d40929c0ce1c7da0fe268', name='Literal input', description='Literal input', archived=False),) = workspaces()
+E        +    where workspaces = <carr_library.application.LibraryApp object at 0x7f4ef1bca5d0>.workspaces
+
+tests/ui/test_library_lifecycle.py:158: AssertionError
+_____ test_new_library_cannot_write_after_modal_context_changes[root-name] _____
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef1890b10>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977047396560'>, ...})
+tmp_path = PosixPath('/tmp/carr-ci-g3x04p3q/pytest/test_new_library_cannot_write_2')
+stage = 'name', mutation = 'root'
+
+    @pytest.mark.parametrize('stage', ['name', 'description'])
+    @pytest.mark.parametrize('mutation', ['library', 'root', 'topic', 'busy', 'closing'])
+    def test_new_library_cannot_write_after_modal_context_changes(desktop, tmp_path, stage, mutation):
+        value, env = desktop
+        original = value.library
+        other = LibraryApp(tmp_path / 'other')
+        before = original.workspaces()
+    
+        def change():
+            if mutation == 'library':
+                value.library = other
+            elif mutation == 'root':
+                original.root = tmp_path / 'changed-root'
+            elif mutation == 'topic':
+                value.active = value.active[0], 'another-topic'
+            else:
+                setattr(value, '_closing' if mutation == 'closing' else 'working', True)
+    
+        def dialog(*args, **kwargs):
+            if bool(kwargs.get('multiline')) == (stage == 'description'):
+                change()
+            return 'Literal input'
+    
+        env['text_dialog'].side_effect = dialog
+        original_root = original.root
+        value.new_library(None)
+        original.root = original_root
+        assert original.workspaces() == before and not other.workspaces()
+>       assert env['text_dialog'].call_count == (1 if stage == 'name' else 2)
+E       AssertionError: assert 2 == 1
+E        +  where 2 = <Mock id='139977047396880'>.call_count
+
+tests/ui/test_library_lifecycle.py:159: AssertionError
+____ test_new_library_cannot_write_after_modal_context_changes[topic-name] _____
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef29730d0>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977061322576'>, ...})
+tmp_path = PosixPath('/tmp/carr-ci-g3x04p3q/pytest/test_new_library_cannot_write_4')
+stage = 'name', mutation = 'topic'
+
+    @pytest.mark.parametrize('stage', ['name', 'description'])
+    @pytest.mark.parametrize('mutation', ['library', 'root', 'topic', 'busy', 'closing'])
+    def test_new_library_cannot_write_after_modal_context_changes(desktop, tmp_path, stage, mutation):
+        value, env = desktop
+        original = value.library
+        other = LibraryApp(tmp_path / 'other')
+        before = original.workspaces()
+    
+        def change():
+            if mutation == 'library':
+                value.library = other
+            elif mutation == 'root':
+                original.root = tmp_path / 'changed-root'
+            elif mutation == 'topic':
+                value.active = value.active[0], 'another-topic'
+            else:
+                setattr(value, '_closing' if mutation == 'closing' else 'working', True)
+    
+        def dialog(*args, **kwargs):
+            if bool(kwargs.get('multiline')) == (stage == 'description'):
+                change()
+            return 'Literal input'
+    
+        env['text_dialog'].side_effect = dialog
+        original_root = original.root
+        value.new_library(None)
+        original.root = original_root
+>       assert original.workspaces() == before and not other.workspaces()
+E       AssertionError: assert ((Workspace(id='d42a55f1d9a44c5898f788a6d7301a11', name='Current library', description='', archived=False), Workspace(id='c35360c9b26f4ca4b07fc65bc9ffde81', name='Literal input', description='Literal input', archived=False)) == (Workspace(id='d42a55f1d9a44c5898f788a6d7301a11', name='Current library', description='', archived=False),)
+E         
+E         Left contains one more item: Workspace(id='c35360c9b26f4ca4b07fc65bc9ffde81', name='Literal input', description='Literal input', archived=False)
+E         
+E         Full diff:
+E           (
+E               Workspace(
+E                   id='d42a55f1d9a44c5898f788a6d7301a11',
+E                   name='Current library',
+E                   description='',
+E                   archived=False,
+E               ),
+E         +     Workspace(
+E         +         id='c35360c9b26f4ca4b07fc65bc9ffde81',
+E         +         name='Literal input',
+E         +         description='Literal input',
+E         +         archived=False,
+E         +     ),
+E           ))
+
+tests/ui/test_library_lifecycle.py:158: AssertionError
+_ test_new_library_cannot_write_after_modal_context_changes[topic-description] _
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef18bad10>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977036506768'>, ...})
+tmp_path = PosixPath('/tmp/carr-ci-g3x04p3q/pytest/test_new_library_cannot_write_5')
+stage = 'description', mutation = 'topic'
+
+    @pytest.mark.parametrize('stage', ['name', 'description'])
+    @pytest.mark.parametrize('mutation', ['library', 'root', 'topic', 'busy', 'closing'])
+    def test_new_library_cannot_write_after_modal_context_changes(desktop, tmp_path, stage, mutation):
+        value, env = desktop
+        original = value.library
+        other = LibraryApp(tmp_path / 'other')
+        before = original.workspaces()
+    
+        def change():
+            if mutation == 'library':
+                value.library = other
+            elif mutation == 'root':
+                original.root = tmp_path / 'changed-root'
+            elif mutation == 'topic':
+                value.active = value.active[0], 'another-topic'
+            else:
+                setattr(value, '_closing' if mutation == 'closing' else 'working', True)
+    
+        def dialog(*args, **kwargs):
+            if bool(kwargs.get('multiline')) == (stage == 'description'):
+                change()
+            return 'Literal input'
+    
+        env['text_dialog'].side_effect = dialog
+        original_root = original.root
+        value.new_library(None)
+        original.root = original_root
+>       assert original.workspaces() == before and not other.workspaces()
+E       AssertionError: assert ((Workspace(id='2e9c509b956045c2b7231933124f6f18', name='Current library', description='', archived=False), Workspace(id='072105880a214665b42baa1b28351587', name='Literal input', description='Literal input', archived=False)) == (Workspace(id='2e9c509b956045c2b7231933124f6f18', name='Current library', description='', archived=False),)
+E         
+E         Left contains one more item: Workspace(id='072105880a214665b42baa1b28351587', name='Literal input', description='Literal input', archived=False)
+E         
+E         Full diff:
+E           (
+E               Workspace(
+E                   id='2e9c509b956045c2b7231933124f6f18',
+E                   name='Current library',
+E                   description='',
+E                   archived=False,
+E               ),
+E         +     Workspace(
+E         +         id='072105880a214665b42baa1b28351587',
+E         +         name='Literal input',
+E         +         description='Literal input',
+E         +         archived=False,
+E         +     ),
+E           ))
+
+tests/ui/test_library_lifecycle.py:158: AssertionError
+_____ test_new_library_cannot_write_after_modal_context_changes[busy-name] _____
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef18b6c10>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977048858896'>, ...})
+tmp_path = PosixPath('/tmp/carr-ci-g3x04p3q/pytest/test_new_library_cannot_write_6')
+stage = 'name', mutation = 'busy'
+
+    @pytest.mark.parametrize('stage', ['name', 'description'])
+    @pytest.mark.parametrize('mutation', ['library', 'root', 'topic', 'busy', 'closing'])
+    def test_new_library_cannot_write_after_modal_context_changes(desktop, tmp_path, stage, mutation):
+        value, env = desktop
+        original = value.library
+        other = LibraryApp(tmp_path / 'other')
+        before = original.workspaces()
+    
+        def change():
+            if mutation == 'library':
+                value.library = other
+            elif mutation == 'root':
+                original.root = tmp_path / 'changed-root'
+            elif mutation == 'topic':
+                value.active = value.active[0], 'another-topic'
+            else:
+                setattr(value, '_closing' if mutation == 'closing' else 'working', True)
+    
+        def dialog(*args, **kwargs):
+            if bool(kwargs.get('multiline')) == (stage == 'description'):
+                change()
+            return 'Literal input'
+    
+        env['text_dialog'].side_effect = dialog
+        original_root = original.root
+        value.new_library(None)
+        original.root = original_root
+>       assert original.workspaces() == before and not other.workspaces()
+E       AssertionError: assert ((Workspace(id='b4d7421c13a6498da1f25f558965da0a', name='Current library', description='', archived=False), Workspace(id='fb935d1551e041729912f556d80712e1', name='Literal input', description='Literal input', archived=False)) == (Workspace(id='b4d7421c13a6498da1f25f558965da0a', name='Current library', description='', archived=False),)
+E         
+E         Left contains one more item: Workspace(id='fb935d1551e041729912f556d80712e1', name='Literal input', description='Literal input', archived=False)
+E         
+E         Full diff:
+E           (
+E               Workspace(
+E                   id='b4d7421c13a6498da1f25f558965da0a',
+E                   name='Current library',
+E                   description='',
+E                   archived=False,
+E               ),
+E         +     Workspace(
+E         +         id='fb935d1551e041729912f556d80712e1',
+E         +         name='Literal input',
+E         +         description='Literal input',
+E         +         archived=False,
+E         +     ),
+E           ))
+
+tests/ui/test_library_lifecycle.py:158: AssertionError
+_ test_new_library_cannot_write_after_modal_context_changes[busy-description] __
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef2243010>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977047884368'>, ...})
+tmp_path = PosixPath('/tmp/carr-ci-g3x04p3q/pytest/test_new_library_cannot_write_7')
+stage = 'description', mutation = 'busy'
+
+    @pytest.mark.parametrize('stage', ['name', 'description'])
+    @pytest.mark.parametrize('mutation', ['library', 'root', 'topic', 'busy', 'closing'])
+    def test_new_library_cannot_write_after_modal_context_changes(desktop, tmp_path, stage, mutation):
+        value, env = desktop
+        original = value.library
+        other = LibraryApp(tmp_path / 'other')
+        before = original.workspaces()
+    
+        def change():
+            if mutation == 'library':
+                value.library = other
+            elif mutation == 'root':
+                original.root = tmp_path / 'changed-root'
+            elif mutation == 'topic':
+                value.active = value.active[0], 'another-topic'
+            else:
+                setattr(value, '_closing' if mutation == 'closing' else 'working', True)
+    
+        def dialog(*args, **kwargs):
+            if bool(kwargs.get('multiline')) == (stage == 'description'):
+                change()
+            return 'Literal input'
+    
+        env['text_dialog'].side_effect = dialog
+        original_root = original.root
+        value.new_library(None)
+        original.root = original_root
+>       assert original.workspaces() == before and not other.workspaces()
+E       AssertionError: assert ((Workspace(id='5f3401cce75d40fb9d82e39388c3ccf4', name='Current library', description='', archived=False), Workspace(id='523e043ab73f4414ab415ee6651f1e2d', name='Literal input', description='Literal input', archived=False)) == (Workspace(id='5f3401cce75d40fb9d82e39388c3ccf4', name='Current library', description='', archived=False),)
+E         
+E         Left contains one more item: Workspace(id='523e043ab73f4414ab415ee6651f1e2d', name='Literal input', description='Literal input', archived=False)
+E         
+E         Full diff:
+E           (
+E               Workspace(
+E                   id='5f3401cce75d40fb9d82e39388c3ccf4',
+E                   name='Current library',
+E                   description='',
+E                   archived=False,
+E               ),
+E         +     Workspace(
+E         +         id='523e043ab73f4414ab415ee6651f1e2d',
+E         +         name='Literal input',
+E         +         description='Literal input',
+E         +         archived=False,
+E         +     ),
+E           ))
+
+tests/ui/test_library_lifecycle.py:158: AssertionError
+___ test_new_library_cannot_write_after_modal_context_changes[closing-name] ____
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef18b8890>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977048904912'>, ...})
+tmp_path = PosixPath('/tmp/carr-ci-g3x04p3q/pytest/test_new_library_cannot_write_8')
+stage = 'name', mutation = 'closing'
+
+    @pytest.mark.parametrize('stage', ['name', 'description'])
+    @pytest.mark.parametrize('mutation', ['library', 'root', 'topic', 'busy', 'closing'])
+    def test_new_library_cannot_write_after_modal_context_changes(desktop, tmp_path, stage, mutation):
+        value, env = desktop
+        original = value.library
+        other = LibraryApp(tmp_path / 'other')
+        before = original.workspaces()
+    
+        def change():
+            if mutation == 'library':
+                value.library = other
+            elif mutation == 'root':
+                original.root = tmp_path / 'changed-root'
+            elif mutation == 'topic':
+                value.active = value.active[0], 'another-topic'
+            else:
+                setattr(value, '_closing' if mutation == 'closing' else 'working', True)
+    
+        def dialog(*args, **kwargs):
+            if bool(kwargs.get('multiline')) == (stage == 'description'):
+                change()
+            return 'Literal input'
+    
+        env['text_dialog'].side_effect = dialog
+        original_root = original.root
+        value.new_library(None)
+        original.root = original_root
+>       assert original.workspaces() == before and not other.workspaces()
+E       AssertionError: assert ((Workspace(id='7fba9c1381b346cdacf65b3e994e0add', name='Current library', description='', archived=False), Workspace(id='d973ed2baa4f4270b9e3960980860fb0', name='Literal input', description='Literal input', archived=False)) == (Workspace(id='7fba9c1381b346cdacf65b3e994e0add', name='Current library', description='', archived=False),)
+E         
+E         Left contains one more item: Workspace(id='d973ed2baa4f4270b9e3960980860fb0', name='Literal input', description='Literal input', archived=False)
+E         
+E         Full diff:
+E           (
+E               Workspace(
+E                   id='7fba9c1381b346cdacf65b3e994e0add',
+E                   name='Current library',
+E                   description='',
+E                   archived=False,
+E               ),
+E         +     Workspace(
+E         +         id='d973ed2baa4f4270b9e3960980860fb0',
+E         +         name='Literal input',
+E         +         description='Literal input',
+E         +         archived=False,
+E         +     ),
+E           ))
+
+tests/ui/test_library_lifecycle.py:158: AssertionError
+_ test_new_library_cannot_write_after_modal_context_changes[closing-description] _
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef1b5a050>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977046956752'>, ...})
+tmp_path = PosixPath('/tmp/carr-ci-g3x04p3q/pytest/test_new_library_cannot_write_9')
+stage = 'description', mutation = 'closing'
+
+    @pytest.mark.parametrize('stage', ['name', 'description'])
+    @pytest.mark.parametrize('mutation', ['library', 'root', 'topic', 'busy', 'closing'])
+    def test_new_library_cannot_write_after_modal_context_changes(desktop, tmp_path, stage, mutation):
+        value, env = desktop
+        original = value.library
+        other = LibraryApp(tmp_path / 'other')
+        before = original.workspaces()
+    
+        def change():
+            if mutation == 'library':
+                value.library = other
+            elif mutation == 'root':
+                original.root = tmp_path / 'changed-root'
+            elif mutation == 'topic':
+                value.active = value.active[0], 'another-topic'
+            else:
+                setattr(value, '_closing' if mutation == 'closing' else 'working', True)
+    
+        def dialog(*args, **kwargs):
+            if bool(kwargs.get('multiline')) == (stage == 'description'):
+                change()
+            return 'Literal input'
+    
+        env['text_dialog'].side_effect = dialog
+        original_root = original.root
+        value.new_library(None)
+        original.root = original_root
+>       assert original.workspaces() == before and not other.workspaces()
+E       AssertionError: assert ((Workspace(id='0f1fec1063c94c4f89d56c9f067a24ce', name='Current library', description='', archived=False), Workspace(id='3d9aa2fcf4d046de838c146d1e5be555', name='Literal input', description='Literal input', archived=False)) == (Workspace(id='0f1fec1063c94c4f89d56c9f067a24ce', name='Current library', description='', archived=False),)
+E         
+E         Left contains one more item: Workspace(id='3d9aa2fcf4d046de838c146d1e5be555', name='Literal input', description='Literal input', archived=False)
+E         
+E         Full diff:
+E           (
+E               Workspace(
+E                   id='0f1fec1063c94c4f89d56c9f067a24ce',
+E                   name='Current library',
+E                   description='',
+E                   archived=False,
+E               ),
+E         +     Workspace(
+E         +         id='3d9aa2fcf4d046de838c146d1e5be555',
+E         +         name='Literal input',
+E         +         description='Literal input',
+E         +         archived=False,
+E         +     ),
+E           ))
+
+tests/ui/test_library_lifecycle.py:158: AssertionError
+__ test_busy_or_closing_lifecycle_does_not_open_a_modal[working-new_library] ___
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef1a21710>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977049813072'>, ...})
+handler = 'new_library', state = 'working'
+
+    @pytest.mark.parametrize('handler', ['new_library', 'archive_library', 'unarchive_library', 'open_library_folder'])
+    @pytest.mark.parametrize('state', ['working', 'busy', '_closing'])
+    def test_busy_or_closing_lifecycle_does_not_open_a_modal(desktop, handler, state):
+        value, env = desktop
+        setattr(value, state, True)
+        before = value.library.workspaces(include_archived=True)
+        getattr(value, handler)(None)
+>       assert value.library.workspaces(include_archived=True) == before
+E       AssertionError: assert (Workspace(id='df84b2df37b04c71bedde397d3a11c6c', name='Current library', description='', archived=False), Workspace(id='5eda5ca619c44279bdb752b61322e237', name='Reviewer', description='Reviewer', archived=False)) == (Workspace(id='df84b2df37b04c71bedde397d3a11c6c', name='Current library', description='', archived=False),)
+E         
+E         Left contains one more item: Workspace(id='5eda5ca619c44279bdb752b61322e237', name='Reviewer', description='Reviewer', archived=False)
+E         
+E         Full diff:
+E           (
+E               Workspace(
+E                   id='df84b2df37b04c71bedde397d3a11c6c',
+E                   name='Current library',
+E                   description='',
+E                   archived=False,
+E               ),
+E         +     Workspace(
+E         +         id='5eda5ca619c44279bdb752b61322e237',
+E         +         name='Reviewer',
+E         +         description='Reviewer',
+E         +         archived=False,
+E         +     ),
+E           )
+
+tests/ui/test_library_lifecycle.py:171: AssertionError
+_ test_busy_or_closing_lifecycle_does_not_open_a_modal[working-open_library_folder] _
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef1af9ed0>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977047348816'>, ...})
+handler = 'open_library_folder', state = 'working'
+
+    @pytest.mark.parametrize('handler', ['new_library', 'archive_library', 'unarchive_library', 'open_library_folder'])
+    @pytest.mark.parametrize('state', ['working', 'busy', '_closing'])
+    def test_busy_or_closing_lifecycle_does_not_open_a_modal(desktop, handler, state):
+        value, env = desktop
+        setattr(value, state, True)
+        before = value.library.workspaces(include_archived=True)
+>       getattr(value, handler)(None)
+
+tests/ui/test_library_lifecycle.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ui/desktop_app.py:1188: in open_library_folder
+    path = Path(dialog.GetPath())
+           ^^^^^^^^^^^^^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/pathlib.py:871: in __new__
+    self = cls._from_parts(args)
+           ^^^^^^^^^^^^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/pathlib.py:509: in _from_parts
+    drv, root, parts = self._parse_args(args)
+                       ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'pathlib.PosixPath'>
+args = (<Mock name='mock.GetPath()' id='139977038999696'>,)
+
+    @classmethod
+    def _parse_args(cls, args):
+        # This is useful when you don't want to create an instance, just
+        # canonicalize some constructor arguments.
+        parts = []
+        for a in args:
+            if isinstance(a, PurePath):
+                parts += a._parts
+            else:
+>               a = os.fspath(a)
+                    ^^^^^^^^^^^^
+E               TypeError: expected str, bytes or os.PathLike object, not Mock
+
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/pathlib.py:493: TypeError
+____ test_busy_or_closing_lifecycle_does_not_open_a_modal[busy-new_library] ____
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef23c9d90>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977036507536'>, ...})
+handler = 'new_library', state = 'busy'
+
+    @pytest.mark.parametrize('handler', ['new_library', 'archive_library', 'unarchive_library', 'open_library_folder'])
+    @pytest.mark.parametrize('state', ['working', 'busy', '_closing'])
+    def test_busy_or_closing_lifecycle_does_not_open_a_modal(desktop, handler, state):
+        value, env = desktop
+        setattr(value, state, True)
+        before = value.library.workspaces(include_archived=True)
+        getattr(value, handler)(None)
+>       assert value.library.workspaces(include_archived=True) == before
+E       AssertionError: assert (Workspace(id='4f1b51e9ad154197ad3c712aa87850ef', name='Current library', description='', archived=False), Workspace(id='65e55f9c5e41491a87d6518c8b21ae94', name='Reviewer', description='Reviewer', archived=False)) == (Workspace(id='4f1b51e9ad154197ad3c712aa87850ef', name='Current library', description='', archived=False),)
+E         
+E         Left contains one more item: Workspace(id='65e55f9c5e41491a87d6518c8b21ae94', name='Reviewer', description='Reviewer', archived=False)
+E         
+E         Full diff:
+E           (
+E               Workspace(
+E                   id='4f1b51e9ad154197ad3c712aa87850ef',
+E                   name='Current library',
+E                   description='',
+E                   archived=False,
+E               ),
+E         +     Workspace(
+E         +         id='65e55f9c5e41491a87d6518c8b21ae94',
+E         +         name='Reviewer',
+E         +         description='Reviewer',
+E         +         archived=False,
+E         +     ),
+E           )
+
+tests/ui/test_library_lifecycle.py:171: AssertionError
+_ test_busy_or_closing_lifecycle_does_not_open_a_modal[busy-open_library_folder] _
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef24314d0>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977035763728'>, ...})
+handler = 'open_library_folder', state = 'busy'
+
+    @pytest.mark.parametrize('handler', ['new_library', 'archive_library', 'unarchive_library', 'open_library_folder'])
+    @pytest.mark.parametrize('state', ['working', 'busy', '_closing'])
+    def test_busy_or_closing_lifecycle_does_not_open_a_modal(desktop, handler, state):
+        value, env = desktop
+        setattr(value, state, True)
+        before = value.library.workspaces(include_archived=True)
+>       getattr(value, handler)(None)
+
+tests/ui/test_library_lifecycle.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ui/desktop_app.py:1188: in open_library_folder
+    path = Path(dialog.GetPath())
+           ^^^^^^^^^^^^^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/pathlib.py:871: in __new__
+    self = cls._from_parts(args)
+           ^^^^^^^^^^^^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/pathlib.py:509: in _from_parts
+    drv, root, parts = self._parse_args(args)
+                       ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'pathlib.PosixPath'>
+args = (<Mock name='mock.GetPath()' id='139977036636688'>,)
+
+    @classmethod
+    def _parse_args(cls, args):
+        # This is useful when you don't want to create an instance, just
+        # canonicalize some constructor arguments.
+        parts = []
+        for a in args:
+            if isinstance(a, PurePath):
+                parts += a._parts
+            else:
+>               a = os.fspath(a)
+                    ^^^^^^^^^^^^
+E               TypeError: expected str, bytes or os.PathLike object, not Mock
+
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/pathlib.py:493: TypeError
+__ test_busy_or_closing_lifecycle_does_not_open_a_modal[_closing-new_library] __
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef18892d0>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977037038224'>, ...})
+handler = 'new_library', state = '_closing'
+
+    @pytest.mark.parametrize('handler', ['new_library', 'archive_library', 'unarchive_library', 'open_library_folder'])
+    @pytest.mark.parametrize('state', ['working', 'busy', '_closing'])
+    def test_busy_or_closing_lifecycle_does_not_open_a_modal(desktop, handler, state):
+        value, env = desktop
+        setattr(value, state, True)
+        before = value.library.workspaces(include_archived=True)
+        getattr(value, handler)(None)
+>       assert value.library.workspaces(include_archived=True) == before
+E       AssertionError: assert (Workspace(id='feaf4a0f20864ff093e7af5194aa870b', name='Current library', description='', archived=False), Workspace(id='84eddf8d84cd440eb6ffbee2263dbb75', name='Reviewer', description='Reviewer', archived=False)) == (Workspace(id='feaf4a0f20864ff093e7af5194aa870b', name='Current library', description='', archived=False),)
+E         
+E         Left contains one more item: Workspace(id='84eddf8d84cd440eb6ffbee2263dbb75', name='Reviewer', description='Reviewer', archived=False)
+E         
+E         Full diff:
+E           (
+E               Workspace(
+E                   id='feaf4a0f20864ff093e7af5194aa870b',
+E                   name='Current library',
+E                   description='',
+E                   archived=False,
+E               ),
+E         +     Workspace(
+E         +         id='84eddf8d84cd440eb6ffbee2263dbb75',
+E         +         name='Reviewer',
+E         +         description='Reviewer',
+E         +         archived=False,
+E         +     ),
+E           )
+
+tests/ui/test_library_lifecycle.py:171: AssertionError
+_ test_busy_or_closing_lifecycle_does_not_open_a_modal[_closing-unarchive_library] _
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef1b97c50>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977046917776'>, ...})
+handler = 'unarchive_library', state = '_closing'
+
+    @pytest.mark.parametrize('handler', ['new_library', 'archive_library', 'unarchive_library', 'open_library_folder'])
+    @pytest.mark.parametrize('state', ['working', 'busy', '_closing'])
+    def test_busy_or_closing_lifecycle_does_not_open_a_modal(desktop, handler, state):
+        value, env = desktop
+        setattr(value, state, True)
+        before = value.library.workspaces(include_archived=True)
+        getattr(value, handler)(None)
+        assert value.library.workspaces(include_archived=True) == before
+        env['text_dialog'].assert_not_called()
+        for name in ('MessageDialog', 'SingleChoiceDialog', 'DirDialog'):
+            getattr(env['wx'], name).assert_not_called()
+        if state == '_closing':
+>           value.report.assert_not_called()
+
+tests/ui/test_library_lifecycle.py:176: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Mock id='139977039627216'>
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+>           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call('There are no archived libraries.')].
+
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/unittest/mock.py:900: AssertionError
+_ test_busy_or_closing_lifecycle_does_not_open_a_modal[_closing-open_library_folder] _
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef2186250>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977048969936'>, ...})
+handler = 'open_library_folder', state = '_closing'
+
+    @pytest.mark.parametrize('handler', ['new_library', 'archive_library', 'unarchive_library', 'open_library_folder'])
+    @pytest.mark.parametrize('state', ['working', 'busy', '_closing'])
+    def test_busy_or_closing_lifecycle_does_not_open_a_modal(desktop, handler, state):
+        value, env = desktop
+        setattr(value, state, True)
+        before = value.library.workspaces(include_archived=True)
+>       getattr(value, handler)(None)
+
+tests/ui/test_library_lifecycle.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ui/desktop_app.py:1188: in open_library_folder
+    path = Path(dialog.GetPath())
+           ^^^^^^^^^^^^^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/pathlib.py:871: in __new__
+    self = cls._from_parts(args)
+           ^^^^^^^^^^^^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/pathlib.py:509: in _from_parts
+    drv, root, parts = self._parse_args(args)
+                       ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'pathlib.PosixPath'>
+args = (<Mock name='mock.GetPath()' id='139977047137936'>,)
+
+    @classmethod
+    def _parse_args(cls, args):
+        # This is useful when you don't want to create an instance, just
+        # canonicalize some constructor arguments.
+        parts = []
+        for a in args:
+            if isinstance(a, PurePath):
+                parts += a._parts
+            else:
+>               a = os.fspath(a)
+                    ^^^^^^^^^^^^
+E               TypeError: expected str, bytes or os.PathLike object, not Mock
+
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/pathlib.py:493: TypeError
+_______ test_cancel_returns_to_unsaved_note_without_writing[new_library] _______
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef1a97550>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977045857744'>, ...})
+handler = 'new_library'
+
+    @pytest.mark.parametrize('handler', ['new_library', 'archive_library', 'unarchive_library', 'open_library_folder'])
+    def test_cancel_returns_to_unsaved_note_without_writing(desktop, handler):
+        value, env = desktop
+        archived = value.library.create_workspace('Archived')
+        value.library.archive_workspace(archived)
+        before = value.library.workspaces(include_archived=True)
+        value._dirty.return_value = True
+        env['text_dialog'].return_value = None
+        for name in ('MessageDialog', 'SingleChoiceDialog', 'DirDialog'):
+            getattr(env['wx'], name).return_value.ShowModal.return_value = env['wx'].ID_CANCEL
+        getattr(value, handler)(None)
+        assert value.library.workspaces(include_archived=True) == before
+>       value._restore_note_focus.assert_called_once()
+
+tests/ui/test_library_lifecycle.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Mock id='139977038584208'>
+
+    def assert_called_once(self):
+        """assert that the mock was called only once.
+        """
+        if not self.call_count == 1:
+            msg = ("Expected '%s' to have been called once. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+>           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to have been called once. Called 0 times.
+
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/unittest/mock.py:918: AssertionError
+_____ test_cancel_returns_to_unsaved_note_without_writing[archive_library] _____
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef192b190>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977045867024'>, ...})
+handler = 'archive_library'
+
+    @pytest.mark.parametrize('handler', ['new_library', 'archive_library', 'unarchive_library', 'open_library_folder'])
+    def test_cancel_returns_to_unsaved_note_without_writing(desktop, handler):
+        value, env = desktop
+        archived = value.library.create_workspace('Archived')
+        value.library.archive_workspace(archived)
+        before = value.library.workspaces(include_archived=True)
+        value._dirty.return_value = True
+        env['text_dialog'].return_value = None
+        for name in ('MessageDialog', 'SingleChoiceDialog', 'DirDialog'):
+            getattr(env['wx'], name).return_value.ShowModal.return_value = env['wx'].ID_CANCEL
+        getattr(value, handler)(None)
+        assert value.library.workspaces(include_archived=True) == before
+>       value._restore_note_focus.assert_called_once()
+
+tests/ui/test_library_lifecycle.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Mock id='139977054168720'>
+
+    def assert_called_once(self):
+        """assert that the mock was called only once.
+        """
+        if not self.call_count == 1:
+            msg = ("Expected '%s' to have been called once. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+>           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to have been called once. Called 0 times.
+
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/unittest/mock.py:918: AssertionError
+____ test_cancel_returns_to_unsaved_note_without_writing[unarchive_library] ____
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef1893790>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977037903888'>, ...})
+handler = 'unarchive_library'
+
+    @pytest.mark.parametrize('handler', ['new_library', 'archive_library', 'unarchive_library', 'open_library_folder'])
+    def test_cancel_returns_to_unsaved_note_without_writing(desktop, handler):
+        value, env = desktop
+        archived = value.library.create_workspace('Archived')
+        value.library.archive_workspace(archived)
+        before = value.library.workspaces(include_archived=True)
+        value._dirty.return_value = True
+        env['text_dialog'].return_value = None
+        for name in ('MessageDialog', 'SingleChoiceDialog', 'DirDialog'):
+            getattr(env['wx'], name).return_value.ShowModal.return_value = env['wx'].ID_CANCEL
+        getattr(value, handler)(None)
+        assert value.library.workspaces(include_archived=True) == before
+>       value._restore_note_focus.assert_called_once()
+
+tests/ui/test_library_lifecycle.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Mock id='139977046799696'>
+
+    def assert_called_once(self):
+        """assert that the mock was called only once.
+        """
+        if not self.call_count == 1:
+            msg = ("Expected '%s' to have been called once. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+>           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to have been called once. Called 0 times.
+
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/unittest/mock.py:918: AssertionError
+___ test_cancel_returns_to_unsaved_note_without_writing[open_library_folder] ___
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef1cc8b10>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977035940944'>, ...})
+handler = 'open_library_folder'
+
+    @pytest.mark.parametrize('handler', ['new_library', 'archive_library', 'unarchive_library', 'open_library_folder'])
+    def test_cancel_returns_to_unsaved_note_without_writing(desktop, handler):
+        value, env = desktop
+        archived = value.library.create_workspace('Archived')
+        value.library.archive_workspace(archived)
+        before = value.library.workspaces(include_archived=True)
+        value._dirty.return_value = True
+        env['text_dialog'].return_value = None
+        for name in ('MessageDialog', 'SingleChoiceDialog', 'DirDialog'):
+            getattr(env['wx'], name).return_value.ShowModal.return_value = env['wx'].ID_CANCEL
+        getattr(value, handler)(None)
+        assert value.library.workspaces(include_archived=True) == before
+>       value._restore_note_focus.assert_called_once()
+
+tests/ui/test_library_lifecycle.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Mock id='139977040891344'>
+
+    def assert_called_once(self):
+        """assert that the mock was called only once.
+        """
+        if not self.call_count == 1:
+            msg = ("Expected '%s' to have been called once. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+>           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to have been called once. Called 0 times.
+
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/unittest/mock.py:918: AssertionError
+_ test_archive_rechecks_identity_and_metadata_after_every_confirmation[scope-archive-question] _
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef2291a50>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977043833872'>, ...})
+stage = 'archive-question', mutation = 'scope'
+
+    @pytest.mark.parametrize('stage', ['archive-question', 'unsaved-note-question'])
+    @pytest.mark.parametrize('mutation', ['scope', 'metadata'])
+    def test_archive_rechecks_identity_and_metadata_after_every_confirmation(desktop, stage, mutation):
+        value, env = desktop
+        workspace = value.active[0]
+    
+        def change():
+            if mutation == 'scope':
+                value.active = workspace, 'another-topic'
+            else:
+                value.library.rename_workspace(workspace, 'Changed after prompt')
+    
+        if stage == 'archive-question':
+            env['wx'].MessageDialog.return_value.ShowModal.side_effect = lambda: (change(), env['wx'].ID_YES)[1]
+        else:
+            value._confirm.side_effect = lambda: (change(), True)[1]
+        value.archive_library(None)
+        assert next(row for row in value.library.workspaces(include_archived=True) if row.id == workspace).archived is False
+        value.refresh_scopes.assert_not_called()
+>       assert 'not archived' in value.report.call_args.args[0]
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'args'
+
+tests/ui/test_library_lifecycle.py:215: AttributeError
+_ test_archive_rechecks_identity_and_metadata_after_every_confirmation[scope-unsaved-note-question] _
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef246d690>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977037434832'>, ...})
+stage = 'unsaved-note-question', mutation = 'scope'
+
+    @pytest.mark.parametrize('stage', ['archive-question', 'unsaved-note-question'])
+    @pytest.mark.parametrize('mutation', ['scope', 'metadata'])
+    def test_archive_rechecks_identity_and_metadata_after_every_confirmation(desktop, stage, mutation):
+        value, env = desktop
+        workspace = value.active[0]
+    
+        def change():
+            if mutation == 'scope':
+                value.active = workspace, 'another-topic'
+            else:
+                value.library.rename_workspace(workspace, 'Changed after prompt')
+    
+        if stage == 'archive-question':
+            env['wx'].MessageDialog.return_value.ShowModal.side_effect = lambda: (change(), env['wx'].ID_YES)[1]
+        else:
+            value._confirm.side_effect = lambda: (change(), True)[1]
+        value.archive_library(None)
+        assert next(row for row in value.library.workspaces(include_archived=True) if row.id == workspace).archived is False
+        value.refresh_scopes.assert_not_called()
+>       assert 'not archived' in value.report.call_args.args[0]
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'args'
+
+tests/ui/test_library_lifecycle.py:215: AttributeError
+_ test_archive_rechecks_identity_and_metadata_after_every_confirmation[metadata-archive-question] _
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef1850290>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977035772624'>, ...})
+stage = 'archive-question', mutation = 'metadata'
+
+    @pytest.mark.parametrize('stage', ['archive-question', 'unsaved-note-question'])
+    @pytest.mark.parametrize('mutation', ['scope', 'metadata'])
+    def test_archive_rechecks_identity_and_metadata_after_every_confirmation(desktop, stage, mutation):
+        value, env = desktop
+        workspace = value.active[0]
+    
+        def change():
+            if mutation == 'scope':
+                value.active = workspace, 'another-topic'
+            else:
+                value.library.rename_workspace(workspace, 'Changed after prompt')
+    
+        if stage == 'archive-question':
+            env['wx'].MessageDialog.return_value.ShowModal.side_effect = lambda: (change(), env['wx'].ID_YES)[1]
+        else:
+            value._confirm.side_effect = lambda: (change(), True)[1]
+        value.archive_library(None)
+        assert next(row for row in value.library.workspaces(include_archived=True) if row.id == workspace).archived is False
+        value.refresh_scopes.assert_not_called()
+>       assert 'not archived' in value.report.call_args.args[0]
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'args'
+
+tests/ui/test_library_lifecycle.py:215: AttributeError
+_ test_archive_rechecks_identity_and_metadata_after_every_confirmation[metadata-unsaved-note-question] _
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef1875fd0>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977036864848'>, ...})
+stage = 'unsaved-note-question', mutation = 'metadata'
+
+    @pytest.mark.parametrize('stage', ['archive-question', 'unsaved-note-question'])
+    @pytest.mark.parametrize('mutation', ['scope', 'metadata'])
+    def test_archive_rechecks_identity_and_metadata_after_every_confirmation(desktop, stage, mutation):
+        value, env = desktop
+        workspace = value.active[0]
+    
+        def change():
+            if mutation == 'scope':
+                value.active = workspace, 'another-topic'
+            else:
+                value.library.rename_workspace(workspace, 'Changed after prompt')
+    
+        if stage == 'archive-question':
+            env['wx'].MessageDialog.return_value.ShowModal.side_effect = lambda: (change(), env['wx'].ID_YES)[1]
+        else:
+            value._confirm.side_effect = lambda: (change(), True)[1]
+        value.archive_library(None)
+        assert next(row for row in value.library.workspaces(include_archived=True) if row.id == workspace).archived is False
+        value.refresh_scopes.assert_not_called()
+>       assert 'not archived' in value.report.call_args.args[0]
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'args'
+
+tests/ui/test_library_lifecycle.py:215: AttributeError
+___________ test_archive_refusal_preserves_dirty_note_and_live_scope ___________
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef1a427d0>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977047171664'>, ...})
+
+    def test_archive_refusal_preserves_dirty_note_and_live_scope(desktop):
+        value, _ = desktop
+        before = value.library.workspaces()
+        active = value.active
+        value._dirty.return_value = True
+        value._confirm.return_value = False
+        value.archive_library(None)
+        assert value.library.workspaces() == before and value.active == active
+>       value._restore_note_focus.assert_called_once()
+
+tests/ui/test_library_lifecycle.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Mock id='139977046956368'>
+
+    def assert_called_once(self):
+        """assert that the mock was called only once.
+        """
+        if not self.call_count == 1:
+            msg = ("Expected '%s' to have been called once. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+>           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to have been called once. Called 0 times.
+
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/unittest/mock.py:918: AssertionError
+_ test_committed_result_is_retained_when_dirty_note_prevents_open[new_library] _
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef1991d10>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977048980304'>, ...})
+handler = 'new_library'
+
+    @pytest.mark.parametrize('handler', ['new_library', 'unarchive_library'])
+    def test_committed_result_is_retained_when_dirty_note_prevents_open(desktop, handler):
+        value, env = desktop
+        active = value.active
+        value._dirty.return_value = True
+        value._confirm.return_value = False
+        env['text_dialog'].side_effect = 'Created', 'Description'
+        if handler == 'unarchive_library':
+            identity = value.library.create_workspace('Restored')
+            value.library.archive_workspace(identity)
+        getattr(value, handler)(None)
+        assert value.active == active
+        assert len(value.library.workspaces()) == 2
+        committed = 'was created.' if handler == 'new_library' else 'was restored.'
+>       assert committed in value.report.call_args.args[0]
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'args'
+
+tests/ui/test_library_lifecycle.py:244: AttributeError
+_ test_committed_result_is_retained_when_dirty_note_prevents_open[unarchive_library] _
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef1c96350>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977037099792'>, ...})
+handler = 'unarchive_library'
+
+    @pytest.mark.parametrize('handler', ['new_library', 'unarchive_library'])
+    def test_committed_result_is_retained_when_dirty_note_prevents_open(desktop, handler):
+        value, env = desktop
+        active = value.active
+        value._dirty.return_value = True
+        value._confirm.return_value = False
+        env['text_dialog'].side_effect = 'Created', 'Description'
+        if handler == 'unarchive_library':
+            identity = value.library.create_workspace('Restored')
+            value.library.archive_workspace(identity)
+        getattr(value, handler)(None)
+        assert value.active == active
+        assert len(value.library.workspaces()) == 2
+        committed = 'was created.' if handler == 'new_library' else 'was restored.'
+>       assert committed in value.report.call_args.args[0]
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'args'
+
+tests/ui/test_library_lifecycle.py:244: AttributeError
+_ test_postcommit_view_failure_is_not_reported_as_failed_write[new_library-created] _
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef25b3f10>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977040078288'>, ...})
+handler = 'new_library', committed = 'created'
+
+    @pytest.mark.parametrize('handler,committed', [('new_library', 'created'), ('archive_library', 'archived'), ('unarchive_library', 'restored')])
+    def test_postcommit_view_failure_is_not_reported_as_failed_write(desktop, handler, committed):
+        value, env = desktop
+        env['text_dialog'].side_effect = 'Created', 'Description'
+        if handler == 'unarchive_library':
+            identity = value.library.create_workspace('Restored')
+            value.library.archive_workspace(identity)
+        value.refresh_scopes.side_effect = RuntimeError('view unavailable {literal}')
+        getattr(value, handler)(None)
+>       assert f'was {committed}, but' in value.report.call_args.args[0]
+E       AssertionError: assert 'was created, but' in 'view unavailable {literal}'
+
+tests/ui/test_library_lifecycle.py:257: AssertionError
+_ test_postcommit_view_failure_is_not_reported_as_failed_write[archive_library-archived] _
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef2431310>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977038532176'>, ...})
+handler = 'archive_library', committed = 'archived'
+
+    @pytest.mark.parametrize('handler,committed', [('new_library', 'created'), ('archive_library', 'archived'), ('unarchive_library', 'restored')])
+    def test_postcommit_view_failure_is_not_reported_as_failed_write(desktop, handler, committed):
+        value, env = desktop
+        env['text_dialog'].side_effect = 'Created', 'Description'
+        if handler == 'unarchive_library':
+            identity = value.library.create_workspace('Restored')
+            value.library.archive_workspace(identity)
+        value.refresh_scopes.side_effect = RuntimeError('view unavailable {literal}')
+        getattr(value, handler)(None)
+>       assert f'was {committed}, but' in value.report.call_args.args[0]
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'args'
+
+tests/ui/test_library_lifecycle.py:257: AttributeError
+_ test_postcommit_view_failure_is_not_reported_as_failed_write[unarchive_library-restored] _
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef1c16dd0>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977037167440'>, ...})
+handler = 'unarchive_library', committed = 'restored'
+
+    @pytest.mark.parametrize('handler,committed', [('new_library', 'created'), ('archive_library', 'archived'), ('unarchive_library', 'restored')])
+    def test_postcommit_view_failure_is_not_reported_as_failed_write(desktop, handler, committed):
+        value, env = desktop
+        env['text_dialog'].side_effect = 'Created', 'Description'
+        if handler == 'unarchive_library':
+            identity = value.library.create_workspace('Restored')
+            value.library.archive_workspace(identity)
+        value.refresh_scopes.side_effect = RuntimeError('view unavailable {literal}')
+>       getattr(value, handler)(None)
+
+tests/ui/test_library_lifecycle.py:256: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ui/desktop_app.py:1253: in unarchive_library
+    self._open_workspace(workspace)
+src/carr_library/ui/desktop_app.py:1098: in _open_workspace
+    self.refresh_scopes()
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/unittest/mock.py:1124: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/unittest/mock.py:1128: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Mock id='139977040158608'>, args = (), kwargs = {}
+effect = RuntimeError('view unavailable {literal}')
+
+    def _execute_mock_call(self, /, *args, **kwargs):
+        # separate from _increment_mock_call so that awaited functions are
+        # executed separately from their call, also AsyncMock overrides this method
+    
+        effect = self.side_effect
+        if effect is not None:
+            if _is_exception(effect):
+>               raise effect
+E               RuntimeError: view unavailable {literal}
+
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/unittest/mock.py:1183: RuntimeError
+_______ test_restore_revalidates_chosen_archived_row_after_dialog[scope] _______
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef1838a50>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977036795792'>, ...})
+mutation = 'scope'
+
+    @pytest.mark.parametrize('mutation', ['scope', 'metadata', 'already-restored'])
+    def test_restore_revalidates_chosen_archived_row_after_dialog(desktop, mutation):
+        value, env = desktop
+        identity = value.library.create_workspace('Archived')
+        value.library.archive_workspace(identity)
+        restore = Mock(wraps=value.library.restore_workspace)
+    
+        def change():
+            if mutation == 'scope':
+                value.active = value.active[0], 'another-topic'
+            else:
+                # Another controller may restore/rename the row while a modal runs.
+                value.library.restore_workspace(identity)
+                if mutation == 'metadata':
+                    value.library.rename_workspace(identity, 'Changed')
+                    value.library.archive_workspace(identity)
+            value.library.restore_workspace = restore
+            return env['wx'].ID_OK
+    
+        env['wx'].SingleChoiceDialog.return_value.ShowModal.side_effect = change
+        value.unarchive_library(None)
+>       restore.assert_not_called()
+
+tests/ui/test_library_lifecycle.py:286: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Mock id='139977036105424'>
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+>           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call('878bff648dc040179b8c96e00dc9a18d')].
+
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/unittest/mock.py:900: AssertionError
+_____ test_restore_revalidates_chosen_archived_row_after_dialog[metadata] ______
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef1a42c90>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977046956368'>, ...})
+mutation = 'metadata'
+
+    @pytest.mark.parametrize('mutation', ['scope', 'metadata', 'already-restored'])
+    def test_restore_revalidates_chosen_archived_row_after_dialog(desktop, mutation):
+        value, env = desktop
+        identity = value.library.create_workspace('Archived')
+        value.library.archive_workspace(identity)
+        restore = Mock(wraps=value.library.restore_workspace)
+    
+        def change():
+            if mutation == 'scope':
+                value.active = value.active[0], 'another-topic'
+            else:
+                # Another controller may restore/rename the row while a modal runs.
+                value.library.restore_workspace(identity)
+                if mutation == 'metadata':
+                    value.library.rename_workspace(identity, 'Changed')
+                    value.library.archive_workspace(identity)
+            value.library.restore_workspace = restore
+            return env['wx'].ID_OK
+    
+        env['wx'].SingleChoiceDialog.return_value.ShowModal.side_effect = change
+        value.unarchive_library(None)
+>       restore.assert_not_called()
+
+tests/ui/test_library_lifecycle.py:286: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Mock id='139977047398480'>
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+>           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call('3868869c6d474bd1adf0e9b1296af81d')].
+
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/unittest/mock.py:900: AssertionError
+_ test_restore_revalidates_chosen_archived_row_after_dialog[already-restored] __
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef22dced0>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977045865616'>, ...})
+mutation = 'already-restored'
+
+    @pytest.mark.parametrize('mutation', ['scope', 'metadata', 'already-restored'])
+    def test_restore_revalidates_chosen_archived_row_after_dialog(desktop, mutation):
+        value, env = desktop
+        identity = value.library.create_workspace('Archived')
+        value.library.archive_workspace(identity)
+        restore = Mock(wraps=value.library.restore_workspace)
+    
+        def change():
+            if mutation == 'scope':
+                value.active = value.active[0], 'another-topic'
+            else:
+                # Another controller may restore/rename the row while a modal runs.
+                value.library.restore_workspace(identity)
+                if mutation == 'metadata':
+                    value.library.rename_workspace(identity, 'Changed')
+                    value.library.archive_workspace(identity)
+            value.library.restore_workspace = restore
+            return env['wx'].ID_OK
+    
+        env['wx'].SingleChoiceDialog.return_value.ShowModal.side_effect = change
+        value.unarchive_library(None)
+>       restore.assert_not_called()
+
+tests/ui/test_library_lifecycle.py:286: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Mock id='139977048866064'>
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+>           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call('d60ca4fb010549b5b18846954cbe2842')].
+
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/unittest/mock.py:900: AssertionError
+_______ test_folder_picker_rejects_context_change_before_any_validation ________
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef1888810>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977042878224'>, ...})
+tmp_path = PosixPath('/tmp/carr-ci-g3x04p3q/pytest/test_folder_picker_rejects_con0')
+
+    def test_folder_picker_rejects_context_change_before_any_validation(desktop, tmp_path):
+        value, env = desktop
+        value._open_data_root = Mock()
+        def change():
+            value.active = value.active[0], 'different-topic'
+            return env['wx'].ID_OK
+        dialog = env['wx'].DirDialog.return_value
+        dialog.ShowModal.side_effect = change
+        dialog.GetPath.return_value = str(tmp_path)
+        value.open_library_folder(None)
+>       value._open_data_root.assert_not_called()
+
+tests/ui/test_library_lifecycle.py:301: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Mock id='139977047128656'>
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+>           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(PosixPath('/tmp/carr-ci-g3x04p3q/pytest/test_folder_picker_rejects_con0'))].
+
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/unittest/mock.py:900: AssertionError
+_______ test_folder_worker_cannot_replace_scope_changed_after_validation _______
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef19eea90>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977037166672'>, ...})
+tmp_path = PosixPath('/tmp/carr-ci-g3x04p3q/pytest/test_folder_worker_cannot_repl0')
+
+    def test_folder_worker_cannot_replace_scope_changed_after_validation(desktop, tmp_path):
+        value, env = desktop
+        path = tmp_path / 'selected-folder'
+        candidate = LibraryApp(path)
+        env['LibraryApp'].return_value = candidate
+        old = value.library
+        future = Future()
+        value.executor.submit.return_value = future
+        assert value._open_data_root(path)
+        prepared = value.executor.submit.call_args.args[0]()
+        value.active = value.active[0], 'different-topic'
+        future.set_result(prepared)
+        # The existing desktop job runner queues its real result callback.
+        env['wx'].CallAfter.__self__.pop(0)()
+>       assert value.library is old
+E       assert <carr_library.application.LibraryApp object at 0x7f4ef19ef090> is <carr_library.application.LibraryApp object at 0x7f4ef19ed490>
+E        +  where <carr_library.application.LibraryApp object at 0x7f4ef19ef090> = <carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef19eea90>.library
+
+tests/ui/test_library_lifecycle.py:320: AssertionError
+_______ test_existing_folder_dialog_and_completed_open_are_localized[en] _______
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef1b87d90>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977038591824'>, ...})
+tmp_path = PosixPath('/tmp/carr-ci-g3x04p3q/pytest/test_existing_folder_dialog_an0')
+language = 'en'
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    def test_existing_folder_dialog_and_completed_open_are_localized(desktop, tmp_path, language):
+        value, env = desktop
+        value.ui_language = language
+        path = tmp_path / 'Українська {path}'
+        candidate = LibraryApp(path)
+        old = value.library
+        value.active = None
+        dialog = env['wx'].DirDialog.return_value
+        dialog.GetPath.return_value = str(path)
+        env['LibraryApp'].return_value = candidate
+        future = Future()
+        value.executor.submit.return_value = future
+        value.open_library_folder(None)
+        assert value.library is old and value.working
+>       assert env['wx'].DirDialog.call_args.args[1] == value._library_text('Choose an existing research-library data folder')
+                                                        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'DesktopFrame' object has no attribute '_library_text'
+
+tests/ui/test_library_lifecycle.py:341: AttributeError
+_______ test_existing_folder_dialog_and_completed_open_are_localized[uk] _______
+
+desktop = (<carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef1c03e90>, {'DesktopFrame': <class 'carr_library.ui._han...sktopSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='139977037728784'>, ...})
+tmp_path = PosixPath('/tmp/carr-ci-g3x04p3q/pytest/test_existing_folder_dialog_an1')
+language = 'uk'
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    def test_existing_folder_dialog_and_completed_open_are_localized(desktop, tmp_path, language):
+        value, env = desktop
+        value.ui_language = language
+        path = tmp_path / 'Українська {path}'
+        candidate = LibraryApp(path)
+        old = value.library
+        value.active = None
+        dialog = env['wx'].DirDialog.return_value
+        dialog.GetPath.return_value = str(path)
+        env['LibraryApp'].return_value = candidate
+        future = Future()
+        value.executor.submit.return_value = future
+        value.open_library_folder(None)
+        assert value.library is old and value.working
+>       assert env['wx'].DirDialog.call_args.args[1] == value._library_text('Choose an existing research-library data folder')
+                                                        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'DesktopFrame' object has no attribute '_library_text'
+
+tests/ui/test_library_lifecycle.py:341: AttributeError
+------------- generated xml file: /tmp/carr-ci-g3x04p3q/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.18s setup    tests/ui/test_library_lifecycle.py::test_postcommit_view_failure_is_not_reported_as_failed_write[unarchive_library-restored]
+0.06s setup    tests/ui/test_library_lifecycle.py::test_create_archive_restore_reopen_preserves_original_source_and_saved_note[en]
+0.06s setup    tests/ui/test_library_lifecycle.py::test_existing_folder_dialog_and_completed_open_are_localized[en]
+0.06s setup    tests/ui/test_library_lifecycle.py::test_postcommit_view_failure_is_not_reported_as_failed_write[new_library-created]
+0.05s setup    tests/ui/test_library_lifecycle.py::test_restore_revalidates_chosen_archived_row_after_dialog[metadata]
+=========================== short test summary info ============================
+FAILED tests/ui/test_library_lifecycle.py::test_create_archive_restore_reopen_preserves_original_source_and_saved_note[en] - assert False
+ +  where False = all(<generator object test_create_archive_restore_reopen_preserves_original_source_and_saved_note.<locals>.<genexpr> at 0x7f4ef18157e0>)
+FAILED tests/ui/test_library_lifecycle.py::test_create_archive_restore_reopen_preserves_original_source_and_saved_note[uk] - assert False
+ +  where False = all(<generator object test_create_archive_restore_reopen_preserves_original_source_and_saved_note.<locals>.<genexpr> at 0x7f4ef2494e40>)
+FAILED tests/ui/test_library_lifecycle.py::test_duplicate_restore_announces_identity_and_restores_exact_chosen_row[en] - AssertionError: assert 1 == 2
+ +  where 1 = len({'Same {name}'})
+ +    where {'Same {name}'} = set(['Same {name}', 'Same {name}'])
+FAILED tests/ui/test_library_lifecycle.py::test_duplicate_restore_announces_identity_and_restores_exact_chosen_row[uk] - AssertionError: assert 1 == 2
+ +  where 1 = len({'Same {name}'})
+ +    where {'Same {name}'} = set(['Same {name}', 'Same {name}'])
+FAILED tests/ui/test_library_lifecycle.py::test_invalid_restore_index_cannot_restore_another_library[-1] - AssertionError: assert (Workspace(id='ef08f6a84e8d45f2b92dc7a7cbaf521b', name='Archived', description='', archived=False), Workspace(id='6ab00eefcc0040938d0ef2a86e4de7b1', name='Current library', description='', archived=False)) == (Workspace(id='ef08f6a84e8d45f2b92dc7a7cbaf521b', name='Archived', description='', archived=True), Workspace(id='6ab00eefcc0040938d0ef2a86e4de7b1', name='Current library', description='', archived=False))
+  
+  At index 0 diff: Workspace(id='ef08f6a84e8d45f2b92dc7a7cbaf521b', name='Archived', description='', archived=False) != Workspace(id='ef08f6a84e8d45f2b92dc7a7cbaf521b', name='Archived', description='', archived=True)
+  
+  Full diff:
+    (
+        Workspace(
+            id='ef08f6a84e8d45f2b92dc7a7cbaf521b',
+            name='Archived',
+            description='',
+  -         archived=True,
+  ?                  ^^^
+  +         archived=False,
+  ?                  ^^^^
+        ),
+        Workspace(
+            id='6ab00eefcc0040938d0ef2a86e4de7b1',
+            name='Current library',
+            description='',
+            archived=False,
+        ),
+    )
+FAILED tests/ui/test_library_lifecycle.py::test_invalid_restore_index_cannot_restore_another_library[2] - IndexError: list index out of range
+FAILED tests/ui/test_library_lifecycle.py::test_invalid_restore_index_cannot_restore_another_library[True] - IndexError: list index out of range
+FAILED tests/ui/test_library_lifecycle.py::test_invalid_restore_index_cannot_restore_another_library[0.0] - TypeError: list indices must be integers or slices, not float
+FAILED tests/ui/test_library_lifecycle.py::test_invalid_restore_index_cannot_restore_another_library[0] - TypeError: list indices must be integers or slices, not str
+FAILED tests/ui/test_library_lifecycle.py::test_invalid_restore_index_cannot_restore_another_library[None] - TypeError: list indices must be integers or slices, not NoneType
+FAILED tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[library-name] - AssertionError: assert ((Workspace(id='db943864afbb42a2921eff7f360dd46d', name='Current library', description='', archived=False),) == (Workspace(id='db943864afbb42a2921eff7f360dd46d', name='Current library', description='', archived=False),)
+  
+  Full diff:
+    (
+        Workspace(
+            id='db943864afbb42a2921eff7f360dd46d',
+            name='Current library',
+            description='',
+            archived=False,
+        ),
+    ) and not (Workspace(id='3a28eabe20e54b2b81714561f55325c9', name='Literal input', description='Literal input', archived=False),))
+ +  where (Workspace(id='3a28eabe20e54b2b81714561f55325c9', name='Literal input', description='Literal input', archived=False),) = workspaces()
+ +    where workspaces = <carr_library.application.LibraryApp object at 0x7f4ef186a710>.workspaces
+FAILED tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[library-description] - AssertionError: assert ((Workspace(id='5142d7015a24468a8bb14e44ea5320fe', name='Current library', description='', archived=False),) == (Workspace(id='5142d7015a24468a8bb14e44ea5320fe', name='Current library', description='', archived=False),)
+  
+  Full diff:
+    (
+        Workspace(
+            id='5142d7015a24468a8bb14e44ea5320fe',
+            name='Current library',
+            description='',
+            archived=False,
+        ),
+    ) and not (Workspace(id='2e0f7566472d40929c0ce1c7da0fe268', name='Literal input', description='Literal input', archived=False),))
+ +  where (Workspace(id='2e0f7566472d40929c0ce1c7da0fe268', name='Literal input', description='Literal input', archived=False),) = workspaces()
+ +    where workspaces = <carr_library.application.LibraryApp object at 0x7f4ef1bca5d0>.workspaces
+FAILED tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[root-name] - AssertionError: assert 2 == 1
+ +  where 2 = <Mock id='139977047396880'>.call_count
+FAILED tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[topic-name] - AssertionError: assert ((Workspace(id='d42a55f1d9a44c5898f788a6d7301a11', name='Current library', description='', archived=False), Workspace(id='c35360c9b26f4ca4b07fc65bc9ffde81', name='Literal input', description='Literal input', archived=False)) == (Workspace(id='d42a55f1d9a44c5898f788a6d7301a11', name='Current library', description='', archived=False),)
+  
+  Left contains one more item: Workspace(id='c35360c9b26f4ca4b07fc65bc9ffde81', name='Literal input', description='Literal input', archived=False)
+  
+  Full diff:
+    (
+        Workspace(
+            id='d42a55f1d9a44c5898f788a6d7301a11',
+            name='Current library',
+            description='',
+            archived=False,
+        ),
+  +     Workspace(
+  +         id='c35360c9b26f4ca4b07fc65bc9ffde81',
+  +         name='Literal input',
+  +         description='Literal input',
+  +         archived=False,
+  +     ),
+    ))
+FAILED tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[topic-description] - AssertionError: assert ((Workspace(id='2e9c509b956045c2b7231933124f6f18', name='Current library', description='', archived=False), Workspace(id='072105880a214665b42baa1b28351587', name='Literal input', description='Literal input', archived=False)) == (Workspace(id='2e9c509b956045c2b7231933124f6f18', name='Current library', description='', archived=False),)
+  
+  Left contains one more item: Workspace(id='072105880a214665b42baa1b28351587', name='Literal input', description='Literal input', archived=False)
+  
+  Full diff:
+    (
+        Workspace(
+            id='2e9c509b956045c2b7231933124f6f18',
+            name='Current library',
+            description='',
+            archived=False,
+        ),
+  +     Workspace(
+  +         id='072105880a214665b42baa1b28351587',
+  +         name='Literal input',
+  +         description='Literal input',
+  +         archived=False,
+  +     ),
+    ))
+FAILED tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[busy-name] - AssertionError: assert ((Workspace(id='b4d7421c13a6498da1f25f558965da0a', name='Current library', description='', archived=False), Workspace(id='fb935d1551e041729912f556d80712e1', name='Literal input', description='Literal input', archived=False)) == (Workspace(id='b4d7421c13a6498da1f25f558965da0a', name='Current library', description='', archived=False),)
+  
+  Left contains one more item: Workspace(id='fb935d1551e041729912f556d80712e1', name='Literal input', description='Literal input', archived=False)
+  
+  Full diff:
+    (
+        Workspace(
+            id='b4d7421c13a6498da1f25f558965da0a',
+            name='Current library',
+            description='',
+            archived=False,
+        ),
+  +     Workspace(
+  +         id='fb935d1551e041729912f556d80712e1',
+  +         name='Literal input',
+  +         description='Literal input',
+  +         archived=False,
+  +     ),
+    ))
+FAILED tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[busy-description] - AssertionError: assert ((Workspace(id='5f3401cce75d40fb9d82e39388c3ccf4', name='Current library', description='', archived=False), Workspace(id='523e043ab73f4414ab415ee6651f1e2d', name='Literal input', description='Literal input', archived=False)) == (Workspace(id='5f3401cce75d40fb9d82e39388c3ccf4', name='Current library', description='', archived=False),)
+  
+  Left contains one more item: Workspace(id='523e043ab73f4414ab415ee6651f1e2d', name='Literal input', description='Literal input', archived=False)
+  
+  Full diff:
+    (
+        Workspace(
+            id='5f3401cce75d40fb9d82e39388c3ccf4',
+            name='Current library',
+            description='',
+            archived=False,
+        ),
+  +     Workspace(
+  +         id='523e043ab73f4414ab415ee6651f1e2d',
+  +         name='Literal input',
+  +         description='Literal input',
+  +         archived=False,
+  +     ),
+    ))
+FAILED tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[closing-name] - AssertionError: assert ((Workspace(id='7fba9c1381b346cdacf65b3e994e0add', name='Current library', description='', archived=False), Workspace(id='d973ed2baa4f4270b9e3960980860fb0', name='Literal input', description='Literal input', archived=False)) == (Workspace(id='7fba9c1381b346cdacf65b3e994e0add', name='Current library', description='', archived=False),)
+  
+  Left contains one more item: Workspace(id='d973ed2baa4f4270b9e3960980860fb0', name='Literal input', description='Literal input', archived=False)
+  
+  Full diff:
+    (
+        Workspace(
+            id='7fba9c1381b346cdacf65b3e994e0add',
+            name='Current library',
+            description='',
+            archived=False,
+        ),
+  +     Workspace(
+  +         id='d973ed2baa4f4270b9e3960980860fb0',
+  +         name='Literal input',
+  +         description='Literal input',
+  +         archived=False,
+  +     ),
+    ))
+FAILED tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[closing-description] - AssertionError: assert ((Workspace(id='0f1fec1063c94c4f89d56c9f067a24ce', name='Current library', description='', archived=False), Workspace(id='3d9aa2fcf4d046de838c146d1e5be555', name='Literal input', description='Literal input', archived=False)) == (Workspace(id='0f1fec1063c94c4f89d56c9f067a24ce', name='Current library', description='', archived=False),)
+  
+  Left contains one more item: Workspace(id='3d9aa2fcf4d046de838c146d1e5be555', name='Literal input', description='Literal input', archived=False)
+  
+  Full diff:
+    (
+        Workspace(
+            id='0f1fec1063c94c4f89d56c9f067a24ce',
+            name='Current library',
+            description='',
+            archived=False,
+        ),
+  +     Workspace(
+  +         id='3d9aa2fcf4d046de838c146d1e5be555',
+  +         name='Literal input',
+  +         description='Literal input',
+  +         archived=False,
+  +     ),
+    ))
+FAILED tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[working-new_library] - AssertionError: assert (Workspace(id='df84b2df37b04c71bedde397d3a11c6c', name='Current library', description='', archived=False), Workspace(id='5eda5ca619c44279bdb752b61322e237', name='Reviewer', description='Reviewer', archived=False)) == (Workspace(id='df84b2df37b04c71bedde397d3a11c6c', name='Current library', description='', archived=False),)
+  
+  Left contains one more item: Workspace(id='5eda5ca619c44279bdb752b61322e237', name='Reviewer', description='Reviewer', archived=False)
+  
+  Full diff:
+    (
+        Workspace(
+            id='df84b2df37b04c71bedde397d3a11c6c',
+            name='Current library',
+            description='',
+            archived=False,
+        ),
+  +     Workspace(
+  +         id='5eda5ca619c44279bdb752b61322e237',
+  +         name='Reviewer',
+  +         description='Reviewer',
+  +         archived=False,
+  +     ),
+    )
+FAILED tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[working-open_library_folder] - TypeError: expected str, bytes or os.PathLike object, not Mock
+FAILED tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[busy-new_library] - AssertionError: assert (Workspace(id='4f1b51e9ad154197ad3c712aa87850ef', name='Current library', description='', archived=False), Workspace(id='65e55f9c5e41491a87d6518c8b21ae94', name='Reviewer', description='Reviewer', archived=False)) == (Workspace(id='4f1b51e9ad154197ad3c712aa87850ef', name='Current library', description='', archived=False),)
+  
+  Left contains one more item: Workspace(id='65e55f9c5e41491a87d6518c8b21ae94', name='Reviewer', description='Reviewer', archived=False)
+  
+  Full diff:
+    (
+        Workspace(
+            id='4f1b51e9ad154197ad3c712aa87850ef',
+            name='Current library',
+            description='',
+            archived=False,
+        ),
+  +     Workspace(
+  +         id='65e55f9c5e41491a87d6518c8b21ae94',
+  +         name='Reviewer',
+  +         description='Reviewer',
+  +         archived=False,
+  +     ),
+    )
+FAILED tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[busy-open_library_folder] - TypeError: expected str, bytes or os.PathLike object, not Mock
+FAILED tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[_closing-new_library] - AssertionError: assert (Workspace(id='feaf4a0f20864ff093e7af5194aa870b', name='Current library', description='', archived=False), Workspace(id='84eddf8d84cd440eb6ffbee2263dbb75', name='Reviewer', description='Reviewer', archived=False)) == (Workspace(id='feaf4a0f20864ff093e7af5194aa870b', name='Current library', description='', archived=False),)
+  
+  Left contains one more item: Workspace(id='84eddf8d84cd440eb6ffbee2263dbb75', name='Reviewer', description='Reviewer', archived=False)
+  
+  Full diff:
+    (
+        Workspace(
+            id='feaf4a0f20864ff093e7af5194aa870b',
+            name='Current library',
+            description='',
+            archived=False,
+        ),
+  +     Workspace(
+  +         id='84eddf8d84cd440eb6ffbee2263dbb75',
+  +         name='Reviewer',
+  +         description='Reviewer',
+  +         archived=False,
+  +     ),
+    )
+FAILED tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[_closing-unarchive_library] - AssertionError: Expected 'mock' to not have been called. Called 1 times.
+Calls: [call('There are no archived libraries.')].
+FAILED tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[_closing-open_library_folder] - TypeError: expected str, bytes or os.PathLike object, not Mock
+FAILED tests/ui/test_library_lifecycle.py::test_cancel_returns_to_unsaved_note_without_writing[new_library] - AssertionError: Expected 'mock' to have been called once. Called 0 times.
+FAILED tests/ui/test_library_lifecycle.py::test_cancel_returns_to_unsaved_note_without_writing[archive_library] - AssertionError: Expected 'mock' to have been called once. Called 0 times.
+FAILED tests/ui/test_library_lifecycle.py::test_cancel_returns_to_unsaved_note_without_writing[unarchive_library] - AssertionError: Expected 'mock' to have been called once. Called 0 times.
+FAILED tests/ui/test_library_lifecycle.py::test_cancel_returns_to_unsaved_note_without_writing[open_library_folder] - AssertionError: Expected 'mock' to have been called once. Called 0 times.
+FAILED tests/ui/test_library_lifecycle.py::test_archive_rechecks_identity_and_metadata_after_every_confirmation[scope-archive-question] - AttributeError: 'NoneType' object has no attribute 'args'
+FAILED tests/ui/test_library_lifecycle.py::test_archive_rechecks_identity_and_metadata_after_every_confirmation[scope-unsaved-note-question] - AttributeError: 'NoneType' object has no attribute 'args'
+FAILED tests/ui/test_library_lifecycle.py::test_archive_rechecks_identity_and_metadata_after_every_confirmation[metadata-archive-question] - AttributeError: 'NoneType' object has no attribute 'args'
+FAILED tests/ui/test_library_lifecycle.py::test_archive_rechecks_identity_and_metadata_after_every_confirmation[metadata-unsaved-note-question] - AttributeError: 'NoneType' object has no attribute 'args'
+FAILED tests/ui/test_library_lifecycle.py::test_archive_refusal_preserves_dirty_note_and_live_scope - AssertionError: Expected 'mock' to have been called once. Called 0 times.
+FAILED tests/ui/test_library_lifecycle.py::test_committed_result_is_retained_when_dirty_note_prevents_open[new_library] - AttributeError: 'NoneType' object has no attribute 'args'
+FAILED tests/ui/test_library_lifecycle.py::test_committed_result_is_retained_when_dirty_note_prevents_open[unarchive_library] - AttributeError: 'NoneType' object has no attribute 'args'
+FAILED tests/ui/test_library_lifecycle.py::test_postcommit_view_failure_is_not_reported_as_failed_write[new_library-created] - AssertionError: assert 'was created, but' in 'view unavailable {literal}'
+FAILED tests/ui/test_library_lifecycle.py::test_postcommit_view_failure_is_not_reported_as_failed_write[archive_library-archived] - AttributeError: 'NoneType' object has no attribute 'args'
+FAILED tests/ui/test_library_lifecycle.py::test_postcommit_view_failure_is_not_reported_as_failed_write[unarchive_library-restored] - RuntimeError: view unavailable {literal}
+FAILED tests/ui/test_library_lifecycle.py::test_restore_revalidates_chosen_archived_row_after_dialog[scope] - AssertionError: Expected 'mock' to not have been called. Called 1 times.
+Calls: [call('878bff648dc040179b8c96e00dc9a18d')].
+FAILED tests/ui/test_library_lifecycle.py::test_restore_revalidates_chosen_archived_row_after_dialog[metadata] - AssertionError: Expected 'mock' to not have been called. Called 1 times.
+Calls: [call('3868869c6d474bd1adf0e9b1296af81d')].
+FAILED tests/ui/test_library_lifecycle.py::test_restore_revalidates_chosen_archived_row_after_dialog[already-restored] - AssertionError: Expected 'mock' to not have been called. Called 1 times.
+Calls: [call('d60ca4fb010549b5b18846954cbe2842')].
+FAILED tests/ui/test_library_lifecycle.py::test_folder_picker_rejects_context_change_before_any_validation - AssertionError: Expected 'mock' to not have been called. Called 1 times.
+Calls: [call(PosixPath('/tmp/carr-ci-g3x04p3q/pytest/test_folder_picker_rejects_con0'))].
+FAILED tests/ui/test_library_lifecycle.py::test_folder_worker_cannot_replace_scope_changed_after_validation - assert <carr_library.application.LibraryApp object at 0x7f4ef19ef090> is <carr_library.application.LibraryApp object at 0x7f4ef19ed490>
+ +  where <carr_library.application.LibraryApp object at 0x7f4ef19ef090> = <carr_library.ui._handler_probe.DesktopFrame object at 0x7f4ef19eea90>.library
+FAILED tests/ui/test_library_lifecycle.py::test_existing_folder_dialog_and_completed_open_are_localized[en] - AttributeError: 'DesktopFrame' object has no attribute '_library_text'
+FAILED tests/ui/test_library_lifecycle.py::test_existing_folder_dialog_and_completed_open_are_localized[uk] - AttributeError: 'DesktopFrame' object has no attribute '_library_text'
+========================= 47 failed, 6 passed in 3.89s =========================
+FAIL: tests/ui/test_library_lifecycle.py: junit_passed=6, failed=47, skipped=0, pytest_exit=1, elapsed_seconds=4.12
+Required suites complete: 3; passed=0; failed=3

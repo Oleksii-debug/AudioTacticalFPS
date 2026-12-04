@@ -1,0 +1,225 @@
+{
+  "schema": "resonance.canonical-named-tls-source-acceptance/1",
+  "base": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+  "base_tree": "95f9d2495bf7be839a805df9704dc2be660519aa",
+  "candidate_tree": "24c8a2c4cdd30bdc4b590e98a7ddb7e4b1a91d97",
+  "source_files": [
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_named_voice.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a16dbc3d8c9b349ece94b4282b0b884291be5bce",
+      "preimage": "b79398580bc29f04c2685f0d1d5d9b6994eff471",
+      "bytes": 17575,
+      "sha256": "7768bc73d7b51b82abe9be084c1ef263ac2ed1502d63462d505fd1bcfb1b48e2"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/update_http_worker.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0e5fcaa5da6eab9ea932ad9a0728491aaa8eb9f4",
+      "preimage": "499f63d4386441cdc9fabfec52d3e373094b4c73",
+      "bytes": 10053,
+      "sha256": "bdb40417cd45b0b667af86bba261bb0934bb837099f6647604d46abf1fc9826c"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/update_transport.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "80b191c184a25a9f18badafdcd6ac6296ab9a655",
+      "preimage": "f18507117ed6597faafa157a2f85ccacffb2286a",
+      "bytes": 15255,
+      "sha256": "25c0c186919121eb998a8e8a284f613e89a7a23f2acb95aae8e19dd7b35fe330"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res01_named_openvoice_output_authority.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2b2f7798a879e9825fb9babbb83dbc9a6c5a632d",
+      "preimage": null,
+      "bytes": 5486,
+      "sha256": "813ea3a14268989e4e244a744ce0aec6aa745e4f67da8c6a1f671bfc079a9dd4"
+    },
+    {
+      "path": "carr-library/tests/security/test_update_https.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bbbfc2b4f633af8b90bf8de7371b445fafb8db20",
+      "preimage": "e95d3cd167725329d08dd860daa9e4ef65dda8f1",
+      "bytes": 24267,
+      "sha256": "3f2df77d97e0e8ae001991fbabe763ef3723a4f643c22dee6b2c2d603084a7b3"
+    }
+  ],
+  "full_patch_forward_reverse": true,
+  "patch_bytes": 21373,
+  "patch_sha256": "5b84b35fc2f1aa3faf73fd81979614d6916d3495f6533a28e404612b91aee051",
+  "patch_hunks": 11,
+  "actual_executions": [
+    {
+      "label": "baseline-named-actual",
+      "source_head": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+      "argv": [
+        "/workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python",
+        "scripts/ci_check.py",
+        "--jobs",
+        "1",
+        "tests/audio/test_res01_named_openvoice_output_authority.py"
+      ],
+      "network": "offline",
+      "started_utc": "2026-12-04T21:58:07.009258+00:00",
+      "finished_utc": "2026-12-04T21:58:07.510756+00:00",
+      "elapsed_seconds": 0.46169313000063994,
+      "exit_code": 1,
+      "runtime_inputs": 684,
+      "runtime_before_after_equal": true,
+      "runtime_differences_from_HEAD": [],
+      "log": "baseline-named-actual.log",
+      "log_bytes": 19230,
+      "log_sha256": "3106afdbb023059549e6d5bc4fbbc81a066e8e51b19566c32e8d25d5203e2a58",
+      "counts_from_partial_output": false,
+      "terminal_junit_record": {
+        "module": "tests/audio/test_res01_named_openvoice_output_authority.py",
+        "passed": 0,
+        "failed": 11,
+        "skipped": 0,
+        "exit": 1,
+        "elapsed_seconds": 0.42
+      },
+      "identity_raw_sha256": "1ea59858d3bf93d6c8285f0a90d2b2c93850425cab54108c8c229e0594ea5987"
+    },
+    {
+      "label": "baseline-https-supported",
+      "source_head": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+      "argv": [
+        "/workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python",
+        "scripts/ci_check.py",
+        "--allow-loopback",
+        "--jobs",
+        "1",
+        "tests/security/test_update_https.py"
+      ],
+      "network": "loopback",
+      "started_utc": "2026-12-04T22:03:37.929461+00:00",
+      "finished_utc": "2026-12-04T22:03:55.316689+00:00",
+      "elapsed_seconds": 17.346273264000047,
+      "exit_code": 1,
+      "runtime_inputs": 684,
+      "runtime_before_after_equal": true,
+      "runtime_differences_from_HEAD": [],
+      "log": "baseline-https-supported.log",
+      "log_bytes": 17951,
+      "log_sha256": "a807e1534c5441be89b5c503709ccda020e65b64c7178d39c128b14598855330",
+      "counts_from_partial_output": false,
+      "terminal_junit_record": {
+        "module": "tests/security/test_update_https.py",
+        "passed": 24,
+        "failed": 9,
+        "skipped": 0,
+        "exit": 1,
+        "elapsed_seconds": 17.29
+      },
+      "identity_raw_sha256": "1ea59858d3bf93d6c8285f0a90d2b2c93850425cab54108c8c229e0594ea5987"
+    },
+    {
+      "label": "candidate-named",
+      "source_head": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+      "argv": [
+        "/workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python",
+        "scripts/ci_check.py",
+        "--jobs",
+        "1",
+        "tests/audio/test_res01_named_openvoice_output_authority.py"
+      ],
+      "network": "offline",
+      "started_utc": "2026-12-04T22:05:55.874546+00:00",
+      "finished_utc": "2026-12-04T22:05:56.385388+00:00",
+      "elapsed_seconds": 0.46208008299981884,
+      "exit_code": 0,
+      "runtime_inputs": 684,
+      "runtime_before_after_equal": true,
+      "runtime_differences_from_HEAD": [
+        "carr-library/src/carr_library/audio/kx47_named_voice.py",
+        "carr-library/src/carr_library/security/update_http_worker.py",
+        "carr-library/src/carr_library/security/update_transport.py"
+      ],
+      "log": "candidate-named.log",
+      "log_bytes": 2832,
+      "log_sha256": "f8e0fd9db795bd1447cdc690ca650bdf1bf4bf0908ff82b6b6f8c4ffcd625255",
+      "counts_from_partial_output": false,
+      "terminal_junit_record": {
+        "module": "tests/audio/test_res01_named_openvoice_output_authority.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "elapsed_seconds": 0.36
+      },
+      "identity_raw_sha256": "4775613ce5b3326b44a161db33a6ffcbddabbaeae2e24dace0b69e4ec3934976"
+    },
+    {
+      "label": "candidate-https",
+      "source_head": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+      "argv": [
+        "/workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python",
+        "scripts/ci_check.py",
+        "--allow-loopback",
+        "--jobs",
+        "1",
+        "tests/security/test_update_https.py"
+      ],
+      "network": "loopback",
+      "started_utc": "2026-12-04T22:05:55.882378+00:00",
+      "finished_utc": "2026-12-04T22:06:13.422118+00:00",
+      "elapsed_seconds": 17.497594837999713,
+      "exit_code": 0,
+      "runtime_inputs": 684,
+      "runtime_before_after_equal": true,
+      "runtime_differences_from_HEAD": [
+        "carr-library/src/carr_library/audio/kx47_named_voice.py",
+        "carr-library/src/carr_library/security/update_http_worker.py",
+        "carr-library/src/carr_library/security/update_transport.py"
+      ],
+      "log": "candidate-https.log",
+      "log_bytes": 5874,
+      "log_sha256": "11a23b59eb57b51cda2fbc8b8db41fe775e33306be87193034265e676b47e299",
+      "counts_from_partial_output": false,
+      "terminal_junit_record": {
+        "module": "tests/security/test_update_https.py",
+        "passed": 33,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "elapsed_seconds": 17.37
+      },
+      "identity_raw_sha256": "4775613ce5b3326b44a161db33a6ffcbddabbaeae2e24dace0b69e4ec3934976"
+    }
+  ],
+  "lossless_identities": [
+    {
+      "file": "baseline-runtime-identity.json.gz.b64",
+      "raw_bytes": 219741,
+      "raw_sha256": "1ea59858d3bf93d6c8285f0a90d2b2c93850425cab54108c8c229e0594ea5987",
+      "gzip_bytes": 59027,
+      "gzip_sha256": "504ff95139e25cf8f865b704baa04d2a34fc864fd10864dfdfb67212b41a8cf2",
+      "encoding": "gzip+base64",
+      "records": 684,
+      "lossless_roundtrip": true
+    },
+    {
+      "file": "candidate-runtime-identity.json.gz.b64",
+      "raw_bytes": 219742,
+      "raw_sha256": "4775613ce5b3326b44a161db33a6ffcbddabbaeae2e24dace0b69e4ec3934976",
+      "gzip_bytes": 59091,
+      "gzip_sha256": "3570706b8e963f9ad75d81e09ce7db07c9c395283e088f13b4f9da5dc08cde7f",
+      "encoding": "gzip+base64",
+      "records": 684,
+      "lossless_roundtrip": true
+    }
+  ],
+  "candidate_passed": 44,
+  "candidate_failed": 0,
+  "candidate_skipped": 0,
+  "actual_private_models": false,
+  "source_only": true,
+  "original_input_errors_retained": true
+}

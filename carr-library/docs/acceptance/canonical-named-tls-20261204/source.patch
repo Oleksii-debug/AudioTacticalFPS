@@ -1,0 +1,427 @@
+diff --git a/carr-library/src/carr_library/audio/kx47_named_voice.py b/carr-library/src/carr_library/audio/kx47_named_voice.py
+index b793985..a16dbc3 100644
+--- a/carr-library/src/carr_library/audio/kx47_named_voice.py
++++ b/carr-library/src/carr_library/audio/kx47_named_voice.py
+@@ -1,4 +1,5 @@
+ """Present an approved OpenVoice profile as a local speech-registry voice."""
++from contextlib import ExitStack
+ from hashlib import sha256
+ from pathlib import Path
+ import os
+@@ -6,8 +7,9 @@ import re
+ from tempfile import TemporaryDirectory
+ 
+ from .engines import (EngineUnavailable, Voice, _apply_pcm16_gain, _cancelled,
+-                      _invoke, _number, _output, _publish, _wave_info)
+-from .jobs import _json_bytes, atomic_json, checked_directory, publish_noreplace
++                      _invoke, _number, _output, _wave_info)
++from .jobs import (_json_bytes, _replacement_identity, atomic_json, checked_directory,
++                   file_identity, publish_noreplace, regular_file, verified_reader)
+ from .kx47_voice_profile import (
+     MAX_PROFILE_BYTES, _CONVERTERS, _ENCODER, _check_profile, _copy_input, _stopped,
+     create_voice_profile, openvoice_transfer_identity, transfer_voice_profile,
+@@ -237,7 +239,7 @@ class NamedOpenVoiceEngine:
+         if openvoice_transfer_identity(toolkit, cancelled=cancelled) != manifest.settings['runtime']:
+             raise EngineUnavailable('The OpenVoice model changed. Prepare and review a new voice profile revision.')
+         return {**manifest.cache_identity(), 'local_profile_id': self.profile_id,
+-                'adapter': 'kx47-registered-voice-4'}
++                'adapter': 'kx47-registered-voice-5'}
+ 
+     def synthesize(self, text, output, *, voice, language='en', cancelled=lambda: False, **settings):
+         _cancelled(cancelled)
+@@ -264,19 +266,36 @@ class NamedOpenVoiceEngine:
+                                      cancelled=cancelled, volume=1, **settings)
+             transfer_voice_profile(toolkit, carrier_audio, embedding, ready, cancelled=cancelled,
+                 expected_runtime=manifest.settings['runtime'], expected_profile_sha256=dict(manifest.files)[_PROFILE])
+-            _wave_info(ready, cancelled=cancelled)
+-            if volume < 1:
+-                adjusted = ready.with_name('gain.wav')
+-                _apply_pcm16_gain(ready, adjusted, volume, cancelled)
+-                ready = adjusted
+-                _wave_info(ready, cancelled=cancelled)
+-            current, _, _, _ = self._selected(voice, cancelled)
+-            if current.manifest_sha256 != manifest.manifest_sha256:
+-                raise EngineUnavailable('The local voice registration changed during synthesis.')
+-            self._verified_carrier(carriers[selected_language], selected_language, cancelled)
+-            if openvoice_transfer_identity(toolkit, cancelled=cancelled) != manifest.settings['runtime']:
+-                raise EngineUnavailable('The OpenVoice model changed during synthesis.')
++            # Keep the admitted transfer and gain output under the same reader
++            # fence used by OmniVoice until registration/runtime checks settle.
++            with ExitStack() as guard:
++                raw_stat = regular_file(ready)
++                guard.enter_context(verified_reader(ready, expected_identity=file_identity(raw_stat)))
++                info = _wave_info(ready, cancelled=cancelled)
++                if info['channels'] != 1:
++                    raise ValueError('Unexpected OpenVoice output geometry.')
++                output_identity = _replacement_identity(raw_stat)
++                if volume < 1:
++                    adjusted = ready.with_name('gain.wav')
++                    _apply_pcm16_gain(ready, adjusted, volume, cancelled)
++                    adjusted_stat = regular_file(adjusted)
++                    guard.enter_context(verified_reader(adjusted, expected_identity=file_identity(adjusted_stat)))
++                    if _wave_info(adjusted, cancelled=cancelled) != info:
++                        raise ValueError('OpenVoice gain changed output geometry.')
++                    ready = adjusted
++                    output_identity = _replacement_identity(adjusted_stat)
++                current, _, _, _ = self._selected(voice, cancelled)
++                if current.manifest_sha256 != manifest.manifest_sha256:
++                    raise EngineUnavailable('The local voice registration changed during synthesis.')
++                self._verified_carrier(carriers[selected_language], selected_language, cancelled)
++                if openvoice_transfer_identity(toolkit, cancelled=cancelled) != manifest.settings['runtime']:
++                    raise EngineUnavailable('The OpenVoice model changed during synthesis.')
++            # Close readers before Windows rename, but preserve their identity
++            # in the no-replace publication contract.
++            _cancelled(cancelled)
+             if not os.path.samestat(parent, checked_directory(output.parent).stat()):
+                 raise ValueError('The selected voice output directory changed during synthesis.')
+-            _publish(ready, output, cancelled=cancelled)
++            publish_noreplace(ready, output, cancelled=lambda: _cancelled(cancelled),
++                              expected_stage_identity=output_identity,
++                              expected_parent_identity=(parent.st_dev, parent.st_ino))
+         return output
+diff --git a/carr-library/src/carr_library/security/update_http_worker.py b/carr-library/src/carr_library/security/update_http_worker.py
+index 499f63d..0e5fcaa 100644
+--- a/carr-library/src/carr_library/security/update_http_worker.py
++++ b/carr-library/src/carr_library/security/update_http_worker.py
+@@ -59,6 +59,20 @@ def _file_identity(info):
+     return [info.st_dev, info.st_ino, info.st_nlink]
+ 
+ 
++def _tls_context(ca):
++    """Use verified TLS without honoring the ambient session-key-log setting."""
++    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
++    # Preserve the stricter create_default_context policy on Python 3.13+.
++    if sys.version_info >= (3, 13):
++        context.verify_flags |= ssl.VERIFY_X509_PARTIAL_CHAIN | ssl.VERIFY_X509_STRICT
++    if ca is None:
++        context.load_default_certs(ssl.Purpose.SERVER_AUTH)
++    else:
++        context.load_verify_locations(cadata=ca)
++    context.set_alpn_protocols(['http/1.1'])
++    return context
++
++
+ def transfer(request):
+     fields = {'schema', 'endpoint', 'url', 'maximum', 'total', 'offset',
+               'timeout', 'directories', 'file_identity', 'ca_pem'}
+@@ -116,8 +130,7 @@ def transfer(request):
+     ca = request['ca_pem']
+     if ca is not None and (type(ca) is not str or not 1 <= len(ca) <= 16384):
+         raise TrustError('Invalid explicitly configured TLS trust.')
+-    context = ssl.create_default_context(cadata=ca)
+-    context.set_alpn_protocols(['http/1.1'])
++    context = _tls_context(ca)
+     connection = http.client.HTTPSConnection(host, port, timeout=min(10, timeout), context=context)
+     response = None
+     try:
+diff --git a/carr-library/src/carr_library/security/update_transport.py b/carr-library/src/carr_library/security/update_transport.py
+index f185071..80b191c 100644
+--- a/carr-library/src/carr_library/security/update_transport.py
++++ b/carr-library/src/carr_library/security/update_transport.py
+@@ -23,6 +23,24 @@ from .updates import LocalRepositoryClient, UpdateCancelled, _cancel, _release
+ from .update_http_worker import _directories, _endpoint, _file_identity
+ 
+ 
++class _OperationGuard:
++    """One cooperative deadline from admission through the last reversible check."""
++
++    def __init__(self, timeout, cancelled):
++        if type(timeout) not in (int, float) or not 1 <= timeout <= 3600:
++            raise TrustError('Invalid signed-update transfer deadline.')
++        self.deadline = time.monotonic() + timeout
++        self.cancelled = cancelled
++
++    def __call__(self):
++        if time.monotonic() >= self.deadline:
++            raise TimeoutError('The signed update reached its operation deadline.')
++        stopped = self.cancelled()
++        if time.monotonic() >= self.deadline:
++            raise TimeoutError('The signed update reached its operation deadline.')
++        return stopped
++
++
+ class HttpsRepositoryClient(LocalRepositoryClient):
+     """One explicitly configured site; no contact occurs during construction."""
+     def __init__(self, cache, policy, *, endpoint, timeout=1800, ca_pem=None):
+@@ -42,6 +60,19 @@ class HttpsRepositoryClient(LocalRepositoryClient):
+         self._active_fetcher = None
+         self.notice = None
+ 
++    def check(self, repository, target, *, cancelled=lambda: False):
++        guard = _OperationGuard(self.timeout, cancelled)
++        return super().check(repository, target, cancelled=guard)
++
++    def download(self, repository, target, *, reviewed_sha256, reviewed_release=None,
++                 cancelled=lambda: False, progress=None):
++        guard = _OperationGuard(self.timeout, cancelled)
++        # The common publisher deliberately disables cancellation after commit.
++        # Do not add a late deadline check that would report a saved package as failed.
++        return super().download(repository, target, reviewed_sha256=reviewed_sha256,
++                                reviewed_release=reviewed_release, cancelled=guard,
++                                progress=progress)
++
+     def _updater(self, repository, cancelled):
+         if repository != self.endpoint:
+             raise TrustError('Online checks require the exact configured repository.')
+@@ -69,7 +100,8 @@ def _fetcher(client, cancelled):
+ 
+     class FixedSiteFetcher(FetcherInterface):
+         def __init__(self):
+-            self.deadline = time.monotonic() + client.timeout
++            self.deadline = (cancelled.deadline if type(cancelled) is _OperationGuard
++                             else time.monotonic() + client.timeout)
+             self.target = None
+             self.progress = None
+             self.prefix = None
+diff --git a/carr-library/tests/audio/test_res01_named_openvoice_output_authority.py b/carr-library/tests/audio/test_res01_named_openvoice_output_authority.py
+new file mode 100644
+index 0000000..2b2f779
+--- /dev/null
++++ b/carr-library/tests/audio/test_res01_named_openvoice_output_authority.py
+@@ -0,0 +1,125 @@
++"""Named OpenVoice: bind the admitted PCM to final no-replace publication."""
++from pathlib import Path
++from types import SimpleNamespace
++import wave
++
++import pytest
++
++from carr_library.audio import jobs
++from carr_library.audio import kx47_named_voice as named
++
++
++def write_pcm(path, *, frames=2400, channels=1, sample=b'\x11\x12'):
++    with wave.open(str(path), 'wb') as stream:
++        stream.setparams((channels, 2, 24000, 0, 'NONE', 'not compressed'))
++        stream.writeframes(sample * frames * channels)
++
++
++@pytest.fixture
++def local_voice(tmp_path, monkeypatch):
++    engine = object.__new__(named.NamedOpenVoiceEngine)
++    engine.profile_id = 'fixture'
++    engine.voice_id = 'local-fixture:voice'
++    runtime = {'fixture': True}
++    manifest = SimpleNamespace(settings={'runtime': runtime},
++                               files={named._PROFILE: 'a' * 64},
++                               manifest_sha256='b' * 64,
++                               cache_identity=lambda: {})
++    carrier = SimpleNamespace(id='carrier:fixture')
++    carriers = {'uk': (carrier.id, 'c' * 64)}
++    engine.carriers = SimpleNamespace(synthesize=lambda text, output, **kw: write_pcm(output))
++    engine._selected = lambda voice, cancelled: (manifest, tmp_path, carriers, tmp_path / 'fixture.npz')
++    engine._verified_carrier = lambda *args: carrier
++    monkeypatch.setattr(named, 'openvoice_transfer_identity', lambda *args, **kw: runtime)
++    stages = []
++
++    def transfer(toolkit, recording, embedding, output, **kw):
++        assert kw['expected_runtime'] == runtime
++        assert kw['expected_profile_sha256'] == 'a' * 64
++        write_pcm(output)
++        stages.append(output)
++
++    monkeypatch.setattr(named, 'transfer_voice_profile', transfer)
++    return engine, stages
++
++
++@pytest.mark.parametrize('volume', [1, .5, 0])
++def test_named_output_unchanged_control(local_voice, tmp_path, volume):
++    engine, stages = local_voice
++    target = tmp_path / 'take.wav'
++    assert engine.synthesize('Тест', target, voice=engine.voice_id, language='uk', volume=volume) == target
++    assert named._wave_info(target)['frames'] == 2400
++    assert not stages[0].parent.exists()
++    assert engine.cache_identity(engine.voice_id)['adapter'] == 'kx47-registered-voice-5'
++
++
++@pytest.mark.parametrize('volume', [1, .5])
++def test_named_rejects_late_stage_substitution(local_voice, tmp_path, monkeypatch, volume):
++    engine, stages = local_voice
++    original = jobs.publish_noreplace
++
++    def replace_before_publication(source, destination, **kwargs):
++        replacement = Path(source).with_name('substitute.wav')
++        write_pcm(replacement, sample=b'\x21\x22')
++        replacement.replace(source)
++        return original(source, destination, **kwargs)
++
++    # The previous adapter delegated to jobs via engines._publish, while the
++    # corrected adapter calls the same publisher through its direct import.
++    monkeypatch.setattr(jobs, 'publish_noreplace', replace_before_publication)
++    monkeypatch.setattr(named, 'publish_noreplace', replace_before_publication)
++    target = tmp_path / 'take.wav'
++    with pytest.raises(ValueError, match='Publication stage changed'):
++        engine.synthesize('Тест', target, voice=engine.voice_id, language='uk', volume=volume)
++    assert not target.exists()
++    assert not stages[0].parent.exists()
++
++
++@pytest.mark.parametrize('volume', [1, .5])
++def test_named_rejects_stage_mutation_during_final_review(local_voice, tmp_path, volume):
++    engine, stages = local_voice
++    selected = engine._selected
++    calls = []
++
++    def changed(voice, cancelled):
++        calls.append(voice)
++        if len(calls) == 2:
++            ready = stages[0] if volume == 1 else stages[0].with_name('gain.wav')
++            # Windows may refuse the write due to the reader fence; on POSIX
++            # the fence detects the changed identity when the context exits.
++            write_pcm(ready, sample=b'\x21\x22')
++        return selected(voice, cancelled)
++
++    engine._selected = changed
++    target = tmp_path / 'take.wav'
++    with pytest.raises((OSError, RuntimeError, ValueError)):
++        engine.synthesize('Тест', target, voice=engine.voice_id, language='uk', volume=volume)
++    assert not target.exists()
++    assert not stages[0].parent.exists()
++
++
++@pytest.mark.parametrize('frames,channels', [(2399, 1), (2401, 1), (2400, 2)])
++def test_named_gain_must_preserve_geometry(local_voice, tmp_path, monkeypatch, frames, channels):
++    engine, stages = local_voice
++    monkeypatch.setattr(named, '_apply_pcm16_gain',
++                        lambda source, target, volume, cancelled: write_pcm(target, frames=frames, channels=channels))
++    target = tmp_path / 'take.wav'
++    with pytest.raises(ValueError, match='gain changed output geometry'):
++        engine.synthesize('Тест', target, voice=engine.voice_id, language='uk', volume=.5)
++    assert not target.exists()
++    assert not stages[0].parent.exists()
++
++
++def test_named_refuses_stereo_transfer(local_voice, tmp_path, monkeypatch):
++    engine, stages = local_voice
++
++    def stereo(toolkit, recording, embedding, output, **kwargs):
++        write_pcm(output, channels=2)
++        stages.append(output)
++
++    monkeypatch.setattr(named, 'transfer_voice_profile', stereo)
++    target = tmp_path / 'take.wav'
++    with pytest.raises(ValueError, match='Unexpected OpenVoice output geometry'):
++        engine.synthesize('Тест', target, voice=engine.voice_id, language='uk')
++    assert not target.exists()
++    assert not stages[0].parent.exists()
+diff --git a/carr-library/tests/security/test_update_https.py b/carr-library/tests/security/test_update_https.py
+index e95d3cd..bbbfc2b 100644
+--- a/carr-library/tests/security/test_update_https.py
++++ b/carr-library/tests/security/test_update_https.py
+@@ -374,3 +374,116 @@ def test_retry_recovers_complete_corrupt_private_prefix(tmp_path):
+         assert not prefix.exists()
+         targets = [row for row in requests if '/targets/' in row[0]]
+         assert len(targets) == 2 and targets[1][1] is None
++
++
++@pytest.mark.parametrize('phase', ['before-observer', 'after-observer'])
++def test_operation_deadline_rejects_late_observer(monkeypatch, phase):
++    from types import SimpleNamespace
++    from carr_library.security import update_transport as transport
++
++    clock = [10.0]
++    calls = []
++    monkeypatch.setattr(transport, 'time', SimpleNamespace(monotonic=lambda: clock[0]))
++
++    def observer():
++        calls.append(True)
++        clock[0] = 15.0
++        return False
++
++    guard = transport._OperationGuard(5, observer)
++    if phase == 'before-observer':
++        clock[0] = 15.0
++    with pytest.raises(TimeoutError, match='operation deadline'):
++        guard()
++    assert len(calls) == (0 if phase == 'before-observer' else 1)
++
++
++def test_fetcher_does_not_restart_the_operation_clock(monkeypatch):
++    from types import SimpleNamespace
++    from carr_library.security import update_transport as transport
++
++    clock = [10.0]
++    monkeypatch.setattr(transport, 'time', SimpleNamespace(monotonic=lambda: clock[0]))
++    guard = transport._OperationGuard(5, lambda: False)
++    clock[0] = 14.0
++    fetcher = transport._fetcher(SimpleNamespace(timeout=5), guard)
++    assert fetcher.deadline == 15.0
++    clock[0] = 15.0
++    with pytest.raises(TimeoutError):
++        fetcher.check()
++
++
++def test_expired_cached_verification_does_not_return_receipt(tmp_path, monkeypatch):
++    from types import SimpleNamespace
++    from carr_library.security import update_transport as transport, updates
++
++    repository = Repository(tmp_path / 'repo')
++    package = b'Exact signed cached bytes' * 100
++    repository.publish(package)
++    offset = [0]
++    monkeypatch.setattr(transport, 'time',
++                        SimpleNamespace(monotonic=lambda: time.monotonic() + offset[0]))
++    with site(tmp_path, repository) as (endpoint, ca, requests):
++        client = HttpsRepositoryClient(tmp_path / 'cache', repository.policy(),
++                                       endpoint=endpoint, ca_pem=ca, timeout=30)
++        review = client.check(endpoint, repository.target_path)
++        saved = client.download(endpoint, repository.target_path, reviewed_sha256=review.sha256)
++        verify = updates._verify_download_bytes
++
++        def late_verify(path, release, cancelled, **kwargs):
++            if path == saved.path:
++                offset[0] = 31
++            return verify(path, release, cancelled, **kwargs)
++
++        with monkeypatch.context() as patch:
++            patch.setattr(updates, '_verify_download_bytes', late_verify)
++            with pytest.raises(TimeoutError, match='operation deadline'):
++                client.download(endpoint, repository.target_path, reviewed_sha256=review.sha256)
++        assert saved.path.read_bytes() == package
++        offset[0] = 0
++        assert client.download(endpoint, repository.target_path, reviewed_sha256=review.sha256) == saved
++        assert len([row for row in requests if '/targets/' in row[0]]) == 1
++
++
++def test_download_does_not_reclassify_committed_result_as_timeout(monkeypatch):
++    from types import SimpleNamespace
++    from carr_library.security import update_transport as transport
++
++    clock = [10.0]
++    monkeypatch.setattr(transport, 'time', SimpleNamespace(monotonic=lambda: clock[0]))
++    client = object.__new__(HttpsRepositoryClient)
++    client.timeout = 5
++    committed = object()
++
++    def base_download(self, repository, target, *, cancelled, **kwargs):
++        assert not cancelled()
++        clock[0] = 16.0  # Simulate the common publisher's irreversible boundary.
++        return committed
++
++    monkeypatch.setattr(transport.LocalRepositoryClient, 'download', base_download)
++    assert client.download('repository', 'release.zip', reviewed_sha256='0' * 64) is committed
++
++
++@pytest.mark.parametrize('existing', [False, True])
++@pytest.mark.parametrize('configured_ca', [False, True])
++def test_direct_worker_tls_context_never_enables_ambient_keylog(tmp_path, monkeypatch,
++                                                              existing, configured_ca):
++    from carr_library.security.update_http_worker import _tls_context
++
++    ambient = tmp_path / 'outside-cache-keylog.txt'
++    marker = b'pre-existing synthetic log\n'
++    if existing:
++        ambient.write_bytes(marker)
++    monkeypatch.setenv('SSLKEYLOGFILE', str(ambient))
++    repository = Repository(tmp_path / 'repo')
++    with site(tmp_path, repository) as (_, ca, requests):
++        context = _tls_context(ca if configured_ca else None)
++        assert context.verify_mode == ssl.CERT_REQUIRED
++        assert context.check_hostname
++        assert context.keylog_filename is None
++        assert requests == []
++    if existing:
++        assert ambient.read_bytes() == marker
++    else:
++        assert not ambient.exists()
++    assert os.environ['SSLKEYLOGFILE'] == str(ambient)

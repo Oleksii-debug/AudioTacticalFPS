@@ -1,0 +1,2611 @@
+RUN: required suite: tests/ingest/test_res12_catalog_acknowledgement.py
+RUN: required suite: tests/ui/test_res12_cross_draft_reentry.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/canonical-recovery-port-20261204/baseline/carr-library
+configfile: pyproject.toml
+collecting ... collected 10 items
+
+tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[False-False] FAILED [ 10%]
+tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[False-True] FAILED [ 20%]
+tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[True-False] FAILED [ 30%]
+tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[True-True] FAILED [ 40%]
+tests/ui/test_res12_cross_draft_reentry.py::test_has_unsaved_observes_edit_from_later_predicate FAILED [ 50%]
+tests/ui/test_res12_cross_draft_reentry.py::test_deferred_close_retains_cross_draft_edit FAILED [ 60%]
+tests/ui/test_res12_cross_draft_reentry.py::test_recheck_error_preserves_confirmed_save_without_clean_summary FAILED [ 70%]
+tests/ui/test_res12_cross_draft_reentry.py::test_clean_observation_invalidated_by_reentrant_save_generation FAILED [ 80%]
+tests/ui/test_res12_cross_draft_reentry.py::test_visible_registration_churn_fails_closed_without_loop[False] PASSED [ 90%]
+tests/ui/test_res12_cross_draft_reentry.py::test_visible_registration_churn_fails_closed_without_loop[True] PASSED [100%]
+
+=================================== FAILURES ===================================
+____ test_final_verification_retains_earlier_saved_draft_edit[False-False] _____
+
+tmp_path = PosixPath('/tmp/carr-ci-xzw22nma/pytest/test_final_verification_retain0')
+asynchronous = False, stop = False
+
+    @pytest.mark.parametrize('asynchronous', [False, True])
+    @pytest.mark.parametrize('stop', [False, True])
+    def test_final_verification_retains_earlier_saved_draft_edit(tmp_path, asynchronous, stop):
+        coordinator = SaveCoordinator()
+        state = SimpleNamespace(first=True, second=True, second_reads=0, changed=False, stop=False)
+        summaries, replies, writes, posted, closed, focused = [], [], [], [], [], []
+        owner = SimpleNamespace()
+        first, second = tmp_path / 'перша.txt', tmp_path / 'друга.txt'
+    
+        def dirty_second():
+            state.second_reads += 1
+            if state.second_reads == 2:
+                state.first, state.changed, state.stop = True, True, stop
+            return state.second
+    
+        def save_first(done):
+            writes.append('first')
+            first.write_text('saved first revision', encoding='utf-8')
+            state.first = False
+            if asynchronous and not replies:
+                replies.append(done)
+                return
+            done(SaveResult(True))
+    
+        def save_second(done):
+            writes.append('second')
+            second.write_text('saved second revision', encoding='utf-8')
+            state.second = False
+            assert defer_close(owner, coordinator, close=lambda: closed.append(True),
+                               report=lambda _: None, alive=lambda: True, post=posted.append)
+            done(SaveResult(True))
+    
+        coordinator.register('first', 'First', dirty=lambda: state.first, save=save_first,
+                             focus=lambda: focused.append('first'))
+        coordinator.register('second', 'Second', dirty=dirty_second, save=save_second)
+        assert coordinator.save_all(summaries.append, cancelled=lambda: state.stop)
+        if asynchronous:
+            assert coordinator.busy and not summaries
+            replies[0](SaveResult(True))
+        assert state.changed and state.first
+>       assert len(summaries) == 1 and not summaries[0].complete
+E       AssertionError: assert (1 == 1 and not True)
+E        +  where 1 = len([SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False)])
+E        +  and   True = SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False).complete
+
+tests/ui/test_res12_cross_draft_reentry.py:49: AssertionError
+_____ test_final_verification_retains_earlier_saved_draft_edit[False-True] _____
+
+tmp_path = PosixPath('/tmp/carr-ci-xzw22nma/pytest/test_final_verification_retain1')
+asynchronous = True, stop = False
+
+    @pytest.mark.parametrize('asynchronous', [False, True])
+    @pytest.mark.parametrize('stop', [False, True])
+    def test_final_verification_retains_earlier_saved_draft_edit(tmp_path, asynchronous, stop):
+        coordinator = SaveCoordinator()
+        state = SimpleNamespace(first=True, second=True, second_reads=0, changed=False, stop=False)
+        summaries, replies, writes, posted, closed, focused = [], [], [], [], [], []
+        owner = SimpleNamespace()
+        first, second = tmp_path / 'перша.txt', tmp_path / 'друга.txt'
+    
+        def dirty_second():
+            state.second_reads += 1
+            if state.second_reads == 2:
+                state.first, state.changed, state.stop = True, True, stop
+            return state.second
+    
+        def save_first(done):
+            writes.append('first')
+            first.write_text('saved first revision', encoding='utf-8')
+            state.first = False
+            if asynchronous and not replies:
+                replies.append(done)
+                return
+            done(SaveResult(True))
+    
+        def save_second(done):
+            writes.append('second')
+            second.write_text('saved second revision', encoding='utf-8')
+            state.second = False
+            assert defer_close(owner, coordinator, close=lambda: closed.append(True),
+                               report=lambda _: None, alive=lambda: True, post=posted.append)
+            done(SaveResult(True))
+    
+        coordinator.register('first', 'First', dirty=lambda: state.first, save=save_first,
+                             focus=lambda: focused.append('first'))
+        coordinator.register('second', 'Second', dirty=dirty_second, save=save_second)
+        assert coordinator.save_all(summaries.append, cancelled=lambda: state.stop)
+        if asynchronous:
+            assert coordinator.busy and not summaries
+            replies[0](SaveResult(True))
+        assert state.changed and state.first
+>       assert len(summaries) == 1 and not summaries[0].complete
+E       AssertionError: assert (1 == 1 and not True)
+E        +  where 1 = len([SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False)])
+E        +  and   True = SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False).complete
+
+tests/ui/test_res12_cross_draft_reentry.py:49: AssertionError
+_____ test_final_verification_retains_earlier_saved_draft_edit[True-False] _____
+
+tmp_path = PosixPath('/tmp/carr-ci-xzw22nma/pytest/test_final_verification_retain2')
+asynchronous = False, stop = True
+
+    @pytest.mark.parametrize('asynchronous', [False, True])
+    @pytest.mark.parametrize('stop', [False, True])
+    def test_final_verification_retains_earlier_saved_draft_edit(tmp_path, asynchronous, stop):
+        coordinator = SaveCoordinator()
+        state = SimpleNamespace(first=True, second=True, second_reads=0, changed=False, stop=False)
+        summaries, replies, writes, posted, closed, focused = [], [], [], [], [], []
+        owner = SimpleNamespace()
+        first, second = tmp_path / 'перша.txt', tmp_path / 'друга.txt'
+    
+        def dirty_second():
+            state.second_reads += 1
+            if state.second_reads == 2:
+                state.first, state.changed, state.stop = True, True, stop
+            return state.second
+    
+        def save_first(done):
+            writes.append('first')
+            first.write_text('saved first revision', encoding='utf-8')
+            state.first = False
+            if asynchronous and not replies:
+                replies.append(done)
+                return
+            done(SaveResult(True))
+    
+        def save_second(done):
+            writes.append('second')
+            second.write_text('saved second revision', encoding='utf-8')
+            state.second = False
+            assert defer_close(owner, coordinator, close=lambda: closed.append(True),
+                               report=lambda _: None, alive=lambda: True, post=posted.append)
+            done(SaveResult(True))
+    
+        coordinator.register('first', 'First', dirty=lambda: state.first, save=save_first,
+                             focus=lambda: focused.append('first'))
+        coordinator.register('second', 'Second', dirty=dirty_second, save=save_second)
+        assert coordinator.save_all(summaries.append, cancelled=lambda: state.stop)
+        if asynchronous:
+            assert coordinator.busy and not summaries
+            replies[0](SaveResult(True))
+        assert state.changed and state.first
+>       assert len(summaries) == 1 and not summaries[0].complete
+E       AssertionError: assert (1 == 1 and not True)
+E        +  where 1 = len([SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False)])
+E        +  and   True = SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False).complete
+
+tests/ui/test_res12_cross_draft_reentry.py:49: AssertionError
+_____ test_final_verification_retains_earlier_saved_draft_edit[True-True] ______
+
+tmp_path = PosixPath('/tmp/carr-ci-xzw22nma/pytest/test_final_verification_retain3')
+asynchronous = True, stop = True
+
+    @pytest.mark.parametrize('asynchronous', [False, True])
+    @pytest.mark.parametrize('stop', [False, True])
+    def test_final_verification_retains_earlier_saved_draft_edit(tmp_path, asynchronous, stop):
+        coordinator = SaveCoordinator()
+        state = SimpleNamespace(first=True, second=True, second_reads=0, changed=False, stop=False)
+        summaries, replies, writes, posted, closed, focused = [], [], [], [], [], []
+        owner = SimpleNamespace()
+        first, second = tmp_path / 'перша.txt', tmp_path / 'друга.txt'
+    
+        def dirty_second():
+            state.second_reads += 1
+            if state.second_reads == 2:
+                state.first, state.changed, state.stop = True, True, stop
+            return state.second
+    
+        def save_first(done):
+            writes.append('first')
+            first.write_text('saved first revision', encoding='utf-8')
+            state.first = False
+            if asynchronous and not replies:
+                replies.append(done)
+                return
+            done(SaveResult(True))
+    
+        def save_second(done):
+            writes.append('second')
+            second.write_text('saved second revision', encoding='utf-8')
+            state.second = False
+            assert defer_close(owner, coordinator, close=lambda: closed.append(True),
+                               report=lambda _: None, alive=lambda: True, post=posted.append)
+            done(SaveResult(True))
+    
+        coordinator.register('first', 'First', dirty=lambda: state.first, save=save_first,
+                             focus=lambda: focused.append('first'))
+        coordinator.register('second', 'Second', dirty=dirty_second, save=save_second)
+        assert coordinator.save_all(summaries.append, cancelled=lambda: state.stop)
+        if asynchronous:
+            assert coordinator.busy and not summaries
+            replies[0](SaveResult(True))
+        assert state.changed and state.first
+>       assert len(summaries) == 1 and not summaries[0].complete
+E       AssertionError: assert (1 == 1 and not True)
+E        +  where 1 = len([SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False)])
+E        +  and   True = SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False).complete
+
+tests/ui/test_res12_cross_draft_reentry.py:49: AssertionError
+_____________ test_has_unsaved_observes_edit_from_later_predicate ______________
+
+    def test_has_unsaved_observes_edit_from_later_predicate():
+        coordinator = SaveCoordinator()
+        state = SimpleNamespace(first=False, calls=0)
+    
+        def later_dirty():
+            state.calls += 1
+            state.first = True
+            return False
+    
+        coordinator.register('first', 'First', dirty=lambda: state.first,
+                             save=lambda _: pytest.fail('verification cannot write'))
+        coordinator.register('later', 'Later', dirty=later_dirty,
+                             save=lambda _: pytest.fail('verification cannot write'))
+>       assert coordinator.has_unsaved()
+E       assert False
+E        +  where False = has_unsaved()
+E        +    where has_unsaved = <carr_library.ui.save_all.SaveCoordinator object at 0x7fbda130ced0>.has_unsaved
+
+tests/ui/test_res12_cross_draft_reentry.py:77: AssertionError
+_________________ test_deferred_close_retains_cross_draft_edit _________________
+
+tmp_path = PosixPath('/tmp/carr-ci-xzw22nma/pytest/test_deferred_close_retains_cr0')
+
+    def test_deferred_close_retains_cross_draft_edit(tmp_path):
+        coordinator = SaveCoordinator()
+        state = SimpleNamespace(first=True, closing=False, changed=False)
+        owner = SimpleNamespace()
+        replies, summaries, posted, closed, reports = [], [], [], [], []
+        target = tmp_path / 'чернетка.txt'
+        target.write_bytes(b'original')
+    
+        def later_dirty():
+            if state.closing:
+                state.first, state.changed = True, True
+            return False
+    
+        coordinator.register('first', 'First', dirty=lambda: state.first, save=replies.append)
+        coordinator.register('later', 'Later', dirty=later_dirty,
+                             save=lambda _: pytest.fail('clean draft cannot be written'))
+        assert coordinator.save_all(summaries.append)
+        assert defer_close(owner, coordinator, close=lambda: closed.append(True),
+                           report=reports.append, alive=lambda: True, post=posted.append)
+        target.write_bytes(b'saved')
+        state.first = False
+        replies[0](SaveResult(True))
+        assert summaries[0].complete and len(posted) == 1
+        state.closing = True
+        posted[0]()
+>       assert state.changed and state.first and not closed
+E       assert (True and True and not [True])
+E        +  where True = namespace(first=True, closing=True, changed=True).changed
+E        +  and   True = namespace(first=True, closing=True, changed=True).first
+
+tests/ui/test_res12_cross_draft_reentry.py:106: AssertionError
+______ test_recheck_error_preserves_confirmed_save_without_clean_summary _______
+
+tmp_path = PosixPath('/tmp/carr-ci-xzw22nma/pytest/test_recheck_error_preserves_c0')
+
+    def test_recheck_error_preserves_confirmed_save_without_clean_summary(tmp_path):
+        coordinator = SaveCoordinator()
+        state = SimpleNamespace(dirty=True, reads=0)
+        summaries = []
+        target = tmp_path / 'saved.txt'
+    
+        def dirty():
+            state.reads += 1
+            if state.reads == 3:
+                raise OSError('draft status changed during verification')
+            return state.dirty
+    
+        def save(done):
+            target.write_bytes(b'durable')
+            state.dirty = False
+            done(SaveResult(True))
+    
+        coordinator.register('first', 'First', dirty=dirty, save=save)
+        coordinator.register('clean', 'Clean', dirty=lambda: False, save=lambda _: None)
+        assert coordinator.save_all(summaries.append)
+>       assert not summaries[0].complete and summaries[0].saved == ('First',)
+E       AssertionError: assert (not True)
+E        +  where True = SaveSummary(saved=('First',), remaining=(), cancelled=False).complete
+
+tests/ui/test_res12_cross_draft_reentry.py:131: AssertionError
+_______ test_clean_observation_invalidated_by_reentrant_save_generation ________
+
+    def test_clean_observation_invalidated_by_reentrant_save_generation():
+        coordinator = SaveCoordinator()
+        state = SimpleNamespace(started=False)
+        nested = []
+    
+        def dirty():
+            if not state.started:
+                state.started = True
+                assert coordinator.save_all(nested.append)
+            return False
+    
+        coordinator.register('first', 'First', dirty=dirty,
+                             save=lambda _: pytest.fail('clean draft cannot be written'))
+>       assert coordinator.has_unsaved()
+E       assert False
+E        +  where False = has_unsaved()
+E        +    where has_unsaved = <carr_library.ui.save_all.SaveCoordinator object at 0x7fbda1329490>.has_unsaved
+
+tests/ui/test_res12_cross_draft_reentry.py:149: AssertionError
+------------- generated xml file: /tmp/carr-ci-xzw22nma/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[False-False]
+0.00s setup    tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[False-True]
+0.00s setup    tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[True-False]
+0.00s setup    tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[True-True]
+0.00s call     tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[False-True]
+=========================== short test summary info ============================
+FAILED tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[False-False] - AssertionError: assert (1 == 1 and not True)
+ +  where 1 = len([SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False)])
+ +  and   True = SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False).complete
+FAILED tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[False-True] - AssertionError: assert (1 == 1 and not True)
+ +  where 1 = len([SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False)])
+ +  and   True = SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False).complete
+FAILED tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[True-False] - AssertionError: assert (1 == 1 and not True)
+ +  where 1 = len([SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False)])
+ +  and   True = SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False).complete
+FAILED tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[True-True] - AssertionError: assert (1 == 1 and not True)
+ +  where 1 = len([SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False)])
+ +  and   True = SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False).complete
+FAILED tests/ui/test_res12_cross_draft_reentry.py::test_has_unsaved_observes_edit_from_later_predicate - assert False
+ +  where False = has_unsaved()
+ +    where has_unsaved = <carr_library.ui.save_all.SaveCoordinator object at 0x7fbda130ced0>.has_unsaved
+FAILED tests/ui/test_res12_cross_draft_reentry.py::test_deferred_close_retains_cross_draft_edit - assert (True and True and not [True])
+ +  where True = namespace(first=True, closing=True, changed=True).changed
+ +  and   True = namespace(first=True, closing=True, changed=True).first
+FAILED tests/ui/test_res12_cross_draft_reentry.py::test_recheck_error_preserves_confirmed_save_without_clean_summary - AssertionError: assert (not True)
+ +  where True = SaveSummary(saved=('First',), remaining=(), cancelled=False).complete
+FAILED tests/ui/test_res12_cross_draft_reentry.py::test_clean_observation_invalidated_by_reentrant_save_generation - assert False
+ +  where False = has_unsaved()
+ +    where has_unsaved = <carr_library.ui.save_all.SaveCoordinator object at 0x7fbda1329490>.has_unsaved
+========================= 8 failed, 2 passed in 0.13s ==========================
+FAIL: tests/ui/test_res12_cross_draft_reentry.py: junit_passed=2, failed=8, skipped=0, pytest_exit=1, elapsed_seconds=0.32
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/canonical-recovery-port-20261204/baseline/carr-library
+configfile: pyproject.toml
+collecting ... collected 40 items
+
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-io-ordinary] PASSED [  2%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-io-streamed] PASSED [  5%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-io-file-pdf] PASSED [  7%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-stop-ordinary] PASSED [ 10%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-stop-streamed] PASSED [ 12%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-stop-file-pdf] PASSED [ 15%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-io-ordinary] FAILED [ 17%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-io-streamed] FAILED [ 20%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-io-file-pdf] FAILED [ 22%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-stop-ordinary] FAILED [ 25%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-stop-streamed] FAILED [ 27%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-stop-file-pdf] FAILED [ 30%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-io-ordinary] FAILED [ 32%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-io-streamed] FAILED [ 35%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-io-file-pdf] FAILED [ 37%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-stop-ordinary] FAILED [ 40%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-stop-streamed] FAILED [ 42%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-stop-file-pdf] FAILED [ 45%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[identity-ordinary] FAILED [ 47%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[identity-streamed] FAILED [ 50%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[identity-file-pdf] FAILED [ 52%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[page-ordinary] FAILED [ 55%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[page-streamed] FAILED [ 57%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[page-file-pdf] FAILED [ 60%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[seal-ordinary] FAILED [ 62%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[seal-streamed] FAILED [ 65%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[seal-file-pdf] FAILED [ 67%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_ordinary_settlement_rereads_journal_after_outer_rollback FAILED [ 70%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[before-ordinary] FAILED [ 72%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[before-streamed] FAILED [ 75%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[before-file-pdf] FAILED [ 77%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[after-ordinary] FAILED [ 80%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[after-streamed] FAILED [ 82%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[after-file-pdf] FAILED [ 85%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[io-ordinary] FAILED [ 87%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[io-streamed] FAILED [ 90%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[io-file-pdf] FAILED [ 92%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[stop-ordinary] FAILED [ 95%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[stop-streamed] FAILED [ 97%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[stop-file-pdf] FAILED [100%]
+
+=================================== FAILURES ===================================
+___ test_catalog_acknowledgement_reports_durable_outcome[after-io-ordinary] ____
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_catalog_acknowledgement_r6')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92edbb06d0>
+route = 'ordinary', kind = 'io', boundary = 'after'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_acknowledgement_reports_durable_outcome(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = (OSError(errno.EIO, 'injected catalog acknowledgement') if kind == 'io'
+                   else InterruptedError('injected catalog acknowledgement'))
+        armed, fired, late_stop = False, False, False
+    
+        def commit(connection, actual):
+            nonlocal armed, fired, late_stop
+            if not armed:
+                return actual()
+            armed, fired = False, True
+            if boundary != 'before':
+                actual()
+                if boundary == 'after-superseded':
+                    storage.publish_revision('A', 'edition', 'newer', 'b' * 64, 'newer-config',
+                                             [Page('New active source')])
+                late_stop = True
+            raise primary
+    
+        fault = _fault(monkeypatch, target, commit)
+        with closing(Storage(target)) as storage:
+            assert isinstance(storage.db, fault)
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                if boundary == 'before':
+                    if kind == 'stop' and route != 'ordinary':
+                        result = ingest.run('A', job, tmp_path, source.name)
+                        assert result['state'] == 'cancelled'
+                    else:
+                        with pytest.raises(type(primary)) as caught:
+                            ingest.run('A', job, tmp_path, source.name)
+                        assert caught.value is primary
+                    assert storage.db.execute('SELECT count(*) FROM revision').fetchone()[0] == 0
+                    assert ingest.inspect('A', job)['state'] == (
+                        'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
+                    ingest.retry('A', job)
+                    assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
+                else:
+>                   result = ingest.run('A', job, tmp_path, source.name, cancelled=lambda: late_stop)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ingest/test_res12_catalog_acknowledgement.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ingest/pipeline.py:251: in run
+    self.storage.publish_revision(workspace, row['edition'], job, asset.digest, settings,
+src/carr_library/storage/revisions.py:259: in publish_revision
+    with self.transaction():
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:144: in __exit__
+    next(self.gen)
+src/carr_library/storage/revisions.py:244: in transaction
+    self.db.commit()
+tests/ingest/test_res12_catalog_acknowledgement.py:68: in commit
+    return action(self, super().commit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+connection = <test_res12_catalog_acknowledgement._fault.<locals>.Fault object at 0x7f92edb6ad50>
+actual = <built-in method commit of Fault object at 0x7f92edb6ad50>
+
+    def commit(connection, actual):
+        nonlocal armed, fired, late_stop
+        if not armed:
+            return actual()
+        armed, fired = False, True
+        if boundary != 'before':
+            actual()
+            if boundary == 'after-superseded':
+                storage.publish_revision('A', 'edition', 'newer', 'b' * 64, 'newer-config',
+                                         [Page('New active source')])
+            late_stop = True
+>       raise primary
+E       OSError: [Errno 5] injected catalog acknowledgement
+
+tests/ingest/test_res12_catalog_acknowledgement.py:101: OSError
+___ test_catalog_acknowledgement_reports_durable_outcome[after-io-streamed] ____
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_catalog_acknowledgement_r7')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92ed9a0c50>
+route = 'streamed', kind = 'io', boundary = 'after'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_acknowledgement_reports_durable_outcome(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = (OSError(errno.EIO, 'injected catalog acknowledgement') if kind == 'io'
+                   else InterruptedError('injected catalog acknowledgement'))
+        armed, fired, late_stop = False, False, False
+    
+        def commit(connection, actual):
+            nonlocal armed, fired, late_stop
+            if not armed:
+                return actual()
+            armed, fired = False, True
+            if boundary != 'before':
+                actual()
+                if boundary == 'after-superseded':
+                    storage.publish_revision('A', 'edition', 'newer', 'b' * 64, 'newer-config',
+                                             [Page('New active source')])
+                late_stop = True
+            raise primary
+    
+        fault = _fault(monkeypatch, target, commit)
+        with closing(Storage(target)) as storage:
+            assert isinstance(storage.db, fault)
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                if boundary == 'before':
+                    if kind == 'stop' and route != 'ordinary':
+                        result = ingest.run('A', job, tmp_path, source.name)
+                        assert result['state'] == 'cancelled'
+                    else:
+                        with pytest.raises(type(primary)) as caught:
+                            ingest.run('A', job, tmp_path, source.name)
+                        assert caught.value is primary
+                    assert storage.db.execute('SELECT count(*) FROM revision').fetchone()[0] == 0
+                    assert ingest.inspect('A', job)['state'] == (
+                        'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
+                    ingest.retry('A', job)
+                    assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
+                else:
+>                   result = ingest.run('A', job, tmp_path, source.name, cancelled=lambda: late_stop)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ingest/test_res12_catalog_acknowledgement.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ingest/streamed_ingest.py:173: in run
+    self.storage.publish_revision(workspace, row['edition'], job, plan.digest, row['config'],
+src/carr_library/storage/revisions.py:259: in publish_revision
+    with self.transaction():
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:144: in __exit__
+    next(self.gen)
+src/carr_library/storage/revisions.py:244: in transaction
+    self.db.commit()
+tests/ingest/test_res12_catalog_acknowledgement.py:68: in commit
+    return action(self, super().commit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+connection = <test_res12_catalog_acknowledgement._fault.<locals>.Fault object at 0x7f92edb6b550>
+actual = <built-in method commit of Fault object at 0x7f92edb6b550>
+
+    def commit(connection, actual):
+        nonlocal armed, fired, late_stop
+        if not armed:
+            return actual()
+        armed, fired = False, True
+        if boundary != 'before':
+            actual()
+            if boundary == 'after-superseded':
+                storage.publish_revision('A', 'edition', 'newer', 'b' * 64, 'newer-config',
+                                         [Page('New active source')])
+            late_stop = True
+>       raise primary
+E       OSError: [Errno 5] injected catalog acknowledgement
+
+tests/ingest/test_res12_catalog_acknowledgement.py:101: OSError
+___ test_catalog_acknowledgement_reports_durable_outcome[after-io-file-pdf] ____
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_catalog_acknowledgement_r8')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92edbcad10>
+route = 'file-pdf', kind = 'io', boundary = 'after'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_acknowledgement_reports_durable_outcome(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = (OSError(errno.EIO, 'injected catalog acknowledgement') if kind == 'io'
+                   else InterruptedError('injected catalog acknowledgement'))
+        armed, fired, late_stop = False, False, False
+    
+        def commit(connection, actual):
+            nonlocal armed, fired, late_stop
+            if not armed:
+                return actual()
+            armed, fired = False, True
+            if boundary != 'before':
+                actual()
+                if boundary == 'after-superseded':
+                    storage.publish_revision('A', 'edition', 'newer', 'b' * 64, 'newer-config',
+                                             [Page('New active source')])
+                late_stop = True
+            raise primary
+    
+        fault = _fault(monkeypatch, target, commit)
+        with closing(Storage(target)) as storage:
+            assert isinstance(storage.db, fault)
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                if boundary == 'before':
+                    if kind == 'stop' and route != 'ordinary':
+                        result = ingest.run('A', job, tmp_path, source.name)
+                        assert result['state'] == 'cancelled'
+                    else:
+                        with pytest.raises(type(primary)) as caught:
+                            ingest.run('A', job, tmp_path, source.name)
+                        assert caught.value is primary
+                    assert storage.db.execute('SELECT count(*) FROM revision').fetchone()[0] == 0
+                    assert ingest.inspect('A', job)['state'] == (
+                        'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
+                    ingest.retry('A', job)
+                    assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
+                else:
+>                   result = ingest.run('A', job, tmp_path, source.name, cancelled=lambda: late_stop)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ingest/test_res12_catalog_acknowledgement.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ingest/file_pdf_ingest.py:217: in run
+    self.storage.publish_revision(workspace, row['edition'], job, row['asset'], row['config'],
+src/carr_library/storage/revisions.py:259: in publish_revision
+    with self.transaction():
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:144: in __exit__
+    next(self.gen)
+src/carr_library/storage/revisions.py:244: in transaction
+    self.db.commit()
+tests/ingest/test_res12_catalog_acknowledgement.py:68: in commit
+    return action(self, super().commit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+connection = <test_res12_catalog_acknowledgement._fault.<locals>.Fault object at 0x7f92edb69650>
+actual = <built-in method commit of Fault object at 0x7f92edb69650>
+
+    def commit(connection, actual):
+        nonlocal armed, fired, late_stop
+        if not armed:
+            return actual()
+        armed, fired = False, True
+        if boundary != 'before':
+            actual()
+            if boundary == 'after-superseded':
+                storage.publish_revision('A', 'edition', 'newer', 'b' * 64, 'newer-config',
+                                         [Page('New active source')])
+            late_stop = True
+>       raise primary
+E       OSError: [Errno 5] injected catalog acknowledgement
+
+tests/ingest/test_res12_catalog_acknowledgement.py:101: OSError
+__ test_catalog_acknowledgement_reports_durable_outcome[after-stop-ordinary] ___
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_catalog_acknowledgement_r9')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92ed916050>
+route = 'ordinary', kind = 'stop', boundary = 'after'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_acknowledgement_reports_durable_outcome(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = (OSError(errno.EIO, 'injected catalog acknowledgement') if kind == 'io'
+                   else InterruptedError('injected catalog acknowledgement'))
+        armed, fired, late_stop = False, False, False
+    
+        def commit(connection, actual):
+            nonlocal armed, fired, late_stop
+            if not armed:
+                return actual()
+            armed, fired = False, True
+            if boundary != 'before':
+                actual()
+                if boundary == 'after-superseded':
+                    storage.publish_revision('A', 'edition', 'newer', 'b' * 64, 'newer-config',
+                                             [Page('New active source')])
+                late_stop = True
+            raise primary
+    
+        fault = _fault(monkeypatch, target, commit)
+        with closing(Storage(target)) as storage:
+            assert isinstance(storage.db, fault)
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                if boundary == 'before':
+                    if kind == 'stop' and route != 'ordinary':
+                        result = ingest.run('A', job, tmp_path, source.name)
+                        assert result['state'] == 'cancelled'
+                    else:
+                        with pytest.raises(type(primary)) as caught:
+                            ingest.run('A', job, tmp_path, source.name)
+                        assert caught.value is primary
+                    assert storage.db.execute('SELECT count(*) FROM revision').fetchone()[0] == 0
+                    assert ingest.inspect('A', job)['state'] == (
+                        'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
+                    ingest.retry('A', job)
+                    assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
+                else:
+>                   result = ingest.run('A', job, tmp_path, source.name, cancelled=lambda: late_stop)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ingest/test_res12_catalog_acknowledgement.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ingest/pipeline.py:251: in run
+    self.storage.publish_revision(workspace, row['edition'], job, asset.digest, settings,
+src/carr_library/storage/revisions.py:259: in publish_revision
+    with self.transaction():
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:144: in __exit__
+    next(self.gen)
+src/carr_library/storage/revisions.py:244: in transaction
+    self.db.commit()
+tests/ingest/test_res12_catalog_acknowledgement.py:68: in commit
+    return action(self, super().commit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+connection = <test_res12_catalog_acknowledgement._fault.<locals>.Fault object at 0x7f92edbfc850>
+actual = <built-in method commit of Fault object at 0x7f92edbfc850>
+
+    def commit(connection, actual):
+        nonlocal armed, fired, late_stop
+        if not armed:
+            return actual()
+        armed, fired = False, True
+        if boundary != 'before':
+            actual()
+            if boundary == 'after-superseded':
+                storage.publish_revision('A', 'edition', 'newer', 'b' * 64, 'newer-config',
+                                         [Page('New active source')])
+            late_stop = True
+>       raise primary
+E       InterruptedError: injected catalog acknowledgement
+
+tests/ingest/test_res12_catalog_acknowledgement.py:101: InterruptedError
+__ test_catalog_acknowledgement_reports_durable_outcome[after-stop-streamed] ___
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_catalog_acknowledgement_r10')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92edad9890>
+route = 'streamed', kind = 'stop', boundary = 'after'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_acknowledgement_reports_durable_outcome(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = (OSError(errno.EIO, 'injected catalog acknowledgement') if kind == 'io'
+                   else InterruptedError('injected catalog acknowledgement'))
+        armed, fired, late_stop = False, False, False
+    
+        def commit(connection, actual):
+            nonlocal armed, fired, late_stop
+            if not armed:
+                return actual()
+            armed, fired = False, True
+            if boundary != 'before':
+                actual()
+                if boundary == 'after-superseded':
+                    storage.publish_revision('A', 'edition', 'newer', 'b' * 64, 'newer-config',
+                                             [Page('New active source')])
+                late_stop = True
+            raise primary
+    
+        fault = _fault(monkeypatch, target, commit)
+        with closing(Storage(target)) as storage:
+            assert isinstance(storage.db, fault)
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                if boundary == 'before':
+                    if kind == 'stop' and route != 'ordinary':
+                        result = ingest.run('A', job, tmp_path, source.name)
+                        assert result['state'] == 'cancelled'
+                    else:
+                        with pytest.raises(type(primary)) as caught:
+                            ingest.run('A', job, tmp_path, source.name)
+                        assert caught.value is primary
+                    assert storage.db.execute('SELECT count(*) FROM revision').fetchone()[0] == 0
+                    assert ingest.inspect('A', job)['state'] == (
+                        'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
+                    ingest.retry('A', job)
+                    assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
+                else:
+                    result = ingest.run('A', job, tmp_path, source.name, cancelled=lambda: late_stop)
+>                   assert result['state'] == ('superseded' if boundary == 'after-superseded' else 'complete')
+E                   AssertionError: assert 'cancelled' == 'complete'
+E                     
+E                     - complete
+E                     + cancelled
+
+tests/ingest/test_res12_catalog_acknowledgement.py:126: AssertionError
+__ test_catalog_acknowledgement_reports_durable_outcome[after-stop-file-pdf] ___
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_catalog_acknowledgement_r11')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92ee370cd0>
+route = 'file-pdf', kind = 'stop', boundary = 'after'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_acknowledgement_reports_durable_outcome(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = (OSError(errno.EIO, 'injected catalog acknowledgement') if kind == 'io'
+                   else InterruptedError('injected catalog acknowledgement'))
+        armed, fired, late_stop = False, False, False
+    
+        def commit(connection, actual):
+            nonlocal armed, fired, late_stop
+            if not armed:
+                return actual()
+            armed, fired = False, True
+            if boundary != 'before':
+                actual()
+                if boundary == 'after-superseded':
+                    storage.publish_revision('A', 'edition', 'newer', 'b' * 64, 'newer-config',
+                                             [Page('New active source')])
+                late_stop = True
+            raise primary
+    
+        fault = _fault(monkeypatch, target, commit)
+        with closing(Storage(target)) as storage:
+            assert isinstance(storage.db, fault)
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                if boundary == 'before':
+                    if kind == 'stop' and route != 'ordinary':
+                        result = ingest.run('A', job, tmp_path, source.name)
+                        assert result['state'] == 'cancelled'
+                    else:
+                        with pytest.raises(type(primary)) as caught:
+                            ingest.run('A', job, tmp_path, source.name)
+                        assert caught.value is primary
+                    assert storage.db.execute('SELECT count(*) FROM revision').fetchone()[0] == 0
+                    assert ingest.inspect('A', job)['state'] == (
+                        'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
+                    ingest.retry('A', job)
+                    assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
+                else:
+                    result = ingest.run('A', job, tmp_path, source.name, cancelled=lambda: late_stop)
+>                   assert result['state'] == ('superseded' if boundary == 'after-superseded' else 'complete')
+E                   AssertionError: assert 'cancelled' == 'complete'
+E                     
+E                     - complete
+E                     + cancelled
+
+tests/ingest/test_res12_catalog_acknowledgement.py:126: AssertionError
+_ test_catalog_acknowledgement_reports_durable_outcome[after-superseded-io-ordinary] _
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_catalog_acknowledgement_r12')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92ee3544d0>
+route = 'ordinary', kind = 'io', boundary = 'after-superseded'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_acknowledgement_reports_durable_outcome(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = (OSError(errno.EIO, 'injected catalog acknowledgement') if kind == 'io'
+                   else InterruptedError('injected catalog acknowledgement'))
+        armed, fired, late_stop = False, False, False
+    
+        def commit(connection, actual):
+            nonlocal armed, fired, late_stop
+            if not armed:
+                return actual()
+            armed, fired = False, True
+            if boundary != 'before':
+                actual()
+                if boundary == 'after-superseded':
+                    storage.publish_revision('A', 'edition', 'newer', 'b' * 64, 'newer-config',
+                                             [Page('New active source')])
+                late_stop = True
+            raise primary
+    
+        fault = _fault(monkeypatch, target, commit)
+        with closing(Storage(target)) as storage:
+            assert isinstance(storage.db, fault)
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                if boundary == 'before':
+                    if kind == 'stop' and route != 'ordinary':
+                        result = ingest.run('A', job, tmp_path, source.name)
+                        assert result['state'] == 'cancelled'
+                    else:
+                        with pytest.raises(type(primary)) as caught:
+                            ingest.run('A', job, tmp_path, source.name)
+                        assert caught.value is primary
+                    assert storage.db.execute('SELECT count(*) FROM revision').fetchone()[0] == 0
+                    assert ingest.inspect('A', job)['state'] == (
+                        'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
+                    ingest.retry('A', job)
+                    assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
+                else:
+>                   result = ingest.run('A', job, tmp_path, source.name, cancelled=lambda: late_stop)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ingest/test_res12_catalog_acknowledgement.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ingest/pipeline.py:251: in run
+    self.storage.publish_revision(workspace, row['edition'], job, asset.digest, settings,
+src/carr_library/storage/revisions.py:259: in publish_revision
+    with self.transaction():
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:144: in __exit__
+    next(self.gen)
+src/carr_library/storage/revisions.py:244: in transaction
+    self.db.commit()
+tests/ingest/test_res12_catalog_acknowledgement.py:68: in commit
+    return action(self, super().commit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+connection = <test_res12_catalog_acknowledgement._fault.<locals>.Fault object at 0x7f92edb6bc50>
+actual = <built-in method commit of Fault object at 0x7f92edb6bc50>
+
+    def commit(connection, actual):
+        nonlocal armed, fired, late_stop
+        if not armed:
+            return actual()
+        armed, fired = False, True
+        if boundary != 'before':
+            actual()
+            if boundary == 'after-superseded':
+                storage.publish_revision('A', 'edition', 'newer', 'b' * 64, 'newer-config',
+                                         [Page('New active source')])
+            late_stop = True
+>       raise primary
+E       OSError: [Errno 5] injected catalog acknowledgement
+
+tests/ingest/test_res12_catalog_acknowledgement.py:101: OSError
+_ test_catalog_acknowledgement_reports_durable_outcome[after-superseded-io-streamed] _
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_catalog_acknowledgement_r13')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92ed930e50>
+route = 'streamed', kind = 'io', boundary = 'after-superseded'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_acknowledgement_reports_durable_outcome(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = (OSError(errno.EIO, 'injected catalog acknowledgement') if kind == 'io'
+                   else InterruptedError('injected catalog acknowledgement'))
+        armed, fired, late_stop = False, False, False
+    
+        def commit(connection, actual):
+            nonlocal armed, fired, late_stop
+            if not armed:
+                return actual()
+            armed, fired = False, True
+            if boundary != 'before':
+                actual()
+                if boundary == 'after-superseded':
+                    storage.publish_revision('A', 'edition', 'newer', 'b' * 64, 'newer-config',
+                                             [Page('New active source')])
+                late_stop = True
+            raise primary
+    
+        fault = _fault(monkeypatch, target, commit)
+        with closing(Storage(target)) as storage:
+            assert isinstance(storage.db, fault)
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                if boundary == 'before':
+                    if kind == 'stop' and route != 'ordinary':
+                        result = ingest.run('A', job, tmp_path, source.name)
+                        assert result['state'] == 'cancelled'
+                    else:
+                        with pytest.raises(type(primary)) as caught:
+                            ingest.run('A', job, tmp_path, source.name)
+                        assert caught.value is primary
+                    assert storage.db.execute('SELECT count(*) FROM revision').fetchone()[0] == 0
+                    assert ingest.inspect('A', job)['state'] == (
+                        'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
+                    ingest.retry('A', job)
+                    assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
+                else:
+>                   result = ingest.run('A', job, tmp_path, source.name, cancelled=lambda: late_stop)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ingest/test_res12_catalog_acknowledgement.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ingest/streamed_ingest.py:173: in run
+    self.storage.publish_revision(workspace, row['edition'], job, plan.digest, row['config'],
+src/carr_library/storage/revisions.py:259: in publish_revision
+    with self.transaction():
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:144: in __exit__
+    next(self.gen)
+src/carr_library/storage/revisions.py:244: in transaction
+    self.db.commit()
+tests/ingest/test_res12_catalog_acknowledgement.py:68: in commit
+    return action(self, super().commit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+connection = <test_res12_catalog_acknowledgement._fault.<locals>.Fault object at 0x7f92edb6be50>
+actual = <built-in method commit of Fault object at 0x7f92edb6be50>
+
+    def commit(connection, actual):
+        nonlocal armed, fired, late_stop
+        if not armed:
+            return actual()
+        armed, fired = False, True
+        if boundary != 'before':
+            actual()
+            if boundary == 'after-superseded':
+                storage.publish_revision('A', 'edition', 'newer', 'b' * 64, 'newer-config',
+                                         [Page('New active source')])
+            late_stop = True
+>       raise primary
+E       OSError: [Errno 5] injected catalog acknowledgement
+
+tests/ingest/test_res12_catalog_acknowledgement.py:101: OSError
+_ test_catalog_acknowledgement_reports_durable_outcome[after-superseded-io-file-pdf] _
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_catalog_acknowledgement_r14')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92eda424d0>
+route = 'file-pdf', kind = 'io', boundary = 'after-superseded'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_acknowledgement_reports_durable_outcome(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = (OSError(errno.EIO, 'injected catalog acknowledgement') if kind == 'io'
+                   else InterruptedError('injected catalog acknowledgement'))
+        armed, fired, late_stop = False, False, False
+    
+        def commit(connection, actual):
+            nonlocal armed, fired, late_stop
+            if not armed:
+                return actual()
+            armed, fired = False, True
+            if boundary != 'before':
+                actual()
+                if boundary == 'after-superseded':
+                    storage.publish_revision('A', 'edition', 'newer', 'b' * 64, 'newer-config',
+                                             [Page('New active source')])
+                late_stop = True
+            raise primary
+    
+        fault = _fault(monkeypatch, target, commit)
+        with closing(Storage(target)) as storage:
+            assert isinstance(storage.db, fault)
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                if boundary == 'before':
+                    if kind == 'stop' and route != 'ordinary':
+                        result = ingest.run('A', job, tmp_path, source.name)
+                        assert result['state'] == 'cancelled'
+                    else:
+                        with pytest.raises(type(primary)) as caught:
+                            ingest.run('A', job, tmp_path, source.name)
+                        assert caught.value is primary
+                    assert storage.db.execute('SELECT count(*) FROM revision').fetchone()[0] == 0
+                    assert ingest.inspect('A', job)['state'] == (
+                        'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
+                    ingest.retry('A', job)
+                    assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
+                else:
+>                   result = ingest.run('A', job, tmp_path, source.name, cancelled=lambda: late_stop)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ingest/test_res12_catalog_acknowledgement.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ingest/file_pdf_ingest.py:217: in run
+    self.storage.publish_revision(workspace, row['edition'], job, row['asset'], row['config'],
+src/carr_library/storage/revisions.py:259: in publish_revision
+    with self.transaction():
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:144: in __exit__
+    next(self.gen)
+src/carr_library/storage/revisions.py:244: in transaction
+    self.db.commit()
+tests/ingest/test_res12_catalog_acknowledgement.py:68: in commit
+    return action(self, super().commit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+connection = <test_res12_catalog_acknowledgement._fault.<locals>.Fault object at 0x7f92edb69c50>
+actual = <built-in method commit of Fault object at 0x7f92edb69c50>
+
+    def commit(connection, actual):
+        nonlocal armed, fired, late_stop
+        if not armed:
+            return actual()
+        armed, fired = False, True
+        if boundary != 'before':
+            actual()
+            if boundary == 'after-superseded':
+                storage.publish_revision('A', 'edition', 'newer', 'b' * 64, 'newer-config',
+                                         [Page('New active source')])
+            late_stop = True
+>       raise primary
+E       OSError: [Errno 5] injected catalog acknowledgement
+
+tests/ingest/test_res12_catalog_acknowledgement.py:101: OSError
+_ test_catalog_acknowledgement_reports_durable_outcome[after-superseded-stop-ordinary] _
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_catalog_acknowledgement_r15')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92ed96e290>
+route = 'ordinary', kind = 'stop', boundary = 'after-superseded'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_acknowledgement_reports_durable_outcome(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = (OSError(errno.EIO, 'injected catalog acknowledgement') if kind == 'io'
+                   else InterruptedError('injected catalog acknowledgement'))
+        armed, fired, late_stop = False, False, False
+    
+        def commit(connection, actual):
+            nonlocal armed, fired, late_stop
+            if not armed:
+                return actual()
+            armed, fired = False, True
+            if boundary != 'before':
+                actual()
+                if boundary == 'after-superseded':
+                    storage.publish_revision('A', 'edition', 'newer', 'b' * 64, 'newer-config',
+                                             [Page('New active source')])
+                late_stop = True
+            raise primary
+    
+        fault = _fault(monkeypatch, target, commit)
+        with closing(Storage(target)) as storage:
+            assert isinstance(storage.db, fault)
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                if boundary == 'before':
+                    if kind == 'stop' and route != 'ordinary':
+                        result = ingest.run('A', job, tmp_path, source.name)
+                        assert result['state'] == 'cancelled'
+                    else:
+                        with pytest.raises(type(primary)) as caught:
+                            ingest.run('A', job, tmp_path, source.name)
+                        assert caught.value is primary
+                    assert storage.db.execute('SELECT count(*) FROM revision').fetchone()[0] == 0
+                    assert ingest.inspect('A', job)['state'] == (
+                        'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
+                    ingest.retry('A', job)
+                    assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
+                else:
+>                   result = ingest.run('A', job, tmp_path, source.name, cancelled=lambda: late_stop)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ingest/test_res12_catalog_acknowledgement.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ingest/pipeline.py:251: in run
+    self.storage.publish_revision(workspace, row['edition'], job, asset.digest, settings,
+src/carr_library/storage/revisions.py:259: in publish_revision
+    with self.transaction():
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:144: in __exit__
+    next(self.gen)
+src/carr_library/storage/revisions.py:244: in transaction
+    self.db.commit()
+tests/ingest/test_res12_catalog_acknowledgement.py:68: in commit
+    return action(self, super().commit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+connection = <test_res12_catalog_acknowledgement._fault.<locals>.Fault object at 0x7f92f0745850>
+actual = <built-in method commit of Fault object at 0x7f92f0745850>
+
+    def commit(connection, actual):
+        nonlocal armed, fired, late_stop
+        if not armed:
+            return actual()
+        armed, fired = False, True
+        if boundary != 'before':
+            actual()
+            if boundary == 'after-superseded':
+                storage.publish_revision('A', 'edition', 'newer', 'b' * 64, 'newer-config',
+                                         [Page('New active source')])
+            late_stop = True
+>       raise primary
+E       InterruptedError: injected catalog acknowledgement
+
+tests/ingest/test_res12_catalog_acknowledgement.py:101: InterruptedError
+_ test_catalog_acknowledgement_reports_durable_outcome[after-superseded-stop-streamed] _
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_catalog_acknowledgement_r16')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92ed830650>
+route = 'streamed', kind = 'stop', boundary = 'after-superseded'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_acknowledgement_reports_durable_outcome(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = (OSError(errno.EIO, 'injected catalog acknowledgement') if kind == 'io'
+                   else InterruptedError('injected catalog acknowledgement'))
+        armed, fired, late_stop = False, False, False
+    
+        def commit(connection, actual):
+            nonlocal armed, fired, late_stop
+            if not armed:
+                return actual()
+            armed, fired = False, True
+            if boundary != 'before':
+                actual()
+                if boundary == 'after-superseded':
+                    storage.publish_revision('A', 'edition', 'newer', 'b' * 64, 'newer-config',
+                                             [Page('New active source')])
+                late_stop = True
+            raise primary
+    
+        fault = _fault(monkeypatch, target, commit)
+        with closing(Storage(target)) as storage:
+            assert isinstance(storage.db, fault)
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                if boundary == 'before':
+                    if kind == 'stop' and route != 'ordinary':
+                        result = ingest.run('A', job, tmp_path, source.name)
+                        assert result['state'] == 'cancelled'
+                    else:
+                        with pytest.raises(type(primary)) as caught:
+                            ingest.run('A', job, tmp_path, source.name)
+                        assert caught.value is primary
+                    assert storage.db.execute('SELECT count(*) FROM revision').fetchone()[0] == 0
+                    assert ingest.inspect('A', job)['state'] == (
+                        'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
+                    ingest.retry('A', job)
+                    assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
+                else:
+                    result = ingest.run('A', job, tmp_path, source.name, cancelled=lambda: late_stop)
+>                   assert result['state'] == ('superseded' if boundary == 'after-superseded' else 'complete')
+E                   AssertionError: assert 'cancelled' == 'superseded'
+E                     
+E                     - superseded
+E                     + cancelled
+
+tests/ingest/test_res12_catalog_acknowledgement.py:126: AssertionError
+_ test_catalog_acknowledgement_reports_durable_outcome[after-superseded-stop-file-pdf] _
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_catalog_acknowledgement_r17')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92ed92d050>
+route = 'file-pdf', kind = 'stop', boundary = 'after-superseded'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_acknowledgement_reports_durable_outcome(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = (OSError(errno.EIO, 'injected catalog acknowledgement') if kind == 'io'
+                   else InterruptedError('injected catalog acknowledgement'))
+        armed, fired, late_stop = False, False, False
+    
+        def commit(connection, actual):
+            nonlocal armed, fired, late_stop
+            if not armed:
+                return actual()
+            armed, fired = False, True
+            if boundary != 'before':
+                actual()
+                if boundary == 'after-superseded':
+                    storage.publish_revision('A', 'edition', 'newer', 'b' * 64, 'newer-config',
+                                             [Page('New active source')])
+                late_stop = True
+            raise primary
+    
+        fault = _fault(monkeypatch, target, commit)
+        with closing(Storage(target)) as storage:
+            assert isinstance(storage.db, fault)
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                if boundary == 'before':
+                    if kind == 'stop' and route != 'ordinary':
+                        result = ingest.run('A', job, tmp_path, source.name)
+                        assert result['state'] == 'cancelled'
+                    else:
+                        with pytest.raises(type(primary)) as caught:
+                            ingest.run('A', job, tmp_path, source.name)
+                        assert caught.value is primary
+                    assert storage.db.execute('SELECT count(*) FROM revision').fetchone()[0] == 0
+                    assert ingest.inspect('A', job)['state'] == (
+                        'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
+                    ingest.retry('A', job)
+                    assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
+                else:
+                    result = ingest.run('A', job, tmp_path, source.name, cancelled=lambda: late_stop)
+>                   assert result['state'] == ('superseded' if boundary == 'after-superseded' else 'complete')
+E                   AssertionError: assert 'cancelled' == 'superseded'
+E                     
+E                     - superseded
+E                     + cancelled
+
+tests/ingest/test_res12_catalog_acknowledgement.py:126: AssertionError
+___ test_acknowledgement_recovery_rejects_changed_catalog[identity-ordinary] ___
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_acknowledgement_recovery_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92ed9c6510>
+route = 'ordinary', tamper = 'identity'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('tamper', ['identity', 'page', 'seal'])
+    def test_acknowledgement_recovery_rejects_changed_catalog(tmp_path, monkeypatch, route, tamper):
+        source = _source(tmp_path, route)
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'injected catalog acknowledgement')
+        armed, fired = False, False
+    
+        def commit(connection, actual):
+            nonlocal armed, fired
+            actual()
+            if not armed:
+                return
+            armed, fired = False, True
+            trigger = {'identity': 'revision_bu', 'page': 'page_bu', 'seal': 'sealed_bd'}[tamper]
+            definition = connection.execute('SELECT sql FROM sqlite_master WHERE name=?', (trigger,)).fetchone()[0]
+            connection.execute('DROP TRIGGER ' + trigger)
+            if tamper == 'identity':
+                connection.execute('UPDATE revision SET asset=? WHERE id=?', ('c' * 64, job))
+            elif tamper == 'page':
+                raw = 'Substituted but rehashed text'
+                connection.execute('UPDATE page SET raw=?,digest=? WHERE revision=? AND ordinal=1',
+                                   (raw, sha256(raw.encode()).hexdigest(), job))
+            else:
+                connection.execute('DELETE FROM indexed')
+                connection.execute('DELETE FROM active')
+                connection.execute('DELETE FROM sealed WHERE revision=?', (job,))
+            connection.execute(definition)
+            raise primary
+    
+        _fault(monkeypatch, target, commit)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                with pytest.raises(OSError) as caught:
+                    ingest.run('A', job, tmp_path, source.name)
+                assert caught.value is primary and fired
+>               assert ingest.inspect('A', job)['state'] == 'pending'
+E               AssertionError: assert 'failed' == 'pending'
+E                 
+E                 - pending
+E                 + failed
+
+tests/ingest/test_res12_catalog_acknowledgement.py:189: AssertionError
+___ test_acknowledgement_recovery_rejects_changed_catalog[identity-streamed] ___
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_acknowledgement_recovery_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92ed92d610>
+route = 'streamed', tamper = 'identity'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('tamper', ['identity', 'page', 'seal'])
+    def test_acknowledgement_recovery_rejects_changed_catalog(tmp_path, monkeypatch, route, tamper):
+        source = _source(tmp_path, route)
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'injected catalog acknowledgement')
+        armed, fired = False, False
+    
+        def commit(connection, actual):
+            nonlocal armed, fired
+            actual()
+            if not armed:
+                return
+            armed, fired = False, True
+            trigger = {'identity': 'revision_bu', 'page': 'page_bu', 'seal': 'sealed_bd'}[tamper]
+            definition = connection.execute('SELECT sql FROM sqlite_master WHERE name=?', (trigger,)).fetchone()[0]
+            connection.execute('DROP TRIGGER ' + trigger)
+            if tamper == 'identity':
+                connection.execute('UPDATE revision SET asset=? WHERE id=?', ('c' * 64, job))
+            elif tamper == 'page':
+                raw = 'Substituted but rehashed text'
+                connection.execute('UPDATE page SET raw=?,digest=? WHERE revision=? AND ordinal=1',
+                                   (raw, sha256(raw.encode()).hexdigest(), job))
+            else:
+                connection.execute('DELETE FROM indexed')
+                connection.execute('DELETE FROM active')
+                connection.execute('DELETE FROM sealed WHERE revision=?', (job,))
+            connection.execute(definition)
+            raise primary
+    
+        _fault(monkeypatch, target, commit)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                with pytest.raises(OSError) as caught:
+                    ingest.run('A', job, tmp_path, source.name)
+                assert caught.value is primary and fired
+>               assert ingest.inspect('A', job)['state'] == 'pending'
+E               AssertionError: assert 'failed' == 'pending'
+E                 
+E                 - pending
+E                 + failed
+
+tests/ingest/test_res12_catalog_acknowledgement.py:189: AssertionError
+___ test_acknowledgement_recovery_rejects_changed_catalog[identity-file-pdf] ___
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_acknowledgement_recovery_2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92ee360a10>
+route = 'file-pdf', tamper = 'identity'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('tamper', ['identity', 'page', 'seal'])
+    def test_acknowledgement_recovery_rejects_changed_catalog(tmp_path, monkeypatch, route, tamper):
+        source = _source(tmp_path, route)
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'injected catalog acknowledgement')
+        armed, fired = False, False
+    
+        def commit(connection, actual):
+            nonlocal armed, fired
+            actual()
+            if not armed:
+                return
+            armed, fired = False, True
+            trigger = {'identity': 'revision_bu', 'page': 'page_bu', 'seal': 'sealed_bd'}[tamper]
+            definition = connection.execute('SELECT sql FROM sqlite_master WHERE name=?', (trigger,)).fetchone()[0]
+            connection.execute('DROP TRIGGER ' + trigger)
+            if tamper == 'identity':
+                connection.execute('UPDATE revision SET asset=? WHERE id=?', ('c' * 64, job))
+            elif tamper == 'page':
+                raw = 'Substituted but rehashed text'
+                connection.execute('UPDATE page SET raw=?,digest=? WHERE revision=? AND ordinal=1',
+                                   (raw, sha256(raw.encode()).hexdigest(), job))
+            else:
+                connection.execute('DELETE FROM indexed')
+                connection.execute('DELETE FROM active')
+                connection.execute('DELETE FROM sealed WHERE revision=?', (job,))
+            connection.execute(definition)
+            raise primary
+    
+        _fault(monkeypatch, target, commit)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                with pytest.raises(OSError) as caught:
+                    ingest.run('A', job, tmp_path, source.name)
+                assert caught.value is primary and fired
+>               assert ingest.inspect('A', job)['state'] == 'pending'
+E               AssertionError: assert 'failed' == 'pending'
+E                 
+E                 - pending
+E                 + failed
+
+tests/ingest/test_res12_catalog_acknowledgement.py:189: AssertionError
+_____ test_acknowledgement_recovery_rejects_changed_catalog[page-ordinary] _____
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_acknowledgement_recovery_3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92edbec550>
+route = 'ordinary', tamper = 'page'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('tamper', ['identity', 'page', 'seal'])
+    def test_acknowledgement_recovery_rejects_changed_catalog(tmp_path, monkeypatch, route, tamper):
+        source = _source(tmp_path, route)
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'injected catalog acknowledgement')
+        armed, fired = False, False
+    
+        def commit(connection, actual):
+            nonlocal armed, fired
+            actual()
+            if not armed:
+                return
+            armed, fired = False, True
+            trigger = {'identity': 'revision_bu', 'page': 'page_bu', 'seal': 'sealed_bd'}[tamper]
+            definition = connection.execute('SELECT sql FROM sqlite_master WHERE name=?', (trigger,)).fetchone()[0]
+            connection.execute('DROP TRIGGER ' + trigger)
+            if tamper == 'identity':
+                connection.execute('UPDATE revision SET asset=? WHERE id=?', ('c' * 64, job))
+            elif tamper == 'page':
+                raw = 'Substituted but rehashed text'
+                connection.execute('UPDATE page SET raw=?,digest=? WHERE revision=? AND ordinal=1',
+                                   (raw, sha256(raw.encode()).hexdigest(), job))
+            else:
+                connection.execute('DELETE FROM indexed')
+                connection.execute('DELETE FROM active')
+                connection.execute('DELETE FROM sealed WHERE revision=?', (job,))
+            connection.execute(definition)
+            raise primary
+    
+        _fault(monkeypatch, target, commit)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                with pytest.raises(OSError) as caught:
+                    ingest.run('A', job, tmp_path, source.name)
+                assert caught.value is primary and fired
+>               assert ingest.inspect('A', job)['state'] == 'pending'
+E               AssertionError: assert 'failed' == 'pending'
+E                 
+E                 - pending
+E                 + failed
+
+tests/ingest/test_res12_catalog_acknowledgement.py:189: AssertionError
+_____ test_acknowledgement_recovery_rejects_changed_catalog[page-streamed] _____
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_acknowledgement_recovery_4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92edbdb250>
+route = 'streamed', tamper = 'page'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('tamper', ['identity', 'page', 'seal'])
+    def test_acknowledgement_recovery_rejects_changed_catalog(tmp_path, monkeypatch, route, tamper):
+        source = _source(tmp_path, route)
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'injected catalog acknowledgement')
+        armed, fired = False, False
+    
+        def commit(connection, actual):
+            nonlocal armed, fired
+            actual()
+            if not armed:
+                return
+            armed, fired = False, True
+            trigger = {'identity': 'revision_bu', 'page': 'page_bu', 'seal': 'sealed_bd'}[tamper]
+            definition = connection.execute('SELECT sql FROM sqlite_master WHERE name=?', (trigger,)).fetchone()[0]
+            connection.execute('DROP TRIGGER ' + trigger)
+            if tamper == 'identity':
+                connection.execute('UPDATE revision SET asset=? WHERE id=?', ('c' * 64, job))
+            elif tamper == 'page':
+                raw = 'Substituted but rehashed text'
+                connection.execute('UPDATE page SET raw=?,digest=? WHERE revision=? AND ordinal=1',
+                                   (raw, sha256(raw.encode()).hexdigest(), job))
+            else:
+                connection.execute('DELETE FROM indexed')
+                connection.execute('DELETE FROM active')
+                connection.execute('DELETE FROM sealed WHERE revision=?', (job,))
+            connection.execute(definition)
+            raise primary
+    
+        _fault(monkeypatch, target, commit)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                with pytest.raises(OSError) as caught:
+                    ingest.run('A', job, tmp_path, source.name)
+                assert caught.value is primary and fired
+>               assert ingest.inspect('A', job)['state'] == 'pending'
+E               AssertionError: assert 'failed' == 'pending'
+E                 
+E                 - pending
+E                 + failed
+
+tests/ingest/test_res12_catalog_acknowledgement.py:189: AssertionError
+_____ test_acknowledgement_recovery_rejects_changed_catalog[page-file-pdf] _____
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_acknowledgement_recovery_5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92edacfed0>
+route = 'file-pdf', tamper = 'page'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('tamper', ['identity', 'page', 'seal'])
+    def test_acknowledgement_recovery_rejects_changed_catalog(tmp_path, monkeypatch, route, tamper):
+        source = _source(tmp_path, route)
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'injected catalog acknowledgement')
+        armed, fired = False, False
+    
+        def commit(connection, actual):
+            nonlocal armed, fired
+            actual()
+            if not armed:
+                return
+            armed, fired = False, True
+            trigger = {'identity': 'revision_bu', 'page': 'page_bu', 'seal': 'sealed_bd'}[tamper]
+            definition = connection.execute('SELECT sql FROM sqlite_master WHERE name=?', (trigger,)).fetchone()[0]
+            connection.execute('DROP TRIGGER ' + trigger)
+            if tamper == 'identity':
+                connection.execute('UPDATE revision SET asset=? WHERE id=?', ('c' * 64, job))
+            elif tamper == 'page':
+                raw = 'Substituted but rehashed text'
+                connection.execute('UPDATE page SET raw=?,digest=? WHERE revision=? AND ordinal=1',
+                                   (raw, sha256(raw.encode()).hexdigest(), job))
+            else:
+                connection.execute('DELETE FROM indexed')
+                connection.execute('DELETE FROM active')
+                connection.execute('DELETE FROM sealed WHERE revision=?', (job,))
+            connection.execute(definition)
+            raise primary
+    
+        _fault(monkeypatch, target, commit)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                with pytest.raises(OSError) as caught:
+                    ingest.run('A', job, tmp_path, source.name)
+                assert caught.value is primary and fired
+>               assert ingest.inspect('A', job)['state'] == 'pending'
+E               AssertionError: assert 'failed' == 'pending'
+E                 
+E                 - pending
+E                 + failed
+
+tests/ingest/test_res12_catalog_acknowledgement.py:189: AssertionError
+_____ test_acknowledgement_recovery_rejects_changed_catalog[seal-ordinary] _____
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_acknowledgement_recovery_6')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92ee375690>
+route = 'ordinary', tamper = 'seal'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('tamper', ['identity', 'page', 'seal'])
+    def test_acknowledgement_recovery_rejects_changed_catalog(tmp_path, monkeypatch, route, tamper):
+        source = _source(tmp_path, route)
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'injected catalog acknowledgement')
+        armed, fired = False, False
+    
+        def commit(connection, actual):
+            nonlocal armed, fired
+            actual()
+            if not armed:
+                return
+            armed, fired = False, True
+            trigger = {'identity': 'revision_bu', 'page': 'page_bu', 'seal': 'sealed_bd'}[tamper]
+            definition = connection.execute('SELECT sql FROM sqlite_master WHERE name=?', (trigger,)).fetchone()[0]
+            connection.execute('DROP TRIGGER ' + trigger)
+            if tamper == 'identity':
+                connection.execute('UPDATE revision SET asset=? WHERE id=?', ('c' * 64, job))
+            elif tamper == 'page':
+                raw = 'Substituted but rehashed text'
+                connection.execute('UPDATE page SET raw=?,digest=? WHERE revision=? AND ordinal=1',
+                                   (raw, sha256(raw.encode()).hexdigest(), job))
+            else:
+                connection.execute('DELETE FROM indexed')
+                connection.execute('DELETE FROM active')
+                connection.execute('DELETE FROM sealed WHERE revision=?', (job,))
+            connection.execute(definition)
+            raise primary
+    
+        _fault(monkeypatch, target, commit)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                with pytest.raises(OSError) as caught:
+                    ingest.run('A', job, tmp_path, source.name)
+                assert caught.value is primary and fired
+>               assert ingest.inspect('A', job)['state'] == 'pending'
+E               AssertionError: assert 'failed' == 'pending'
+E                 
+E                 - pending
+E                 + failed
+
+tests/ingest/test_res12_catalog_acknowledgement.py:189: AssertionError
+_____ test_acknowledgement_recovery_rejects_changed_catalog[seal-streamed] _____
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_acknowledgement_recovery_7')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92ed9546d0>
+route = 'streamed', tamper = 'seal'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('tamper', ['identity', 'page', 'seal'])
+    def test_acknowledgement_recovery_rejects_changed_catalog(tmp_path, monkeypatch, route, tamper):
+        source = _source(tmp_path, route)
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'injected catalog acknowledgement')
+        armed, fired = False, False
+    
+        def commit(connection, actual):
+            nonlocal armed, fired
+            actual()
+            if not armed:
+                return
+            armed, fired = False, True
+            trigger = {'identity': 'revision_bu', 'page': 'page_bu', 'seal': 'sealed_bd'}[tamper]
+            definition = connection.execute('SELECT sql FROM sqlite_master WHERE name=?', (trigger,)).fetchone()[0]
+            connection.execute('DROP TRIGGER ' + trigger)
+            if tamper == 'identity':
+                connection.execute('UPDATE revision SET asset=? WHERE id=?', ('c' * 64, job))
+            elif tamper == 'page':
+                raw = 'Substituted but rehashed text'
+                connection.execute('UPDATE page SET raw=?,digest=? WHERE revision=? AND ordinal=1',
+                                   (raw, sha256(raw.encode()).hexdigest(), job))
+            else:
+                connection.execute('DELETE FROM indexed')
+                connection.execute('DELETE FROM active')
+                connection.execute('DELETE FROM sealed WHERE revision=?', (job,))
+            connection.execute(definition)
+            raise primary
+    
+        _fault(monkeypatch, target, commit)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                with pytest.raises(OSError) as caught:
+                    ingest.run('A', job, tmp_path, source.name)
+                assert caught.value is primary and fired
+>               assert ingest.inspect('A', job)['state'] == 'pending'
+E               AssertionError: assert 'failed' == 'pending'
+E                 
+E                 - pending
+E                 + failed
+
+tests/ingest/test_res12_catalog_acknowledgement.py:189: AssertionError
+_____ test_acknowledgement_recovery_rejects_changed_catalog[seal-file-pdf] _____
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_acknowledgement_recovery_8')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92edbb3b50>
+route = 'file-pdf', tamper = 'seal'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('tamper', ['identity', 'page', 'seal'])
+    def test_acknowledgement_recovery_rejects_changed_catalog(tmp_path, monkeypatch, route, tamper):
+        source = _source(tmp_path, route)
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'injected catalog acknowledgement')
+        armed, fired = False, False
+    
+        def commit(connection, actual):
+            nonlocal armed, fired
+            actual()
+            if not armed:
+                return
+            armed, fired = False, True
+            trigger = {'identity': 'revision_bu', 'page': 'page_bu', 'seal': 'sealed_bd'}[tamper]
+            definition = connection.execute('SELECT sql FROM sqlite_master WHERE name=?', (trigger,)).fetchone()[0]
+            connection.execute('DROP TRIGGER ' + trigger)
+            if tamper == 'identity':
+                connection.execute('UPDATE revision SET asset=? WHERE id=?', ('c' * 64, job))
+            elif tamper == 'page':
+                raw = 'Substituted but rehashed text'
+                connection.execute('UPDATE page SET raw=?,digest=? WHERE revision=? AND ordinal=1',
+                                   (raw, sha256(raw.encode()).hexdigest(), job))
+            else:
+                connection.execute('DELETE FROM indexed')
+                connection.execute('DELETE FROM active')
+                connection.execute('DELETE FROM sealed WHERE revision=?', (job,))
+            connection.execute(definition)
+            raise primary
+    
+        _fault(monkeypatch, target, commit)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                with pytest.raises(OSError) as caught:
+                    ingest.run('A', job, tmp_path, source.name)
+                assert caught.value is primary and fired
+>               assert ingest.inspect('A', job)['state'] == 'pending'
+E               AssertionError: assert 'failed' == 'pending'
+E                 
+E                 - pending
+E                 + failed
+
+tests/ingest/test_res12_catalog_acknowledgement.py:189: AssertionError
+________ test_ordinary_settlement_rereads_journal_after_outer_rollback _________
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_ordinary_settlement_rerea0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92ed96d710>
+
+    def test_ordinary_settlement_rereads_journal_after_outer_rollback(tmp_path, monkeypatch):
+        source = _source(tmp_path, 'ordinary')
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'injected catalog acknowledgement')
+        original_connect = sqlite3.connect
+        armed, catalog_fired, journal_changed = False, False, False
+    
+        class CatalogFault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, catalog_fired
+                super().commit()
+                if armed:
+                    armed, catalog_fired = False, True
+                    raise primary
+    
+        class JournalFault(sqlite3.Connection):
+            def rollback(self):
+                nonlocal journal_changed
+                super().rollback()
+                if catalog_fired and not journal_changed:
+                    journal_changed = True
+                    assert not self.in_transaction
+                    raw, = self.execute('SELECT payload FROM checkpoint WHERE job=? AND ordinal=1', (job,)).fetchone()
+                    value = json.loads(raw)
+                    value['raw_text'] = 'Changed after catalog COMMIT and journal rollback'
+                    raw = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+                    self.execute('UPDATE checkpoint SET payload=?,digest=? WHERE job=? AND ordinal=1',
+                                 (raw, sha256(raw.encode('utf-8')).hexdigest(), job))
+    
+        def connect(database, *args, **kwargs):
+            if database in (target, journal):
+                kwargs['factory'] = CatalogFault if database == target else JournalFault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage:
+            with closing(Ingest(journal, storage)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                with pytest.raises(OSError) as caught:
+                    ingest.run('A', job, tmp_path, source.name)
+                assert caught.value is primary and catalog_fired and journal_changed
+>               assert ingest.inspect('A', job)['state'] == 'pending'
+E               AssertionError: assert 'failed' == 'pending'
+E                 
+E                 - pending
+E                 + failed
+
+tests/ingest/test_res12_catalog_acknowledgement.py:239: AssertionError
+_ test_settlement_receipt_failure_keeps_primary_and_committed_state[before-ordinary] _
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_settlement_receipt_failur0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92ed836e90>
+route = 'ordinary', boundary = 'before'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('boundary', ['before', 'after'])
+    def test_settlement_receipt_failure_keeps_primary_and_committed_state(tmp_path, monkeypatch, route, boundary):
+        source = _source(tmp_path, route)
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'injected catalog acknowledgement')
+        secondary = OSError(errno.ENOSPC, 'injected settlement receipt')
+        armed, catalog_fired, journal_fired = False, False, False
+    
+        def catalog_commit(connection, actual):
+            nonlocal armed, catalog_fired
+            actual()
+            if armed:
+                armed, catalog_fired = False, True
+                raise primary
+    
+        def journal_commit(connection, actual):
+            nonlocal journal_fired
+            if catalog_fired and not journal_fired:
+                row = connection.execute('SELECT state FROM job WHERE id=?', (job,)).fetchone()
+                if row is not None and row[0] == 'complete':
+                    journal_fired = True
+                    if boundary == 'after':
+                        actual()
+                    raise secondary
+            return actual()
+    
+        _fault(monkeypatch, target, catalog_commit)
+        _fault(monkeypatch, journal, journal_commit)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                with pytest.raises(OSError) as caught:
+                    ingest.run('A', job, tmp_path, source.name)
+                assert caught.value is primary
+>               assert catalog_fired and journal_fired
+E               assert (True and False)
+
+tests/ingest/test_res12_catalog_acknowledgement.py:286: AssertionError
+_ test_settlement_receipt_failure_keeps_primary_and_committed_state[before-streamed] _
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_settlement_receipt_failur1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92edbacdd0>
+route = 'streamed', boundary = 'before'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('boundary', ['before', 'after'])
+    def test_settlement_receipt_failure_keeps_primary_and_committed_state(tmp_path, monkeypatch, route, boundary):
+        source = _source(tmp_path, route)
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'injected catalog acknowledgement')
+        secondary = OSError(errno.ENOSPC, 'injected settlement receipt')
+        armed, catalog_fired, journal_fired = False, False, False
+    
+        def catalog_commit(connection, actual):
+            nonlocal armed, catalog_fired
+            actual()
+            if armed:
+                armed, catalog_fired = False, True
+                raise primary
+    
+        def journal_commit(connection, actual):
+            nonlocal journal_fired
+            if catalog_fired and not journal_fired:
+                row = connection.execute('SELECT state FROM job WHERE id=?', (job,)).fetchone()
+                if row is not None and row[0] == 'complete':
+                    journal_fired = True
+                    if boundary == 'after':
+                        actual()
+                    raise secondary
+            return actual()
+    
+        _fault(monkeypatch, target, catalog_commit)
+        _fault(monkeypatch, journal, journal_commit)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                with pytest.raises(OSError) as caught:
+                    ingest.run('A', job, tmp_path, source.name)
+                assert caught.value is primary
+>               assert catalog_fired and journal_fired
+E               assert (True and False)
+
+tests/ingest/test_res12_catalog_acknowledgement.py:286: AssertionError
+_ test_settlement_receipt_failure_keeps_primary_and_committed_state[before-file-pdf] _
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_settlement_receipt_failur2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92ed9c4550>
+route = 'file-pdf', boundary = 'before'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('boundary', ['before', 'after'])
+    def test_settlement_receipt_failure_keeps_primary_and_committed_state(tmp_path, monkeypatch, route, boundary):
+        source = _source(tmp_path, route)
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'injected catalog acknowledgement')
+        secondary = OSError(errno.ENOSPC, 'injected settlement receipt')
+        armed, catalog_fired, journal_fired = False, False, False
+    
+        def catalog_commit(connection, actual):
+            nonlocal armed, catalog_fired
+            actual()
+            if armed:
+                armed, catalog_fired = False, True
+                raise primary
+    
+        def journal_commit(connection, actual):
+            nonlocal journal_fired
+            if catalog_fired and not journal_fired:
+                row = connection.execute('SELECT state FROM job WHERE id=?', (job,)).fetchone()
+                if row is not None and row[0] == 'complete':
+                    journal_fired = True
+                    if boundary == 'after':
+                        actual()
+                    raise secondary
+            return actual()
+    
+        _fault(monkeypatch, target, catalog_commit)
+        _fault(monkeypatch, journal, journal_commit)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                with pytest.raises(OSError) as caught:
+                    ingest.run('A', job, tmp_path, source.name)
+                assert caught.value is primary
+>               assert catalog_fired and journal_fired
+E               assert (True and False)
+
+tests/ingest/test_res12_catalog_acknowledgement.py:286: AssertionError
+_ test_settlement_receipt_failure_keeps_primary_and_committed_state[after-ordinary] _
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_settlement_receipt_failur3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92eda41bd0>
+route = 'ordinary', boundary = 'after'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('boundary', ['before', 'after'])
+    def test_settlement_receipt_failure_keeps_primary_and_committed_state(tmp_path, monkeypatch, route, boundary):
+        source = _source(tmp_path, route)
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'injected catalog acknowledgement')
+        secondary = OSError(errno.ENOSPC, 'injected settlement receipt')
+        armed, catalog_fired, journal_fired = False, False, False
+    
+        def catalog_commit(connection, actual):
+            nonlocal armed, catalog_fired
+            actual()
+            if armed:
+                armed, catalog_fired = False, True
+                raise primary
+    
+        def journal_commit(connection, actual):
+            nonlocal journal_fired
+            if catalog_fired and not journal_fired:
+                row = connection.execute('SELECT state FROM job WHERE id=?', (job,)).fetchone()
+                if row is not None and row[0] == 'complete':
+                    journal_fired = True
+                    if boundary == 'after':
+                        actual()
+                    raise secondary
+            return actual()
+    
+        _fault(monkeypatch, target, catalog_commit)
+        _fault(monkeypatch, journal, journal_commit)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                with pytest.raises(OSError) as caught:
+                    ingest.run('A', job, tmp_path, source.name)
+                assert caught.value is primary
+>               assert catalog_fired and journal_fired
+E               assert (True and False)
+
+tests/ingest/test_res12_catalog_acknowledgement.py:286: AssertionError
+_ test_settlement_receipt_failure_keeps_primary_and_committed_state[after-streamed] _
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_settlement_receipt_failur4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92ed9c6090>
+route = 'streamed', boundary = 'after'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('boundary', ['before', 'after'])
+    def test_settlement_receipt_failure_keeps_primary_and_committed_state(tmp_path, monkeypatch, route, boundary):
+        source = _source(tmp_path, route)
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'injected catalog acknowledgement')
+        secondary = OSError(errno.ENOSPC, 'injected settlement receipt')
+        armed, catalog_fired, journal_fired = False, False, False
+    
+        def catalog_commit(connection, actual):
+            nonlocal armed, catalog_fired
+            actual()
+            if armed:
+                armed, catalog_fired = False, True
+                raise primary
+    
+        def journal_commit(connection, actual):
+            nonlocal journal_fired
+            if catalog_fired and not journal_fired:
+                row = connection.execute('SELECT state FROM job WHERE id=?', (job,)).fetchone()
+                if row is not None and row[0] == 'complete':
+                    journal_fired = True
+                    if boundary == 'after':
+                        actual()
+                    raise secondary
+            return actual()
+    
+        _fault(monkeypatch, target, catalog_commit)
+        _fault(monkeypatch, journal, journal_commit)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                with pytest.raises(OSError) as caught:
+                    ingest.run('A', job, tmp_path, source.name)
+                assert caught.value is primary
+>               assert catalog_fired and journal_fired
+E               assert (True and False)
+
+tests/ingest/test_res12_catalog_acknowledgement.py:286: AssertionError
+_ test_settlement_receipt_failure_keeps_primary_and_committed_state[after-file-pdf] _
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_settlement_receipt_failur5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92edbcb590>
+route = 'file-pdf', boundary = 'after'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('boundary', ['before', 'after'])
+    def test_settlement_receipt_failure_keeps_primary_and_committed_state(tmp_path, monkeypatch, route, boundary):
+        source = _source(tmp_path, route)
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'injected catalog acknowledgement')
+        secondary = OSError(errno.ENOSPC, 'injected settlement receipt')
+        armed, catalog_fired, journal_fired = False, False, False
+    
+        def catalog_commit(connection, actual):
+            nonlocal armed, catalog_fired
+            actual()
+            if armed:
+                armed, catalog_fired = False, True
+                raise primary
+    
+        def journal_commit(connection, actual):
+            nonlocal journal_fired
+            if catalog_fired and not journal_fired:
+                row = connection.execute('SELECT state FROM job WHERE id=?', (job,)).fetchone()
+                if row is not None and row[0] == 'complete':
+                    journal_fired = True
+                    if boundary == 'after':
+                        actual()
+                    raise secondary
+            return actual()
+    
+        _fault(monkeypatch, target, catalog_commit)
+        _fault(monkeypatch, journal, journal_commit)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                with pytest.raises(OSError) as caught:
+                    ingest.run('A', job, tmp_path, source.name)
+                assert caught.value is primary
+>               assert catalog_fired and journal_fired
+E               assert (True and False)
+
+tests/ingest/test_res12_catalog_acknowledgement.py:286: AssertionError
+_ test_application_reports_recovered_commit_before_late_cancellation[io-ordinary] _
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_application_reports_recov0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92ed9a97d0>
+route = 'ordinary', kind = 'io'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop'])
+    def test_application_reports_recovered_commit_before_late_cancellation(tmp_path, monkeypatch, route, kind):
+        from carr_library.application import LibraryApp
+        app = LibraryApp(tmp_path / 'library')
+        workspace = app.create_workspace('Source publication')
+        collection = app.create_collection(workspace, 'Selected sources')
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        primary = (OSError(errno.EIO, 'injected catalog acknowledgement') if kind == 'io'
+                   else InterruptedError('injected catalog acknowledgement'))
+        fired, late_stop = False, False
+    
+        def commit(connection, actual):
+            nonlocal fired, late_stop
+            publishing = connection.execute('SELECT 1 FROM sealed').fetchone() is not None
+            actual()
+            if publishing and not fired:
+                fired, late_stop = True, True
+                raise primary
+    
+        _fault(monkeypatch, app.database, commit)
+        profile = (PdfProfile(1024**2) if route == 'file-pdf' else TextProfile())
+        options = {} if route == 'ordinary' else {'_source_profile': profile}
+>       result = app._import_file(workspace, source, title='Exact source',
+            authors=('Synthetic author',), work_id='source-work', edition_id='source-edition',
+            collections=(collection,), cancelled=lambda: late_stop, **options)
+
+tests/ingest/test_res12_catalog_acknowledgement.py:323: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/application.py:787: in _import_file
+    result = ingest.run(workspace, job, self.assets_dir, retained.name, settings, cancelled=cancelled)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/ingest/pipeline.py:251: in run
+    self.storage.publish_revision(workspace, row['edition'], job, asset.digest, settings,
+src/carr_library/application.py:126: in publish_revision
+    with self.storage.transaction():
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:144: in __exit__
+    next(self.gen)
+src/carr_library/storage/revisions.py:244: in transaction
+    self.db.commit()
+tests/ingest/test_res12_catalog_acknowledgement.py:68: in commit
+    return action(self, super().commit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+connection = <test_res12_catalog_acknowledgement._fault.<locals>.Fault object at 0x7f92ed8f5750>
+actual = <built-in method commit of Fault object at 0x7f92ed8f5750>
+
+    def commit(connection, actual):
+        nonlocal fired, late_stop
+        publishing = connection.execute('SELECT 1 FROM sealed').fetchone() is not None
+        actual()
+        if publishing and not fired:
+            fired, late_stop = True, True
+>           raise primary
+E           OSError: [Errno 5] injected catalog acknowledgement
+
+tests/ingest/test_res12_catalog_acknowledgement.py:318: OSError
+_ test_application_reports_recovered_commit_before_late_cancellation[io-streamed] _
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_application_reports_recov1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92ed3f3550>
+route = 'streamed', kind = 'io'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop'])
+    def test_application_reports_recovered_commit_before_late_cancellation(tmp_path, monkeypatch, route, kind):
+        from carr_library.application import LibraryApp
+        app = LibraryApp(tmp_path / 'library')
+        workspace = app.create_workspace('Source publication')
+        collection = app.create_collection(workspace, 'Selected sources')
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        primary = (OSError(errno.EIO, 'injected catalog acknowledgement') if kind == 'io'
+                   else InterruptedError('injected catalog acknowledgement'))
+        fired, late_stop = False, False
+    
+        def commit(connection, actual):
+            nonlocal fired, late_stop
+            publishing = connection.execute('SELECT 1 FROM sealed').fetchone() is not None
+            actual()
+            if publishing and not fired:
+                fired, late_stop = True, True
+                raise primary
+    
+        _fault(monkeypatch, app.database, commit)
+        profile = (PdfProfile(1024**2) if route == 'file-pdf' else TextProfile())
+        options = {} if route == 'ordinary' else {'_source_profile': profile}
+>       result = app._import_file(workspace, source, title='Exact source',
+            authors=('Synthetic author',), work_id='source-work', edition_id='source-edition',
+            collections=(collection,), cancelled=lambda: late_stop, **options)
+
+tests/ingest/test_res12_catalog_acknowledgement.py:323: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/application.py:787: in _import_file
+    result = ingest.run(workspace, job, self.assets_dir, retained.name, settings, cancelled=cancelled)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/ingest/streamed_ingest.py:173: in run
+    self.storage.publish_revision(workspace, row['edition'], job, plan.digest, row['config'],
+src/carr_library/application.py:126: in publish_revision
+    with self.storage.transaction():
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:144: in __exit__
+    next(self.gen)
+src/carr_library/storage/revisions.py:244: in transaction
+    self.db.commit()
+tests/ingest/test_res12_catalog_acknowledgement.py:68: in commit
+    return action(self, super().commit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+connection = <test_res12_catalog_acknowledgement._fault.<locals>.Fault object at 0x7f92ed71a950>
+actual = <built-in method commit of Fault object at 0x7f92ed71a950>
+
+    def commit(connection, actual):
+        nonlocal fired, late_stop
+        publishing = connection.execute('SELECT 1 FROM sealed').fetchone() is not None
+        actual()
+        if publishing and not fired:
+            fired, late_stop = True, True
+>           raise primary
+E           OSError: [Errno 5] injected catalog acknowledgement
+
+tests/ingest/test_res12_catalog_acknowledgement.py:318: OSError
+_ test_application_reports_recovered_commit_before_late_cancellation[io-file-pdf] _
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_application_reports_recov2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92ed7dbc90>
+route = 'file-pdf', kind = 'io'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop'])
+    def test_application_reports_recovered_commit_before_late_cancellation(tmp_path, monkeypatch, route, kind):
+        from carr_library.application import LibraryApp
+        app = LibraryApp(tmp_path / 'library')
+        workspace = app.create_workspace('Source publication')
+        collection = app.create_collection(workspace, 'Selected sources')
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        primary = (OSError(errno.EIO, 'injected catalog acknowledgement') if kind == 'io'
+                   else InterruptedError('injected catalog acknowledgement'))
+        fired, late_stop = False, False
+    
+        def commit(connection, actual):
+            nonlocal fired, late_stop
+            publishing = connection.execute('SELECT 1 FROM sealed').fetchone() is not None
+            actual()
+            if publishing and not fired:
+                fired, late_stop = True, True
+                raise primary
+    
+        _fault(monkeypatch, app.database, commit)
+        profile = (PdfProfile(1024**2) if route == 'file-pdf' else TextProfile())
+        options = {} if route == 'ordinary' else {'_source_profile': profile}
+>       result = app._import_file(workspace, source, title='Exact source',
+            authors=('Synthetic author',), work_id='source-work', edition_id='source-edition',
+            collections=(collection,), cancelled=lambda: late_stop, **options)
+
+tests/ingest/test_res12_catalog_acknowledgement.py:323: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/application.py:787: in _import_file
+    result = ingest.run(workspace, job, self.assets_dir, retained.name, settings, cancelled=cancelled)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/ingest/file_pdf_ingest.py:217: in run
+    self.storage.publish_revision(workspace, row['edition'], job, row['asset'], row['config'],
+src/carr_library/application.py:126: in publish_revision
+    with self.storage.transaction():
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:144: in __exit__
+    next(self.gen)
+src/carr_library/storage/revisions.py:244: in transaction
+    self.db.commit()
+tests/ingest/test_res12_catalog_acknowledgement.py:68: in commit
+    return action(self, super().commit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+connection = <test_res12_catalog_acknowledgement._fault.<locals>.Fault object at 0x7f92ed71b550>
+actual = <built-in method commit of Fault object at 0x7f92ed71b550>
+
+    def commit(connection, actual):
+        nonlocal fired, late_stop
+        publishing = connection.execute('SELECT 1 FROM sealed').fetchone() is not None
+        actual()
+        if publishing and not fired:
+            fired, late_stop = True, True
+>           raise primary
+E           OSError: [Errno 5] injected catalog acknowledgement
+
+tests/ingest/test_res12_catalog_acknowledgement.py:318: OSError
+_ test_application_reports_recovered_commit_before_late_cancellation[stop-ordinary] _
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_application_reports_recov3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92ed739b10>
+route = 'ordinary', kind = 'stop'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop'])
+    def test_application_reports_recovered_commit_before_late_cancellation(tmp_path, monkeypatch, route, kind):
+        from carr_library.application import LibraryApp
+        app = LibraryApp(tmp_path / 'library')
+        workspace = app.create_workspace('Source publication')
+        collection = app.create_collection(workspace, 'Selected sources')
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        primary = (OSError(errno.EIO, 'injected catalog acknowledgement') if kind == 'io'
+                   else InterruptedError('injected catalog acknowledgement'))
+        fired, late_stop = False, False
+    
+        def commit(connection, actual):
+            nonlocal fired, late_stop
+            publishing = connection.execute('SELECT 1 FROM sealed').fetchone() is not None
+            actual()
+            if publishing and not fired:
+                fired, late_stop = True, True
+                raise primary
+    
+        _fault(monkeypatch, app.database, commit)
+        profile = (PdfProfile(1024**2) if route == 'file-pdf' else TextProfile())
+        options = {} if route == 'ordinary' else {'_source_profile': profile}
+>       result = app._import_file(workspace, source, title='Exact source',
+            authors=('Synthetic author',), work_id='source-work', edition_id='source-edition',
+            collections=(collection,), cancelled=lambda: late_stop, **options)
+
+tests/ingest/test_res12_catalog_acknowledgement.py:323: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/application.py:787: in _import_file
+    result = ingest.run(workspace, job, self.assets_dir, retained.name, settings, cancelled=cancelled)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/ingest/pipeline.py:251: in run
+    self.storage.publish_revision(workspace, row['edition'], job, asset.digest, settings,
+src/carr_library/application.py:126: in publish_revision
+    with self.storage.transaction():
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:144: in __exit__
+    next(self.gen)
+src/carr_library/storage/revisions.py:244: in transaction
+    self.db.commit()
+tests/ingest/test_res12_catalog_acknowledgement.py:68: in commit
+    return action(self, super().commit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+connection = <test_res12_catalog_acknowledgement._fault.<locals>.Fault object at 0x7f92ee319650>
+actual = <built-in method commit of Fault object at 0x7f92ee319650>
+
+    def commit(connection, actual):
+        nonlocal fired, late_stop
+        publishing = connection.execute('SELECT 1 FROM sealed').fetchone() is not None
+        actual()
+        if publishing and not fired:
+            fired, late_stop = True, True
+>           raise primary
+E           InterruptedError: injected catalog acknowledgement
+
+tests/ingest/test_res12_catalog_acknowledgement.py:318: InterruptedError
+_ test_application_reports_recovered_commit_before_late_cancellation[stop-streamed] _
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_application_reports_recov4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92ed68cf10>
+route = 'streamed', kind = 'stop'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop'])
+    def test_application_reports_recovered_commit_before_late_cancellation(tmp_path, monkeypatch, route, kind):
+        from carr_library.application import LibraryApp
+        app = LibraryApp(tmp_path / 'library')
+        workspace = app.create_workspace('Source publication')
+        collection = app.create_collection(workspace, 'Selected sources')
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        primary = (OSError(errno.EIO, 'injected catalog acknowledgement') if kind == 'io'
+                   else InterruptedError('injected catalog acknowledgement'))
+        fired, late_stop = False, False
+    
+        def commit(connection, actual):
+            nonlocal fired, late_stop
+            publishing = connection.execute('SELECT 1 FROM sealed').fetchone() is not None
+            actual()
+            if publishing and not fired:
+                fired, late_stop = True, True
+                raise primary
+    
+        _fault(monkeypatch, app.database, commit)
+        profile = (PdfProfile(1024**2) if route == 'file-pdf' else TextProfile())
+        options = {} if route == 'ordinary' else {'_source_profile': profile}
+        result = app._import_file(workspace, source, title='Exact source',
+            authors=('Synthetic author',), work_id='source-work', edition_id='source-edition',
+            collections=(collection,), cancelled=lambda: late_stop, **options)
+>       assert fired and result['state'] == 'complete' and result['publication_recovered'] is True
+E       AssertionError: assert (True and 'cancelled' == 'complete'
+E         
+E         - complete
+E         + cancelled)
+
+tests/ingest/test_res12_catalog_acknowledgement.py:326: AssertionError
+_ test_application_reports_recovered_commit_before_late_cancellation[stop-file-pdf] _
+
+tmp_path = PosixPath('/tmp/carr-ci-migzk4tp/pytest/test_application_reports_recov5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f92ed956ed0>
+route = 'file-pdf', kind = 'stop'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop'])
+    def test_application_reports_recovered_commit_before_late_cancellation(tmp_path, monkeypatch, route, kind):
+        from carr_library.application import LibraryApp
+        app = LibraryApp(tmp_path / 'library')
+        workspace = app.create_workspace('Source publication')
+        collection = app.create_collection(workspace, 'Selected sources')
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        primary = (OSError(errno.EIO, 'injected catalog acknowledgement') if kind == 'io'
+                   else InterruptedError('injected catalog acknowledgement'))
+        fired, late_stop = False, False
+    
+        def commit(connection, actual):
+            nonlocal fired, late_stop
+            publishing = connection.execute('SELECT 1 FROM sealed').fetchone() is not None
+            actual()
+            if publishing and not fired:
+                fired, late_stop = True, True
+                raise primary
+    
+        _fault(monkeypatch, app.database, commit)
+        profile = (PdfProfile(1024**2) if route == 'file-pdf' else TextProfile())
+        options = {} if route == 'ordinary' else {'_source_profile': profile}
+        result = app._import_file(workspace, source, title='Exact source',
+            authors=('Synthetic author',), work_id='source-work', edition_id='source-edition',
+            collections=(collection,), cancelled=lambda: late_stop, **options)
+>       assert fired and result['state'] == 'complete' and result['publication_recovered'] is True
+E       AssertionError: assert (True and 'cancelled' == 'complete'
+E         
+E         - complete
+E         + cancelled)
+
+tests/ingest/test_res12_catalog_acknowledgement.py:326: AssertionError
+------------- generated xml file: /tmp/carr-ci-migzk4tp/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.59s call     tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-io-file-pdf]
+0.48s call     tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-stop-file-pdf]
+0.34s call     tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-io-file-pdf]
+0.32s call     tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[before-file-pdf]
+0.29s call     tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-io-file-pdf]
+=========================== short test summary info ============================
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-io-ordinary] - OSError: [Errno 5] injected catalog acknowledgement
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-io-streamed] - OSError: [Errno 5] injected catalog acknowledgement
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-io-file-pdf] - OSError: [Errno 5] injected catalog acknowledgement
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-stop-ordinary] - InterruptedError: injected catalog acknowledgement
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-stop-streamed] - AssertionError: assert 'cancelled' == 'complete'
+  
+  - complete
+  + cancelled
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-stop-file-pdf] - AssertionError: assert 'cancelled' == 'complete'
+  
+  - complete
+  + cancelled
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-io-ordinary] - OSError: [Errno 5] injected catalog acknowledgement
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-io-streamed] - OSError: [Errno 5] injected catalog acknowledgement
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-io-file-pdf] - OSError: [Errno 5] injected catalog acknowledgement
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-stop-ordinary] - InterruptedError: injected catalog acknowledgement
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-stop-streamed] - AssertionError: assert 'cancelled' == 'superseded'
+  
+  - superseded
+  + cancelled
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-stop-file-pdf] - AssertionError: assert 'cancelled' == 'superseded'
+  
+  - superseded
+  + cancelled
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[identity-ordinary] - AssertionError: assert 'failed' == 'pending'
+  
+  - pending
+  + failed
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[identity-streamed] - AssertionError: assert 'failed' == 'pending'
+  
+  - pending
+  + failed
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[identity-file-pdf] - AssertionError: assert 'failed' == 'pending'
+  
+  - pending
+  + failed
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[page-ordinary] - AssertionError: assert 'failed' == 'pending'
+  
+  - pending
+  + failed
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[page-streamed] - AssertionError: assert 'failed' == 'pending'
+  
+  - pending
+  + failed
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[page-file-pdf] - AssertionError: assert 'failed' == 'pending'
+  
+  - pending
+  + failed
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[seal-ordinary] - AssertionError: assert 'failed' == 'pending'
+  
+  - pending
+  + failed
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[seal-streamed] - AssertionError: assert 'failed' == 'pending'
+  
+  - pending
+  + failed
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[seal-file-pdf] - AssertionError: assert 'failed' == 'pending'
+  
+  - pending
+  + failed
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_ordinary_settlement_rereads_journal_after_outer_rollback - AssertionError: assert 'failed' == 'pending'
+  
+  - pending
+  + failed
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[before-ordinary] - assert (True and False)
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[before-streamed] - assert (True and False)
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[before-file-pdf] - assert (True and False)
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[after-ordinary] - assert (True and False)
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[after-streamed] - assert (True and False)
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[after-file-pdf] - assert (True and False)
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[io-ordinary] - OSError: [Errno 5] injected catalog acknowledgement
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[io-streamed] - OSError: [Errno 5] injected catalog acknowledgement
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[io-file-pdf] - OSError: [Errno 5] injected catalog acknowledgement
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[stop-ordinary] - InterruptedError: injected catalog acknowledgement
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[stop-streamed] - AssertionError: assert (True and 'cancelled' == 'complete'
+  
+  - complete
+  + cancelled)
+FAILED tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[stop-file-pdf] - AssertionError: assert (True and 'cancelled' == 'complete'
+  
+  - complete
+  + cancelled)
+========================= 34 failed, 6 passed in 5.33s =========================
+FAIL: tests/ingest/test_res12_catalog_acknowledgement.py: junit_passed=6, failed=34, skipped=0, pytest_exit=1, elapsed_seconds=5.55
+Required suites complete: 2; passed=0; failed=2

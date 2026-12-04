@@ -1,0 +1,24 @@
+{
+  "status": "SOURCE_REVIEW_PASS",
+  "repo": "Oleksii-debug/AudioTacticalFPS",
+  "path": "carr-library/src/carr_library/audio/jobs.py",
+  "before": "d542630569f30541e30fa628e3f3435fb19f746f",
+  "after": "6b89124903b4faa326fe66470243efdd3a9172d7",
+  "after_identity": {
+    "bytes": 49117,
+    "sha256": "11595ffc3ea7df5b90c14322c1500aa1b01153c9b4fda43e6ea586078be4e51c",
+    "blob": "6b89124903b4faa326fe66470243efdd3a9172d7"
+  },
+  "changed_function": "_close_stage_resource",
+  "outside_function_bytes_exact": true,
+  "default_exception_tuple": "(OSError,)",
+  "default_OSError_message_exact": true,
+  "semantics": [
+    "Each resource still receives one close attempt.",
+    "An explicitly declared cleanup failure is re-raised if there is no primary.",
+    "An explicitly declared cleanup failure is attached to the original primary otherwise.",
+    "Default calls retain the existing OSError-only behavior and errno note.",
+    "The optional tuple can include sqlite3.Error at the journal-owner caller."
+  ],
+  "scope": "Independent source comparison only; Import owns that production edit and its actual 567-case suite. This port tested the unchanged baseline default closer and does not edit jobs.py."
+}

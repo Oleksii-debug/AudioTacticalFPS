@@ -1,0 +1,294 @@
+{
+  "schema": "resonance.canonical-full-terminal-observation/1",
+  "verdict": "ACTUAL_SUCCESS",
+  "observed_utc": "2026-12-04 22:22:22 UTC",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "12841e0cfbbe68f13ec794396dbd0b9594f2a6ca",
+  "source_tree": "f6a3b10ad9dca81edbf227aa3af02ed124da0580",
+  "branch": "carr-library",
+  "workflow_id": 431790676,
+  "run_id": 47416735714,
+  "run_attempt": 1,
+  "run_status": "completed",
+  "run_conclusion": "success",
+  "run_updated_at": "2026-12-04T22:12:18Z",
+  "jobs": [
+    {
+      "id": 145334322851,
+      "name": "Windows x64 / CPython 3.11 / integrated desktop",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-04T20:15:34Z",
+      "completed_at": "2026-12-04T22:12:17Z",
+      "actual_step_count": 52,
+      "success_steps": 52,
+      "skipped_steps": [],
+      "critical_steps": [
+        {
+          "name": "Run required integrated source workflows",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 44,
+          "started_at": "2026-12-04T20:56:12Z",
+          "completed_at": "2026-12-04T21:24:28Z"
+        },
+        {
+          "name": "Prepare the pinned local model through the existing upstream verifier",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 45,
+          "started_at": "2026-12-04T21:24:28Z",
+          "completed_at": "2026-12-04T21:24:33Z"
+        },
+        {
+          "name": "Build and execute the native launcher privately",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 46,
+          "started_at": "2026-12-04T21:24:33Z",
+          "completed_at": "2026-12-04T21:25:46Z"
+        },
+        {
+          "name": "Build, install and exercise the complete bundle with runtime egress blocked",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 47,
+          "started_at": "2026-12-04T21:25:46Z",
+          "completed_at": "2026-12-04T22:03:39Z"
+        },
+        {
+          "name": "Build pinned standard setup and execute actual install, repair and uninstall",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 48,
+          "started_at": "2026-12-04T22:03:39Z",
+          "completed_at": "2026-12-04T22:12:06Z"
+        },
+        {
+          "name": "Preserve exact-commit runtime and test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 49,
+          "started_at": "2026-12-04T22:12:06Z",
+          "completed_at": "2026-12-04T22:12:10Z"
+        }
+      ]
+    },
+    {
+      "id": 145334323234,
+      "name": "Windows x64 / native commands and draft recovery",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-04T20:16:12Z",
+      "completed_at": "2026-12-04T20:18:26Z",
+      "actual_step_count": 22,
+      "success_steps": 22,
+      "skipped_steps": [],
+      "critical_steps": []
+    },
+    {
+      "id": 145334323468,
+      "name": "Linux / portable shared state and process boundaries",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-04T20:15:49Z",
+      "completed_at": "2026-12-04T20:22:14Z",
+      "actual_step_count": 13,
+      "success_steps": 13,
+      "skipped_steps": [],
+      "critical_steps": []
+    }
+  ],
+  "scopes": {
+    "integrated_source": {
+      "strict_suites": 444,
+      "parent_passed": 12125,
+      "nested_subtests": 214,
+      "failures": 0,
+      "skips": 0,
+      "assistant_modules": 129,
+      "assistant_parent_passed": 5711,
+      "assistant_policy_deselected": 55,
+      "assistant_failures": 0,
+      "assistant_skips": 0
+    },
+    "installed_prebulk": {
+      "loopback_suites": 3,
+      "loopback_parent_passed": 133,
+      "unmasked_embedded_fixture_parent_passed": 5,
+      "default_locale": "cp1252",
+      "utf8_mode": 0,
+      "snapshot_parent_passed": 383,
+      "snapshot_policy_deselected": 15
+    },
+    "installed_bulk": {
+      "status": "PASS",
+      "workers": [
+        {
+          "worker": "A",
+          "parent_passed": 6512,
+          "nested_subtests": 27,
+          "elapsed_seconds": 1654.5460000000003,
+          "collection_execution_sequence": "EXACT",
+          "collection_junit_identities": "EXACT",
+          "installed_identity_before_after": "BYTE_IDENTICAL",
+          "private_native_dll_postfix": "PASS",
+          "stderr_bytes": 0
+        },
+        {
+          "worker": "B",
+          "parent_passed": 98,
+          "nested_subtests": 0,
+          "elapsed_seconds": 429.84299999999985,
+          "collection_execution_sequence": "EXACT",
+          "collection_junit_identities": "EXACT",
+          "installed_identity_before_after": "BYTE_IDENTICAL",
+          "private_native_dll_postfix": "PASS",
+          "stderr_bytes": 0
+        }
+      ],
+      "collected": 6610,
+      "completed": 6610,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "xfail": 0,
+      "xpass": 0,
+      "families_quiescent": true,
+      "installed_python_files_per_worker": 474,
+      "selector_occurrences": 238,
+      "unique_selectors": 236,
+      "unique_modules": 233,
+      "merged_xml": {
+        "path": "full-bundle-workflows.xml",
+        "sha256": "6f2ee047516c14b18ef86863b6608a604cd891af5362893e195b079c72e48582",
+        "testcases": 6610,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "res13_job_control_state_cases": 271,
+        "worker_concatenation": "EXACT"
+      }
+    },
+    "standard_installer": {
+      "schema": 1,
+      "status": "PASS",
+      "source_commit": "12841e0cfbbe68f13ec794396dbd0b9594f2a6ca",
+      "setup_sha256": "99df552fd08ad8e648dde34815ca9763daeb1fd442ebd6907fcff323fdcf6311",
+      "bundle_manifest_sha256": "20e98dd181be608ee43a103723faceb14f84c25281d5a5389a73e1f72c95f031",
+      "actual_inno_install": true,
+      "actual_offline_runtime_bootstrap": true,
+      "per_user_start_menu": true,
+      "per_user_repair_uninstall_registration": true,
+      "fresh_shortcut_collision_refused": true,
+      "uninstaller_wrapper_removed": true,
+      "native_launcher_prelaunch_lease": true,
+      "live_job_preserved": true,
+      "repair_retains_modified_and_foreign_files": true,
+      "actual_repair": true,
+      "actual_uninstall": true,
+      "populated_library_bytes_preserved": true,
+      "authenticode_verified": false,
+      "nvda_verified": false,
+      "unprivileged_account_qualification": "NOT_RUN",
+      "native_network_trace": "NOT_RUN",
+      "release_status": "unsigned-private-candidate"
+    },
+    "source_to_bundle": {
+      "status": "PASS",
+      "source_commit": "12841e0cfbbe68f13ec794396dbd0b9594f2a6ca",
+      "source_tree": "f6a3b10ad9dca81edbf227aa3af02ed124da0580",
+      "wheel_sha256": "acacf407fe8b91135c0e5091d0209e43de40acc30f607176da8b82b008e7c7b0",
+      "project_name": "universal-research-library",
+      "project_version": "0.2.0.dev3",
+      "payload_files": 545,
+      "required_runtime_files": 474
+    },
+    "keyboard": {
+      "strict_suites": 10,
+      "parent_passed": 302,
+      "native_reports": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    "linux": {
+      "strict_suites": 233,
+      "parent_passed": 6341,
+      "mixed_assistant_modules": 5,
+      "mixed_parent_passed": 751,
+      "nested_subtests": 87,
+      "failed": 0,
+      "skipped": 0,
+      "policy_deselected": 0
+    }
+  },
+  "six_seals": {
+    "status": "PASS",
+    "authority": "Original executed log and retained exact archive receipts, not echoed command assertions",
+    "initial_bundle_verifier": {
+      "path": "full-bundle-verified.json",
+      "original_log_line": 34507,
+      "manifest_unchanged": true,
+      "sealed_files_verified": true
+    },
+    "after_test_dependencies": {
+      "path": "full-bundle-after-test-dependencies-seal.txt",
+      "original_log_line": 34521
+    },
+    "after_five_unmasked_fixtures": {
+      "path": "full-bundle-after-embedded-fixtures-seal.txt",
+      "original_log_line": 34535
+    },
+    "after_installed_loopback_setup": {
+      "path": "full-bundle-after-local-translation-seal.txt",
+      "original_log_line": 34727
+    },
+    "before_installed_bulk": {
+      "original_log_line": 34762
+    },
+    "after_installed_bulk": {
+      "original_log_line": 35116
+    }
+  },
+  "archive": {
+    "artifact_id": 15893822275,
+    "bytes": 4744995,
+    "sha256": "0220502ef2db315a65026693abb5d0c2b7bfdbe629b13b6d7919e7d3f092a87a",
+    "members": 467,
+    "uncompressed_bytes": 20597785,
+    "whole_archive_verified": true,
+    "all_member_crc_sizes_sha256": "PASS",
+    "selected_originals": 16,
+    "whole_archive_losslessly_retained": true,
+    "readback_blob": "67a87fcd5228818c1927acd7021eaf1136d4c4c9",
+    "original_container_blob": "0609cd8f350492e8ddbc1522270576f067e33317",
+    "inspection_blob": "9acbb357890b7f346897c59351554e1282be0222"
+  },
+  "count_ledger": {
+    "path": "carr-library/docs/acceptance/canonical-C-full-actual-20261204/actual-count-ledger.json",
+    "blob": "688d7d2a9eedae2e15a922ff496cb20bc55b5109",
+    "bytes": 322198,
+    "sha256": "4cc3408149782d0c036726ed3c5f82079f4887cf702a9b011f3053d2b0e4490e",
+    "readback": "EXACT"
+  },
+  "original_log": {
+    "path": "carr-library/docs/acceptance/canonical-C-full-actual-20261204/integrated-original.log",
+    "blob": "bb85cf89d427645ad99fa7f617bcf5da9091ed43",
+    "bytes": 5543470,
+    "sha256": "2d42a7a866d94432bcb3f35b3d907c1d5072be1810e0cb4b75a1918d5173cc04",
+    "readback": "EXACT",
+    "job_id": 145334322851
+  },
+  "readback_method_notes": [
+    "The local inspection initially treated individual assistant selection JSON files as result JSON and raised KeyError pytest_exit. The reader was corrected to use the original summary.results and separately require exact selection equality; no original byte or acceptance requirement changed.",
+    "The log counter separately bounds the assistant group; otherwise its 5,711 parent results would be incorrectly included in the following strict-group verbose count.",
+    "The original archive JSON container exceeded the local command-output display limit; 13 bounded slices reconstructed the complete local text with exact length/SHA before remote retention."
+  ],
+  "limits": [
+    "This execution qualifies exact canonical C12841 only; D and later owner/canonical source changes have independent scopes.",
+    "The 6,610 installed cases include the 271 RES13 subset; that subset is not added again.",
+    "No Hy translation model/corpus, private delivery, licensed SAPI4 voice, release publication, manual NVDA or Authenticode qualification was repeated or inferred.",
+    "The retained setup is unsigned; unprivileged-account qualification and native network trace are NOT_RUN.",
+    "This evidence-retention task executed no tests, application binaries, models or archive payload."
+  ]
+}

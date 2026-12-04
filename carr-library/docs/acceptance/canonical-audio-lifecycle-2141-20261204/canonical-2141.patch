@@ -1,0 +1,1095 @@
+--- a/carr-library/src/carr_library/audio/production.py
++++ b/carr-library/src/carr_library/audio/production.py
+@@ -1,6 +1,7 @@
+ """Typed script-to-audio orchestration with durable, independently cached steps."""
+ from __future__ import annotations
+ 
++from contextlib import ExitStack
+ from dataclasses import asdict, replace
+ import hashlib
+ import inspect
+@@ -20,7 +21,8 @@
+ from .peak_guard import encode_peak_guard, peak_guard_matches
+ from .jobs import (ChunkCache, RenderCancelled, atomic_json, checked_directory,
+                    check_cancelled, file_identity, project_lock, publish_new,
+-                   publish_noreplace, read_json, regular_file, sha256_file, verified_reader)
++                   publish_noreplace, read_json, regular_file, sha256_file, verified_reader,
++                   _close_stage_resource)
+ from ..native_file_metadata import stream_change_time
+ from .models import (Clip, Delivery, DELIVERY_BOUNDS, Effect, Line, Marker, MAX_MARKERS,
+                      MusicCue, MusicDirection, Pause, ProductionPlan, Role, Scene,
+@@ -1408,8 +1410,9 @@
+         wait_for_production()
+ 
+     try:
+-        with tempfile.TemporaryDirectory(prefix='.work-', dir=root) as temporary:
+-            temp = Path(temporary)
++        with _close_stage_resource(tempfile.TemporaryDirectory(prefix='.work-', dir=root),
++                label='Audio production workspace', close=lambda directory: directory.cleanup()) as temporary:
++            temp = Path(temporary.name)
+ 
+             def verify_dependencies(dependencies, identities=None):
+                 identities = identities or [file_identity(regular_file(path)) for path, _ in dependencies]
+@@ -1433,7 +1436,13 @@
+                 stage = temp / (key + '.wav')
+                 if stage.exists():
+                     stage.unlink()
+-                try:
++                with ExitStack() as cleanup:
++                    # Preserve Stop/engine errors if any temporary component
++                    # cannot be removed, while attempting every component.
++                    paths = (stage, *(stage.with_suffix(suffix) for suffix in companions))
++                    for path in reversed(paths):
++                        cleanup.enter_context(_close_stage_resource(path, label='Audio step stage',
++                            close=lambda leaf: leaf.unlink(missing_ok=True)))
+                     create(stage)
+                     check_cancelled(cancelled)
+                     verify_dependencies(dependencies, identities)
+@@ -1441,11 +1450,6 @@
+                     result = cache.seal(key, stage, provenance=provenance, companions=companions)
+                     checkpoint('Completed and saved an audio step.')
+                     return result
+-                finally:
+-                    if stage.exists():
+-                        stage.unlink()
+-                    for suffix in companions:
+-                        stage.with_suffix(suffix).unlink(missing_ok=True)
+ 
+             def quiet(frames):
+                 return cached({'kind': 'silence', 'frames': frames, 'rate': plan.sample_rate},
+@@ -1909,5 +1913,13 @@
+             return _public_result(result, output_dir)
+     except BaseException as exc:
+         state.update(state='cancelled' if isinstance(exc, (RenderCancelled, InterruptedError)) else 'failed', message=str(exc)[:2000])
+-        atomic_json(journal, state)
++        try:
++            atomic_json(journal, state)
++        except Exception as recovery:
++            # The journal is a recovery aid. A full disk or failed sync must
++            # not replace Stop/the rendering failure that caused this write.
++            # Completed chunks and published output keep their own receipts;
++            # the ordinary resume path verifies them and repairs the journal.
++            exc.add_note(f'Production recovery journal also failed ({type(recovery).__name__}); '
++                         'the last saved status may be stale until the project is reopened.')
+         raise
+--- a/carr-library/src/carr_library/ui/desktop_app.py
++++ b/carr-library/src/carr_library/ui/desktop_app.py
+@@ -1099,18 +1099,52 @@
+         if (workspace, topic) in self.scopes:
+             self.choice.SetSelection(self.scopes.index((workspace, topic)))
+             self.open_selected()
++        return self.active == (workspace, topic)
++
++    def _library_text(self, message, **values):
++        from .library_lifecycle_labels import library_text
++        return library_text(self, message, **values)
++
++    def _library_context(self):
++        if getattr(self, '_closing', False):
++            raise ValueError(self._library_text('The library is closing.'))
++        if getattr(self, 'working', False) or getattr(self, 'busy', False):
++            raise ValueError(self._library_text(
++                'An operation is already running. Wait or choose Cancel current operation.'))
++        return self.library, self.library.root, getattr(self, 'active', None)
++
++    def _require_library_context(self, context):
++        library, root, active = self._library_context()
++        if library is not context[0] or root != context[1] or active != context[2]:
++            raise ValueError(self._library_text(
++                'The selected library or topic changed. Open the command again.'))
++
++    def _return_library_focus(self, context):
++        # A modal can dispatch another scope, a job or window teardown. Never
++        # focus its old notebook; retain a dirty note on its exact existing page.
++        if context is None:
++            return
++        try:
++            self._require_library_context(context)
++            if self._dirty():
++                self._restore_note_focus()
++            else:
++                self.choice.SetFocus()
++        except (AttributeError, RuntimeError, ValueError):
++            pass
+ 
+     def _open_data_root(self, path):
+         if self._closing:
+             return False
+         if self.working:
+-            self.report('An operation is already running. Wait or choose Cancel current operation.')
++            from .progress_labels import caption
++            self.report(caption(getattr(self, 'ui_language', 'en'), 'An operation is already running. Wait or choose Cancel current operation.'))
+             return False
+         from ..ingest.writer_guard import _private_root, _regular_if_present
+ 
+         path = Path(path).absolute()
+         if not (path / 'library.sqlite').is_file():
+-            raise ValueError('Choose an existing research-library data folder containing library.sqlite.')
++            raise ValueError(self._library_text('Choose an existing research-library data folder containing library.sqlite.'))
+ 
+         def selected_identity():
+             # Retain the selected objects through validation and the UI handoff.
+@@ -1123,31 +1157,35 @@
+         selected = selected_identity()
+         library = self.library
+         library_root, ranker = library.root, library.semantic_ranker
++        active = getattr(self, 'active', None)
+         if not self._confirm():
++            self._return_library_focus((library, library_root, active))
+             return False
+         if self._closing or self.working:
+             return False
+         if self.library is not library or library.root != library_root:
+-            raise ValueError('The current library folder changed. Choose the folder again.')
++            raise ValueError(self._library_text('The current library folder changed. Choose the folder again.'))
++        if getattr(self, 'active', None) != active:
++            raise ValueError(self._library_text('The selected library or topic changed. Open the command again.'))
+ 
+         def require_selected():
+             if selected_identity() != selected:
+-                raise ValueError('The selected library folder or catalog changed. Choose the folder again.')
++                raise ValueError(self._library_text('The selected library folder or catalog changed. Choose the folder again.'))
+ 
+         require_selected()
+         cancel_event = self.cancel_event
+ 
+         def stopped():
+             return (cancel_event.is_set() or self._closing or self.library is not library
+-                    or library.root != library_root)
+-
+-        cancelled_after_validation = ('Library validation finished; opening was cancelled. '
+-                                      'Any completed schema upgrade was retained.')
++                    or library.root != library_root or getattr(self, 'active', None) != active)
++
++        cancelled_after_validation = self._library_text(
++            'Library validation finished; opening was cancelled. Any completed schema upgrade was retained.')
+ 
+         def prepare():
+             # SQLite validation and any schema upgrade belong to the worker.
+             if stopped():
+-                raise InterruptedError('Opening the library folder was cancelled before validation.')
++                raise InterruptedError(self._library_text('Opening the library folder was cancelled before validation.'))
+             require_selected()
+             candidate = LibraryApp(path, semantic_ranker=ranker)
+             if stopped():
+@@ -1157,7 +1195,8 @@
+ 
+         def opened(candidate):
+             if stopped():
+-                self.report(cancelled_after_validation)
++                if not self._closing:
++                    self.report(cancelled_after_validation)
+                 return
+             require_selected()
+             if self.remember_data_dir is not None:
+@@ -1176,40 +1215,60 @@
+             if self.scopes:
+                 self.choice.SetSelection(0)
+                 self.open_selected()
+-            self.report(f'Opened library folder: {candidate.root}' + ('\n' + keyboard_notice if keyboard_notice else ''))
++            self.report(self._library_text('Opened library folder: {path}', path=candidate.root)
++                        + ('\n' + keyboard_notice if keyboard_notice else ''))
+ 
+         return self.run_job('Checking library folder before opening', prepare, opened) is not None
+ 
+     def open_library_folder(self,event):
+-        dialog = wx.DirDialog(self,'Choose an existing research-library data folder')
+-        try:
+-            if dialog.ShowModal() != wx.ID_OK:
+-                return
+-            path = Path(dialog.GetPath())
+-        finally:
+-            dialog.Destroy()
+-        try:
++        context = None
++        try:
++            context = self._library_context()
++            dialog = wx.DirDialog(self, self._library_text('Choose an existing research-library data folder'),
++                                  style=wx.DD_DIR_MUST_EXIST)
++            try:
++                dialog.SetName(self._library_text('Open library folder'))
++                if dialog.ShowModal() != wx.ID_OK:
++                    return
++                self._require_library_context(context)
++                path = Path(dialog.GetPath())
++            finally:
++                dialog.Destroy()
++            self._require_library_context(context)
+             self._open_data_root(path)
+         except Exception as exc:
+-            self.report(f'Library folder was not opened: {exc}')
++            if not getattr(self, '_closing', False):
++                self.report(self._library_text('Library folder was not opened: {error}',
++                                              error=self._library_text(str(exc))))
++        finally:
++            self._return_library_focus(context)
+ 
+     def new_library(self, event):
+-        from .studio_dialog_language import dialog_translator
+-        tr = dialog_translator(self, {
+-            'New library': 'Нова бібліотека',
+-            'Library name': 'Назва бібліотеки',
+-            'Library description (optional)': 'Опис бібліотеки (необов’язково)',
+-        })
+-        name = text_dialog(self, tr('New library'), tr('Library name'))
+-        if name is not None:
++        context, created = None, False
++        tr = self._library_text
++        try:
++            context = self._library_context()
++            name = text_dialog(self, tr('New library'), tr('Library name'))
++            if name is None:
++                return
++            self._require_library_context(context)
+             description = text_dialog(self, tr('New library'), tr('Library description (optional)'),
+                                       multiline=True)
+             if description is None:
+                 return
+-            try:
+-                self._open_workspace(self.library.create_workspace(name, description))
+-            except Exception as exc:
+-                self.report(str(exc))
++            self._require_library_context(context)
++            workspace = context[0].create_workspace(name, description)
++            created = True
++            self._require_library_context(context)
++            if self._open_workspace(workspace) is False:
++                self.report(tr('Library "{name}" was created. Select it in Library and research topic when ready.', name=name))
++        except Exception as exc:
++            if not getattr(self, '_closing', False):
++                self.report(tr('Library "{name}" was created, but its view could not be opened: {error}',
++                               name=name, error=tr(str(exc))) if created else
++                            tr('Library was not created: {error}', error=tr(str(exc))))
++        finally:
++            self._return_library_focus(context)
+ 
+     def rename_library(self, event):
+         try:
+@@ -1227,32 +1286,90 @@
+             self.report(str(exc))
+ 
+     def archive_library(self, event):
+-        try:
++        context, archived = None, False
++        tr = self._library_text
++        try:
++            context = self._library_context()
++            library = context[0]
+             workspace = self._workspace()
+-            name = next(w.name for w in self.library.workspaces() if w.id == workspace)
+-            if wx.MessageBox(f'Archive library "{name}"? Its sources and notes will be preserved.',
+-                'Archive library', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) != wx.YES:
+-                return
++            rows = library.workspaces()
++            current = next((row for row in rows if row.id == workspace), None)
++            if current is None:
++                raise ValueError(tr('The library is no longer active.'))
++            labels = scope_labels(((row.id, None, row.name) for row in rows), translate=tr)
++            name = labels[rows.index(current)]
++            dialog = wx.MessageDialog(self, tr('Archive library "{name}"? Its sources and notes will be preserved.', name=name),
++                tr('Archive library'), wx.YES_NO | wx.CANCEL | wx.NO_DEFAULT | wx.ICON_QUESTION)
++            try:
++                dialog.SetName(tr('Archive library'))
++                dialog.SetYesNoCancelLabels(tr('Archive'), tr('Keep library'), tr('Cancel'))
++                if dialog.ShowModal() != wx.ID_YES:
++                    return
++            finally:
++                dialog.Destroy()
++            self._require_library_context(context)
++            if next((row for row in library.workspaces() if row.id == workspace), None) != current:
++                raise ValueError(tr('The library changed while the dialog was open. Review it and try again.'))
+             if not self._confirm():
+                 return
+-            self.library.archive_workspace(workspace)
++            self._require_library_context(context)
++            if next((row for row in library.workspaces() if row.id == workspace), None) != current:
++                raise ValueError(tr('The library changed while the dialog was open. Review it and try again.'))
++            library.archive_workspace(workspace)
++            archived = True
++            self._require_library_context(context)
+             self.refresh_scopes()
++            self.report(tr('Library "{name}" archived. Its sources and notes are preserved.', name=name))
++            self._return_library_focus(self._library_context())
+         except Exception as exc:
+-            self.report(str(exc))
++            if not getattr(self, '_closing', False):
++                self.report(tr('Library "{name}" was archived, but its view could not be refreshed: {error}',
++                               name=name, error=tr(str(exc))) if archived else
++                            tr('Library was not archived: {error}', error=tr(str(exc))))
++        finally:
++            self._return_library_focus(context)
+ 
+     def unarchive_library(self, event):
+-        rows = [w for w in self.library.workspaces(include_archived=True) if w.archived]
+-        if not rows:
+-            self.report('There are no archived libraries.')
+-            return
+-        dialog = wx.SingleChoiceDialog(self, 'Choose a library to restore.', 'Archived libraries', [w.name for w in rows])
+-        try:
+-            if dialog.ShowModal() == wx.ID_OK:
+-                workspace = rows[dialog.GetSelection()].id
+-                self.library.restore_workspace(workspace)
+-                self._open_workspace(workspace)
++        context, restored = None, False
++        tr = self._library_text
++        try:
++            context = self._library_context()
++            library = context[0]
++            rows = [row for row in library.workspaces(include_archived=True) if row.archived]
++            if not rows:
++                self.report(tr('There are no archived libraries.'))
++                return
++            labels = scope_labels(((row.id, None, row.name) for row in rows), translate=tr)
++            dialog = wx.SingleChoiceDialog(self, tr('Choose a library to restore.'), tr('Archived libraries'), labels)
++            try:
++                from .research_actions import localize_dialog_buttons
++                dialog.SetName(tr('Archived libraries'))
++                localize_dialog_buttons(dialog, self, wx)
++                if dialog.ShowModal() != wx.ID_OK:
++                    return
++                self._require_library_context(context)
++                index = dialog.GetSelection()
++                if type(index) is not int or not 0 <= index < len(rows):
++                    raise ValueError(tr('Choose one archived library.'))
++                current, name = rows[index], labels[index]
++            finally:
++                dialog.Destroy()
++            self._require_library_context(context)
++            fresh = next((row for row in library.workspaces(include_archived=True) if row.id == current.id), None)
++            if fresh != current or not fresh.archived:
++                raise ValueError(tr('The archived library changed. Open the archived library list again.'))
++            library.restore_workspace(current.id)
++            restored = True
++            self._require_library_context(context)
++            if self._open_workspace(current.id) is False:
++                self.report(tr('Library "{name}" was restored. Select it in Library and research topic when ready.', name=name))
++        except Exception as exc:
++            if not getattr(self, '_closing', False):
++                self.report(tr('Library "{name}" was restored, but its view could not be opened: {error}',
++                               name=name, error=tr(str(exc))) if restored else
++                            tr('Library was not restored: {error}', error=tr(str(exc))))
+         finally:
+-            dialog.Destroy()
++            self._return_library_focus(context)
+ 
+     def import_center(self, event=None):
+         try:
+--- /dev/null
++++ b/carr-library/src/carr_library/ui/library_lifecycle_labels.py
+@@ -0,0 +1,67 @@
++"""Fixed library-lifecycle captions; stored names, descriptions and paths stay literal."""
++
++from .progress_labels import caption
++from .studio_dialog_language import dialog_translator
++
++
++_UK = {
++    'New library': 'Нова бібліотека',
++    'Library name': 'Назва бібліотеки',
++    'Library description (optional)': 'Опис бібліотеки (необов’язково)',
++    'Open library folder': 'Відкрити папку бібліотеки',
++    'Choose an existing research-library data folder': 'Виберіть наявну папку даних дослідницької бібліотеки',
++    'Choose an existing research-library data folder containing library.sqlite.':
++        'Виберіть наявну папку даних дослідницької бібліотеки з файлом library.sqlite.',
++    'The current library folder changed. Choose the folder again.':
++        'Поточна папка бібліотеки змінилася. Виберіть папку знову.',
++    'The selected library folder or catalog changed. Choose the folder again.':
++        'Вибрана папка бібліотеки або її каталог змінилися. Виберіть папку знову.',
++    'Opened library folder: {path}': 'Відкрито папку бібліотеки: {path}',
++    'Library folder was not opened: {error}': 'Папку бібліотеки не відкрито: {error}',
++    'The library is closing.': 'Бібліотека закривається.',
++    'The selected library or topic changed. Open the command again.':
++        'Вибрана бібліотека або тема змінилася. Відкрийте команду знову.',
++    'Open a library first.': 'Спочатку відкрийте бібліотеку.',
++    'Enter a name of 1 to 512 characters.': 'Введіть назву від 1 до 512 символів.',
++    'Library was not created: {error}': 'Бібліотеку не створено: {error}',
++    'Library "{name}" was created. Select it in Library and research topic when ready.':
++        'Бібліотеку «{name}» створено. Коли будете готові, виберіть її у списку «Бібліотека й дослідницька тема».',
++    'Library "{name}" was created, but its view could not be opened: {error}':
++        'Бібліотеку «{name}» створено, але відкрити її подання не вдалося: {error}',
++    'Archive library': 'Архівувати бібліотеку',
++    'Archive library "{name}"? Its sources and notes will be preserved.':
++        'Архівувати бібліотеку «{name}»? Її джерела й нотатки буде збережено.',
++    'Archive': 'Архівувати',
++    'Keep library': 'Залишити бібліотеку',
++    'Cancel': 'Скасувати',
++    'The library is no longer active.': 'Бібліотека більше не активна.',
++    'The library changed while the dialog was open. Review it and try again.':
++        'Бібліотека змінилася, поки діалог був відкритий. Перевірте дані й повторіть спробу.',
++    'Library "{name}" archived. Its sources and notes are preserved.':
++        'Бібліотеку «{name}» архівовано. Її джерела й нотатки збережено.',
++    'Library was not archived: {error}': 'Бібліотеку не архівовано: {error}',
++    'Library "{name}" was archived, but its view could not be refreshed: {error}':
++        'Бібліотеку «{name}» архівовано, але оновити її подання не вдалося: {error}',
++    'Archived libraries': 'Архівовані бібліотеки',
++    'Choose a library to restore.': 'Виберіть бібліотеку для відновлення.',
++    'Choose one archived library.': 'Виберіть одну архівовану бібліотеку.',
++    'The archived library changed. Open the archived library list again.':
++        'Архівована бібліотека змінилася. Відкрийте список архівованих бібліотек знову.',
++    'Library was not restored: {error}': 'Бібліотеку не відновлено: {error}',
++    'Library "{name}" was restored. Select it in Library and research topic when ready.':
++        'Бібліотеку «{name}» відновлено. Коли будете готові, виберіть її у списку «Бібліотека й дослідницька тема».',
++    'Library "{name}" was restored, but its view could not be opened: {error}':
++        'Бібліотеку «{name}» відновлено, але відкрити її подання не вдалося: {error}',
++    'library only': 'лише бібліотека',
++    'topic {topic}': 'тема {topic}',
++    '{label} (library {workspace}; {kind})': '{label} (бібліотека {workspace}; {kind})',
++    '{original} (choice {number})': '{original} (варіант {number})',
++}
++
++
++def library_text(parent, message, **values):
++    # Existing shared operation/cancellation captions keep a single translation.
++    translated = dialog_translator(parent, _UK)(message)
++    if translated == message:
++        translated = caption(getattr(parent, 'ui_language', 'en'), message)
++    return translated.format(**values) if values else translated
+--- a/carr-library/tests/ui/test_nvda_probe_contracts.py
++++ b/carr-library/tests/ui/test_nvda_probe_contracts.py
+@@ -89,16 +89,22 @@
+ 
+ 
+ def new_library_handler(dialog):
++    from types import MethodType
+     source = ROOT / 'src/carr_library/ui/desktop_app.py'
+     module = ast.parse(source.read_text(encoding='utf-8'))
+     frame = next(row for row in module.body if isinstance(row, ast.ClassDef)
+                  and row.name == 'DesktopFrame')
+-    handler = next(row for row in frame.body if isinstance(row, ast.FunctionDef)
+-                   and row.name == 'new_library')
++    helper_names = {'_library_text', '_library_context', '_require_library_context', '_return_library_focus'}
++    handlers = [row for row in frame.body if isinstance(row, ast.FunctionDef)
++                and row.name in helper_names | {'new_library'}]
+     namespace = {'__name__': 'carr_library.ui._nvda_handler_contract',
+                  '__package__': 'carr_library.ui', 'text_dialog': dialog}
+-    exec(compile(ast.Module(body=[handler], type_ignores=[]), str(source), 'exec'), namespace)
+-    return namespace['new_library']
++    exec(compile(ast.Module(body=handlers, type_ignores=[]), str(source), 'exec'), namespace)
++    def invoke(value, event):
++        for name in helper_names:
++            setattr(value, name, MethodType(namespace[name], value))
++        return namespace['new_library'](value, event)
++    return invoke
+ 
+ 
+ @pytest.mark.parametrize('language,title,name,description', [
+--- /dev/null
++++ b/carr-library/tests/audio/test_res12_production_journal_failure.py
+@@ -0,0 +1,135 @@
++"""Real render/resume behavior when the recovery journal cannot be persisted."""
++import errno
++import json
++import os
++from pathlib import Path
++import shutil
++import struct
++import wave
++
++import pytest
++
++from carr_library.audio import ffmpeg, production
++from carr_library.audio.jobs import RenderCancelled
++
++
++@pytest.fixture
++def encoder():
++    selected = os.environ.get('CARR_FFMPEG') or shutil.which('ffmpeg')
++    if not selected or not Path(selected).is_file():
++        pytest.skip('Requires a real local FFmpeg executable.')
++    return Path(selected).resolve(strict=True)
++
++
++class _Engine:
++    """Synthetic PCM proves recovery only, not speech/model quality."""
++    def __init__(self, error=None):
++        self.error = error
++        self.calls = []
++
++    def cache_identity(self, voice):
++        return {'fixture': 'production-journal-recovery', 'voice': voice}
++
++    def synthesize(self, text, output, **kwargs):
++        self.calls.append(text)
++        if text == 'Second resumed.' and self.error is not None:
++            raise self.error
++        amplitude = 1000 if text == 'First kept.' else 2000
++        with wave.open(str(output), 'wb') as stream:
++            stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
++            stream.writeframes(b''.join(struct.pack('<h', amplitude if i % 40 < 20 else -amplitude)
++                                       for i in range(1600)))
++        return output
++
++
++def _plan():
++    return production.parse_script('[output sample_rate=8000 stems=false]\n'
++                                   'Narrator: First kept.\nNarrator: Second resumed.',
++                                   voice='fixture')
++
++
++@pytest.mark.parametrize('kind', ['stop', 'engine', 'interrupt'])
++@pytest.mark.parametrize('boundary', ['before-write', 'after-write'])
++def test_primary_render_failure_survives_failed_journal_and_resumes(
++        tmp_path, monkeypatch, encoder, kind, boundary):
++    primary = {'stop': RenderCancelled('Stop during the second line'),
++               'engine': RuntimeError('Synthetic engine failed on the second line'),
++               'interrupt': KeyboardInterrupt('Interrupt during the second line')}[kind]
++    engine, plan = _Engine(primary), _plan()
++    journal = tmp_path / 'render-journal.json'
++    original = production.atomic_json
++    terminal_attempts = []
++
++    def fail_terminal_write(path, value, **kwargs):
++        if Path(path) == journal and value.get('state') in ('cancelled', 'failed'):
++            terminal_attempts.append(dict(value))
++            if boundary == 'after-write':
++                original(path, value, **kwargs)
++            raise OSError(errno.ENOSPC, 'Injected recovery journal failure')
++        return original(path, value, **kwargs)
++
++    with monkeypatch.context() as patch:
++        patch.setattr(production, 'atomic_json', fail_terminal_write)
++        with pytest.raises(type(primary)) as raised:
++            production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
++        assert raised.value is primary
++
++    assert len(terminal_attempts) == 1
++    assert terminal_attempts[0]['message'] == str(primary)
++    assert any('recovery journal' in note and 'OSError' in note for note in primary.__notes__)
++    state = json.loads(journal.read_text('utf-8'))
++    terminal_state = 'cancelled' if kind == 'stop' else 'failed'
++    assert state['state'] == (terminal_state if boundary == 'after-write' else 'running')
++    assert engine.calls == ['First kept.', 'Second resumed.']
++    retained = {path: path.read_bytes() for path in (tmp_path / 'cache').iterdir() if path.is_file()}
++    assert any(path.suffix == '.wav' for path in retained)
++    assert not list(tmp_path.glob('.work-*'))
++
++    # A real second run must reuse the first line and repair either stale
++    # journal state. A third run must reuse the complete published output.
++    engine.error = None
++    completed = production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
++    assert engine.calls == ['First kept.', 'Second resumed.', 'Second resumed.']
++    assert ffmpeg.wav_info(completed['output']).frames == 3200
++    assert all(path.read_bytes() == value for path, value in retained.items())
++    assert json.loads(journal.read_text('utf-8'))['state'] == 'complete'
++    repeated = production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
++    assert repeated['output'] == completed['output']
++    assert engine.calls == ['First kept.', 'Second resumed.', 'Second resumed.']
++
++
++@pytest.mark.parametrize('recovery_fails', [False, True])
++def test_completed_render_reports_original_journal_error_and_reuses_published_output(
++        tmp_path, monkeypatch, encoder, recovery_fails):
++    plan, engine = _plan(), _Engine()
++    journal = tmp_path / 'render-journal.json'
++    primary = OSError(errno.ENOSPC, 'Injected completed journal failure')
++    original = production.atomic_json
++
++    def fail_completed_write(path, value, **kwargs):
++        if Path(path) == journal:
++            if value.get('state') == 'complete':
++                raise primary
++            if recovery_fails and value.get('state') == 'failed':
++                raise OSError(errno.EIO, 'Injected recovery journal failure')
++        return original(path, value, **kwargs)
++
++    with monkeypatch.context() as patch:
++        patch.setattr(production, 'atomic_json', fail_completed_write)
++        with pytest.raises(OSError) as raised:
++            production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
++        assert raised.value is primary
++
++    assert engine.calls == ['First kept.', 'Second resumed.']
++    outputs = list((tmp_path / 'renders').iterdir())
++    assert len(outputs) == 1
++    retained = {path: path.read_bytes() for path in outputs[0].iterdir() if path.is_file()}
++    assert (outputs[0] / 'complete.json') in retained
++    assert json.loads(journal.read_text('utf-8'))['state'] == ('running' if recovery_fails else 'failed')
++    assert bool(getattr(primary, '__notes__', ())) is recovery_fails
++
++    completed = production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
++    assert ffmpeg.wav_info(completed['output']).frames == 3200
++    assert engine.calls == ['First kept.', 'Second resumed.']
++    assert all(path.read_bytes() == value for path, value in retained.items())
++    assert json.loads(journal.read_text('utf-8'))['state'] == 'complete'
+--- /dev/null
++++ b/carr-library/tests/audio/test_res12_production_stage_failure.py
+@@ -0,0 +1,128 @@
++"""Keep render failure and retained audio across temporary-file cleanup faults."""
++import errno
++import json
++import os
++from pathlib import Path
++import shutil
++import tempfile
++import wave
++
++import pytest
++
++from carr_library.audio import ffmpeg, production
++from carr_library.audio.jobs import RenderCancelled
++
++
++@pytest.fixture
++def encoder():
++    selected = os.environ.get('CARR_FFMPEG') or shutil.which('ffmpeg')
++    if not selected or not Path(selected).is_file():
++        pytest.skip('Requires a real local FFmpeg executable.')
++    return Path(selected).resolve(strict=True)
++
++
++class _PartialEngine:
++    def __init__(self, error=None):
++        self.error, self.calls = error, []
++
++    def cache_identity(self, voice):
++        return {'fixture': 'partial-synthetic-pcm', 'voice': voice}
++
++    def synthesize(self, text, output, **kwargs):
++        self.calls.append(text)
++        with wave.open(str(output), 'wb') as stream:
++            stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
++            stream.writeframes((b'\x00\x01' if text == 'First.' else b'\x00\x02') * 1600)
++        if text == 'Second.' and self.error is not None:
++            raise self.error
++        return output
++
++
++def _plan():
++    return production.parse_script('[output sample_rate=8000 stems=false]\n'
++                                   'Narrator: First.\nNarrator: Second.', voice='fixture')
++
++
++@pytest.mark.parametrize('kind', ['stop', 'engine', 'interrupt'])
++@pytest.mark.parametrize('cleanup', ['step', 'workspace', 'both'])
++def test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails(
++        tmp_path, monkeypatch, encoder, kind, cleanup):
++    primary = {'stop': RenderCancelled('Stop after partial synthesis'),
++               'engine': RuntimeError('Engine failed after partial synthesis'),
++               'interrupt': KeyboardInterrupt('Interrupt after partial synthesis')}[kind]
++    engine, plan = _PartialEngine(primary), _plan()
++    unlink, cleanup_directory = Path.unlink, tempfile.TemporaryDirectory.cleanup
++    faults = []
++
++    def deny_step(path, *args, **kwargs):
++        if (cleanup in ('step', 'both') and engine.calls == ['First.', 'Second.']
++                and path.parent.name.startswith('.work-') and path.suffix == '.wav'):
++            faults.append('step')
++            raise PermissionError(errno.EACCES, 'Injected partial-stage cleanup failure')
++        return unlink(path, *args, **kwargs)
++
++    def fail_workspace(directory):
++        cleanup_directory(directory)
++        if cleanup in ('workspace', 'both') and Path(directory.name).parent == tmp_path:
++            faults.append('workspace')
++            raise OSError(errno.EIO, 'Injected workspace cleanup failure')
++
++    with monkeypatch.context() as patch:
++        patch.setattr(Path, 'unlink', deny_step)
++        patch.setattr(tempfile.TemporaryDirectory, 'cleanup', fail_workspace)
++        with pytest.raises(type(primary)) as raised:
++            production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
++        assert raised.value is primary
++
++    assert set(faults) == ({'step', 'workspace'} if cleanup == 'both' else {cleanup})
++    notes = getattr(primary, '__notes__', ())
++    assert len(notes) == len(faults)
++    journal = tmp_path / 'render-journal.json'
++    assert json.loads(journal.read_text('utf-8'))['state'] == ('cancelled' if kind == 'stop' else 'failed')
++    retained = {path: path.read_bytes() for path in (tmp_path / 'cache').iterdir() if path.is_file()}
++    assert any(path.suffix == '.wav' for path in retained)
++    assert not list(tmp_path.glob('.work-*'))
++    engine.error = None
++    completed = production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
++    assert engine.calls == ['First.', 'Second.', 'Second.']
++    assert ffmpeg.wav_info(completed['output']).frames == 3200
++    assert all(path.read_bytes() == value for path, value in retained.items())
++    assert json.loads(journal.read_text('utf-8'))['state'] == 'complete'
++
++
++@pytest.mark.parametrize('cleanup', ['step', 'workspace'])
++def test_cleanup_failure_after_success_stays_visible_and_retained_work_is_reused(
++        tmp_path, monkeypatch, encoder, cleanup):
++    plan, engine = _plan(), _PartialEngine()
++    primary = OSError(errno.EIO, 'Injected successful-stage cleanup failure')
++    unlink, cleanup_directory = Path.unlink, tempfile.TemporaryDirectory.cleanup
++    failures = []
++
++    def fail_step(path, *args, **kwargs):
++        if (cleanup == 'step' and not failures and path.parent.name.startswith('.work-')
++                and path.suffix == '.wav'):
++            failures.append('step')
++            raise primary
++        return unlink(path, *args, **kwargs)
++
++    def fail_workspace(directory):
++        cleanup_directory(directory)
++        if cleanup == 'workspace' and Path(directory.name).parent == tmp_path:
++            failures.append('workspace')
++            raise primary
++
++    with monkeypatch.context() as patch:
++        patch.setattr(Path, 'unlink', fail_step)
++        patch.setattr(tempfile.TemporaryDirectory, 'cleanup', fail_workspace)
++        with pytest.raises(OSError) as raised:
++            production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
++        assert raised.value is primary
++
++    assert failures == [cleanup]
++    assert not getattr(primary, '__notes__', ())
++    retained = {path: path.read_bytes() for path in (tmp_path / 'cache').iterdir() if path.is_file()}
++    assert any(path.suffix == '.wav' for path in retained)
++    completed = production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
++    assert engine.calls == ['First.', 'Second.']
++    assert ffmpeg.wav_info(completed['output']).frames == 3200
++    assert all(path.read_bytes() == value for path, value in retained.items())
+--- /dev/null
++++ b/carr-library/tests/ui/test_library_lifecycle.py
+@@ -0,0 +1,348 @@
++"""Actual desktop handlers and SQLite lifecycle; synthetic dialogs, not native/NVDA proof."""
++
++from concurrent.futures import Future
++from pathlib import Path
++from unittest.mock import Mock
++
++import pytest
++
++from carr_library.application import LibraryApp
++from tests.ui.test_desktop_handlers import classes, frame
++
++
++@pytest.fixture
++def desktop(classes, tmp_path):
++    value = frame(classes)
++    value.ui_language = 'en'
++    value.library = LibraryApp(tmp_path / 'library')
++    workspace = value.library.create_workspace('Current library')
++    value.active = workspace, None
++    value._dirty = Mock(return_value=False)
++    value._restore_note_focus = Mock()
++    value._confirm = Mock(return_value=True)
++    value._drop = Mock()
++    value.remember_data_dir = Mock()
++    value.choice.GetSelection.return_value = 0
++    value.choice.SetSelection.side_effect = lambda index: setattr(value.choice.GetSelection, 'return_value', index)
++
++    def refresh():
++        value.scopes = [(w, t) for w, t, _ in value.library.list_scopes()]
++        if value.active not in value.scopes:
++            value.active = None
++
++    def open_selected():
++        if value._confirm():
++            value.active = value.scopes[value.choice.GetSelection()]
++        else:
++            value._restore_note_focus()
++
++    # Only the native notebook construction is substituted. The real controller
++    # chooses its row, applies the real services, and checks its resulting scope.
++    value.refresh_scopes = Mock(side_effect=refresh)
++    value.open_selected = Mock(side_effect=open_selected)
++    refresh()
++    wx = classes[0]['wx']
++    wx.ID_CANCEL, wx.ID_YES, wx.CANCEL, wx.DD_DIR_MUST_EXIST = 2, 3, 16, 32
++    chooser = wx.SingleChoiceDialog.return_value
++    chooser.ShowModal.return_value = wx.ID_OK
++    chooser.GetSelection.return_value = 0
++    wx.MessageDialog = Mock(return_value=Mock())
++    wx.MessageDialog.return_value.ShowModal.return_value = wx.ID_YES
++    wx.DirDialog = Mock(return_value=Mock())
++    wx.DirDialog.return_value.ShowModal.return_value = wx.ID_OK
++    return value, classes[0]
++
++
++@pytest.mark.parametrize('language', ['en', 'uk'])
++def test_create_archive_restore_reopen_preserves_original_source_and_saved_note(desktop, language):
++    value, env = desktop
++    value.ui_language = language
++    name, description = 'Research & Українська {raw}', 'Literal description {title} — 10.1234/Example'
++    env['text_dialog'].side_effect = name, description
++    value.new_library(None)
++    workspace = value.active[0]
++    row = next(row for row in value.library.workspaces() if row.id == workspace)
++    assert (row.name, row.description) == (name, description)
++    title = 'Нова бібліотека' if language == 'uk' else 'New library'
++    assert env['text_dialog'].call_args_list[0].args[1:] == (
++        title, 'Назва бібліотеки' if language == 'uk' else 'Library name')
++    assert env['text_dialog'].call_args_list[1].kwargs == {'multiline': True}
++    value.report.assert_not_called()
++    # A successful open keeps the search panel's focus rather than stealing it.
++    value.choice.SetFocus.assert_not_called()
++    topic = value.library.create_topic(workspace, 'Preserved topic')
++    text = 'Unchanged original source text.'
++    value.library.add_text(workspace, 'Source title', text, authors=('Original author',))
++    hit, = value.library.search(workspace, text)
++    evidence = value.library.save_hit(workspace, topic, hit.ref, hit.revision, 'Saved note — {note}')
++    value.archive_library(None)
++    assert all(row.id != workspace for row in value.library.workspaces())
++    archived = next(row for row in value.library.workspaces(include_archived=True) if row.id == workspace)
++    assert archived.archived and (archived.name, archived.description) == (name, description)
++    assert value.active is None
++    value.unarchive_library(None)
++    assert value.active == (workspace, None)
++    reopened = LibraryApp(value.library.root)
++    restored_hit, = reopened.search(workspace, text)
++    assert restored_hit.quote == hit.quote == text
++    saved = reopened.get_notebook_hit(workspace, topic, evidence).evidence
++    assert saved.note == 'Saved note — {note}'
++    assert saved.anchors[0].quote == text
++    assert len(reopened.workspaces()) == 2
++    assert env['wx'].MessageDialog.call_args.args[1] == value._library_text(
++        'Archive library "{name}"? Its sources and notes will be preserved.', name=name)
++    env['wx'].MessageDialog.return_value.SetYesNoCancelLabels.assert_called_once_with(
++        value._library_text('Archive'), value._library_text('Keep library'), value._library_text('Cancel'))
++
++
++@pytest.mark.parametrize('language', ['en', 'uk'])
++def test_duplicate_restore_announces_identity_and_restores_exact_chosen_row(desktop, language):
++    value, env = desktop
++    value.ui_language = language
++    identities = [value.library.create_workspace('Same {name}') for _ in range(2)]
++    for identity in identities:
++        value.library.archive_workspace(identity)
++    rows = [row for row in value.library.workspaces(include_archived=True) if row.archived]
++    env['wx'].SingleChoiceDialog.return_value.GetSelection.return_value = 1
++    value.unarchive_library(None)
++    labels = env['wx'].SingleChoiceDialog.call_args.args[3]
++    assert len(set(labels)) == 2
++    for label, row in zip(labels, rows):
++        assert row.id in label and row.name in label
++        assert ('бібліотека' if language == 'uk' else 'library') in label
++    assert value.active == (rows[1].id, None)
++    assert {row.id for row in value.library.workspaces(include_archived=True) if row.archived} == {rows[0].id}
++    env['wx'].SingleChoiceDialog.return_value.Destroy.assert_called_once()
++
++
++@pytest.mark.parametrize('index', [-1, 2, True, 0.0, '0', None])
++def test_invalid_restore_index_cannot_restore_another_library(desktop, index):
++    value, env = desktop
++    archived = value.library.create_workspace('Archived')
++    value.library.archive_workspace(archived)
++    env['wx'].SingleChoiceDialog.return_value.GetSelection.return_value = index
++    before = value.library.workspaces(include_archived=True)
++    value.unarchive_library(None)
++    assert value.library.workspaces(include_archived=True) == before
++    assert 'Choose one archived library.' in value.report.call_args.args[0]
++    value.open_selected.assert_not_called()
++
++
++@pytest.mark.parametrize('stage', ['name', 'description'])
++@pytest.mark.parametrize('mutation', ['library', 'root', 'topic', 'busy', 'closing'])
++def test_new_library_cannot_write_after_modal_context_changes(desktop, tmp_path, stage, mutation):
++    value, env = desktop
++    original = value.library
++    other = LibraryApp(tmp_path / 'other')
++    before = original.workspaces()
++
++    def change():
++        if mutation == 'library':
++            value.library = other
++        elif mutation == 'root':
++            original.root = tmp_path / 'changed-root'
++        elif mutation == 'topic':
++            value.active = value.active[0], 'another-topic'
++        else:
++            setattr(value, '_closing' if mutation == 'closing' else 'working', True)
++
++    def dialog(*args, **kwargs):
++        if bool(kwargs.get('multiline')) == (stage == 'description'):
++            change()
++        return 'Literal input'
++
++    env['text_dialog'].side_effect = dialog
++    original_root = original.root
++    value.new_library(None)
++    original.root = original_root
++    assert original.workspaces() == before and not other.workspaces()
++    assert env['text_dialog'].call_count == (1 if stage == 'name' else 2)
++    value.open_selected.assert_not_called()
++    value.choice.SetFocus.assert_not_called()
++
++
++@pytest.mark.parametrize('handler', ['new_library', 'archive_library', 'unarchive_library', 'open_library_folder'])
++@pytest.mark.parametrize('state', ['working', 'busy', '_closing'])
++def test_busy_or_closing_lifecycle_does_not_open_a_modal(desktop, handler, state):
++    value, env = desktop
++    setattr(value, state, True)
++    before = value.library.workspaces(include_archived=True)
++    getattr(value, handler)(None)
++    assert value.library.workspaces(include_archived=True) == before
++    env['text_dialog'].assert_not_called()
++    for name in ('MessageDialog', 'SingleChoiceDialog', 'DirDialog'):
++        getattr(env['wx'], name).assert_not_called()
++    if state == '_closing':
++        value.report.assert_not_called()
++
++
++@pytest.mark.parametrize('handler', ['new_library', 'archive_library', 'unarchive_library', 'open_library_folder'])
++def test_cancel_returns_to_unsaved_note_without_writing(desktop, handler):
++    value, env = desktop
++    archived = value.library.create_workspace('Archived')
++    value.library.archive_workspace(archived)
++    before = value.library.workspaces(include_archived=True)
++    value._dirty.return_value = True
++    env['text_dialog'].return_value = None
++    for name in ('MessageDialog', 'SingleChoiceDialog', 'DirDialog'):
++        getattr(env['wx'], name).return_value.ShowModal.return_value = env['wx'].ID_CANCEL
++    getattr(value, handler)(None)
++    assert value.library.workspaces(include_archived=True) == before
++    value._restore_note_focus.assert_called_once()
++    value.choice.SetFocus.assert_not_called()
++    value._confirm.assert_not_called()
++
++
++@pytest.mark.parametrize('stage', ['archive-question', 'unsaved-note-question'])
++@pytest.mark.parametrize('mutation', ['scope', 'metadata'])
++def test_archive_rechecks_identity_and_metadata_after_every_confirmation(desktop, stage, mutation):
++    value, env = desktop
++    workspace = value.active[0]
++
++    def change():
++        if mutation == 'scope':
++            value.active = workspace, 'another-topic'
++        else:
++            value.library.rename_workspace(workspace, 'Changed after prompt')
++
++    if stage == 'archive-question':
++        env['wx'].MessageDialog.return_value.ShowModal.side_effect = lambda: (change(), env['wx'].ID_YES)[1]
++    else:
++        value._confirm.side_effect = lambda: (change(), True)[1]
++    value.archive_library(None)
++    assert next(row for row in value.library.workspaces(include_archived=True) if row.id == workspace).archived is False
++    value.refresh_scopes.assert_not_called()
++    assert 'not archived' in value.report.call_args.args[0]
++
++
++def test_archive_refusal_preserves_dirty_note_and_live_scope(desktop):
++    value, _ = desktop
++    before = value.library.workspaces()
++    active = value.active
++    value._dirty.return_value = True
++    value._confirm.return_value = False
++    value.archive_library(None)
++    assert value.library.workspaces() == before and value.active == active
++    value._restore_note_focus.assert_called_once()
++    value.refresh_scopes.assert_not_called()
++
++
++@pytest.mark.parametrize('handler', ['new_library', 'unarchive_library'])
++def test_committed_result_is_retained_when_dirty_note_prevents_open(desktop, handler):
++    value, env = desktop
++    active = value.active
++    value._dirty.return_value = True
++    value._confirm.return_value = False
++    env['text_dialog'].side_effect = 'Created', 'Description'
++    if handler == 'unarchive_library':
++        identity = value.library.create_workspace('Restored')
++        value.library.archive_workspace(identity)
++    getattr(value, handler)(None)
++    assert value.active == active
++    assert len(value.library.workspaces()) == 2
++    committed = 'was created.' if handler == 'new_library' else 'was restored.'
++    assert committed in value.report.call_args.args[0]
++    value._restore_note_focus.assert_called()
++
++
++@pytest.mark.parametrize('handler,committed', [('new_library', 'created'), ('archive_library', 'archived'), ('unarchive_library', 'restored')])
++def test_postcommit_view_failure_is_not_reported_as_failed_write(desktop, handler, committed):
++    value, env = desktop
++    env['text_dialog'].side_effect = 'Created', 'Description'
++    if handler == 'unarchive_library':
++        identity = value.library.create_workspace('Restored')
++        value.library.archive_workspace(identity)
++    value.refresh_scopes.side_effect = RuntimeError('view unavailable {literal}')
++    getattr(value, handler)(None)
++    assert f'was {committed}, but' in value.report.call_args.args[0]
++    assert 'view unavailable {literal}' in value.report.call_args.args[0]
++    if handler == 'archive_library':
++        assert all(row.archived for row in value.library.workspaces(include_archived=True))
++    else:
++        assert len(value.library.workspaces()) == 2
++
++
++@pytest.mark.parametrize('mutation', ['scope', 'metadata', 'already-restored'])
++def test_restore_revalidates_chosen_archived_row_after_dialog(desktop, mutation):
++    value, env = desktop
++    identity = value.library.create_workspace('Archived')
++    value.library.archive_workspace(identity)
++    restore = Mock(wraps=value.library.restore_workspace)
++
++    def change():
++        if mutation == 'scope':
++            value.active = value.active[0], 'another-topic'
++        else:
++            # Another controller may restore/rename the row while a modal runs.
++            value.library.restore_workspace(identity)
++            if mutation == 'metadata':
++                value.library.rename_workspace(identity, 'Changed')
++                value.library.archive_workspace(identity)
++        value.library.restore_workspace = restore
++        return env['wx'].ID_OK
++
++    env['wx'].SingleChoiceDialog.return_value.ShowModal.side_effect = change
++    value.unarchive_library(None)
++    restore.assert_not_called()
++    value.open_selected.assert_not_called()
++    assert 'not restored' in value.report.call_args.args[0]
++
++
++def test_folder_picker_rejects_context_change_before_any_validation(desktop, tmp_path):
++    value, env = desktop
++    value._open_data_root = Mock()
++    def change():
++        value.active = value.active[0], 'different-topic'
++        return env['wx'].ID_OK
++    dialog = env['wx'].DirDialog.return_value
++    dialog.ShowModal.side_effect = change
++    dialog.GetPath.return_value = str(tmp_path)
++    value.open_library_folder(None)
++    value._open_data_root.assert_not_called()
++    dialog.GetPath.assert_not_called()
++    dialog.Destroy.assert_called_once()
++
++
++def test_folder_worker_cannot_replace_scope_changed_after_validation(desktop, tmp_path):
++    value, env = desktop
++    path = tmp_path / 'selected-folder'
++    candidate = LibraryApp(path)
++    env['LibraryApp'].return_value = candidate
++    old = value.library
++    future = Future()
++    value.executor.submit.return_value = future
++    assert value._open_data_root(path)
++    prepared = value.executor.submit.call_args.args[0]()
++    value.active = value.active[0], 'different-topic'
++    future.set_result(prepared)
++    # The existing desktop job runner queues its real result callback.
++    env['wx'].CallAfter.__self__.pop(0)()
++    assert value.library is old
++    value._drop.assert_not_called()
++    value.remember_data_dir.assert_not_called()
++    assert 'opening was cancelled' in value.report.call_args.args[0]
++
++
++@pytest.mark.parametrize('language', ['en', 'uk'])
++def test_existing_folder_dialog_and_completed_open_are_localized(desktop, tmp_path, language):
++    value, env = desktop
++    value.ui_language = language
++    path = tmp_path / 'Українська {path}'
++    candidate = LibraryApp(path)
++    old = value.library
++    value.active = None
++    dialog = env['wx'].DirDialog.return_value
++    dialog.GetPath.return_value = str(path)
++    env['LibraryApp'].return_value = candidate
++    future = Future()
++    value.executor.submit.return_value = future
++    value.open_library_folder(None)
++    assert value.library is old and value.working
++    assert env['wx'].DirDialog.call_args.args[1] == value._library_text('Choose an existing research-library data folder')
++    assert env['wx'].DirDialog.call_args.kwargs['style'] == env['wx'].DD_DIR_MUST_EXIST
++    dialog.SetName.assert_called_once_with(value._library_text('Open library folder'))
++    future.set_result(value.executor.submit.call_args.args[0]())
++    env['wx'].CallAfter.__self__.pop(0)()
++    assert value.library is candidate
++    assert value.report.call_args.args[0] == value._library_text('Opened library folder: {path}', path=candidate.root)
++    value.remember_data_dir.assert_called_once_with(candidate.root)

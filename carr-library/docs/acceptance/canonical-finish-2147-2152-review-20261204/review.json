@@ -1,0 +1,592 @@
+{
+  "schema": "resonance.canonical-finish-source-and-owner-evidence-review/1",
+  "observed_through_utc": "2026-12-04T21:48:24Z",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "scope": {
+    "read_only_existing_PR_and_original_evidence": true,
+    "models_or_tests_executed": false,
+    "owner_build_started": false,
+    "refs_changed": false,
+    "combined_probe_created_only_in_isolated_staging": true
+  },
+  "base": {
+    "commit": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+    "tree": "95f9d2495bf7be839a805df9704dc2be660519aa"
+  },
+  "prs": [
+    {
+      "number": 2147,
+      "head": "755161eb6afc7bf866f64df0c67c8abbba9c1988",
+      "tree": "d5d0acb2c9167aef32fadbdfbc8eecf04fd92931",
+      "scope": "6 launcher/acceptance files plus exact SAPI runtime and regression files; 8 total changed paths",
+      "source_findings": [
+        "CMD chooses positional commands before model defaults and keeps automatic defaults for root options; delayed expansion disabled; original completion and child-failure guards retained.",
+        "Native SAPI token SHA binds cache to complete token without changing saved public voice IDs; an explicit unmatched default is not silently replaced.",
+        "SAPI runtime7f37 and regression13bc are exact PR1725 head15ed donor blobs, independently matched through complete Git trees.",
+        "Donor1725 only claims mocked14 regressions; Windows COM/full module were NOT_RUN there.",
+        "Current755 owner run47428132592 observed IN_PROGRESS at21:47:25; no completed composed SAPI installation verdict in this receipt."
+      ]
+    },
+    {
+      "number": 2152,
+      "head": "6d28b76d6dd4f7080465d3335b87e2862bb4a8fb",
+      "tree": "4ffb85207c63aa1779f3080233987bdf18ce616d",
+      "scope": "2 files, no production/runtime/workflow change",
+      "source_findings": [
+        "Exact observed modal owns the queried button via dialog.FindWindow, not global static FindWindowById.",
+        "Live/shown/modal parent, expected button ID, same top-level owner, live/shown/enabled button and handled event are required before acceptance.",
+        "30 source and30 installed regressions plus7 installed native/46 combined source native are actual historical exact-blob donor results; new2152 native source run was queued at observation."
+      ]
+    },
+    {
+      "number": 2160,
+      "head": "c72ad1102f0f80dadd2d38851d86743fd1ae742b",
+      "tree": "ac997454b730be9969bffa115ddf8c7038b77613",
+      "base": "755161eb6afc7bf866f64df0c67c8abbba9c1988",
+      "scope": "stacked2-file probe/CI port; does not contain2152 ownership helper",
+      "source_findings": [
+        "Probe c773 is byte-exact PR1740 lifecycle donor, while native-owner2152 uses different67f5.",
+        "Active-modal dispatch is separated from broader visible-window leak/reentrancy checks; wx app remains alive between EN/UK frames; failure phases and traceback retained.",
+        "Workflow adds probe-admission module and combined46 exact-source native checks while preserving original installed7/native workload and20min job.",
+        "Its own current47429102492 was queued at observation; no new2160 native PASS is claimed."
+      ]
+    }
+  ],
+  "original_failure": {
+    "run": 47421489654,
+    "attempt": 2,
+    "job": 145360420734,
+    "source": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+    "raw_bytes": 152775,
+    "raw_sha256": "c41e3adfa3fccd652d39b54ee1158ea858a6d7504d3ac9c055e8b683efc60010",
+    "source_batch": {
+      "passed": 614,
+      "policy_deselected": 15,
+      "pytest_seconds": 277.61
+    },
+    "native_result": {
+      "status": "FAIL",
+      "mode": "installed-wheel",
+      "completed_checks": 0,
+      "error_type": "wxAssertionError",
+      "message": "EndModal() called for non modal dialog"
+    },
+    "causal_limit": "The terminal native result has no full traceback. Static source and independent donor regressions support both complementary safeguards; no unique runtime race cause is fabricated."
+  },
+  "historical_modal_owner_donor": {
+    "run": 47245563803,
+    "attempt": 1,
+    "job": 144747826442,
+    "source": "db0090ae8870396556d3c33cf0772edd6918c5d0",
+    "tree": "ee65e2b0a9d1a74f2663e134f89f495bec25ec5c",
+    "script_blob": "67f5a0d619985893bcdc64c621d4ba5f8455e2b9",
+    "test_blob": "3ab576fee10994cf300591bf1835e31709403012",
+    "raw_bytes": 213490,
+    "raw_sha256": "044d4c0d835d1534c8307935a4cfff90a6768931f89a8cf309ecc84dde13d0d6",
+    "status": "SUCCESS",
+    "source_tests": 30,
+    "installed_tests": 30,
+    "installed_native_checks": 7,
+    "source_native": {
+      "en": 23,
+      "uk": 23
+    },
+    "new_combined_execution": false
+  },
+  "overlap": {
+    "actual_conflict_path": "carr-library/scripts/windows_incremental_backup_smoke.py",
+    "shared_preimage": "e78256bd238edc9ccb65174116a723b97ab3ab0a",
+    "do_not_replace_one_donor_with_the_other": true,
+    "combined_script": "a8e6c5d84433dbf1a3f1b3707a441237712764d7",
+    "combined_source_review": "d9ab1d67d8987a7c4fbf136aa32b3e5a2842dc09",
+    "combined_overlay": "9923b01baad3819637c7de8efeaa3b8cb260cca4",
+    "combined_scope": "SOURCE_ONLY_NOT_EXECUTED",
+    "other_ports": {
+      "guard_2158": "Root-provided exact11 paths are disjoint from reviewed2147/2152/2160 paths.",
+      "translation_2159": "Import-provided exact14 paths are disjoint.",
+      "book_canonical": "Native-provided4 runtime+3 test donor paths are disjoint; receiver CI/count changes must compose additively."
+    },
+    "bulk_count_note": "D installed bulk helper3998691 contains no tests/audio/test_engines.py, so these14 SAPI regressions do not themselves change its A/B bulk inventory. They run through the separately added source/installed owner gates.",
+    "public_carr_launcher_call": "Current full888 invokes the smoke and requires exit0; it has no hardcoded6-check count at that invocation, so additive10 real command-help checks are not dropped."
+  },
+  "owner7065": {
+    "run": 47425903167,
+    "attempt": 1,
+    "job": 145366210320,
+    "status": "SUCCESS",
+    "actual_steps": 21,
+    "all_steps_success": true,
+    "source": "7065e4ac474e0ba95703395b7d198b9d3f6fa30d",
+    "tree": "dbc9b44ff766d3521dfb44806ded29b228f819fa",
+    "workflow_blob": "e74cee9c47f502637939031d7b86f4527a7c1fd5",
+    "raw_log": {
+      "bytes": 672264,
+      "sha256": "c6695d9e2a48d5a8720c20d704e5cb8ab0f95fcf98b22db133bfee06f2c81739"
+    },
+    "strict_groups": [
+      {
+        "suites": 1,
+        "passed_suites": 1,
+        "failed_suites": 0,
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0,
+        "rows": [
+          {
+            "suite": "scripts/qualification/test_windows_launcher_command_routing.py",
+            "passed": 40,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed": 5.08
+          }
+        ],
+        "run_count": 1,
+        "verbose_parent_passed": 40,
+        "pytest_terminal_count": 1,
+        "pytest_terminal_passed": 40,
+        "nested_subtests": 0
+      },
+      {
+        "suites": 16,
+        "passed_suites": 16,
+        "failed_suites": 0,
+        "passed": 701,
+        "failed": 0,
+        "skipped": 0,
+        "rows": [
+          {
+            "suite": "tests/packaging/test_owner_delivery_assembly.py",
+            "passed": 7,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed": 0.58
+          },
+          {
+            "suite": "tests/packaging/test_local_install_setup.py",
+            "passed": 42,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed": 14.33
+          },
+          {
+            "suite": "tests/packaging/test_delivery_archive.py",
+            "passed": 91,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed": 6.59
+          },
+          {
+            "suite": "tests/packaging/test_res14_runtime_transfer_rights.py",
+            "passed": 36,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed": 1.12
+          },
+          {
+            "suite": "tests/packaging/test_windows_bundle.py",
+            "passed": 28,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed": 4.88
+          },
+          {
+            "suite": "tests/packaging/test_native_launcher_bundle.py",
+            "passed": 18,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed": 3.3
+          },
+          {
+            "suite": "tests/test_transcription_setup.py",
+            "passed": 39,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed": 11.39
+          },
+          {
+            "suite": "tests/ui/test_transcription_setup.py",
+            "passed": 9,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed": 0.67
+          },
+          {
+            "suite": "tests/ui/test_reader_localization.py",
+            "passed": 9,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed": 2.27
+          },
+          {
+            "suite": "tests/ui/test_native_nvda_research_keyboard.py",
+            "passed": 35,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed": 0.66
+          },
+          {
+            "suite": "tests/ui/test_res13_job_control_state.py",
+            "passed": 271,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed": 6.12
+          },
+          {
+            "suite": "tests/packaging/test_source_wheel.py",
+            "passed": 32,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed": 41.45
+          },
+          {
+            "suite": "tests/e2e/test_search_operation_budget.py",
+            "passed": 34,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed": 23.7
+          },
+          {
+            "suite": "tests/audio/test_dordiai_native_child.py",
+            "passed": 36,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed": 19.92
+          },
+          {
+            "suite": "tests/packaging/test_launcher_command_routing.py",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed": 0.44
+          },
+          {
+            "suite": "tests/packaging/test_installer_command_help.py",
+            "passed": 13,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed": 3.03
+          }
+        ],
+        "run_count": 16,
+        "verbose_parent_passed": 701,
+        "pytest_terminal_count": 16,
+        "pytest_terminal_passed": 701,
+        "nested_subtests": 67
+      },
+      {
+        "suites": 8,
+        "passed_suites": 8,
+        "failed_suites": 0,
+        "passed": 378,
+        "failed": 0,
+        "skipped": 0,
+        "rows": [
+          {
+            "suite": "tests/e2e/test_semantic_runtime.py",
+            "passed": 10,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed": 9.12
+          },
+          {
+            "suite": "tests/e2e/test_epub_import.py",
+            "passed": 13,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed": 29.33
+          },
+          {
+            "suite": "tests/reader/test_res02_long_language_route.py",
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed": 18.86
+          },
+          {
+            "suite": "tests/test_transcription_setup.py",
+            "passed": 39,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed": 13.53
+          },
+          {
+            "suite": "tests/ui/test_transcription_setup.py",
+            "passed": 9,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed": 1.36
+          },
+          {
+            "suite": "tests/ui/test_reader_localization.py",
+            "passed": 9,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed": 3.23
+          },
+          {
+            "suite": "tests/ui/test_res13_job_control_state.py",
+            "passed": 271,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed": 7.72
+          },
+          {
+            "suite": "tests/e2e/test_managed_ocr_import.py",
+            "passed": 7,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed": 105.17
+          }
+        ],
+        "run_count": 8,
+        "verbose_parent_passed": 378,
+        "pytest_terminal_count": 8,
+        "pytest_terminal_passed": 378,
+        "nested_subtests": 0
+      }
+    ],
+    "advertised_setup": {
+      "status": "PASS",
+      "source_commit": "7065e4ac474e0ba95703395b7d198b9d3f6fa30d",
+      "source_tree": "dbc9b44ff766d3521dfb44806ded29b228f819fa",
+      "scope": "PUBLIC_ADVERTISED_SETUP_CMD"
+    },
+    "installed_runtime": {
+      "payload_files": 545,
+      "project_name": "universal-research-library",
+      "project_version": "0.2.0.dev3",
+      "required_runtime_files": 474,
+      "source_commit": "7065e4ac474e0ba95703395b7d198b9d3f6fa30d",
+      "source_tree": "dbc9b44ff766d3521dfb44806ded29b228f819fa",
+      "wheel_sha256": "7069c93f33cef9195af1c02fd5746197a30fac81f41471b8c79e0c91eab20332"
+    },
+    "native_command_smoke": {
+      "status": "PASS",
+      "checks": 14,
+      "cases": [
+        "ResearchLibrary.cmd: incomplete install rejected",
+        "CheckInstallation.cmd: incomplete install rejected",
+        "ResearchLibrary.cmd: completed install passed",
+        "CheckInstallation.cmd: completed install passed",
+        "ResearchLibrary.cmd books: actual command help passed",
+        "ResearchLibrary.cmd backup-repository: actual command help passed",
+        "ResearchLibrary.cmd sync: actual command help passed",
+        "ResearchLibrary.cmd operations: actual command help passed",
+        "ResearchLibrary.cmd transcription: actual command help passed",
+        "ResearchLibrary.cmd translation: actual command help passed",
+        "ResearchLibrary.cmd assistant: actual command help passed",
+        "ResearchLibrary.cmd import-large: actual command help passed",
+        "ResearchLibrary.cmd import-text: actual command help passed",
+        "ResearchLibrary.cmd assistant schedule: actual command help passed"
+      ],
+      "local_model_helpers": "NOT_RUN",
+      "local_translator_helpers": "NOT_RUN",
+      "cpu_voice_helper": "NOT_RUN",
+      "model_inference": "NOT_RUN",
+      "nvda": "NOT_RUN"
+    },
+    "research_nvda": {
+      "status": "PASS",
+      "scope": "INSTALLED_RESEARCH_NVDA_GENERATED_TEXT",
+      "source_sha": "7065e4ac474e0ba95703395b7d198b9d3f6fa30d",
+      "audio_synthesis": "NOT_RUN",
+      "manual_listening": "NOT_RUN",
+      "physical_audio": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN",
+      "braille": "NOT_RUN",
+      "official_spy_matrix": "SEPARATE_REQUIRED_GATE",
+      "cases": {
+        "en": {
+          "status": "PASS",
+          "observations": 12,
+          "family_settled": true
+        },
+        "uk": {
+          "status": "PASS",
+          "observations": 12,
+          "family_settled": true
+        }
+      }
+    },
+    "qualification": {
+      "native_launcher": "PASS",
+      "authenticode": "NOT_CLAIMED",
+      "source_commit": "7065e4ac474e0ba95703395b7d198b9d3f6fa30d",
+      "actual_nvda": "SEPARATE_GATE",
+      "transferred_ffmpeg": false,
+      "offline_runtime": "PASS",
+      "advertised_setup_cmd": "PASS",
+      "native_sapi_studio_production": "PASS",
+      "automatic_audio_activation": "PASS",
+      "transferred_supplemental_runtime": false,
+      "nvda_audio_synthesis": "NOT_RUN",
+      "actual_owner_setup": "PASS",
+      "status": "PASS",
+      "native_reader_uk": "PASS",
+      "schema": 1,
+      "transferred_base_manifest": "535d444cf5bc0b4776814a5439ef872417ba034da22ea25e20b2f1b02b5d9af2",
+      "installed_transcription_helpers": "PASS",
+      "installed_semantic_ocr_reader": "PASS",
+      "private_transcription_inference": "NOT_RUN",
+      "installed_native_desktop": "PASS",
+      "private_transcription_preparation_contracts": "PASS",
+      "actual_research_nvda_generated_text": "PASS"
+    },
+    "direct_delivery": {
+      "schema": 1,
+      "status": "PASS",
+      "source_commit": "7065e4ac474e0ba95703395b7d198b9d3f6fa30d",
+      "source_tree": "dbc9b44ff766d3521dfb44806ded29b228f819fa",
+      "source_run_id": 47425903167,
+      "source_run_attempt": 1,
+      "archive_name": "Resonance-Windows-7065e4ac474e.zip",
+      "archive_bytes": 676687080,
+      "archive_sha256": "00cd7566cc1d4af6e4383a174e4a0a19ba842495a591a34b7fd0c1762a4f9fe4",
+      "manifest_sha256": "535d444cf5bc0b4776814a5439ef872417ba034da22ea25e20b2f1b02b5d9af2",
+      "artifact_id": 15892781255,
+      "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47425903167/artifacts/15892781255",
+      "artifact_digest": "00cd7566cc1d4af6e4383a174e4a0a19ba842495a591a34b7fd0c1762a4f9fe4",
+      "user_extractions_required": 1,
+      "payload_rebuilt": false,
+      "payload_rearchived": false,
+      "transferred_supplemental_runtime": false,
+      "transferred_ffmpeg": false
+    },
+    "sidecars": {
+      "schema": 1,
+      "status": "PASS",
+      "source_commit": "7065e4ac474e0ba95703395b7d198b9d3f6fa30d",
+      "source_tree": "dbc9b44ff766d3521dfb44806ded29b228f819fa",
+      "archive_name": "Resonance-Windows-7065e4ac474e.zip",
+      "archive_sha256": "00cd7566cc1d4af6e4383a174e4a0a19ba842495a591a34b7fd0c1762a4f9fe4",
+      "archive_artifact_id": 15892781255,
+      "archive_artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47425903167/artifacts/15892781255",
+      "files": [
+        {
+          "name": "START_HERE_UK.txt",
+          "bytes": 1479,
+          "sha256": "43b10cc708a9a35157da8e4414969e0fe006d4b9e5374aef482a7d3345900a59",
+          "artifact_id": 15892546293,
+          "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47425903167/artifacts/15892546293",
+          "artifact_digest": "43b10cc708a9a35157da8e4414969e0fe006d4b9e5374aef482a7d3345900a59"
+        },
+        {
+          "name": "delivery-verification.json",
+          "bytes": 1172,
+          "sha256": "ba9349da5f0a4684862ff50bb76493d2ee928edd503ea5a52e2e7c3d264afc3a",
+          "artifact_id": 15891354617,
+          "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47425903167/artifacts/15891354617",
+          "artifact_digest": "ba9349da5f0a4684862ff50bb76493d2ee928edd503ea5a52e2e7c3d264afc3a"
+        }
+      ],
+      "user_extractions_required": 1,
+      "payload_rebuilt": false,
+      "payload_rearchived": false
+    },
+    "small_evidence_readback": {
+      "artifact": 15891444260,
+      "bytes": 332649,
+      "sha256": "e3219ca5a1e997d54fafb5a29e4a9c210e3091cb01961d43eb1ab835b464f4d5",
+      "members": 77,
+      "all_member_crc_size_sha256_checked": true
+    },
+    "separate_verification_original": {
+      "artifact": 15891354617,
+      "bytes": 1172,
+      "sha256": "ba9349da5f0a4684862ff50bb76493d2ee928edd503ea5a52e2e7c3d264afc3a",
+      "matches_evidence_member": true
+    },
+    "large_delivery_zip_reviewer_downloaded": false,
+    "source_limits": [
+      "This accepted7065 ZIP predates the755 SAPI runtime and all later guard/translation/Book/Help ports.",
+      "Its archive creation verification is distinct from actual setup/native qualification; fields with NOT_RUN in the archive-only metadata remain scoped there.",
+      "No existing ZIP is relabelled as the future final union."
+    ]
+  },
+  "canonical_latest_observation": {
+    "observed_utc": "2026-12-04T21:47:25Z",
+    "commit": "cd21fb2cacae79899bbfb652522ad1b212326eb2",
+    "tree": "f0adcc765c577ae953cf9ffc0e634846994d2ca9",
+    "parents": [
+      "c362073de9730107691bb01259d66bffafaf0980",
+      "576be93f385da249b7450a11ef0e06009ff0e19d"
+    ],
+    "subject": "Complete current-language document help in installed-product source (#2166)",
+    "reviewed_preimages_still_D": [
+      {
+        "path": "carr-library/scripts/windows_incremental_backup_smoke.py",
+        "blob": "e78256bd238edc9ccb65174116a723b97ab3ab0a",
+        "equal_D": true
+      },
+      {
+        "path": "carr-library/tests/packaging/test_incremental_backup_native_probe.py",
+        "blob": "6c76208d0e7f3fd8fe4717f6d60c03b994675e69",
+        "equal_D": true
+      },
+      {
+        "path": "carr-library/packaging/ResearchLibrary.cmd",
+        "blob": "da9f4ed7b5bff00ae4858a3af026f08490776924",
+        "equal_D": true
+      },
+      {
+        "path": "carr-library/scripts/windows_installer_launchers_smoke.py",
+        "blob": "92559bf3e5496eb41ac7fb117276f6a49ba60d18",
+        "equal_D": true
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/engines.py",
+        "blob": "c7c2e833d83feae405b7a80414a472c46241307a",
+        "equal_D": true
+      },
+      {
+        "path": "carr-library/tests/audio/test_engines.py",
+        "blob": "8f51e19eec65d0cce84b401c858b0317f777f8cd",
+        "equal_D": true
+      },
+      {
+        "path": ".github/workflows/carr-sync.yml",
+        "blob": "fa62e98e1acc40d85436b409e77c9e53fc48e0fb",
+        "equal_D": true
+      },
+      {
+        "path": ".github/workflows/resonance-owner-install.yml",
+        "blob": "167264bec72708b653c76758b1ca2bfae9fc2fd8",
+        "equal_D": true
+      }
+    ],
+    "prepared_owner_union_head": "NOT_PUBLISHED_IN_OBSERVED_ISSUE1_COMMENTS",
+    "latest_composition_comment": 7425074312
+  },
+  "recommendation": [
+    "Preserve accepted7065 and the already-running755 owner qualification without a duplicate build.",
+    "Use a fresh canonical head when the active owners compose their final union; existing D is now historical.",
+    "Receive2147 exact launcher/SAPI bytes, both complementary backup probe guards with the2152 regressions, and the additive2158/2159/Book/Help ports under their current owners.",
+    "Reconcile final selector/count/controller changes once the exact union is frozen; its future final package must carry its own exact source/qualification identity.",
+    "The combined backup probe is a reviewed source proposal only; no new native execution or final-union acceptance is asserted here."
+  ]
+}

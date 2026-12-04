@@ -1,0 +1,149 @@
+{
+  "schema": "canonical-book-capture-port/1",
+  "base": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "commit": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+    "tree": "95f9d2495bf7be839a805df9704dc2be660519aa",
+    "leaves": 4578
+  },
+  "donor": {
+    "pr": 2144,
+    "head": "3949b91d08015090ae03fc2a27a05267c62adf15",
+    "merge": "6d1c7db0b5a6e22eaec89899c130a6e947f26552",
+    "branch": "resonance/cloud-handoff",
+    "qualification": "d5515f6f7b09765beeb39bee43635de299faf505",
+    "independent_review": "51cc9767787d95dba3807c2194babb8158963119"
+  },
+  "source_overlay": {
+    "tree": "45d655f9906abcbff77b0351730f7d7d48db2c83",
+    "leaves": 4580,
+    "entries": [
+      {
+        "path": "carr-library/src/carr_library/citations/text_attestation.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "4fa99c4dd6864af70c0631408639877a9473f1a4"
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/_capture_original.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "478121d8bc318cabcb4d581e060d615ddba6c6d6"
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/book_source.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "063a6d7b1cc785515fb527244270204494856017"
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/reading_desk.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "446d27c52deccc72700cba1d836ec9ac5c9f69ff"
+      },
+      {
+        "path": "carr-library/tests/reader/test_res02_capture_original.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "79cea2be0678ff01fa951cc02f5098c821596a07"
+      }
+    ],
+    "preimages": [
+      {
+        "path": "carr-library/src/carr_library/citations/text_attestation.py",
+        "sha": "f6455f37946c692a410740c0107f6a39cdb5ef69"
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/_capture_original.py",
+        "sha": null
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/book_source.py",
+        "sha": "4c26927434a2ec2eea6c63cba80461c6de203f73"
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/reading_desk.py",
+        "sha": "e888079dc1147a05352a5b60a34281f1d6940856"
+      },
+      {
+        "path": "carr-library/tests/reader/test_res02_capture_original.py",
+        "sha": null
+      }
+    ],
+    "unchanged_base_paths": 4575
+  },
+  "scope": "Four exact donor runtime files plus one new 27-case regression module over exact canonical D. No source/workflow/ref/commit activation.",
+  "qualifications_pending": [
+    "Final composed source and isolated installed/native qualification",
+    "Full composed 475-Python installed-bulk count and dependent workflow/helper pins"
+  ],
+  "private_pin_impact": {
+    "scope": "Prior R3/D 39-path inventory is unchanged by these five source entries alone; final composition may change other pins.",
+    "matching_changed_paths": []
+  },
+  "file_identities": [
+    {
+      "path": "carr-library/src/carr_library/citations/text_attestation.py",
+      "before": {
+        "bytes": 2745,
+        "sha256": "554a567d495d25125e4fa5f0b9a9ecd2ca4700d977bf75a9dd95cd75241af3a2",
+        "git_blob": "f6455f37946c692a410740c0107f6a39cdb5ef69"
+      },
+      "after": {
+        "bytes": 3125,
+        "sha256": "875c9adba171156ebd8c6c8ef6a06425c3f75febac420c3ae51998d9aa1d2192",
+        "git_blob": "4fa99c4dd6864af70c0631408639877a9473f1a4"
+      },
+      "exact_donor_bytes": true
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/_capture_original.py",
+      "before": null,
+      "after": {
+        "bytes": 7612,
+        "sha256": "28ed744d71ff8fe4eaa9a2e12a6056ceda16364c78603c5ff232244192dc1d19",
+        "git_blob": "478121d8bc318cabcb4d581e060d615ddba6c6d6"
+      },
+      "exact_donor_bytes": true
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/book_source.py",
+      "before": {
+        "bytes": 18150,
+        "sha256": "bd2ca28f294f88ec5b66cd1d7fef88d0d4e19667da80124f63005e872b52487e",
+        "git_blob": "4c26927434a2ec2eea6c63cba80461c6de203f73"
+      },
+      "after": {
+        "bytes": 19087,
+        "sha256": "6002b7dd6bd188ca0e858e7f6e08ccad74c4bf0f9860ae0f80ebe654435c7c1b",
+        "git_blob": "063a6d7b1cc785515fb527244270204494856017"
+      },
+      "exact_donor_bytes": true
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/reading_desk.py",
+      "before": {
+        "bytes": 12721,
+        "sha256": "c4c0a848218fa635ad3960e8f6b3f83384e8164bf72323977c4e3f70f0d65f8f",
+        "git_blob": "e888079dc1147a05352a5b60a34281f1d6940856"
+      },
+      "after": {
+        "bytes": 13369,
+        "sha256": "43f96cce389a371cb2d7af694ad4c46525e2847335e0a79208391bb7e85ae15b",
+        "git_blob": "446d27c52deccc72700cba1d836ec9ac5c9f69ff"
+      },
+      "exact_donor_bytes": true
+    },
+    {
+      "path": "carr-library/tests/reader/test_res02_capture_original.py",
+      "before": null,
+      "after": {
+        "bytes": 14899,
+        "sha256": "f0a5b22ec39c5059587744c74f80aaa1d0c661b9ca8928935c8a9be20967437c",
+        "git_blob": "79cea2be0678ff01fa951cc02f5098c821596a07"
+      },
+      "exact_donor_bytes": true
+    }
+  ]
+}

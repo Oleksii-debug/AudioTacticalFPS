@@ -1,0 +1,1645 @@
+--- a/carr-library/src/carr_library/application.py
++++ b/carr-library/src/carr_library/application.py
+@@ -802,7 +802,7 @@
+                                 raise ValueError('Completed import is missing its sealed source revision.')
+                             if (current[3] == job) != (result['state'] == 'complete'):
+                                 raise ValueError('Completed import active revision changed.')
+-                            if not publisher.published_here:
++                            if not publisher.published_here and not result.get('publication_recovered'):
+                                 if cancelled():
+                                     raise InterruptedError('Import cancelled before catalog registration.')
+                                 # A replay may add membership with exact current
+--- a/carr-library/src/carr_library/ingest/pipeline.py
++++ b/carr-library/src/carr_library/ingest/pipeline.py
+@@ -17,6 +17,7 @@
+ from carr_library.extract.page_ocr import Config, config_dict, extract_page
+ from carr_library.storage.revisions import Page
+ from bootstrap.vendor.cairn_extractors.hasher import hash_file
++from .publication_settlement import settle_publication_error
+ 
+ 
+ class IngestError(ValueError):
+@@ -59,13 +60,64 @@
+ 
+     @contextmanager
+     def transaction(self):
+-        self.db.execute('BEGIN IMMEDIATE')
++        if getattr(self, '_journal_transaction_failed', False):
++            raise RuntimeError('import journal transaction invalidated; reopen journal')
++        # A failed nested acquisition must never roll back its caller's work.
++        if self.db.in_transaction:
++            raise sqlite3.OperationalError('cannot start a transaction within a transaction')
+         try:
++            self.db.execute('BEGIN IMMEDIATE')
+             yield
++            if not self.db.in_transaction:
++                raise RuntimeError('import journal transaction ended unexpectedly')
+             self.db.commit()
+-        except BaseException:
+-            self.db.rollback()
+-            raise
++        except BaseException as primary:
++            from ..audio.jobs import _close_stage_resource
++            # Reuse the storage rollback/close owner contract. A failed
++            # rollback that actually finished leaves the handle usable;
++            # a still-active or unknown transaction cannot be published.
++            with _close_stage_resource(self.db, label='SQLite invalidated import journal',
++                    close=lambda db: db.close() if getattr(self, '_journal_transaction_failed', False) else None,
++                    close_errors=(OSError, sqlite3.Error)):
++                try:
++                    with _close_stage_resource(self.db, label='SQLite import journal rollback',
++                            close=lambda db: db.rollback() if db.in_transaction else None,
++                            close_errors=(OSError, sqlite3.Error)):
++                        raise
++                finally:
++                    try:
++                        active = self.db.in_transaction
++                    except (OSError, sqlite3.Error) as cleanup:
++                        active = True
++                        primary.add_note(f'SQLite import journal state unavailable ({type(cleanup).__name__}).')
++                    if active:
++                        self._journal_transaction_failed = True
++                        primary.add_note('SQLite import journal still active or unknown after rollback; '
++                                         'transaction invalidated, reopen journal.')
++
++    def _record_failure(self, job, state, error, primary, *, preserve_terminal=False):
++        """Do not let a secondary status write hide the original operation error."""
++        if getattr(self, '_journal_transaction_failed', False):
++            raise primary
++        # Only callers that already verified publication and attempted its
++        # terminal status may retain a committed completion receipt. A failed
++        # source/checkpoint validation must still fail closed.
++        retained = False
++        try:
++            with self.transaction():
++                if preserve_terminal:
++                    receipt = self.db.execute('SELECT state FROM job WHERE id=?', (job,)).fetchone()
++                    retained = receipt is not None and receipt[0] in ('complete', 'superseded')
++                if not retained:
++                    self._set(job, state, error)
++        except (OSError, sqlite3.Error, RuntimeError) as cleanup:
++            detail = (f'errno={cleanup.errno}' if isinstance(cleanup, OSError)
++                      else type(cleanup).__name__)
++            primary.add_note(f'Import journal failure status write also failed ({detail}); reopen and inspect journal.')
++            raise primary from None
++        if retained:
++            primary.add_note('Import journal retains a durable publication receipt; inspect journal before retry.')
++            raise primary from None
+ 
+     def _active(self, workspace, edition):
+         row = self.storage.db.execute('SELECT revision FROM active WHERE workspace=? AND edition=?',
+@@ -189,6 +241,15 @@
+         self._set(row['id'], 'complete' if self._active(row['workspace'], row['edition']) == row['id'] else 'superseded')
+         return True
+ 
++    def _recover_current_checkpoints(self, row, records):
++        # The publication error ended the earlier journal transaction. Re-read
++        # durable checkpoints under the recovery transaction instead of using
++        # only the earlier in-memory view of the independently checked source.
++        current = self._validated(row)
++        if current != records:
++            raise IngestError('Import checkpoints changed during publication.')
++        return self._recover(row, current)
++
+     def retry(self, workspace, job):
+         """Explicitly discard only the last unverified page, not prior checkpoints."""
+         with self.transaction():
+@@ -221,6 +282,8 @@
+             if hash_file(staged) != asset.digest:
+                 raise IngestError('staging digest mismatch')
+             for _ in range(max_steps):
++                completion_write = False
++                publishing = False
+                 try:
+                     with self.transaction():
+                         row = self._job(workspace, job)
+@@ -231,6 +294,7 @@
+                                 if record != expected or record['printed_label_verified'] is not False:
+                                     raise IngestError('TXT checkpoint differs from exact original bytes')
+                         if self._recover(row, records):
++                            completion_write = True
+                             break
+                         if row['state'] != 'pending':
+                             break
+@@ -248,9 +312,12 @@
+                             if self._active(workspace, row['edition']) != row['expected_active']:
+                                 self._set(job, 'conflict', 'active_revision_changed')
+                                 break
++                            publishing = True
+                             self.storage.publish_revision(workspace, row['edition'], job, asset.digest, settings,
+                                                           [Page(p['raw_text'], p['physical_index']) for p in records])
+                             self.storage.check()
++                            publishing = False
++                            completion_write = True
+                             self._set(job, 'complete')
+                             break
+                         i = len(records) + 1
+@@ -266,11 +333,16 @@
+                         if not self._eligible(p):
+                             self._set(job, 'quarantined', 'extraction_review_required')
+                             break
+-                except Exception:
++                except Exception as primary:
++                    if publishing:
++                        recovered = settle_publication_error(
++                            self, row, primary, lambda: self._recover_current_checkpoints(row, records))
++                        if recovered is not None:
++                            return recovered
+                     # Do not publish an exception string containing source paths.
+-                    # If the journal itself is full, fail visibly and leave its last
+-                    # durable checkpoint intact; the caller may retry after repair.
+-                    with self.transaction():
+-                        self._set(job, 'failed', 'step_failed')
++                    # If the journal is unusable, retain the original failure and
++                    # its last durable checkpoint rather than masking it.
++                    self._record_failure(job, 'failed', 'step_failed', primary,
++                                         preserve_terminal=completion_write)
+                     raise
+         return self.inspect(workspace, job)
+--- a/carr-library/src/carr_library/ingest/streamed_ingest.py
++++ b/carr-library/src/carr_library/ingest/streamed_ingest.py
+@@ -4,6 +4,7 @@
+ from pathlib import Path
+ 
+ from .pipeline import Ingest, IngestError, canonical, digest
++from .publication_settlement import settle_publication_error
+ from .streamed_text import (
+     MAX_FRAGMENTS, Fragment, TextProfile, check_cancelled, fragments,
+     inspect_text, profile_from_value,
+@@ -87,10 +88,11 @@
+ 
+     def _pages(self, row, plan, cancelled):
+         count = 0
+-        for count, saved in enumerate(self._rows(row['id'], row['count']), 1):
+-            check_cancelled(cancelled)
+-            value = checked_checkpoint(saved, row['asset'], plan.fragments[count - 1], count)
+-            yield Page(value['raw_text'])
++        with closing(self._rows(row['id'], row['count'])) as rows:
++            for count, saved in enumerate(rows, 1):
++                check_cancelled(cancelled)
++                value = checked_checkpoint(saved, row['asset'], plan.fragments[count - 1], count)
++                yield Page(value['raw_text'])
+         if count != row['count'] or self.db.execute('SELECT count(*) FROM checkpoint WHERE job=?',
+                                                    (row['id'],)).fetchone()[0] != count:
+             raise IngestError('streamed checkpoint count mismatch')
+@@ -104,17 +106,18 @@
+             raise IngestError('published streamed identity mismatch')
+         if self.storage.db.execute('SELECT 1 FROM sealed WHERE revision=?', (row['id'],)).fetchone() is None:
+             raise IngestError('incomplete published streamed revision')
+-        published = iter(self.storage.db.execute('SELECT ordinal,physical,printed,verified,raw,digest '
+-                            'FROM page WHERE revision=? ORDER BY ordinal', (row['id'],)))
+-        for ordinal, page in enumerate(self._pages(row, plan, cancelled), 1):
+-            saved = next(published, None)
+-            if saved is None or tuple(saved) != (ordinal, None, None, 0, page.raw, digest(page.raw)):
+-                raise IngestError('published streamed page mismatch')
+-        if next(published, None) is not None:
+-            raise IngestError('published streamed count mismatch')
++        # A retained failure traceback must not retain an unfinished SQLite
++        # reader and keep the catalog or journal locked after their close.
++        with closing(self.storage.db.execute('SELECT ordinal,physical,printed,verified,raw,digest '
++                'FROM page WHERE revision=? ORDER BY ordinal', (row['id'],))) as published, \
++                closing(self._pages(row, plan, cancelled)) as pages:
++            for ordinal, page in enumerate(pages, 1):
++                saved = next(published, None)
++                if saved is None or tuple(saved) != (ordinal, None, None, 0, page.raw, digest(page.raw)):
++                    raise IngestError('published streamed page mismatch')
++            if next(published, None) is not None:
++                raise IngestError('published streamed count mismatch')
+         self.storage.check()
+-        with self.transaction():
+-            self._set(row['id'], 'complete' if self._active(row['workspace'], row['edition']) == row['id'] else 'superseded')
+         return True
+ 
+     def run(self, workspace, job, root, relative, config=None, *,
+@@ -125,12 +128,17 @@
+         if type(max_steps) is not int or not 1 <= max_steps <= maximum:
+             raise IngestError('invalid streamed step limit')
+         row = self._job(workspace, job)
++        completion_write = False
++        publishing = False
+         try:
+             path, plan = self._source(root, relative, cancelled=cancelled)
+             if (plan.digest, len(plan.fragments), canonical(self.profile.configuration())) != (
+                     row['asset'], row['count'], row['config']):
+                 raise IngestError('streamed source or configuration changed')
+             if self._published(row, plan, cancelled):
++                completion_write = True
++                with self.transaction():
++                    self._set(job, 'complete' if self._active(workspace, row['edition']) == job else 'superseded')
+                 return self.inspect(workspace, job)
+             if row['state'] != 'pending':
+                 return self.inspect(workspace, job)
+@@ -170,18 +178,30 @@
+             # The final source checksum and native identity have been checked.
+             # A cancelled page generator rolls back the whole existing catalog
+             # transaction. Once it commits, report its durable completion.
++            publishing = True
+             self.storage.publish_revision(workspace, row['edition'], job, plan.digest, row['config'],
+                                           self._pages(row, plan, cancelled))
++            publishing = False
++            completion_write = True
+             with self.transaction():
+                 self._set(job, 'complete')
+             return self.inspect(workspace, job)
+-        except InterruptedError:
+-            with self.transaction():
+-                self._set(job, 'cancelled')
++        except InterruptedError as primary:
++            if publishing:
++                recovered = settle_publication_error(
++                    self, row, primary, lambda: self._published(row, plan, lambda: False))
++                if recovered is not None:
++                    return recovered
++            self._record_failure(job, 'cancelled', None, primary, preserve_terminal=completion_write)
+             return self.inspect(workspace, job)
+-        except Exception:
++        except Exception as primary:
++            if publishing:
++                recovered = settle_publication_error(
++                    self, row, primary, lambda: self._published(row, plan, lambda: False))
++                if recovered is not None:
++                    return recovered
+             # A post-commit journal failure can still be reconciled from the
+             # exact stored source on the next run; no partial revision is made.
+-            with self.transaction():
+-                self._set(job, 'failed', 'streamed_validation_failed')
++            self._record_failure(job, 'failed', 'streamed_validation_failed', primary,
++                                 preserve_terminal=completion_write)
+             raise
+--- a/carr-library/src/carr_library/ingest/file_pdf_ingest.py
++++ b/carr-library/src/carr_library/ingest/file_pdf_ingest.py
+@@ -1,5 +1,5 @@
+ """File-backed PDF planning/checkpoints using the existing journal and publisher."""
+-from contextlib import contextmanager
++from contextlib import closing, contextmanager
+ from hashlib import sha256
+ import importlib.metadata
+ import json
+@@ -11,6 +11,7 @@
+ from ..storage.revisions import Page
+ from .file_pdf import inspect_pdf, open_pdf
+ from .pipeline import IngestError, canonical, digest
++from .publication_settlement import settle_publication_error
+ from .source_profiles import PdfProfile, profile_from_value
+ from .streamed_text import check_cancelled
+ from .worker import RuntimeBoundIngest
+@@ -91,20 +92,22 @@
+ 
+     def _records(self, row, *, eligible=False):
+         total, count = 0, 0
+-        for count, saved in enumerate(self._rows(row['id']), 1):
+-            check_cancelled(self._cancelled)
+-            value = self._record(saved, row, count)
+-            total += len(saved['payload'].encode('utf-8'))
+-            if total > self.profile.maximum_checkpoint_bytes:
+-                raise IngestError('PDF checkpoint metadata exceeds its selected aggregate budget')
+-            if eligible and not self._eligible(value):
+-                raise IngestError('unverified file-backed PDF checkpoint')
+-            yield value
++        with closing(self._rows(row['id'])) as rows:
++            for count, saved in enumerate(rows, 1):
++                check_cancelled(self._cancelled)
++                value = self._record(saved, row, count)
++                total += len(saved['payload'].encode('utf-8'))
++                if total > self.profile.maximum_checkpoint_bytes:
++                    raise IngestError('PDF checkpoint metadata exceeds its selected aggregate budget')
++                if eligible and not self._eligible(value):
++                    raise IngestError('unverified file-backed PDF checkpoint')
++                yield value
+ 
+     def _pages(self, row):
+         count = 0
+-        for count, value in enumerate(self._records(row), 1):
+-            yield Page(value['raw_text'], value['physical_index'])
++        with closing(self._records(row)) as records:
++            for count, value in enumerate(records, 1):
++                yield Page(value['raw_text'], value['physical_index'])
+         if count != row['count']:
+             raise IngestError('file-backed PDF checkpoint count mismatch')
+ 
+@@ -117,15 +120,18 @@
+             raise IngestError('published file-backed PDF identity mismatch')
+         if self.storage.db.execute('SELECT 1 FROM sealed WHERE revision=?', (row['id'],)).fetchone() is None:
+             raise IngestError('file-backed PDF publication is incomplete')
+-        actual = iter(self.storage.db.execute('SELECT ordinal,physical,printed,verified,raw,digest '
+-                         'FROM page WHERE revision=? ORDER BY ordinal', (row['id'],)))
+-        count = 0
+-        for count, value in enumerate(self._records(row, eligible=True), 1):
+-            saved = next(actual, None)
+-            if saved is None or tuple(saved) != (count, count, None, 0, value['raw_text'], digest(value['raw_text'])):
+-                raise IngestError('published file-backed PDF differs from its checkpoints')
+-        if count != row['count'] or next(actual, None) is not None:
+-            raise IngestError('published file-backed PDF count mismatch')
++        # Explicitly settle both readers even when their exception traceback
++        # survives closing the journal and catalog connections.
++        with closing(self.storage.db.execute('SELECT ordinal,physical,printed,verified,raw,digest '
++                'FROM page WHERE revision=? ORDER BY ordinal', (row['id'],))) as actual, \
++                closing(self._records(row, eligible=True)) as records:
++            count = 0
++            for count, value in enumerate(records, 1):
++                saved = next(actual, None)
++                if saved is None or tuple(saved) != (count, count, None, 0, value['raw_text'], digest(value['raw_text'])):
++                    raise IngestError('published file-backed PDF differs from its checkpoints')
++            if count != row['count'] or next(actual, None) is not None:
++                raise IngestError('published file-backed PDF count mismatch')
+         self.storage.check()
+         return True
+ 
+@@ -135,6 +141,16 @@
+         if not isinstance(self.review_asset, (str, Path)):
+             return None
+         return inspect_pdf(self.review_asset, self.profile, cancelled=self._cancelled).digest
++
++    def _settle_publication_error(self, row, primary):
++        # Cancellation cannot undo the catalog COMMIT. Reuse all source,
++        # checkpoint and review checks while settling that committed outcome.
++        cancelled = self._cancelled
++        self._cancelled = lambda: False
++        try:
++            return settle_publication_error(self, row, primary, lambda: self._published(row))
++        finally:
++            self._cancelled = cancelled
+ 
+     def _render_review(self, physical):
+         from ..citations.pdf_review_attestation import render_document_fingerprint
+@@ -161,6 +177,8 @@
+             raise IngestError('invalid file-backed PDF step limit')
+         row = self._job(workspace, job)
+         self._cancelled = cancelled
++        completion_write = False
++        publishing = False
+         try:
+             path = self._path(root, relative)
+             with self._open(path, asset=row['asset'], cancelled=cancelled) as (reader, document, snapshot):
+@@ -206,6 +224,7 @@
+             # Both parsers and both original readers settle and validate before
+             # publication. No cancellation check after the catalog commits.
+             if recovered:
++                completion_write = True
+                 with self.transaction():
+                     self._set(job, 'complete' if self._active(workspace, row['edition']) == job else 'superseded')
+                 return self.inspect(workspace, job)
+@@ -214,16 +233,26 @@
+                 with self.transaction():
+                     self._set(job, 'conflict', 'active_revision_changed')
+                 return self.inspect(workspace, job)
++            publishing = True
+             self.storage.publish_revision(workspace, row['edition'], job, row['asset'], row['config'],
+                                           self._pages(row))
++            publishing = False
++            completion_write = True
+             with self.transaction():
+                 self._set(job, 'complete')
+             return self.inspect(workspace, job)
+-        except InterruptedError:
+-            with self.transaction():
+-                self._set(job, 'cancelled')
++        except InterruptedError as primary:
++            if publishing:
++                recovered = self._settle_publication_error(row, primary)
++                if recovered is not None:
++                    return recovered
++            self._record_failure(job, 'cancelled', None, primary, preserve_terminal=completion_write)
+             return self.inspect(workspace, job)
+-        except Exception:
+-            with self.transaction():
+-                self._set(job, 'failed', 'file_pdf_validation_failed')
++        except Exception as primary:
++            if publishing:
++                recovered = self._settle_publication_error(row, primary)
++                if recovered is not None:
++                    return recovered
++            self._record_failure(job, 'failed', 'file_pdf_validation_failed', primary,
++                                 preserve_terminal=completion_write)
+             raise
+--- /dev/null
++++ b/carr-library/src/carr_library/ingest/publication_settlement.py
+@@ -0,0 +1,42 @@
++"""Settle a failed publication acknowledgement from the existing databases."""
++import sqlite3
++
++
++def settle_publication_error(ingest, row, primary, verify):
++    """Return a verified committed result, or leave an unpublished error alone.
++
++    Call only for an exception from this run's publish_revision operation,
++    after the caller's journal transaction has rolled back. The normal recovery
++    validator remains responsible for exact identity, sealed pages, checkpoints
++    and catalog integrity. This does not retry publication or trust job.state.
++    """
++    try:
++        # A still-active catalog transaction is not durable publication. In
++        # particular, a failed rollback must never become an accepted import.
++        if ingest.storage.db.in_transaction:
++            return None
++        if ingest.storage.db.execute('SELECT 1 FROM revision WHERE id=?',
++                                     (row['id'],)).fetchone() is None:
++            return None
++        with ingest.transaction():
++            current = ingest._job(row['workspace'], row['id'])
++            identity = ('id', 'workspace', 'edition', 'asset', 'config', 'count', 'expected_active')
++            if any(current[key] != row[key] for key in identity):
++                raise ValueError('Import journal identity changed during publication.')
++            if not verify():
++                raise ValueError('Published import disappeared during recovery.')
++            state = ('complete' if ingest._active(row['workspace'], row['edition']) == row['id']
++                     else 'superseded')
++            ingest._set(row['id'], state)
++        result = ingest.inspect(row['workspace'], row['id'])
++        if result['state'] != state or result['completed'] != result['total']:
++            raise ValueError('Publication recovery receipt changed.')
++    except (OSError, sqlite3.Error, ValueError, RuntimeError, KeyError, TypeError) as secondary:
++        # Recovery itself can fail before or after its journal COMMIT. Preserve
++        # the original publication error and any durable receipt; the caller
++        # must not overwrite an uncertain terminal write as failed/cancelled.
++        primary.add_note('Import publication recovery could not be completed '
++                         f'({type(secondary).__name__}); reopen and inspect the saved source and journal.')
++        raise primary from None
++    return dict(result, publication_recovered=True, recovered_publication=True,
++                message='Import completed; the saved source and progress were verified.')
+--- a/carr-library/src/carr_library/ui/save_all.py
++++ b/carr-library/src/carr_library/ui/save_all.py
+@@ -85,11 +85,19 @@
+         Validation failures propagate so callers keep the window open.
+         """
+         snapshot = tuple(self.participants.items())
+-        if any(participant.dirty() for _, participant in snapshot):
+-            return True
+-        # A dirty callback can pump UI events and change the registrations.
+-        # Do not authorize closing on the basis of an obsolete snapshot.
+-        return snapshot != tuple(self.participants.items())
++        generation = self._save_generation
++        # A later predicate can dispatch an edit in an earlier draft without
++        # changing its registration. Revisit the snapshot in reverse once;
++        # never spin waiting for callbacks or UI state to become stable.
++        for participants in (snapshot, reversed(snapshot)):
++            if any(participant.dirty() for _, participant in participants):
++                return True
++            # A callback may finish a newer save synchronously. Its clean
++            # result cannot authorize a close based on this older observation.
++            if (snapshot != tuple(self.participants.items())
++                    or self._save_generation != generation):
++                return True
++        return False
+ 
+     def after_current(self, completed):
+         """Observe the active save once; do not start or repeat any write."""
+@@ -123,19 +131,32 @@
+             finished = True
+             # Recheck every live draft, including newly registered documents.
+             snapshot = tuple(self.participants.items())
+-            for key, participant in snapshot:
+-                try:
+-                    dirty = bool(participant.dirty())
+-                except Exception as exc:
+-                    failures[(key, participant)] = (participant.label, str(exc))
+-                    continue
+-                if dirty and (key, participant) not in failures:
+-                    failures[(key, participant)] = (participant.label, 'newer or unsaved edits are retained')
++            def check_drafts(participants):
++                for key, participant in participants:
++                    try:
++                        dirty = bool(participant.dirty())
++                    except Exception as exc:
++                        failures.setdefault((key, participant), (participant.label, str(exc)))
++                        continue
++                    if dirty:
++                        failures.setdefault((key, participant), (participant.label, 'newer or unsaved edits are retained'))
++
++            check_drafts(snapshot)
+             # A final dirty predicate may pump UI events and receive Stop.
+             # Preserve a confirmed complete write, but do not report an
+             # unconfirmed/no-write or incomplete transaction as uncancelled.
++            stop_probed = False
+             if not stopped and (not saved or failures
+                                 or snapshot != tuple(self.participants.items())):
++                stop_requested()
++                stop_probed = True
++            # Either the final predicate or cancellation callback can edit a
++            # previously checked draft. One reverse pass observes that edit
++            # without dispatching another write or an unbounded retry loop.
++            if snapshot == tuple(self.participants.items()):
++                check_drafts(reversed(snapshot))
++            if not stopped and not stop_probed and (failures
++                    or snapshot != tuple(self.participants.items())):
+                 stop_requested()
+             if snapshot != tuple(self.participants.items()):
+                 failures.setdefault((None, None), ('Save All', 'open documents changed during final save verification'))
+--- a/carr-library/src/carr_library/audio/jobs.py
++++ b/carr-library/src/carr_library/audio/jobs.py
+@@ -424,8 +424,8 @@
+ 
+ 
+ @contextmanager
+-def _close_stage_resource(resource, *, label, close=None):
+-    """Close exactly once, preserving an earlier operation error on I/O failure."""
++def _close_stage_resource(resource, *, label, close=None, close_errors=(OSError,)):
++    """Close exactly once, preserving an earlier operation error on declared cleanup failure."""
+     primary = None
+     try:
+         yield resource
+@@ -438,10 +438,12 @@
+                 resource.close()
+             else:
+                 close(resource)
+-        except OSError as cleanup:
++        except close_errors as cleanup:
+             if primary is None:
+                 raise
+-            primary.add_note(f'{label} close also failed (errno={cleanup.errno}).')
++            detail = (f'errno={cleanup.errno}' if isinstance(cleanup, OSError)
++                      else type(cleanup).__name__)
++            primary.add_note(f'{label} close also failed ({detail}).')
+ 
+ 
+ def atomic_json(path, value, *, guard=None, limit=None):
+--- /dev/null
++++ b/carr-library/tests/ingest/test_res12_catalog_acknowledgement.py
+@@ -0,0 +1,348 @@
++"""Settle the actual catalog COMMIT before reporting an import outcome."""
++from contextlib import closing
++import errno
++from hashlib import sha256
++import json
++import sqlite3
++
++import pytest
++
++from carr_library.ingest.file_pdf_ingest import FilePdfIngest
++from carr_library.ingest.pipeline import Ingest
++from carr_library.ingest.source_profiles import PdfProfile
++from carr_library.ingest.streamed_ingest import StreamedTextIngest
++from carr_library.ingest.streamed_text import TextProfile
++from carr_library.storage.revisions import Page, Storage
++
++
++def _source(root, route):
++    source = root / ('source.pdf' if route == 'file-pdf' else 'source.txt')
++    if route != 'file-pdf':
++        source.write_bytes('Перший запис\r\n\fSecond exact passage'.encode('utf-8'))
++        return source
++    from pypdf import PdfWriter
++    from pypdf.generic import DictionaryObject, NameObject, DecodedStreamObject
++    writer = PdfWriter()
++    for text in (b'First exact PDF passage', b'Second exact PDF passage'):
++        page = writer.add_blank_page(width=600, height=800)
++        font = DictionaryObject({NameObject('/Type'): NameObject('/Font'),
++            NameObject('/Subtype'): NameObject('/Type1'), NameObject('/BaseFont'): NameObject('/Helvetica')})
++        page[NameObject('/Resources')] = DictionaryObject({NameObject('/Font'):
++            DictionaryObject({NameObject('/F1'): writer._add_object(font)})})
++        stream = DecodedStreamObject()
++        stream.set_data(b'BT /F1 16 Tf 40 700 Td (' + text + b') Tj ET')
++        page[NameObject('/Contents')] = writer._add_object(stream)
++    with source.open('wb') as output:
++        writer.write(output)
++    writer.close()
++    return source
++
++
++def _engine(journal, storage, route):
++    if route == 'streamed':
++        return StreamedTextIngest(journal, storage, profile=TextProfile())
++    if route == 'file-pdf':
++        return FilePdfIngest(journal, storage, profile=PdfProfile(1024**2))
++    return Ingest(journal, storage)
++
++
++def _checkpoints(ingest, job):
++    rows = tuple(tuple(row) for row in ingest.db.execute(
++        'SELECT ordinal,payload,digest FROM checkpoint WHERE job=? ORDER BY ordinal', (job,)))
++    assert len(rows) == 2
++    assert all(ordinal == i and sha256(payload.encode('utf-8')).hexdigest() == digest
++               for i, (ordinal, payload, digest) in enumerate(rows, 1))
++    return rows
++
++
++def _graph(storage):
++    return {table: tuple(tuple(row) for row in storage.db.execute(f'SELECT * FROM {table} ORDER BY 1'))
++            for table in ('revision', 'page', 'sealed', 'active', 'indexed')}
++
++
++def _fault(monkeypatch, target, action):
++    original_connect = sqlite3.connect
++
++    class Fault(sqlite3.Connection):
++        def commit(self):
++            return action(self, super().commit)
++
++    def connect(database, *args, **kwargs):
++        if database == target:
++            kwargs['factory'] = Fault
++        return original_connect(database, *args, **kwargs)
++
++    monkeypatch.setattr(sqlite3, 'connect', connect)
++    return Fault
++
++
++@pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
++@pytest.mark.parametrize('kind', ['io', 'stop'])
++@pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
++def test_catalog_acknowledgement_reports_durable_outcome(tmp_path, monkeypatch, route, kind, boundary):
++    source = _source(tmp_path, route)
++    original = source.read_bytes()
++    target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
++    primary = (OSError(errno.EIO, 'injected catalog acknowledgement') if kind == 'io'
++               else InterruptedError('injected catalog acknowledgement'))
++    armed, fired, late_stop = False, False, False
++
++    def commit(connection, actual):
++        nonlocal armed, fired, late_stop
++        if not armed:
++            return actual()
++        armed, fired = False, True
++        if boundary != 'before':
++            actual()
++            if boundary == 'after-superseded':
++                storage.publish_revision('A', 'edition', 'newer', 'b' * 64, 'newer-config',
++                                         [Page('New active source')])
++            late_stop = True
++        raise primary
++
++    fault = _fault(monkeypatch, target, commit)
++    with closing(Storage(target)) as storage:
++        assert isinstance(storage.db, fault)
++        with closing(_engine(journal, storage, route)) as ingest:
++            job = ingest.start('A', 'edition', tmp_path, source.name)
++            assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
++            checkpoints = _checkpoints(ingest, job)
++            armed = True
++            if boundary == 'before':
++                if kind == 'stop' and route != 'ordinary':
++                    result = ingest.run('A', job, tmp_path, source.name)
++                    assert result['state'] == 'cancelled'
++                else:
++                    with pytest.raises(type(primary)) as caught:
++                        ingest.run('A', job, tmp_path, source.name)
++                    assert caught.value is primary
++                assert storage.db.execute('SELECT count(*) FROM revision').fetchone()[0] == 0
++                assert ingest.inspect('A', job)['state'] == (
++                    'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
++                ingest.retry('A', job)
++                assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
++            else:
++                result = ingest.run('A', job, tmp_path, source.name, cancelled=lambda: late_stop)
++                assert result['state'] == ('superseded' if boundary == 'after-superseded' else 'complete')
++                assert result['publication_recovered'] is True
++                assert result['error'] is None
++                assert result['completed'] == result['total'] == 2
++            assert fired and not armed
++            assert _checkpoints(ingest, job) == checkpoints
++            assert source.read_bytes() == original
++            assert not ingest.db.in_transaction and not storage.db.in_transaction
++            graph = _graph(storage)
++            storage.check()
++    with closing(Storage(target)) as storage:
++        with closing(_engine(journal, storage, route)) as ingest:
++            monkeypatch.setattr(storage, 'publish_revision',
++                                lambda *a, **k: pytest.fail('must not republish a committed source'))
++            expected = 'superseded' if boundary == 'after-superseded' else 'complete'
++            for _ in range(2):
++                assert ingest.run('A', job, tmp_path, source.name)['state'] == expected
++            assert _graph(storage) == graph
++            assert _checkpoints(ingest, job) == checkpoints
++            assert source.read_bytes() == original
++            storage.check()
++
++
++@pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
++@pytest.mark.parametrize('tamper', ['identity', 'page', 'seal'])
++def test_acknowledgement_recovery_rejects_changed_catalog(tmp_path, monkeypatch, route, tamper):
++    source = _source(tmp_path, route)
++    target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
++    primary = OSError(errno.EIO, 'injected catalog acknowledgement')
++    armed, fired = False, False
++
++    def commit(connection, actual):
++        nonlocal armed, fired
++        actual()
++        if not armed:
++            return
++        armed, fired = False, True
++        trigger = {'identity': 'revision_bu', 'page': 'page_bu', 'seal': 'sealed_bd'}[tamper]
++        definition = connection.execute('SELECT sql FROM sqlite_master WHERE name=?', (trigger,)).fetchone()[0]
++        connection.execute('DROP TRIGGER ' + trigger)
++        if tamper == 'identity':
++            connection.execute('UPDATE revision SET asset=? WHERE id=?', ('c' * 64, job))
++        elif tamper == 'page':
++            raw = 'Substituted but rehashed text'
++            connection.execute('UPDATE page SET raw=?,digest=? WHERE revision=? AND ordinal=1',
++                               (raw, sha256(raw.encode()).hexdigest(), job))
++        else:
++            connection.execute('DELETE FROM indexed')
++            connection.execute('DELETE FROM active')
++            connection.execute('DELETE FROM sealed WHERE revision=?', (job,))
++        connection.execute(definition)
++        raise primary
++
++    _fault(monkeypatch, target, commit)
++    with closing(Storage(target)) as storage:
++        with closing(_engine(journal, storage, route)) as ingest:
++            job = ingest.start('A', 'edition', tmp_path, source.name)
++            assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
++            checkpoints = _checkpoints(ingest, job)
++            armed = True
++            with pytest.raises(OSError) as caught:
++                ingest.run('A', job, tmp_path, source.name)
++            assert caught.value is primary and fired
++            assert ingest.inspect('A', job)['state'] == 'pending'
++            assert _checkpoints(ingest, job) == checkpoints
++            assert any('publication recovery' in note for note in primary.__notes__)
++            assert not ingest.db.in_transaction and not storage.db.in_transaction
++
++
++def test_ordinary_settlement_rereads_journal_after_outer_rollback(tmp_path, monkeypatch):
++    source = _source(tmp_path, 'ordinary')
++    target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
++    primary = OSError(errno.EIO, 'injected catalog acknowledgement')
++    original_connect = sqlite3.connect
++    armed, catalog_fired, journal_changed = False, False, False
++
++    class CatalogFault(sqlite3.Connection):
++        def commit(self):
++            nonlocal armed, catalog_fired
++            super().commit()
++            if armed:
++                armed, catalog_fired = False, True
++                raise primary
++
++    class JournalFault(sqlite3.Connection):
++        def rollback(self):
++            nonlocal journal_changed
++            super().rollback()
++            if catalog_fired and not journal_changed:
++                journal_changed = True
++                assert not self.in_transaction
++                raw, = self.execute('SELECT payload FROM checkpoint WHERE job=? AND ordinal=1', (job,)).fetchone()
++                value = json.loads(raw)
++                value['raw_text'] = 'Changed after catalog COMMIT and journal rollback'
++                raw = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
++                self.execute('UPDATE checkpoint SET payload=?,digest=? WHERE job=? AND ordinal=1',
++                             (raw, sha256(raw.encode('utf-8')).hexdigest(), job))
++
++    def connect(database, *args, **kwargs):
++        if database in (target, journal):
++            kwargs['factory'] = CatalogFault if database == target else JournalFault
++        return original_connect(database, *args, **kwargs)
++
++    monkeypatch.setattr(sqlite3, 'connect', connect)
++    with closing(Storage(target)) as storage:
++        with closing(Ingest(journal, storage)) as ingest:
++            job = ingest.start('A', 'edition', tmp_path, source.name)
++            assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
++            checkpoints = _checkpoints(ingest, job)
++            armed = True
++            with pytest.raises(OSError) as caught:
++                ingest.run('A', job, tmp_path, source.name)
++            assert caught.value is primary and catalog_fired and journal_changed
++            assert ingest.inspect('A', job)['state'] == 'pending'
++            changed = _checkpoints(ingest, job)
++            assert changed != checkpoints and changed[1] == checkpoints[1]
++            assert any('publication recovery' in note for note in primary.__notes__)
++            stored = storage.db.execute('SELECT raw FROM page WHERE revision=? ORDER BY ordinal', (job,)).fetchall()
++            assert '\f'.join(row[0] for row in stored).encode('utf-8') == source.read_bytes()
++            storage.check()
++
++
++@pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
++@pytest.mark.parametrize('boundary', ['before', 'after'])
++def test_settlement_receipt_failure_keeps_primary_and_committed_state(tmp_path, monkeypatch, route, boundary):
++    source = _source(tmp_path, route)
++    target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
++    primary = OSError(errno.EIO, 'injected catalog acknowledgement')
++    secondary = OSError(errno.ENOSPC, 'injected settlement receipt')
++    armed, catalog_fired, journal_fired = False, False, False
++
++    def catalog_commit(connection, actual):
++        nonlocal armed, catalog_fired
++        actual()
++        if armed:
++            armed, catalog_fired = False, True
++            raise primary
++
++    def journal_commit(connection, actual):
++        nonlocal journal_fired
++        if catalog_fired and not journal_fired:
++            row = connection.execute('SELECT state FROM job WHERE id=?', (job,)).fetchone()
++            if row is not None and row[0] == 'complete':
++                journal_fired = True
++                if boundary == 'after':
++                    actual()
++                raise secondary
++        return actual()
++
++    _fault(monkeypatch, target, catalog_commit)
++    _fault(monkeypatch, journal, journal_commit)
++    with closing(Storage(target)) as storage:
++        with closing(_engine(journal, storage, route)) as ingest:
++            job = ingest.start('A', 'edition', tmp_path, source.name)
++            assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
++            checkpoints = _checkpoints(ingest, job)
++            armed = True
++            with pytest.raises(OSError) as caught:
++                ingest.run('A', job, tmp_path, source.name)
++            assert caught.value is primary
++            assert catalog_fired and journal_fired
++            assert ingest.inspect('A', job)['state'] == ('complete' if boundary == 'after' else 'pending')
++            assert any('publication recovery' in note for note in primary.__notes__)
++            assert _checkpoints(ingest, job) == checkpoints
++            graph = _graph(storage)
++            monkeypatch.setattr(storage, 'publish_revision',
++                                lambda *a, **k: pytest.fail('settlement must not replay publication'))
++            assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
++            assert _graph(storage) == graph
++            assert _checkpoints(ingest, job) == checkpoints
++            storage.check()
++
++
++@pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
++@pytest.mark.parametrize('kind', ['io', 'stop'])
++def test_application_reports_recovered_commit_before_late_cancellation(tmp_path, monkeypatch, route, kind):
++    from carr_library.application import LibraryApp
++    app = LibraryApp(tmp_path / 'library')
++    workspace = app.create_workspace('Source publication')
++    collection = app.create_collection(workspace, 'Selected sources')
++    source = _source(tmp_path, route)
++    original = source.read_bytes()
++    primary = (OSError(errno.EIO, 'injected catalog acknowledgement') if kind == 'io'
++               else InterruptedError('injected catalog acknowledgement'))
++    fired, late_stop = False, False
++
++    def commit(connection, actual):
++        nonlocal fired, late_stop
++        publishing = connection.execute('SELECT 1 FROM sealed').fetchone() is not None
++        actual()
++        if publishing and not fired:
++            fired, late_stop = True, True
++            raise primary
++
++    _fault(monkeypatch, app.database, commit)
++    profile = (PdfProfile(1024**2) if route == 'file-pdf' else TextProfile())
++    options = {} if route == 'ordinary' else {'_source_profile': profile}
++    result = app._import_file(workspace, source, title='Exact source',
++        authors=('Synthetic author',), work_id='source-work', edition_id='source-edition',
++        collections=(collection,), cancelled=lambda: late_stop, **options)
++    assert fired and result['state'] == 'complete' and result['publication_recovered'] is True
++    assert result['verified'] is (route != 'file-pdf')
++    with app.read(workspace) as db:
++        assert db.execute('SELECT count(*) FROM revision').fetchone()[0] == 1
++        assert db.execute('SELECT count(*) FROM page').fetchone()[0] == 2
++        assert db.execute('SELECT revision FROM active').fetchone()[0] == result['id']
++        assert db.execute('SELECT count(*) FROM catalog_membership WHERE collection=?',
++                          (collection,)).fetchone()[0] == 1
++    with closing(sqlite3.connect(app.root / 'imports.sqlite')) as journal:
++        assert journal.execute('SELECT state,error FROM job WHERE id=?', (result['id'],)).fetchone() == ('complete', None)
++    assert app.assets.resolve(result['asset']).read_bytes() == source.read_bytes() == original
++    # The recovered flag belongs only to this completed attempt. A later
++    # deliberate replay must still perform its own metadata/membership gate.
++    late_stop = False
++    additional = app.create_collection(workspace, 'Later selection')
++    replay = app._import_file(workspace, source, title='Exact source',
++        authors=('Synthetic author',), work_id='source-work', edition_id='source-edition',
++        collections=(additional,), **options)
++    assert replay['state'] == 'complete' and replay['id'] == result['id']
++    assert not replay.get('publication_recovered')
++    with app.read(workspace) as db:
++        assert db.execute('SELECT count(*) FROM revision').fetchone()[0] == 1
++        assert db.execute('SELECT count(*) FROM catalog_membership').fetchone()[0] == 2
+--- /dev/null
++++ b/carr-library/tests/ui/test_res12_cross_draft_reentry.py
+@@ -0,0 +1,174 @@
++"""Retain edits dispatched by another draft's dirty predicate during verification."""
++from types import SimpleNamespace
++
++import pytest
++
++from carr_library.ui.save_all import SaveCoordinator, SaveResult, defer_close
++
++
++@pytest.mark.parametrize('asynchronous', [False, True])
++@pytest.mark.parametrize('stop', [False, True])
++def test_final_verification_retains_earlier_saved_draft_edit(tmp_path, asynchronous, stop):
++    coordinator = SaveCoordinator()
++    state = SimpleNamespace(first=True, second=True, second_reads=0, changed=False, stop=False)
++    summaries, replies, writes, posted, closed, focused = [], [], [], [], [], []
++    owner = SimpleNamespace()
++    first, second = tmp_path / 'перша.txt', tmp_path / 'друга.txt'
++
++    def dirty_second():
++        state.second_reads += 1
++        if state.second_reads == 2:
++            state.first, state.changed, state.stop = True, True, stop
++        return state.second
++
++    def save_first(done):
++        writes.append('first')
++        first.write_text('saved first revision', encoding='utf-8')
++        state.first = False
++        if asynchronous and not replies:
++            replies.append(done)
++            return
++        done(SaveResult(True))
++
++    def save_second(done):
++        writes.append('second')
++        second.write_text('saved second revision', encoding='utf-8')
++        state.second = False
++        assert defer_close(owner, coordinator, close=lambda: closed.append(True),
++                           report=lambda _: None, alive=lambda: True, post=posted.append)
++        done(SaveResult(True))
++
++    coordinator.register('first', 'First', dirty=lambda: state.first, save=save_first,
++                         focus=lambda: focused.append('first'))
++    coordinator.register('second', 'Second', dirty=dirty_second, save=save_second)
++    assert coordinator.save_all(summaries.append, cancelled=lambda: state.stop)
++    if asynchronous:
++        assert coordinator.busy and not summaries
++        replies[0](SaveResult(True))
++    assert state.changed and state.first
++    assert len(summaries) == 1 and not summaries[0].complete
++    assert summaries[0].saved == ('First', 'Second')
++    assert summaries[0].remaining == (('First', 'newer or unsaved edits are retained'),)
++    assert summaries[0].cancelled is stop
++    assert not posted and not closed and not owner._save_close_pending
++    assert not coordinator.busy and focused == ['first']
++    assert writes == ['first', 'second']
++    assert first.read_text(encoding='utf-8') == 'saved first revision'
++    assert second.read_text(encoding='utf-8') == 'saved second revision'
++    # A subsequent explicit save owns the retained edit; verification never writes it.
++    again = []
++    assert coordinator.save_all(again.append) and again[0].complete
++    assert writes == ['first', 'second', 'first'] and not state.first
++
++
++def test_has_unsaved_observes_edit_from_later_predicate():
++    coordinator = SaveCoordinator()
++    state = SimpleNamespace(first=False, calls=0)
++
++    def later_dirty():
++        state.calls += 1
++        state.first = True
++        return False
++
++    coordinator.register('first', 'First', dirty=lambda: state.first,
++                         save=lambda _: pytest.fail('verification cannot write'))
++    coordinator.register('later', 'Later', dirty=later_dirty,
++                         save=lambda _: pytest.fail('verification cannot write'))
++    assert coordinator.has_unsaved()
++    assert state.first and state.calls <= 2
++
++
++def test_deferred_close_retains_cross_draft_edit(tmp_path):
++    coordinator = SaveCoordinator()
++    state = SimpleNamespace(first=True, closing=False, changed=False)
++    owner = SimpleNamespace()
++    replies, summaries, posted, closed, reports = [], [], [], [], []
++    target = tmp_path / 'чернетка.txt'
++    target.write_bytes(b'original')
++
++    def later_dirty():
++        if state.closing:
++            state.first, state.changed = True, True
++        return False
++
++    coordinator.register('first', 'First', dirty=lambda: state.first, save=replies.append)
++    coordinator.register('later', 'Later', dirty=later_dirty,
++                         save=lambda _: pytest.fail('clean draft cannot be written'))
++    assert coordinator.save_all(summaries.append)
++    assert defer_close(owner, coordinator, close=lambda: closed.append(True),
++                       report=reports.append, alive=lambda: True, post=posted.append)
++    target.write_bytes(b'saved')
++    state.first = False
++    replies[0](SaveResult(True))
++    assert summaries[0].complete and len(posted) == 1
++    state.closing = True
++    posted[0]()
++    assert state.changed and state.first and not closed
++    assert 'newer unsaved changes' in reports[-1]
++    assert target.read_bytes() == b'saved' and not owner._save_close_pending
++
++
++def test_recheck_error_preserves_confirmed_save_without_clean_summary(tmp_path):
++    coordinator = SaveCoordinator()
++    state = SimpleNamespace(dirty=True, reads=0)
++    summaries = []
++    target = tmp_path / 'saved.txt'
++
++    def dirty():
++        state.reads += 1
++        if state.reads == 3:
++            raise OSError('draft status changed during verification')
++        return state.dirty
++
++    def save(done):
++        target.write_bytes(b'durable')
++        state.dirty = False
++        done(SaveResult(True))
++
++    coordinator.register('first', 'First', dirty=dirty, save=save)
++    coordinator.register('clean', 'Clean', dirty=lambda: False, save=lambda _: None)
++    assert coordinator.save_all(summaries.append)
++    assert not summaries[0].complete and summaries[0].saved == ('First',)
++    assert summaries[0].remaining == (('First', 'draft status changed during verification'),)
++    assert target.read_bytes() == b'durable' and not coordinator.busy
++
++
++def test_clean_observation_invalidated_by_reentrant_save_generation():
++    coordinator = SaveCoordinator()
++    state = SimpleNamespace(started=False)
++    nested = []
++
++    def dirty():
++        if not state.started:
++            state.started = True
++            assert coordinator.save_all(nested.append)
++        return False
++
++    coordinator.register('first', 'First', dirty=dirty,
++                         save=lambda _: pytest.fail('clean draft cannot be written'))
++    assert coordinator.has_unsaved()
++    assert len(nested) == 1 and nested[0].complete and not coordinator.busy
++    assert not coordinator.has_unsaved()
++
++
++@pytest.mark.parametrize('save_all', [False, True])
++def test_visible_registration_churn_fails_closed_without_loop(save_all):
++    coordinator = SaveCoordinator()
++    state = SimpleNamespace(calls=0)
++    summaries = []
++
++    def dirty():
++        state.calls += 1
++        assert state.calls <= 8, 'verification must be bounded'
++        coordinator.register('replacement', 'Replacement', dirty=dirty,
++                             save=lambda _: pytest.fail('verification cannot write'))
++        return False
++
++    coordinator.register('first', 'First', dirty=dirty,
++                         save=lambda _: pytest.fail('verification cannot write'))
++    if save_all:
++        assert coordinator.save_all(summaries.append)
++        assert len(summaries) == 1 and not summaries[0].complete and not coordinator.busy
++    else:
++        assert coordinator.has_unsaved()
++    assert state.calls <= 8
+--- /dev/null
++++ b/carr-library/tests/ingest/test_res12_catalog_postcheck.py
+@@ -0,0 +1,88 @@
++"""Real postpublication integrity-COMMIT faults and corruption controls.
++
++These twelve independent PR #2139 comparison cases retain the exact SQLite
++faults, source/checkpoint invariants and fail-closed corrupted-index checks.
++Verified healthy publication returns completion in this implementation; failed
++verification retains the original exception and an unresolved journal receipt.
++"""
++from contextlib import closing
++import errno
++import sqlite3
++import pytest
++from carr_library.application import _CatalogPublisher
++from carr_library.catalog.intake import snapshot
++from carr_library.catalog.registration import Registration
++from carr_library.ingest.pipeline import Ingest
++from carr_library.storage.revisions import Storage
++from tests.ingest.test_res12_terminal_receipt import _source, _checkpoints, _graph
++
++@pytest.mark.parametrize('corrupt', [False, True], ids=['healthy', 'corrupt-index'])
++@pytest.mark.parametrize('publisher_schema', [None, 5, 6])
++@pytest.mark.parametrize('kind', ['io', 'stop'])
++def test_catalog_check_acknowledgement_settles_only_verified_publication(tmp_path, monkeypatch, publisher_schema, kind, corrupt):
++    source = _source(tmp_path, 'ordinary')
++    original = source.read_bytes()
++    target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
++    primary = OSError(errno.EIO, 'postpublication check acknowledgement') if kind == 'io' else InterruptedError('postpublication check acknowledgement')
++    original_connect = sqlite3.connect
++    armed, catalog_commits = False, 0
++    class Fault(sqlite3.Connection):
++        def commit(self):
++            nonlocal catalog_commits
++            result = super().commit()
++            if armed:
++                catalog_commits += 1
++                if catalog_commits == 2:
++                    if corrupt:
++                        # Make a real committed integrity violation after the
++                        # first check. Recovery must validate current rows.
++                        self.execute('DELETE FROM indexed')
++                    raise primary
++            return result
++    def connect(database, *args, **kwargs):
++        if database == target:
++            kwargs['factory'] = Fault
++        return original_connect(database, *args, **kwargs)
++    monkeypatch.setattr(sqlite3, 'connect', connect)
++    with closing(Storage(target, **({} if publisher_schema is None else {'schema_version': publisher_schema}))) as storage:
++        publisher = storage
++        if publisher_schema is not None:
++            with storage.transaction():
++                storage.db.execute('INSERT INTO workspace VALUES(?)', ('A',))
++                storage.db.execute('INSERT INTO workspace_meta(workspace,name) VALUES(?,?)', ('A', 'Workspace'))
++            asset = snapshot(tmp_path, source.name)
++            publisher = _CatalogPublisher(storage, Registration('work', 'edition', asset.manifest(), 'Title'))
++        with closing(Ingest(journal, publisher)) as ingest:
++            job = ingest.start('A', 'edition', tmp_path, source.name)
++            assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
++            checkpoints = _checkpoints(ingest, job)
++            armed = True
++            if corrupt:
++                with pytest.raises(type(primary)) as caught:
++                    ingest.run('A', job, tmp_path, source.name)
++                assert caught.value is primary
++            else:
++                result = ingest.run('A', job, tmp_path, source.name)
++                assert result['state'] == 'complete'
++                assert result['publication_recovered'] is True
++                assert result['recovered_publication'] is True
++                assert result['completed'] == result['total'] == len(checkpoints)
++                assert result['error'] is None
++            assert storage.db.execute('SELECT revision FROM active').fetchone()[0] == job
++            assert _checkpoints(ingest, job) == checkpoints
++            assert source.read_bytes() == original
++            assert not ingest.db.in_transaction and not storage.db.in_transaction
++            if corrupt:
++                assert ingest.inspect('A', job)['state'] not in ('complete', 'superseded')
++                assert storage.db.execute('SELECT count(*) FROM indexed').fetchone()[0] == 0
++                with pytest.raises(ValueError):
++                    storage.check()
++                assert not storage.db.in_transaction
++            else:
++                assert ingest.inspect('A', job)['state'] == 'complete'
++                assert ingest.inspect('A', job)['error'] is None
++                graph = _graph(storage)
++                monkeypatch.setattr(publisher, 'publish_revision', lambda *a, **k: pytest.fail('must not republish committed source'))
++                assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
++                assert _graph(storage) == graph
++                storage.check()
+--- /dev/null
++++ b/carr-library/tests/ingest/test_res12_ingest_journal_owners.py
+@@ -0,0 +1,269 @@
++"""Real SQLite journal ownership and secondary status-write regression tests."""
++from contextlib import closing
++import errno
++import sqlite3
++
++import pytest
++
++from carr_library.ingest.pipeline import Ingest
++from carr_library.ingest.streamed_ingest import StreamedTextIngest
++from carr_library.ingest.streamed_text import TextProfile
++from carr_library.storage.revisions import Storage
++
++
++def _factory(monkeypatch, path, connection):
++    original = sqlite3.connect
++
++    def connect(database, *args, **kwargs):
++        if database == path:
++            kwargs["factory"] = connection
++        return original(database, *args, **kwargs)
++
++    monkeypatch.setattr(sqlite3, "connect", connect)
++
++
++def _engine(path, storage, route):
++    if route == "streamed":
++        return StreamedTextIngest(path, storage, profile=TextProfile())
++    return Ingest(path, storage)
++
++
++def _rows(ingest, job):
++    return tuple(tuple(r) for r in ingest.db.execute(
++        "SELECT ordinal,payload,digest FROM checkpoint WHERE job=? ORDER BY ordinal", (job,)))
++
++
++@pytest.mark.parametrize("route", ["begin-after", "body", "commit-before"])
++@pytest.mark.parametrize("phase", ["before", "after"])
++@pytest.mark.parametrize("kind", ["sqlite", "io"])
++def test_owned_journal_failure(tmp_path, monkeypatch, route, phase, kind):
++    target = tmp_path / "imports.sqlite"
++    primary = InterruptedError("injected primary")
++    secondary = (sqlite3.OperationalError("injected rollback") if kind == "sqlite"
++                 else OSError(errno.EIO, "injected rollback"))
++    armed = False
++    closes = []
++
++    class Fault(sqlite3.Connection):
++        def execute(self, sql, *args):
++            result = super().execute(sql, *args)
++            if armed and route == "begin-after" and sql == "BEGIN IMMEDIATE":
++                raise primary
++            return result
++
++        def commit(self):
++            if armed and route == "commit-before":
++                raise primary
++            return super().commit()
++
++        def rollback(self):
++            if armed and phase == "before":
++                raise secondary
++            super().rollback()
++            if armed:
++                raise secondary
++
++        def close(self):
++            if armed:
++                closes.append("close")
++            return super().close()
++
++    _factory(monkeypatch, target, Fault)
++    with closing(Ingest(target, None)) as ingest:
++        ingest.db.execute("CREATE TABLE audit(id TEXT PRIMARY KEY)")
++        with ingest.transaction():
++            ingest.db.execute("INSERT INTO audit VALUES ('old')")
++        armed = True
++        try:
++            with pytest.raises(InterruptedError) as caught:
++                with ingest.transaction():
++                    ingest.db.execute("INSERT INTO audit VALUES ('partial')")
++                    if route == "body":
++                        raise primary
++            assert caught.value is primary
++            assert any("rollback close also failed" in note for note in primary.__notes__)
++            if phase == "before":
++                assert closes == ["close"]
++                with pytest.raises(RuntimeError, match="invalidated"):
++                    with ingest.transaction():
++                        pytest.fail("invalidated journal admitted")
++                with pytest.raises(sqlite3.ProgrammingError):
++                    sqlite3.Connection.commit(ingest.db)
++            else:
++                assert not ingest.db.in_transaction and closes == []
++        finally:
++            armed = False
++        if phase == "after":
++            with ingest.transaction():
++                ingest.db.execute("INSERT INTO audit VALUES ('retry')")
++    with closing(Ingest(target, None)) as reopened:
++        assert [r[0] for r in reopened.db.execute("SELECT id FROM audit ORDER BY id")] == (
++            ["old"] if phase == "before" else ["old", "retry"])
++        assert reopened.db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
++
++
++@pytest.mark.parametrize("kind", ["sqlite", "io"])
++def test_unacquired_journal_begin(tmp_path, monkeypatch, kind):
++    target = tmp_path / "imports.sqlite"
++    primary = (sqlite3.OperationalError("injected begin") if kind == "sqlite"
++               else OSError(errno.ENOSPC, "injected begin"))
++    armed = False
++
++    class Fault(sqlite3.Connection):
++        def execute(self, sql, *args):
++            if armed and sql == "BEGIN IMMEDIATE":
++                raise primary
++            return super().execute(sql, *args)
++
++        def rollback(self):
++            if armed:
++                pytest.fail("rollback attempted without ownership")
++            return super().rollback()
++
++    _factory(monkeypatch, target, Fault)
++    with closing(Ingest(target, None)) as ingest:
++        armed = True
++        try:
++            with pytest.raises(type(primary)) as caught:
++                with ingest.transaction():
++                    pytest.fail("unacquired journal entered")
++            assert caught.value is primary
++            assert not ingest.db.in_transaction
++        finally:
++            armed = False
++        with ingest.transaction():
++            ingest.db.execute("CREATE TABLE accepted(id INTEGER)")
++
++
++def test_nested_journal_acquisition_retains_caller(tmp_path):
++    with closing(Ingest(tmp_path / "imports.sqlite", None)) as ingest:
++        with ingest.transaction():
++            ingest.db.execute("CREATE TABLE audit(id INTEGER)")
++            ingest.db.execute("INSERT INTO audit VALUES (1)")
++            with pytest.raises(sqlite3.OperationalError):
++                with ingest.transaction():
++                    pytest.fail("nested journal admitted")
++            assert ingest.db.in_transaction
++            ingest.db.execute("INSERT INTO audit VALUES (2)")
++        assert [r[0] for r in ingest.db.execute("SELECT id FROM audit ORDER BY id")] == [1, 2]
++
++
++@pytest.mark.parametrize("kind", ["sqlite", "io"])
++def test_after_actual_journal_commit_does_not_rollback(tmp_path, monkeypatch, kind):
++    target = tmp_path / "imports.sqlite"
++    primary = (sqlite3.OperationalError("injected commit result") if kind == "sqlite"
++               else OSError(errno.EIO, "injected commit result"))
++    armed = False
++
++    class Fault(sqlite3.Connection):
++        def commit(self):
++            super().commit()
++            if armed:
++                raise primary
++
++        def rollback(self):
++            if armed:
++                pytest.fail("rollback attempted after actual commit")
++            return super().rollback()
++
++    _factory(monkeypatch, target, Fault)
++    with closing(Ingest(target, None)) as ingest:
++        ingest.db.execute("CREATE TABLE audit(id INTEGER)")
++        armed = True
++        try:
++            with pytest.raises(type(primary)) as caught:
++                with ingest.transaction():
++                    ingest.db.execute("INSERT INTO audit VALUES (1)")
++            assert caught.value is primary
++            assert not ingest.db.in_transaction
++        finally:
++            armed = False
++    with closing(Ingest(target, None)) as reopened:
++        assert reopened.db.execute("SELECT id FROM audit").fetchone()[0] == 1
++
++
++@pytest.mark.parametrize("route", ["ordinary", "streamed"])
++def test_checkpoint_rollback_failure_retains_first_durable_part(tmp_path, monkeypatch, route):
++    target = tmp_path / "imports.sqlite"
++    (tmp_path / "book.txt").write_bytes(b"First\fSecond")
++    primary = InterruptedError("injected after checkpoint insert")
++    armed = False
++
++    class Fault(sqlite3.Connection):
++        def execute(self, sql, *args):
++            result = super().execute(sql, *args)
++            if armed and sql.startswith("INSERT INTO checkpoint"):
++                raise primary
++            return result
++
++        def rollback(self):
++            if armed:
++                raise sqlite3.OperationalError("injected persistent rollback")
++            return super().rollback()
++
++    _factory(monkeypatch, target, Fault)
++    with closing(Storage(tmp_path / "library.sqlite")) as storage:
++        with closing(_engine(target, storage, route)) as ingest:
++            job = ingest.start("A", "E", tmp_path, "book.txt")
++            assert ingest.run("A", job, tmp_path, "book.txt", max_steps=1)["completed"] == 1
++            first = _rows(ingest, job)
++            armed = True
++            try:
++                with pytest.raises(InterruptedError) as caught:
++                    ingest.run("A", job, tmp_path, "book.txt")
++                assert caught.value is primary
++                assert any("invalidated" in n for n in primary.__notes__)
++            finally:
++                armed = False
++        with closing(_engine(target, storage, route)) as reopened:
++            assert reopened.inspect("A", job)["state"] == "pending"
++            assert _rows(reopened, job) == first
++            assert storage.db.execute("SELECT count(*) FROM revision").fetchone()[0] == 0
++            assert reopened.run("A", job, tmp_path, "book.txt")["state"] == "complete"
++            assert _rows(reopened, job)[:1] == first
++            assert storage.db.execute("SELECT count(*) FROM revision").fetchone()[0] == 1
++            storage.check()
++
++
++@pytest.mark.parametrize("route", ["ordinary", "streamed"])
++@pytest.mark.parametrize("kind", ["io", "stop"])
++def test_failure_status_write_preserves_publication_error(tmp_path, monkeypatch, route, kind):
++    target = tmp_path / "imports.sqlite"
++    (tmp_path / "book.txt").write_bytes(b"First\fSecond")
++    primary = (OSError(errno.ENOSPC, "injected publication") if kind == "io"
++               else InterruptedError("injected publication Stop"))
++    armed = False
++
++    class Fault(sqlite3.Connection):
++        def execute(self, sql, *args):
++            if armed and sql.startswith("UPDATE job SET state"):
++                raise sqlite3.OperationalError("injected status write")
++            return super().execute(sql, *args)
++
++    _factory(monkeypatch, target, Fault)
++    with closing(Storage(tmp_path / "library.sqlite")) as storage:
++        with closing(_engine(target, storage, route)) as ingest:
++            job = ingest.start("A", "E", tmp_path, "book.txt")
++            assert ingest.run("A", job, tmp_path, "book.txt", max_steps=2)["completed"] == 2
++            checkpoints = _rows(ingest, job)
++            publish = storage.publish_revision
++
++            def fail(*args, **kwargs):
++                raise primary
++
++            monkeypatch.setattr(storage, "publish_revision", fail)
++            armed = True
++            try:
++                with pytest.raises(type(primary)) as caught:
++                    ingest.run("A", job, tmp_path, "book.txt")
++                assert caught.value is primary
++                assert any("failure status write also failed" in n for n in primary.__notes__)
++            finally:
++                armed = False
++            assert ingest.inspect("A", job)["state"] == "pending"
++            assert _rows(ingest, job) == checkpoints
++            assert not ingest.db.in_transaction
++            monkeypatch.setattr(storage, "publish_revision", publish)
++            assert ingest.run("A", job, tmp_path, "book.txt")["state"] == "complete"
++            assert _rows(ingest, job) == checkpoints
++            storage.check()
+--- /dev/null
++++ b/carr-library/tests/ingest/test_res12_terminal_receipt.py
+@@ -0,0 +1,144 @@
++"""The job journal must retain a terminal receipt after an acknowledged SQLite commit fails."""
++from contextlib import closing
++import errno
++from hashlib import sha256
++import sqlite3
++
++import pytest
++
++from carr_library.ingest.pipeline import Ingest
++from carr_library.ingest.streamed_ingest import StreamedTextIngest
++from carr_library.ingest.streamed_text import TextProfile
++from carr_library.ingest.file_pdf_ingest import FilePdfIngest
++from carr_library.ingest.source_profiles import PdfProfile
++from carr_library.storage.revisions import Storage
++
++
++def _source(root, route, replacement=False):
++    name = 'new' if replacement else 'book'
++    if route != 'file-pdf':
++        path = root / (name + '.txt')
++        path.write_text('New exact passage' if replacement else 'First exact passage\fSecond exact passage',
++                        encoding='utf-8')
++        return path
++    from pypdf import PdfWriter
++    from pypdf.generic import DictionaryObject, NameObject, DecodedStreamObject
++    path = root / (name + '.pdf')
++    writer = PdfWriter()
++    page = writer.add_blank_page(width=600, height=800)
++    font = DictionaryObject({NameObject('/Type'): NameObject('/Font'),
++        NameObject('/Subtype'): NameObject('/Type1'), NameObject('/BaseFont'): NameObject('/Helvetica')})
++    page[NameObject('/Resources')] = DictionaryObject({NameObject('/Font'):
++        DictionaryObject({NameObject('/F1'): writer._add_object(font)})})
++    stream = DecodedStreamObject()
++    text = b'New exact PDF' if replacement else b'Original exact PDF'
++    stream.set_data(b'BT /F1 16 Tf 40 700 Td (' + text + b') Tj ET')
++    page[NameObject('/Contents')] = writer._add_object(stream)
++    with path.open('wb') as output:
++        writer.write(output)
++    writer.close()
++    return path
++
++
++def _engine(journal, storage, route):
++    if route == 'streamed':
++        return StreamedTextIngest(journal, storage, profile=TextProfile())
++    if route == 'file-pdf':
++        return FilePdfIngest(journal, storage, profile=PdfProfile(1024**2))
++    return Ingest(journal, storage)
++
++
++def _checkpoints(ingest, job):
++    rows = tuple(tuple(row) for row in ingest.db.execute(
++        'SELECT ordinal,payload,digest FROM checkpoint WHERE job=? ORDER BY ordinal', (job,)))
++    assert rows
++    assert all(ordinal == i and sha256(payload.encode('utf-8')).hexdigest() == digest
++               for i, (ordinal, payload, digest) in enumerate(rows, 1))
++    return rows
++
++
++def _graph(storage):
++    return {table: tuple(tuple(r) for r in storage.db.execute(f'SELECT * FROM {table} ORDER BY 1'))
++            for table in ('revision', 'page', 'sealed', 'active', 'indexed')}
++
++
++@pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
++@pytest.mark.parametrize('kind', ['io', 'stop'])
++@pytest.mark.parametrize('boundary', ['before', 'after'])
++@pytest.mark.parametrize('terminal', ['complete', 'superseded'])
++def test_terminal_receipt_commit_acknowledgement(tmp_path, monkeypatch, route, kind, boundary, terminal):
++    source = _source(tmp_path, route)
++    original = source.read_bytes()
++    target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
++    primary = (OSError(errno.EIO, 'injected terminal receipt acknowledgement') if kind == 'io'
++               else InterruptedError('injected terminal receipt acknowledgement'))
++    original_connect = sqlite3.connect
++    armed, fired, job = False, False, None
++
++    class Fault(sqlite3.Connection):
++        def commit(self):
++            nonlocal armed, fired
++            if armed:
++                row = self.execute('SELECT state FROM job WHERE id=?', (job,)).fetchone()
++                if row is not None and row[0] == terminal:
++                    armed, fired = False, True
++                    if boundary == 'after':
++                        super().commit()
++                    raise primary
++            return super().commit()
++
++    def connect(database, *args, **kwargs):
++        if database == journal:
++            kwargs['factory'] = Fault
++        return original_connect(database, *args, **kwargs)
++
++    monkeypatch.setattr(sqlite3, 'connect', connect)
++    with closing(Storage(target)) as storage:
++        with closing(_engine(journal, storage, route)) as ingest:
++            assert isinstance(ingest.db, Fault)
++            job = ingest.start('A', 'edition', tmp_path, source.name)
++            if terminal == 'superseded':
++                assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
++                replacement = _source(tmp_path, route, True)
++                newer = ingest.start('A', 'edition', tmp_path, replacement.name)
++                assert ingest.run('A', newer, tmp_path, replacement.name)['state'] == 'complete'
++                # Reconstruct the genuine cross-database receipt window, keeping
++                # all accepted catalog rows and checkpoint bytes unchanged.
++                with ingest.transaction():
++                    ingest._set(job, 'pending')
++            else:
++                newer = None
++                steps = 1 if route == 'file-pdf' else 2
++                pending = ingest.run('A', job, tmp_path, source.name, max_steps=steps)
++                assert pending['state'] == 'pending'
++                assert pending['completed'] == pending['total'] == steps
++            checkpoints = _checkpoints(ingest, job)
++            armed = True
++            try:
++                if boundary == 'before' and kind == 'stop' and route != 'ordinary':
++                    assert ingest.run('A', job, tmp_path, source.name)['state'] == 'cancelled'
++                else:
++                    with pytest.raises(type(primary)) as caught:
++                        ingest.run('A', job, tmp_path, source.name)
++                    assert caught.value is primary
++            finally:
++                armed = False
++            assert fired
++            expected = terminal if boundary == 'after' else ('cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
++            assert ingest.inspect('A', job)['state'] == expected
++            assert _checkpoints(ingest, job) == checkpoints
++            assert source.read_bytes() == original
++            assert not ingest.db.in_transaction
++            assert storage.db.execute('SELECT revision FROM active').fetchone()[0] == (newer or job)
++            graph = _graph(storage)
++            storage.check()
++    with closing(Storage(target)) as storage:
++        with closing(_engine(journal, storage, route)) as ingest:
++            monkeypatch.setattr(storage, 'publish_revision',
++                                lambda *a, **k: pytest.fail('must not republish a durable revision'))
++            for _ in range(2):
++                assert ingest.run('A', job, tmp_path, source.name)['state'] == terminal
++            assert _graph(storage) == graph
++            assert _checkpoints(ingest, job) == checkpoints
++            assert source.read_bytes() == original
++            storage.check()
+--- /dev/null
++++ b/carr-library/tests/ingest/test_res12_retained_verifier_readers.py
+@@ -0,0 +1,49 @@
++"""Independent retained-exception lock check against the accepted source."""
++from contextlib import closing
++import sqlite3
++
++import pytest
++
++from carr_library.storage.revisions import Storage
++from tests.ingest.test_res12_terminal_receipt import _source, _engine, _checkpoints, _graph
++
++
++@pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
++def test_corrupt_replay_releases_read_locks_with_traceback_retained(tmp_path, monkeypatch, route):
++    source = _source(tmp_path, route)
++    target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
++    retained = None
++    with closing(Storage(target)) as storage:
++        with closing(_engine(journal, storage, route)) as ingest:
++            job = ingest.start('A', 'edition', tmp_path, source.name)
++            assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
++            checkpoints, graph = _checkpoints(ingest, job), _graph(storage)
++            with ingest.transaction():
++                ingest.db.execute('UPDATE checkpoint SET digest=? WHERE job=? AND ordinal=1',
++                                  ('0' * 64, job))
++            try:
++                ingest.run('A', job, tmp_path, source.name)
++            except Exception as error:
++                retained = error
++            else:
++                pytest.fail('corrupt persisted checkpoint was accepted')
++            assert retained.__traceback__ is not None
++            assert not storage.db.in_transaction and not ingest.db.in_transaction
++    # Keep the error and all its frames alive while a genuinely new writer
++    # requires the exclusive database lock. Connection.close alone must not
++    # leave prepared read statements holding SQLite shared locks.
++    for path in (target, journal):
++        with closing(sqlite3.connect(path, isolation_level=None, timeout=0.1)) as writer:
++            writer.execute('BEGIN EXCLUSIVE')
++            writer.rollback()
++    with closing(Storage(target)) as storage:
++        with closing(_engine(journal, storage, route)) as ingest:
++            with ingest.transaction():
++                ingest.db.execute('UPDATE checkpoint SET digest=? WHERE job=? AND ordinal=1',
++                                  (checkpoints[0][2], job))
++            monkeypatch.setattr(storage, 'publish_revision',
++                                lambda *a, **k: pytest.fail('accepted revision must not be republished'))
++            assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
++            assert _graph(storage) == graph
++            assert _checkpoints(ingest, job) == checkpoints
++            assert retained.__traceback__ is not None

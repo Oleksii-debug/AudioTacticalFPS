@@ -1,0 +1,113 @@
+{
+  "phase": "baseline",
+  "base_commit": "3c8ce4807bef971852b9f1d09104df12a35895d2",
+  "base_tree": "787f4fa620d10cda7dc6f7ce47065a7da5682431",
+  "head": "3c8ce4807bef971852b9f1d09104df12a35895d2",
+  "cwd": "/workspace/scratch/fc3f3d8214b3/audio-lifecycle-canonical-2141-20261204/checkout/carr-library",
+  "command": [
+    "/workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python",
+    "-B",
+    "scripts/ci_check.py",
+    "--jobs",
+    "2",
+    "tests/audio/test_res12_production_journal_failure.py",
+    "tests/audio/test_res12_production_stage_failure.py",
+    "tests/ui/test_library_lifecycle.py"
+  ],
+  "python": "3.11.18 (main, Nov 11 2026, 00:16:37) [Clang 23.1.3 ]",
+  "ffmpeg_version": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "selected_inputs": [
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "mode": "100644",
+      "type": "blob",
+      "base_blob": null,
+      "actual_blob": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5",
+      "bytes": 19421,
+      "sha256": "a47b268f0cc08736a3ee98537f4b7f211b12a1bd31ade3d50083423e92dc82bd"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_production_journal_failure.py",
+      "mode": "100644",
+      "type": "blob",
+      "base_blob": null,
+      "actual_blob": "96e45c511b939d95616ce11defd1e62fbcd66172",
+      "bytes": 6313,
+      "sha256": "800364f55932639dd3d80a7c2cd994c411f497588e83f4b6cf9b1e246a08d4d5"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_production_stage_failure.py",
+      "mode": "100644",
+      "type": "blob",
+      "base_blob": null,
+      "actual_blob": "4022446bd0fe58ba9c37964a3b5b37a087b40a8f",
+      "bytes": 5728,
+      "sha256": "9a4146f80a80be63857d3e00e286f91bb9f1790f4571e17c1cd5d79649ed72c3"
+    },
+    {
+      "path": "carr-library/tests/ui/test_library_lifecycle.py",
+      "mode": "100644",
+      "type": "blob",
+      "base_blob": null,
+      "actual_blob": "3ef5e41dfbf2091236de31925b50fbfa6de19836",
+      "bytes": 16069,
+      "sha256": "1f48979ea78bc6b21e211cf635de611c34497fd6831fe51bb7460fbeb0e432ee"
+    }
+  ],
+  "per_module_timeout_seconds": 600,
+  "source_modules": true,
+  "installed_acceptance": false,
+  "native_gui": false,
+  "existing_jobs_helper_unchanged": true,
+  "returncode": 1,
+  "elapsed_seconds": 7.586729218000983,
+  "original_log_bytes": 195740,
+  "original_log_sha256": "153d99f299b7ca25afba35191b9eef7a8ea78a8d89c68933a5557fd10289d259",
+  "runtime_inputs_unchanged": true,
+  "runtime_before_projection": {
+    "count": 684,
+    "sha256": "12ae7a181c7c9392268c68785aec13323ba842f0e5d109ee04b833c19330de08",
+    "python_files": 476
+  },
+  "runtime_after_projection": {
+    "count": 684,
+    "sha256": "12ae7a181c7c9392268c68785aec13323ba842f0e5d109ee04b833c19330de08",
+    "python_files": 476
+  },
+  "runtime_changed_entries": [],
+  "groups": [
+    {
+      "module": "tests/audio/test_res12_production_journal_failure.py",
+      "status": "FAIL",
+      "passed": 1,
+      "failed": 7,
+      "skipped": 0,
+      "pytest_exit": 1,
+      "elapsed_seconds": 3.35
+    },
+    {
+      "module": "tests/audio/test_res12_production_stage_failure.py",
+      "status": "FAIL",
+      "passed": 2,
+      "failed": 9,
+      "skipped": 0,
+      "pytest_exit": 1,
+      "elapsed_seconds": 4.33
+    },
+    {
+      "module": "tests/ui/test_library_lifecycle.py",
+      "status": "FAIL",
+      "passed": 6,
+      "failed": 47,
+      "skipped": 0,
+      "pytest_exit": 1,
+      "elapsed_seconds": 4.12
+    }
+  ],
+  "totals": {
+    "passed": 9,
+    "failed": 63,
+    "skipped": 0
+  },
+  "strict_group_count": 3
+}

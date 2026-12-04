@@ -1,0 +1,366 @@
+{
+  "schema": 1,
+  "status": "DONE_LOCAL_COMPLETE_CURRENT_PACKAGE_SOURCE_ACCEPTANCE",
+  "base": {
+    "commit": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+    "tree": "95f9d2495bf7be839a805df9704dc2be660519aa"
+  },
+  "code_entries": [
+    {
+      "path": "carr-library/src/carr_library/audio/media_worker.py",
+      "mode": "100644",
+      "type": "blob",
+      "before": "ad72f64213fecdb26b4a7e0516a30411572da44f",
+      "sha": "5b7d7093421d82705b98439aaa43768ee4805862",
+      "bytes": 46539,
+      "sha256": "905dda47c37805b92bfb4f5170f0caf0e6c2960a3ecbcb009aafb254a9913011"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_conversion.py",
+      "mode": "100644",
+      "type": "blob",
+      "before": "98f4baa8e023e202ee69b944624ce7396774e490",
+      "sha": "e5ce8b7583983c2d1115ba6085db732433a1c7b7",
+      "bytes": 28949,
+      "sha256": "e6b40fa3616169d5013f8f55d3ca774255c48a979ce5ae6ccf5cba9c11743ce4"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/clip_consolidation.py",
+      "mode": "100644",
+      "type": "blob",
+      "before": "085d47dd418a791ae326a4ddf8960c71854a16c9",
+      "sha": "07a748de1353f5835e5cc349b8b3459fade99cb8",
+      "bytes": 19105,
+      "sha256": "a0c05c56b88294059d50b264eaac9d880b89af5cef73faf212a04f9513d70e84"
+    },
+    {
+      "path": "carr-library/tests/storage/test_media_conversion_backup.py",
+      "mode": "100644",
+      "type": "blob",
+      "before": "7266f9fb84bf03a53da000c02e24a945981071de",
+      "sha": "0eb3bf4044284910867299b35845764f5c0e83ef",
+      "bytes": 14330,
+      "sha256": "736cf91898d4984c38593403fb606bc9cdb47a806aa5e1d0609dfd736de30dee"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_consolidation_receipt_bounds.py",
+      "mode": "100644",
+      "type": "blob",
+      "before": null,
+      "sha": "0fe24637bbc164ebf6c6819fa9523f02eb3658b0",
+      "bytes": 2065,
+      "sha256": "ea6c20a606be399a6b77aebe0697c0ae2648279b7c58794a3226dce3f711f893"
+    },
+    {
+      "path": "carr-library/tests/audio/test_media_verification_coherence.py",
+      "mode": "100644",
+      "type": "blob",
+      "before": null,
+      "sha": "f2d4e74c79142cb54d45620e5f5aede029373ad0",
+      "bytes": 7243,
+      "sha256": "2b3ff93c9b20ed8461c3d5e01faeabf0d1fd953dba811eef9eb24ad231b84c91"
+    }
+  ],
+  "shared_merge": {
+    "preimage": "0122b611a8e1fae6f09c974c0d028f86266b1889",
+    "candidate": "e5ce8b7583983c2d1115ba6085db732433a1c7b7",
+    "added_lines": [
+      "        # Pending inputs already occupy durable storage, even without results.",
+      "        if used >= definition['allowance']['disk_bytes']:",
+      "            raise ValueError('Saved media exceeds its reviewed job disk allowance.')"
+    ],
+    "placement": "Immediately after the retained input's used += row['bytes'].",
+    "exact_three_line_inverse": true,
+    "preserved": "Every guard0122 byte, observed-file/native-change checks, final recheck, service observations and existing output allowance check retained."
+  },
+  "donor_scope": {
+    "truncation": {
+      "pr": 2134,
+      "source_blob": "5b7d7093421d82705b98439aaa43768ee4805862",
+      "D_preimage": "ad72f64213fecdb26b4a7e0516a30411572da44f",
+      "exact_preimage_and_forward_output": true,
+      "source_run": 47425528897,
+      "source_head": "a3fc6961b2b841526e69f31154e5954aa9e9cbd9",
+      "actual_API_overall": "success",
+      "jobs": [
+        {
+          "id": 145364912513,
+          "conclusion": "success"
+        },
+        {
+          "id": 145364913119,
+          "conclusion": "success"
+        }
+      ],
+      "qualification_not_repeated": true
+    },
+    "allowance": {
+      "pr": 2151,
+      "original_patch": "a05d9ebcac68855a93f3739bf0c082ec272d8a1d",
+      "integrated_with_guard_2158": true
+    },
+    "pcm": {
+      "pr": 2157,
+      "exact_source_blob": "07a748de1353f5835e5cc349b8b3459fade99cb8",
+      "D_preimage": "085d47dd418a791ae326a4ddf8960c71854a16c9",
+      "exact_forward_output": true
+    }
+  },
+  "baseline": {
+    "scope": "Same current-package checkout with accepted truncation5b7d and guard0122, but original cumulative-input allowance and PCM receipt validators; unchanged new regression inputs.",
+    "passed": 21,
+    "failed": 15,
+    "skipped": 0,
+    "exit": 1,
+    "rows": [
+      {
+        "status": "FAIL",
+        "path": "tests/audio/test_res04_consolidation_receipt_bounds.py",
+        "passed": 20,
+        "failed": 13,
+        "skipped": 0,
+        "pytest_exit": 1,
+        "elapsed_seconds": 0.37
+      },
+      {
+        "status": "FAIL",
+        "path": "tests/storage/test_media_conversion_backup.py::test_partial_media_budget_includes_every_retained_input",
+        "passed": 1,
+        "failed": 2,
+        "skipped": 0,
+        "pytest_exit": 1,
+        "elapsed_seconds": 3.86
+      }
+    ],
+    "elapsed_seconds": 3.913672389000567,
+    "original_log": {
+      "path": "carr-library/docs/acceptance/audio-allowance-pcm-union-D-20261204/baseline-original.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "03ff94d3a0dd3d227d86ccb1913a55951b75d505",
+      "bytes": 22110,
+      "sha256": "ddf1c5a7341d578c49896fad31e777748581eb3f2031e4a22719039baeec26a7"
+    }
+  },
+  "candidate": {
+    "scope": "Four complete modules under the unchanged strict ci_check source/offline policy.",
+    "passed": 106,
+    "failed": 0,
+    "skipped": 0,
+    "exit": 0,
+    "rows": [
+      {
+        "status": "PASS",
+        "path": "tests/audio/test_res04_consolidation_receipt_bounds.py",
+        "passed": 33,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.33
+      },
+      {
+        "status": "PASS",
+        "path": "tests/audio/test_clip_consolidation.py",
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 10.01
+      },
+      {
+        "status": "PASS",
+        "path": "tests/audio/test_media_verification_coherence.py",
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.72
+      },
+      {
+        "status": "PASS",
+        "path": "tests/storage/test_media_conversion_backup.py",
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 13.1
+      }
+    ],
+    "elapsed_seconds": 13.20643388299959,
+    "python": "3.11.18 (main, Nov 11 2026, 00:16:37) [Clang 23.1.3 ]",
+    "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "original_log": {
+      "path": "carr-library/docs/acceptance/audio-allowance-pcm-union-D-20261204/candidate-original.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bf7630daa98b37e7224e5b9f850622c79915dd2d",
+      "bytes": 19424,
+      "sha256": "a64b4e47954b08329284f60c1fb6f0e8af1ece055ee5852e2ec4701cec112f5e"
+    }
+  },
+  "source_identity": {
+    "whole_product_leaves": 684,
+    "candidate_changed_runtime_files": 3,
+    "other_681_runtime_inputs_exact_D": true,
+    "before_after_equal": true,
+    "baseline_fingerprint": "6af3c266661fb74d092dc8a0d6013008e9d284358b245d95aabdc8f36c8b6cd3",
+    "candidate_fingerprint": "325d4f81b314af5f8938a93410060804593bd14ce3825691e09e3a0d15c82569",
+    "strict_controller_input": {
+      "path": "carr-library/scripts/ci_check.py",
+      "blob": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5",
+      "bytes": 19421,
+      "sha256": "a47b268f0cc08736a3ee98537f4b7f211b12a1bd31ade3d50083423e92dc82bd"
+    },
+    "inputs": [
+      {
+        "path": "carr-library/scripts/ci_check.py",
+        "blob": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5",
+        "bytes": 19421,
+        "sha256": "a47b268f0cc08736a3ee98537f4b7f211b12a1bd31ade3d50083423e92dc82bd"
+      },
+      {
+        "path": "carr-library/tests/storage/test_media_conversion_backup.py",
+        "blob": "0eb3bf4044284910867299b35845764f5c0e83ef",
+        "bytes": 14330,
+        "sha256": "736cf91898d4984c38593403fb606bc9cdb47a806aa5e1d0609dfd736de30dee"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res04_consolidation_receipt_bounds.py",
+        "blob": "0fe24637bbc164ebf6c6819fa9523f02eb3658b0",
+        "bytes": 2065,
+        "sha256": "ea6c20a606be399a6b77aebe0697c0ae2648279b7c58794a3226dce3f711f893"
+      },
+      {
+        "path": "carr-library/tests/audio/test_clip_consolidation.py",
+        "blob": "c3f808c36d5f7a72c1e793258f7ad1970d014682",
+        "bytes": 17544,
+        "sha256": "55a06197e6a3152a68c5c0c013987e8e7bdfe82f013effb79b193a33637360ed"
+      },
+      {
+        "path": "carr-library/tests/audio/test_media_verification_coherence.py",
+        "blob": "f2d4e74c79142cb54d45620e5f5aede029373ad0",
+        "bytes": 7243,
+        "sha256": "2b3ff93c9b20ed8461c3d5e01faeabf0d1fd953dba811eef9eb24ad231b84c91"
+      }
+    ],
+    "per_suite_timeout_seconds": 600,
+    "concurrency": 2
+  },
+  "limits": [
+    "No remote workflow, ref, PR or model execution was started.",
+    "No repetition of Hy/corpus or the accepted RES08 donor qualification.",
+    "This is current-package Linux source acceptance, not Windows installed/physical-device/NVDA acceptance.",
+    "The canonical branch advanced independently during this work; final integration must preserve current other-owner changes rather than replace D wholesale.",
+    "Both baseline FAIL and candidate PASS originals are retained. No test assertion, skip, resource limit or existing selector was weakened.",
+    "The completed execution maps were saved before later workspace ENOSPC; compressed local originals are lossless, and bounded public projections identify their exact original hashes."
+  ],
+  "evidence_entries": [
+    {
+      "path": "carr-library/docs/acceptance/audio-allowance-pcm-union-D-20261204/baseline-original.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "03ff94d3a0dd3d227d86ccb1913a55951b75d505",
+      "bytes": 22110,
+      "sha256": "ddf1c5a7341d578c49896fad31e777748581eb3f2031e4a22719039baeec26a7"
+    },
+    {
+      "path": "carr-library/docs/acceptance/audio-allowance-pcm-union-D-20261204/candidate-original.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bf7630daa98b37e7224e5b9f850622c79915dd2d",
+      "bytes": 19424,
+      "sha256": "a64b4e47954b08329284f60c1fb6f0e8af1ece055ee5852e2ec4701cec112f5e"
+    },
+    {
+      "path": "carr-library/docs/acceptance/audio-allowance-pcm-union-D-20261204/baseline-execution-projection.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e46badd922078a311ce795683c0f831b5461c1dd",
+      "bytes": 3940,
+      "sha256": "dfa36e13cc7ec4403389beda891d2203422f3a0ef827a1038b7ade96728582e9"
+    },
+    {
+      "path": "carr-library/docs/acceptance/audio-allowance-pcm-union-D-20261204/candidate-execution-projection.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5b05e76f0f4957ccc36d77eef98819f26bff20bb",
+      "bytes": 5237,
+      "sha256": "8b5e05021a9852b48ad57741509724f9f36f548b5f10dcb0f9120e7fe930677a"
+    },
+    {
+      "path": "carr-library/docs/acceptance/audio-allowance-pcm-union-D-20261204/source-entries.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c461f676cf2b38238970d6c7f250bbe772afc68e",
+      "bytes": 1960,
+      "sha256": "4c3b503df7176e6ec614c8216227f4cfa00425f8722519b91023e53f19ba1b91"
+    },
+    {
+      "path": "carr-library/docs/acceptance/audio-allowance-pcm-union-D-20261204/complete-source.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "37aa6b1bbc123567cc7f4cc7a24d608a1cb8f8a6",
+      "bytes": 27681,
+      "sha256": "d0924ee5604273cfb805c27ffc61390f10192835fdc48a0c977bfe2ba2bb09b1"
+    }
+  ],
+  "patch_replay": {
+    "status": "PASS",
+    "mechanism": "actual git apply --check, apply, reverse --check, reverse in a temporary directory of exact preimage blobs",
+    "scope": "6 source entries, complete patch; no application/test execution and no modification of the tested checkout",
+    "patch": {
+      "bytes": 27681,
+      "sha256": "d0924ee5604273cfb805c27ffc61390f10192835fdc48a0c977bfe2ba2bb09b1"
+    },
+    "hunks": 16,
+    "entries": [
+      {
+        "path": "carr-library/src/carr_library/audio/media_worker.py",
+        "before": "ad72f64213fecdb26b4a7e0516a30411572da44f",
+        "after": "5b7d7093421d82705b98439aaa43768ee4805862",
+        "bytes": 46539,
+        "sha256": "905dda47c37805b92bfb4f5170f0caf0e6c2960a3ecbcb009aafb254a9913011"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/media_conversion.py",
+        "before": "98f4baa8e023e202ee69b944624ce7396774e490",
+        "after": "e5ce8b7583983c2d1115ba6085db732433a1c7b7",
+        "bytes": 28949,
+        "sha256": "e6b40fa3616169d5013f8f55d3ca774255c48a979ce5ae6ccf5cba9c11743ce4"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/clip_consolidation.py",
+        "before": "085d47dd418a791ae326a4ddf8960c71854a16c9",
+        "after": "07a748de1353f5835e5cc349b8b3459fade99cb8",
+        "bytes": 19105,
+        "sha256": "a0c05c56b88294059d50b264eaac9d880b89af5cef73faf212a04f9513d70e84"
+      },
+      {
+        "path": "carr-library/tests/storage/test_media_conversion_backup.py",
+        "before": "7266f9fb84bf03a53da000c02e24a945981071de",
+        "after": "0eb3bf4044284910867299b35845764f5c0e83ef",
+        "bytes": 14330,
+        "sha256": "736cf91898d4984c38593403fb606bc9cdb47a806aa5e1d0609dfd736de30dee"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res04_consolidation_receipt_bounds.py",
+        "before": null,
+        "after": "0fe24637bbc164ebf6c6819fa9523f02eb3658b0",
+        "bytes": 2065,
+        "sha256": "ea6c20a606be399a6b77aebe0697c0ae2648279b7c58794a3226dce3f711f893"
+      },
+      {
+        "path": "carr-library/tests/audio/test_media_verification_coherence.py",
+        "before": null,
+        "after": "f2d4e74c79142cb54d45620e5f5aede029373ad0",
+        "bytes": 7243,
+        "sha256": "2b3ff93c9b20ed8461c3d5e01faeabf0d1fd953dba811eef9eb24ad231b84c91"
+      }
+    ],
+    "forward_postimages_exact": true,
+    "reverse_preimages_exact": true,
+    "new_files_absent_after_reverse": true,
+    "tested_checkout_exact": true
+  },
+  "retained_preliminary_acceptance_blob": "9e40b16f894db7af63ef72ab6aac8d5d7ca1440b"
+}

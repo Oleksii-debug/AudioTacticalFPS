@@ -1,0 +1,145 @@
+{
+  "phase": "candidate",
+  "base_commit": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+  "base_tree": "95f9d2495bf7be839a805df9704dc2be660519aa",
+  "head": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+  "cwd": "/workspace/scratch/fc3f3d8214b3/audio-recent-union-D-20261204/checkout/carr-library",
+  "command": [
+    "/workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python",
+    "-B",
+    "scripts/ci_check.py",
+    "--jobs",
+    "2",
+    "tests/storage/test_media_conversion_backup.py",
+    "tests/audio/test_res04_consolidation_receipt_bounds.py",
+    "tests/audio/test_clip_consolidation.py",
+    "tests/audio/test_media_verification_coherence.py"
+  ],
+  "source_modules": true,
+  "installed_acceptance": false,
+  "selected_inputs": [
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "blob": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5",
+      "bytes": 19421,
+      "sha256": "a47b268f0cc08736a3ee98537f4b7f211b12a1bd31ade3d50083423e92dc82bd"
+    },
+    {
+      "path": "carr-library/tests/storage/test_media_conversion_backup.py",
+      "blob": "0eb3bf4044284910867299b35845764f5c0e83ef",
+      "bytes": 14330,
+      "sha256": "736cf91898d4984c38593403fb606bc9cdb47a806aa5e1d0609dfd736de30dee"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_consolidation_receipt_bounds.py",
+      "blob": "0fe24637bbc164ebf6c6819fa9523f02eb3658b0",
+      "bytes": 2065,
+      "sha256": "ea6c20a606be399a6b77aebe0697c0ae2648279b7c58794a3226dce3f711f893"
+    },
+    {
+      "path": "carr-library/tests/audio/test_clip_consolidation.py",
+      "blob": "c3f808c36d5f7a72c1e793258f7ad1970d014682",
+      "bytes": 17544,
+      "sha256": "55a06197e6a3152a68c5c0c013987e8e7bdfe82f013effb79b193a33637360ed"
+    },
+    {
+      "path": "carr-library/tests/audio/test_media_verification_coherence.py",
+      "blob": "f2d4e74c79142cb54d45620e5f5aede029373ad0",
+      "bytes": 7243,
+      "sha256": "2b3ff93c9b20ed8461c3d5e01faeabf0d1fd953dba811eef9eb24ad231b84c91"
+    }
+  ],
+  "python": "3.11.18 (main, Nov 11 2026, 00:16:37) [Clang 23.1.3 ]",
+  "ffmpeg_version": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "unchanged_per_suite_timeout_seconds": 600,
+  "test_execution_repeated": false,
+  "returncode": 0,
+  "elapsed_seconds": 13.20643388299959,
+  "original_log_bytes": 19424,
+  "original_log_sha256": "a64b4e47954b08329284f60c1fb6f0e8af1ece055ee5852e2ec4701cec112f5e",
+  "runtime_inputs_unchanged": true,
+  "original_execution_file": {
+    "name": "candidate/execution.json.gz",
+    "original_bytes": 498090,
+    "original_sha256": "80aa4770497103029f6b0c5cf6f8b3470512f63e1596320bc5d73fdbc1771a2a",
+    "gzip_bytes": 119744,
+    "gzip_sha256": "28768bfcade2499883b43f56fe0f00ad5d44d8673c819c909219fc49be10c281",
+    "retention": "Complete local execution file retained losslessly; this public file is its bounded derived projection."
+  },
+  "runtime_input_audit": {
+    "leaves": 684,
+    "before_equals_after": true,
+    "all_other_files_equal_exact_D": true,
+    "changed": [
+      {
+        "path": "carr-library/src/carr_library/audio/clip_consolidation.py",
+        "mode": "100644",
+        "type": "blob",
+        "base_blob": "085d47dd418a791ae326a4ddf8960c71854a16c9",
+        "actual_blob": "07a748de1353f5835e5cc349b8b3459fade99cb8",
+        "bytes": 19105,
+        "sha256": "a0c05c56b88294059d50b264eaac9d880b89af5cef73faf212a04f9513d70e84"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/media_conversion.py",
+        "mode": "100644",
+        "type": "blob",
+        "base_blob": "98f4baa8e023e202ee69b944624ce7396774e490",
+        "actual_blob": "e5ce8b7583983c2d1115ba6085db732433a1c7b7",
+        "bytes": 28949,
+        "sha256": "e6b40fa3616169d5013f8f55d3ca774255c48a979ce5ae6ccf5cba9c11743ce4"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/media_worker.py",
+        "mode": "100644",
+        "type": "blob",
+        "base_blob": "ad72f64213fecdb26b4a7e0516a30411572da44f",
+        "actual_blob": "5b7d7093421d82705b98439aaa43768ee4805862",
+        "bytes": 46539,
+        "sha256": "905dda47c37805b92bfb4f5170f0caf0e6c2960a3ecbcb009aafb254a9913011"
+      }
+    ],
+    "canonical_inventory_sha256": "325d4f81b314af5f8938a93410060804593bd14ce3825691e09e3a0d15c82569"
+  },
+  "strict_rows": [
+    {
+      "status": "PASS",
+      "path": "tests/audio/test_res04_consolidation_receipt_bounds.py",
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.33
+    },
+    {
+      "status": "PASS",
+      "path": "tests/audio/test_clip_consolidation.py",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 10.01
+    },
+    {
+      "status": "PASS",
+      "path": "tests/audio/test_media_verification_coherence.py",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.72
+    },
+    {
+      "status": "PASS",
+      "path": "tests/storage/test_media_conversion_backup.py",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 13.1
+    }
+  ],
+  "passed": 106,
+  "failed": 0,
+  "skipped": 0
+}

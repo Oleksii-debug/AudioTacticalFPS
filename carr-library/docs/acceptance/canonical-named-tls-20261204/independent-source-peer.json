@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_PASS_ACTUAL_TESTS_OWNED_SEPARATELY_BY_ROOT",
+  "base": {
+    "commit": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+    "tree": "95f9d2495bf7be839a805df9704dc2be660519aa"
+  },
+  "reviewed_entries": [
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_named_voice.py",
+      "mode": "100644",
+      "type": "blob",
+      "before": "b79398580bc29f04c2685f0d1d5d9b6994eff471",
+      "sha": "a16dbc3d8c9b349ece94b4282b0b884291be5bce",
+      "bytes": 17575,
+      "sha256": "7768bc73d7b51b82abe9be084c1ef263ac2ed1502d63462d505fd1bcfb1b48e2"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res01_named_openvoice_output_authority.py",
+      "mode": "100644",
+      "type": "blob",
+      "before": null,
+      "sha": "2b2f7798a879e9825fb9babbb83dbc9a6c5a632d",
+      "bytes": 5486,
+      "sha256": "813ea3a14268989e4e244a744ce0aec6aa745e4f67da8c6a1f671bfc079a9dd4"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/update_http_worker.py",
+      "mode": "100644",
+      "type": "blob",
+      "before": "499f63d4386441cdc9fabfec52d3e373094b4c73",
+      "sha": "0e5fcaa5da6eab9ea932ad9a0728491aaa8eb9f4",
+      "bytes": 10053,
+      "sha256": "bdb40417cd45b0b667af86bba261bb0934bb837099f6647604d46abf1fc9826c"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/update_transport.py",
+      "mode": "100644",
+      "type": "blob",
+      "before": "f18507117ed6597faafa157a2f85ccacffb2286a",
+      "sha": "80b191c184a25a9f18badafdcd6ac6296ab9a655",
+      "bytes": 15255,
+      "sha256": "25c0c186919121eb998a8e8a284f613e89a7a23f2acb95aae8e19dd7b35fe330"
+    },
+    {
+      "path": "carr-library/tests/security/test_update_https.py",
+      "mode": "100644",
+      "type": "blob",
+      "before": "e95d3cd167725329d08dd860daa9e4ef65dda8f1",
+      "sha": "bbbfc2b4f633af8b90bf8de7371b445fafb8db20",
+      "bytes": 24267,
+      "sha256": "3f2df77d97e0e8ae001991fbabe763ef3723a4f643c22dee6b2c2d603084a7b3"
+    }
+  ],
+  "exact_projections": {
+    "named_exact_donor_minus_unrelated_helper_and_predicate": true,
+    "tls_test_exact_D_prefix_plus_donor9": true,
+    "tls_inverse": [
+      {
+        "path": "carr-library/src/carr_library/security/update_http_worker.py",
+        "preimage": "499f63d4386441cdc9fabfec52d3e373094b4c73",
+        "postimage": "0e5fcaa5da6eab9ea932ad9a0728491aaa8eb9f4",
+        "bytes": 10053,
+        "sha256": "bdb40417cd45b0b667af86bba261bb0934bb837099f6647604d46abf1fc9826c",
+        "hunks": 2,
+        "forward": true,
+        "reverse": true
+      },
+      {
+        "path": "carr-library/src/carr_library/security/update_transport.py",
+        "preimage": "f18507117ed6597faafa157a2f85ccacffb2286a",
+        "postimage": "80b191c184a25a9f18badafdcd6ac6296ab9a655",
+        "bytes": 15255,
+        "sha256": "25c0c186919121eb998a8e8a284f613e89a7a23f2acb95aae8e19dd7b35fe330",
+        "hunks": 3,
+        "forward": true,
+        "reverse": true
+      }
+    ],
+    "named_donor_patch": {
+      "forward": true,
+      "reverse": true,
+      "hunks": 3
+    },
+    "named_preimage_policy_projection_exact_D": true
+  },
+  "named_voice": {
+    "donor": {
+      "pull_request": 2148,
+      "head": "c06ae6680f42b6ed34e01f8694132b1aa270ce2a",
+      "source": "b78b601c450c46d2dbf6f9152d8dc7b6aa3a664f"
+    },
+    "unchanged_D_policy": "Only the pre-existing cloud donor is_base_carrier helper and its predicate are projected away; D's NamedOpenVoiceEngine-only rejection remains exact.",
+    "findings": [
+      "Raw PCM is held by the existing verified_reader while mono geometry, any gain output, registration, carrier and runtime are reviewed.",
+      "Gain output uses a second verified reader and must preserve the complete _wave_info geometry.",
+      "All reader contexts exit before Windows rename, and the admitted stage and selected parent identities are passed to the existing no-replace publisher.",
+      "The shared reader close helper preserves an earlier BaseException on OSError cleanup; no new exception swallowing or success after cancellation is introduced.",
+      "Cache adapter revision changes4 to5 so old unbound adapter results are not reused.",
+      "The new11-case donor regression source is byte-exact; synthetic PCM tests do not establish native model inference or physical listening."
+    ],
+    "direct_context_pins": {
+      "jobs": "d542630569f30541e30fa628e3f3435fb19f746f",
+      "engines": "c7c2e833d83feae405b7a80414a472c46241307a"
+    }
+  },
+  "tls": {
+    "donor": {
+      "pull_request": 2154,
+      "head": "3592af7bce687e884b609eb2d3401eb223f774e8"
+    },
+    "findings": [
+      "A single validated finite cooperative deadline starts before common check/download admission.",
+      "The cancellation callback is checked for deadline expiry both before and after its invocation; the exact guard deadline is reused by the fetcher.",
+      "Cached byte verification and pre-publication callbacks receive the same guard through the unchanged common client.",
+      "No new post-commit guard is added: the existing irreversible publication acknowledgement remains authoritative.",
+      "SSLContext(PROTOCOL_TLS_CLIENT) retains certificate and hostname verification, loads either explicitly configured CA data or default server trust, and retains HTTP/1.1 ALPN.",
+      "Python3.13+ partial-chain and strict validation flags match the official default-context policy; no ambient SSLKEYLOGFILE is consumed.",
+      "Endpoint admission, redirect refusal, target length/digest verification, owned process budgets/cleanup and private resumable prefixes are unchanged.",
+      "The existing D HTTPS test prefix is byte-exact; only the nine donor regression cases are appended."
+    ],
+    "direct_context_pins": {
+      "common_client": "0db5d3e3335510967fc4d5f40faaa87e411b53cd"
+    },
+    "primary_sources": [
+      {
+        "url": "https://docs.python.org/3.11/library/ssl.html#ssl.PROTOCOL_TLS_CLIENT",
+        "supports": "Client context certificate/hostname defaults and create_default_context ambient key logging."
+      },
+      {
+        "url": "https://docs.python.org/3.13/library/ssl.html#ssl.create_default_context",
+        "supports": "Python3.13 default VERIFY_X509_PARTIAL_CHAIN and VERIFY_X509_STRICT."
+      }
+    ]
+  },
+  "limits": [
+    "No tests, models, process/controller runs, refs or source edits were performed by this peer.",
+    "Root owns the actual canonical-package baseline/candidate execution and its original evidence; this receipt does not infer a PASS from donor tests.",
+    "This is the finite D-based port. Later canonical composition must retain other-owner changes and refresh source-dependent bindings separately."
+  ]
+}

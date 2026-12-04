@@ -1,0 +1,583 @@
+--- a/carr-library/src/carr_library/audio/media_worker.py
++++ b/carr-library/src/carr_library/audio/media_worker.py
+@@ -295,7 +295,7 @@
+ 
+ 
+ def check_declared_extent(stream, container, *, cancelled=lambda: False):
+-    """Reject truncated declared RIFF/RF64/AIFF/ASF; return native FLAC extent.
++    """Reject truncated declared RIFF/RF64/AVI/AIFF/ASF; return native FLAC extent.
+ 
+     A decoder may accept a complete prefix at an audio-frame boundary even
+     with -xerror. Check the original header on the retained read lease, not
+@@ -307,7 +307,7 @@
+     if container == 'asf':
+         check_asf_extent(stream, cancelled=cancelled)
+         return
+-    if container not in ('wav', 'aiff', 'flac'):
++    if container not in ('wav', 'aiff', 'flac', 'avi'):
+         return
+     position = stream.tell()
+     try:
+@@ -339,6 +339,12 @@
+                 value = int.from_bytes(head[20:28], 'little')
+                 if value not in (0, 0xffffffffffffffff):
+                     declared = value
++        elif container == 'avi' and head[:4] == b'RIFF' and head[8:12] == b'AVI ':
++            # A complete AVI audio chunk is not proof that the declared RIFF
++            # finished. Later OpenDML AVIX chunks remain decoder-validated.
++            value = int.from_bytes(head[4:8], 'little')
++            if value not in (0, 0xffffffff):
++                declared = value
+         elif container == 'aiff' and head[:4] == b'FORM' and head[8:12] in (b'AIFF', b'AIFC'):
+             value = int.from_bytes(head[4:8], 'big')
+             if value not in (0, 0xffffffff):
+@@ -652,6 +658,58 @@
+     return frames, ('-af', ','.join(graph))
+ 
+ 
++def check_matroska_extent(stream, *, cancelled):
++    """Check finite document-level EBML extents without decoding block data.
++
++    FFmpeg can return success for a finite Segment cut at a complete Cluster
++    boundary, even with -xerror. Sizes exclude their ID/size headers; IDs keep
++    their VINT marker and sizes use the remaining bits (RFC 8794, RFC 9559).
++    Seek over finite payloads, including Segments containing unknown-sized
++    Clusters. An unknown-sized Segment has no independent EOF authority: leave
++    its body to ordinary decoding rather than inventing a completeness claim.
++    Global elements and concatenated finite documents remain supported.
++    """
++    position = stream.tell()
++    error = 'Local audio worker failed: declared Matroska element is truncated or invalid.'
++
++    def integer(max_width, *, identifier=False):
++        check(cancelled)
++        first = stream.read(1)
++        if not first:
++            raise AudioError(error)
++        width = 9 - first[0].bit_length()
++        if width > max_width:
++            raise AudioError(error)
++        check(cancelled)
++        tail = stream.read(width - 1)
++        if len(tail) != width - 1:
++            raise AudioError(error)
++        value = int.from_bytes(first + tail, 'big')
++        mask = (1 << (7 * width)) - 1
++        return (value if identifier else value & mask), mask
++
++    try:
++        check(cancelled)
++        total = os.fstat(stream.fileno()).st_size
++        offset = 0
++        while offset < total:
++            check(cancelled)
++            stream.seek(offset)
++            identity, _ = integer(4, identifier=True)
++            size, unknown = integer(8)
++            if size == unknown:
++                if identity != 0x18538067:  # Only Segment may be unknown at this level.
++                    raise AudioError(error)
++                check(cancelled)
++                return
++            offset = stream.tell() + size
++            if offset > total:
++                raise AudioError(error)
++        check(cancelled)
++    finally:
++        stream.seek(position)
++
++
+ def check_mov_extent(stream, *, cancelled):
+     """Validate declared top-level ISO BMFF/QuickTime box extents.
+ 
+@@ -841,7 +899,9 @@
+             if stream_hash(incoming, cancelled) != row['sha256']:
+                 raise ValueError('A retained media source differs from its reviewed bytes.')
+             source_extent = check_declared_extent(incoming, row['container'], cancelled=cancelled)
+-            if row['container'] == 'mov':
++            if row['container'] == 'matroska':
++                check_matroska_extent(incoming, cancelled=cancelled)
++            elif row['container'] == 'mov':
+                 check_mov_extent(incoming, cancelled=cancelled)
+             elif row['container'] == 'aac':
+                 check_adts_extent(incoming, cancelled=cancelled)
+--- a/carr-library/src/carr_library/audio/media_conversion.py
++++ b/carr-library/src/carr_library/audio/media_conversion.py
+@@ -13,6 +13,7 @@
+ 
+ from ..backup_files import local_path, optional_present, regular
+ from ..ingest.writer_guard import exclusive_writer
++from ..native_file_metadata import stream_change_time
+ from ..operations.broker import ResourceBroker
+ from ..operations.models import ResourceCancelled, ResourceRequest, ResourceStateError
+ from .capture_types import AudioBudget, AudioCancelled
+@@ -43,23 +44,59 @@
+     return validate_definition(read_json(job / 'definition.json', limit=MAX_METADATA_BYTES), job_id=job.name)
+ 
+ 
+-def _hash(path, expected, cancelled):
++def _hash(path, expected, cancelled, *, observed=None):
+     info = regular(path)
+     if info.st_size != expected['bytes']:
+         raise ValueError('A retained media file has changed size.')
+-    with verified_reader(path, expected_identity=file_identity(info)) as stream:
++    identity = file_identity(info)
++    with verified_reader(path, expected_identity=identity) as stream:
+         if media_worker.stream_hash(stream, cancelled) != expected['sha256']:
+             raise ValueError('Retained media bytes differ from their verified checksum.')
++        if observed is not None:
++            observed.append((path, identity, stream_change_time(stream)))
+     return info
+ 
+ 
+-def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=True):
++def _recheck_results(files, directories):
++    """Recheck the observed prefix after its last external stop callback.
++
++    Files are hashed once, with bounded metadata retained for at most MAX_ITEMS
++    inputs/results/receipts. Reopen one reader at a time for Windows change time;
++    no multi-thousand-handle lease or second full audio read is required.
++    """
++    for path, (owner, names) in directories.items():
++        if owner is None:
++            if optional_present(path):
++                raise ValueError('The verified media result inventory changed.')
++            continue
++        info = regular(local_path(path, exists=True), directory=True)
++        if (info.st_dev, info.st_ino) != owner:
++            raise ValueError('A verified media result directory changed.')
++        with os.scandir(path) as entries:
++            current = set()
++            for count, entry in enumerate(entries, 1):
++                if count > len(names) or entry.name not in names:
++                    raise ValueError('The verified media result inventory changed.')
++                current.add(entry.name)
++        if current != names:
++            raise ValueError('The verified media result inventory changed.')
++    for path, identity, native_change in files:
++        if file_identity(regular(path)) != identity:
++            raise ValueError('A verified media file changed before acceptance.')
++        with verified_reader(path, expected_identity=identity) as stream:
++            if stream_change_time(stream) != native_change:
++                raise ValueError('A verified media file changed before acceptance.')
++
++
++def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=True, _observed=None):
+     job = local_path(job, exists=True)
+     results = job / 'results'
+     expected = {f"{row['index']:06d}" for row in definition['inputs']}
+     names = set()
++    files, directories = [], {results: (None, names)}
+     if optional_present(results):
+-        regular(results, directory=True)
++        info = regular(results, directory=True)
++        directories[results] = ((info.st_dev, info.st_ino), names)
+         with os.scandir(results) as entries:
+             for count, entry in enumerate(entries, 1):
+                 media_worker.check(cancelled)
+@@ -71,14 +108,18 @@
+     for row in definition['inputs']:
+         media_worker.check(cancelled)
+         if verify_inputs:
+-            _hash(job / row['retained'], row, cancelled)
++            _hash(job / row['retained'], row, cancelled, observed=files)
+         used += row['bytes']
++        # Pending inputs already occupy durable storage, even without results.
++        if used >= definition['allowance']['disk_bytes']:
++            raise ValueError('Saved media exceeds its reviewed job disk allowance.')
+         directory = results / f"{row['index']:06d}"
+         if directory.name not in names:
+             missing = True
+             continue
+         if missing:
+             raise ValueError('A media batch has an unacknowledged gap in its ordered results.')
++        info = regular(directory, directory=True)
+         allowed_files = {'receipt.json', *output_names(row)}
+         with os.scandir(directory) as entries:
+             found = set()
+@@ -89,14 +130,27 @@
+                 found.add(entry.name)
+         if len(found) != 2 or 'receipt.json' not in found:
+             raise ValueError('A completed media item is missing its audio or receipt.')
+-        receipt = validate_receipt(read_json(directory / 'receipt.json', limit=MAX_RECEIPT_BYTES), definition, row)
++        directories[directory] = ((info.st_dev, info.st_ino), found)
++        receipt_path = directory / 'receipt.json'
++        receipt_identity = file_identity(regular(receipt_path))
++        with verified_reader(receipt_path, expected_identity=receipt_identity) as stream:
++            receipt = validate_receipt(read_json(receipt_path, limit=MAX_RECEIPT_BYTES), definition, row)
++            files.append((receipt_path, receipt_identity, stream_change_time(stream)))
+         if found != {'receipt.json', receipt['output']['path']}:
+             raise ValueError('A completed media item differs from its verified receipt.')
+-        _hash(directory / receipt['output']['path'], receipt['output'], cancelled)
++        _hash(directory / receipt['output']['path'], receipt['output'], cancelled, observed=files)
+         used += receipt['output']['bytes']
+         if used >= definition['allowance']['disk_bytes']:
+             raise ValueError('Saved media exceeds its reviewed job disk allowance.')
+         answer.append(receipt)
++    media_worker.check(cancelled)
++    # A non-stopping observer can change an earlier file while a later input
++    # is being checked. No external callbacks may follow this final sweep.
++    _recheck_results(files, directories)
++    if _observed is not None:
++        # Owning services with later cleanup/observation boundaries retain the
++        # same identities for a final metadata recheck, without hashing again.
++        _observed.append((files, directories))
+     return tuple(answer)
+ 
+ 
+@@ -364,18 +418,24 @@
+     def verify(self, job_id, *, cancelled=lambda: False):
+         media_worker.check(cancelled)
+         job = self._job(job_id)
++        observed = []
+         with project_lock(job):
+             media_worker.check(cancelled)
+             self._current()
+             definition = read_definition(job)
+             state = validate_job(read_json(job / 'job.json', limit=MAX_METADATA_BYTES), definition)
+-            results = verified_results(job, definition, cancelled=cancelled)
++            results = verified_results(job, definition, cancelled=cancelled, _observed=observed)
+             if state['completed'] > len(results) or state['status'] == 'complete' and len(results) != state['total']:
+                 raise ValueError('The media checkpoint has an incomplete verified result inventory.')
+             summary = dict(id=job_id, status=state['status'], completed=len(results), total=state['total'],
+                         outputs=[dict(index=row['index'], **row['output']) for row in results])
+         self._current()
+         media_worker.check(cancelled)
++        # Preserve Stop after inventory verification and lock cleanup. Its last
++        # observer may change accepted files, so recheck the same observations
++        # after it returns, without another callback or full audio hash pass.
++        for files, directories in observed:
++            _recheck_results(files, directories)
+         return summary
+ 
+     def presets(self):
+--- a/carr-library/src/carr_library/audio/clip_consolidation.py
++++ b/carr-library/src/carr_library/audio/clip_consolidation.py
+@@ -46,9 +46,12 @@
+     Clip('receipt', value['asset'])
+     _hash(value['sha256'])
+     if (type(value['bytes']) is not int or not 0 < value['bytes'] <= MAX_SOURCE_BYTES
+-            or type(value['sample_rate']) is not int or not 1 <= value['sample_rate'] <= 384000
++            or type(value['sample_rate']) is not int or not 8000 <= value['sample_rate'] <= 192000
+             or type(value['channels']) is not int or value['channels'] not in (1, 2)
+-            or type(value['frames']) is not int or not 0 < value['frames'] <= MAX_SOURCE_BYTES // 2):
++            or type(value['frames']) is not int or not 0 < value['frames'] <= MAX_SOURCE_BYTES // 2
++            # PCM16 needs two bytes per channel per frame, plus at least
++            # the 44-byte RIFF/WAVE header; RF64 or extra chunks only add bytes.
++            or value['bytes'] < 44 + value['frames'] * value['channels'] * 2):
+         raise ValueError('Consolidation PCM bounds are invalid.')
+     if output and (value['asset'] != value['sha256'] + '.wav' or value['channels'] != 2):
+         raise ValueError('Consolidated PCM must be an independent named stereo asset.')
+--- a/carr-library/tests/storage/test_media_conversion_backup.py
++++ b/carr-library/tests/storage/test_media_conversion_backup.py
+@@ -20,7 +20,7 @@
+ from carr_library.storage.revisions import CURRENT_SCHEMA_VERSION, Storage
+ 
+ 
+-def prepare(tmp_path, *, count=1):
++def prepare(tmp_path, *, count=1, frames=4800):
+     app = LibraryApp(tmp_path / 'library')
+     app.create_workspace('Synthetic media snapshot')
+     broker = ResourceBroker.for_app(app.root, limits=ResourceLimits(
+@@ -32,7 +32,7 @@
+         path = tmp_path / ('Оригінал Ω ' + str(index) + '.wav')
+         with wave.open(str(path), 'wb') as output:
+             output.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+-            output.writeframes(struct.pack('<h', 1000 + index) * 4800)
++            output.writeframes(struct.pack('<h', 1000 + index) * frames)
+         originals.append(path)
+     choices = [MediaChoice(row, row.streams[0].index, ConversionPreset())
+                for row in service.inspect(originals)]
+@@ -238,3 +238,56 @@
+     with pytest.raises((ValueError, OSError)):
+         media_backup.state_paths(app.root)
+     assert path.read_bytes() == raw
++
++
++@pytest.mark.parametrize('slack', [-1, 0, 1], ids=['over-budget', 'exact-budget', 'within-budget'])
++def test_partial_media_budget_includes_every_retained_input(tmp_path, slack):
++    from carr_library.audio.media_conversion import verified_results
++    from carr_library.audio.media_types import digest, metadata_reserve, validate_definition
++
++    app, service, identity, _ = prepare(tmp_path, count=2, frames=150000)
++    stop = threading.Event()
++    with pytest.raises(InterruptedError):
++        service.run(identity, cancelled=stop.is_set,
++            progress=lambda done, total, state: stop.set() if done == 1 else None)
++    job = service.root / identity
++    definition = service.definition(identity)
++    receipt_path = job / 'results/000001/receipt.json'
++    receipt = read_json(receipt_path)
++    checkpoint = read_json(job / 'job.json')
++    assert checkpoint['completed'] == 1
++    assert not (job / 'results/000002').exists()
++    retained = sum(row['bytes'] for row in definition['inputs'])
++    output = receipt['output']['bytes']
++    # Bind the synthetic fixture to a new internally consistent reviewed budget.
++    # The serialized allowance can change the metadata reserve by a few bytes.
++    for _ in range(5):
++        definition['allowance']['disk_bytes'] = retained + output + metadata_reserve(definition) + slack
++    budget = definition['allowance']['disk_bytes']
++    assert budget == retained + output + metadata_reserve(definition) + slack
++    assert budget > definition['inputs'][0]['bytes'] + output + metadata_reserve(definition)
++    validate_definition(definition, job_id=identity)
++    checkpoint['definition_sha256'] = receipt['definition_sha256'] = digest(definition)
++    atomic_json(job / 'definition.json', definition)
++    atomic_json(job / 'job.json', checkpoint)
++    atomic_json(receipt_path, receipt)
++    archive = tmp_path / 'boundary-snapshot'
++    if slack <= 0:
++        for verify_inputs in (False, True):
++            with pytest.raises(ValueError, match='disk allowance'):
++                verified_results(job, definition, verify_inputs=verify_inputs)
++        with pytest.raises(ValueError, match='disk allowance'):
++            service.verify(identity)
++        with pytest.raises(ValueError, match='disk allowance'):
++            media_backup.validate_state_tree(None, app.root)
++        with pytest.raises((ValueError, RuntimeError), match='disk allowance'):
++            create_backup(app, archive)
++        assert not archive.exists()
++    else:
++        for verify_inputs in (False, True):
++            assert len(verified_results(job, definition, verify_inputs=verify_inputs)) == 1
++        summary = service.verify(identity)
++        backup = create_backup(app, archive)
++        verify_backup(archive, backup)
++        restored = restore_backup(archive, tmp_path / 'boundary-restored', backup)
++        assert MediaConversionService(restored).verify(identity) == summary
+--- /dev/null
++++ b/carr-library/tests/audio/test_res04_consolidation_receipt_bounds.py
+@@ -0,0 +1,47 @@
++"""Inert consolidation receipt bounds must match the existing PCM16 reader."""
++from dataclasses import asdict
++
++import pytest
++
++from carr_library.audio.clip_consolidation import decode_receipt
++from carr_library.audio.models import Clip
++
++
++def receipt(*, rate=8000, channels=1, header=44):
++    frames = rate // 4
++    def source(asset):
++        return dict(asset=asset, bytes=header + frames * channels * 2,
++                    sha256='a'*64, sample_rate=rate, channels=channels, frames=frames)
++    return dict(schema='carr-clip-consolidation/1', clip_revision=2, sample_rate=8000,
++                processor=dict(binary_sha256='b'*64, version='ffmpeg fixture',
++                               version_sha256='c'*64),
++                inputs=[
++                    dict(clip=asdict(Clip('one', 'one.wav', start=0)), audio=source('one.wav')),
++                    dict(clip=asdict(Clip('two', 'two.wav', start=.25)), audio=source('two.wav')),
++                ],
++                output=dict(asset='d'*64 + '.wav', bytes=44 + 4000*4, sha256='d'*64,
++                            sample_rate=8000, channels=2, frames=4000))
++
++
++@pytest.mark.parametrize('rate', [8000, 11025, 44100, 96000, 192000])
++@pytest.mark.parametrize('channels', [1, 2])
++@pytest.mark.parametrize('header', [44, 80])
++def test_valid_pcm_bounds(rate, channels, header):
++    value = receipt(rate=rate, channels=channels, header=header)
++    assert decode_receipt(value) == value
++
++
++@pytest.mark.parametrize('rate', [4000, 7996, 192004, 384000])
++def test_refuse_rate_outside_actual_pcm_reader(rate):
++    with pytest.raises(ValueError, match='Consolidation PCM bounds'):
++        decode_receipt(receipt(rate=rate))
++
++
++@pytest.mark.parametrize('row', [0, 1, 'output'])
++@pytest.mark.parametrize('missing', [1, 44, 45])
++def test_refuse_byte_count_that_cannot_contain_pcm16(row, missing):
++    value = receipt()
++    record = value['output'] if row == 'output' else value['inputs'][row]['audio']
++    record['bytes'] -= missing
++    with pytest.raises(ValueError, match='Consolidation PCM bounds'):
++        decode_receipt(value)
+--- /dev/null
++++ b/carr-library/tests/audio/test_media_verification_coherence.py
+@@ -0,0 +1,183 @@
++"""A verified media prefix must still match after later observer callbacks."""
++from contextlib import contextmanager
++import json
++import os
++from pathlib import Path
++import shutil
++
++import pytest
++
++from carr_library.audio import media_conversion as conversion
++from carr_library.audio.media_types import output_name
++from tests.audio.test_res12_media_graph import fixture
++
++
++@pytest.fixture
++def completed(tmp_path, monkeypatch):
++    root = tmp_path / 'library'
++    job, definition = fixture(root, committed=3, acknowledged=3, status='complete')
++    service = conversion.MediaConversionService(root)
++    hashed = []
++    original = conversion._hash
++
++    def observe(path, *args, **kwargs):
++        value = original(path, *args, **kwargs)
++        hashed.append(Path(path))
++        return value
++
++    monkeypatch.setattr(conversion, '_hash', observe)
++    first = job / 'results' / '000001'
++    return service, job, definition, hashed, {
++        'input': job / 'inputs' / '000001.media',
++        'output': first / output_name(definition['inputs'][0]),
++        'receipt': first / 'receipt.json',
++    }
++
++
++@pytest.mark.parametrize('target', ['input', 'output', 'receipt'])
++@pytest.mark.parametrize('operation', ['helper', 'service'])
++def test_later_item_callback_cannot_invalidate_accepted_media(completed, target, operation):
++    service, job, definition, hashed, paths = completed
++    changed = []
++
++    def cancelled():
++        if paths['output'] in hashed and not changed:
++            path = paths[target]
++            original = path.read_bytes()
++            path.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
++            changed.append(path)
++        return False
++
++    with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
++        if operation == 'helper':
++            conversion.verified_results(job, definition, cancelled=cancelled)
++        else:
++            service.verify(job.name, cancelled=cancelled)
++    assert changed == [paths[target]]
++
++
++@pytest.mark.parametrize('target', ['input', 'output', 'receipt'])
++def test_final_verification_callback_cannot_invalidate_accepted_media(completed, target):
++    service, job, _, hashed, paths = completed
++    changed = []
++
++    def cancelled():
++        if len(hashed) == 6 and not changed:
++            path = paths[target]
++            original = path.read_bytes()
++            path.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
++            changed.append(path)
++        return False
++
++    with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
++        service.verify(job.name, cancelled=cancelled)
++    assert changed == [paths[target]]
++
++
++@pytest.mark.parametrize('target', ['input', 'output'])
++def test_restored_mtime_cannot_hide_same_size_media_changes(completed, target):
++    service, job, _, hashed, paths = completed
++    changed = []
++
++    def cancelled():
++        if len(hashed) == 6 and not changed:
++            path = paths[target]
++            before = path.stat()
++            original = path.read_bytes()
++            path.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
++            os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
++            after = path.stat()
++            assert (after.st_ino, after.st_size, after.st_mtime_ns) == (
++                before.st_ino, before.st_size, before.st_mtime_ns)
++            changed.append(path)
++        return False
++
++    # CPython 3.11 on Windows exposes creation time through ordinary stat;
++    # native change time must detect this write when its mtime is restored.
++    with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
++        service.verify(job.name, cancelled=cancelled)
++    assert changed == [paths[target]]
++
++
++@pytest.mark.parametrize('target', ['input', 'output', 'receipt'])
++@pytest.mark.parametrize('phase', ['lock-exit', 'final-observer'])
++def test_verify_rechecks_files_after_releasing_its_job_lock(completed, monkeypatch, target, phase):
++    service, job, _, _, paths = completed
++    native_lock = conversion.project_lock
++    released, changed = [], []
++
++    def mutate():
++        path = paths[target]
++        original = path.read_bytes()
++        path.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
++        changed.append(path)
++
++    @contextmanager
++    def observed_lock(*args, **kwargs):
++        with native_lock(*args, **kwargs):
++            yield
++        released.append(True)
++        if phase == 'lock-exit':
++            mutate()
++
++    def cancelled():
++        if released and phase == 'final-observer' and not changed:
++            mutate()
++        return False
++
++    monkeypatch.setattr(conversion, 'project_lock', observed_lock)
++    with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
++        service.verify(job.name, cancelled=cancelled)
++    assert released == [True] and changed == [paths[target]]
++
++
++@pytest.mark.parametrize('damage', ['added-item', 'added-file', 'removed-receipt', 'replaced-results'])
++def test_later_callback_cannot_change_verified_result_namespace(completed, damage):
++    service, job, _, hashed, paths = completed
++    changed = []
++
++    def cancelled():
++        if paths['output'] in hashed and not changed:
++            if damage == 'added-item':
++                (job / 'results' / 'unregistered').mkdir()
++            elif damage == 'added-file':
++                (paths['output'].parent / 'unregistered.txt').write_bytes(b'unregistered')
++            elif damage == 'removed-receipt':
++                paths['receipt'].unlink()
++            else:
++                (job / 'results').rename(job / 'former-results')
++                shutil.copytree(job / 'former-results', job / 'results')
++            changed.append(damage)
++        return False
++
++    with pytest.raises((OSError, ValueError, RuntimeError), match='changed|differs|No such file'):
++        service.verify(job.name, cancelled=cancelled)
++    assert changed == [damage]
++
++
++@pytest.mark.parametrize('committed,status', [(0, 'prepared'), (2, 'running'), (3, 'complete')])
++def test_unchanged_verified_media_prefix_remains_usable(tmp_path, committed, status):
++    root = tmp_path / 'library'
++    job, definition = fixture(root, committed=committed, acknowledged=committed, status=status)
++    before = {path: path.read_bytes() for path in job.rglob('*') if path.is_file()}
++    results = conversion.verified_results(job, definition)
++    summary = conversion.MediaConversionService(root).verify(job.name)
++    assert len(results) == summary['completed'] == committed
++    assert summary['status'] == status
++    assert {path: path.read_bytes() for path in before} == before
++
++
++def test_explicit_input_verification_optout_still_checks_results(tmp_path):
++    root = tmp_path / 'library'
++    job, definition = fixture(root, committed=3, acknowledged=3, status='complete')
++    shutil.rmtree(job / 'inputs')
++    assert len(conversion.verified_results(job, definition, verify_inputs=False)) == 3
++
++
++def test_final_cancel_preserves_completed_checkpoint(completed):
++    service, job, _, hashed, _ = completed
++    before = (job / 'job.json').read_bytes()
++    with pytest.raises(InterruptedError):
++        service.verify(job.name, cancelled=lambda: len(hashed) == 6)
++    assert (job / 'job.json').read_bytes() == before
++    assert json.loads(before)['status'] == 'complete'

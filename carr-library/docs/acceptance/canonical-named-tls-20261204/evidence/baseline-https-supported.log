@@ -1,0 +1,240 @@
+RUN: required suite: tests/security/test_update_https.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/checkout/carr-library
+configfile: pyproject.toml
+collecting ... collected 33 items
+
+tests/security/test_update_https.py::test_configured_ca_validation_does_not_create_or_modify_ambient_keylog[absent] PASSED [  3%]
+tests/security/test_update_https.py::test_configured_ca_validation_does_not_create_or_modify_ambient_keylog[empty-existing] PASSED [  6%]
+tests/security/test_update_https.py::test_real_tls_tuf_download_authenticates_exact_target_and_reuses_verified_cache PASSED [  9%]
+tests/security/test_update_https.py::test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification[slow] PASSED [ 12%]
+tests/security/test_update_https.py::test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification[ignore-range] PASSED [ 15%]
+tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[redirect] PASSED [ 18%]
+tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[compressed] PASSED [ 21%]
+tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[tamper] PASSED [ 24%]
+tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[duplicate-encoding] PASSED [ 27%]
+tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[empty-transfer] PASSED [ 30%]
+tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[empty-range] PASSED [ 33%]
+tests/security/test_update_https.py::test_actual_tls_certificate_is_required_before_any_signed_metadata PASSED [ 36%]
+tests/security/test_update_https.py::test_review_change_refuses_before_target_transfer_and_never_uses_alternate_site PASSED [ 39%]
+tests/security/test_update_https.py::test_parent_deadline_reaps_actual_tls_worker_and_preserves_unverified_prefix PASSED [ 42%]
+tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[http://localhost/] PASSED [ 45%]
+tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://localhost/] PASSED [ 48%]
+tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://name.invalid/%2e/] PASSED [ 51%]
+tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://name.invalid/path/?secret=x] PASSED [ 54%]
+tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://user:password@name.invalid/] PASSED [ 57%]
+tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://name.invalid/no-trailing-slash] PASSED [ 60%]
+tests/security/test_update_https.py::test_returning_cancellation_observer_cannot_modify_the_final_verified_candidate PASSED [ 63%]
+tests/security/test_update_https.py::test_complete_review_refuses_changed_signed_notes_for_same_package PASSED [ 66%]
+tests/security/test_update_https.py::test_wrong_tuf_root_refuses_https_even_with_valid_tls PASSED [ 69%]
+tests/security/test_update_https.py::test_retry_recovers_complete_corrupt_private_prefix PASSED [ 72%]
+tests/security/test_update_https.py::test_operation_deadline_rejects_late_observer[before-observer] FAILED [ 75%]
+tests/security/test_update_https.py::test_operation_deadline_rejects_late_observer[after-observer] FAILED [ 78%]
+tests/security/test_update_https.py::test_fetcher_does_not_restart_the_operation_clock FAILED [ 81%]
+tests/security/test_update_https.py::test_expired_cached_verification_does_not_return_receipt FAILED [ 84%]
+tests/security/test_update_https.py::test_download_does_not_reclassify_committed_result_as_timeout FAILED [ 87%]
+tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[False-False] FAILED [ 90%]
+tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[False-True] FAILED [ 93%]
+tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[True-False] FAILED [ 96%]
+tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[True-True] FAILED [100%]
+
+=================================== FAILURES ===================================
+________ test_operation_deadline_rejects_late_observer[before-observer] ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f23e4fa7c50>
+phase = 'before-observer'
+
+    @pytest.mark.parametrize('phase', ['before-observer', 'after-observer'])
+    def test_operation_deadline_rejects_late_observer(monkeypatch, phase):
+        from types import SimpleNamespace
+        from carr_library.security import update_transport as transport
+    
+        clock = [10.0]
+        calls = []
+        monkeypatch.setattr(transport, 'time', SimpleNamespace(monotonic=lambda: clock[0]))
+    
+        def observer():
+            calls.append(True)
+            clock[0] = 15.0
+            return False
+    
+>       guard = transport._OperationGuard(5, observer)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'carr_library.security.update_transport' has no attribute '_OperationGuard'
+
+tests/security/test_update_https.py:393: AttributeError
+________ test_operation_deadline_rejects_late_observer[after-observer] _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f23e4f77490>
+phase = 'after-observer'
+
+    @pytest.mark.parametrize('phase', ['before-observer', 'after-observer'])
+    def test_operation_deadline_rejects_late_observer(monkeypatch, phase):
+        from types import SimpleNamespace
+        from carr_library.security import update_transport as transport
+    
+        clock = [10.0]
+        calls = []
+        monkeypatch.setattr(transport, 'time', SimpleNamespace(monotonic=lambda: clock[0]))
+    
+        def observer():
+            calls.append(True)
+            clock[0] = 15.0
+            return False
+    
+>       guard = transport._OperationGuard(5, observer)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'carr_library.security.update_transport' has no attribute '_OperationGuard'
+
+tests/security/test_update_https.py:393: AttributeError
+______________ test_fetcher_does_not_restart_the_operation_clock _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f23e4dd49d0>
+
+    def test_fetcher_does_not_restart_the_operation_clock(monkeypatch):
+        from types import SimpleNamespace
+        from carr_library.security import update_transport as transport
+    
+        clock = [10.0]
+        monkeypatch.setattr(transport, 'time', SimpleNamespace(monotonic=lambda: clock[0]))
+>       guard = transport._OperationGuard(5, lambda: False)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'carr_library.security.update_transport' has no attribute '_OperationGuard'
+
+tests/security/test_update_https.py:407: AttributeError
+___________ test_expired_cached_verification_does_not_return_receipt ___________
+
+tmp_path = PosixPath('/tmp/carr-ci-0vbc89ix/pytest/test_expired_cached_verificati0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f23e4c4d250>
+
+    def test_expired_cached_verification_does_not_return_receipt(tmp_path, monkeypatch):
+        from types import SimpleNamespace
+        from carr_library.security import update_transport as transport, updates
+    
+        repository = Repository(tmp_path / 'repo')
+        package = b'Exact signed cached bytes' * 100
+        repository.publish(package)
+        offset = [0]
+        monkeypatch.setattr(transport, 'time',
+                            SimpleNamespace(monotonic=lambda: time.monotonic() + offset[0]))
+        with site(tmp_path, repository) as (endpoint, ca, requests):
+            client = HttpsRepositoryClient(tmp_path / 'cache', repository.policy(),
+                                           endpoint=endpoint, ca_pem=ca, timeout=30)
+            review = client.check(endpoint, repository.target_path)
+            saved = client.download(endpoint, repository.target_path, reviewed_sha256=review.sha256)
+            verify = updates._verify_download_bytes
+    
+            def late_verify(path, release, cancelled, **kwargs):
+                if path == saved.path:
+                    offset[0] = 31
+                return verify(path, release, cancelled, **kwargs)
+    
+            with monkeypatch.context() as patch:
+                patch.setattr(updates, '_verify_download_bytes', late_verify)
+>               with pytest.raises(TimeoutError, match='operation deadline'):
+E               Failed: DID NOT RAISE <class 'TimeoutError'>
+
+tests/security/test_update_https.py:440: Failed
+________ test_download_does_not_reclassify_committed_result_as_timeout _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f23e4c18ed0>
+
+    def test_download_does_not_reclassify_committed_result_as_timeout(monkeypatch):
+        from types import SimpleNamespace
+        from carr_library.security import update_transport as transport
+    
+        clock = [10.0]
+        monkeypatch.setattr(transport, 'time', SimpleNamespace(monotonic=lambda: clock[0]))
+        client = object.__new__(HttpsRepositoryClient)
+        client.timeout = 5
+        committed = object()
+    
+        def base_download(self, repository, target, *, cancelled, **kwargs):
+            assert not cancelled()
+            clock[0] = 16.0  # Simulate the common publisher's irreversible boundary.
+            return committed
+    
+        monkeypatch.setattr(transport.LocalRepositoryClient, 'download', base_download)
+>       assert client.download('repository', 'release.zip', reviewed_sha256='0' * 64) is committed
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: test_download_does_not_reclassify_committed_result_as_timeout.<locals>.base_download() missing 1 required keyword-only argument: 'cancelled'
+
+tests/security/test_update_https.py:464: TypeError
+___ test_direct_worker_tls_context_never_enables_ambient_keylog[False-False] ___
+
+tmp_path = PosixPath('/tmp/carr-ci-0vbc89ix/pytest/test_direct_worker_tls_context0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f23e4f4c250>
+existing = False, configured_ca = False
+
+    @pytest.mark.parametrize('existing', [False, True])
+    @pytest.mark.parametrize('configured_ca', [False, True])
+    def test_direct_worker_tls_context_never_enables_ambient_keylog(tmp_path, monkeypatch,
+                                                                  existing, configured_ca):
+>       from carr_library.security.update_http_worker import _tls_context
+E       ImportError: cannot import name '_tls_context' from 'carr_library.security.update_http_worker' (/workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/checkout/carr-library/src/carr_library/security/update_http_worker.py)
+
+tests/security/test_update_https.py:471: ImportError
+___ test_direct_worker_tls_context_never_enables_ambient_keylog[False-True] ____
+
+tmp_path = PosixPath('/tmp/carr-ci-0vbc89ix/pytest/test_direct_worker_tls_context1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f23e4d80290>
+existing = True, configured_ca = False
+
+    @pytest.mark.parametrize('existing', [False, True])
+    @pytest.mark.parametrize('configured_ca', [False, True])
+    def test_direct_worker_tls_context_never_enables_ambient_keylog(tmp_path, monkeypatch,
+                                                                  existing, configured_ca):
+>       from carr_library.security.update_http_worker import _tls_context
+E       ImportError: cannot import name '_tls_context' from 'carr_library.security.update_http_worker' (/workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/checkout/carr-library/src/carr_library/security/update_http_worker.py)
+
+tests/security/test_update_https.py:471: ImportError
+___ test_direct_worker_tls_context_never_enables_ambient_keylog[True-False] ____
+
+tmp_path = PosixPath('/tmp/carr-ci-0vbc89ix/pytest/test_direct_worker_tls_context2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f23e43418d0>
+existing = False, configured_ca = True
+
+    @pytest.mark.parametrize('existing', [False, True])
+    @pytest.mark.parametrize('configured_ca', [False, True])
+    def test_direct_worker_tls_context_never_enables_ambient_keylog(tmp_path, monkeypatch,
+                                                                  existing, configured_ca):
+>       from carr_library.security.update_http_worker import _tls_context
+E       ImportError: cannot import name '_tls_context' from 'carr_library.security.update_http_worker' (/workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/checkout/carr-library/src/carr_library/security/update_http_worker.py)
+
+tests/security/test_update_https.py:471: ImportError
+____ test_direct_worker_tls_context_never_enables_ambient_keylog[True-True] ____
+
+tmp_path = PosixPath('/tmp/carr-ci-0vbc89ix/pytest/test_direct_worker_tls_context3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f23e436e1d0>
+existing = True, configured_ca = True
+
+    @pytest.mark.parametrize('existing', [False, True])
+    @pytest.mark.parametrize('configured_ca', [False, True])
+    def test_direct_worker_tls_context_never_enables_ambient_keylog(tmp_path, monkeypatch,
+                                                                  existing, configured_ca):
+>       from carr_library.security.update_http_worker import _tls_context
+E       ImportError: cannot import name '_tls_context' from 'carr_library.security.update_http_worker' (/workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/checkout/carr-library/src/carr_library/security/update_http_worker.py)
+
+tests/security/test_update_https.py:471: ImportError
+------------- generated xml file: /tmp/carr-ci-0vbc89ix/junit.xml --------------
+============================= slowest 5 durations ==============================
+2.30s call     tests/security/test_update_https.py::test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification[ignore-range]
+2.28s call     tests/security/test_update_https.py::test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification[slow]
+1.56s call     tests/security/test_update_https.py::test_parent_deadline_reaps_actual_tls_worker_and_preserves_unverified_prefix
+1.08s call     tests/security/test_update_https.py::test_real_tls_tuf_download_authenticates_exact_target_and_reuses_verified_cache
+1.03s call     tests/security/test_update_https.py::test_retry_recovers_complete_corrupt_private_prefix
+=========================== short test summary info ============================
+FAILED tests/security/test_update_https.py::test_operation_deadline_rejects_late_observer[before-observer] - AttributeError: module 'carr_library.security.update_transport' has no attribute '_OperationGuard'
+FAILED tests/security/test_update_https.py::test_operation_deadline_rejects_late_observer[after-observer] - AttributeError: module 'carr_library.security.update_transport' has no attribute '_OperationGuard'
+FAILED tests/security/test_update_https.py::test_fetcher_does_not_restart_the_operation_clock - AttributeError: module 'carr_library.security.update_transport' has no attribute '_OperationGuard'
+FAILED tests/security/test_update_https.py::test_expired_cached_verification_does_not_return_receipt - Failed: DID NOT RAISE <class 'TimeoutError'>
+FAILED tests/security/test_update_https.py::test_download_does_not_reclassify_committed_result_as_timeout - TypeError: test_download_does_not_reclassify_committed_result_as_timeout.<locals>.base_download() missing 1 required keyword-only argument: 'cancelled'
+FAILED tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[False-False] - ImportError: cannot import name '_tls_context' from 'carr_library.security.update_http_worker' (/workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/checkout/carr-library/src/carr_library/security/update_http_worker.py)
+FAILED tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[False-True] - ImportError: cannot import name '_tls_context' from 'carr_library.security.update_http_worker' (/workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/checkout/carr-library/src/carr_library/security/update_http_worker.py)
+FAILED tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[True-False] - ImportError: cannot import name '_tls_context' from 'carr_library.security.update_http_worker' (/workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/checkout/carr-library/src/carr_library/security/update_http_worker.py)
+FAILED tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[True-True] - ImportError: cannot import name '_tls_context' from 'carr_library.security.update_http_worker' (/workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/checkout/carr-library/src/carr_library/security/update_http_worker.py)
+======================== 9 failed, 24 passed in 16.92s =========================
+FAIL: tests/security/test_update_https.py: junit_passed=24, failed=9, skipped=0, pytest_exit=1, elapsed_seconds=17.29
+Required suites complete: 1; passed=0; failed=1

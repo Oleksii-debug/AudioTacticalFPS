@@ -1,0 +1,285 @@
+{
+  "schema": "resonance.independent-canonical-audio-lifecycle-review/1",
+  "verdict": "ACCEPT_SOURCE_ONLY",
+  "base": "3c8ce4807bef971852b9f1d09104df12a35895d2",
+  "base_tree": "787f4fa620d10cda7dc6f7ce47065a7da5682431",
+  "candidate_code_tree": "89beec4558282bb5dbd299e13c7cd2547831a4d9",
+  "latest_checked_canonical": "d04943f4dd0001ae17738bf2c550f8e95c61b18a",
+  "entries": [
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "before": "30aa8a0e222c55804d1563f740dc20a3a7b329f4",
+      "after": "4600177424b2c0525e0d352dd6b89231b66456f3",
+      "bytes": 110335,
+      "sha256": "9d72b252897ec3105d3ae1d8afdb5f26e991eb9e0c9fa90c99ae6c0237e6eea2",
+      "current_preimage_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "before": "f5c106adaf8f611d8b29463928571a86dd806955",
+      "after": "04ba2a4547a36228d4f5f3689ea23260d1d2f1e5",
+      "bytes": 98809,
+      "sha256": "6424312a28dc807ec27ac1655bea5753a4e7e7108da8907edcc7b431604f75bd",
+      "current_preimage_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/library_lifecycle_labels.py",
+      "before": null,
+      "after": "fb0bef0489b8a3e005b9202faba1ef53845112c7",
+      "bytes": 5580,
+      "sha256": "a37f75317088ed13ea42c63a9030a7c30bee37faf1ed7581e9bbdad215b0db53",
+      "current_preimage_exact": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_nvda_probe_contracts.py",
+      "before": "13d7cb820902da98052cc7420ec68df43ce47202",
+      "after": "a762837b02b2344aca781e8f7886b15b2209ecf9",
+      "bytes": 17212,
+      "sha256": "e89843b720c6fbbc7da57cb8c4bbd5e888faf05ca0991fe91679cb2ede3a7176",
+      "current_preimage_exact": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_production_journal_failure.py",
+      "before": null,
+      "after": "96e45c511b939d95616ce11defd1e62fbcd66172",
+      "bytes": 6313,
+      "sha256": "800364f55932639dd3d80a7c2cd994c411f497588e83f4b6cf9b1e246a08d4d5",
+      "current_preimage_exact": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_production_stage_failure.py",
+      "before": null,
+      "after": "4022446bd0fe58ba9c37964a3b5b37a087b40a8f",
+      "bytes": 5728,
+      "sha256": "9a4146f80a80be63857d3e00e286f91bb9f1790f4571e17c1cd5d79649ed72c3",
+      "current_preimage_exact": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_library_lifecycle.py",
+      "before": null,
+      "after": "3ef5e41dfbf2091236de31925b50fbfa6de19836",
+      "bytes": 16069,
+      "sha256": "1f48979ea78bc6b21e211cf635de611c34497fd6831fe51bb7460fbeb0e432ee",
+      "current_preimage_exact": true
+    }
+  ],
+  "patch_forward_reverse_exact": true,
+  "patch_sha256": "52f0325b20ae4df6718d3878744f06b75bf3b560836dd40d2bfa9c29385cb6cd",
+  "modified_desktop_methods": [
+    "_open_workspace",
+    "_open_data_root",
+    "open_library_folder",
+    "new_library",
+    "archive_library",
+    "unarchive_library"
+  ],
+  "added_desktop_methods": [
+    "_library_text",
+    "_library_context",
+    "_require_library_context",
+    "_return_library_focus"
+  ],
+  "unchanged_methods": [
+    "__init__",
+    "set_interface_language",
+    "choose_interface_language",
+    "ocr_language_models",
+    "_menus",
+    "search_selected_edition",
+    "build_advanced_query",
+    "make_evidence_panel",
+    "_workspace",
+    "_topic",
+    "_bind",
+    "make_search_panel",
+    "refresh_scopes",
+    "report",
+    "cancel_current_operation",
+    "run_job",
+    "_finish_job_controls",
+    "rename_library",
+    "import_center",
+    "import_books",
+    "add_text",
+    "resume_import",
+    "review_pending_import",
+    "edit_metadata",
+    "edit_tags",
+    "export_topic",
+    "save_query",
+    "run_saved_query",
+    "backup",
+    "restore_backup",
+    "check_installation",
+    "open_academic_library",
+    "add_selected_book_reference",
+    "document_formats_help",
+    "help",
+    "on_close"
+  ],
+  "existing_nvda_test_bodies_and_assertions_exact": true,
+  "actual_original_log_review": {
+    "baseline": {
+      "complete_modules": 3,
+      "passed": 9,
+      "failed": 63,
+      "skipped": 0,
+      "raw_sha256": "153d99f299b7ca25afba35191b9eef7a8ea78a8d89c68933a5557fd10289d259",
+      "runtime_before_after_equal": true,
+      "runtime_inputs": 684,
+      "runtime_identity_sha256": "12ae7a181c7c9392268c68785aec13323ba842f0e5d109ee04b833c19330de08",
+      "groups": [
+        {
+          "module": "tests/audio/test_res12_production_journal_failure.py",
+          "status": "FAIL",
+          "passed": 1,
+          "failed": 7,
+          "skipped": 0,
+          "pytest_exit": 1,
+          "elapsed_seconds": 3.35
+        },
+        {
+          "module": "tests/audio/test_res12_production_stage_failure.py",
+          "status": "FAIL",
+          "passed": 2,
+          "failed": 9,
+          "skipped": 0,
+          "pytest_exit": 1,
+          "elapsed_seconds": 4.33
+        },
+        {
+          "module": "tests/ui/test_library_lifecycle.py",
+          "status": "FAIL",
+          "passed": 6,
+          "failed": 47,
+          "skipped": 0,
+          "pytest_exit": 1,
+          "elapsed_seconds": 4.12
+        }
+      ]
+    },
+    "candidate": {
+      "complete_modules": 11,
+      "passed": 327,
+      "failed": 0,
+      "skipped": 0,
+      "raw_sha256": "63e543e0dd54a9ea787ec03c3702e605f75f969138a4393e57628d994fc370a8",
+      "runtime_before_after_equal": true,
+      "runtime_inputs": 685,
+      "runtime_identity_sha256": "98db3dfd3474057920dc6c6003d8ac0eea01486faa974e9699fb9eb5141bdcb0",
+      "groups": [
+        {
+          "module": "tests/audio/test_res12_production_journal_failure.py",
+          "status": "PASS",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.01
+        },
+        {
+          "module": "tests/audio/test_res12_production_stage_failure.py",
+          "status": "PASS",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 7.34
+        },
+        {
+          "module": "tests/ui/test_library_lifecycle.py",
+          "status": "PASS",
+          "passed": 53,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.1
+        },
+        {
+          "module": "tests/ui/test_nvda_probe_contracts.py",
+          "status": "PASS",
+          "passed": 68,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.79
+        },
+        {
+          "module": "tests/ui/test_res13_desktop_search_locale.py",
+          "status": "PASS",
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.17
+        },
+        {
+          "module": "tests/ui/test_desktop_handlers.py",
+          "status": "PASS",
+          "passed": 73,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.01
+        },
+        {
+          "module": "tests/audio/test_production_integrity.py",
+          "status": "PASS",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.15
+        },
+        {
+          "module": "tests/audio/test_res12_chunk_recovery.py",
+          "status": "PASS",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.32
+        },
+        {
+          "module": "tests/audio/test_res12_media_recovery.py",
+          "status": "PASS",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.7
+        },
+        {
+          "module": "tests/audio/test_music_directions.py",
+          "status": "PASS",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.84
+        },
+        {
+          "module": "tests/audio/test_production.py",
+          "status": "PASS",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 20.24
+        }
+      ]
+    }
+  },
+  "reasoning": [
+    "ExitStack attempts every temporary companion cleanup while the shared default closer retains the active Stop/rendering exception. Cleanup-only failures remain observable.",
+    "Recovery-journal write failure is attached to the original exception; existing chunk/publication receipts are still authoritative.",
+    "Each lifecycle action snapshots library, root and active topic before modal interaction, revalidates after callbacks and before writes, and distinguishes committed writes from later display errors.",
+    "Names, descriptions and paths remain literal; fixed EN/UK messages use the existing translator. All 36 unrelated methods including Help stay exact.",
+    "Current canonical preimages are exact; only the seven reviewed files may be applied. Later integration must compose inventory counts and existing pipeline changes."
+  ],
+  "scope_exclusions": [
+    "No repeat test execution performed by reviewer.",
+    "No native Windows, physical listening, actual model inference or manual NVDA result inferred.",
+    "No ref or workflow changed by review."
+  ]
+}

@@ -1,0 +1,7 @@
+RUN: required suite: tests/security/test_update_https.py
+ImportError while loading conftest '/workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/checkout/carr-library/tests/security/conftest.py'.
+tests/security/conftest.py:17: in <module>
+    from securesystemslib.signer import CryptoSigner
+E   ModuleNotFoundError: No module named 'securesystemslib'
+FAIL: tests/security/test_update_https.py: required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-pu90j7wu/junit.xml'
+Required suites complete: 1; passed=0; failed=1

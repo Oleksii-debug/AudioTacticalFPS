@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "status": "CANCELLED_INCOMPLETE",
+  "run_id": 47421489640,
+  "job_id": 145350893381,
+  "attempt": 1,
+  "source": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+  "branch": "carr-library",
+  "workflow_blob": "c48c297e5040203dfd632a6b7376eda3e22cc531",
+  "started_at": "2026-12-04T20:49:44Z",
+  "completed_at": "2026-12-04T22:19:50Z",
+  "configured_job_timeout_minutes": 90,
+  "cancelled_source_step": {
+    "name": "Run provider safety, source integrity and audio recovery regressions",
+    "status": "completed",
+    "conclusion": "cancelled",
+    "number": 14,
+    "started_at": "2026-12-04T21:04:36Z",
+    "completed_at": "2026-12-04T22:19:44Z"
+  },
+  "classification": "Cancellation coincides with the configured 90-minute job boundary; original console reason remains unavailable. No particular failing test is inferred.",
+  "job_log_retrieval": {
+    "status": "UNAVAILABLE",
+    "connector_error": "Transport closed",
+    "generic_logs_endpoint": "Unsupported by connector",
+    "gh": "Installed but unauthenticated; no credential change attempted"
+  },
+  "artifact": {
+    "id": 15894162868,
+    "bytes": 82721,
+    "sha256": "30ce98dcd3cf856e6e7a9c7c7b0d8cc449ad3b5d7ba2ad70bf5ddf24d88062c7",
+    "all_34_members_crc_and_sha_verified": true,
+    "original_zip_retained_lossless": true
+  },
+  "earlier_strict_group": {
+    "modules": 81,
+    "passed": 1917,
+    "failed": 0,
+    "skipped": 0
+  },
+  "collection": {
+    "collected": 25133,
+    "limit_utf16_units": 32767,
+    "max_assignment_utf16_units_with_nul": 25548,
+    "max_value_utf16_units_with_nul": 25528,
+    "oversized_count": 0,
+    "oversized_labels": []
+  },
+  "last_started": "CASE_START 23620 tests/audio/test_res08_stereo_stream_identity.py::test_explicit_stereo_stream_identity",
+  "last_completed": "CASE_END 23619 4.453s",
+  "no_source_suite_complete_verdict": true,
+  "final_installed_check": "SKIPPED",
+  "reader_source_job": "SKIPPED_BY_EXPECTED_TRIGGER",
+  "original_failure_history_preserved": true,
+  "source_or_workflow_changes": false,
+  "reruns": false,
+  "physical_listening_claim": false
+}

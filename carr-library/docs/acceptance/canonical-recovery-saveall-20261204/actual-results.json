@@ -1,0 +1,2881 @@
+{
+  "base_commit": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+  "base_tree": "95f9d2495bf7be839a805df9704dc2be660519aa",
+  "environment": {
+    "python": "3.11.18 (main, Nov 11 2026, 00:16:37) [Clang 23.1.3 ]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "sqlite": "3.53.1"
+  },
+  "baseline": {
+    "command": [
+      "timeout",
+      "600",
+      "/workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python",
+      "-B",
+      "scripts/ci_check.py",
+      "--jobs",
+      "2",
+      "tests/ingest/test_res12_catalog_acknowledgement.py",
+      "tests/ui/test_res12_cross_draft_reentry.py"
+    ],
+    "working_directory": "/workspace/scratch/fc3f3d8214b3/canonical-recovery-port-20261204/baseline/carr-library",
+    "exit": 1,
+    "original": {
+      "bytes": 145979,
+      "sha256": "1f88b37f354714041b594fe62aa86da1e6e5955508fdbd050f2e47403e9725d5",
+      "git_blob": "03697169c1b7652d34db7501ee72fe45a2f194f4"
+    },
+    "modules": [
+      {
+        "verdict": "FAIL",
+        "module": "tests/ui/test_res12_cross_draft_reentry.py",
+        "passed": 2,
+        "failed": 8,
+        "skipped": 0,
+        "pytest_exit": 1,
+        "seconds": 0.32
+      },
+      {
+        "verdict": "FAIL",
+        "module": "tests/ingest/test_res12_catalog_acknowledgement.py",
+        "passed": 6,
+        "failed": 34,
+        "skipped": 0,
+        "pytest_exit": 1,
+        "seconds": 5.55
+      }
+    ],
+    "cases": [
+      {
+        "nodeid": "tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[False-False]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[False-True]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[True-False]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[True-True]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_cross_draft_reentry.py::test_has_unsaved_observes_edit_from_later_predicate",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_cross_draft_reentry.py::test_deferred_close_retains_cross_draft_edit",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_cross_draft_reentry.py::test_recheck_error_preserves_confirmed_save_without_clean_summary",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_cross_draft_reentry.py::test_clean_observation_invalidated_by_reentrant_save_generation",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_cross_draft_reentry.py::test_visible_registration_churn_fails_closed_without_loop[False]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_cross_draft_reentry.py::test_visible_registration_churn_fails_closed_without_loop[True]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-io-ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-io-streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-io-file-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-stop-ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-stop-streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-stop-file-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-io-ordinary]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-io-streamed]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-io-file-pdf]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-stop-ordinary]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-stop-streamed]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-stop-file-pdf]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-io-ordinary]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-io-streamed]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-io-file-pdf]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-stop-ordinary]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-stop-streamed]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-stop-file-pdf]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[identity-ordinary]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[identity-streamed]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[identity-file-pdf]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[page-ordinary]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[page-streamed]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[page-file-pdf]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[seal-ordinary]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[seal-streamed]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[seal-file-pdf]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_ordinary_settlement_rereads_journal_after_outer_rollback",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[before-ordinary]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[before-streamed]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[before-file-pdf]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[after-ordinary]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[after-streamed]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[after-file-pdf]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[io-ordinary]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[io-streamed]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[io-file-pdf]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[stop-ordinary]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[stop-streamed]",
+        "outcome": "FAILED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[stop-file-pdf]",
+        "outcome": "FAILED"
+      }
+    ],
+    "passed": 8,
+    "failed": 42,
+    "skipped": 0,
+    "started_utc": null
+  },
+  "candidate": {
+    "context": {
+      "base": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+      "runtime_context": "17f4a3dddd3aa754951343d9095e288e116e4aac62c93df32141150d63314464",
+      "python": "3.11.18 (main, Nov 11 2026, 00:16:37) [Clang 23.1.3 ]",
+      "sqlite": "3.53.1",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "suites": [
+        "tests/ingest/test_res12_catalog_acknowledgement.py",
+        "tests/ui/test_res12_cross_draft_reentry.py",
+        "tests/ingest/test_res12_ingest_journal_owners.py",
+        "tests/ingest/test_res12_terminal_receipt.py",
+        "tests/ingest/test_res12_catalog_postcheck.py",
+        "tests/ingest/test_res12_retained_verifier_readers.py",
+        "tests/ingest/test_pipeline.py",
+        "tests/ingest/test_streamed_ingest.py",
+        "tests/ingest/test_large_source_profiles.py",
+        "tests/ingest/test_terminal_replay_registration.py",
+        "tests/ingest/test_import_replay_identity.py",
+        "tests/ingest/test_application_atomic_gate.py",
+        "tests/ingest/test_application_atomic_docx_gate.py",
+        "tests/ingest/test_worker_publication_boundary.py",
+        "tests/ingest/test_canonical_publication_binding.py",
+        "tests/ingest/test_res10_txt_checkpoint_source.py",
+        "tests/ingest/test_res10_checkpoint_canonical.py",
+        "tests/ingest/test_txt_replay_registration.py",
+        "tests/ingest/test_res10_journal_strict.py",
+        "tests/ui/test_save_all.py",
+        "tests/ui/test_save_all_current_drafts.py",
+        "tests/ui/test_save_all_receipt_delivery.py",
+        "tests/ui/test_res12_dirty_predicate_boundary.py",
+        "tests/ui/test_res12_save_generation.py",
+        "tests/ui/test_res12_save_admission.py",
+        "tests/ui/test_res12_save_final_stop.py",
+        "tests/audio/test_res12_reader_close.py",
+        "tests/audio/test_res12_stage_close.py"
+      ],
+      "jobs": 2,
+      "command": [
+        "/workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python",
+        "-B",
+        "scripts/ci_check.py",
+        "--jobs",
+        "2",
+        "tests/ingest/test_res12_catalog_acknowledgement.py",
+        "tests/ui/test_res12_cross_draft_reentry.py",
+        "tests/ingest/test_res12_ingest_journal_owners.py",
+        "tests/ingest/test_res12_terminal_receipt.py",
+        "tests/ingest/test_res12_catalog_postcheck.py",
+        "tests/ingest/test_res12_retained_verifier_readers.py",
+        "tests/ingest/test_pipeline.py",
+        "tests/ingest/test_streamed_ingest.py",
+        "tests/ingest/test_large_source_profiles.py",
+        "tests/ingest/test_terminal_replay_registration.py",
+        "tests/ingest/test_import_replay_identity.py",
+        "tests/ingest/test_application_atomic_gate.py",
+        "tests/ingest/test_application_atomic_docx_gate.py",
+        "tests/ingest/test_worker_publication_boundary.py",
+        "tests/ingest/test_canonical_publication_binding.py",
+        "tests/ingest/test_res10_txt_checkpoint_source.py",
+        "tests/ingest/test_res10_checkpoint_canonical.py",
+        "tests/ingest/test_txt_replay_registration.py",
+        "tests/ingest/test_res10_journal_strict.py",
+        "tests/ui/test_save_all.py",
+        "tests/ui/test_save_all_current_drafts.py",
+        "tests/ui/test_save_all_receipt_delivery.py",
+        "tests/ui/test_res12_dirty_predicate_boundary.py",
+        "tests/ui/test_res12_save_generation.py",
+        "tests/ui/test_res12_save_admission.py",
+        "tests/ui/test_res12_save_final_stop.py",
+        "tests/audio/test_res12_reader_close.py",
+        "tests/audio/test_res12_stage_close.py"
+      ],
+      "network": "unchanged ci_check offline policy",
+      "started_utc": "2026-12-04T22:11:25Z"
+    },
+    "actual_result": {
+      "returncode": 0,
+      "elapsed_seconds": 25.58744106499944,
+      "finished_utc": "2026-12-04T22:11:51Z",
+      "log_bytes": 132477,
+      "log_sha256": "4869ec3686cb3351f20f352aad50f4d0e2029582cb9baea01e7bf64c143367eb"
+    },
+    "original": {
+      "bytes": 132477,
+      "sha256": "4869ec3686cb3351f20f352aad50f4d0e2029582cb9baea01e7bf64c143367eb",
+      "git_blob": "fcdbf7a94743dd27631804aa2b3ee5106cc9b54e"
+    },
+    "modules": [
+      {
+        "verdict": "PASS",
+        "module": "tests/ui/test_res12_cross_draft_reentry.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.27
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/ingest/test_res12_ingest_journal_owners.py",
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.29
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/ingest/test_res12_terminal_receipt.py",
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 4.15
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/ingest/test_res12_catalog_postcheck.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.35
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/ingest/test_res12_retained_verifier_readers.py",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.61
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/ingest/test_res12_catalog_acknowledgement.py",
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 5.92
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/ingest/test_streamed_ingest.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.42
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/ingest/test_pipeline.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.74
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/ingest/test_large_source_profiles.py",
+        "passed": 29,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.93
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/ingest/test_terminal_replay_registration.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 4.23
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/ingest/test_application_atomic_gate.py",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.71
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/ingest/test_application_atomic_docx_gate.py",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.48
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/ingest/test_import_replay_identity.py",
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 6.37
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/ingest/test_canonical_publication_binding.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.64
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/ingest/test_res10_txt_checkpoint_source.py",
+        "passed": 100,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.58
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/ingest/test_res10_checkpoint_canonical.py",
+        "passed": 78,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.28
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/ingest/test_txt_replay_registration.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.06
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/ingest/test_res10_journal_strict.py",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.31
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/ui/test_save_all.py",
+        "passed": 33,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.38
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/ui/test_save_all_current_drafts.py",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.52
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/ui/test_save_all_receipt_delivery.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.26
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/ui/test_res12_dirty_predicate_boundary.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.25
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/ui/test_res12_save_generation.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.27
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/ui/test_res12_save_admission.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.23
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/ui/test_res12_save_final_stop.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.25
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/audio/test_res12_reader_close.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.25
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/ingest/test_worker_publication_boundary.py",
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 13.32
+      },
+      {
+        "verdict": "PASS",
+        "module": "tests/audio/test_res12_stage_close.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.58
+      }
+    ],
+    "cases": [
+      {
+        "nodeid": "tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[False-False]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[False-True]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[True-False]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[True-True]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_cross_draft_reentry.py::test_has_unsaved_observes_edit_from_later_predicate",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_cross_draft_reentry.py::test_deferred_close_retains_cross_draft_edit",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_cross_draft_reentry.py::test_recheck_error_preserves_confirmed_save_without_clean_summary",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_cross_draft_reentry.py::test_clean_observation_invalidated_by_reentrant_save_generation",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_cross_draft_reentry.py::test_visible_registration_churn_fails_closed_without_loop[False]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_cross_draft_reentry.py::test_visible_registration_churn_fails_closed_without_loop[True]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[sqlite-before-begin-after]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[sqlite-before-body]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[sqlite-before-commit-before]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[sqlite-after-begin-after]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[sqlite-after-body]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[sqlite-after-commit-before]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[io-before-begin-after]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[io-before-body]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[io-before-commit-before]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[io-after-begin-after]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[io-after-body]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[io-after-commit-before]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_ingest_journal_owners.py::test_unacquired_journal_begin[sqlite]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_ingest_journal_owners.py::test_unacquired_journal_begin[io]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_ingest_journal_owners.py::test_nested_journal_acquisition_retains_caller",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_ingest_journal_owners.py::test_after_actual_journal_commit_does_not_rollback[sqlite]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_ingest_journal_owners.py::test_after_actual_journal_commit_does_not_rollback[io]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_ingest_journal_owners.py::test_checkpoint_rollback_failure_retains_first_durable_part[ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_ingest_journal_owners.py::test_checkpoint_rollback_failure_retains_first_durable_part[streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_ingest_journal_owners.py::test_failure_status_write_preserves_publication_error[io-ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_ingest_journal_owners.py::test_failure_status_write_preserves_publication_error[io-streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_ingest_journal_owners.py::test_failure_status_write_preserves_publication_error[stop-ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_ingest_journal_owners.py::test_failure_status_write_preserves_publication_error[stop-streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-before-io-ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-before-io-streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-before-io-file-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-before-stop-ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-before-stop-streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-before-stop-file-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-after-io-ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-after-io-streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-after-io-file-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-after-stop-ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-after-stop-streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-after-stop-file-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-before-io-ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-before-io-streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-before-io-file-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-before-stop-ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-before-stop-streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-before-stop-file-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-after-io-ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-after-io-streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-after-io-file-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-after-stop-ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-after-stop-streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-after-stop-file-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-None-healthy]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-None-corrupt-index]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-5-healthy]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-5-corrupt-index]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-6-healthy]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-6-corrupt-index]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-None-healthy]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-None-corrupt-index]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-5-healthy]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-5-corrupt-index]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-6-healthy]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-6-corrupt-index]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_retained_verifier_readers.py::test_corrupt_replay_releases_read_locks_with_traceback_retained[ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_retained_verifier_readers.py::test_corrupt_replay_releases_read_locks_with_traceback_retained[streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_retained_verifier_readers.py::test_corrupt_replay_releases_read_locks_with_traceback_retained[file-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-io-ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-io-streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-io-file-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-stop-ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-stop-streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-stop-file-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-io-ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-io-streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-io-file-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-stop-ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-stop-streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-stop-file-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-io-ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-io-streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-io-file-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-stop-ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-stop-streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-stop-file-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[identity-ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[identity-streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[identity-file-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[page-ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[page-streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[page-file-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[seal-ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[seal-streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[seal-file-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_ordinary_settlement_rereads_journal_after_outer_rollback",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[before-ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[before-streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[before-file-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[after-ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[after-streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[after-file-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[io-ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[io-streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[io-file-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[stop-ordinary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[stop-streamed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[stop-file-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_streamed_ingest.py::test_streamed_resume_uses_existing_journal_and_atomic_logical_fragments",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_streamed_ingest.py::test_cancel_preserves_checkpoints_and_retry_revalidates_everything",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_streamed_ingest.py::test_self_consistent_checkpoint_tampering_cannot_become_source_evidence[text]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_streamed_ingest.py::test_self_consistent_checkpoint_tampering_cannot_become_source_evidence[offset]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_streamed_ingest.py::test_self_consistent_checkpoint_tampering_cannot_become_source_evidence[extra]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_streamed_ingest.py::test_self_consistent_checkpoint_tampering_cannot_become_source_evidence[sequence]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_streamed_ingest.py::test_changed_source_and_configuration_do_not_retarget_a_partial_job",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_streamed_ingest.py::test_real_publication_failure_preserves_resumable_checkpoints",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_streamed_ingest.py::test_cross_database_crash_after_commit_recovers_without_republishing",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_streamed_ingest.py::test_new_active_revision_is_never_overwritten_by_stale_streamed_work",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_pipeline.py::test_resume_dedup_exact_text_and_isolation",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_pipeline.py::test_cancel_and_retry",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_pipeline.py::test_changed_original_rejected",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_pipeline.py::test_failure_before_commit_and_recovery",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_pipeline.py::test_crash_after_storage_commit",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_pipeline.py::test_checkpoint_tamper",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_pipeline.py::test_pdf_native_and_quarantine",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_pipeline.py::test_stale_job_cannot_replace_new_revision",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_pipeline.py::test_invalid_path_and_mismatched_extension",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_profile_refuses_unbounded_or_coerced_allowance[zero-txt]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_profile_refuses_unbounded_or_coerced_allowance[zero-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_profile_refuses_unbounded_or_coerced_allowance[negative-txt]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_profile_refuses_unbounded_or_coerced_allowance[negative-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_profile_refuses_unbounded_or_coerced_allowance[boolean-txt]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_profile_refuses_unbounded_or_coerced_allowance[boolean-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_profile_refuses_unbounded_or_coerced_allowance[over-four-gib-txt]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_profile_refuses_unbounded_or_coerced_allowance[over-four-gib-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_profile_refuses_unbounded_or_coerced_allowance[float-txt]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_profile_refuses_unbounded_or_coerced_allowance[float-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_profile_refuses_unbounded_or_coerced_allowance[text-txt]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_profile_refuses_unbounded_or_coerced_allowance[text-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_explicit_profile_roundtrip_is_exact_and_old_shape_unchanged[large-txt]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_explicit_profile_roundtrip_is_exact_and_old_shape_unchanged[file-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_absolute_source_ordinal_is_separate_from_selected_position_count",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_request_version_and_profile_cannot_be_crossed",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_pdf_parser_cannot_request_one_unbounded_read[read-all]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_pdf_parser_cannot_request_one_unbounded_read[oversized]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_pdf_parser_cannot_request_one_unbounded_read[boolean]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_pdf_parser_cannot_request_one_unbounded_read[float]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_pdf_parser_cannot_request_one_unbounded_read[text]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_pdf_reader_cancellation_and_zero_length_contract",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_current_pdf_parsers_use_independent_held_cursors_and_original_hash",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_pdf_complete_hash_rejects_same_size_changed_source",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_actual_owned_large_txt_profile_keeps_exact_crlf_and_frozen_identity",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_actual_owned_file_pdf_preserves_review_authority",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_original_inspection_cancellation_does_not_enter_native_parser",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_cancelled_large_pdf_review_does_not_launch_renderer_or_save_approval",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_large_source_profiles.py::test_actual_pypdf_integer_stream_length_preserves_bounded_read_contract",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_terminal_replay_registration.py::test_terminal_replay_registration_is_invisible_until_accepted[txt]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_terminal_replay_registration.py::test_terminal_replay_registration_is_invisible_until_accepted[pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_terminal_replay_registration.py::test_superseded_replay_uses_current_metadata_without_reactivating_old_source[txt]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_terminal_replay_registration.py::test_superseded_replay_uses_current_metadata_without_reactivating_old_source[pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_terminal_replay_registration.py::test_cancelled_completed_replay_does_not_add_memberships[txt]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_terminal_replay_registration.py::test_cancelled_completed_replay_does_not_add_memberships[pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_terminal_replay_registration.py::test_replay_rejects_rehashed_checkpoint_text_before_registration[txt]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_terminal_replay_registration.py::test_replay_rejects_rehashed_checkpoint_text_before_registration[pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_terminal_replay_registration.py::test_forged_terminal_journal_without_published_source_does_not_register[complete]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_terminal_replay_registration.py::test_forged_terminal_journal_without_published_source_does_not_register[superseded]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_terminal_replay_registration.py::test_cancellation_after_committed_fresh_import_keeps_success[txt]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_terminal_replay_registration.py::test_cancellation_after_committed_fresh_import_keeps_success[pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_terminal_replay_registration.py::test_late_cancellation_during_terminal_replay_still_blocks_registration[txt-complete]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_terminal_replay_registration.py::test_late_cancellation_during_terminal_replay_still_blocks_registration[txt-superseded]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_terminal_replay_registration.py::test_late_cancellation_during_terminal_replay_still_blocks_registration[pdf-complete]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_terminal_replay_registration.py::test_late_cancellation_during_terminal_replay_still_blocks_registration[pdf-superseded]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_application_atomic_gate.py::test_gate_failure_is_invisible_and_retry_restore_preserves_quote",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_application_atomic_docx_gate.py::test_docx_replay_gate_preserves_revision_and_rolls_back_new_membership",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_import_replay_identity.py::test_registration_failure_rolls_back_then_replay_adds_only_membership[txt]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_import_replay_identity.py::test_registration_failure_rolls_back_then_replay_adds_only_membership[pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[txt-changed0]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[txt-changed1]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[txt-changed2]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[txt-changed3]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[pdf-changed0]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[pdf-changed1]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[pdf-changed2]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[pdf-changed3]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_import_replay_identity.py::test_replay_after_metadata_edit_preserves_revision_and_validates_current_metadata[txt-False]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_import_replay_identity.py::test_replay_after_metadata_edit_preserves_revision_and_validates_current_metadata[txt-True]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_import_replay_identity.py::test_replay_after_metadata_edit_preserves_revision_and_validates_current_metadata[pdf-False]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_import_replay_identity.py::test_replay_after_metadata_edit_preserves_revision_and_validates_current_metadata[pdf-True]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_import_replay_identity.py::test_replay_rejects_checkpoint_text_that_differs_from_sealed_source[txt]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_import_replay_identity.py::test_replay_rejects_checkpoint_text_that_differs_from_sealed_source[pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_import_replay_identity.py::test_replay_rechecks_active_revision_before_registering[txt]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_import_replay_identity.py::test_replay_rechecks_active_revision_before_registering[pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_import_replay_identity.py::test_cancelled_replay_does_not_add_membership[txt]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_import_replay_identity.py::test_cancelled_replay_does_not_add_membership[pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_import_replay_identity.py::test_replay_cancelled_after_registration_rolls_back_uncommitted_membership[txt]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_import_replay_identity.py::test_replay_cancelled_after_registration_rolls_back_uncommitted_membership[pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_import_replay_identity.py::test_fresh_post_commit_cancellation_returns_committed_source[txt]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_import_replay_identity.py::test_fresh_post_commit_cancellation_returns_committed_source[pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_canonical_publication_binding.py::test_actual_child_rejects_sidecar_change_after_parent_fingerprint[source]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_canonical_publication_binding.py::test_actual_child_rejects_sidecar_change_after_parent_fingerprint[configuration]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_canonical_publication_binding.py::test_actual_child_rejects_sidecar_change_after_parent_fingerprint[metadata]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_canonical_publication_binding.py::test_actual_child_rejects_sidecar_change_after_parent_fingerprint[attempt]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_canonical_publication_binding.py::test_actual_publication_uses_frozen_attempt_instead_of_mutable_sidecar[attempt]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_canonical_publication_binding.py::test_actual_publication_uses_frozen_attempt_instead_of_mutable_sidecar[source]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-replace-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-replace-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-replace-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-newline-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-newline-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-newline-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-case-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-case-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-case-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-prefix-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-prefix-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-prefix-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-method-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-method-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-method-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-status-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-status-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-status-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-blocks-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-blocks-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-blocks-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-warning-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-warning-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-warning-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-field-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-field-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-field-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-locator_type-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-locator_type-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-locator_type-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-nfd-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-nfd-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-nfd-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-replace-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-replace-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-replace-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-newline-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-newline-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-newline-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-case-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-case-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-case-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-prefix-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-prefix-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-prefix-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-method-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-method-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-method-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-status-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-status-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-status-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-blocks-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-blocks-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-blocks-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-warning-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-warning-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-warning-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-field-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-field-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-field-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-locator_type-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-locator_type-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-locator_type-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-nfd-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-nfd-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-nfd-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[method-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[method-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[method-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[status-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[status-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[status-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[blocks-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[blocks-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[blocks-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[warning-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[warning-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[warning-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[field-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[field-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[field-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[locator_type-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[locator_type-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[locator_type-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_cancel_resume_exact_source[1-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_cancel_resume_exact_source[1-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_cancel_resume_exact_source[1-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_cancel_resume_exact_source[2-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_cancel_resume_exact_source[2-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_cancel_resume_exact_source[2-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_cancel_resume_exact_source[3-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_cancel_resume_exact_source[3-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_cancel_resume_exact_source[3-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_real_process_exit_and_retry[False-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_real_process_exit_and_retry[False-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_real_process_exit_and_retry[False-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_real_process_exit_and_retry[True-uk-\\u0490\\u0430\\u043d\\u043e\\u043a \\u0456 \\u0457\\u0436\\u0430\\u043a\\r\\n\\u041f\\u0435\\u0440\\u0448\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430.\\x0c\\u0414\\u0440\\u0443\\u0433\\u0430 \\u0441\\u0442\\u0440\\u043e\\u0444\\u0430\\r\\n\\u043a\\u0456\\u043d\\u0446\\u0435\\u0432\\u0430.\\x0c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_real_process_exit_and_retry[True-mixed-\\ufeff\\u010c\\xedtanie \\u0491\\u0430\\u043d\\u043e\\u043a \\xe9 e\\u0301\\r\\n\\x0c\\x0c\\u0414\\u0440\\u0443\\u0433\\u0438\\u0439 \\u0440\\u044f\\u0434\\u043e\\u043a\\t\\u0442\\u0430 \\u0441\\u043b\\u043e\\u0432\\u0430.]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_real_process_exit_and_retry[True-unicode-\\u017b\\xf3\\u0142\\u0107 caf\\xe9 \\u0457\\r\\n\\U00010348\\x0c\\u0414\\u0436\\u0435\\u0440\\u0435\\u043b\\u043e\\r\\n\\u0421\\u0442\\u043e\\u0440\\u0456\\u043d\\u043a\\u0430\\x0c\\u041a\\u0456\\u043d\\u0435\\u0446\\u044c]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_txt_checkpoint_source.py::test_two_catalogs_bulk_replay",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-same-physical_index]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-same-printed_label]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-same-printed_label_verified]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-same-raw_text]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-same-status]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-same-blocks]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-same-warnings]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-same-provenance]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-different-physical_index]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-different-printed_label]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-different-printed_label_verified]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-different-raw_text]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-different-status]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-different-blocks]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-different-warnings]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-different-provenance]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-same-physical_index]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-same-printed_label]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-same-printed_label_verified]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-same-raw_text]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-same-status]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-same-blocks]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-same-warnings]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-same-provenance]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-different-physical_index]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-different-printed_label]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-different-printed_label_verified]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-different-raw_text]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-different-status]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-different-blocks]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-different-warnings]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-different-provenance]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_provenance_member[logical_segment-same-asset_sha256]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_provenance_member[logical_segment-same-method]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_provenance_member[logical_segment-different-asset_sha256]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_provenance_member[logical_segment-different-method]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_provenance_member[physical_page-same-asset_sha256]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_provenance_member[physical_page-same-method]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_provenance_member[physical_page-different-asset_sha256]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_provenance_member[physical_page-different-method]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_noncanonical_representation[logical_segment-spaces]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_noncanonical_representation[logical_segment-unsorted]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_noncanonical_representation[logical_segment-escaped]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_noncanonical_representation[logical_segment-leading]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_noncanonical_representation[logical_segment-trailing]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_noncanonical_representation[physical_page-spaces]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_noncanonical_representation[physical_page-unsorted]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_noncanonical_representation[physical_page-escaped]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_noncanonical_representation[physical_page-leading]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_noncanonical_representation[physical_page-trailing]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[logical_segment-blocks-nan]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[logical_segment-blocks-inf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[logical_segment-blocks--inf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[logical_segment-warnings-nan]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[logical_segment-warnings-inf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[logical_segment-warnings--inf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[logical_segment-provenance-nan]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[logical_segment-provenance-inf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[logical_segment-provenance--inf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[physical_page-blocks-nan]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[physical_page-blocks-inf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[physical_page-blocks--inf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[physical_page-warnings-nan]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[physical_page-warnings-inf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[physical_page-warnings--inf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[physical_page-provenance-nan]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[physical_page-provenance-inf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[physical_page-provenance--inf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_oversized_sqlite_value_rejected[logical_segment-16777217]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_oversized_sqlite_value_rejected[logical_segment-16777218]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_oversized_sqlite_value_rejected[physical_page-16777217]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_oversized_sqlite_value_rejected[physical_page-16777218]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_valid_canonical_checkpoint[logical_segment]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_valid_canonical_checkpoint[physical_page]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_physical_index_must_be_actual_int[logical_segment-True]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_physical_index_must_be_actual_int[logical_segment-1.0]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_physical_index_must_be_actual_int[physical_page-True]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_checkpoint_canonical.py::test_physical_index_must_be_actual_int[physical_page-1.0]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_txt_replay_registration.py::test_txt_replay_registration_is_atomic",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_txt_replay_registration.py::test_txt_replay_rejects_conflicting_identity",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_txt_replay_registration.py::test_superseded_replay_requires_current_metadata_without_reactivation",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_txt_replay_registration.py::test_cancelled_completed_replay_preserves_membership",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_txt_replay_registration.py::test_pdf_completed_replay_registers_exact_source_without_approving_it",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_journal_strict.py::test_journal_rejects_ambiguous_snapshot[duplicate-root]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_journal_strict.py::test_journal_rejects_ambiguous_snapshot[duplicate-nested]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_journal_strict.py::test_journal_rejects_ambiguous_snapshot[NaN]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_journal_strict.py::test_journal_rejects_ambiguous_snapshot[Infinity]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_journal_strict.py::test_journal_rejects_ambiguous_snapshot[-Infinity]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_journal_strict.py::test_journal_rejects_ambiguous_snapshot[1e999]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_journal_strict.py::test_journal_rejects_ambiguous_snapshot[utf16]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_journal_strict.py::test_journal_rejects_ambiguous_snapshot[deep]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_journal_strict.py::test_invalid_result_cannot_replace_valid_journal[nan]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_journal_strict.py::test_invalid_result_cannot_replace_valid_journal[inf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_journal_strict.py::test_invalid_result_cannot_replace_valid_journal[-inf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_journal_strict.py::test_invalid_result_cannot_replace_valid_journal[deep]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_journal_strict.py::test_unicode_roundtrip_preserves_bytes",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_journal_strict.py::test_worker_closes_descriptor_on_stream_adoption_failure[False]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_res10_journal_strict.py::test_worker_closes_descriptor_on_stream_adoption_failure[True]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_coordinator_follows_native_parent_links_and_rejects_a_cycle",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_many_clean_documents_do_not_exhaust_the_ui_stack",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_many_synchronous_durable_saves_finish_once_without_recursion",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_cancel_check_failure_releases_busy_and_retains_drafts",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_async_completion_waits_for_durable_result_and_preserves_newer_edit",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_failure_does_not_skip_other_drafts_or_claim_all_saved",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_newly_opened_dirty_document_prevents_false_complete",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_cancellation_after_one_completed_draft_reports_remaining",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_unregister_is_lease_scoped_and_replacement_is_not_lost",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_truthy_return_is_not_a_completed_save",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_close_waits_for_successful_completion_and_rechecks_at_dispatch",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_failed_save_cancels_pending_close_and_preserves_dirty_state",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_edit_between_save_confirmation_and_close_dispatch_keeps_window_open",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_late_save_completion_never_touches_a_destroyed_window",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_late_close_dispatch_never_touches_a_destroyed_window",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_close_validation_failure_is_visible_and_cannot_destroy_the_window",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_forced_shutdown_is_not_falsely_claimed_to_be_delayed",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_late_cancel_after_final_durable_save_is_complete",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_late_cancel_with_clean_tail_is_complete",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_cancel_before_saving_clean_drafts_does_not_invent_unsaved_changes",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_cancel_with_newer_edits_still_reports_unsaved_changes",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_cancel_after_failed_save_not_misreported_as_complete",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_failed_old_save_does_not_hide_replacement_draft",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_failed_old_save_does_not_focus_clean_replacement",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_queued_replacement_is_reported_separately_and_never_saved_under_old_registration",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_focus_rechecks_registration_after_completion_notification",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_live_failed_registration_retains_its_own_focus",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_focus_chooses_first_usable_live_failed_draft[none-expected0]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_focus_chooses_first_usable_live_failed_draft[raises-expected1]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_focus_chooses_first_usable_live_failed_draft[works-expected2]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_focus_skips_replaced_registration_and_unavailable_target",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_late_cancel_after_durable_save_still_settles_pending_close",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all.py::test_completion_observer_registration_change_precedes_failed_focus",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all_current_drafts.py::test_save_all_writes_current_managed_studio_and_reading_copy_without_source_edits",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all_current_drafts.py::test_studio_conflict_retains_the_other_writer_and_saves_other_open_drafts",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all_current_drafts.py::test_running_studio_job_is_reported_as_pending_without_a_concurrent_save",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all_receipt_delivery.py::test_malformed_receipt_is_never_confirmed_or_allowed_to_close[int]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all_receipt_delivery.py::test_malformed_receipt_is_never_confirmed_or_allowed_to_close[string]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all_receipt_delivery.py::test_malformed_receipt_is_never_confirmed_or_allowed_to_close[list]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all_receipt_delivery.py::test_malformed_receipt_is_never_confirmed_or_allowed_to_close[null-status]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all_receipt_delivery.py::test_malformed_receipt_is_never_confirmed_or_allowed_to_close[null-message]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all_receipt_delivery.py::test_malformed_receipt_is_never_confirmed_or_allowed_to_close[int-message]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all_receipt_delivery.py::test_malformed_receipt_is_never_confirmed_or_allowed_to_close[invalid-failure-message]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all_receipt_delivery.py::test_faulty_notifications_do_not_strand_other_observers_or_focus[primary]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all_receipt_delivery.py::test_faulty_notifications_do_not_strand_other_observers_or_focus[first-observer]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all_receipt_delivery.py::test_faulty_notifications_do_not_strand_other_observers_or_focus[both]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all_receipt_delivery.py::test_broken_window_dispatch_does_not_strand_another_pending_close",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_save_all_receipt_delivery.py::test_disk_full_draft_does_not_prevent_other_durable_write",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_dirty_predicate_boundary.py::test_dirty_truth_failure_settles_without_losing_other_saved_draft[False-1]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_dirty_predicate_boundary.py::test_dirty_truth_failure_settles_without_losing_other_saved_draft[False-2]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_dirty_predicate_boundary.py::test_dirty_truth_failure_settles_without_losing_other_saved_draft[True-1]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_dirty_predicate_boundary.py::test_dirty_truth_failure_settles_without_losing_other_saved_draft[True-2]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_dirty_predicate_boundary.py::test_truth_compatible_dirty_predicates_keep_existing_behavior[0]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_dirty_predicate_boundary.py::test_truth_compatible_dirty_predicates_keep_existing_behavior[1]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_dirty_predicate_boundary.py::test_truth_compatible_dirty_predicates_keep_existing_behavior[truth2]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_dirty_predicate_boundary.py::test_truth_compatible_dirty_predicates_keep_existing_behavior[truth3]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_generation.py::test_old_failed_focus_does_not_override_new_save[primary-success]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_generation.py::test_old_failed_focus_does_not_override_new_save[primary-failure]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_generation.py::test_old_failed_focus_does_not_override_new_save[primary-pending]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_generation.py::test_old_failed_focus_does_not_override_new_save[observer-success]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_generation.py::test_old_failed_focus_does_not_override_new_save[observer-failure]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_generation.py::test_old_failed_focus_does_not_override_new_save[observer-pending]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_generation.py::test_deferred_close_cannot_reuse_old_success[observer-success]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_generation.py::test_deferred_close_cannot_reuse_old_success[observer-failure]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_generation.py::test_deferred_close_cannot_reuse_old_success[observer-cancelled]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_generation.py::test_deferred_close_cannot_reuse_old_success[before_dispatch-success]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_generation.py::test_deferred_close_cannot_reuse_old_success[before_dispatch-failure]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_generation.py::test_deferred_close_cannot_reuse_old_success[before_dispatch-cancelled]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_generation.py::test_deferred_close_cannot_reuse_old_success[during_validation-success]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_generation.py::test_deferred_close_cannot_reuse_old_success[during_validation-failure]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_generation.py::test_deferred_close_cannot_reuse_old_success[during_validation-cancelled]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_generation.py::test_ordinary_save_and_close_still_work",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_admission.py::test_stop_after_dirty_before_write[False]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_admission.py::test_stop_after_dirty_before_write[True]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_admission.py::test_dirty_callback_changes_registration[False]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_admission.py::test_dirty_callback_changes_registration[True]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_admission.py::test_stop_probe_replaces_registration",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_admission.py::test_final_verification_registers_new_dirty_draft",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_admission.py::test_has_unsaved_fails_closed_for_changed_snapshot[new]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_admission.py::test_has_unsaved_fails_closed_for_changed_snapshot[replace]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_admission.py::test_has_unsaved_fails_closed_for_changed_snapshot[remove]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_admission.py::test_deferred_close_new_registration_during_final_check",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_admission.py::test_prior_durable_write_remains_after_late_stop",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_admission.py::test_clean_deferred_close_and_confirmed_write_still_work",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_admission.py::test_deferred_close_rechecks_busy_and_alive[new_save]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_admission.py::test_deferred_close_rechecks_busy_and_alive[destroyed]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_final_stop.py::test_clean_draft_final_verification_observes_stop[False]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_final_stop.py::test_clean_draft_final_verification_observes_stop[True]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_final_stop.py::test_final_stop_retains_durable_write_and_newer_edit[False]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_final_stop.py::test_final_stop_retains_durable_write_and_newer_edit[True]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_final_stop.py::test_final_stop_probe_registration_change_cannot_authorize_close",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_final_stop.py::test_stop_already_observed_is_not_polled_again",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ui/test_res12_save_final_stop.py::test_final_stop_after_saved_draft_registers_new_document",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_reader_close.py::test_read_close_primary[normal-payload]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_reader_close.py::test_read_close_primary[normal-json]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_reader_close.py::test_read_close_primary[read-payload]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_reader_close.py::test_read_close_primary[read-json]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_reader_close.py::test_read_close_primary[close-payload]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_reader_close.py::test_read_close_primary[close-json]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_reader_close.py::test_read_close_primary[read_close-payload]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_reader_close.py::test_read_close_primary[read_close-json]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_reader_close.py::test_read_close_primary[short-payload]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_reader_close.py::test_read_close_primary[short-json]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_reader_close.py::test_read_close_primary[short_close-payload]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_reader_close.py::test_read_close_primary[short_close-json]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_reader_close.py::test_read_close_primary[stop_close-payload]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_reader_close.py::test_read_close_primary[stop_close-json]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[cancel-docx]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[cancel-md]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[cancel-txt]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[cancel-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[cancel-epub]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[timeout-docx]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[timeout-md]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[timeout-txt]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[timeout-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[timeout-epub]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[crash-docx]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[crash-md]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[crash-txt]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[crash-pdf]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[crash-epub]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_precommit_cancellation_remains_cancelled_without_publication",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_prelaunch_cancellation_never_starts_or_recovers_a_worker",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_preexisting_replay_is_not_new_completion_after_cancel",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_changed_request_identity_cannot_authorize_reconciliation[scope]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_changed_request_identity_cannot_authorize_reconciliation[work]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_changed_request_identity_cannot_authorize_reconciliation[asset]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_changed_request_identity_cannot_authorize_reconciliation[configuration]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_changed_request_identity_cannot_authorize_reconciliation[language]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_corrupted_retained_bytes_cannot_authorize_reconciliation",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_other_import_after_parent_snapshot_is_not_this_workers_commit",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_pdf_reconciliation_requires_its_exact_saved_job_and_config[job]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_pdf_reconciliation_requires_its_exact_saved_job_and_config[configuration]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_another_requests_fresh_publication_cannot_hide_metadata_or_membership_failure[language]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_another_requests_fresh_publication_cannot_hide_metadata_or_membership_failure[authors]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_another_requests_fresh_publication_cannot_hide_metadata_or_membership_failure[title]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_another_requests_fresh_publication_cannot_hide_metadata_or_membership_failure[edition]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_another_requests_fresh_publication_cannot_hide_metadata_or_membership_failure[volume]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_another_requests_fresh_publication_cannot_hide_metadata_or_membership_failure[work]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_another_requests_fresh_publication_cannot_hide_metadata_or_membership_failure[collections]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_legacy_watermark_survives_backup_validation_but_is_not_restored[None]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_legacy_watermark_survives_backup_validation_but_is_not_restored[0]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_malformed_legacy_watermark_cannot_enter_backup[True]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_malformed_legacy_watermark_cannot_enter_backup[-1]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_malformed_legacy_watermark_cannot_enter_backup[9223372036854775808]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/ingest/test_worker_publication_boundary.py::test_malformed_legacy_watermark_cannot_enter_backup[0]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_stage_close.py::test_owned_close_failure_preserves_primary[dual-fault-json]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_stage_close.py::test_owned_close_failure_preserves_primary[dual-fault-copy]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_stage_close.py::test_owned_close_failure_preserves_primary[dual-fault-resource-new]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_stage_close.py::test_owned_close_failure_preserves_primary[dual-fault-resource-replace]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_stage_close.py::test_owned_close_failure_preserves_primary[dual-fault-snapshot]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_stage_close.py::test_owned_close_failure_preserves_primary[close-only-json]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_stage_close.py::test_owned_close_failure_preserves_primary[close-only-copy]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_stage_close.py::test_owned_close_failure_preserves_primary[close-only-resource-new]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_stage_close.py::test_owned_close_failure_preserves_primary[close-only-resource-replace]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_stage_close.py::test_owned_close_failure_preserves_primary[close-only-snapshot]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_stage_close.py::test_snapshot_zip_close_failure[dual-fault-member]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_stage_close.py::test_snapshot_zip_close_failure[dual-fault-archive]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_stage_close.py::test_snapshot_zip_close_failure[close-only-member]",
+        "outcome": "PASSED"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_stage_close.py::test_snapshot_zip_close_failure[close-only-archive]",
+        "outcome": "PASSED"
+      }
+    ],
+    "passed": 567,
+    "failed": 0,
+    "skipped": 0
+  },
+  "comparison": {
+    "same50_original_ids": true,
+    "all50_candidate_pass": true,
+    "full_module_counts": true,
+    "ordinary_strict_runner_unchanged": true,
+    "per_module_timeout600_unchanged": true,
+    "no_existing_test_changes": true,
+    "model_or_windows_execution": false,
+    "per_case_junit": "Unchanged ci_check parsed every temporary JUnit before cleanup; original verbose logs retain all IDs, no separate temporary JUnit file claimed."
+  }
+}
