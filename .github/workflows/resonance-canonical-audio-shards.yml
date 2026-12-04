@@ -1,0 +1,333 @@
+name: Complete canonical audio source in eight finite disjoint parts
+on:
+  push:
+    branches: ['resonance/canonical-full-audio-verbatim-narration-20261204']
+    paths:
+      - '.github/workflows/resonance-canonical-audio-shards.yml'
+      - '.github/scripts/qualify-canonical-audio-shards.py'
+      - '.github/scripts/test_canonical_audio_shards.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: canonical-full-audio-subtests-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  PYTHONUTF8: '1'
+  PYTHONUNBUFFERED: '1'
+  HF_HUB_OFFLINE: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  TRANSFORMERS_OFFLINE: '1'
+  DO_NOT_TRACK: '1'
+  CARR_LONG_AUDIO_TESTS: '1'
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
+  PRODUCT_SHA: c129687442a6b8a66c39ea6dbd03af1ddd0949f4
+  PRODUCT_TREE: 555a09850a652fa7f98f3013ec7a0c7d989dae32
+  PRODUCT_FILES: '4143'
+
+jobs:
+  collect:
+    name: Windows / complete current audio collection authority
+    runs-on: windows-2022
+    timeout-minutes: 40
+    outputs:
+      authority_sha256: ${{ steps.close.outputs.authority_sha256 }}
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+    env:
+      AUDIO_LABEL: collect
+    defaults:
+      run:
+        shell: bash
+        working-directory: product/carr-library
+    steps:
+      - name: Preserve original LF source
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: c129687442a6b8a66c39ea6dbd03af1ddd0949f4
+          path: product
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          path: control
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Bind the final source, complete tests and three diagnostic additions
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 ../../control/.github/scripts/qualify-canonical-audio-shards.py bind --label "$AUDIO_LABEL"
+      - name: Install the original public audio dependency profile
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          python -I -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          python -I -B -m pip install --only-binary=:all: pytest==9.0.2 setuptools==84.2.1 wheel==0.48.0
+          python -I -B -m pip install --no-deps --no-build-isolation .
+          python -I -B -m pip check
+          python -I -B -m pip list --format=json > "../../audio-shards/$AUDIO_LABEL/dependencies.json"
+      - name: Require actual pytest subtest records and strict parent phase admission
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 ../../control/.github/scripts/test_canonical_audio_shards.py 2>&1 | tee "../../audio-shards/collect/reporter-contracts.txt"
+      - name: Prepare the exact original public FFmpeg prerequisite
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          $results = Join-Path $env:GITHUB_WORKSPACE ('audio-shards/' + $env:AUDIO_LABEL)
+          $audioRoot = Join-Path $env:RUNNER_TEMP ('canonical-full-audio-' + $env:AUDIO_LABEL)
+          New-Item -ItemType Directory $audioRoot | Out-Null
+          $pin = python -I -B -X utf8 -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($pin.url -ne 'https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip' -or $pin.size -ne 264268459 -or $pin.sha256 -ne 'f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48') { throw 'Original FFmpeg authority changed.' }
+          $pin | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $results 'ffmpeg-pin.json') -Encoding utf8
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python -B packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native 2>&1 | Tee-Object -FilePath (Join-Path $results 'ffmpeg-preparation.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $binary = Join-Path $audioBin 'ffmpeg.exe'
+          "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & $binary -version 2>&1 | Tee-Object -FilePath (Join-Path $results 'ffmpeg-version.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Collect every case from the original eleven selectors without running a test
+        id: tests
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          $results = Join-Path $env:GITHUB_WORKSPACE 'audio-shards/collect'
+          python -I -B -X utf8 ../../control/.github/scripts/qualify-canonical-audio-shards.py collect --label collect 2>&1 | Tee-Object -FilePath (Join-Path $results 'pytest-stdout.txt')
+          exit $LASTEXITCODE
+      - name: Verify the installed original library still works
+        id: selftest
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          python -I -B -m carr_library --self-test 2>&1 | tee "../../audio-shards/$AUDIO_LABEL/installed-self-test.txt"
+      - name: Close actual results and unchanged source/dependencies
+        id: close
+        if: always()
+        timeout-minutes: 5
+        env:
+          TEST_OUTCOME: ${{ steps.tests.outcome }}
+          SELFTEST_OUTCOME: ${{ steps.selftest.outcome }}
+        run: |
+          set -euo pipefail
+          python -I -B -m pip list --format=json > "../../audio-shards/$AUDIO_LABEL/dependencies-after.json"
+          python -I -B -X utf8 ../../control/.github/scripts/qualify-canonical-audio-shards.py close --label "$AUDIO_LABEL" 
+      - name: Retain complete fixed original diagnostics including first failure
+        id: retain
+        if: always()
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 ../../control/.github/scripts/qualify-canonical-audio-shards.py retain --label "$AUDIO_LABEL"
+      - name: Preserve the complete bounded diagnostic artifact
+        id: upload
+        if: ${{ always() && steps.retain.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: canonical-audio-collection-${{ github.sha }}-${{ github.run_attempt }}
+          path: audio-shards/collect/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  parts:
+    name: Windows / original audio part ${{ matrix.index }} of eight
+    needs: collect
+    runs-on: windows-2022
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        index: [0, 1, 2, 3, 4, 5, 6, 7]
+    env:
+      AUDIO_LABEL: part-${{ matrix.index }}
+      AUTHORITY_SHA: ${{ needs.collect.outputs.authority_sha256 }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: product/carr-library
+    steps:
+      - name: Preserve original LF source
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: c129687442a6b8a66c39ea6dbd03af1ddd0949f4
+          path: product
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          path: control
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Bind the final source, complete tests and three diagnostic additions
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 ../../control/.github/scripts/qualify-canonical-audio-shards.py bind --label "$AUDIO_LABEL"
+      - name: Install the original public audio dependency profile
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          python -I -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          python -I -B -m pip install --only-binary=:all: pytest==9.0.2 setuptools==84.2.1 wheel==0.48.0
+          python -I -B -m pip install --no-deps --no-build-isolation .
+          python -I -B -m pip check
+          python -I -B -m pip list --format=json > "../../audio-shards/$AUDIO_LABEL/dependencies.json"
+      - name: Prepare the exact original public FFmpeg prerequisite
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          $results = Join-Path $env:GITHUB_WORKSPACE ('audio-shards/' + $env:AUDIO_LABEL)
+          $audioRoot = Join-Path $env:RUNNER_TEMP ('canonical-full-audio-' + $env:AUDIO_LABEL)
+          New-Item -ItemType Directory $audioRoot | Out-Null
+          $pin = python -I -B -X utf8 -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($pin.url -ne 'https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip' -or $pin.size -ne 264268459 -or $pin.sha256 -ne 'f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48') { throw 'Original FFmpeg authority changed.' }
+          $pin | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $results 'ffmpeg-pin.json') -Encoding utf8
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python -B packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native 2>&1 | Tee-Object -FilePath (Join-Path $results 'ffmpeg-preparation.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $binary = Join-Path $audioBin 'ffmpeg.exe'
+          "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & $binary -version 2>&1 | Tee-Object -FilePath (Join-Path $results 'ffmpeg-version.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Receive only this run's complete collection authority
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: canonical-audio-collection-${{ github.sha }}-${{ github.run_attempt }}
+          path: collection-authority
+      - name: Execute the selected disjoint part through the original pytest driver
+        id: tests
+        shell: pwsh
+        timeout-minutes: 40
+        run: |
+          $results = Join-Path $env:GITHUB_WORKSPACE ('audio-shards/' + $env:AUDIO_LABEL)
+          $authority = Join-Path $env:GITHUB_WORKSPACE 'collection-authority/node-authority.json'
+          python -I -B -X utf8 ../../control/.github/scripts/qualify-canonical-audio-shards.py run --label $env:AUDIO_LABEL --authority $authority --authority-sha256 $env:AUTHORITY_SHA 2>&1 | Tee-Object -FilePath (Join-Path $results 'pytest-stdout.txt')
+          exit $LASTEXITCODE
+      - name: Verify the installed original library still works
+        id: selftest
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          python -I -B -m carr_library --self-test 2>&1 | tee "../../audio-shards/$AUDIO_LABEL/installed-self-test.txt"
+      - name: Close actual results and unchanged source/dependencies
+        id: close
+        if: always()
+        timeout-minutes: 5
+        env:
+          TEST_OUTCOME: ${{ steps.tests.outcome }}
+          SELFTEST_OUTCOME: ${{ steps.selftest.outcome }}
+        run: |
+          set -euo pipefail
+          python -I -B -m pip list --format=json > "../../audio-shards/$AUDIO_LABEL/dependencies-after.json"
+          python -I -B -X utf8 ../../control/.github/scripts/qualify-canonical-audio-shards.py close --label "$AUDIO_LABEL" --authority ../../collection-authority/node-authority.json --authority-sha256 "$AUTHORITY_SHA"
+      - name: Retain complete fixed original diagnostics including first failure
+        id: retain
+        if: always()
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 ../../control/.github/scripts/qualify-canonical-audio-shards.py retain --label "$AUDIO_LABEL"
+      - name: Preserve the complete bounded diagnostic artifact
+        id: upload
+        if: ${{ always() && steps.retain.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: canonical-audio-part-${{ matrix.index }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: audio-shards/part-${{ matrix.index }}/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  union:
+    name: Require every collected test exactly once across all eight original parts
+    needs: [collect, parts]
+    if: ${{ always() && needs.collect.result == 'success' }}
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: product/carr-library
+    env:
+      AUTHORITY_SHA: ${{ needs.collect.outputs.authority_sha256 }}
+    steps:
+      - name: Preserve original LF source
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: c129687442a6b8a66c39ea6dbd03af1ddd0949f4
+          path: product
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          path: control
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: canonical-audio-collection-${{ github.sha }}-${{ github.run_attempt }}
+          path: collection-authority
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: canonical-audio-part-*-${{ github.sha }}-${{ github.run_attempt }}
+          path: audio-parts
+          merge-multiple: false
+      - name: Rehash originals and require the exact full collection union
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 ../../control/.github/scripts/qualify-canonical-audio-shards.py aggregate --label union --authority ../../collection-authority/node-authority.json --authority-sha256 "$AUTHORITY_SHA"
+      - name: Retain the complete union and its original verdicts
+        id: retain
+        if: always()
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 ../../control/.github/scripts/qualify-canonical-audio-shards.py retain --label union
+      - name: Preserve the exact union evidence
+        if: ${{ always() && steps.retain.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: canonical-audio-complete-union-${{ github.sha }}-${{ github.run_attempt }}
+          path: audio-shards/union/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
