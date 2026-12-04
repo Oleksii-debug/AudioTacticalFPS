@@ -293,6 +293,12 @@ jobs:
               "carr-library/tests/ui/test_translation_dialog.py",
               "carr-library/tests/ui/test_translation_locale.py",
               "carr-library/tests/ui/test_translation_structure.py",
+              "carr-library/scripts/windows_local_native_setup_gui_smoke.py",
+              "carr-library/scripts/windows_standard_installer_smoke.py",
+              "carr-library/src/carr_library/assistant/llm.py",
+              "carr-library/tests/assistant/test_local_llm.py",
+              "carr-library/tests/packaging/test_local_native_installer_lifecycle.py",
+              "carr-library/tests/packaging/test_local_native_setup_gui_probe.py",
           ))
           if set(paths) != expected_paths or len(paths) != len(expected_paths):
               raise SystemExit("Unexpected integration source paths: " + json.dumps({
@@ -348,6 +354,8 @@ jobs:
             tests/packaging/test_windows_bundle.py \
             tests/packaging/test_res10_core_delivery.py \
             tests/packaging/test_local_native_installer.py \
+            tests/packaging/test_local_native_setup_gui_probe.py \
+            tests/packaging/test_local_native_installer_lifecycle.py \
             tests/security/test_local_native_managed_update.py \
             tests/packaging/test_standard_installer.py \
             tests/packaging/test_res14_wheel_license_evidence.py \
