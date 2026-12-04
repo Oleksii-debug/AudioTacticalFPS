@@ -325,6 +325,32 @@ class NativeProbeContracts(unittest.TestCase):
         with self.assertRaisesRegex(OSError, "report disk full"):
             probe.qualify(work, evidence, "0"*64, "1"*40)
 
+    def test_native_inference_modes_are_explicit_and_mutually_exclusive(self):
+        for mode, flags in (("streaming", ["--preset", "v3-offline"]),
+                            ("full-attention", ["--offline"])):
+            with self.subTest(mode=mode):
+                args = probe.inference_args("local.exe", "fixed.wav", "local.gguf", mode)
+                self.assertEqual(args, ["local.exe", "diarize", "fixed.wav", "--model",
+                    "local.gguf", "--backend", "cpu", *flags, "--no-batching",
+                    "--format", "rttm", "--recording-id", probe.RECORDING_ID])
+        with self.assertRaises(ValueError):
+            probe.inference_args("local.exe", "fixed.wav", "local.gguf", "unknown")
+
+    def test_full_attention_mode_reaches_native_process_and_is_recorded(self):
+        from carr_library.audio.capture_process import ProcessResult
+        score = dict(media_sha256="2"*64, duration_ms=30000, reference_sha256="3"*64,
+                     hypothesis_sha256="4"*64, metrics={})
+        work, evidence = self._mocked_native_run(ProcessResult(b"fixture", b"", .25, 0),
+            admission=lambda *a: score)
+        result = probe.qualify(work, evidence, "0"*64, "1"*40,
+                               inference_mode="full-attention")
+        args = probe.run_process.call_args.args[0]
+        self.assertIn("--offline", args)
+        self.assertNotIn("--preset", args)
+        self.assertEqual(result["inference_mode"], "full-attention")
+        self.assertEqual(json.loads((evidence / "report.json").read_text())["inference_mode"],
+                         "full-attention")
+
     def test_manifest_rejects_an_alternate_engine_even_with_callers_hash(self):
         work = self.root / "work"
         work.mkdir()

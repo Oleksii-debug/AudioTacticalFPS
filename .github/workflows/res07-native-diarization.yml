@@ -3,6 +3,12 @@ name: RES-07 public native Windows diarization
 on:
   workflow_dispatch:
   workflow_call:
+  pull_request:
+    branches: ['resonance/cloud-handoff']
+    paths:
+      - '.github/workflows/res07-native-diarization.yml'
+      - 'carr-library/scripts/qualification/res07/native_diarization_probe.py'
+      - 'carr-library/scripts/qualification/res07/test_native_diarization_probe.py'
   push:
     branches: ['resonance/res07-product-final-20261203']
     paths:
@@ -21,12 +27,17 @@ jobs:
   public-native-diarization:
     runs-on: windows-2022
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: ${{ fromJSON(github.event_name == 'pull_request' && '["streaming","full-attention"]' || '["streaming"]') }}
     defaults:
       run:
         shell: pwsh
         working-directory: carr-library
     env:
       RES07_SOURCE_SHA: ${{ github.sha }}
+      RES07_INFERENCE_MODE: ${{ matrix.mode }}
       PYTHONUTF8: '1'
       DO_NOT_TRACK: '1'
       HF_HUB_DISABLE_TELEMETRY: '1'
@@ -79,7 +90,8 @@ jobs:
             }
             python -B scripts/qualification/res07/native_diarization_probe.py qualify `
               --work-dir $work --evidence-dir $evidence --source-commit $env:RES07_SOURCE_SHA `
-              --manifest-sha256 $env:RES07_MANIFEST_SHA --firewall-rule $rule
+              --manifest-sha256 $env:RES07_MANIFEST_SHA --firewall-rule $rule `
+              --inference-mode $env:RES07_INFERENCE_MODE
             $exitCode = $LASTEXITCODE
           } finally {
             if ($created) {
@@ -91,7 +103,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res07-native-diarization-${{ github.sha }}
+          name: res07-native-diarization-${{ github.sha }}${{ matrix.mode == 'full-attention' && '-full-attention' || '' }}
           path: ${{ runner.temp }}/res07-native-diar-evidence/
           if-no-files-found: warn
           retention-days: 14
