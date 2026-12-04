@@ -629,7 +629,7 @@ def test_image_mixed_lossless():
 @pytest.mark.parametrize('ending', ['\n', '\r\n', '\r'])
 @pytest.mark.parametrize('heading', [False, True])
 @pytest.mark.parametrize('label,translated', [('A crane', 'Журавель'), ('Журавель', 'A crane'), ('', '')])
-@pytest.mark.parametrize('url', ['https://example.invalid/a(b).png?n=42', '../assets/ілюстрація(2).png', '<assets/a(b)>', '#part'])
+@pytest.mark.parametrize('url', ['https://example.invalid/a(b).png?n=42', '../assets/ілюстрація(2).png', '<assets/a(b)>', '#part', '<каталог книг/назва файла.png>'])
 def test_image_structure_roundtrip_and_literal_receipts(ending, heading, label, translated, url):
     import json
     from carr_library.assistant.translation_structure import (
@@ -733,3 +733,31 @@ def test_local_mixed_lossless():
     for _ in range(1000):
         value = ''.join(rng.choices(fragments, k=rng.randrange(1, 50)))
         assert ''.join(part for _, part in literals.inline_parts(value)) == value
+
+
+@pytest.mark.parametrize('url', ['<assets/my file.png>', '<../каталог/назва файла.pdf>', '<./chapter 1.md>', '</a b/c>', '<my docs/chapter 1.md>', '<каталог книг/назва файла.md>', '<assets/a (b c).png>'])
+@pytest.mark.parametrize('marker,label', [('', 'Read more'), ('!', 'Журавель'), ('!', '')])
+def test_local_angle_path_spaces(url, marker, label):
+    value = f'Before {marker}[{label}]({url}) after.'
+    parts = literals.inline_parts(value)
+    expected = ((False,'Before'), (True, f' {marker}['), (False,label), (True,f']({url}) '), (False,'after.')) if label else ((False,'Before'), (True,f' {marker}[]({url}) '), (False,'after.'))
+    assert parts == expected
+    assert ''.join(part if literal else 'X' for literal,part in parts) == f'X {marker}[{"X" if label else ""}]({url}) X'
+
+
+@pytest.mark.parametrize('value', ['[label](assets/my file.png)', '[label](<assets/a\nb>)', '[label](<assets/a\tb>)', '[label](<assets/a\u2028b>)', '[label](<assets/a\x00b>)', '[label](<https://example.invalid/a b>)', '[label](<mailto:a b@example.invalid>)', '[label](<ftp://assets/a b>)', '[label](<plain filename.txt>)', '[label](< assets/a b>)', '[label](<assets/a b> "title")'])
+def test_space_policy_stays_narrow(value):
+    assert literals.inline_parts(value) == ((False,value),)
+
+
+def test_long_local_angle_path_cancels():
+    calls = 0
+
+    def stop():
+        nonlocal calls
+        calls += 1
+        return calls >= 24
+
+    with pytest.raises(InterruptedError):
+        literals.inline_parts('[label](<assets/'+'a '*65536+'b>)', cancelled=stop)
+    assert calls == 24
