@@ -42,7 +42,11 @@ def test_exact_order_immutable_source_and_escaped_output():
     assert data['source_is_immutable'] is True and data['quotation_authority'] is False
     assert doc == original
     assert '\n\n'.join(''.join(s['text'] for s in d['sections']) for d in data['documents']) == source_text(doc)
-    assert '\n\n'.join(''.join(s['translated'] for s in d['sections']) for d in data['documents']) == ''.join(r['text'] for r in rows)
+    # The long paragraph is split at receipts 2/3. Both provider outputs
+    # omit its source space; only that artificial seam needs a separator.
+    assert parts[2].endswith(' ') and not parts[3].startswith(' ')
+    expected = ''.join((' ' if index == 3 else '') + row['text'] for index, row in enumerate(rows))
+    assert '\n\n'.join(''.join(s['translated'] for s in d['sections']) for d in data['documents']) == expected
     assert '<script>' not in payloads['structured-bilingual.html']
     assert '&lt;script&gt;&amp;' in payloads['structured-bilingual.html']
     assert section_results(doc, tuple(rows)) == data['documents']

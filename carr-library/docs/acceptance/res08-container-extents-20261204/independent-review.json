@@ -1,0 +1,36 @@
+{
+  "verdict": "PASS",
+  "reviewer": "independent subagent /root/release_state",
+  "blocking_findings": [],
+  "files": {
+    "carr-library/src/carr_library/audio/media_worker.py": "5b7d7093421d82705b98439aaa43768ee4805862",
+    "carr-library/tests/audio/test_res08_matroska_extent.py": "86278134ced7bc7ae7d449ee3d68949fef2a17b9",
+    "carr-library/tests/audio/test_res08_avi_extent.py": "ce012cdd7eec62ef2a05fc3de7a8e7c1d5d8c612",
+    ".github/workflows/res08-source-qualification.yml": "84c977d25801d8641ffad35f2149e7c1448c910f"
+  },
+  "local_execution": {
+    "python": "3.12.16",
+    "ffmpeg": "7.1.5-0+deb13u1",
+    "matroska": {
+      "passed": 54,
+      "skipped": 0
+    },
+    "final_avi": {
+      "passed": 9,
+      "skipped": 0
+    },
+    "existing_declared_extent": {
+      "passed": 40,
+      "skipped": 0
+    },
+    "actual_pipe_streaming": [
+      "Matroska PCM unknown-size Segment accepted; reader position restored",
+      "WebM Opus unknown-size Segment accepted; reader position restored"
+    ]
+  },
+  "resolved_advisory": "Remove requirement for native FFmpeg itself to accept damaged AVI; final application invariant remains rejection without retracting prior completed output.",
+  "workflow_review": "Only additive Windows and Linux test selections; existing gates, timeout, permissions and triggers preserved.",
+  "scope": "Finite document-level Matroska extents and first RIFF AVI extent; unknown-size Segment and later OpenDML AVIX completeness remain outside claim.",
+  "remote_windows": "NOT_RUN_BY_REVIEWER",
+  "installed_final": "NOT_RUN_BY_REVIEWER"
+}

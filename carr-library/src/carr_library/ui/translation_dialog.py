@@ -7,7 +7,7 @@ from uuid import uuid4
 
 from ..assistant.translation import (
     TranslationService, language_approval, translation_approval)
-from ..assistant.translation_state import MAX_SOURCE_CHARACTERS
+from ..assistant.translation_state import MAX_SOURCE_CHARACTERS, rendered_translation
 from ..providers import LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER
 from ..assistant.translation_structure import capture_text, source_text, structure_hash
 from .api_connections import parse_budget
@@ -365,7 +365,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
     def completed(result):
         if result['status'] == 'complete':
             job = service.jobs.load(result['id'])
-            result_view.ChangeValue(''.join(row['text'] for row in job['receipts']))
+            result_view.ChangeValue(rendered_translation(job))
         report(json.dumps(result, ensure_ascii=False, indent=2) +
                t('\nExport creates new original, translation, bilingual, narration-draft and provenance files.'))
 
@@ -474,7 +474,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                 job_title.ChangeValue(job['title'])
                 glossary.ChangeValue(job.get('glossary', ''))
                 selected.ChangeValue(job['source_text'])
-                result_view.ChangeValue(''.join(row['text'] for row in job['receipts']))
+                result_view.ChangeValue(rendered_translation(job))
                 budget.ChangeValue(str(Decimal(job['approval']['budget_micros']) / 1000000))
                 rate.ChangeValue('')
                 current_job = result['id']

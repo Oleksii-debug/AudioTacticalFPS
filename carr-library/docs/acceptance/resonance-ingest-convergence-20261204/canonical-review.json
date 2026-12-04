@@ -1,0 +1,94 @@
+{
+  "status": "APPROVE",
+  "reviewer": "/root/packaging_finish",
+  "review_type": "Independent production review and owned-test preservation audit",
+  "source_revision": "uncommitted reviewed composition; SHA256 identities below",
+  "canonical_comparison": "3ac6c43480c36b0e09c14b7eb2a7e0093f52d09a",
+  "production_sha256": {
+    "carr-library/src/carr_library/application.py": "619c3aeffc49d5dbbd0b783d8db1dce3e03b7d659f780a46242640df08d9eb21",
+    "carr-library/src/carr_library/ingest/pipeline.py": "92baefff808a6f155bf6ba7cdd2affa11539b60bdf7cf7151f1a4d0a5710c0e9",
+    "carr-library/src/carr_library/ingest/streamed_ingest.py": "acf565e6a234c015a8cad0a4048ec76ad89b595e5242adc0e2cec4bd09110833",
+    "carr-library/src/carr_library/ingest/file_pdf_ingest.py": "37a4bf7461b975b1e9d01550f9b8fb93ab497654255ae0cf7c3637a753295e46",
+    "carr-library/src/carr_library/ingest/publication_settlement.py": "46ee504fd24302997cfe73601f9bb74c3f74a19c522032e48ef805d8571b1618",
+    "carr-library/src/carr_library/ui/save_all.py": "1522eeb9901f701062ec8ba3e74a29a9fd6ce42d471fc0834a2fe283913e7703"
+  },
+  "tests": {
+    "test_res12_catalog_publication_recovery.py": {
+      "cases": 51,
+      "sha256": "481ac2695c2a8b111ad42ccd01d2e23d93563cfe3e9c06fd4ed86cf63f6494f8"
+    },
+    "test_res12_catalog_publisher_receipt.py": {
+      "cases": 32,
+      "sha256": "a0c60f7a782c442afbe403d3b2a772de58f0489ad929e1bc315cdb49371e0964"
+    },
+    "test_res12_post_commit_validation.py": {
+      "cases": 4,
+      "sha256": "19f47cb3f2c292d07193680449e971a87f9aedabfa5026d8b69fa91c19f90751"
+    },
+    "test_res12_retained_verifier_readers.py": {
+      "cases": 3,
+      "sha256": "17c2b20f842f8f96a8d8576dbcc24ea5c87e1ea35cc08454b249fb9dea8f986d"
+    },
+    "test_res12_catalog_commit_ack.py": {
+      "cases": 42,
+      "sha256": "c0d1bc626a227c74d7d45e17b6d32157480d43bbbbe79bf89a8ce5eeb10a0877"
+    }
+  },
+  "preserved": [
+    "All 132 original canonical cases, function names and parametrization; no cases removed or skipped.",
+    "All six negative mutation bodies are AST-identical. Final hook executes after actual catalog publication and journal rollback, before the helper transaction-state guard.",
+    "Exact source/checkpoint/catalog graph and registration assertions; schema5/schema6 and runtime-PDF cases; mismatch/refusal, reopen, no-republish, supersession, original-primary and redacted-note controls.",
+    "Canonical3ac6 fixture-loader bodies are exact; they do not alter any test-function AST. Retained-reader test function is unchanged.",
+    "Save All bytes match canonical3ac6 exactly. Application difference is only the verified-recovery registration guard."
+  ],
+  "production_review": [
+    "One settlement helper serves all three routes; no retained duplicate reconciliation helper.",
+    "Accepted recovery rechecks seven journal identity fields, durable checkpoints/sealed pages and catalog integrity before writing and inspecting the terminal receipt.",
+    "Ordinary publishing flag remains true through post-publication Storage.check; streamed/PDF verifiers retain explicit reader closure.",
+    "Active foreign catalog transaction raises within recovery handling: original primary and pending journal survive without rolling back or accepting caller-owned work.",
+    "Late cancellation cannot reverse a verified committed publication; PDF caller callback is restored in finally.",
+    "Unverified receipt failure retains original primary, redacts secondary details, and does not overwrite uncertain durable state."
+  ],
+  "evidence": {
+    "original_canonical_baseline": {
+      "passed": 49,
+      "failed": 83,
+      "skipped": 0,
+      "classification": "53 healthy-result contract changes,12 diagnostic changes,18 obsolete fault-hook misses; not83 production defects"
+    },
+    "intermediate_shifted_hook": {
+      "passed": 132,
+      "note": "Historical result only; not equivalent to the original pre-guard timing."
+    },
+    "faithful_pre_guard_baseline": {
+      "passed": 15,
+      "failed": 3,
+      "failure": "All three open-transaction routes incorrectly reported failed instead of pending."
+    },
+    "faithful_pre_guard_candidate": {
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0
+    },
+    "final_five_whole_modules": {
+      "passed": 132,
+      "failed": 0,
+      "skipped": 0,
+      "ci_check_exit": 0
+    },
+    "full_27_modules": "RUNNING under root; no result claimed by this review",
+    "native_installed_windows": "NOT_RUN"
+  },
+  "external_test_adaptation_review": "/root/ingest_commit approved corrected pre-guard hook; /root/release_state audits scenario/parameter preservation.",
+  "blocking_findings": [],
+  "log_sha256": {
+    "baseline.log": "c52abbfa2d678f1eb2ed59b1e5a0329d1bd0edc3201d606e1b0c6e6cfb29b273",
+    "baseline.xml": "89f223728814a72c7a39fce39099cec10dc71badb35493f69bceb961a9e91171",
+    "candidate-strict.log": "a4e379299005a87575128d5fea77ba64f193d6f6480f8a5f5e191f16a0887fc1",
+    "pre-guard-baseline.log": "29018c4cf4457ac710d6e8c696ffa90d39b8312ef8b387076441e375706dc53b",
+    "pre-guard-baseline.xml": "62c8165d39ee98290891c08a780b3ef63c4c2490161b1dc969055f34873081e6",
+    "pre-guard-candidate.log": "e2c35f391456c7614beae07ab5829f87f8eb7c97542a6f7287dbfebda87f489d",
+    "pre-guard-candidate.xml": "45132fe764399eb4afb96b23a7b169b1c0a1d63b2c6ad7b9ae26446d78f18cbc",
+    "final-strict.log": "ef8df10462115b1a17a19d1eadba9fcdcc93a4b9f023201ac841e11cf05074e8"
+  }
+}

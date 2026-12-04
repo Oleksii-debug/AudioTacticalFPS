@@ -452,6 +452,9 @@ def main() -> int:
             parser.error(f'Cannot resolve required suite {suite!r}: {exc}')
         if identity in selected_paths:
             parser.error(f'Duplicate required suite: {suite!r} aliases {selected_paths[identity]!r}')
+        for selected, label in selected_paths.items():
+            if identity in selected.parents or selected in identity.parents:
+                parser.error(f'Overlapping required suites: {suite!r} and {label!r}')
         selected_paths[identity] = suite
     runner = partial(run_suite, allow_loopback=args.allow_loopback, installed=args.installed)
     if args.jobs == 1:

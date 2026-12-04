@@ -85,11 +85,19 @@ class SaveCoordinator:
         Validation failures propagate so callers keep the window open.
         """
         snapshot = tuple(self.participants.items())
-        if any(participant.dirty() for _, participant in snapshot):
-            return True
-        # A dirty callback can pump UI events and change the registrations.
-        # Do not authorize closing on the basis of an obsolete snapshot.
-        return snapshot != tuple(self.participants.items())
+        generation = self._save_generation
+        # A later predicate can dispatch an edit in an earlier draft without
+        # changing its registration. Revisit the snapshot in reverse once;
+        # never spin waiting for callbacks or UI state to become stable.
+        for participants in (snapshot, reversed(snapshot)):
+            if any(participant.dirty() for _, participant in participants):
+                return True
+            # A callback may finish a newer save synchronously. Its clean
+            # result cannot authorize a close based on this older observation.
+            if (snapshot != tuple(self.participants.items())
+                    or self._save_generation != generation):
+                return True
+        return False
 
     def after_current(self, completed):
         """Observe the active save once; do not start or repeat any write."""
@@ -123,8 +131,8 @@ class SaveCoordinator:
             finished = True
             # Recheck every live draft, including newly registered documents.
             snapshot = tuple(self.participants.items())
-            def check_drafts():
-                for key, participant in snapshot:
+            def check_drafts(participants):
+                for key, participant in participants:
                     try:
                         dirty = bool(participant.dirty())
                     except Exception as exc:
@@ -133,18 +141,23 @@ class SaveCoordinator:
                     if dirty:
                         failures.setdefault((key, participant), (participant.label, 'newer or unsaved edits are retained'))
 
-            check_drafts()
+            check_drafts(snapshot)
             # A final dirty predicate may pump UI events and receive Stop.
             # Preserve a confirmed complete write, but do not report an
             # unconfirmed/no-write or incomplete transaction as uncancelled.
+            stop_probed = False
             if not stopped and (not saved or failures
                                 or snapshot != tuple(self.participants.items())):
                 stop_requested()
-                # The final cancellation callback may itself dispatch an edit
-                # in an already registered document. Revalidate those drafts
-                # without dispatching another write or polling Stop repeatedly.
-                if snapshot == tuple(self.participants.items()):
-                    check_drafts()
+                stop_probed = True
+            # Either the final predicate or cancellation callback can edit a
+            # previously checked draft. One reverse pass observes that edit
+            # without dispatching another write or an unbounded retry loop.
+            if snapshot == tuple(self.participants.items()):
+                check_drafts(reversed(snapshot))
+            if not stopped and not stop_probed and (failures
+                    or snapshot != tuple(self.participants.items())):
+                stop_requested()
             if snapshot != tuple(self.participants.items()):
                 failures.setdefault((None, None), ('Save All', 'open documents changed during final save verification'))
             observers, self._completion_observers = self._completion_observers, []

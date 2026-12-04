@@ -215,6 +215,7 @@ def test_repeated_commit_errors_preserve_pending_publication_recovery(tmp_path, 
         with closing(_engine(tmp_path, storage, route)) as ingest:
             monkeypatch.setattr(storage, "publish_revision",
                                 lambda *a, **k: pytest.fail("durable revision must not be republished"))
+            assert ingest.inspect("A", job)["state"] == "pending"
             assert ingest.run("A", job, tmp_path, relative)["state"] == "complete"
             assert _graph(storage) == graph
             assert _checkpoints(ingest, job) == checkpoints

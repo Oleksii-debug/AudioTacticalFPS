@@ -1,0 +1,77 @@
+{
+  "scope": "Document-conversion final callback and just-published text identity only",
+  "base": "5b0edf6c2469290cb2e286f8f5bc43ee2e1fbd6c",
+  "baseline": {
+    "test_log": "baseline-tests.log",
+    "reported_pytest_failures": 6,
+    "reported_pytest_passes": 6,
+    "confirmed_mutation_acceptances": 5,
+    "cases": [
+      "overwrite",
+      "same-stat",
+      "replace",
+      "replace-same-text",
+      "delete"
+    ],
+    "qualification": "The sixth baseline test failure is the candidate-specific late-hash-callback control; the baseline has no final text hash, so that late callback was not reached. It is not a sixth independently reproduced original defect."
+  },
+  "fixed": {
+    "test_log": "fixed-tests.log",
+    "tests": 50,
+    "passed": 50,
+    "failed": 0,
+    "skipped": 0,
+    "elapsed_seconds": 20.08,
+    "modules": {
+      "tests/conversion/test_publication_text_identity.py": 12,
+      "tests/conversion/test_conversion.py": 30,
+      "tests/conversion/test_reading_handoff.py": 8
+    }
+  },
+  "direct_real_worker_comparison": "actual-worker-comparison.json",
+  "source_baseline_copy": "baseline-service.py",
+  "platform": "Linux / CPython3.12.16; Windows qualification NOT_RUN locally",
+  "scope_limits": [
+    "No final application build or installer",
+    "No model inference needed or claimed",
+    "Original TXT bytes preserved",
+    "No commits or remote mutations by implementation agent"
+  ],
+  "files": {
+    "actual-worker-comparison.json": "02b7837c6ecdd087ff440d654a5f5d545d0b92a39c00b9a05ba217466d37d02d",
+    "baseline-identity.json": "f31c5ddb6be16001444b39ecf9958bd3fb659d208b25440e1eef907b5be7a378",
+    "baseline-run.json": "252d1b38dabe8e43e26e1955f46d7a2e05f0eebcc2f4465ded6962de1fe78a59",
+    "baseline-service.py": "2884f6aa9ef76a92b2dfcf12db1a6d7b553c185780f9bc61e9659dbaabf11ae0",
+    "baseline-tests.log": "a60db8557d9c786d52e5f716b7efec72016c5630f50603350cb30970d0ece7f2",
+    "baseline.xml": "169ef8987ed6cac65b6e110d6b5fe79c31e89fb75360a3b2d0f778bc9e896996",
+    "compare_actual_worker.py": "18926638fab084f18b53f198efd2846e84fd4d460f09a1802a05be72ef579481",
+    "fixed-run.json": "b69b1354e2f5891d7a295b2d4b50017386638d5d5a154dfff6e7c95609158131",
+    "fixed-tests.log": "bd2e36e0e902bda1c7e303473c2c7034d041a75fce206149ea4a18ffcae18623",
+    "fixed.xml": "943f8f26f4418c7603942b85a41ad890cdc398594a26b83c340e56faee368c87",
+    "independent-reader-review-ci.stdout.log": "14ec3c1f1230f0aa188ad5d04404d5add052bad377d2816dd992d0975e79ddd4",
+    "independent-reader-review.json": "57864fcdf39cc25172e41d5371c8fad77ce8425dbb50e3e04b7e3df33fd3f251",
+    "strict-run.json": "e672279b4be92c2002f02d3c1f80f0a784a8b02ee4531572942917f7b508ee23",
+    "strict-tests.log": "bd2d8113508062344410f423149d5998a09e1de53366d7ef4efa97a9b3ecff7d"
+  },
+  "strict_fixed": {
+    "runner": "scripts/ci_check.py --jobs 2",
+    "log": "strict-tests.log",
+    "receipt": "strict-run.json",
+    "suites_passed": 3,
+    "suites_failed": 0,
+    "passed": 50,
+    "failed": 0,
+    "skipped": 0,
+    "returncode": 0
+  },
+  "independent_review": {
+    "agent": "reader_audit",
+    "verdict": "APPROVE",
+    "receipt": "independent-reader-review.json",
+    "strict_log": "independent-reader-review-ci.stdout.log",
+    "suites_passed": 3,
+    "passed": 50,
+    "failed": 0,
+    "skipped": 0
+  }
+}

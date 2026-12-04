@@ -44,6 +44,9 @@ Local core operations work without external inference. Optional official Google 
 
 ## Verification and durable completion
 
+Start from the [eight release plans](../docs/RELEASE_PLAN_UK.md). Use their links to
+the current evidence, incomplete acceptance criteria and final matrix.
+
 Read [the shared status register](../docs/WORK_STATUS_UK.md) and follow its `DONE` evidence rule.
 Record completed scopes on GitHub in the register, PR, or relevant issue. Include the revision, checks and result.
 For read-only sessions return the status entry with the proposed patch for a worker with write access.

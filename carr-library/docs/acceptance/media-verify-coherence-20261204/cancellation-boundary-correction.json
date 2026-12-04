@@ -1,0 +1,85 @@
+{
+  "scope": "Preserve post-inventory and post-lock Stop while rechecking retained media evidence after the last callback",
+  "historical_source_commit": "d21018bc809eb2768f6594a24c0ba5c4164d8f5b",
+  "historical_local_identical_tree_commit": "f0368767510c7e838feeaee742f5ac84e23ee837",
+  "historical_ci": {
+    "run_id": 47426026562,
+    "attempt": 1,
+    "linux_job_id": 145366637115,
+    "linux_conclusion": "FAIL",
+    "failed_module": "tests/test_res08_read_cancellation.py",
+    "module_passed": 13,
+    "module_failed": 2,
+    "module_skipped": 0,
+    "failed_cases": [
+      "test_verify_late_cancel[inventory]",
+      "test_verify_late_cancel[exit]"
+    ],
+    "new_regression_module_passed": 20,
+    "python": "3.11.18"
+  },
+  "successor_blobs": {
+    "carr-library/src/carr_library/audio/media_conversion.py": "0122b611a8e1fae6f09c974c0d028f86266b1889",
+    "carr-library/tests/audio/test_media_verification_coherence.py": "f2d4e74c79142cb54d45620e5f5aede029373ad0",
+    "carr-library/tests/test_res08_read_cancellation.py": "fcf343b14e66f7d57d2941330803545a5d115264"
+  },
+  "baseline_two_complete_modules": {
+    "passed": 33,
+    "failed": 8,
+    "skipped": 0,
+    "exit_code": 1
+  },
+  "corrected_six_complete_modules": {
+    "passed": 110,
+    "failed": 0,
+    "skipped": 0,
+    "exit_code": 0,
+    "modules": [
+      "tests/audio/test_media_verification_coherence.py",
+      "tests/test_res08_read_cancellation.py",
+      "tests/audio/test_res12_media_graph.py",
+      "tests/audio/test_res12_media_recovery.py",
+      "tests/test_res08_portable_media_names.py",
+      "tests/storage/test_media_conversion_backup.py"
+    ]
+  },
+  "corrected_strict_runner": {
+    "modules": 2,
+    "passed": 41,
+    "failed": 0,
+    "skipped": 0,
+    "exit_code": 0,
+    "command": "python -B scripts/ci_check.py tests/audio/test_media_verification_coherence.py tests/test_res08_read_cancellation.py"
+  },
+  "local_python": "3.12.16",
+  "counts_policy": "The 41 strict-runner cases are included in the 110 combined cases; historical executions are not added.",
+  "successor_windows_ci": "NOT_RUN",
+  "successor_linux_ci": "NOT_RUN",
+  "full_product_acceptance": "NOT_ACCEPTED",
+  "logs": {
+    "linux-d21018bc-attempt1.log": {
+      "bytes": 357800,
+      "sha256": "ac8fcd22e964df2b79e42d434743c16f08d10e0df4998fbb42619b7a4c020c67"
+    },
+    "exit-boundary-baseline.log": {
+      "bytes": 14501,
+      "sha256": "451e06185242b917ebee54c1eb36a20c41ead63537dad58e4b76393dcf4375de"
+    },
+    "corrected-adjacent.log": {
+      "bytes": 181,
+      "sha256": "02dc74c408f759c3af6ee46437db997451848ac9e1b65fdc5404051a0d36c55b"
+    },
+    "corrected-strict.log": {
+      "bytes": 7473,
+      "sha256": "fcd5620393b9ae2886fcf8e80fba0f9b573ab09dc4672e5fcc6a8530c7bb0f85"
+    }
+  },
+  "independent_review": {
+    "agent": "release_audit",
+    "verdict": "PASS",
+    "reviewed_source_blob": "0122b611a8e1fae6f09c974c0d028f86266b1889",
+    "targeted_cases_passed": 9,
+    "scope": "6 real-file lock-exit/final-observer cases plus 3 existing late-cancel phases; no blocking findings",
+    "count_policy": "Review repetitions are not added to the 110 combined cases."
+  }
+}

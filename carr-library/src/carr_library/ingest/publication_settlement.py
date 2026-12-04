@@ -14,7 +14,7 @@ def settle_publication_error(ingest, row, primary, verify):
         # A still-active catalog transaction is not durable publication. In
         # particular, a failed rollback must never become an accepted import.
         if ingest.storage.db.in_transaction:
-            return None
+            raise RuntimeError('Catalog transaction is still active; reopen storage.')
         if ingest.storage.db.execute('SELECT 1 FROM revision WHERE id=?',
                                      (row['id'],)).fetchone() is None:
             return None

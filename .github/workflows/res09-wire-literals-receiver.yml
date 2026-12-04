@@ -4,13 +4,23 @@ on:
     branches: [resonance/cloud-handoff]
     paths:
       - '.github/workflows/res09-wire-literals-receiver.yml'
+      - 'carr-library/src/carr_library/assistant/translation.py'
       - 'carr-library/src/carr_library/assistant/translation_local.py'
       - 'carr-library/src/carr_library/assistant/translation_literals.py'
       - 'carr-library/src/carr_library/assistant/translation_state.py'
+      - 'carr-library/src/carr_library/assistant/translation_structure.py'
+      - 'carr-library/src/carr_library/ui/translation_dialog.py'
+      - 'carr-library/src/carr_library/translation_cli.py'
+      - 'carr-library/scripts/res09_local_runtime_probe.py'
       - 'carr-library/tests/assistant/test_res09_inventory_case_boundaries.py'
       - 'carr-library/tests/assistant/test_res09_literal_reconciliation.py'
       - 'carr-library/tests/assistant/test_res09_autolink_literals.py'
       - 'carr-library/tests/assistant/test_res09_local_detection_receipts.py'
+      - 'carr-library/tests/assistant/test_res09_export_payload_integrity.py'
+      - 'carr-library/tests/assistant/test_res09_export_folder_binding.py'
+      - 'carr-library/tests/assistant/test_res09_structured_export_cancellation.py'
+      - 'carr-library/tests/assistant/test_res09_chunk_separators.py'
+      - 'carr-library/tests/assistant/test_res09_join_consumers.py'
 permissions:
   contents: read
 jobs:
@@ -71,8 +81,20 @@ jobs:
       - name: Verify the received source modules and strict regression suites
         run: |
           set -euo pipefail
-          git ls-tree HEAD -- src/carr_library/assistant/translation_local.py src/carr_library/assistant/translation_literals.py src/carr_library/assistant/translation_state.py > res09-receiver-results/module-blobs.txt
+          git ls-tree HEAD -- src/carr_library/assistant/translation.py \
+            src/carr_library/assistant/translation_local.py src/carr_library/assistant/translation_literals.py \
+            src/carr_library/assistant/translation_state.py src/carr_library/assistant/translation_structure.py \
+            src/carr_library/ui/translation_dialog.py src/carr_library/translation_cli.py \
+            scripts/res09_local_runtime_probe.py > res09-receiver-results/module-blobs.txt
           python scripts/ci_check.py --jobs 2 \
+            tests/assistant/test_res09_chunk_separators.py \
+            tests/assistant/test_res09_join_consumers.py \
+            tests/assistant/test_res09_runtime_probe.py \
+            tests/assistant/test_res09_probe_export_binding.py \
+            tests/assistant/test_res09_cli_boundaries.py \
+            tests/assistant/test_res09_export_payload_integrity.py \
+            tests/assistant/test_res09_export_folder_binding.py \
+            tests/assistant/test_res09_structured_export_cancellation.py \
             tests/assistant/test_res09_inventory_case_boundaries.py \
             tests/assistant/test_res09_literal_reconciliation.py \
             tests/assistant/test_res09_local_detection_receipts.py \
@@ -82,8 +104,12 @@ jobs:
             tests/assistant/test_res09_section_receipts.py \
             tests/assistant/test_translation_local_wire.py \
             tests/assistant/test_translation.py \
+            tests/assistant/test_translation_advanced.py \
             tests/assistant/test_translation_structure.py \
+            tests/assistant/test_res09_structure_job_compatibility.py \
             tests/assistant/test_res09_resume_admission.py \
+            tests/ui/test_translation_locale.py \
+            tests/ui/test_res15_translation_lifecycle.py \
             2>&1 | tee res09-receiver-results/strict-source.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()

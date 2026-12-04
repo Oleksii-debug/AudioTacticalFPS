@@ -16,6 +16,11 @@ on:
       - 'carr-library/tests/ingest/test_res12_catalog_commit.py'
       - 'carr-library/tests/ingest/test_res12_catalog_commit_receipt.py'
       - 'carr-library/tests/ingest/test_res12_catalog_postcheck.py'
+      - 'carr-library/tests/ingest/test_res12_catalog_publication_recovery.py'
+      - 'carr-library/tests/ingest/test_res12_catalog_publisher_receipt.py'
+      - 'carr-library/tests/ingest/test_res12_post_commit_validation.py'
+      - 'carr-library/tests/ingest/test_res12_retained_verifier_readers.py'
+      - 'carr-library/tests/ingest/test_res12_catalog_commit_ack.py'
       - 'carr-library/tests/ingest/test_res12_terminal_receipt.py'
       - 'carr-library/tests/ingest/test_res12_sqlite_commit_death.py'
       - 'carr-library/tests/ingest/test_res12_ingest_journal_owners.py'
@@ -33,8 +38,11 @@ on:
       - 'carr-library/tests/storage/test_res12_storage_transaction_owners.py'
       - 'carr-library/tests/storage/test_revisions.py'
       - 'carr-library/tests/storage/test_res12_revision_savepoint_owners.py'
+      - 'carr-library/tests/search/test_res11_gold_metadata_binding.py'
+      - 'carr-library/tests/search/_res11_source_fixture.py'
       - 'carr-library/tests/conftest.py'
       - 'carr-library/scripts/ci_check.py'
+      - 'carr-library/scripts/evaluate_retrieval.py'
       - 'carr-library/pyproject.toml'
       - '.github/workflows/resonance-ingest-settlement.yml'
 
@@ -108,6 +116,11 @@ jobs:
               'tests/ingest/test_res12_catalog_commit.py',
               'tests/ingest/test_res12_catalog_commit_receipt.py',
               'tests/ingest/test_res12_catalog_postcheck.py',
+              'tests/ingest/test_res12_catalog_publication_recovery.py',
+              'tests/ingest/test_res12_catalog_publisher_receipt.py',
+              'tests/ingest/test_res12_post_commit_validation.py',
+              'tests/ingest/test_res12_retained_verifier_readers.py',
+              'tests/ingest/test_res12_catalog_commit_ack.py',
               'tests/ingest/test_res12_terminal_receipt.py',
               'tests/ingest/test_res12_sqlite_commit_death.py',
               'tests/ingest/test_res12_ingest_journal_owners.py',
@@ -125,12 +138,14 @@ jobs:
               'tests/storage/test_res12_storage_transaction_owners.py',
               'tests/storage/test_revisions.py',
               'tests/storage/test_res12_revision_savepoint_owners.py',
+              'tests/search/test_res11_gold_metadata_binding.py',
           ]
-          assert len(suites) == 21 and len(suites) == len(set(suites))
+          assert len(suites) == 27 and len(suites) == len(set(suites))
           assert all(Path(suite).is_file() and '::' not in suite for suite in suites)
           (result / 'required-suites.json').write_text(json.dumps(suites, indent=2) + '\n', encoding='utf-8')
           paths = ['src', 'bootstrap', 'scripts', 'pyproject.toml',
-                   'tests/conftest.py', *suites, '../.github/workflows/resonance-ingest-settlement.yml']
+                   'tests/conftest.py', 'tests/search/_res11_source_fixture.py',
+                   *suites, '../.github/workflows/resonance-ingest-settlement.yml']
           subprocess.check_call(['git', '--no-replace-objects', 'diff', '--exit-code', 'HEAD', '--', *paths])
           tracked = subprocess.check_output(['git', 'ls-files', '-z', '--', *paths]).decode('utf-8').split('\0')
           files = {path: hashlib.sha256(Path(path).read_bytes()).hexdigest()

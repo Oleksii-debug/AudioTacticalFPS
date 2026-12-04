@@ -1,0 +1,143 @@
+{
+  "scope": "Bounded composition of Book receipt fixes and PR2144 retained capture owner",
+  "classification": "BOUNDED_OVERLAY_NOT_FULL_HANDOFF_OR_PR_MERGE_EXECUTION",
+  "working_tree": "/workspace/scratch/72bb2e44fd80/book-paired",
+  "base": "58d43359316ffeaef3e0cd4aa35cfbae18a4e89a",
+  "base_tree": "ead7727547cd236d8ec484761489777336b004c3",
+  "book_donor_manifest": "/workspace/scratch/72bb2e44fd80/book-error-acceptance.json",
+  "capture_donor_ref": "6d1c7db0b5a6e22eaec89899c130a6e947f26552",
+  "capture_donor_head": "3949b91d08015090ae03fc2a27a05267c62adf15",
+  "pr2161": {
+    "head": "03cc0d3c75a16321955c86ffeac031ead5cd4ad1",
+    "observed_stale_merge_ref": "09e9fcd8e44d68e0d4710c9259a6b570a21b625b",
+    "stale_merge_base": "0891677355cf9ea7b89a1285fdb15485572cbd88",
+    "reason_not_used": "GitHub merge ref still predates PR2144 while live handoff resolves to6d1c7d"
+  },
+  "candidate_files": [
+    {
+      "path": "carr-library/src/carr_library/audio/book_audio.py",
+      "preimage_blob": "06792bab77958ae32ac1363d72900c25d0a8e374",
+      "candidate_blob": "71170d5d1f5926e2a4366e29c99b08d8f65a93ae",
+      "sha256": "e6b8c68058d03ecd1e9ac226ae1f8c6ac213da9162a5bd9d2081924791d1c97e"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_batch.py",
+      "preimage_blob": "0ac8e41af38559fd895001afb69aa858cb80ee0b",
+      "candidate_blob": "4b260cb7257a1c011215c83ca0102acdcfcc71ca",
+      "sha256": "c03afe86187ae5997fd4c8b5871cbc02924386d0c015104332edb4da41526035"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_cli.py",
+      "preimage_blob": "e2beaa12f9c069b2add6cbc85701de59f00167a5",
+      "candidate_blob": "699b6f415c3e28fb25db89fbfcf5588504a4bfce",
+      "sha256": "3ab7dcce9643f45e20f27d97c8fcd451724e29424cab45284b8bb70e8efffdc1"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/book_batch_dialog.py",
+      "preimage_blob": "7b68b7d96fca8e9b2bbfa6d64b39b4cffc65198a",
+      "candidate_blob": "dccae679c5ebbfa6e59cdfd8c89ac29585f42163",
+      "sha256": "b8f685ee88cdd23f52de398a9eda014f745862110e412ac1476a72ffd9c173b4"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_book_error_receipts.py",
+      "preimage_blob": null,
+      "candidate_blob": "f1296ffb2507f5acadbe84c656e13b6b2f8fe67a",
+      "sha256": "32fcbafee386e66d96f68faba7b1efcab18e092396c99f515cefa9a4fb8ad24a"
+    },
+    {
+      "path": "carr-library/tests/audio/test_book_cli.py",
+      "preimage_blob": "4385a1357f6949958daa30e6dc03af41cc327862",
+      "candidate_blob": "8e0c787fc9975a7b5132ce1443ab35a83af83b01",
+      "sha256": "106761ea6eed553623b2adbeb0e809a31376ad75c7af0561d777fe6335e7f9cf"
+    },
+    {
+      "path": "carr-library/tests/ui/test_book_batch_dialog.py",
+      "preimage_blob": "9791f482a577760d3d368a7209c75357a4451403",
+      "candidate_blob": "bdbf6c0b4464ce316afc6633acfbd1016ae094a7",
+      "sha256": "a2357fe8faa160c7e49a70691cbb3820c3d9dcadb171e3bb641f1e5dbcf85ecd"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/_capture_original.py",
+      "preimage_blob": null,
+      "candidate_blob": "478121d8bc318cabcb4d581e060d615ddba6c6d6",
+      "sha256": "28ed744d71ff8fe4eaa9a2e12a6056ceda16364c78603c5ff232244192dc1d19"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/book_source.py",
+      "preimage_blob": "4c26927434a2ec2eea6c63cba80461c6de203f73",
+      "candidate_blob": "063a6d7b1cc785515fb527244270204494856017",
+      "sha256": "6002b7dd6bd188ca0e858e7f6e08ccad74c4bf0f9860ae0f80ebe654435c7c1b"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/reading_desk.py",
+      "preimage_blob": "e888079dc1147a05352a5b60a34281f1d6940856",
+      "candidate_blob": "446d27c52deccc72700cba1d836ec9ac5c9f69ff",
+      "sha256": "43f96cce389a371cb2d7af694ad4c46525e2847335e0a79208391bb7e85ae15b"
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/text_attestation.py",
+      "preimage_blob": "f6455f37946c692a410740c0107f6a39cdb5ef69",
+      "candidate_blob": "4fa99c4dd6864af70c0631408639877a9473f1a4",
+      "sha256": "875c9adba171156ebd8c6c8ef6a06425c3f75febac420c3ae51998d9aa1d2192"
+    },
+    {
+      "path": "carr-library/tests/reader/test_res02_capture_original.py",
+      "preimage_blob": null,
+      "candidate_blob": "79cea2be0678ff01fa951cc02f5098c821596a07",
+      "sha256": "f0a5b22ec39c5059587744c74f80aaa1d0c661b9ca8928935c8a9be20967437c"
+    }
+  ],
+  "context": {
+    "all_other_tracked_files_exact_base": true,
+    "tracked_changes": 9,
+    "new_files": 3,
+    "runtime_files": 531,
+    "inventory": "/workspace/scratch/72bb2e44fd80/book-paired-runtime-identities.json",
+    "inventory_sha256": "51afe490aee7fc1fe416606a3c47187d676adee5d33c0f99ea3ecbf89bcbcad0"
+  },
+  "current_handoff_runtime_changes_outside_bounded_overlay": [
+    "carr-library/src/carr_library/audio/media_worker.py",
+    "carr-library/src/carr_library/citations/bibliography_workbench.py",
+    "carr-library/src/carr_library/extract/document_formats.py",
+    "carr-library/src/carr_library/research/academic_library.py",
+    "carr-library/src/carr_library/ui/desktop_app.py"
+  ],
+  "patch": {
+    "path": "/workspace/scratch/72bb2e44fd80/book-paired-source.patch",
+    "sha256": "ce755f6fb29dd85cceaceb0867c577aa73101a0eacfc9822b168b22a5c782a0f"
+  },
+  "state": "DONE_ACCEPTED_BOUNDED_COMPOSITION",
+  "verification": {
+    "command": "env PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=src:. CARR_FFMPEG=/usr/bin/ffmpeg /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python -B -m pytest -q -p no:cacheprovider tests/audio/test_res03_render_stop.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_book_cli.py tests/ui/test_book_batch_dialog.py tests/audio/test_res03_batch_run.py tests/audio/test_res03_batch_stop.py tests/audio/test_book_batch.py tests/audio/test_res03_book_admission.py tests/reader/test_res02_capture_original.py --junitxml=/workspace/scratch/72bb2e44fd80/book-paired-acceptance.xml",
+    "cwd": "/workspace/scratch/72bb2e44fd80/book-paired/carr-library",
+    "python": "3.12.16",
+    "reportlab": "4.4.9",
+    "ffmpeg": "7.1.5-0+deb13u1",
+    "exit_code": 0,
+    "parent_cases": 190,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "duration_seconds": 159.075,
+    "modules": {
+      "tests.audio.test_res03_render_stop": 12,
+      "tests.audio.test_res03_book_error_receipts": 19,
+      "tests.audio.test_book_cli": 13,
+      "tests.ui.test_book_batch_dialog": 10,
+      "tests.audio.test_res03_batch_run": 35,
+      "tests.audio.test_res03_batch_stop": 35,
+      "tests.audio.test_book_batch": 11,
+      "tests.audio.test_res03_book_admission": 28,
+      "tests.reader.test_res02_capture_original": 27
+    },
+    "xml": "/workspace/scratch/72bb2e44fd80/book-paired-acceptance.xml",
+    "xml_sha256": "81f013f5888e98d2a899e514bbf1a878bc202ef3d5f1f2944db25ed11e6d7ba4",
+    "all_snapshot_identities_unchanged_after_execution": true
+  },
+  "limits": [
+    "Not a full execution of handoff6d1c7d or the PR2161 predicted merge",
+    "No Windows/install/NVDA/full-product acceptance inferred",
+    "book-canonical and book-integration publication inputs remain untouched"
+  ],
+  "conclusion": "No concrete Book capture_plan/_validate and acknowledged-export exception integration defect in the bounded paired source composition. All163 Book cases and27 capture-owner cases passed together."
+}
