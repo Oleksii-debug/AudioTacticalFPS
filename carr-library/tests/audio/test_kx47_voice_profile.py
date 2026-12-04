@@ -359,3 +359,79 @@ def test_silent_staged_transfer_output_is_not_published(input_data, monkeypatch,
             expected_profile_sha256=sha256(profile_before).hexdigest())
     assert recording.read_bytes() == source_before and profile.read_bytes() == profile_before
     assert not output.exists() and not list(recording.parent.glob('.kx47-*'))
+
+
+@pytest.mark.parametrize('count', [2, 8])
+def test_actual_child_receives_every_distinct_reference_in_selected_order(input_data, monkeypatch, count):
+    """Exercise the actual local child transport with a synthetic protocol peer, not ONNX."""
+    root, recording, profile = input_data
+    references = [recording]
+    for index in range(1, count):
+        candidate = recording.with_name(f'Запис {index}.wav')
+        width = index % 4 + 1
+        channels = index % 2 + 1
+        rate = (8000, 16000, 24000, 48000)[index % 4]
+        sample = (128 + index if width == 1 else index).to_bytes(width, 'little')
+        with wave.open(str(candidate), 'wb') as stream:
+            stream.setparams((channels, width, rate, 0, 'NONE', 'not compressed'))
+            stream.writeframes(sample * channels * (rate * 3 // 2))
+        references.append(candidate)
+    # Reverse selection order: the transport must neither sort nor collapse inputs.
+    references.reverse()
+    before = [path.read_bytes() for path in references]
+    expected = [sha256(data).hexdigest() for data in before]
+    script = root / 'Інструменти' / 'перенести_голос.py'
+    source = TOOLKIT + f"""
+from hashlib import sha256
+_original_enroll = CrossLanguageVoice.enroll
+def check_selection(self, recordings):
+    assert [sha256(path.read_bytes()).hexdigest() for path in recordings] == {expected!r}
+    assert [path.name for path in recordings] == [str(i+1) + '.wav' for i in range({count})]
+    return _original_enroll(self, recordings)
+CrossLanguageVoice.enroll = check_selection
+"""
+    script.write_text(source, encoding='utf-8')
+    monkeypatch.setattr(module, 'SCRIPT_SHA256', sha256(script.read_bytes()).hexdigest())
+    result = module.create_voice_profile(root, references, profile, python=_reviewed_python())
+    assert result['inputs_sha256'] == expected
+    assert result['sha256'] == sha256(profile.read_bytes()).hexdigest()
+    from carr_library.audio.openvoice_npz import check_embedding
+    check_embedding(profile, result['sha256'])
+    output = profile.with_suffix('.wav')
+    converted = module.transfer_voice_profile(root, recording, profile, output, python=_reviewed_python(),
+                                             expected_profile_sha256=result['sha256'])
+    assert converted['inputs_sha256'] == [sha256(recording.read_bytes()).hexdigest(), result['sha256']]
+    with wave.open(str(output), 'rb') as stream:
+        assert (stream.getframerate(), stream.getnchannels(), stream.getsampwidth(), stream.getnframes()) == (
+            22050, 1, 2, 44100)
+    assert [path.read_bytes() for path in references] == before
+    assert not list(profile.parent.glob('.kx47-*'))
+
+
+@pytest.mark.parametrize('fault, message', [
+    ('short', 'sufficient length'),
+    ('silent', 'silent'),
+    ('duplicate', 'duplicate recording bytes'),
+    ('over_limit', 'one to 8'),
+])
+def test_invalid_last_reference_rejects_entire_enrollment_before_models(input_data, monkeypatch, fault, message):
+    root, recording, profile = input_data
+    last = recording.with_name('Останній.wav')
+    if fault == 'duplicate':
+        shutil.copyfile(recording, last)
+    else:
+        with wave.open(str(last), 'wb') as stream:
+            stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+            stream.writeframes((b'\x00\x00' if fault == 'silent' else b'\x10\x01') *
+                               (11999 if fault == 'short' else 12000))
+    selected = [recording, last]
+    if fault == 'over_limit':
+        # The count guard must run before path admission, even for nonexistent paths.
+        selected += [recording.with_name(f'missing-{i}.wav') for i in range(7)]
+    before = (recording.read_bytes(), last.read_bytes())
+    monkeypatch.setattr(module, '_capture_models', lambda *a, **k: pytest.fail('Invalid input reached model copy'))
+    monkeypatch.setattr(module, 'run_engine', lambda *a, **k: pytest.fail('Invalid input reached child'))
+    with pytest.raises(ValueError, match=message):
+        module.create_voice_profile(root, selected, profile, python=_reviewed_python())
+    assert (recording.read_bytes(), last.read_bytes()) == before
+    assert not profile.exists() and not list(profile.parent.glob('.kx47-*'))
