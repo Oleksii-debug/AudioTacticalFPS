@@ -3,7 +3,7 @@ name: RES-02 current product Reader and immutable NVDA helper source contracts
 on:
   push:
     branches:
-      - verification/res02-current-product-devnodes-source-20261204
+      - verification/res02-current-75ff-devnodes-source-20261204
 
 permissions:
   contents: read
@@ -59,7 +59,7 @@ jobs:
       - name: Check out the exact current product
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 0c5c8fa6a22f7456a960084a8d4980a20575bb2d
+          ref: 75ffb29717a42551e1d248a17be595ac572446fc
           path: product
           fetch-depth: 1
           persist-credentials: false

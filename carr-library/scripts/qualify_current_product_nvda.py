@@ -34,21 +34,43 @@ SETUPAPI_BLOB = "0a85351093936a5f0d0a396471e8cac92c56a7c4"
 PNP_PATH = "carr-library/scripts/observe_owned_devnode_cleanup.py"
 PNP_BLOB = "62c287f69d325f38494b87824197553766b15a92"
 MANIFEST_PATH = "carr-library/tests/current_product_nvda_source_cases.json"
-DRIVER_BLOB = "f3230eb8bcdd703b1e8557c9b4ecf1f86e76ba28"
+DRIVER_BLOB = "d721b47799cd18fef7a2bf03dd1fc39f80caa5f2"
 DIAGNOSTIC_BLOB = "ee5d30ecf35b5debf359e0d780f77c15f731f694"
-MANIFEST_BLOB = "199d5ffafc1bc0eb270b406a7e48e0f9cba25ded"
+MANIFEST_BLOB = "0292af1f0048a6bbf6238f07f320db653c2f61b7"
 SUPPORT_BLOB = "021aae187fb401c925abb80724737f90def8e393"
 METHOD_COUNT = 122
 PRIOR_PRODUCT_GATE = {
+    "product": {
+        "commit": "0c5c8fa6a22f7456a960084a8d4980a20575bb2d",
+        "tree": "8d4b269947af3c62dc3a5014f4f1b0f0cdab32b3",
+        "source_tree": "1464dcdd4e47c9a48332ddd58ce7ce174c28fe7c",
+        "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212"
+    },
     "control": "3cf08eec61e5512f6df20089e62a5780b5a79f8d",
     "run_id": "47263274923", "run_attempt": "1",
     "original_proof_commit": "289755e3b62e0815d8b6a5938444969e8345f91c",
     "original_proof_tree": "887f2b4956a9d5116a40ba3e0c77bd4d4a225f67",
     "original_proof_prefix": "review/source-gate-3cf08e-originals-20261204/",
     "manifest_sha256": "f008f0de898cbf9faa14cae061e96108be241fa7ec151a714f6959cee1a85c16",
-    "scope": "ROOT_REVIEWED_FULL317_CURRENT_PRODUCT_SOURCE",
+    "scope": "ROOT_REVIEWED_FULL317_HISTORICAL_0c_PRODUCT_SOURCE",
     "proof_readmission_in_this_run": "NOT_RUN",
     "native_product_acceptance": "SEPARATE_GATE",
+}
+CURRENT_PRODUCT_SOURCE_GATE_REFERENCE = {
+    "product": {
+        "commit": "75ffb29717a42551e1d248a17be595ac572446fc",
+        "tree": "91200dafa2634699c4347e22eeb56348857ebe52",
+        "source_tree": "832bfac916a5b0eb40007cdb0031b9f9670eab10",
+        "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212"
+    },
+    "control": "b8e604298f47af384e2352a958a7f6557e36c13a",
+    "control_tree": "953d5728848584a4d1ef2efa55a160738c9d0391",
+    "run_id": "47297077535",
+    "run_attempt": "1",
+    "scope": "SEPARATE_FULL320_CURRENT_PRODUCT_SOURCE",
+    "status": "PENDING_ROOT_ORIGINAL_REVIEW",
+    "proof_readmission_in_this_run": "NOT_RUN",
+    "native_publication_authority": "SEPARATE_ROOT_REVIEW_OF_FULL320_AND_CURRENT285_ORIGINALS"
 }
 MAX_JSON, CHUNK, MAX_FRAME = 8 * 1024 * 1024, 6144, 16384
 SOURCE_CLAIMS = dict(source_only=True, application_build="NOT_RUN", application_install="NOT_RUN",
@@ -611,7 +633,8 @@ def main(argv=None):
                       base_prefix=sys.base_prefix, machine=platform.machine(), isolated=sys.flags.isolated,
                       dont_write_bytecode=sys.dont_write_bytecode, utf8_mode=sys.flags.utf8_mode),
                   native_acceptance="SEPARATE_CURRENT_PRODUCT_AND_HELPER_RECEIPTS",
-                  prior_product_source_gate_reference=PRIOR_PRODUCT_GATE)
+                  prior_product_source_gate_reference=PRIOR_PRODUCT_GATE,
+                  current_product_source_gate_reference=CURRENT_PRODUCT_SOURCE_GATE_REFERENCE)
     if args.phase == "source-contracts":
         record.update(SOURCE_CLAIMS)
     first = support = driver = gate = None

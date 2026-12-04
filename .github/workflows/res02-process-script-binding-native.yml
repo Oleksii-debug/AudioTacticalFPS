@@ -3,7 +3,7 @@ name: RES-02 exact current product Reader script-synth-process PCM qualification
 on:
   push:
     branches:
-      - verification/res02-current-product-devnodes-native-20261204
+      - verification/res02-current-75ff-devnodes-native-20261204
 
 permissions:
   contents: read
@@ -26,7 +26,7 @@ env:
   DO_NOT_TRACK: '1'
   CONTROL_COMMIT: ${{ github.sha }}
   HELPER_SOURCE_COMMIT: 023ae371d42e5ea43ffcec931ff1a79437132387
-  CURRENT_PRODUCT_COMMIT: 0c5c8fa6a22f7456a960084a8d4980a20575bb2d
+  CURRENT_PRODUCT_COMMIT: 75ffb29717a42551e1d248a17be595ac572446fc
 
 jobs:
   qualify:
@@ -58,7 +58,7 @@ jobs:
       - name: Check out the exact current product independently
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 0c5c8fa6a22f7456a960084a8d4980a20575bb2d
+          ref: 75ffb29717a42551e1d248a17be595ac572446fc
           path: product
           fetch-depth: 1
           persist-credentials: false
