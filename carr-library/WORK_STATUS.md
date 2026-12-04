@@ -651,3 +651,35 @@ Current integrated job `144745736842` і full CARR лишаються PENDING у
 | `IN_PROGRESS` | Знайдено synthetic native-child fixture, який копіює базовий Python та використовує sealed `PYTHONHOME`. Підготовлено лише 3 додані рядки: локальна заборона bytecode та раннє підтвердження цієї політики в child. Усі 36 сценаріїв і security/ownership assertions незмінні. | Candidate `56f5935399f86240e00a47d25f078f2f509863ce`; source proof `1616b94ed09fb2c87616b51ca1e93c8da737c199`; незалежний review `707e2a79d8366d0a8d6847dfcbd09c0b8628ec81`. Потрібен actual installed36 + повний seal до/після. |
 
 Усі оригінали, розділені cohort receipts і source review зібрані в [точному індексі](acceptance/whole-product-20261203-0f16/final-4633-integrated-seal-checkpoint.json). Specific writer не записаний у старому журналі; сам source review не замінює фактичного повтору. Installer, manifest inventory, `.pyc` та checksum verifier не послаблено. **Whole CARR 4633 — FAIL; receiver51bec не публікувався, final M=None, private join і owner ZIP ще NOT_RUN.**
+
+## Контрольна точка f1e111: п’ять перевірок DONE; повна доставка ще очікується
+
+Поточний source — `f1e111687028bcd4d818e818033a6c192b7713ad` на `resonance/res02-complete-integrated-20261203-0f16`. Від 4633 змінено рівно два файли: три додані рядки у synthetic native-child fixture та доповнення канонічного статусу. Production, installer, manifest inventory, checksum verifier і всі workflow залишилися незмінними. [Точна source admission](acceptance/whole-product-20261203-0f16/final-f1e111-source-admission.json) доповнена [незалежним review двох leafs](acceptance/whole-product-20261203-0f16/final-f1e111-source-independent-review.json).
+
+**DONE — коротка фактична installed-перевірка 36 сценаріїв.** Diagnostic run `47261270437`, job `144801014926`, виконав повний модуль `test_dordiai_native_child.py`: 36 PASS, 0 FAIL/SKIP, 24,14 с. Зовнішня змінна `PYTHONDONTWRITEBYTECODE` була відсутня; fixture задав власну політику, child підтвердив її до імпорту. Повний seal до і після залишився незмінним, шість source pins збіглися, перевірено 55 runtime components. Використано збережений справжній installer 4633 із тією самою production-реалізацією. Це scoped synthetic-process/installed-seal acceptance; він не підміняє повний product gate. [Actual outcome та original pointers](acceptance/whole-product-20261203-0f16/final-f1e111-sealed-python-child-outcome.json).
+
+**DONE — п’ять поточних bounded scopes f1e111, шість terminal jobs.** Усі результати нижче заново отримані з поточного source/attempt 1; старі PASS не переносилися.
+
+| Перевірка | Фактичний результат |
+|---|---|
+| NVDA EN та UK | 4 native phases × 36 = **144 observations**; окремо **68 LiveReader checks**. Обидві мови виконали ті самі 14 source modules: спільний набір **390 cases**, не 780 різних cases. |
+| Українські голоси | **96 source cases**, 4 повні module selectors; **15 native phases**, 3 Piper speakers. Quiet pytest не друкував окремих node IDs. |
+| Бібліографічні видання | **74 unique source cases / 4 modules**; EN31 + UK31 = **62 native checks**. |
+| Native commands і відновлення drafts | **317 unique source cases / 10 modules**; **16 native reports**. У 13 reports є числові або перелічені checks, разом **554**; три reports без count враховані окремо. |
+| Portable | **7 428 unique cases / 265 whole modules**: 6521/255 основних, 138/4 HTTP–CLI, 26/1 assistant runner, 743/5 mixed assistant. 0 FAIL/SKIP/duplicate node IDs. Pytest subtests не додаються до main-case total. |
+
+Повні шість original logs збережено до аналізу. У portable поточний інтервал від початку apt-кроку до підтвердження `eng` становить приблизно 34,59 с; original містить 95 download rows з Ubuntu archive hosts. Метадані artifacts у stdout не називаються перевіркою вмісту ZIP. [Current five-scope index](acceptance/whole-product-20261203-0f16/final-f1e111-five-scopes-index.json) містить усі outcomes, API snapshots, exact hashes і окремі межі native/physical/manual перевірок.
+
+**PREPARED_UNBOUND_NOT_RUN — public receiver для f1e111.** Підготовлені wrapper `4dae618f07ef630407150b74f939d2484194ed22` і workflow `bddbc7ca6ec2bab68a5be03af7cf044c4d3aaa4c`; offline verifier `6da4ebb4eee858158e4043b9310278b4255936da` не змінено. Незалежний review підтвердив лише сім identity replacements у wrapper та один pin у workflow. `ARTIFACT_BINDING=None`, `PRIVATE_JOIN_APPROVAL=None`. Ці файли збережено як неактивні evidence-копії, receiver не запущений. [Source-only review](acceptance/whole-product-20261203-0f16/final-f1e111-public-receiver-review.json).
+
+**Попередній whole CARR 4633 залишається FAIL.** У ньому 7225 installed cases пройшли, а наступна сувора seal-перевірка відхилила змінений `runtime/Lib/__pycache__/base64.cpython-311.pyc`; step51 був пропущений. Original не зафіксував конкретний writer. Нова успішна scoped diagnostic-перевірка не змінює старий результат.
+
+Native installer та integrated CARR f1e111 залишаються наступними обов’язковими перевірками інших owners. **Повна доставка ще не кваліфікована: final M=None, private 77/15 join UNBOUND/NOT_RUN, owner ZIP NOT_RUN.** [Зведений пакет доказів](acceptance/whole-product-20261203-0f16/final-f1e111-bounded-checkpoint.json) не містить private draft/code і не змінює production або активні workflows.
+
+## Актуалізація f1e111: native Save WAV — FAIL, виправлення перевірки в роботі
+
+Попередній блок з п’ятьма DONE scopes зберігає свій результат. Після нього native job `144804545254` у run `47262332433` завершився **FAIL**: Save WAV HWND був знайдений і перевірений, але одноразовий exact Edit lookup через 78 мс повернув порожній набір. Помилка сталася до введення шляху, Unicode SendInput, Enter і запуску моделі (`worker_launch_count=0`). [Оригінали та фактичний outcome](acceptance/whole-product-20261203-0f16/final-f1e111-native-failure-outcome.json) збережено до висновків; порожній відфільтрований набір не встановлює, чи причина була в readiness, caption або type. Setup повернув 0; 42 installed semantic/OCR cases, 15 voice phases і 9 acquisition contracts пройшли, але повний native gate не пройдено.
+
+**IN_PROGRESS — виправлення QA picker readiness.** Дочірнє поле зараз шукається один раз після готовності кореневого вікна. Готується обмежене очікування exact owned editable field з тим самим 45-секундним deadline та regression-перевірками; generic lookup, focus/PID/owner, Unicode input, path readback, cleanup і workflow budgets зберігаються. [Source assessment](acceptance/whole-product-20261203-0f16/final-f1e111-native-picker-source-assessment.json). Це ще не actual PASS виправлення.
+
+Integrated job `144804545169` продовжується: snapshot 04:24:35 UTC містив 43 SUCCESS steps і активний step44. Фінальний 9-file artifact для f1e111 не створено; failed candidate manifest не придатний для доставки. Receiver і private drafts f1e111 залишаються UNBOUND/UNPUBLISHED/NOT_RUN; final M=None, private join та owner ZIP NOT_RUN. [Поточний checkpoint](acceptance/whole-product-20261203-0f16/final-f1e111-native-failure-checkpoint.json).

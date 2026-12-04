@@ -1,0 +1,177 @@
+{
+  "schema": "res05-owned-picker-field-readiness-source-assessment/1",
+  "status": "SOURCE_ASSESSMENT_ONLY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "commit": "f1e111687028bcd4d818e818033a6c192b7713ad",
+    "root_tree": "21d0b2d0951657ea30d9c5daaa2bbb71a9403ccd",
+    "product_tree": "484c149ab472603cddb5e74470c0ed8df518c715",
+    "branch": "resonance/res02-complete-integrated-20261203-0f16",
+    "source_admission": "bf27a23ccc745acbb54f7add57287213c97d99e9",
+    "tree_admission_review": "4f86bb7701f4d150d6d66fd2514b21bb19437a06"
+  },
+  "exact_sources": {
+    "probe": {
+      "path": "carr-library/scripts/windows_musicgen_setup_smoke.py",
+      "blob": "1dd37a20c176d62b66832636258b6a99a4b7ee82",
+      "sha256": "3b9fe248bb70ffaaed6a7e735a45cf116e734ea112dddb69bf04464d947db79e"
+    },
+    "tests": {
+      "path": "carr-library/tests/audio/test_musicgen_setup.py",
+      "blob": "c3cc609863b96353fedb4ccba7aac02135e7fe02",
+      "sha256": "28004cf0b9d54829028a36578a054744e4fbcecdfd04d1f39e886926c2545795"
+    },
+    "previous_eight_case_native_preflight": {
+      "blob": "af76d62be5825387bb1168641d1929d7f9587aaa",
+      "probe_pin": "1dd37a20c176d62b66832636258b6a99a4b7ee82",
+      "scope": "SOURCE_READ_ONLY_NO_NEW_PREFLIGHT_EXECUTION"
+    }
+  },
+  "current_product_tree_readback": {
+    "tree": "484c149ab472603cddb5e74470c0ed8df518c715",
+    "truncated": false,
+    "probe_and_test_paths_exact": true
+  },
+  "original_failure": {
+    "run": 47262332433,
+    "job": 144804545254,
+    "run_attempt": 1,
+    "full_original_job_log": "45aa3ed0d30e75d59afc5cb54292c18047c02ccc",
+    "generation_log": {
+      "blob": "0931c348e7e054be149c7f112bcb4fe97db45d91",
+      "bytes": 25172,
+      "sha256": "69f257a10e8d793d6c76c5629b39a47efeb7a5d324a62186bb209e2cbcef8696"
+    },
+    "event_sequence": [
+      {
+        "event": "native-picker-begin",
+        "save": false,
+        "title": "Виберіть перевірений локальний виконуваний файл FFmpeg",
+        "monotonic_seconds": 1610.64
+      },
+      {
+        "event": "native-value-complete",
+        "field_name": "File name:",
+        "monotonic_seconds": 1611.046
+      },
+      {
+        "event": "native-picker-begin",
+        "save": true,
+        "title": "Зберегти згенероване аудіо в новий WAV",
+        "monotonic_seconds": 1612.531
+      },
+      {
+        "event": "native-picker-tracked",
+        "window": 590632,
+        "owner_window": 917710,
+        "process_id": 5300,
+        "monotonic_seconds": 1612.859
+      },
+      {
+        "event": "observer-failed",
+        "phase": "generate",
+        "monotonic_seconds": 1612.937
+      },
+      {
+        "event": "cleanup-native-picker-settled",
+        "window": 590632,
+        "owner_window": 917710,
+        "process_id": 5300,
+        "monotonic_seconds": 1613
+      }
+    ],
+    "exception": "AssertionError: Expected exactly one native Windows path field; observed []",
+    "callsites": {
+      "observe": 1045,
+      "picker": 756,
+      "one": 543
+    },
+    "observed_failure_before_Save_value_or_keyboard_input": true,
+    "unmatched_UIA_inventory_in_original": "NOT_RECORDED",
+    "production_or_worker_failure": "NOT_ESTABLISHED",
+    "actual_underlying_UIA_type_caption_or_timing_mechanism": "UNDETERMINED"
+  },
+  "exact_source_findings": [
+    {
+      "lines": "498-529",
+      "finding": "window() waits for one owned visible enabled HWND and matching interactive UIA root. It does not wait for any descendant path field."
+    },
+    {
+      "lines": "748-756",
+      "finding": "picker() captures exact native picker identity, then calls one() immediately for the existing Edit type and exact File name/Folder captions."
+    },
+    {
+      "lines": "532-545",
+      "finding": "controls() filters by control type, current PID, visibility, then exact caption. one() rejects both zero and multiple rows. Therefore observed [] is only a post-filter result, not proof that the dialog has no Edit control or that its type changed."
+    },
+    {
+      "test_lines": "789-824",
+      "finding": "The existing native-picker fixture stubs one() with an already-present field and forbids generic controls() calls for the separate no-Button contract; it does not exercise delayed descendant admission."
+    },
+    {
+      "diagnostic_mode": "save-default",
+      "finding": "Existing preflight already uses the production defaultFile music.wav/no-defaultDir Save options after a preceding Open; its previous success cannot prove this newly failed run was ready at the immediate lookup."
+    }
+  ],
+  "minimal_proposal": {
+    "target": "QA NativeControls picker path-field readiness only",
+    "implementation_created": false,
+    "approach": "Use a dedicated ready_path_field predicate through the existing until(timeout=45), retaining generic one() unchanged.",
+    "accepted_pending_states": [
+      "No exact owned visible matching Edit row yet",
+      "The sole exact matching Edit is present but disabled"
+    ],
+    "hard_refusals": [
+      "More than one exact matching field",
+      "Foreign or offscreen returned field",
+      "Changed owned target identity",
+      "Unsupported or read-only Value pattern",
+      "Existing focus, exact path, Unicode input count, Enter input count, foreground PID or native close guards failing"
+    ],
+    "no_fallbacks": [
+      "No type substitution",
+      "No caption normalization or alias broadening",
+      "No arbitrary first match",
+      "No programmatic FileDialog result",
+      "No default output acceptance"
+    ],
+    "invariants": [
+      "Same Edit control type and exact File name/Folder caption sets",
+      "Same owned picker tracking and cleanup",
+      "Existing value(), accept_file_picker(), native Unicode/Enter, strict path readback and picker disappearance unchanged",
+      "No increase to existing 45-second UI wait default or 2400/900 phase and 2460/960 parent budgets"
+    ],
+    "failure_diagnostics": "On terminal refusal/timeout only, retain a bounded last observed owned Edit metadata inventory (name/automation ID/control type/enabled) without reading Value or foreign control text.",
+    "regression_scope": [
+      "zero then exact field",
+      "unique disabled then enabled",
+      "permanent missing field timeout and stop",
+      "ambiguous fields immediate refusal",
+      "foreign/offscreen/read-only admission refusal",
+      "no native input before readiness",
+      "all existing test case bodies and assertions retained; existing ready-field fixture adapter only"
+    ]
+  },
+  "primary_documentation": [
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/uiautomationclient/nf-uiautomationclient-iuiautomationelement-findall",
+      "fact": "FindAll returns an empty array when its specified condition matches no element; matching is relative to the searched element. This does not identify why the predicate matched nothing."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/uiautomationcore/ne-uiautomationcore-windowinteractionstate",
+      "fact": "A running window is not by itself guaranteed ready or responsive for interaction."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/uiautomationcore/nf-uiautomationcore-iwindowprovider-waitforinputidle",
+      "fact": "Input-idle behavior depends on the underlying application framework; it is not an exact child-control readiness proof. No new idle API is proposed."
+    }
+  ],
+  "actions": {
+    "new_job_log_downloads": 0,
+    "existing_original_blob_read": true,
+    "source_edits": false,
+    "refs_changed": false,
+    "runs_started": false,
+    "compile_or_runtime_tests": "NOT_RUN"
+  }
+}

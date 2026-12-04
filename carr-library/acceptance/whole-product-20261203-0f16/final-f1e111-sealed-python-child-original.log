@@ -1,0 +1,429 @@
+﻿2026-12-04T03:43:18.1592195Z Current runner version: '2.338.2'
+2026-12-04T03:43:18.1614814Z ##[group]Runner Image Provisioner
+2026-12-04T03:43:18.1615591Z Hosted Compute Agent
+2026-12-04T03:43:18.1616155Z Version: 20261111.635
+2026-12-04T03:43:18.1616675Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T03:43:18.1617293Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T03:43:18.1617899Z Worker ID: {9670ef4e-92f1-4625-8ad8-82142481af41}
+2026-12-04T03:43:18.1618489Z Region: westus3
+2026-12-04T03:43:18.1618942Z Cloud: Azure
+2026-12-04T03:43:18.1619383Z ##[endgroup]
+2026-12-04T03:43:18.1620527Z ##[group]Operating System
+2026-12-04T03:43:18.1621107Z Microsoft Windows Server 2022
+2026-12-04T03:43:18.1621652Z 10.0.20348
+2026-12-04T03:43:18.1622118Z Datacenter
+2026-12-04T03:43:18.1622554Z ##[endgroup]
+2026-12-04T03:43:18.1622997Z ##[group]Runner Image
+2026-12-04T03:43:18.1623483Z Image: windows-2022
+2026-12-04T03:43:18.1623944Z Version: 20261129.381.1
+2026-12-04T03:43:18.1625269Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-04T03:43:18.1626623Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-04T03:43:18.1627446Z ##[endgroup]
+2026-12-04T03:43:18.1628509Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T03:43:18.1630247Z Actions: read
+2026-12-04T03:43:18.1630721Z Contents: read
+2026-12-04T03:43:18.1631170Z Metadata: read
+2026-12-04T03:43:18.1632023Z ##[endgroup]
+2026-12-04T03:43:18.1633910Z Secret source: Actions
+2026-12-04T03:43:18.1634700Z Cache mode: write
+2026-12-04T03:43:18.1635260Z Prepare workflow directory
+2026-12-04T03:43:18.2066931Z Prepare all required actions
+2026-12-04T03:43:18.2133028Z Getting action download info
+2026-12-04T03:43:18.5843898Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T03:43:18.6890086Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-04T03:43:18.8111229Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-04T03:43:19.0320342Z Complete job name: Windows / complete synthetic native-child module on retained sealed CORE
+2026-12-04T03:43:19.2133903Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T03:43:19.2135326Z with:
+2026-12-04T03:43:19.2135843Z   ref: 9a841da4d315d9e52ca69f38edfaf002bc9d4ab1
+2026-12-04T03:43:19.2136509Z   persist-credentials: false
+2026-12-04T03:43:19.2137095Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T03:43:19.2141625Z   token: ***
+2026-12-04T03:43:19.2142056Z   ssh-strict: true
+2026-12-04T03:43:19.2142503Z   ssh-user: git
+2026-12-04T03:43:19.2142928Z   clean: true
+2026-12-04T03:43:19.2143388Z   sparse-checkout-cone-mode: true
+2026-12-04T03:43:19.2143943Z   fetch-depth: 1
+2026-12-04T03:43:19.2144404Z   fetch-tags: false
+2026-12-04T03:43:19.2144856Z   show-progress: true
+2026-12-04T03:43:19.2145321Z   lfs: false
+2026-12-04T03:43:19.2145753Z   submodules: false
+2026-12-04T03:43:19.2146209Z   set-safe-directory: true
+2026-12-04T03:43:19.2146727Z   allow-unsafe-pr-checkout: false
+2026-12-04T03:43:19.2147618Z env:
+2026-12-04T03:43:19.2148104Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-04T03:43:19.2148620Z   PYTHONUTF8: 1
+2026-12-04T03:43:19.2149060Z   PYTHONUNBUFFERED: 1
+2026-12-04T03:43:19.2149532Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T03:43:19.2150023Z   OMP_NUM_THREADS: 1
+2026-12-04T03:43:19.2150476Z   MKL_NUM_THREADS: 1
+2026-12-04T03:43:19.2150923Z   HF_HUB_OFFLINE: 1
+2026-12-04T03:43:19.2151362Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T03:43:19.2151832Z   DO_NOT_TRACK: 1
+2026-12-04T03:43:19.2152251Z ##[endgroup]
+2026-12-04T03:43:19.3615320Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T03:43:19.3617301Z ##[group]Getting Git version info
+2026-12-04T03:43:19.3618069Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-04T03:43:19.4428886Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T03:43:19.7631055Z git version 2.56.1.windows.1
+2026-12-04T03:43:19.7673112Z ##[endgroup]
+2026-12-04T03:43:19.7687132Z Temporarily overriding HOME='D:\a\_temp\d06e13ad-1699-4ced-9631-6ab1ebbba4d0' before making global git config changes
+2026-12-04T03:43:19.7688458Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T03:43:19.7697299Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T03:43:19.8375750Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-04T03:43:19.8379593Z ##[group]Determining repository object format
+2026-12-04T03:43:19.8381871Z ##[endgroup]
+2026-12-04T03:43:19.8382774Z ##[group]Initializing the repository
+2026-12-04T03:43:19.8390926Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T03:43:19.9247712Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-04T03:43:19.9292215Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T03:43:19.9987600Z ##[endgroup]
+2026-12-04T03:43:19.9988400Z ##[group]Disabling automatic garbage collection
+2026-12-04T03:43:19.9995879Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-04T03:43:20.0277012Z ##[endgroup]
+2026-12-04T03:43:20.0278026Z ##[group]Setting up auth
+2026-12-04T03:43:20.0278627Z Removing SSH command configuration
+2026-12-04T03:43:20.0288184Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T03:43:20.0577541Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T03:43:21.5279575Z Removing HTTP extra header
+2026-12-04T03:43:21.5290455Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T03:43:21.5581555Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T03:43:22.0053360Z Removing includeIf entries pointing to credentials config files
+2026-12-04T03:43:22.0062461Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T03:43:22.0345756Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T03:43:22.4619673Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-9a42a9be-08f8-4308-8a46-b1373c325a28.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-04T03:43:22.4967419Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-9a42a9be-08f8-4308-8a46-b1373c325a28.config
+2026-12-04T03:43:22.5280657Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-9a42a9be-08f8-4308-8a46-b1373c325a28.config
+2026-12-04T03:43:22.5629664Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-9a42a9be-08f8-4308-8a46-b1373c325a28.config
+2026-12-04T03:43:22.5921907Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-9a42a9be-08f8-4308-8a46-b1373c325a28.config
+2026-12-04T03:43:22.6213803Z ##[endgroup]
+2026-12-04T03:43:22.6214367Z ##[group]Fetching the repository
+2026-12-04T03:43:22.6225412Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 9a841da4d315d9e52ca69f38edfaf002bc9d4ab1
+2026-12-04T03:43:25.1996040Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T03:43:25.1996819Z  * branch            9a841da4d315d9e52ca69f38edfaf002bc9d4ab1 -> FETCH_HEAD
+2026-12-04T03:43:25.2038263Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 9a841da4d315d9e52ca69f38edfaf002bc9d4ab1^{object}
+2026-12-04T03:43:25.2355981Z 9a841da4d315d9e52ca69f38edfaf002bc9d4ab1
+2026-12-04T03:43:25.2384903Z ##[endgroup]
+2026-12-04T03:43:25.2385317Z ##[group]Determining the checkout info
+2026-12-04T03:43:25.2385840Z ##[endgroup]
+2026-12-04T03:43:25.2392880Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-04T03:43:25.2815729Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-04T03:43:25.3097784Z ##[group]Checking out the ref
+2026-12-04T03:43:25.3105442Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 9a841da4d315d9e52ca69f38edfaf002bc9d4ab1
+2026-12-04T03:43:25.9432831Z Note: switching to '9a841da4d315d9e52ca69f38edfaf002bc9d4ab1'.
+2026-12-04T03:43:25.9433705Z 
+2026-12-04T03:43:25.9434576Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T03:43:25.9435412Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T03:43:25.9436205Z state without impacting any branches by switching back to a branch.
+2026-12-04T03:43:25.9436682Z 
+2026-12-04T03:43:25.9436977Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T03:43:25.9437729Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T03:43:25.9438125Z 
+2026-12-04T03:43:25.9438303Z   git switch -c <new-branch-name>
+2026-12-04T03:43:25.9438626Z 
+2026-12-04T03:43:25.9438771Z Or undo this operation with:
+2026-12-04T03:43:25.9439008Z 
+2026-12-04T03:43:25.9439135Z   git switch -
+2026-12-04T03:43:25.9439307Z 
+2026-12-04T03:43:25.9439629Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T03:43:25.9440066Z 
+2026-12-04T03:43:25.9441636Z HEAD is now at 9a841da diagnostic: qualify synthetic native child without masked bytecode policy
+2026-12-04T03:43:25.9544605Z ##[endgroup]
+2026-12-04T03:43:25.9975230Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-04T03:43:26.0244421Z 9a841da4d315d9e52ca69f38edfaf002bc9d4ab1
+2026-12-04T03:43:26.0277541Z ##[group]Removing auth
+2026-12-04T03:43:26.0277796Z Removing SSH command configuration
+2026-12-04T03:43:26.0285708Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T03:43:26.0582490Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T03:43:26.5007413Z Removing HTTP extra header
+2026-12-04T03:43:26.5016271Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T03:43:26.5302610Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T03:43:26.9551991Z Removing includeIf entries pointing to credentials config files
+2026-12-04T03:43:26.9559796Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T03:43:26.9820414Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T03:43:26.9821570Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T03:43:26.9822729Z includeif.gitdir:/github/workspace/.git.path
+2026-12-04T03:43:26.9823217Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T03:43:26.9861811Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T03:43:27.0118922Z D:\a\_temp\git-credentials-9a42a9be-08f8-4308-8a46-b1373c325a28.config
+2026-12-04T03:43:27.0155966Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-9a42a9be\-08f8\-4308\-8a46\-b1373c325a28\.config
+2026-12-04T03:43:27.0461248Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T03:43:27.0743850Z D:\a\_temp\git-credentials-9a42a9be-08f8-4308-8a46-b1373c325a28.config
+2026-12-04T03:43:27.0780378Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-9a42a9be\-08f8\-4308\-8a46\-b1373c325a28\.config
+2026-12-04T03:43:27.1069923Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-04T03:43:27.1320853Z /github/runner_temp/git-credentials-9a42a9be-08f8-4308-8a46-b1373c325a28.config
+2026-12-04T03:43:27.1352676Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-9a42a9be\-08f8\-4308\-8a46\-b1373c325a28\.config
+2026-12-04T03:43:27.1636312Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T03:43:27.1883650Z /github/runner_temp/git-credentials-9a42a9be-08f8-4308-8a46-b1373c325a28.config
+2026-12-04T03:43:27.1914377Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-9a42a9be\-08f8\-4308\-8a46\-b1373c325a28\.config
+2026-12-04T03:43:27.2196842Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T03:43:27.6602620Z Removing credentials config 'D:\a\_temp\git-credentials-9a42a9be-08f8-4308-8a46-b1373c325a28.config'
+2026-12-04T03:43:27.6613252Z ##[endgroup]
+2026-12-04T03:43:27.6968406Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-04T03:43:27.6968839Z with:
+2026-12-04T03:43:27.6969031Z   python-version: 3.11.9
+2026-12-04T03:43:27.6969242Z   architecture: x64
+2026-12-04T03:43:27.6969420Z   check-latest: false
+2026-12-04T03:43:27.6971886Z   token: ***
+2026-12-04T03:43:27.6972172Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-04T03:43:27.6972544Z   update-environment: true
+2026-12-04T03:43:27.6972761Z   allow-prereleases: false
+2026-12-04T03:43:27.6972969Z   freethreaded: false
+2026-12-04T03:43:27.6973151Z env:
+2026-12-04T03:43:27.6973322Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-04T03:43:27.6973545Z   PYTHONUTF8: 1
+2026-12-04T03:43:27.6973717Z   PYTHONUNBUFFERED: 1
+2026-12-04T03:43:27.6973904Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T03:43:27.6974093Z   OMP_NUM_THREADS: 1
+2026-12-04T03:43:27.6974265Z   MKL_NUM_THREADS: 1
+2026-12-04T03:43:27.6974432Z   HF_HUB_OFFLINE: 1
+2026-12-04T03:43:27.6974649Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T03:43:27.6974839Z   DO_NOT_TRACK: 1
+2026-12-04T03:43:27.6975007Z ##[endgroup]
+2026-12-04T03:43:27.8338035Z ##[group]Installed versions
+2026-12-04T03:43:27.8378123Z Successfully set up CPython (3.11.9)
+2026-12-04T03:43:27.8378849Z ##[endgroup]
+2026-12-04T03:43:27.8601777Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-04T03:43:27.8602239Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-04T03:43:27.8602947Z [36;1mif ($env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_RUN_ATTEMPT -ne '1') { throw 'Use the exact first push attempt.' }[0m
+2026-12-04T03:43:27.8603502Z [36;1m$probe = 'scripts/qualify_sealed_python_child.py'[0m
+2026-12-04T03:43:27.8604085Z [36;1mif ((git hash-object $probe).Trim() -ne '953d58c905fa6180a0461088fcf2d4a515374da4') { throw 'Diagnostic helper source changed.' }[0m
+2026-12-04T03:43:27.8605913Z [36;1mpython -I -B -X utf8 -c "import ast,pathlib,sys; files={p:p.read_bytes() for p in map(pathlib.Path,sys.argv[1:])}; [(ast.parse(raw,feature_version=(3,11)),compile(raw,str(p),'exec')) for p,raw in files.items()]; print('PASS: exact diagnostic helpers and complete test module compile with Python 3.11 grammar')" $probe 'tests/audio/test_dordiai_native_child.py' 'scripts/ci_check.py' 'scripts/acquire_qualified_musicgen_runtime.py' 'scripts/windows_standard_installer_smoke.py'[0m
+2026-12-04T03:43:27.8607472Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T03:43:27.8607942Z [36;1mNew-Item -ItemType Directory -Path 'ci-results/sealed-python-child' -Force | Out-Null[0m
+2026-12-04T03:43:27.8608494Z [36;1m$root = Join-Path $env:RUNNER_TEMP 'sealed-python-child-installed-diagnostic'[0m
+2026-12-04T03:43:27.8608942Z [36;1mNew-Item -ItemType Directory -Path $root | Out-Null[0m
+2026-12-04T03:43:27.8609397Z [36;1m"CHILD_DIAGNOSTIC_ROOT=$root" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-04T03:43:27.8817438Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T03:43:27.8817771Z env:
+2026-12-04T03:43:27.8817951Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-04T03:43:27.8818164Z   PYTHONUTF8: 1
+2026-12-04T03:43:27.8818343Z   PYTHONUNBUFFERED: 1
+2026-12-04T03:43:27.8818541Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T03:43:27.8818742Z   OMP_NUM_THREADS: 1
+2026-12-04T03:43:27.8818932Z   MKL_NUM_THREADS: 1
+2026-12-04T03:43:27.8819108Z   HF_HUB_OFFLINE: 1
+2026-12-04T03:43:27.8819286Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T03:43:27.8819488Z   DO_NOT_TRACK: 1
+2026-12-04T03:43:27.8819739Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T03:43:27.8820154Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T03:43:27.8820556Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T03:43:27.8820927Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T03:43:27.8821289Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T03:43:27.8821592Z ##[endgroup]
+2026-12-04T03:43:29.1578029Z PASS: exact diagnostic helpers and complete test module compile with Python 3.11 grammar
+2026-12-04T03:43:29.3107440Z ##[group]Run python -I -B -X utf8 -m pip download --only-binary=:all: --dest (Join-Path $env:CHILD_DIAGNOSTIC_ROOT 'test-wheels') pytest==9.0.2 reportlab==4.4.9
+2026-12-04T03:43:29.3108506Z [36;1mpython -I -B -X utf8 -m pip download --only-binary=:all: --dest (Join-Path $env:CHILD_DIAGNOSTIC_ROOT 'test-wheels') pytest==9.0.2 reportlab==4.4.9[0m
+2026-12-04T03:43:29.3109153Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T03:43:29.3144784Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T03:43:29.3145105Z env:
+2026-12-04T03:43:29.3145284Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-04T03:43:29.3145493Z   PYTHONUTF8: 1
+2026-12-04T03:43:29.3145680Z   PYTHONUNBUFFERED: 1
+2026-12-04T03:43:29.3145872Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T03:43:29.3146061Z   OMP_NUM_THREADS: 1
+2026-12-04T03:43:29.3146240Z   MKL_NUM_THREADS: 1
+2026-12-04T03:43:29.3146413Z   HF_HUB_OFFLINE: 1
+2026-12-04T03:43:29.3146592Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T03:43:29.3146818Z   DO_NOT_TRACK: 1
+2026-12-04T03:43:29.3147069Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T03:43:29.3147480Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T03:43:29.3147883Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T03:43:29.3148865Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T03:43:29.3149225Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T03:43:29.3149653Z   CHILD_DIAGNOSTIC_ROOT: D:\a\_temp\sealed-python-child-installed-diagnostic
+2026-12-04T03:43:29.3150005Z ##[endgroup]
+2026-12-04T03:43:33.6917812Z Collecting pytest==9.0.2
+2026-12-04T03:43:33.8896609Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-04T03:43:34.0645586Z Collecting reportlab==4.4.9
+2026-12-04T03:43:34.0768469Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-04T03:43:34.1165392Z Collecting colorama>=0.4 (from pytest==9.0.2)
+2026-12-04T03:43:34.1290919Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-12-04T03:43:34.1889998Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-04T03:43:34.2014180Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-04T03:43:34.2387840Z Collecting packaging>=22 (from pytest==9.0.2)
+2026-12-04T03:43:34.2517917Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-04T03:43:34.2926390Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-04T03:43:34.3072739Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-04T03:43:34.3494777Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-04T03:43:34.3617351Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-04T03:43:34.5580533Z Collecting pillow>=9.0.0 (from reportlab==4.4.9)
+2026-12-04T03:43:34.5718087Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl.metadata (9.3 kB)
+2026-12-04T03:43:34.7255604Z Collecting charset-normalizer (from reportlab==4.4.9)
+2026-12-04T03:43:34.7400961Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl.metadata (44 kB)
+2026-12-04T03:43:34.7803217Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-04T03:43:34.8261142Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-04T03:43:34.8708121Z    ---------------------------------------- 2.0/2.0 MB 54.6 MB/s  0:00:00
+2026-12-04T03:43:34.8836810Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-04T03:43:34.9232625Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-04T03:43:34.9508810Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-04T03:43:34.9750451Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-04T03:43:35.0064560Z Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-04T03:43:35.0838224Z    ---------------------------------------- 7.3/7.3 MB 90.0 MB/s  0:00:00
+2026-12-04T03:43:35.0963420Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-04T03:43:35.1220419Z    ---------------------------------------- 1.3/1.3 MB 31.9 MB/s  0:00:00
+2026-12-04T03:43:35.1337668Z Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-12-04T03:43:35.2241480Z Saved d:\a\_temp\sealed-python-child-installed-diagnostic\test-wheels\pytest-9.0.2-py3-none-any.whl
+2026-12-04T03:43:35.2259050Z Saved d:\a\_temp\sealed-python-child-installed-diagnostic\test-wheels\reportlab-4.4.9-py3-none-any.whl
+2026-12-04T03:43:35.2265128Z Saved d:\a\_temp\sealed-python-child-installed-diagnostic\test-wheels\pluggy-1.7.0-py3-none-any.whl
+2026-12-04T03:43:35.2271223Z Saved d:\a\_temp\sealed-python-child-installed-diagnostic\test-wheels\colorama-0.4.6-py2.py3-none-any.whl
+2026-12-04T03:43:35.2282265Z Saved d:\a\_temp\sealed-python-child-installed-diagnostic\test-wheels\iniconfig-2.3.1-py3-none-any.whl
+2026-12-04T03:43:35.2289105Z Saved d:\a\_temp\sealed-python-child-installed-diagnostic\test-wheels\packaging-26.4-py3-none-any.whl
+2026-12-04T03:43:35.2331411Z Saved d:\a\_temp\sealed-python-child-installed-diagnostic\test-wheels\pillow-13.0.0-cp311-cp311-win_amd64.whl
+2026-12-04T03:43:35.2346331Z Saved d:\a\_temp\sealed-python-child-installed-diagnostic\test-wheels\pygments-2.21.0-py3-none-any.whl
+2026-12-04T03:43:35.2353069Z Saved d:\a\_temp\sealed-python-child-installed-diagnostic\test-wheels\charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl
+2026-12-04T03:43:35.2355058Z Successfully downloaded pytest reportlab pluggy colorama iniconfig packaging pillow pygments charset-normalizer
+2026-12-04T03:43:35.3458349Z ##[group]Run python -I -B -X utf8 scripts/qualify_sealed_python_child.py acquire --work (Join-Path $env:CHILD_DIAGNOSTIC_ROOT 'work') --evidence (Join-Path (Get-Location).Path 'ci-results/sealed-python-child') 2>&1 | Tee-Object 'ci-results/sealed-python-child/acquire.log'
+2026-12-04T03:43:35.3460070Z [36;1mpython -I -B -X utf8 scripts/qualify_sealed_python_child.py acquire --work (Join-Path $env:CHILD_DIAGNOSTIC_ROOT 'work') --evidence (Join-Path (Get-Location).Path 'ci-results/sealed-python-child') 2>&1 | Tee-Object 'ci-results/sealed-python-child/acquire.log'[0m
+2026-12-04T03:43:35.3461043Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T03:43:35.3497186Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T03:43:35.3497519Z env:
+2026-12-04T03:43:35.3497694Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-04T03:43:35.3497904Z   PYTHONUTF8: 1
+2026-12-04T03:43:35.3498084Z   PYTHONUNBUFFERED: 1
+2026-12-04T03:43:35.3498321Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T03:43:35.3498517Z   OMP_NUM_THREADS: 1
+2026-12-04T03:43:35.3498699Z   MKL_NUM_THREADS: 1
+2026-12-04T03:43:35.3498872Z   HF_HUB_OFFLINE: 1
+2026-12-04T03:43:35.3499050Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T03:43:35.3499234Z   DO_NOT_TRACK: 1
+2026-12-04T03:43:35.3499478Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T03:43:35.3499911Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T03:43:35.3500320Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T03:43:35.3500691Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T03:43:35.3501056Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T03:43:35.3501470Z   CHILD_DIAGNOSTIC_ROOT: D:\a\_temp\sealed-python-child-installed-diagnostic
+2026-12-04T03:43:35.3504242Z   GITHUB_TOKEN: ***
+2026-12-04T03:43:35.3504419Z ##[endgroup]
+2026-12-04T03:44:05.2258369Z {"application_source": "4633cfb4791dc081e58efd66fd77a0ae21f1c521", "candidate_core_manifest": "d035ebf05fd625350b5d3b921f5ce256058ab3626e9710d2b10e6f67ab9d3a9e", "phase": "acquire", "schema": "res02-sealed-python-child-installed-diagnostic/1", "source_after": {"packaging/windows-semantic-cp311.lock": "1179b719c5e61dd8098ffe353d3160ddc5599b8e", "pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0", "scripts/acquire_qualified_musicgen_runtime.py": "ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d", "scripts/ci_check.py": "c97435cdd5f2bd61cc8426016a8323c4efc69a89", "scripts/windows_standard_installer_smoke.py": "d11f493e3257f281eb97eb8f4e380426fe7d4205", "tests/audio/test_dordiai_native_child.py": "56f5935399f86240e00a47d25f078f2f509863ce"}, "source_before": {"packaging/windows-semantic-cp311.lock": "1179b719c5e61dd8098ffe353d3160ddc5599b8e", "pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0", "scripts/acquire_qualified_musicgen_runtime.py": "ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d", "scripts/ci_check.py": "c97435cdd5f2bd61cc8426016a8323c4efc69a89", "scripts/windows_standard_installer_smoke.py": "d11f493e3257f281eb97eb8f4e380426fe7d4205", "tests/audio/test_dordiai_native_child.py": "56f5935399f86240e00a47d25f078f2f509863ce"}, "status": "PASS_ACQUISITION_ONLY", "test_blob": "56f5935399f86240e00a47d25f078f2f509863ce"}
+2026-12-04T03:44:05.2643014Z ##[group]Run python -I -B -X utf8 scripts/qualify_sealed_python_child.py qualify --work (Join-Path $env:CHILD_DIAGNOSTIC_ROOT 'work') --evidence (Join-Path (Get-Location).Path 'ci-results/sealed-python-child') 2>&1 | Tee-Object 'ci-results/sealed-python-child/qualify.log'
+2026-12-04T03:44:05.2644815Z [36;1mpython -I -B -X utf8 scripts/qualify_sealed_python_child.py qualify --work (Join-Path $env:CHILD_DIAGNOSTIC_ROOT 'work') --evidence (Join-Path (Get-Location).Path 'ci-results/sealed-python-child') 2>&1 | Tee-Object 'ci-results/sealed-python-child/qualify.log'[0m
+2026-12-04T03:44:05.2645951Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T03:44:05.2765726Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T03:44:05.2766067Z env:
+2026-12-04T03:44:05.2766271Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-04T03:44:05.2766498Z   PYTHONUTF8: 1
+2026-12-04T03:44:05.2766700Z   PYTHONUNBUFFERED: 1
+2026-12-04T03:44:05.2766972Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T03:44:05.2767186Z   OMP_NUM_THREADS: 1
+2026-12-04T03:44:05.2767385Z   MKL_NUM_THREADS: 1
+2026-12-04T03:44:05.2767574Z   HF_HUB_OFFLINE: 1
+2026-12-04T03:44:05.2767766Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T03:44:05.2767968Z   DO_NOT_TRACK: 1
+2026-12-04T03:44:05.2768234Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T03:44:05.2768661Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T03:44:05.2769078Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T03:44:05.2769483Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T03:44:05.2769844Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T03:44:05.2770271Z   CHILD_DIAGNOSTIC_ROOT: D:\a\_temp\sealed-python-child-installed-diagnostic
+2026-12-04T03:44:05.2770633Z ##[endgroup]
+2026-12-04T03:46:52.3314649Z PASS: isolated installed package bytes match this exact source checkout; 481 declared Python files
+2026-12-04T03:46:52.3318402Z ============================= test session starts =============================
+2026-12-04T03:46:52.3321227Z platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\sealed-python-child-installed-diagnostic\work\Resonance installed\app\.venv\Scripts\python.exe
+2026-12-04T03:46:52.3323034Z cachedir: .pytest_cache
+2026-12-04T03:46:52.3326902Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-04T03:46:52.3328827Z configfile: pyproject.toml
+2026-12-04T03:46:52.3331608Z collecting ... collected 36 items
+2026-12-04T03:46:52.3333437Z 
+2026-12-04T03:46:52.3336869Z tests/audio/test_dordiai_native_child.py::test_manifest_capability_runs_only_owned_reviewed_child_and_reaps_it PASSED [  2%]
+2026-12-04T03:46:52.3343487Z tests/audio/test_dordiai_native_child.py::test_no_capability_does_not_advertise_russian_child_route PASSED [  5%]
+2026-12-04T03:46:52.3345705Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[wrong-executable] PASSED [  8%]
+2026-12-04T03:46:52.3347857Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[extra-argument] PASSED [ 11%]
+2026-12-04T03:46:52.3349963Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[wrong-config] PASSED [ 13%]
+2026-12-04T03:46:52.3351481Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[wrong-profiles] PASSED [ 16%]
+2026-12-04T03:46:52.3353893Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[wrong-cwd] PASSED [ 19%]
+2026-12-04T03:46:52.3355328Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[custom-environment] PASSED [ 22%]
+2026-12-04T03:46:52.3357492Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[shell] PASSED [ 25%]
+2026-12-04T03:46:52.3362074Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[executable-override] PASSED [ 27%]
+2026-12-04T03:46:52.3363554Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[breakaway] PASSED [ 30%]
+2026-12-04T03:46:52.3364915Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[new-session] PASSED [ 33%]
+2026-12-04T03:46:52.3366458Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[preexec] PASSED [ 36%]
+2026-12-04T03:46:52.3369038Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[pass-fds] PASSED [ 38%]
+2026-12-04T03:46:52.3371408Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[redirect-output] PASSED [ 41%]
+2026-12-04T03:46:52.3372988Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[os-system] PASSED [ 44%]
+2026-12-04T03:46:52.3375164Z tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[network] PASSED [ 47%]
+2026-12-04T03:46:52.3376849Z tests/audio/test_dordiai_native_child.py::test_native_asset_change_after_parent_admission_never_executes[mutated-executable] PASSED [ 50%]
+2026-12-04T03:46:52.3379824Z tests/audio/test_dordiai_native_child.py::test_native_asset_change_after_parent_admission_never_executes[mutated-config] PASSED [ 52%]
+2026-12-04T03:46:52.3381347Z tests/audio/test_dordiai_native_child.py::test_second_native_spawn_is_denied_and_first_child_is_reaped PASSED [ 55%]
+2026-12-04T03:46:52.3384005Z tests/audio/test_dordiai_native_child.py::test_owned_native_child_is_reaped_on_failed_or_interrupted_render[failure] PASSED [ 58%]
+2026-12-04T03:46:52.3386115Z tests/audio/test_dordiai_native_child.py::test_owned_native_child_is_reaped_on_failed_or_interrupted_render[cancel] PASSED [ 61%]
+2026-12-04T03:46:52.3388239Z tests/audio/test_dordiai_native_child.py::test_owned_native_child_is_reaped_on_failed_or_interrupted_render[timeout] PASSED [ 63%]
+2026-12-04T03:46:52.3390237Z tests/audio/test_dordiai_native_child.py::test_selected_native_route_never_publishes_baseline_or_unidentified_pcm[baseline-en] PASSED [ 66%]
+2026-12-04T03:46:52.3391887Z tests/audio/test_dordiai_native_child.py::test_selected_native_route_never_publishes_baseline_or_unidentified_pcm[baseline-ru] PASSED [ 69%]
+2026-12-04T03:46:52.3394413Z tests/audio/test_dordiai_native_child.py::test_selected_native_route_never_publishes_baseline_or_unidentified_pcm[missing-en] PASSED [ 72%]
+2026-12-04T03:46:52.3396397Z tests/audio/test_dordiai_native_child.py::test_selected_native_route_never_publishes_baseline_or_unidentified_pcm[missing-ru] PASSED [ 75%]
+2026-12-04T03:46:52.3398838Z tests/audio/test_dordiai_native_child.py::test_selected_native_route_never_publishes_baseline_or_unidentified_pcm[wrong-profile-en] PASSED [ 77%]
+2026-12-04T03:46:52.3411997Z tests/audio/test_dordiai_native_child.py::test_selected_native_route_never_publishes_baseline_or_unidentified_pcm[wrong-profile-ru] PASSED [ 80%]
+2026-12-04T03:46:52.3420666Z tests/audio/test_dordiai_native_child.py::test_native_english_fallback_is_refused_without_child_capability PASSED [ 83%]
+2026-12-04T03:46:52.3432445Z tests/audio/test_dordiai_native_child.py::test_invalid_native_manifest_admission_starts_no_worker[change0] PASSED [ 86%]
+2026-12-04T03:46:52.3435590Z tests/audio/test_dordiai_native_child.py::test_invalid_native_manifest_admission_starts_no_worker[change1] PASSED [ 88%]
+2026-12-04T03:46:52.3438726Z tests/audio/test_dordiai_native_child.py::test_invalid_native_manifest_admission_starts_no_worker[change2] PASSED [ 91%]
+2026-12-04T03:46:52.3443148Z tests/audio/test_dordiai_native_child.py::test_invalid_native_manifest_admission_starts_no_worker[change3] PASSED [ 94%]
+2026-12-04T03:46:52.3445405Z tests/audio/test_dordiai_native_child.py::test_invalid_native_manifest_admission_starts_no_worker[change4] PASSED [ 97%]
+2026-12-04T03:46:52.3447350Z tests/audio/test_dordiai_native_child.py::test_invalid_native_manifest_admission_starts_no_worker[change5] PASSED [100%]
+2026-12-04T03:46:52.3447985Z 
+2026-12-04T03:46:52.3451132Z - generated xml file: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\ci-results\sealed-python-child\sealed-python-child.xml -
+2026-12-04T03:46:52.3452806Z ============================= slowest 5 durations =============================
+2026-12-04T03:46:52.3454905Z 8.30s call     tests/audio/test_dordiai_native_child.py::test_owned_native_child_is_reaped_on_failed_or_interrupted_render[timeout]
+2026-12-04T03:46:52.3457639Z 0.72s call     tests/audio/test_dordiai_native_child.py::test_manifest_capability_runs_only_owned_reviewed_child_and_reaps_it
+2026-12-04T03:46:52.3459355Z 0.70s call     tests/audio/test_dordiai_native_child.py::test_owned_native_child_is_reaped_on_failed_or_interrupted_render[cancel]
+2026-12-04T03:46:52.3461333Z 0.64s call     tests/audio/test_dordiai_native_child.py::test_owned_native_child_is_reaped_on_failed_or_interrupted_render[failure]
+2026-12-04T03:46:52.3463254Z 0.61s call     tests/audio/test_dordiai_native_child.py::test_second_native_spawn_is_denied_and_first_child_is_reaped
+2026-12-04T03:46:52.3464747Z ============================= 36 passed in 24.14s =============================
+2026-12-04T03:46:55.8156776Z {"application_source": "4633cfb4791dc081e58efd66fd77a0ae21f1c521", "candidate_core_manifest": "d035ebf05fd625350b5d3b921f5ce256058ab3626e9710d2b10e6f67ab9d3a9e", "cases": 36, "failed": 0, "final_carr_qualification": "NOT_SUBSTITUTED", "final_manifest_promotion": "NOT_PERFORMED", "fixture_bytecode_policy": "ASSERTED_BEFORE_SYNTHETIC_CHILD_IMPORTS", "installed_package_byte_identity": "CHECKED_BY_UNCHANGED_CI_CHILD", "installed_python": "D:\\a\\_temp\\sealed-python-child-installed-diagnostic\\work\\Resonance installed\\app\\.venv\\Scripts\\python.exe", "outer_test_no_write_flag": "ABSENT", "owned_child_cleanup_and_admission": "PASS", "owner_voice_implementation": "NOT_RUN", "phase": "qualify", "schema": "res02-sealed-python-child-installed-diagnostic/1", "sealed_payload": "UNCHANGED", "skipped": 0, "source_after": {"packaging/windows-semantic-cp311.lock": "1179b719c5e61dd8098ffe353d3160ddc5599b8e", "pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0", "scripts/acquire_qualified_musicgen_runtime.py": "ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d", "scripts/ci_check.py": "c97435cdd5f2bd61cc8426016a8323c4efc69a89", "scripts/windows_standard_installer_smoke.py": "d11f493e3257f281eb97eb8f4e380426fe7d4205", "tests/audio/test_dordiai_native_child.py": "56f5935399f86240e00a47d25f078f2f509863ce"}, "source_before": {"packaging/windows-semantic-cp311.lock": "1179b719c5e61dd8098ffe353d3160ddc5599b8e", "pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0", "scripts/acquire_qualified_musicgen_runtime.py": "ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d", "scripts/ci_check.py": "c97435cdd5f2bd61cc8426016a8323c4efc69a89", "scripts/windows_standard_installer_smoke.py": "d11f493e3257f281eb97eb8f4e380426fe7d4205", "tests/audio/test_dordiai_native_child.py": "56f5935399f86240e00a47d25f078f2f509863ce"}, "status": "PASS_DIAGNOSTIC_INSTALLED_MODULE", "suite_timeout_seconds": 600, "synthetic_native_process_contracts": "PASS", "test_blob": "56f5935399f86240e00a47d25f078f2f509863ce", "test_tools": "Added only to this disposable diagnostic installation after bootstrap", "uninstall_lifecycle": "NOT_QUALIFIED_HERE", "voice_quality": "NOT_RUN"}
+2026-12-04T03:46:55.8748454Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-04T03:46:55.8748941Z with:
+2026-12-04T03:46:55.8749259Z   name: sealed-python-child-installed-diagnostic-47261270437
+2026-12-04T03:46:55.8749687Z   path: carr-library/ci-results/sealed-python-child/
+2026-12-04T03:46:55.8750025Z   if-no-files-found: error
+2026-12-04T03:46:55.8750281Z   retention-days: 7
+2026-12-04T03:46:55.8750516Z   compression-level: 6
+2026-12-04T03:46:55.8750763Z   overwrite: false
+2026-12-04T03:46:55.8751005Z   include-hidden-files: false
+2026-12-04T03:46:55.8751294Z   archive: true
+2026-12-04T03:46:55.8751517Z env:
+2026-12-04T03:46:55.8751747Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-04T03:46:55.8751999Z   PYTHONUTF8: 1
+2026-12-04T03:46:55.8752229Z   PYTHONUNBUFFERED: 1
+2026-12-04T03:46:55.8752476Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T03:46:55.8752726Z   OMP_NUM_THREADS: 1
+2026-12-04T03:46:55.8752953Z   MKL_NUM_THREADS: 1
+2026-12-04T03:46:55.8753445Z   HF_HUB_OFFLINE: 1
+2026-12-04T03:46:55.8753681Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T03:46:55.8753910Z   DO_NOT_TRACK: 1
+2026-12-04T03:46:55.8754182Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T03:46:55.8754644Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T03:46:55.8755103Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T03:46:55.8755527Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T03:46:55.8755973Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T03:46:55.8756437Z   CHILD_DIAGNOSTIC_ROOT: D:\a\_temp\sealed-python-child-installed-diagnostic
+2026-12-04T03:46:55.8756830Z ##[endgroup]
+2026-12-04T03:46:56.0421777Z With the provided path, there will be 15 files uploaded
+2026-12-04T03:46:56.0426567Z Artifact name is valid!
+2026-12-04T03:46:56.0428066Z Root directory input is valid!
+2026-12-04T03:46:56.3883013Z Uploading artifact: sealed-python-child-installed-diagnostic-47261270437.zip
+2026-12-04T03:46:56.3924148Z Beginning upload of artifact content to blob storage
+2026-12-04T03:46:56.7332427Z Uploaded bytes 45183
+2026-12-04T03:46:56.7958968Z Finished uploading artifact content to blob storage!
+2026-12-04T03:46:56.7960720Z SHA256 digest of uploaded artifact is 1259c9bdee9ac07bf62e4cec358d108cca253f87824b0612c149d3e3323d80df
+2026-12-04T03:46:56.7961389Z Finalizing artifact upload
+2026-12-04T03:46:57.2808011Z Artifact sealed-python-child-installed-diagnostic-47261270437 successfully finalized. Artifact ID 15806936659
+2026-12-04T03:46:57.2809202Z Artifact sealed-python-child-installed-diagnostic-47261270437 has been successfully uploaded! Final size is 45183 bytes. Artifact ID is 15806936659
+2026-12-04T03:46:57.2815491Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47261270437/artifacts/15806936659
+2026-12-04T03:46:57.3120117Z Post job cleanup.
+2026-12-04T03:46:57.4681616Z Post job cleanup.
+2026-12-04T03:46:57.6543359Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T03:46:57.6813319Z git version 2.56.1.windows.1
+2026-12-04T03:46:57.6863582Z Temporarily overriding HOME='D:\a\_temp\9d3a30bc-e92a-43b0-afc0-b4e8e478c9d0' before making global git config changes
+2026-12-04T03:46:57.6864795Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T03:46:57.6874048Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T03:46:57.7155679Z Removing SSH command configuration
+2026-12-04T03:46:57.7165199Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T03:46:57.7451706Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T03:46:58.2014016Z Removing HTTP extra header
+2026-12-04T03:46:58.2024475Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T03:46:58.2318681Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T03:46:58.7009733Z Removing includeIf entries pointing to credentials config files
+2026-12-04T03:46:58.7020435Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T03:46:58.7302676Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T03:46:59.2022438Z Cleaning up orphan processes

@@ -1,0 +1,184 @@
+{
+  "schema": "res02-unbound-receiver-retarget-independent-review/1",
+  "status": "APPROVED_SOURCE_ONLY_UNBOUND",
+  "reviewer": "catalog_integration",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "map": "d1533cf23edb8a9355963d73b52444974faa3150",
+  "author_proof": "7d81ee05f98f300df38cae017c2c9d4951f2d013",
+  "target": {
+    "source": "f1e111687028bcd4d818e818033a6c192b7713ad",
+    "root": "21d0b2d0951657ea30d9c5daaa2bbb71a9403ccd",
+    "product": "484c149ab472603cddb5e74470c0ed8df518c715",
+    "source_branch": "resonance/res02-complete-integrated-20261203-0f16",
+    "runs": {
+      "carr": 47262332433,
+      "nvda": 47262332481,
+      "voices": 47262332465,
+      "editions": 47262332461
+    }
+  },
+  "sources": {
+    "wrapper": {
+      "path": ".github/scripts/res02_receive_final_artifact.py",
+      "baseline": "787b986be43c1a79f85a722d96dbc929e84ef774",
+      "blob": "4dae618f07ef630407150b74f939d2484194ed22"
+    },
+    "workflow": {
+      "path": ".github/workflows/res02-final-artifact-receiver.yml",
+      "baseline": "9783a7eaf05f7d4b0523e2c92b45b82d4a9dbabd",
+      "blob": "bddbc7ca6ec2bab68a5be03af7cf044c4d3aaa4c"
+    },
+    "offline": "6da4ebb4eee858158e4043b9310278b4255936da"
+  },
+  "method": "Fetched original immutable before/after blobs. Independently applied only declared inverse literals and required whole-byte equality; no repeated broad scope review.",
+  "checks": {
+    "counts": [
+      {
+        "before": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+        "after": "f1e111687028bcd4d818e818033a6c192b7713ad",
+        "occurrences": 1
+      },
+      {
+        "before": "e1bea9c1614ef31c2ca944059edf3dd816b3c79c",
+        "after": "21d0b2d0951657ea30d9c5daaa2bbb71a9403ccd",
+        "occurrences": 1
+      },
+      {
+        "before": "0ba174f0a808e64ce0c01e3f812a0d1180893e4c",
+        "after": "484c149ab472603cddb5e74470c0ed8df518c715",
+        "occurrences": 1
+      },
+      {
+        "before": "47244949850",
+        "after": "47262332433",
+        "occurrences": 1
+      },
+      {
+        "before": "47244949891",
+        "after": "47262332481",
+        "occurrences": 1
+      },
+      {
+        "before": "47244949855",
+        "after": "47262332465",
+        "occurrences": 1
+      },
+      {
+        "before": "47244949824",
+        "after": "47262332461",
+        "occurrences": 1
+      }
+    ],
+    "wholeWrapperReverse": true,
+    "workflowPinOccurrences": 1,
+    "wholeWorkflowReverse": true,
+    "artifactNone": true,
+    "offlinePinUnchanged": true,
+    "sourceBranch": "SOURCE_BRANCH = \"resonance/res02-complete-integrated-20261203-0f16\""
+  },
+  "actual_registration": {
+    "runs": "0606793236681c4043686460f16b4696705e01f3",
+    "jobs": "0711e6c785a811f0861ce0e47f0b4a1bc1378abd",
+    "groups": [
+      {
+        "name": "carr",
+        "run": 47262332433,
+        "count": 4,
+        "declared": 4,
+        "runExact": true,
+        "path": ".github/workflows/carr-windows.yml",
+        "jobs": [
+          {
+            "id": 144804545006,
+            "name": "Linux / portable shared state and process boundaries",
+            "bound": true
+          },
+          {
+            "id": 144804545112,
+            "name": "Windows x64 / native commands and draft recovery",
+            "bound": true
+          },
+          {
+            "id": 144804545169,
+            "name": "Windows x64 / CPython 3.11 / integrated desktop",
+            "bound": true
+          },
+          {
+            "id": 144804545254,
+            "name": "Windows x64 / complete semantic, OCR and native installer delivery",
+            "bound": true
+          }
+        ]
+      },
+      {
+        "name": "nvda",
+        "run": 47262332481,
+        "count": 2,
+        "declared": 2,
+        "runExact": true,
+        "path": ".github/workflows/res02-actual-nvda.yml",
+        "jobs": [
+          {
+            "id": 144804544353,
+            "name": "Actual NVDA with en application",
+            "bound": true
+          },
+          {
+            "id": 144804544630,
+            "name": "Actual NVDA with uk application",
+            "bound": true
+          }
+        ]
+      },
+      {
+        "name": "voices",
+        "run": 47262332465,
+        "count": 1,
+        "declared": 1,
+        "runExact": true,
+        "path": ".github/workflows/res02-installed-ukrainian-voices.yml",
+        "jobs": [
+          {
+            "id": 144804543950,
+            "name": "Windows installed setup, three actual Piper voices and reader cursor",
+            "bound": true
+          }
+        ]
+      },
+      {
+        "name": "editions",
+        "run": 47262332461,
+        "count": 1,
+        "declared": 1,
+        "runExact": true,
+        "path": ".github/workflows/res11-bibliographic-edition-runtime.yml",
+        "jobs": [
+          {
+            "id": 144804544030,
+            "name": "windows-runtime",
+            "bound": true
+          }
+        ]
+      }
+    ],
+    "total_jobs": 8,
+    "qualification_status": "REGISTRATION_ONLY_NO_FULL_GATE_SUCCESS_INFERRED"
+  },
+  "unchanged": {
+    "offline_logic": true,
+    "producer_workflow": "235ea34c2743ba82c621071859e090c342181f75",
+    "transport": "ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d",
+    "artifact_binding": null,
+    "private_join_approval": null,
+    "final_manifest": null,
+    "current_attempt_full_job_inventory": "MANDATORY_4_2_1_1",
+    "all_guards_and_limits": "BYTE_UNCHANGED"
+  },
+  "limits": {
+    "compile": "NOT_RUN_BY_REVIEWER",
+    "execution": "NOT_RUN",
+    "refs": "UNCHANGED",
+    "artifact_download": "NOT_RUN"
+  },
+  "conclusion": "Exactly seven source/tree/run literals and one workflow helper pin; correct immutable current f1 registration, no concrete blocker. Remains unbound."
+}

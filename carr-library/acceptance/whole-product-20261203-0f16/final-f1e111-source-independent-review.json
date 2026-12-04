@@ -1,0 +1,107 @@
+{
+  "schema": "res02-sealed-child-product-independent-review/1",
+  "status": "APPROVED_SOURCE_TREE_AND_STATUS_BINDING",
+  "reviewer": "catalog_integration",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "candidate": {
+    "commit": "f1e111687028bcd4d818e818033a6c192b7713ad",
+    "root_tree": "21d0b2d0951657ea30d9c5daaa2bbb71a9403ccd",
+    "product_tree": "484c149ab472603cddb5e74470c0ed8df518c715",
+    "parent": "4633cfb4791dc081e58efd66fd77a0ae21f1c521"
+  },
+  "author_proof": "24e341f053dceb459d6c3466a008005a64c0b306",
+  "method": "Independent immutable candidate commit and full recursive tree read; compared all leaves with exact4633 base tree. Read only new canonical suffix and already-derived actual outcomes; no repeated fixture/diagnostic code review or runtime work.",
+  "checks": {
+    "untruncated": true,
+    "entries": 3323,
+    "leaves": 3189,
+    "delta": [
+      {
+        "path": "carr-library/docs/WORK_STATUS_UK.md",
+        "before": "1aa8367fc07e9854b51b9bd8e1c5d8659eec0806",
+        "after": "691ecb13516f546feae9bdeec140bb6b859a2911",
+        "oldMode": "100644",
+        "mode": "100644"
+      },
+      {
+        "path": "carr-library/tests/audio/test_dordiai_native_child.py",
+        "before": "8ec04890c8d7893755b09612291a86f9720bf313",
+        "after": "56f5935399f86240e00a47d25f078f2f509863ce",
+        "oldMode": "100644",
+        "mode": "100644"
+      }
+    ],
+    "removed": [],
+    "unchanged": 3187,
+    "product": "484c149ab472603cddb5e74470c0ed8df518c715",
+    "workflow": "235ea34c2743ba82c621071859e090c342181f75",
+    "prefixPreserved": true,
+    "commit_parent_exact": true,
+    "commit_tree_exact": true,
+    "canonical_before": {
+      "blob": "1aa8367fc07e9854b51b9bd8e1c5d8659eec0806",
+      "bytes": 67785,
+      "sha256": "8471a82f0582b3d2f3a6d4ff9655eec31e21844cbf65358695e131795d35d727"
+    },
+    "canonical_after": {
+      "blob": "691ecb13516f546feae9bdeec140bb6b859a2911",
+      "bytes": 71145,
+      "sha256": "4147a8ec2c1f798ff5ae4de46e7b01498b0abe33df3f4472126b5972b808b0f2"
+    },
+    "canonical_append": {
+      "blob": "7ed80da4eec7d4e72db734672ce944e33a13e640",
+      "bytes": 3360,
+      "sha256": "9344a69f266578157b5ee6724050b498ba6feb8d901e6739d4289ac4199d7111"
+    },
+    "production_workflow_gate_budget_bytes": "UNCHANGED",
+    "old_assertions": "Preserved by separately completed fixture review707e2; not repeated here"
+  },
+  "claim_bindings": {
+    "prior_integrated": {
+      "outcome": "9acfb7c1e6d61065e4df785e6373b5c4831cedb5",
+      "raw": "bc8cb91c493304b99a5bc1ba2ca8f2705e1c76c3",
+      "source": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+      "run": 47244949850,
+      "job": 144745736842,
+      "source_modules": 303,
+      "source_passed": 7910,
+      "installed_passed": 7225,
+      "counts_not_added_across_cohorts": true,
+      "complete_managed_OCR_cases": 7,
+      "overall_CARR": "FAIL_RETAINED",
+      "post_test_seal": "FAIL",
+      "integrated_standard_step51": "SKIPPED",
+      "writer": "UNDETERMINED_FROM_ORIGINAL"
+    },
+    "diagnostic": {
+      "outcome": "d3a600b13fb3f0ac3a4958e62d846186afe9f665",
+      "raw": "56b9839a4931e1f0ce7cdb958cf8e12f25b03c6f",
+      "source": "9a841da4d315d9e52ca69f38edfaf002bc9d4ab1",
+      "run": 47261270437,
+      "job": 144801014926,
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 24.14,
+      "full_seal": "UNCHANGED_BEFORE_AND_AFTER",
+      "outer_flag": "ABSENT",
+      "compile": "PASS_HELPER_FULL_MODULE_AND_THREE_SUPPORT_HELPERS",
+      "scope": "SYNTHETIC_NATIVE_CHILD_CONTRACT_ONLY"
+    },
+    "fixture_review": "707e2a79d8366d0a8d6847dfcbd09c0b8628ec81",
+    "diagnostic_source_review": "65bf0bc235456c86e0c3a711bbd989df819f868c",
+    "evidence_status_link": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/54da561bf19d8e8e5e19af02d1e62ebfd1dc2baf/carr-library/docs/WORK_STATUS_UK.md",
+    "evidence_status_link_resolved": true,
+    "workflow_links": "Exact run/job IDs agree with the two bounded outcomes"
+  },
+  "limits": {
+    "candidate_full_run": "NOT_QUALIFIED_BY_THIS_REVIEW",
+    "final_CORE_manifest": null,
+    "private_join": "NOT_RUN",
+    "owner_ZIP": "NOT_RUN",
+    "runtime_execution_by_reviewer": false,
+    "repeated_raw_download": false,
+    "source_or_ref_changes_by_reviewer": false
+  },
+  "conclusion": "Exactly the approved synthetic fixture plus an append-only bounded factual status record; no concrete source-tree, claim or link blocker."
+}
