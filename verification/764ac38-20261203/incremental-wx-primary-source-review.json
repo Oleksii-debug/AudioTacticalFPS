@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "status": "READ_ONLY_PRIMARY_SOURCE_CAUSE_ASSESSMENT_COMPLETE",
+  "original_failure": {
+    "application_commit": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+    "run_id": 47235162842,
+    "job_id": 144712220330,
+    "full_job_log_blob": "eece4a4ca1c9a09c9eaad6037af8cf283e3682b8",
+    "helper_blob": "e78256bd238edc9ccb65174116a723b97ab3ab0a",
+    "reported_wx_version": "4.2.4 msw (phoenix) wxWidgets 3.2.8",
+    "error_type": "wxAssertionError",
+    "error": "IsModal() assertion at src/msw/dialog.cpp(196) in wxDialog::EndModal: EndModal() called for non modal dialog",
+    "verdict": "FAILURE_PRESERVED"
+  },
+  "primary_source": {
+    "wxwidgets_tag": "v3.2.8",
+    "annotated_tag_object": "b8b3c59833a0e02add66ddc949b65958cdd54383",
+    "tag_commit": "8aef5f40b93958719771331ca03866b7b6fff6bf",
+    "phoenix_tag": "wxPython-4.2.4",
+    "phoenix_commit": "6573a469930db94e018509f1894cc575a3c6dbbc",
+    "actual_release_wxwidgets_submodule": "896e4f587615b832ce27b8325357cb504997e1d3",
+    "source_correspondence": "Official source for the reported release; not a claim of a reproducible binary build.",
+    "full_files_retrieved": [
+      {
+        "path": "src/msw/dialog.cpp",
+        "url": "https://raw.githubusercontent.com/wxWidgets/wxWidgets/896e4f587615b832ce27b8325357cb504997e1d3/src/msw/dialog.cpp",
+        "line_interval": [
+          128,
+          200
+        ],
+        "finding": "Modal scoped pointer is installed before Show; EndModal asserts IsModal then hides.",
+        "full_content_equal_to_v3_2_8_tag": true
+      },
+      {
+        "path": "include/wx/msw/dialog.h",
+        "url": "https://raw.githubusercontent.com/wxWidgets/wxWidgets/896e4f587615b832ce27b8325357cb504997e1d3/include/wx/msw/dialog.h",
+        "line_interval": [
+          48,
+          55
+        ],
+        "finding": "IsModal reads m_modalData != NULL.",
+        "full_content_equal_to_v3_2_8_tag": true
+      },
+      {
+        "path": "include/wx/scopedptr.h",
+        "url": "https://raw.githubusercontent.com/wxWidgets/wxWidgets/896e4f587615b832ce27b8325357cb504997e1d3/include/wx/scopedptr.h",
+        "line_interval": [
+          186,
+          201
+        ],
+        "finding": "Tied pointer sets the target pointer in its constructor and restores it at destruction.",
+        "full_content_equal_to_v3_2_8_tag": true
+      },
+      {
+        "path": "include/wx/window.h",
+        "url": "https://raw.githubusercontent.com/wxWidgets/wxWidgets/896e4f587615b832ce27b8325357cb504997e1d3/include/wx/window.h",
+        "line_interval": [
+          846,
+          856
+        ],
+        "finding": "FindWindow is an instance descendant lookup; FindWindowById is static with default NULL parent.",
+        "full_content_equal_to_v3_2_8_tag": true
+      },
+      {
+        "path": "src/common/wincmn.cpp",
+        "url": "https://raw.githubusercontent.com/wxWidgets/wxWidgets/896e4f587615b832ce27b8325357cb504997e1d3/src/common/wincmn.cpp",
+        "line_interval": [
+          1851,
+          2007
+        ],
+        "finding": "Instance FindWindow searches own hierarchy and skips child top levels; global static lookup searches each registered top level recursively without shown/modal/deletion admission.",
+        "full_content_equal_to_v3_2_8_tag": true
+      },
+      {
+        "path": "src/generic/choicdgg.cpp",
+        "url": "https://raw.githubusercontent.com/wxWidgets/wxWidgets/896e4f587615b832ce27b8325357cb504997e1d3/src/generic/choicdgg.cpp",
+        "line_interval": [
+          409,
+          482
+        ],
+        "finding": "SingleChoiceDialog OK reaches DoChoice and unconditionally calls EndModal.",
+        "full_content_equal_to_v3_2_8_tag": true
+      },
+      {
+        "path": "src/common/toplvcmn.cpp",
+        "url": "https://raw.githubusercontent.com/wxWidgets/wxWidgets/896e4f587615b832ce27b8325357cb504997e1d3/src/common/toplvcmn.cpp",
+        "line_interval": [
+          58,
+          140
+        ],
+        "finding": "Top-level Destroy normally queues deferred deletion; removal from the global top-level list occurs in the destructor.",
+        "full_content_equal_to_v3_2_8_tag": "TAG_COMPARISON_NOT_NEEDED_OR_CLAIMED"
+      }
+    ],
+    "python_binding": {
+      "url": "https://raw.githubusercontent.com/wxWidgets/Phoenix/6573a469930db94e018509f1894cc575a3c6dbbc/etg/window.py",
+      "line_interval": [
+        304,
+        491
+      ],
+      "finding": "Preserves the NULL parent default and exposes global FindWindowById as recursive whole-application search unless parent is supplied."
+    },
+    "corroborating_current_api_documentation": {
+      "url": "https://docs.wxpython.org/wx.Window.html#wx.Window.FindWindowById",
+      "version": "4.3.2 docs; corroboration only, not runtime version",
+      "finding": "Declares static FindWindowById(id,parent=None), unlike instance FindWindow(self,id)."
+    }
+  },
+  "confirmed_helper_defect": {
+    "old_call": "dialog.FindWindowById(wx.ID_OK/ID_CANCEL)",
+    "problem": "Invoking the static method through an instance does not supply that instance as parent. Button lookup is global after the helper has separately selected an active dialog.",
+    "impact": "A standard ID can resolve to an older hidden or pending-deletion dialog. Dispatch then reaches that other window's handler, despite the selected active dialog passing IsShown.",
+    "modality_filter_alone_is_insufficient": true
+  },
+  "source_supported_failure_mechanism": "An older SingleChoiceDialog can remain globally registered while hidden/pending deletion; its globally selected OK handler calls EndModal without a modality check and matches the reported assertion. The original log does not record the target object's identity, so the exact historical misselection is an inference, not an observed pointer trace.",
+  "disproved_simpler_theory": "MSW ShowModal establishes m_modalData before calling Show; a generic Show-before-modal-state timing assumption is not supported by this source.",
+  "minimal_reviewable_correction": "Use the selected dialog's nonstatic FindWindow(button_id), validate the resulting button belongs to that dialog and is usable, then dispatch the unchanged event. Explicit wx.Window.FindWindowById(button_id,parent=dialog) is also scoped but recursively includes child top-level dialogs.",
+  "test_requirement": "A real native two-dialog standard-ID collision should demonstrate distinct button owners and reject the old dialog's button without dispatch; then run the original native route unchanged.",
+  "ownership": "release_state owns helper implementation and actual native qualification; this task performed no source mutation or rerun."
+}

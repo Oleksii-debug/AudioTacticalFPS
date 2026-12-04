@@ -1,0 +1,77 @@
+{
+  "schema": "resonance-incremental-native-button-source-review/1",
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "application": {
+    "commit": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+    "tree": "1d8174ddc6fbec7f67500a9a914c0368906c709b"
+  },
+  "original_failure": {
+    "run": 47235162842,
+    "job": 144712220330,
+    "raw_blob": "eece4a4ca1c9a09c9eaad6037af8cf283e3682b8",
+    "error": "wxAssertionError: EndModal() called for non modal dialog",
+    "retained_passes": {
+      "strict_incremental_groups_per_mode": 7,
+      "installed_sync_tests": 383,
+      "native_encrypted_checks": 44
+    },
+    "checks_incremental": 0,
+    "artifact": {
+      "id": 15788248442,
+      "bytes": 28107,
+      "sha256": "d11918696f8c3866725eb41d3ae74b47c90824f5ef96a8044303a9446d00e338"
+    }
+  },
+  "primary_source_assessment": "81ec194aa225debebe685b73a46f0e06a73533cb",
+  "cause_scope": "The whole-application static lookup is proven faulty for an observed-dialog target. The exact prior native button identity was not logged; attribution to an older hidden dialog is source-supported inference until actual continuation.",
+  "changes": [
+    {
+      "path": "carr-library/scripts/windows_incremental_backup_smoke.py",
+      "before": "e78256bd238edc9ccb65174116a723b97ab3ab0a",
+      "after": "67f5a0d619985893bcdc64c621d4ba5f8455e2b9",
+      "transforms": [
+        {
+          "before": "def _exercise_language(app, native_loop, language, result, *, extended):\n",
+          "after": "def _click_modal_button(wx, dialog, identity):\n    \"\"\"Dispatch only to a live button owned by the observed active modal.\"\"\"\n    if (not isinstance(dialog, wx.Dialog) or not dialog or dialog.IsBeingDeleted()\n            or not dialog.IsShown() or not dialog.IsModal()):\n        raise AssertionError('The native backup target is not an active modal dialog.')\n    # FindWindowById is static and defaults to a whole-application search.\n    # A previously closed dialog can still own the same standard button ID.\n    button = dialog.FindWindow(identity)\n    if (not isinstance(button, wx.Button) or not button\n            or button.GetId() != identity or wx.GetTopLevelParent(button) is not dialog):\n        raise AssertionError('The native backup button does not belong to the observed modal.')\n    if button.IsBeingDeleted() or not button.IsShown() or not button.IsEnabled():\n        raise AssertionError('The observed native backup button is not available.')\n    event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())\n    event.SetEventObject(button)\n    if not button.GetEventHandler().ProcessEvent(event):\n        raise AssertionError('The observed native backup button did not handle its command.')\n\n\ndef _exercise_language(app, native_loop, language, result, *, extended):\n",
+          "count": 1
+        },
+        {
+          "before": "    def click(button):\n        assert button is not None and button.IsEnabled()\n        event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())\n        event.SetEventObject(button)\n        assert button.GetEventHandler().ProcessEvent(event)\n",
+          "after": "    def click(dialog, identity):\n        _click_modal_button(wx, dialog, identity)\n",
+          "count": 1
+        },
+        {
+          "before": "click(dialog.FindWindowById(wx.ID_OK))",
+          "after": "click(dialog, wx.ID_OK)",
+          "count": 5
+        },
+        {
+          "before": "click(dialog.FindWindowById(wx.ID_CANCEL))",
+          "after": "click(dialog, wx.ID_CANCEL)",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/packaging/test_incremental_backup_native_probe.py",
+      "before": "6c76208d0e7f3fd8fe4717f6d60c03b994675e69",
+      "after": "3ab576fee10994cf300591bf1835e31709403012",
+      "append": "\n\n@pytest.fixture\ndef native_button_context():\n    \"\"\"Two retained dialogs share standard IDs, as real wx windows can.\"\"\"\n    global_reads, local_reads = [], []\n    identity = 5100\n\n    class Dialog:\n        def __init__(self):\n            self.alive = True\n            self.deleting = False\n            self.shown = True\n            self.modal = True\n            self.selected = None\n\n        def __bool__(self):\n            return self.alive\n\n        def IsBeingDeleted(self):\n            return self.deleting\n\n        def IsShown(self):\n            return self.shown\n\n        def IsModal(self):\n            return self.modal\n\n        def FindWindow(self, requested):\n            local_reads.append((self, requested))\n            return self.selected\n\n        @staticmethod\n        def FindWindowById(requested):\n            global_reads.append(requested)\n            return foreign_button\n\n    class Button:\n        def __init__(self, owner):\n            self.owner = owner\n            self.identity = identity\n            self.alive = True\n            self.deleting = False\n            self.shown = True\n            self.enabled = True\n            self.handled = True\n            self.events = []\n\n        def __bool__(self):\n            return self.alive\n\n        def GetId(self):\n            return self.identity\n\n        def IsBeingDeleted(self):\n            return self.deleting\n\n        def IsShown(self):\n            return self.shown\n\n        def IsEnabled(self):\n            return self.enabled\n\n        def GetEventHandler(self):\n            return self\n\n        def ProcessEvent(self, event):\n            self.events.append(event)\n            return self.handled\n\n    class CommandEvent:\n        def __init__(self, event_type, selected_id):\n            self.event_type = event_type\n            self.selected_id = selected_id\n            self.event_object = None\n\n        def SetEventObject(self, button):\n            self.event_object = button\n\n    old_dialog, dialog = Dialog(), Dialog()\n    old_dialog.modal = old_dialog.shown = False\n    foreign_button, button = Button(old_dialog), Button(dialog)\n    old_dialog.selected, dialog.selected = foreign_button, button\n    wx = SimpleNamespace(Dialog=Dialog, Button=Button, CommandEvent=CommandEvent,\n                         EVT_BUTTON=SimpleNamespace(typeId=10001),\n                         GetTopLevelParent=lambda control: control.owner)\n    return SimpleNamespace(wx=wx, dialog=dialog, old_dialog=old_dialog,\n                           button=button, foreign_button=foreign_button,\n                           identity=identity, global_reads=global_reads,\n                           local_reads=local_reads)\n\n\n@pytest.mark.parametrize('identity', [5100, 5101], ids=['ok', 'cancel'])\ndef test_native_button_uses_observed_modal_despite_foreign_standard_id(native_button_context, identity):\n    item = native_button_context\n    item.button.identity = item.foreign_button.identity = identity\n    # Calling the old static API through an instance does not scope its search.\n    assert item.dialog.FindWindowById(identity) is item.foreign_button\n    item.global_reads.clear()\n    probe._click_modal_button(item.wx, item.dialog, identity)\n    assert item.global_reads == []\n    assert item.local_reads == [(item.dialog, identity)]\n    assert item.foreign_button.events == []\n    assert len(item.button.events) == 1\n    event = item.button.events[0]\n    assert event.event_type == item.wx.EVT_BUTTON.typeId\n    assert event.selected_id == identity and event.event_object is item.button\n\n\ndef test_foreign_button_cannot_receive_observed_modals_command(native_button_context):\n    item = native_button_context\n    item.dialog.selected = item.foreign_button\n    with pytest.raises(AssertionError, match='does not belong'):\n        probe._click_modal_button(item.wx, item.dialog, item.identity)\n    assert item.button.events == item.foreign_button.events == []\n\n\n@pytest.mark.parametrize('state', ['destroyed', 'deleting', 'hidden', 'nonmodal'])\ndef test_unavailable_dialog_is_rejected_before_button_lookup(native_button_context, state):\n    item = native_button_context\n    attribute = {'destroyed': 'alive', 'deleting': 'deleting',\n                 'hidden': 'shown', 'nonmodal': 'modal'}[state]\n    setattr(item.dialog, attribute, state == 'deleting')\n    with pytest.raises(AssertionError, match='not an active modal'):\n        probe._click_modal_button(item.wx, item.dialog, item.identity)\n    assert item.local_reads == item.global_reads == []\n    assert item.button.events == item.foreign_button.events == []\n\n\n@pytest.mark.parametrize('state', [\n    'missing', 'not_button', 'destroyed', 'deleting', 'hidden', 'disabled', 'wrong_id',\n])\ndef test_unavailable_native_button_never_dispatches(native_button_context, state):\n    item = native_button_context\n    if state == 'missing':\n        item.dialog.selected = None\n    elif state == 'not_button':\n        item.dialog.selected = object()\n    elif state == 'wrong_id':\n        item.button.identity += 10\n    else:\n        attribute = {'destroyed': 'alive', 'deleting': 'deleting',\n                     'hidden': 'shown', 'disabled': 'enabled'}[state]\n        setattr(item.button, attribute, state == 'deleting')\n    with pytest.raises(AssertionError, match='native backup button'):\n        probe._click_modal_button(item.wx, item.dialog, item.identity)\n    assert item.button.events == item.foreign_button.events == []\n\n\ndef test_unhandled_observed_native_command_does_not_pass(native_button_context):\n    item = native_button_context\n    item.button.handled = False\n    with pytest.raises(AssertionError, match='did not handle'):\n        probe._click_modal_button(item.wx, item.dialog, item.identity)\n    assert len(item.button.events) == 1 and item.foreign_button.events == []\n",
+      "original_methods": 11,
+      "original_cases": 15,
+      "added_methods": 5,
+      "added_cases": 15,
+      "expected_complete_cases": 30
+    }
+  ],
+  "preservation": [
+    "All production/packaging bytes unchanged",
+    "Five original OK and five original Cancel call sites target the same observed dialog and command IDs",
+    "CommandEvent/SetEventObject/ProcessEvent dispatch unchanged",
+    "Every original repository/worker/quotation/cancel/restoration check preserved",
+    "All original watchdog/per-command/wait/cleanup bounds preserved",
+    "Original test source is an exact prefix"
+  ],
+  "execution": "NOT_RUN",
+  "publication": "NO_REF_MUTATION"
+}

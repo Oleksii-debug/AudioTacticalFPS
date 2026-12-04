@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "status": "ORIGIN_FIX_NATIVE_CONTINUATION_CALLER_PREPARED",
+  "branch": "resonance/qwen-assistant-literal-20261203-764ac38",
+  "parent": "ec27fd8abd3445cb3af763a80f520941363fad4a",
+  "parent_tree": "c4aa3f737fbc5e5213b90626c1c13d655754700d",
+  "application": {
+    "commit": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+    "tree": "1d8174ddc6fbec7f67500a9a914c0368906c709b",
+    "changes": []
+  },
+  "source_packet": "3fd829fcdfb9190f316e3699b4ceac5f93a24ff6",
+  "source_peer": "34bb1e5ed9f74aeb1c1de59fadbcb39f80bbffd5",
+  "controller": {
+    "path": "carr-library/scripts/qualification/res09/qualify_qwen_assistant.py",
+    "before": "3996b8983ee4bce6d181ed9a133a742171e3fbd3",
+    "after": "855584dbdb2b3941b5410ba47ebcd447cf9d612c"
+  },
+  "tests": {
+    "path": "carr-library/tests/packaging/test_qwen_assistant_source_origins.py",
+    "sha": "cd1f88c6f28590b9d404bac994244913ae7d0664",
+    "expected": 25,
+    "new_file": true
+  },
+  "workflow": {
+    "path": ".github/workflows/resonance-qwen-assistant.yml",
+    "before": "0e08e80d1ce93a83961e247f60d39badf6edbe8c",
+    "after": "2a720835aa8591b8b3898687f1fb2f91fbff8f75",
+    "transforms": [
+      {
+        "before": "      - carr-library/scripts/qualification/res09/qualify_qwen_assistant.py\n",
+        "after": "      - carr-library/scripts/qualification/res09/qualify_qwen_assistant.py\n      - carr-library/tests/packaging/test_qwen_assistant_source_origins.py\n"
+      },
+      {
+        "before": "              (qualification,sys.argv[2],'carr-library/scripts/qualification/res09/qualify_qwen_assistant.py'),\n",
+        "after": "              (qualification,sys.argv[2],'carr-library/scripts/qualification/res09/qualify_qwen_assistant.py'),\n              (qualification,sys.argv[2],'carr-library/tests/packaging/test_qwen_assistant_source_origins.py'),\n              (qualification,sys.argv[2],'carr-library/scripts/ci_check.py'),\n"
+      },
+      {
+        "before": "      - name: Run complete original setup, adapter and assistant contracts\n",
+        "after": "      - name: Require all25 exact source-origin contracts before original qualification\n        timeout-minutes: 5\n        run: |\n          $ErrorActionPreference = 'Stop'\n          Set-Location (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library')\n          & $env:QWEN_CONTROLLER -B -X utf8 scripts/ci_check.py tests/packaging/test_qwen_assistant_source_origins.py 2>&1 | Tee-Object \"$env:QWEN_EVIDENCE/module-origin-contracts.txt\"\n          if ($LASTEXITCODE -ne 0) { throw 'A source-origin contract failed or skipped.' }\n          $originCheck = @'\n          import json, pathlib, re, sys\n          root = pathlib.Path(sys.argv[1])\n          text = (root/'module-origin-contracts.txt').read_text(encoding='utf-8-sig')\n          pattern = r'^PASS: tests/packaging/test_qwen_assistant_source_origins[.]py: junit_passed=([0-9]+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=[0-9.]+$'\n          assert re.findall(pattern, text, flags=re.MULTILINE) == ['25']\n          value = dict(status='PASS',cases=25,failed=0,skipped=0,\n                       application_commit='5339dd90f0600028c3a8adfe97d7d161b6a2ad47',\n                       qualification_commit=sys.argv[2],model_execution='NOT_RUN')\n          (root/'module-origin-contracts.json').write_bytes((json.dumps(value,sort_keys=True,indent=2)+'\\n').encode())\n          print(json.dumps(value,sort_keys=True))\n          '@\n          $originCheck | & $env:QWEN_CONTROLLER -I -B -X utf8 - $env:QWEN_EVIDENCE $env:GITHUB_SHA\n          if ($LASTEXITCODE -ne 0) { throw 'The complete25-case source-origin verdict is absent.' }\n      - name: Run complete original setup, adapter and assistant contracts\n"
+      }
+    ],
+    "full_forward_inverse_and_readback": true
+  },
+  "invocation": {
+    "cwd": "qualification/carr-library",
+    "interpreter": "existing shipped QWEN_CONTROLLER CPython3.11.18",
+    "ci_check": "5dc6c08d9903be0b5523982cd8291008e7acea3a",
+    "network": "existing ci_check default all-network-denied",
+    "gate": "exact25/zero failure/zero skip and native child exit0 before every original source/model step",
+    "evidence": "module-origin-contracts.txt/json retained inside the existing bounded evidence directory and artifact; original ci_check owns temporary JUnit lifecycle"
+  },
+  "unchanged": [
+    "APP5339 and tree",
+    "all original source selectors",
+    "original probe4c748 and six case results",
+    "Qwen7B/b6000 assets and preparation",
+    "numeric firewall/ownership",
+    "all original limits/deadlines",
+    "original artifact and failure remain retained"
+  ],
+  "publication": "PENDING_FULL_TREE_UNION_AND_CALLER_PEER"
+}

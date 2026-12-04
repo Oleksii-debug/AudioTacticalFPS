@@ -1,0 +1,143 @@
+{
+  "schema": "resonance-incremental-modal-lookup-triage/1",
+  "application": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+  "qualification": "db0090ae8870396556d3c33cf0772edd6918c5d0",
+  "raw": "9d56715d13ab6e91bb0a2249882ad0d3e5ed977f",
+  "actual_receipt": "16f4a3b06392c1d3f42decfcd653f859a2a655b0",
+  "matching_files": 11,
+  "matching_lines": 13,
+  "files": [
+    {
+      "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+      "git_blob": "848fb8f413e22dfb594947fd23d2049cf9a614c2",
+      "rows": [
+        {
+          "line": 163,
+          "text": "                press(child.FindWindowById(wx.ID_OK, parent=child))"
+        },
+        {
+          "line": 188,
+          "text": "                press(child.FindWindowById(wx.ID_OK, parent=child))"
+        }
+      ],
+      "decision": "Every reported executable call supplies the observed dialog as explicit parent (positional or keyword)."
+    },
+    {
+      "path": "carr-library/scripts/windows_builtin_presets_smoke.py",
+      "git_blob": "c7692f85b5f231ac80dd5b8f7d0ecbe631ea82d8",
+      "rows": [
+        {
+          "line": 108,
+          "text": "                    press(picker.FindWindowById("
+        }
+      ],
+      "decision": "Full multiline call independently read; explicit parent=picker."
+    },
+    {
+      "path": "carr-library/scripts/windows_citation_styles_smoke.py",
+      "git_blob": "68f5da607f059542ac020edc9cc6037491f10728",
+      "rows": [
+        {
+          "line": 579,
+          "text": "                    confirm = wx.Window.FindWindowById(wx.ID_OK, choice)"
+        }
+      ],
+      "decision": "Every reported executable call supplies the observed dialog as explicit parent (positional or keyword)."
+    },
+    {
+      "path": "carr-library/scripts/windows_clip_editor_smoke.py",
+      "git_blob": "37b30d07aa7b1cef42a46c677117f221a2697ece",
+      "rows": [
+        {
+          "line": 96,
+          "text": "            button = dialog.FindWindowById(wx.ID_CANCEL, dialog) if action == 'cancel' else buttons[action]"
+        }
+      ],
+      "decision": "Every reported executable call supplies the observed dialog as explicit parent (positional or keyword)."
+    },
+    {
+      "path": "carr-library/scripts/windows_incremental_backup_smoke.py",
+      "git_blob": "67f5a0d619985893bcdc64c621d4ba5f8455e2b9",
+      "rows": [
+        {
+          "line": 149,
+          "text": "    # FindWindowById is static and defaults to a whole-application search."
+        }
+      ],
+      "decision": "Comment documenting corrected scoped lookup; no executable global lookup."
+    },
+    {
+      "path": "carr-library/scripts/windows_legacy_transcription_smoke.py",
+      "git_blob": "9c31064dbb562c510a51977b950fe2b674ad36d7",
+      "rows": [
+        {
+          "line": 165,
+          "text": "                            dialog.FindWindowById(wx.ID_CANCEL, dialog).SetFocus()"
+        },
+        {
+          "line": 169,
+          "text": "                    button = dialog.FindWindowById(wx.ID_CANCEL if answer is None else wx.ID_OK, dialog)"
+        }
+      ],
+      "decision": "Every reported executable call supplies the observed dialog as explicit parent (positional or keyword)."
+    },
+    {
+      "path": "carr-library/scripts/windows_marker_editor_smoke.py",
+      "git_blob": "9ecc7f8adda177377ecd647382eebe098109e571",
+      "rows": [
+        {
+          "line": 58,
+          "text": "                button = dialog.FindWindowById(wx.ID_CANCEL, dialog)"
+        }
+      ],
+      "decision": "Every reported executable call supplies the observed dialog as explicit parent (positional or keyword)."
+    },
+    {
+      "path": "carr-library/scripts/windows_publication_smoke.py",
+      "git_blob": "d38cbe899a9556745d1c588999f699d65db7d2fd",
+      "rows": [
+        {
+          "line": 24,
+          "text": "        button = dialog.FindWindowById(identifier, dialog)"
+        }
+      ],
+      "decision": "Every reported executable call supplies the observed dialog as explicit parent (positional or keyword)."
+    },
+    {
+      "path": "carr-library/tests/ui/probe_large_source_import_native.py",
+      "git_blob": "d1b79d9e72462de17e5addde9d0cfd7139f9acb9",
+      "rows": [
+        {
+          "line": 147,
+          "text": "            button = wx.Window.FindWindowById(wx.ID_CANCEL, dialog)"
+        }
+      ],
+      "decision": "Every reported executable call supplies the observed dialog as explicit parent (positional or keyword)."
+    },
+    {
+      "path": "carr-library/tests/ui/probe_streamed_import_native.py",
+      "git_blob": "f9d6ffe9f6603a5e41d7b7b2c54a28c51ebf3981",
+      "rows": [
+        {
+          "line": 135,
+          "text": "            button = wx.Window.FindWindowById(wx.ID_CANCEL, dialog)"
+        }
+      ],
+      "decision": "Every reported executable call supplies the observed dialog as explicit parent (positional or keyword)."
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_native_probe_policy.py",
+      "git_blob": "d451a35982769876226703b68162d43ff48bbcde",
+      "rows": [
+        {
+          "line": 140,
+          "text": "    def FindWindowById(self, identifier, parent=None):"
+        }
+      ],
+      "decision": "Test-double method declaration, not a native acceptance lookup."
+    }
+  ],
+  "extra_builtin_context": "                    picker.SetSelection(index)\n                    state['phase'] = 'preview' if phase == 'picker' else 'preserved'\n                    schedule()\n                    press(picker.FindWindowById(\n                        wx.ID_OK if phase == 'picker' else wx.ID_CANCEL, parent=picker))\n                    return\n                if children():\n                    schedule()",
+  "outcome": "No additional unscoped executable standard-button lookup in the bounded tracked native-acceptance helper scope.",
+  "source_changes": "None beyond reviewed incremental helper/tests; no broader UI modifications."
+}

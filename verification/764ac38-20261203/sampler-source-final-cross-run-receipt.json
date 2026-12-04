@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "status": "SOURCE_AND_INSTALLED_WIRE_SCOPE_CLOSED_BY_BOUND_ACTUAL_EVIDENCE",
+  "application_commit": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+  "application_tree": "1d8174ddc6fbec7f67500a9a914c0368906c709b",
+  "source_packet": "8656bcb6ab23f80e378237ef1a54ca5f49acda80",
+  "source_peer": "4ca3809cc55b0a098f3d8396186a19f2a3321943",
+  "primary_sampling_evidence": "471abcbd1a3a85daf21a1d5589f9ba1e70b756b0",
+  "whole_wire_scan": {
+    "raw": "9ac9e7b6a396ecad8814d920c4335804fd0df6d8",
+    "complete_triage": "c6b9ec9d904226fcbbbc4ce096958a19f6dac76e",
+    "current_matches": 149,
+    "prior_matches": 123,
+    "files": 49,
+    "remaining_changes": []
+  },
+  "supplemental_linux": {
+    "run_id": 47235674897,
+    "job_id": 144714011141,
+    "qualification_commit": "cd2266c465beccd829147380a88efe807b717343",
+    "full_job_log_blob": "a0425e550f251bde7141fc2582687137acd92169",
+    "workflow_conclusion": "failure",
+    "conclusion_is_not_relabelled": true,
+    "all_application_leaves_exact": 3258,
+    "python": "3.11.18",
+    "offline_modules": {
+      "tests/assistant/test_res06_json_object_planning.py": 45,
+      "tests/assistant/test_local_llm.py": 81,
+      "tests/assistant/test_res06_local_director_piper.py": 25,
+      "tests/e2e/test_provider_gateway.py": 18,
+      "tests/e2e/test_provider_transport_contract.py": 2,
+      "tests/e2e/test_provider_ledger_lifetime.py": 2,
+      "tests/e2e/test_res06_local_llm_wait.py": 31
+    },
+    "source_passed": 204,
+    "isolated_installed_passed": 204,
+    "offline_failed": 0,
+    "offline_skipped": 0,
+    "installed_python_files_exact": 475,
+    "loopback": {
+      "source": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 1
+      },
+      "installed": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 1
+      },
+      "skipped_case": "test_real_audio_handoff_review_managed_reopen_and_render",
+      "cause": "The supplemental workflow omitted declared FFmpeg/Flite provisioning. The unchanged test skips only when FFmpeg is absent or supplies no Flite voices; its printed summary does not identify which of these two predicates fired.",
+      "source_mode_audio_case": "NOT_EXECUTED"
+    }
+  },
+  "actual_complete_installed_loopback": [
+    {
+      "os": "linux",
+      "run_id": 47235162927,
+      "job_id": 144712220757,
+      "conclusion": "success",
+      "application_commit": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+      "full_job_log_blob": "196f8ea1a9aeb2f1c212b2c39979a8d9a0c5c3b6",
+      "python": "3.11.18",
+      "invocation": "python -I -B scripts/ci_check.py --installed --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py",
+      "planning_cases": 17,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 13.78,
+      "real_audio_handoff_case": "PASSED",
+      "installed_python_files_exact": 475,
+      "workflow_blob": "0a0aa34e32940c818967a479b389422510107f2b",
+      "flite_preparation_and_presence_step": "SUCCESS",
+      "physical_audio_playback": "NOT_CLAIMED"
+    },
+    {
+      "os": "windows",
+      "run_id": 47235162927,
+      "job_id": 144712221047,
+      "conclusion": "success",
+      "application_commit": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+      "full_job_log_blob": "37243c931d4e0555b684fabe232cc6f62b71ae5f",
+      "python": "3.11.9",
+      "invocation": "python -I -B scripts/ci_check.py --installed --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py",
+      "planning_cases": 17,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 29.8,
+      "real_audio_handoff_case": "PASSED",
+      "installed_python_files_exact": 475,
+      "workflow_blob": "0a0aa34e32940c818967a479b389422510107f2b",
+      "flite_preparation_and_presence_step": "SUCCESS",
+      "physical_audio_playback": "NOT_CLAIMED",
+      "ffmpeg": {
+        "archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+        "version": "9.1",
+        "binary": {
+          "bytes": 231078400,
+          "sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf"
+        },
+        "native_filter_validation": "PASS"
+      }
+    }
+  ],
+  "evidence_join": {
+    "same_exact_application_bytes": true,
+    "supplemental_qualifier_diff": "One workflow addition only; all 3258 application leaves/modes equal APP5339",
+    "runtime_equivalence": "Every isolated child validates 475 installed Python source bytes against this exact checkout. Same application implementation and same complete17 fixture; OS and host Python are reported separately.",
+    "scope": "All new request/refusal/ledger contracts executed source and installed on both Linux and Windows. Full actual wire plus audio handoff17 executed installed on both OSes in exact-main V3. No claim that the skipped source-mode audio case executed in the supplemental workflow.",
+    "no_test_count_assertion_or_deadline_changed": true,
+    "no_model_rerun": true,
+    "no_repeated_offline_workflow": true,
+    "no_pending_supplemental_jobs": true
+  },
+  "remaining_product_native_model_cases": "PARENT_OWNED_ORIGINAL_SIX_NOT_CLAIMED_BY_THIS_RECEIPT",
+  "previous_receipt": "749ccf9fe91fe39cea185c5d27668132a80d2196",
+  "supplemental_windows": {
+    "run_id": 47235674897,
+    "job_id": 144714011693,
+    "qualification_commit": "cd2266c465beccd829147380a88efe807b717343",
+    "full_job_log_blob": "44146dbb14a6377422345d54f6607f03c7210bdd",
+    "workflow_conclusion": "failure",
+    "conclusion_is_not_relabelled": true,
+    "all_application_leaves_exact": 3258,
+    "python": "3.11.9",
+    "offline_modules": {
+      "tests/assistant/test_res06_json_object_planning.py": 45,
+      "tests/assistant/test_local_llm.py": 81,
+      "tests/assistant/test_res06_local_director_piper.py": 25,
+      "tests/e2e/test_provider_gateway.py": 18,
+      "tests/e2e/test_provider_transport_contract.py": 2,
+      "tests/e2e/test_provider_ledger_lifetime.py": 2,
+      "tests/e2e/test_res06_local_llm_wait.py": 31
+    },
+    "source_passed": 204,
+    "isolated_installed_passed": 204,
+    "offline_failed": 0,
+    "offline_skipped": 0,
+    "installed_python_files_exact": 475,
+    "loopback": {
+      "source": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 1
+      },
+      "installed": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 1
+      },
+      "skipped_case": "test_real_audio_handoff_review_managed_reopen_and_render",
+      "cause": "The supplemental workflow omitted declared FFmpeg/Flite provisioning. The unchanged test skips only when FFmpeg is absent or supplies no Flite voices; its printed summary does not identify which of these two predicates fired.",
+      "source_mode_audio_case": "NOT_EXECUTED"
+    },
+    "complete_source_scan_exact_to_linux": true
+  },
+  "supplemental_total_clean_offline_observations": 816,
+  "supplemental_total_clean_offline_observations_note": "204 distinct offline cases in each of two modes on each of two OSes; not816 distinct cases."
+}

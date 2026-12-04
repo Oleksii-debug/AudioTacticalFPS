@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "status": "CLEAR_SOURCE_AND_API_PEER",
+  "reviewer": "runtime_completion",
+  "helper": {
+    "before": "e78256bd238edc9ccb65174116a723b97ab3ab0a",
+    "after": "67f5a0d619985893bcdc64c621d4ba5f8455e2b9",
+    "entire_forward_and_inverse_verified": true,
+    "transforms": [
+      {
+        "occurrences": 1,
+        "before": "def _exercise_language(",
+        "after": "def _click_modal_button(wx, dialog, identity):\n    \"\"\"Dispatch only to a live button owned by the observed active modal.\"\"\"\n    if (not isinstance(dialog, wx.Dialog) or not dialog or dialog.IsBeingDeleted()\n            or not dialog.IsShown() or not dialog.IsModal()):\n        raise AssertionError('The native backup target is not an active modal dialog.')\n    # FindWindowById is static and defaults to a whole-application search.\n    # A previously closed dialog can still own the same standard button ID.\n    button = dialog.FindWindow(identity)\n    if (not isinstance(button, wx.Button) or not button\n            or button.GetId() != identity or wx.GetTopLevelParent(button) is not dialog):\n        raise AssertionError('The native backup button does not belong to the observed modal.')\n    if button.IsBeingDeleted() or not button.IsShown() or not button.IsEnabled():\n        raise AssertionError('The observed native backup button is not available.')\n    event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())\n    event.SetEventObject(button)\n    if not button.GetEventHandler().ProcessEvent(event):\n        raise AssertionError('The observed native backup button did not handle its command.')\n\n\ndef _exercise_language("
+      },
+      {
+        "occurrences": 1,
+        "before": "    def click(button):\n        assert button is not None and button.IsEnabled()\n        event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())\n        event.SetEventObject(button)\n        assert button.GetEventHandler().ProcessEvent(event)\n",
+        "after": "    def click(dialog, identity):\n        _click_modal_button(wx, dialog, identity)\n"
+      },
+      {
+        "occurrences": 5,
+        "before": "click(dialog.FindWindowById(wx.ID_OK))",
+        "after": "click(dialog, wx.ID_OK)"
+      },
+      {
+        "occurrences": 5,
+        "before": "click(dialog.FindWindowById(wx.ID_CANCEL))",
+        "after": "click(dialog, wx.ID_CANCEL)"
+      }
+    ]
+  },
+  "tests": {
+    "before": "6c76208d0e7f3fd8fe4717f6d60c03b994675e69",
+    "after": "3ab576fee10994cf300591bf1835e31709403012",
+    "original_bytes_prefix_exact": true,
+    "original_cases": 15,
+    "new_cases": 15,
+    "expected_cases": 30,
+    "new_cases_detail": {
+      "ok_and_cancel_scoped_lookup": 2,
+      "foreign_owned_button_refusal": 1,
+      "invalid_dialog_before_lookup": 4,
+      "invalid_button_before_dispatch": 7,
+      "unhandled_command_refusal": 1
+    },
+    "execution": "NOT_RUN",
+    "native_claim": "New unit fixtures use synthetic wx-shaped objects; they are not native execution evidence."
+  },
+  "primary_source_assessment": "81ec194aa225debebe685b73a46f0e06a73533cb",
+  "findings": [
+    "Nonstatic FindWindow constrains lookup to selected dialog children and avoids other top-level dialogs.",
+    "Target must be live, shown, not deleting and modal; button must have exact requested ID, actual wx.Button type, exact top-level owner, usable state and handled event.",
+    "All ten original OK/Cancel actions, original modal routing, time limits, source/installed byte checks, result claims and cleanup remain byte-identical after inverse transformations.",
+    "The unit negative cases prove no dispatch to a foreign button or an unavailable target; no exception or failed native outcome is suppressed."
+  ],
+  "remaining_blockers": [],
+  "actual_original_native_route": "REQUIRED; original failure remains failure until measured continuation"
+}

@@ -1,0 +1,168 @@
+name: Resonance incremental native modal continuation
+
+on:
+  push:
+    branches: [resonance/incremental-native-modal-20261204-764ac38]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-incremental-native-modal-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  windows-native:
+    name: Windows / scoped modal buttons / installed backup
+    runs-on: windows-2022
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Bind the exact application and inspect tracked native lookup sites
+        timeout-minutes: 2
+        run: |
+          New-Item -ItemType Directory -Force incremental-native-results | Out-Null
+          @'
+          import hashlib, json, os, pathlib, re, subprocess
+          project = pathlib.Path.cwd()
+          root = project.parent
+          parent = '5339dd90f0600028c3a8adfe97d7d161b6a2ad47'
+          expected_tree = '1d8174ddc6fbec7f67500a9a914c0368906c709b'
+          def git(*args):
+              return subprocess.check_output(['git', '-C', str(root), *args])
+          def blob(raw):
+              return hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+          head = git('rev-parse', 'HEAD').decode().strip()
+          assert head == os.environ['GITHUB_SHA']
+          assert git('rev-parse', 'HEAD^').decode().strip() == '70ce718986778d30a6a9569f84ff1684228fc56d'
+          assert git('rev-parse', 'HEAD^^').decode().strip() == parent
+          assert git('rev-parse', parent + '^{tree}').decode().strip() == expected_tree
+          pins = {
+              'carr-library/scripts/windows_incremental_backup_smoke.py': '67f5a0d619985893bcdc64c621d4ba5f8455e2b9',
+              'carr-library/tests/packaging/test_incremental_backup_native_probe.py': '3ab576fee10994cf300591bf1835e31709403012',
+              'carr-library/scripts/ci_check.py': 'f3bf6a47fd01c5a06b8f05bf4005d9f0fda31b7d',
+          }
+          changed = set(git('diff', '--name-only', parent, head).decode().splitlines())
+          assert changed == {
+              'carr-library/scripts/windows_incremental_backup_smoke.py',
+              'carr-library/tests/packaging/test_incremental_backup_native_probe.py',
+              '.github/workflows/resonance-incremental-native-modal.yml',
+          }
+          assert not git('diff', parent, head, '--', 'carr-library/src', 'carr-library/packaging')
+          assert not git('status', '--porcelain', '--untracked-files=no')
+          for path, expected in pins.items():
+              assert blob((root / path).read_bytes()) == expected
+              assert git('rev-parse', head + ':' + path).decode().strip() == expected
+          hits, files = [], []
+          selected = git('ls-files', '-z', '--', 'carr-library/scripts', 'carr-library/tests/ui').decode().split('\0')
+          for name in sorted(value for value in selected if value.endswith('.py')):
+              path = pathlib.PurePosixPath(name)
+              if not ('native' in path.name or path.name.startswith('windows_')):
+                  continue
+              raw = (root / name).read_bytes()
+              assert len(raw) <= 1024 * 1024
+              text = raw.decode('utf-8')
+              rows = [{'line': number, 'text': line} for number, line in enumerate(text.splitlines(), 1)
+                      if 'FindWindowById' in line]
+              if rows:
+                  record = {'path': name, 'git_blob': blob(raw), 'sha256': hashlib.sha256(raw).hexdigest(),
+                            'bytes': len(raw), 'rows': rows}
+                  files.append(record)
+                  hits.extend({'path': name, **row} for row in rows)
+          assert len(hits) <= 1000 and len(files) <= 200
+          report = {'schema': 'resonance-native-modal-lookup-scan/1', 'status': 'READ_ONLY_COMPLETE',
+                    'application': parent, 'application_tree': expected_tree, 'qualification': head,
+                    'source_and_packaging_unchanged': True, 'pins': pins,
+                    'matching_files': len(files), 'matching_lines': len(hits), 'files': files}
+          encoded = json.dumps(report, ensure_ascii=True, indent=2).replace('#', '\\u0023').replace('::', '\\u003a\\u003a')
+          assert json.loads(encoded) == report and len(encoded) <= 1024 * 1024
+          (project / 'incremental-native-results/lookup-scan.json').write_text(encoded + '\n', encoding='ascii')
+          print(encoded)
+          '@ | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install the original pinned desktop encryption and test dependencies
+        timeout-minutes: 10
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock -r packaging/windows-sync-cp311.lock -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --no-deps --no-build-isolation .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require all original and new modal-owner contracts in both import modes
+        timeout-minutes: 4
+        run: |
+          python -B -X utf8 scripts/ci_check.py tests/packaging/test_incremental_backup_native_probe.py 2>&1 | Tee-Object incremental-native-results/contracts-source.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B -X utf8 scripts/ci_check.py --installed tests/packaging/test_incremental_backup_native_probe.py 2>&1 | Tee-Object incremental-native-results/contracts-installed.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import pathlib, re
+          root = pathlib.Path('incremental-native-results')
+          for name in ('source', 'installed'):
+              text = (root / ('contracts-' + name + '.txt')).read_text(encoding='utf-8')
+              rows = re.findall(r'PASS: tests/packaging/test_incremental_backup_native_probe\.py: junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(\d+)', text)
+              assert rows == [('30', '0', '0', '0')], (name, rows)
+              assert 'Required suites complete: 1; passed=1; failed=0' in text
+          print('Complete original15 plus modal-owner15: source30 and installed30 PASS.')
+          '@ | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Continue the original installed native backup workload
+        timeout-minutes: 3
+        run: |
+          python -I -B -X utf8 scripts/windows_incremental_backup_smoke.py --native --output incremental-native-results/native-installed.json 2>&1 | Tee-Object incremental-native-results/native-installed.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise the existing EN and UK native scope and capacity cases
+        timeout-minutes: 5
+        run: |
+          python -I -B -X utf8 scripts/windows_incremental_backup_smoke.py --native --source-only --expected-source-commit "$env:GITHUB_SHA" --output incremental-native-results/native-source-en-uk.json 2>&1 | Tee-Object incremental-native-results/native-source-en-uk.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require complete native results and unchanged tracked source
+        timeout-minutes: 1
+        run: |
+          @'
+          import json, pathlib, subprocess
+          root = pathlib.Path.cwd()
+          installed = json.loads((root / 'incremental-native-results/native-installed.json').read_text(encoding='utf-8'))
+          source = json.loads((root / 'incremental-native-results/native-source-en-uk.json').read_text(encoding='utf-8'))
+          assert installed['status'] == source['status'] == 'PASS'
+          assert installed['mode'] == 'installed-wheel' and len(installed['checks']) == 7
+          assert source['mode'] == 'source-only' and len(source['checks']) == 46
+          assert len(set(installed['checks'])) == 7 and len(set(source['checks'])) == 46
+          assert len([row for row in source['checks'] if row.startswith('en: ')]) == 23
+          assert len([row for row in source['checks'] if row.startswith('uk: ')]) == 23
+          assert installed['manual_nvda'] == source['manual_nvda'] == 'NOT_RUN'
+          assert not subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=no'])
+          print(json.dumps({'status': 'PASS', 'installed_native_checks': 7,
+                            'source_native_en_checks': 23, 'source_native_uk_checks': 23,
+                            'physical_keyboard': 'NOT_RUN', 'NVDA': 'NOT_RUN'}, sort_keys=True))
+          '@ | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain only synthetic native and source evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: incremental-native-modal-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/incremental-native-results/
+          if-no-files-found: error
+          retention-days: 7

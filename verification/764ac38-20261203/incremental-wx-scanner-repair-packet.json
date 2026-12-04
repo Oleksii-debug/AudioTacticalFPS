@@ -1,0 +1,56 @@
+{
+  "schema": "resonance-incremental-native-scan-encoding-repair/1",
+  "baseline_commit": "70ce718986778d30a6a9569f84ff1684228fc56d",
+  "baseline_tree": "0e92003b7361ae85733c001e4e1e8409643ed1d9",
+  "application": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+  "path": ".github/workflows/resonance-incremental-native-modal.yml",
+  "before": "d8558a20c3b682b5fa234bc630df9a1d58222b81",
+  "after": "4104ac93133a96fba27f73606f09d5b782f5e9fc",
+  "transforms": [
+    {
+      "before": "          fetch-depth: 2\n",
+      "after": "          fetch-depth: 3\n",
+      "count": 1
+    },
+    {
+      "before": "          assert git('rev-parse', 'HEAD^').decode().strip() == parent\n",
+      "after": "          assert git('rev-parse', 'HEAD^').decode().strip() == '70ce718986778d30a6a9569f84ff1684228fc56d'\n          assert git('rev-parse', 'HEAD^^').decode().strip() == parent\n",
+      "count": 1
+    },
+    {
+      "before": ".replace(':', '\\\\u003a')",
+      "after": ".replace('::', '\\\\u003a\\\\u003a')",
+      "count": 1
+    }
+  ],
+  "original_failures": [
+    {
+      "run": 47239947647,
+      "job": 144728644554,
+      "raw_blob": "406d24ae0d61f678c473b603e681cbeea1ff77c4"
+    },
+    {
+      "run": 47240978118,
+      "job": 144732163038,
+      "raw_blob": "0b60a032d2510cc86102c0795d6565abe4c129e9"
+    }
+  ],
+  "cause": "Escaping all ':' invalidates JSON syntax outside strings. The original roundtrip assertion fails before installation or native actions.",
+  "fix": "Escape only the Actions command token '::' plus '#'; retain exact JSON roundtrip assertion, complete scan and size bound. Bind only this child to original70ce parent and fetch5339 grandparent.",
+  "preserved": {
+    "helper": "67f5a0d619985893bcdc64c621d4ba5f8455e2b9",
+    "tests": "3ab576fee10994cf300591bf1835e31709403012",
+    "contracts_per_mode": 30,
+    "installed_native": 7,
+    "source_en": 23,
+    "source_uk": 23,
+    "all_original_bounds": true
+  },
+  "verification": {
+    "all_forward_counts": true,
+    "full_inverse_exact": true,
+    "representative_JSON_roundtrip_in_V8": true,
+    "python_yaml_native_execution": "NOT_RUN"
+  },
+  "ref_mutation": "NONE"
+}

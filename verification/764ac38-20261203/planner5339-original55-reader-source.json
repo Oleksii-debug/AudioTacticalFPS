@@ -1,0 +1,54 @@
+{
+  "schema": "resonance-original-six-case-origin-audit-reader/1",
+  "parent": "fe7ce6fbb8fb54fb8ebe8c2b3ae5ba39dc1ad1a3",
+  "base_tree": "ae7a653342b60428f1e97e088edc7d1869cd82c9",
+  "path": ".github/workflows/resonance-inspect-planner-source-boundary.yml",
+  "before": "0a784656ea66eb250b1bb6d4f0bf0384265cc771",
+  "after": "4befb9ed3cd85e611e957c851847cb750ebf8e44",
+  "changes": [
+    [
+      "ARTIFACT_ID = 15786626309",
+      "ARTIFACT_ID = 15787734020"
+    ],
+    [
+      "EXPECTED_SIZE = 86914",
+      "EXPECTED_SIZE = 100548"
+    ],
+    [
+      "EXPECTED_SHA = \"6974a285cd4e985666582a83686e5fa1124c32b9037dfe5e16329bc1d1893e06\"",
+      "EXPECTED_SHA = \"36f3b54dc3f7fd56d1b7b00cfaaf8c159d0d9a762a18aee19da4d5c6f43c508d\""
+    ],
+    [
+      "SOURCE = \"7acd93f2ad2572f14e2fb55648453ea463679b78\"",
+      "SOURCE = \"ec27fd8abd3445cb3af763a80f520941363fad4a\""
+    ],
+    [
+      "\"original_run\": 47229291263",
+      "\"original_run\": 47235216714"
+    ],
+    [
+      "require(len(files) == 51, \"The complete original actual planning inventory differs.\")",
+      "require(len(files) == 55, \"The complete original actual planning inventory differs.\")"
+    ]
+  ],
+  "exact6_forward_inverse": true,
+  "original": {
+    "commit": "ec27fd8abd3445cb3af763a80f520941363fad4a",
+    "application": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+    "run": 47235216714,
+    "job": 144712408706,
+    "raw": "f2707055cc5dba2e03991fa58e2b3cc645304f4a",
+    "artifact": 15787734020,
+    "bytes": 100548,
+    "sha256": "36f3b54dc3f7fd56d1b7b00cfaaf8c159d0d9a762a18aee19da4d5c6f43c508d",
+    "files": 55,
+    "status": "FAIL",
+    "raw_summary": {
+      "planning_cases": 6,
+      "model_requests": 6,
+      "error": "AssertionError: Source member exceeds its bound.",
+      "location": "module_origins -> bound"
+    }
+  },
+  "scope": "Same executed data-only reader, only six measured artifact/run/source/count parameters; every guard and no-native policy unchanged. Full original semantic and cleanup evidence will be reviewed after retrieval."
+}

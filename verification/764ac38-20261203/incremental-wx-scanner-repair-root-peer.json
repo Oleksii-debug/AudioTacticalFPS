@@ -1,0 +1,25 @@
+{
+  "schema": "resonance-incremental-modal-workflow-repair-root-peer/1",
+  "verdict": "CLEAR_FOR_ONE_WORKFLOW_CHILD",
+  "parent": "70ce718986778d30a6a9569f84ff1684228fc56d",
+  "candidate": "4104ac93133a96fba27f73606f09d5b782f5e9fc",
+  "source_packet": "8c27948665e3329b4025721efb0a750ed23afa9a",
+  "reviewed_full_workflow": true,
+  "exact_forward_inverse": {
+    "kind": "wx",
+    "exactForward": true,
+    "exactInverse": true,
+    "counts": [
+      1,
+      1,
+      1
+    ]
+  },
+  "checks": [
+    "JSON escapes only :: and #; structural single-colon separators preserved; representative V8 roundtrip passes; Python roundtrip remains required",
+    "fetch-depth3 admits HEAD child, exact70ce parent and5339 grandparent; application tree and original3-path diff unchanged",
+    "all helper/test hashes, original30 source and installed cases, original7+23+23 native checks, original watchdog and timeout bounds preserved",
+    "no native result inferred; both original scanner failures retained"
+  ],
+  "limitation": "Static caller peer only; actual Python/source/native execution pending."
+}

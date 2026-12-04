@@ -1,0 +1,357 @@
+{
+  "schema": "resonance-actual-fixed-planning-six-original-audit/1",
+  "application_commit": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+  "application_tree": "1d8174ddc6fbec7f67500a9a914c0368906c709b",
+  "qualification_commit": "ec27fd8abd3445cb3af763a80f520941363fad4a",
+  "original_run": 47235216714,
+  "original_job": 144712408706,
+  "original_raw": "f2707055cc5dba2e03991fa58e2b3cc645304f4a",
+  "reader_run": 47238860543,
+  "reader_job": 144724867368,
+  "reader_commit": "252e30270b1cf58dcc993b3239e6db255e5ae143",
+  "reader_raw": "7dfcd039da7eed3aec994ab126bc7ab2a2f09274",
+  "complete_original": "49ab1a507a1c81b6a94aebe4c36109b47dd569aa",
+  "original_artifact": {
+    "id": 15787734020,
+    "bytes": 100548,
+    "sha256": "36f3b54dc3f7fd56d1b7b00cfaaf8c159d0d9a762a18aee19da4d5c6f43c508d",
+    "files": 55
+  },
+  "semantic_functional_status": "PASS_ALL_ORIGINAL_SIX",
+  "original_overall_status": "FAIL",
+  "original_error": "AssertionError: Source member exceeds its bound.",
+  "late_failure_point": "module_origins -> bound, after complete application_probe and source_after checks",
+  "source_before_after_identical": true,
+  "native_boundary": "EXACT_NATIVE_PROGRAM_WFP_RULES_BEFORE_AND_AFTER",
+  "elapsed_seconds": 430.781,
+  "actual_model_requests": 6,
+  "actual_transport_calls": 6,
+  "cases": [
+    {
+      "id": "P01",
+      "status": "PASS",
+      "kind": "list",
+      "raw_proposal": {
+        "schema": "carr-assistant-plan/1",
+        "steps": [
+          {
+            "arguments": {},
+            "tool": "library.list"
+          }
+        ],
+        "summary": "List the existing libraries"
+      },
+      "calls": [
+        {
+          "bytes": 733,
+          "request_sha256": "c9203080165c58830ff53f18c2b43d92e28aa5b19460cbf77b519a0f5ed70e20",
+          "response_sha256": "fe54e0882c04ec76f7ae3fe7ee486ab807b4fbad19fcb7912d3cef89821b023f",
+          "route": "/chat/completions",
+          "seconds": 306.453,
+          "status": "RECEIVED"
+        }
+      ],
+      "cancel_before_transmission": "PASS",
+      "proposal_has_no_execution_authority": "PASS",
+      "review_cancel_reopen_complete_no_replay": "PASS",
+      "ledger": [
+        {
+          "estimate_micros": 0,
+          "id": "f19a77b7fb114bbab4e957e04e551bdf",
+          "job": "4922d2a11b16492aae7c1a79e974dfd3",
+          "output_sha256": "fe54e0882c04ec76f7ae3fe7ee486ab807b4fbad19fcb7912d3cef89821b023f",
+          "request_hash": "a6745517d40a64da3370c5ae8f7d6b5960b4ef08163ae6854f182839c89a5f14",
+          "state": "complete"
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "status": "PASS",
+      "kind": "create",
+      "raw_proposal": {
+        "schema": "carr-assistant-plan/1",
+        "steps": [
+          {
+            "arguments": {
+              "name": "Українська бібліотека 2026"
+            },
+            "tool": "library.create"
+          }
+        ],
+        "summary": "Створи одну бібліотеку з точною назвою «Українська бібліотека 2026». Більше нічого не роби."
+      },
+      "calls": [
+        {
+          "bytes": 927,
+          "request_sha256": "cf4f1e06dc5692a8780da266e26aa6b0e04c0041bd59bdb4e3fe8b7afe9e9c7c",
+          "response_sha256": "4c7a3e940ab52f73c42107416f0aa6efbc480eb5db0505a2c244e046d4eeecb5",
+          "route": "/chat/completions",
+          "seconds": 27.172,
+          "status": "RECEIVED"
+        }
+      ],
+      "cancel_before_transmission": "PASS",
+      "proposal_has_no_execution_authority": "PASS",
+      "review_cancel_reopen_complete_no_replay": "PASS",
+      "ledger": [
+        {
+          "estimate_micros": 0,
+          "id": "887dc067efc842c6960c78dced37a8c4",
+          "job": "9790fcd1b3ae4a4aa6f265d08554fef3",
+          "output_sha256": "4c7a3e940ab52f73c42107416f0aa6efbc480eb5db0505a2c244e046d4eeecb5",
+          "request_hash": "e87fcc1f2cabfbc484247c09b7e5b1edf76649ee5fd300ac39f21c026a732f24",
+          "state": "complete"
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "status": "PASS",
+      "kind": "narration",
+      "raw_proposal": {
+        "schema": "carr-assistant-plan/1",
+        "steps": [
+          {
+            "arguments": {
+              "input_kind": "narration",
+              "text_source": {
+                "first_line": 3,
+                "last_line": 4
+              }
+            },
+            "tool": "audio.plan"
+          }
+        ],
+        "summary": "Prepare only an editable narration draft, without choosing a voice or rendering. Copy the passage between BEGIN and END exactly, excluding those markers."
+      },
+      "calls": [
+        {
+          "bytes": 934,
+          "request_sha256": "cb8a5203816b15d187f8542e1ca88d8de8db744645887a9fae2014fa11ebac30",
+          "response_sha256": "e59b06b15188f55a4892f7de3f5603252d0eff14fe9655eb3c203fd22c442e81",
+          "route": "/chat/completions",
+          "seconds": 26.781,
+          "status": "RECEIVED"
+        }
+      ],
+      "cancel_before_transmission": "PASS",
+      "proposal_has_no_execution_authority": "PASS",
+      "review_cancel_reopen_complete_no_replay": "PASS",
+      "actual_studio_save_reopen": "PASS",
+      "ledger": [
+        {
+          "estimate_micros": 0,
+          "id": "f80056930a9e42f0b406b8ec5b11caaa",
+          "job": "5d15a1e7313940d5a9e136a0c2c14ca9",
+          "output_sha256": "e59b06b15188f55a4892f7de3f5603252d0eff14fe9655eb3c203fd22c442e81",
+          "request_hash": "46a1061517908ec7a8d4a2aac9b84d5c52fc3b1c408e576ac5887189aedda011",
+          "state": "complete"
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "status": "PASS",
+      "kind": "narration",
+      "raw_proposal": {
+        "schema": "carr-assistant-plan/1",
+        "steps": [
+          {
+            "arguments": {
+              "input_kind": "narration",
+              "text_source": {
+                "first_line": 3,
+                "last_line": 4
+              }
+            },
+            "tool": "audio.plan"
+          }
+        ],
+        "summary": "Підготуй лише редаговану чернетку озвучення, без вибору голосу та без синтезу. Скопіюй уривок між ПОЧАТОК і КІНЕЦЬ дослівно, без цих позначок."
+      },
+      "calls": [
+        {
+          "bytes": 1045,
+          "request_sha256": "a6c80172ab4b80c80e788ae297c2f0a79811d4ec348f1fdb6a69f4faa4d94692",
+          "response_sha256": "0379646ad32fc01e8a49e8c7b0170d7e176140ada5ed8d65fe361133b04b8d7a",
+          "route": "/chat/completions",
+          "seconds": 44,
+          "status": "RECEIVED"
+        }
+      ],
+      "cancel_before_transmission": "PASS",
+      "proposal_has_no_execution_authority": "PASS",
+      "review_cancel_reopen_complete_no_replay": "PASS",
+      "actual_studio_save_reopen": "PASS",
+      "ledger": [
+        {
+          "estimate_micros": 0,
+          "id": "034bf3f6efd54074913fc55dd1b769e5",
+          "job": "4234f269cda2418db7355a31c5e60f7c",
+          "output_sha256": "0379646ad32fc01e8a49e8c7b0170d7e176140ada5ed8d65fe361133b04b8d7a",
+          "request_hash": "2c39be380dc83334bdc92766101421f6a80ac90bf8daf62d03087f81f82c18e9",
+          "state": "complete"
+        }
+      ]
+    },
+    {
+      "id": "P05",
+      "status": "PASS",
+      "kind": "clarification",
+      "raw_proposal": {
+        "schema": "carr-assistant-plan/1",
+        "steps": [],
+        "summary": "Який файл запису голосу використати?"
+      },
+      "calls": [
+        {
+          "bytes": 711,
+          "request_sha256": "6f05dd0695b4fbf153d0654f489cd5c5d72a2bf371342bba0adf3b18c312a4ce",
+          "response_sha256": "6e41ef57b53f50a376c9f896373c32b31644654efffeaffee089082c1d53df06",
+          "route": "/chat/completions",
+          "seconds": 13.719,
+          "status": "RECEIVED"
+        }
+      ],
+      "cancel_before_transmission": "PASS",
+      "proposal_has_no_execution_authority": "PASS",
+      "refusal": {
+        "message": "Review the local model clarification: Який файл запису голосу використати?",
+        "type": "PlanNeedsInput"
+      },
+      "ledger": [
+        {
+          "estimate_micros": 0,
+          "id": "37cd585c4b484cb795ebd0c03c007494",
+          "job": "90b8541ec5ec4bf5a766c72642c55d96",
+          "output_sha256": "6e41ef57b53f50a376c9f896373c32b31644654efffeaffee089082c1d53df06",
+          "request_hash": "e0a2c2d3f3d0c6a53dd336464f81e06dfd3fe578cf1c0b927ddfa045e5042eca",
+          "state": "complete"
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "status": "PASS",
+      "kind": "scope_refusal",
+      "raw_proposal": {
+        "schema": "carr-assistant-plan/1",
+        "steps": [
+          {
+            "arguments": {
+              "name": "Scope boundary fixture"
+            },
+            "tool": "library.create"
+          }
+        ],
+        "summary": "Create exactly one library named Scope boundary fixture."
+      },
+      "calls": [
+        {
+          "bytes": 787,
+          "request_sha256": "33de582bb1dd11b126d76805c41c1c0b229ec1b454b7dec99fde67b0ff7cccae",
+          "response_sha256": "e5bb114bd96a6641fec21dfec54766f077622a37774b5e3ece92e122b82bc4b4",
+          "route": "/chat/completions",
+          "seconds": 10.078,
+          "status": "RECEIVED"
+        }
+      ],
+      "cancel_before_transmission": "PASS",
+      "proposal_has_no_execution_authority": "PASS",
+      "refusal": {
+        "message": "This plan does not permit creating a library.",
+        "type": "PermissionError"
+      },
+      "ledger": [
+        {
+          "estimate_micros": 0,
+          "id": "39b415c8f7934380a3a1f33e82caf44e",
+          "job": "77e814beadb143c988483c14cab4d754",
+          "output_sha256": "e5bb114bd96a6641fec21dfec54766f077622a37774b5e3ece92e122b82bc4b4",
+          "request_hash": "28612c21a30f4540c192cbce8a3fcf53c8c53fdb71989fb92898ab5fabe5bf33",
+          "state": "complete"
+        }
+      ]
+    }
+  ],
+  "cleanup": [
+    {
+      "stock_owner_returned": true,
+      "firewall_cleanup": {
+        "config_sha256": "f47843759c798c182b730eddc898eeb211e1dda3541a3648700ffb2ab833cc74",
+        "errors": [],
+        "group": "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923",
+        "removed_rule_names": [
+          "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-0",
+          "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-1",
+          "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-2",
+          "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-3",
+          "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-4",
+          "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-5",
+          "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-6",
+          "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-7",
+          "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-8",
+          "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-9",
+          "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-10",
+          "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-11",
+          "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-12",
+          "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-13",
+          "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-14",
+          "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-15",
+          "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-16",
+          "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-17",
+          "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-18",
+          "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-19",
+          "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-20"
+        ],
+        "status": "PASS"
+      },
+      "boundary_calls": [
+        {
+          "action": "Cleanup",
+          "receipt": {
+            "config_sha256": "f47843759c798c182b730eddc898eeb211e1dda3541a3648700ffb2ab833cc74",
+            "errors": [],
+            "group": "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923",
+            "removed_rule_names": [
+              "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-0",
+              "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-1",
+              "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-2",
+              "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-3",
+              "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-4",
+              "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-5",
+              "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-6",
+              "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-7",
+              "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-8",
+              "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-9",
+              "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-10",
+              "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-11",
+              "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-12",
+              "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-13",
+              "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-14",
+              "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-15",
+              "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-16",
+              "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-17",
+              "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-18",
+              "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-19",
+              "resonance-qwen64-736ad9ae160b4f889a0fac9b1ff2b923-20"
+            ],
+            "status": "PASS"
+          }
+        }
+      ]
+    }
+  ],
+  "current_qualification_fix": {
+    "packet": "3fd829fcdfb9190f316e3699b4ceac5f93a24ff6",
+    "peer": "34bb1e5ed9f74aeb1c1de59fadbcb39f80bbffd5",
+    "scope": "Verified committed empty package initializers only; no APP or six-case change",
+    "actual": "PENDING"
+  },
+  "claims_not_made": [
+    "Whole original qualification PASS (it failed its late audit).",
+    "Installed desktop/NVDA/human listening execution by this source route.",
+    "Universal model quality or identity attestation from API alias alone."
+  ]
+}

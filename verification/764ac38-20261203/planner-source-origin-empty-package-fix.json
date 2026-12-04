@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "status": "PREPARED_QUALIFIER_ONLY_EMPTY_PACKAGE_ORIGIN_CORRECTION",
+  "application": {
+    "commit": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+    "tree": "1d8174ddc6fbec7f67500a9a914c0368906c709b",
+    "source_changes": []
+  },
+  "observed_failure": {
+    "run_id": 47235216714,
+    "job_id": 144712408706,
+    "raw_blob": "f2707055cc5dba2e03991fa58e2b3cc645304f4a",
+    "point": "final module_origins after native execution",
+    "cause": "Generic nonempty-source bound rejects legitimate empty committed package initializers.",
+    "original_verdict": "FAILURE_RETAINED",
+    "native_six_case_semantics": "PARENT_IS_AUDITING_ORIGINAL_ARTIFACT; NOT_RECLAIMED_BY_THIS_SOURCE_PACKET"
+  },
+  "controller": {
+    "path": "carr-library/scripts/qualification/res09/qualify_qwen_assistant.py",
+    "before": "3996b8983ee4bce6d181ed9a133a742171e3fbd3",
+    "after": "855584dbdb2b3941b5410ba47ebcd447cf9d612c",
+    "transforms": [
+      {
+        "before": "def bound(root, commit, relative, expected=None):\n",
+        "after": "def bound(root, commit, relative, expected=None, *, allow_empty_package_initializer=False):\n"
+      },
+      {
+        "before": "    require(0 < len(raw) <= 4 * 1024**2, \"Source member exceeds its bound.\")\n",
+        "after": "    empty_package_initializer = (allow_empty_package_initializer is True\n                                 and path.name == \"__init__.py\" and len(raw) == 0)\n    require(0 < len(raw) <= 4 * 1024**2 or empty_package_initializer,\n            \"Source member exceeds its bound.\")\n"
+      },
+      {
+        "before": "            origins[name] = bound(args.application, APP, path.relative_to(args.application).as_posix())\n",
+        "after": "            origins[name] = bound(args.application, APP, path.relative_to(args.application).as_posix(),\n                                  allow_empty_package_initializer=hasattr(module, \"__path__\"))\n"
+      }
+    ],
+    "full_forward_and_inverse_verified": true,
+    "full_readback_verified": true
+  },
+  "tests": {
+    "path": "carr-library/tests/packaging/test_qwen_assistant_source_origins.py",
+    "after": "cd1f88c6f28590b9d404bac994244913ae7d0664",
+    "new_file": true,
+    "full_readback_verified": true,
+    "methods": 13,
+    "expected_cases": 25,
+    "host": "Windows; real native local() path admission and actual temporary Git commits",
+    "source": "\"\"\"Real Windows Git/file admission for loaded Qwen qualifier source modules.\n\nThese contracts run in the Windows qualification source phase. They import only\nthe stdlib controller, create temporary local Git data and execute no model.\n\"\"\"\nfrom hashlib import sha256\nimport importlib.util\nfrom pathlib import Path\nimport shutil\nimport subprocess\nimport sys\nfrom types import SimpleNamespace\n\nimport pytest\n\n\nSCRIPT = (Path(__file__).resolve().parents[2] / \"scripts\" / \"qualification\" /\n          \"res09\" / \"qualify_qwen_assistant.py\")\nSPEC = importlib.util.spec_from_file_location(\"qwen_assistant_origin_contract\", SCRIPT)\nprobe = importlib.util.module_from_spec(SPEC)\nSPEC.loader.exec_module(probe)\n\nEMPTY_BLOB = \"e69de29bb2d1d6434b8b29ae775ad8c2e48c5391\"\nMAX_BYTES = 4 * 1024**2\nUI_INIT = \"carr-library/src/carr_library/ui/__init__.py\"\nGRID_INIT = \"carr-library/src/carr_library/ui/_vendor/wx_grid/__init__.py\"\nEMPTY_MODULE = \"carr-library/src/carr_library/empty.py\"\nEMPTY_TOOL = \"carr-library/scripts/empty-tool.py\"\nORDINARY = \"carr-library/src/carr_library/ordinary.py\"\nNONEMPTY_INIT = \"carr-library/src/carr_library/nonempty/__init__.py\"\n\n\n@pytest.fixture\ndef checkout(tmp_path):\n    assert sys.platform == \"win32\", \"These contracts exercise the Windows-only qualifier.\"\n    root = tmp_path / \"application\"\n    root.mkdir()\n    root = root.resolve(strict=True)\n    program = shutil.which(\"git\")\n    assert program and Path(program).is_absolute()\n\n    def git(*arguments):\n        return subprocess.check_output(\n            [program, \"--no-replace-objects\", \"-C\", str(root), *arguments],\n            stderr=subprocess.STDOUT, timeout=20)\n\n    def write(relative, raw):\n        path = root / relative\n        path.parent.mkdir(parents=True, exist_ok=True)\n        path.write_bytes(raw)\n        return path\n\n    git(\"-c\", \"init.defaultBranch=main\", \"init\", \"-q\")\n    git(\"config\", \"core.autocrlf\", \"false\")\n    for relative in (UI_INIT, GRID_INIT, EMPTY_MODULE, EMPTY_TOOL):\n        write(relative, b\"\")\n    for relative in (ORDINARY, NONEMPTY_INIT):\n        write(relative, b\"VALUE = 1\\n\")\n\n    def commit():\n        git(\"add\", \".\")\n        git(\"-c\", \"user.name=Qualifier origin fixture\",\n            \"-c\", \"user.email=origin@example.invalid\",\n            \"-c\", \"commit.gpgsign=false\", \"commit\", \"-q\", \"-m\",\n            \"Exact synthetic source bytes\")\n        return git(\"rev-parse\", \"HEAD\").decode(\"ascii\").strip()\n\n    head = commit()\n    return SimpleNamespace(root=root, head=head, git=git, write=write, commit=commit)\n\n\ndef one_origin(checkout, monkeypatch, name, relative, *, package):\n    path = (checkout.root / relative).resolve(strict=True)\n    fields = {\"__file__\": str(path)}\n    if package:\n        fields[\"__path__\"] = [str(path.parent)]\n    monkeypatch.setattr(probe, \"APP\", checkout.head)\n    monkeypatch.setattr(probe, \"sys\", SimpleNamespace(modules={\n        name: SimpleNamespace(**fields)}))\n    return probe.module_origins(SimpleNamespace(application=checkout.root))\n\n\n@pytest.mark.parametrize(\"name,relative\", [\n    (\"carr_library.ui\", UI_INIT),\n    (\"carr_library.ui._vendor.wx_grid\", GRID_INIT),\n])\ndef test_actual_origin_audit_accepts_committed_empty_package_initializers(\n        checkout, monkeypatch, name, relative):\n    assert checkout.git(\"rev-parse\", checkout.head + \":\" + relative).decode().strip() == EMPTY_BLOB\n    result = one_origin(checkout, monkeypatch, name, relative, package=True)\n    assert result == {name: {\"blob\": EMPTY_BLOB, \"bytes\": 0,\n                            \"sha256\": sha256(b\"\").hexdigest()}}\n\n\n@pytest.mark.parametrize(\"relative\", [UI_INIT, GRID_INIT, EMPTY_MODULE, EMPTY_TOOL])\ndef test_default_bound_keeps_every_empty_source_refused(checkout, relative):\n    with pytest.raises(AssertionError, match=\"Source member exceeds its bound\"):\n        probe.bound(checkout.root, checkout.head, relative)\n\n\n@pytest.mark.parametrize(\"relative\", [EMPTY_MODULE, EMPTY_TOOL])\ndef test_initializer_allowance_never_admits_an_empty_ordinary_member(checkout, relative):\n    with pytest.raises(AssertionError, match=\"Source member exceeds its bound\"):\n        probe.bound(checkout.root, checkout.head, relative,\n                    allow_empty_package_initializer=True)\n\n\ndef test_module_origin_does_not_opt_an_ordinary_module_into_empty_admission(\n        checkout, monkeypatch):\n    with pytest.raises(AssertionError, match=\"Source member exceeds its bound\"):\n        one_origin(checkout, monkeypatch, \"carr_library.empty\", EMPTY_MODULE, package=False)\n\n\ndef test_initializer_filename_without_package_metadata_remains_refused(\n        checkout, monkeypatch):\n    with pytest.raises(AssertionError, match=\"Source member exceeds its bound\"):\n        one_origin(checkout, monkeypatch, \"carr_library.ui.__init__\", UI_INIT, package=False)\n\n\ndef test_nonempty_default_bound_keeps_exact_git_blob_and_digest(checkout):\n    expected = checkout.git(\"rev-parse\", checkout.head + \":\" + ORDINARY).decode().strip()\n    result = probe.bound(checkout.root, checkout.head, ORDINARY, expected)\n    assert result == {\"blob\": expected, \"bytes\": len(b\"VALUE = 1\\n\"),\n                      \"sha256\": sha256(b\"VALUE = 1\\n\").hexdigest()}\n\n\n@pytest.mark.parametrize(\"relative,replacement\", [\n    (UI_INIT, b\"# changed after the source commit\\n\"),\n    (NONEMPTY_INIT, b\"\"),\n    (ORDINARY, b\"VALUE = 2\\n\"),\n])\ndef test_initializer_allowance_cannot_admit_changed_committed_bytes(\n        checkout, relative, replacement):\n    checkout.write(relative, replacement)\n    with pytest.raises(AssertionError, match=\"Committed source member differs\"):\n        probe.bound(checkout.root, checkout.head, relative,\n                    allow_empty_package_initializer=True)\n\n\ndef test_empty_initializer_must_exist_in_the_actual_commit(checkout):\n    relative = \"carr-library/src/carr_library/untracked/__init__.py\"\n    checkout.write(relative, b\"\")\n    with pytest.raises(subprocess.CalledProcessError):\n        probe.bound(checkout.root, checkout.head, relative,\n                    allow_empty_package_initializer=True)\n\n\ndef test_empty_initializer_still_rejects_a_mismatched_expected_blob(checkout):\n    with pytest.raises(AssertionError, match=\"Committed source member differs\"):\n        probe.bound(checkout.root, checkout.head, UI_INIT, \"0\" * 40,\n                    allow_empty_package_initializer=True)\n\n\n@pytest.mark.parametrize(\"allowance\", [False, True])\ndef test_existing_four_mib_limit_rejects_even_one_extra_byte(checkout, allowance):\n    checkout.write(UI_INIT, b\"x\" * (MAX_BYTES + 1))\n    with pytest.raises(AssertionError, match=\"Source member exceeds its bound\"):\n        probe.bound(checkout.root, checkout.head, UI_INIT,\n                    allow_empty_package_initializer=allowance)\n\n\n@pytest.mark.parametrize(\"allowance\", [False, True])\ndef test_exact_four_mib_committed_source_boundary_is_preserved(checkout, allowance):\n    raw = b\"#\" + b\"x\" * (MAX_BYTES - 1)\n    checkout.write(UI_INIT, raw)\n    head = checkout.commit()\n    expected = checkout.git(\"rev-parse\", head + \":\" + UI_INIT).decode().strip()\n    result = probe.bound(checkout.root, head, UI_INIT, expected,\n                         allow_empty_package_initializer=allowance)\n    assert result == {\"blob\": expected, \"bytes\": MAX_BYTES,\n                      \"sha256\": sha256(raw).hexdigest()}\n\n\ndef test_package_origin_still_requires_the_exact_canonical_application_path(\n        checkout, monkeypatch):\n    outside = checkout.root / \"other-package\" / \"__init__.py\"\n    outside.parent.mkdir()\n    outside.write_bytes(b\"\")\n    monkeypatch.setattr(probe, \"APP\", checkout.head)\n    monkeypatch.setattr(probe, \"sys\", SimpleNamespace(modules={\n        \"carr_library.ui\": SimpleNamespace(\n            __file__=str(outside.resolve(strict=True)), __path__=[str(outside.parent)])}))\n    with pytest.raises(AssertionError, match=\"another environment\"):\n        probe.module_origins(SimpleNamespace(application=checkout.root))\n\n\n@pytest.mark.parametrize(\"allowance\", [False, None, 1, \"true\"])\ndef test_empty_initializer_allowance_requires_literal_true(checkout, allowance):\n    with pytest.raises(AssertionError, match=\"Source member exceeds its bound\"):\n        probe.bound(checkout.root, checkout.head, UI_INIT,\n                    allow_empty_package_initializer=allowance)\n",
+    "coverage": [
+      "both actual empty package initializer paths through module_origins",
+      "default refusal for both initializers, ordinary module and tool",
+      "empty ordinary members refused even with opt-in",
+      "ordinary module origins and an initializer imported without package metadata refused",
+      "nonempty exact Git blob/digest unchanged",
+      "empty-to-nonempty, nonempty-package-to-empty and ordinary mutation refusal",
+      "untracked empty initializer and mismatched expected blob refusal",
+      "4MiB exact committed acceptance and4MiB+1 refusal with each allowance state",
+      "foreign canonical module-origin refusal",
+      "allowance requires literal True, not merely a truthy value"
+    ]
+  },
+  "preserved": [
+    "All application code and all original six authored cases/probe results untouched.",
+    "PINNED/tooling/firewall bound callers keep default nonempty admission.",
+    "The4MiB source limit, local ordinary Windows path/reparse restrictions, canonical module origin and exact git-show bytes/hash checks remain.",
+    "No model retry, fallback, timeout extension, discarded original failure or source/installed evidence relabelling."
+  ],
+  "peer_and_execution": "PENDING_INDEPENDENT_SOURCE_PEER_AND_WINDOWS25; parent owns qualification workflow and original native continuation"
+}
