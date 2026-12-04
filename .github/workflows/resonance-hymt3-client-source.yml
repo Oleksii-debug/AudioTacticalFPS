@@ -89,6 +89,47 @@ jobs:
           $ErrorActionPreference = 'Stop'
           python -B -X utf8 -c "import tomllib,subprocess,sys; p=tomllib.load(open('pyproject.toml','rb')); subprocess.check_call([sys.executable,'-m','pip','install',*p['project']['dependencies'],*p['project']['optional-dependencies']['test']])" 2>&1 | Tee-Object (Join-Path $env:CLIENT_REPORTS 'dependencies.txt')
           if ($LASTEXITCODE -ne 0) { throw 'Existing exact source dependencies failed.' }
+      - name: Build and install the exact first-party wheel for isolated CLI children
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -B -X utf8 -m pip install setuptools==84.2.1 wheel==0.48.0 packaging==26.4
+          if ($LASTEXITCODE -ne 0) { throw 'Original wheel build tools failed.' }
+          $wheels = Join-Path $env:CLIENT_REPORTS 'wheel'
+          New-Item -ItemType Directory -Path $wheels -ErrorAction Stop | Out-Null
+          python -B -X utf8 -m pip wheel --no-deps --no-build-isolation --wheel-dir $wheels .
+          if ($LASTEXITCODE -ne 0) { throw 'The exact source wheel could not be built.' }
+          $files = @(Get-ChildItem -LiteralPath $wheels -File)
+          if ($files.Count -ne 1 -or $files[0].Name -cne 'universal_research_library-0.2.0.dev3-py3-none-any.whl') { throw 'Unexpected first-party wheel inventory.' }
+          python -B -X utf8 -m pip install --no-index --no-deps $files[0].FullName
+          if ($LASTEXITCODE -ne 0) { throw 'The exact first-party wheel could not be installed.' }
+          $code = @'
+          import hashlib,json,os,pathlib,sys
+          import carr_library
+          package=pathlib.Path(carr_library.__file__).resolve().parent
+          assert package.is_relative_to(pathlib.Path(sys.prefix).resolve())
+          root=pathlib.Path(os.environ['CLIENT_REPORTS'])
+          original=json.loads((root/'source.json').read_bytes())
+          observed=[]
+          for row in original['changed_files']:
+              prefix='carr-library/src/carr_library/'
+              if row['path'].startswith(prefix):
+                  relative=row['path'][len(prefix):]
+                  raw=(package/relative).read_bytes()
+                  assert hashlib.sha256(raw).hexdigest()==row['sha256'],relative
+                  observed.append({'path':relative,'sha256':row['sha256']})
+          assert len(observed)==7
+          wheels=list((root/'wheel').glob('*.whl'))
+          assert len(wheels)==1
+          raw=wheels[0].read_bytes()
+          report={'schema':1,'status':'EXACT_INSTALLED_CLIENT','origin':str(package),
+              'source':original['source'],'wheel':{'name':wheels[0].name,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()},
+              'files':observed,'model_acquisition':'NONE','native_inference':'NOT_RUN'}
+          (root/'installed.json').write_text(json.dumps(report,sort_keys=True)+'\n',encoding='utf-8')
+          print(json.dumps(report,sort_keys=True))
+          '@
+          python -I -B -X utf8 -c $code
+          if ($LASTEXITCODE -ne 0) { throw 'Installed client bytes differ from the exact source.' }
       - name: Require every affected offline source and UI contract
         run: |
           $ErrorActionPreference = 'Stop'
@@ -160,7 +201,7 @@ jobs:
           $code = @'
           import hashlib,json,os,pathlib,stat
           root=pathlib.Path(os.environ['RUNNER_TEMP'])/'hymt3-client-source'
-          for name in ('source.json','dependencies.txt','source-contracts.txt','loopback-contracts.txt','contracts.json'):
+          for name in ('source.json','dependencies.txt','installed.json','source-contracts.txt','loopback-contracts.txt','contracts.json'):
               path=root/name
               if not path.exists():
                   print(json.dumps({'member':name,'status':'NOT_PRODUCED'}))
