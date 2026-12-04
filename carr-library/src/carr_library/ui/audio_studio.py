@@ -2241,7 +2241,9 @@ class AudioStudioDialog:
                 raise ValueError('The script has unsaved edits. Preview and render it before playing a current result.')
             result_file = Path(self.controller.result['output'])
             selected = self.playback_device.GetSelection()
-            device = self.playback_device_ids[selected] if 0 <= selected < len(self.playback_device_ids) else None
+            if type(selected) is not int or not 0 <= selected < len(self.playback_device_ids):
+                raise ValueError('Choose an available playback output.')
+            device = self.playback_device_ids[selected]
             labels = {}
             chapters = self.controller.result.get('chapters', ())
             if chapters:
@@ -2312,7 +2314,9 @@ class AudioStudioDialog:
                     raise ValueError('Choose an explicit local playlist recording first.')
                 source = original_choices[original_selection]
             selected = self.playback_device.GetSelection()
-            device = self.playback_device_ids[selected] if 0 <= selected < len(self.playback_device_ids) else None
+            if type(selected) is not int or not 0 <= selected < len(self.playback_device_ids):
+                raise ValueError('Choose an available playback output.')
+            device = self.playback_device_ids[selected]
             self.cancelled.clear()
             def current():
                 return (not self.closed and self.controller is controller

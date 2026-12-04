@@ -249,7 +249,8 @@ def test_delayed_media_action_rechecks_original_scope_and_keeps_selected_positio
     assert len(value.player.native.plays) == before
 
 
-def test_actual_studio_hook_reuses_player_executor_and_preserves_timer_intervals(tmp_path, monkeypatch):
+@pytest.mark.parametrize('device_index,expected_device', [(0, None), (1, 7)])
+def test_actual_studio_hook_reuses_player_executor_and_preserves_timer_intervals(tmp_path, monkeypatch, device_index, expected_device):
     from carr_library.ui.audio_studio import AudioStudioDialog
     source = recording(tmp_path / 'source.wav')
     root = tmp_path / 'library'; root.mkdir()
@@ -266,14 +267,15 @@ def test_actual_studio_hook_reuses_player_executor_and_preserves_timer_intervals
     owner = SimpleNamespace(
         busy=False, closed=False, close_pending=False, editing_dirty=False,
         controller=SimpleNamespace(private_root=root, ffmpeg=None, result=None),
-        parent=frame, playback=player, playlist_choice=choice, playback_device=choice,
-        playback_device_ids=[None], cancelled=threading.Event(), executor=object(),
+        parent=frame, playback=player, playlist_choice=choice, playback_device=SimpleNamespace(GetSelection=lambda: device_index),
+        playback_device_ids=[None, 7], cancelled=threading.Event(), executor=object(),
         operation_progress=object(), dialog=object(), timer=Timer(30000), playback_timer=Timer(500),
         _cancel_content_request=lambda: calls.append('cancel-content'),
         _error=lambda error: pytest.fail(str(error)),
         _refresh_playback_choices=lambda: calls.append('refresh'), refresh_playback=lambda: calls.append('status'))
     def show(parent, workspace, **kwargs):
         assert parent is owner.dialog and workspace.player is player
+        assert workspace.device_id == expected_device
         assert kwargs['executor'] is owner.executor and kwargs['progress'] is owner.operation_progress
         assert owner.busy and not owner.timer.running and not owner.playback_timer.running
         assert kwargs['alive']()

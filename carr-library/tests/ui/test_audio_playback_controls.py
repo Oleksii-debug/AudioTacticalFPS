@@ -129,6 +129,58 @@ def test_play_uses_pcm_master_and_the_explicit_selected_output_device(tmp_path):
     view.play()
     view.playback.play.assert_called_once_with(tmp_path / 'master.wav', device_id=7, segment_frames=[])
 
+@pytest.mark.parametrize('selection,inventory', [
+    (-1, [None, 7]), (2, [None, 7]), (0, []), (True, [None, 7]),
+    (0.0, [None, 7]), (None, [None, 7]),
+])
+def test_rendered_master_rejects_missing_or_invalid_output_choice(tmp_path, selection, inventory):
+    view = studio()
+    view.editing_dirty = False
+    view.controller = SimpleNamespace(result={'output': str(tmp_path / 'master.wav')})
+    view.playback_device = SimpleNamespace(GetSelection=lambda: selection)
+    view.playback_device_ids = inventory
+    view.play()
+    view.playback.play.assert_not_called()
+    view.playback.stop.assert_not_called()
+    view._message.assert_not_called()
+    assert str(view._error.call_args.args[0]) == 'Choose an available playback output.'
+
+
+@pytest.mark.parametrize('rendered', [False, True])
+@pytest.mark.parametrize('selection,inventory', [
+    (-1, [None, 7]), (2, [None, 7]), (0, []), (True, [None, 7]),
+    (0.0, [None, 7]), (None, [None, 7]),
+])
+def test_independent_studio_rejects_invalid_output_before_borrowing_player(
+        tmp_path, monkeypatch, rendered, selection, inventory):
+    from carr_library.ui import playback_controls
+
+    view = studio()
+    path = tmp_path / 'master.wav'
+    view.controller = SimpleNamespace(result={'output': str(path)})
+    view.editing_dirty = view.close_pending = False
+    view.parent = SimpleNamespace(library=None)
+    view.playback.playlist = (path,)
+    view.playlist_choice = SimpleNamespace(GetSelection=lambda: 0, SetSelection=Mock())
+    view.playback_device = SimpleNamespace(GetSelection=lambda: selection)
+    view.playback_device_ids = inventory
+    view.cancelled = Mock()
+    view._cancel_content_request = Mock()
+    view.refresh_playback = Mock()
+    workspace, show = Mock(), Mock()
+    monkeypatch.setattr(playback_controls, 'PlaybackWorkspace', workspace)
+    monkeypatch.setattr(playback_controls, 'show_playback_controls', show)
+    view.independent_playback(rendered=rendered)
+    workspace.assert_not_called()
+    show.assert_not_called()
+    view.cancelled.clear.assert_not_called()
+    view._cancel_content_request.assert_not_called()
+    view.playback.stop.assert_not_called()
+    assert not view.busy
+    assert str(view._error.call_args.args[0]) == 'Choose an available playback output.'
+
+
+
 def test_play_passes_sorted_chapters_and_markers_as_atomic_frame_navigation(tmp_path):
     view = studio()
     view.editing_dirty = False
