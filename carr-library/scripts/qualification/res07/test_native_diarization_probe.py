@@ -224,6 +224,29 @@ class NativeProbeContracts(unittest.TestCase):
             with self.subTest(delta=delta):
                 self.assertFalse(probe.firewall_claim(dict(row, **delta), exe))
 
+    def test_workflow_firewall_names_are_admitted_by_the_same_observer(self):
+        import re
+        workflow = (Path(__file__).resolve().parents[4] /
+                    '.github/workflows/res07-native-diarization.yml').read_text('utf-8')
+        prefixes = re.findall(r"\$rule = '([^']+)' \+ \[Guid\]::NewGuid\(\)\.ToString\('N'\)", workflow)
+        self.assertEqual(len(prefixes), 2)
+        with mock.patch.dict(probe.os.environ, {'SystemRoot': str(self.root)}), \
+                mock.patch.object(probe, 'run_process', return_value=mock.Mock(returncode=1)) as runner:
+            for index, prefix in enumerate(prefixes):
+                name = prefix + format(index, '032x')
+                result = probe.observe_firewall(name, self.root / 'nemo-speech.exe')
+                self.assertEqual(result['reason'], 'RULE_OBSERVATION_FAILED')
+                self.assertEqual(runner.call_args.kwargs['env']['RES07_RULE_NAME'], name)
+            with self.assertRaisesRegex(ValueError, 'Invalid task-owned firewall'):
+                probe.observe_firewall('foreign-' + '0' * 32, self.root / 'nemo-speech.exe')
+            self.assertEqual(runner.call_count, 2)
+
+    def test_workflow_retains_anchored_product_hash_and_single_artifact_step(self):
+        workflow = (Path(__file__).resolve().parents[4] /
+                    '.github/workflows/res07-native-diarization.yml').read_text('utf-8')
+        self.assertIn("if ($prepared.product_manifest_sha256 -notmatch '^[0-9a-f]{64}$')", workflow)
+        self.assertEqual(workflow.count('uses: actions/upload-artifact@'), 1)
+
     def test_unavailable_cpu_never_starts_native_and_is_retained_as_preflight_failure(self):
         work, evidence = self.root / "work", self.root / "evidence"
         work.mkdir()
