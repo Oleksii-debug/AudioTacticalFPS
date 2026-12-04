@@ -137,7 +137,8 @@ def test_not_requested_cannot_hide_a_registered_runtime(prepared):
         runtime.resolve_ffmpeg()
 
 
-@pytest.mark.parametrize("raw", [b"", b"{", b"[]", b"x" * (64 * 1024 + 1)])
+@pytest.mark.parametrize("raw", [b"", b"{", b"[]", b"x" * (64 * 1024 + 1)],
+                         ids=["empty", "invalid-json", "array", "oversized"])
 def test_receipt_read_is_bounded_and_typed(prepared, raw):
     prepared.receipt.write_bytes(raw)
     with pytest.raises(ValueError):

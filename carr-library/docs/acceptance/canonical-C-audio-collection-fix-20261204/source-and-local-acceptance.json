@@ -1,0 +1,370 @@
+{
+  "schema": "resonance-canonical-audio-collection-fixture-fix/1",
+  "status": "FIXTURE_SOURCE_AND_LINUX_VALIDATION_PASS_WINDOWS_PENDING",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": {
+    "commit": "12841e0cfbbe68f13ec794396dbd0b9594f2a6ca",
+    "tree": "f6a3b10ad9dca81edbf227aa3af02ed124da0580",
+    "leaf_count": 4536
+  },
+  "actual_failed_run": {
+    "run_id": 47416735824,
+    "job_id": 145334322818,
+    "attempt": 1,
+    "event": "push",
+    "branch": "carr-library",
+    "overall": "FAILURE",
+    "step": 14,
+    "step_name": "Run provider safety, source integrity and audio recovery regressions",
+    "originals": [
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-12841-postintegration-20261204/audio-original.log",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e987ec52e8e8ccd52cdc5b2cc528ad5f51858ef1",
+        "bytes": 780708,
+        "sha256": "947d01d97a868637e39f7b83b4d83727523040e3a422642f9fdc8a6743b4a23a"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-12841-postintegration-20261204/audio-run-api.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ffbddcfaf106e28c49076fafd82fd1abec39661c",
+        "bytes": 13870,
+        "sha256": "98d28082d3958c24ec521703db610dd5e5ec5c72b38a02710470d5df28e1c9bb"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-12841-postintegration-20261204/audio-jobs-api.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "6974203d07077c9ff668433a88bea977f1276b14",
+        "bytes": 5750,
+        "sha256": "8f58e7fcfae6b407a98a95c29058c3c9a6ea3ff2b56a33b1706e1a4e03bb751c"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-12841-postintegration-20261204/audio-artifacts.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "63ff7541de0a4dceecdb664896a5f048bfcc850f",
+        "bytes": 780,
+        "sha256": "3494ac4d95b05d4e45f2c901ea01be0585b934990e16776ed746a6b94ddbfb26"
+      }
+    ],
+    "first_import_error": "ModuleNotFoundError: No module named 'test_dordiai_discovery' at tests/audio/test_dordiai_native_child.py:21",
+    "second_same_file_import": "from test_owned_audio_processes import _running; would also rely on flat-name resolution",
+    "second_admission_error": {
+      "label": "tests/audio/test_local_setup_runtime.py::test_receipt_read_is_bounded_and_typed",
+      "max_assignment_utf16_units_with_nul": 65650,
+      "limit": 32767,
+      "oversized_count": 1
+    },
+    "collection_summary": {
+      "platform": "Windows3.11.9",
+      "collected": 25097,
+      "errors": 1,
+      "test_execution_of_this_bulk": "NOT_RUN"
+    },
+    "earlier_steps_1_to_13": "SUCCESS according to original terminal job metadata; counts and native limits retained separately",
+    "retry_triggered": false
+  },
+  "fix": {
+    "files": [
+      {
+        "path": "carr-library/tests/audio/test_dordiai_native_child.py",
+        "before": {
+          "sha": "eccda2a4640aafeb59410c880e5e71d2e8094863",
+          "bytes": 13646,
+          "sha256": "0f2f22aea4f5a89ed1c04dd817f830fd8f0a9fc037a257eaea4f77bb72d1a3d1"
+        },
+        "after": {
+          "sha": "61d1b58af9d0ff1ecb653957f53e6e83edb8fe2d",
+          "bytes": 13670,
+          "sha256": "677a9735e4c2e7896503d3f8877f88f711aac3c33e84bb1041cb22212f723c0e"
+        },
+        "normalized_ast_exact": true,
+        "test_functions": [
+          "test_manifest_capability_runs_only_owned_reviewed_child_and_reaps_it",
+          "test_no_capability_does_not_advertise_russian_child_route",
+          "test_undeclared_native_operation_is_refused_before_any_child",
+          "test_native_asset_change_after_parent_admission_never_executes",
+          "test_second_native_spawn_is_denied_and_first_child_is_reaped",
+          "test_owned_native_child_is_reaped_on_failed_or_interrupted_render",
+          "test_selected_native_route_never_publishes_baseline_or_unidentified_pcm",
+          "test_native_english_fallback_is_refused_without_child_capability",
+          "test_invalid_native_manifest_admission_starts_no_worker"
+        ],
+        "assert_statements": 18,
+        "changes": [
+          "tests.audio.test_dordiai_discovery",
+          "tests.audio.test_owned_audio_processes"
+        ]
+      },
+      {
+        "path": "carr-library/tests/audio/test_local_setup_runtime.py",
+        "before": {
+          "sha": "cb0baacf734276edd07ae38d14c7a1a565ace522",
+          "bytes": 11108,
+          "sha256": "79cfa6fade176b4e2c8980691a11fb75ddaaf3cdc7b264f9b02319be7fc17149"
+        },
+        "after": {
+          "sha": "94fd612185fbffc949de7c3a687d90fb00ea1ec3",
+          "bytes": 11186,
+          "sha256": "19e02a0048e26fb73964b946f4f3489ea11a492353109424c974575e6e940c36"
+        },
+        "normalized_ast_exact": true,
+        "test_functions": [
+          "test_complete_setup_activates_without_writes_or_environment_changes",
+          "test_missing_setup_preserves_ordinary_runtime_discovery",
+          "test_no_audio_consent_and_revocation_do_not_activate",
+          "test_explicit_and_environment_choices_keep_precedence",
+          "test_unrelated_receipt_cannot_configure_another_installation",
+          "test_source_working_directory_is_never_an_activation_location",
+          "test_incomplete_or_changed_bound_receipt_never_falls_back",
+          "test_not_requested_cannot_hide_a_registered_runtime",
+          "test_receipt_read_is_bounded_and_typed",
+          "test_duplicate_receipt_fields_are_not_admitted",
+          "test_receipt_aliases_do_not_activate",
+          "test_every_registered_runtime_member_is_reverified_on_each_use",
+          "test_changed_installation_manifest_invalidates_previous_registration",
+          "test_incomplete_installation_does_not_activate",
+          "test_receipt_is_retained_until_runtime_verification_finishes",
+          "test_fresh_process_discovers_then_observes_registration_revocation"
+        ],
+        "assert_statements": 23,
+        "changes": [
+          "four explicit IDs only; raw args unchanged"
+        ]
+      }
+    ],
+    "patch": {
+      "sha": "cda75cadbdd6ade2ed285a31afb3418dfcda9da6",
+      "bytes": 1584,
+      "sha256": "fb1273c70d520e662b93405ffbef59d82936c3c827e0e0fe98d532864e7f43d2",
+      "hunks": 2
+    },
+    "source_before_full_oid_bindings_verified": true,
+    "explanation": [
+      "Both cross-file helpers are imported through the existing tests.audio namespace, matching test_dordiai_output_identity.py and other established audio fixtures. No audio/__init__.py is added and no sys.path mutation or import-mode change is made.",
+      "The four raw values remain exactly b'', b'{', b'[]', and b'x'*(64*1024+1). Only explicit IDs empty/invalid-json/array/oversized are supplied; every test body and assertion is unchanged."
+    ],
+    "normalized_ast_equivalence": true,
+    "input_payload_assertion_and_test_function_preservation": true,
+    "original_eccda2_native_functions": 9,
+    "original_native_assert_statements": 18,
+    "original_cb0baacf_setup_functions": 16,
+    "original_setup_assert_statements": 23,
+    "changed_product_bootstrap_packaging_workflows_or_controllers": 0,
+    "default_locale_guards_selectors_timeouts_and_network_policies_unchanged": true,
+    "final_core_selector_metadata_mentions_these_two_paths": false
+  },
+  "actual_local_validation": {
+    "interpreter": "CPython3.11.18",
+    "platform": "Linux",
+    "pytest": "9.0.2",
+    "installed_runtime": "Existing exact C installation; current unchanged ci_check --installed verified 474 declared Python files independently for both complete modules.",
+    "result": {
+      "strict_rows": [
+        {
+          "suite": "tests/audio/test_dordiai_native_child.py",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "seconds": 16.49
+        },
+        {
+          "suite": "tests/audio/test_local_setup_runtime.py",
+          "passed": 40,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "seconds": 0.66
+        }
+      ],
+      "passed": 76,
+      "installed_identity_occurrences": 2,
+      "complete": true,
+      "collection_preflight": {
+        "collected": 25127,
+        "limit_utf16_units": 32767,
+        "max_assignment_utf16_units_with_nul": 25548,
+        "max_value_utf16_units_with_nul": 25528,
+        "oversized_count": 0,
+        "oversized_labels": []
+      },
+      "collected_only_parent_footer": [
+        [
+          "25127",
+          "10.75"
+        ]
+      ],
+      "no_collection_errors": true,
+      "case_execution_markers": 0,
+      "platform_scope": "Linux3.11.18 only; Windows future normal source run pending"
+    },
+    "strict_execution": {
+      "argv": [
+        "/workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python",
+        "-I",
+        "-B",
+        "scripts/ci_check.py",
+        "--installed",
+        "tests/audio/test_dordiai_native_child.py",
+        "tests/audio/test_local_setup_runtime.py"
+      ],
+      "cwd": "/workspace/scratch/fc3f3d8214b3/canonical-audio-collection-fix-20261204/checkout/carr-library",
+      "exit_code": 0,
+      "elapsed_seconds": 17.26659050799981,
+      "python": "3.11.18 (main, Nov 11 2026, 00:16:37) [Clang 23.1.3 ]",
+      "bytes": 12992,
+      "sha256": "408d346d49e7f6ce3200f75cba63d250e9933ac3259e09c24ff9f9af2a303b6c",
+      "sha": "513206d120e78a80f5d1802d51c496cf2c274034",
+      "source_base_commit": "12841e0cfbbe68f13ec794396dbd0b9594f2a6ca",
+      "installed_runtime": "unchanged exact C; existing ci_check independently validates474 files per suite"
+    },
+    "collection_execution": {
+      "argv": [
+        "/workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python",
+        "-B",
+        "scripts/ci_audio_check.py",
+        "--collect-only",
+        "-vv",
+        "-rs",
+        "--durations=20",
+        "--tb=short",
+        "-o",
+        "faulthandler_timeout=90",
+        "--junitxml=/workspace/scratch/fc3f3d8214b3/canonical-audio-collection-fix-20261204/validation/collection.xml",
+        "tests/assistant",
+        "tests/audio",
+        "tests/reader/test_narration_text.py",
+        "tests/ui/test_audio_studio.py",
+        "tests/ui/test_audio_playback_controls.py",
+        "tests/ui/test_api_connections.py",
+        "tests/e2e/test_provider_gateway.py",
+        "tests/e2e/test_provider_transport_boundaries.py",
+        "tests/e2e/test_provider_transport_contract.py",
+        "tests/e2e/test_provider_ledger_lifetime.py",
+        "tests/e2e/test_audio_cli.py",
+        "--import-mode=importlib",
+        "-o",
+        "cache_dir=/workspace/scratch/fc3f3d8214b3/canonical-audio-collection-fix-20261204/validation/collection-cache"
+      ],
+      "cwd": "/workspace/scratch/fc3f3d8214b3/canonical-audio-collection-fix-20261204/checkout/carr-library",
+      "exit_code": 0,
+      "elapsed_seconds": 13.210533532999762,
+      "python": "3.11.18 (main, Nov 11 2026, 00:16:37) [Clang 23.1.3 ]",
+      "bytes": 2376120,
+      "sha256": "233474cf1e55e4547fcc0152d5a2e7cb449d57ad6ed8a730d79eddac2cc9cb55",
+      "sha": "f8370ea9261dad81d66648b8d48d89e64e183f7a",
+      "source_base_commit": "12841e0cfbbe68f13ec794396dbd0b9594f2a6ca",
+      "collection_only": true,
+      "test_execution": false,
+      "existing_owned_process_controller": true
+    },
+    "collection_scope": "Existing full step14 selectors through the unchanged ci_audio_check.py with --collect-only and a separate cache. No CASE_START marker and no execution of the 25,127 collected tests.",
+    "collection_counts_are_platform_specific": "25,097 from the failed Windows collection and 25,127 from corrected Linux collection are distinct platform observations; their difference is not attributed solely to the repaired import."
+  },
+  "evidence": [
+    {
+      "path": "carr-library/tests/audio/test_dordiai_native_child.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "61d1b58af9d0ff1ecb653957f53e6e83edb8fe2d",
+      "bytes": 13670,
+      "sha256": "677a9735e4c2e7896503d3f8877f88f711aac3c33e84bb1041cb22212f723c0e"
+    },
+    {
+      "path": "carr-library/tests/audio/test_local_setup_runtime.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "94fd612185fbffc949de7c3a687d90fb00ea1ec3",
+      "bytes": 11186,
+      "sha256": "19e02a0048e26fb73964b946f4f3489ea11a492353109424c974575e6e940c36"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-C-audio-collection-fix-20261204/collection-fixtures.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cda75cadbdd6ade2ed285a31afb3418dfcda9da6",
+      "bytes": 1584,
+      "sha256": "fb1273c70d520e662b93405ffbef59d82936c3c827e0e0fe98d532864e7f43d2"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-C-audio-collection-fix-20261204/static-review.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a62797cf0954af60e1d099ab851c5877dca986ea",
+      "bytes": 3372,
+      "sha256": "81425114be6366051bf7274471a09e23820cc346f82712daf20644444930d017"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-C-audio-collection-fix-20261204/local/installed-two-modules-original.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "513206d120e78a80f5d1802d51c496cf2c274034",
+      "bytes": 12992,
+      "sha256": "408d346d49e7f6ce3200f75cba63d250e9933ac3259e09c24ff9f9af2a303b6c"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-C-audio-collection-fix-20261204/local/installed-two-modules-execution.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2123f78990cacd7e4a280dd4a2638d5de89d3eb9",
+      "bytes": 827,
+      "sha256": "8f69870d2e5b33591ca24299b4cad8850996b45876f3f0c9aa77eac37b42aa17"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-C-audio-collection-fix-20261204/local/whole-selection-collection-execution.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fb7db674da52ce8573db347f748c36920df12547",
+      "bytes": 1549,
+      "sha256": "e141d3ebb5da60e32778f815a6e6a37d75999dbffb0174a570a77788505be8fa"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-C-audio-collection-fix-20261204/local/results-summary.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "236827b0cfe618c50306cf869b7dc11b4033eab5",
+      "bytes": 920,
+      "sha256": "e06aa0ad7e076a1e79fd5e34ff23ba92768f3f3d72a08d0df151bb0471572495"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-C-audio-collection-fix-20261204/local/collection.xml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "074425aa6a67ca0d5a4734b03f15e1640f06c113",
+      "bytes": 610,
+      "sha256": "de4b6c9b715ece464b32a25c758ce9d41394f9e2e1e7c37b345f702938195ac0"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-C-audio-collection-fix-20261204/local/whole-selection-collection-original.log.gz.b64",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8c6337efa85ebcfb45d39915426b0e2c81387e50",
+      "bytes": 281001,
+      "sha256": "f359fb6b509684e682834b54b6b892b9b4736dfe6a52162267aee4e6c0160cf5"
+    }
+  ],
+  "lossless_collection_original": {
+    "path": "carr-library/docs/acceptance/canonical-C-audio-collection-fix-20261204/local/whole-selection-collection-original.log.gz.b64",
+    "sha": "8c6337efa85ebcfb45d39915426b0e2c81387e50",
+    "format": "UTF-8 ASCII base64 text with final newline; decode base64 then decompress gzip",
+    "decoded_gzip_bytes": 210749,
+    "decoded_gzip_sha256": "85c684b1bdd6f688b6826df7017c90016a2ae9e24c5b02846cb2d55f3924b919",
+    "original_bytes": 2376120,
+    "original_sha256": "233474cf1e55e4547fcc0152d5a2e7cb449d57ad6ed8a730d79eddac2cc9cb55",
+    "original_git_blob": "f8370ea9261dad81d66648b8d48d89e64e183f7a",
+    "local_reconstruction_byte_exact": true,
+    "remote_encoded_readback_exact": true
+  },
+  "boundaries": {
+    "actual_fixed_Windows_acceptance": "PENDING existing normal workflow after integration",
+    "Linux_pass_not_transferred_to_Windows": true,
+    "old_failure_preserved": true,
+    "no_model_or_Hy_or_96_corpus_execution": true,
+    "no_release_or_ref_or_issue_mutation": true,
+    "all_preexisting_time_resource_and_collection_guards_retained": true
+  }
+}
