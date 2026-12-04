@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "ORIGINAL_FAILURES_PRESERVED_SEVEN_WHOLE_MODULES_CLOSED_FULL_AUDIO_PENDING",
+  "status": "ORIGINAL_FAILURES_PRESERVED_920_SOURCE_CLOSED_FOCUSED_PRODUCER_EARLY_FAIL",
   "observed_utc": "2026-12-04 07:33:47 UTC",
   "source_commit": "5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec",
   "source_tree": "9693dd478440b531950d87b06655c2620129a6c7",
@@ -435,5 +435,60 @@
     "historical_failures": "All previous integrated/audio and ten-case failure results remain unchanged. This closes the seven repaired source modules only.",
     "full_original_audio_union_and_installed_or_product_acceptance": "NOT_QUALIFIED",
     "evidence_path": "audio-seven-modules-339afc/evidence.json"
+  },
+  "focused_producer_initial_failure": {
+    "schema": "resonance.canonical-focused-producer-initial-failure/1",
+    "status": "FAIL_BEFORE_ACQUISITION",
+    "run_id": 47299934053,
+    "job_id": 144928654992,
+    "source_commit": "2e52459c558026bfd3a31fabb1283e1aa9e33482",
+    "source_tree": "967b85508290c63beb04e19a5513856e6134f04c",
+    "workflow_blob": "e29ef3a27cd4b107191999463158ac6f526bf7af",
+    "cohort_helper_blob": "05a8ca66691c4399db63b9dcd3eef5ea44a69543",
+    "raw_log": {
+      "path": "job-144928654992.log",
+      "bytes": 116975,
+      "sha256": "309c90214ad3627c74d5c94851d038aa7116caefc87b93a6ba79bced7ae135a7",
+      "git_blob": "b59b7f43d7378f3e767b17a5c5e7948914cc8ac1"
+    },
+    "observed_setup": "Successfully set up CPython (3.11.9)",
+    "observed_python_location": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64",
+    "actual_interpreter_sys_version": "NOT_RECORDED_IN_FAILED_BINDING",
+    "failure": {
+      "exception": "AssertionError",
+      "location": "source_bytes line30, called at pin-loop line55",
+      "predicate": "identity(path.lstat()) == identity(os.fstat(opened_readonly_descriptor))",
+      "fields": [
+        "st_dev",
+        "st_ino",
+        "st_size",
+        "st_mtime_ns",
+        "st_ctime_ns",
+        "st_mode",
+        "st_nlink"
+      ],
+      "failing_path_and_differing_fields": "NOT_RECORDED_IN_ORIGINAL_LOG"
+    },
+    "completed_checks": [
+      "All20 PowerShell step bodies parsed",
+      "Exact HEAD/parent/tree counts and composed42path map passed before source pin bytes loop"
+    ],
+    "not_run": [
+      "Complete87 source-file byte admission",
+      "556 production byte verification",
+      "53 source modules",
+      "Any package/model/native acquisition",
+      "Bundle creation or installation",
+      "53 installed modules",
+      "Installer lifecycle or owner-local setup",
+      "Final15-file artifact retention"
+    ],
+    "next_observation": {
+      "commit": "b3ae2760e318f553e5e28b4b69d5208e69920a0d",
+      "workflow_blob": "9ff5e849a89e615cce4312a5b4a95c339d009cb8",
+      "scope": "Exact original87 source paths; read-only full path/descriptor tuples and original bytes; no guard changes."
+    },
+    "historical_failures_preserved": true,
+    "evidence_path": "focused-producer-2e524/source-binding-failure.json"
   }
 }

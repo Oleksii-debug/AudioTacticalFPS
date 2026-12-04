@@ -67,3 +67,9 @@ The frozen production checkout is `ca9d10c0df9d2f01a2b1e50c34577a9a9075f4de`; th
 `audio-seven-modules-339afc/` retains all twelve original records (1,124,461 bytes), the complete 2,218,561-byte job log and independent chunk/full-file length and SHA256 identities. The source-before and source-after files are byte-identical. The artifact metadata is recorded separately; the archive was not downloaded to establish these inline originals.
 
 This is complete source execution for these seven modules only. The earlier 141-failure cancelled full selection, the ten-case failed diagnosis and the original integrated producer failure remain unchanged. The remaining complete audio population and the new installed bundle/installer require their own execution; this result does not qualify the final product.
+
+## Focused producer 2e524 — early binding failure, no acquisition
+
+Run `47299934053` / job `144928654992` remains **FAIL**. All 20 PowerShell bodies parsed, and the exact composed source/tree map passed, but the source reader refused equality between a path `lstat()` result and its open descriptor `fstat()` result. The original log does not identify the failing path or which of the seven fields differed; it is preserved completely at `focused-producer-2e524/job-144928654992.log` (116,975 bytes, SHA256 `309c90214ad3627c74d5c94851d038aa7116caefc87b93a6ba79bced7ae135a7`).
+
+Setup reported CPython 3.11.9. No dependencies, model inputs, native payloads, bundle, installed tests or installer were acquired or executed. The separately reviewed read-only `b3ae2760` observer records the actual interpreter and both metadata APIs for all 87 unchanged source pins before any guard correction. The failed producer branch is frozen, and its source failure is not replaced with a successful diagnostic result.
