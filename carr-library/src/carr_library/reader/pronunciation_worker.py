@@ -139,6 +139,12 @@ def run():
             # Validate the replacement grammar even when the source has no matches.
             # Empty input prevents capture expansion from copying source text here.
             pattern.sub(row['replacement'], '', count=1)
+            # A syntactically valid octal escape can emit a forbidden NUL.
+            # Validate it even for an unmatched rule; consuming escaped slash
+            # pairs prevents mistaking literal backslash-zero text for NUL.
+            if any(token in (r'\0', r'\00', r'\000') for token in
+                   re.findall(r'\\(?:0[0-7]{0,2}|.)', row['replacement'], re.DOTALL)):
+                return {'error': 'invalid-pattern'}
         for match in pattern.finditer(data['text']):
             if row['regex'] and not _expansion_fits(match, row['replacement'], MAX_RESPONSE - 32 - size):
                 return {'error': 'work-limit'}

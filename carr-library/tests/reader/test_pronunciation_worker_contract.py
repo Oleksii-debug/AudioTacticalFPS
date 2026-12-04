@@ -73,3 +73,30 @@ def test_real_match_limit_keeps_atomic_error():
 
 def test_real_expansion_limit_keeps_atomic_error():
     assert run('a' * 1000, rule('(.*)', r'\1' * 1000)) == {'error': 'work-limit'}
+
+
+@pytest.mark.parametrize('replacement', [r'\0', r'\00', r'\000', r'\0007',
+                                         r'\08', r'\g<1>\000', r'\\\000',
+                                         r'\0\101'])
+def test_nul_template_rejected_without_source_match(replacement):
+    assert run('Київ 42', rule('(z)', replacement)) == {'error': 'invalid-pattern'}
+
+
+def test_unmatched_nul_template_never_returns_prior_matches():
+    assert run('Київ', rule('Київ', 'Ки́їв'),
+               rule('(z)', r'\000', index=1)) == {'error': 'invalid-pattern'}
+
+
+@pytest.mark.parametrize(('replacement', 'expected'), [
+    (r'\\000', r'\000'), (r'\001', '\x01'), (r'\010', '\b'),
+    (r'\101', 'A'), (r'\g<1>0', 'a0'), (r'\\\101', r'\A'),
+    (r'\0070', '\a0'),
+])
+def test_non_nul_template_preserves_escape_semantics(replacement, expected):
+    assert run('a', rule('(a)', replacement)) == {'matches': [[0, 1, expected, 0]]}
+    assert run('Київ', rule('(a)', replacement)) == {'matches': []}
+
+
+def test_literal_nul_escape_text_is_not_interpreted():
+    assert run('A', rule('a', r'\000', regex=False, ignore_case=True)) == {
+        'matches': [[0, 1, r'\000', 0]]}
