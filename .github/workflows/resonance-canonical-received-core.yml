@@ -1,0 +1,645 @@
+name: Receive the canonical Windows core, qualify installed drafts and prove managed rollback
+on:
+  push:
+    branches: ['resonance/canonical-received-core-final-20261204']
+    paths:
+      - '.github/workflows/resonance-canonical-received-core.yml'
+      - '.github/inputs/canonical-core-provider.json'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: canonical-received-core-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  installed-core-qwen-voice:
+    name: Windows / received core / actual Qwen drafts / actual OmniVoice Reader and Studio
+    runs-on: windows-2022
+    # Aggregate fail-only allowance. Individual original acquisition and worker
+    # deadlines remain unchanged; the job does not promise all worst-case caps fit.
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: bash
+        working-directory: control/carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      PRODUCT_SHA: 14003785610c18b625a24cdd12f6ce65115f8159
+      PRODUCT_TREE: bb836a361fb1afee0854ca05186c9cfb8a31fb56
+      PRODUCT_FILES: '4143'
+      CONTROL_PINS: >-
+        {".github/inputs/canonical-core-provider.json":"0877aa42df32a7bf41a2c5daf0ceabd172624ab4",".github/scripts/invoke-canonical-receiver-offline.ps1":"da5888b461407dd5067939b4b5f49c675f6489a8",".github/scripts/retain-canonical-receiver.py":"493bc24f522701c096a787ce5f4c88b79af89033","carr-library/scripts/prepare_canonical_voice_inputs.py":"c871f590c751c75d3fda44f13484a5913ba0bcde","carr-library/scripts/qualify_canonical_managed_update.py":"539432ed202cfd77e8b12c3391bb100fc6c2b54c","carr-library/scripts/qualify_hymt3_workstation_public.py":"eaba5bd9a2d54e618db688daaed50f1b874d1a28","carr-library/scripts/qualify_omnivoice_avx2_product.py":"52a12f87da45373ea0bd57b8353b98c86a4f5ec2","carr-library/scripts/qualify_omnivoice_drafts_installed.py":"23cb06b28c57390b9881a2d331c23294a1e652a6","carr-library/scripts/qualify_qwen_selected_fields_installed.py":"caf5eaa3e280dfe8e7f44f83cb237465f584232f","carr-library/scripts/receive_canonical_core.py":"a630beaca662425033a67902b4347205682a30ba","carr-library/scripts/res09_installed_hymt3_service.py":"dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f","carr-library/tests/packaging/test_canonical_core_receiver.py":"ce8e6620bc118182fbb353c78e0afdb672825169","carr-library/tests/packaging/test_installed_omnivoice_drafts.py":"023b3233b92de57748081ad912ca6e8a84f6fe65","carr-library/tests/packaging/test_qwen_selected_fields_installed.py":"0965879e660f213cbd8fd9e24fa7f045227e8ba0"}
+    steps:
+      - name: Preserve the admitted original LF source bytes
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - name: Check out the reviewed diagnostic source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          path: control
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Check out the exact successful producer source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 14003785610c18b625a24cdd12f6ce65115f8159
+          path: product
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Check out the original public voice input acquirer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 4658ac9ef4ced69ac942e8ba5a32c1686402711c
+          path: acquisition
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Check out that acquirer's fixed historical source separately
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+          path: acquisition-product
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Set up the original isolated host interpreter
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Bind all product bytes and the fifteen diagnostic additions
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, importlib.util, json, os, pathlib, platform, stat, subprocess, sys
+          project = pathlib.Path.cwd().resolve(strict=True)
+          control = project.parent
+          product = control.parent / 'product'
+          output = control.parent / 'canonical-receiver-source-results'
+          output.mkdir(exist_ok=False)
+          assert sys.platform == 'win32' and platform.python_version() == '3.11.9'
+          def git(root, *args):
+              return subprocess.check_output(['git', '--no-replace-objects', *args], cwd=root, timeout=30).decode('utf-8').strip()
+          def tree(root):
+              result = {}
+              raw = subprocess.check_output(['git', '--no-replace-objects', 'ls-tree', '-r', '-z', 'HEAD'], cwd=root, timeout=30)
+              for entry in raw.split(b'\0'):
+                  if not entry:
+                      continue
+                  metadata, path = entry.split(b'\t', 1)
+                  mode, kind, oid = metadata.decode('ascii').split()
+                  name = path.decode('utf-8')
+                  assert mode == '100644' and kind == 'blob' and name not in result
+                  result[name] = oid
+              return result
+          def read(path, maximum=32*1024**2):
+              initial = path.lstat()
+              assert stat.S_ISREG(initial.st_mode) and initial.st_nlink == 1
+              assert not getattr(initial, 'st_file_attributes', 0) & 0x400
+              assert 0 <= initial.st_size <= maximum
+              stamp = lambda s: (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns, s.st_nlink)
+              with path.open('rb', buffering=0) as stream:
+                  assert stamp(os.fstat(stream.fileno())) == stamp(initial)
+                  raw = stream.read(maximum + 1)
+                  assert len(raw) == initial.st_size
+                  assert stamp(os.fstat(stream.fileno())) == stamp(initial) == stamp(path.lstat())
+              return raw
+          def blob(raw):
+              return hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+          assert git(control, 'rev-parse', 'HEAD') == os.environ['GITHUB_SHA']
+          assert git(control, 'rev-parse', 'HEAD^') == os.environ['PRODUCT_SHA']
+          assert git(product, 'rev-parse', 'HEAD') == os.environ['PRODUCT_SHA']
+          assert git(product, 'rev-parse', 'HEAD^{tree}') == os.environ['PRODUCT_TREE']
+          original, current = tree(product), tree(control)
+          pins = json.loads(os.environ['CONTROL_PINS'])
+          workflow = '.github/workflows/resonance-canonical-received-core.yml'
+          additions = {*pins, workflow}
+          assert len(pins) == 14 and len(additions) == 15
+          assert len(original) == int(os.environ['PRODUCT_FILES'])
+          assert len(current) == len(original) + 15 and not set(original).intersection(additions)
+          assert set(current) == set(original) | additions
+          assert all(current[path] == oid for path, oid in original.items())
+          observed = {}
+          for relative in sorted(additions):
+              raw = read(control / relative)
+              assert blob(raw) == current[relative]
+              if relative in pins:
+                  assert current[relative] == pins[relative], relative
+              if relative.endswith('.py'):
+                  compile(raw, relative, 'exec', dont_inherit=True)
+              observed[relative] = {'blob': current[relative], 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+          module_path = project / 'scripts/qualify_hymt3_workstation_public.py'
+          spec = importlib.util.spec_from_file_location('_fixed_receiver_source_support', module_path)
+          support = importlib.util.module_from_spec(spec)
+          sys.modules[spec.name] = support
+          spec.loader.exec_module(support)
+          assert support.CONFIG['source_commit'] == os.environ['PRODUCT_SHA']
+          assert support.CONFIG['source_tree'] == os.environ['PRODUCT_TREE']
+          before = support.source_snapshot(product)
+          assert before['file_count'] == len(original)
+          for relative, row in before['files'].items():
+              raw = read(control / relative)
+              assert len(raw) == row['bytes'] and hashlib.sha256(raw).hexdigest() == row['sha256']
+              assert blob(raw) == row['git_blob'] == original[relative], relative
+          population = {p: v for p, v in original.items() if p.startswith(('carr-library/src/carr_library/', 'carr-library/bootstrap/'))}
+          assert len(population) == 556 and sum(p.endswith('.py') for p in population) == 482
+          assert original['carr-library/scripts/ci_check.py'] == 'edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5'
+          for root in (product, control):
+              assert not git(root, 'status', '--porcelain', '--untracked-files=no')
+          record = {'schema': 'resonance.canonical-receiver-source/1', 'status': 'SOURCE_BOUND',
+              'workflow_commit': os.environ['GITHUB_SHA'], 'source_commit': os.environ['PRODUCT_SHA'],
+              'source_tree': os.environ['PRODUCT_TREE'], 'product': before,
+              'diagnostics': observed, 'production_files': 556, 'production_python_files': 482,
+              'required_modules': {'tests/packaging/test_canonical_core_receiver.py': 39,
+                  'tests/packaging/test_qwen_selected_fields_installed.py': 22,
+                  'tests/packaging/test_installed_omnivoice_drafts.py': 36}}
+          (output / 'source-before.json').write_text(json.dumps(record, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps({k:v for k,v in record.items() if k != 'product'}, sort_keys=True))
+          PY
+      - name: Parse the exact outer Windows policy before acquiring inputs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tokens = $null
+          $errors = $null
+          $policy = Join-Path (Split-Path (Get-Location).Path -Parent) '.github/scripts/invoke-canonical-receiver-offline.ps1'
+          [void][Management.Automation.Language.Parser]::ParseFile($policy, [ref]$tokens, [ref]$errors)
+          if ($errors.Count -ne 0) { throw ($errors | Out-String) }
+          Write-Output 'PASS: exact outer policy parsed before input acquisition.'
+      - name: Prepare the original source contract dependency profile
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import importlib.metadata as metadata
+          import pathlib, subprocess, sys, tomllib
+          project = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          try:
+              metadata.distribution(project['name'])
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Source contracts require the exact checkout without a host application install.')
+          requirements = [*project['dependencies'], *project['optional-dependencies']['test'],
+                          'setuptools==84.2.1', 'wheel==0.48.0']
+          subprocess.check_call([sys.executable, '-I', '-B', '-m', 'pip', 'install', *requirements])
+          PY
+          python -I -B -m pip check | tee ../../canonical-receiver-source-results/pip-check.txt
+          python -I -B -m pip list --format=json > ../../canonical-receiver-source-results/dependencies.json
+      - name: Execute all 97 receiver, Qwen and voice source contracts
+        id: contracts
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 scripts/ci_check.py --jobs 2 \
+            tests/packaging/test_canonical_core_receiver.py \
+            tests/packaging/test_qwen_selected_fields_installed.py \
+            tests/packaging/test_installed_omnivoice_drafts.py \
+            2>&1 | tee ../../canonical-receiver-source-results/source-contracts.txt
+      - name: Require exact actual contract counts and unchanged source bytes
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, importlib.util, json, os, pathlib, re, sys
+          project = pathlib.Path.cwd().resolve(strict=True)
+          control = project.parent
+          product = control.parent / 'product'
+          output = control.parent / 'canonical-receiver-source-results'
+          before = json.loads((output / 'source-before.json').read_bytes())
+          raw = (output / 'source-contracts.txt').read_bytes()
+          assert len(raw) <= 16*1024**2
+          pattern = re.compile(r'^(PASS|FAIL): (.+): junit_passed=([0-9]+), failed=([0-9]+), skipped=([0-9]+), pytest_exit=(-?[0-9]+), elapsed_seconds=[0-9]+\.[0-9]{2}$')
+          lines = raw.decode('utf-8-sig').splitlines()
+          rows = [m.groups() for line in lines if (m := pattern.fullmatch(line))]
+          expected = before['required_modules']
+          assert len(rows) == len(expected) == 3 and len({row[1] for row in rows}) == 3
+          assert {row[1] for row in rows} == set(expected) and sum(expected.values()) == 97
+          for status, path, passed, failed, skipped, code in rows:
+              assert status == 'PASS' and (int(passed), int(failed), int(skipped), int(code)) == (expected[path], 0, 0, 0)
+          assert [line for line in lines if line.startswith('Required suites complete:')] == ['Required suites complete: 3; passed=3; failed=0']
+          spec = importlib.util.spec_from_file_location('_fixed_receiver_source_support', project / 'scripts/qualify_hymt3_workstation_public.py')
+          support = importlib.util.module_from_spec(spec)
+          sys.modules[spec.name] = support
+          spec.loader.exec_module(support)
+          assert support.source_snapshot(product) == before['product']
+          for relative, row in before['product']['files'].items():
+              data = support.ordinary_bytes(control / relative)
+              assert len(data) == row['bytes'] and hashlib.sha256(data).hexdigest() == row['sha256'], relative
+          for relative, row in before['diagnostics'].items():
+              data = support.ordinary_bytes(control / relative)
+              assert len(data) == row['bytes'] and hashlib.sha256(data).hexdigest() == row['sha256'], relative
+          for root in (product, control):
+              assert not support.git(root, 'status', '--porcelain', '--untracked-files=no').strip()
+          result = {'schema': 'resonance.canonical-receiver-source/1', 'status': 'PASS',
+              'workflow_commit': os.environ['GITHUB_SHA'], 'source_commit': os.environ['PRODUCT_SHA'],
+              'source_tree': os.environ['PRODUCT_TREE'], 'cases': 97, 'failed': 0, 'skipped': 0,
+              'modules': rows, 'original_log_bytes': len(raw), 'original_log_sha256': hashlib.sha256(raw).hexdigest(),
+              'complete_product_and_diagnostic_source': 'UNCHANGED', 'installed_native': 'NOT_RUN_BY_SOURCE_GATE'}
+          (output / 'source-qualification.json').write_text(json.dumps(result, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(result, sort_keys=True))
+          PY
+      - name: Receive the exact tested public core and prepare official NVDA
+        # Original 1200s artifact + 360s NVDA download + 360s extraction, then bounded archive verification.
+        timeout-minutes: 40
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 scripts/receive_canonical_core.py receive \
+            --product ../../product --work "$RUNNER_TEMP/resonance-canonical-receiver" \
+            --binding ../.github/inputs/canonical-core-provider.json
+      - name: Install and exercise the received core under the original Windows policy
+        shell: pwsh
+        timeout-minutes: 35
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-canonical-receiver'
+          $plan = Join-Path $work 'native-core-plan.json'
+          $digest = (Get-FileHash -LiteralPath $plan -Algorithm SHA256).Hash.ToLowerInvariant()
+          $product = (Resolve-Path -LiteralPath '../../product').Path
+          $bundle = Join-Path $work 'received/Universal-Research-Library'
+          & ../.github/scripts/invoke-canonical-receiver-offline.ps1 -Phase Native -Product $product -Bundle $bundle -Work $work -Plan $plan -PlanSha256 $digest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare original Qwen inputs only after the received core closes
+        shell: pwsh
+        timeout-minutes: 190
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-canonical-receiver'
+          $plan = Join-Path $work 'native-core-plan.json'
+          $digest = (Get-FileHash -LiteralPath $plan -Algorithm SHA256).Hash.ToLowerInvariant()
+          python -I -B -X utf8 scripts/receive_canonical_core.py prepare-qwen --product ../../product --work $work --plan $plan --plan-sha256 $digest --accept-licenses
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Create, explicitly submit and reopen both actual installed Qwen drafts
+        shell: pwsh
+        timeout-minutes: 25
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-canonical-receiver'
+          $plan = Join-Path $work 'qwen-selected-fields-plan.json'
+          $digest = (Get-FileHash -LiteralPath $plan -Algorithm SHA256).Hash.ToLowerInvariant()
+          $product = (Resolve-Path -LiteralPath '../../product').Path
+          $bundle = Join-Path $work 'received/Universal-Research-Library'
+          & ../.github/scripts/invoke-canonical-receiver-offline.ps1 -Phase Native -Product $product -Bundle $bundle -Work $work -Plan $plan -PlanSha256 $digest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare the fixed public voice inputs after both actual Qwen drafts close
+        shell: pwsh
+        timeout-minutes: 75
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-canonical-receiver'
+          $plan = Join-Path $work 'qwen-selected-fields-plan.json'
+          $digest = (Get-FileHash -LiteralPath $plan -Algorithm SHA256).Hash.ToLowerInvariant()
+          python -I -B -X utf8 scripts/receive_canonical_core.py prepare-voice --product ../../product --work $work --plan $plan --plan-sha256 $digest --accept-public-inputs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Render both installed drafts and exercise Reader reopen and Stop
+        shell: pwsh
+        timeout-minutes: 75
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-canonical-receiver'
+          $plan = Join-Path $work 'omnivoice-drafts-plan.json'
+          $digest = (Get-FileHash -LiteralPath $plan -Algorithm SHA256).Hash.ToLowerInvariant()
+          $product = (Resolve-Path -LiteralPath '../../product').Path
+          $bundle = Join-Path $work 'received/Universal-Research-Library'
+          & ../.github/scripts/invoke-canonical-receiver-offline.ps1 -Phase Native -Product $product -Bundle $bundle -Work $work -Plan $plan -PlanSha256 $digest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Always close only policies owned by the three immutable plans
+        if: always()
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-canonical-receiver'
+          $product = (Resolve-Path -LiteralPath '../../product').Path
+          $bundle = Join-Path $work 'received/Universal-Research-Library'
+          $failures = [System.Collections.Generic.List[string]]::new()
+          foreach ($name in @('omnivoice-drafts-plan.json','qwen-selected-fields-plan.json','native-core-plan.json')) {
+            $plan = Join-Path $work $name
+            if (-not (Test-Path -LiteralPath $plan)) { continue }
+            try {
+              $digest = (Get-FileHash -LiteralPath $plan -Algorithm SHA256).Hash.ToLowerInvariant()
+              & ../.github/scripts/invoke-canonical-receiver-offline.ps1 -Phase RestoreOnly -Product $product -Bundle $bundle -Work $work -Plan $plan -PlanSha256 $digest
+              if ($LASTEXITCODE -ne 0) { throw ('Owned cleanup returned exit ' + $LASTEXITCODE) }
+            } catch { $failures.Add($name + ': ' + $_.Exception.Message) }
+          }
+          if ($failures.Count -ne 0) { throw ($failures -join '; ') }
+      - name: Retain every fixed original receiver result including failures
+        id: retain
+        if: always()
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-canonical-receiver'
+          $output = Join-Path $env:RUNNER_TEMP 'canonical-receiver-retained'
+          if (Test-Path -LiteralPath $work) {
+            python -I -B -X utf8 ../.github/scripts/retain-canonical-receiver.py --work $work --output $output
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } else {
+            Write-Output 'Receiver input phase did not begin; source diagnostics remain available.'
+          }
+      - name: Preserve complete source and received-product observations
+        if: ${{ always() && steps.retain.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-received-core-qwen-and-voice-${{ github.sha }}
+          path: |
+            canonical-receiver-source-results/
+            ${{ runner.temp }}/canonical-receiver-retained/
+          if-no-files-found: error
+          compression-level: 6
+          retention-days: 14
+      - name: Preserve source diagnostics if native retention could not close
+        if: ${{ always() && steps.retain.outcome != 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-received-core-source-only-${{ github.sha }}
+          path: canonical-receiver-source-results/
+          if-no-files-found: error
+          compression-level: 6
+          retention-days: 14
+  managed-update:
+    name: Windows / retained A-to-current-B / actual rollback
+    runs-on: windows-2022
+    # Separate disposable job. No compilation, models, publisher authority or
+    # change to the primary received core. Original native step remains 32min.
+    # Aggregate: 40 receive +28 legacy/trusted input +22 host +8 reconstruction
+    # +32 native +5 retention +source/preflight; original inner bounds unchanged.
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: bash
+        working-directory: control/carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      PRODUCT_SHA: 14003785610c18b625a24cdd12f6ce65115f8159
+      PRODUCT_TREE: bb836a361fb1afee0854ca05186c9cfb8a31fb56
+      PRODUCT_FILES: '4143'
+      CONTROL_PINS: >-
+        {".github/inputs/canonical-core-provider.json":"0877aa42df32a7bf41a2c5daf0ceabd172624ab4",".github/scripts/invoke-canonical-receiver-offline.ps1":"da5888b461407dd5067939b4b5f49c675f6489a8",".github/scripts/retain-canonical-receiver.py":"493bc24f522701c096a787ce5f4c88b79af89033","carr-library/scripts/prepare_canonical_voice_inputs.py":"c871f590c751c75d3fda44f13484a5913ba0bcde","carr-library/scripts/qualify_canonical_managed_update.py":"539432ed202cfd77e8b12c3391bb100fc6c2b54c","carr-library/scripts/qualify_hymt3_workstation_public.py":"eaba5bd9a2d54e618db688daaed50f1b874d1a28","carr-library/scripts/qualify_omnivoice_avx2_product.py":"52a12f87da45373ea0bd57b8353b98c86a4f5ec2","carr-library/scripts/qualify_omnivoice_drafts_installed.py":"23cb06b28c57390b9881a2d331c23294a1e652a6","carr-library/scripts/qualify_qwen_selected_fields_installed.py":"caf5eaa3e280dfe8e7f44f83cb237465f584232f","carr-library/scripts/receive_canonical_core.py":"a630beaca662425033a67902b4347205682a30ba","carr-library/scripts/res09_installed_hymt3_service.py":"dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f","carr-library/tests/packaging/test_canonical_core_receiver.py":"ce8e6620bc118182fbb353c78e0afdb672825169","carr-library/tests/packaging/test_installed_omnivoice_drafts.py":"023b3233b92de57748081ad912ca6e8a84f6fe65","carr-library/tests/packaging/test_qwen_selected_fields_installed.py":"0965879e660f213cbd8fd9e24fa7f045227e8ba0"}
+    steps:
+      - name: Preserve the exact original LF source bytes
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - name: Check out the reviewed diagnostic source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          path: control
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Check out the exact successful current producer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 14003785610c18b625a24cdd12f6ce65115f8159
+          path: product
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Set up the original isolated controller interpreter
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Bind all product bytes and the fifteen diagnostic additions
+        timeout-minutes: 8
+        env:
+          OBSERVED_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, importlib.util, json, os, pathlib, platform, stat, subprocess, sys
+          project = pathlib.Path.cwd().resolve(strict=True)
+          control = project.parent
+          product = control.parent / 'product'
+          output = control.parent / 'canonical-managed-source-results'
+          output.mkdir(exist_ok=False)
+          assert sys.platform == 'win32' and platform.python_version() == '3.11.9'
+          assert os.environ['OBSERVED_RUNNER_ENVIRONMENT'] == 'github-hosted'
+          def git(root, *args):
+              return subprocess.check_output(['git', '--no-replace-objects', *args], cwd=root, timeout=30).decode('utf-8').strip()
+          def tree(root):
+              result = {}
+              raw = subprocess.check_output(['git', '--no-replace-objects', 'ls-tree', '-r', '-z', 'HEAD'], cwd=root, timeout=30)
+              for entry in raw.split(b'\0'):
+                  if not entry:
+                      continue
+                  metadata, path = entry.split(b'\t', 1)
+                  mode, kind, oid = metadata.decode('ascii').split()
+                  name = path.decode('utf-8')
+                  assert mode == '100644' and kind == 'blob' and name not in result
+                  result[name] = oid
+              return result
+          def read(path, maximum=32*1024**2):
+              initial = path.lstat()
+              assert stat.S_ISREG(initial.st_mode) and initial.st_nlink == 1
+              assert not getattr(initial, 'st_file_attributes', 0) & 0x400
+              assert 0 <= initial.st_size <= maximum
+              stamp = lambda s: (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns, s.st_nlink)
+              with path.open('rb', buffering=0) as stream:
+                  assert stamp(os.fstat(stream.fileno())) == stamp(initial)
+                  raw = stream.read(maximum + 1)
+                  assert len(raw) == initial.st_size
+                  assert stamp(os.fstat(stream.fileno())) == stamp(initial) == stamp(path.lstat())
+              return raw
+          def blob(raw):
+              return hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+          assert git(control, 'rev-parse', 'HEAD') == os.environ['GITHUB_SHA']
+          assert git(control, 'rev-parse', 'HEAD^') == os.environ['PRODUCT_SHA']
+          assert git(product, 'rev-parse', 'HEAD') == os.environ['PRODUCT_SHA']
+          assert git(product, 'rev-parse', 'HEAD^{tree}') == os.environ['PRODUCT_TREE']
+          original, current = tree(product), tree(control)
+          pins = json.loads(os.environ['CONTROL_PINS'])
+          workflow = '.github/workflows/resonance-canonical-received-core.yml'
+          additions = {*pins, workflow}
+          assert len(pins) == 14 and len(additions) == 15
+          assert len(original) == int(os.environ['PRODUCT_FILES'])
+          assert len(current) == len(original) + 15 and not set(original).intersection(additions)
+          assert set(current) == set(original) | additions
+          assert all(current[path] == oid for path, oid in original.items())
+          observed = {}
+          for relative in sorted(additions):
+              raw = read(control / relative)
+              assert blob(raw) == current[relative]
+              if relative in pins:
+                  assert current[relative] == pins[relative], relative
+              if relative.endswith('.py'):
+                  compile(raw, relative, 'exec', dont_inherit=True)
+              observed[relative] = {'blob': current[relative], 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+          module_path = project / 'scripts/qualify_hymt3_workstation_public.py'
+          spec = importlib.util.spec_from_file_location('_fixed_receiver_source_support', module_path)
+          support = importlib.util.module_from_spec(spec)
+          sys.modules[spec.name] = support
+          spec.loader.exec_module(support)
+          assert support.CONFIG['source_commit'] == os.environ['PRODUCT_SHA']
+          assert support.CONFIG['source_tree'] == os.environ['PRODUCT_TREE']
+          before = support.source_snapshot(product)
+          assert before['file_count'] == len(original)
+          for relative, row in before['files'].items():
+              raw = read(control / relative)
+              assert len(raw) == row['bytes'] and hashlib.sha256(raw).hexdigest() == row['sha256']
+              assert blob(raw) == row['git_blob'] == original[relative], relative
+          population = {p: v for p, v in original.items() if p.startswith(('carr-library/src/carr_library/', 'carr-library/bootstrap/'))}
+          assert len(population) == 556 and sum(p.endswith('.py') for p in population) == 482
+          assert original['carr-library/scripts/ci_check.py'] == 'edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5'
+          for root in (product, control):
+              assert not git(root, 'status', '--porcelain', '--untracked-files=no')
+          record = {'schema': 'resonance.canonical-receiver-source/1', 'status': 'SOURCE_BOUND',
+              'workflow_commit': os.environ['GITHUB_SHA'], 'source_commit': os.environ['PRODUCT_SHA'],
+              'source_tree': os.environ['PRODUCT_TREE'], 'product': before,
+              'diagnostics': observed, 'production_files': 556, 'production_python_files': 482,
+              'required_modules': {'scripts/qualify_canonical_managed_update.py': 10}}
+          (output / 'source-before.json').write_text(json.dumps(record, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8', newline='\n') as exported:
+              exported.write('RUNNER_ENVIRONMENT=github-hosted\n')
+          print(json.dumps({k:v for k,v in record.items() if k != 'product'}, sort_keys=True))
+          PY
+      - name: Require the ten original-file adapter contracts before any acquisition
+        id: contracts
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 scripts/qualify_canonical_managed_update.py contracts --product ../../product \
+            2>&1 | tee ../../canonical-managed-source-results/contracts.txt
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, importlib.util, json, pathlib, sys
+          project = pathlib.Path.cwd().resolve(strict=True)
+          control = project.parent
+          output = control.parent / 'canonical-managed-source-results'
+          before = json.loads((output / 'source-before.json').read_bytes())
+          raw = (output / 'contracts.txt').read_bytes()
+          assert len(raw) <= 2*1024**2
+          rows = []
+          for line in raw.decode('utf-8').splitlines():
+              if line.startswith('{'):
+                  candidate = json.loads(line)
+                  if candidate.get('schema') == 'resonance.canonical-managed-wrapper-source/1':
+                      rows.append(candidate)
+          assert len(rows) == 1
+          actual = rows[0]
+          assert (actual['cases'], actual['failures'], actual['errors'], actual['skipped'],
+                  actual['expectedFailures'], actual['unexpectedSuccesses']) == (10, 0, 0, 0, 0, 0)
+          assert actual['source_commit'] == before['source_commit'] and actual['source_tree'] == before['source_tree']
+          assert actual['native'] == 'NOT_RUN' and actual['models'] == 'NONE' and actual['compiled'] is False
+          spec = importlib.util.spec_from_file_location('_managed_exact_support', project / 'scripts/qualify_hymt3_workstation_public.py')
+          support = importlib.util.module_from_spec(spec)
+          sys.modules[spec.name] = support
+          spec.loader.exec_module(support)
+          assert support.source_snapshot(control.parent / 'product') == before['product']
+          for name, identity in before['diagnostics'].items():
+              data = support.ordinary_bytes(control / name)
+              assert len(data) == identity['bytes'] and hashlib.sha256(data).hexdigest() == identity['sha256']
+          for name, identity in before['product']['files'].items():
+              data = support.ordinary_bytes(control / name)
+              assert len(data) == identity['bytes'] and hashlib.sha256(data).hexdigest() == identity['sha256']
+          for root in (control, control.parent / 'product'):
+              assert not support.git(root, 'status', '--porcelain', '--untracked-files=no').strip()
+          result = dict(actual, status='PASS', original_log_bytes=len(raw),
+                        original_log_sha256=hashlib.sha256(raw).hexdigest(), source_unchanged=True)
+          (output / 'source-qualification.json').write_text(json.dumps(result, sort_keys=True, indent=2)+'\n', encoding='utf-8')
+          print(json.dumps(result, sort_keys=True))
+          PY
+      - name: Receive the identical current core through the unchanged original inverse
+        timeout-minutes: 40
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # The independently pinned provider FILE remains null until the one
+          # original fifteen-file producer has actually succeeded.
+          # Receiver prepares its official portable NVDA input unchanged; this
+          # job does not execute or repeat any NVDA qualification.
+          python -I -B -X utf8 scripts/receive_canonical_core.py receive \
+            --product ../../product --work "$RUNNER_TEMP/resonance-canonical-receiver" \
+            --binding ../.github/inputs/canonical-core-provider.json
+      - name: Admit the fixed legacy A ZIP and six original trusted-client wheels
+        shell: pwsh
+        timeout-minutes: 28
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-canonical-receiver'
+          $digest = (Get-FileHash -LiteralPath (Join-Path $work 'native-core-plan.json') -Algorithm SHA256).Hash.ToLowerInvariant()
+          python -I -B -X utf8 scripts/qualify_canonical_managed_update.py old-a --product ../../product --work $work --plan-sha256 $digest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install one separate current host without rebuilding or substituting its wheel
+        shell: pwsh
+        timeout-minutes: 22
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-canonical-receiver'
+          $digest = (Get-FileHash -LiteralPath (Join-Path $work 'native-core-plan.json') -Algorithm SHA256).Hash.ToLowerInvariant()
+          python -I -B -X utf8 scripts/qualify_canonical_managed_update.py host --product ../../product --work $work --plan-sha256 $digest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Reconstruct and admit the exact existing B compiler inputs without compilation
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-canonical-receiver'
+          $digest = (Get-FileHash -LiteralPath (Join-Path $work 'native-core-plan.json') -Algorithm SHA256).Hash.ToLowerInvariant()
+          python -I -B -X utf8 scripts/qualify_canonical_managed_update.py prepare-b --product ../../product --work $work --plan-sha256 $digest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require original actual A-to-B, full-wrapper rollback, Repair and Uninstall
+        shell: pwsh
+        timeout-minutes: 32
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-canonical-receiver'
+          $digest = (Get-FileHash -LiteralPath (Join-Path $work 'native-core-plan.json') -Algorithm SHA256).Hash.ToLowerInvariant()
+          python -I -B -X utf8 scripts/qualify_canonical_managed_update.py native --product ../../product --work $work --plan-sha256 $digest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain only fixed original text and current native receipts
+        id: retain
+        if: always()
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-canonical-receiver'
+          python -I -B -X utf8 scripts/qualify_canonical_managed_update.py retain --product ../../product --work $work
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve exact managed-update diagnostics without vault or TUF private material
+        if: ${{ always() && steps.retain.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-retained-managed-update-${{ github.sha }}
+          path: |
+            canonical-managed-source-results/
+            ${{ runner.temp }}/canonical-managed-text-evidence/
+          if-no-files-found: error
+          compression-level: 6
+          retention-days: 14
+      - name: Preserve source diagnostics if managed retention could not close
+        if: ${{ always() && steps.retain.outcome != 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-managed-source-only-${{ github.sha }}
+          path: canonical-managed-source-results/
+          if-no-files-found: error
+          compression-level: 6
+          retention-days: 14
