@@ -1,0 +1,62 @@
+name: RES-13 authorized KX-47 registration source qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res13-kx47-registration-ci.yml']
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.head_ref == 'res13/kx47-registration-ci-bf17824'
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      TESTED_SHA: bf178241e5dfc907f074696fc81d0831129e4a90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source environment and identity
+        run: |
+          New-Item -ItemType Directory -Force res13-kx47-registration-results | Out-Null
+          $actual = git rev-parse HEAD:carr-library
+          $expected = git rev-parse "$($env:TESTED_SHA):carr-library"
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $expected) { throw 'Product tree differs' }
+          @($env:TESTED_SHA,$actual) | Set-Content res13-kx47-registration-results/source-identity.txt
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency lock failed' }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Test lock failed' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed' }
+          python -m pip list --format=json | Set-Content res13-kx47-registration-results/dependencies.json
+      - name: Strict source regression gate
+        run: |
+          $env:PYTHONPATH = (Join-Path $PWD 'src') + [IO.Path]::PathSeparator + $PWD.Path + [IO.Path]::PathSeparator + (Join-Path $PWD 'bootstrap')
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_res13_kx47_registration_locale.py tests/ui/test_res13_studio_remaining_locale.py tests/ui/test_res13_progress_voice_task.py tests/ui/test_res13_voice_locale.py tests/ui/test_res13_studio_progress_titles.py tests/ui/test_res03_studio_result_binding.py tests/ui/test_res13_project_lifecycle_locale.py tests/ui/test_res13_studio_action_locale.py tests/ui/test_progress_labels.py tests/ui/test_operation_progress.py 2>&1 | Tee-Object res13-kx47-registration-results/source-tests.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Source regression gate failed' }
+      - name: Retain evidence including failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-kx47-registration-bf17824
+          path: carr-library/res13-kx47-registration-results/
+          if-no-files-found: warn
