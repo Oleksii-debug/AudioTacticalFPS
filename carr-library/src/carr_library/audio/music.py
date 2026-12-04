@@ -1041,10 +1041,15 @@ def _assemble_music_chunks(binary, work, chunk_count, assembled, frames, sample_
     # Keep relative, fixed chunk names in the same directory as their playlist.
     listing = ''.join(f"file 'part-{n:08d}.wav'\n" for n in range(chunk_count))
     with _temporary_music_text(work, suffix='.concat', text=listing) as playlist:
-        _run([binary, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
+        diagnostics = _run([binary, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
               '-f', 'concat', '-safe', '1', '-i', playlist, '-map', '0:a:0', '-c:a', 'copy',
               '-rf64', 'auto', '-f', 'wav', '-n', assembled],
-             timeout=max(300, frames / sample_rate), cancelled=cancelled, env=offline_environment())
+             timeout=max(300, frames / sample_rate), cancelled=cancelled, env=offline_environment(),
+             return_stderr=True)
+        # FFmpeg 7.1.5 may refuse an existing destination with exit status 0.
+        # At loglevel=error, diagnostics are a failure even on that status.
+        if diagnostics:
+            raise EngineUnavailable('Local music assembly reported an error.')
 
 
 def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='procedural', ffmpeg,
