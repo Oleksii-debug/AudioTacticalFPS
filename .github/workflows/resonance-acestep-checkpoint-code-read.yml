@@ -1,0 +1,150 @@
+name: Read exact original ACE checkpoint source
+on:
+  push:
+    branches: ['resonance/acestep-checkpoint-code-19671-20261204']
+permissions:
+  contents: read
+concurrency:
+  group: resonance-acestep-checkpoint-code-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  original-checkpoint-code:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Preserve exact checked-out source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+          architecture: x64
+      - name: Bind original input authority and read only the fixed 96036-byte source file
+        timeout-minutes: 3
+        run: |
+          python -I -B -X utf8 - <<'PY'
+          import ast,hashlib,json,os,pathlib,stat,struct,subprocess,sys,types,urllib.request
+          root=pathlib.Path.cwd().resolve(strict=True)
+          base='d976064204450fbc839d16dcb9caa2f958e5fcdf'
+          workflow='.github/workflows/resonance-acestep-checkpoint-code-read.yml'
+          if sys.platform!='linux' or sys.version_info[:3]!=(3,11,18) or struct.calcsize('P')!=8:
+              raise SystemExit('Use the declared ordinary Linux x64 source reader.')
+          def git(*arguments):
+              return subprocess.check_output(['git','-C',str(root),*arguments],timeout=10,text=True).strip()
+          if (git('rev-parse','HEAD')!=os.environ['GITHUB_SHA'] or
+                  git('rev-parse','HEAD^')!=base or git('status','--porcelain','--untracked-files=all') or
+                  git('diff','--name-only',base,'HEAD','--')!=workflow or
+                  git('diff','--diff-filter=A','--name-only',base,'HEAD','--')!=workflow):
+              raise SystemExit('Only the new reviewed source-reader workflow is admitted.')
+          def identity(value):
+              return (value.st_dev,value.st_ino,value.st_size,value.st_mtime_ns,value.st_ctime_ns)
+          def source_bytes(relative,expected):
+              path=root/relative
+              before=path.lstat()
+              if not stat.S_ISREG(before.st_mode) or before.st_nlink!=1 or not 0<before.st_size<=128*1024:
+                  raise ValueError('Use a bounded ordinary exact source file.')
+              with os.fdopen(os.open(path,os.O_RDONLY|os.O_NOFOLLOW),'rb',buffering=0) as stream:
+                  opened=os.fstat(stream.fileno());raw=stream.read(128*1024+1);after=os.fstat(stream.fileno())
+              if (identity(before)!=identity(opened) or identity(opened)!=identity(after) or
+                      identity(after)!=identity(path.lstat()) or len(raw)!=before.st_size or
+                      hashlib.sha1(b'blob '+str(len(raw)).encode('ascii')+b'\0'+raw).hexdigest()!=expected):
+                  raise ValueError('An independently pinned source file changed.')
+              return raw
+          support=source_bytes('.github/scripts/inspect_acestep_silence_latent.py',
+                               '93b374510fe07c2ed0e2da9f3c5d57e7149db49b')
+          lock_raw=source_bytes('carr-library/packaging/acestep-cpu-inputs.json',
+                                'a8f2676d9368fabef8f0d921cc4f8ea2815104a7')
+          lock=json.loads(lock_raw)
+          row={'path':'acestep-v15-turbo/modeling_acestep_v15_turbo.py','bytes':96036,
+               'sha256':'c1ab0dd547124fee7ada449b2b86eae8201dc7d15889932643bbb67e3c982444',
+               'git_blob':'fa1162a5a01cc45c7959f3c531e2a8272ca05104',
+               'url':'https://huggingface.co/ACE-Music/Ace-Step1.5/resolve/19671f406d603126926c1b7e2adc169acbcade22/acestep-v15-turbo/modeling_acestep_v15_turbo.py?download=true'}
+          loaded={'source':'acestep/models/turbo/modeling_acestep_v15_turbo.py','bytes':108712,
+                  'sha256':'71b22e01b490bd9e149e4c0c5da2e1f512126f3ab3316e0ae97779af84d19512'}
+          if (lock['model']['revision']!='19671f406d603126926c1b7e2adc169acbcade22' or
+                  lock['source']['revision']!='ca1e85fe9430179831e6bc6be790c332190a3866' or
+                  [item for item in lock['model']['files'] if item['path']==row['path']]!=[row] or
+                  lock['checkpoint_code']['modeling_acestep_v15_turbo.py']!=loaded):
+              raise SystemExit('The two independently pinned original source identities changed.')
+          name='_resonance_exact_passive_source_reader'
+          if name in sys.modules: raise SystemExit('Refuse replacing an imported module.')
+          api=types.ModuleType(name);api.__file__=str(root/'.github/scripts/inspect_acestep_silence_latent.py')
+          sys.modules[name]=api
+          exec(compile(support,api.__file__,'exec',dont_inherit=True,optimize=sys.flags.optimize),api.__dict__)
+          work=pathlib.Path(os.environ['RUNNER_TEMP'])/'resonance-ace-checkpoint-code'
+          work.mkdir()
+          with pathlib.Path(os.environ['GITHUB_ENV']).open('a',encoding='utf-8') as env:
+              env.write('ACE_CHECKPOINT_CODE_WORK='+str(work)+'\n')
+          report={'schema':'resonance-acestep-original-checkpoint-code/1','status':'FAIL',
+                  'source_commit':os.environ['GITHUB_SHA'],'source_tree':git('rev-parse','HEAD^{tree}'),
+                  'original':row,'loaded_repository_source':dict(loaded,git_blob='013217ac1978b8a44c160df682997dc15f78238c'),
+                  'model_weights_acquired':False,'acquired_code_executed':False,'generation':'NOT_RUN',
+                  'prior_quiet_audio':'UNCHANGED_HISTORICAL_OBSERVATION','quality':'NOT_ATTESTED'}
+          failure=None
+          try:
+              request=urllib.request.Request(api.allowed_url(row['url']),headers={
+                  'User-Agent':'Resonance-exact-checkpoint-source/1','Accept-Encoding':'identity'})
+              with urllib.request.build_opener(api.FixedRedirects()).open(request,timeout=20) as response:
+                  api.allowed_url(response.geturl())
+                  if response.status!=200 or response.headers.get('Content-Encoding','identity')!='identity':
+                      raise ValueError('The original source GET did not return ordinary identity bytes.')
+                  length=response.headers.get('Content-Length')
+                  if length is not None and int(length)!=row['bytes']:
+                      raise ValueError('The original source advertised a different length.')
+                  raw=response.read(row['bytes']+1)
+              api.checked_bytes(raw,row['bytes'],row['sha256'])
+              if api.git_blob(raw)!=row['git_blob']: raise ValueError('The exact original Git object changed.')
+              text=raw.decode('utf-8')
+              if text.encode('utf-8')!=raw: raise ValueError('Original source bytes did not round trip.')
+              # Parse as inert syntax only. Never import or execute this acquired model source.
+              syntax=ast.parse(raw,filename=row['path'],mode='exec')
+              report.update(status='ORIGINAL_CHECKPOINT_SOURCE_OBSERVED',raw_utf8=text,
+                            parsed_top_level_nodes=len(syntax.body))
+          except BaseException as caught:
+              failure=type(caught).__name__
+              report.update(error_type=failure,http_status=getattr(caught,'code',None))
+          finally:
+              api.write_new(work/'checkpoint-code.json',report)
+          if failure is not None: raise SystemExit('Fixed source observation failed: '+failure)
+          if git('status','--porcelain','--untracked-files=all'):
+              raise SystemExit('The exact source checkout changed during observation.')
+          print(json.dumps({'status':report['status'],'bytes':row['bytes'],'generation':'NOT_RUN'}))
+          PY
+      - name: Retain complete bounded original source text with its independent identity
+        if: always()
+        timeout-minutes: 1
+        run: |
+          python -I -B -X utf8 - <<'PY'
+          import hashlib,json,os,pathlib,stat
+          directory=os.environ.get('ACE_CHECKPOINT_CODE_WORK')
+          if not directory:
+              print('No admitted source observation directory exists.')
+              raise SystemExit(0)
+          path=pathlib.Path(directory)/'checkpoint-code.json'
+          if not path.exists():
+              print(json.dumps({'file':path.name,'status':'ABSENT'}))
+              raise SystemExit(0)
+          def identity(row):
+              return (row.st_dev,row.st_ino,row.st_size,row.st_mtime_ns,row.st_ctime_ns)
+          before=path.lstat()
+          if not stat.S_ISREG(before.st_mode) or before.st_nlink!=1 or not 0<before.st_size<=512*1024:
+              raise SystemExit('Refuse an unbounded or nonordinary source receipt.')
+          with os.fdopen(os.open(path,os.O_RDONLY|os.O_NOFOLLOW),'rb',buffering=0) as stream:
+              opened=os.fstat(stream.fileno());raw=stream.read(512*1024+1);after=os.fstat(stream.fileno())
+          if not (identity(before)==identity(opened)==identity(after)==identity(path.lstat())) or len(raw)!=before.st_size:
+              raise SystemExit('The held source receipt changed.')
+          text=raw.decode('ascii')
+          print(json.dumps({'file':path.name,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),
+                            'content':text},ensure_ascii=True,sort_keys=True))
+          PY
