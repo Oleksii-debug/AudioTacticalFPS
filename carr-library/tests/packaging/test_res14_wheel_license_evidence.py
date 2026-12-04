@@ -1064,3 +1064,60 @@ def test_numpy_native_supplemental_notice_exact_profile(tmp_path, profile, versi
         with pytest.raises(ValueError, match="native supplemental notice"):
             audit._validate_wheel_license_declaration(component, metadata, digest, notices, files, [],
                                                        require_native_supplemental=True)
+
+
+@pytest.mark.parametrize("name,valid", [
+    ("A" * 255, True), ("A" * 256, False),
+    ("\U0001f600" * 127 + "x", True), ("\U0001f600" * 128, False),
+    ("dir/" + "A" * 255, True), ("dir/" + "A" * 256, False),
+    ("normal/ліцензія.txt", True), ("dir/CON.txt", False),
+    ("dir/\ud800.txt", False), ("dir/\u0085.txt", False),
+    ("dir/a\x00.txt", False),
+])
+def test_notice_path_windows_utf16_components(name, valid):
+    assert audit._safe_notice_path(name) is valid
+
+
+@pytest.mark.parametrize("raw,expected", [
+    (b"LICENSE", "LICENSE"),
+    ("ліцензія.txt".encode(), "ліцензія.txt"),
+    ("\U0001f600.txt".encode(), "\U0001f600.txt"),
+    (b"\xff.txt", None),
+    (b"=?utf-8?b?0LvRltGG0LXQvdC30ZbRjy50eHQ=?=", None),
+    (b"A" * 256, None),
+])
+def test_notice_declaration_utf8_exact_zip_member(fixture, raw, expected):
+    from email.parser import BytesParser
+    _, _, _, wheel = fixture
+    metadata = BytesParser().parsebytes(b"License-File: " + raw + b"\n\n")
+    if expected is None:
+        with pytest.raises(ValueError, match="unsafe declared"):
+            audit._license_members(wheel, metadata)
+        return
+    member = "example_fixture-1.0.dist-info/licenses/" + expected
+    if expected != "LICENSE":
+        with ZipFile(wheel, "a") as archive:
+            archive.writestr(member, b"Synthetic license fixture")
+    declared, missing, records = audit._license_members(wheel, metadata)
+    assert declared == [expected]
+    assert missing == []
+    assert member in {row["path"] for row in records}
+
+
+def test_notice_unicode_casefold_duplicate(fixture):
+    from email.parser import BytesParser
+    _, _, _, wheel = fixture
+    metadata = BytesParser().parsebytes(
+        "License-File: ЛІЦЕНЗІЯ.txt\nLicense-File: ліцензія.txt\n\n".encode())
+    with pytest.raises(ValueError, match="ambiguous declared"):
+        audit._license_members(wheel, metadata)
+
+
+@pytest.mark.parametrize("name", ["A" * 256, "\U0001f600" * 128, "nested/\u0085.txt"])
+def test_notice_archive_unrepresentable_member_refused(fixture, name):
+    from email.parser import BytesParser
+    _, _, _, wheel = fixture
+    with ZipFile(wheel, "a") as archive:
+        archive.writestr("example_fixture-1.0.dist-info/licenses/" + name, b"Synthetic notice")
+    with pytest.raises(ValueError, match="unsafe license archive member"):
+        audit._license_members(wheel, BytesParser().parsebytes(b"\n"))
