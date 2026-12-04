@@ -1,0 +1,63 @@
+{
+  "schema": "resonance-madlad7-v2-controller-primary-error-addendum/1",
+  "status": "SOURCE_ONLY",
+  "base_packet": {
+    "blob": "2c7db60e31d33ec5d9e96b22e92ef26aabbf3c87",
+    "bytes": 128153,
+    "sha256": "4e64eb3fcd74a69b9162c977d38a85ab25a6bebc2ef85448df7f1552e59ecae6"
+  },
+  "controller": {
+    "baseline": {
+      "path": "carr-library/scripts/qualification/madlad7_v2/qualify_madlad7_v2_owner.py",
+      "blob": "7bcecbfa98e2b2b7f112ecffe073bce7e13cc13f",
+      "bytes": 60385,
+      "sha256": "e0d32b48aa135c0e8c4ec2bbdb6e81da5bd8ecc1454a1d3f5b3f182465ae7d80"
+    },
+    "final": {
+      "path": "carr-library/scripts/qualification/madlad7_v2/qualify_madlad7_v2_owner.py",
+      "blob": "77aab9c7f11c81bd9b523123bbd2aa5ede44c2ee",
+      "bytes": 60638,
+      "sha256": "365b8fa0bdb15ceeceb644211051bc64e44a448305a961e8b4ffbd4c04523f5e"
+    },
+    "transform": {
+      "before": "        report[\"seconds\"] = round(time.monotonic() - started, 3)\n        save(args.evidence / \"qualification.json\", report)\n",
+      "after": "        report[\"seconds\"] = round(time.monotonic() - started, 3)\n        try:\n            save(args.evidence / \"qualification.json\", report)\n        except BaseException as report_error:\n            if primary is not None:\n                primary.add_note(\"Qualification report preservation also failed: \" + type(report_error).__name__)\n            else:\n                raise\n",
+      "count": 1
+    },
+    "complete_forward_inverse": true
+  },
+  "tests": {
+    "baseline": {
+      "path": "carr-library/tests/qualification/test_madlad7_v2_owner_controller.py",
+      "blob": "7c13535a46438bca7534419af12129ce5ab8dfe5",
+      "bytes": 27896,
+      "sha256": "05939c5ea956477fd7589d557cab68e7337d9b97608d9bafaed3fc38fac474b9",
+      "methods": 10
+    },
+    "final": {
+      "path": "carr-library/tests/qualification/test_madlad7_v2_owner_controller.py",
+      "blob": "c5bba5efed2c26f6afae7e19b2611a9470326e84",
+      "bytes": 34996,
+      "sha256": "92797603b8914c72ec5a45396c428f35a7c3fdc3773df33fa3e709aa41874829"
+    },
+    "transform": {
+      "before": "    def test_partial_original_context_survives_json_failure_without_masking_original_owner_error(self):\n        events, report = self.check_refusal(partial_diagnostics=True)\n        entry = report[\"session_observations\"][0]\n        self.assertEqual(entry[\"error\"], \"RuntimeError: synthetic matrix failure\")\n        self.assertEqual(entry[\"optional_native_diagnostics_error\"], \"JSONDecodeError\")\n        self.assertEqual(report[\"test_retained_partial\"], b'{\"partial\":')\n        self.assertEqual(entry[\"original_worker_evidence\"][\"files\"][\"runtime-context/runtime-after.json\"],\n                         {\"bytes\": 11, \"sha256\": controller.hashlib.sha256(b'{\"partial\":').hexdigest()})\n        self.assertTrue(entry[\"parent_job_settlement\"][\"exact_native_handle_signaled\"])\n        self.assertEqual(events[-3:], [\"owner-settled\", \"boundary-Check\", \"boundary-Cleanup\"])\n        self.assertEqual(report[\"start_cli_observation\"][\"restoration\"], \"PASS\")\n\n",
+      "after": "    def test_partial_original_context_survives_json_failure_without_masking_original_owner_error(self):\n        events, report = self.check_refusal(partial_diagnostics=True)\n        entry = report[\"session_observations\"][0]\n        self.assertEqual(entry[\"error\"], \"RuntimeError: synthetic matrix failure\")\n        self.assertEqual(entry[\"optional_native_diagnostics_error\"], \"JSONDecodeError\")\n        self.assertEqual(report[\"test_retained_partial\"], b'{\"partial\":')\n        self.assertEqual(entry[\"original_worker_evidence\"][\"files\"][\"runtime-context/runtime-after.json\"],\n                         {\"bytes\": 11, \"sha256\": controller.hashlib.sha256(b'{\"partial\":').hexdigest()})\n        self.assertTrue(entry[\"parent_job_settlement\"][\"exact_native_handle_signaled\"])\n        self.assertEqual(events[-3:], [\"owner-settled\", \"boundary-Check\", \"boundary-Cleanup\"])\n        self.assertEqual(report[\"start_cli_observation\"][\"restoration\"], \"PASS\")\n\n\n        # Exercise the actual top-level run() finally after an earlier failure\n        # and after an otherwise complete finite route.  There is no native work.\n        for has_primary in (True, False):\n            for secondary_type in (OSError, TypeError):\n                with self.subTest(primary=has_primary, secondary=secondary_type.__name__):\n                    with tempfile.TemporaryDirectory(prefix=\"res09-madlad7-v2-report-\") as temporary:\n                        root = Path(temporary).resolve()\n                        for name in (\"application\", \"qualification\", \"bundle\", \"kit\", \"evidence\"):\n                            (root / name).mkdir()\n                        for name in (\"source-proof.json\", \"kit-receipt.json\"):\n                            (root / name).write_bytes(b\"{}\")\n                        args = SimpleNamespace(\n                            application=root / \"application\", qualification=root / \"qualification\",\n                            bundle=root / \"bundle\", kit=root / \"kit\", evidence=root / \"evidence\",\n                            runtime=root / \"runtime\", moved_runtime=root / \"moved-runtime\",\n                            source_proof=root / \"source-proof.json\", kit_receipt=root / \"kit-receipt.json\",\n                            qualification_commit=\"a\" * 40, source_proof_sha256=\"b\" * 64,\n                            kit_receipt_sha256=\"c\" * 64)\n                        primary = RuntimeError(\"finite original owner failure\")\n                        secondary = secondary_type(\"finite report preservation failure\")\n                        reports = []\n                        source_identity = {\"finite_source\": \"UNCHANGED\"}\n                        installed_identity = {\"finite_installed\": \"UNCHANGED\"}\n                        kit_identity = {\"source_lock_sha256\": \"d\" * 64}\n                        core = SimpleNamespace(RECIPE={\"finite_recipe\": True})\n                        session = SimpleNamespace(CORE_SHA256=\"e\" * 64, RECIPE_SHA256=\"f\" * 64)\n                        setup = SimpleNamespace(\n                            inputs=lambda: ({}, b\"fixed finite source lock\"), MODEL=controller.ALIAS,\n                            ENDPOINT=controller.ENDPOINT, LOCK_SHA256=kit_identity[\"source_lock_sha256\"],\n                            PROTOCOL=controller.PROTOCOL, ENGINE=controller.ENGINE,\n                            PROFILE_ID=controller.PROFILE_ID, PROFILE_NAME=controller.PROFILE_NAME,\n                            CORE_SHA256=session.CORE_SHA256, RECIPE_SHA256=session.RECIPE_SHA256,\n                            RECIPE=core.RECIPE)\n                        admission = SimpleNamespace(installed_identity=lambda arguments: installed_identity)\n                        helpers = (admission, object(), object(), object(), installed_identity,\n                                   session, core, object())\n                        fake_sys = SimpleNamespace(\n                            platform=\"win32\", version_info=(3, 11, 18), version=\"finite CORE source fixture\",\n                            executable=str(root / \"bundle/python.exe\"), dont_write_bytecode=True,\n                            flags=SimpleNamespace(isolated=1, utf8_mode=1))\n                        @contextmanager\n                        def finite_deadline(seconds):\n                            yield threading.Event(), threading.Event()\n                        def completed_route(arguments, owner_setup, probe, numeric, report, *unused):\n                            report.update(owned_family_stopped=True, quality_rows=64, translation_posts=93,\n                                          native_wire_binding={\"native_generation_calls\": 328,\n                                                               \"native_score_calls\": 2624},\n                                          complete_model_after_audit=True)\n                        def failed_save(path, value):\n                            self.assertEqual(path, args.evidence / \"qualification.json\")\n                            reports.append(dict(value))\n                            raise secondary\n                        with ExitStack() as stack:\n                            stack.enter_context(patch.object(controller, \"sys\", fake_sys))\n                            stack.enter_context(patch.dict(controller.os.environ, {\n                                \"GITHUB_TOKEN\": \"\", \"GH_TOKEN\": \"\", \"HF_TOKEN\": \"\",\n                                \"HUGGING_FACE_HUB_TOKEN\": \"\"}))\n                            stack.enter_context(patch.object(controller, \"source_identity\",\n                                                             return_value=source_identity))\n                            stack.enter_context(patch.object(controller, \"load_helpers\",\n                                                             side_effect=primary if has_primary else None,\n                                                             return_value=helpers))\n                            stack.enter_context(patch.object(controller, \"kit_identity\",\n                                                             return_value=kit_identity))\n                            stack.enter_context(patch.object(controller, \"input_identity\", return_value={}))\n                            stack.enter_context(patch.object(controller, \"load_file\", return_value=setup))\n                            stack.enter_context(patch.object(controller, \"installed_module_origins\",\n                                                             return_value={}))\n                            stack.enter_context(patch.object(controller, \"deadline\", finite_deadline))\n                            stack.enter_context(patch.object(controller, \"install_and_move\",\n                                                             return_value=root / \"moved-runtime/config.json\"))\n                            stack.enter_context(patch.object(controller, \"run_delivered_start\", completed_route))\n                            stack.enter_context(patch.object(controller, \"evidence_inventory\", return_value={}))\n                            stack.enter_context(patch.object(controller, \"save\", failed_save))\n                            with self.assertRaises(BaseException) as raised:\n                                controller.run(args)\n                        self.assertIs(raised.exception, primary if has_primary else secondary)\n                        self.assertEqual(len(reports), 1)\n                        self.assertEqual(reports[0][\"status\"], \"FAIL\" if has_primary else \"PASS\")\n                        self.assertEqual(reports[0][\"source_before\"], reports[0][\"source_after\"])\n                        self.assertIsInstance(reports[0][\"seconds\"], (int, float))\n                        if has_primary:\n                            self.assertEqual(primary.__notes__, [\n                                \"Qualification report preservation also failed: \" + secondary_type.__name__])\n                        else:\n                            self.assertEqual(reports[0][\"installed_before\"], reports[0][\"installed_after\"])\n                            self.assertFalse(hasattr(secondary, \"__notes__\"))\n\n",
+      "count": 1
+    },
+    "complete_forward_inverse": true,
+    "methods": 10,
+    "original_methods_and_assertions_preserved": true
+  },
+  "export_contracts_unchanged": {
+    "path": "carr-library/tests/qualification/test_madlad7_v2_exports.py",
+    "blob": "26e1639e0124f8b873053dda0067345d4aa79244",
+    "bytes": 9389,
+    "sha256": "7ec67e138079c8671b7a9722ef8db530fe219f27ef7577a97c4be55e74d0156d",
+    "methods": 14
+  },
+  "reason": "The final qualification report save could mask an existing owner/native failure. Retain the same primary BaseException object with class-only secondary note; a standalone report failure still propagates.",
+  "controls": "The existing partial-original-context failure method now additionally calls actual run() through finite local-file/API fixtures for primary present/absent and OSError/TypeError report failures. It checks object identity, exact note, report attempted once, status and source/installed after checks. No native or network execution.",
+  "execution": "NOT_RUN",
+  "model_and_recipe_and_source_geometry": "UNCHANGED"
+}
