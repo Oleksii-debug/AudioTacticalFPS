@@ -2,7 +2,7 @@
 from types import SimpleNamespace
 
 import pytest
-from test_res13_job_control_state import frame, setup
+from tests.ui.test_res13_job_control_state import frame, setup
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])

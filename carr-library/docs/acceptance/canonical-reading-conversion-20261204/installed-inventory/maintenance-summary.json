@@ -1,0 +1,66 @@
+{
+  "schema": "resonance-installed-inventory-maintenance/1",
+  "status": "DONE_SCOPED_LINUX_QUALIFICATION",
+  "source_base_commit": "c1d6e1358fcb92e3674e54a58518f6cef8b7c452",
+  "verified_inventory": {
+    "python_before": 474,
+    "python_after": 475,
+    "carr_library_after": 460,
+    "bootstrap_after": 15,
+    "payload_before": 545,
+    "payload_after": 546,
+    "new_required_path": "carr_library/reader/_capture_original.py"
+  },
+  "initial_actual_count_assertion": "FAIL: measured declared inventory475 did not equal controller474",
+  "corrected_actual_count_assertion": "PASS: measured declared inventory475 equals controller475",
+  "qualification": {
+    "modules": 1,
+    "outer_cases": 27,
+    "failed": 0,
+    "skipped": 0,
+    "exit": 0,
+    "elapsed_seconds": 3.5804095849998703,
+    "test_module_unchanged": true
+  },
+  "changed_files": [
+    {
+      "path": "carr-library/scripts/installed_bulk_qualification.py",
+      "sha256": "994c297c9a7fbaf105579ea2253c89b2ae0941782246f90e12ad09b5bb82daca",
+      "git_blob": "361eb42eb9738e3d8bf28f76c1d2bd4ef4dd8d89"
+    },
+    {
+      "path": ".github/workflows/resonance-installed-bulk-controller-windows.yml",
+      "sha256": "5d023b1f6db36bff66b845db1f92339d2998a01a0119675cb7f27f114f9a2f5c",
+      "git_blob": "3faa8e839f903669107d2c19efec49920277c3d6"
+    }
+  ],
+  "preserved": {
+    "worker_cases": {
+      "A": 6516,
+      "B": 117
+    },
+    "full_installed_case_count": 6633,
+    "selector_occurrences": 239,
+    "unique_selectors": 237,
+    "unique_modules": 234,
+    "original_selection_sha256": "adceb62034b2963df654e543a9bd0304a59770000d985edef00dedad3269c9f4",
+    "expanded_selection_sha256": "6b7dceaae6bff20f4cd624276185526b8fa663381bfab282977617f6a47d6ea8",
+    "cleanup_reserve_seconds": 60,
+    "controller_test_methods": 27,
+    "all_other_controller_bytes": true,
+    "historical_original_reader_and_diarization_pins": true,
+    "root_res02_and_owner_workflows": "UNTOUCHED_BY_THIS_TASK"
+  },
+  "all_six_controller_workflow_source_pins_match": true,
+  "not_run": [
+    "Windows execution",
+    "full installed6633-case run",
+    "application build or install"
+  ],
+  "scope_note": "Pure declared-inventory and exact count-guard check plus one existing controller contract module. This is not a claimed installed-package execution.",
+  "independent_review": {
+    "status": "APPROVE",
+    "receipt": "independent-reader-review.json",
+    "sha256": "17bc2a186a2101b25c3ecccb4d0af451604dcb34b5cd1f57788123e91bfad271"
+  }
+}

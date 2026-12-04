@@ -1,0 +1,531 @@
+RUN: required suite: tests/e2e/test_semantic_runtime.py
+RUN: required suite: tests/e2e/test_managed_ocr_import.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts =============================
+platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\\a\\_temp\\Owner Resonance \u0423\u043a\u0440\u0430\u0457\u043d\u0430\\bundle\\.venv\\Scripts\\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 10 items
+
+tests/e2e/test_semantic_runtime.py::test_actual_multilingual_ranker_and_complete_token_coverage PASSED [ 10%]
+tests/e2e/test_semantic_runtime.py::test_actual_application_semantic_scope_and_original_quotes PASSED [ 20%]
+tests/e2e/test_semantic_runtime.py::test_actual_minilm_exact_edition_excludes_lookalike_sources[complete] PASSED [ 30%]
+tests/e2e/test_semantic_runtime.py::test_actual_minilm_exact_edition_excludes_lookalike_sources[paged] PASSED [ 40%]
+tests/e2e/test_semantic_runtime.py::test_long_source_tail_is_not_silently_truncated PASSED [ 50%]
+tests/e2e/test_semantic_runtime.py::test_overlong_query_has_explicit_lexical_fallback PASSED [ 60%]
+tests/e2e/test_semantic_runtime.py::test_manifest_cannot_approve_another_model PASSED [ 70%]
+tests/e2e/test_semantic_runtime.py::test_linked_model_directory_is_rejected PASSED [ 80%]
+tests/e2e/test_semantic_runtime.py::test_actual_persistent_embeddings_reopen_without_reinference PASSED [ 90%]
+tests/e2e/test_semantic_runtime.py::test_actual_semantic_snapshot_survives_concurrent_membership_revocation PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-xwjmd4jh\junit.xml -
+============================= slowest 5 durations =============================
+2.28s setup    tests/e2e/test_semantic_runtime.py::test_actual_multilingual_ranker_and_complete_token_coverage
+0.94s call     tests/e2e/test_semantic_runtime.py::test_actual_application_semantic_scope_and_original_quotes
+0.88s call     tests/e2e/test_semantic_runtime.py::test_long_source_tail_is_not_silently_truncated
+0.87s call     tests/e2e/test_semantic_runtime.py::test_actual_semantic_snapshot_survives_concurrent_membership_revocation
+0.63s call     tests/e2e/test_semantic_runtime.py::test_actual_minilm_exact_edition_excludes_lookalike_sources[paged]
+============================= 10 passed in 7.42s ==============================
+PASS: tests/e2e/test_semantic_runtime.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=9.12
+RUN: required suite: tests/e2e/test_epub_import.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts =============================
+platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\\a\\_temp\\Owner Resonance \u0423\u043a\u0440\u0430\u0457\u043d\u0430\\bundle\\.venv\\Scripts\\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 13 items
+
+tests/e2e/test_epub_import.py::test_epub_worker_preserves_order_metadata_and_unverified_logical_locations PASSED [  7%]
+tests/e2e/test_epub_import.py::test_repeated_spine_occurrences_remain_distinct_logical_segments PASSED [ 15%]
+tests/e2e/test_epub_import.py::test_epub_sections_share_exact_locations_with_reading_desk_bookmarks PASSED [ 23%]
+tests/e2e/test_epub_import.py::test_epub_open_callback_rechecks_archived_scope[topic] PASSED [ 30%]
+tests/e2e/test_epub_import.py::test_epub_open_callback_rechecks_archived_scope[workspace] PASSED [ 38%]
+tests/e2e/test_epub_import.py::test_epub_original_survives_reopen_and_backup_restore_exactly PASSED [ 46%]
+tests/e2e/test_epub_import.py::test_epub_same_ids_and_assets_remain_isolated_between_libraries PASSED [ 53%]
+tests/e2e/test_epub_import.py::test_exact_epub_replay_reuses_revision_and_adds_only_requested_memberships PASSED [ 61%]
+tests/e2e/test_epub_import.py::test_changed_epub_requires_distinct_edition_and_preserves_old_selected_source PASSED [ 69%]
+tests/e2e/test_epub_import.py::test_epub_commit_survives_lost_worker_reply_and_missing_original_path PASSED [ 76%]
+tests/e2e/test_epub_import.py::test_cancelled_epub_has_no_partial_catalog_and_can_resume PASSED [ 84%]
+tests/e2e/test_epub_import.py::test_unsupported_primary_epub_content_cannot_publish_partial_catalog PASSED [ 92%]
+tests/e2e/test_epub_import.py::test_interrupted_epub_publication_rolls_back_catalog_then_public_retry_succeeds PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-tbqgcmcm\junit.xml -
+============================= slowest 5 durations =============================
+3.90s call     tests/e2e/test_epub_import.py::test_changed_epub_requires_distinct_edition_and_preserves_old_selected_source
+3.89s call     tests/e2e/test_epub_import.py::test_exact_epub_replay_reuses_revision_and_adds_only_requested_memberships
+2.81s call     tests/e2e/test_epub_import.py::test_epub_original_survives_reopen_and_backup_restore_exactly
+2.66s call     tests/e2e/test_epub_import.py::test_epub_same_ids_and_assets_remain_isolated_between_libraries
+2.55s call     tests/e2e/test_epub_import.py::test_epub_commit_survives_lost_worker_reply_and_missing_original_path
+============================= 13 passed in 28.24s =============================
+PASS: tests/e2e/test_epub_import.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=29.33
+RUN: required suite: tests/reader/test_res02_long_language_route.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts =============================
+platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\\a\\_temp\\Owner Resonance \u0423\u043a\u0440\u0430\u0457\u043d\u0430\\bundle\\.venv\\Scripts\\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 20 items
+
+tests/reader/test_res02_long_language_route.py::test_long_sentence_keeps_route_across_reader_and_engine_limits_and_retry[Yes.-\u0442\u0430\u043a.-None] PASSED [  5%]
+tests/reader/test_res02_long_language_route.py::test_long_sentence_keeps_route_across_reader_and_engine_limits_and_retry[Yes.-\u0442\u0430\u043a.-400] PASSED [ 10%]
+tests/reader/test_res02_long_language_route.py::test_long_sentence_keeps_route_across_reader_and_engine_limits_and_retry[Yes.-\u0442\u0430\u043a!\xbb-None] PASSED [ 15%]
+tests/reader/test_res02_long_language_route.py::test_long_sentence_keeps_route_across_reader_and_engine_limits_and_retry[Yes.-\u0442\u0430\u043a!\xbb-400] PASSED [ 20%]
+tests/reader/test_res02_long_language_route.py::test_long_sentence_keeps_route_across_reader_and_engine_limits_and_retry[The next English sentence needs its own voice.-\u0442\u0430\u043a.-None] PASSED [ 25%]
+tests/reader/test_res02_long_language_route.py::test_long_sentence_keeps_route_across_reader_and_engine_limits_and_retry[The next English sentence needs its own voice.-\u0442\u0430\u043a.-400] PASSED [ 30%]
+tests/reader/test_res02_long_language_route.py::test_long_sentence_keeps_route_across_reader_and_engine_limits_and_retry[The next English sentence needs its own voice.-\u0442\u0430\u043a!\xbb-None] PASSED [ 35%]
+tests/reader/test_res02_long_language_route.py::test_long_sentence_keeps_route_across_reader_and_engine_limits_and_retry[The next English sentence needs its own voice.-\u0442\u0430\u043a!\xbb-400] PASSED [ 40%]
+tests/reader/test_res02_long_language_route.py::test_newline_immediately_after_reader_limit_starts_an_independent_short_utterance[\n] PASSED [ 45%]
+tests/reader/test_res02_long_language_route.py::test_newline_immediately_after_reader_limit_starts_an_independent_short_utterance[\r\n] PASSED [ 50%]
+tests/reader/test_res02_long_language_route.py::test_newline_immediately_after_reader_limit_starts_an_independent_short_utterance[\r] PASSED [ 55%]
+tests/reader/test_res02_long_language_route.py::test_newline_immediately_after_reader_limit_starts_an_independent_short_utterance[\x85] PASSED [ 60%]
+tests/reader/test_res02_long_language_route.py::test_newline_immediately_after_reader_limit_starts_an_independent_short_utterance[\u2028] PASSED [ 65%]
+tests/reader/test_res02_long_language_route.py::test_newline_immediately_after_reader_limit_starts_an_independent_short_utterance[\u2029] PASSED [ 70%]
+tests/reader/test_res02_long_language_route.py::test_long_completed_sentence_does_not_authorize_an_unassigned_next_language PASSED [ 75%]
+tests/reader/test_res02_long_language_route.py::test_terminator_and_closers_crossing_reader_cap_keep_next_sentence_independent[.\u201d] PASSED [ 80%]
+tests/reader/test_res02_long_language_route.py::test_terminator_and_closers_crossing_reader_cap_keep_next_sentence_independent[.\u201d)] PASSED [ 85%]
+tests/reader/test_res02_long_language_route.py::test_terminator_and_closers_crossing_reader_cap_keep_next_sentence_independent[\u3002\u300d] PASSED [ 90%]
+tests/reader/test_res02_long_language_route.py::test_terminator_and_closers_crossing_reader_cap_keep_next_sentence_independent[\u3002\u201d)] PASSED [ 95%]
+tests/reader/test_res02_long_language_route.py::test_terminator_and_closers_crossing_reader_cap_keep_next_sentence_independent[.\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d\u201d] PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-e5sghyc_\junit.xml -
+============================= slowest 5 durations =============================
+1.47s call     tests/reader/test_res02_long_language_route.py::test_long_sentence_keeps_route_across_reader_and_engine_limits_and_retry[The next English sentence needs its own voice.-\u0442\u0430\u043a.-400]
+1.41s call     tests/reader/test_res02_long_language_route.py::test_long_sentence_keeps_route_across_reader_and_engine_limits_and_retry[Yes.-\u0442\u0430\u043a!\xbb-400]
+1.39s call     tests/reader/test_res02_long_language_route.py::test_long_sentence_keeps_route_across_reader_and_engine_limits_and_retry[Yes.-\u0442\u0430\u043a.-400]
+1.32s call     tests/reader/test_res02_long_language_route.py::test_long_sentence_keeps_route_across_reader_and_engine_limits_and_retry[The next English sentence needs its own voice.-\u0442\u0430\u043a!\xbb-400]
+1.05s call     tests/reader/test_res02_long_language_route.py::test_long_sentence_keeps_route_across_reader_and_engine_limits_and_retry[Yes.-\u0442\u0430\u043a!\xbb-None]
+============================= 20 passed in 17.87s =============================
+PASS: tests/reader/test_res02_long_language_route.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=18.86
+RUN: required suite: tests/test_transcription_setup.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts =============================
+platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\\a\\_temp\\Owner Resonance \u0423\u043a\u0440\u0430\u0457\u043d\u0430\\bundle\\.venv\\Scripts\\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 39 items
+
+tests/test_transcription_setup.py::test_production_source_and_first_party_helpers_keep_exact_reviewed_pins PASSED [  2%]
+tests/test_transcription_setup.py::test_inspection_is_read_only_and_finds_interpreter_and_model PASSED [  5%]
+tests/test_transcription_setup.py::test_fresh_output_reuses_preparer_bridge_and_complete_runtime_admission PASSED [  7%]
+tests/test_transcription_setup.py::test_invalid_consent_and_selections_never_publish[changed0] PASSED [ 10%]
+tests/test_transcription_setup.py::test_invalid_consent_and_selections_never_publish[changed1] PASSED [ 12%]
+tests/test_transcription_setup.py::test_invalid_consent_and_selections_never_publish[changed2] PASSED [ 15%]
+tests/test_transcription_setup.py::test_invalid_consent_and_selections_never_publish[changed3] PASSED [ 17%]
+tests/test_transcription_setup.py::test_invalid_consent_and_selections_never_publish[changed4] PASSED [ 20%]
+tests/test_transcription_setup.py::test_invalid_consent_and_selections_never_publish[changed5] PASSED [ 23%]
+tests/test_transcription_setup.py::test_invalid_consent_and_selections_never_publish[changed6] PASSED [ 25%]
+tests/test_transcription_setup.py::test_invalid_consent_and_selections_never_publish[changed7] PASSED [ 28%]
+tests/test_transcription_setup.py::test_changed_reviewed_inputs_fail_before_publication[source] PASSED [ 30%]
+tests/test_transcription_setup.py::test_changed_reviewed_inputs_fail_before_publication[same-size-runtime] PASSED [ 33%]
+tests/test_transcription_setup.py::test_changed_reviewed_inputs_fail_before_publication[added-file] PASSED [ 35%]
+tests/test_transcription_setup.py::test_changed_reviewed_inputs_fail_before_publication[missing-model] PASSED [ 38%]
+tests/test_transcription_setup.py::test_changed_reviewed_inputs_fail_before_publication[venv] PASSED [ 41%]
+tests/test_transcription_setup.py::test_relocated_virtual_environment_is_not_claimed_portable PASSED [ 43%]
+tests/test_transcription_setup.py::test_hard_linked_runtime_files_are_refused PASSED [ 46%]
+tests/test_transcription_setup.py::test_existing_output_is_unchanged PASSED [ 48%]
+tests/test_transcription_setup.py::test_output_cannot_overlap_the_reviewed_installation PASSED [ 51%]
+tests/test_transcription_setup.py::test_probe_failure_removes_only_own_stage PASSED [ 53%]
+tests/test_transcription_setup.py::test_cancelled_review_never_creates_output PASSED [ 56%]
+tests/test_transcription_setup.py::test_probe_created_cache_invalidates_complete_inventory PASSED [ 58%]
+tests/test_transcription_setup.py::test_post_move_sync_failure_keeps_published_output_for_review PASSED [ 61%]
+tests/test_transcription_setup.py::test_missing_interpreter_is_explicit PASSED [ 64%]
+tests/test_transcription_setup.py::test_multiple_complete_models_are_discovered_without_silent_choice PASSED [ 66%]
+tests/test_transcription_setup.py::test_dependency_location_probe_uses_owned_isolated_offline_command PASSED [ 69%]
+tests/test_transcription_setup.py::test_dependency_probe_rejects_incomplete_reply PASSED [ 71%]
+tests/test_transcription_setup.py::test_real_probe_execution_admits_missing_local_zip_but_rejects_external_path[missing-local-stdlib-zip] PASSED [ 74%]
+tests/test_transcription_setup.py::test_real_probe_execution_admits_missing_local_zip_but_rejects_external_path[external-search-path] PASSED [ 76%]
+tests/test_transcription_setup.py::test_external_python_paths_and_executable_startup_hooks_are_refused[escape.pth-../elsewhere\n] PASSED [ 79%]
+tests/test_transcription_setup.py::test_external_python_paths_and_executable_startup_hooks_are_refused[python._pth-/external\n] PASSED [ 82%]
+tests/test_transcription_setup.py::test_external_python_paths_and_executable_startup_hooks_are_refused[startup.pth-import unwanted\n] PASSED [ 84%]
+tests/test_transcription_setup.py::test_external_python_paths_and_executable_startup_hooks_are_refused[windows.pth-C:\\external\n] PASSED [ 87%]
+tests/test_transcription_setup.py::test_local_embedded_python_path_file_is_preserved PASSED [ 89%]
+tests/test_transcription_setup.py::test_raw_rights_provenance_is_retained_under_personal_only_profile PASSED [ 92%]
+tests/test_transcription_setup.py::test_model_directly_under_installation_uses_same_single_root_boundary PASSED [ 94%]
+tests/test_transcription_setup.py::test_cancellation_during_copy_keeps_original_and_removes_stage PASSED [ 97%]
+tests/test_transcription_setup.py::test_installed_helpers_are_sealed_only_and_never_fall_back_to_sibling_scripts PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-ut866j3b\junit.xml -
+============================= slowest 5 durations =============================
+1.25s call     tests/test_transcription_setup.py::test_fresh_output_reuses_preparer_bridge_and_complete_runtime_admission
+1.17s call     tests/test_transcription_setup.py::test_local_embedded_python_path_file_is_preserved
+1.11s call     tests/test_transcription_setup.py::test_post_move_sync_failure_keeps_published_output_for_review
+1.09s call     tests/test_transcription_setup.py::test_raw_rights_provenance_is_retained_under_personal_only_profile
+1.09s call     tests/test_transcription_setup.py::test_model_directly_under_installation_uses_same_single_root_boundary
+============================= 39 passed in 12.37s =============================
+PASS: tests/test_transcription_setup.py: junit_passed=39, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=13.53
+RUN: required suite: tests/ui/test_transcription_setup.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts =============================
+platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\\a\\_temp\\Owner Resonance \u0423\u043a\u0440\u0430\u0457\u043d\u0430\\bundle\\.venv\\Scripts\\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/ui/test_transcription_setup.py::test_prepared_manifest_is_selected_without_start_or_input_mutation PASSED [ 11%]
+tests/ui/test_transcription_setup.py::test_late_preparation_cannot_replace_retained_or_closing_view[busy] PASSED [ 22%]
+tests/ui/test_transcription_setup.py::test_late_preparation_cannot_replace_retained_or_closing_view[closing] PASSED [ 33%]
+tests/ui/test_transcription_setup.py::test_late_preparation_cannot_replace_retained_or_closing_view[retained-job] PASSED [ 44%]
+tests/ui/test_transcription_setup.py::test_bad_preparation_status_is_not_selected PASSED [ 55%]
+tests/ui/test_transcription_setup.py::test_changed_owner_root_is_checked_before_selection PASSED [ 66%]
+tests/ui/test_transcription_setup.py::test_existing_dialog_entrypoint_reports_setup_error_without_start PASSED [ 77%]
+tests/ui/test_transcription_setup.py::test_setup_caption_follows_the_existing_ui_language PASSED [ 88%]
+tests/ui/test_transcription_setup.py::test_retained_view_never_opens_setup_controls PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-b_94d1kr\junit.xml -
+============================= slowest 5 durations =============================
+0.00s setup    tests/ui/test_transcription_setup.py::test_prepared_manifest_is_selected_without_start_or_input_mutation
+0.00s setup    tests/ui/test_transcription_setup.py::test_late_preparation_cannot_replace_retained_or_closing_view[busy]
+0.00s call     tests/ui/test_transcription_setup.py::test_prepared_manifest_is_selected_without_start_or_input_mutation
+0.00s setup    tests/ui/test_transcription_setup.py::test_late_preparation_cannot_replace_retained_or_closing_view[closing]
+0.00s setup    tests/ui/test_transcription_setup.py::test_late_preparation_cannot_replace_retained_or_closing_view[retained-job]
+============================== 9 passed in 0.35s ==============================
+PASS: tests/ui/test_transcription_setup.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.36
+RUN: required suite: tests/ui/test_reader_localization.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts =============================
+platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\\a\\_temp\\Owner Resonance \u0423\u043a\u0440\u0430\u0457\u043d\u0430\\bundle\\.venv\\Scripts\\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/ui/test_reader_localization.py::test_nested_dialog_uses_owner_language_and_preserves_authored_template_values[en-Read aloud] PASSED [ 11%]
+tests/ui/test_reader_localization.py::test_nested_dialog_uses_owner_language_and_preserves_authored_template_values[uk-\u0427\u0438\u0442\u0430\u0442\u0438 \u0432\u0433\u043e\u043b\u043e\u0441] PASSED [ 22%]
+tests/ui/test_reader_localization.py::test_unknown_owner_and_parent_cycle_keep_the_english_default PASSED [ 33%]
+tests/ui/test_reader_localization.py::test_translations_preserve_all_format_fields_and_numeric_precision PASSED [ 44%]
+tests/ui/test_reader_localization.py::test_ukrainian_page_display_keeps_exact_source_navigation_resume_and_guard PASSED [ 55%]
+tests/ui/test_reader_localization.py::test_localized_reader_error_preserves_unknown_diagnostics_and_source PASSED [ 66%]
+tests/ui/test_reader_localization.py::test_keyboard_guide_reuses_existing_translation_without_changing_ids_or_bindings PASSED [ 77%]
+tests/ui/test_reader_localization.py::test_ukrainian_live_reader_status_keeps_real_pcm_span_and_explicit_voice_locale PASSED [ 88%]
+tests/ui/test_reader_localization.py::test_cleanup_warning_uses_captured_language_without_native_parent_access_on_worker PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-4zdp1n42\junit.xml -
+============================= slowest 5 durations =============================
+0.54s setup    tests/ui/test_reader_localization.py::test_ukrainian_page_display_keeps_exact_source_navigation_resume_and_guard
+0.45s setup    tests/ui/test_reader_localization.py::test_localized_reader_error_preserves_unknown_diagnostics_and_source
+0.30s call     tests/ui/test_reader_localization.py::test_ukrainian_live_reader_status_keeps_real_pcm_span_and_explicit_voice_locale
+0.18s setup    tests/ui/test_reader_localization.py::test_ukrainian_live_reader_status_keeps_real_pcm_span_and_explicit_voice_locale
+0.16s setup    tests/ui/test_reader_localization.py::test_cleanup_warning_uses_captured_language_without_native_parent_access_on_worker
+============================== 9 passed in 2.21s ==============================
+PASS: tests/ui/test_reader_localization.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.23
+RUN: required suite: tests/ui/test_res13_job_control_state.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts =============================
+platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\\a\\_temp\\Owner Resonance \u0423\u043a\u0440\u0430\u0457\u043d\u0430\\bundle\\.venv\\Scripts\\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 271 items
+
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order0-0] PASSED [  0%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order0-1] PASSED [  0%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order0-2] PASSED [  1%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order0-3] PASSED [  1%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order0-4] PASSED [  1%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order0-5] PASSED [  2%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order0-6] PASSED [  2%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order0-7] PASSED [  2%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order0-8] PASSED [  3%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order0-9] PASSED [  3%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order0-10] PASSED [  4%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order0-11] PASSED [  4%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order0-12] PASSED [  4%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order0-13] PASSED [  5%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order0-14] PASSED [  5%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order0-15] PASSED [  5%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order1-0] PASSED [  6%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order1-1] PASSED [  6%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order1-2] PASSED [  7%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order1-3] PASSED [  7%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order1-4] PASSED [  7%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order1-5] PASSED [  8%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order1-6] PASSED [  8%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order1-7] PASSED [  8%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order1-8] PASSED [  9%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order1-9] PASSED [  9%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order1-10] PASSED [  9%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order1-11] PASSED [ 10%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order1-12] PASSED [ 10%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order1-13] PASSED [ 11%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order1-14] PASSED [ 11%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order1-15] PASSED [ 11%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order2-0] PASSED [ 12%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order2-1] PASSED [ 12%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order2-2] PASSED [ 12%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order2-3] PASSED [ 13%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order2-4] PASSED [ 13%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order2-5] PASSED [ 14%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order2-6] PASSED [ 14%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order2-7] PASSED [ 14%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order2-8] PASSED [ 15%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order2-9] PASSED [ 15%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order2-10] PASSED [ 15%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order2-11] PASSED [ 16%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order2-12] PASSED [ 16%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order2-13] PASSED [ 16%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order2-14] PASSED [ 17%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order2-15] PASSED [ 17%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order3-0] PASSED [ 18%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order3-1] PASSED [ 18%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order3-2] PASSED [ 18%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order3-3] PASSED [ 19%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order3-4] PASSED [ 19%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order3-5] PASSED [ 19%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order3-6] PASSED [ 20%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order3-7] PASSED [ 20%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order3-8] PASSED [ 21%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order3-9] PASSED [ 21%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order3-10] PASSED [ 21%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order3-11] PASSED [ 22%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order3-12] PASSED [ 22%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order3-13] PASSED [ 22%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order3-14] PASSED [ 23%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order3-15] PASSED [ 23%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order0-0] PASSED [ 23%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order0-1] PASSED [ 24%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order0-2] PASSED [ 24%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order0-3] PASSED [ 25%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order0-4] PASSED [ 25%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order0-5] PASSED [ 25%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order0-6] PASSED [ 26%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order0-7] PASSED [ 26%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order0-8] PASSED [ 26%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order0-9] PASSED [ 27%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order0-10] PASSED [ 27%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order0-11] PASSED [ 28%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order0-12] PASSED [ 28%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order0-13] PASSED [ 28%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order0-14] PASSED [ 29%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order0-15] PASSED [ 29%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order1-0] PASSED [ 29%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order1-1] PASSED [ 30%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order1-2] PASSED [ 30%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order1-3] PASSED [ 30%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order1-4] PASSED [ 31%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order1-5] PASSED [ 31%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order1-6] PASSED [ 32%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order1-7] PASSED [ 32%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order1-8] PASSED [ 32%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order1-9] PASSED [ 33%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order1-10] PASSED [ 33%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order1-11] PASSED [ 33%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order1-12] PASSED [ 34%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order1-13] PASSED [ 34%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order1-14] PASSED [ 35%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order1-15] PASSED [ 35%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order2-0] PASSED [ 35%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order2-1] PASSED [ 36%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order2-2] PASSED [ 36%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order2-3] PASSED [ 36%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order2-4] PASSED [ 37%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order2-5] PASSED [ 37%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order2-6] PASSED [ 38%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order2-7] PASSED [ 38%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order2-8] PASSED [ 38%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order2-9] PASSED [ 39%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order2-10] PASSED [ 39%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order2-11] PASSED [ 39%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order2-12] PASSED [ 40%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order2-13] PASSED [ 40%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order2-14] PASSED [ 40%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order2-15] PASSED [ 41%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order3-0] PASSED [ 41%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order3-1] PASSED [ 42%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order3-2] PASSED [ 42%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order3-3] PASSED [ 42%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order3-4] PASSED [ 43%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order3-5] PASSED [ 43%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order3-6] PASSED [ 43%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order3-7] PASSED [ 44%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order3-8] PASSED [ 44%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order3-9] PASSED [ 45%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order3-10] PASSED [ 45%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order3-11] PASSED [ 45%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order3-12] PASSED [ 46%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order3-13] PASSED [ 46%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order3-14] PASSED [ 46%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order3-15] PASSED [ 47%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order0-0] PASSED [ 47%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order0-1] PASSED [ 47%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order0-2] PASSED [ 48%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order0-3] PASSED [ 48%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order0-4] PASSED [ 49%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order0-5] PASSED [ 49%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order0-6] PASSED [ 49%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order0-7] PASSED [ 50%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order0-8] PASSED [ 50%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order0-9] PASSED [ 50%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order0-10] PASSED [ 51%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order0-11] PASSED [ 51%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order0-12] PASSED [ 52%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order0-13] PASSED [ 52%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order0-14] PASSED [ 52%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order0-15] PASSED [ 53%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order1-0] PASSED [ 53%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order1-1] PASSED [ 53%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order1-2] PASSED [ 54%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order1-3] PASSED [ 54%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order1-4] PASSED [ 54%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order1-5] PASSED [ 55%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order1-6] PASSED [ 55%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order1-7] PASSED [ 56%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order1-8] PASSED [ 56%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order1-9] PASSED [ 56%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order1-10] PASSED [ 57%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order1-11] PASSED [ 57%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order1-12] PASSED [ 57%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order1-13] PASSED [ 58%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order1-14] PASSED [ 58%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order1-15] PASSED [ 59%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order2-0] PASSED [ 59%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order2-1] PASSED [ 59%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order2-2] PASSED [ 60%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order2-3] PASSED [ 60%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order2-4] PASSED [ 60%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order2-5] PASSED [ 61%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order2-6] PASSED [ 61%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order2-7] PASSED [ 61%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order2-8] PASSED [ 62%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order2-9] PASSED [ 62%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order2-10] PASSED [ 63%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order2-11] PASSED [ 63%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order2-12] PASSED [ 63%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order2-13] PASSED [ 64%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order2-14] PASSED [ 64%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order2-15] PASSED [ 64%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order3-0] PASSED [ 65%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order3-1] PASSED [ 65%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order3-2] PASSED [ 66%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order3-3] PASSED [ 66%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order3-4] PASSED [ 66%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order3-5] PASSED [ 67%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order3-6] PASSED [ 67%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order3-7] PASSED [ 67%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order3-8] PASSED [ 68%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order3-9] PASSED [ 68%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order3-10] PASSED [ 69%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order3-11] PASSED [ 69%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order3-12] PASSED [ 69%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order3-13] PASSED [ 70%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order3-14] PASSED [ 70%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-False-order3-15] PASSED [ 70%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order0-0] PASSED [ 71%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order0-1] PASSED [ 71%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order0-2] PASSED [ 71%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order0-3] PASSED [ 72%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order0-4] PASSED [ 72%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order0-5] PASSED [ 73%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order0-6] PASSED [ 73%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order0-7] PASSED [ 73%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order0-8] PASSED [ 74%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order0-9] PASSED [ 74%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order0-10] PASSED [ 74%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order0-11] PASSED [ 75%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order0-12] PASSED [ 75%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order0-13] PASSED [ 76%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order0-14] PASSED [ 76%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order0-15] PASSED [ 76%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order1-0] PASSED [ 77%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order1-1] PASSED [ 77%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order1-2] PASSED [ 77%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order1-3] PASSED [ 78%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order1-4] PASSED [ 78%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order1-5] PASSED [ 78%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order1-6] PASSED [ 79%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order1-7] PASSED [ 79%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order1-8] PASSED [ 80%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order1-9] PASSED [ 80%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order1-10] PASSED [ 80%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order1-11] PASSED [ 81%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order1-12] PASSED [ 81%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order1-13] PASSED [ 81%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order1-14] PASSED [ 82%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order1-15] PASSED [ 82%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order2-0] PASSED [ 83%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order2-1] PASSED [ 83%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order2-2] PASSED [ 83%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order2-3] PASSED [ 84%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order2-4] PASSED [ 84%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order2-5] PASSED [ 84%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order2-6] PASSED [ 85%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order2-7] PASSED [ 85%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order2-8] PASSED [ 85%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order2-9] PASSED [ 86%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order2-10] PASSED [ 86%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order2-11] PASSED [ 87%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order2-12] PASSED [ 87%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order2-13] PASSED [ 87%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order2-14] PASSED [ 88%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order2-15] PASSED [ 88%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order3-0] PASSED [ 88%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order3-1] PASSED [ 89%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order3-2] PASSED [ 89%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order3-3] PASSED [ 90%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order3-4] PASSED [ 90%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order3-5] PASSED [ 90%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order3-6] PASSED [ 91%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order3-7] PASSED [ 91%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order3-8] PASSED [ 91%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order3-9] PASSED [ 92%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order3-10] PASSED [ 92%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order3-11] PASSED [ 92%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order3-12] PASSED [ 93%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order3-13] PASSED [ 93%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order3-14] PASSED [ 94%]
+tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[failure-True-order3-15] PASSED [ 94%]
+tests/ui/test_res13_job_control_state.py::test_replaced_menu_and_control_are_not_enabled_by_old_job PASSED [ 94%]
+tests/ui/test_res13_job_control_state.py::test_duplicate_terminal_event_cannot_settle_next_job PASSED [ 95%]
+tests/ui/test_res13_job_control_state.py::test_submit_error_restores_disabled_controls_and_menu PASSED [ 95%]
+tests/ui/test_res13_job_control_state.py::test_modal_parent_does_not_latch_intrinsically_enabled_controls[success-0] PASSED [ 95%]
+tests/ui/test_res13_job_control_state.py::test_modal_parent_does_not_latch_intrinsically_enabled_controls[success-1] PASSED [ 96%]
+tests/ui/test_res13_job_control_state.py::test_modal_parent_does_not_latch_intrinsically_enabled_controls[success-4] PASSED [ 96%]
+tests/ui/test_res13_job_control_state.py::test_modal_parent_does_not_latch_intrinsically_enabled_controls[success-5] PASSED [ 97%]
+tests/ui/test_res13_job_control_state.py::test_modal_parent_does_not_latch_intrinsically_enabled_controls[failure-0] PASSED [ 97%]
+tests/ui/test_res13_job_control_state.py::test_modal_parent_does_not_latch_intrinsically_enabled_controls[failure-1] PASSED [ 97%]
+tests/ui/test_res13_job_control_state.py::test_modal_parent_does_not_latch_intrinsically_enabled_controls[failure-4] PASSED [ 98%]
+tests/ui/test_res13_job_control_state.py::test_modal_parent_does_not_latch_intrinsically_enabled_controls[failure-5] PASSED [ 98%]
+tests/ui/test_res13_job_control_state.py::test_modal_parent_does_not_latch_intrinsically_enabled_controls[submit_error-0] PASSED [ 98%]
+tests/ui/test_res13_job_control_state.py::test_modal_parent_does_not_latch_intrinsically_enabled_controls[submit_error-1] PASSED [ 99%]
+tests/ui/test_res13_job_control_state.py::test_modal_parent_does_not_latch_intrinsically_enabled_controls[submit_error-4] PASSED [ 99%]
+tests/ui/test_res13_job_control_state.py::test_modal_parent_does_not_latch_intrinsically_enabled_controls[submit_error-5] PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-1284_xmb\junit.xml -
+============================= slowest 5 durations =============================
+0.04s setup    tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order2-8]
+0.04s setup    tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order1-1]
+0.04s setup    tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order3-6]
+0.04s setup    tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-False-order3-15]
+0.04s setup    tests/ui/test_res13_job_control_state.py::test_job_preserves_enabled_state_by_native_identity[success-True-order1-6]
+============================= 271 passed in 6.67s =============================
+PASS: tests/ui/test_res13_job_control_state.py: junit_passed=271, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=7.72
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts =============================
+platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\\a\\_temp\\Owner Resonance \u0423\u043a\u0440\u0430\u0457\u043d\u0430\\bundle\\.venv\\Scripts\\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 7 items
+
+tests/e2e/test_managed_ocr_import.py::test_real_managed_batch_quarantines_reopens_reviews_and_resumes_without_source_changes PASSED [ 14%]
+tests/e2e/test_managed_ocr_import.py::test_tampered_managed_model_blocks_reviewed_resume_without_publication PASSED [ 28%]
+tests/e2e/test_managed_ocr_import.py::test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore PASSED [ 42%]
+tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[0] PASSED [ 57%]
+tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[90] PASSED [ 71%]
+tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[180] PASSED [ 85%]
+tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[270] PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-vbtsszn0\junit.xml -
+============================= slowest 5 durations =============================
+17.88s call     tests/e2e/test_managed_ocr_import.py::test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore
+17.21s call     tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[90]
+15.67s call     tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[270]
+14.57s call     tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[0]
+14.57s call     tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[180]
+======================== 7 passed in 103.98s (0:01:43) ========================
+PASS: tests/e2e/test_managed_ocr_import.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=105.17
+Required suites complete: 8; passed=8; failed=0

@@ -1,0 +1,47 @@
+PASS: modules are loaded from the installed distribution
+PASS: real desktop Library menu opens the snapshot window
+PASS: snapshot window is modeless and parent-owned
+PASS: paths, code, history, preview and status have accessible names
+PASS: native command is enabled: Refresh history
+PASS: native button event: Refresh history
+PASS: snapshot worker finishes through the event loop
+PASS: native command is enabled: Publish snapshot�
+PASS: password entry uses named native masked controls
+{"status": "NATIVE_DIALOG", "method": "TDM_CLICK_BUTTON", "pid": 2540, "hwnd": 66338, "owner": 66288, "title": "Publish all saved libraries in this data folder?", "button_id": 6, "closed": true}
+PASS: native button event: Publish snapshot�
+PASS: snapshot worker finishes through the event loop
+PASS: real service publishes a transfer receipt
+PASS: publication and listing never autofill the trust code
+PASS: native command is enabled: Verify code�
+PASS: password entry uses named native masked controls
+PASS: native button event: Verify code�
+PASS: snapshot worker finishes through the event loop
+PASS: verified scope includes the archived library
+PASS: restore becomes available only after verification
+PASS: native command is enabled: Restore to new folder�
+PASS: password entry uses named native masked controls
+{"status": "NATIVE_DIALOG", "method": "TDM_CLICK_BUTTON", "pid": 2540, "hwnd": 262946, "owner": 66288, "title": "Restore the verified snapshot into a new folder?", "button_id": 6, "closed": true}
+PASS: native button event: Restore to new folder�
+PASS: snapshot worker finishes through the event loop
+PASS: real verified library exists at the new destination
+PASS: restored library retains archived scope
+PASS: current library and notebook never switch
+PASS: main frame stays available
+PASS: native command is enabled: Verify code�
+PASS: password entry uses named native masked controls
+PASS: native button event: Verify code�
+PASS: worker reaches cancellation boundary
+PASS: native command is enabled: Cancel operation
+PASS: native button event: Cancel operation
+PASS: snapshot worker finishes through the event loop
+PASS: cancelled work never accepts a verification preview
+PASS: native command is enabled: Verify code�
+PASS: password entry uses named native masked controls
+PASS: native button event: Verify code�
+PASS: second worker reaches close boundary
+PASS: native command is enabled: Close
+PASS: native button event: Close
+PASS: normal close waits for worker cancellation
+PASS: window closes after safe worker completion
+PASS: parent drops the closed modeless window
+{"status": "PASS", "checks": ["modules are loaded from the installed distribution", "real desktop Library menu opens the snapshot window", "snapshot window is modeless and parent-owned", "paths, code, history, preview and status have accessible names", "native command is enabled: Refresh history", "native button event: Refresh history", "snapshot worker finishes through the event loop", "native command is enabled: Publish snapshot\u2026", "password entry uses named native masked controls", "native button event: Publish snapshot\u2026", "snapshot worker finishes through the event loop", "real service publishes a transfer receipt", "publication and listing never autofill the trust code", "native command is enabled: Verify code\u2026", "password entry uses named native masked controls", "native button event: Verify code\u2026", "snapshot worker finishes through the event loop", "verified scope includes the archived library", "restore becomes available only after verification", "native command is enabled: Restore to new folder\u2026", "password entry uses named native masked controls", "native button event: Restore to new folder\u2026", "snapshot worker finishes through the event loop", "real verified library exists at the new destination", "restored library retains archived scope", "current library and notebook never switch", "main frame stays available", "native command is enabled: Verify code\u2026", "password entry uses named native masked controls", "native button event: Verify code\u2026", "worker reaches cancellation boundary", "native command is enabled: Cancel operation", "native button event: Cancel operation", "snapshot worker finishes through the event loop", "cancelled work never accepts a verification preview", "native command is enabled: Verify code\u2026", "password entry uses named native masked controls", "native button event: Verify code\u2026", "second worker reaches close boundary", "native command is enabled: Close", "native button event: Close", "normal close waits for worker cancellation", "window closes after safe worker completion", "parent drops the closed modeless window"], "python": "3.11.9", "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8", "encrypted": true, "modules": {"carr_library.ui.portable_sync": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\portable_sync.py", "carr_library.sync.service": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\sync\\service.py"}, "nvda": "NOT_RUN"}

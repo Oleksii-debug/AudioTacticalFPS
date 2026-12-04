@@ -67,6 +67,28 @@ def test_preview_and_export_reuse_captured_style_after_file_replacement(research
     assert controller.get(identity) == before
 
 
+@pytest.mark.parametrize('length', [242, 243, 1024])
+def test_long_custom_style_title_exports_word_without_truncating_visible_heading(research, tmp_path, length):
+    _, _, controller, identity, path = research
+    title = 'Ж' * length
+    path.write_bytes(STYLE.replace(b'My explicit local style', title.encode('utf-8')))
+    custom = load_style_file(path)
+    workbench = BibliographyWorkbench(controller)
+    preview = workbench.preview(identity=identity, style=custom)
+    word = workbench.export(preview, tmp_path / 'long-title.docx', format='docx')
+    document = Document(BytesIO(word))
+    expected_title = title + ' bibliography'
+    if len(expected_title) > 255:
+        expected_title = expected_title[:252] + '...'
+    assert document.core_properties.title == expected_title
+    assert document.paragraphs[0].text == 'Bibliography'
+    assert any('LOCAL: Original bibliography title' in paragraph.text
+               for paragraph in document.paragraphs)
+    html = workbench.export(preview, tmp_path / 'long-title.html', format='html')
+    assert '<h1>' + title + ' bibliography</h1>' in html
+    assert preview.result.style.title == title
+
+
 def test_custom_style_cannot_bypass_changed_metadata_guard(research, tmp_path):
     _, _, controller, identity, path = research
     workbench = BibliographyWorkbench(controller)

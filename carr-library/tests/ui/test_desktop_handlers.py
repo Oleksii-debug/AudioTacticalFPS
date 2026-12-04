@@ -63,8 +63,14 @@ def frame(classes):
     value.working = value.busy = value._closing = False
     value.cancel_event = threading.Event()
     value.cancel_button,value.choice,value.book = Mock(),Mock(),Mock()
+    value.choice.IsEnabled.return_value = value.book.IsEnabled.return_value = True
+    value.cancel_button.IsEnabled.return_value = False
+    # Native menu indices identify distinct, stable menus throughout a job.
+    menus = tuple(object() for _ in range(3))
     value.menu_bar = Mock()
-    value.menu_bar.GetMenuCount.return_value = 3
+    value.menu_bar.GetMenuCount.return_value = len(menus)
+    value.menu_bar.GetMenu.side_effect = menus.__getitem__
+    value.menu_bar.IsEnabledTop.return_value = True
     value.report = Mock()
     value.executor = Mock()
     return value
@@ -178,6 +184,39 @@ def test_combined_menus_keep_import_and_academic_actions_without_shortcut_collis
     assert 'Ctrl+Alt+F opens Research Search Center' in guide
     assert 'Ctrl+Alt+Q opens the advanced query builder' in guide
     assert 'Ctrl+Shift+F searches saved quotations and notes' in guide
+
+    # Invoke the same registered Help handler after live language/keymap changes.
+    # The real registry validates remapping and an intentionally unassigned key.
+    from carr_library.ui.keyboard_settings import KeyboardManager
+    from carr_library.extract.document_formats import EXTENDED_FORMATS
+    keyboard = value.keyboard_commands = KeyboardManager()
+    for language, title in (('uk', 'Формати документів'), ('en', 'Document formats')):
+        value.ui_language = language
+        for shortcut in ('Ctrl+R', 'Ctrl+Alt+J', ''):
+            keyboard.overrides = keyboard.validate({'reading.open': shortcut})
+            before = dict(keyboard.overrides)
+            handlers['Document formats'](None)
+            parent, actual_title, body = env['show_text'].call_args.args
+            assert parent is value and actual_title == title
+            assert body.startswith(title + '\n')
+            assert keyboard.overrides == before
+            assert keyboard.shortcut('reading.open') == shortcut
+            for format in EXTENDED_FORMATS:
+                assert ', '.join(format.suffixes) in body
+                if language == 'uk':
+                    assert format.limitations not in body
+            if language == 'uk':
+                assert 'Формули не обчислюються' in body
+                assert 'Номери друкованих сторінок' in body
+                assert 'Шифрування та захист паролем' in body
+                assert 'Additional local reading formats' not in body
+            if shortcut:
+                assert f'({shortcut})' in body
+            else:
+                assert ('«Читання», потім «Читати вибрану книжку»' if language == 'uk'
+                        else 'Reading, Read selected book') in body
+            if shortcut != 'Ctrl+R':
+                assert 'Ctrl+R' not in body
 
 
 def test_repeated_enter_does_not_clear_an_active_search(classes):
@@ -397,9 +436,11 @@ def test_failed_submit_does_not_leave_application_disabled(classes):
     f = frame(classes)
     f.executor.submit.side_effect = RuntimeError('unavailable')
     f.run_job('Search',lambda: ())
+    f.executor.submit.assert_called_once()
     assert not f.working and not f.busy
     f.choice.Enable.assert_called_once()
     assert 'could not start' in f.report.call_args.args[0]
+    assert 'unavailable' in f.report.call_args.args[0]
 
 
 def test_running_job_vetoes_normal_close(classes):

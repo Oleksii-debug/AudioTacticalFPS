@@ -9,6 +9,8 @@ from types import ModuleType, SimpleNamespace
 import pytest
 
 from carr_library.assistant.studio_handoff import current_studio_result, studio_results
+from carr_library.ui.assistant_dialog import _UK
+from carr_library.ui.studio_dialog_language import dialog_translator
 
 
 @pytest.fixture
@@ -82,7 +84,7 @@ def harness(monkeypatch):
     buttons = {'studio': SimpleNamespace(Enable=lambda enabled: None)}
     env = {'__name__': 'carr_library.ui.assistant_dialog', '__package__': 'carr_library.ui',
            'studio_result_snapshot': studio_results, 'current_studio_result': current_studio_result,
-           'wx': wx, 'dialog': object()}
+           'wx': wx, 'dialog': object(), '_': dialog_translator(frame, _UK)}
     exec(compile(source, str(path), 'exec'), env)
     cancel = threading.Event()
     offer, start, close, busy = env['build'](frame, service, submit, posts.append, messages.append,
@@ -175,6 +177,7 @@ def test_modal_reentrancy_never_dispatches_stale_selection(harness, change):
     else:
         h.state.selection = 99
     h.start()
+    assert h.events[:2] == ['show', 'destroy']
     assert not h.tasks and not h.reads and not h.opened
 
 

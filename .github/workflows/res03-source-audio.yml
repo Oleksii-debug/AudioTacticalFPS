@@ -25,6 +25,9 @@ on:
       - 'carr-library/tests/audio/test_res03_narration_scene_boundaries.py'
       - 'carr-library/tests/audio/test_res03_speech_boundaries.py'
       - 'carr-library/tests/audio/test_res03_render_stop.py'
+      - 'carr-library/tests/audio/test_res03_book_error_receipts.py'
+      - 'carr-library/tests/audio/test_book_cli.py'
+      - 'carr-library/tests/ui/test_book_batch_dialog.py'
       - 'carr-library/tests/audio/test_res03_publication_verify_boundary.py'
       - 'carr-library/tests/audio/test_res03_publication_source_types.py'
       - 'carr-library/tests/audio/test_res03_chapter_metadata.py'
@@ -44,7 +47,13 @@ on:
   pull_request:
     branches:
       - 'resonance/cloud-handoff'
+      - 'carr-library'
     paths:
+      - 'carr-library/src/carr_library/audio/**'
+      - 'carr-library/src/carr_library/ui/audio_studio*.py'
+      - 'carr-library/src/carr_library/ui/book_batch_dialog.py'
+      - 'carr-library/src/carr_library/reader/speech_normalization.py'
+      - 'carr-library/pyproject.toml'
       - 'carr-library/tests/audio/test_res03_global_event_identity.py'
       - 'carr-library/tests/audio/test_res03_role_effect_boundaries.py'
       - 'carr-library/tests/audio/test_res03_stem_inventory.py'
@@ -59,6 +68,9 @@ on:
       - 'carr-library/tests/audio/test_res03_narration_scene_boundaries.py'
       - 'carr-library/tests/audio/test_res03_speech_boundaries.py'
       - 'carr-library/tests/audio/test_res03_render_stop.py'
+      - 'carr-library/tests/audio/test_res03_book_error_receipts.py'
+      - 'carr-library/tests/audio/test_book_cli.py'
+      - 'carr-library/tests/ui/test_book_batch_dialog.py'
       - 'carr-library/tests/audio/test_res03_publication_verify_boundary.py'
       - 'carr-library/tests/audio/test_res03_publication_source_types.py'
       - 'carr-library/tests/audio/test_res03_chapter_metadata.py'
@@ -84,7 +96,10 @@ permissions:
 
 jobs:
   source-audio:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (startsWith(github.head_ref, 'resonance/res03-event-identity-') || startsWith(github.head_ref, 'resonance/res03-reconcile-')) || startsWith(github.head_ref, 'resonance/res03-professional-pcm-all-') || github.head_ref == 'resonance/res03-snapshot-stop-b875ad3' || github.head_ref == 'resonance/res03-source-receipt-types-04b234a' || github.head_ref == 'resonance/res03-daisy-linear-b744348'
+    if: >-
+      (github.event_name != 'pull_request' || github.base_ref != 'carr-library') &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (startsWith(github.head_ref, 'resonance/res03-event-identity-') || startsWith(github.head_ref, 'resonance/res03-reconcile-')) || startsWith(github.head_ref, 'resonance/res03-professional-pcm-all-') || github.head_ref == 'resonance/res03-snapshot-stop-b875ad3' || github.head_ref == 'resonance/res03-source-receipt-types-04b234a' || github.head_ref == 'resonance/res03-daisy-linear-b744348')
+      || (github.event_name == 'pull_request' && github.base_ref == 'carr-library' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
@@ -236,7 +251,13 @@ jobs:
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
           set -euo pipefail
-          python -m pytest -q tests/audio/test_res03_render_stop.py --junitxml=res03-source-results/book-render-stop.xml 2>&1 | tee res03-source-results/book-render-stop.txt
+          python -m pytest -q tests/audio/test_res03_render_stop.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_book_cli.py tests/ui/test_book_batch_dialog.py tests/audio/test_res03_batch_run.py tests/audio/test_res03_batch_stop.py tests/audio/test_book_batch.py tests/audio/test_res03_book_admission.py --junitxml=res03-source-results/book-render-stop.xml 2>&1 | tee res03-source-results/book-render-stop.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/book-render-stop.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) >= 151, suites
+          assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
+          PY
       - name: Native chapter metadata and encoded table geometry
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |

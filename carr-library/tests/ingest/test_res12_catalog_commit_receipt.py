@@ -151,8 +151,8 @@ def test_catalog_receipt_recovery_refuses_changed_publication(tmp_path, monkeypa
             with pytest.raises(OSError) as caught:
                 ingest.run('A', job, tmp_path, source.name)
             assert caught.value is primary and fired
-            assert ingest.inspect('A', job)['state'] == 'failed'
-            assert any('publication recovery could not be verified' in note for note in primary.__notes__)
+            assert ingest.inspect('A', job)['state'] == 'pending'
+            assert any('Catalog publication reconciliation did not finish' in note for note in primary.__notes__)
             assert not any('durable publication receipt' in note for note in primary.__notes__)
             assert _checkpoints(ingest, job) == checkpoints
             assert source.read_bytes() == original
@@ -288,14 +288,13 @@ def test_catalog_recovery_corrupt_checkpoint_preserves_primary(tmp_path, monkeyp
         with pytest.raises(OSError) as caught:
             ingest.run('A', job, tmp_path, source.name)
         assert caught.value is primary and changed
-        assert ingest.inspect('A', job)['state'] == 'failed'
-        assert any('publication recovery could not be verified' in note for note in primary.__notes__)
+        assert ingest.inspect('A', job)['state'] == 'pending'
+        assert any('Catalog publication reconciliation did not finish' in note for note in primary.__notes__)
         assert not any('durable publication receipt' in note for note in primary.__notes__)
         assert storage.db.execute('SELECT revision FROM active').fetchone()[0] == job
         assert storage.db.execute('SELECT 1 FROM sealed WHERE revision=?', (job,)).fetchone()
         assert not ingest.db.in_transaction and not storage.db.in_transaction
         with closing(original_connect(journal)) as independent:
-            assert independent.execute('SELECT state FROM job WHERE id=?', (job,)).fetchone()[0] == 'failed'
+            assert independent.execute('SELECT state FROM job WHERE id=?', (job,)).fetchone()[0] == 'pending'
         assert source.read_bytes() == original
         storage.check()
-

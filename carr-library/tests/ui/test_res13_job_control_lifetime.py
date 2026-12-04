@@ -15,6 +15,9 @@ class Control:
     def IsEnabled(self):
         return self.enabled
 
+    def IsThisEnabled(self):
+        return self.enabled
+
     def Enable(self):
         if self.dead:
             raise RuntimeError('native control destroyed')

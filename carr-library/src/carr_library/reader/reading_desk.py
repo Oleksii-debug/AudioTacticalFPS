@@ -112,7 +112,7 @@ class ReadingDesk:
     """
 
     def __init__(self, library, workspace, edition, topic=None, revision=None, *,
-                 cancelled=lambda: False, timeout=60.0):
+                 cancelled=lambda: False, timeout=60.0, _capture_owner=None):
         self.library = library
         self.workspace = _id(workspace, 'library identity')
         self.edition = _id(edition, 'edition identity')
@@ -121,9 +121,11 @@ class ReadingDesk:
             _id(revision, 'revision identity')
         if not callable(cancelled):
             raise ValueError('A cancellation callback is required.')
-        self.cancelled = cancelled
+        self._capture_owner = _capture_owner
+        self.cancelled = (cancelled if _capture_owner is None else
+                          _capture_owner.bind(library, self.workspace, cancelled))
         self.timeout = timeout
-        with library._search_read(workspace, timeout, cancelled) as (db, budget):
+        with library._search_read(workspace, timeout, self.cancelled) as (db, budget):
             identity, metadata = self._header(db)
             if revision is not None and identity.revision != revision:
                 raise ValueError('The saved reading revision is no longer active. Open the book again.')
@@ -161,7 +163,7 @@ class ReadingDesk:
             if not descriptors:
                 raise ValueError('The source has no readable pages or exceeds the reader page limit.')
             budget.check()
-            library._retained_source(db, workspace, identity, cancelled=budget.stopped)
+            self._retained_source(db, identity, cancelled=budget.stopped)
             budget.check()
         self.identity = identity
         self.metadata = metadata
@@ -201,6 +203,11 @@ class ReadingDesk:
             raise ValueError('The source metadata is unavailable.')
         return identity, Metadata(*row)
 
+    def _retained_source(self, db, identity, *, cancelled):
+        if self._capture_owner is not None:
+            return self._capture_owner.retained_source(db, identity, cancelled=cancelled)
+        return self.library._retained_source(db, self.workspace, identity, cancelled=cancelled)
+
     def page(self, ordinal):
         """Return one complete exact page; native verification is cancellable."""
         if type(ordinal) is not int or not 1 <= ordinal <= len(self.pages):
@@ -236,12 +243,14 @@ class ReadingDesk:
             if '\x00' in raw or digest(raw) != expected.text_sha256:
                 raise ValueError('The stored source text has been damaged.')
             budget.check()
-            _, mime, _ = self.library._retained_source(
-                db, self.workspace, identity, cancelled=budget.stopped)
+            _, mime, _ = self._retained_source(db, identity, cancelled=budget.stopped)
             budget.check()
-            _, _, attestor = self.library._loaders(db, self.workspace, cancelled=budget.stopped)
-            budget.check()
-            verified = attestor(identity, locator, expected.text_sha256) is True
+            verified = (None if self._capture_owner is None else self._capture_owner.attest(
+                db, identity, locator, expected.text_sha256, cancelled=budget.stopped))
+            if verified is None:
+                _, _, attestor = self.library._loaders(db, self.workspace, cancelled=budget.stopped)
+                budget.check()
+                verified = attestor(identity, locator, expected.text_sha256) is True
             budget.check()
             if mime == 'text/plain' and not verified:
                 raise ValueError('The stored text does not match its original UTF-8 source.')

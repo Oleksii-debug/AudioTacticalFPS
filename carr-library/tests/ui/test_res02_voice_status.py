@@ -97,6 +97,7 @@ def refresh(voices, notices, registered):
         _stopped=lambda: False, player=SimpleNamespace(native=None), voice=Choice(), device=Choice(),
         wx=SimpleNamespace(NOT_FOUND=-1), _say=messages.append, closed=False, close_pending=False,
         cleanup_pending=False, future=None, session=None)
+    reader._text = live_reading.LiveReadingDialog._text.__get__(reader)
     reader._work = lambda action, done: done(action())
     live_reading.LiveReadingDialog.reload(reader)
     registry.voices.assert_called_once_with(refresh=True, cancelled=reader._stopped)

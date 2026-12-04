@@ -3,6 +3,9 @@ on:
   push:
     branches: ['resonance/res11-convergence-*']
     paths: ['carr-library/**', '.github/workflows/res11-convergence-source.yml']
+  pull_request:
+    branches: [carr-library]
+    paths: ['carr-library/**', '.github/workflows/res11-convergence-source.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,6 +14,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   source:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     strategy:
       fail-fast: false
       matrix:
@@ -22,6 +26,7 @@ jobs:
         shell: bash
         working-directory: carr-library
     env:
+      RES11_TESTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       PYTHONDONTWRITEBYTECODE: '1'
@@ -35,7 +40,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -45,7 +50,7 @@ jobs:
           set -euo pipefail
           mkdir -p res11-source-results
           git rev-parse HEAD | tee res11-source-results/tested-commit.txt
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$RES11_TESTED_SHA"
           git rev-parse HEAD:carr-library/src | tee res11-source-results/source-tree.txt
           python - <<'PY'
           import importlib.metadata as metadata
@@ -160,6 +165,13 @@ jobs:
             tests/acquisition/test_providers.py \
             tests/ui/test_res13_composed_menu_contract.py \
             tests/ui/test_res13_interface_language_dialog.py \
+            tests/ui/test_desktop_handlers.py \
+            tests/extract/test_document_formats_text.py \
+            tests/extract/test_document_formats_xml.py \
+            tests/citations/test_pdf_review_attestation.py \
+            tests/ui/test_res13_job_control_state.py \
+            tests/ui/test_res13_keyboard_refresh_guide.py \
+            tests/ui/test_res13_job_status_locale.py \
             tests/security/test_schema_transition_health.py \
             tests/security/test_managed_academic_migration.py \
             tests/security/test_managed_maintenance_entry.py \
@@ -169,7 +181,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res11-source-${{ matrix.os }}-${{ github.sha }}
+          name: res11-source-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}
           path: carr-library/res11-source-results/
           if-no-files-found: error
           retention-days: 7

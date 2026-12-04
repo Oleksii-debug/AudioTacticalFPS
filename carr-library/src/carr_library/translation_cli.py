@@ -9,6 +9,7 @@ from threading import Event
 
 from .assistant.models import canonical, local_path
 from .assistant.translation import TranslationService, language_approval, translation_approval
+from .assistant.translation_state import rendered_translation
 from .assistant.translation_structure import capture_text, capture_library, source_text, structure_hash
 from .assistant.validation import decode_state_json
 from .audio.jobs import RenderCancelled, check_cancelled, file_identity, regular_file, verified_reader
@@ -212,7 +213,7 @@ def main(argv=None, *, service_factory=TranslationService):
             if arguments.part == 'original':
                 value = job['source_text']
             elif arguments.part == 'translation':
-                value = ''.join(row['text'] for row in job['receipts'])
+                value = rendered_translation(job, cancelled=cancelled.is_set)
             else:
                 value = job.get('structure')
             read_result({'id': job['id'], 'status': job['status'], 'part': arguments.part,

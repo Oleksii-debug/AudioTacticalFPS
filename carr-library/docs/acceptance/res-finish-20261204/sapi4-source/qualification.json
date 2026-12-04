@@ -1,0 +1,175 @@
+{
+  "scope": "RES-FINISH-SAPI4-CANONICAL-RECEIVING / issue2167 / PR2172",
+  "status": {
+    "portable_source_and_guide": "DONE",
+    "published_candidate": "DONE",
+    "current_windows_owner": "PENDING",
+    "real_licensed_sapi4_pcm": "NOT_RUN",
+    "physical_listening": "NOT_RUN",
+    "whole_platform_final": "NOT_CLAIMED"
+  },
+  "local_reviewed_commit": "d6a09ec97ab7f0b4d313a291cd68b8f85263b638",
+  "published_equal_tree_commit": "439e6707c017b27c618d7908d289d119eae01fdf",
+  "reviewed_source_tree": "ac5191088c30f9ced1bb41069da8c544146c65e2",
+  "current_candidate": "b6dd110468706c96c3d5087a5c21640161f59ca8",
+  "current_candidate_tree": "2012a64eeaafffbed0d97313a1e314883dce2dec",
+  "book_gate_merge": {
+    "canonical_parent": "87c8fe83350176873314cf56e4623154aa9ae60d",
+    "product_source_changed": false,
+    "workflow_sha256": "d51705ffd21a9c9db5e7bfb5a056af013eda1c44509fe550bca5fa8d850a5575",
+    "review": "Independent reverse deltas reproduce both previous complete recipes byte for byte; eight Book selectors and twelve SAPI4 selectors retained in source and installed populations."
+  },
+  "source_port_paths_unchanged_after_original_regression": 20,
+  "cohorts": [
+    {
+      "log": "strict-portable-363.log",
+      "mode": "portable source, Linux CPython 3.11.18",
+      "passed": 363,
+      "failed": 0,
+      "skipped": 0,
+      "modules": [
+        {
+          "module": "tests/ui/test_sapi4_setup.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/ui/test_engine_settings.py",
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/ui/test_res02_voice_status.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/ui/test_res13_engine_locale.py",
+          "passed": 68,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/audio/test_sapi4_contract.py",
+          "passed": 56,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/ui/test_res13_engine_projection.py",
+          "passed": 72,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/audio/test_engine_profiles.py",
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/ui/test_transcription_dialog.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/audio/test_res02_engine_unavailable_status.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/ui/test_res13_sapi4_accessible_names.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/audio/test_model_manifest.py",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "log": "strict-guide-packaging-94.log",
+      "mode": "portable source, Linux CPython 3.11.18",
+      "passed": 94,
+      "failed": 0,
+      "skipped": 0,
+      "modules": [
+        {
+          "module": "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "passed": 66,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/packaging/test_windows_bundle.py",
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "log": "strict-controller-and-backup-57.log",
+      "mode": "portable source, Linux CPython 3.11.18",
+      "passed": 57,
+      "failed": 0,
+      "skipped": 0,
+      "modules": [
+        {
+          "module": "tests/packaging/test_incremental_backup_native_probe.py",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/packaging/test_installed_bulk_qualification.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        }
+      ]
+    }
+  ],
+  "fixture_correction": "Three original failures also reproduce on the canonical test preimage. Bind the real LiveReadingDialog._text method in the fake reader; preserve all assertions and fault inputs.",
+  "derived_inventory_at_this_candidate": {
+    "wheel_payload_files": 549,
+    "python_files": 477,
+    "bulk_A_expected": 6517,
+    "bulk_B_expected": 117,
+    "bulk_total_expected": 6634,
+    "selector_occurrences": 239,
+    "meaning": "Declared and statically reviewed gates; not an executed bulk PASS."
+  },
+  "current_windows_qualification": {
+    "run_id": 47436660251,
+    "job_id": 145403448352,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47436660251",
+    "observed_state": "queued",
+    "supersedes_run": 47434816021
+  },
+  "native_limits": "Current source and installed x86 ABI plus backup checks are required by the owner recipe. Historical donor receipts are separate evidence and cannot qualify a new complete composition. Native ABI is not actual licensed voice synthesis or physical listening."
+}

@@ -1,0 +1,234 @@
+{
+  "schema": "resonance-assistant-source-qualification/1",
+  "status": "DONE_SOURCE_QUALIFICATION",
+  "created_utc": "2026-12-04T21:41:19.883921+00:00",
+  "scope": "All 135 tests/assistant modules on integrated source using isolated fresh pytest processes; source behavior, loopback and local FFmpeg where selected. No native Windows/NVDA/model-quality claim.",
+  "reviewed_resume_cloud_commit": "58d43359316ffeaef3e0cd4aa35cfbae18a4e89a",
+  "catalog_baseline_cloud_commit": "85a7dda924f72388388ed4516159ad88ebe24718",
+  "local_git_head_at_report": "63d4444aabce87e94bb1b7db08cb830600c2515f",
+  "selected_modules": 135,
+  "counts": {
+    "tests": 6646,
+    "passed": 6646,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "selected_tests_and_production_unchanged_during_run": true,
+  "unrelated_test_edits_during_run": {
+    "tests/catalog/test_res11_ris_admission.py": {
+      "before": "7bbff581749d9b4b8db283faca0ba22fc7e7519aab1aa580b2f74a462212ffc6",
+      "after": "7247ac145bf5f8e4f66ba762c3323e0e6e63b2c52ba49b2b16ba22599590d63f"
+    },
+    "tests/ui/test_desktop_handlers.py": {
+      "before": "215275cf6c8279cf9d1935251e403f8f497298da99bc376d7813e9d92e54ad68",
+      "after": "c783950c8154f76715dd3949303322a617694ff763ba12976860c739aabeb238"
+    }
+  },
+  "recorded_input_sha256_before": "851b23b2201b06b22aaedb516b55e506697f831a298451d76f839d36b4b444bc",
+  "recorded_input_sha256_after": "63dc922e2aceb8b084feb8a8eb65d0bb4cc30dabd5e0783bb8edef1a8d73f4fd",
+  "recorded_snapshot_scope": "src/bootstrap/tests Python, SQL, JSON and test configuration",
+  "manifest": {
+    "path": "/workspace/scratch/2f628550db2f/integration-assistant-bounded/runs/20261204T213451Z-9091a97c/manifest.json",
+    "sha256": "763b3823871274adff5260fb6462bbddecff48dac18cfe72684c45ba572558bb",
+    "bytes": 272254
+  },
+  "summary": {
+    "path": "/workspace/scratch/2f628550db2f/integration-assistant-bounded/summary.json",
+    "sha256": "3e7923d3762001d7f48330b5972d2defee6def16069c83c3daa40ea3097376e0",
+    "bytes": 260368
+  },
+  "runner": {
+    "path": "/workspace/scratch/2f628550db2f/run_bounded_pytest_v1.py",
+    "sha256": "8153027a81c40bf46c46625f5f24ed7f62282402fe3ee9166bf011fe4ec51bd7",
+    "bytes": 12283
+  },
+  "combined_junit": {
+    "path": "/workspace/scratch/2f628550db2f/integration-assistant-qualification.xml",
+    "sha256": "c638b11418b2e77e48985848c8e6e1a70f0f5a9515ccd1996141c9ba15471ac1",
+    "bytes": 1197113
+  },
+  "full_log": {
+    "path": "/workspace/scratch/2f628550db2f/integration-assistant-bounded.log",
+    "sha256": "8c58cbf419dfe1f5119fe5999f47318ea6001d7788f321837a72bedc21b90c81",
+    "bytes": 29853
+  },
+  "patch": {
+    "path": "/workspace/scratch/2f628550db2f/integration-assistant-fixes.patch",
+    "sha256": "3407815b453064e14fa6d7f3d418a79fd5d3919d0a6ee20f1639abb88dc856f3",
+    "bytes": 11806
+  },
+  "corrected_files": {
+    "src/carr_library/ui/assistant_dialog.py": {
+      "sha256": "9513205c54c591dfca46553ddacada3fc51b343d964181c398f40b2bccad9c2e",
+      "git_blob": "fa4e46e2c8d89eb7ebbc793a15fd2c32eb791fe4"
+    },
+    "tests/assistant/test_planning_runtime.py": {
+      "sha256": "36644611132038ce916a33b10a0cd0212a0dfc5fc64f2511208bc8a906e25a90",
+      "git_blob": "7d9e0be0ba56d6e57d5cd1c8cf4b76c47780e8d4"
+    },
+    "tests/assistant/test_res06_control_admission.py": {
+      "sha256": "1442495b98bc629c93c3a67587db34d6b72d836203f589b31bf9a34ec18f14fb",
+      "git_blob": "d355734f373c569c2140d41316a71c245bb51ed4"
+    },
+    "tests/assistant/test_res06_language_admission.py": {
+      "sha256": "4d78bfd77765ea0582c7eb260aaccea602d765960a90754aa3049ddcfc0a8369",
+      "git_blob": "96122ebdce38d3bedec5b25df053a3e2f4d4ee1a"
+    },
+    "tests/assistant/test_res06_proposal_authority.py": {
+      "sha256": "0a1c93545c9147fb238c2c952d9ed0176c9ffd50c02915affb99b1aa40529d9f",
+      "git_blob": "c0b47e3b48e6758b975dbf24a4b025d9873a2f5f"
+    },
+    "tests/assistant/test_res06_saved_job_review.py": {
+      "sha256": "2414ec1b56d97e58fd0e1919ebaadfa8e8002691f80b153145b0b1e5fa5536c8",
+      "git_blob": "bd31ea67b6b0dc75f0b29e6b400500065d0f3cfb"
+    },
+    "tests/assistant/test_res09_argos_installed_evidence.py": {
+      "sha256": "6a82c797531082e17001449bf58973ddf9441f10137ec168f0bd6327ca4e4a04",
+      "git_blob": "efce32e0124a6d939dccad63319050e490b64066"
+    }
+  },
+  "baseline_and_focused_evidence": [
+    {
+      "name": "integration-assistant-full",
+      "junit": {
+        "path": "/workspace/scratch/2f628550db2f/integration-assistant-full.xml",
+        "sha256": "aae7fb96735e74c4c24dcdaaaa2235bb3e7642355b39d7e5166c0c52a680db4d",
+        "bytes": 1243395
+      },
+      "counts": {
+        "tests": 6637,
+        "failures": 34,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "integration-assistant-planning",
+      "junit": {
+        "path": "/workspace/scratch/2f628550db2f/integration-assistant-planning.xml",
+        "sha256": "f7bb1af67548d89ac3fedbf7da09d24ca1b4eefda59c978b2d032f5a8d4c0b6f",
+        "bytes": 33004
+      },
+      "counts": {
+        "tests": 31,
+        "failures": 7,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "integration-assistant-failure-groups",
+      "junit": {
+        "path": "/workspace/scratch/2f628550db2f/integration-assistant-failure-groups.xml",
+        "sha256": "e7d3ee30119ef3a69994953f51d6bc66ae0e22c8d8d5356e710a0a3776e3ed2d",
+        "bytes": 129635
+      },
+      "counts": {
+        "tests": 529,
+        "failures": 26,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "integration-assistant-workflow-template-baseline",
+      "junit": {
+        "path": "/workspace/scratch/2f628550db2f/integration-assistant-workflow-template-baseline.xml",
+        "sha256": "6c0cf23d11144566af6418a7fa5223e0e1da167aef01db818b7c1b486da81d51",
+        "bytes": 2257
+      },
+      "counts": {
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "integration-assistant-planning-and-jobs-fixed",
+      "junit": {
+        "path": "/workspace/scratch/2f628550db2f/integration-assistant-planning-and-jobs-fixed.xml",
+        "sha256": "86ea5d4591873393288c5c7b205599dff7f663e6ebb906822cb3503f2bfdde62",
+        "bytes": 9220
+      },
+      "counts": {
+        "tests": 58,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "integration-assistant-failure-groups-fixed",
+      "junit": {
+        "path": "/workspace/scratch/2f628550db2f/integration-assistant-failure-groups-fixed.xml",
+        "sha256": "29c3eb9ae0ba8b001c2ff0f3acd8c80840dfb8ffaac7419b93d992da93651228",
+        "bytes": 85123
+      },
+      "counts": {
+        "tests": 538,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "integration-assistant-workflow-template-separated-disks",
+      "junit": {
+        "path": "/workspace/scratch/2f628550db2f/integration-assistant-workflow-template-separated-disks.xml",
+        "sha256": "96a5a7d6df6a3f2c63762607c8331fc33e2a6c4f6167311c60e27c8df0c02211",
+        "bytes": 401
+      },
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  ],
+  "diagnostic_note": "Initial 6637-case diagnostic completed6603PASS/34FAIL. First two scoped fixes were written near its end after their failing cases had run; independent31-case and529-case reproductions plus isolated import failure establish the failures. Only the later bounded135-module run qualifies final source.",
+  "fixes": [
+    {
+      "kind": "production",
+      "cause": "Nested preview completion unpack assigned underscore locally and shadowed the outer UI translator.",
+      "change": "Rename ignored review caption to _review_caption; preserve all existing cancellation/voice-picker branches."
+    },
+    {
+      "kind": "fixture",
+      "cause": "Default-renderer stub no longer supplied its required durable completion marker.",
+      "change": "Publish matching renders/run_key directory, complete.json and the real shared renderer public-result projection; custom-renderer contract preserved."
+    },
+    {
+      "kind": "fixture",
+      "cause": "AST-extracted saved-job handler omitted the localized outer closure.",
+      "change": "Bind the real dialog_translator to the harness; retain every saved-job authority assertion."
+    },
+    {
+      "kind": "regression coverage",
+      "cause": "Validated VoiceRegistry now rejects malformed metadata before assistant-specific checks.",
+      "change": "Test both validated and legacy custom catalogues with strict error, enumeration, notice and no-output assertions; seven added cases."
+    },
+    {
+      "kind": "regression coverage",
+      "cause": "Non-stopping cancellation probes now receive additional profile revalidation before transmission and return.",
+      "change": "Require exact new read counts and retain cancellation boundaries; add two actual profile-mutation rejection cases."
+    },
+    {
+      "kind": "fixture",
+      "cause": "Successful Argos audits now verify each member in two held-descriptor rounds.",
+      "change": "Require both native metadata observations to share a descriptor in every round; mutated first round still stops after two observations."
+    }
+  ],
+  "resource_diagnostic": {
+    "symptom": "Unchanged workflow template import test failed after exact60-second admission wait.",
+    "observed_tmp_free_bytes": 1679953920,
+    "required_combined_same_volume_reserve_bytes": 1879048192,
+    "cause": "Document1GiB + parser scratch512MiB + policy free reserve256MiB exceeded actual free disk.",
+    "proof": "Identical test/source passed1.82s when its basetemp used the workspace volume; final whole module43PASS on default/tmp after parent removed only abandoned killed-run synthetic temp directories.",
+    "production_limits_modified": false
+  },
+  "resume_review": "PASS: loading/validation and schedule admission occur while the owning job lock is held, before explicit Resume clears stale control. Denied concurrent/reentrant/invalid Resume cannot erase active Stop. Full final module10PASS.",
+  "per_module_junit_and_logs": "/workspace/scratch/2f628550db2f/integration-assistant-bounded/runs/20261204T213451Z-9091a97c"
+}

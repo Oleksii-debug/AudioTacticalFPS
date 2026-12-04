@@ -41,7 +41,7 @@ def dialog():
     obj.report = obj.messages.append
     obj.stop_preview = lambda: obj.stops.append(True)
     obj.store = SimpleNamespace(bind=lambda *args, **kwargs: obj.calls.append((args, kwargs)))
-    obj.session = SimpleNamespace(busy=False, closed=False, stopped=lambda: False,
+    obj.session = SimpleNamespace(busy=False, closed=False, close_requested=False, stopped=lambda: False,
         submit=lambda title, work, completed, kind: work())
     return obj
 

@@ -30,6 +30,7 @@ FIXTURES = {
 FILES = frozenset({'original.txt', 'translated.txt', 'bilingual.txt',
                    'translation.narration.json', 'structured-bilingual.html',
                    'structured-translation.json'})
+CHUNK_JOIN_POLICY = 'restore missing source whitespace at artificial chunk seams; stored receipts unchanged'
 
 
 def require(condition, message):
@@ -270,11 +271,76 @@ def verify_structured_document(payload, structure, translated):
     require('\n\n'.join(documents).encode('utf-8') == translated, 'Structured derivative disagrees with accepted output.')
 
 
-def verify_export(folder, job):
+def _chunk_join_policy(report):
+    # Historical exports retain their original raw-concatenation contract.
+    # An explicit unknown/null policy must never silently select that fallback.
+    if 'chunk_join_policy' not in report:
+        return False
+    require(report['chunk_join_policy'] == CHUNK_JOIN_POLICY, 'Unsupported exported chunk join policy.')
+    return True
+
+
+def _joined_section(parts, outputs):
+    """Independent source-edge calculation; never call the product renderer."""
+    result = []
+    for index, output in enumerate(outputs):
+        if (index and outputs[index - 1] and output
+                and not outputs[index - 1][-1].isspace() and not output[0].isspace()):
+            previous, following = parts[index - 1], parts[index]
+            end, start = len(previous), 0
+            while end and previous[end - 1].isspace():
+                end -= 1
+            while start < len(following) and following[start].isspace():
+                start += 1
+            result.append(previous[end:] + following[:start])
+        result.append(output)
+    return ''.join(result)
+
+
+def _expected_export_translation(report, job, parts=None, section_parts=None):
+    receipts = job['receipts']
+    if not _chunk_join_policy(report):
+        return ''.join(row['text'] for row in receipts)
+    require(type(parts) in (tuple, list) and callable(section_parts),
+            'Source chunk inventory and section splitter required for the exported join policy.')
+    require(len(parts) == len(receipts) and all(type(part) is str for part in parts)
+            and ''.join(parts) == job['source_text'] and len(job['source_text']) <= 2_000_000,
+            'Export parts do not reconstruct the accepted source.')
+    for index, (part, row) in enumerate(zip(parts, receipts)):
+        require(type(row) is dict and type(row.get('index')) is int and row['index'] == index
+                and row.get('source_sha256') == digest(part.encode())
+                and type(row.get('text')) is str and len(row['text']) <= 200_000
+                and row.get('translation_sha256') == digest(row['text'].encode()),
+                'Export receipt order or source/output hash changed.')
+    documents, cursor = [], 0
+    for index, document in enumerate(job['structure']['documents']):
+        if index:
+            require(cursor < len(parts) and parts[cursor] == '\n\n'
+                    and receipts[cursor]['text'] == '\n\n', 'Document separator changed.')
+            cursor += 1
+        sections = []
+        for section in document['sections']:
+            chunks = tuple(section_parts(section))
+            end = cursor + len(chunks)
+            require(''.join(chunks) == section['text'] and tuple(parts[cursor:end]) == chunks,
+                    'Section source chunks changed.')
+            outputs = [row['text'] for row in receipts[cursor:end]]
+            if section['kind'] == 'literal':
+                require(tuple(outputs) == chunks, 'Structured literal changed.')
+            sections.append(_joined_section(chunks, outputs))
+            cursor = end
+        documents.append(''.join(sections))
+    require(cursor == len(receipts), 'Unaccounted export receipts.')
+    translated = '\n\n'.join(documents)
+    require(len(translated) <= 8_000_000, 'Rendered translation exceeds its output budget.')
+    return translated
+
+
+def verify_export(folder, job, *, parts=None, section_parts=None):
     report = json.loads((folder / 'translation-provenance.json').read_text(encoding='utf-8'))
     original = job['source_text'].encode('utf-8')
     require((folder / 'original.txt').read_bytes() == original, 'Original export changed.')
-    translated = ''.join(row['text'] for row in job['receipts']).encode('utf-8')
+    translated = _expected_export_translation(report, job, parts, section_parts).encode('utf-8')
     require((folder / 'translated.txt').read_bytes() == translated, 'Derivative export changed.')
     require(report['schema'] == 'carr-translation-export/4' and report['job_id'] == job['id']
             and report['source_sha256'] == digest(original) and report['documents'] == 2
@@ -295,10 +361,11 @@ def verify_export_details(folder, job, parts, section_parts):
     from html import escape
     original = job['source_text']
     receipts = job['receipts']
-    translated = ''.join(row['text'] for row in receipts)
     require(len(parts) == len(receipts) and ''.join(parts) == original,
             'Export parts do not reconstruct the accepted source.')
     report = json.loads((folder / 'translation-provenance.json').read_text(encoding='utf-8'))
+    policy = _chunk_join_policy(report)
+    translated = _expected_export_translation(report, job, parts, section_parts)
     require(report['structure_sha256'] == digest(json.dumps(job['structure'], ensure_ascii=False,
                 sort_keys=True, separators=(',', ':'), allow_nan=False).encode())
             and report['chunks'] == [{k: v for k, v in row.items() if k != 'text'} for row in receipts]
@@ -327,7 +394,9 @@ def verify_export_details(folder, job, parts, section_parts):
             chunks = tuple(section_parts(section))
             end = cursor + len(chunks)
             require(tuple(parts[cursor:end]) == chunks, 'Section source chunks changed.')
-            require(row['translated'] == ''.join(receipt['text'] for receipt in receipts[cursor:end]),
+            outputs = [receipt['text'] for receipt in receipts[cursor:end]]
+            expected = _joined_section(chunks, outputs) if policy else ''.join(outputs)
+            require(row['translated'] == expected,
                     'Structured derivative moved across section boundaries.')
             cursor = end
             tag = 'pre' if section['kind'] == 'literal' else 'h' + str(section['level']) if section['kind'] == 'heading' else 'p'
@@ -455,9 +524,9 @@ def run(origin_url, model_label, output, *, quality_review=False):
             folder = output / (source + '-' + target)
             service.export(identity, folder)
             require(verify_retained_sources(workspace, sources, job['structure']) == retained, 'Retained source identity changed.')
-            files = verify_export(folder, job)
-            verify_export_details(folder, job, parts,
-                                  lambda section: section_parts(section, splitter=job_splitter(job)))
+            split_section = lambda section: section_parts(section, splitter=job_splitter(job))
+            files = verify_export(folder, job, parts=parts, section_parts=split_section)
+            verify_export_details(folder, job, parts, split_section)
             quality_file = None
             if quality_review:
                 payload = json.loads((folder / 'structured-translation.json').read_text(encoding='utf-8'))

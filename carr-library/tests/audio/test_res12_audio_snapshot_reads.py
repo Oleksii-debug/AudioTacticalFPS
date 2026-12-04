@@ -1,7 +1,5 @@
 """Source-bound admission tests; no private audio or inference required."""
-from contextlib import contextmanager
 import os
-from pathlib import Path
 import subprocess
 import sys
 
@@ -59,34 +57,26 @@ raise AssertionError('Substituted special file was accepted')
 @pytest.mark.parametrize('reader', ['json', 'snapshot'])
 def test_reads_only_admitted_bytes_plus_one(tmp_path, monkeypatch, reader):
     path = tmp_path / 'state.json'; raw = b'{"ready":true}'; path.write_bytes(raw)
-    calls = []
+    calls, opened = [], []
     class Wrapper:
         def __init__(self, stream): self.stream = stream
         def __getattr__(self, name): return getattr(self.stream, name)
         def read(self, size):
             calls.append(size); return self.stream.read(size)
+    opener = '_open_json_file' if reader == 'json' else '_open_payload_file'
+    original = getattr(jobs, opener)
+    def observe(p):
+        # Return the same resource contract as the native opener. The
+        # production owner must perform close; this observer only records reads.
+        stream = original(p)
+        opened.append(stream)
+        return Wrapper(stream)
+    monkeypatch.setattr(jobs, opener, observe)
     if reader == 'json':
-        original = jobs._open_json_file
-        @contextmanager
-        def observe(p):
-            with original(p) as stream: yield Wrapper(stream)
-        monkeypatch.setattr(jobs, '_open_json_file', observe)
         assert jobs.read_json_bytes(path, limit=1024 * 1024) == raw
     else:
-        # Observe the actual file open on both old and new implementations.
-        original = Path.open
-        @contextmanager
-        def observe(p, *a, **kw):
-            with original(p, *a, **kw) as stream: yield Wrapper(stream)
-        monkeypatch.setattr(Path, 'open', observe)
-        original_payload = jobs._open_payload_file
-        @contextmanager
-        def observe_payload(p):
-            with original_payload(p) as stream:
-                # Old shared reader uses Path.open and may already be wrapped.
-                yield stream if isinstance(stream, Wrapper) else Wrapper(stream)
-        monkeypatch.setattr(jobs, '_open_payload_file', observe_payload)
         assert backup._read_json(path, budget=1024 * 1024) == {'ready': True}
+    assert len(opened) == 1 and opened[0].closed
     if reader == 'json':
         assert calls == [len(raw) + 1]
     else:

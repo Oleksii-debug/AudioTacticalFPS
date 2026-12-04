@@ -1,0 +1,2616 @@
+{
+  "schema": 1,
+  "created_utc": "2026-12-04T23:05:37.785936+00:00",
+  "scope": "Supplementary composed-source qualification after importing the three genuine c7cc runtime changes. This is not a full repository or native Windows qualification.",
+  "incoming_commit": "c7cc8b12d5bef5dcea38958646b07cdb648d3854",
+  "observed_checkout_head": "292a01a581f92ec524ca59e8516825ab398ef0c4",
+  "input_snapshot": "09999d4ac3f72ea867024f8d897bdc56e7768e99ebd670d3b56826696b41a02a",
+  "snapshot_scope": "src/bootstrap/tests/scripts/packaging source code and configuration, plus repository workflows; binary fixtures and generated artifacts are outside this snapshot",
+  "source_unchanged_during_completed_attempts": true,
+  "runtime_files": [
+    {
+      "path": "src/carr_library/audio/media_conversion.py",
+      "sha256": "c1bad6d7432c680442b2b2a801ca1a2842d8a403c92d8239e5debc6916c3352d",
+      "incoming_git_blob": "0122b611a8e1fae6f09c974c0d028f86266b1889"
+    },
+    {
+      "path": "src/carr_library/citations/bibliography_workbench.py",
+      "sha256": "30b8bb2d787f4e4be63b52b56dc58c71d13a23378271460175258c63cbcc613b",
+      "incoming_git_blob": "4ebccb1ed795cb6f9a9b259b1de43e13d7a98121"
+    },
+    {
+      "path": "src/carr_library/research/academic_library.py",
+      "sha256": "724dba5e4eddaba27a3816766123e94936430dc41d8299f2191b3b5f07616443",
+      "incoming_git_blob": "e17a59e64b91a490611f1fabf12f1065459bed28"
+    }
+  ],
+  "requested_whole_modules": 12,
+  "completed_passing_whole_modules": 11,
+  "full_module_counts": {
+    "tests": 462,
+    "passed": 462,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": [
+    {
+      "module": "tests/audio/test_media_conversion.py",
+      "module_sha256": "92fb9fff3c352c46df08d2092ea51e9c370f8089f03e54c9a5b3e3fcf56f3be0",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-c7cc-runtime-qualified/runs/20261204T225458Z-3a6fb96b/tests_audio_test_media_conversion_py-19c7a86fad.xml",
+      "selected_junit_sha256": "1c33805332ff340d0a26d7415dd76673807eca1b66e10c9b761ca4ac6e2a226e",
+      "counts": {
+        "tests": 38,
+        "passed": 38,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "case_identities": [
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_actual_formats_decode_and_export_without_altering_original[wav16]"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_actual_formats_decode_and_export_without_altering_original[wav24]"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_actual_formats_decode_and_export_without_altering_original[aiff16]"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_actual_formats_decode_and_export_without_altering_original[aiff24]"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_actual_formats_decode_and_export_without_altering_original[flac16]"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_actual_formats_decode_and_export_without_altering_original[flac24]"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_actual_formats_decode_and_export_without_altering_original[mp3]"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_actual_formats_decode_and_export_without_altering_original[ogg]"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_actual_formats_decode_and_export_without_altering_original[opus]"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_actual_formats_decode_and_export_without_altering_original[m4a]"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_actual_formats_decode_and_export_without_altering_original[m4b]"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_actual_formats_decode_and_export_without_altering_original[aac]"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_actual_formats_decode_and_export_without_altering_original[wma]"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_actual_video_extraction_uses_explicit_selected_audio_stream"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_cancellation_between_items_preserves_first_output_and_resumes_only_pending"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_current_run_pause_control_is_acknowledged_without_reusing_old_control"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_cancel_after_last_publication_reports_durable_completion"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_changed_input_bytes_are_refused_before_new_output[after-inspection]"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_changed_input_bytes_are_refused_before_new_output[after-preparation]"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_matching_result_after_directory_sync_failure_is_resynced_before_resume"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_pending_family_cleanup_keeps_staging_and_resource_lease_alive"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_verified_output_changed_before_receipt_publication_is_refused"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_shared_item_deadline_includes_all_probe_and_decode_steps"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_metadata_presets_are_inert_typed_and_never_overwrite"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_invalid_encoding_fields_are_rejected[boolean-channels]"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_invalid_encoding_fields_are_rejected[unknown-rate]"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_invalid_encoding_fields_are_rejected[unsupported-depth]"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_invalid_encoding_fields_are_rejected[zero-bitrate]"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_invalid_encoding_fields_are_rejected[url-format]"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_invalid_encoding_fields_are_rejected[control-tag]"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_native_codec_rate_is_an_explicit_choice[wma]"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_native_codec_rate_is_an_explicit_choice[opus]"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_playlist_and_video_without_audio_are_not_silent_audio_defaults"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_source_link_is_not_imported_as_an_independent_original"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_readonly_output_verification_does_not_require_the_optional_runtime"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_export_carries_the_parent_selected_before_a_later_native_confirmation"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_truncated_source_is_not_published_and_verified_prefix_is_reusable"
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          "tests.audio.test_media_conversion",
+          "test_corrupt_encoded_pcm_is_rejected_during_full_decode"
+        ]
+      ]
+    },
+    {
+      "module": "tests/audio/test_media_selection_snapshot.py",
+      "module_sha256": "dbff33b93215af48a48fb48715e6e6af2bb81717c8bb3e1d6fe82cef8c270aa9",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-c7cc-runtime-qualified/runs/20261204T225458Z-3a6fb96b/tests_audio_test_media_selection_snapshot_py-452f429892.xml",
+      "selected_junit_sha256": "c81fe2fe51e09024676e288d0824a2eaef1f93d9dfa0a532800f585fb6556eb3",
+      "counts": {
+        "tests": 22,
+        "passed": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "case_identities": [
+        [
+          "tests/audio/test_media_selection_snapshot.py",
+          "tests.audio.test_media_selection_snapshot",
+          "test_inspect_snapshot[append]"
+        ],
+        [
+          "tests/audio/test_media_selection_snapshot.py",
+          "tests.audio.test_media_selection_snapshot",
+          "test_inspect_snapshot[clear]"
+        ],
+        [
+          "tests/audio/test_media_selection_snapshot.py",
+          "tests.audio.test_media_selection_snapshot",
+          "test_inspect_snapshot[replace]"
+        ],
+        [
+          "tests/audio/test_media_selection_snapshot.py",
+          "tests.audio.test_media_selection_snapshot",
+          "test_inspect_snapshot[reverse]"
+        ],
+        [
+          "tests/audio/test_media_selection_snapshot.py",
+          "tests.audio.test_media_selection_snapshot",
+          "test_prepare_snapshot[append]"
+        ],
+        [
+          "tests/audio/test_media_selection_snapshot.py",
+          "tests.audio.test_media_selection_snapshot",
+          "test_prepare_snapshot[clear]"
+        ],
+        [
+          "tests/audio/test_media_selection_snapshot.py",
+          "tests.audio.test_media_selection_snapshot",
+          "test_prepare_snapshot[replace]"
+        ],
+        [
+          "tests/audio/test_media_selection_snapshot.py",
+          "tests.audio.test_media_selection_snapshot",
+          "test_prepare_snapshot[reverse]"
+        ],
+        [
+          "tests/audio/test_media_selection_snapshot.py",
+          "tests.audio.test_media_selection_snapshot",
+          "test_invalid_selection[invalid0-inspect]"
+        ],
+        [
+          "tests/audio/test_media_selection_snapshot.py",
+          "tests.audio.test_media_selection_snapshot",
+          "test_invalid_selection[invalid0-prepare]"
+        ],
+        [
+          "tests/audio/test_media_selection_snapshot.py",
+          "tests.audio.test_media_selection_snapshot",
+          "test_invalid_selection[invalid1-inspect]"
+        ],
+        [
+          "tests/audio/test_media_selection_snapshot.py",
+          "tests.audio.test_media_selection_snapshot",
+          "test_invalid_selection[invalid1-prepare]"
+        ],
+        [
+          "tests/audio/test_media_selection_snapshot.py",
+          "tests.audio.test_media_selection_snapshot",
+          "test_invalid_selection[invalid2-inspect]"
+        ],
+        [
+          "tests/audio/test_media_selection_snapshot.py",
+          "tests.audio.test_media_selection_snapshot",
+          "test_invalid_selection[invalid2-prepare]"
+        ],
+        [
+          "tests/audio/test_media_selection_snapshot.py",
+          "tests.audio.test_media_selection_snapshot",
+          "test_tuple_selection[inspect]"
+        ],
+        [
+          "tests/audio/test_media_selection_snapshot.py",
+          "tests.audio.test_media_selection_snapshot",
+          "test_tuple_selection[prepare]"
+        ],
+        [
+          "tests/audio/test_media_selection_snapshot.py",
+          "tests.audio.test_media_selection_snapshot",
+          "test_inspect_cancel_final_progress[1]"
+        ],
+        [
+          "tests/audio/test_media_selection_snapshot.py",
+          "tests.audio.test_media_selection_snapshot",
+          "test_inspect_cancel_final_progress[2]"
+        ],
+        [
+          "tests/audio/test_media_selection_snapshot.py",
+          "tests.audio.test_media_selection_snapshot",
+          "test_inspect_cancel_final_progress[3]"
+        ],
+        [
+          "tests/audio/test_media_selection_snapshot.py",
+          "tests.audio.test_media_selection_snapshot",
+          "test_prepare_cancel_final_progress[1]"
+        ],
+        [
+          "tests/audio/test_media_selection_snapshot.py",
+          "tests.audio.test_media_selection_snapshot",
+          "test_prepare_cancel_final_progress[2]"
+        ],
+        [
+          "tests/audio/test_media_selection_snapshot.py",
+          "tests.audio.test_media_selection_snapshot",
+          "test_prepare_cancel_final_progress[3]"
+        ]
+      ]
+    },
+    {
+      "module": "tests/audio/test_media_verification_coherence.py",
+      "module_sha256": "2b3ff93c9b20ed8461c3d5e01faeabf0d1fd953dba811eef9eb24ad231b84c91",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-c7cc-runtime-qualified/runs/20261204T225458Z-3a6fb96b/tests_audio_test_media_verification_coherence_py-a0866a0e8d.xml",
+      "selected_junit_sha256": "a1b7898e021b9bc2b67df2d864010e0b16d886fee6266fcb00bff25042fac036",
+      "counts": {
+        "tests": 26,
+        "passed": 26,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "case_identities": [
+        [
+          "tests/audio/test_media_verification_coherence.py",
+          "tests.audio.test_media_verification_coherence",
+          "test_later_item_callback_cannot_invalidate_accepted_media[helper-input]"
+        ],
+        [
+          "tests/audio/test_media_verification_coherence.py",
+          "tests.audio.test_media_verification_coherence",
+          "test_later_item_callback_cannot_invalidate_accepted_media[helper-output]"
+        ],
+        [
+          "tests/audio/test_media_verification_coherence.py",
+          "tests.audio.test_media_verification_coherence",
+          "test_later_item_callback_cannot_invalidate_accepted_media[helper-receipt]"
+        ],
+        [
+          "tests/audio/test_media_verification_coherence.py",
+          "tests.audio.test_media_verification_coherence",
+          "test_later_item_callback_cannot_invalidate_accepted_media[service-input]"
+        ],
+        [
+          "tests/audio/test_media_verification_coherence.py",
+          "tests.audio.test_media_verification_coherence",
+          "test_later_item_callback_cannot_invalidate_accepted_media[service-output]"
+        ],
+        [
+          "tests/audio/test_media_verification_coherence.py",
+          "tests.audio.test_media_verification_coherence",
+          "test_later_item_callback_cannot_invalidate_accepted_media[service-receipt]"
+        ],
+        [
+          "tests/audio/test_media_verification_coherence.py",
+          "tests.audio.test_media_verification_coherence",
+          "test_final_verification_callback_cannot_invalidate_accepted_media[input]"
+        ],
+        [
+          "tests/audio/test_media_verification_coherence.py",
+          "tests.audio.test_media_verification_coherence",
+          "test_final_verification_callback_cannot_invalidate_accepted_media[output]"
+        ],
+        [
+          "tests/audio/test_media_verification_coherence.py",
+          "tests.audio.test_media_verification_coherence",
+          "test_final_verification_callback_cannot_invalidate_accepted_media[receipt]"
+        ],
+        [
+          "tests/audio/test_media_verification_coherence.py",
+          "tests.audio.test_media_verification_coherence",
+          "test_restored_mtime_cannot_hide_same_size_media_changes[input]"
+        ],
+        [
+          "tests/audio/test_media_verification_coherence.py",
+          "tests.audio.test_media_verification_coherence",
+          "test_restored_mtime_cannot_hide_same_size_media_changes[output]"
+        ],
+        [
+          "tests/audio/test_media_verification_coherence.py",
+          "tests.audio.test_media_verification_coherence",
+          "test_verify_rechecks_files_after_releasing_its_job_lock[lock-exit-input]"
+        ],
+        [
+          "tests/audio/test_media_verification_coherence.py",
+          "tests.audio.test_media_verification_coherence",
+          "test_verify_rechecks_files_after_releasing_its_job_lock[lock-exit-output]"
+        ],
+        [
+          "tests/audio/test_media_verification_coherence.py",
+          "tests.audio.test_media_verification_coherence",
+          "test_verify_rechecks_files_after_releasing_its_job_lock[lock-exit-receipt]"
+        ],
+        [
+          "tests/audio/test_media_verification_coherence.py",
+          "tests.audio.test_media_verification_coherence",
+          "test_verify_rechecks_files_after_releasing_its_job_lock[final-observer-input]"
+        ],
+        [
+          "tests/audio/test_media_verification_coherence.py",
+          "tests.audio.test_media_verification_coherence",
+          "test_verify_rechecks_files_after_releasing_its_job_lock[final-observer-output]"
+        ],
+        [
+          "tests/audio/test_media_verification_coherence.py",
+          "tests.audio.test_media_verification_coherence",
+          "test_verify_rechecks_files_after_releasing_its_job_lock[final-observer-receipt]"
+        ],
+        [
+          "tests/audio/test_media_verification_coherence.py",
+          "tests.audio.test_media_verification_coherence",
+          "test_later_callback_cannot_change_verified_result_namespace[added-item]"
+        ],
+        [
+          "tests/audio/test_media_verification_coherence.py",
+          "tests.audio.test_media_verification_coherence",
+          "test_later_callback_cannot_change_verified_result_namespace[added-file]"
+        ],
+        [
+          "tests/audio/test_media_verification_coherence.py",
+          "tests.audio.test_media_verification_coherence",
+          "test_later_callback_cannot_change_verified_result_namespace[removed-receipt]"
+        ],
+        [
+          "tests/audio/test_media_verification_coherence.py",
+          "tests.audio.test_media_verification_coherence",
+          "test_later_callback_cannot_change_verified_result_namespace[replaced-results]"
+        ],
+        [
+          "tests/audio/test_media_verification_coherence.py",
+          "tests.audio.test_media_verification_coherence",
+          "test_unchanged_verified_media_prefix_remains_usable[0-prepared]"
+        ],
+        [
+          "tests/audio/test_media_verification_coherence.py",
+          "tests.audio.test_media_verification_coherence",
+          "test_unchanged_verified_media_prefix_remains_usable[2-running]"
+        ],
+        [
+          "tests/audio/test_media_verification_coherence.py",
+          "tests.audio.test_media_verification_coherence",
+          "test_unchanged_verified_media_prefix_remains_usable[3-complete]"
+        ],
+        [
+          "tests/audio/test_media_verification_coherence.py",
+          "tests.audio.test_media_verification_coherence",
+          "test_explicit_input_verification_optout_still_checks_results"
+        ],
+        [
+          "tests/audio/test_media_verification_coherence.py",
+          "tests.audio.test_media_verification_coherence",
+          "test_final_cancel_preserves_completed_checkpoint"
+        ]
+      ]
+    },
+    {
+      "module": "tests/audio/test_res08_export_stop.py",
+      "module_sha256": "504ea0f72c793b718e3d9d9a5646acd2e9e2953885e29892667f4b5ff6905429",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-c7cc-runtime-qualified/runs/20261204T225458Z-3a6fb96b/tests_audio_test_res08_export_stop_py-0e61c18500.xml",
+      "selected_junit_sha256": "a0a27a4b28b176f9d9b26520a65e990261ac1a215b2637de84445286f3ca7d94",
+      "counts": {
+        "tests": 22,
+        "passed": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "case_identities": [
+        [
+          "tests/audio/test_res08_export_stop.py",
+          "tests.audio.test_res08_export_stop",
+          "test_export_stop_boundaries[1-entry]"
+        ],
+        [
+          "tests/audio/test_res08_export_stop.py",
+          "tests.audio.test_res08_export_stop",
+          "test_export_stop_boundaries[1-parent]"
+        ],
+        [
+          "tests/audio/test_res08_export_stop.py",
+          "tests.audio.test_res08_export_stop",
+          "test_export_stop_boundaries[1-lock]"
+        ],
+        [
+          "tests/audio/test_res08_export_stop.py",
+          "tests.audio.test_res08_export_stop",
+          "test_export_stop_boundaries[1-inventory]"
+        ],
+        [
+          "tests/audio/test_res08_export_stop.py",
+          "tests.audio.test_res08_export_stop",
+          "test_export_stop_boundaries[1-stage]"
+        ],
+        [
+          "tests/audio/test_res08_export_stop.py",
+          "tests.audio.test_res08_export_stop",
+          "test_export_stop_boundaries[1-last_hash]"
+        ],
+        [
+          "tests/audio/test_res08_export_stop.py",
+          "tests.audio.test_res08_export_stop",
+          "test_export_stop_boundaries[1-manifest]"
+        ],
+        [
+          "tests/audio/test_res08_export_stop.py",
+          "tests.audio.test_res08_export_stop",
+          "test_export_stop_boundaries[1-parent_recheck]"
+        ],
+        [
+          "tests/audio/test_res08_export_stop.py",
+          "tests.audio.test_res08_export_stop",
+          "test_export_stop_boundaries[1-library_changed]"
+        ],
+        [
+          "tests/audio/test_res08_export_stop.py",
+          "tests.audio.test_res08_export_stop",
+          "test_export_stop_boundaries[1-after_publish]"
+        ],
+        [
+          "tests/audio/test_res08_export_stop.py",
+          "tests.audio.test_res08_export_stop",
+          "test_export_stop_boundaries[1-None]"
+        ],
+        [
+          "tests/audio/test_res08_export_stop.py",
+          "tests.audio.test_res08_export_stop",
+          "test_export_stop_boundaries[3-entry]"
+        ],
+        [
+          "tests/audio/test_res08_export_stop.py",
+          "tests.audio.test_res08_export_stop",
+          "test_export_stop_boundaries[3-parent]"
+        ],
+        [
+          "tests/audio/test_res08_export_stop.py",
+          "tests.audio.test_res08_export_stop",
+          "test_export_stop_boundaries[3-lock]"
+        ],
+        [
+          "tests/audio/test_res08_export_stop.py",
+          "tests.audio.test_res08_export_stop",
+          "test_export_stop_boundaries[3-inventory]"
+        ],
+        [
+          "tests/audio/test_res08_export_stop.py",
+          "tests.audio.test_res08_export_stop",
+          "test_export_stop_boundaries[3-stage]"
+        ],
+        [
+          "tests/audio/test_res08_export_stop.py",
+          "tests.audio.test_res08_export_stop",
+          "test_export_stop_boundaries[3-last_hash]"
+        ],
+        [
+          "tests/audio/test_res08_export_stop.py",
+          "tests.audio.test_res08_export_stop",
+          "test_export_stop_boundaries[3-manifest]"
+        ],
+        [
+          "tests/audio/test_res08_export_stop.py",
+          "tests.audio.test_res08_export_stop",
+          "test_export_stop_boundaries[3-parent_recheck]"
+        ],
+        [
+          "tests/audio/test_res08_export_stop.py",
+          "tests.audio.test_res08_export_stop",
+          "test_export_stop_boundaries[3-library_changed]"
+        ],
+        [
+          "tests/audio/test_res08_export_stop.py",
+          "tests.audio.test_res08_export_stop",
+          "test_export_stop_boundaries[3-after_publish]"
+        ],
+        [
+          "tests/audio/test_res08_export_stop.py",
+          "tests.audio.test_res08_export_stop",
+          "test_export_stop_boundaries[3-None]"
+        ]
+      ]
+    },
+    {
+      "module": "tests/audio/test_res12_media_graph.py",
+      "module_sha256": "f4296adc418884cc988ec97cc5089c90fa124723dc6117bfab71f40053999abf",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-c7cc-runtime-qualified/runs/20261204T225458Z-3a6fb96b/tests_audio_test_res12_media_graph_py-fc7fd790e5.xml",
+      "selected_junit_sha256": "a79d5bb4b3c26fda20f0a001a159739f1dfd22370a45117a9cfc73957a07944f",
+      "counts": {
+        "tests": 11,
+        "passed": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "case_identities": [
+        [
+          "tests/audio/test_res12_media_graph.py",
+          "tests.audio.test_res12_media_graph",
+          "test_media_component_restored_in_separate_tree[0-0-prepared]"
+        ],
+        [
+          "tests/audio/test_res12_media_graph.py",
+          "tests.audio.test_res12_media_graph",
+          "test_media_component_restored_in_separate_tree[2-1-running]"
+        ],
+        [
+          "tests/audio/test_res12_media_graph.py",
+          "tests.audio.test_res12_media_graph",
+          "test_media_component_restored_in_separate_tree[3-3-complete]"
+        ],
+        [
+          "tests/audio/test_res12_media_graph.py",
+          "tests.audio.test_res12_media_graph",
+          "test_media_graph_rejects_tampered_component[source-hash-checksum]"
+        ],
+        [
+          "tests/audio/test_res12_media_graph.py",
+          "tests.audio.test_res12_media_graph",
+          "test_media_graph_rejects_tampered_component[result-hash-checksum]"
+        ],
+        [
+          "tests/audio/test_res12_media_graph.py",
+          "tests.audio.test_res12_media_graph",
+          "test_media_graph_rejects_tampered_component[gap-gap]"
+        ],
+        [
+          "tests/audio/test_res12_media_graph.py",
+          "tests.audio.test_res12_media_graph",
+          "test_media_graph_rejects_tampered_component[missing-receipt-missing]"
+        ],
+        [
+          "tests/audio/test_res12_media_graph.py",
+          "tests.audio.test_res12_media_graph",
+          "test_media_graph_rejects_tampered_component[wrong-definition-immutable preparation]"
+        ],
+        [
+          "tests/audio/test_res12_media_graph.py",
+          "tests.audio.test_res12_media_graph",
+          "test_media_graph_rejects_tampered_component[wrong-control-control]"
+        ],
+        [
+          "tests/audio/test_res12_media_graph.py",
+          "tests.audio.test_res12_media_graph",
+          "test_media_graph_rejects_tampered_component[unacknowledged-loss-missing acknowledged]"
+        ],
+        [
+          "tests/audio/test_res12_media_graph.py",
+          "tests.audio.test_res12_media_graph",
+          "test_media_graph_rejects_tampered_component[unknown-file-unsupported or oversized]"
+        ]
+      ]
+    },
+    {
+      "module": "tests/audio/test_res12_media_recovery.py",
+      "module_sha256": "4fc1683e0bbca5007c141047dd9138f08d8cd950fe791f7eb8f07190ba7c98aa",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-c7cc-runtime-qualified/runs/20261204T225458Z-3a6fb96b/tests_audio_test_res12_media_recovery_py-27db86f9f4.xml",
+      "selected_junit_sha256": "e2fe2df1e8008f4972d165cc68dc6c81feedd63a0e63702499548648464dd468",
+      "counts": {
+        "tests": 3,
+        "passed": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "case_identities": [
+        [
+          "tests/audio/test_res12_media_recovery.py",
+          "tests.audio.test_res12_media_recovery",
+          "test_process_crash_after_publication_resume_skips_committed"
+        ],
+        [
+          "tests/audio/test_res12_media_recovery.py",
+          "tests.audio.test_res12_media_recovery",
+          "test_enospc_after_publication_resume_skips_committed"
+        ],
+        [
+          "tests/audio/test_res12_media_recovery.py",
+          "tests.audio.test_res12_media_recovery",
+          "test_cancel_resume_ignores_old_run_control"
+        ]
+      ]
+    },
+    {
+      "module": "tests/citations/test_custom_workbench.py",
+      "module_sha256": "f5d39053557090d18c72ac8cd5241b48cb615724429eee125a08d873e0bcc752",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-c7cc-runtime-qualified/runs/20261204T225458Z-3a6fb96b/tests_citations_test_custom_workbench_py-71076d75a4.xml",
+      "selected_junit_sha256": "9ff920ebcddf9ef19223f8c5bbd4fe457b4850b94a037bff0cfd9208ab1414b7",
+      "counts": {
+        "tests": 23,
+        "passed": 23,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "case_identities": [
+        [
+          "tests/citations/test_custom_workbench.py",
+          "tests.citations.test_custom_workbench",
+          "test_preview_and_export_reuse_captured_style_after_file_replacement[text]"
+        ],
+        [
+          "tests/citations/test_custom_workbench.py",
+          "tests.citations.test_custom_workbench",
+          "test_preview_and_export_reuse_captured_style_after_file_replacement[html]"
+        ],
+        [
+          "tests/citations/test_custom_workbench.py",
+          "tests.citations.test_custom_workbench",
+          "test_preview_and_export_reuse_captured_style_after_file_replacement[docx]"
+        ],
+        [
+          "tests/citations/test_custom_workbench.py",
+          "tests.citations.test_custom_workbench",
+          "test_long_custom_style_title_exports_word_without_truncating_visible_heading[242]"
+        ],
+        [
+          "tests/citations/test_custom_workbench.py",
+          "tests.citations.test_custom_workbench",
+          "test_long_custom_style_title_exports_word_without_truncating_visible_heading[243]"
+        ],
+        [
+          "tests/citations/test_custom_workbench.py",
+          "tests.citations.test_custom_workbench",
+          "test_long_custom_style_title_exports_word_without_truncating_visible_heading[1024]"
+        ],
+        [
+          "tests/citations/test_custom_workbench.py",
+          "tests.citations.test_custom_workbench",
+          "test_custom_style_cannot_bypass_changed_metadata_guard"
+        ],
+        [
+          "tests/citations/test_custom_workbench.py",
+          "tests.citations.test_custom_workbench",
+          "test_cli_loads_only_explicit_style_and_reports_exact_identity"
+        ],
+        [
+          "tests/citations/test_custom_workbench.py",
+          "tests.citations.test_custom_workbench",
+          "test_cli_style_choices_are_explicit_and_mutually_exclusive"
+        ],
+        [
+          "tests/citations/test_custom_workbench.py",
+          "tests.citations.test_custom_workbench",
+          "test_invalid_custom_style_does_not_create_output"
+        ],
+        [
+          "tests/citations/test_custom_workbench.py",
+          "tests.citations.test_custom_workbench",
+          "test_regular_file_loader_rejects_oversize_before_reading"
+        ],
+        [
+          "tests/citations/test_custom_workbench.py",
+          "tests.citations.test_custom_workbench",
+          "test_regular_file_loader_refuses_directories_and_missing_files"
+        ],
+        [
+          "tests/citations/test_custom_workbench.py",
+          "tests.citations.test_custom_workbench",
+          "test_network_devices_and_aliases_are_rejected_before_open[\\\\\\\\server\\\\share\\\\style.csl]"
+        ],
+        [
+          "tests/citations/test_custom_workbench.py",
+          "tests.citations.test_custom_workbench",
+          "test_network_devices_and_aliases_are_rejected_before_open[\\\\\\\\.\\\\pipe\\\\style]"
+        ],
+        [
+          "tests/citations/test_custom_workbench.py",
+          "tests.citations.test_custom_workbench",
+          "test_network_devices_and_aliases_are_rejected_before_open[\\\\\\\\?\\\\C:\\\\style.csl]"
+        ],
+        [
+          "tests/citations/test_custom_workbench.py",
+          "tests.citations.test_custom_workbench",
+          "test_network_devices_and_aliases_are_rejected_before_open[\\\\??\\\\C:\\\\style.csl]"
+        ],
+        [
+          "tests/citations/test_custom_workbench.py",
+          "tests.citations.test_custom_workbench",
+          "test_network_devices_and_aliases_are_rejected_before_open[//server/share/style.csl]"
+        ],
+        [
+          "tests/citations/test_custom_workbench.py",
+          "tests.citations.test_custom_workbench",
+          "test_network_devices_and_aliases_are_rejected_before_open[NUL]"
+        ],
+        [
+          "tests/citations/test_custom_workbench.py",
+          "tests.citations.test_custom_workbench",
+          "test_network_devices_and_aliases_are_rejected_before_open[CON.csl]"
+        ],
+        [
+          "tests/citations/test_custom_workbench.py",
+          "tests.citations.test_custom_workbench",
+          "test_network_devices_and_aliases_are_rejected_before_open[C:\\\\folder\\\\PRN.csl]"
+        ],
+        [
+          "tests/citations/test_custom_workbench.py",
+          "tests.citations.test_custom_workbench",
+          "test_network_devices_and_aliases_are_rejected_before_open[C:\\\\folder\\\\style.csl:stream]"
+        ],
+        [
+          "tests/citations/test_custom_workbench.py",
+          "tests.citations.test_custom_workbench",
+          "test_network_devices_and_aliases_are_rejected_before_open[C:style.csl]"
+        ],
+        [
+          "tests/citations/test_custom_workbench.py",
+          "tests.citations.test_custom_workbench",
+          "test_regular_file_loader_bounds_file_growth"
+        ]
+      ]
+    },
+    {
+      "module": "tests/research/test_academic_library.py",
+      "module_sha256": "b29fe5e96f569b002d1226ae3f3c46fdf5b622ebb40633d043626c8713d54893",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-c7cc-runtime-qualified/runs/20261204T225458Z-3a6fb96b/tests_research_test_academic_library_py-1d0201b28d.xml",
+      "selected_junit_sha256": "2ffdfe335e78d05daecdbd243f5bfe6a2b1508318031b887435c3a2a1e6159aa",
+      "counts": {
+        "tests": 107,
+        "passed": 107,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "case_identities": [
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_reference_only_persists_without_inventing_a_source"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_scoped_identity_and_real_document_link"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_optimistic_edit_and_archive_preserve_concurrent_notes"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_values_never_publish_partial_reference[change0]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_values_never_publish_partial_reference[change1]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_values_never_publish_partial_reference[change2]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_values_never_publish_partial_reference[change3]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_values_never_publish_partial_reference[change4]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_values_never_publish_partial_reference[change5]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_values_never_publish_partial_reference[change6]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_values_never_publish_partial_reference[change7]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_values_never_publish_partial_reference[change8]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_values_never_publish_partial_reference[change9]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_values_never_publish_partial_reference[change10]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_values_never_publish_partial_reference[change11]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_values_never_publish_partial_reference[change12]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_values_never_publish_partial_reference[change13]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_values_never_publish_partial_reference[change14]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_values_never_publish_partial_reference[change15]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_values_never_publish_partial_reference[change16]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_values_never_publish_partial_reference[change17]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_normalized_identifiers_are_valid_and_do_not_guess"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_search_tags_pagination_and_reading_sort_are_scoped"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_year_sort_puts_known_numeric_years_before_unknown_dates"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_duplicate_suggestions_are_explained_and_never_merge"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_sparse_metadata_never_creates_title_only_duplicate_groups"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_reference_payload_limit_precedes_materialization[preview]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_reference_payload_limit_precedes_materialization[duplicates]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_reference_payload_limit_precedes_materialization[export]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_reference_count_limit_precedes_materialization"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_reference_payload_preflight_is_scoped_and_accepts_exact_boundary"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_duplicate_preview_budget_rejects_before_suggestion_allocation"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_duplicate_preview_budget_preserves_overlapping_identifier_matches"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_archived_workspace_checks_keep_references_but_deny_access"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_full_validation_rejects_corrupted_metadata_and_search_cache[authors-{}]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_full_validation_rejects_corrupted_metadata_and_search_cache[tags-[\"a\", \"a\"]]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_full_validation_rejects_corrupted_metadata_and_search_cache[search_text-forged search]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_full_validation_rejects_corrupted_metadata_and_search_cache[doi-10.1234/UPPER]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_identity_and_delete_guards_keep_archival_history"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_csl_preview_is_read_only_shows_unsupported_and_batch_duplicates"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_csl_selected_import_is_explicit_and_rechecks_duplicates"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_import_selection_is_not_implicitly_authorized_for_another_library"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_failed_later_insert_rolls_back_whole_selected_batch"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_import_never_returns_a_partial_batch[ris-TY  - BOOK\\nTI  - Incomplete\\n]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_import_never_returns_a_partial_batch[ris-TY  - BOOK\\nTI  - One\\nER  -\\nTY  - BOOK\\nTI  - Incomplete]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_import_never_returns_a_partial_batch[ris-TY  - BOOK\\nTI  - One\\nTI  - Conflicting\\nER  -\\n]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_import_never_returns_a_partial_batch[csl-json-[{\"title\":\"A\",\"title\":\"B\"}]]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_import_never_returns_a_partial_batch[csl-json-[{\"title\":\"A\"},{\"title\":false}]]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_import_never_returns_a_partial_batch[csl-json-[{\"title\":\"A\",\"issued\":{\"date-parts\":[[true]]}}]]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_import_never_returns_a_partial_batch[csl-json-[{\"title\":\"A\",\"volume\":NaN}]]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_import_never_returns_a_partial_batch[csl-json-[{\"title\":\"A\",\"URL\":\"file:///private\"}]]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_import_never_returns_a_partial_batch[csl-json-[{\"title\":\"A\",\"type\":\"\\u202eunsafe\"}]]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_import_never_returns_a_partial_batch[csl-json-[{\"title\":\"A\",\"bad\\nfield\":\"ignored\"}]]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_invalid_import_never_returns_a_partial_batch[csl-json-\\xff]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_import_count_and_byte_limits_are_explicit"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_ris_retains_ordered_names_metadata_multiline_and_explicit_ignored_fields"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_export_omits_personal_notes_unless_explicitly_selected[ris]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_export_omits_personal_notes_unless_explicitly_selected[bibtex]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_export_omits_personal_notes_unless_explicitly_selected[csl-json]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_export_omits_personal_notes_unless_explicitly_selected[csv]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_export_omits_personal_notes_unless_explicitly_selected[text]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_exports_use_selected_scope_and_do_not_silently_export_only_first_page"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_csv_untrusted_text_is_formula_safe_and_reversible"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_ris_tag_injection_remains_inside_the_abstract_and_notes"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_bibtex_escapes_syntax_and_does_not_invent_doctoral_degree"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_csl_literal_author_and_identifier_roundtrip"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_statistics_separate_archived_records_from_active_reading_work"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_doi_proxy_percent_decoding_is_once_and_bare_percent_is_literal"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_doi_resolver_urls_reject_ambiguous_or_malformed_input[https://doi.org.evil.example/10.1000/test]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_doi_resolver_urls_reject_ambiguous_or_malformed_input[https://user@doi.org/10.1000/test]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_doi_resolver_urls_reject_ambiguous_or_malformed_input[https://doi.org:443/10.1000/test]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_doi_resolver_urls_reject_ambiguous_or_malformed_input[https://doi.org/10.1000/test?tracking=1]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_doi_resolver_urls_reject_ambiguous_or_malformed_input[https://doi.org/10.1000/test#fragment]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_doi_resolver_urls_reject_ambiguous_or_malformed_input[https://doi.org/10.1000/a%2G]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_doi_resolver_urls_reject_ambiguous_or_malformed_input[https://doi.org/10.1000/a%FF]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_doi_resolver_urls_reject_ambiguous_or_malformed_input[https://doi.org/10.1000/a%00]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_non_ascii_doi_case_never_causes_wrong_duplicate_skip"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_ris_full_publication_title_precedes_journal_abbreviation_with_warning"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_reference_scan_byte_budget_rejects_before_decoding[preview]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_reference_scan_byte_budget_rejects_before_decoding[duplicates]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_reference_scan_byte_budget_rejects_before_decoding[export]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_reference_scan_byte_budget_rejects_before_decoding[selected_import]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_reference_scan_count_budget_rejects_before_decoding"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_reference_scan_budget_excludes_foreign_and_archived_data"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_reference_scan_counts_stored_utf8_bytes_with_an_inclusive_boundary"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_reference_scan_count_boundary_and_empty_library"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_reference_scan_keeps_full_stored_metadata_validation"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_duplicate_preview_budget_rejects_fanout_without_mutating_references"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_duplicate_preview_budget_preserves_sorted_deduplicated_matches"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_duplicate_preview_budget_rejects_before_constructing_the_first_entry[4-ris]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_duplicate_preview_budget_rejects_before_constructing_the_first_entry[4-csl-json]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_duplicate_preview_budget_rejects_before_constructing_the_first_entry[4-bibtex]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_duplicate_preview_budget_rejects_before_constructing_the_first_entry[5-ris]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_duplicate_preview_budget_rejects_before_constructing_the_first_entry[5-csl-json]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_duplicate_preview_budget_rejects_before_constructing_the_first_entry[5-bibtex]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_duplicate_preview_accepts_maximum_nonduplicate_batch"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_duplicate_preview_default_budget_handles_many_matching_references"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_duplicate_preview_budget_rejects_fanout_without_writes[ris]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_duplicate_preview_budget_rejects_fanout_without_writes[csl-json]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_duplicate_preview_preserves_complete_deduplicated_matches"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_maximum_nonduplicate_preview_is_not_truncated"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_duplicate_metadata_preflight_counts_utf8_before_decoding"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_duplicate_metadata_budget_excludes_other_libraries_and_archived_rows"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_duplicate_lookup_keeps_complete_stored_metadata_validation[notes-Changed without search index]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_duplicate_lookup_keeps_complete_stored_metadata_validation[authors-[\"Author\", \"Other\"]]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_duplicate_lookup_keeps_complete_stored_metadata_validation[search_text-forged]"
+        ],
+        [
+          "tests/research/test_academic_library.py",
+          "tests.research.test_academic_library",
+          "test_duplicate_lookup_keeps_complete_stored_metadata_validation[doi-10.1234/UPPER]"
+        ]
+      ]
+    },
+    {
+      "module": "tests/research/test_bibtex_import.py",
+      "module_sha256": "200da80a9baefd79f0b20277d6e048a6253876ca743e696eb33824eed3e60453",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-c7cc-runtime-qualified/runs/20261204T225458Z-3a6fb96b/tests_research_test_bibtex_import_py-53f03d6182.xml",
+      "selected_junit_sha256": "02e27bdb1c23872195367a387ce8de4176898f6af812fc32191796faf41d2170",
+      "counts": {
+        "tests": 68,
+        "passed": 68,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "case_identities": [
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_unicode_accents_braces_and_explicit_person_suffix"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_strings_concatenation_forward_reference_and_numeric_components"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_literal_macro_name_is_not_interpolated"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_string_optional_trailing_comma_is_supported"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_protected_punctuation_inside_person_name_is_not_reinterpreted_as_suffix"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_incomplete_comma_names_preserve_identity_instead_of_shifting_fields[, Jr., John-{, Jr., John}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_incomplete_comma_names_preserve_identity_instead_of_shifting_fields[, Jane-{, Jane}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_incomplete_comma_names_preserve_identity_instead_of_shifting_fields[{}, Jr., John-{, Jr., John}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_incomplete_comma_names_preserve_identity_instead_of_shifting_fields[Doe, Jr., {}-{Doe, Jr.,}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_incomplete_comma_names_preserve_identity_instead_of_shifting_fields[Doe, {}-{Doe,}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_empty_optional_suffix_does_not_leave_a_dangling_name_component[Doe,,John]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_empty_optional_suffix_does_not_leave_a_dangling_name_component[Doe,{},John]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_complete_comma_and_corporate_names_keep_distinct_semantics"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_structurally_invalid_trailing_comma_names_fail_without_reassignment[Doe,]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_structurally_invalid_trailing_comma_names_fail_without_reassignment[Doe, Jr.,]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_structurally_invalid_trailing_comma_names_fail_without_reassignment[,,]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_parenthesized_blocks_quoted_braces_and_literal_hash"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_latex_formatting_and_plain_percent_are_not_lost"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_unknown_and_active_tex_are_inert_and_visible"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_original_key_cannot_replace_application_identity_or_become_tag"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_crossref_inherits_explicit_container_but_not_child_identity_or_pages"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_child_selection_preserves_parent_macro_provenance"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_missing_author_and_pages_are_not_inferred_from_parent"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@book{a,title={First}}\\n@book{a,title={Second}}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@book{A,title={First}}\\n@book{a,title={Second}}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@book{a,title={First},title={Second}}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@book{a,title={First},TiTle={Second}}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@string{x={First}}\\n@string{X={Second}}\\n@book{a,title=x}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@string{x=y}\\n@string{y=x}\\n@book{a,title={A}}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@book{a,title=not_defined}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@book{a,title={Unfinished}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@book{a,title={Complete}}\\n@book{broken,title=]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@book{a,title={Complete}}\\n@book missing braces]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@book{a,title={A} #}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@book{a,title=# {A}}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@book{a,title={A} {B}}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@book{a,title=unquoted text}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@book{a,title={A},year=2026,year}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@book{a,title={A}, crossref={missing}}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@book{a,title={A}, crossref={b}}\\n@book{b,title={B},crossref={a}}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@book{a,title={A},crossref={https://example.org/remote}}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@book{a,title={A},year=2025,date={2026-01-01}}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@book{a,title={A},number=3,issue=4}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@book{a,title={A}, author={Doe, Jr, John, Extra}}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@book{a,title={A}, author={Doe, John and }}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@book{a,title={A}, author={and Doe, John}}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@book{a,title={A}, author={Doe, John and and Smith, Jane}}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@book{a,title={A}, author={}} @book{empty}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@book{a,title={A}}\\n@commentary{lost,title={Lost entry}}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_batch_is_rejected_as_a_whole[@book{a,title={A}}\\n@preambleExtra{\"not a preamble\"}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_input_has_no_partial_result[]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_input_has_no_partial_result[ ]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_input_has_no_partial_result[None]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_input_has_no_partial_result[@book{x,title={A}}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_input_has_no_partial_result[@book{x,title={Unsafe\\x00}}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_invalid_input_has_no_partial_result[@book{x,title={Bad\\u202e}}]"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_duplicate_errors_do_not_log_private_input"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_recursive_macro_expansion_is_bounded_before_allocating_result"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_macro_chain_depth_is_bounded"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_deeply_nested_input_is_rejected_before_upstream_parser"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_byte_budget_counts_utf8_not_python_characters"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_record_and_field_budgets"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_oversized_provenance_fails_without_truncation"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_biblatex_date_keywords_and_unsupported_fields_are_disclosed"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_grouped_keyword_punctuation_stays_with_one_keyword"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_crossref_provenance_fanout_has_a_total_memory_budget"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_source_text_is_immutable_and_result_reproducible"
+        ],
+        [
+          "tests/research/test_bibtex_import.py",
+          "tests.research.test_bibtex_import",
+          "test_real_sqlite_import_metadata_preserves_notes_and_scope_after_reopen"
+        ]
+      ]
+    },
+    {
+      "module": "tests/research/test_res11_export_preflight.py",
+      "module_sha256": "67eccd2deaf501cc870d3e48bef81aea872a32ea76715b3c2f936a56ca18d29b",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-c7cc-runtime-qualified/runs/20261204T225458Z-3a6fb96b/tests_research_test_res11_export_preflight_py-156cbc2cba.xml",
+      "selected_junit_sha256": "28d90fc74b591b1ce10de674ea5bfe1c73df1e75aec7d08da2e451f301deed02",
+      "counts": {
+        "tests": 78,
+        "passed": 78,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "case_identities": [
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_late_corruption_does_not_open_any_source[id-nul]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_late_corruption_does_not_open_any_source[id-surrogate]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_late_corruption_does_not_open_any_source[note-surrogate]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_late_corruption_does_not_open_any_source[identity]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_late_corruption_does_not_open_any_source[locator]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_late_corruption_does_not_open_any_source[offset-bool]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_late_corruption_does_not_open_any_source[offset-float]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_late_corruption_does_not_open_any_source[raw-length]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_late_corruption_does_not_open_any_source[mixed-revision]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_late_corruption_does_not_open_any_source[gap]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_late_corruption_does_not_open_any_source[mixed-metadata]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_late_corruption_does_not_open_any_source[digest]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_late_corruption_does_not_open_any_source[digest-type]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_late_corruption_does_not_open_any_source[quote-type]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_late_corruption_does_not_open_any_source[quote-length]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_late_corruption_does_not_open_any_source[quote-surrogate]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_bad_topic_rejected_before_source_io[bad\\x00id]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_bad_topic_rejected_before_source_io[bad\\ud800]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_unsupported_format_rejected_before_iteration_or_source_io[unknown]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_unsupported_format_rejected_before_iteration_or_source_io[None]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_unsupported_format_rejected_before_iteration_or_source_io[format2]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_loader_must_be_callable_even_for_empty_dossier"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_valid_two_slice_export_preserves_original_and_unknown_labels[text]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_valid_two_slice_export_preserves_original_and_unknown_labels[markdown]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_valid_two_slice_export_preserves_original_and_unknown_labels[csv]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_valid_two_slice_export_preserves_original_and_unknown_labels[bibtex]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_well_formed_but_stale_digest_still_requires_authoritative_read"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_fingerprint_primary_survives_close_failure[RuntimeError]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_fingerprint_primary_survives_close_failure[TimeoutError]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_fingerprint_primary_survives_close_failure[KeyboardInterrupt]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_fingerprint_primary_survives_close_failure[SystemExit]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_fingerprint_standalone_close_failure_is_visible"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_windows_primary_survives_close_failure[false-RuntimeError]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_windows_primary_survives_close_failure[false-TimeoutError]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_windows_primary_survives_close_failure[false-KeyboardInterrupt]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_windows_primary_survives_close_failure[false-SystemExit]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_windows_primary_survives_close_failure[raise-RuntimeError]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_windows_primary_survives_close_failure[raise-TimeoutError]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_windows_primary_survives_close_failure[raise-KeyboardInterrupt]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_windows_primary_survives_close_failure[raise-SystemExit]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_windows_metadata_rejection_survives_close_failure[1024-1-regular file]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_windows_metadata_rejection_survives_close_failure[16-1-regular file]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_windows_metadata_rejection_survives_close_failure[0-0-usable Windows change time]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_windows_success_path_closes_once_and_reports_failure[0]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_windows_success_path_closes_once_and_reports_failure[1]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_stage_unlink_preserves_primary[fsync-OSError]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_stage_unlink_preserves_primary[fsync-RuntimeError]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_stage_unlink_preserves_primary[fsync-TimeoutError]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_stage_unlink_preserves_primary[fsync-KeyboardInterrupt]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_stage_unlink_preserves_primary[fsync-SystemExit]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_stage_unlink_preserves_primary[publish-OSError]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_stage_unlink_preserves_primary[publish-RuntimeError]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_stage_unlink_preserves_primary[publish-TimeoutError]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_stage_unlink_preserves_primary[publish-KeyboardInterrupt]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_stage_unlink_preserves_primary[publish-SystemExit]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_stage_close_preserves_primary[write]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_stage_close_preserves_primary[flush]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_stage_close_preserves_primary[fsync]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_stage_close_preserves_primary[close]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_stage_cancel_with_unlink_failure"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_stage_success_exact_unicode_and_no_temporary[False]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_stage_success_exact_unicode_and_no_temporary[True]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_terminal_dot_never_selects_preceding_export_file[False-/.-capture]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_terminal_dot_never_selects_preceding_export_file[False-/.-text]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_terminal_dot_never_selects_preceding_export_file[False-/.-binary]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_terminal_dot_never_selects_preceding_export_file[False-\\\\.-capture]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_terminal_dot_never_selects_preceding_export_file[False-\\\\.-text]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_terminal_dot_never_selects_preceding_export_file[False-\\\\.-binary]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_terminal_dot_never_selects_preceding_export_file[True-/.-capture]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_terminal_dot_never_selects_preceding_export_file[True-/.-text]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_terminal_dot_never_selects_preceding_export_file[True-/.-binary]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_terminal_dot_never_selects_preceding_export_file[True-\\\\.-capture]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_terminal_dot_never_selects_preceding_export_file[True-\\\\.-text]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_terminal_dot_never_selects_preceding_export_file[True-\\\\.-binary]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_terminal_dot_cannot_reuse_valid_destination_approval[False-False]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_terminal_dot_cannot_reuse_valid_destination_approval[False-True]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_terminal_dot_cannot_reuse_valid_destination_approval[True-False]"
+        ],
+        [
+          "tests/research/test_res11_export_preflight.py",
+          "tests.research.test_res11_export_preflight",
+          "test_terminal_dot_cannot_reuse_valid_destination_approval[True-True]"
+        ]
+      ]
+    },
+    {
+      "module": "tests/research/test_res11_export_roundtrip.py",
+      "module_sha256": "029024af15c5ced4718c965573b48b4a8ecb3c7a96f4fb3e91002c78a4b3a457",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-c7cc-runtime-qualified/runs/20261204T225458Z-3a6fb96b/tests_research_test_res11_export_roundtrip_py-1b7b3f74fb.xml",
+      "selected_junit_sha256": "8b5074d85ac80ae6d1c12c2eb6c64a7151939a320682774342803214ba42bc90",
+      "counts": {
+        "tests": 64,
+        "passed": 64,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "case_identities": [
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_export_reopen_retains_locator_and_separates_notes[text]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_export_reopen_retains_locator_and_separates_notes[markdown]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_export_reopen_retains_locator_and_separates_notes[csv]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_export_reopen_retains_locator_and_separates_notes[ris]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_export_reopen_retains_locator_and_separates_notes[bibtex]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_export_rejects_stale_revision_and_cross_scope[text]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_export_rejects_stale_revision_and_cross_scope[markdown]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_export_rejects_stale_revision_and_cross_scope[csv]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_export_rejects_stale_revision_and_cross_scope[ris]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_export_rejects_stale_revision_and_cross_scope[bibtex]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_copied_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv-None-unknown]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_copied_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv--unknown]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_copied_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv- \\t-unknown]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_copied_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv-\\xa0-unknown]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_copied_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv-2-2]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_copied_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv- 2 - 2 ]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_copied_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown-None-unknown]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_copied_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown--unknown]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_copied_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown- \\t-unknown]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_copied_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown-\\xa0-unknown]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_copied_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown-2-2]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_copied_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown- 2 - 2 ]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_copied_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)-None-unknown]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_copied_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)--unknown]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_copied_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)- \\t-unknown]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_copied_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)-\\xa0-unknown]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_copied_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)-2-2]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_copied_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)- 2 - 2 ]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_exported_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv-None-unknown]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_exported_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv--unknown]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_exported_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv- \\t-unknown]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_exported_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv-\\xa0-unknown]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_exported_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv-2-2]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_exported_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv- 2 - 2 ]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_exported_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown-None-unknown]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_exported_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown--unknown]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_exported_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown- \\t-unknown]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_exported_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown-\\xa0-unknown]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_exported_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown-2-2]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_exported_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown- 2 - 2 ]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_exported_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)-None-unknown]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_exported_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)--unknown]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_exported_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)- \\t-unknown]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_exported_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)-\\xa0-unknown]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_exported_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)-2-2]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_exported_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)- 2 - 2 ]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_interchange_explicit_edition_uncertainty[ris-None]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_interchange_explicit_edition_uncertainty[ris-]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_interchange_explicit_edition_uncertainty[ris- ]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_interchange_explicit_edition_uncertainty[ris-\\xa0]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_interchange_explicit_edition_uncertainty[ris-\\u2003]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_interchange_explicit_edition_uncertainty[ris-2]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_interchange_explicit_edition_uncertainty[ris- 2 ]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_interchange_explicit_edition_uncertainty[bibtex-None]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_interchange_explicit_edition_uncertainty[bibtex-]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_interchange_explicit_edition_uncertainty[bibtex- ]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_interchange_explicit_edition_uncertainty[bibtex-\\xa0]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_interchange_explicit_edition_uncertainty[bibtex-\\u2003]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_interchange_explicit_edition_uncertainty[bibtex-2]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_interchange_explicit_edition_uncertainty[bibtex- 2 ]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_interchange_unknown_edition_does_not_bypass_control_validation[ris-\\t-unsafe multiline RIS metadata]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_interchange_unknown_edition_does_not_bypass_control_validation[ris-\\n-unsafe multiline RIS metadata]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_interchange_unknown_edition_does_not_bypass_control_validation[bibtex-\\x85-unsafe control character]"
+        ],
+        [
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests.research.test_res11_export_roundtrip",
+          "test_interchange_unknown_edition_does_not_bypass_control_validation[bibtex-\\x1c-unsafe control character]"
+        ]
+      ]
+    }
+  ],
+  "incomplete_whole_modules": [
+    "tests/citations/test_bibliography_workbench.py"
+  ],
+  "incomplete_module_attempts": [
+    {
+      "folder": "integration-c7cc-runtime-qualified",
+      "status": "terminated",
+      "returncode": -9,
+      "seconds": 14.809,
+      "log": "/workspace/scratch/2f628550db2f/integration-c7cc-runtime-qualified/runs/20261204T225458Z-3a6fb96b/tests_citations_test_bibliography_workbench_py-17997c15b4.log",
+      "log_sha256": "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8",
+      "final_junit_present": false,
+      "inference": "Cause of SIGKILL is unproved; no assertion result inferred."
+    },
+    {
+      "folder": "integration-c7cc-bibliography-qualified",
+      "status": "terminated",
+      "returncode": -9,
+      "seconds": 13.135,
+      "log": "/workspace/scratch/2f628550db2f/integration-c7cc-bibliography-qualified/runs/20261204T225548Z-4cf44046/tests_citations_test_bibliography_workbench_py-17997c15b4.log",
+      "log_sha256": "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8",
+      "final_junit_present": false,
+      "inference": "Cause of SIGKILL is unproved; no assertion result inferred."
+    },
+    {
+      "folder": "integration-c7cc-bibliography-default-qualified",
+      "status": "interrupted_during_exec_server_outage",
+      "returncode": null,
+      "log": "/workspace/scratch/2f628550db2f/integration-c7cc-bibliography-default-qualified/runs/20261204T225754Z-201dfb8d/tests_citations_test_bibliography_workbench_py-17997c15b4.log",
+      "log_sha256": "c463c9493065dab2dbee22f7957b12cbdece49df4cf00036d46bff5e48e2fee6",
+      "collected_items": 39,
+      "final_junit_present": false,
+      "inference": "Transport disconnected and session disappeared. No surviving final receipt or test outcome is available."
+    }
+  ],
+  "separate_diagnostic_case": {
+    "command": [
+      "/workspace/scratch/2f628550db2f/audio-full-venv/bin/python",
+      "-B",
+      "-m",
+      "pytest",
+      "-vv",
+      "--tb=short",
+      "-p",
+      "no:cacheprovider",
+      "tests/citations/test_bibliography_workbench.py::test_publication_edition_reaches_real_csl_word_and_invalidates_old_preview",
+      "--import-mode=importlib",
+      "--basetemp=/tmp/resonance-c7cc-bib-second-20261204",
+      "--junitxml=/workspace/scratch/2f628550db2f/integration-c7cc-bibliography-diagnostic/second-case.xml"
+    ],
+    "cwd": "/workspace/scratch/2f628550db2f/integration/carr-library",
+    "started_utc": "2026-12-04T22:56:54Z",
+    "purpose": "Diagnose two SIGKILL(-9) full-module attempts; case receipt is not a replacement for full-module qualification.",
+    "files": {
+      "tests/citations/test_bibliography_workbench.py": "983f54271c869d18fc9d8185e0273e80c01f4986ed21ddde0527b3f18c1d1cef",
+      "src/carr_library/citations/bibliography_workbench.py": "30b8bb2d787f4e4be63b52b56dc58c71d13a23378271460175258c63cbcc613b"
+    },
+    "resource_limits": {
+      "as": [
+        -1,
+        -1
+      ],
+      "data": [
+        -1,
+        -1
+      ]
+    },
+    "returncode": 0,
+    "seconds": 8.769,
+    "maxrss_kib": 249168,
+    "counts": {
+      "tests": 1,
+      "passed": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "case_identities": [
+      [
+        "tests/citations/test_bibliography_workbench.py",
+        "tests.citations.test_bibliography_workbench",
+        "test_publication_edition_reaches_real_csl_word_and_invalidates_old_preview"
+      ]
+    ],
+    "not_a_full_module_replacement": true
+  },
+  "case_identity_sha256": "3680b3e226bbd15170e3f02403efae6b544082032dbab3df97b2404468f911f1",
+  "qualification_limits": [
+    "The full39-case bibliography module is inconclusive on this composed source; two SIGKILL attempts and one infrastructure-interrupted attempt are retained.",
+    "The isolated existing edition/DOCX case passed but is not substituted for the full bibliography module; the added protected-author bibliography roundtrip has no completed local result in this packet.",
+    "SIGKILL cause is unproved. The later exec-server outage is observed separately and does not retrospectively prove the earlier cause.",
+    "Historical06cd1635-module and941107-module reports remain unchanged. These overlapping scope counts must not be added as unique repository coverage.",
+    "d68 desktop Windows and Linux failures share the diagnosed obsolete menu fixture. This source diagnosis and prior Linux pass are not native Windows acceptance for the newest source."
+  ],
+  "archive": {
+    "path": "canonical-c7-runtime-evidence.tar.gz",
+    "sha256": "d8c6701c76e8580e6bd3e2adf806c2dbfed0e9a1078339c668c65fe3df76310c",
+    "bytes": 565862,
+    "original_files": 66,
+    "manifest": "evidence-manifest.json"
+  },
+  "windows_diagnosis": "integration-c7cc-bibliography-diagnostic/d68-windows-causal-review.json",
+  "sapi_comparison": "canonical-77-sapi-comparison.json"
+}

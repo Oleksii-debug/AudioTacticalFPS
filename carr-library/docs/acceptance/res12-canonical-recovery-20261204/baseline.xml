@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="32" skipped="0" tests="52" time="21.326" timestamp="2026-12-04T21:35:28.207736+00:00" hostname="f1a2af1ffb2d"><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[before-io-storage-ordinary]" time="0.040" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[before-io-storage-streamed]" time="0.047" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[before-io-storage-file-pdf]" time="2.318" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[before-io-catalog-ordinary]" time="0.138" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[before-io-catalog-streamed]" time="0.057" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[before-io-catalog-file-pdf]" time="1.118" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[before-stop-storage-ordinary]" time="0.009" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[before-stop-storage-streamed]" time="0.018" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[before-stop-storage-file-pdf]" time="1.543" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[before-stop-catalog-ordinary]" time="0.369" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[before-stop-catalog-streamed]" time="0.254" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[before-stop-catalog-file-pdf]" time="1.189" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[after-io-storage-ordinary]" time="0.020"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tests/ingest/test_res12_catalog_commit_ack.py:174: in test_catalog_commit_ack_preserves_durable_outcome
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[after-io-storage-streamed]" time="0.015"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tests/ingest/test_res12_catalog_commit_ack.py:174: in test_catalog_commit_ack_preserves_durable_outcome
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[after-io-storage-file-pdf]" time="0.736"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tests/ingest/test_res12_catalog_commit_ack.py:174: in test_catalog_commit_ack_preserves_durable_outcome
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[after-io-catalog-ordinary]" time="0.032"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tests/ingest/test_res12_catalog_commit_ack.py:174: in test_catalog_commit_ack_preserves_durable_outcome
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[after-io-catalog-streamed]" time="0.063"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tests/ingest/test_res12_catalog_commit_ack.py:174: in test_catalog_commit_ack_preserves_durable_outcome
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[after-io-catalog-file-pdf]" time="1.731"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tests/ingest/test_res12_catalog_commit_ack.py:174: in test_catalog_commit_ack_preserves_durable_outcome
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[after-stop-storage-ordinary]" time="0.029"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tests/ingest/test_res12_catalog_commit_ack.py:174: in test_catalog_commit_ack_preserves_durable_outcome
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[after-stop-storage-streamed]" time="0.055"><failure message="AssertionError: assert None is InterruptedError('injected catalog acknowledgement')">tests/ingest/test_res12_catalog_commit_ack.py:173: in test_catalog_commit_ack_preserves_durable_outcome
+    assert caught is primary
+E   AssertionError: assert None is InterruptedError('injected catalog acknowledgement')</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[after-stop-storage-file-pdf]" time="0.745"><failure message="AssertionError: assert None is InterruptedError('injected catalog acknowledgement')">tests/ingest/test_res12_catalog_commit_ack.py:173: in test_catalog_commit_ack_preserves_durable_outcome
+    assert caught is primary
+E   AssertionError: assert None is InterruptedError('injected catalog acknowledgement')</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[after-stop-catalog-ordinary]" time="0.055"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tests/ingest/test_res12_catalog_commit_ack.py:174: in test_catalog_commit_ack_preserves_durable_outcome
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[after-stop-catalog-streamed]" time="0.035"><failure message="AssertionError: assert None is InterruptedError('injected catalog acknowledgement')">tests/ingest/test_res12_catalog_commit_ack.py:173: in test_catalog_commit_ack_preserves_durable_outcome
+    assert caught is primary
+E   AssertionError: assert None is InterruptedError('injected catalog acknowledgement')</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_commit_ack_preserves_durable_outcome[after-stop-catalog-file-pdf]" time="1.001"><failure message="AssertionError: assert None is InterruptedError('injected catalog acknowledgement')">tests/ingest/test_res12_catalog_commit_ack.py:173: in test_catalog_commit_ack_preserves_durable_outcome
+    assert caught is primary
+E   AssertionError: assert None is InterruptedError('injected catalog acknowledgement')</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_ack_cannot_accept_different_committed_source[io-ordinary]" time="0.077" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_ack_cannot_accept_different_committed_source[io-streamed]" time="0.160" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_ack_cannot_accept_different_committed_source[io-file-pdf]" time="1.542" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_ack_cannot_accept_different_committed_source[stop-ordinary]" time="0.037" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_ack_cannot_accept_different_committed_source[stop-streamed]" time="0.051" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_ack_cannot_accept_different_committed_source[stop-file-pdf]" time="0.989" /><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_ack_late_cancel_or_unavailable_handle[late-cancel-io-ordinary]" time="0.070"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tests/ingest/test_res12_catalog_commit_ack.py:323: in test_catalog_ack_late_cancel_or_unavailable_handle
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_ack_late_cancel_or_unavailable_handle[late-cancel-io-streamed]" time="0.063"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tests/ingest/test_res12_catalog_commit_ack.py:323: in test_catalog_ack_late_cancel_or_unavailable_handle
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_ack_late_cancel_or_unavailable_handle[late-cancel-io-file-pdf]" time="1.294"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tests/ingest/test_res12_catalog_commit_ack.py:323: in test_catalog_ack_late_cancel_or_unavailable_handle
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_ack_late_cancel_or_unavailable_handle[late-cancel-stop-ordinary]" time="0.020"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tests/ingest/test_res12_catalog_commit_ack.py:323: in test_catalog_ack_late_cancel_or_unavailable_handle
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_ack_late_cancel_or_unavailable_handle[late-cancel-stop-streamed]" time="0.021"><failure message="AssertionError: assert (True and None is InterruptedError('injected catalog acknowledgement'))">tests/ingest/test_res12_catalog_commit_ack.py:320: in test_catalog_ack_late_cancel_or_unavailable_handle
+    assert fired and caught is primary
+E   AssertionError: assert (True and None is InterruptedError('injected catalog acknowledgement'))</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_ack_late_cancel_or_unavailable_handle[late-cancel-stop-file-pdf]" time="0.782"><failure message="AssertionError: assert (True and None is InterruptedError('injected catalog acknowledgement'))">tests/ingest/test_res12_catalog_commit_ack.py:320: in test_catalog_ack_late_cancel_or_unavailable_handle
+    assert fired and caught is primary
+E   AssertionError: assert (True and None is InterruptedError('injected catalog acknowledgement'))</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_ack_late_cancel_or_unavailable_handle[closed-catalog-io-ordinary]" time="0.026"><failure message="AssertionError: assert (True and ProgrammingError('Cannot operate on a closed database.') is OSError(5, 'injected catalog acknowledgement'))">tests/ingest/test_res12_catalog_commit_ack.py:320: in test_catalog_ack_late_cancel_or_unavailable_handle
+    assert fired and caught is primary
+E   AssertionError: assert (True and ProgrammingError('Cannot operate on a closed database.') is OSError(5, 'injected catalog acknowledgement'))</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_ack_late_cancel_or_unavailable_handle[closed-catalog-io-streamed]" time="0.035"><failure message="AssertionError: assert (True and ProgrammingError('Cannot operate on a closed database.') is OSError(5, 'injected catalog acknowledgement'))">tests/ingest/test_res12_catalog_commit_ack.py:320: in test_catalog_ack_late_cancel_or_unavailable_handle
+    assert fired and caught is primary
+E   AssertionError: assert (True and ProgrammingError('Cannot operate on a closed database.') is OSError(5, 'injected catalog acknowledgement'))</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_ack_late_cancel_or_unavailable_handle[closed-catalog-io-file-pdf]" time="0.734"><failure message="AssertionError: assert (True and ProgrammingError('Cannot operate on a closed database.') is OSError(5, 'injected catalog acknowledgement'))">tests/ingest/test_res12_catalog_commit_ack.py:320: in test_catalog_ack_late_cancel_or_unavailable_handle
+    assert fired and caught is primary
+E   AssertionError: assert (True and ProgrammingError('Cannot operate on a closed database.') is OSError(5, 'injected catalog acknowledgement'))</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_ack_late_cancel_or_unavailable_handle[closed-catalog-stop-ordinary]" time="0.028"><failure message="AssertionError: assert (True and ProgrammingError('Cannot operate on a closed database.') is InterruptedError('injected catalog acknowledgement'))">tests/ingest/test_res12_catalog_commit_ack.py:320: in test_catalog_ack_late_cancel_or_unavailable_handle
+    assert fired and caught is primary
+E   AssertionError: assert (True and ProgrammingError('Cannot operate on a closed database.') is InterruptedError('injected catalog acknowledgement'))</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_ack_late_cancel_or_unavailable_handle[closed-catalog-stop-streamed]" time="0.018"><failure message="AssertionError: assert (True and ProgrammingError('Cannot operate on a closed database.') is InterruptedError('injected catalog acknowledgement'))">tests/ingest/test_res12_catalog_commit_ack.py:320: in test_catalog_ack_late_cancel_or_unavailable_handle
+    assert fired and caught is primary
+E   AssertionError: assert (True and ProgrammingError('Cannot operate on a closed database.') is InterruptedError('injected catalog acknowledgement'))</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_ack" name="test_catalog_ack_late_cancel_or_unavailable_handle[closed-catalog-stop-file-pdf]" time="1.703"><failure message="AssertionError: assert (True and ProgrammingError('Cannot operate on a closed database.') is InterruptedError('injected catalog acknowledgement'))">tests/ingest/test_res12_catalog_commit_ack.py:320: in test_catalog_ack_late_cancel_or_unavailable_handle
+    assert fired and caught is primary
+E   AssertionError: assert (True and ProgrammingError('Cannot operate on a closed database.') is InterruptedError('injected catalog acknowledgement'))</failure></testcase><testcase classname="tests.ui.test_res12_cross_draft_reentry" name="test_final_verification_retains_earlier_saved_draft_edit[False-False]" time="0.003"><failure message="AssertionError: assert (1 == 1 and not True)&#10; +  where 1 = len([SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False)])&#10; +  and   True = SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False).complete">tests/ui/test_res12_cross_draft_reentry.py:49: in test_final_verification_retains_earlier_saved_draft_edit
+    assert len(summaries) == 1 and not summaries[0].complete
+E   AssertionError: assert (1 == 1 and not True)
+E    +  where 1 = len([SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False)])
+E    +  and   True = SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False).complete</failure></testcase><testcase classname="tests.ui.test_res12_cross_draft_reentry" name="test_final_verification_retains_earlier_saved_draft_edit[False-True]" time="0.002"><failure message="AssertionError: assert (1 == 1 and not True)&#10; +  where 1 = len([SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False)])&#10; +  and   True = SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False).complete">tests/ui/test_res12_cross_draft_reentry.py:49: in test_final_verification_retains_earlier_saved_draft_edit
+    assert len(summaries) == 1 and not summaries[0].complete
+E   AssertionError: assert (1 == 1 and not True)
+E    +  where 1 = len([SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False)])
+E    +  and   True = SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False).complete</failure></testcase><testcase classname="tests.ui.test_res12_cross_draft_reentry" name="test_final_verification_retains_earlier_saved_draft_edit[True-False]" time="0.001"><failure message="AssertionError: assert (1 == 1 and not True)&#10; +  where 1 = len([SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False)])&#10; +  and   True = SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False).complete">tests/ui/test_res12_cross_draft_reentry.py:49: in test_final_verification_retains_earlier_saved_draft_edit
+    assert len(summaries) == 1 and not summaries[0].complete
+E   AssertionError: assert (1 == 1 and not True)
+E    +  where 1 = len([SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False)])
+E    +  and   True = SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False).complete</failure></testcase><testcase classname="tests.ui.test_res12_cross_draft_reentry" name="test_final_verification_retains_earlier_saved_draft_edit[True-True]" time="0.002"><failure message="AssertionError: assert (1 == 1 and not True)&#10; +  where 1 = len([SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False)])&#10; +  and   True = SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False).complete">tests/ui/test_res12_cross_draft_reentry.py:49: in test_final_verification_retains_earlier_saved_draft_edit
+    assert len(summaries) == 1 and not summaries[0].complete
+E   AssertionError: assert (1 == 1 and not True)
+E    +  where 1 = len([SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False)])
+E    +  and   True = SaveSummary(saved=('First', 'Second'), remaining=(), cancelled=False).complete</failure></testcase><testcase classname="tests.ui.test_res12_cross_draft_reentry" name="test_has_unsaved_observes_edit_from_later_predicate" time="0.001"><failure message="assert False&#10; +  where False = has_unsaved()&#10; +    where has_unsaved = &lt;carr_library.ui.save_all.SaveCoordinator object at 0x7efc4f59f290&gt;.has_unsaved">tests/ui/test_res12_cross_draft_reentry.py:77: in test_has_unsaved_observes_edit_from_later_predicate
+    assert coordinator.has_unsaved()
+E   assert False
+E    +  where False = has_unsaved()
+E    +    where has_unsaved = &lt;carr_library.ui.save_all.SaveCoordinator object at 0x7efc4f59f290&gt;.has_unsaved</failure></testcase><testcase classname="tests.ui.test_res12_cross_draft_reentry" name="test_deferred_close_retains_cross_draft_edit" time="0.001"><failure message="assert (True and True and not [True])&#10; +  where True = namespace(first=True, closing=True, changed=True).changed&#10; +  and   True = namespace(first=True, closing=True, changed=True).first">tests/ui/test_res12_cross_draft_reentry.py:106: in test_deferred_close_retains_cross_draft_edit
+    assert state.changed and state.first and not closed
+E   assert (True and True and not [True])
+E    +  where True = namespace(first=True, closing=True, changed=True).changed
+E    +  and   True = namespace(first=True, closing=True, changed=True).first</failure></testcase><testcase classname="tests.ui.test_res12_cross_draft_reentry" name="test_recheck_error_preserves_confirmed_save_without_clean_summary" time="0.001"><failure message="AssertionError: assert (not True)&#10; +  where True = SaveSummary(saved=('First',), remaining=(), cancelled=False).complete">tests/ui/test_res12_cross_draft_reentry.py:131: in test_recheck_error_preserves_confirmed_save_without_clean_summary
+    assert not summaries[0].complete and summaries[0].saved == ('First',)
+E   AssertionError: assert (not True)
+E    +  where True = SaveSummary(saved=('First',), remaining=(), cancelled=False).complete</failure></testcase><testcase classname="tests.ui.test_res12_cross_draft_reentry" name="test_clean_observation_invalidated_by_reentrant_save_generation" time="0.001"><failure message="assert False&#10; +  where False = has_unsaved()&#10; +    where has_unsaved = &lt;carr_library.ui.save_all.SaveCoordinator object at 0x7efc4f34b050&gt;.has_unsaved">tests/ui/test_res12_cross_draft_reentry.py:149: in test_clean_observation_invalidated_by_reentrant_save_generation
+    assert coordinator.has_unsaved()
+E   assert False
+E    +  where False = has_unsaved()
+E    +    where has_unsaved = &lt;carr_library.ui.save_all.SaveCoordinator object at 0x7efc4f34b050&gt;.has_unsaved</failure></testcase><testcase classname="tests.ui.test_res12_cross_draft_reentry" name="test_visible_registration_churn_fails_closed_without_loop[False]" time="0.005" /><testcase classname="tests.ui.test_res12_cross_draft_reentry" name="test_visible_registration_churn_fails_closed_without_loop[True]" time="0.001" /></testsuite></testsuites>

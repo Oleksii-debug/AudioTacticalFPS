@@ -824,6 +824,7 @@ class AudioStudioDialog:
         self._active_render_pause = None
         self.busy = self.closed = self.close_pending = False
         self.editing_dirty = False
+        self._save_edit_generation = 0
         self._script_dirty = False
         self.playback = LocalPlayback()
         from .operation_progress import operation_progress_for
@@ -1107,6 +1108,7 @@ class AudioStudioDialog:
 
     def _changed(self, event=None):
         if not self._loading:
+            self._save_edit_generation = getattr(self, '_save_edit_generation', 0) + 1
             self.editing_dirty = True
             if event is not None and event.GetEventObject() is self.script:
                 self._script_dirty = True
@@ -1315,7 +1317,10 @@ class AudioStudioDialog:
         self._save_unregister = coordinator.register(
             f'studio.{id(self)}', 'Audio Studio — ' + self.controller.title,
             dirty=lambda: not self.closed and (self.editing_dirty or self.controller.dirty),
-            save=self._save_for_all, focus=self.script.SetFocus)
+            save=self._save_for_all, focus=self.script.SetFocus,
+            revision=lambda: (self.closed, getattr(self, '_save_edit_generation', 0), self.editing_dirty,
+                              getattr(self, '_script_dirty', False), self.controller._saved_value,
+                              _json_text(self.controller.to_dict())))
 
     def _save_for_all(self, completed):
         from .save_all import SaveResult

@@ -93,7 +93,7 @@ def test_inventory_scan_cancellation(tmp_path, monkeypatch, rate):
 @pytest.mark.parametrize('target', ['master.wav', 'timeline.json', 'complete.json'])
 @pytest.mark.parametrize('mode', ['overwrite', 'replace'])
 def test_inventory_scan_does_not_open_a_post_hash_mutation_window(tmp_path, monkeypatch, rate, target, mode):
-    from test_res04_completed_output_set import change
+    from tests.audio.test_res04_completed_output_set import change
     plan, _ = make_output(tmp_path, rate)
     real_scan = production.os.scandir
     changed = False

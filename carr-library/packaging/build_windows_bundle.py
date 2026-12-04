@@ -926,6 +926,8 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             shutil.copyfile(regular(source_notice), speech_notices / source_notice.name)
         shutil.copyfile(regular(HERE.parent / "docs" / "UKRAINIAN_VOICES_SETUP.txt"),
                         staged / "UKRAINIAN_VOICES_SETUP.txt")
+        shutil.copyfile(regular(HERE.parent / "docs" / "SAPI4_COMPATIBILITY_UK.md"),
+                        staged / "SAPI4_COMPATIBILITY_UK.txt")
         # Only the explicit model controller and original notices ship here.
         # Qwen weights/runtime download into a new external folder after consent.
         model_setup = staged / "tools" / "qwen-setup"

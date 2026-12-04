@@ -1,0 +1,142 @@
+{
+  "base": "87c8fe83350176873314cf56e4623154aa9ae60d",
+  "scenarios": [
+    {
+      "scenario": "duplicate-module-alias",
+      "selectors": [
+        "test_sample.py",
+        "./test_sample.py"
+      ],
+      "exit": 2,
+      "receipts": [],
+      "executed_node_occurrences": [],
+      "duplicate_nodes": 0,
+      "child_launched": false
+    },
+    {
+      "scenario": "duplicate-function-alias",
+      "selectors": [
+        "test_sample.py::test_selected",
+        "./test_sample.py::test_selected"
+      ],
+      "exit": 2,
+      "receipts": [],
+      "executed_node_occurrences": [],
+      "duplicate_nodes": 0,
+      "child_launched": false
+    },
+    {
+      "scenario": "module-function",
+      "selectors": [
+        "test_sample.py",
+        "test_sample.py::test_selected"
+      ],
+      "exit": 2,
+      "receipts": [],
+      "executed_node_occurrences": [],
+      "duplicate_nodes": 0,
+      "child_launched": false
+    },
+    {
+      "scenario": "function-module",
+      "selectors": [
+        "test_sample.py::test_selected",
+        "test_sample.py"
+      ],
+      "exit": 2,
+      "receipts": [],
+      "executed_node_occurrences": [],
+      "duplicate_nodes": 0,
+      "child_launched": false
+    },
+    {
+      "scenario": "directory-file",
+      "selectors": [
+        "cases",
+        "cases/test_sample.py"
+      ],
+      "exit": 2,
+      "receipts": [],
+      "executed_node_occurrences": [],
+      "duplicate_nodes": 0,
+      "child_launched": false
+    },
+    {
+      "scenario": "directory-function",
+      "selectors": [
+        "cases",
+        "cases/test_sample.py::test_selected"
+      ],
+      "exit": 2,
+      "receipts": [],
+      "executed_node_occurrences": [],
+      "duplicate_nodes": 0,
+      "child_launched": false
+    },
+    {
+      "scenario": "parent-child-directory",
+      "selectors": [
+        "cases",
+        "cases/nested"
+      ],
+      "exit": 2,
+      "receipts": [],
+      "executed_node_occurrences": [],
+      "duplicate_nodes": 0,
+      "child_launched": false
+    },
+    {
+      "scenario": "disjoint-functions",
+      "selectors": [
+        "test_sample.py::test_selected",
+        "test_sample.py::test_other"
+      ],
+      "exit": 0,
+      "receipts": [
+        [
+          "test_sample.py::test_selected",
+          "2",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "test_sample.py::test_other",
+          "1",
+          "0",
+          "0",
+          "0"
+        ]
+      ],
+      "executed_node_occurrences": [
+        "test_sample.py::test_selected[0] PASSED",
+        "test_sample.py::test_selected[1] PASSED",
+        "test_sample.py::test_other PASSED"
+      ],
+      "duplicate_nodes": 0,
+      "child_launched": true
+    },
+    {
+      "scenario": "class-selector-refused",
+      "selectors": [
+        "test_sample.py::TestGroup::test_selected"
+      ],
+      "exit": 1,
+      "receipts": [],
+      "executed_node_occurrences": [],
+      "duplicate_nodes": 0,
+      "child_launched": false
+    },
+    {
+      "scenario": "parameter-selector-refused",
+      "selectors": [
+        "test_sample.py::test_selected[0]"
+      ],
+      "exit": 1,
+      "receipts": [],
+      "executed_node_occurrences": [],
+      "duplicate_nodes": 0,
+      "child_launched": false
+    }
+  ]
+}

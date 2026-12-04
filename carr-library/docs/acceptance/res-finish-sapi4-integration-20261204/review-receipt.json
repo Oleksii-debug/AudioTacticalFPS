@@ -1,0 +1,292 @@
+{
+  "schema": 1,
+  "kind": "derived-source-integration-review-not-windows-acceptance",
+  "captured_at_utc": "2026-12-04T22:40:00Z",
+  "prepared_by": "/root/release_state",
+  "source": {
+    "earlier_commit": "fd1f6e72e457f2ad2f822153d56cf983c678808e",
+    "earlier_tree": "8b1baaaced361d0d1f509d581938a8ae3290618c",
+    "final_commit": "cd193124665801eef5fea30a6e60c1513ef9d182",
+    "final_tree": "d438c8cbd1f53446d8b939145fdc2da93296f165",
+    "documentation_merge_commit": "b8a600b64d9d5ce585f4855535205592aaa23112",
+    "documentation_merge_tree": "25ff3c2c746898224c5af5f5208f49066e4b450b",
+    "documentation_merge_only_docs_paths": 142,
+    "execution_provenance_note": "controller run used final staged tree before merge commit; original pre-merge HEAD/merge-head retained"
+  },
+  "original_files": [
+    {
+      "file": "00e8-integration/controller-source.log",
+      "original_path": "carr-library/ci-results/00e8-integration/controller-source.log",
+      "bytes": 18176,
+      "sha256": "cbf5e022c97ee68943568dc768257327836892be0a6d318faf1167b7fb6694ba"
+    },
+    {
+      "file": "00e8-integration/provenance.json",
+      "original_path": "carr-library/ci-results/00e8-integration/provenance.json",
+      "bytes": 955,
+      "sha256": "017308f24425f2731d94b63808f138d233a8356ea20dca41f4da40264e156630"
+    },
+    {
+      "file": "00e8-integration/inventory.json",
+      "original_path": "carr-library/ci-results/00e8-integration/inventory.json",
+      "bytes": 636,
+      "sha256": "fbee690dd352b72f77d738fb441c81bc2b5d7d58f8bea96661aaa0242524bc1e"
+    },
+    {
+      "file": "d049-integration/essential-source.log",
+      "original_path": "carr-library/ci-results/d049-integration/essential-source.log",
+      "bytes": 39317,
+      "sha256": "39fbc478f7cdbc590905b44efd4ee8c2e3751b86471ac157e9059c326eee9b68"
+    },
+    {
+      "file": "d049-integration/omnivoice-pinned-source.log",
+      "original_path": "carr-library/ci-results/d049-integration/omnivoice-pinned-source.log",
+      "bytes": 54810,
+      "sha256": "a40d2e7c557fd67cbf5d432ea4975903fc3cca5de3f541da62781aa8d638535b"
+    },
+    {
+      "file": "d049-integration/omnivoice-copied-source.log",
+      "original_path": "carr-library/ci-results/d049-integration/omnivoice-copied-source.log",
+      "bytes": 13560,
+      "sha256": "d7d044abed51d249fd992feb98596ac4fe1ea2088347dfafdab5f9591cd278bb"
+    }
+  ],
+  "executed_cohorts": {
+    "linux_python": "3.11.18",
+    "pytest": "9.0.2",
+    "final_tree_controller_modules": [
+      {
+        "status": "PASS",
+        "module": "tests/packaging/test_installed_bulk_qualification.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "module": "tests/packaging/test_ci_check.py",
+        "passed": 64,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      }
+    ],
+    "earlier_tree_first_attempt": [
+      {
+        "status": "FAIL",
+        "module": "tests/audio/test_omnivoice_output_signal.py",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 88,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "module": "tests/packaging/test_installed_bulk_qualification.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "module": "tests/audio/test_res08_matroska_extent.py",
+        "passed": 54,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "module": "tests/audio/test_res08_avi_extent.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "module": "tests/conversion/test_publication_text_identity.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "module": "tests/reader/test_res02_capture_original.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      }
+    ],
+    "earlier_tree_omnivoice_pinned_attempt": [
+      {
+        "status": "FAIL",
+        "module": "tests/audio/test_omnivoice_output_signal.py",
+        "passed": 83,
+        "failed": 6,
+        "skipped": 0,
+        "pytest_exit": 1
+      }
+    ],
+    "earlier_tree_omnivoice_copied_attempt": [
+      {
+        "status": "PASS",
+        "module": "tests/audio/test_omnivoice_output_signal.py",
+        "passed": 89,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      }
+    ],
+    "earlier_tree_final_complete_module_results": [
+      {
+        "status": "PASS",
+        "module": "tests/packaging/test_installed_bulk_qualification.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "module": "tests/audio/test_res08_matroska_extent.py",
+        "passed": 54,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "module": "tests/audio/test_res08_avi_extent.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "module": "tests/conversion/test_publication_text_identity.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "module": "tests/reader/test_res02_capture_original.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "module": "tests/audio/test_omnivoice_output_signal.py",
+        "passed": 89,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      }
+    ],
+    "earlier_tree_final_complete_module_passed": 218,
+    "earlier_first_invocation_status": "FAIL retained; six-suite single-run success not claimed",
+    "bulk_controller_subtests": 40,
+    "cohorts_overlap_and_are_not_a_unique_grand_total": true
+  },
+  "environment_diagnosis": {
+    "initial_testenv_numpy_available": false,
+    "pinned_venv_numpy_version": "2.3.5",
+    "pinned_interpreter_is_symlink": true,
+    "pinned_resolved_base_numpy_available": false,
+    "test_resolves_sys_executable": true,
+    "copied_venv_numpy_version": "2.3.5",
+    "copied_interpreter_is_symlink": false,
+    "copied_interpreter_resolves_inside_environment": true,
+    "retention_checks": "read-only interpreter metadata/import observations, not test reruns",
+    "omnivoice_test_sha256_both_earlier_and_final": "7f9455083b0fcf0d0bc4c693b3ca02b64ee90e333d21bd3b0d3a0f0fafd3b245",
+    "test_or_product_edits_to_obtain_retry_pass": false,
+    "environment_directories_copied": false
+  },
+  "independent_review": {
+    "reviewer": "/root/runtime_audit",
+    "statement_delivery": "final ACCEPT delivered to /root and forwarded to /root/release_state in task message",
+    "accepted_tree": "d438c8cbd1f53446d8b939145fdc2da93296f165",
+    "verdict": "ACCEPT",
+    "owner_recording_only_ci_check_main_calls": {
+      "source": [
+        1,
+        19,
+        24
+      ],
+      "installed": [
+        32,
+        16
+      ],
+      "exit_codes": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "every_selected_module_admitted_once": true,
+      "installed_flags_preserved": true,
+      "loopback_disabled": true,
+      "pytest_executed": false
+    },
+    "finite_plan_recording_only_populations": {
+      "source": 105,
+      "installed": 81,
+      "installed_media": 19,
+      "every_selected_module_admitted_once": true,
+      "exit_codes": [
+        0,
+        0,
+        0
+      ],
+      "pytest_executed": false
+    },
+    "finite_plan_pins_verified": 109,
+    "dedicated_bulk_workflow_pins_verified": 6,
+    "plan_sha256": "eb90342ee3a2aea92d235eb60b18a086cfcac55cc07d61103943599f6a1d2c3e",
+    "owner_workflow_sha256": "9a04db671e41af562d9c9b49eb919539103ac180bc9efd92f01efa4c295790e9",
+    "controller_reverse_delta": "Removing exactly 13 added ci_check.main lines reconstructs old controller bytes",
+    "prior_controller_test_methods_retained": 59,
+    "added_controller_test_methods": 5,
+    "prior_assertions_retained": true,
+    "plan_reverse_delta": "Reversing only the two SAPI4 plan pins reconstructs exact 00e8a727 plan",
+    "admission_is_not_test_execution": true
+  },
+  "final_inventory": {
+    "wheel_payload_files": 550,
+    "python_files": 478,
+    "tests_or_qualification_scripts_in_payload": 0,
+    "bulk_declared_cases": {
+      "A": 6517,
+      "B": 117,
+      "total": 6634
+    },
+    "bulk_selector_occurrences": {
+      "A": 233,
+      "B": 6
+    },
+    "bulk_6634_executed": false
+  },
+  "boundaries": {
+    "final_windows_acceptance": "NOT_RUN",
+    "final_owner_zip": "NOT_CLAIMED",
+    "whole_platform_final": "NOT_CLAIMED",
+    "licensed_sapi4_voice_pcm": "NOT_RUN",
+    "physical_listening": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "older_owner_run": 47436660251,
+    "older_owner_source": "b6dd110468706c96c3d5087a5c21640161f59ca8",
+    "older_owner_retained_status": "PENDING",
+    "older_owner_does_not_qualify_final_source": true,
+    "immutable_six_packet_collection_modified": false
+  }
+}

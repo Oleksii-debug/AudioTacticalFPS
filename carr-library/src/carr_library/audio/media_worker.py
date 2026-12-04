@@ -295,7 +295,7 @@ def preflight_vorbis_choices(choices, selected=None, *, cancelled):
 
 
 def check_declared_extent(stream, container, *, cancelled=lambda: False):
-    """Reject truncated declared RIFF/RF64/AIFF/ASF; return native FLAC extent.
+    """Reject truncated declared RIFF/RF64/AVI/AIFF/ASF; return native FLAC extent.
 
     A decoder may accept a complete prefix at an audio-frame boundary even
     with -xerror. Check the original header on the retained read lease, not
@@ -307,7 +307,7 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
     if container == 'asf':
         check_asf_extent(stream, cancelled=cancelled)
         return
-    if container not in ('wav', 'aiff', 'flac'):
+    if container not in ('wav', 'aiff', 'flac', 'avi'):
         return
     position = stream.tell()
     try:
@@ -339,6 +339,12 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
                 value = int.from_bytes(head[20:28], 'little')
                 if value not in (0, 0xffffffffffffffff):
                     declared = value
+        elif container == 'avi' and head[:4] == b'RIFF' and head[8:12] == b'AVI ':
+            # A complete AVI audio chunk is not proof that the declared RIFF
+            # finished. Later OpenDML AVIX chunks remain decoder-validated.
+            value = int.from_bytes(head[4:8], 'little')
+            if value not in (0, 0xffffffff):
+                declared = value
         elif container == 'aiff' and head[:4] == b'FORM' and head[8:12] in (b'AIFF', b'AIFC'):
             value = int.from_bytes(head[4:8], 'big')
             if value not in (0, 0xffffffff):
@@ -652,6 +658,58 @@ def lossless_pcm_recipe(source, row, preset, *, cancelled, verified_source_exten
     return frames, ('-af', ','.join(graph))
 
 
+def check_matroska_extent(stream, *, cancelled):
+    """Check finite document-level EBML extents without decoding block data.
+
+    FFmpeg can return success for a finite Segment cut at a complete Cluster
+    boundary, even with -xerror. Sizes exclude their ID/size headers; IDs keep
+    their VINT marker and sizes use the remaining bits (RFC 8794, RFC 9559).
+    Seek over finite payloads, including Segments containing unknown-sized
+    Clusters. An unknown-sized Segment has no independent EOF authority: leave
+    its body to ordinary decoding rather than inventing a completeness claim.
+    Global elements and concatenated finite documents remain supported.
+    """
+    position = stream.tell()
+    error = 'Local audio worker failed: declared Matroska element is truncated or invalid.'
+
+    def integer(max_width, *, identifier=False):
+        check(cancelled)
+        first = stream.read(1)
+        if not first:
+            raise AudioError(error)
+        width = 9 - first[0].bit_length()
+        if width > max_width:
+            raise AudioError(error)
+        check(cancelled)
+        tail = stream.read(width - 1)
+        if len(tail) != width - 1:
+            raise AudioError(error)
+        value = int.from_bytes(first + tail, 'big')
+        mask = (1 << (7 * width)) - 1
+        return (value if identifier else value & mask), mask
+
+    try:
+        check(cancelled)
+        total = os.fstat(stream.fileno()).st_size
+        offset = 0
+        while offset < total:
+            check(cancelled)
+            stream.seek(offset)
+            identity, _ = integer(4, identifier=True)
+            size, unknown = integer(8)
+            if size == unknown:
+                if identity != 0x18538067:  # Only Segment may be unknown at this level.
+                    raise AudioError(error)
+                check(cancelled)
+                return
+            offset = stream.tell() + size
+            if offset > total:
+                raise AudioError(error)
+        check(cancelled)
+    finally:
+        stream.seek(position)
+
+
 def check_mov_extent(stream, *, cancelled):
     """Validate declared top-level ISO BMFF/QuickTime box extents.
 
@@ -841,7 +899,9 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
             if stream_hash(incoming, cancelled) != row['sha256']:
                 raise ValueError('A retained media source differs from its reviewed bytes.')
             source_extent = check_declared_extent(incoming, row['container'], cancelled=cancelled)
-            if row['container'] == 'mov':
+            if row['container'] == 'matroska':
+                check_matroska_extent(incoming, cancelled=cancelled)
+            elif row['container'] == 'mov':
                 check_mov_extent(incoming, cancelled=cancelled)
             elif row['container'] == 'aac':
                 check_adts_extent(incoming, cancelled=cancelled)

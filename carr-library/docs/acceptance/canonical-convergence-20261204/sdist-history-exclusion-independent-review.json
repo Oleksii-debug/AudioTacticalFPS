@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "status": "DONE",
+  "decision": "ACCEPT",
+  "reviewer": "readiness_audit",
+  "reviewed_utc": "2026-12-04T22:23:00.764373+00:00",
+  "findings": [],
+  "scope": "Independent review of two scoped MANIFEST.in exclusions and actual source-distribution/wheel regression canaries.",
+  "git_head": "95e79c1b07ed613d4d3390d1b0148bdd9bb1414f",
+  "cause": {
+    "original_sdist_bytes": 67609985,
+    "unchanged_limit_bytes": 67108864,
+    "historical_text_bytes_newly_excluded": 11920184,
+    "historical_files_newly_excluded": 12,
+    "parent_lineage": {
+      "canonical": {
+        "commit": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+        "present_files": 12
+      },
+      "cloud": {
+        "commit": "633e96b0d0269d31b3a5a79f763395d5af850df7",
+        "present_files": 0
+      }
+    }
+  },
+  "manifest_review": {
+    "only_added_rules": [
+      "recursive-exclude docs/acceptance *-job.txt *.base64.txt",
+      "recursive-exclude docs/evidence *-job.txt *.base64.txt"
+    ],
+    "all_original_inclusion_rules_preserved": true,
+    "excluded_tracked_inventory": [
+      {
+        "path": "docs/acceptance/canonical-C-legacy-fixture-fix-20261204/original-artifacts/15884816531/original.zip.base64.txt",
+        "bytes": 5349,
+        "sha256": "9c6eabfa1470ca87dc95e59a7d1602351473ae8dc2d5e111fac9a69dd26ccc39"
+      },
+      {
+        "path": "docs/acceptance/canonical-C-legacy-fixture-fix-20261204/original-artifacts/15885122803/original.zip.base64.txt",
+        "bytes": 5453,
+        "sha256": "f4b888555b74ec73dfcde6a28036d9388b9cbcfd7969ae11b8ea7c5cb11c4067"
+      },
+      {
+        "path": "docs/acceptance/installed-bulk-controller-windows-ca24-20261204/original-job.txt",
+        "bytes": 69651,
+        "sha256": "8723ab3d8e70db4cce90a38eb1998baf9cd90ac1b927c7555aae8fcd1044dfe8"
+      },
+      {
+        "path": "docs/acceptance/installed-bulk-controller-windows-e073-20261204/original-artifact.base64.txt",
+        "bytes": 6905,
+        "sha256": "e97db8810a5e1e26b54d1f2fde2e1626361dcdc956df2e0c9df46c80747f332c"
+      },
+      {
+        "path": "docs/acceptance/installed-bulk-controller-windows-e073-20261204/original-job.txt",
+        "bytes": 55331,
+        "sha256": "362cf48fe885c25e654264e735173b488f9472aad262bd3a758fd0d341c568c7"
+      },
+      {
+        "path": "docs/acceptance/installed-bulk-original-reader-t-20261204/original-M.zip.base64.txt",
+        "bytes": 1592101,
+        "sha256": "6bd341f884a97381af46cf91660cafafae8787c8484fe8bb3b56d7838583f09f"
+      },
+      {
+        "path": "docs/acceptance/installed-bulk-original-reader-t-20261204/original-reader-job.txt",
+        "bytes": 2357123,
+        "sha256": "9af9703b4a1511be45b504ab919a8e87fbcabf5c96f2f2bcb380c9983923d9ee"
+      },
+      {
+        "path": "docs/acceptance/public-full-e073-failure-20261204/keyboard-artifact.base64.txt",
+        "bytes": 35237,
+        "sha256": "b7238f97a137d9d4ed1d15fedd07c3934fbcb5a2fbc4e4105cb76be3fbbc69f3"
+      },
+      {
+        "path": "docs/acceptance/public-full-e073-failure-20261204/linux-artifact.base64.txt",
+        "bytes": 221257,
+        "sha256": "aca8f5cce1894468a53cc1148f04b93499a210d75d1a15f706971243c64498b0"
+      },
+      {
+        "path": "docs/acceptance/public-full-e073-failure-20261204/original-integrated-job.txt",
+        "bytes": 5510438,
+        "sha256": "24f11d30c76a67dc5926b838de71e9153ff39b2a47fd7d608ac512db7c22c4d2"
+      },
+      {
+        "path": "docs/acceptance/public-full-e073-failure-20261204/original-keyboard-job.txt",
+        "bytes": 199661,
+        "sha256": "3090db5431082faaa1cb02ee65f37ac1501b43bdcabc8a381aababcdc4d19467"
+      },
+      {
+        "path": "docs/acceptance/public-full-e073-failure-20261204/original-linux-job.txt",
+        "bytes": 1861678,
+        "sha256": "a8e2642d67c95e87cc503e834d47f9984fce92580d3285991897a7ba7318dc95"
+      }
+    ],
+    "git_files_deleted": false,
+    "authoritative_license_file_count": 12,
+    "authoritative_license_files_excluded": [],
+    "user_runtime_source_and_helper_exclusions": [],
+    "historical_artifact_note": "Excluded base64 ZIPs contain previous run outputs and some previous bundle metadata; these are retained unchanged in Git. Current declared license files, source helpers/runtime and user documentation remain admitted and are byte-checked by the real build test."
+  },
+  "regression_review": {
+    "original_assertions": 40,
+    "current_assertions": 42,
+    "removed_original_assertions": [],
+    "test_case_identities_unchanged": true,
+    "new_cases_are_canaries_within_existing_full_build_test": true,
+    "real_manifest_canaries": {
+      "excluded": [
+        "docs/acceptance/synthetic-job.txt",
+        "docs/acceptance/synthetic-artifact.base64.txt",
+        "docs/evidence/synthetic-job.txt",
+        "docs/evidence/synthetic-artifact.base64.txt"
+      ],
+      "retained": [
+        "docs/synthetic-job.txt",
+        "docs/synthetic-artifact.base64.txt",
+        "docs/acceptance/synthetic-review.txt",
+        "docs/evidence/synthetic-review.txt"
+      ],
+      "real_user_document_byte_checked": "docs/RUNNING.md"
+    },
+    "real_nested_history_inputs_present_during_build": true,
+    "historical_copy_omissions": "Only *.log files were omitted from the bounded fixture as before. All 12 newly excluded tracked .txt files were copied and then rejected by actual MANIFEST processing.",
+    "unchanged_64_mib_limit_assertion": "assert sum((member.size for member in members)) <= 64 * 1024 * 1024",
+    "exact_installed_wheel_runtime_inventory_assertion_preserved": true
+  },
+  "evidence": {
+    "source_review": "/workspace/scratch/2f628550db2f/integration-sdist-history-exclusion-review.json",
+    "source_review_sha256": "4de88bd2e9816cf03aaf5b021dd3b2ff0767dcd976b8023d5682dd7a77dc503a",
+    "summary": "/workspace/scratch/2f628550db2f/integration-remaining-source-wheel-qualified/summary.json",
+    "summary_sha256": "9c5fa8aa74fcc092676b0e51da3267a84d399156ad7b669f2fdac4e8dddb6e68",
+    "selected_junit": "/workspace/scratch/2f628550db2f/integration-remaining-source-wheel-qualified/runs/20261204T222044Z-5e43287e/tests_packaging_test_source_wheel_py-a3d77be689.xml",
+    "selected_junit_sha256": "d2b859c53c40949c984494d2fe91dbb283ba62362344d4744c3ea5a2badba99e",
+    "selected_log": "/workspace/scratch/2f628550db2f/integration-remaining-source-wheel-qualified/runs/20261204T222044Z-5e43287e/tests_packaging_test_source_wheel_py-a3d77be689.log",
+    "selected_log_sha256": "467dd8e1c660d6367ac1dde352f97173517de340d5227a09d13e8992a6307e22",
+    "counts": {
+      "tests": 32,
+      "passed": 32,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "runner_source_snapshot_stable": true,
+    "runner_snapshot_scope_limit": "Runner does not snapshot root MANIFEST.in. Its exact current hash is independently recorded here and matched to the implementation review; no before/after runner claim is made for this file.",
+    "current_files": {
+      "MANIFEST.in": "42f4e602a9a583df757e0ebdcdfacef63d332a8d355c80933cfc87bdd2a8fc0b",
+      "tests/packaging/test_source_wheel.py": "fd598685b634a226dd84b0d2897da59e41146633c7194f2b554911c67dc47c16"
+    }
+  },
+  "new_test_execution_by_reviewer": false,
+  "review_limit": "Actual complete source-wheel module and its two real setuptools builds were verified from execution evidence. Native installed application or release acceptance is not inferred."
+}

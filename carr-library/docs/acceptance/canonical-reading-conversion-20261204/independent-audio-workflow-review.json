@@ -1,0 +1,98 @@
+{
+  "schema": "resonance-canonical-workflow-independent-review/1",
+  "status": "APPROVE",
+  "reviewer": "audio_audit",
+  "canonical_workflow_base": "87c8fe83350176873314cf56e4623154aa9ae60d",
+  "source_commit": "c1d6e1358fcb92e3674e54a58518f6cef8b7c452",
+  "scope": "Read-only actual two-workflow diff, targeted inverse-edit comparison, selector/origin/pin/exit/cleanup guards. No tests, builds, triggers or source edits.",
+  "paths": [
+    {
+      "path": ".github/workflows/res02-source-reading.yml",
+      "baseline_sha256": "161be8e62b477576d0db4a770b4268f8d10024de3c2b0b53573db730d347b29d",
+      "reviewed_sha256": "842fc5855855dd799837210ccbfe6d7c2ef0b09ab3ef160456a4295874dbc825",
+      "reviewed_git_blob": "84931f61e6b37824efba1a13490f9ccc8d53a16c"
+    },
+    {
+      "path": ".github/workflows/resonance-owner-install.yml",
+      "baseline_sha256": "74192c20fb82fda1193cd80ffcbc3ef619522720766b8651b7207eccb9427678",
+      "reviewed_sha256": "e00264c001c1c310085ce8599b25dac235075b432129f6dfb1700231aa66a6fb",
+      "reviewed_git_blob": "aae25efcd290373f447c427df7137f45283af380"
+    }
+  ],
+  "inverse_removal": {
+    "status": "PASS",
+    "operations": [
+      "RES02 exact candidate branch",
+      "RES02 declared ReportLab bootstrap",
+      "RES02 ReportLab assertion",
+      "RES02 six production import origins",
+      "RES02 ReportLab receipt",
+      "RES02 single serial integrity step",
+      "RES02 actual step outcome input",
+      "RES02 actual step outcome receipt",
+      "Owner single installed serial integrity invocation",
+      "Owner post-success integrity flag"
+    ],
+    "restored_res02_sha256": "161be8e62b477576d0db4a770b4268f8d10024de3c2b0b53573db730d347b29d",
+    "restored_owner_sha256": "74192c20fb82fda1193cd80ffcbc3ef619522720766b8651b7207eccb9427678",
+    "meaning": "Removing only the enumerated additions and restoring the one dependency line/module tuple recovers exact87c8fe bytes for both workflows."
+  },
+  "suite_selectors": [
+    "tests/audio/test_res08_declared_extent.py",
+    "tests/audio/test_res08_matroska_extent.py",
+    "tests/audio/test_res08_avi_extent.py",
+    "tests/audio/test_media_conversion.py",
+    "tests/audio/test_res08_mov_extent.py",
+    "tests/audio/test_res08_asf_extent.py",
+    "tests/reader/test_res02_capture_original.py",
+    "tests/citations/test_text_attestation.py",
+    "tests/citations/test_res10_attestation_cancellation.py",
+    "tests/reader/test_book_source.py",
+    "tests/reader/test_reading_desk.py",
+    "tests/reader/test_res02_desk_admission.py",
+    "tests/reader/test_res02_ordered_selection_snapshot.py",
+    "tests/conversion/test_publication_text_identity.py",
+    "tests/conversion/test_conversion.py",
+    "tests/conversion/test_reading_handoff.py"
+  ],
+  "source_suite_count": 16,
+  "installed_suite_count": 16,
+  "selectors_unique": true,
+  "source_serial": true,
+  "installed_serial": true,
+  "source_step_timeout_minutes": 6,
+  "existing_steps_commands_dependencies_and_budgets_preserved": true,
+  "source_dependencies_and_runtime_guard": true,
+  "source_six_production_origins": [
+    "carr_library.audio.media_worker",
+    "carr_library.citations.text_attestation",
+    "carr_library.reader._capture_original",
+    "carr_library.reader.book_source",
+    "carr_library.reader.reading_desk",
+    "carr_library.conversion.service"
+  ],
+  "source_identity_python_ast": "PASS",
+  "reportlab_pin_declared_and_asserted": "4.4.9",
+  "pytest_pin_preserved": "9.0.2",
+  "installed_interpreter_flags": [
+    "-I",
+    "-B",
+    "-X",
+    "utf8"
+  ],
+  "installed_ci_check_mode": true,
+  "installed_block_within_existing_firewall_try": true,
+  "installed_ffmpeg_discovery": "Existing verified owner audio/runtime on PATH; no new CARR_FFMPEG override.",
+  "owner_trigger_unchanged": true,
+  "owner_cleanup_and_final_success_gating_preserved": true,
+  "final_owner_flag_only_after_success": true,
+  "production_and_tests_still_equal_accepted_donors": true,
+  "git_diff_check": "PASS",
+  "nonblocking_reporting_note": "RES02 legacy reader_contracts already selects test_book_source.py and test_res02_ordered_selection_snapshot.py. The new16-module integrity receipt is independently bounded; aggregate unique job counts must not double-count the repeated38 cases.",
+  "not_run": [
+    "Windows execution",
+    "installed execution",
+    "workflow dispatch",
+    "full product build"
+  ]
+}

@@ -340,6 +340,12 @@ class ConversionService:
                 publish_noreplace(converted, target)
                 owned = file_identity(regular_file(target))
                 _check(cancelled)
+                # Settle every caller callback before publishing the completion
+                # marker. The outer lease also checks _hash's final callback,
+                # which runs after its own reader has closed.
+                with verified_reader(target, expected_identity=owned):
+                    if _hash(target, cancelled, owned) != report['text_sha256']:
+                        raise ConversionError('The converted reading text changed before completion.')
                 publish_noreplace(receipt, report_path)  # Completion marker.
             except BaseException:
                 # Delete only our exact just-published text, never a file that
@@ -365,9 +371,13 @@ class ConversionService:
                 # durability error instead of claiming successful publication.
                 if not receipt_moved and owned is not None and os.path.lexists(target):
                     try:
-                        if file_identity(regular_file(target)) == owned:
+                        # Windows timestamps can match after a same-size edit
+                        # with restored mtime. Never delete those external bytes.
+                        if (file_identity(regular_file(target)) == owned
+                                and _hash(target, lambda: False, owned) == report['text_sha256']
+                                and file_identity(regular_file(target)) == owned):
                             target.unlink()
-                    except (OSError, ValueError):
+                    except (OSError, ValueError, RuntimeError):
                         pass
                 raise
         return ConversionResult(target, report, report_path)

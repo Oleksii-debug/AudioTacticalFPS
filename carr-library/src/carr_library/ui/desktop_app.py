@@ -795,7 +795,7 @@ class DesktopFrame(WorkspaceFrame):
                 ('DOI or ISBN lookup and open-access sources...', lambda event: show_acquisition_dialog(self)),
                 ('Add selected book to academic library', self.add_selected_book_reference)]),
             ('&Help', [('Keyboard guide\tF1', self.help),
-                ('Document formats', lambda event: show_text(self, 'Document formats', supported_formats_text())),
+                ('Document formats', self.document_formats_help),
                 ('Check this installation', self.check_installation)])]
         for label, actions in menus:
             menu = wx.Menu()
@@ -1658,6 +1658,12 @@ class DesktopFrame(WorkspaceFrame):
     def add_selected_book_reference(self, event):
         from .academic_library_dialog import add_selected_book_reference
         add_selected_book_reference(self)
+
+    def document_formats_help(self, event):
+        keyboard = getattr(self, 'keyboard_commands', None)
+        shortcut = keyboard.shortcut('reading.open') if keyboard is not None else 'Ctrl+R'
+        text = supported_formats_text(getattr(self, 'ui_language', 'en'), reader_shortcut=shortcut)
+        show_text(self, text.split('\n', 1)[0], text)
 
     def help(self, event):
         from .keyboard_labels import dialog_text
