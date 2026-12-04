@@ -909,7 +909,17 @@ original_timeout = pytest_fault.get_timeout_config_value
 real_main, real_close = pytest.main, os.close
 fatal_was_enabled = faulthandler.is_enabled()
 for mode in ('test-and-diagnostic-failure', 'diagnostic-only', 'fixture-setup-failure',
-             'setup-failure', 'setup-interrupt', 'interrupt', 'exit-on-timeout'):
+             'setup-failure', 'setup-interrupt', 'interrupt',
+             'exit-on-timeout-disabled', 'exit-on-timeout-enabled'):
+    rejection = mode in ('exit-on-timeout-disabled', 'exit-on-timeout-enabled')
+    if rejection:
+        if mode == 'exit-on-timeout-enabled':
+            faulthandler.enable()
+        else:
+            faulthandler.disable()
+    expected_fatal_enabled = faulthandler.is_enabled()
+    if rejection:
+        assert expected_fatal_enabled is (mode == 'exit-on-timeout-enabled')
     directory = root / mode
     directory.mkdir()
     target = directory / ('test_' + mode.replace('-', '_') + '.py')
@@ -930,7 +940,7 @@ for mode in ('test-and-diagnostic-failure', 'diagnostic-only', 'fixture-setup-fa
                  "def fail_setup():\n"
                  "    raise RuntimeError('original actual fixture setup failure')\n")
     target.write_text(body, encoding='utf-8')
-    live, observers = {}, []
+    live, observers, start_calls = {}, [], []
     setup_error = (KeyboardInterrupt('original pytest setup interruption')
                    if mode == 'setup-interrupt' else RuntimeError('original pytest setup failure'))
     diagnostic = OSError('inert diagnostic failure')
@@ -941,6 +951,7 @@ for mode in ('test-and-diagnostic-failure', 'diagnostic-only', 'fixture-setup-fa
         cls = live['RequiredTracebackObserver']
         original_start = cls.start
         def capture_start(selected):
+            start_calls.append(selected)
             if mode in ('test-and-diagnostic-failure', 'diagnostic-only'):
                 def fail_dump():
                     raise diagnostic
@@ -963,7 +974,7 @@ for mode in ('test-and-diagnostic-failure', 'diagnostic-only', 'fixture-setup-fa
     sys.argv = ['required-child', 'offline', 'source', str(directory),
                 '-o', 'addopts=', '-o', 'faulthandler_timeout=.01', '-s',
                 '--junitxml', str(report), str(target)]
-    if mode == 'exit-on-timeout':
+    if rejection:
         sys.argv[4:4] = ['-o', 'faulthandler_exit_on_timeout=true']
     try:
         with (mock.patch.object(pytest, 'main', run_main),
@@ -978,7 +989,16 @@ for mode in ('test-and-diagnostic-failure', 'diagnostic-only', 'fixture-setup-fa
                 raise AssertionError('failed observer or original test was accepted')
     finally:
         sys.argv = old_argv
+        # Capture pytest's own restored state before restoring the fixture's
+        # ambient state; fixture cleanup must not conceal a rejected-config bug.
+        restored_fatal_enabled = faulthandler.is_enabled()
+        if rejection:
+            if fatal_was_enabled:
+                faulthandler.enable()
+            else:
+                faulthandler.disable()
     assert pytest_fault.get_timeout_config_value is original_timeout
+    assert restored_fatal_enabled is expected_fatal_enabled
     assert faulthandler.is_enabled() is fatal_was_enabled
     assert not any(t.name == 'required-test-traceback' for t in threading.enumerate())
     # Observe the actual close while its owner is joined. A later fstat on
@@ -989,9 +1009,9 @@ for mode in ('test-and-diagnostic-failure', 'diagnostic-only', 'fixture-setup-fa
         assert not observers
     elif mode == 'interrupt':
         assert isinstance(caught, SystemExit) and caught.code == 2, repr(caught)
-    elif mode == 'exit-on-timeout':
+    elif rejection:
         assert isinstance(caught, SystemExit) and caught.code == 4, repr(caught)
-        assert not marker.exists() and not observers
+        assert not marker.exists() and not observers and not start_calls
     else:
         assert isinstance(caught, SystemExit) and caught.code == 1, repr(caught)
         cases = list(ET.parse(report).iter('testcase'))

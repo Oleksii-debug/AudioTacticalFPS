@@ -456,7 +456,9 @@ class RejectExpectedFailures:
 
         self.observers = []
 
-    @pytest.hookimpl(tryfirst=True)
+    # Let pytest first retain an already-enabled fatal handler: its
+    # unconfigure hook still runs when this later policy check refuses.
+    @pytest.hookimpl(trylast=True)
     def pytest_configure(self, config):
         if config.getini('faulthandler_exit_on_timeout') is not False:
             raise pytest.UsageError(
