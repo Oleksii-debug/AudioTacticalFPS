@@ -1,0 +1,221 @@
+name: Hy-MT3 complete Windows owner source contracts
+
+on:
+  push:
+    branches: ["resonance/hymt3-owner-source-20261204-764ac38"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: qualification
+        shell: pwsh
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUTF8: "1"
+    steps:
+      - name: Preserve exact committed source bytes
+        working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: qualification
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 6556e370c7b179161148c03ee74c375ccdf99be5
+          path: application
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+          architecture: x64
+      - name: Create only fresh owned runtime and evidence roots
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stage = Join-Path $env:RUNNER_TEMP ('resonance-hymt3-owner-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          if (Test-Path -LiteralPath $stage) { throw 'The complete owned stage must be new.' }
+          New-Item -ItemType Directory -Path $stage | Out-Null
+          $evidence = Join-Path $stage 'evidence'
+          New-Item -ItemType Directory -Path $evidence,(Join-Path $evidence 'core'),(Join-Path $evidence 'control') | Out-Null
+          "HYMT_OWNER_STAGE=$stage" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "HYMT_OWNER_EVIDENCE=$evidence" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $application = Join-Path $env:GITHUB_WORKSPACE 'application'
+          if ((git -C $application rev-parse HEAD).Trim() -cne '6556e370c7b179161148c03ee74c375ccdf99be5') { throw 'The consuming application commit differs.' }
+          if ((git -C $application rev-parse 'HEAD^{tree}').Trim() -cne '9e9e9ff2c419461e5584fe6059311dcd2d69f464') { throw 'The consuming application tree differs.' }
+          git -C $application diff --exit-code HEAD --
+          if ($LASTEXITCODE -ne 0) { throw 'The consuming checkout is not immutable.' }
+      - name: Bind every source and run all212 isolated stdlib contracts
+        timeout-minutes: 20
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $evidence = Join-Path $env:HYMT_OWNER_EVIDENCE 'source'
+          if (Test-Path -LiteralPath $evidence) { throw 'Evidence output must be new.' }
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          "HYMT_OWNER_SOURCE_EVIDENCE=$evidence" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $env:HYMT_OWNER_SOURCE_EVIDENCE = $evidence
+          $program = @'
+          import ast, hashlib, json, os, pathlib, subprocess, sys
+          assert sys.version_info[:3] == (3,11,9) and sys.flags.isolated and sys.dont_write_bytecode
+          root=pathlib.Path.cwd()
+          base="6556e370c7b179161148c03ee74c375ccdf99be5"
+          tree="9e9e9ff2c419461e5584fe6059311dcd2d69f464"
+          expected={
+              "carr-library/packaging/hymt3-setup/setup_hymt3_translation.py.in": "8daa0f8c7973ca6fd30de9606265f3bcc262d21e",
+              "carr-library/packaging/hymt3-setup/START_UK.txt": "7fffcbd9c56bbb507958ce0e40290823332f4d60",
+              "carr-library/packaging/hymt3-owner.ps1": "69fcb6a48e8b6483714c5370ee631c3ab488b0c6",
+              "carr-library/packaging/SetupHyMT3Translation.cmd": "d3cfa4b9d5410a02d2715fabb8941ef4e7d30bb9",
+              "carr-library/packaging/StartHyMT3Translation.cmd": "bb0cd26fd4967a0e5424c3989c3bcba6a9cbd393",
+              "carr-library/scripts/qualification/hymt3/worker.py": "5c93766f09865d474a658e0a01130d6da88c2557",
+              "carr-library/scripts/qualification/hymt3/hymt3_core.py": "9ceeba44dd03dd69e2ba36230752e347b2f22bbc",
+              "carr-library/scripts/qualification/hymt3/hymt3_inputs.py": "0a335d377fc7b4b79f1c7d001e087e0a4f8b9702",
+              "carr-library/scripts/qualification/hymt3/inspect_native_pe.py": "4d9d3af04677e2bf8dc541f800ec5b9e06017935",
+              "carr-library/scripts/qualification/hymt3/input-inspection.json": "c596d0d3f905c1efc3fb58873708899b737db466",
+              "carr-library/packaging/hymt3-setup/MODEL-LICENSE.txt": "7a3099d9e85efe74232548b47874c3fafe71c96c",
+              "carr-library/packaging/hymt3-setup/MODEL-CARD.md": "33746de77454a596e66d4b60284697618c73297b",
+              "carr-library/packaging/hymt3-setup/RUNTIME-LICENSE.txt": "e7dca554bcb802f98408383a864404e3aa4eacca",
+              "carr-library/packaging/build_hymt3_owner_kit.py": "1250acce26e1f390959ca76bb290fd0a84faf379",
+              "carr-library/scripts/qualification/hymt3/qualify_hymt3_owner.py": "6168927316a3509366d41aaf8fc9757ac9d64307",
+              "carr-library/scripts/qualification/hymt3/probe_installed_hymt3.py": "b8cc0c14454096c3759ddefce1d35a02382fa629",
+              "carr-library/scripts/qualification/hymt3/hymt3_session_evidence.py": "b0ee2c67e56316929627b0955266bca278d6ca50",
+              "carr-library/scripts/qualification/hymt3/frozen-request-geometry.json": "414fd6e8b38ce5725e1c9701ccd7603185d1a880",
+              "carr-library/scripts/prepare_owner_engine_core.ps1": "d58fb1fd0c67a35640a3b1c416903f08dbbe426f",
+              "carr-library/scripts/qualify_musicgen_owner_kit.py": "09f5183b17831999103db472617bca8ebb149a7d",
+              "carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1": "cc60a76e83f37759a5b40d90ab71b1216421cb5b",
+              "carr-library/tests/qualification/test_hymt3_inputs.py": "be1580caf17ea13d1ad83ed07baf34f76949e18d",
+              "carr-library/tests/packaging/test_hymt3_owner_setup.py": "04ad88534e0ae95f35d71429ebcd993356d79d31",
+              "carr-library/tests/packaging/test_hymt3_owner_launcher.py": "efd17f0d54388df65e3179fa2e02d825d0de357c",
+              "carr-library/tests/qualification/test_hymt3_protocol.py": "473fe805629c80610aab386b58878e2700e6f4ab",
+              "carr-library/tests/qualification/test_hymt3_worker.py": "0c36568e4023400d840fa2af4e3f2ed14e2a5f75",
+              "carr-library/tests/qualification/test_hymt3_owner_builder.py": "2f8f914cad2366c794129e1a6fa75ea89d5e17c7",
+              "carr-library/tests/qualification/test_hymt3_probe_observation.py": "a8c330fd537315a86f05a68bc3aa3ad7986d079d",
+              "carr-library/tests/qualification/test_hymt3_owner_controller.py": "9c4e481fd706472d5147fed511b433be966df51a",
+              "carr-library/tests/qualification/test_hymt3_exports.py": "c893cc34fb6d24ef9e3dab8a229e6a1e452744a0",
+              "carr-library/tests/qualification/test_hymt3_session_evidence.py": "0fcc25dfe42dd0e08a088b44847760c55ffc223c",
+              "carr-library/tests/qualification/test_hymt3_native_pe.py": "dd01550dd014b6376091c02c98dcc4598505aca3",
+              "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+              "carr-library/scripts/res09_quality_cases.py": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+          }
+          workflow=".github/workflows/resonance-hymt3-owner-source.yml"
+          def git(*args):
+              return subprocess.check_output(["git","--no-replace-objects",*args],timeout=30).decode().strip()
+          assert git("rev-parse",base+"^{tree}")==tree
+          existing={"carr-library/src/carr_library/audio/windows_job.py","carr-library/scripts/res09_quality_cases.py"}
+          additions=set(expected)-existing
+          def leaves(ref):
+              raw=subprocess.check_output(["git","--no-replace-objects","ls-tree","-r","-z","--full-tree",ref],timeout=30)
+              result={}
+              for row in raw.split(b"\0"):
+                  if row:
+                      metadata,path=row.split(b"\t",1)
+                      mode,kind,sha=metadata.decode("ascii").split()
+                      path=path.decode("utf-8")
+                      assert path not in result
+                      result[path]=(mode,kind,sha)
+              return result
+          old,new=leaves(base),leaves("HEAD")
+          assert git("rev-parse","HEAD")==os.environ["GITHUB_SHA"]
+          assert git("rev-list","--parents","-n","1","HEAD").split()[1:]==[base]
+          assert len(old)==3258 and len(new)==3291
+          assert set(new)-set(old)=={*additions,workflow}
+          assert all(new[path]==value for path,value in old.items())
+          assert all(new[path]==("100644","blob",value) for path,value in expected.items())
+          def sources():
+              result={}
+              for name in (*expected,workflow):
+                  path=root/name
+                  assert path.is_file() and not path.is_symlink()
+                  raw=path.read_bytes()
+                  sha=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+                  assert sha==git("rev-parse","HEAD:"+name)
+                  if name in expected:
+                      assert sha==expected[name]
+                  if name.endswith((".py",".py.in")):
+                      ast.parse(raw.decode("utf-8"),filename=name,feature_version=(3,11))
+                      compile(raw,name,"exec")
+                  result[name]={"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest(),"git_blob":sha}
+              return result
+          before=sources()
+          script="""import importlib.util,json,pathlib,sys,unittest
+          path=pathlib.Path(sys.argv[1]); count=int(sys.argv[2])
+          spec=importlib.util.spec_from_file_location("_isolated_hymt_contract",path)
+          module=importlib.util.module_from_spec(spec);sys.modules[spec.name]=module;spec.loader.exec_module(module)
+          suite=unittest.defaultTestLoader.loadTestsFromModule(module)
+          assert suite.countTestCases()==count
+          result=unittest.TextTestRunner(verbosity=2).run(suite)
+          assert result.testsRun==count and result.wasSuccessful() and not result.skipped
+          assert not result.expectedFailures and not result.unexpectedSuccesses
+          print(json.dumps({"status":"PASS","tests":count,"skipped":0}))
+          """
+          selected=(
+              ("carr-library/tests/qualification/test_hymt3_inputs.py",20),
+              ("carr-library/tests/packaging/test_hymt3_owner_setup.py",34),
+              ("carr-library/tests/packaging/test_hymt3_owner_launcher.py",17),
+              ("carr-library/tests/qualification/test_hymt3_protocol.py",25),
+              ("carr-library/tests/qualification/test_hymt3_worker.py",32),
+              ("carr-library/tests/qualification/test_hymt3_owner_builder.py",18),
+              ("carr-library/tests/qualification/test_hymt3_probe_observation.py",8),
+              ("carr-library/tests/qualification/test_hymt3_owner_controller.py",8),
+              ("carr-library/tests/qualification/test_hymt3_exports.py",14),
+              ("carr-library/tests/qualification/test_hymt3_session_evidence.py",18),
+              ("carr-library/tests/qualification/test_hymt3_native_pe.py",18),
+          )
+          os.environ["HYMT_PREPARATION_ROOT"]=str((root/"carr-library/scripts/qualification/hymt3").resolve(strict=True))
+          reports=[]
+          evidence=pathlib.Path(os.environ["HYMT_OWNER_SOURCE_EVIDENCE"])
+          for path,count in selected:
+              result=subprocess.run([sys.executable,"-I","-B","-X","utf8","-c",script,str(root/path),str(count)],
+                                    capture_output=True,timeout=150,check=False)
+              assert len(result.stdout)<=8*1024**2 and len(result.stderr)<=8*1024**2
+              (evidence/(pathlib.Path(path).stem+".stdout.log")).write_bytes(result.stdout)
+              (evidence/(pathlib.Path(path).stem+".stderr.log")).write_bytes(result.stderr)
+              print(result.stderr.decode("utf-8",errors="replace"),end="")
+              assert result.returncode==0, "Complete contract module failed: "+path
+              row=json.loads(result.stdout.decode("utf-8").splitlines()[-1])
+              assert row=={"status":"PASS","tests":count,"skipped":0}
+              reports.append({"path":path,**row})
+          after=sources()
+          assert before==after and not git("diff","--name-only","HEAD","--")
+          report={"status":"PASS","scope":"SOURCE_CONTRACTS_ONLY","source_commit":git("rev-parse","HEAD"),
+                  "application_commit":base,"application_tree":tree,"tests":sum(r["tests"] for r in reports),
+                  "modules":reports,"source_before":before,"source_after":after,
+                  "model_native_execution":"NOT_RUN","model_acquisition":"NOT_RUN","quality":"NOT_REVIEWED"}
+          assert report["tests"]==212
+          (evidence/"source-contracts.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8",newline="\n")
+          '@
+          $program | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Complete source contracts failed.' }
+          $files = @(
+            'carr-library/scripts/prepare_owner_engine_core.ps1',
+            'carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1',
+            'carr-library/packaging/hymt3-owner.ps1'
+          )
+          foreach ($path in $files) {
+            $tokens = $null
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path (Join-Path $env:GITHUB_WORKSPACE 'qualification') $path), [ref]$tokens, [ref]$errors)
+            if ($errors.Count) { throw ('PowerShell parse failed: ' + $path) }
+          }
+          $pwsh = Join-Path $env:ProgramFiles 'PowerShell/7/pwsh.exe'
+          if (-not (Test-Path -LiteralPath $pwsh)) { throw 'Use the exact available PowerShell7 boundary host.' }
+          & $pwsh -NoProfile -NonInteractive -Command '$ErrorActionPreference="Stop"; foreach($name in @("Get-FileHash","Get-NetFirewallProfile","Set-NetFirewallProfile","New-NetFirewallRule","Get-NetFirewallRule","Get-NetFirewallApplicationFilter","Get-NetFirewallAddressFilter","Remove-NetFirewallRule")) { [void](Get-Command $name -ErrorAction Stop) }'
+          if ($LASTEXITCODE -ne 0) { throw 'Native boundary command availability failed.' }
+      - name: Retain only original source contract logs and identities
+        if: always() && env.HYMT_OWNER_EVIDENCE != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hymt3-owner-source-evidence-${{ github.run_id }}
+          path: ${{ env.HYMT_OWNER_EVIDENCE }}/
+          if-no-files-found: warn
+          retention-days: 14
