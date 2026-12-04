@@ -1,0 +1,311 @@
+{
+  "schema": "resonance.canonical-C-large-sources-terminal/1",
+  "status": "FAILURE_PRESERVED_WITH_FOUR_SUCCESSFUL_ACTUAL_SIZE_JOBS",
+  "recorded_at_utc": "2026-12-04T20:57:58.194Z",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": "12841e0cfbbe68f13ec794396dbd0b9594f2a6ca",
+  "tree": "f6a3b10ad9dca81edbf227aa3af02ed124da0580",
+  "branch": "carr-library",
+  "run_id": 47416735755,
+  "run_attempt": 1,
+  "workflow_id": 432795218,
+  "workflow_blob": "c084ea9d8c0c42732a9e57f843d589d7124752b0",
+  "actual_run_status": "completed",
+  "actual_run_conclusion": "failure",
+  "jobs": [
+    {
+      "id": 145334322547,
+      "name": "windows-2022 actual 513 MiB legacy playback queue",
+      "status": "completed",
+      "conclusion": "failure",
+      "failed": [
+        "Execute actual large PCM restore, explicit migration and complete rebackup"
+      ]
+    },
+    {
+      "id": 145334322867,
+      "name": "ubuntu-24.04 actual 513 MiB legacy playback queue",
+      "status": "completed",
+      "conclusion": "failure",
+      "failed": [
+        "Execute actual large PCM restore, explicit migration and complete rebackup"
+      ]
+    },
+    {
+      "id": 145334322868,
+      "name": "ubuntu-24.04 actual 257 MiB TXT and 129 MiB PDF",
+      "status": "completed",
+      "conclusion": "success",
+      "failed": []
+    },
+    {
+      "id": 145334322991,
+      "name": "ubuntu-24.04 actual 2048 MiB TXT and 2048 MiB PDF",
+      "status": "completed",
+      "conclusion": "success",
+      "failed": []
+    },
+    {
+      "id": 145334323000,
+      "name": "windows-2022 actual 257 MiB TXT and 129 MiB PDF",
+      "status": "completed",
+      "conclusion": "success",
+      "failed": []
+    },
+    {
+      "id": 145334323031,
+      "name": "windows-2022 actual 2048 MiB TXT and 2048 MiB PDF",
+      "status": "completed",
+      "conclusion": "success",
+      "failed": []
+    }
+  ],
+  "strict_scope": {
+    "module_executions": 24,
+    "passed_case_executions": 516,
+    "failed": 0,
+    "skipped": 0,
+    "scope": "Execution counts across six jobs, not unique tests. Two historical jobs56each; four actual-size jobs101each.",
+    "installed_python_identities": 474,
+    "installed_identity_checks": 24
+  },
+  "historical_513_actual": {
+    "status": "FAILURE_ON_BOTH_OS",
+    "jobs": [
+      145334322547,
+      145334322867
+    ],
+    "reason": "ValueError: Unsupported historical state manifest.",
+    "call": "verify_actual_historical_backup -> library_backup.verify_backup -> backup_historical.validate_manifest",
+    "invalid_fixture": "C produced a current schema6 backup and relabeled only its envelope as historical. The historical validator correctly requires real schema3/4/5.",
+    "product_regression_established": false,
+    "original_failure_bytes_preserved": true,
+    "failed_artifact_ids": [
+      15885122803,
+      15884816531
+    ]
+  },
+  "completed_actual_size_reports": [
+    {
+      "artifact_id": 15885143580,
+      "report": {
+        "status": "PASS",
+        "installed_package_verified": true,
+        "selected_txt_mib": 257,
+        "selected_pdf_mib": 129,
+        "peak_ram": "NOT_MEASURED",
+        "peak_vram": "NOT_MEASURED",
+        "physical_audio": "NOT_APPLICABLE",
+        "txt": {
+          "status": "PASS",
+          "original_bytes": 269504114,
+          "original_sha256": "85cb32a50241fd4270bba48af95d3360141b9d6ebeb91e85d11b755b539ca18d",
+          "actual_fragments": 14115,
+          "final_ordinal": 14115,
+          "checks": [
+            "real source above 128 MiB",
+            "real journal and catalog above 512 MiB",
+            "owned running-child cancellation",
+            "retained input after external source deletion",
+            "pending v4 / complete v6 restore",
+            "fresh isolated resume",
+            "late reader and source anchor",
+            "independent exact TXT quotation",
+            "reopened restored reader"
+          ],
+          "scale_claim": "Only these measured bytes/fragments and this runtime; the 4 GiB code cap is not a measured claim."
+        },
+        "pdf": {
+          "status": "PASS",
+          "original_bytes": 135267157,
+          "original_sha256": "f484a29da8c48c08da7b660acd14dc2a5634dbf6f7cf553e780308475288079b",
+          "actual_physical_pages": 1,
+          "checks": [
+            "real PDF original above 128 MiB",
+            "current isolated pypdf/PDFium page extraction",
+            "explicit independent approval boundary",
+            "complete original checksum",
+            "external original removed",
+            "typed complete restore and reviewed quotation"
+          ],
+          "ocr_quality": "NOT_MEASURED",
+          "multi_page_complex_pdf_performance": "NOT_MEASURED"
+        }
+      }
+    },
+    {
+      "artifact_id": 15883743171,
+      "report": {
+        "status": "PASS",
+        "installed_package_verified": true,
+        "selected_txt_mib": 257,
+        "selected_pdf_mib": 129,
+        "peak_ram": "NOT_MEASURED",
+        "peak_vram": "NOT_MEASURED",
+        "physical_audio": "NOT_APPLICABLE",
+        "txt": {
+          "status": "PASS",
+          "original_bytes": 269504114,
+          "original_sha256": "85cb32a50241fd4270bba48af95d3360141b9d6ebeb91e85d11b755b539ca18d",
+          "actual_fragments": 14115,
+          "final_ordinal": 14115,
+          "checks": [
+            "real source above 128 MiB",
+            "real journal and catalog above 512 MiB",
+            "owned running-child cancellation",
+            "retained input after external source deletion",
+            "pending v4 / complete v6 restore",
+            "fresh isolated resume",
+            "late reader and source anchor",
+            "independent exact TXT quotation",
+            "reopened restored reader"
+          ],
+          "scale_claim": "Only these measured bytes/fragments and this runtime; the 4 GiB code cap is not a measured claim."
+        },
+        "pdf": {
+          "status": "PASS",
+          "original_bytes": 135267157,
+          "original_sha256": "f484a29da8c48c08da7b660acd14dc2a5634dbf6f7cf553e780308475288079b",
+          "actual_physical_pages": 1,
+          "checks": [
+            "real PDF original above 128 MiB",
+            "current isolated pypdf/PDFium page extraction",
+            "explicit independent approval boundary",
+            "complete original checksum",
+            "external original removed",
+            "typed complete restore and reviewed quotation"
+          ],
+          "ocr_quality": "NOT_MEASURED",
+          "multi_page_complex_pdf_performance": "NOT_MEASURED"
+        }
+      }
+    },
+    {
+      "artifact_id": 15886680610,
+      "report": {
+        "status": "PASS",
+        "installed_package_verified": true,
+        "selected_txt_mib": 2048,
+        "selected_pdf_mib": 2048,
+        "peak_ram": "NOT_MEASURED",
+        "peak_vram": "NOT_MEASURED",
+        "physical_audio": "NOT_APPLICABLE",
+        "txt": {
+          "status": "PASS",
+          "original_bytes": 2147503730,
+          "original_sha256": "8436120da78135f5fcca354a3d2eb6279b17ebd047dea76a1fb8f3b0c8d2360c",
+          "actual_fragments": 42771,
+          "final_ordinal": 42771,
+          "checks": [
+            "real source above 128 MiB",
+            "real journal and catalog above 512 MiB",
+            "owned running-child cancellation",
+            "retained input after external source deletion",
+            "pending v4 / complete v6 restore",
+            "fresh isolated resume",
+            "late reader and source anchor",
+            "independent exact TXT quotation",
+            "reopened restored reader"
+          ],
+          "scale_claim": "Only these measured bytes/fragments and this runtime; the 4 GiB code cap is not a measured claim."
+        },
+        "pdf": {
+          "status": "PASS",
+          "original_bytes": 2147484503,
+          "original_sha256": "6d0488a95a850c0d3784cbe10f9539903587eddd8c5fcbba3549f5f366480791",
+          "actual_physical_pages": 1,
+          "checks": [
+            "real PDF original above 128 MiB",
+            "current isolated pypdf/PDFium page extraction",
+            "explicit independent approval boundary",
+            "complete original checksum",
+            "external original removed",
+            "typed complete restore and reviewed quotation"
+          ],
+          "ocr_quality": "NOT_MEASURED",
+          "multi_page_complex_pdf_performance": "NOT_MEASURED"
+        }
+      }
+    },
+    {
+      "artifact_id": 15888686382,
+      "report": {
+        "status": "PASS",
+        "installed_package_verified": true,
+        "selected_txt_mib": 2048,
+        "selected_pdf_mib": 2048,
+        "txt": {
+          "status": "PASS",
+          "original_bytes": 2147503730,
+          "original_sha256": "8436120da78135f5fcca354a3d2eb6279b17ebd047dea76a1fb8f3b0c8d2360c",
+          "actual_fragments": 42771,
+          "final_ordinal": 42771,
+          "checks": [
+            "real source above 128 MiB",
+            "real journal and catalog above 512 MiB",
+            "owned running-child cancellation",
+            "retained input after external source deletion",
+            "pending v4 / complete v6 restore",
+            "fresh isolated resume",
+            "late reader and source anchor",
+            "independent exact TXT quotation",
+            "reopened restored reader"
+          ],
+          "scale_claim": "Only these measured bytes/fragments and this runtime; the 4 GiB code cap is not a measured claim."
+        },
+        "pdf": {
+          "status": "PASS",
+          "original_bytes": 2147484503,
+          "original_sha256": "6d0488a95a850c0d3784cbe10f9539903587eddd8c5fcbba3549f5f366480791",
+          "actual_physical_pages": 1,
+          "checks": [
+            "real PDF original above 128 MiB",
+            "current isolated pypdf/PDFium page extraction",
+            "explicit independent approval boundary",
+            "complete original checksum",
+            "external original removed",
+            "typed complete restore and reviewed quotation"
+          ],
+          "ocr_quality": "NOT_MEASURED",
+          "multi_page_complex_pdf_performance": "NOT_MEASURED"
+        },
+        "peak_ram": "NOT_MEASURED",
+        "peak_vram": "NOT_MEASURED",
+        "physical_audio": "NOT_APPLICABLE"
+      }
+    }
+  ],
+  "original_artifacts": {
+    "total": 6,
+    "whole_zip_bytes_and_sha256_verified": true,
+    "all_member_crc_checks_passed": true,
+    "lossless_base64_and_member_payloads_retained": true,
+    "member_count": 28,
+    "scope": "Four actual-size archives5members each plus two historical failure archives4members each. No archive payload executed."
+  },
+  "correction": {
+    "source_fix": "f380f932d497c2bf42aacfa5c8718437b05d8c1f",
+    "proof_manifest": "48e8def3dde8ab784b4655dbaf72282faa3d7d03",
+    "correspondence": "919a79851a91883263fa2ee6c059784604bfebd6",
+    "local_strict56": "PASS_PREVIOUSLY_RETAINED_NOT_REPEATED",
+    "intermediate_8cff_actual": "FAILURE_PRESERVED",
+    "final_f380_local_real513": "PASS36.092795178s_11UNCHANGED_CHECKS",
+    "canonical_successor": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+    "successor_run": 47421489860,
+    "successor_actual_result": "PENDING_AT_THIS_RECEIPT",
+    "scope": "The correction does not alter the original C verdict or invent a Windows successor result."
+  },
+  "boundaries": {
+    "capacity_run47416735806": "SEPARATE_STILL_IN_PROGRESS_AT_LAST_OBSERVATION",
+    "model_inference": "NOT_RUN",
+    "Hy96": "NOT_REPEATED",
+    "physical_audio": "NOT_APPLICABLE_TO_TXT_PDF_AND_NOT_RUN_FOR_FAILED_LEGACY_ACCEPTANCE",
+    "ocr_quality": "NOT_MEASURED",
+    "multi_page_complex_pdf_performance": "NOT_MEASURED",
+    "four_gib_cap": "NOT_AN_ACTUAL_4GiB_INPUT_CLAIM",
+    "peak_memory": "NOT_MEASURED",
+    "manual_rerun": false,
+    "source_ref_mutation": false,
+    "proof_delivery": "Loose PUBLIC blobs only for root's inert receipt."
+  }
+}

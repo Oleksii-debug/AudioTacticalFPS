@@ -1,0 +1,403 @@
+﻿2026-12-04T20:43:44.7016410Z Current runner version: '2.338.2'
+2026-12-04T20:43:44.7048054Z ##[group]Runner Image Provisioner
+2026-12-04T20:43:44.7049014Z Hosted Compute Agent
+2026-12-04T20:43:44.7049615Z Version: 20261111.635
+2026-12-04T20:43:44.7050313Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T20:43:44.7051163Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T20:43:44.7051890Z Worker ID: {2df976f7-a81a-4fa3-8827-16d7a969ddef}
+2026-12-04T20:43:44.7052695Z Region: eastus2
+2026-12-04T20:43:44.7053310Z Cloud: Azure
+2026-12-04T20:43:44.7053863Z ##[endgroup]
+2026-12-04T20:43:44.7055602Z ##[group]Operating System
+2026-12-04T20:43:44.7056349Z Microsoft Windows Server 2022
+2026-12-04T20:43:44.7056991Z 10.0.20348
+2026-12-04T20:43:44.7057527Z Datacenter
+2026-12-04T20:43:44.7058131Z ##[endgroup]
+2026-12-04T20:43:44.7058708Z ##[group]Runner Image
+2026-12-04T20:43:44.7059427Z Image: windows-2022
+2026-12-04T20:43:44.7060002Z Version: 20261129.381.1
+2026-12-04T20:43:44.7061882Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-04T20:43:44.7063705Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-04T20:43:44.7064828Z ##[endgroup]
+2026-12-04T20:43:44.7066028Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T20:43:44.7068162Z Contents: read
+2026-12-04T20:43:44.7068757Z Metadata: read
+2026-12-04T20:43:44.7069316Z ##[endgroup]
+2026-12-04T20:43:44.7071595Z Secret source: Actions
+2026-12-04T20:43:44.7072577Z Cache mode: write
+2026-12-04T20:43:44.7073385Z Prepare workflow directory
+2026-12-04T20:43:44.7519920Z Prepare all required actions
+2026-12-04T20:43:44.7619083Z Getting action download info
+2026-12-04T20:43:44.9302914Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T20:43:45.0313497Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-04T20:43:45.2366182Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-04T20:43:46.1301483Z Complete job name: Windows / encrypted snapshot and native transfer
+2026-12-04T20:43:46.7000805Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T20:43:46.7001829Z with:
+2026-12-04T20:43:46.7002162Z   ref: 01691ea24ea919b76aff8083a7fa489ac06ec506
+2026-12-04T20:43:46.7002529Z   persist-credentials: false
+2026-12-04T20:43:46.7002879Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T20:43:46.7005264Z   token: ***
+2026-12-04T20:43:46.7005540Z   ssh-strict: true
+2026-12-04T20:43:46.7005820Z   ssh-user: git
+2026-12-04T20:43:46.7006088Z   clean: true
+2026-12-04T20:43:46.7006368Z   sparse-checkout-cone-mode: true
+2026-12-04T20:43:46.7006695Z   fetch-depth: 1
+2026-12-04T20:43:46.7006977Z   fetch-tags: false
+2026-12-04T20:43:46.7007251Z   show-progress: true
+2026-12-04T20:43:46.7007607Z   lfs: false
+2026-12-04T20:43:46.7007873Z   submodules: false
+2026-12-04T20:43:46.7008152Z   set-safe-directory: true
+2026-12-04T20:43:46.7008458Z   allow-unsafe-pr-checkout: false
+2026-12-04T20:43:46.7008954Z env:
+2026-12-04T20:43:46.7009257Z   PYTHONUTF8: 1
+2026-12-04T20:43:46.7009524Z   PYTHONUNBUFFERED: 1
+2026-12-04T20:43:46.7009800Z   HF_HUB_OFFLINE: 1
+2026-12-04T20:43:46.7010074Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T20:43:46.7010353Z   DO_NOT_TRACK: 1
+2026-12-04T20:43:46.7010606Z ##[endgroup]
+2026-12-04T20:43:46.8354520Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T20:43:46.8355999Z ##[group]Getting Git version info
+2026-12-04T20:43:46.8356444Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-04T20:43:47.0885069Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T20:43:48.5177371Z git version 2.56.1.windows.1
+2026-12-04T20:43:48.5207615Z ##[endgroup]
+2026-12-04T20:43:48.5220033Z Temporarily overriding HOME='D:\a\_temp\71fb7809-c6bb-40b9-a1d7-b4dfc940b143' before making global git config changes
+2026-12-04T20:43:48.5222464Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T20:43:48.5228317Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T20:43:48.6691441Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-04T20:43:48.6694645Z ##[group]Determining repository object format
+2026-12-04T20:43:48.6696158Z ##[endgroup]
+2026-12-04T20:43:48.6696995Z ##[group]Initializing the repository
+2026-12-04T20:43:48.6704256Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T20:43:49.0691831Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-04T20:43:49.0726300Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T20:43:49.1371256Z ##[endgroup]
+2026-12-04T20:43:49.1371782Z ##[group]Disabling automatic garbage collection
+2026-12-04T20:43:49.1379698Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-04T20:43:49.1635199Z ##[endgroup]
+2026-12-04T20:43:49.1635617Z ##[group]Setting up auth
+2026-12-04T20:43:49.1635912Z Removing SSH command configuration
+2026-12-04T20:43:49.1647852Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T20:43:49.1933508Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T20:43:52.4595958Z Removing HTTP extra header
+2026-12-04T20:43:52.4605111Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T20:43:52.4863796Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T20:43:52.9060631Z Removing includeIf entries pointing to credentials config files
+2026-12-04T20:43:52.9069959Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T20:43:52.9334307Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T20:43:53.9585471Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-bf279a11-035a-4e46-a3a2-aeff313babf7.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-04T20:43:53.9869404Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-bf279a11-035a-4e46-a3a2-aeff313babf7.config
+2026-12-04T20:43:54.0123190Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-bf279a11-035a-4e46-a3a2-aeff313babf7.config
+2026-12-04T20:43:54.0663159Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-bf279a11-035a-4e46-a3a2-aeff313babf7.config
+2026-12-04T20:43:54.0921413Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-bf279a11-035a-4e46-a3a2-aeff313babf7.config
+2026-12-04T20:43:54.1173893Z ##[endgroup]
+2026-12-04T20:43:54.1174211Z ##[group]Fetching the repository
+2026-12-04T20:43:54.1183752Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 01691ea24ea919b76aff8083a7fa489ac06ec506
+2026-12-04T20:44:04.3428209Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T20:44:04.3428675Z  * branch            01691ea24ea919b76aff8083a7fa489ac06ec506 -> FETCH_HEAD
+2026-12-04T20:44:04.3468227Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 01691ea24ea919b76aff8083a7fa489ac06ec506^{object}
+2026-12-04T20:44:04.3766206Z 01691ea24ea919b76aff8083a7fa489ac06ec506
+2026-12-04T20:44:04.3790871Z ##[endgroup]
+2026-12-04T20:44:04.3791328Z ##[group]Determining the checkout info
+2026-12-04T20:44:04.3792315Z ##[endgroup]
+2026-12-04T20:44:04.3803567Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-04T20:44:04.4603719Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-04T20:44:04.4862343Z ##[group]Checking out the ref
+2026-12-04T20:44:04.4872895Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 01691ea24ea919b76aff8083a7fa489ac06ec506
+2026-12-04T20:44:05.6098376Z Updating files:  60% (2771/4578)
+2026-12-04T20:44:05.6187920Z Updating files:  61% (2793/4578)
+2026-12-04T20:44:05.6287043Z Updating files:  62% (2839/4578)
+2026-12-04T20:44:05.6382820Z Updating files:  63% (2885/4578)
+2026-12-04T20:44:05.6495286Z Updating files:  64% (2930/4578)
+2026-12-04T20:44:05.6574509Z Updating files:  65% (2976/4578)
+2026-12-04T20:44:05.6648911Z Updating files:  66% (3022/4578)
+2026-12-04T20:44:05.6728300Z Updating files:  67% (3068/4578)
+2026-12-04T20:44:05.6804747Z Updating files:  68% (3114/4578)
+2026-12-04T20:44:05.6881588Z Updating files:  69% (3159/4578)
+2026-12-04T20:44:05.6957897Z Updating files:  70% (3205/4578)
+2026-12-04T20:44:05.7029061Z Updating files:  71% (3251/4578)
+2026-12-04T20:44:05.7093647Z Updating files:  72% (3297/4578)
+2026-12-04T20:44:05.7164002Z Updating files:  73% (3342/4578)
+2026-12-04T20:44:05.7231622Z Updating files:  74% (3388/4578)
+2026-12-04T20:44:05.7297526Z Updating files:  75% (3434/4578)
+2026-12-04T20:44:05.7367315Z Updating files:  76% (3480/4578)
+2026-12-04T20:44:05.7438674Z Updating files:  77% (3526/4578)
+2026-12-04T20:44:05.7524391Z Updating files:  78% (3571/4578)
+2026-12-04T20:44:05.7598931Z Updating files:  79% (3617/4578)
+2026-12-04T20:44:05.7670666Z Updating files:  80% (3663/4578)
+2026-12-04T20:44:05.7740747Z Updating files:  81% (3709/4578)
+2026-12-04T20:44:05.7824773Z Updating files:  82% (3754/4578)
+2026-12-04T20:44:05.7896987Z Updating files:  83% (3800/4578)
+2026-12-04T20:44:05.7976749Z Updating files:  84% (3846/4578)
+2026-12-04T20:44:05.8047464Z Updating files:  85% (3892/4578)
+2026-12-04T20:44:05.8119848Z Updating files:  86% (3938/4578)
+2026-12-04T20:44:05.8189317Z Updating files:  87% (3983/4578)
+2026-12-04T20:44:05.8260799Z Updating files:  88% (4029/4578)
+2026-12-04T20:44:05.8335948Z Updating files:  89% (4075/4578)
+2026-12-04T20:44:05.8412021Z Updating files:  90% (4121/4578)
+2026-12-04T20:44:05.8484396Z Updating files:  91% (4166/4578)
+2026-12-04T20:44:05.8557368Z Updating files:  92% (4212/4578)
+2026-12-04T20:44:05.8625941Z Updating files:  93% (4258/4578)
+2026-12-04T20:44:05.8710227Z Updating files:  94% (4304/4578)
+2026-12-04T20:44:05.8792833Z Updating files:  95% (4350/4578)
+2026-12-04T20:44:05.8880395Z Updating files:  96% (4395/4578)
+2026-12-04T20:44:05.8955364Z Updating files:  97% (4441/4578)
+2026-12-04T20:44:05.9027013Z Updating files:  98% (4487/4578)
+2026-12-04T20:44:05.9106781Z Updating files:  99% (4533/4578)
+2026-12-04T20:44:05.9107054Z Updating files: 100% (4578/4578)
+2026-12-04T20:44:05.9107257Z Updating files: 100% (4578/4578), done.
+2026-12-04T20:44:05.9775472Z Note: switching to '01691ea24ea919b76aff8083a7fa489ac06ec506'.
+2026-12-04T20:44:05.9775768Z 
+2026-12-04T20:44:05.9775989Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T20:44:05.9776583Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T20:44:05.9776940Z state without impacting any branches by switching back to a branch.
+2026-12-04T20:44:05.9777540Z 
+2026-12-04T20:44:05.9777685Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T20:44:05.9778013Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T20:44:05.9778198Z 
+2026-12-04T20:44:05.9778307Z   git switch -c <new-branch-name>
+2026-12-04T20:44:05.9778438Z 
+2026-12-04T20:44:05.9778507Z Or undo this operation with:
+2026-12-04T20:44:05.9778623Z 
+2026-12-04T20:44:05.9778682Z   git switch -
+2026-12-04T20:44:05.9778907Z 
+2026-12-04T20:44:05.9779068Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T20:44:05.9779342Z 
+2026-12-04T20:44:05.9779525Z HEAD is now at 01691ea Fix genuine legacy backup fixtures and audio test collection
+2026-12-04T20:44:05.9924742Z ##[endgroup]
+2026-12-04T20:44:06.0857774Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-04T20:44:06.1097395Z 01691ea24ea919b76aff8083a7fa489ac06ec506
+2026-12-04T20:44:06.1127425Z ##[group]Removing auth
+2026-12-04T20:44:06.1127934Z Removing SSH command configuration
+2026-12-04T20:44:06.1135760Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T20:44:06.1406860Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T20:44:06.5840246Z Removing HTTP extra header
+2026-12-04T20:44:06.5848634Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T20:44:06.6117213Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T20:44:07.0546316Z Removing includeIf entries pointing to credentials config files
+2026-12-04T20:44:07.0556536Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T20:44:07.0790240Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T20:44:07.0791171Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T20:44:07.0791631Z includeif.gitdir:/github/workspace/.git.path
+2026-12-04T20:44:07.0792002Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T20:44:07.0822470Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T20:44:07.1050266Z D:\a\_temp\git-credentials-bf279a11-035a-4e46-a3a2-aeff313babf7.config
+2026-12-04T20:44:07.1084736Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-bf279a11\-035a\-4e46\-a3a2\-aeff313babf7\.config
+2026-12-04T20:44:07.1346590Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T20:44:07.1602368Z D:\a\_temp\git-credentials-bf279a11-035a-4e46-a3a2-aeff313babf7.config
+2026-12-04T20:44:07.1640826Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-bf279a11\-035a\-4e46\-a3a2\-aeff313babf7\.config
+2026-12-04T20:44:07.1904673Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-04T20:44:07.2129343Z /github/runner_temp/git-credentials-bf279a11-035a-4e46-a3a2-aeff313babf7.config
+2026-12-04T20:44:07.2159491Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-bf279a11\-035a\-4e46\-a3a2\-aeff313babf7\.config
+2026-12-04T20:44:07.2428824Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T20:44:07.2655291Z /github/runner_temp/git-credentials-bf279a11-035a-4e46-a3a2-aeff313babf7.config
+2026-12-04T20:44:07.2684892Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-bf279a11\-035a\-4e46\-a3a2\-aeff313babf7\.config
+2026-12-04T20:44:07.2955624Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T20:44:07.7350246Z Removing credentials config 'D:\a\_temp\git-credentials-bf279a11-035a-4e46-a3a2-aeff313babf7.config'
+2026-12-04T20:44:07.7360123Z ##[endgroup]
+2026-12-04T20:44:07.7673990Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-04T20:44:07.7674355Z with:
+2026-12-04T20:44:07.7674522Z   python-version: 3.11
+2026-12-04T20:44:07.7674697Z   architecture: x64
+2026-12-04T20:44:07.7674857Z   check-latest: false
+2026-12-04T20:44:07.7676768Z   token: ***
+2026-12-04T20:44:07.7677020Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-04T20:44:07.7677313Z   update-environment: true
+2026-12-04T20:44:07.7677488Z   allow-prereleases: false
+2026-12-04T20:44:07.7677652Z   freethreaded: false
+2026-12-04T20:44:07.7677808Z env:
+2026-12-04T20:44:07.7677941Z   PYTHONUTF8: 1
+2026-12-04T20:44:07.7678097Z   PYTHONUNBUFFERED: 1
+2026-12-04T20:44:07.7678244Z   HF_HUB_OFFLINE: 1
+2026-12-04T20:44:07.7678394Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T20:44:07.7678550Z   DO_NOT_TRACK: 1
+2026-12-04T20:44:07.7678690Z ##[endgroup]
+2026-12-04T20:44:07.8852689Z ##[group]Installed versions
+2026-12-04T20:44:07.9009098Z Successfully set up CPython (3.11.9)
+2026-12-04T20:44:07.9009857Z ##[endgroup]
+2026-12-04T20:44:07.9234037Z ##[group]Run New-Item -ItemType Directory -Force sync-ci-results | Out-Null
+2026-12-04T20:44:07.9234607Z [36;1mNew-Item -ItemType Directory -Force sync-ci-results | Out-Null[0m
+2026-12-04T20:44:07.9235321Z [36;1mpython -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock -r packaging/windows-sync-cp311.lock -r packaging/windows-sync-test-cp311.lock[0m
+2026-12-04T20:44:07.9235954Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T20:44:07.9236264Z [36;1mpython -m pip install --no-deps --no-build-isolation .[0m
+2026-12-04T20:44:07.9236566Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T20:44:07.9605750Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T20:44:07.9606064Z env:
+2026-12-04T20:44:07.9606216Z   PYTHONUTF8: 1
+2026-12-04T20:44:07.9606377Z   PYTHONUNBUFFERED: 1
+2026-12-04T20:44:07.9606535Z   HF_HUB_OFFLINE: 1
+2026-12-04T20:44:07.9606770Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T20:44:07.9606934Z   DO_NOT_TRACK: 1
+2026-12-04T20:44:07.9607144Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:44:07.9607530Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T20:44:07.9607877Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:44:07.9608182Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:44:07.9608479Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:44:07.9608712Z ##[endgroup]
+2026-12-04T20:44:18.5994088Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 2))
+2026-12-04T20:44:18.7379555Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-04T20:44:18.9044108Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 5))
+2026-12-04T20:44:18.9132607Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-04T20:44:19.0455468Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 7))
+2026-12-04T20:44:19.0564140Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-04T20:44:19.3252168Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 10))
+2026-12-04T20:44:19.3349009Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-04T20:44:19.6036639Z      ---------------------------------------- 4.0/4.0 MB 15.1 MB/s  0:00:00
+2026-12-04T20:44:19.7922543Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 187))
+2026-12-04T20:44:19.8059026Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-04T20:44:20.1717683Z      ---------------------------------------- 12.6/12.6 MB 34.3 MB/s  0:00:00
+2026-12-04T20:44:20.3883722Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 260))
+2026-12-04T20:44:20.4030576Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-04T20:44:20.6096286Z      ---------------------------------------- 7.3/7.3 MB 32.0 MB/s  0:00:00
+2026-12-04T20:44:20.7260767Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 344))
+2026-12-04T20:44:20.7356714Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-04T20:44:20.8304638Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 347))
+2026-12-04T20:44:20.8397716Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-04T20:44:20.9937091Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 350))
+2026-12-04T20:44:21.0205935Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-04T20:44:21.1607196Z      ---------------------------------------- 3.9/3.9 MB 25.7 MB/s  0:00:00
+2026-12-04T20:44:21.2084721Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 373))
+2026-12-04T20:44:21.2172956Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-04T20:44:21.2886860Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 376))
+2026-12-04T20:44:21.2976238Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-04T20:44:21.3867112Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 379))
+2026-12-04T20:44:21.3987329Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-04T20:44:21.5821826Z      ---------------------------------------- 16.5/16.5 MB 94.6 MB/s  0:00:00
+2026-12-04T20:44:21.7279711Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 409))
+2026-12-04T20:44:21.7396403Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-04T20:44:21.8248334Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 411))
+2026-12-04T20:44:21.8339278Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-04T20:44:21.9010961Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-12-04T20:44:21.9130566Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-04T20:44:22.1880136Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 417))
+2026-12-04T20:44:22.1993948Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-04T20:44:22.3853265Z      ---------------------------------------- 3.8/3.8 MB 20.8 MB/s  0:00:00
+2026-12-04T20:44:22.5274033Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 419))
+2026-12-04T20:44:22.5548232Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-04T20:44:22.6381610Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 421))
+2026-12-04T20:44:22.6493062Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-04T20:44:22.7249875Z Collecting pytest==9.0.2 (from -r packaging/windows-sync-test-cp311.lock (line 3))
+2026-12-04T20:44:22.7339160Z   Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-04T20:44:22.8724619Z Collecting pluggy==1.7.0 (from -r packaging/windows-sync-test-cp311.lock (line 5))
+2026-12-04T20:44:22.8811076Z   Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-04T20:44:22.9470746Z Collecting iniconfig==2.3.1 (from -r packaging/windows-sync-test-cp311.lock (line 7))
+2026-12-04T20:44:22.9556610Z   Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-04T20:44:23.0730067Z Collecting Pygments==2.21.0 (from -r packaging/windows-sync-test-cp311.lock (line 9))
+2026-12-04T20:44:23.0833660Z   Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-04T20:44:23.1107004Z      ---------------------------------------- 1.3/1.3 MB 31.9 MB/s  0:00:00
+2026-12-04T20:44:23.1798405Z Collecting colorama==0.4.6 (from -r packaging/windows-sync-test-cp311.lock (line 11))
+2026-12-04T20:44:23.1886147Z   Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-04T20:44:23.2749484Z Collecting setuptools==84.2.1 (from -r packaging/windows-sync-test-cp311.lock (line 13))
+2026-12-04T20:44:23.2858446Z   Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-04T20:44:23.3438977Z      ---------------------------------------- 876.3/876.3 kB 9.9 MB/s  0:00:00
+2026-12-04T20:44:23.4637593Z Collecting wheel==0.48.0 (from -r packaging/windows-sync-test-cp311.lock (line 15))
+2026-12-04T20:44:23.4726457Z   Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-04T20:44:23.5398092Z Collecting packaging==26.4 (from -r packaging/windows-sync-test-cp311.lock (line 17))
+2026-12-04T20:44:23.5488814Z   Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-04T20:44:24.2327338Z Installing collected packages: pylatexenc, typing-extensions, setuptools, quickjs-ng, pypdfium2, pypdf, Pygments, pycparser, pluggy, platformdirs, pillow, packaging, numpy, lxml, iniconfig, filelock, defusedxml, comtypes, colorama, bibtexparser, wxpython, wheel, python-docx, pytest, cffi, cryptography
+2026-12-04T20:44:24.7461158Z   Attempting uninstall: setuptools
+2026-12-04T20:44:24.7478678Z     Found existing installation: setuptools 65.5.0
+2026-12-04T20:44:25.2918795Z     Uninstalling setuptools-65.5.0:
+2026-12-04T20:44:25.3793804Z       Successfully uninstalled setuptools-65.5.0
+2026-12-04T20:44:56.7395235Z 
+2026-12-04T20:44:56.7411721Z Successfully installed Pygments-2.21.0 bibtexparser-2.1.0 cffi-2.1.1 colorama-0.4.6 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 iniconfig-2.3.1 lxml-6.1.3 numpy-2.4.6 packaging-26.4 pillow-13.0.0 platformdirs-4.10.0 pluggy-1.7.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 pytest-9.0.2 python-docx-1.2.0 quickjs-ng-0.18.0.2 setuptools-84.2.1 typing-extensions-4.16.0 wheel-0.48.0 wxpython-4.2.4
+2026-12-04T20:44:57.8074228Z Processing .\.
+2026-12-04T20:44:57.8101499Z   Preparing metadata (pyproject.toml): started
+2026-12-04T20:44:59.1088493Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-12-04T20:44:59.1143293Z Building wheels for collected packages: universal-research-library
+2026-12-04T20:44:59.1162360Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-12-04T20:45:01.0191633Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-12-04T20:45:01.0251414Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2723550 sha256=840a7dce14c11947bb251b2ad5e3a61cca787a9f163d0fcc6095d7009dec6130
+2026-12-04T20:45:01.0252826Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-gw623zao\wheels\56\87\a2\50569f72c5b9f7230430620c2128f1fdaa627321daeeb76ee4
+2026-12-04T20:45:01.0330606Z Successfully built universal-research-library
+2026-12-04T20:45:01.0516990Z Installing collected packages: universal-research-library
+2026-12-04T20:45:09.2382992Z Successfully installed universal-research-library-0.2.0.dev3
+2026-12-04T20:45:09.3332471Z ##[group]Run python scripts/sync_platform_policy.py --sync-platform-report=sync-ci-results/source-platform.json -q -rs --junitxml=sync-ci-results/source.xml tests/sync tests/ui/test_portable_sync.py tests/ui/test_desktop_handlers.py tests/storage/test_incremental_backup.py tests/storage/test_incremental_backup_cli.py tests/ui/test_incremental_backup_dialog.py --import-mode=importlib
+2026-12-04T20:45:09.3334809Z [36;1mpython scripts/sync_platform_policy.py --sync-platform-report=sync-ci-results/source-platform.json -q -rs --junitxml=sync-ci-results/source.xml tests/sync tests/ui/test_portable_sync.py tests/ui/test_desktop_handlers.py tests/storage/test_incremental_backup.py tests/storage/test_incremental_backup_cli.py tests/ui/test_incremental_backup_dialog.py --import-mode=importlib[0m
+2026-12-04T20:45:09.3335925Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T20:45:09.3367089Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T20:45:09.3367411Z env:
+2026-12-04T20:45:09.3367572Z   PYTHONUTF8: 1
+2026-12-04T20:45:09.3367726Z   PYTHONUNBUFFERED: 1
+2026-12-04T20:45:09.3367883Z   HF_HUB_OFFLINE: 1
+2026-12-04T20:45:09.3368034Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T20:45:09.3368199Z   DO_NOT_TRACK: 1
+2026-12-04T20:45:09.3368410Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:45:09.3368768Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T20:45:09.3369120Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:45:09.3369430Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:45:09.3369734Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:45:09.3369973Z ##[endgroup]
+2026-12-04T20:53:09.9886581Z ........................................................................ [ 11%]
+2026-12-04T20:53:09.9887334Z ........................................................................ [ 23%]
+2026-12-04T20:53:09.9887839Z ........................................................................ [ 35%]
+2026-12-04T20:53:09.9888274Z ........................................................................ [ 46%]
+2026-12-04T20:53:09.9888693Z ........................................................................ [ 58%]
+2026-12-04T20:53:09.9889080Z ........................................................................ [ 70%]
+2026-12-04T20:53:09.9889419Z ........................................................................ [ 82%]
+2026-12-04T20:53:09.9889907Z ........................................................................ [ 93%]
+2026-12-04T20:53:09.9890521Z Traceback (most recent call last):
+2026-12-04T20:53:09.9899343Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\sync_platform_policy.py", line 138, in <module>
+2026-12-04T20:53:09.9900125Z     raise SystemExit(main())
+2026-12-04T20:53:09.9900364Z                      ^^^^^^
+2026-12-04T20:53:09.9901035Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\sync_platform_policy.py", line 130, in main
+2026-12-04T20:53:09.9901708Z     return checked['_run_test_process']([
+2026-12-04T20:53:09.9901968Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-04T20:53:09.9902451Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\ci_check.py", line 169, in _run_test_process
+2026-12-04T20:53:09.9902912Z     raise failure
+2026-12-04T20:53:09.9903326Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\ci_check.py", line 139, in _run_test_process
+2026-12-04T20:53:09.9903830Z     raise subprocess.TimeoutExpired(command, wait_seconds)
+2026-12-04T20:53:09.9922158Z subprocess.TimeoutExpired: Command '['C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe', '-B', '-c', 'import importlib.util, sys\n_sync_spec = importlib.util.spec_from_file_location(\'_carr_sync_platform_policy\', \'D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\sync_platform_policy.py\')\n_sync_spec.loader = importlib.util.LazyLoader(_sync_spec.loader)\n_sync_plugin = importlib.util.module_from_spec(_sync_spec)\nsys.modules[_sync_spec.name] = _sync_plugin\n_sync_spec.loader.exec_module(_sync_plugin)\n\nimport sys\nimport socket\n\nnetwork_mode = sys.argv.pop(1)\nif network_mode not in (\'offline\', \'numeric-loopback\'):\n    raise SystemExit(\'Invalid required-test network policy\')\n\ndef offline_network(*args, **kwargs):\n    raise OSError(\'Network access is disabled during offline verification\')\n\ndef local_address(address):\n    return (isinstance(address, tuple) and len(address) in (2, 4)\n            and address[0] in (\'127.0.0.1\', \'::1\')\n            and type(address[1]) is int and 0 <= address[1] <= 65535)\n\ndef checked_network(event, args):\n    if event == \'socket.getaddrinfo\':\n        if network_mode != \'numeric-loopback\' or args[0] not in (\'127.0.0.1\', \'::1\'):\n            offline_network()\n    elif event in (\'socket.connect\', \'socket.bind\', \'socket.sendto\', \'socket.sendmsg\'):\n        if (network_mode != \'numeric-loopback\' or not local_address(args[1])\n                or args[0].family not in (socket.AF_INET, socket.AF_INET6)\n                or args[0].type != socket.SOCK_STREAM):\n            offline_network()\n    elif event in (\'socket.gethostbyname\', \'socket.gethostbyaddr\', \'socket.getnameinfo\'):\n        offline_network()\n\nsys.addaudithook(checked_network)\nif network_mode == \'offline\':\n    socket.socket.connect = offline_network\n    socket.socket.connect_ex = offline_network\n    socket.create_connection = offline_network\n    socket.getaddrinfo = offline_network\n\n\ndef verify_packaged_python(source_checkout, selected_packages):\n    """Compare every declared/shipped Python file, excluding unshipped probes."""\n    import hashlib\n    import tomllib\n    from pathlib import Path\n    source_checkout = Path(source_checkout).resolve(strict=True)\n    configuration = tomllib.loads((source_checkout / \'pyproject.toml\').read_text(encoding=\'utf-8\'))\n    declared = configuration[\'tool\'][\'setuptools\'][\'packages\']\n    if (type(declared) is not list or not declared\n            or any(type(name) is not str or not all(part.isidentifier() for part in name.split(\'.\'))\n                   for name in declared)):\n        raise SystemExit(\'Installed acceptance requires the explicit package inventory\')\n    if set(selected_packages) != {\'carr_library\', \'bootstrap\'}:\n        raise SystemExit(\'Installed acceptance requires both application package roots\')\n    total = 0\n    for name, relative in ((\'carr_library\', \'src/carr_library\'), (\'bootstrap\', \'bootstrap\')):\n        source = source_checkout / relative\n        selected = Path(selected_packages[name]).resolve(strict=True)\n        if not source.is_dir() or selected == source.resolve():\n            raise SystemExit(\'Installed acceptance refused a missing source or source-shadowed package: \' + name)\n        expected = {}\n        for package in declared:\n            if package != name and not package.startswith(name + \'.\'):\n                continue\n            directory = source.joinpath(*package.split(\'.\')[1:])\n            if not directory.is_dir():\n                raise SystemExit(\'Declared source package is missing: \' + package)\n            for original in directory.glob(\'*.py\'):\n                expected[original.relative_to(source).as_posix()] = original\n        actual = {path.relative_to(selected).as_posix(): path for path in selected.rglob(\'*.py\')}\n        if not expected or set(expected) != set(actual):\n            missing = sorted(set(expected) - set(actual))\n            extra = sorted(set(actual) - set(expected))\n            raise SystemExit(\'Installed Python inventory differs for \' + name +\n                             \': missing=\' + repr(missing) + \'; unexpected=\' + repr(extra))\n        for relative_path, original in expected.items():\n            if (hashlib.sha256(original.read_bytes()).digest() !=\n                    hashlib.sha256(actual[relative_path].read_bytes()).digest()):\n                raise SystemExit(\'Installed package differs from the tested source: \' + relative_path)\n        total += len(expected)\n    return total\n\nexecution_mode, source_checkout = sys.argv.pop(1), sys.argv.pop(1)\nif execution_mode not in (\'source\', \'installed\'):\n    raise SystemExit(\'Invalid required-test package origin\')\nif execution_mode == \'installed\':\n    import importlib\n    from pathlib import Path\n    selected = {}\n    for name in (\'carr_library\', \'bootstrap\'):\n        package = importlib.import_module(name)\n        selected[name] = Path(package.__file__).resolve(strict=True).parent\n    checked = verify_packaged_python(source_checkout, selected)\n    print(\'PASS: isolated installed package bytes match this exact source checkout; \'\n          + str(checked) + \' declared Python files\', flush=True)\n\ntry:\n    import onnxruntime\nexcept ImportError:\n    pass\nelse:\n    onnxruntime.disable_telemetry_events()\n\nimport pytest\n\nclass RejectExpectedFailures:\n    seen = False\n\n    def pytest_runtest_logreport(self, report):\n        if hasattr(report, \'wasxfail\'):\n            self.seen = True\n\n    def pytest_deselected(self, items):\n        if items and globals().get(\'REQUIRE_ALL_COLLECTED\', False):\n            self.seen = True\n\npolicy = RejectExpectedFailures()\nstatus = pytest.main(sys.argv[1:], plugins=[policy])\nif policy.seen:\n    print(\'FAIL: pytest reported XFAIL or XPASS, or unexpected deselection\', flush=True)\n    if status == pytest.ExitCode.OK:\n        status = pytest.ExitCode.TESTS_FAILED\nraise SystemExit(status)\n', 'offline', 'source', 'D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library', '-p', '_carr_sync_platform_policy', '-o', 'addopts=', '-o', 'xfail_strict=true', '--sync-platform-report=sync-ci-results/source-platform.json', '-q', '-rs', '--junitxml=sync-ci-results/source.xml', 'tests/sync', 'tests/ui/test_portable_sync.py', 'tests/ui/test_desktop_handlers.py', 'tests/storage/test_incremental_backup.py', 'tests/storage/test_incremental_backup_cli.py', 'tests/ui/test_incremental_backup_dialog.py', '--import-mode=importlib']' timed out after 480 seconds
+2026-12-04T20:53:10.0463437Z ...............
+2026-12-04T20:53:10.0528873Z ##[error]Process completed with exit code 1.
+2026-12-04T20:53:10.0930786Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-04T20:53:10.0931265Z with:
+2026-12-04T20:53:10.0931529Z   name: carr-sync-01691ea24ea919b76aff8083a7fa489ac06ec506-1
+2026-12-04T20:53:10.0931845Z   path: carr-library/sync-ci-results/
+2026-12-04T20:53:10.0932102Z   if-no-files-found: warn
+2026-12-04T20:53:10.0932318Z   retention-days: 7
+2026-12-04T20:53:10.0932530Z   compression-level: 6
+2026-12-04T20:53:10.0932740Z   overwrite: false
+2026-12-04T20:53:10.0932950Z   include-hidden-files: false
+2026-12-04T20:53:10.0933174Z   archive: true
+2026-12-04T20:53:10.0933388Z env:
+2026-12-04T20:53:10.0933572Z   PYTHONUTF8: 1
+2026-12-04T20:53:10.0933773Z   PYTHONUNBUFFERED: 1
+2026-12-04T20:53:10.0933981Z   HF_HUB_OFFLINE: 1
+2026-12-04T20:53:10.0934181Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T20:53:10.0934392Z   DO_NOT_TRACK: 1
+2026-12-04T20:53:10.0934652Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:53:10.0935145Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T20:53:10.0935612Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:53:10.0935962Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:53:10.0936309Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:53:10.0936594Z ##[endgroup]
+2026-12-04T20:53:10.2445108Z With the provided path, there will be 1 file uploaded
+2026-12-04T20:53:10.2449508Z Artifact name is valid!
+2026-12-04T20:53:10.2451344Z Root directory input is valid!
+2026-12-04T20:53:10.4506060Z Uploading artifact: carr-sync-01691ea24ea919b76aff8083a7fa489ac06ec506-1.zip
+2026-12-04T20:53:10.4540084Z Beginning upload of artifact content to blob storage
+2026-12-04T20:53:10.5113385Z Uploaded bytes 678
+2026-12-04T20:53:10.5251839Z Finished uploading artifact content to blob storage!
+2026-12-04T20:53:10.5253295Z SHA256 digest of uploaded artifact is 091275743b609a808a31928374c7491adaf87dfb4597f89d9428effa9eff63a2
+2026-12-04T20:53:10.5254859Z Finalizing artifact upload
+2026-12-04T20:53:10.9063976Z Artifact carr-sync-01691ea24ea919b76aff8083a7fa489ac06ec506-1 successfully finalized. Artifact ID 15889971317
+2026-12-04T20:53:10.9064877Z Artifact carr-sync-01691ea24ea919b76aff8083a7fa489ac06ec506-1 has been successfully uploaded! Final size is 678 bytes. Artifact ID is 15889971317
+2026-12-04T20:53:10.9069806Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47421489654/artifacts/15889971317
+2026-12-04T20:53:10.9343110Z Post job cleanup.
+2026-12-04T20:53:11.0740586Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T20:53:11.0977397Z git version 2.56.1.windows.1
+2026-12-04T20:53:11.1027336Z Temporarily overriding HOME='D:\a\_temp\adb3b311-c0bb-46c9-a8b8-a80d172df42d' before making global git config changes
+2026-12-04T20:53:11.1027975Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T20:53:11.1036254Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T20:53:11.1289399Z Removing SSH command configuration
+2026-12-04T20:53:11.1298733Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T20:53:11.1567915Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T20:53:11.5925441Z Removing HTTP extra header
+2026-12-04T20:53:11.5934658Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T20:53:11.6202045Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T20:53:12.0622337Z Removing includeIf entries pointing to credentials config files
+2026-12-04T20:53:12.0631929Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T20:53:12.0898316Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T20:53:12.5537114Z Cleaning up orphan processes

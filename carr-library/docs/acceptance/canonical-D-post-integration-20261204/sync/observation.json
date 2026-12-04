@@ -1,0 +1,252 @@
+{
+  "schema": "resonance.canonical-d-sync-terminal-failure/1",
+  "source": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+  "tree": "95f9d2495bf7be839a805df9704dc2be660519aa",
+  "run": 47421489654,
+  "job": 145350887512,
+  "attempt": 1,
+  "branch": "carr-library",
+  "event": "push",
+  "overall_status": "FAILURE",
+  "actual_steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1,
+      "started_at": "2026-12-04T20:43:44Z",
+      "completed_at": "2026-12-04T20:43:46Z"
+    },
+    {
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2,
+      "started_at": "2026-12-04T20:43:46Z",
+      "completed_at": "2026-12-04T20:44:07Z"
+    },
+    {
+      "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3,
+      "started_at": "2026-12-04T20:44:07Z",
+      "completed_at": "2026-12-04T20:44:07Z"
+    },
+    {
+      "name": "Install pinned desktop, encryption and test dependencies",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4,
+      "started_at": "2026-12-04T20:44:07Z",
+      "completed_at": "2026-12-04T20:45:09Z"
+    },
+    {
+      "name": "Verify source crypto, history and native-controller boundaries",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 5,
+      "started_at": "2026-12-04T20:45:09Z",
+      "completed_at": "2026-12-04T20:53:10Z"
+    },
+    {
+      "name": "Require incremental and publication boundaries without skips",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 6,
+      "started_at": "2026-12-04T20:53:10Z",
+      "completed_at": "2026-12-04T20:53:10Z"
+    },
+    {
+      "name": "Require exact isolated installed recovery and composed menus",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 7,
+      "started_at": "2026-12-04T20:53:10Z",
+      "completed_at": "2026-12-04T20:53:10Z"
+    },
+    {
+      "name": "Verify installed snapshot transfer",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 8,
+      "started_at": "2026-12-04T20:53:10Z",
+      "completed_at": "2026-12-04T20:53:10Z"
+    },
+    {
+      "name": "Exercise actual native encrypted publication and restoration",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 9,
+      "started_at": "2026-12-04T20:53:10Z",
+      "completed_at": "2026-12-04T20:53:10Z"
+    },
+    {
+      "name": "Exercise installed native incremental backup and independent restoration",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 10,
+      "started_at": "2026-12-04T20:53:10Z",
+      "completed_at": "2026-12-04T20:53:10Z"
+    },
+    {
+      "name": "Retain synthetic evidence only",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 11,
+      "started_at": "2026-12-04T20:53:10Z",
+      "completed_at": "2026-12-04T20:53:10Z"
+    },
+    {
+      "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 21,
+      "started_at": "2026-12-04T20:53:10Z",
+      "completed_at": "2026-12-04T20:53:10Z"
+    },
+    {
+      "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 22,
+      "started_at": "2026-12-04T20:53:10Z",
+      "completed_at": "2026-12-04T20:53:12Z"
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 23,
+      "started_at": "2026-12-04T20:53:12Z",
+      "completed_at": "2026-12-04T20:53:12Z"
+    }
+  ],
+  "first_failed_step": {
+    "name": "Verify source crypto, history and native-controller boundaries",
+    "status": "completed",
+    "conclusion": "failure",
+    "number": 5,
+    "started_at": "2026-12-04T20:45:09Z",
+    "completed_at": "2026-12-04T20:53:10Z"
+  },
+  "first_error": {
+    "type": "subprocess.TimeoutExpired",
+    "seconds": 480,
+    "scope": "The single owned source sync pytest batch; not the GitHub job or step outer cap, and not a ci_check per-module result.",
+    "script": "carr-library/scripts/sync_platform_policy.py",
+    "script_blob": "7ab9db11322f99b013c08f89445c54c5dfb66e84",
+    "caller_line": 130,
+    "deadline_line": 134,
+    "owned_runner_blob": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5",
+    "owned_runner_line": 139,
+    "traceback_original_lines": [
+      340,
+      351
+    ],
+    "stack_before_full_argv": [
+      "Traceback (most recent call last):",
+      "  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\sync_platform_policy.py\", line 138, in <module>",
+      "    raise SystemExit(main())",
+      "                     ^^^^^^",
+      "  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\sync_platform_policy.py\", line 130, in main",
+      "    return checked['_run_test_process']([",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\ci_check.py\", line 169, in _run_test_process",
+      "    raise failure",
+      "  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\ci_check.py\", line 139, in _run_test_process",
+      "    raise subprocess.TimeoutExpired(command, wait_seconds)"
+    ]
+  },
+  "partial_output": {
+    "positive_progress_markers": 591,
+    "rows": [
+      72,
+      72,
+      72,
+      72,
+      72,
+      72,
+      72,
+      72,
+      15
+    ],
+    "last_percent": 93,
+    "buffered_15_marker_row_after_traceback": true,
+    "assertion_failure_or_error_marker_observed": false,
+    "final_pytest_summary": false,
+    "accepted_completed_batch_count": null,
+    "individual_timed_out_test": "NOT_ESTABLISHED",
+    "cause_of_longer_elapsed": "NOT_ESTABLISHED"
+  },
+  "unchanged_source_comparison": {
+    "workflow_blob": "fa62e98e1acc40d85436b409e77c9e53fc48e0fb",
+    "policy_and_runner_and_selected_test_files_C_equal": true,
+    "prior_C_run": 47416735830,
+    "prior_C_job": 145334323362,
+    "prior_C_log": "9f7c247b3f2e4d503273e65b8d7cc4e034ed7e35",
+    "prior_C_source_result": {
+      "passed": 614,
+      "policy_deselected": 15,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_seconds": 323.47
+    },
+    "interpretation": "A prior unchanged-source batch completed within the cap. This does not identify the cause of the later timeout or establish a node-level hang."
+  },
+  "later_acceptance": "NOT_RUN after source step 5; artifact upload and post-job cleanup statuses remain separately recorded in the original job API.",
+  "artifact_metadata": {
+    "total_count": 1,
+    "artifacts": [
+      {
+        "id": 15889971317,
+        "node_id": "MDg6QXJ0aWZhY3QxNTg4OTk3MTMxNw==",
+        "name": "carr-sync-01691ea24ea919b76aff8083a7fa489ac06ec506-1",
+        "size_in_bytes": 678,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15889971317",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15889971317/zip",
+        "expired": false,
+        "digest": "sha256:091275743b609a808a31928374c7491adaf87dfb4597f89d9428effa9eff63a2",
+        "created_at": "2026-12-04T20:53:10Z",
+        "updated_at": "2026-12-04T20:53:10Z",
+        "expires_at": "2026-12-11T20:53:10Z",
+        "workflow_run": {
+          "id": 47421489654,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "carr-library",
+          "head_sha": "01691ea24ea919b76aff8083a7fa489ac06ec506"
+        }
+      }
+    ]
+  },
+  "artifact_bytes_downloaded": false,
+  "artifact_CRC_claimed": false,
+  "originals": {
+    "run": {
+      "blob": "6fe2e864f3a58bd2d80ba1e1954964a0ab9e5158",
+      "bytes": 13885,
+      "sha256": "6ca83a702003ccd0691da4cbb5d87c7bb4fda54bd67d83fc7c167ab7f9392fcd",
+      "remote_exact": true
+    },
+    "jobs": {
+      "blob": "676df93fd9cd8a5214f6032a93c34d1c8b51fee7",
+      "bytes": 3721,
+      "sha256": "2c4aa1c6e2e9cf181977edaa185f4619b6059094e635f120f669c4b726d7e889",
+      "remote_exact": true
+    },
+    "artifacts": {
+      "blob": "afcc33d22f0b40cea68fa91d92ebf66e26d4eb22",
+      "bytes": 777,
+      "sha256": "2a8af4ba2c0cdad7256de4d24cd350603bbbe781aa30d14fa00311566afbe8d4",
+      "remote_exact": true
+    },
+    "log": {
+      "blob": "0e201d348909a1ac24a55523d5094dd3177b12d0",
+      "bytes": 43510,
+      "sha256": "de1b64867771294cb1bad1a475ec3838db9d32e9c09d233fd241380570b30d8a",
+      "remote_exact": true
+    }
+  },
+  "no_rerun_or_source_mutation": true
+}

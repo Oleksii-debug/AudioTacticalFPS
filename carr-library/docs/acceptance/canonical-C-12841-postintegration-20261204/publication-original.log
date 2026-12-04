@@ -1,0 +1,1068 @@
+﻿2026-12-04T20:15:34.4703920Z Current runner version: '2.338.2'
+2026-12-04T20:15:34.4744206Z ##[group]Runner Image Provisioner
+2026-12-04T20:15:34.4744785Z Hosted Compute Agent
+2026-12-04T20:15:34.4745237Z Version: 20261111.635
+2026-12-04T20:15:34.4745688Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T20:15:34.4746203Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T20:15:34.4746679Z Worker ID: {5e9a47a9-abb7-4a32-876c-e2452e4eaf2d}
+2026-12-04T20:15:34.4747176Z Region: northcentralus
+2026-12-04T20:15:34.4747552Z Cloud: Azure
+2026-12-04T20:15:34.4747924Z ##[endgroup]
+2026-12-04T20:15:34.4748926Z ##[group]Operating System
+2026-12-04T20:15:34.4749357Z Microsoft Windows Server 2022
+2026-12-04T20:15:34.4749809Z 10.0.20348
+2026-12-04T20:15:34.4750177Z Datacenter
+2026-12-04T20:15:34.4750565Z ##[endgroup]
+2026-12-04T20:15:34.4750930Z ##[group]Runner Image
+2026-12-04T20:15:34.4751323Z Image: windows-2022
+2026-12-04T20:15:34.4751717Z Version: 20261129.381.1
+2026-12-04T20:15:34.4752848Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-04T20:15:34.4753966Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-04T20:15:34.4754669Z ##[endgroup]
+2026-12-04T20:15:34.4755487Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T20:15:34.4756857Z Contents: read
+2026-12-04T20:15:34.4757289Z Metadata: read
+2026-12-04T20:15:34.4757708Z ##[endgroup]
+2026-12-04T20:15:34.4759296Z Secret source: Actions
+2026-12-04T20:15:34.4759957Z Cache mode: write
+2026-12-04T20:15:34.4760440Z Prepare workflow directory
+2026-12-04T20:15:34.5063957Z Prepare all required actions
+2026-12-04T20:15:34.5118678Z Getting action download info
+2026-12-04T20:15:34.7190710Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T20:15:34.8081389Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-04T20:15:34.9175812Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-04T20:15:35.1232904Z Complete job name: Windows / installed wheel / EPUBCheck 5.3 / offline DAISY DTD
+2026-12-04T20:15:35.2651766Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T20:15:35.2652770Z with:
+2026-12-04T20:15:35.2653104Z   ref: 12841e0cfbbe68f13ec794396dbd0b9594f2a6ca
+2026-12-04T20:15:35.2653551Z   persist-credentials: false
+2026-12-04T20:15:35.2653948Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T20:15:35.2656940Z   token: ***
+2026-12-04T20:15:35.2657232Z   ssh-strict: true
+2026-12-04T20:15:35.2657532Z   ssh-user: git
+2026-12-04T20:15:35.2657815Z   clean: true
+2026-12-04T20:15:35.2658129Z   sparse-checkout-cone-mode: true
+2026-12-04T20:15:35.2658489Z   fetch-depth: 1
+2026-12-04T20:15:35.2658777Z   fetch-tags: false
+2026-12-04T20:15:35.2659104Z   show-progress: true
+2026-12-04T20:15:35.2659405Z   lfs: false
+2026-12-04T20:15:35.2659683Z   submodules: false
+2026-12-04T20:15:35.2659987Z   set-safe-directory: true
+2026-12-04T20:15:35.2660332Z   allow-unsafe-pr-checkout: false
+2026-12-04T20:15:35.2660837Z env:
+2026-12-04T20:15:35.2661129Z   PYTHONUTF8: 1
+2026-12-04T20:15:35.2661431Z   PYTHONUNBUFFERED: 1
+2026-12-04T20:15:35.2661755Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T20:15:35.2662135Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T20:15:35.2662502Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T20:15:35.2662864Z   HF_HUB_OFFLINE: 1
+2026-12-04T20:15:35.2663166Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T20:15:35.2663522Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-04T20:15:35.2663888Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T20:15:35.2664201Z   DO_NOT_TRACK: 1
+2026-12-04T20:15:35.2664482Z ##[endgroup]
+2026-12-04T20:15:35.3811877Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T20:15:35.3813241Z ##[group]Getting Git version info
+2026-12-04T20:15:35.3816030Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-04T20:15:35.4355056Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T20:15:35.7509320Z git version 2.56.1.windows.1
+2026-12-04T20:15:35.7540109Z ##[endgroup]
+2026-12-04T20:15:35.7551825Z Temporarily overriding HOME='D:\a\_temp\b1f88a88-57a5-43c4-9d21-3d9986df48a9' before making global git config changes
+2026-12-04T20:15:35.7552784Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T20:15:35.7559803Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T20:15:35.8291238Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-04T20:15:35.8294766Z ##[group]Determining repository object format
+2026-12-04T20:15:35.8296290Z ##[endgroup]
+2026-12-04T20:15:35.8296987Z ##[group]Initializing the repository
+2026-12-04T20:15:35.8303988Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T20:15:35.9756869Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-04T20:15:35.9798543Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T20:15:36.0655588Z ##[endgroup]
+2026-12-04T20:15:36.0656802Z ##[group]Disabling automatic garbage collection
+2026-12-04T20:15:36.0664289Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-04T20:15:36.1105897Z ##[endgroup]
+2026-12-04T20:15:36.1106747Z ##[group]Setting up auth
+2026-12-04T20:15:36.1107356Z Removing SSH command configuration
+2026-12-04T20:15:36.1116092Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T20:15:36.1387579Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T20:15:37.4359087Z Removing HTTP extra header
+2026-12-04T20:15:37.4367108Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T20:15:37.4629598Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T20:15:37.8371530Z Removing includeIf entries pointing to credentials config files
+2026-12-04T20:15:37.8380209Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T20:15:37.8616325Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T20:15:38.2528642Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-8fb5c7a7-448e-48c1-b080-f72e2f1bc1b4.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-04T20:15:38.2893965Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-8fb5c7a7-448e-48c1-b080-f72e2f1bc1b4.config
+2026-12-04T20:15:38.3126888Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-8fb5c7a7-448e-48c1-b080-f72e2f1bc1b4.config
+2026-12-04T20:15:38.3358577Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-8fb5c7a7-448e-48c1-b080-f72e2f1bc1b4.config
+2026-12-04T20:15:38.3585831Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-8fb5c7a7-448e-48c1-b080-f72e2f1bc1b4.config
+2026-12-04T20:15:38.3813526Z ##[endgroup]
+2026-12-04T20:15:38.3813976Z ##[group]Fetching the repository
+2026-12-04T20:15:38.3825494Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 12841e0cfbbe68f13ec794396dbd0b9594f2a6ca
+2026-12-04T20:15:45.1088323Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T20:15:45.1089012Z  * branch            12841e0cfbbe68f13ec794396dbd0b9594f2a6ca -> FETCH_HEAD
+2026-12-04T20:15:45.1119141Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 12841e0cfbbe68f13ec794396dbd0b9594f2a6ca^{object}
+2026-12-04T20:15:45.1331079Z 12841e0cfbbe68f13ec794396dbd0b9594f2a6ca
+2026-12-04T20:15:45.1350585Z ##[endgroup]
+2026-12-04T20:15:45.1351056Z ##[group]Determining the checkout info
+2026-12-04T20:15:45.1351464Z ##[endgroup]
+2026-12-04T20:15:45.1357336Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-04T20:15:45.1608141Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-04T20:15:45.1832235Z ##[group]Checking out the ref
+2026-12-04T20:15:45.1838535Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 12841e0cfbbe68f13ec794396dbd0b9594f2a6ca
+2026-12-04T20:15:46.2063058Z Updating files:  59% (2708/4536)
+2026-12-04T20:15:46.2140641Z Updating files:  60% (2722/4536)
+2026-12-04T20:15:46.2229914Z Updating files:  61% (2767/4536)
+2026-12-04T20:15:46.2334608Z Updating files:  62% (2813/4536)
+2026-12-04T20:15:46.2424369Z Updating files:  63% (2858/4536)
+2026-12-04T20:15:46.2512986Z Updating files:  64% (2904/4536)
+2026-12-04T20:15:46.2579876Z Updating files:  65% (2949/4536)
+2026-12-04T20:15:46.2650717Z Updating files:  66% (2994/4536)
+2026-12-04T20:15:46.2720271Z Updating files:  67% (3040/4536)
+2026-12-04T20:15:46.2798655Z Updating files:  68% (3085/4536)
+2026-12-04T20:15:46.2872315Z Updating files:  69% (3130/4536)
+2026-12-04T20:15:46.2941052Z Updating files:  70% (3176/4536)
+2026-12-04T20:15:46.3005934Z Updating files:  71% (3221/4536)
+2026-12-04T20:15:46.3069137Z Updating files:  72% (3266/4536)
+2026-12-04T20:15:46.3132641Z Updating files:  73% (3312/4536)
+2026-12-04T20:15:46.3197301Z Updating files:  74% (3357/4536)
+2026-12-04T20:15:46.3262157Z Updating files:  75% (3402/4536)
+2026-12-04T20:15:46.3327710Z Updating files:  76% (3448/4536)
+2026-12-04T20:15:46.3401513Z Updating files:  77% (3493/4536)
+2026-12-04T20:15:46.3474217Z Updating files:  78% (3539/4536)
+2026-12-04T20:15:46.3545684Z Updating files:  79% (3584/4536)
+2026-12-04T20:15:46.3616184Z Updating files:  80% (3629/4536)
+2026-12-04T20:15:46.3681315Z Updating files:  81% (3675/4536)
+2026-12-04T20:15:46.3764562Z Updating files:  82% (3720/4536)
+2026-12-04T20:15:46.3833258Z Updating files:  83% (3765/4536)
+2026-12-04T20:15:46.3908205Z Updating files:  84% (3811/4536)
+2026-12-04T20:15:46.3977693Z Updating files:  85% (3856/4536)
+2026-12-04T20:15:46.4050103Z Updating files:  86% (3901/4536)
+2026-12-04T20:15:46.4114561Z Updating files:  87% (3947/4536)
+2026-12-04T20:15:46.4184206Z Updating files:  88% (3992/4536)
+2026-12-04T20:15:46.4252559Z Updating files:  89% (4038/4536)
+2026-12-04T20:15:46.4326653Z Updating files:  90% (4083/4536)
+2026-12-04T20:15:46.4393716Z Updating files:  91% (4128/4536)
+2026-12-04T20:15:46.4462699Z Updating files:  92% (4174/4536)
+2026-12-04T20:15:46.4526490Z Updating files:  93% (4219/4536)
+2026-12-04T20:15:46.4609008Z Updating files:  94% (4264/4536)
+2026-12-04T20:15:46.4686548Z Updating files:  95% (4310/4536)
+2026-12-04T20:15:46.4771366Z Updating files:  96% (4355/4536)
+2026-12-04T20:15:46.4843076Z Updating files:  97% (4400/4536)
+2026-12-04T20:15:46.4911319Z Updating files:  98% (4446/4536)
+2026-12-04T20:15:46.4986092Z Updating files:  99% (4491/4536)
+2026-12-04T20:15:46.4986435Z Updating files: 100% (4536/4536)
+2026-12-04T20:15:46.4986737Z Updating files: 100% (4536/4536), done.
+2026-12-04T20:15:46.5088804Z Note: switching to '12841e0cfbbe68f13ec794396dbd0b9594f2a6ca'.
+2026-12-04T20:15:46.5089564Z 
+2026-12-04T20:15:46.5089815Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T20:15:46.5090400Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T20:15:46.5091007Z state without impacting any branches by switching back to a branch.
+2026-12-04T20:15:46.5091358Z 
+2026-12-04T20:15:46.5091568Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T20:15:46.5092108Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T20:15:46.5092431Z 
+2026-12-04T20:15:46.5092619Z   git switch -c <new-branch-name>
+2026-12-04T20:15:46.5092972Z 
+2026-12-04T20:15:46.5093099Z Or undo this operation with:
+2026-12-04T20:15:46.5093354Z 
+2026-12-04T20:15:46.5093465Z   git switch -
+2026-12-04T20:15:46.5093616Z 
+2026-12-04T20:15:46.5093879Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T20:15:46.5094286Z 
+2026-12-04T20:15:46.5094632Z HEAD is now at 12841e0 Resonance: integrate qualified Windows delivery and complete U acceptance
+2026-12-04T20:15:46.5200717Z ##[endgroup]
+2026-12-04T20:15:46.5455034Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-04T20:15:46.5663621Z 12841e0cfbbe68f13ec794396dbd0b9594f2a6ca
+2026-12-04T20:15:46.5687491Z ##[group]Removing auth
+2026-12-04T20:15:46.5687724Z Removing SSH command configuration
+2026-12-04T20:15:46.5694659Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T20:15:46.5921451Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T20:15:46.9785166Z Removing HTTP extra header
+2026-12-04T20:15:46.9793636Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T20:15:47.0021135Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T20:15:47.3858478Z Removing includeIf entries pointing to credentials config files
+2026-12-04T20:15:47.3865253Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T20:15:47.4071656Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T20:15:47.4072570Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T20:15:47.4073119Z includeif.gitdir:/github/workspace/.git.path
+2026-12-04T20:15:47.4073521Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T20:15:47.4098547Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T20:15:47.4311055Z D:\a\_temp\git-credentials-8fb5c7a7-448e-48c1-b080-f72e2f1bc1b4.config
+2026-12-04T20:15:47.4337664Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-8fb5c7a7\-448e\-48c1\-b080\-f72e2f1bc1b4\.config
+2026-12-04T20:15:47.4573180Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T20:15:47.4776696Z D:\a\_temp\git-credentials-8fb5c7a7-448e-48c1-b080-f72e2f1bc1b4.config
+2026-12-04T20:15:47.4804704Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-8fb5c7a7\-448e\-48c1\-b080\-f72e2f1bc1b4\.config
+2026-12-04T20:15:47.5033115Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-04T20:15:47.5235471Z /github/runner_temp/git-credentials-8fb5c7a7-448e-48c1-b080-f72e2f1bc1b4.config
+2026-12-04T20:15:47.5260200Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-8fb5c7a7\-448e\-48c1\-b080\-f72e2f1bc1b4\.config
+2026-12-04T20:15:47.5484381Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T20:15:47.5681443Z /github/runner_temp/git-credentials-8fb5c7a7-448e-48c1-b080-f72e2f1bc1b4.config
+2026-12-04T20:15:47.5705299Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-8fb5c7a7\-448e\-48c1\-b080\-f72e2f1bc1b4\.config
+2026-12-04T20:15:47.5936282Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T20:15:47.9637389Z Removing credentials config 'D:\a\_temp\git-credentials-8fb5c7a7-448e-48c1-b080-f72e2f1bc1b4.config'
+2026-12-04T20:15:47.9646038Z ##[endgroup]
+2026-12-04T20:15:47.9933445Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-04T20:15:47.9933787Z with:
+2026-12-04T20:15:47.9933937Z   python-version: 3.11
+2026-12-04T20:15:47.9934111Z   architecture: x64
+2026-12-04T20:15:47.9934260Z   check-latest: false
+2026-12-04T20:15:47.9936030Z   token: ***
+2026-12-04T20:15:47.9936279Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-04T20:15:47.9936567Z   update-environment: true
+2026-12-04T20:15:47.9936740Z   allow-prereleases: false
+2026-12-04T20:15:47.9936899Z   freethreaded: false
+2026-12-04T20:15:47.9937051Z env:
+2026-12-04T20:15:47.9937178Z   PYTHONUTF8: 1
+2026-12-04T20:15:47.9937321Z   PYTHONUNBUFFERED: 1
+2026-12-04T20:15:47.9937481Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T20:15:47.9937686Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T20:15:47.9937870Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T20:15:47.9938026Z   HF_HUB_OFFLINE: 1
+2026-12-04T20:15:47.9938211Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T20:15:47.9938392Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-04T20:15:47.9938572Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T20:15:47.9938728Z   DO_NOT_TRACK: 1
+2026-12-04T20:15:47.9938870Z ##[endgroup]
+2026-12-04T20:15:48.1044558Z ##[group]Installed versions
+2026-12-04T20:15:48.1197208Z Successfully set up CPython (3.11.9)
+2026-12-04T20:15:48.1197612Z ##[endgroup]
+2026-12-04T20:15:48.1389660Z ##[group]Run $work = Join-Path $env:RUNNER_TEMP ("carr-publication-" + $env:GITHUB_RUN_ID + "-" + $env:GITHUB_RUN_ATTEMPT)
+2026-12-04T20:15:48.1390422Z [36;1m$work = Join-Path $env:RUNNER_TEMP ("carr-publication-" + $env:GITHUB_RUN_ID + "-" + $env:GITHUB_RUN_ATTEMPT)[0m
+2026-12-04T20:15:48.1390864Z [36;1m$wheels = Join-Path $work 'application-wheels'[0m
+2026-12-04T20:15:48.1391147Z [36;1m$environment = Join-Path $work 'installed'[0m
+2026-12-04T20:15:48.1391511Z [36;1mNew-Item -ItemType Directory -Force $wheels, 'publication-ci-results' | Out-Null[0m
+2026-12-04T20:15:48.1391974Z [36;1mpython -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 packaging==26.4[0m
+2026-12-04T20:15:48.1392345Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T20:15:48.1392670Z [36;1mpython -m pip wheel --no-deps --no-build-isolation --wheel-dir $wheels .[0m
+2026-12-04T20:15:48.1392991Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T20:15:48.1393301Z [36;1m$built = @(Get-ChildItem -LiteralPath $wheels -Filter '*.whl')[0m
+2026-12-04T20:15:48.1393648Z [36;1mif ($built.Count -ne 1) { throw 'Expected exactly one application wheel.' }[0m
+2026-12-04T20:15:48.1393959Z [36;1m$sourceCommit = (git rev-parse HEAD).Trim()[0m
+2026-12-04T20:15:48.1394200Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T20:15:48.1395008Z [36;1m$verifyWheel = @'[0m
+2026-12-04T20:15:48.1395210Z [36;1mimport importlib.util, json, pathlib, sys[0m
+2026-12-04T20:15:48.1395663Z [36;1mspec = importlib.util.spec_from_file_location('source_wheel_verification', pathlib.Path('packaging/source_wheel.py').resolve())[0m
+2026-12-04T20:15:48.1396131Z [36;1mmodule = importlib.util.module_from_spec(spec)[0m
+2026-12-04T20:15:48.1396370Z [36;1mspec.loader.exec_module(module)[0m
+2026-12-04T20:15:48.1396818Z [36;1mprint(json.dumps(module.verify_application_wheel(pathlib.Path(sys.argv[1]), pathlib.Path.cwd().parent, sys.argv[2]), sort_keys=True))[0m
+2026-12-04T20:15:48.1397243Z [36;1m'@[0m
+2026-12-04T20:15:48.1397590Z [36;1mpython -I -B -c $verifyWheel $built[0].FullName $sourceCommit | Tee-Object 'publication-ci-results/source-wheel.json'[0m
+2026-12-04T20:15:48.1398025Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T20:15:48.1398265Z [36;1mpython -m venv $environment[0m
+2026-12-04T20:15:48.1398487Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T20:15:48.1398775Z [36;1m$python = Join-Path $environment 'Scripts/python.exe'[0m
+2026-12-04T20:15:48.1399216Z [36;1m& $python -I -m pip install --only-binary=:all: --require-hashes -r packaging/windows-semantic-cp311.lock[0m
+2026-12-04T20:15:48.1399613Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T20:15:48.1399902Z [36;1m& $python -I -m pip install --no-deps --no-index $built[0].FullName[0m
+2026-12-04T20:15:48.1400190Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T20:15:48.1400411Z [36;1m$inventory = @'[0m
+2026-12-04T20:15:48.1400642Z [36;1mimport importlib.metadata as metadata, json, pathlib, re[0m
+2026-12-04T20:15:48.1401122Z [36;1mpins = dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)', pathlib.Path('packaging/windows-semantic-cp311.lock').read_text(), re.M))[0m
+2026-12-04T20:15:48.1401566Z [36;1mactual = {name: metadata.version(name) for name in pins}[0m
+2026-12-04T20:15:48.1401837Z [36;1massert len(pins) == 55 and actual == pins[0m
+2026-12-04T20:15:48.1402076Z [36;1mprint(json.dumps(actual, sort_keys=True))[0m
+2026-12-04T20:15:48.1402275Z [36;1m'@[0m
+2026-12-04T20:15:48.1402545Z [36;1m& $python -I -B -c $inventory | Tee-Object 'publication-ci-results/runtime-55-pins.json'[0m
+2026-12-04T20:15:48.1402899Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T20:15:48.1403215Z [36;1m# Test tooling follows the complete production-inventory check.[0m
+2026-12-04T20:15:48.1404540Z [36;1m& $python -I -m pip install --only-binary=:all: pytest==9.0.2[0m
+2026-12-04T20:15:48.1404877Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T20:15:48.1405281Z [36;1m& $python -I -B -c $inventory | Tee-Object 'publication-ci-results/runtime-55-pins-after-test-tools.json'[0m
+2026-12-04T20:15:48.1405683Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T20:15:48.1406047Z [36;1m"CARR_PUBLICATION_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-04T20:15:48.1406504Z [36;1m"CARR_PUBLICATION_WORK=$work" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-04T20:15:48.1406919Z [36;1m$sourceCommit | Set-Content 'publication-ci-results/source-commit.txt'[0m
+2026-12-04T20:15:48.1586071Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T20:15:48.1586337Z env:
+2026-12-04T20:15:48.1586489Z   PYTHONUTF8: 1
+2026-12-04T20:15:48.1586646Z   PYTHONUNBUFFERED: 1
+2026-12-04T20:15:48.1586818Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T20:15:48.1587036Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T20:15:48.1587223Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T20:15:48.1587384Z   HF_HUB_OFFLINE: 1
+2026-12-04T20:15:48.1587537Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T20:15:48.1587716Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-04T20:15:48.1587895Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T20:15:48.1588050Z   DO_NOT_TRACK: 1
+2026-12-04T20:15:48.1588386Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:15:48.1588743Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T20:15:48.1589080Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:15:48.1589376Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:15:48.1589695Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:15:48.1589941Z ##[endgroup]
+2026-12-04T20:15:52.9787697Z Collecting setuptools==84.2.1
+2026-12-04T20:15:53.1314701Z   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+2026-12-04T20:15:53.1923061Z Collecting wheel==0.48.0
+2026-12-04T20:15:53.1968677Z   Downloading wheel-0.48.0-py3-none-any.whl.metadata (2.3 kB)
+2026-12-04T20:15:53.2401312Z Collecting packaging==26.4
+2026-12-04T20:15:53.2466841Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-04T20:15:53.2708653Z Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-04T20:15:53.3748027Z    ---------------------------------------- 876.3/876.3 kB 19.8 MB/s  0:00:00
+2026-12-04T20:15:53.3791345Z Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-04T20:15:53.4047166Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-04T20:15:53.6428319Z Installing collected packages: setuptools, packaging, wheel
+2026-12-04T20:15:53.6433587Z   Attempting uninstall: setuptools
+2026-12-04T20:15:53.6447446Z     Found existing installation: setuptools 65.5.0
+2026-12-04T20:15:53.9899133Z     Uninstalling setuptools-65.5.0:
+2026-12-04T20:15:54.0280067Z       Successfully uninstalled setuptools-65.5.0
+2026-12-04T20:15:55.2427619Z 
+2026-12-04T20:15:55.2434932Z Successfully installed packaging-26.4 setuptools-84.2.1 wheel-0.48.0
+2026-12-04T20:15:56.1752044Z Processing .\.
+2026-12-04T20:15:56.1775870Z   Preparing metadata (pyproject.toml): started
+2026-12-04T20:15:57.2819255Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-12-04T20:15:57.2870868Z Building wheels for collected packages: universal-research-library
+2026-12-04T20:15:57.2887959Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-12-04T20:15:59.0679646Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-12-04T20:15:59.0736852Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2723550 sha256=7a6dddcfccf1d9d019ac41125bbd8324065879658a61035a0b6fee07c3e20c86
+2026-12-04T20:15:59.0738775Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-nfzxgcu4\wheels\56\87\a2\50569f72c5b9f7230430620c2128f1fdaa627321daeeb76ee4
+2026-12-04T20:15:59.0805468Z Successfully built universal-research-library
+2026-12-04T20:16:11.8039032Z {"payload_files": 545, "project_name": "universal-research-library", "project_version": "0.2.0.dev3", "required_runtime_files": 474, "source_commit": "12841e0cfbbe68f13ec794396dbd0b9594f2a6ca", "source_tree": "f6a3b10ad9dca81edbf227aa3af02ed124da0580", "wheel_sha256": "7a6dddcfccf1d9d019ac41125bbd8324065879658a61035a0b6fee07c3e20c86"}
+2026-12-04T20:16:16.5994586Z Collecting comtypes==1.5.0 (from -r packaging/windows-semantic-cp311.lock (line 2))
+2026-12-04T20:16:16.7419718Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-04T20:16:16.8395993Z      -------------------------------------- 325.6/325.6 kB 4.0 MB/s eta 0:00:00
+2026-12-04T20:16:16.8685015Z Collecting defusedxml==0.7.1 (from -r packaging/windows-semantic-cp311.lock (line 5))
+2026-12-04T20:16:16.8726185Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-04T20:16:16.9190333Z Collecting annotated-doc==0.0.7 (from -r packaging/windows-semantic-cp311.lock (line 7))
+2026-12-04T20:16:16.9229918Z   Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+2026-12-04T20:16:16.9784196Z Collecting annotated-types==0.8.0 (from -r packaging/windows-semantic-cp311.lock (line 10))
+2026-12-04T20:16:16.9827547Z   Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+2026-12-04T20:16:17.0649666Z Collecting anyio==4.16.0 (from -r packaging/windows-semantic-cp311.lock (line 13))
+2026-12-04T20:16:17.0742434Z   Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-12-04T20:16:17.1180959Z      -------------------------------------- 134.5/134.5 kB 2.6 MB/s eta 0:00:00
+2026-12-04T20:16:17.1551959Z Collecting certifi==2026.11.20 (from -r packaging/windows-semantic-cp311.lock (line 16))
+2026-12-04T20:16:17.1592551Z   Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-12-04T20:16:17.1844215Z      -------------------------------------- 127.9/127.9 kB 7.4 MB/s eta 0:00:00
+2026-12-04T20:16:17.3399833Z Collecting charset-normalizer==3.5.3 (from -r packaging/windows-semantic-cp311.lock (line 19))
+2026-12-04T20:16:17.3448011Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-12-04T20:16:17.3673496Z      ------------------------------------- 212.9/212.9 kB 13.5 MB/s eta 0:00:00
+2026-12-04T20:16:17.3987723Z Collecting colorama==0.4.6 (from -r packaging/windows-semantic-cp311.lock (line 192))
+2026-12-04T20:16:17.4049055Z   Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-04T20:16:17.4744857Z Collecting fastembed==0.9.1 (from -r packaging/windows-semantic-cp311.lock (line 195))
+2026-12-04T20:16:17.4785997Z   Downloading fastembed-0.9.1-py3-none-any.whl (150 kB)
+2026-12-04T20:16:17.5013595Z      -------------------------------------- 150.2/150.2 kB 4.5 MB/s eta 0:00:00
+2026-12-04T20:16:17.5405789Z Collecting filelock==3.29.0 (from -r packaging/windows-semantic-cp311.lock (line 198))
+2026-12-04T20:16:17.5447418Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-04T20:16:17.5900414Z Collecting flatbuffers==25.12.19 (from -r packaging/windows-semantic-cp311.lock (line 201))
+2026-12-04T20:16:17.5940296Z   Downloading flatbuffers-25.12.19-py2.py3-none-any.whl (26 kB)
+2026-12-04T20:16:17.6498947Z Collecting fsspec==2026.9.0 (from -r packaging/windows-semantic-cp311.lock (line 203))
+2026-12-04T20:16:17.6540711Z   Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+2026-12-04T20:16:17.6773019Z      ------------------------------------- 221.7/221.7 kB 13.2 MB/s eta 0:00:00
+2026-12-04T20:16:17.7066662Z Collecting h11==0.16.0 (from -r packaging/windows-semantic-cp311.lock (line 206))
+2026-12-04T20:16:17.7106999Z   Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+2026-12-04T20:16:17.7950530Z Collecting hf-xet==1.8.0 (from -r packaging/windows-semantic-cp311.lock (line 209))
+2026-12-04T20:16:17.7993717Z   Downloading hf_xet-1.8.0-cp38-abi3-win_amd64.whl (3.9 MB)
+2026-12-04T20:16:17.8922195Z      ---------------------------------------- 3.9/3.9 MB 41.5 MB/s eta 0:00:00
+2026-12-04T20:16:17.9272071Z Collecting httpcore==1.0.9 (from -r packaging/windows-semantic-cp311.lock (line 227))
+2026-12-04T20:16:17.9311772Z   Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+2026-12-04T20:16:17.9656619Z      ---------------------------------------- 78.8/78.8 kB 2.2 MB/s eta 0:00:00
+2026-12-04T20:16:18.0050070Z Collecting httpx==0.28.1 (from -r packaging/windows-semantic-cp311.lock (line 230))
+2026-12-04T20:16:18.0127747Z   Downloading httpx-0.28.1-py3-none-any.whl (73 kB)
+2026-12-04T20:16:18.0439949Z      ---------------------------------------- 73.5/73.5 kB 2.0 MB/s eta 0:00:00
+2026-12-04T20:16:18.1197348Z Collecting huggingface-hub==1.16.1 (from -r packaging/windows-semantic-cp311.lock (line 233))
+2026-12-04T20:16:18.1242967Z   Downloading huggingface_hub-1.16.1-py3-none-any.whl (668 kB)
+2026-12-04T20:16:18.1683626Z      ------------------------------------- 668.2/668.2 kB 21.2 MB/s eta 0:00:00
+2026-12-04T20:16:18.2133969Z Collecting idna==3.20 (from -r packaging/windows-semantic-cp311.lock (line 236))
+2026-12-04T20:16:18.2199768Z   Downloading idna-3.20-py3-none-any.whl (69 kB)
+2026-12-04T20:16:18.2388868Z      ---------------------------------------- 69.6/69.6 kB 4.0 MB/s eta 0:00:00
+2026-12-04T20:16:18.2655210Z Collecting loguru==0.7.3 (from -r packaging/windows-semantic-cp311.lock (line 239))
+2026-12-04T20:16:18.2695528Z   Downloading loguru-0.7.3-py3-none-any.whl (61 kB)
+2026-12-04T20:16:18.2884043Z      ---------------------------------------- 61.6/61.6 kB 3.4 MB/s eta 0:00:00
+2026-12-04T20:16:18.5286360Z Collecting lxml==6.1.3 (from -r packaging/windows-semantic-cp311.lock (line 242))
+2026-12-04T20:16:18.5367007Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-04T20:16:18.6074345Z      ---------------------------------------- 4.0/4.0 MB 63.8 MB/s eta 0:00:00
+2026-12-04T20:16:18.6396604Z Collecting markdown-it-py==4.3.0 (from -r packaging/windows-semantic-cp311.lock (line 419))
+2026-12-04T20:16:18.6437724Z   Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+2026-12-04T20:16:18.6682558Z      ---------------------------------------- 97.0/97.0 kB 5.8 MB/s eta 0:00:00
+2026-12-04T20:16:18.6898604Z Collecting mdurl==0.1.2 (from -r packaging/windows-semantic-cp311.lock (line 422))
+2026-12-04T20:16:18.6938806Z   Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+2026-12-04T20:16:18.7848257Z Collecting mmh3==5.3.1 (from -r packaging/windows-semantic-cp311.lock (line 425))
+2026-12-04T20:16:18.7950688Z   Downloading mmh3-5.3.1-cp311-cp311-win_amd64.whl (41 kB)
+2026-12-04T20:16:18.8164220Z      ---------------------------------------- 41.7/41.7 kB 1.0 MB/s eta 0:00:00
+2026-12-04T20:16:19.0297751Z Collecting numpy==2.3.5 (from -r packaging/windows-semantic-cp311.lock (line 586))
+2026-12-04T20:16:19.0355477Z   Downloading numpy-2.3.5-cp311-cp311-win_amd64.whl (13.1 MB)
+2026-12-04T20:16:19.1638301Z      --------------------------------------- 13.1/13.1 MB 93.8 MB/s eta 0:00:00
+2026-12-04T20:16:19.2605847Z Collecting onnxruntime==1.32.0 (from -r packaging/windows-semantic-cp311.lock (line 661))
+2026-12-04T20:16:19.2660026Z   Downloading onnxruntime-1.32.0-cp311-cp311-win_amd64.whl (16.7 MB)
+2026-12-04T20:16:19.4012085Z      --------------------------------------- 16.7/16.7 MB 92.9 MB/s eta 0:00:00
+2026-12-04T20:16:19.4417555Z Collecting packaging==26.4 (from -r packaging/windows-semantic-cp311.lock (line 686))
+2026-12-04T20:16:19.4433508Z   Using cached packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-04T20:16:19.6068375Z Collecting pillow==13.0.0 (from -r packaging/windows-semantic-cp311.lock (line 689))
+2026-12-04T20:16:19.6116681Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-04T20:16:19.6894171Z      ---------------------------------------- 7.3/7.3 MB 115.4 MB/s eta 0:00:00
+2026-12-04T20:16:19.7353338Z Collecting platformdirs==4.10.0 (from -r packaging/windows-semantic-cp311.lock (line 773))
+2026-12-04T20:16:19.7395940Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-04T20:16:19.9489084Z Collecting protobuf==7.36.2 (from -r packaging/windows-semantic-cp311.lock (line 776))
+2026-12-04T20:16:19.9533567Z   Downloading protobuf-7.36.2-cp310-abi3-win_amd64.whl (456 kB)
+2026-12-04T20:16:19.9812664Z      ------------------------------------- 456.5/456.5 kB 13.9 MB/s eta 0:00:00
+2026-12-04T20:16:20.0238413Z Collecting py-rust-stemmers==0.1.8 (from -r packaging/windows-semantic-cp311.lock (line 785))
+2026-12-04T20:16:20.0297714Z   Downloading py_rust_stemmers-0.1.8-cp311-cp311-win_amd64.whl (208 kB)
+2026-12-04T20:16:20.0522582Z      -------------------------------------- 208.4/208.4 kB 6.4 MB/s eta 0:00:00
+2026-12-04T20:16:20.1659853Z Collecting pydantic==2.14.4 (from -r packaging/windows-semantic-cp311.lock (line 841))
+2026-12-04T20:16:20.1706309Z   Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+2026-12-04T20:16:20.1946293Z      ------------------------------------- 494.9/494.9 kB 32.3 MB/s eta 0:00:00
+2026-12-04T20:16:20.9432521Z Collecting pydantic-core==2.50.5 (from -r packaging/windows-semantic-cp311.lock (line 844))
+2026-12-04T20:16:20.9488632Z   Downloading pydantic_core-2.50.5-cp311-cp311-win_amd64.whl (2.3 MB)
+2026-12-04T20:16:20.9883881Z      ---------------------------------------- 2.3/2.3 MB 70.7 MB/s eta 0:00:00
+2026-12-04T20:16:21.0229287Z Collecting pygments==2.21.0 (from -r packaging/windows-semantic-cp311.lock (line 985))
+2026-12-04T20:16:21.0274481Z   Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-04T20:16:21.0659418Z      ---------------------------------------- 1.3/1.3 MB 40.0 MB/s eta 0:00:00
+2026-12-04T20:16:21.1062676Z Collecting pypdf==7.1.1 (from -r packaging/windows-semantic-cp311.lock (line 988))
+2026-12-04T20:16:21.1105045Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-04T20:16:21.1480464Z      -------------------------------------- 421.0/421.0 kB 8.7 MB/s eta 0:00:00
+2026-12-04T20:16:21.2529169Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-semantic-cp311.lock (line 991))
+2026-12-04T20:16:21.2608889Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-04T20:16:21.3154873Z      ---------------------------------------- 3.9/3.9 MB 82.5 MB/s eta 0:00:00
+2026-12-04T20:16:21.3446862Z Collecting python-docx==1.2.0 (from -r packaging/windows-semantic-cp311.lock (line 1014))
+2026-12-04T20:16:21.3488267Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-04T20:16:21.3717429Z      ------------------------------------- 253.0/253.0 kB 16.2 MB/s eta 0:00:00
+2026-12-04T20:16:21.4189841Z Collecting pyyaml==6.0.4 (from -r packaging/windows-semantic-cp311.lock (line 1017))
+2026-12-04T20:16:21.4283648Z   Downloading pyyaml-6.0.4-cp311-cp311-win_amd64.whl (161 kB)
+2026-12-04T20:16:21.4578731Z      -------------------------------------- 161.8/161.8 kB 9.5 MB/s eta 0:00:00
+2026-12-04T20:16:21.4918353Z Collecting requests==2.34.2 (from -r packaging/windows-semantic-cp311.lock (line 1093))
+2026-12-04T20:16:21.4961525Z   Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+2026-12-04T20:16:21.5223253Z      ---------------------------------------- 73.1/73.1 kB 3.9 MB/s eta 0:00:00
+2026-12-04T20:16:21.5820319Z Collecting rich==15.0.0 (from -r packaging/windows-semantic-cp311.lock (line 1096))
+2026-12-04T20:16:21.5909709Z   Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+2026-12-04T20:16:21.6284200Z      -------------------------------------- 310.7/310.7 kB 9.7 MB/s eta 0:00:00
+2026-12-04T20:16:21.6569593Z Collecting shellingham==1.5.4 (from -r packaging/windows-semantic-cp311.lock (line 1099))
+2026-12-04T20:16:21.6609961Z   Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+2026-12-04T20:16:21.8190576Z Collecting tokenizers==0.23.3 (from -r packaging/windows-semantic-cp311.lock (line 1102))
+2026-12-04T20:16:21.8241483Z   Downloading tokenizers-0.23.3-cp310-abi3-win_amd64.whl (2.9 MB)
+2026-12-04T20:16:21.8675460Z      ---------------------------------------- 2.9/2.9 MB 60.9 MB/s eta 0:00:00
+2026-12-04T20:16:21.9181314Z Collecting tqdm==4.70.1 (from -r packaging/windows-semantic-cp311.lock (line 1127))
+2026-12-04T20:16:21.9778427Z   Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+2026-12-04T20:16:21.9979372Z      ---------------------------------------- 80.2/80.2 kB 4.4 MB/s eta 0:00:00
+2026-12-04T20:16:22.0342734Z Collecting typer==0.29.3 (from -r packaging/windows-semantic-cp311.lock (line 1130))
+2026-12-04T20:16:22.0385116Z   Downloading typer-0.29.3-py3-none-any.whl (121 kB)
+2026-12-04T20:16:22.0607240Z      -------------------------------------- 121.1/121.1 kB 7.4 MB/s eta 0:00:00
+2026-12-04T20:16:22.1859655Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-semantic-cp311.lock (line 1133))
+2026-12-04T20:16:22.1903524Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-04T20:16:22.2153270Z      ---------------------------------------- 45.6/45.6 kB 1.1 MB/s eta 0:00:00
+2026-12-04T20:16:22.2409025Z Collecting typing-inspection==0.4.5 (from -r packaging/windows-semantic-cp311.lock (line 1136))
+2026-12-04T20:16:22.2454125Z   Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+2026-12-04T20:16:22.3007300Z Collecting urllib3==2.8.0 (from -r packaging/windows-semantic-cp311.lock (line 1139))
+2026-12-04T20:16:22.3050834Z   Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+2026-12-04T20:16:22.3281001Z      -------------------------------------- 135.7/135.7 kB 7.8 MB/s eta 0:00:00
+2026-12-04T20:16:22.3586752Z Collecting win32-setctime==1.2.1 (from -r packaging/windows-semantic-cp311.lock (line 1142))
+2026-12-04T20:16:22.3626048Z   Downloading win32_setctime-1.2.1-py3-none-any.whl (4.2 kB)
+2026-12-04T20:16:22.4254818Z Collecting wxpython==4.2.4 (from -r packaging/windows-semantic-cp311.lock (line 1145))
+2026-12-04T20:16:22.4319306Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-04T20:16:22.5856580Z      --------------------------------------- 16.5/16.5 MB 81.8 MB/s eta 0:00:00
+2026-12-04T20:16:22.6315022Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-semantic-cp311.lock (line 1175))
+2026-12-04T20:16:22.6395721Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-04T20:16:22.6777479Z      ---------------------------------------- 50.1/50.1 kB 1.3 MB/s eta 0:00:00
+2026-12-04T20:16:22.7152335Z Collecting pylatexenc==2.11 (from -r packaging/windows-semantic-cp311.lock (line 1177))
+2026-12-04T20:16:22.7193799Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-04T20:16:22.7601904Z      -------------------------------------- 137.5/137.5 kB 2.7 MB/s eta 0:00:00
+2026-12-04T20:16:22.8070018Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-semantic-cp311.lock (line 1179))
+2026-12-04T20:16:22.8191828Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-04T20:16:22.8557926Z      -------------------------------------- 401.4/401.4 kB 8.3 MB/s eta 0:00:00
+2026-12-04T20:16:23.0350719Z Collecting cryptography==50.0.2 (from -r packaging/windows-semantic-cp311.lock (line 1183))
+2026-12-04T20:16:23.0403137Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-04T20:16:23.0967849Z      ---------------------------------------- 3.8/3.8 MB 81.2 MB/s eta 0:00:00
+2026-12-04T20:16:23.2088083Z Collecting cffi==2.1.1 (from -r packaging/windows-semantic-cp311.lock (line 1185))
+2026-12-04T20:16:23.2134682Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-04T20:16:23.2419439Z      ------------------------------------- 185.1/185.1 kB 11.7 MB/s eta 0:00:00
+2026-12-04T20:16:23.2714215Z Collecting pycparser==3.12 (from -r packaging/windows-semantic-cp311.lock (line 1187))
+2026-12-04T20:16:23.3074322Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-04T20:16:23.3267453Z      ---------------------------------------- 62.6/62.6 kB 3.3 MB/s eta 0:00:00
+2026-12-04T20:16:23.3561282Z Collecting py3langid==0.4.0 (from -r packaging/windows-semantic-cp311.lock (line 1191))
+2026-12-04T20:16:23.3609254Z   Downloading py3langid-0.4.0-py3-none-any.whl (4.6 MB)
+2026-12-04T20:16:23.4450908Z      ---------------------------------------- 4.6/4.6 MB 58.9 MB/s eta 0:00:00
+2026-12-04T20:16:24.1862360Z Installing collected packages: pylatexenc, flatbuffers, win32-setctime, urllib3, typing-extensions, shellingham, quickjs-ng, pyyaml, pypdfium2, pypdf, pygments, pycparser, py-rust-stemmers, protobuf, platformdirs, pillow, packaging, numpy, mmh3, mdurl, lxml, idna, hf-xet, h11, fsspec, filelock, defusedxml, comtypes, colorama, charset-normalizer, certifi, bibtexparser, annotated-types, annotated-doc, wxpython, typing-inspection, tqdm, requests, python-docx, pydantic-core, py3langid, onnxruntime, markdown-it-py, loguru, httpcore, cffi, anyio, rich, pydantic, httpx, cryptography, typer, huggingface-hub, tokenizers, fastembed
+2026-12-04T20:16:33.0275341Z Successfully installed annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 bibtexparser-2.1.0 certifi-2026.11.20 cffi-2.1.1 charset-normalizer-3.5.3 colorama-0.4.6 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 fastembed-0.9.1 filelock-3.29.0 flatbuffers-25.12.19 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.0 httpcore-1.0.9 httpx-0.28.1 huggingface-hub-1.16.1 idna-3.20 loguru-0.7.3 lxml-6.1.3 markdown-it-py-4.3.0 mdurl-0.1.2 mmh3-5.3.1 numpy-2.3.5 onnxruntime-1.32.0 packaging-26.4 pillow-13.0.0 platformdirs-4.10.0 protobuf-7.36.2 py-rust-stemmers-0.1.8 py3langid-0.4.0 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 pyyaml-6.0.4 quickjs-ng-0.18.0.2 requests-2.34.2 rich-15.0.0 shellingham-1.5.4 tokenizers-0.23.3 tqdm-4.70.1 typer-0.29.3 typing-extensions-4.16.0 typing-inspection-0.4.5 urllib3-2.8.0 win32-setctime-1.2.1 wxpython-4.2.4
+2026-12-04T20:16:34.6333780Z Processing d:\a\_temp\carr-publication-47416735757-1\application-wheels\universal_research_library-0.2.0.dev3-py3-none-any.whl
+2026-12-04T20:16:34.6564566Z Installing collected packages: universal-research-library
+2026-12-04T20:16:36.1930929Z Successfully installed universal-research-library-0.2.0.dev3
+2026-12-04T20:16:36.3353127Z {"annotated-doc": "0.0.7", "annotated-types": "0.8.0", "anyio": "4.16.0", "bibtexparser": "2.1.0", "certifi": "2026.11.20", "cffi": "2.1.1", "charset-normalizer": "3.5.3", "colorama": "0.4.6", "comtypes": "1.5.0", "cryptography": "50.0.2", "defusedxml": "0.7.1", "fastembed": "0.9.1", "filelock": "3.29.0", "flatbuffers": "25.12.19", "fsspec": "2026.9.0", "h11": "0.16.0", "hf-xet": "1.8.0", "httpcore": "1.0.9", "httpx": "0.28.1", "huggingface-hub": "1.16.1", "idna": "3.20", "loguru": "0.7.3", "lxml": "6.1.3", "markdown-it-py": "4.3.0", "mdurl": "0.1.2", "mmh3": "5.3.1", "numpy": "2.3.5", "onnxruntime": "1.32.0", "packaging": "26.4", "pillow": "13.0.0", "platformdirs": "4.10.0", "protobuf": "7.36.2", "py-rust-stemmers": "0.1.8", "py3langid": "0.4.0", "pycparser": "3.12", "pydantic": "2.14.4", "pydantic-core": "2.50.5", "pygments": "2.21.0", "pylatexenc": "2.11", "pypdf": "7.1.1", "pypdfium2": "5.13.0", "python-docx": "1.2.0", "pyyaml": "6.0.4", "quickjs-ng": "0.18.0.2", "requests": "2.34.2", "rich": "15.0.0", "shellingham": "1.5.4", "tokenizers": "0.23.3", "tqdm": "4.70.1", "typer": "0.29.3", "typing-extensions": "4.16.0", "typing-inspection": "0.4.5", "urllib3": "2.8.0", "win32-setctime": "1.2.1", "wxpython": "4.2.4"}
+2026-12-04T20:16:37.4764868Z Collecting pytest==9.0.2
+2026-12-04T20:16:37.6203336Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-04T20:16:37.6470311Z Requirement already satisfied: colorama>=0.4 in d:\a\_temp\carr-publication-47416735757-1\installed\lib\site-packages (from pytest==9.0.2) (0.4.6)
+2026-12-04T20:16:37.6732007Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-04T20:16:37.6773913Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-04T20:16:37.7010353Z Requirement already satisfied: packaging>=22 in d:\a\_temp\carr-publication-47416735757-1\installed\lib\site-packages (from pytest==9.0.2) (26.4)
+2026-12-04T20:16:37.7271745Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-04T20:16:37.7313459Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-04T20:16:37.7539737Z Requirement already satisfied: pygments>=2.7.2 in d:\a\_temp\carr-publication-47416735757-1\installed\lib\site-packages (from pytest==9.0.2) (2.21.0)
+2026-12-04T20:16:37.7628258Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-04T20:16:37.8626937Z    ---------------------------------------- 374.8/374.8 kB 3.3 MB/s eta 0:00:00
+2026-12-04T20:16:37.8669571Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-04T20:16:37.8906821Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-04T20:16:38.2057517Z Installing collected packages: pluggy, iniconfig, pytest
+2026-12-04T20:16:38.5130845Z Successfully installed iniconfig-2.3.1 pluggy-1.7.0 pytest-9.0.2
+2026-12-04T20:16:38.6525850Z {"annotated-doc": "0.0.7", "annotated-types": "0.8.0", "anyio": "4.16.0", "bibtexparser": "2.1.0", "certifi": "2026.11.20", "cffi": "2.1.1", "charset-normalizer": "3.5.3", "colorama": "0.4.6", "comtypes": "1.5.0", "cryptography": "50.0.2", "defusedxml": "0.7.1", "fastembed": "0.9.1", "filelock": "3.29.0", "flatbuffers": "25.12.19", "fsspec": "2026.9.0", "h11": "0.16.0", "hf-xet": "1.8.0", "httpcore": "1.0.9", "httpx": "0.28.1", "huggingface-hub": "1.16.1", "idna": "3.20", "loguru": "0.7.3", "lxml": "6.1.3", "markdown-it-py": "4.3.0", "mdurl": "0.1.2", "mmh3": "5.3.1", "numpy": "2.3.5", "onnxruntime": "1.32.0", "packaging": "26.4", "pillow": "13.0.0", "platformdirs": "4.10.0", "protobuf": "7.36.2", "py-rust-stemmers": "0.1.8", "py3langid": "0.4.0", "pycparser": "3.12", "pydantic": "2.14.4", "pydantic-core": "2.50.5", "pygments": "2.21.0", "pylatexenc": "2.11", "pypdf": "7.1.1", "pypdfium2": "5.13.0", "python-docx": "1.2.0", "pyyaml": "6.0.4", "quickjs-ng": "0.18.0.2", "requests": "2.34.2", "rich": "15.0.0", "shellingham": "1.5.4", "tokenizers": "0.23.3", "tqdm": "4.70.1", "typer": "0.29.3", "typing-extensions": "4.16.0", "typing-inspection": "0.4.5", "urllib3": "2.8.0", "win32-setctime": "1.2.1", "wxpython": "4.2.4"}
+2026-12-04T20:16:38.6959399Z ##[group]Run function Get-PinnedFile([string]$Url, [string]$Destination, [long]$Bytes, [string]$Sha256) {
+2026-12-04T20:16:38.6960054Z [36;1mfunction Get-PinnedFile([string]$Url, [string]$Destination, [long]$Bytes, [string]$Sha256) {[0m
+2026-12-04T20:16:38.6960645Z [36;1m  if (-not $Url.StartsWith('https://') -or $Bytes -le 0 -or $Sha256 -cnotmatch '^[0-9a-f]{64}$') { throw 'Invalid download pin.' }[0m
+2026-12-04T20:16:38.6961235Z [36;1m  if (Test-Path -LiteralPath $Destination) { throw 'Pinned download destination already exists.' }[0m
+2026-12-04T20:16:38.6961647Z [36;1m  $partial = $Destination + '.partial'[0m
+2026-12-04T20:16:38.6962004Z [36;1m  Invoke-WebRequest -Uri $Url -OutFile $partial -TimeoutSec 180 -MaximumRedirection 5[0m
+2026-12-04T20:16:38.6962804Z [36;1m  if ((Get-Item -LiteralPath $partial).Length -ne $Bytes -or (Get-FileHash -LiteralPath $partial -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Sha256) { throw 'Pinned download byte identity mismatch.' }[0m
+2026-12-04T20:16:38.6963482Z [36;1m  Move-Item -LiteralPath $partial -Destination $Destination[0m
+2026-12-04T20:16:38.6963734Z [36;1m}[0m
+2026-12-04T20:16:38.6963901Z [36;1m$python = $env:CARR_PUBLICATION_PYTHON[0m
+2026-12-04T20:16:38.6964124Z [36;1m$work = $env:CARR_PUBLICATION_WORK[0m
+2026-12-04T20:16:38.6964886Z [36;1m$pin = & $python -I -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json[0m
+2026-12-04T20:16:38.6965661Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T20:16:38.6965933Z [36;1m$audioArchive = Join-Path $work 'ffmpeg-pinned.zip'[0m
+2026-12-04T20:16:38.6966236Z [36;1mGet-PinnedFile $pin.url $audioArchive $pin.size $pin.sha256[0m
+2026-12-04T20:16:38.6966516Z [36;1m$audio = Join-Path $work 'audio-runtime'[0m
+2026-12-04T20:16:38.6967077Z [36;1m& $python -I -B packaging/prepare_ffmpeg_runtime.py --archive $audioArchive --destination $audio --verify-native | Tee-Object 'publication-ci-results/audio-runtime.json'[0m
+2026-12-04T20:16:38.6967637Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T20:16:38.6968022Z [36;1m"CARR_FFMPEG=$(Join-Path $audio 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-04T20:16:38.6968463Z [36;1m$epub = Get-Content 'packaging/epubcheck.json' -Raw | ConvertFrom-Json[0m
+2026-12-04T20:16:38.6968791Z [36;1m$epubArchive = Join-Path $work 'epubcheck-5.3.0.zip'[0m
+2026-12-04T20:16:38.6969109Z [36;1mGet-PinnedFile $epub.url $epubArchive $epub.size $epub.sha256[0m
+2026-12-04T20:16:38.6969532Z [36;1m"CARR_EPUBCHECK_ARCHIVE=$epubArchive" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-04T20:16:38.6969937Z [36;1m$schemas = Join-Path $work 'daisy-validation-schemas'[0m
+2026-12-04T20:16:38.6970224Z [36;1mNew-Item -ItemType Directory $schemas | Out-Null[0m
+2026-12-04T20:16:38.6970581Z [36;1m$daisy = Get-Content 'packaging/daisy-validation-schemas.json' -Raw | ConvertFrom-Json[0m
+2026-12-04T20:16:38.6971111Z [36;1mif ($daisy.schema -ne 1 -or @($daisy.files.PSObject.Properties).Count -ne 5) { throw 'Unexpected DAISY schema inventory.' }[0m
+2026-12-04T20:16:38.6971776Z [36;1mforeach ($entry in $daisy.files.PSObject.Properties) {[0m
+2026-12-04T20:16:38.6972237Z [36;1m  if ([System.IO.Path]::GetFileName($entry.Name) -ne $entry.Name -or $entry.Name.Contains('..')) { throw 'Invalid schema filename.' }[0m
+2026-12-04T20:16:38.6972826Z [36;1m  Get-PinnedFile $entry.Value.url (Join-Path $schemas $entry.Name) $entry.Value.size $entry.Value.sha256[0m
+2026-12-04T20:16:38.6973169Z [36;1m}[0m
+2026-12-04T20:16:38.6973433Z [36;1m"CARR_DAISY_SCHEMAS=$schemas" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-04T20:16:38.6975006Z [36;1mif (-not $env:JAVA_HOME_17_X64) { throw 'The runner must provide its Java 17 toolchain.' }[0m
+2026-12-04T20:16:38.6975457Z [36;1m$java = (Resolve-Path (Join-Path $env:JAVA_HOME_17_X64 'bin/java.exe')).Path[0m
+2026-12-04T20:16:38.6975839Z [36;1m& $java -version 2>&1 | Tee-Object 'publication-ci-results/java-version.txt'[0m
+2026-12-04T20:16:38.6976154Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T20:16:38.6976628Z [36;1m(Get-FileHash -LiteralPath $java -Algorithm SHA256).Hash.ToLowerInvariant() | Set-Content 'publication-ci-results/java-sha256.txt'[0m
+2026-12-04T20:16:38.6977179Z [36;1m"CARR_EPUBCHECK_JAVA=$java" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-04T20:16:38.7008191Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T20:16:38.7008446Z env:
+2026-12-04T20:16:38.7008590Z   PYTHONUTF8: 1
+2026-12-04T20:16:38.7008742Z   PYTHONUNBUFFERED: 1
+2026-12-04T20:16:38.7008913Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T20:16:38.7009120Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T20:16:38.7009316Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T20:16:38.7009475Z   HF_HUB_OFFLINE: 1
+2026-12-04T20:16:38.7009625Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T20:16:38.7009795Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-04T20:16:38.7009971Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T20:16:38.7010131Z   DO_NOT_TRACK: 1
+2026-12-04T20:16:38.7010345Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:16:38.7010687Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T20:16:38.7011024Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:16:38.7011316Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:16:38.7011600Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:16:38.7011975Z   CARR_PUBLICATION_PYTHON: D:\a\_temp\carr-publication-47416735757-1\installed\Scripts\python.exe
+2026-12-04T20:16:38.7012382Z   CARR_PUBLICATION_WORK: D:\a\_temp\carr-publication-47416735757-1
+2026-12-04T20:16:38.7012637Z ##[endgroup]
+2026-12-04T20:16:51.2085000Z {"archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48", "archive_url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip", "build_license": "GPL v3 (upstream static build)", "build_provider": "https://www.gyan.dev/ffmpeg/builds/", "distribution": "private personal-use package", "files": {"FFmpeg-LICENSE.txt": {"bytes": 35147, "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"}, "FFmpeg-README.txt": {"bytes": 48006, "sha256": "25b75c3ab76c07ddabc1d2312543b1d1795b1f745b349db4c18e58a77e448ec8"}, "doc/bootstrap.min.css": {"bytes": 109483, "sha256": "3cedecf2b8064b4a56ba47bda04544e1b21d71c83a12e7b5709e7c7976ead70e"}, "doc/community.html": {"bytes": 13505, "sha256": "ed1a149ca1f5129e31b71f7bf6547a690bbefed1f94b24d3b6cf15b9b5e7cac6"}, "doc/default.css": {"bytes": 2494, "sha256": "504c4a0980e6ec809da02ce16b73151622a2fdfb4409098c7ce96c1cac9b3735"}, "doc/developer.html": {"bytes": 65770, "sha256": "66a1bb540a7ed37077c8b58a6a0c2c8f23fe7fc27de5e051cf34d0bd115c5015"}, "doc/drawvg-reference.html": {"bytes": 147341, "sha256": "e63e3aa79935d162c5e29e8feac866ae899ae0073f45595b3a029b42a897db90"}, "doc/faq.html": {"bytes": 63714, "sha256": "30c660c6163137c633ee1d949cc33c625699c50cd83eaa95bfe98a7e92f8af15"}, "doc/fate.html": {"bytes": 18768, "sha256": "603ae75dc972d486d4901c222ec881d6bb903058311dfcc9cda9f6471c50e3aa"}, "doc/ffmpeg-all.html": {"bytes": 3224525, "sha256": "431caccf07e6423a9a4e5b9b8fa45e61f93f8ca325a417485056e6f81873fc84"}, "doc/ffmpeg-bitstream-filters.html": {"bytes": 76435, "sha256": "8fe083ccf77a34fe08a6b90959e32a0d44d67b5a61aae4071bfe31097c1b6fe2"}, "doc/ffmpeg-codecs.html": {"bytes": 403895, "sha256": "098d10db727b96cf3443b3aa5db766518c15bfcbf0190cbd38ff929ba85b3471"}, "doc/ffmpeg-devices.html": {"bytes": 114015, "sha256": "f76ff7375ce43aa8c6ed078b1f69b8245257e4f9ece6b336fadd0cc8e72f947f"}, "doc/ffmpeg-filters.html": {"bytes": 1730368, "sha256": "4ba35c618de8aa40d8b793c3e53bd966cb7a7b9ba1902ede2110c5eede885613"}, "doc/ffmpeg-formats.html": {"bytes": 348374, "sha256": "712edb8efb5d870b3f39d353c9aa210a558d7534448953bab0cfe61a891ac997"}, "doc/ffmpeg-protocols.html": {"bytes": 135480, "sha256": "62feafab48d3094bb1541d07ceca415463b4225667b738d693d02571ba312f81"}, "doc/ffmpeg-resampler.html": {"bytes": 13818, "sha256": "ef33b5c00313e980fd8bef875e48ad49534f8d4da3acd62c2cb121cf2f767986"}, "doc/ffmpeg-scaler.html": {"bytes": 12981, "sha256": "77a322683a61362bf302e67fe62560f6c5a4ccb7ef944f5fb7e2e797685436ff"}, "doc/ffmpeg-utils.html": {"bytes": 55775, "sha256": "f0acb1ad146da71c65450b975f6e7e102eed03ee40eb9163e5d7b70df2e82146"}, "doc/ffmpeg.html": {"bytes": 222726, "sha256": "7173ca2dc2054a899dc5d5537747bd533c274a0478d07c398b7de07461fe804c"}, "doc/ffplay-all.html": {"bytes": 2459520, "sha256": "f19df677301e04ffd84d489af67af73b83777faecaf19cba9092d1540f99fd05"}, "doc/ffplay.html": {"bytes": 43483, "sha256": "89f943be9d67ac48cb0426fa2c2eba73cc4a1b338af554351989352077750377"}, "doc/ffprobe-all.html": {"bytes": 2475191, "sha256": "3ae7589850cc8a00c25f256c5daf163ed071b77e757740de144ff7d0fabf323a"}, "doc/ffprobe.html": {"bytes": 59074, "sha256": "42c13f1a1a3a968c83ca41c889d4fa1c2d0de2e0a6bd6cc4a0f03200237bf887"}, "doc/general.html": {"bytes": 133869, "sha256": "2ced7095e846aa054e98ae80abb313c5045341001f799c9c335d74c7b3d0def7"}, "doc/git-howto.html": {"bytes": 27737, "sha256": "e44ed6484fa73f819c59494c68be232728319250bd86c6e32a760ddca620e108"}, "doc/libavcodec.html": {"bytes": 3147, "sha256": "faf8dd1ae157374e92a685970fa28f21e0df8a2dfb8c3ea99e58d6d956bee879"}, "doc/libavdevice.html": {"bytes": 3026, "sha256": "cea441629a753d099d8b1032f0814a87cfa113d830f8fcdebd047738cb5481ac"}, "doc/libavfilter.html": {"bytes": 3092, "sha256": "d02ec4ed1dddb7cb09f9c4e9f2bf38810b3050f6db5f839f398bd6561cab4322"}, "doc/libavformat.html": {"bytes": 3122, "sha256": "49f9fdced269207bfd3a6bcb63738b3f1dcf2b3c7641eba509fd46f37c5cebcc"}, "doc/libavutil.html": {"bytes": 3621, "sha256": "ba59342959874520f152b8df5eedde47295929a43e29646392e03c6fcdc2d8e9"}, "doc/libswresample.html": {"bytes": 4005, "sha256": "f66d2d2e5f29ba56f47d2855d5cd8f276bf207241d024a5a06d0564b96d52bf5"}, "doc/libswscale.html": {"bytes": 3621, "sha256": "41859c7b95dd3d1089e2189c2dc81b1da920557e66ec181a1f8fe04dcc829118"}, "doc/mailing-list-faq.html": {"bytes": 31209, "sha256": "e6a26273f248a5ca7f4354fc8b19e4d0bceeefc3c7aa492db58072fdc9e6a944"}, "doc/nut.html": {"bytes": 11279, "sha256": "3c42c776be67cf21b69dd5a2fe3dd6b08cc196eb9bbb2a9886366b2efa139ce6"}, "doc/platform.html": {"bytes": 18861, "sha256": "fd77fdd1ada6252bebb335c6523116b97b4226ddd2ff147b923d0b07ec148a44"}, "doc/style.min.css": {"bytes": 6523, "sha256": "02496d7bdbd48d0f332dc94b62668906cbeabc3a8592253d5dfe2e5196522660"}, "ffmpeg.exe": {"bytes": 231078400, "sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf"}, "ffplay.exe": {"bytes": 232610304, "sha256": "35fa7c57b0c9e7fe64991f70dff52c5a273fce47d0fc329e7820362108590700"}, "ffprobe.exe": {"bytes": 230862848, "sha256": "ff181a5b52664aae7a9f673c3a718440706b33511e8a3e38064ff4f21f1a7bed"}, "presets/libvpx-1080p.ffpreset": {"bytes": 227, "sha256": "cf0dca9d029e0aa29c242e5a7ecfb202a55ae41c1acdf5e2e59bf281a0136251"}, "presets/libvpx-1080p50_60.ffpreset": {"bytes": 227, "sha256": "4d32bed9032caf8bf4ef8e4bcac427f482c6191396ef6b11f075a264da3a8def"}, "presets/libvpx-360p.ffpreset": {"bytes": 219, "sha256": "c2ccd70a941c9b7003e364d7cc0296e8f3dea78cc3a87ccdcaae7c39a1a05b79"}, "presets/libvpx-720p.ffpreset": {"bytes": 227, "sha256": "5bcac409c81ec0e11091801d5d1322b5ec6a9bb8617d7dda022acfea0d498d52"}, "presets/libvpx-720p50_60.ffpreset": {"bytes": 227, "sha256": "b08a5ae448cb3cccd23faa6f42c8dbf61ead1a8381fce65636aa01a4a142cb8e"}}, "name": "FFmpeg Windows full", "native_validation": {"filter_count": 586, "helpers": {"ffplay": "ffplay version 9.1-full_build-www.gyan.dev Copyright (c) 2003-2026 the FFmpeg developers", "ffprobe": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"}, "license_report": "ffmpeg is free software; you can redistribute it and/or modify\r\nit under the terms of the GNU General Public License as published by\r\nthe Free Software Foundation; either version 3 of the License, or\r\n(at your option) any later version.\r\n\r\nffmpeg is distributed in the hope that it will be useful,\r\nbut WITHOUT ANY WARRANTY; without even the implied warranty of\r\nMERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\r\nGNU General Public License for more details.\r\n\r\nYou should have received a copy of the GNU General Public License\r\nalong with ffmpeg.  If not, see <http://www.gnu.org/licenses/>.\r\n", "platform": "Windows", "required_filters": ["aresample", "atrim", "asetpts", "volume", "highpass", "lowpass", "equalizer", "acompressor", "agate", "afftdn", "aecho", "pan", "aformat", "afade", "anullsrc", "concat", "apad", "amix", "asplit", "anull", "sidechaincompress", "alimiter", "sine", "adelay", "loudnorm", "asetnsamples", "flite"], "status": "PASS", "version": "ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers"}, "network_at_runtime": "Application supplies file-only input protocol allowlist.", "platform": "Windows x86-64", "schema": 1, "source_commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5", "source_url": "https://github.com/FFmpeg/FFmpeg/tree/74e4393595cf2b5857f0da925c4e0dd74ea306e5", "version": "9.1"}
+2026-12-04T20:16:53.3028438Z [31;1mopenjdk version "17.0.21.1" 2026-11-17[0m
+2026-12-04T20:16:53.3051317Z [31;1mOpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)[0m
+2026-12-04T20:16:53.3056230Z [31;1mOpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)[0m
+2026-12-04T20:16:53.4176382Z ##[group]Run & $env:CARR_PUBLICATION_PYTHON scripts/ci_check.py tests/audio/test_publication_acceptance.py 2>&1 | Tee-Object 'publication-ci-results/strict-source.txt'
+2026-12-04T20:16:53.4177337Z [36;1m& $env:CARR_PUBLICATION_PYTHON scripts/ci_check.py tests/audio/test_publication_acceptance.py 2>&1 | Tee-Object 'publication-ci-results/strict-source.txt'[0m
+2026-12-04T20:16:53.4177877Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T20:16:53.4178127Z [36;1m$installed = @'[0m
+2026-12-04T20:16:53.4178320Z [36;1mimport os, pathlib, runpy, sys[0m
+2026-12-04T20:16:53.4178538Z [36;1mimport carr_library, bootstrap[0m
+2026-12-04T20:16:53.4178787Z [36;1mprefix = pathlib.Path(sys.prefix).resolve()[0m
+2026-12-04T20:16:53.4179110Z [36;1massert pathlib.Path(carr_library.__file__).resolve().is_relative_to(prefix)[0m
+2026-12-04T20:16:53.4179504Z [36;1massert pathlib.Path(bootstrap.__file__).resolve().is_relative_to(prefix)[0m
+2026-12-04T20:16:53.4179989Z [36;1massert 'site-packages' in {part.casefold() for part in pathlib.Path(carr_library.__file__).parts}[0m
+2026-12-04T20:16:53.4180355Z [36;1mroot = pathlib.Path.cwd().resolve()[0m
+2026-12-04T20:16:53.4180600Z [36;1mchecked = runpy.run_path('scripts/ci_check.py')[0m
+2026-12-04T20:16:53.4180921Z [36;1mcommand = [sys.executable, '-I', '-B', '-c', checked['PYTEST_CHILD'],[0m
+2026-12-04T20:16:53.4181218Z [36;1m           'offline', 'installed', str(root),[0m
+2026-12-04T20:16:53.4181465Z [36;1m           '-o', 'addopts=', '-o', 'xfail_strict=true',[0m
+2026-12-04T20:16:53.4181736Z [36;1m           '-o', 'pythonpath=', '--import-mode=importlib',[0m
+2026-12-04T20:16:53.4182185Z [36;1m           '--junitxml', str(pathlib.Path(sys.argv[1]).resolve()),[0m
+2026-12-04T20:16:53.4182515Z [36;1m           '--', str(root / 'tests/audio/test_publication_acceptance.py')][0m
+2026-12-04T20:16:53.4182854Z [36;1menvironment = {key: value for key, value in os.environ.items()[0m
+2026-12-04T20:16:53.4183285Z [36;1m               if key.upper() not in ('PYTHONPATH', 'PYTEST_ADDOPTS', 'PYTEST_PLUGINS', 'CARR_CI_ALLOW_LOOPBACK')}[0m
+2026-12-04T20:16:53.4183688Z [36;1menvironment['PYTEST_DISABLE_PLUGIN_AUTOLOAD'] = '1'[0m
+2026-12-04T20:16:53.4184079Z [36;1mraise SystemExit(checked['_run_test_process'](command, env=environment, cwd=root, timeout=240))[0m
+2026-12-04T20:16:53.4184428Z [36;1m'@[0m
+2026-12-04T20:16:53.4184895Z [36;1m& $env:CARR_PUBLICATION_PYTHON -I -B -c $installed 'publication-ci-results/strict-installed.xml' 2>&1 | Tee-Object 'publication-ci-results/strict-installed.txt'[0m
+2026-12-04T20:16:53.4185435Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T20:16:53.4185796Z [36;1m[xml]$report = Get-Content 'publication-ci-results/strict-installed.xml' -Raw[0m
+2026-12-04T20:16:53.4186139Z [36;1m$cases = @($report.SelectNodes('//testcase'))[0m
+2026-12-04T20:16:53.4186500Z [36;1m$bad = @($report.SelectNodes('//testcase/skipped | //testcase/failure | //testcase/error'))[0m
+2026-12-04T20:16:53.4187060Z [36;1mif ($cases.Count -eq 0 -or $bad.Count -ne 0) { throw 'The installed boundary gate needs actual cases and zero failures or skips.' }[0m
+2026-12-04T20:16:53.4215692Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T20:16:53.4215955Z env:
+2026-12-04T20:16:53.4216102Z   PYTHONUTF8: 1
+2026-12-04T20:16:53.4216270Z   PYTHONUNBUFFERED: 1
+2026-12-04T20:16:53.4216441Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T20:16:53.4216641Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T20:16:53.4216841Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T20:16:53.4217003Z   HF_HUB_OFFLINE: 1
+2026-12-04T20:16:53.4217164Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T20:16:53.4217343Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-04T20:16:53.4217525Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T20:16:53.4217685Z   DO_NOT_TRACK: 1
+2026-12-04T20:16:53.4217891Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:16:53.4219421Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T20:16:53.4219794Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:16:53.4220105Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:16:53.4220398Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:16:53.4220772Z   CARR_PUBLICATION_PYTHON: D:\a\_temp\carr-publication-47416735757-1\installed\Scripts\python.exe
+2026-12-04T20:16:53.4221164Z   CARR_PUBLICATION_WORK: D:\a\_temp\carr-publication-47416735757-1
+2026-12-04T20:16:53.4221506Z   CARR_FFMPEG: D:\a\_temp\carr-publication-47416735757-1\audio-runtime\ffmpeg.exe
+2026-12-04T20:16:53.4221895Z   CARR_EPUBCHECK_ARCHIVE: D:\a\_temp\carr-publication-47416735757-1\epubcheck-5.3.0.zip
+2026-12-04T20:16:53.4222307Z   CARR_DAISY_SCHEMAS: D:\a\_temp\carr-publication-47416735757-1\daisy-validation-schemas
+2026-12-04T20:16:53.4222772Z   CARR_EPUBCHECK_JAVA: C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\17.0.21-100000002\x64\bin\java.exe
+2026-12-04T20:16:53.4223124Z ##[endgroup]
+2026-12-04T20:16:53.7721867Z RUN: required suite: tests/audio/test_publication_acceptance.py
+2026-12-04T20:16:54.8415729Z ============================= test session starts =============================
+2026-12-04T20:16:54.8417377Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\carr-publication-47416735757-1\installed\Scripts\python.exe
+2026-12-04T20:16:54.8419150Z cachedir: .pytest_cache
+2026-12-04T20:16:54.8421146Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-04T20:16:54.8423026Z configfile: pyproject.toml
+2026-12-04T20:16:54.8424701Z collecting ... collected 13 items
+2026-12-04T20:16:54.8426515Z 
+2026-12-04T20:16:54.8429315Z tests/audio/test_publication_acceptance.py::test_independent_epub_tool_refuses_an_unpinned_archive_before_extracting PASSED [  7%]
+2026-12-04T20:16:54.8430515Z tests/audio/test_publication_acceptance.py::test_daisy_schema_boundary_refuses_changed_local_bytes_without_loading_lxml PASSED [ 15%]
+2026-12-04T20:16:54.8433908Z tests/audio/test_publication_acceptance.py::test_daisy_resolver_only_returns_explicit_local_aliases PASSED [ 23%]
+2026-12-04T20:16:54.8435219Z tests/audio/test_publication_acceptance.py::test_windows_schema_filenames_do_not_become_nested_entity_system_ids PASSED [ 30%]
+2026-12-04T20:16:54.8437321Z tests/audio/test_publication_acceptance.py::test_local_schema_change_between_pin_validation_and_resolver_is_refused PASSED [ 38%]
+2026-12-04T20:16:54.8438731Z tests/audio/test_publication_acceptance.py::test_zero_or_forged_success_cannot_satisfy_checker_gate[wrong-version] PASSED [ 46%]
+2026-12-04T20:16:54.8439975Z tests/audio/test_publication_acceptance.py::test_zero_or_forged_success_cannot_satisfy_checker_gate[failed-process] PASSED [ 53%]
+2026-12-04T20:16:54.8442149Z tests/audio/test_publication_acceptance.py::test_zero_or_forged_success_cannot_satisfy_checker_gate[error-in-report] PASSED [ 61%]
+2026-12-04T20:16:54.8443350Z tests/audio/test_publication_acceptance.py::test_zero_or_forged_success_cannot_satisfy_checker_gate[warning-in-report] PASSED [ 69%]
+2026-12-04T20:16:54.8444489Z tests/audio/test_publication_acceptance.py::test_acceptance_report_does_not_replace_an_existing_report PASSED [ 76%]
+2026-12-04T20:16:54.8446379Z tests/audio/test_publication_acceptance.py::test_checker_owns_and_bounds_the_actual_child[bounded-real-child-diagnostics] PASSED [ 84%]
+2026-12-04T20:16:54.8447607Z tests/audio/test_publication_acceptance.py::test_checker_owns_and_bounds_the_actual_child[bounded-real-child-deadline] PASSED [ 92%]
+2026-12-04T20:16:54.8448742Z tests/audio/test_publication_acceptance.py::test_checker_settles_retained_child_before_its_caller_can_remove_files PASSED [100%]
+2026-12-04T20:16:54.8449507Z 
+2026-12-04T20:16:54.8451706Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-ej53nl18\junit.xml -
+2026-12-04T20:16:54.8452826Z ============================= slowest 5 durations =============================
+2026-12-04T20:16:54.8455753Z 0.31s call     tests/audio/test_publication_acceptance.py::test_checker_owns_and_bounds_the_actual_child[bounded-real-child-deadline]
+2026-12-04T20:16:54.8456982Z 0.04s call     tests/audio/test_publication_acceptance.py::test_checker_owns_and_bounds_the_actual_child[bounded-real-child-diagnostics]
+2026-12-04T20:16:54.8458113Z 0.03s call     tests/audio/test_publication_acceptance.py::test_independent_epub_tool_refuses_an_unpinned_archive_before_extracting
+2026-12-04T20:16:54.8459683Z 0.02s call     tests/audio/test_publication_acceptance.py::test_zero_or_forged_success_cannot_satisfy_checker_gate[error-in-report]
+2026-12-04T20:16:54.8460861Z 0.01s call     tests/audio/test_publication_acceptance.py::test_daisy_schema_boundary_refuses_changed_local_bytes_without_loading_lxml
+2026-12-04T20:16:54.8461684Z ============================= 13 passed in 0.59s ==============================
+2026-12-04T20:16:54.8470629Z PASS: tests/audio/test_publication_acceptance.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.09
+2026-12-04T20:16:54.8471648Z Required suites complete: 1; passed=1; failed=0
+2026-12-04T20:16:55.8315453Z PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+2026-12-04T20:16:55.8316090Z ============================= test session starts =============================
+2026-12-04T20:16:55.8317685Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-12-04T20:16:55.8319157Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-04T20:16:55.8320584Z configfile: pyproject.toml
+2026-12-04T20:16:55.8321910Z collected 13 items
+2026-12-04T20:16:55.8323168Z 
+2026-12-04T20:16:55.8324811Z tests\audio\test_publication_acceptance.py .............                 [100%]
+2026-12-04T20:16:55.8325901Z 
+2026-12-04T20:16:55.8327742Z - generated xml file: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\publication-ci-results\strict-installed.xml -
+2026-12-04T20:16:55.8328844Z ============================= 13 passed in 0.48s ==============================
+2026-12-04T20:16:55.9253787Z ##[group]Run & $env:CARR_PUBLICATION_PYTHON -I -B scripts/epubcheck_acceptance.py --archive $env:CARR_EPUBCHECK_ARCHIVE --java $env:CARR_EPUBCHECK_JAVA --require-installed --report publication-ci-results/epubcheck.json 2>&1 | Tee-Object 'publication-ci-results/epubcheck.txt'
+2026-12-04T20:16:55.9255327Z [36;1m& $env:CARR_PUBLICATION_PYTHON -I -B scripts/epubcheck_acceptance.py --archive $env:CARR_EPUBCHECK_ARCHIVE --java $env:CARR_EPUBCHECK_JAVA --require-installed --report publication-ci-results/epubcheck.json 2>&1 | Tee-Object 'publication-ci-results/epubcheck.txt'[0m
+2026-12-04T20:16:55.9256168Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T20:16:55.9284908Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T20:16:55.9285164Z env:
+2026-12-04T20:16:55.9285309Z   PYTHONUTF8: 1
+2026-12-04T20:16:55.9285464Z   PYTHONUNBUFFERED: 1
+2026-12-04T20:16:55.9285631Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T20:16:55.9285853Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T20:16:55.9286044Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T20:16:55.9286209Z   HF_HUB_OFFLINE: 1
+2026-12-04T20:16:55.9286361Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T20:16:55.9286539Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-04T20:16:55.9286720Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T20:16:55.9286872Z   DO_NOT_TRACK: 1
+2026-12-04T20:16:55.9287072Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:16:55.9287413Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T20:16:55.9287753Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:16:55.9288042Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:16:55.9288326Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:16:55.9288695Z   CARR_PUBLICATION_PYTHON: D:\a\_temp\carr-publication-47416735757-1\installed\Scripts\python.exe
+2026-12-04T20:16:55.9289086Z   CARR_PUBLICATION_WORK: D:\a\_temp\carr-publication-47416735757-1
+2026-12-04T20:16:55.9289426Z   CARR_FFMPEG: D:\a\_temp\carr-publication-47416735757-1\audio-runtime\ffmpeg.exe
+2026-12-04T20:16:55.9289810Z   CARR_EPUBCHECK_ARCHIVE: D:\a\_temp\carr-publication-47416735757-1\epubcheck-5.3.0.zip
+2026-12-04T20:16:55.9290209Z   CARR_DAISY_SCHEMAS: D:\a\_temp\carr-publication-47416735757-1\daisy-validation-schemas
+2026-12-04T20:16:55.9290659Z   CARR_EPUBCHECK_JAVA: C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\17.0.21-100000002\x64\bin\java.exe
+2026-12-04T20:16:55.9291008Z ##[endgroup]
+2026-12-04T20:17:24.0509191Z {
+2026-12-04T20:17:24.0511057Z   "schema": 1,
+2026-12-04T20:17:24.0512682Z   "status": "PASS",
+2026-12-04T20:17:24.0514336Z   "epub_specification": "3.3",
+2026-12-04T20:17:24.0515744Z   "validator_version": "5.3.0",
+2026-12-04T20:17:24.0517416Z   "validator_archive_sha256": "6c07e68584b2e2ce2f89fe06e1246dfead3eb36b46b340e7d93524f29dcff6c5",
+2026-12-04T20:17:24.0518626Z   "application_module_sha256": {
+2026-12-04T20:17:24.0520482Z     "carr_library.audio.clips": "d3cbc57b05536cd01e9e15e84a2ab4e7d40c10450edb4e162e3b01558507b1d8",
+2026-12-04T20:17:24.0521943Z     "carr_library.audio.daisy": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2",
+2026-12-04T20:17:24.0523435Z     "carr_library.audio.publishing": "c384945d9a2a9ff3c27981587e8f0d1a3e226d0135be14933e1067d32425eed3",
+2026-12-04T20:17:24.0524873Z     "carr_library.audio.production": "5d7cb351f7bf3de9147ffeed3168341d457020409599daec126efff7a4fbe105"
+2026-12-04T20:17:24.0525809Z   },
+2026-12-04T20:17:24.0527272Z   "audio_runtime": {
+2026-12-04T20:17:24.0529908Z     "sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf",
+2026-12-04T20:17:24.0531277Z     "path": "D:\\a\\_temp\\carr-publication-47416735757-1\\audio-runtime\\ffmpeg.exe"
+2026-12-04T20:17:24.0532383Z   },
+2026-12-04T20:17:24.0533546Z   "publications": [
+2026-12-04T20:17:24.0534811Z     {
+2026-12-04T20:17:24.0538652Z       "file": "narrated-from-wav.epub",
+2026-12-04T20:17:24.0539230Z       "sha256": "d78c8399b6e523332e50b92cdadd4b2ac349ead26d63c695ece3d63ea2224c40",
+2026-12-04T20:17:24.0540094Z       "checker_version": "5.3.0",
+2026-12-04T20:17:24.0540485Z       "exit_code": 0,
+2026-12-04T20:17:24.0541591Z       "counts": {
+2026-12-04T20:17:24.0542914Z         "nFatal": 0,
+2026-12-04T20:17:24.0544141Z         "nError": 0,
+2026-12-04T20:17:24.0545268Z         "nWarning": 0,
+2026-12-04T20:17:24.0546974Z         "nUsage": 0
+2026-12-04T20:17:24.0548696Z       },
+2026-12-04T20:17:24.0550028Z       "expected_valid": true,
+2026-12-04T20:17:24.0551375Z       "messages": [],
+2026-12-04T20:17:24.0552709Z       "case": "narrated-from-wav"
+2026-12-04T20:17:24.0553818Z     },
+2026-12-04T20:17:24.0555519Z     {
+2026-12-04T20:17:24.0557339Z       "file": "narrated-from-mp3-render.epub",
+2026-12-04T20:17:24.0559020Z       "sha256": "38678a486b62636e030d857099b47c6a5159bba1f135177772ef6378845e76a6",
+2026-12-04T20:17:24.0560383Z       "checker_version": "5.3.0",
+2026-12-04T20:17:24.0561920Z       "exit_code": 0,
+2026-12-04T20:17:24.0563414Z       "counts": {
+2026-12-04T20:17:24.0564842Z         "nFatal": 0,
+2026-12-04T20:17:24.0566273Z         "nError": 0,
+2026-12-04T20:17:24.0625796Z         "nWarning": 0,
+2026-12-04T20:17:24.0626177Z         "nUsage": 0
+2026-12-04T20:17:24.0626376Z       },
+2026-12-04T20:17:24.0626567Z       "expected_valid": true,
+2026-12-04T20:17:24.0626987Z       "messages": [],
+2026-12-04T20:17:24.0627214Z       "case": "narrated-from-mp3-render"
+2026-12-04T20:17:24.0627481Z     },
+2026-12-04T20:17:24.0627654Z     {
+2026-12-04T20:17:24.0627877Z       "file": "untranscribed-retained-clip.epub",
+2026-12-04T20:17:24.0628371Z       "sha256": "9b5659ae3d6947e0d42a7a5c335bbe1de5842624e4e87808736810b1fefcd003",
+2026-12-04T20:17:24.0628838Z       "checker_version": "5.3.0",
+2026-12-04T20:17:24.0629101Z       "exit_code": 0,
+2026-12-04T20:17:24.0629318Z       "counts": {
+2026-12-04T20:17:24.0629527Z         "nFatal": 0,
+2026-12-04T20:17:24.0629747Z         "nError": 0,
+2026-12-04T20:17:24.0629963Z         "nWarning": 0,
+2026-12-04T20:17:24.0630189Z         "nUsage": 0
+2026-12-04T20:17:24.0630391Z       },
+2026-12-04T20:17:24.0630607Z       "expected_valid": true,
+2026-12-04T20:17:24.0630876Z       "messages": [],
+2026-12-04T20:17:24.0631154Z       "case": "untranscribed-retained-clip"
+2026-12-04T20:17:24.0631456Z     }
+2026-12-04T20:17:24.0631636Z   ],
+2026-12-04T20:17:24.0631813Z   "deliberately_invalid_rejected": {
+2026-12-04T20:17:24.0632133Z     "file": "deliberately-invalid.epub",
+2026-12-04T20:17:24.0632585Z     "sha256": "aa92a966b38fe7b8c1c66869ccea599da5698affa6db7480ad7fa42e58612c82",
+2026-12-04T20:17:24.0632996Z     "checker_version": "5.3.0",
+2026-12-04T20:17:24.0633165Z     "exit_code": 1,
+2026-12-04T20:17:24.0633302Z     "counts": {
+2026-12-04T20:17:24.0633531Z       "nFatal": 0,
+2026-12-04T20:17:24.0634000Z       "nError": 1,
+2026-12-04T20:17:24.0634263Z       "nWarning": 0,
+2026-12-04T20:17:24.0634426Z       "nUsage": 0
+2026-12-04T20:17:24.0634564Z     },
+2026-12-04T20:17:24.0634716Z     "expected_valid": false,
+2026-12-04T20:17:24.0634884Z     "messages": [
+2026-12-04T20:17:24.0635016Z       {
+2026-12-04T20:17:24.0635147Z         "ID": "PKG-007",
+2026-12-04T20:17:24.0635305Z         "severity": "ERROR",
+2026-12-04T20:17:24.0635660Z         "message": "Mimetype file should only contain the string \"application/epub+zip\" and should not be compressed.",
+2026-12-04T20:17:24.0636041Z         "additionalLocations": 0,
+2026-12-04T20:17:24.0636212Z         "locations": [
+2026-12-04T20:17:24.0636570Z           {
+2026-12-04T20:17:24.0636699Z             "url": {
+2026-12-04T20:17:24.0636855Z               "opaque": false,
+2026-12-04T20:17:24.0637031Z               "hierarchical": true
+2026-12-04T20:17:24.0637198Z             },
+2026-12-04T20:17:24.0637534Z             "path": "/C:/Users/runneradmin/AppData/Local/Temp/resonance-epubcheck-kzsgpe7z/deliberately-invalid.epub",
+2026-12-04T20:17:24.0638635Z             "line": -1,
+2026-12-04T20:17:24.0638795Z             "column": -1,
+2026-12-04T20:17:24.0638955Z             "context": null
+2026-12-04T20:17:24.0639106Z           }
+2026-12-04T20:17:24.0639228Z         ],
+2026-12-04T20:17:24.0639357Z         "suggestion": null
+2026-12-04T20:17:24.0639508Z       }
+2026-12-04T20:17:24.0639621Z     ]
+2026-12-04T20:17:24.0639741Z   },
+2026-12-04T20:17:24.0639994Z   "audio_fixture": "Synthetic PCM tones through actual current production and FFmpeg",
+2026-12-04T20:17:24.0640310Z   "reader_interoperability": "NOT_RUN",
+2026-12-04T20:17:24.0640494Z   "nvda": "NOT_RUN",
+2026-12-04T20:17:24.0640644Z   "wcag_conformance": "NOT_CLAIMED"
+2026-12-04T20:17:24.0640811Z }
+2026-12-04T20:17:24.1040364Z ##[group]Run & $env:CARR_PUBLICATION_PYTHON -I -B scripts/daisy_schema_acceptance.py --schemas $env:CARR_DAISY_SCHEMAS --require-installed --report publication-ci-results/daisy-dtd.json 2>&1 | Tee-Object 'publication-ci-results/daisy-dtd.txt'
+2026-12-04T20:17:24.1041721Z [36;1m& $env:CARR_PUBLICATION_PYTHON -I -B scripts/daisy_schema_acceptance.py --schemas $env:CARR_DAISY_SCHEMAS --require-installed --report publication-ci-results/daisy-dtd.json 2>&1 | Tee-Object 'publication-ci-results/daisy-dtd.txt'[0m
+2026-12-04T20:17:24.1042481Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T20:17:24.1071740Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T20:17:24.1072000Z env:
+2026-12-04T20:17:24.1072130Z   PYTHONUTF8: 1
+2026-12-04T20:17:24.1072279Z   PYTHONUNBUFFERED: 1
+2026-12-04T20:17:24.1072455Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T20:17:24.1072646Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T20:17:24.1072852Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T20:17:24.1073012Z   HF_HUB_OFFLINE: 1
+2026-12-04T20:17:24.1073159Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T20:17:24.1073333Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-04T20:17:24.1073511Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T20:17:24.1073667Z   DO_NOT_TRACK: 1
+2026-12-04T20:17:24.1073863Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:17:24.1074196Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T20:17:24.1074521Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:17:24.1074814Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:17:24.1075100Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:17:24.1075468Z   CARR_PUBLICATION_PYTHON: D:\a\_temp\carr-publication-47416735757-1\installed\Scripts\python.exe
+2026-12-04T20:17:24.1075859Z   CARR_PUBLICATION_WORK: D:\a\_temp\carr-publication-47416735757-1
+2026-12-04T20:17:24.1076192Z   CARR_FFMPEG: D:\a\_temp\carr-publication-47416735757-1\audio-runtime\ffmpeg.exe
+2026-12-04T20:17:24.1076566Z   CARR_EPUBCHECK_ARCHIVE: D:\a\_temp\carr-publication-47416735757-1\epubcheck-5.3.0.zip
+2026-12-04T20:17:24.1076967Z   CARR_DAISY_SCHEMAS: D:\a\_temp\carr-publication-47416735757-1\daisy-validation-schemas
+2026-12-04T20:17:24.1077416Z   CARR_EPUBCHECK_JAVA: C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\17.0.21-100000002\x64\bin\java.exe
+2026-12-04T20:17:24.1077765Z ##[endgroup]
+2026-12-04T20:17:35.2948053Z {
+2026-12-04T20:17:35.2950434Z   "schema": 1,
+2026-12-04T20:17:35.2952172Z   "status": "PASS",
+2026-12-04T20:17:35.2953821Z   "publications": [
+2026-12-04T20:17:35.2955365Z     {
+2026-12-04T20:17:35.2956818Z       "schema": 1,
+2026-12-04T20:17:35.2958385Z       "status": "PASS",
+2026-12-04T20:17:35.2960060Z       "publication_sha256": "b317ded6e6d46ca2dfeefa74f07582b40ac03c7e0d55c0d49c5ec08e25c85344",
+2026-12-04T20:17:35.2961508Z       "publisher_module_sha256": "c384945d9a2a9ff3c27981587e8f0d1a3e226d0135be14933e1067d32425eed3",
+2026-12-04T20:17:35.2963006Z       "daisy_module_sha256": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2",
+2026-12-04T20:17:35.2964155Z       "lxml_version": [
+2026-12-04T20:17:35.2965666Z         6,
+2026-12-04T20:17:35.2967230Z         1,
+2026-12-04T20:17:35.2968715Z         3,
+2026-12-04T20:17:35.2970278Z         0
+2026-12-04T20:17:35.2971690Z       ],
+2026-12-04T20:17:35.2973229Z       "libxml_version": [
+2026-12-04T20:17:35.2974677Z         2,
+2026-12-04T20:17:35.2976089Z         11,
+2026-12-04T20:17:35.2977453Z         9
+2026-12-04T20:17:35.2978899Z       ],
+2026-12-04T20:17:35.2980406Z       "schema_sha256": {
+2026-12-04T20:17:35.2982027Z         "SMIL10.dtd": "2d99e59884b8e43870aafebc7510a8dc58a4b65cbe30096dcde1574c92f8e786",
+2026-12-04T20:17:35.2984805Z         "xhtml-lat1.ent": "3da1daad08f93b8aff7a32d5447f94853d517561d9c7d0c7bc3ee5c002d12a38",
+2026-12-04T20:17:35.2987603Z         "xhtml-special.ent": "7f9518026c59ccee47a02ed74e43f8946d92207d438a7f540a0f3c28f05fa27e",
+2026-12-04T20:17:35.2988457Z         "xhtml-symbol.ent": "a6cd0f9c59e488b8c8e2de80c31c6811f316a3919cd9a0725b5390a8fc785d61",
+2026-12-04T20:17:35.2989307Z         "xhtml1-transitional.dtd": "28905cd059167bfa1a5866053799d55fd335c0717920a7048de400c8a32b9d93"
+2026-12-04T20:17:35.2990034Z       },
+2026-12-04T20:17:35.2991511Z       "documents": [
+2026-12-04T20:17:35.2992772Z         {
+2026-12-04T20:17:35.2994044Z           "file": "ncc.html",
+2026-12-04T20:17:35.2995311Z           "dtd_valid": true
+2026-12-04T20:17:35.2996574Z         },
+2026-12-04T20:17:35.2997988Z         {
+2026-12-04T20:17:35.2999443Z           "file": "content.html",
+2026-12-04T20:17:35.3000580Z           "dtd_valid": true
+2026-12-04T20:17:35.3001819Z         },
+2026-12-04T20:17:35.3003184Z         {
+2026-12-04T20:17:35.3004428Z           "file": "source.html",
+2026-12-04T20:17:35.3005656Z           "dtd_valid": true
+2026-12-04T20:17:35.3006887Z         },
+2026-12-04T20:17:35.3008170Z         {
+2026-12-04T20:17:35.3009339Z           "file": "book.smil",
+2026-12-04T20:17:35.3010636Z           "dtd_valid": true
+2026-12-04T20:17:35.3011828Z         }
+2026-12-04T20:17:35.3013346Z       ],
+2026-12-04T20:17:35.3014814Z       "invalid_xhtml_rejected": true,
+2026-12-04T20:17:35.3016333Z       "original_script_sha256": "09d50ae047965d3e8c3f44c67fd09bb9e75a3111f558bd895db8e7b10d23d343",
+2026-12-04T20:17:35.3017368Z       "full_daisy_rule_conformance": "NOT_RUN",
+2026-12-04T20:17:35.3018949Z       "reader_interoperability": "NOT_RUN",
+2026-12-04T20:17:35.3020033Z       "nvda": "NOT_RUN",
+2026-12-04T20:17:35.3021344Z       "case": "narrated-from-wav"
+2026-12-04T20:17:35.3022470Z     },
+2026-12-04T20:17:35.3023755Z     {
+2026-12-04T20:17:35.3025015Z       "schema": 1,
+2026-12-04T20:17:35.3026270Z       "status": "PASS",
+2026-12-04T20:17:35.3027685Z       "publication_sha256": "6b535bdbb193a19f690e40bb55c78023c37d2d2dfda4dd582f6c442a52b096ef",
+2026-12-04T20:17:35.3028926Z       "publisher_module_sha256": "c384945d9a2a9ff3c27981587e8f0d1a3e226d0135be14933e1067d32425eed3",
+2026-12-04T20:17:35.3030143Z       "daisy_module_sha256": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2",
+2026-12-04T20:17:35.3031156Z       "lxml_version": [
+2026-12-04T20:17:35.3032364Z         6,
+2026-12-04T20:17:35.3033567Z         1,
+2026-12-04T20:17:35.3034849Z         3,
+2026-12-04T20:17:35.3036120Z         0
+2026-12-04T20:17:35.3037347Z       ],
+2026-12-04T20:17:35.3038615Z       "libxml_version": [
+2026-12-04T20:17:35.3039787Z         2,
+2026-12-04T20:17:35.3041025Z         11,
+2026-12-04T20:17:35.3042643Z         9
+2026-12-04T20:17:35.3043786Z       ],
+2026-12-04T20:17:35.3045155Z       "schema_sha256": {
+2026-12-04T20:17:35.3046764Z         "SMIL10.dtd": "2d99e59884b8e43870aafebc7510a8dc58a4b65cbe30096dcde1574c92f8e786",
+2026-12-04T20:17:35.3049944Z         "xhtml-lat1.ent": "3da1daad08f93b8aff7a32d5447f94853d517561d9c7d0c7bc3ee5c002d12a38",
+2026-12-04T20:17:35.3050758Z         "xhtml-special.ent": "7f9518026c59ccee47a02ed74e43f8946d92207d438a7f540a0f3c28f05fa27e",
+2026-12-04T20:17:35.3051975Z         "xhtml-symbol.ent": "a6cd0f9c59e488b8c8e2de80c31c6811f316a3919cd9a0725b5390a8fc785d61",
+2026-12-04T20:17:35.3053454Z         "xhtml1-transitional.dtd": "28905cd059167bfa1a5866053799d55fd335c0717920a7048de400c8a32b9d93"
+2026-12-04T20:17:35.3054760Z       },
+2026-12-04T20:17:35.3055777Z       "documents": [
+2026-12-04T20:17:35.3056866Z         {
+2026-12-04T20:17:35.3058034Z           "file": "ncc.html",
+2026-12-04T20:17:35.3059313Z           "dtd_valid": true
+2026-12-04T20:17:35.3060443Z         },
+2026-12-04T20:17:35.3061661Z         {
+2026-12-04T20:17:35.3062799Z           "file": "content.html",
+2026-12-04T20:17:35.3064038Z           "dtd_valid": true
+2026-12-04T20:17:35.3065304Z         },
+2026-12-04T20:17:35.3066355Z         {
+2026-12-04T20:17:35.3067430Z           "file": "source.html",
+2026-12-04T20:17:35.3069196Z           "dtd_valid": true
+2026-12-04T20:17:35.3070045Z         },
+2026-12-04T20:17:35.3071240Z         {
+2026-12-04T20:17:35.3072311Z           "file": "book.smil",
+2026-12-04T20:17:35.3073394Z           "dtd_valid": true
+2026-12-04T20:17:35.3074498Z         }
+2026-12-04T20:17:35.3075563Z       ],
+2026-12-04T20:17:35.3076655Z       "invalid_xhtml_rejected": true,
+2026-12-04T20:17:35.3078109Z       "original_script_sha256": "09d50ae047965d3e8c3f44c67fd09bb9e75a3111f558bd895db8e7b10d23d343",
+2026-12-04T20:17:35.3079548Z       "full_daisy_rule_conformance": "NOT_RUN",
+2026-12-04T20:17:35.3080864Z       "reader_interoperability": "NOT_RUN",
+2026-12-04T20:17:35.3082056Z       "nvda": "NOT_RUN",
+2026-12-04T20:17:35.3083191Z       "case": "narrated-from-mp3-render"
+2026-12-04T20:17:35.3084418Z     },
+2026-12-04T20:17:35.3085558Z     {
+2026-12-04T20:17:35.3086621Z       "schema": 1,
+2026-12-04T20:17:35.3087843Z       "status": "PASS",
+2026-12-04T20:17:35.3089054Z       "publication_sha256": "ec49619a8b7d214fcead06f2de2694dcd72c83d6b0881d57663ed99ae645f10c",
+2026-12-04T20:17:35.3090198Z       "publisher_module_sha256": "c384945d9a2a9ff3c27981587e8f0d1a3e226d0135be14933e1067d32425eed3",
+2026-12-04T20:17:35.3091393Z       "daisy_module_sha256": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2",
+2026-12-04T20:17:35.3092363Z       "lxml_version": [
+2026-12-04T20:17:35.3093470Z         6,
+2026-12-04T20:17:35.3094500Z         1,
+2026-12-04T20:17:35.3095542Z         3,
+2026-12-04T20:17:35.3096491Z         0
+2026-12-04T20:17:35.3097667Z       ],
+2026-12-04T20:17:35.3098754Z       "libxml_version": [
+2026-12-04T20:17:35.3099775Z         2,
+2026-12-04T20:17:35.3100806Z         11,
+2026-12-04T20:17:35.3101724Z         9
+2026-12-04T20:17:35.3102853Z       ],
+2026-12-04T20:17:35.3103903Z       "schema_sha256": {
+2026-12-04T20:17:35.3105076Z         "SMIL10.dtd": "2d99e59884b8e43870aafebc7510a8dc58a4b65cbe30096dcde1574c92f8e786",
+2026-12-04T20:17:35.3106462Z         "xhtml-lat1.ent": "3da1daad08f93b8aff7a32d5447f94853d517561d9c7d0c7bc3ee5c002d12a38",
+2026-12-04T20:17:35.3107642Z         "xhtml-special.ent": "7f9518026c59ccee47a02ed74e43f8946d92207d438a7f540a0f3c28f05fa27e",
+2026-12-04T20:17:35.3108848Z         "xhtml-symbol.ent": "a6cd0f9c59e488b8c8e2de80c31c6811f316a3919cd9a0725b5390a8fc785d61",
+2026-12-04T20:17:35.3110027Z         "xhtml1-transitional.dtd": "28905cd059167bfa1a5866053799d55fd335c0717920a7048de400c8a32b9d93"
+2026-12-04T20:17:35.3110987Z       },
+2026-12-04T20:17:35.3112048Z       "documents": [
+2026-12-04T20:17:35.3113136Z         {
+2026-12-04T20:17:35.3114231Z           "file": "ncc.html",
+2026-12-04T20:17:35.3115520Z           "dtd_valid": true
+2026-12-04T20:17:35.3116664Z         },
+2026-12-04T20:17:35.3117820Z         {
+2026-12-04T20:17:35.3119165Z           "file": "content.html",
+2026-12-04T20:17:35.3120621Z           "dtd_valid": true
+2026-12-04T20:17:35.3121685Z         },
+2026-12-04T20:17:35.3122730Z         {
+2026-12-04T20:17:35.3123749Z           "file": "source.html",
+2026-12-04T20:17:35.3124945Z           "dtd_valid": true
+2026-12-04T20:17:35.3126428Z         },
+2026-12-04T20:17:35.3127553Z         {
+2026-12-04T20:17:35.3128559Z           "file": "book.smil",
+2026-12-04T20:17:35.3129619Z           "dtd_valid": true
+2026-12-04T20:17:35.3130758Z         }
+2026-12-04T20:17:35.3131814Z       ],
+2026-12-04T20:17:35.3132791Z       "invalid_xhtml_rejected": true,
+2026-12-04T20:17:35.3133972Z       "original_script_sha256": "408520ddd7109fb6d1b902423ccc4c88c872408a534a50f1055212a34797fea1",
+2026-12-04T20:17:35.3135248Z       "full_daisy_rule_conformance": "NOT_RUN",
+2026-12-04T20:17:35.3136429Z       "reader_interoperability": "NOT_RUN",
+2026-12-04T20:17:35.3137488Z       "nvda": "NOT_RUN",
+2026-12-04T20:17:35.3138548Z       "case": "untranscribed-retained-clip"
+2026-12-04T20:17:35.3139526Z     }
+2026-12-04T20:17:35.3140583Z   ],
+2026-12-04T20:17:35.3141655Z   "application_module_sha256": {
+2026-12-04T20:17:35.3143115Z     "carr_library.audio.clips": "d3cbc57b05536cd01e9e15e84a2ab4e7d40c10450edb4e162e3b01558507b1d8",
+2026-12-04T20:17:35.3143924Z     "carr_library.audio.daisy": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2",
+2026-12-04T20:17:35.3145328Z     "carr_library.audio.publishing": "c384945d9a2a9ff3c27981587e8f0d1a3e226d0135be14933e1067d32425eed3",
+2026-12-04T20:17:35.3146886Z     "carr_library.audio.production": "5d7cb351f7bf3de9147ffeed3168341d457020409599daec126efff7a4fbe105"
+2026-12-04T20:17:35.3147846Z   },
+2026-12-04T20:17:35.3148978Z   "audio_runtime": {
+2026-12-04T20:17:35.3150146Z     "sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf",
+2026-12-04T20:17:35.3151526Z     "path": "D:\\a\\_temp\\carr-publication-47416735757-1\\audio-runtime\\ffmpeg.exe"
+2026-12-04T20:17:35.3152716Z   },
+2026-12-04T20:17:35.3154175Z   "audio_fixture": "Synthetic PCM tones through actual current production and FFmpeg",
+2026-12-04T20:17:35.3155116Z   "full_daisy_rule_conformance": "NOT_RUN",
+2026-12-04T20:17:35.3156185Z   "reader_interoperability": "NOT_RUN",
+2026-12-04T20:17:35.3157254Z   "speech_quality": "NOT_RUN",
+2026-12-04T20:17:35.3158341Z   "nvda": "NOT_RUN"
+2026-12-04T20:17:35.3159430Z }
+2026-12-04T20:17:35.3819612Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-04T20:17:35.3819971Z with:
+2026-12-04T20:17:35.3820198Z   name: carr-publication-12841e0cfbbe68f13ec794396dbd0b9594f2a6ca-1
+2026-12-04T20:17:35.3820768Z   path: carr-library/publication-ci-results/*.json
+carr-library/publication-ci-results/*.xml
+carr-library/publication-ci-results/*.txt
+
+2026-12-04T20:17:35.3821225Z   if-no-files-found: warn
+2026-12-04T20:17:35.3821399Z   retention-days: 7
+2026-12-04T20:17:35.3821553Z   compression-level: 6
+2026-12-04T20:17:35.3821711Z   overwrite: false
+2026-12-04T20:17:35.3821860Z   include-hidden-files: false
+2026-12-04T20:17:35.3822055Z   archive: true
+2026-12-04T20:17:35.3822191Z env:
+2026-12-04T20:17:35.3822319Z   PYTHONUTF8: 1
+2026-12-04T20:17:35.3822460Z   PYTHONUNBUFFERED: 1
+2026-12-04T20:17:35.3822628Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T20:17:35.3822821Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T20:17:35.3823038Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T20:17:35.3823201Z   HF_HUB_OFFLINE: 1
+2026-12-04T20:17:35.3823349Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T20:17:35.3823521Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-04T20:17:35.3823697Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T20:17:35.3823854Z   DO_NOT_TRACK: 1
+2026-12-04T20:17:35.3824053Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:17:35.3824386Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T20:17:35.3824721Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:17:35.3825012Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:17:35.3825443Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:17:35.3825815Z   CARR_PUBLICATION_PYTHON: D:\a\_temp\carr-publication-47416735757-1\installed\Scripts\python.exe
+2026-12-04T20:17:35.3826196Z   CARR_PUBLICATION_WORK: D:\a\_temp\carr-publication-47416735757-1
+2026-12-04T20:17:35.3826533Z   CARR_FFMPEG: D:\a\_temp\carr-publication-47416735757-1\audio-runtime\ffmpeg.exe
+2026-12-04T20:17:35.3826907Z   CARR_EPUBCHECK_ARCHIVE: D:\a\_temp\carr-publication-47416735757-1\epubcheck-5.3.0.zip
+2026-12-04T20:17:35.3827306Z   CARR_DAISY_SCHEMAS: D:\a\_temp\carr-publication-47416735757-1\daisy-validation-schemas
+2026-12-04T20:17:35.3827754Z   CARR_EPUBCHECK_JAVA: C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\17.0.21-100000002\x64\bin\java.exe
+2026-12-04T20:17:35.3828098Z ##[endgroup]
+2026-12-04T20:17:35.5164757Z With the provided path, there will be 14 files uploaded
+2026-12-04T20:17:35.5168434Z Artifact name is valid!
+2026-12-04T20:17:35.5169497Z Root directory input is valid!
+2026-12-04T20:17:35.7581392Z Uploading artifact: carr-publication-12841e0cfbbe68f13ec794396dbd0b9594f2a6ca-1.zip
+2026-12-04T20:17:35.7610013Z Beginning upload of artifact content to blob storage
+2026-12-04T20:17:35.9084934Z Uploaded bytes 13757
+2026-12-04T20:17:35.9418694Z Finished uploading artifact content to blob storage!
+2026-12-04T20:17:35.9419528Z SHA256 digest of uploaded artifact is c0ecc418642fc0625850a52ac27fce382767ac90fbb27da33b77d4387b827b3e
+2026-12-04T20:17:35.9420213Z Finalizing artifact upload
+2026-12-04T20:17:36.3113669Z Artifact carr-publication-12841e0cfbbe68f13ec794396dbd0b9594f2a6ca-1 successfully finalized. Artifact ID 15884317575
+2026-12-04T20:17:36.3114465Z Artifact carr-publication-12841e0cfbbe68f13ec794396dbd0b9594f2a6ca-1 has been successfully uploaded! Final size is 13757 bytes. Artifact ID is 15884317575
+2026-12-04T20:17:36.3119405Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47416735757/artifacts/15884317575
+2026-12-04T20:17:36.3333200Z ##[group]Run $work = Join-Path $env:RUNNER_TEMP ("carr-publication-" + $env:GITHUB_RUN_ID + "-" + $env:GITHUB_RUN_ATTEMPT)
+2026-12-04T20:17:36.3333894Z [36;1m$work = Join-Path $env:RUNNER_TEMP ("carr-publication-" + $env:GITHUB_RUN_ID + "-" + $env:GITHUB_RUN_ATTEMPT)[0m
+2026-12-04T20:17:36.3334404Z [36;1mif (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force }[0m
+2026-12-04T20:17:36.3364381Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T20:17:36.3364900Z env:
+2026-12-04T20:17:36.3365114Z   PYTHONUTF8: 1
+2026-12-04T20:17:36.3365296Z   PYTHONUNBUFFERED: 1
+2026-12-04T20:17:36.3365479Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T20:17:36.3365679Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T20:17:36.3365875Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T20:17:36.3366040Z   HF_HUB_OFFLINE: 1
+2026-12-04T20:17:36.3366199Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T20:17:36.3366385Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-04T20:17:36.3366623Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T20:17:36.3366788Z   DO_NOT_TRACK: 1
+2026-12-04T20:17:36.3366994Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:17:36.3367338Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T20:17:36.3367664Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:17:36.3367955Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:17:36.3368244Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:17:36.3368616Z   CARR_PUBLICATION_PYTHON: D:\a\_temp\carr-publication-47416735757-1\installed\Scripts\python.exe
+2026-12-04T20:17:36.3369008Z   CARR_PUBLICATION_WORK: D:\a\_temp\carr-publication-47416735757-1
+2026-12-04T20:17:36.3369342Z   CARR_FFMPEG: D:\a\_temp\carr-publication-47416735757-1\audio-runtime\ffmpeg.exe
+2026-12-04T20:17:36.3369726Z   CARR_EPUBCHECK_ARCHIVE: D:\a\_temp\carr-publication-47416735757-1\epubcheck-5.3.0.zip
+2026-12-04T20:17:36.3370610Z   CARR_DAISY_SCHEMAS: D:\a\_temp\carr-publication-47416735757-1\daisy-validation-schemas
+2026-12-04T20:17:36.3371344Z   CARR_EPUBCHECK_JAVA: C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\17.0.21-100000002\x64\bin\java.exe
+2026-12-04T20:17:36.3371888Z ##[endgroup]
+2026-12-04T20:17:37.3929580Z Post job cleanup.
+2026-12-04T20:17:37.5242152Z Post job cleanup.
+2026-12-04T20:17:37.6796721Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T20:17:37.7012533Z git version 2.56.1.windows.1
+2026-12-04T20:17:37.7054735Z Temporarily overriding HOME='D:\a\_temp\00a593f7-1ef4-4071-8827-5b645497e812' before making global git config changes
+2026-12-04T20:17:37.7055398Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T20:17:37.7063568Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T20:17:37.7283463Z Removing SSH command configuration
+2026-12-04T20:17:37.7291414Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T20:17:37.7519185Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T20:17:38.1473990Z Removing HTTP extra header
+2026-12-04T20:17:38.1482407Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T20:17:38.1707289Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T20:17:38.5694989Z Removing includeIf entries pointing to credentials config files
+2026-12-04T20:17:38.5704440Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T20:17:38.5929841Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T20:17:38.9918867Z Cleaning up orphan processes
