@@ -77,6 +77,8 @@ PINNED = {
     "packaging/windows_installer/setup.iss.in": "4b8ad93718e4e04e088478648247552ca1969ac8",
     "packaging/windows_installer/toolchain.lock.json": "5092ad9c032b5b497f00b841295263a997534f9c",
 }
+WINDOW_OBSERVER = "carr-library/scripts/qualification/setup_nvda_window_capture.py"
+WINDOW_OBSERVER_BLOB = "cd21c8e2e9e6925d7bf78799fce1dd0f77a96d38"
 MAX_EVIDENCE = 130 * 1024 * 1024
 MAX_MEMBER = 32 * 1024 * 1024
 MAX_EVENTS = 8 * 1024 * 1024
@@ -424,6 +426,26 @@ def required_complete(observations):
             "Every wizard observation requires its own native ownership and real NVDA speech.")
 
 
+def window_speech_match(rows, *, nvda_pid, setup_pid, root, required):
+    """Bind NVDA+B to its actual foreground object, independently of child focus."""
+    selected = [row for row in rows if row.get("kind") == "generated_speech"
+                and row.get("pid") == nvda_pid and row.get("synth") == "silence"
+                and type(row.get("foreground")) is dict
+                and row["foreground"].get("process_id") == setup_pid
+                and row["foreground"].get("window_handle") == root]
+    text = " ".join(row.get("text", "") for row in selected)
+    return selected if all(part.casefold() in text.casefold() for part in required) else []
+
+
+def window_metadata_ready(rows, *, nvda_pid, setup_pid, root):
+    selected = [row for row in rows if row.get("pid") == nvda_pid
+                and type(row.get("foreground")) is dict]
+    if not selected:
+        return False
+    latest = selected[-1]["foreground"]
+    return latest.get("process_id") == setup_pid and latest.get("window_handle") == root
+
+
 class Native:
     """Read native HWND/focus state; send no window-message actions."""
     def __init__(self, child):
@@ -644,6 +666,10 @@ class Observer:
         require(self.simulator.Char(key), "Windows refused the native keyboard action.")
 
     def query(self, root, key, required, *, hwnd=None, role=None, name=None, window=False):
+        if window:
+            require(hwnd is None and role is None and name is None,
+                    "A window query cannot substitute for a focused control query.")
+            return self.window_query(root, key, required)
         import wx
         self.native.foreground(root)
         if hwnd is None:
@@ -762,6 +788,43 @@ class Observer:
         self.query(root, key, (label,), hwnd=target["hwnd"], role="BUTTON", name=label)
         return target
 
+
+    def window_query(self, root, key, required):
+        import wx
+        self.native.foreground(root)
+        pid = self.native.owned(root)
+        def ready():
+            self.native.foreground(root)
+            require(self.native.owned(root) == pid, "The owned foreground window changed.")
+            return (time.monotonic() - self.last_query >= .9
+                    and window_metadata_ready(event_rows(self.events),
+                        nvda_pid=self.nvda_child.pid, setup_pid=pid, root=root))
+        self.wait(ready, 2, "The prior NVDA query or exact foreground metadata did not settle.")
+        start_log = len(self.nvda_tools["read_log"](self.log))
+        start_events = len(event_rows(self.events))
+        require(self.simulator.KeyDown(wx.WXK_INSERT), "Insert key-down was refused.")
+        try:
+            require(self.simulator.Char(ord("B")), "NVDA query was refused.")
+        finally:
+            require(self.simulator.KeyUp(wx.WXK_INSERT), "Insert key-up was refused.")
+        self.last_query = time.monotonic()
+        def spoken():
+            self.native.foreground(root)
+            require(self.native.owned(root) == pid, "The owned foreground window changed during its query.")
+            names = input_names(self.nvda_tools["read_log"](self.log)[start_log:])
+            require(not names or names == ["nvda+b"], "NVDA received a different native query.")
+            if names != ["nvda+b"]:
+                return False
+            return window_speech_match(event_rows(self.events)[start_events:],
+                nvda_pid=self.nvda_child.pid, setup_pid=pid, root=root, required=required)
+        rows = self.wait(spoken, QUERY_SECONDS, "NVDA did not read the exact owned wizard state: " + key)
+        self.report["observations"].append({"key": key, "root": root, "hwnd": root,
+            "target": "foreground_window", "setup_pid": pid, "nvda_pid": self.nvda_child.pid,
+            "gesture": "nvda+b", "required": list(required), "role": None, "name": None,
+            "native_foreground": "PASS", "owned_process": "PASS", "log_start": start_log,
+            "log_end": len(self.nvda_tools["read_log"](self.log)), "events_start": start_events,
+            "events_end": len(event_rows(self.events)), "generated_speech": rows})
+
     def root(self, *, wizard, seconds=30):
         def find():
             values = [hwnd for hwnd in self.native.roots()
@@ -840,8 +903,16 @@ def verify_observations(report, raw, rows):
                 and type(c) is int and type(d) is int and previous_event <= c < d <= len(rows),
                 "Observation ranges overlap or escape the retained original logs.")
         require(input_names(raw[a:b]) == [item["gesture"]], "Retained NVDA query evidence differs.")
-        actual = speech_match(rows[c:d], nvda_pid=item["nvda_pid"], setup_pid=item["setup_pid"],
-                              hwnd=item["hwnd"], required=item["required"], role=item["role"], name=item["name"])
+        if item.get("target") == "foreground_window":
+            require(item["gesture"] == "nvda+b" and item["hwnd"] == item["root"]
+                    and item["role"] is None and item["name"] is None,
+                    "The retained window query target differs.")
+            actual = window_speech_match(rows[c:d], nvda_pid=item["nvda_pid"],
+                setup_pid=item["setup_pid"], root=item["root"], required=item["required"])
+        else:
+            require(item.get("target") is None, "An unknown retained speech target was supplied.")
+            actual = speech_match(rows[c:d], nvda_pid=item["nvda_pid"], setup_pid=item["setup_pid"],
+                                  hwnd=item["hwnd"], required=item["required"], role=item["role"], name=item["name"])
         require(actual and actual == item["generated_speech"], "Retained actual NVDA speech differs.")
         previous_log, previous_event = b, d
 
@@ -861,7 +932,9 @@ def run_native(args, shared, nvda, standard, retained, before):
     profile.mkdir()
     plugin = profile / "scratchpad/globalPlugins/resonanceAcceptance.py"
     plugin.parent.mkdir(parents=True)
-    plugin.write_bytes((args.source_root / "tests/ui/nvda_capture_plugin.py").read_bytes())
+    observer = shared["committed"](args.qualification_root, args.qualification_commit, WINDOW_OBSERVER)
+    require(blob(observer) == WINDOW_OBSERVER_BLOB, "The exact window observation source changed.")
+    plugin.write_bytes(observer)
     configuration = nvda["PROFILE"].replace("enableScratchpadDir = False", "enableScratchpadDir = True")
     (profile / "nvda.ini").write_bytes(configuration.encode("utf-8"))
     target = args.work_dir.parent / "Resonance wizard Україна Ω"
@@ -887,8 +960,9 @@ def run_native(args, shared, nvda, standard, retained, before):
         loop.YieldFor(wx.EVT_CATEGORY_ALL)
     command = [str(work / "portable/nvda.exe"), *[value for value in
                nvda["nvda_arguments"](profile, work / "nvda.log") if value != "--disable-addons"]]
-    report["observer"] = {"git_blob": PINNED["tests/ui/nvda_capture_plugin.py"],
-                          "purpose": "Read-only pinned focus/generated-speech observer in an empty private scratchpad"}
+    report["observer"] = {"git_blob": WINDOW_OBSERVER_BLOB,
+                          "base_git_blob": PINNED["tests/ui/nvda_capture_plugin.py"],
+                          "purpose": "Read-only pinned focus/foreground/generated-speech observer in an empty private scratchpad"}
     installed = False
     run_deadline = time.monotonic() + RUN_SECONDS
     try:

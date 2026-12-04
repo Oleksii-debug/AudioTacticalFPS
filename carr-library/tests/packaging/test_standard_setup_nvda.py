@@ -1147,5 +1147,229 @@ class RebuiltSetupAuthorityContracts(unittest.TestCase):
                     subject.rebuilt_retained_inputs(args, RETENTION)
 
 
+class ForegroundWindowQueryContracts(unittest.TestCase):
+    """Window reading is bound to exact observed foreground, never stale focus."""
+    def setUp(self):
+        self.temporary = TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+
+    @staticmethod
+    def event(*, foreground_pid=88, foreground_hwnd=101, **changes):
+        value = {"sequence": 1, "kind": "generated_speech", "pid": 77, "synth": "silence",
+                 "text": subject.PROGRESS,
+                 "focus": {"process_id": 999, "window_handle": 999,
+                           "role": "BUTTON", "name": "Unrelated stale focus"},
+                 "foreground": {"process_id": foreground_pid, "window_handle": foreground_hwnd}}
+        value.update(changes)
+        return value
+
+    def observer(self, *, initial=None, emitted=None, char_ok=True, change_owner=False):
+        import sys
+        log = self.root / "nvda.log"
+        events = self.root / "resonance-speech.jsonl"
+        log.write_bytes(b"")
+        first = self.event(kind="focus") if initial is None else initial
+        events.write_text(json.dumps(first) + "\n", encoding="utf-8")
+        actions, waits, foreground = [], [], []
+        state = {"pid": 88}
+        def forbidden_focus(*args):
+            raise AssertionError("A window query must never require a native focused child.")
+        def owned(root):
+            self.assertEqual(root, 101)
+            return state["pid"]
+        native = SimpleNamespace(foreground=lambda root: foreground.append(root),
+                                 owned=owned, focus=forbidden_focus)
+        def char(key):
+            actions.append(("char", key))
+            if not char_ok:
+                return False
+            log.write_bytes(log.read_bytes() + b"Input: kb(desktop):NVDA+b\n")
+            row = self.event() if emitted is None else copy.deepcopy(emitted)
+            row["sequence"] = 2
+            with events.open("a", encoding="utf-8") as stream:
+                stream.write(json.dumps(row) + "\n")
+            if change_owner:
+                state["pid"] = 89
+            return True
+        simulator = SimpleNamespace(
+            KeyDown=lambda key: actions.append(("down", key)) or True,
+            Char=char, KeyUp=lambda key: actions.append(("up", key)) or True)
+        observer = subject.Observer(native, SimpleNamespace(pid=88),
+            SimpleNamespace(pid=77), {"read_log": lambda path: path.read_bytes()},
+            self.root, self.root, {"observations": []}, lambda: None, simulator, 1000)
+        def wait(predicate, seconds, message):
+            waits.append(seconds)
+            value = predicate()
+            if not value:
+                raise AssertionError(message)
+            return value
+        observer.wait = wait
+        wx = SimpleNamespace(WXK_INSERT=45, WXK_TAB=9)
+        return observer, actions, waits, foreground, patch.dict(sys.modules, {"wx": wx})
+
+    def test_foreground_matching_and_latest_metadata_require_exact_owned_window(self):
+        valid = self.event()
+        kwargs = dict(nvda_pid=77, setup_pid=88, root=101, required=(subject.PROGRESS,))
+        self.assertEqual(subject.window_speech_match([valid], **kwargs), [valid])
+        self.assertTrue(subject.window_metadata_ready([valid], nvda_pid=77, setup_pid=88, root=101))
+        variants = [
+            self.event(foreground_pid=89), self.event(foreground_hwnd=102),
+            self.event(pid=78), self.event(synth="espeak"), self.event(kind="focus"),
+            self.event(text="Some other progress"), self.event(foreground=None),
+        ]
+        for row in variants:
+            with self.subTest(row=row):
+                self.assertEqual(subject.window_speech_match([row], **kwargs), [])
+        self.assertFalse(subject.window_metadata_ready([], nvda_pid=77, setup_pid=88, root=101))
+        self.assertFalse(subject.window_metadata_ready(
+            [valid, self.event(foreground_hwnd=102)], nvda_pid=77, setup_pid=88, root=101))
+        # A perfect focused-child context cannot replace wrong foreground identity.
+        bad = self.event(foreground_hwnd=102)
+        bad["focus"] = {"process_id": 88, "window_handle": 101}
+        self.assertEqual(subject.window_speech_match([bad], **kwargs), [])
+
+    def test_window_query_reads_exact_foreground_without_calling_native_focus(self):
+        observer, actions, waits, foreground, wx = self.observer()
+        with wx:
+            observer.query(101, "install-progress", (subject.PROGRESS,), window=True)
+        self.assertEqual(actions, [("down", 45), ("char", ord("B")), ("up", 45)])
+        self.assertEqual(waits, [2, subject.QUERY_SECONDS])
+        self.assertGreaterEqual(len(foreground), 3)
+        self.assertEqual(set(foreground), {101})
+        row = observer.report["observations"][0]
+        self.assertEqual((row["key"], row["root"], row["hwnd"], row["target"], row["gesture"]),
+                         ("install-progress", 101, 101, "foreground_window", "nvda+b"))
+        self.assertEqual((row["setup_pid"], row["nvda_pid"], row["role"], row["name"]),
+                         (88, 77, None, None))
+        self.assertEqual(row["generated_speech"], [self.event(sequence=2)])
+        self.assertEqual(observer.log.read_bytes(), b"Input: kb(desktop):NVDA+b\n")
+        self.assertEqual(len(subject.event_rows(observer.events)), 2)
+
+    def test_foreign_foreground_metadata_or_owner_cannot_satisfy_readiness_or_speech(self):
+        variants = (
+            {"initial": self.event(foreground_pid=89)},
+            {"emitted": self.event(foreground_hwnd=102)},
+            {"change_owner": True},
+        )
+        for index, options in enumerate(variants):
+            with self.subTest(index=index):
+                observer, actions, waits, foreground, wx = self.observer(**options)
+                with wx, self.assertRaises(AssertionError):
+                    observer.query(101, "install-progress", (subject.PROGRESS,), window=True)
+                self.assertEqual(observer.report["observations"], [])
+                self.assertEqual(actions, [] if index == 0 else
+                                 [("down", 45), ("char", ord("B")), ("up", 45)])
+                self.assertEqual(waits, [2] if index == 0 else [2, subject.QUERY_SECONDS])
+                self.assertEqual(set(foreground), {101})
+
+    def test_window_dispatch_refuses_control_selectors_and_always_releases_its_modifier(self):
+        for selector in ({"hwnd": 101}, {"role": "BUTTON"}, {"name": "Install"}):
+            with self.subTest(selector=selector):
+                observer, actions, waits, foreground, wx = self.observer()
+                with wx, self.assertRaisesRegex(AssertionError, "focused control"):
+                    observer.query(101, "install", ("Install",), window=True, **selector)
+                self.assertEqual((actions, waits, foreground), ([], [], []))
+        observer, actions, waits, foreground, wx = self.observer(char_ok=False)
+        with wx, self.assertRaisesRegex(AssertionError, "NVDA query was refused"):
+            observer.query(101, "install-progress", (subject.PROGRESS,), window=True)
+        self.assertEqual(actions, [("down", 45), ("char", ord("B")), ("up", 45)])
+        self.assertEqual(observer.report["observations"], [])
+        self.assertEqual(waits, [2])
+
+    def test_retained_replay_preserves_focused_controls_and_rederives_exact_window_context(self):
+        raw, events, observations = b"", [], []
+        legacy = StandardSetupNvdaContracts()
+        for index, key in enumerate(subject.REQUIRED_OBSERVATIONS):
+            window = key == "install-progress"
+            gesture = "nvda+b" if window else "nvda+tab"
+            a, c = len(raw), len(events)
+            raw += ("Input: kb(desktop):" + gesture + "\n").encode()
+            event = self.event() if window else legacy.speech()
+            event["sequence"] = index + 1
+            events.append(event)
+            row = {"key": key, "root": 101, "log_start": a, "log_end": len(raw),
+                   "events_start": c, "events_end": len(events), "gesture": gesture,
+                   "nvda_pid": 77, "setup_pid": 88, "hwnd": 101 if window else 99,
+                   "required": [subject.PROGRESS] if window else ["Install"],
+                   "role": None if window else "BUTTON", "name": None if window else "Install",
+                   "native_foreground": "PASS", "owned_process": "PASS", "generated_speech": [event]}
+            if window:
+                row["target"] = "foreground_window"
+            observations.append(row)
+        report = {"observations": observations}
+        subject.verify_observations(report, raw, events)
+        selected = subject.REQUIRED_OBSERVATIONS.index("install-progress")
+        for variant in ("wrong-root", "unknown-target", "wrong-gesture", "foreign-foreground", "no-foreground"):
+            bad, rows = copy.deepcopy(report), copy.deepcopy(events)
+            row = bad["observations"][selected]
+            if variant == "wrong-root":
+                row["root"] = 102
+            elif variant == "unknown-target":
+                row["target"] = "any-window"
+            elif variant == "wrong-gesture":
+                row["gesture"] = "nvda+tab"
+            elif variant == "foreign-foreground":
+                rows[selected]["foreground"]["window_handle"] = 102
+                row["generated_speech"] = [rows[selected]]
+            else:
+                del rows[selected]["foreground"]
+                row["generated_speech"] = [rows[selected]]
+            with self.subTest(variant=variant), self.assertRaises(AssertionError):
+                subject.verify_observations(bad, raw, rows)
+
+    def test_disposable_observer_records_real_cached_foreground_without_altering_speech(self):
+        import ast
+        source = PROJECT.parent / subject.WINDOW_OBSERVER
+        raw = source.read_bytes()
+        self.assertEqual(subject.blob(raw), subject.WINDOW_OBSERVER_BLOB)
+        tree = ast.parse(raw)
+        classes = [node for node in tree.body if isinstance(node, ast.ClassDef)
+                   and node.name == "GlobalPlugin"]
+        self.assertEqual(len(classes), 1)
+        names = {"_object", "_generated", "_speech", "event_gainFocus"}
+        methods = [node for node in classes[0].body if isinstance(node, ast.FunctionDef)
+                   and node.name in names]
+        self.assertEqual({node.name for node in methods}, names)
+        focus = SimpleNamespace(name="Old focused button", role=SimpleNamespace(name="BUTTON"),
+            states=[SimpleNamespace(name="FOCUSED")], processID=999, windowHandle=999,
+            appModule=SimpleNamespace(appName="old-context"))
+        foreground = SimpleNamespace(name="Setup - Resonance", role=SimpleNamespace(name="DIALOG"),
+            states=[], processID=88, windowHandle=101, appModule=SimpleNamespace(appName="setup"))
+        calls, records = [], []
+        def observed(name, obj):
+            calls.append(name)
+            return obj
+        env = {"api": SimpleNamespace(getFocusObject=lambda: observed("focus", focus),
+               getForegroundObject=lambda: observed("foreground", foreground)),
+               "synthDriverHandler": SimpleNamespace(getSynth=lambda: SimpleNamespace(name="silence"))}
+        selected = ast.ClassDef(name="Observed", bases=[], keywords=[], body=methods, decorator_list=[])
+        module = ast.fix_missing_locations(ast.Module(body=[selected], type_ignores=[]))
+        exec(compile(module, "<exact-qualification-observer-methods>", "exec"), env)
+        instance = env["Observed"]()
+        instance._write = lambda kind, **values: records.append({"kind": kind, **values})
+        command = object()
+        sequence = ["Native generated text", command]
+        instance._generated(sequence, None, None)
+        instance._speech(sequence)
+        next_calls = []
+        instance.event_gainFocus(focus, lambda: next_calls.append(True))
+        self.assertEqual(sequence, ["Native generated text", command])
+        self.assertEqual(calls, ["focus", "foreground", "focus", "foreground", "foreground"])
+        self.assertEqual([row["kind"] for row in records], ["generated_speech", "synth_speech", "focus"])
+        for row in records:
+            self.assertEqual((row["foreground"]["process_id"], row["foreground"]["window_handle"]), (88, 101))
+        self.assertEqual(records[0]["focus"]["process_id"], 999)
+        self.assertEqual(records[0]["text"], "Native generated text")
+        self.assertEqual(next_calls, [True])
+        def failed_write(*args, **kwargs):
+            raise OSError("finite observation failure")
+        instance._write = failed_write
+        with self.assertRaises(OSError):
+            instance.event_gainFocus(focus, lambda: next_calls.append(True))
+        self.assertEqual(next_calls, [True, True])
+
+
+
 if __name__ == "__main__":
     unittest.main()
