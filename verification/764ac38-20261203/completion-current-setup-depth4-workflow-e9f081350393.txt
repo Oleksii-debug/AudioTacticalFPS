@@ -1,0 +1,446 @@
+name: Compile and qualify the dedicated translation application Setup
+run-name: Successor Setup / 016373a0dbb7270d5f2da8ba45112a91b4d784fa / ${{ github.sha }}
+on:
+  push:
+    branches: ["resonance/dedicated-translation-setup-20261204-764ac38"]
+    paths:
+      - .github/workflows/resonance-application-successor-setup.yml
+      - carr-library/scripts/rebuild_application_successor_setup.py
+      - carr-library/scripts/read_qualified_application_wheel.py
+      - carr-library/packaging/qualified-windows-application-wheel-inputs.json
+      - carr-library/tests/packaging/test_application_successor_setup.py
+      - carr-library/tests/packaging/test_qualified_application_wheel_inputs.py
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: resonance-dedicated-translation-setup-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  compile-and-qualify:
+    permissions:
+      contents: write
+    runs-on: windows-2022
+    timeout-minutes: 330
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    steps:
+      - name: Preserve exact source bytes
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot preserve exact source bytes.' }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 4
+          path: qualification
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6556e370c7b179161148c03ee74c375ccdf99be5
+          fetch-depth: 1
+          path: application
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 016373a0dbb7270d5f2da8ba45112a91b4d784fa
+          fetch-depth: 4
+          path: successor
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+          architecture: x64
+      - name: Reserve new separate acquisition and evidence directories
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP ('resonance-dedicated-translation-setup-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          if (Test-Path -LiteralPath $root) { throw 'The qualification directory must be new.' }
+          New-Item -ItemType Directory -Path $root | Out-Null
+          $evidence = Join-Path $root 'evidence'
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8 "SETUP_RUN_ROOT=$root"
+          Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8 "SETUP_EVIDENCE=$evidence"
+      - name: Bind current source lineage and execute all12 current build and wheel-input contracts
+        timeout-minutes: 8
+        working-directory: qualification
+        run: |
+          python -I -B -m pip install --only-binary=:all: --no-deps packaging==26.4
+          if ($LASTEXITCODE -ne 0) { throw 'The existing build-host source-wheel dependency failed.' }
+          @'
+          import ast, hashlib, json, os, runpy, subprocess, sys
+          from pathlib import Path
+          from types import SimpleNamespace
+          assert sys.version_info[:3] == (3,11,9) and sys.flags.isolated and sys.dont_write_bytecode
+          assert not os.environ.get("GH_TOKEN") and not os.environ.get("GITHUB_TOKEN")
+          root = Path.cwd()
+          pins = {
+              "carr-library/scripts/rebuild_application_successor_setup.py": "bf1d803900648938926a53467e1b1fee755580f5",
+              "carr-library/tests/packaging/test_application_successor_setup.py": "dacb0a9ac02ffef2716c920735d2d870e55260f3",
+              "carr-library/scripts/read_qualified_application_wheel.py": "899203ac657e0701a3a33444cd48f20dbd1c183e",
+              "carr-library/tests/packaging/test_qualified_application_wheel_inputs.py": "4161e60634892ccd025078e5bf190e8a44f10311",
+              "carr-library/scripts/qualification/reseal_application_payload.py": "7458e54e101a45017adcc6d3a57291e5bf4c3e56",
+              "carr-library/tests/packaging/test_application_payload_reseal.py": "73ee241d84c2216e17a98155a6f53c5b1b61f462",
+              "carr-library/scripts/read_standard_setup_rebuild_inputs.py": "6fbefb91171437ee6feda632804b4bbda76ef271",
+              "carr-library/scripts/read_standard_setup_owner_assets.py": "5fda85837b2eeaf49dec049ee4e5760f78c2b1f3",
+              "carr-library/scripts/read_setup_asset_bytes.py": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+              "carr-library/scripts/observe_owner_publisher.py": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+              "carr-library/scripts/wait_owner_publisher.py": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+              "carr-library/packaging/setup-nvda-owner-inputs.json": "f8d79f159d69d7bd659e5c52dc1488a2cc238064",
+              "carr-library/scripts/prepare_setup_nvda_core.ps1": "d58fb1fd0c67a35640a3b1c416903f08dbbe426f",
+              "carr-library/packaging/qualified-windows-application-wheel-inputs.json": "a23dc3275cf6e55954890df8b97f64b6ae6c6f40",
+              "carr-library/scripts/qualification/successor_application_source_906.json": "bb4e72c47dca20ce7bc5a9d7bd1dd7ead5205409",
+              "carr-library/scripts/qualification/reseal_timestamp_source_actual.json": "9642880d803af0c311fef118606c43e9ae699066",
+              "carr-library/scripts/qualification/dedicated_translation_source231_actual.json": "e2b40826e5a29b7e7e517054f3aa63833a8b3e3d"
+          }
+          helper_path = "carr-library/scripts/rebuild_application_successor_setup.py"
+          helper = runpy.run_path(str(root / helper_path), run_name="_successor_contract_admission")
+          legacy = helper["module"]("_successor_contract_legacy", root / helper["LEGACY"],
+                                    helper["PINS"][helper["LEGACY"]])
+          args = SimpleNamespace(source_root=root.parent / "application/carr-library",
+              successor_root=root.parent / "successor", qualification_root=root,
+              qualification_commit=os.environ["GITHUB_SHA"])
+          source = helper["source_identity"](args, legacy)
+          assert helper["APP"] == "016373a0dbb7270d5f2da8ba45112a91b4d784fa" and helper["APP_TREE"] == "a3f2de3c828f153484be9fb28efb37d6c1051203"
+          reseal_source_objects = {}
+          for commit, expected_tree in ((helper["ORIGINAL_APP"], helper["ORIGINAL_TREE"]),
+                                        (helper["APP"], helper["APP_TREE"])):
+              resolved = legacy.git(source["successor"], "rev-parse", "--verify", commit + "^{commit}").decode("ascii").strip()
+              resolved_tree = legacy.git(source["successor"], "rev-parse", "--verify", commit + "^{tree}").decode("ascii").strip()
+              assert resolved == commit and resolved_tree == expected_tree
+              reseal_source_objects[commit] = {"commit": resolved, "tree": resolved_tree}
+          previous = "ac440bb1ac9449ce46da88e15960b2fef64f61d2"
+          original_qualifier = "8c882afdadaa496988a0fc5291b48972a3673caf"
+          assert legacy.git(root,"rev-list","--parents","-n","1","HEAD").decode().split()[1:] == [previous]
+          assert legacy.git(root,"rev-list","--parents","-n","1",previous).decode().split()[1:] == [original_qualifier]
+          assert legacy.git(root,"rev-list","--parents","-n","1",original_qualifier).decode().split()[1:] == [helper["APP"]]
+          assert legacy.git(root,"rev-parse",previous+"^{tree}").decode().strip() == "9dd97c77bdb48d650c457492a4c033890ad5fcc6"
+          assert legacy.git(root,"rev-parse",original_qualifier+"^{tree}").decode().strip() == "d3599b10873cac00f4225f2fc3b143fe5f194c0f"
+          pins = {**helper["PINS"], **pins}
+          workflow = ".github/workflows/resonance-application-successor-setup.yml"
+          pins[workflow] = source["qualification_files"][workflow][2]
+          expected = set(source["application_files"]) | set(pins)
+          assert set(source["qualification_files"]) == expected
+          def snapshot():
+              result = {}
+              for name, identity in pins.items():
+                  raw = legacy.checked_source(root, name, identity)
+                  assert source["qualification_files"][name] == ("100644", "blob", identity)
+                  if name.endswith(".py"):
+                      ast.parse(raw.decode("utf-8"), filename=name, feature_version=(3, 11))
+                      compile(raw,name,"exec")
+                  result[name] = {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+              return result
+          before = snapshot()
+          historical = json.loads((root / "carr-library/scripts/qualification/successor_application_source_906.json").read_bytes())
+          assert historical["status"] == "PASS_BOTH_OS_COMPLETE_906"
+          assert historical["application_commit"] == "48f08eea2b57d42e83d45493fda24c9df9db3898" and historical["application_tree"] == "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb"
+          assert historical["run"] == 47328060532 and len(historical["jobs"]) == 2
+          assert {row["os"] for row in historical["jobs"]} == {"Windows", "Linux"}
+          assert all(row["modules"] == 32 and row["passed"] == 906 and row["failed"] == row["skipped"] == 0
+                     and row["conclusion"] == "success" for row in historical["jobs"])
+          current = json.loads((root / "carr-library/scripts/qualification/dedicated_translation_source231_actual.json").read_bytes())
+          assert current["schema"] == "resonance-dedicated-translation-profiles-source-qualification/1"
+          assert current["status"] == "PASS_AFFECTED_SOURCE_CONTRACTS_AND_MEASURED_WHEELS"
+          assert current["application"]["commit"] == helper["APP"] and current["application"]["tree"] == helper["APP_TREE"]
+          assert current["application"]["parent"] == historical["application_commit"]
+          assert current["actual"]["run"] == 47386413781 and current["actual"]["attempt"] == 1
+          assert current["actual"]["status"] == "completed" and current["actual"]["conclusion"] == "success"
+          assert len(current["systems"]) == 2 and {row["os"] for row in current["systems"]} == {"Windows","Linux"}
+          counts = {"tests/assistant/test_translation.py":41,
+              "tests/assistant/test_translation_plan_cache.py":89,
+              "tests/assistant/test_translation_structure.py":17,
+              "tests/storage/test_translation_structure_backup.py":3,
+              "tests/loopback/test_translation_local_adapter.py":81}
+          for row in current["systems"]:
+              assert row["status"] == "PASS" and row["passed"] == 231 and row["failed"] == row["skipped"] == 0
+              assert row["result"]["status"] == "PASS" and row["result"]["required_counts"] == counts
+              assert row["result"]["source"]["qualification_commit"] == helper["APP"]
+              assert row["result"]["source"]["base"] == historical["application_commit"]
+              for name, checksum in row["result"]["source"]["files"].items():
+                  actual = legacy.checked_source(source["successor"],name,source["application_files"][name][2])
+                  assert hashlib.sha256(actual).hexdigest() == checksum
+          def leaves(repository,ref):
+              result={}
+              for entry in legacy.git(repository,"ls-tree","-r","-z","--full-tree",ref).split(b"\0"):
+                  if entry:
+                      metadata,path=entry.split(b"\t",1)
+                      mode,kind,blob=metadata.decode("ascii").split()
+                      name=path.decode("utf-8")
+                      assert name not in result
+                      result[name]=(mode,kind,blob)
+              return result
+          old = leaves(source["successor"],historical["application_commit"])
+          new = source["application_files"]
+          assert len(old) == 3259 and len(new) == 3260 and set(old).issubset(new)
+          assert legacy.git(source["successor"],"rev-parse",historical["application_commit"]+"^{tree}").decode().strip() == historical["application_tree"]
+          assert legacy.git(source["successor"],"rev-list","--parents","-n","1",helper["APP"]).decode().split()[1:] == [historical["application_commit"]]
+          changes = {
+              "carr-library/src/carr_library/assistant/translation_state.py": ("29c1fdbca9fde300d9b2f850a4dc3a4cd0e63cef","488c9c23209933b86d266e0548064cbf8171cb5e"),
+              "carr-library/tests/loopback/test_translation_local_adapter.py": ("6d25f8fd1b72750771707f6e75fe8bcbab476bf2","8ece40abfbd67c1c6dff0d1ff084d4e7e62800d4"),
+              ".github/workflows/resonance-dedicated-translation-profiles.yml": (None,"e0e8b34d9235ba138dd113844f6428e514916747")}
+          assert {name for name in set(old)|set(new) if old.get(name) != new.get(name)} == set(changes)
+          for name,(previous,after) in changes.items():
+              assert old.get(name) == (None if previous is None else ("100644","blob",previous))
+              assert new[name] == ("100644","blob",after)
+          reseal10 = json.loads((root / "carr-library/scripts/qualification/reseal_timestamp_source_actual.json").read_bytes())
+          assert reseal10["status"] == "PASS" and reseal10["run_id"] == 47329127244
+          out = root / "successor-source-evidence"; out.mkdir()
+          script = "import importlib.util,json,pathlib,sys,unittest\npath=pathlib.Path(sys.argv[1]); count=int(sys.argv[2])\nspec=importlib.util.spec_from_file_location(\"_current_successor_contract\",path)\nmodule=importlib.util.module_from_spec(spec);sys.modules[spec.name]=module;spec.loader.exec_module(module)\nsuite=unittest.defaultTestLoader.loadTestsFromModule(module)\nassert suite.countTestCases()==count\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\nassert result.testsRun==count and result.wasSuccessful() and not result.skipped\nassert not result.expectedFailures and not result.unexpectedSuccesses\nprint(json.dumps({\"status\":\"PASS\",\"tests\":count,\"skipped\":0}))\n"
+          contracts=[]
+          for name,count in (
+              ("carr-library/tests/packaging/test_application_successor_setup.py",8),
+              ("carr-library/tests/packaging/test_qualified_application_wheel_inputs.py",4),
+          ):
+              completed=subprocess.run([sys.executable,"-I","-B","-X","utf8","-c",script,str(root/name),str(count)],
+                  capture_output=True,timeout=180,check=False)
+              assert len(completed.stdout)<=8*1024**2 and len(completed.stderr)<=8*1024**2
+              (out/(Path(name).stem+".stdout.log")).write_bytes(completed.stdout)
+              (out/(Path(name).stem+".stderr.log")).write_bytes(completed.stderr)
+              print(completed.stderr.decode("utf-8",errors="replace"),end="",flush=True)
+              assert completed.returncode==0, "Complete current contract failed: "+name
+              observed=json.loads(completed.stdout.decode("utf-8").splitlines()[-1])
+              assert observed=={"status":"PASS","tests":count,"skipped":0}
+              contracts.append({"module":name,**observed,"stdout_sha256":hashlib.sha256(completed.stdout).hexdigest(),
+                  "stderr_sha256":hashlib.sha256(completed.stderr).hexdigest()})
+          after = snapshot()
+          assert before == after and source == helper["source_identity"](args,legacy)
+          report = {"schema":"resonance-application-successor-build-source-admission/1","status":"PASS",
+              "application_commit":helper["APP"],"application_tree":helper["APP_TREE"],
+              "qualification_commit":args.qualification_commit,"qualification_tree":source["qualification_tree"],
+              "source_before":before,"source_after":after,"source_unchanged":True,
+              "historical_source906":{"commit":historical["application_commit"],"tree":historical["application_tree"],
+                  "run":historical["run"],"scope":"ORIGINAL_48F_ONLY_NOT_REEXECUTED_OR_RELABELLED"},
+              "current_source231":{"run":current["actual"]["run"],"scope":"ACTUAL_COMPLETE_AFFECTED_231_EACH_OS"},
+              "source_lineage_exact_changes":{name:list(pair) for name,pair in changes.items()},"all_other_application_leaves_unchanged":True,
+              "reseal_source_objects":reseal_source_objects,
+              "prior_reseal10":"ACTUAL_PASS_SAME_UNCHANGED_SOURCE",
+              "current_build_contracts":contracts,"current_build_contracts_tests":sum(row["tests"] for row in contracts),
+              "payload_acquisition":"NOT_RUN","native_installation":"NOT_RUN","model_acceptance":"PENDING"}
+          assert report["current_build_contracts_tests"] == 12
+          text = json.dumps(report,indent=2,sort_keys=True,ensure_ascii=True)
+          (out/"result.json").write_text(text+"\n",encoding="utf-8")
+          safe=text.replace("#","\\u0023").replace("::","\\u003a\\u003a")
+          assert json.loads(safe)==report
+          print(safe,flush=True)
+          '@ | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Current source lineage or complete12 contracts failed.' }
+      - name: Materialize the three exact historical Setup and corresponding source inputs
+        timeout-minutes: 80
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -I -B -X utf8 qualification/carr-library/scripts/read_standard_setup_rebuild_inputs.py --qualification-root qualification --qualification-commit $env:GITHUB_SHA --output "$env:SETUP_RUN_ROOT/inputs" --receipt "$env:SETUP_EVIDENCE/assets.json" --observation "$env:SETUP_EVIDENCE/private-input-requests.json"
+          if ($LASTEXITCODE -ne 0) { throw 'Exact historical inputs were not materialized.' }
+      - name: Materialize the exact Windows-consumed successor wheel and its source receipt
+        timeout-minutes: 80
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -I -B -X utf8 qualification/carr-library/scripts/read_qualified_application_wheel.py --qualification-root qualification --qualification-commit $env:GITHUB_SHA --output "$env:SETUP_RUN_ROOT/qualified-wheel" --receipt "$env:SETUP_EVIDENCE/wheel-assets.json" --observation "$env:SETUP_EVIDENCE/wheel-input-requests.json"
+          if ($LASTEXITCODE -ne 0) { throw 'The exact Windows-consumed wheel and receipt were not materialized.' }
+      - name: Build and install the unchanged separate original CORE driver
+        id: core
+        timeout-minutes: 30
+        run: |
+          if ($env:GH_TOKEN -or $env:GITHUB_TOKEN) { throw 'Native preparation must not inherit API credentials.' }
+          & ./qualification/carr-library/scripts/prepare_setup_nvda_core.ps1 -ApplicationCheckout ./application/carr-library -Work "$env:SETUP_RUN_ROOT/core-work" -Evidence "$env:SETUP_EVIDENCE/core" -Stage Prepare
+          if ($LASTEXITCODE -ne 0) { throw 'The exact original CORE driver failed.' }
+      - name: Prepare the unchanged signed upstream Inno compiler
+        timeout-minutes: 10
+        run: |
+          if ($env:GH_TOKEN -or $env:GITHUB_TOKEN) { throw 'Compiler preparation must not inherit API credentials.' }
+          & ./application/carr-library/packaging/windows_installer/prepare_inno.ps1 -OutputDirectory "$env:SETUP_RUN_ROOT/compiler"
+          if (-not $?) { throw 'The exact signed upstream compiler could not be prepared.' }
+      - name: Recover every sealed original payload file through the owned original Setup
+        timeout-minutes: 30
+        run: |
+          if ($env:GH_TOKEN -or $env:GITHUB_TOKEN) { throw 'Recovery must not inherit API credentials.' }
+          $state = Get-Content -LiteralPath "$env:SETUP_EVIDENCE/core/core-state.json" -Raw | ConvertFrom-Json
+          $original = Get-Content -LiteralPath "$env:SETUP_EVIDENCE/assets.json" -Raw | ConvertFrom-Json
+          $qualified = Get-Content -LiteralPath "$env:SETUP_EVIDENCE/wheel-assets.json" -Raw | ConvertFrom-Json
+          if ($state.status -ne 'READY' -or $original.status -ne 'PASS' -or $qualified.status -ne 'PASS' -or $state.application_commit -ne '6556e370c7b179161148c03ee74c375ccdf99be5' -or $qualified.application_commit -ne '016373a0dbb7270d5f2da8ba45112a91b4d784fa' -or $qualified.application_tree -ne 'a3f2de3c828f153484be9fb28efb37d6c1051203' -or $original.qualification_commit -ne $env:GITHUB_SHA -or $qualified.qualification_commit -ne $env:GITHUB_SHA) { throw 'Original driver and qualified successor inputs differ.' }
+          if ((Get-FileHash -LiteralPath $state.source_proof -Algorithm SHA256).Hash.ToLowerInvariant() -ne $state.source_proof_sha256) { throw 'The exact original driver source proof changed.' }
+          $arguments = @(
+            '-I', '-B', '-X', 'utf8',
+            (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/scripts/rebuild_application_successor_setup.py'),
+            '--stage', 'Recover',
+            '--source-root', (Join-Path $env:GITHUB_WORKSPACE 'application/carr-library'),
+            '--successor-root', (Join-Path $env:GITHUB_WORKSPACE 'successor'),
+            '--qualification-root', (Join-Path $env:GITHUB_WORKSPACE 'qualification'),
+            '--qualification-commit', $env:GITHUB_SHA,
+            '--bundle', $state.bundle,
+            '--source-proof', $state.source_proof,
+            '--source-proof-sha256', $state.source_proof_sha256,
+            '--inputs', "$env:SETUP_RUN_ROOT/inputs",
+            '--inputs-receipt', "$env:SETUP_EVIDENCE/assets.json",
+            '--artifact-dir', $env:RUNNER_TEMP,
+            '--work', "$env:SETUP_RUN_ROOT/successor",
+            '--wheel', $qualified.inputs.wheel.path,
+            '--wheel-receipt', $qualified.inputs.receipt.path,
+            '--qualified-wheel-sha256', $qualified.inputs.wheel.sha256,
+            '--wheel-receipt-sha256', $qualified.inputs.receipt.sha256,
+            '--iscc', "$env:SETUP_RUN_ROOT/compiler/tools/ISCC.exe",
+            '--toolchain-receipt', "$env:SETUP_RUN_ROOT/compiler/toolchain-receipt.json",
+            '--report', "$env:SETUP_EVIDENCE/successor.json"
+          )
+          & $state.installed_python @arguments 2>&1 | Tee-Object "$env:SETUP_EVIDENCE/recovery-console.log"
+          if ($LASTEXITCODE -ne 0) { throw 'Exact original payload recovery failed.' }
+      - name: Reseal only the actual qualified application wheel and its source and lock records
+        timeout-minutes: 15
+        run: |
+          if ($env:GH_TOKEN -or $env:GITHUB_TOKEN) { throw 'Resealing must not inherit API credentials.' }
+          $state = Get-Content -LiteralPath "$env:SETUP_EVIDENCE/core/core-state.json" -Raw | ConvertFrom-Json
+          $original = Get-Content -LiteralPath "$env:SETUP_EVIDENCE/assets.json" -Raw | ConvertFrom-Json
+          $qualified = Get-Content -LiteralPath "$env:SETUP_EVIDENCE/wheel-assets.json" -Raw | ConvertFrom-Json
+          if ($state.status -ne 'READY' -or $original.status -ne 'PASS' -or $qualified.status -ne 'PASS' -or $state.application_commit -ne '6556e370c7b179161148c03ee74c375ccdf99be5' -or $qualified.application_commit -ne '016373a0dbb7270d5f2da8ba45112a91b4d784fa' -or $qualified.application_tree -ne 'a3f2de3c828f153484be9fb28efb37d6c1051203' -or $original.qualification_commit -ne $env:GITHUB_SHA -or $qualified.qualification_commit -ne $env:GITHUB_SHA) { throw 'Original driver and qualified successor inputs differ.' }
+          if ((Get-FileHash -LiteralPath $state.source_proof -Algorithm SHA256).Hash.ToLowerInvariant() -ne $state.source_proof_sha256) { throw 'The exact original driver source proof changed.' }
+          $arguments = @(
+            '-I', '-B', '-X', 'utf8',
+            (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/scripts/rebuild_application_successor_setup.py'),
+            '--stage', 'Reseal',
+            '--source-root', (Join-Path $env:GITHUB_WORKSPACE 'application/carr-library'),
+            '--successor-root', (Join-Path $env:GITHUB_WORKSPACE 'successor'),
+            '--qualification-root', (Join-Path $env:GITHUB_WORKSPACE 'qualification'),
+            '--qualification-commit', $env:GITHUB_SHA,
+            '--bundle', $state.bundle,
+            '--source-proof', $state.source_proof,
+            '--source-proof-sha256', $state.source_proof_sha256,
+            '--inputs', "$env:SETUP_RUN_ROOT/inputs",
+            '--inputs-receipt', "$env:SETUP_EVIDENCE/assets.json",
+            '--artifact-dir', $env:RUNNER_TEMP,
+            '--work', "$env:SETUP_RUN_ROOT/successor",
+            '--wheel', $qualified.inputs.wheel.path,
+            '--wheel-receipt', $qualified.inputs.receipt.path,
+            '--qualified-wheel-sha256', $qualified.inputs.wheel.sha256,
+            '--wheel-receipt-sha256', $qualified.inputs.receipt.sha256,
+            '--iscc', "$env:SETUP_RUN_ROOT/compiler/tools/ISCC.exe",
+            '--toolchain-receipt', "$env:SETUP_RUN_ROOT/compiler/toolchain-receipt.json",
+            '--report', "$env:SETUP_EVIDENCE/successor.json"
+          )
+          python @arguments 2>&1 | Tee-Object "$env:SETUP_EVIDENCE/reseal-console.log"
+          if ($LASTEXITCODE -ne 0) { throw 'The strict successor payload reseal failed.' }
+      - name: Compile the exact successor Setup and pass the complete native lifecycle
+        id: successor_build
+        timeout-minutes: 90
+        run: |
+          if ($env:GH_TOKEN -or $env:GITHUB_TOKEN) { throw 'Native children must not inherit API credentials.' }
+          $state = Get-Content -LiteralPath "$env:SETUP_EVIDENCE/core/core-state.json" -Raw | ConvertFrom-Json
+          $original = Get-Content -LiteralPath "$env:SETUP_EVIDENCE/assets.json" -Raw | ConvertFrom-Json
+          $qualified = Get-Content -LiteralPath "$env:SETUP_EVIDENCE/wheel-assets.json" -Raw | ConvertFrom-Json
+          if ($state.status -ne 'READY' -or $original.status -ne 'PASS' -or $qualified.status -ne 'PASS' -or $state.application_commit -ne '6556e370c7b179161148c03ee74c375ccdf99be5' -or $qualified.application_commit -ne '016373a0dbb7270d5f2da8ba45112a91b4d784fa' -or $qualified.application_tree -ne 'a3f2de3c828f153484be9fb28efb37d6c1051203' -or $original.qualification_commit -ne $env:GITHUB_SHA -or $qualified.qualification_commit -ne $env:GITHUB_SHA) { throw 'Original driver and qualified successor inputs differ.' }
+          if ((Get-FileHash -LiteralPath $state.source_proof -Algorithm SHA256).Hash.ToLowerInvariant() -ne $state.source_proof_sha256) { throw 'The exact original driver source proof changed.' }
+          $arguments = @(
+            '-I', '-B', '-X', 'utf8',
+            (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/scripts/rebuild_application_successor_setup.py'),
+            '--stage', 'Build',
+            '--source-root', (Join-Path $env:GITHUB_WORKSPACE 'application/carr-library'),
+            '--successor-root', (Join-Path $env:GITHUB_WORKSPACE 'successor'),
+            '--qualification-root', (Join-Path $env:GITHUB_WORKSPACE 'qualification'),
+            '--qualification-commit', $env:GITHUB_SHA,
+            '--bundle', $state.bundle,
+            '--source-proof', $state.source_proof,
+            '--source-proof-sha256', $state.source_proof_sha256,
+            '--inputs', "$env:SETUP_RUN_ROOT/inputs",
+            '--inputs-receipt', "$env:SETUP_EVIDENCE/assets.json",
+            '--artifact-dir', $env:RUNNER_TEMP,
+            '--work', "$env:SETUP_RUN_ROOT/successor",
+            '--wheel', $qualified.inputs.wheel.path,
+            '--wheel-receipt', $qualified.inputs.receipt.path,
+            '--qualified-wheel-sha256', $qualified.inputs.wheel.sha256,
+            '--wheel-receipt-sha256', $qualified.inputs.receipt.sha256,
+            '--iscc', "$env:SETUP_RUN_ROOT/compiler/tools/ISCC.exe",
+            '--toolchain-receipt', "$env:SETUP_RUN_ROOT/compiler/toolchain-receipt.json",
+            '--report', "$env:SETUP_EVIDENCE/successor.json"
+          )
+          & $state.installed_python @arguments 2>&1 | Tee-Object "$env:SETUP_EVIDENCE/successor-console.log"
+          if ($LASTEXITCODE -ne 0) { throw 'Successor compilation or actual full native lifecycle failed.' }
+      - name: Recheck the entire original driver source wheel and installed closure
+        if: always() && steps.core.outcome == 'success'
+        timeout-minutes: 10
+        run: |
+          & ./qualification/carr-library/scripts/prepare_setup_nvda_core.ps1 -ApplicationCheckout ./application/carr-library -Work "$env:SETUP_RUN_ROOT/core-work" -Evidence "$env:SETUP_EVIDENCE/core" -Stage Verify
+          if ($LASTEXITCODE -ne 0) { throw 'The separate driver changed after native execution.' }
+      - name: Retain the five exact successor assets in a fresh private owner draft
+        timeout-minutes: 80
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $built = Get-Content -LiteralPath "$env:SETUP_EVIDENCE/successor.json" -Raw | ConvertFrom-Json
+          if ($built.schema -ne 'resonance-application-successor-setup-qualification/1' -or $built.status -ne 'PASS_NATIVE_LIFECYCLE_NVDA_PENDING' -or $built.application_commit -ne '016373a0dbb7270d5f2da8ba45112a91b4d784fa' -or $built.qualification_commit -ne $env:GITHUB_SHA -or $built.owner_assets.Count -ne 5 -or $built.inherited_acceptance_relabelled -ne $false -or $built.installer_nvda -ne 'PENDING_SEPARATE_FULL16') { throw 'Exact successor native qualification is incomplete.' }
+          python -I -B -X utf8 qualification/carr-library/scripts/wait_owner_publisher.py --qualification-root qualification --qualification-commit $env:GITHUB_SHA --observation "$env:SETUP_EVIDENCE/private-owner-requests.json" -- --repository Oleksii-debug/AudioTacticalFPS --application-commit 016373a0dbb7270d5f2da8ba45112a91b4d784fa --artifact-dir $env:RUNNER_TEMP --manifest $built.owner_manifest --receipt "$env:SETUP_EVIDENCE/private-owner.json"
+          if ($LASTEXITCODE -ne 0) { throw 'The exact five successor assets were not retained privately.' }
+      - name: Retain bounded current and historical qualification evidence
+        if: always() && env.SETUP_RUN_ROOT != ''
+        timeout-minutes: 5
+        run: |
+          @'
+          import hashlib, json, os, stat
+          from pathlib import Path
+          root = Path(os.environ["SETUP_RUN_ROOT"]).resolve(strict=True)
+          target = root / "public-evidence"; target.mkdir()
+          selected = []
+          def scope(folder, prefix):
+              if folder.is_dir():
+                  for path in folder.rglob("*"):
+                      if path.is_file() and path.suffix.casefold() in (".json", ".txt", ".log", ".iss", ".xml"):
+                          selected.append((path, prefix + path.relative_to(folder).as_posix()))
+          scope(root / "evidence", "execution/")
+          scope(Path(os.environ["GITHUB_WORKSPACE"]) / "qualification/successor-source-evidence", "source/")
+          scope(root / "successor/lifecycle-evidence", "lifecycle/")
+          for relative in (
+              "successor/recovery-install.log", "successor/recovery-install-process.log",
+              "successor/recovery-uninstall.log", "successor/recovery-uninstall-process.log",
+              "successor/recovery.json", "successor/reseal.json",
+              "successor/build/setup-build.json", "successor/build/ResonanceSetup.iss",
+              "successor/owner/successor-source-authority.json", "successor/owner/setup-owner-qualification.json",
+              "successor/owner/qualified-windows-wheel.json", "successor/owner/owner-files.json",
+              "successor/owner/SOURCE_IDENTITIES.txt", "successor/owner/START_SETUP_UK.txt",
+              "successor/owner/START_SETUP_EN.txt", "compiler/toolchain-receipt.json"):
+              path = root / relative
+              if path.is_file(): selected.append((path, relative))
+          assert 0 < len(selected) <= 256
+          inventory, total = {}, 0
+          for path, relative in selected:
+              info = path.lstat()
+              assert stat.S_ISREG(info.st_mode) and not path.is_symlink()
+              assert info.st_nlink == 1 and not getattr(info, "st_file_attributes", 0) & 0x400
+              for parent in path.parents:
+                  meta = parent.lstat()
+                  assert stat.S_ISDIR(meta.st_mode) and not stat.S_ISLNK(meta.st_mode)
+                  assert not getattr(meta, "st_file_attributes", 0) & 0x400
+              assert 0 <= info.st_size <= 32 * 1024**2
+              total += info.st_size; assert total <= 130 * 1024**2
+              destination = target / relative
+              assert relative not in inventory and not destination.exists()
+              assert destination.resolve().is_relative_to(target)
+              destination.parent.mkdir(parents=True, exist_ok=True)
+              raw = path.read_bytes(); assert len(raw) == info.st_size
+              with destination.open("xb") as stream: stream.write(raw)
+              assert destination.read_bytes() == raw
+              inventory[relative] = {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+          assert not any(Path(name).suffix.casefold() in (".exe", ".zip", ".whl", ".dll") for name in inventory)
+          value = {"schema": 1, "application_commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+              "application_tree": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+              "qualification_commit": os.environ["GITHUB_SHA"],
+              "driver_source_commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+              "scope": "Bounded authored current and historical evidence; private payloads remain separate.",
+              "files": inventory}
+          (target / "inventory.json").write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          print(json.dumps({"status": "EVIDENCE_RETAINED", "files": len(inventory), "bytes": total,
+              "installer_nvda": "PENDING_SEPARATE_FULL16"}, sort_keys=True))
+          '@ | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Bounded successor evidence collection failed.' }
+      - name: Preserve complete successor lifecycle and private retention evidence
+        if: always() && env.SETUP_RUN_ROOT != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: dedicated-translation-setup-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.SETUP_RUN_ROOT }}/public-evidence/
+          if-no-files-found: error
+          retention-days: 14

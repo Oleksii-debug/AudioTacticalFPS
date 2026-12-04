@@ -1,0 +1,75 @@
+{
+  "schema": "resonance-current-setup-reseal-source-depth-root-peer/1",
+  "status": "SOURCE_CORRECTION_CLEARED_FOR_ACTUAL_RUN",
+  "reviewer": "root",
+  "packet": "31b0593f5147f7e7336681cf7081a75a06d8dbd9",
+  "candidate": {
+    "commit": "0a11ef212be7a6f93ca5e236248fd6a2d869ea69",
+    "tree": "8e0d0423baf5a427a4027c07580a66e92628c169",
+    "sole_parent": "ac440bb1ac9449ce46da88e15960b2fef64f61d2",
+    "parent_tree": "9dd97c77bdb48d650c457492a4c033890ad5fcc6",
+    "branch": "resonance/dedicated-translation-setup-20261204-764ac38",
+    "publication": "NOT_RUN"
+  },
+  "actual_failure": {
+    "run": 47412577958,
+    "job": 145319738419,
+    "raw": "94dbc3fa9f17fb49ae735a1569d8b8ac832a7db2",
+    "bytes": 156056,
+    "sha256": "84d7904f0f2ae4928248f94e48032f74bbaeda4605bb1b98947e3f6e70893ccb",
+    "cause": "The unchanged reseal verifier checks the old6556 wheel through the successor checkout. Depth3 included016→48f→f166;6556 is the fourth commit. Native rev-parse of6556 failed with128, before resealing."
+  },
+  "checks": {
+    "transforms": 5,
+    "wholeForwardInverse": true,
+    "wholeHash": true,
+    "all3280OtherLeavesEqual": true,
+    "soleParent": "ac440bb1ac9449ce46da88e15960b2fef64f61d2",
+    "rawExact": true,
+    "exact_successor_ancestry_independently_fetched": [
+      {
+        "commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+        "tree": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+        "parents": [
+          "48f08eea2b57d42e83d45493fda24c9df9db3898"
+        ]
+      },
+      {
+        "commit": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+        "tree": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+        "parents": [
+          "f166e8755a3808cb4470dc42a9bb6451cd0b7819"
+        ]
+      },
+      {
+        "commit": "f166e8755a3808cb4470dc42a9bb6451cd0b7819",
+        "tree": "75f3f5dd08dd95d891fe1206af1a9d4a182df8bc",
+        "parents": [
+          "6556e370c7b179161148c03ee74c375ccdf99be5"
+        ]
+      },
+      {
+        "commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+        "tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464",
+        "parents": [
+          "9bb3a812678d4b58001db98bd7d06fcdfa0ae983"
+        ]
+      }
+    ],
+    "all31pins_exact": true,
+    "all3260APPleaves_exact": true,
+    "full3281_tree_not_truncated": true,
+    "native_tail": {
+      "bytes": 17285,
+      "sha256": "043978bc03c1adc2752478f24a702742739521dfbfebeb2ac2d93a764d289bb6",
+      "byte_exact": true
+    },
+    "early_admission": "Both old/new full commit and tree are read from the actual successor repository before private acquisition. source_identity returns the successor Path used by this guard; legacy.git is the unchanged bytes-returning Git API.",
+    "json_shape": "New evidence is a dictionary of string commit/tree dictionaries. Existing tuple-pair projection remains list-native; strict JSON equality remains.",
+    "scope": "Only five exact caller transformations: two depth changes, new qualifier lineage, two-object early admission, JSON-native report field. Helpers, wheel/source verification, source12 tests, native12, compiler, private5 and complete downstream tail unchanged."
+  },
+  "execution": "NOT_RUN_BY_REVIEW",
+  "current_native12": "PENDING",
+  "nvda16": "SEPARATE_PENDING",
+  "model_acceptance": "NOT_GRANTED"
+}

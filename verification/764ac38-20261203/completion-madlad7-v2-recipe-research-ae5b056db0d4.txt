@@ -1,0 +1,176 @@
+{
+  "schema": "resonance-next-translation-recipe-research/1",
+  "status": "PROPOSED_SOURCE_ONLY_NOT_IMPLEMENTED",
+  "decision": "Recommend a single fixed sentence-first four-candidate MADLAD7 bidirectional-scoring diagnostic; no owner promotion and no unchanged-recipe replay.",
+  "prior_evidence": {
+    "madlad_technical": "27c26af6f7253beb17a939d7784caa0747f414ca",
+    "madlad_semantic_product": "0233a3165d7f6e6a504effd059639da244cbe7b0",
+    "translate_technical": "52cd460dd60c664ccb3193a6c4a88009b4f23d7b",
+    "translate_semantic_root": "250327f24b850bcca98b918603f56485159efeba",
+    "status": "Both prior recipes technically passed and semantically failed. Their original outputs/statuses remain immutable."
+  },
+  "causal_basis": {
+    "multi_sentence_omission": {
+      "request": 50,
+      "source_characters": 58,
+      "source_tokens": 28,
+      "segments": 1,
+      "native_begin_event": 629,
+      "native_return_event": 630,
+      "decode_event": 631,
+      "source": "Олена сплатила 42 євро в банку. Ми сиділи на березі річки.",
+      "original_derivative": "Elena paid 42 euros in the bank.",
+      "output_boundary": "Native hypothesis completed at EOS without truncation; the river-bank sentence is already absent before reconstruction."
+    },
+    "separate_lexical_failure": "The not-locked to not-closed loss occurs in a single sentence; sentence splitting alone does not solve it.",
+    "source_protocol": {
+      "official_card": "https://huggingface.co/google/madlad400-7b-mt-bt",
+      "interpretation": "The model's training description prepends a target marker to each input sentence. This supports testing sentence-level inference; it is not a documented guarantee or prohibition on multi-sentence input."
+    }
+  },
+  "frozen_model": {
+    "repository": "Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32",
+    "revision": "3a41f00d28a9018ca7106a47c5bb789f1b237718",
+    "bytes": 8312279065,
+    "sha256": "028675a47ec8a287161d24c01a62796595124d48e9972eacba4b08150ef09ba5",
+    "upstream": {
+      "repository": "google/madlad400-7b-mt-bt",
+      "revision": "1259294dcefa2a4d8e0167ad418fdb47cfaeeca3",
+      "license": "Apache-2.0"
+    },
+    "runtime": {
+      "ctranslate2": "4.9.1",
+      "sentencepiece": "0.2.3",
+      "device": "cpu",
+      "compute_type": "int8_float32",
+      "intra_threads": 2,
+      "inter_threads": 1
+    },
+    "actual_ct2_config": {
+      "add_source_bos": false,
+      "add_source_eos": false,
+      "bos_token": "<s>",
+      "decoder_start_token": "<unk>",
+      "eos_token": "</s>",
+      "layer_norm_epsilon": null,
+      "multi_query_attention": false,
+      "unk_token": "<unk>"
+    }
+  },
+  "proposed_recipe": {
+    "segmentation": "General sentence boundaries first, retain all punctuation and boundary whitespace verbatim, then the existing bounded whole-word fallback only for oversized sentences. Concrete generic boundary rules and consequence tests must be frozen before execution. No source-specific dictionary or fixture branches.",
+    "source_limits": "Keep existing complete-request preflight and 200-character/256-token unit hard bounds; no silent truncation.",
+    "generation": {
+      "beam_size": 4,
+      "num_hypotheses": 4,
+      "max_input_length": 0,
+      "return_end_token": true,
+      "return_scores": true,
+      "max_decoding_length": "min(768,max(64,3*len(exact_source_tokens)))",
+      "sampling": "Disabled; use deterministic native beam order."
+    },
+    "scoring": {
+      "forward": "score_batch([exact marker+source+EOS tokens],[candidate tokens without EOS], max_input_length=0, offset=0, max_batch_size=1)",
+      "reverse": "score_batch([SPM('<2source> '+exact decoded candidate)+EOS],[SPM(exact original source without language marker or EOS)], max_input_length=0, offset=0, max_batch_size=1)",
+      "boundary": "Native adds its exact configured decoder-start token and exactly one EOS to targets. Require returned tokens equal the requested target plus that one EOS and a finite nonpositive log-probability for every token.",
+      "selection": "Maximize 0.5*mean(forward token log-probabilities including EOS)+0.5*mean(reverse token log-probabilities including EOS). Equal weights are an explicit un-tuned design choice, not an upstream prescribed setting. Stable original candidate index breaks exact ties.",
+      "retention": "Preserve all four raw hypothesis arrays, EOS/length evidence, decoded texts, direct/native scores, both complete scoring token arrays/log-probabilities, formula inputs, selected index and final concatenation. Select one complete unchanged candidate; no output rewriting, span fusion, lexical answer replacement, generated reverse translation, reference/checklist access, resampling or hidden retries."
+    },
+    "quality_scope": "All original 93 requests/464 source parts/64 cases/six notes/both complete long outputs, under a distinct recipe version and the same independent semantic acceptance rules."
+  },
+  "primary_ct2": {
+    "commit": "88e735ac42a2a97c7c10daec4e7ce9db49edf562",
+    "tag": "v4.9.1",
+    "tree_complete": true,
+    "tree_entries": 744,
+    "sources": [
+      {
+        "path": "src/models/sequence_to_sequence.cc",
+        "blob": "67e0facc4792e0f4c60c55116ff7f95126c237f0",
+        "bytes": 20691,
+        "sha256": "71154d6db7dbbd77a3a3c24054ebe974e47e50443fa84bad849a9acd932b9324",
+        "url": "https://github.com/OpenNMT/CTranslate2/blob/88e735ac42a2a97c7c10daec4e7ce9db49edf562/src/models/sequence_to_sequence.cc"
+      },
+      {
+        "path": "src/scoring.cc",
+        "blob": "23004b5aae2449932561de0d291c915eb69a0333",
+        "bytes": 2700,
+        "sha256": "4125e4dd70e9d6291ca2ff9d438d81fe616a4259dd5384fc454203a6be087dfe",
+        "url": "https://github.com/OpenNMT/CTranslate2/blob/88e735ac42a2a97c7c10daec4e7ce9db49edf562/src/scoring.cc"
+      },
+      {
+        "path": "python/cpp/translator.cc",
+        "blob": "41de57eff883b345a86b1cab675964c0a5f20ccf",
+        "bytes": 31180,
+        "sha256": "f270b6a5af4e3d865f4e0fce48c4b50f80642e449ec2e52557afff1f92a3940e",
+        "url": "https://github.com/OpenNMT/CTranslate2/blob/88e735ac42a2a97c7c10daec4e7ce9db49edf562/python/cpp/translator.cc"
+      },
+      {
+        "path": "src/vocabulary.cc",
+        "blob": "a244a72bafb08ee8e4c31d53d7fbbfbee6968ef6",
+        "bytes": 4848,
+        "sha256": "054a4325f439db0080793ca5ff6461061c9be76ba8410d15d4dd747be6fc0ea2",
+        "url": "https://github.com/OpenNMT/CTranslate2/blob/88e735ac42a2a97c7c10daec4e7ce9db49edf562/src/vocabulary.cc"
+      }
+    ],
+    "api_findings": [
+      "translate_batch exposes beam_size, num_hypotheses and return_scores.",
+      "score_batch is available in the actual installed version and releases the GIL while native scoring runs.",
+      "make_target_ids unconditionally prepends the configured decoder_start_token and appends EOS; do not supply an EOS in score target arrays.",
+      "score_sequences performs a teacher-forced decoder pass, LogSoftMax and per-token Gather; it returns scored target tokens and log probabilities.",
+      "Vocabulary::to_ids appends passed tokens literally between prefix/suffix. max_input_length=0 is required to avoid either source or target truncation."
+    ]
+  },
+  "research": [
+    {
+      "url": "https://aclanthology.org/D19-1571.pdf",
+      "finding": "Source-conditioned reverse channel probabilities can rerank complete translation candidates. CH+DIR alone produced modest gains; the strongest reported results also use a separately trained language model and tuned weights.",
+      "limits": "No EN-UK/MADLAD7 validation, no evidence that equal weights/four candidates will pass this corpus."
+    },
+    {
+      "url": "https://ijcai.org/proceedings/2017/434",
+      "finding": "Dual inference combines existing forward/reverse task losses without model retraining, including translation experiments.",
+      "limits": "The published balance parameters were validated/tuned; our fixed equal weighting is a separate declared design."
+    },
+    {
+      "url": "https://aclanthology.org/2022.naacl-main.100/",
+      "finding": "Quality-aware N-best reranking is supported by automatic and human evaluation across the study's datasets.",
+      "limits": "Its external quality metrics and experiments do not establish adequacy for this proposal."
+    },
+    {
+      "url": "https://aclanthology.org/2020.eamt-1.11/",
+      "finding": "Naive lexical round-trip overlap is a weak quality predictor; semantic metrics improve correlation.",
+      "limits": "Do not treat round-trip consistency or model confidence as a semantic acceptance oracle."
+    }
+  ],
+  "measured_cost": {
+    "prior_native_segments": 163,
+    "prior_native_translate_seconds": 1210.812,
+    "prior_full_child_seconds": 1386.047,
+    "prior_outer_max_seconds": 76.531,
+    "prior_peak_working_set_bytes": 14366752768,
+    "prior_peak_commit_bytes": 26313523200,
+    "prior_after_load_private_commit_bytes": 19079892992,
+    "prior_physical_total_bytes": 17174360064,
+    "prior_preflight_commit_estimate_bytes": 12607246361
+  },
+  "estimated_cost": {
+    "latency": "Four beam candidates plus sequential teacher-forced scoring is plausibly within the existing 7200-second diagnostic envelope, but this is unmeasured. No timer expansion is proposed.",
+    "memory": "One model stays loaded. Sequential one-candidate scoring avoids multiplying model copies or four scoring tensors. Nevertheless scoring logits add memory, and v1 already exceeded its preflight commit estimate. Any next caller must account explicitly for observed 26.3GB peak commit and record fresh physical/commit admission; no 16GB total-memory promise.",
+    "larger_model": "Google MADLAD10B is a separate Apache model, but it is not automatically stronger for this domain and its footprint worsens the already measured memory constraint. It is not selected here."
+  },
+  "separate_option": {
+    "repository": "google/metricx-24-hybrid-large-v2p6",
+    "card": "https://huggingface.co/google/metricx-24-hybrid-large-v2p6",
+    "code": "https://github.com/google-research/metricx",
+    "license": "Apache-2.0",
+    "scope": "Reference-free quality-estimation scorer, not a translator. Official Large variant prioritizes speed; no EN-UK guarantee.",
+    "decision": "Not selected for immediate pipeline; requires additional immutable metadata/runtime/capacity admission. Could supply a genuinely independent selection signal if the simpler bounded rerank cannot remove material failures."
+  },
+  "execution": {
+    "source_changes": "NONE",
+    "model_acquisition": "NONE",
+    "inference": "NOT_RUN",
+    "owner_publication": "NOT_AUTHORIZED_BY_THIS_PROPOSAL"
+  }
+}
