@@ -716,5 +716,210 @@ class ProcessLoopbackContracts(unittest.TestCase):
         self.assertFalse((self.root / "failed-snapshot.wav").exists())
 
 
+    def _process_packet_api(self, capacity, *, announced=2, acquired=2, flags=0,
+                            result=0, release_result=0, invalid_data=False):
+        api = Api(self.image)
+        api.packet_calls, api.next_frames = [], announced
+        api.packet_payload = b"\x10\0\x20\0\x30\0\x40\0"
+        api.packet_storage = C.create_string_buffer(api.packet_payload, len(api.packet_payload))
+        api.client.method(4, m.HRESULT, (C.POINTER(m.U32),),
+                          lambda out: setattr(out.contents, "value", capacity) or 0)
+        def next_size(output):
+            api.packet_calls.append(("next", api.next_frames))
+            output[0] = api.next_frames
+            return 0
+        def acquire(output, frames, status, position, qpc):
+            api.packet_calls.append(("get", acquired, result))
+            output[0] = 1 if invalid_data else C.cast(api.packet_storage, m.PTR).value
+            frames[0], status[0], position[0], qpc[0] = acquired, flags, 2**63 + 3, 2**63 + 5
+            return result
+        def release(frames):
+            api.packet_calls.append(("release", frames))
+            api.next_frames = 0
+            return release_result
+        api.capture.method(5, m.HRESULT, (C.POINTER(m.U32),), next_size)
+        api.capture.method(3, m.HRESULT,
+            (m.PPTR, C.POINTER(m.U32), C.POINTER(m.U32), C.POINTER(m.U64), C.POINTER(m.U64)),
+            acquire)
+        api.capture.method(4, m.HRESULT, (m.U32,), release)
+        return api
+
+    def test_engine_capacity_is_original_metadata_separate_from_fixed_process_packet_budget(self):
+        for capacity in (0, 4410, 88200, 88201, 2**32 - 1):
+            with self.subTest(capacity=capacity):
+                api = self._process_packet_api(capacity)
+                with mock.patch.object(m, "_WinApi", return_value=api):
+                    with m._NativeProcessLoopback(self.popen, self.image) as native:
+                        self.assertEqual(native.buffer_frames, capacity)
+                        self.assertEqual(native.maximum_packet_frames, 88200)
+                observed = native.stream_setup_observation()
+                self.assertEqual(observed["schema"], "resonance-process-loopback-stream-setup/1")
+                self.assertEqual(observed["reported_engine_capacity_frames"], capacity)
+                self.assertEqual(observed["initialize_hresult"], 0)
+                self.assertEqual(observed["get_buffer_size_hresult"], 0)
+                self.assertTrue(observed["initialize_attempted"])
+                self.assertTrue(observed["get_buffer_size_attempted"])
+                self.assertTrue(observed["get_buffer_size_result_valid"])
+                self.assertFalse(observed["engine_capacity_used_as_copy_size"])
+                self.assertEqual(observed["maximum_packet_frames"], 88200)
+                self.assertEqual(observed["maximum_packet_bytes"], 352800)
+                self.assertEqual(observed["requested_format"], native.format.record())
+                self.assertEqual(observed["requested_buffer_duration_100ns"], 0)
+                self.assertEqual(observed["requested_periodicity_100ns"], 0)
+                self.assertTrue(observed["native_cleanup_complete"])
+                self.assertEqual(api.packet_calls, [])
+                initialized = next(row for row in api.events if row[0] == "initialize")
+                self.assertEqual(initialized[1:], (0, m.STREAM_FLAGS, 0, 0, m.FORMAT, None))
+                self.assertEqual(api.closed, [999, 77])
+                self.assertEqual((api.operation.refs, api.client.refs, api.capture.refs, api.marshaler.refs),
+                                 (0, 0, 0, 0))
+
+    def test_process_packet_bounds_precede_native_copy_for_announced_and_acquired_frames(self):
+        cases = (
+            dict(announced=88201, acquired=1, flags=0, remaining=m.MAX_BYTES, acquire=False),
+            dict(announced=1, acquired=88201, flags=0, remaining=m.MAX_BYTES, acquire=True),
+            dict(announced=1, acquired=1, flags=0, remaining=3, acquire=False),
+            dict(announced=1, acquired=2, flags=0, remaining=4, acquire=True),
+            dict(announced=1, acquired=0, flags=0, remaining=8, acquire=True),
+            dict(announced=1, acquired=1, flags=8, remaining=8, acquire=True),
+        )
+        for index, case in enumerate(cases):
+            with self.subTest(case=case):
+                api = self._process_packet_api(0 if index % 2 else 2**32 - 1,
+                    announced=case["announced"], acquired=case["acquired"],
+                    flags=case["flags"], invalid_data=True)
+                with mock.patch.object(m, "_WinApi", return_value=api):
+                    with m._NativeProcessLoopback(self.popen, self.image) as native:
+                        with mock.patch.object(C, "string_at",
+                                               side_effect=AssertionError("No invalid pointer may be read")) as copy:
+                            with self.assertRaises(m.Error):
+                                native.packet(case["remaining"])
+                            copy.assert_not_called()
+                self.assertEqual(bool([row for row in api.packet_calls if row[0] == "get"]), case["acquire"])
+                self.assertEqual([row for row in api.packet_calls if row[0] == "release"],
+                                 [("release", 0)] if case["acquire"] else [])
+                self.assertTrue(native.cleanup_complete)
+                self.assertEqual(api.closed, [999, 77])
+                self.assertTrue(all(not com.errors for com in
+                                    (api.operation, api.client, api.capture, api.marshaler)))
+
+    def test_process_packets_keep_exact_bounded_pcm_silence_empty_and_native_uint64_clocks(self):
+        for capacity in (0, 2**32 - 1):
+            for kind in ("pcm", "silent", "empty"):
+                with self.subTest(capacity=capacity, kind=kind):
+                    api = self._process_packet_api(capacity,
+                        acquired=0 if kind == "empty" else 2,
+                        flags=m.pcm.SILENT if kind == "silent" else 0,
+                        result=m.pcm.BUFFER_EMPTY if kind == "empty" else 0,
+                        invalid_data=kind != "pcm")
+                    with mock.patch.object(m, "_WinApi", return_value=api):
+                        with m._NativeProcessLoopback(self.popen, self.image) as native:
+                            real_copy = C.string_at
+                            with mock.patch.object(C, "string_at", wraps=real_copy) as copy:
+                                packet = native.packet(8)
+                                if kind == "pcm":
+                                    copy.assert_called_once()
+                                    self.assertEqual(copy.call_args.args[1], 8)
+                                else:
+                                    copy.assert_not_called()
+                    if kind == "empty":
+                        self.assertIsNone(packet)
+                        self.assertEqual([row for row in api.packet_calls if row[0] == "release"], [])
+                    else:
+                        self.assertEqual(packet.data, api.packet_payload if kind == "pcm" else b"\0" * 8)
+                        self.assertEqual(packet.frames, 2)
+                        self.assertEqual(packet.flags, m.pcm.SILENT if kind == "silent" else 0)
+                        self.assertEqual((packet.device_position, packet.qpc_100ns), (2**63 + 3, 2**63 + 5))
+                        self.assertEqual([row for row in api.packet_calls if row[0] == "release"], [("release", 2)])
+                    self.assertTrue(native.cleanup_complete)
+                    self.assertEqual((api.operation.refs, api.client.refs, api.capture.refs, api.marshaler.refs),
+                                     (0, 0, 0, 0))
+
+    def test_process_packet_copy_and_release_errors_preserve_primary_and_owned_closure(self):
+        for copy_fails in (True, False):
+            with self.subTest(copy_fails=copy_fails):
+                api = self._process_packet_api(2**32 - 1, release_result=-2147024891)
+                primary = OSError("original bounded copy failure")
+                with mock.patch.object(m, "_WinApi", return_value=api):
+                    with m._NativeProcessLoopback(self.popen, self.image) as native:
+                        if copy_fails:
+                            with mock.patch.object(C, "string_at", side_effect=primary):
+                                with self.assertRaises(OSError) as caught:
+                                    native.packet(8)
+                            self.assertIs(caught.exception, primary)
+                            self.assertTrue(any("80070005" in note
+                                                for note in getattr(primary, "__notes__", ())))
+                        else:
+                            with self.assertRaisesRegex(m.Error, "80070005"):
+                                native.packet(8)
+                self.assertEqual([row for row in api.packet_calls if row[0] == "release"],
+                                 [("release", 0 if copy_fails else 2)])
+                self.assertTrue(native.cleanup_complete)
+                self.assertEqual(api.closed, [999, 77])
+
+    def test_stream_setup_retains_actual_hresult_operands_and_complete_capture_budget(self):
+        for stage in ("success", "initialize", "get_buffer_size", "observation"):
+            with self.subTest(stage=stage):
+                api = self._process_packet_api(0)
+                if stage == "initialize":
+                    api.client.method(3, m.HRESULT, (m.I32, m.U32, m.I64, m.I64, m.PTR, m.PTR),
+                                      lambda *args: -2147024891)
+                elif stage in ("get_buffer_size", "observation"):
+                    api.client.method(4, m.HRESULT, (C.POINTER(m.U32),),
+                                      lambda out: setattr(out.contents, "value", 777) or -2147024891)
+                with mock.patch.object(m, "_WinApi", return_value=api):
+                    native = m._NativeProcessLoopback(self.popen, self.image)
+                    path = self.root / (stage + "-bounded.wav")
+                    if stage == "success":
+                        evidence = m._capture(native, path, .25, 1024, threading.Event(),
+                                              lambda value: None, Clock())
+                        self.assertEqual(evidence["status"], "CAPTURED")
+                        self.assertEqual(evidence["frames"], 2)
+                        self.assertEqual(evidence["audio_bytes"], 8)
+                        self.assertEqual(evidence["maximum_audio_bytes"], 1024)
+                        self.assertEqual(evidence["maximum_seconds"], .25)
+                        self.assertTrue(evidence["wav_finalized_and_closed"])
+                        self.assertEqual([row for row in api.packet_calls if row[0] == "release"],
+                                         [("release", 2)])
+                    elif stage == "observation":
+                        with mock.patch.object(native, "stream_setup_observation",
+                                               side_effect=OSError("inert stream snapshot failure")):
+                            with self.assertRaisesRegex(m.Error, "80070005") as caught:
+                                m._capture(native, path, .25, 1024, threading.Event(),
+                                           lambda value: None, Clock())
+                        evidence = caught.exception.evidence
+                        self.assertTrue(any("Native stream setup observation also failed: OSError:"
+                                            in note for note in evidence["error_notes"]))
+                        self.assertIn("80070005", str(caught.exception.__cause__))
+                    else:
+                        with self.assertRaisesRegex(m.Error, "80070005") as caught:
+                            m._capture(native, path, .25, 1024, threading.Event(),
+                                       lambda value: None, Clock())
+                        evidence = caught.exception.evidence
+                if stage != "observation":
+                    observed = evidence["native_stream_setup"]
+                    self.assertTrue(observed["initialize_attempted"])
+                    self.assertEqual(observed["initialize_hresult"],
+                                     0x80070005 if stage == "initialize" else 0)
+                    self.assertEqual(observed["get_buffer_size_attempted"], stage != "initialize")
+                    self.assertEqual(observed["get_buffer_size_hresult"],
+                                     None if stage == "initialize" else
+                                     (0x80070005 if stage == "get_buffer_size" else 0))
+                    self.assertEqual(observed["reported_engine_capacity_frames"],
+                                     None if stage == "initialize" else
+                                     (777 if stage == "get_buffer_size" else 0))
+                    self.assertEqual(observed["get_buffer_size_result_valid"],
+                                     None if stage == "initialize" else stage == "success")
+                    self.assertEqual(observed["maximum_packet_frames"], 88200)
+                    self.assertEqual(observed["maximum_packet_bytes"], 352800)
+                    self.assertTrue(observed["native_cleanup_complete"])
+                self.assertTrue(evidence["native_cleanup_complete"])
+                self.assertTrue(evidence["activation"]["native_cleanup_complete"])
+                self.assertTrue(native.cleanup_complete)
+                if stage != "success":
+                    self.assertFalse(path.exists())
+                    self.assertEqual(api.packet_calls, [])
+
+
 if __name__ == "__main__":
     unittest.main()

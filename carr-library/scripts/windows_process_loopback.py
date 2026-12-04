@@ -440,7 +440,6 @@ class _NativeProcessLoopback:
     _owned = pcm._NativeWasapi._owned
     _interface = pcm._NativeWasapi._interface
     start = pcm._NativeWasapi.start
-    packet = pcm._NativeWasapi.packet
 
     def __init__(self, process, executable):
         self.process, self.executable = process, executable
@@ -450,10 +449,13 @@ class _NativeProcessLoopback:
         self.initialized = self.started = self.cleanup_complete = False
         self.activation_attempted = self.activation_returned = False
         self.activation_code = None
+        self.initialize_code = self.buffer_size_code = None
+        self.initialize_attempted = self.buffer_size_attempted = False
         self.apartment_code = self.get_result_code = self.activation_result_code = None
         self.operation_returned = False
         self.client = self.capture = None
         self.format, self.buffer_frames = pcm.MixFormat.parse(FORMAT), 0
+        self.maximum_packet_frames = 2 * self.format.sample_rate
 
     def _target_owner(self):
         return _OwnedNvda(self.process, self.executable, self.api.kernel)
@@ -500,15 +502,21 @@ class _NativeProcessLoopback:
             self.client = self._interface(unknown, 0, (C.POINTER(GUID),),
                 (C.byref(iid),), "QueryInterface(IAudioClient)")
             raw_format = C.create_string_buffer(FORMAT, len(FORMAT))
-            self._call(self.client, 3, (I32, U32, I64, I64, PTR, PTR),
-                (0, STREAM_FLAGS, 0, 0, C.cast(raw_format, PTR), None),
-                "IAudioClient.Initialize(process LOOPBACK/event/autoconvert)")
+            self._owner()
+            self.initialize_attempted = True
+            self.initialize_code = int(_vcall(self.client, 3, HRESULT,
+                (I32, U32, I64, I64, PTR, PTR),
+                0, STREAM_FLAGS, 0, 0, C.cast(raw_format, PTR), None)) & 0xFFFFFFFF
+            _hr(self.initialize_code, "IAudioClient.Initialize(process LOOPBACK/event/autoconvert)")
             frames = U32()
-            self._call(self.client, 4, (C.POINTER(U32),), (C.byref(frames),),
-                       "IAudioClient.GetBufferSize")
-            require(0 < frames.value <= 2 * self.format.sample_rate,
-                    "The native process buffer exceeds the two-second frame bound.")
+            self._owner()
+            self.buffer_size_attempted = True
+            self.buffer_size_code = int(_vcall(self.client, 4, HRESULT,
+                (C.POINTER(U32),), C.byref(frames))) & 0xFFFFFFFF
             self.buffer_frames = int(frames.value)
+            _hr(self.buffer_size_code, "IAudioClient.GetBufferSize")
+            # This is engine capacity metadata, not a request to allocate or
+            # copy that amount. Process packets have their own fixed PCM bound.
             self.event = PTR(self.api.kernel.CreateEventW(None, False, False, None))
             require(bool(self.event.value), "The capture sample event could not be created.")
             self._call(self.client, 13, (PTR,), (self.event,), "IAudioClient.SetEventHandle")
@@ -523,6 +531,68 @@ class _NativeProcessLoopback:
             except BaseException as later:
                 _keep(first, later, "Owned process-loopback setup cleanup also failed")
             raise
+
+    def stream_setup_observation(self):
+        self._owner()
+        return dict(schema="resonance-process-loopback-stream-setup/1",
+            share_mode=0, stream_flags=STREAM_FLAGS,
+            requested_buffer_duration_100ns=0, requested_periodicity_100ns=0,
+            requested_format=self.format.record(),
+            initialize_attempted=self.initialize_attempted, initialize_hresult=self.initialize_code,
+            get_buffer_size_attempted=self.buffer_size_attempted,
+            get_buffer_size_hresult=self.buffer_size_code,
+            get_buffer_size_result_valid=(None if self.buffer_size_code is None else self.buffer_size_code == 0),
+            reported_engine_capacity_frames=(None if self.buffer_size_code is None else self.buffer_frames),
+            engine_capacity_used_as_copy_size=False,
+            maximum_packet_frames=self.maximum_packet_frames,
+            maximum_packet_bytes=min(pcm.MAX_PACKET_BYTES,
+                                     self.maximum_packet_frames * self.format.block_align),
+            native_cleanup_complete=self.cleanup_complete)
+
+    def packet(self, remaining_bytes):
+        """Copy one process packet within the fixed budget, not engine capacity."""
+        count = U32()
+        self._call(self.capture, 5, (C.POINTER(U32),),
+                   (C.byref(count),), "IAudioCaptureClient.GetNextPacketSize")
+        if not count.value:
+            return None
+        require(count.value <= self.maximum_packet_frames,
+                "The next process packet exceeds the two-second frame bound: %d." % count.value)
+        require(count.value * self.format.block_align <= min(pcm.MAX_PACKET_BYTES, remaining_bytes),
+                "The announced process packet exceeds the remaining audio byte bound.")
+        data, frames, flags, position, qpc = PTR(), U32(), U32(), U64(), U64()
+        code = self._call(self.capture, 3,
+            (PPTR, C.POINTER(U32), C.POINTER(U32), C.POINTER(U64), C.POINTER(U64)),
+            tuple(C.byref(value) for value in (data, frames, flags, position, qpc)),
+            "IAudioCaptureClient.GetBuffer", allowed=(0, pcm.BUFFER_EMPTY))
+        if code == pcm.BUFFER_EMPTY:
+            require(frames.value == 0, "An empty native process buffer reported frames.")
+            return None
+        consumed, primary = 0, None
+        try:
+            size = frames.value * self.format.block_align
+            require(0 < frames.value <= self.maximum_packet_frames,
+                    "The acquired process packet exceeds the two-second frame bound: %d." % frames.value)
+            require(not flags.value & ~7, "An acquired process packet has unknown status flags.")
+            require(size <= min(pcm.MAX_PACKET_BYTES, remaining_bytes),
+                    "The acquired process packet exceeds the remaining audio byte bound.")
+            if flags.value & pcm.SILENT:
+                payload = self.format.silence(frames.value)
+            else:
+                require(bool(data.value), "A non-silent native process packet has no data.")
+                payload = C.string_at(data, size)
+            consumed = frames.value
+            return pcm.Packet(payload, frames.value, flags.value, position.value, qpc.value)
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            try:
+                self._call(self.capture, 4, (U32,), (consumed,), "IAudioCaptureClient.ReleaseBuffer")
+            except BaseException as later:
+                if primary is None:
+                    raise
+                _keep(primary, later, "The acquired process buffer could not be released")
 
     def activation_observation(self):
         self._owner()
@@ -718,6 +788,7 @@ def _capture(backend, output, seconds, max_bytes, stop, ready, clock=time.monoto
                         "Process loopback produced no non-silent sample evidence.")
         if isinstance(backend, _NATIVE_LOOPBACK_TYPE):
             evidence["activation"] = backend.activation_observation()
+            evidence["native_stream_setup"] = backend.stream_setup_observation()
             require(evidence["activation"]["callback"]["query_overflow"] == 0,
                     "The native callback query observation exceeded its complete bound.")
         evidence["status"] = "CAPTURED"
@@ -727,6 +798,10 @@ def _capture(backend, output, seconds, max_bytes, stop, ready, clock=time.monoto
                 evidence["activation"] = backend.activation_observation()
             except BaseException as later:
                 _keep(first, later, "Native activation observation also failed")
+            try:
+                evidence["native_stream_setup"] = backend.stream_setup_observation()
+            except BaseException as later:
+                _keep(first, later, "Native stream setup observation also failed")
         evidence["error"] = type(first).__name__ + ": " + str(first)
         evidence["error_notes"] = list(getattr(first, "__notes__", ()))
         evidence["native_cleanup_complete"] = backend.cleanup_complete is True
