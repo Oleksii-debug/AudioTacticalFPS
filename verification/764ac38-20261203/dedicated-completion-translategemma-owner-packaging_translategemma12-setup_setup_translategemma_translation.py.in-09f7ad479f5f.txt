@@ -1,0 +1,828 @@
+"""Prepare and own the community TranslateGemma 12B Q6_K English/Ukrainian route.
+
+Setup downloads one immutable mradermacher GGUF into a new external folder.
+Google publishes the source model; its retained Gemma terms apply.
+Start holds that original file, extracts only the small reviewed runtime, and
+owns the bridge and native server until their output readers have stopped.
+No CORE dependencies, provider registrations or other model profiles change.
+Setup is not linguistic acceptance.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+from collections import deque
+from contextlib import ExitStack, contextmanager
+import hashlib
+import http.client
+import json
+import os
+from pathlib import Path, PurePosixPath
+import queue
+import re
+import shutil
+import socket
+import stat
+import struct
+import sys
+import tempfile
+import threading
+import time
+import types
+from uuid import uuid4
+import zipfile
+
+from carr_library.audio.capture_process import start_owned_process, stop_owned_process
+from carr_library.audio.jobs import checked_directory, verified_reader
+from carr_library.audio.model_manifest import local_path
+from carr_library.file_publication import publish_directory_no_replace
+from carr_library.installation_lease import installed_entrypoint, plain
+from carr_library.providers import LOCAL_TRANSLATION_PROVIDER
+from carr_library.assistant import translation_state as _translation_state
+
+HERE = Path(__file__).absolute().parent
+SUPPORT = HERE if HERE.name == 'translategemma12-setup' else HERE / 'translategemma12-setup'
+KIT_ROOT = SUPPORT.parent.parent
+LOCK_SHA256 = '__TRANSLATEGEMMA12_SOURCE_LOCK_SHA256__'
+ENGINE = 'translategemma-llama-cpu'
+PROTOCOL = 'translategemma-12b-translation/1'
+MODEL = 'translategemma-12b-q6_k-41d7c8a-translation-v1'
+ENDPOINT = 'http://127.0.0.1:18091'
+HOST, PORT = '127.0.0.1', 18091
+MANIFEST = 'translategemma12-translation-runtime.json'
+ARCHIVE = 'translategemma12-runtime.zip'
+MAX_SMALL = 16 * 1024**2
+MAX_FILES = 1024
+MAX_PATHS = 4096
+MAX_EXPANDED = 256 * 1024**2
+RESERVE = 256 * 1024**2
+START_SECONDS = 300
+READY_BYTES = 2048
+MODEL_INPUT = {
+    'repository': 'mradermacher/translategemma-12b-it-GGUF',
+    'revision': '41d7c8aa650b26791225ad9d0597e674e680da96',
+    'file': 'translategemma-12b-it.Q6_K.gguf', 'bytes': 9660827392,
+    'sha256': 'c30995b3c145e6ef3b3a6fda63749186d83d9c8f16725ff1403c904b5e0ead8c',
+}
+NATIVE_INPUT = {
+    'repository': 'ggml-org/llama.cpp',
+    'commit': '171527522610996f5f0acf12334e185156ca8f44',
+    'tag': 'b12774', 'archive': 'llama-b12774-bin-win-cpu-x64.zip',
+    'archive_bytes': 25288075,
+    'archive_sha256': '44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836',
+    'executable': 'native/llama-server.exe',
+}
+RECIPE = {'temperature': 0.0, 'top_p': 1.0, 'top_k': 1,
+          'repetition_penalty': 1.0, 'max_output_tokens': 2048,
+          'context_tokens': 4096, 'seed': 42}
+NATIVE_DIAGNOSTICS_LIMIT = 26 * 1024**2
+
+
+
+def _cancel(cancelled):
+    if cancelled():
+        raise InterruptedError('Local model operation cancelled.')
+
+def _unique(items):
+    result = {}
+    for key, value in items:
+        if key in result:
+            raise ValueError('Duplicate local model manifest field.')
+        result[key] = value
+    return result
+
+def _decode(raw):
+    return json.loads(raw.decode('utf-8'), object_pairs_hook=_unique,
+        parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Non-finite manifest value.')))
+
+def _read(path, maximum=MAX_SMALL):
+    info = plain(path)
+    if not 0 < info.st_size <= maximum:
+        raise ValueError('The local model metadata exceeds its byte limit.')
+    with verified_reader(path) as stream:
+        raw = stream.read(maximum + 1)
+    if len(raw) != info.st_size:
+        raise ValueError('The local model metadata changed while reading.')
+    return raw
+
+
+def _relative(value):
+    if (type(value) is not str or not value or len(value) > 240
+            or '\\' in value or any(c in value for c in ':*?"<>|\x00')
+            or any(ord(c) < 32 for c in value)):
+        raise ValueError('Invalid reviewed runtime member name.')
+    path = PurePosixPath(value)
+    if path.is_absolute() or path.as_posix() != value or any(
+            part in ('', '.', '..') or part.rstrip(' .') != part for part in path.parts):
+        raise ValueError('Invalid reviewed runtime member path.')
+    for part in path.parts:
+        stem = part.split('.', 1)[0].casefold()
+        if stem in {'con', 'prn', 'aux', 'nul'} or re.fullmatch(r'(?:com|lpt)[1-9]', stem):
+            raise ValueError('Reserved Windows runtime member name.')
+    return value
+
+
+def _row(value, *, empty=True):
+    if (type(value) is not dict or set(value) != {'bytes', 'sha256'}
+            or type(value['bytes']) is not int
+            or not (0 if empty else 1) <= value['bytes'] <= MAX_EXPANDED
+            or type(value['sha256']) is not str
+            or re.fullmatch('[0-9a-f]{64}', value['sha256']) is None):
+        raise ValueError('Incomplete reviewed file identity.')
+    return value
+
+
+def _application_profile():
+    """Require the installed application's exact lossless TranslateGemma profile dispatch."""
+    splitter = getattr(_translation_state, 'split_gemma4_v1_text', None)
+    dispatch = getattr(_translation_state, 'profile_splitter', None)
+    limit = getattr(_translation_state, '_GEMMA4_SOURCE_LIMIT', None)
+    if (getattr(_translation_state, 'TRANSLATEGEMMA12_TRANSLATION_MODEL', None) != MODEL
+            or type(limit) is not int or limit != 1000
+            or not callable(splitter) or not callable(dispatch)
+            or dispatch(LOCAL_TRANSLATION_PROVIDER, MODEL) is not splitter):
+        raise ValueError('This translator needs a Resonance version with the exact TranslateGemma v1 '
+                         '1000-character source profile. Install the supplied current application.')
+
+
+def inputs():
+    _application_profile()
+    raw = _read(SUPPORT / 'source-lock.json')
+    if hashlib.sha256(raw).hexdigest() != LOCK_SHA256:
+        raise ValueError('The reviewed TranslateGemma 12B source lock changed.')
+    lock = _decode(raw)
+    if (type(lock) is not dict
+            or set(lock) != {'schema', 'engine', 'protocol', 'revision', 'model',
+                            'native', 'recipe', 'input_helper', 'runtime', 'notices',
+                            'gguf_header', 'provenance'}
+            or lock['schema'] != 'resonance-translategemma12-owner-source/1'
+            or lock['engine'] != ENGINE or lock['protocol'] != PROTOCOL
+            or lock['revision'] != MODEL or lock['model'] != MODEL_INPUT
+            or lock['native'] != NATIVE_INPUT or lock['recipe'] != RECIPE
+            or LOCAL_TRANSLATION_PROVIDER != 'libretranslate-local'):
+        raise ValueError('The selected TranslateGemma 12B model or local translation contract changed.')
+    _row(lock['input_helper'], empty=False)
+    if lock['input_helper']['bytes'] > MAX_SMALL:
+        raise ValueError('The input helper exceeds its source limit.')
+    runtime = lock['runtime']
+    if (type(runtime) is not dict or set(runtime) != {'archive', 'files', 'python'}
+            or runtime['python'] != '3.11.18'):
+        raise ValueError('The isolated Windows stdlib runtime contract changed.')
+    _row(runtime['archive'], empty=False)
+    files = runtime['files']
+    if (type(files) is not dict or not 3 <= len(files) <= MAX_FILES
+            or not {'worker.py', 'translategemma_core.py', 'native/llama-server.exe'} <= set(files)
+            or 'manifest.json' in files):
+        raise ValueError('The complete runtime inventory is required.')
+    folded = set()
+    for name, row in files.items():
+        _relative(name)
+        if name.casefold() in folded:
+            raise ValueError('Case-colliding runtime members.')
+        folded.add(name.casefold())
+        _row(row)
+        if name not in {'worker.py', 'translategemma_core.py'} and not name.startswith(('native/', 'notices/')):
+            raise ValueError('An unreviewed runtime root was included.')
+        if name.lower().endswith(('.gguf', '.safetensors', '.whl')):
+            raise ValueError('Model weights and Python packages must not enter the small runtime.')
+    if not 0 < sum(row['bytes'] for row in files.values()) <= MAX_EXPANDED:
+        raise ValueError('The runtime expanded allowance changed.')
+    notices = lock['notices']
+    if type(notices) is not dict or not 2 <= len(notices) <= 32:
+        raise ValueError('Original model and runtime notices are required.')
+    if len({name.casefold() for name in notices if type(name) is str}) != len(notices):
+        raise ValueError('Case-colliding or invalid original notice names.')
+    for name, row in notices.items():
+        _relative(name)
+        if '/' in name:
+            raise ValueError('Original support notices must be flat.')
+        _row(row, empty=False)
+        notice = _read(SUPPORT / name)
+        if len(notice) != row['bytes'] or hashlib.sha256(notice).hexdigest() != row['sha256']:
+            raise ValueError('An original source notice changed.')
+    if (type(lock['gguf_header']) is not dict
+            or lock['gguf_header'].get('status') != 'PASS_METADATA_STRUCTURE_ONLY'
+            or lock['gguf_header'].get('schema') != 'resonance-translategemma-gguf-observation/1'
+            or lock['gguf_header'].get('full_tensor_payload_verified') is not False
+            or type(lock['provenance']) is not dict or not lock['provenance']):
+        raise ValueError('The bounded original header and source provenance are required.')
+    return lock, raw
+
+
+def _input_helper(lock):
+    path = SUPPORT / 'translategemma_inputs.py'
+    raw = _read(path)
+    row = lock['input_helper']
+    if len(raw) != row['bytes'] or hashlib.sha256(raw).hexdigest() != row['sha256']:
+        raise ValueError('The pinned input admission source changed.')
+    module = types.ModuleType('resonance_translategemma12_pinned_inputs')
+    module.__file__ = str(path)
+    exec(compile(raw, str(path), 'exec'), module.__dict__)
+    if (module.MODEL != MODEL_INPUT or module.NATIVE != NATIVE_INPUT
+            or module.ENGINE != ENGINE or module.PROTOCOL != PROTOCOL
+            or module.REVISION != MODEL):
+        raise ValueError('The input admission source has a different fixed profile.')
+    return module
+
+
+def _files(lock, raw):
+    result = {'source-lock.json': dict(bytes=len(raw), sha256=LOCK_SHA256),
+              'runtime/' + ARCHIVE: lock['runtime']['archive'],
+              'models/' + MODEL_INPUT['file']: {
+                  key: MODEL_INPUT[key] for key in ('bytes', 'sha256')}}
+    result.update({'notices/' + name: row for name, row in lock['notices'].items()})
+    return result
+
+
+def _manifest(lock, raw):
+    return dict(schema='resonance-local-translategemma12/1', engine=ENGINE,
+        source_lock_sha256=LOCK_SHA256, protocol=PROTOCOL, revision=MODEL,
+        model=MODEL_INPUT, native=NATIVE_INPUT, recipe=RECIPE,
+        license_accepted=True, trusted_weights=True,
+        files=_files(lock, raw), settings=dict(host=HOST, port=PORT, threads=2))
+
+
+def _worker_manifest(lock):
+    return dict(schema=1, engine=ENGINE, revision=MODEL, protocol=PROTOCOL,
+        model=MODEL_INPUT, native=NATIVE_INPUT, license_accepted=True, trusted_weights=True,
+        files={name: row['sha256'] for name, row in lock['runtime']['files'].items()})
+
+
+def _encoded(value):
+    return (json.dumps(value, ensure_ascii=False, sort_keys=True,
+                       indent=2, allow_nan=False) + '\n').encode('utf-8')
+
+
+def plan():
+    lock, raw = inputs()
+    copied = sum(row['bytes'] for row in _files(lock, raw).values()) - MODEL_INPUT['bytes']
+    expanded = sum(row['bytes'] for row in lock['runtime']['files'].values())
+    return dict(schema=1, action='PLAN_ONLY', model=MODEL_INPUT,
+        model_label=MODEL, protocol=PROTOCOL, endpoint=ENDPOINT,
+        runtime='Pinned llama.cpp b12774 Windows x64 CPU / installed CPython3.11.18 stdlib bridge',
+        download_bytes=MODEL_INPUT['bytes'], local_copy_bytes=copied,
+        required_free_bytes=MODEL_INPUT['bytes'] + copied + 2 * expanded + 2 * 1024**3,
+        required_free_memory_bytes=MODEL_INPUT['bytes'] + 1610612736 + 2 * 1024**3,
+        startup_temporary_bytes=expanded + RESERVE, cpu_threads=2,
+        model_license='Gemma terms; original Google terms and mradermacher quantizer card retained',
+        runtime_license='Original llama.cpp license and complete native archive retained',
+        scope='One pinned community GGUF download during Setup; offline owned Start; English/Ukrainian profile.',
+        quality='Machine translation requires review; setup does not certify linguistic quality.')
+
+
+def _windows():
+    if (sys.platform != 'win32' or struct.calcsize('P') != 8
+            or sys.version_info[:3] != (3, 11, 18)):
+        raise ValueError('Use the installed Windows x64 CPython 3.11.18 controller for this pinned runtime.')
+
+def _external(value, *, new=False):
+    path = Path(value)
+    if not path.is_absolute() or '..' in path.parts:
+        raise ValueError('Choose an absolute local path without parent traversal.')
+    path = local_path(path, must_exist=not new)
+    program = Path(sys.prefix).absolute().parent
+    installed = local_path(program.parent if program.name.casefold() == 'app' else program)
+    kit = local_path(KIT_ROOT)
+    if (path.is_relative_to(installed) or installed.is_relative_to(path)
+            or path.is_relative_to(kit) or kit.is_relative_to(path)):
+        raise ValueError('Keep the optional runtime separate from the application and the supplied kit.')
+    if new and os.path.lexists(path):
+        raise FileExistsError('The selected model folder already exists; choose a new folder.')
+    return path
+
+def _copy_asset(source, destination, row, cancelled):
+    _cancel(cancelled)
+    if plain(source).st_size != row['bytes']:
+        raise ValueError('A delivered local input changed size.')
+    count, digest = 0, hashlib.sha256()
+    with verified_reader(source) as incoming, destination.open('xb') as output:
+        while True:
+            _cancel(cancelled)
+            block = incoming.read(min(1024**2, row['bytes'] - count + 1))
+            if not block:
+                break
+            count += len(block)
+            if count > row['bytes'] or shutil.disk_usage(destination.parent).free < RESERVE:
+                raise OSError('The local import exceeded its size or free-space allowance.')
+            output.write(block)
+            digest.update(block)
+        output.flush()
+        os.fsync(output.fileno())
+    _cancel(cancelled)
+    if count != row['bytes'] or digest.hexdigest() != row['sha256']:
+        raise ValueError('A delivered local input differs from the pinned bytes.')
+
+def _hold(held, path, row, cancelled):
+    _cancel(cancelled)
+    if plain(path).st_size != row['bytes']:
+        raise ValueError('A local model asset changed size.')
+    stream = held.enter_context(verified_reader(path))
+    digest, count = hashlib.sha256(), 0
+    while True:
+        _cancel(cancelled)
+        block = stream.read(min(1024**2, row['bytes'] - count + 1))
+        if not block:
+            break
+        count += len(block)
+        if count > row['bytes']:
+            raise ValueError('A local model asset exceeded its size limit.')
+        digest.update(block)
+    if count != row['bytes'] or digest.hexdigest() != row['sha256']:
+        raise ValueError('A local model asset differs from the pinned upstream bytes.')
+    stream.seek(0)
+    return stream
+
+
+def _inventory(root, expected):
+    actual, count = set(), 0
+    for parent, folders, names in os.walk(checked_directory(root), followlinks=False):
+        count += len(folders) + len(names)
+        if count > MAX_PATHS:
+            raise ValueError('The local runtime exceeds its reviewed path allowance.')
+        for name in folders:
+            checked_directory(Path(parent) / name)
+        for name in names:
+            path = Path(parent) / name
+            plain(path)
+            actual.add(path.relative_to(root).as_posix())
+    if actual != expected:
+        raise ValueError('The runtime has missing or unlisted files.')
+
+
+@contextmanager
+def verified_runtime(manifest, *, cancelled=lambda: False):
+    lock, raw = inputs()
+    manifest = _external(manifest)
+    if manifest.name != MANIFEST:
+        raise ValueError('Choose the prepared translategemma12-translation-runtime.json file.')
+    expected = _manifest(lock, raw)
+    with ExitStack() as held:
+        plain(manifest)
+        stream = held.enter_context(verified_reader(manifest))
+        size = os.fstat(stream.fileno()).st_size
+        if not 0 < size <= MAX_SMALL:
+            raise ValueError('The prepared runtime manifest exceeds its allowance.')
+        data = stream.read(MAX_SMALL + 1)
+        if len(data) != size or _decode(data) != expected:
+            raise ValueError('The selected runtime manifest differs from this exact TranslateGemma 12B profile.')
+        _inventory(manifest.parent, set(expected['files']) | {MANIFEST})
+        streams = {name: _hold(held, manifest.parent / name, row, cancelled)
+                   for name, row in expected['files'].items()}
+        yield lock, streams
+        _inventory(manifest.parent, set(expected['files']) | {MANIFEST})
+
+
+def _verify_extracted(root, lock, cancelled):
+    expected = lock['runtime']['files']
+    _inventory(root, set(expected) | {'manifest.json'})
+    raw = _read(root / 'manifest.json')
+    if raw != _encoded(_worker_manifest(lock)):
+        raise ValueError('The owned worker manifest changed.')
+    for name, row in expected.items():
+        with ExitStack() as held:
+            _hold(held, root / name, row, cancelled)
+    _inventory(root, set(expected) | {'manifest.json'})
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _unpack(archive, destination, lock, cancelled):
+    archive.seek(0)
+    expected = lock['runtime']['files']
+    with zipfile.ZipFile(archive) as zipped:
+        entries = zipped.infolist()
+        if (len(entries) != len(expected) or len(entries) > MAX_FILES
+                or {row.filename for row in entries} != set(expected)
+                or sum(row.file_size for row in entries) != sum(row['bytes'] for row in expected.values())):
+            raise ValueError('The complete runtime ZIP inventory changed.')
+        for item in entries:
+            name = _relative(item.filename)
+            row = expected[name]
+            mode = item.external_attr >> 16
+            if (item.is_dir() or item.flag_bits & 1
+                    or item.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
+                    or mode and stat.S_IFMT(mode) not in (0, stat.S_IFREG)
+                    or item.file_size != row['bytes']):
+                raise ValueError('The reviewed archive contains an unsafe member.')
+        for item in entries:
+            _cancel(cancelled)
+            row = expected[item.filename]
+            target = destination / item.filename
+            checked_directory(target.parent, create=True)
+            checksum, count = hashlib.sha256(), 0
+            with zipped.open(item, 'r') as incoming, target.open('xb') as output:
+                while True:
+                    _cancel(cancelled)
+                    block = incoming.read(min(1024**2, row['bytes'] - count + 1))
+                    if not block:
+                        break
+                    count += len(block)
+                    if count > row['bytes'] or shutil.disk_usage(destination).free < RESERVE:
+                        raise OSError('Runtime extraction exceeded its byte or disk allowance.')
+                    output.write(block)
+                    checksum.update(block)
+                output.flush()
+                os.fsync(output.fileno())
+            if count != row['bytes'] or checksum.hexdigest() != row['sha256']:
+                raise ValueError('A runtime ZIP member changed.')
+    with (destination / 'manifest.json').open('xb') as output:
+        output.write(_encoded(_worker_manifest(lock)))
+        output.flush()
+        os.fsync(output.fileno())
+    return _verify_extracted(destination, lock, cancelled)
+
+
+def prepare(output, *, cancelled=lambda: False):
+    _windows()
+    lock, raw = inputs()
+    helper = _input_helper(lock)
+    output = _external(output, new=True)
+    checked_directory(output.parent, create=True)
+    expanded = sum(row['bytes'] for row in lock['runtime']['files'].values())
+    before_capacity = helper.capacity(output.parent, model_missing=True, native_expanded_bytes=expanded)
+    with tempfile.TemporaryDirectory(prefix='.translategemma12-prepare-', dir=output.parent) as temporary:
+        stage = Path(temporary) / 'prepared'
+        stage.mkdir(mode=0o700)
+        for folder in ('runtime', 'notices', 'models'):
+            (stage / folder).mkdir()
+        _copy_asset(SUPPORT / ARCHIVE, stage / 'runtime' / ARCHIVE,
+                    lock['runtime']['archive'], cancelled)
+        with (stage / 'source-lock.json').open('xb') as output_file:
+            output_file.write(raw)
+        for name in lock['notices']:
+            _copy_asset(SUPPORT / name, stage / 'notices' / name, lock['notices'][name], cancelled)
+        # Validate the entire small runtime before starting the large transfer.
+        native = Path(temporary) / 'native'
+        native.mkdir(mode=0o700)
+        with ExitStack() as held:
+            archive = _hold(held, stage / 'runtime' / ARCHIVE, lock['runtime']['archive'], cancelled)
+            _unpack(archive, native, lock, cancelled)
+        model_path = stage / 'models' / MODEL_INPUT['file']
+        downloaded = helper.transfer(helper.MODEL_ROW, model_path, cancelled=cancelled)
+        with verified_reader(model_path) as model_stream:
+            header = helper.inspect_gguf(model_stream)
+        if header != lock['gguf_header']:
+            raise ValueError('The complete model header differs from the reviewed community prefix.')
+        with (stage / MANIFEST).open('xb') as output_file:
+            output_file.write(_encoded(_manifest(lock, raw)))
+        with verified_runtime(stage / MANIFEST, cancelled=cancelled):
+            pass
+        _cancel(cancelled)
+        publish_directory_no_replace(stage, output)
+    return dict(status='PREPARED', manifest=str(output / MANIFEST), endpoint=ENDPOINT,
+                model_label=MODEL, registered=False, capacity=before_capacity,
+                model_download=downloaded, model_header=header)
+
+
+def _worker_interpreter():
+    """Admit the direct bundled CPython image, not its venv redirector."""
+    _windows()
+    values = [getattr(sys, name, None) for name in
+              ('prefix', 'base_prefix', 'executable', '_base_executable')]
+    if any(type(value) is not str or not Path(value).is_absolute()
+           or '..' in Path(value).parts for value in values):
+        raise ValueError('The installed interpreter paths are not explicit local identities.')
+    prefix, base, launcher, executable = map(Path, values)
+    checked_directory(prefix)
+    checked_directory(base)
+    plain(launcher)
+    plain(executable)
+    prefix, base, launcher, executable = (
+        path.resolve(strict=True) for path in (prefix, base, launcher, executable))
+    if (prefix.name.casefold() != '.venv' or base != prefix.parent / 'runtime'
+            or launcher != prefix / 'Scripts/python.exe'
+            or executable != base / 'python.exe' or executable == launcher):
+        raise ValueError('Use the direct interpreter from this installed application bundle.')
+    manifest_path = prefix.parent / 'bundle-manifest.json'
+    raw = _read(manifest_path)
+    manifest = _decode(raw)
+    files = manifest.get('files') if type(manifest) is dict else None
+    if (type(manifest) is not dict or type(manifest.get('schema')) is not int
+            or manifest['schema'] != 1 or manifest.get('target') != 'Windows x64 / CPython 3.11'
+            or manifest.get('bundled_python') is not True or type(files) is not dict
+            or not 1 <= len(files) <= 50000
+            or [name for name in files if name.casefold() == 'runtime/python.exe']
+                != ['runtime/python.exe']):
+        raise ValueError('The installed bundle does not admit one direct CPython interpreter.')
+    expected = files['runtime/python.exe']
+    if (type(expected) is not str or re.fullmatch('[0-9a-f]{64}', expected) is None
+            or hashlib.sha256(_read(executable)).hexdigest() != expected):
+        raise ValueError('The direct installed CPython interpreter bytes changed.')
+    if _read(manifest_path) != raw:
+        raise ValueError('The installed interpreter manifest changed during admission.')
+    return executable
+
+
+def _command(root, manifest_sha256, model_path):
+    # The venv redirector creates another PID. Launch the admitted base image so
+    # the unchanged owned-process PID must equal the worker's real readiness PID.
+    return [str(_worker_interpreter()), '-I', '-S', '-B',
+            str(root / 'worker.py'), str(root), manifest_sha256, str(model_path)]
+
+def _environment(native, temporary):
+    allowed = {'systemroot', 'windir', 'systemdrive', 'comspec', 'number_of_processors',
+               'processor_architecture', 'processor_identifier'}
+    result = {key: value for key, value in os.environ.items() if key.casefold() in allowed}
+    system = os.environ.get('SystemRoot', r'C:\Windows')
+    result.update(PATH=str(native) + os.pathsep + str(Path(system) / 'System32'),
+        TEMP=str(temporary), TMP=str(temporary), OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='1',
+        HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1', HF_HUB_DISABLE_TELEMETRY='1')
+    return result
+
+@contextmanager
+def _reserve_endpoint():
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+        if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+            reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        try:
+            reservation.bind((HOST, PORT))
+        except OSError as error:
+            raise RuntimeError('The local model port is already in use; no existing server was adopted or stopped.') from error
+        yield reservation
+
+
+class _Output:
+    """Bounded pipe draining with one exact stdout readiness declaration."""
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.blocks, self.size = deque(), 0
+        self.error, self.threads = None, []
+        self.ready = queue.Queue(maxsize=1)
+
+    def start(self, stream, *, readiness=False):
+        def read():
+            pending, first = b'', readiness
+            try:
+                while True:
+                    block = stream.read1(4096) if hasattr(stream, 'read1') else stream.read(4096)
+                    if not block:
+                        if first:
+                            self.ready.put_nowait(b'')
+                        return
+                    with self.lock:
+                        self.blocks.append(block)
+                        self.size += len(block)
+                        while self.size > 256 * 1024:
+                            self.size -= len(self.blocks.popleft())
+                    if first:
+                        pending += block
+                        if b'\n' in pending:
+                            line = pending.split(b'\n', 1)[0] + b'\n'
+                            if len(line) > READY_BYTES:
+                                raise ValueError('The owned readiness line exceeded its allowance.')
+                            self.ready.put_nowait(line)
+                            first = False
+                        elif len(pending) > READY_BYTES:
+                            raise ValueError('The owned readiness line exceeded its allowance.')
+            except Exception as error:
+                self.error = error
+        thread = threading.Thread(target=read, name='translategemma12-owned-output', daemon=True)
+        self.threads.append(thread)
+        thread.start()
+
+    def finish(self, process):
+        for thread in self.threads:
+            thread.join(timeout=5)
+        if any(thread.is_alive() for thread in self.threads):
+            raise RuntimeError('The stopped translator still has an unsettled output reader.')
+        for stream in (process.stdin, process.stdout, process.stderr):
+            if stream is not None:
+                stream.close()
+
+    def snapshot(self):
+        with self.lock:
+            return b''.join(self.blocks)
+
+
+def _health(expected):
+    connection = http.client.HTTPConnection(HOST, PORT, timeout=2)
+    try:
+        connection.request('GET', '/health/' + expected['nonce'])
+        response = connection.getresponse()
+        raw = response.read(READY_BYTES + 1)
+        if (response.status != 200 or len(raw) > READY_BYTES
+                or _decode(raw) != expected):
+            raise RuntimeError('The exact owned translator health identity changed.')
+    finally:
+        connection.close()
+
+
+def _own_session(command, native, temporary, manifest_sha256, cancelled, on_ready, diagnostics):
+    output, process = _Output(), None
+    nonce = uuid4().hex
+    try:
+        process = start_owned_process(command, cwd=native,
+            env=_environment(native, temporary), stdin_pipe=True)
+        output.start(process.stdout, readiness=True)
+        output.start(process.stderr)
+        expected = dict(schema='resonance-translategemma12-owner/1', nonce=nonce,
+            manifest_sha256=manifest_sha256, revision=MODEL,
+            protocol=PROTOCOL, port=PORT, pid=process.pid)
+        process.stdin.write(json.dumps({'nonce': nonce, 'threads': 2}).encode('utf-8') + b'\n')
+        process.stdin.flush()
+        deadline, ready = time.monotonic() + START_SECONDS, False
+        while not cancelled():
+            if process.poll() is not None:
+                raise RuntimeError('The owned translator exited before it was stopped.')
+            if output.error is not None:
+                raise RuntimeError('Cannot read the owned translator output.') from output.error
+            if not ready:
+                if time.monotonic() >= deadline:
+                    raise TimeoutError('The owned translator did not become ready within five minutes.')
+                try:
+                    line = output.ready.get_nowait()
+                except queue.Empty:
+                    line = None
+                if line is not None:
+                    if not line or _decode(line) != expected or process.poll() is not None:
+                        raise RuntimeError('The child did not return the exact owned readiness identity.')
+                    _health(expected)
+                    if process.poll() is not None:
+                        raise RuntimeError('The owned translator exited during readiness.')
+                    ready = True
+                    on_ready(dict(endpoint=ENDPOINT, model_label=MODEL, pid=process.pid,
+                        source_lock_sha256=LOCK_SHA256, manifest_sha256=manifest_sha256,
+                        protocol=PROTOCOL, nonce=nonce,
+                        api_weight_attestation=False))
+            time.sleep(.1)
+    finally:
+        if process is not None:
+            try:
+                stop_owned_process(process)
+            finally:
+                output.finish(process)
+        if diagnostics is not None:
+            diagnostics(output.snapshot())
+
+
+def _optional_failure_diagnostics(temporary):
+    """Preserve optional child bytes without inferring that forced stop ran finally."""
+    path = temporary / 'translategemma12-native-diagnostics.json'
+    if not os.path.lexists(path):
+        return {'schema': 'resonance-translategemma12-optional-diagnostics/1',
+                'status': 'NOT_AVAILABLE', 'complete': False}
+    size = plain(path).st_size
+    if size > NATIVE_DIAGNOSTICS_LIMIT:
+        raise ValueError('Optional native diagnostics exceed their byte allowance.')
+    raw = b'' if size == 0 else _read(path, NATIVE_DIAGNOSTICS_LIMIT)
+    result = {'schema': 'resonance-translategemma12-optional-diagnostics/1',
+              'status': 'NOT_COMPLETED', 'complete': False,
+              'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+    if not raw:
+        return result
+    result['status'] = 'PARTIAL'
+    try:
+        text = raw.decode('utf-8', errors='strict')
+    except UnicodeError:
+        result['raw_base64'] = base64.b64encode(raw).decode('ascii')
+        return result
+    result['raw_utf8'] = text
+    try:
+        value = _decode(raw)
+    except (ValueError, RecursionError):
+        return result
+    if type(value) is dict:
+        result.update(status='COMPLETE_JSON', complete=True, report=value)
+    return result
+
+
+def run(manifest, *, cancelled=lambda: False, on_ready=lambda info: None, diagnostics=None,
+        native_diagnostics=None):
+    _windows()
+    manifest = _external(manifest)
+    with _reserve_endpoint() as reservation, verified_runtime(manifest, cancelled=cancelled) as (lock, streams):
+        helper = _input_helper(lock)
+        expanded = sum(row['bytes'] for row in lock['runtime']['files'].values())
+        helper.capacity(manifest.parent, model_missing=False, native_expanded_bytes=expanded)
+        model_path = manifest.parent / 'models' / MODEL_INPUT['file']
+        if helper.inspect_gguf(streams['models/' + MODEL_INPUT['file']]) != lock['gguf_header']:
+            raise ValueError('The held model header changed.')
+        with tempfile.TemporaryDirectory(prefix='resonance-translategemma12-owned-') as temporary:
+            temporary = checked_directory(temporary)
+            if shutil.disk_usage(temporary).free < expanded + RESERVE:
+                raise OSError('The owned runtime needs ' + str(expanded + RESERVE) + ' free temporary bytes.')
+            native = temporary / 'native'
+            native.mkdir(mode=0o700)
+            manifest_sha256 = _unpack(streams['runtime/' + ARCHIVE], native, lock, cancelled)
+            _cancel(cancelled)
+            command = _command(native, manifest_sha256, model_path)
+            reservation.close()
+            try:
+                _own_session(command, native, temporary, manifest_sha256,
+                             cancelled, on_ready, diagnostics)
+            finally:
+                # The held 6.98 GB original is never copied into this temporary root.
+                # Audits and optional diagnostics run after the owned family stops.
+                try:
+                    _verify_extracted(native, lock, lambda: False)
+                    stream = streams['models/' + MODEL_INPUT['file']]
+                    stream.seek(0)
+                    digest, size = hashlib.sha256(), 0
+                    while True:
+                        block = stream.read(1024**2)
+                        if not block:
+                            break
+                        size += len(block)
+                        if size > MODEL_INPUT['bytes']:
+                            raise ValueError('The held model grew after the owned session.')
+                        digest.update(block)
+                    if size != MODEL_INPUT['bytes'] or digest.hexdigest() != MODEL_INPUT['sha256']:
+                        raise ValueError('The held model changed after the owned session.')
+                finally:
+                    if native_diagnostics is not None:
+                        native_diagnostics(_optional_failure_diagnostics(temporary))
+    return dict(status='STOPPED', endpoint=ENDPOINT, owned_family_stopped=True,
+                complete_runtime_after_audit=True, complete_model_after_audit=True)
+
+
+def _default_root():
+    base = os.environ.get('LOCALAPPDATA')
+    if not base:
+        raise ValueError('LOCALAPPDATA is unavailable; choose an explicit absolute folder.')
+    return Path(base) / 'Resonance/runtimes/translategemma-12b-q6-v1'
+
+
+def _choose(prompt, default):
+    value = input(prompt + '\n[' + str(default) + ']\n> ').strip()
+    return Path(value) if value else default
+
+
+def _announce(info):
+    print('\nГотово / Ready: ' + info['endpoint'], flush=True)
+    print('Модель / Model: ' + info['model_label'], flush=True)
+    print('Залиште це вікно відкритим. Ctrl+C або закриття вікна зупиняє сервер.\n'
+          'Keep this window open. Ctrl+C or closing this window stops the server.', flush=True)
+
+
+@installed_entrypoint
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument('--interactive', action='store_true')
+    action.add_argument('--install', action='store_true')
+    action.add_argument('--start-interactive', action='store_true')
+    parser.add_argument('--output', type=Path)
+    parser.add_argument('--manifest', type=Path)
+    parser.add_argument('--accept-licenses', action='store_true')
+    parser.add_argument('--pause', action='store_true')
+    args = parser.parse_args(argv)
+    if args.install and not args.accept_licenses:
+        parser.error('Review the original notices and use --accept-licenses for the pinned community GGUF download.')
+    if args.manifest is not None and not args.start_interactive:
+        parser.error('--manifest belongs to --start-interactive.')
+    if args.start_interactive and args.output is not None:
+        parser.error('--output belongs to setup.')
+    try:
+        if not (args.interactive or args.install or args.start_interactive):
+            print(json.dumps(plan(), ensure_ascii=False, indent=2))
+            return 0
+        if args.start_interactive:
+            manifest = args.manifest or _choose(
+                'Виберіть translategemma12-translation-runtime.json / Choose translategemma12-translation-runtime.json',
+                _default_root() / MANIFEST)
+            manifest = _external(manifest)
+            print('Локальний перекладач TranslateGemma 12B EN ↔ UK / Local TranslateGemma 12B EN ↔ UK: ' + ENDPOINT)
+            print('Перевірка та розпакування локальних файлів; без завантаження.\n'
+                  'Verify and unpack local files; no download.')
+            if input('Запустити? / Start? Enter YES: ').strip() != 'YES':
+                return 0
+            run(manifest, on_ready=_announce)
+            return 0
+        output = args.output or (_choose(
+            'Нова папка перекладача / New translator folder', _default_root())
+            if args.interactive else _default_root())
+        output = _external(output, new=True)
+        if args.interactive:
+            info = plan()
+            print('TranslateGemma 12B Q6_K by mradermacher / Google source model / English ↔ Ukrainian / Windows x64 CPU')
+            print('GGUF від mradermacher / Community GGUF download: ' + str(info['download_bytes']) + ' bytes.')
+            print('Потрібно вільного місця / Free bytes required: ' + str(info['required_free_bytes']))
+            print('Потрібно вільної оперативної пам’яті / Free RAM bytes required: ' + str(info['required_free_memory_bytes']))
+            print('Модель / Model: Gemma terms. Оригінальні умови й картка квантизації / Original terms and quantizer card: ' + str(SUPPORT))
+            print('Папка / Folder: ' + str(output))
+            print('Переклад потребує перевірки; профіль створюється окремо.\n'
+                  'Review machine translation; create a provider profile separately.')
+            if input('Прийняти ліцензії та встановити? / Accept licenses and install? Enter YES: ').strip() != 'YES':
+                return 0
+        result = prepare(output)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        print('Далі відкрийте StartTranslateGemma12.cmd / Next open StartTranslateGemma12.cmd.')
+        return 0
+    except EOFError:
+        print('Скасовано / Cancelled.')
+        return 0
+    except (KeyboardInterrupt, InterruptedError):
+        print('\nЗупинено / Stopped. Provider registration was not changed.', file=sys.stderr)
+        return 130
+    except Exception as error:
+        print('Не виконано / Not completed: ' + type(error).__name__ + ': ' + str(error), file=sys.stderr)
+        return 1
+    finally:
+        if args.pause:
+            try:
+                input('Натисніть Enter, щоб закрити / Press Enter to close: ')
+            except (EOFError, KeyboardInterrupt):
+                pass
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

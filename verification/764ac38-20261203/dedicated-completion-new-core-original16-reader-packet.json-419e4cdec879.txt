@@ -1,0 +1,131 @@
+{
+  "schema": "resonance-installed-application-core-original-reader-binding/1",
+  "status": "STAGED_NOT_PUBLISHED",
+  "baseline": "0bcfbaf1e0d7782d1472f2c76cd0a9fbc576af29",
+  "baseline_peer": "0d83fb72ccec261a62b21d5ea53f1766a9017ca2",
+  "baseline_actual": "47b249e960ca4cf432e35791c85320525d8b6d1e",
+  "workflow": {
+    "path": ".github/workflows/resonance-inspect-application-core-handoff.yml",
+    "blob": "9aa344133c0956b722af5cb5835b227b18cbd6bf",
+    "bytes": 18581,
+    "sha256": "2aa97608cfd0b071ceba8c9f890c5072e6c6a7c47798daa7f532aaa7431f12ec"
+  },
+  "changes": [
+    {
+      "before": "name: Inspect original MADLAD7 frozen93 diagnostic evidence\non:\n  push:\n    branches: [resonance/inspect-madlad7-frozen93-20261204-764ac38]\n    paths: [.github/workflows/resonance-inspect-madlad7-frozen93.yml]",
+      "after": "name: Inspect original installed application CORE evidence\non:\n  push:\n    branches: [resonance/inspect-application-core-handoff-20261204-764ac38]\n    paths: [.github/workflows/resonance-inspect-application-core-handoff.yml]",
+      "count": 1
+    },
+    {
+      "before": "ARTIFACT_ID = 15868582529",
+      "after": "ARTIFACT_ID = 15870250182",
+      "count": 1
+    },
+    {
+      "before": "EXPECTED_SIZE = 3300",
+      "after": "EXPECTED_SIZE = 12655",
+      "count": 1
+    },
+    {
+      "before": "EXPECTED_SHA = \"2c6026cf7f33dd5483cda3df7fcbcab5d4e4c741b7ceca7c64bb61a895e11e1b\"",
+      "after": "EXPECTED_SHA = \"ffe7a76c70e5c7ef63ca473a06f81ddc8c933b7f03d7d71a254a02f8c57cb8ce\"",
+      "count": 1
+    },
+    {
+      "before": "EXPECTED_FILES = 4",
+      "after": "EXPECTED_FILES = 16",
+      "count": 1
+    },
+    {
+      "before": "SOURCE = \"ec083f99ba066720a00387ff45c7ef77fecbca88\"",
+      "after": "SOURCE = \"116155b85265c3ee09fbd14b3831eebea237e5de\"",
+      "count": 1
+    },
+    {
+      "before": "ORIGINAL_RUN = 47386863540",
+      "after": "ORIGINAL_RUN = 47388517694",
+      "count": 1
+    },
+    {
+      "before": "REQUIRED_SUFFIXES = (\"source-admission.json\", \"four-wheel-inspection.json\", \"inspection.stdout.log\", \"inspection.stderr.log\")",
+      "after": "REQUIRED_SUFFIXES = (\"core-source-admission.json\", \"core/source-wheel-before.json\", \"core/source-wheel-after.json\", \"core/windows-application-wheel-source-proof.json\", \"core/core-state.json\", \"windows-application-wheel-handoff.json\", \"private-windows-application-wheel-publication.json\", \"private-windows-application-wheel-rate-wait.json\")",
+      "count": 1
+    },
+    {
+      "before": "for suffix in (\"source-admission.json\", \"four-wheel-inspection.json\",\n                             \"inspection.stdout.log\", \"inspection.stderr.log\"):",
+      "after": "for suffix in (\"core-source-admission.json\", \"core/source-wheel-before.json\", \"core/source-wheel-after.json\", \"core/windows-application-wheel-source-proof.json\", \"core/core-state.json\", \"windows-application-wheel-handoff.json\", \"private-windows-application-wheel-publication.json\", \"private-windows-application-wheel-rate-wait.json\"):",
+      "count": 1
+    },
+    {
+      "before": "The actual MADLAD7 diagnostic artifact authority has not been bound.",
+      "after": "The actual installed CORE artifact authority has not been bound.",
+      "count": 1
+    },
+    {
+      "before": "\"COMPLETE_ORIGINAL_MADLAD7_DIAGNOSTIC_EVIDENCE\"",
+      "after": "\"COMPLETE_ORIGINAL_APPLICATION_CORE_EVIDENCE\"",
+      "count": 1
+    },
+    {
+      "before": "print(\"MADLAD7_DIAGNOSTIC_EVIDENCE_CHUNK_INDEX_BEGIN\", flush=True)",
+      "after": "print(\"APPLICATION_CORE_EVIDENCE_CHUNK_INDEX_BEGIN\", flush=True)",
+      "count": 1
+    },
+    {
+      "before": "print(\"MADLAD7_DIAGNOSTIC_EVIDENCE_CHUNK_INDEX_END\", flush=True)",
+      "after": "print(\"APPLICATION_CORE_EVIDENCE_CHUNK_INDEX_END\", flush=True)",
+      "count": 1
+    }
+  ],
+  "all_full_forward_inverse": true,
+  "functions_transport_crc_hash_path_full_utf8_union_and_chunk_limits": "BYTE_IDENTICAL",
+  "required_original_files": [
+    "core-source-admission.json",
+    "core/source-wheel-before.json",
+    "core/source-wheel-after.json",
+    "core/windows-application-wheel-source-proof.json",
+    "core/core-state.json",
+    "windows-application-wheel-handoff.json",
+    "private-windows-application-wheel-publication.json",
+    "private-windows-application-wheel-rate-wait.json"
+  ],
+  "required_file_producers": {
+    "workflow": "3b48377683891f2c5a38ab45ceb3deb4e3ab241b",
+    "prepare": "73ca87203dc039b20122d561326933cad14b3ffa",
+    "measure": "2dcee2b4c38cfb344de9c8b2af476ac90efc36e9",
+    "retain": "43436b987a160588585415e27b72f01c8793433a",
+    "publisher": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+    "wait": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf"
+  },
+  "actual": {
+    "run": 47388517694,
+    "job": 145235275068,
+    "commit": "116155b85265c3ee09fbd14b3831eebea237e5de",
+    "status": "SUCCESS",
+    "artifact": {
+      "id": 15870250182,
+      "bytes": 12655,
+      "sha256": "ffe7a76c70e5c7ef63ca473a06f81ddc8c933b7f03d7d71a254a02f8c57cb8ce"
+    },
+    "actual_upload_count": 16,
+    "evidence_authority": "1df4b75e660fd8aca568e43e42aa8663c14a0b71"
+  },
+  "candidate": {
+    "commit": "6cb2dd34de36c5f53cc8b3e6e222094dadfb572b",
+    "tree": "ac42f63617f67e55756a69001194ef58bfb7db91",
+    "parent": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "parent_tree": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+    "branch": "resonance/inspect-application-core-handoff-20261204-764ac38",
+    "full_untruncated_tree": {
+      "before": 3260,
+      "after": 3261,
+      "changed": [],
+      "added": [
+        ".github/workflows/resonance-inspect-application-core-handoff.yml"
+      ],
+      "all_original_modes_types_blobs_unchanged": true
+    }
+  },
+  "scope": "All16 complete original UTF-8 evidence files, no projection, existing two transport contracts, exact190000B immutable blobs/16MiB serialized/64KiB index bounds; no wheel or model acquisition/inference, no release/promotion mutation.",
+  "translation_acceptance": "NOT_INFERRED"
+}

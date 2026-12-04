@@ -1,0 +1,197 @@
+{
+  "schema": "resonance-translategemma12-owner-worker-source-packet/1",
+  "status": "SOURCE_ONLY_NO_OWNER_RUN_OR_PROMOTION",
+  "role": "Dedicated TranslateGemma owner worker and three launchers; installed Setup template and owner-kit builder are independently owned by release_state.",
+  "sources": [
+    {
+      "sha": "04fe44cdd1c1afa1e1f0de813081d4f5c42ee0c4",
+      "bytes": 36914,
+      "sha256": "a67cf6ce3bb3d6818444ba03cb8ebeefa82fa55cce16cb20b6d8b1713f1dcd9c",
+      "path": "carr-library/scripts/qualification/translategemma12/worker.py",
+      "baseline": "0a5c5b866aac7bd2c892e8179a0f70fdde24d0c1",
+      "transforms": [
+        {
+          "before": "Gemma4",
+          "after": "TranslateGemma12B",
+          "count": 1
+        },
+        {
+          "before": "GEMMA4_STARTUP",
+          "after": "TRANSLATEGEMMA12_STARTUP",
+          "count": 1
+        },
+        {
+          "before": "gemma4",
+          "after": "translategemma12",
+          "count": 9
+        },
+        {
+          "before": "translategemma12_core",
+          "after": "translategemma_core",
+          "count": 3
+        },
+        {
+          "before": "minimum = 6975879296 + 3 * 1024 ** 3",
+          "after": "minimum = 9660827392 + (3 * 1024 ** 3 // 2) + 2 * 1024 ** 3",
+          "count": 1
+        },
+        {
+          "before": "'kv_cache_estimate_bytes': 1024 ** 3",
+          "after": "'kv_cache_estimate_bytes': 3 * 1024 ** 3 // 2",
+          "count": 1
+        },
+        {
+          "before": "'--ctx-size', '8192'",
+          "after": "'--ctx-size', '4096'",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "sha": "a02b9426b70a33889c17a6e8daea7cc070c93023",
+      "path": "carr-library/tests/qualification/test_translategemma_worker.py",
+      "baseline": "88771e816628508f568590957ae63cc5578b9c99",
+      "bytes": 53111,
+      "sha256": "257a4897ef1eacc21922df02bef12aebc8a8f8c2aaf24a10cfec5051839b63a2",
+      "transforms": [
+        {
+          "before": "Gemma4",
+          "after": "TranslateGemma12",
+          "count": 2
+        },
+        {
+          "before": "GEMMA4",
+          "after": "TRANSLATEGEMMA12",
+          "count": 2
+        },
+        {
+          "before": "gemma4",
+          "after": "translategemma12",
+          "count": 12
+        },
+        {
+          "before": "translategemma12_core.py",
+          "after": "translategemma_core.py",
+          "count": 3
+        },
+        {
+          "before": "'n_ctx': 8192",
+          "after": "'n_ctx': 4096",
+          "count": 2
+        },
+        {
+          "before": "'n_vocab': 262144",
+          "after": "'n_vocab': 262208",
+          "count": 1
+        },
+        {
+          "before": "('--ctx-size', '8192')",
+          "after": "('--ctx-size', '4096')",
+          "count": 1
+        },
+        {
+          "before": "                if body['chat_template_kwargs'] != {'enable_thinking': False}:\n                    raise AssertionError('The exact no-thinking template is required.')\n                return {'prompt': '<|turn>user\\n' + body['messages'][0]['content'] + core.SUFFIX}",
+          "after": "                codes = body['chat_template_kwargs']\n                if (set(codes) != {'source_lang_code', 'target_lang_code'}\n                        or (codes['source_lang_code'], codes['target_lang_code'])\n                            not in (('en', 'uk'), ('uk', 'en'))):\n                    raise AssertionError('The exact dedicated direction template is required.')\n                return {'prompt': core.API_RENDERED_PREFIX + core.user_prompt(\n                    body['messages'][0]['content'], codes['source_lang_code'],\n                    codes['target_lang_code']) + core.SUFFIX}",
+          "count": 1
+        },
+        {
+          "before": "\n\nif __name__ == '__main__':\n    unittest.main()\n",
+          "after": "\n    def test_translate_context_memory_reserve_uses_measured_native_capacity(self):\n        minimum = 13418923776  # Exact 9,660,827,392-byte Q6 plus 1.5 GiB KV and 2 GiB scratch.\n        observed = []\n        class Query:\n            def __init__(self, available, commit, success=True):\n                self.available, self.commit, self.success = available, commit, success\n            def __call__(self, pointer):\n                state = pointer._obj\n                observed.append(state.length)\n                state.total = 17 * 1024**3\n                state.available = self.available\n                state.page_available = self.commit\n                return self.success\n        for available, commit, success, accepted in (\n                (minimum, minimum, True, True),\n                (minimum - 1, minimum, True, False),\n                (minimum, minimum - 1, True, False),\n                (minimum, minimum, False, False)):\n            query = Query(available, commit, success)\n            with self.subTest(available=available, commit=commit, success=success), \\\n                    patch.object(w.os, 'name', 'nt'), patch.object(w.os, 'cpu_count', return_value=4), \\\n                    patch.object(w.ctypes, 'WinDLL',\n                                 return_value=SimpleNamespace(GlobalMemoryStatusEx=query), create=True):\n                if accepted:\n                    value = w.windows_capacity()\n                    self.assertEqual(value['minimum_available_bytes'], minimum)\n                    self.assertEqual(value['available_memory_bytes'], available)\n                    self.assertEqual(value['available_commit_bytes'], commit)\n                    self.assertEqual(value['kv_cache_estimate_bytes'], 1610612736)\n                    self.assertEqual(value['additional_workspace_reserve_bytes'], 2147483648)\n                    self.assertEqual(value['configured_native_threads'], 2)\n                    self.assertEqual(value['logical_cpu_count'], 4)\n                else:\n                    with self.assertRaises((RuntimeError, OSError)):\n                        w.windows_capacity()\n        self.assertEqual(len(observed), 4)\n        self.assertTrue(all(value > 0 for value in observed))\n        with patch.object(w.os, 'name', 'posix'), \\\n                patch.object(w.ctypes, 'WinDLL', create=True) as api, \\\n                self.assertRaises(RuntimeError):\n            w.windows_capacity()\n        self.assertFalse(api.called)\n\n    def test_real_generic_bridge_uses_dedicated_core_both_directions_and_one_deadline(self):\n        fixture_path = Path(__file__).resolve().with_name('test_translategemma_protocol.py')\n        raw = fixture_path.read_bytes()\n        self.assertEqual(hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\\0' + raw).hexdigest(),\n                         '9f1560ea99643d6dc54e632d6098ff5a18e672cd')\n        protocol_fixture = load('_translate_owner_finite_protocol', fixture_path)\n        bodies = [\n            {'q': 'Exact source\\r\\n  preserves spacing.', 'source': 'en', 'target': 'uk'},\n            {'q': 'Точне джерело\\r\\n  зберігає пробіли.', 'source': 'uk', 'target': 'en'},\n        ]\n        with fixture() as f:\n            double = protocol_fixture.FiniteNative(f.model, bodies)\n            class Native:\n                def alive(self): return True\n                def call(self, method, route, body, *, deadline, cancelled):\n                    self_test.assertFalse(cancelled())\n                    return double.call(method, route, body, deadline=deadline, cancelled=cancelled)\n            self_test = self\n            identity = {'nonce': 'a' * 32, 'pid': 123, 'schema': 'finite-health'}\n            server = w.LoopbackServer(('127.0.0.1', 0),\n                w.handler(core, Native(), identity, FRAME, lambda: {}))\n            thread = threading.Thread(target=server.serve_forever,\n                                      kwargs={'poll_interval': .05}, daemon=True)\n            thread.start()\n            try:\n                for index, body in enumerate(bodies):\n                    began = time.monotonic()\n                    connection = http.client.HTTPConnection('127.0.0.1', server.server_port, timeout=3)\n                    try:\n                        connection.request('POST', '/translate',\n                            body=core.encoded(dict(body, format='text')),\n                            headers={'Content-Type': 'application/json'})\n                        response = connection.getresponse()\n                        result = json.loads(response.read(100000))\n                        self.assertEqual(response.status, 200)\n                        self.assertEqual(result, {'translatedText': double.output})\n                    finally:\n                        connection.close()\n                    calls = double.calls[index * 3:(index + 1) * 3]\n                    self.assertEqual([row[1] for row in calls],\n                                     ['/tokenize', '/completion', '/detokenize'])\n                    self.assertEqual(calls[0][2]['content'],\n                        protocol_fixture.INSTRUCTIONS[(body['source'], body['target'])] + body['q'])\n                    self.assertFalse(calls[0][2]['parse_special'])\n                    self.assertEqual(calls[1][2]['prompt'][0], 2)\n                    self.assertEqual(calls[1][2]['n_predict'], 2048)\n                    self.assertEqual(calls[1][2]['temperature'], 0.0)\n                    self.assertEqual(calls[1][2]['repeat_last_n'], 4096)\n                    self.assertTrue(all(row[3] == calls[0][3] for row in calls))\n                    self.assertGreaterEqual(calls[0][3], began + 569)\n                    self.assertLessEqual(calls[0][3], time.monotonic() + 570)\n                self.assertEqual(double.finished, 2)\n                self.assertEqual(len(double.calls), 6)\n            finally:\n                server.shutdown(); server.server_close(); thread.join(timeout=5)\n                self.assertFalse(thread.is_alive())\n\n\n\nif __name__ == '__main__':\n    unittest.main()\n",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "sha": "26dda79652dd95325396289de1f51403261fdffe",
+      "path": "carr-library/packaging/translategemma12-setup/translategemma12-owner.ps1",
+      "baseline": "4c475e785f1cbae993a1436ed5362139f9a50c43",
+      "bytes": 2134,
+      "sha256": "14df820089fe625be82689a271226078b8a629ed88f9a5ce5ded29b3b22c3584",
+      "transforms": [
+        {
+          "before": "Gemma 4",
+          "after": "TranslateGemma 12B",
+          "count": 3
+        },
+        {
+          "before": "gemma4-setup",
+          "after": "translategemma12-setup",
+          "count": 1
+        },
+        {
+          "before": "setup_gemma4_translation.py",
+          "after": "setup_translategemma_translation.py",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "sha": "2dc224c0d768c85169e12b09f71c40660bc45242",
+      "path": "carr-library/packaging/translategemma12-setup/SetupTranslateGemma12.cmd",
+      "baseline": "ff6d6c6897ecb7d30fc8b9bde018d5a559a9d00e",
+      "bytes": 217,
+      "sha256": "583cd19dc50f762807f167c5aa83107d8aa206e83deb6f06c149784f0fe02283",
+      "transforms": [
+        {
+          "before": "gemma4-owner.ps1",
+          "after": "translategemma12-owner.ps1",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "sha": "834db515aab075a21f0022e24afbe073e9b8bd4d",
+      "path": "carr-library/packaging/translategemma12-setup/StartTranslateGemma12.cmd",
+      "baseline": "540016b285106d70720a43011f6148beebc41cc7",
+      "bytes": 215,
+      "sha256": "4fc2d9e94f7c3add57dca2d0b0e4968bc2a268cb7b87db4e39796564adadead9",
+      "transforms": [
+        {
+          "before": "gemma4-owner.ps1",
+          "after": "translategemma12-owner.ps1",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "unchanged_core": {
+    "blob": "9cd474dde7f89966701d96edd17f5bb91fe44500",
+    "path": "carr-library/scripts/qualification/translategemma12/translategemma_core.py",
+    "bytes": 41623,
+    "sha256": "5753a1fe9b31b9228b2bbdb983f0876bb540f40f28fcc544cc00b373afd5d4a6",
+    "peer": "4ff98f323f368f877817dad0a4ff2a5d8ee2bf07"
+  },
+  "real_core_fixture_dependency": {
+    "blob": "9f1560ea99643d6dc54e632d6098ff5a18e672cd",
+    "path": "carr-library/tests/qualification/test_translategemma_protocol.py",
+    "bytes": 22433,
+    "sha256": "e7d7cb6625bcb2edbfdf2ef7af33f7decf38917ef40e7372cf426e7b8cc26307"
+  },
+  "baseline": {
+    "worker": "0a5c5b866aac7bd2c892e8179a0f70fdde24d0c1",
+    "tests": "88771e816628508f568590957ae63cc5578b9c99",
+    "generation": "0f84beaee09d6350050f658528a926abf91c4ec6"
+  },
+  "full_forward_inverse": "ALL7_WORKER_9_TEST_3_PS_1_SETUP_1_START_TRANSFORMS_VERIFIED_EXACT",
+  "scope": [
+    "Worker uses unchanged schema1 manifest keys, exact new protocol/core file, actual external held model, native inventory and source identity.",
+    "Native HTTP/Tape/closure/deadline/owned-child/lease/fatal os._exit bodies are unchanged except fixed thread/diagnostic labels.",
+    "The only numerical worker changes are fixed4096 native context and measured9,660,827,392 model plus1.5GiB KV/2GiB scratch reserve.",
+    "Same300s owner startup,570s complete HTTP translation,2CPUthreads,bridge18091/native18092; exact core9cd greedy recipe and output2048 unchanged.",
+    "Original34 worker methods/assertions retained with declared model/namespace/positive native props/template fixture adaptations.",
+    "Two added consequential controls exercise real memoryAPI field admission/refusal and actual loopback generic4key HTTP through unchanged dedicated core in both directions with one shared deadline and no native inference.",
+    "Three launcher scripts preserve all executable commands/arguments and return/error/cancellation behavior except the truthful product label and agreed helper/PS filenames.",
+    "New health resonance-translategemma12-owner/1; live/sink resonance-translategemma12-native-diagnostics/1. Optional post-stop evidence remains nonacceptance; successful installed qualifier must capture live trace then prove parent Job settlement.",
+    "Owner startup has7 native protocol calls and each generic request3; a93request installed qualifier will retain286 calls, with original full64/long inputs."
+  ],
+  "pending": [
+    "Independent complete worker/test/launcher peer",
+    "Source36 actual execution in eventual reviewed owner caller",
+    "Current standalone candidate93 semantic outcome",
+    "NewAPP identity and owner builder/controller integration",
+    "Full installed owner qualification"
+  ],
+  "acquisition": "NOT_RUN",
+  "inference": "NOT_RUN",
+  "publication": "NO_REF_CREATED_OR_CHANGED"
+}

@@ -1,0 +1,325 @@
+{
+  "schema": "resonance-translategemma-original157-reader-source/1",
+  "status": "STAGED_NOT_PUBLISHED",
+  "baseline": {
+    "workflow": "9aa344133c0956b722af5cb5835b227b18cbd6bf",
+    "peer": "f6ce86ef88ed624ddb3699c2dd8fe1bea7cbf3cb",
+    "executed_transport_ancestor": "0bcfbaf1e0d7782d1472f2c76cd0a9fbc576af29",
+    "metadata_function_donor": "c1fae255fa5b95875f1a52a4631fd6064361e02c"
+  },
+  "workflow": {
+    "path": ".github/workflows/resonance-inspect-translategemma12-frozen93.yml",
+    "blob": "b51942919e0a2357e687d0ebbd577cdbadd33f01",
+    "bytes": 24403,
+    "sha256": "b1cff9d1c99a9d4fe6cafdd83fcc0962fa0623c603672bb88962538b84caa701"
+  },
+  "changes": [
+    {
+      "label": "isolated diagnostic data reader",
+      "before": "name: Inspect original installed application CORE evidence\non:\n  push:\n    branches: [resonance/inspect-application-core-handoff-20261204-764ac38]\n    paths: [.github/workflows/resonance-inspect-application-core-handoff.yml]",
+      "after": "name: Inspect complete original TranslateGemma frozen93 evidence\non:\n  push:\n    branches: [resonance/inspect-translategemma12-frozen93-20261204-764ac38]\n    paths: [.github/workflows/resonance-inspect-translategemma12-frozen93.yml]",
+      "count": 1
+    },
+    {
+      "label": "lossless original ZIP encoding",
+      "before": "          import hashlib\n",
+      "after": "          import base64\n          import hashlib\n",
+      "count": 1
+    },
+    {
+      "label": "actual artifact ID",
+      "before": "ARTIFACT_ID = 15870250182",
+      "after": "ARTIFACT_ID = 15870925025",
+      "count": 1
+    },
+    {
+      "label": "actual artifact bytes",
+      "before": "EXPECTED_SIZE = 12655",
+      "after": "EXPECTED_SIZE = 319974",
+      "count": 1
+    },
+    {
+      "label": "actual artifact SHA",
+      "before": "EXPECTED_SHA = \"ffe7a76c70e5c7ef63ca473a06f81ddc8c933b7f03d7d71a254a02f8c57cb8ce\"",
+      "after": "EXPECTED_SHA = \"821c44f319ae08386a38e2a048d409421baf214346b2d57a186eaa93741f9e01\"",
+      "count": 1
+    },
+    {
+      "label": "all complete original files",
+      "before": "EXPECTED_FILES = 16",
+      "after": "EXPECTED_FILES = 157",
+      "count": 1
+    },
+    {
+      "label": "actual diagnostic source",
+      "before": "SOURCE = \"116155b85265c3ee09fbd14b3831eebea237e5de\"",
+      "after": "SOURCE = \"4a3713b3c921c778bc2f6f8ffcdf64be24d521fe\"",
+      "count": 1
+    },
+    {
+      "label": "actual original run and job",
+      "before": "ORIGINAL_RUN = 47388517694",
+      "after": "ORIGINAL_RUN = 47383520817\n          ORIGINAL_JOB = 145217636540",
+      "count": 1
+    },
+    {
+      "label": "twelve exact full diagnostic and ownership witnesses",
+      "before": "(\"core-source-admission.json\", \"core/source-wheel-before.json\", \"core/source-wheel-after.json\", \"core/windows-application-wheel-source-proof.json\", \"core/core-state.json\", \"windows-application-wheel-handoff.json\", \"private-windows-application-wheel-publication.json\", \"private-windows-application-wheel-rate-wait.json\")",
+      "after": "(\"source-admission.json\", \"source47.json\", \"final-source.json\", \"evidence-retention.json\", \"native-diagnostic.json\", \"native-after.json\", \"outer-diagnostic.json\", \"owned-child.json\", \"held-inputs.json\", \"firewall-observation.json\", \"diagnostic/summary.json\", \"diagnostic/all64-review.json\")",
+      "count": 2
+    },
+    {
+      "label": "truthful binding error",
+      "before": "The actual installed CORE artifact authority has not been bound.",
+      "after": "The actual original TranslateGemma artifact authority has not been bound.",
+      "count": 1
+    },
+    {
+      "label": "reuse exact bounded metadata reader and bind current completed run",
+      "before": "          opener = build_opener(NoRedirect())\n          token = os.environ.pop(\"GH_TOKEN\")\n          evidence_token = token",
+      "after": "          def api_json(path):\n              request = Request(\"https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS\" + path,\n                  headers={\"Authorization\": \"Bearer \" + token, \"Accept\": \"application/vnd.github+json\",\n                           \"X-GitHub-Api-Version\": \"2022-11-28\",\n                           \"User-Agent\": \"Resonance-original-Setup-observation\"})\n              try:\n                  with opener.open(request, timeout=30) as response:\n                      require(response.status == 200, \"Original public execution metadata was not returned.\")\n                      raw_metadata = response.read(1024**2 + 1)\n              except HTTPError as error:\n                  error.close()\n                  raise RuntimeError(\"Original public execution metadata request failed.\") from None\n              except (URLError, TimeoutError, OSError):\n                  raise RuntimeError(\"Original public execution metadata was not retrieved.\") from None\n              require(len(raw_metadata) <= 1024**2, \"Execution metadata exceeds the fixed bound.\")\n              value = json.loads(raw_metadata.decode(\"utf-8\"), object_pairs_hook=unique,\n                                 parse_constant=bad_constant)\n              require(type(value) is dict, \"Execution metadata is not an object.\")\n              return value\n\n\n          opener = build_opener(NoRedirect())\n          token = os.environ.pop(\"GH_TOKEN\")\n          run = api_json(\"/actions/runs/\" + str(ORIGINAL_RUN))\n          jobs = api_json(\"/actions/runs/\" + str(ORIGINAL_RUN) + \"/jobs?per_page=100\")\n          artifact = api_json(\"/actions/artifacts/\" + str(ARTIFACT_ID))\n          require(run[\"id\"] == ORIGINAL_RUN and run[\"head_sha\"] == SOURCE and run[\"run_attempt\"] == 1\n                  and run[\"status\"] == \"completed\" and run[\"conclusion\"] == \"success\"\n                  and run[\"path\"] == \".github/workflows/resonance-translategemma12-frozen93.yml\",\n                  \"The original successful diagnostic run identity differs.\")\n          require(jobs[\"total_count\"] == 1 and len(jobs[\"jobs\"]) == 1,\n                  \"The original diagnostic job is ambiguous.\")\n          job = jobs[\"jobs\"][0]\n          require(job[\"id\"] == ORIGINAL_JOB and job[\"run_id\"] == ORIGINAL_RUN\n                  and job[\"run_attempt\"] == 1 and job[\"head_sha\"] == SOURCE\n                  and job[\"name\"] == \"diagnostic\" and job[\"status\"] == \"completed\"\n                  and job[\"conclusion\"] == \"success\",\n                  \"The original successful diagnostic job identity differs.\")\n          steps = {row[\"number\"]: row for row in job[\"steps\"]}\n          require(len(steps) == len(job[\"steps\"]) == 14\n                  and set(steps) == set(range(1, 12)) | {21, 22, 23}\n                  and all(row[\"status\"] == \"completed\" and row[\"conclusion\"] == \"success\"\n                          for row in job[\"steps\"])\n                  and steps[6][\"name\"] == \"Complete protocol14 backend13 runtime16 and original-Tape4 before acquisition\"\n                  and steps[8][\"name\"] == \"Execute all original93 once in the private owned Job with complete286 native trace\"\n                  and steps[9][\"name\"] == \"Recheck all original source identities\"\n                  and steps[10][\"name\"] == \"Inventory complete bounded authored originals without model payloads\"\n                  and steps[11][\"name\"] == \"Preserve every original diagnostic source/output and ownership receipt\",\n                  \"The original complete diagnostic execution boundary differs.\")\n          require(artifact[\"id\"] == ARTIFACT_ID\n                  and artifact[\"name\"] == \"translategemma12-frozen93-evidence-\" + str(ORIGINAL_RUN)\n                  and artifact[\"size_in_bytes\"] == EXPECTED_SIZE\n                  and artifact[\"digest\"] == \"sha256:\" + EXPECTED_SHA and artifact[\"expired\"] is False\n                  and artifact[\"workflow_run\"][\"id\"] == ORIGINAL_RUN\n                  and artifact[\"workflow_run\"][\"head_sha\"] == SOURCE,\n                  \"The exact original diagnostic artifact metadata differs.\")\n          evidence_token = token",
+      "count": 1
+    },
+    {
+      "label": "retain original public source metadata docs too",
+      "before": "require(name.suffix in (\".json\", \".jsonl\", \".txt\", \".log\"),",
+      "after": "require(name.suffix in (\".json\", \".jsonl\", \".txt\", \".log\", \".html\", \".md\"),",
+      "count": 1
+    },
+    {
+      "label": "admit exact self inventory and preserve whole original ZIP bytes",
+      "before": "              require(len(files) == EXPECTED_FILES and set(files) == set(retained) | set(chunked)\n                      and not selected, \"The exact complete original diagnostic inventory differs.\")\n",
+      "after": "              require(len(files) == EXPECTED_FILES and set(files) == set(retained) | set(chunked)\n                      and not selected, \"The exact complete original diagnostic inventory differs.\")\n              inventory_name = \"evidence-retention.json\"\n              require(inventory_name in retained, \"The original complete authored inventory is missing.\")\n              inventory = json.loads(retained[inventory_name], object_pairs_hook=unique,\n                                     parse_constant=bad_constant)\n              require(inventory[\"schema\"] == \"resonance-translategemma-original-diagnostic-inventory/1\"\n                      and inventory[\"qualification_commit\"] == SOURCE\n                      and inventory[\"run\"] == ORIGINAL_RUN and inventory[\"attempt\"] == 1\n                      and inventory[\"file_count\"] == 156\n                      and inventory[\"total_original_bytes\"] == 2482149\n                      and inventory[\"quality\"] == \"NOT_REVIEWED\"\n                      and inventory[\"owner_publication\"] == \"NOT_RUN\"\n                      and inventory[\"files\"] == {name: row for name, row in files.items() if name != inventory_name}\n                      and sum(row[\"bytes\"] for name, row in files.items() if name != inventory_name) == 2482149,\n                      \"The original complete authored inventory and every retained file differ.\")\n              original_zip = {\"encoding\": \"base64\", \"bytes\": len(raw),\n                  \"sha256\": EXPECTED_SHA, \"base64\": base64.b64encode(raw).decode(\"ascii\")}\n              require(base64.b64decode(original_zip[\"base64\"], validate=True) == raw,\n                      \"The complete original ZIP did not roundtrip exactly.\")\n",
+      "count": 1
+    },
+    {
+      "label": "record exact job in report and index",
+      "before": "\"original_qualification_commit\": SOURCE, \"original_run\": ORIGINAL_RUN,\n                  \"original_status\": ORIGINAL_STATUS, \"new_native_execution\": \"NOT_RUN\",",
+      "after": "\"original_qualification_commit\": SOURCE, \"original_run\": ORIGINAL_RUN,\n                  \"original_job\": ORIGINAL_JOB, \"original_status\": ORIGINAL_STATUS, \"new_native_execution\": \"NOT_RUN\",",
+      "count": 2
+    },
+    {
+      "label": "whole original ZIP alongside complete text",
+      "before": "\"files\": files, \"retained_original_text\": retained,",
+      "after": "\"files\": files, \"original_artifact_zip\": original_zip, \"retained_original_text\": retained,",
+      "count": 1
+    },
+    {
+      "label": "truthful complete inspection scope",
+      "before": "\"COMPLETE_ORIGINAL_APPLICATION_CORE_EVIDENCE\"",
+      "after": "\"COMPLETE_ORIGINAL_TRANSLATEGEMMA_FROZEN93_EVIDENCE\"",
+      "count": 1
+    },
+    {
+      "label": "compact lossless coverage record",
+      "before": "\"complete_original_text\": \"REASSEMBLE_ALL_CHUNKS_IN_PART_ORDER; all original texts, no omitted members or projections\",",
+      "after": "\"complete_original_text\": \"REASSEMBLE_ALL_CHUNKS_IN_PART_ORDER; all157 original texts and complete base64 original ZIP, no omitted members or projections\",\n                  \"lossless_original_zip\": True, \"authored_inventory_file_count\": 156,\n                  \"authored_original_bytes_excluding_inventory\": 2482149,",
+      "count": 1
+    },
+    {
+      "label": "safe output begin",
+      "before": "print(\"APPLICATION_CORE_EVIDENCE_CHUNK_INDEX_BEGIN\", flush=True)",
+      "after": "print(\"TRANSLATEGEMMA_FROZEN93_EVIDENCE_CHUNK_INDEX_BEGIN\", flush=True)",
+      "count": 1
+    },
+    {
+      "label": "safe output end",
+      "before": "print(\"APPLICATION_CORE_EVIDENCE_CHUNK_INDEX_END\", flush=True)",
+      "after": "print(\"TRANSLATEGEMMA_FROZEN93_EVIDENCE_CHUNK_INDEX_END\", flush=True)",
+      "count": 1
+    }
+  ],
+  "all_full_unique_forward_inverse": true,
+  "actual": {
+    "schema": "resonance-translategemma-frozen93-actual-execution/1",
+    "status": "PASS_TECHNICAL_EXECUTION_QUALITY_NOT_REVIEWED",
+    "qualification_commit": "4a3713b3c921c778bc2f6f8ffcdf64be24d521fe",
+    "qualification_tree": "7a44a871bc9089724ebf749c1594219df939e7aa",
+    "run": 47383520817,
+    "job": 145217636540,
+    "attempt": 1,
+    "workflow": ".github/workflows/resonance-translategemma12-frozen93.yml",
+    "source_packet": "41ea9ce20d98168d743040bde03650f8e11a002b",
+    "publication": "0ef9fff1b14b25c0e149d089f54dc4fddde1eab5",
+    "source47": {
+      "modules": [
+        14,
+        13,
+        16,
+        4
+      ],
+      "passed": 47,
+      "failures": 0,
+      "skips": 0,
+      "proof": "Four original Ran/OK outputs and exact PASS_COMPLETE_47_ZERO_SKIP in the complete raw log."
+    },
+    "native": {
+      "status": "EXECUTION_COMPLETE_QUALITY_NOT_REVIEWED",
+      "original_requests": 93,
+      "expected_native_records": 286,
+      "started": "2026-12-04T17:09:02Z",
+      "completed": "2026-12-04T17:44:44Z",
+      "full_original_recovery": "PENDING",
+      "independent_wire_audit": "PENDING"
+    },
+    "all_job_steps": [
+      {
+        "number": 1,
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 2,
+        "name": "Preserve committed source line endings",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 3,
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 4,
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 5,
+        "name": "Admit unchanged application and exact diagnostic sources",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 6,
+        "name": "Complete protocol14 backend13 runtime16 and original-Tape4 before acquisition",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 7,
+        "name": "Acquire exact public Q6 and privately retained native CRT bytes",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 8,
+        "name": "Execute all original93 once in the private owned Job with complete286 native trace",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 9,
+        "name": "Recheck all original source identities",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 10,
+        "name": "Inventory complete bounded authored originals without model payloads",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 11,
+        "name": "Preserve every original diagnostic source/output and ownership receipt",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 21,
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 22,
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 23,
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "raw_job": {
+      "blob": "4dc4fe5b5c7d783edef4ea3ed01a515c65423c78",
+      "bytes": 57166,
+      "sha256": "0227ab723ca7dceeb8859dde37c70262073e695dc74f70763e681c85c4ad3e34"
+    },
+    "artifact": {
+      "id": 15870925025,
+      "name": "translategemma12-frozen93-evidence-47383520817",
+      "bytes": 319974,
+      "sha256": "821c44f319ae08386a38e2a048d409421baf214346b2d57a186eaa93741f9e01",
+      "expired": false,
+      "uploaded_original_files": 157,
+      "authored_inventory_files_excluding_itself": 156,
+      "authored_inventory_original_bytes_excluding_itself": 2482149
+    },
+    "quality": "PENDING_COMPLETE_ORIGINALS_AND_INDEPENDENT_SEMANTIC_REVIEW",
+    "owner_publication": "NOT_RUN",
+    "default_promotion": "NOT_PERFORMED"
+  },
+  "required_originals": [
+    "source-admission.json",
+    "source47.json",
+    "final-source.json",
+    "evidence-retention.json",
+    "native-diagnostic.json",
+    "native-after.json",
+    "outer-diagnostic.json",
+    "owned-child.json",
+    "held-inputs.json",
+    "firewall-observation.json",
+    "diagnostic/summary.json",
+    "diagnostic/all64-review.json"
+  ],
+  "preserved": {
+    "two_complete_chunk_and_blob_response_contracts": true,
+    "source_contracts_precede_api_requests": true,
+    "whole_artifact_size_sha256_crc_and_safe_paths": true,
+    "all157_complete_original_utf8_roundtrip_including_bom_and_empty": true,
+    "complete_original_artifact_zip_base64": true,
+    "no_projection": true,
+    "source_authored156_inventory_must_equal_every_file_except_itself": true,
+    "source_authored156_bytes": 2482149,
+    "no_model_or_private_runtime_payload_in_archive": true,
+    "immutable_same_repository_git_blob_writes_only": true,
+    "no_ref_commit_release_writes": true,
+    "chunk_bytes": 190000,
+    "serialized_bytes": 16777216,
+    "index_bytes": 65536,
+    "job_minutes": 5
+  },
+  "added_metadata_guard": {
+    "api_json_function_byte_exact": true,
+    "run_job_attempt_head_workflow14_successful_steps": true,
+    "artifact_metadata_id_name_size_digest_expiry_source": true
+  },
+  "candidate": {
+    "commit": "7c8eef114629668ea0115979dc40eb3034c8a56b",
+    "tree": "6fde1b06d25a89baadb64d022aebd7d6df91f991",
+    "parent": "4a3713b3c921c778bc2f6f8ffcdf64be24d521fe",
+    "parent_tree": "7a44a871bc9089724ebf749c1594219df939e7aa",
+    "branch": "resonance/inspect-translategemma12-frozen93-20261204-764ac38",
+    "union": {
+      "before": 3281,
+      "after": 3282,
+      "added": [
+        ".github/workflows/resonance-inspect-translategemma12-frozen93.yml"
+      ],
+      "changed": [],
+      "all_original_modes_types_blobs_unchanged": true,
+      "untruncated": true
+    }
+  },
+  "scope": "Data-only lossless original recovery for independent full93/native286 and semantic review. Original technical success is preserved; semantic acceptance is not inferred. No native or model rerun.",
+  "translation_acceptance": "PENDING_INDEPENDENT_ORIGINAL_REVIEW"
+}

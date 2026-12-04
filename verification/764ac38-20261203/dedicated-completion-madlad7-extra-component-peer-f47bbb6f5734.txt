@@ -1,0 +1,66 @@
+{
+  "schema": "resonance-madlad7-optional-extras-independent-peer/1",
+  "verdict": "CLEAR_SOURCE_API",
+  "packet": "2782a79f36bc607c49b71732e6bd5a82ae8fe7fa",
+  "reviewer": "product_failures",
+  "checks": [
+    {
+      "path": "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py",
+      "baseline": "bf7ffadff0c2e78d93362eb5f0dd6b956c631dd4",
+      "blob": "b9bfcd20aae6c4544859ecfc0ce52d13e2b83842",
+      "bytes": 45913,
+      "sha256": "21f1e61cb64c769132e037973357465664621e9fd8cfaa5134d1a5eeebdc3981",
+      "transforms": 3,
+      "full_forward": true,
+      "full_inverse": true
+    },
+    {
+      "path": "carr-library/tests/qualification/test_madlad7_runtime.py",
+      "baseline": "0d1fa05814a59d0da7b5ec1e6b8054e67943c733",
+      "blob": "9e562c76c4cff77eafc083e87552fef23bb71c2f",
+      "bytes": 30635,
+      "sha256": "5b0d6147dd0a122ef25e5914554f6d762fdc20f45b47519cd558c6133edc3e4c",
+      "transforms": 1,
+      "full_forward": true,
+      "full_inverse": true
+    }
+  ],
+  "tests": {
+    "original_count": 17,
+    "current_count": 18,
+    "original_all_methods_byte_exact": true,
+    "actual_metadata_projection_equal": true,
+    "projection_sha256": "9c51027a69d5ae167b673ede3481473f7dee933768a5b1c2e70ce028e1144d9b"
+  },
+  "actual_originals": {
+    "full_inspection": "2ed22eed045c9eabc93d799e22e6f722bfc235fe",
+    "bytes": 6035,
+    "sha256": "e1b3e8f968854068d985232b5060eec048bd20566e11cd94de4175bb34669048",
+    "complete_recovery": "47b249e960ca4cf432e35791c85320525d8b6d1e",
+    "whole_originals": "b47566cca3d45c39f67e601736f82e40d9efd23a"
+  },
+  "primary_source": {
+    "url": "https://packaging.python.org/en/latest/specifications/core-metadata/#provides-extra-multiple-use",
+    "read": true,
+    "finding": "The official specification makes extra-qualified requirements conditional on requesting that named optional feature. This fixed runtime requests no extras."
+  },
+  "complete_changed_source_read": [
+    "closure",
+    "audited_wheels integration",
+    "prepare dependency-closure manifest writer"
+  ],
+  "review": [
+    "Only five exact measured SentencePiece extra requirements are admitted as inactive; the same text under another owning distribution, any other or compound marker, duplicate declaration and trailing variation refuse.",
+    "Active CT2 dependency parsing and exact two-edge graph remain unchanged, including Python and dependency-version checks. Four whole wheel SHA/RECORD/tag/path/target predicates and the immutable model/tokenizer/recipe are untouched.",
+    "Actual seven-field projection for all four wheel metadata rows was rederived from complete original inspection and compared byte-for-byte after JSON serialization with the new regression fixture.",
+    "Every original17 method body and assertion remains byte-exact; the18th exercises exact2active/fiveinactive/selected_extras=[], real current closure and meaningful unknown-marker/URL/missing-provider/duplicate/wrong-Python/wrong-PyYAML refusals.",
+    "The expanded dependency report is computed identically for preparation and later admission; no caller API or archive/runtime input layout changes."
+  ],
+  "not_executed": {
+    "source18": true,
+    "preparation": true,
+    "model": true,
+    "inference": true
+  },
+  "remaining_blockers": []
+}

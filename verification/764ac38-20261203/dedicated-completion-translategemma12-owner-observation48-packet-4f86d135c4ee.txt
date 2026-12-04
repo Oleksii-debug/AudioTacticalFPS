@@ -1,0 +1,534 @@
+{
+  "schema": "resonance-translategemma12-installed-owner-observation-source/1",
+  "status": "SOURCE_ONLY",
+  "purpose": "Adapt the proven installed owner controller, unchanged generic application probe and complete native-data replay to the dedicated TranslateGemma12 core and actual newly qualified APP.",
+  "sources": [
+    {
+      "path": "carr-library/scripts/qualification/translategemma12/probe_installed_translategemma.py",
+      "baseline": "ee10dda8e9309cf3a4bd04126ecd94304fb7f8d3",
+      "sha": "75db8758a194bbf7a5e8bae979f81102f6d80895",
+      "bytes": 34196,
+      "sha256": "3f6539f13b8c68b80b9b674f54e715f898d297d104c71e5869a71dc9754837e9",
+      "transforms": [
+        {
+          "label": "declared source adaptation 1",
+          "before": "Gemma 4",
+          "after": "TranslateGemma12B",
+          "count": 3
+        },
+        {
+          "label": "declared source adaptation 2",
+          "before": "'48f08eea2b57d42e83d45493fda24c9df9db3898'",
+          "after": "'UNBOUND_QUALIFIED_TRANSLATEGEMMA_APP_COMMIT'",
+          "count": 1
+        },
+        {
+          "label": "declared source adaptation 3",
+          "before": "gemma4-12b-qat-q4_0-29d0977-translation-v1",
+          "after": "translategemma-12b-q6_k-41d7c8a-translation-v1",
+          "count": 1
+        },
+        {
+          "label": "declared source adaptation 4",
+          "before": "gemma4-12b-translation/1",
+          "after": "translategemma-12b-translation/1",
+          "count": 1
+        },
+        {
+          "label": "declared source adaptation 5",
+          "before": "res09-gemma4-installed-runtime-probe/1",
+          "after": "res09-translategemma12-installed-runtime-probe/1",
+          "count": 1
+        },
+        {
+          "label": "bind qualified new APP source",
+          "before": "UNBOUND_QUALIFIED_TRANSLATEGEMMA_APP_COMMIT",
+          "after": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+          "count": 1
+        }
+      ],
+      "full_forward_and_inverse": true,
+      "methods": null
+    },
+    {
+      "path": "carr-library/scripts/qualification/translategemma12/translategemma_session_evidence.py",
+      "baseline": "ff6625c8be5caf7285fcc3d9c0a0eb869c93290b",
+      "sha": "04348220fbc514ea36a33870eba8a881facf9c1b",
+      "bytes": 20621,
+      "sha256": "d9e2acc66d47ce4284d40de98beff7c57990a302139129eec5d7dc1acc0bf0cd",
+      "transforms": [
+        {
+          "label": "declared source adaptation 1",
+          "before": "\"\"\"Independent live native evidence and exact owned-process observations.",
+          "after": "\"\"\"Independent TranslateGemma live evidence and exact owned-process observations.",
+          "count": 1
+        },
+        {
+          "label": "declared source adaptation 2",
+          "before": "def geometry(path):\n",
+          "after": "def geometry(path):\n    # Retain the original authored93 source authority byte-exact. Its historical\n    # Gemma4 model label/six-call native count are not current runtime identity.\n    # The dedicated current native7/286 route is checked independently below.\n",
+          "count": 1
+        },
+        {
+          "label": "declared source adaptation 3",
+          "before": "resonance-gemma4-native-diagnostics/1",
+          "after": "resonance-translategemma12-native-diagnostics/1",
+          "count": 1
+        },
+        {
+          "label": "declared source adaptation 4",
+          "before": "expected = 285 if completed else 6",
+          "after": "expected = 286 if completed else 7",
+          "count": 1
+        },
+        {
+          "label": "declared source adaptation 5",
+          "before": "require(cursor == len(rows) == 285,",
+          "after": "require(cursor == len(rows) == 286,",
+          "count": 1
+        },
+        {
+          "label": "declared source adaptation 6",
+          "before": "resonance-gemma4-native-wire-binding/1",
+          "after": "resonance-translategemma12-native-wire-binding/1",
+          "count": 1
+        },
+        {
+          "label": "declared source adaptation 7",
+          "before": "\"translation_posts\": 93, \"native_calls\": 285",
+          "after": "\"translation_posts\": 93, \"native_calls\": 286",
+          "count": 1
+        },
+        {
+          "label": "declared source adaptation 8",
+          "before": "\"native_completions\": 93, \"native_admission_calls\": 6",
+          "after": "\"native_completions\": 93, \"native_admission_calls\": 7",
+          "count": 1
+        },
+        {
+          "label": "declared source adaptation 9",
+          "before": "\"documented_empty_framing_only\": True",
+          "after": "\"documented_empty_framing_only\": False",
+          "count": 1
+        }
+      ],
+      "full_forward_and_inverse": true,
+      "methods": null
+    },
+    {
+      "path": "carr-library/scripts/qualification/translategemma12/qualify_translategemma_owner.py",
+      "baseline": "beb9a96dac626e9090e9622f6f9733bc1e5cd535",
+      "sha": "1330cda26c7fcde68ce6e49f15ccc6a35fd613f3",
+      "bytes": 47558,
+      "sha256": "a3ea18f129264a48a3175e33e9837abca1a6e5a1f885393321baf6cf9cb6f1e6",
+      "transforms": [
+        {
+          "label": "dedicated model label",
+          "before": "Gemma 4",
+          "after": "TranslateGemma 12B",
+          "count": 1
+        },
+        {
+          "label": "new owner namespace",
+          "before": "gemma4",
+          "after": "translategemma12",
+          "count": 27
+        },
+        {
+          "label": "new qualified APP and exact current owner source dependencies",
+          "before": "APP = \"48f08eea2b57d42e83d45493fda24c9df9db3898\"\nTREE = \"9cc9e4fdd5bf4fc45bc0c988042891531b76edeb\"\nALIAS = \"translategemma12-12b-qat-q4_0-29d0977-translation-v1\"\nENDPOINT = \"http://127.0.0.1:18091\"\nHERE = \"carr-library/scripts/qualification/translategemma12/qualify_translategemma12_owner.py\"\nFIREWALL = \"carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1\"\nPROBE = \"carr-library/scripts/qualification/translategemma12/probe_installed_translategemma12.py\"\nADMISSION = \"carr-library/scripts/qualify_musicgen_owner_kit.py\"\nBUILDER = \"carr-library/packaging/build_translategemma12_owner_kit.py\"\nSESSION = \"carr-library/scripts/qualification/translategemma12/translategemma12_session_evidence.py\"\nCORE_PROTOCOL = \"carr-library/scripts/qualification/translategemma12/translategemma12_core.py\"\nGEOMETRY = \"carr-library/scripts/qualification/translategemma12/frozen-request-geometry.json\"\nQUALIFICATION_PINS = {\n    FIREWALL: \"cc60a76e83f37759a5b40d90ab71b1216421cb5b\",\n    PROBE: \"ee10dda8e9309cf3a4bd04126ecd94304fb7f8d3\",\n    ADMISSION: \"196445d357f173b0f79ae520c8619ee46ec20643\",\n    BUILDER: \"ce37dd7be0ffbe3b5412f7ebb9ba101b7c255920\",\n    SESSION: \"ff6625c8be5caf7285fcc3d9c0a0eb869c93290b\",\n    CORE_PROTOCOL: \"b1bf30323b1df715eda4ca146b810b457fa9a742\",\n    GEOMETRY: \"87c51b0af5e7844f04bd6a0d5db1714125b2b763\",\n    \"carr-library/scripts/qualification/translategemma12/input-inspection.json\": \"054775319d6b90e21b245c9f6003f3cddfd76a06\",\n}\n",
+          "after": "APP = \"016373a0dbb7270d5f2da8ba45112a91b4d784fa\"\nTREE = \"a3f2de3c828f153484be9fb28efb37d6c1051203\"\nALIAS = \"translategemma-12b-q6_k-41d7c8a-translation-v1\"\nENDPOINT = \"http://127.0.0.1:18091\"\nHERE = \"carr-library/scripts/qualification/translategemma12/qualify_translategemma_owner.py\"\nFIREWALL = \"carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1\"\nPROBE = \"carr-library/scripts/qualification/translategemma12/probe_installed_translategemma.py\"\nADMISSION = \"carr-library/scripts/qualification/application/installed_core_identity.py\"\nBUILDER = \"carr-library/packaging/build_translategemma_owner_kit.py\"\nSESSION = \"carr-library/scripts/qualification/translategemma12/translategemma_session_evidence.py\"\nCORE_PROTOCOL = \"carr-library/scripts/qualification/translategemma12/translategemma_core.py\"\n# This historical authored-source geometry stays byte-exact; current native identity is separate.\nGEOMETRY = \"carr-library/scripts/qualification/gemma4/frozen-request-geometry.json\"\nQUALIFICATION_PINS = {\n    FIREWALL: \"cc60a76e83f37759a5b40d90ab71b1216421cb5b\",\n    PROBE: \"75db8758a194bbf7a5e8bae979f81102f6d80895\",\n    ADMISSION: \"616f06032d08fc65b543ac1f5ddf569210171f37\",\n    BUILDER: \"84d33ec3fb93067d72d877f359723298cfe23017\",\n    SESSION: \"04348220fbc514ea36a33870eba8a881facf9c1b\",\n    CORE_PROTOCOL: \"9cd474dde7f89966701d96edd17f5bb91fe44500\",\n    GEOMETRY: \"87c51b0af5e7844f04bd6a0d5db1714125b2b763\",\n    \"carr-library/scripts/qualification/translategemma12/input-inspection.json\": \"aeddb5ab826d36fc2e8e074415503f3bf47c4a0d\",\n}\n",
+          "count": 1
+        },
+        {
+          "label": "Q6 qualification label",
+          "before": "12B QAT CPU candidate",
+          "after": "12B Q6 CPU candidate",
+          "count": 1
+        },
+        {
+          "label": "generated setup filename",
+          "before": "setup_translategemma12_translation.py",
+          "after": "setup_translategemma_translation.py",
+          "count": 2
+        },
+        {
+          "label": "delivered Start launcher",
+          "before": "StartGemma4Translation.cmd",
+          "after": "StartTranslateGemma12.cmd",
+          "count": 2
+        },
+        {
+          "label": "truthful composed observation receipt field",
+          "before": "kit_report[\"original_input_inspection\"]",
+          "after": "kit_report[\"input_observation_provenance\"]",
+          "count": 1
+        },
+        {
+          "label": "dedicated model protocol",
+          "before": "\"translategemma12-12b-translation/1\"",
+          "after": "\"translategemma-12b-translation/1\"",
+          "count": 1
+        },
+        {
+          "label": "bind exact APP-qualified builder successor",
+          "before": "84d33ec3fb93067d72d877f359723298cfe23017",
+          "after": "ac5d38026556a3d551689f21507e9f4345499f82",
+          "count": 1
+        }
+      ],
+      "full_forward_and_inverse": true,
+      "methods": null
+    },
+    {
+      "path": "carr-library/tests/qualification/test_translategemma_installed_probe.py",
+      "baseline": "6ce4d38938fffda6ef1c2b41d285e215d0711859",
+      "sha": "9ef8dbff7bfaffd290fece33a84bc444ea3f421b",
+      "bytes": 9838,
+      "sha256": "7955129cc45d2efc19ebcdda7c2bc36d99d276bbee2d8ae1835753bb85e9774c",
+      "transforms": [
+        {
+          "label": "dedicated model label",
+          "before": "Gemma 4",
+          "after": "TranslateGemma12",
+          "count": 1
+        },
+        {
+          "label": "actual installed probe source path",
+          "before": "scripts/qualification/gemma4/probe_installed_gemma4.py",
+          "after": "scripts/qualification/translategemma12/probe_installed_translategemma.py",
+          "count": 1
+        },
+        {
+          "label": "private fixture namespace",
+          "before": "_gemma4_observer_contract",
+          "after": "_translategemma12_observer_contract",
+          "count": 1
+        }
+      ],
+      "full_forward_and_inverse": true,
+      "methods": 8
+    },
+    {
+      "path": "carr-library/tests/qualification/test_translategemma_session.py",
+      "baseline": "27cda803089cfd9fd5822d29d634202449188e3f",
+      "sha": "6830d43a78b9b9ff444c738835465f430c0ba8b7",
+      "bytes": 40014,
+      "sha256": "32f6258cbb557d71cb67a4639198fadd1e4e318f9fa831a7da6a84d9cf2c135f",
+      "transforms": [
+        {
+          "label": "new helper root",
+          "before": "ROOT = Path(os.environ.get(\"GEMMA4_PREPARATION_ROOT\",\n    str(APPLICATION / \"scripts/qualification/gemma4\"))).resolve(strict=True)",
+          "after": "ROOT = Path(os.environ.get(\"TRANSLATEGEMMA12_PREPARATION_ROOT\",\n    str(APPLICATION / \"scripts/qualification/translategemma12\"))).resolve(strict=True)",
+          "count": 1
+        },
+        {
+          "label": "exact current helper/core and original source geometry",
+          "before": "session = load_source(\"_gemma4_session_contracts\", ROOT / \"gemma4_session_evidence.py\",\n                      \"ff6625c8be5caf7285fcc3d9c0a0eb869c93290b\")\ncore = load_source(\"_gemma4_session_real_core\", ROOT / \"gemma4_core.py\",\n                   \"b1bf30323b1df715eda4ca146b810b457fa9a742\")\nGEOMETRY_PATH = ROOT / \"frozen-request-geometry.json\"",
+          "after": "session = load_source(\"_translategemma12_session_contracts\", ROOT / \"translategemma_session_evidence.py\",\n                      \"04348220fbc514ea36a33870eba8a881facf9c1b\")\ncore = load_source(\"_translategemma12_session_real_core\", ROOT / \"translategemma_core.py\",\n                   \"9cd474dde7f89966701d96edd17f5bb91fe44500\")\nGEOMETRY_PATH = APPLICATION / \"scripts/qualification/gemma4/frozen-request-geometry.json\"",
+          "count": 1
+        },
+        {
+          "label": "current actual APP state source and dedicated alias node",
+          "before": "        \"29c1fdbca9fde300d9b2f850a4dc3a4cd0e63cef\",\n        {\"MAX_SOURCE_CHARACTERS\", \"GEMMA4_TRANSLATION_MODEL\", \"_GEMMA4_SOURCE_LIMIT\",",
+          "after": "        \"488c9c23209933b86d266e0548064cbf8171cb5e\",\n        {\"MAX_SOURCE_CHARACTERS\", \"GEMMA4_TRANSLATION_MODEL\", \"TRANSLATEGEMMA12_TRANSLATION_MODEL\",\n         \"_GEMMA4_SOURCE_LIMIT\",",
+          "count": 1
+        },
+        {
+          "label": "dedicated output allowance",
+          "before": "values.update(max_tokens=4096, lora=[], generation_prompt=\"\")",
+          "after": "values.update(max_tokens=2048, lora=[], generation_prompt=\"\")",
+          "count": 1
+        },
+        {
+          "label": "dedicated context dimensions",
+          "before": "\"n_ctx\": 8192",
+          "after": "\"n_ctx\": 4096",
+          "count": 2
+        },
+        {
+          "label": "dedicated vocabulary",
+          "before": "\"n_vocab\": 262144",
+          "after": "\"n_vocab\": 262208",
+          "count": 1
+        },
+        {
+          "label": "dedicated session class",
+          "before": "class Gemma4SessionEvidenceContracts(unittest.TestCase):",
+          "after": "class TranslateGemma12SessionEvidenceContracts(unittest.TestCase):",
+          "count": 1
+        },
+        {
+          "label": "dedicated temporary label",
+          "before": "prefix=\"gemma4-session-contract-\"",
+          "after": "prefix=\"translategemma12-session-contract-\"",
+          "count": 1
+        },
+        {
+          "label": "two exact dedicated startup template canaries",
+          "before": "        fixed = 'Gemma4 template admission.\\n\" exact source \\\\n bytes \"'\n        startup = [\n            (\"GET\", \"/props\", None, props),\n            (\"GET\", \"/v1/models\", None, models),\n            (\"POST\", \"/tokenize\", {\"content\": core.CONTROL_TEXT, \"add_special\": False,\n                \"parse_special\": True, \"with_pieces\": True}, special_pieces(core.CONTROL_TEXT)),\n            (\"POST\", \"/tokenize\", {\"content\": core.PREFIX, \"add_special\": False,\n                \"parse_special\": True, \"with_pieces\": True}, special_pieces(core.PREFIX)),\n            (\"POST\", \"/tokenize\", {\"content\": core.SUFFIX, \"add_special\": False,\n                \"parse_special\": True, \"with_pieces\": True}, special_pieces(core.SUFFIX)),\n            (\"POST\", \"/apply-template\", {\"messages\": [{\"role\": \"user\", \"content\": fixed}],\n                \"chat_template_kwargs\": {\"enable_thinking\": False},\n                \"add_generation_prompt\": True}, {\"prompt\": \"<|turn>user\\n\" + fixed + core.SUFFIX})]\n",
+          "after": "        fixed = 'Dedicated template admission.\\n\" exact source \\\\n bytes \"'\n        startup = [\n            (\"GET\", \"/props\", None, props),\n            (\"GET\", \"/v1/models\", None, models),\n            (\"POST\", \"/tokenize\", {\"content\": core.CONTROL_TEXT, \"add_special\": False,\n                \"parse_special\": True, \"with_pieces\": True}, special_pieces(core.CONTROL_TEXT)),\n            (\"POST\", \"/tokenize\", {\"content\": core.PREFIX, \"add_special\": False,\n                \"parse_special\": True, \"with_pieces\": True}, special_pieces(core.PREFIX)),\n            (\"POST\", \"/tokenize\", {\"content\": core.SUFFIX, \"add_special\": False,\n                \"parse_special\": True, \"with_pieces\": True}, special_pieces(core.SUFFIX))]\n        for source, target in ((\"en\", \"uk\"), (\"uk\", \"en\")):\n            startup.append((\"POST\", \"/apply-template\",\n                {\"messages\": [{\"role\": \"user\", \"content\": fixed}],\n                 \"chat_template_kwargs\": {\"source_lang_code\": source, \"target_lang_code\": target},\n                 \"add_generation_prompt\": True},\n                {\"prompt\": core.API_RENDERED_PREFIX + core.user_prompt(fixed, source, target) + core.SUFFIX}))\n",
+          "count": 1
+        },
+        {
+          "label": "ordinary synthetic prompt token",
+          "before": "\"id\": 42, \"piece\": prompt",
+          "after": "\"id\": 2048, \"piece\": prompt",
+          "count": 1
+        },
+        {
+          "label": "complete dedicated numeric prompt frame",
+          "before": "tokens = [*FRAME.prefix, 42, *FRAME.suffix]",
+          "after": "tokens = [*FRAME.prefix, 2048, *FRAME.suffix]",
+          "count": 1
+        },
+        {
+          "label": "ordinary synthetic output tokens",
+          "before": "[81, 82",
+          "after": "[1001, 1002",
+          "count": 3
+        },
+        {
+          "label": "dedicated complete frame admission",
+          "before": "core.completion_request(tokens)",
+          "after": "core.completion_request(tokens, frame=FRAME)",
+          "count": 1
+        },
+        {
+          "label": "current live schema",
+          "before": "\"resonance-gemma4-native-diagnostics/1\"",
+          "after": "\"resonance-translategemma12-native-diagnostics/1\"",
+          "count": 1
+        },
+        {
+          "label": "full dedicated native record counts",
+          "before": "\"total_records\": 285, \"retained_records\": 285",
+          "after": "\"total_records\": 286, \"retained_records\": 286",
+          "count": 1
+        },
+        {
+          "label": "current installed probe source",
+          "before": "raw = (ROOT / \"probe_installed_gemma4.py\").read_bytes()\n        self.assertEqual(hashlib.sha1(b\"blob \" + str(len(raw)).encode() + b\"\\0\" + raw).hexdigest(),\n                         \"ee10dda8e9309cf3a4bd04126ecd94304fb7f8d3\")",
+          "after": "raw = (ROOT / \"probe_installed_translategemma.py\").read_bytes()\n        self.assertEqual(hashlib.sha1(b\"blob \" + str(len(raw)).encode() + b\"\\0\" + raw).hexdigest(),\n                         \"75db8758a194bbf7a5e8bae979f81102f6d80895\")",
+          "count": 1
+        },
+        {
+          "label": "current alias distinct from original geometry identity",
+          "before": "        self.assertEqual(state.GEMMA4_TRANSLATION_MODEL, core.REVISION)\n",
+          "after": "        self.assertEqual(state.GEMMA4_TRANSLATION_MODEL, original[\"model\"])\n        self.assertEqual(state.TRANSLATEGEMMA12_TRANSLATION_MODEL, core.REVISION)\n",
+          "count": 1
+        },
+        {
+          "label": "full transcript test name",
+          "before": "test_full285_native_bodies_bind_exact93",
+          "after": "test_full286_native_bodies_bind_exact93",
+          "count": 1
+        },
+        {
+          "label": "full transcript expected count",
+          "before": "(94, 93, 285, 93)",
+          "after": "(94, 93, 286, 93)",
+          "count": 1
+        },
+        {
+          "label": "first native translation positions",
+          "before": "[0][\"native_sequences\"], [7, 8, 9]",
+          "after": "[0][\"native_sequences\"], [8, 9, 10]",
+          "count": 1
+        },
+        {
+          "label": "last native translation positions",
+          "before": "[-1][\"native_sequences\"], [283, 284, 285]",
+          "after": "[-1][\"native_sequences\"], [284, 285, 286]",
+          "count": 1
+        },
+        {
+          "label": "no synthetic frame removal assertion",
+          "before": "self.assertTrue(proof[\"documented_empty_framing_only\"])",
+          "after": "self.assertFalse(proof[\"documented_empty_framing_only\"])",
+          "count": 1
+        },
+        {
+          "label": "no metadata suppression assertion",
+          "before": "proof[\"model_suppressed_token_ids\"], [258883, 258882]",
+          "after": "proof[\"model_suppressed_token_ids\"], []",
+          "count": 1
+        },
+        {
+          "label": "bad transcript count stays invalid",
+          "before": "(\"total_records\", 286)",
+          "after": "(\"total_records\", 287)",
+          "count": 1
+        },
+        {
+          "label": "startup count and assertion",
+          "before": "        startup[\"native_wire\"][\"records\"] = startup[\"native_wire\"][\"records\"][:6]\n        startup[\"native_wire\"].update(total_records=6, retained_records=6)\n        self.assertEqual(len(session.check_live(startup, info, core, completed=False)), 6)",
+          "after": "        startup[\"native_wire\"][\"records\"] = startup[\"native_wire\"][\"records\"][:7]\n        startup[\"native_wire\"].update(total_records=7, retained_records=7)\n        self.assertEqual(len(session.check_live(startup, info, core, completed=False)), 7)",
+          "count": 1
+        },
+        {
+          "label": "indexed completion mutation",
+          "before": "record = live[\"native_wire\"][\"records\"][7]\n            response",
+          "after": "record = live[\"native_wire\"][\"records\"][8]\n            response",
+          "count": 1
+        },
+        {
+          "label": "indexed detokenize mutation",
+          "before": "record = live[\"native_wire\"][\"records\"][8]\n        seal_body",
+          "after": "record = live[\"native_wire\"][\"records\"][9]\n        seal_body",
+          "count": 1
+        },
+        {
+          "label": "indexed source tokenization mutation",
+          "before": "record = live[\"native_wire\"][\"records\"][6]\n        request",
+          "after": "record = live[\"native_wire\"][\"records\"][7]\n        request",
+          "count": 1
+        }
+      ],
+      "full_forward_and_inverse": true,
+      "methods": 18
+    },
+    {
+      "path": "carr-library/tests/qualification/test_translategemma_owner_controller.py",
+      "baseline": "92e1adaea506db86498cb4e15c7874b0b9da053f",
+      "sha": "71c96c6ee1b7e7178bde3c74686dcb7e9f72511d",
+      "bytes": 19586,
+      "sha256": "49536e05599890b6d2437e99215e19ab85080b98fddda6b4134ffefb88d29b15",
+      "transforms": [
+        {
+          "label": "dedicated model label",
+          "before": "Gemma 4",
+          "after": "TranslateGemma12",
+          "count": 1
+        },
+        {
+          "label": "dedicated fixture names",
+          "before": "gemma4",
+          "after": "translategemma12",
+          "count": 16
+        },
+        {
+          "label": "actual controller filename",
+          "before": "qualify_translategemma12_owner.py",
+          "after": "qualify_translategemma_owner.py",
+          "count": 1
+        },
+        {
+          "label": "dedicated model protocol",
+          "before": "translategemma12-12b-translation/1",
+          "after": "translategemma-12b-translation/1",
+          "count": 2
+        },
+        {
+          "label": "actual delivered Start filename",
+          "before": "StartGemma4Translation.cmd",
+          "after": "StartTranslateGemma12.cmd",
+          "count": 2
+        }
+      ],
+      "full_forward_and_inverse": true,
+      "methods": 8
+    },
+    {
+      "path": "carr-library/tests/qualification/test_translategemma_exports.py",
+      "baseline": "551cfa85a07e4ed5f458a54d8fe67c2379b8d9b0",
+      "sha": "4ac14043ac05940d8e9300156c167129cd92faeb",
+      "bytes": 9411,
+      "sha256": "d39c0b87a9e500bc68cfa41ad14a82b945cd5a32feecd074620d3994bc660a0a",
+      "transforms": [
+        {
+          "label": "actual installed controller source path",
+          "before": "scripts/qualification/gemma4/qualify_gemma4_owner.py",
+          "after": "scripts/qualification/translategemma12/qualify_translategemma_owner.py",
+          "count": 1
+        },
+        {
+          "label": "private fixture namespace",
+          "before": "gemma4_full_corpus_export_contracts",
+          "after": "translategemma12_full_corpus_export_contracts",
+          "count": 1
+        },
+        {
+          "label": "dedicated temporary label",
+          "before": "gemma4-export-contract-",
+          "after": "translategemma12-export-contract-",
+          "count": 1
+        }
+      ],
+      "full_forward_and_inverse": true,
+      "methods": 14
+    }
+  ],
+  "identities": {
+    "application": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "tree": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+    "current_installed_core_identity_helper": "616f06032d08fc65b543ac1f5ddf569210171f37",
+    "actual_core_authority": "1df4b75e660fd8aca568e43e42aa8663c14a0b71",
+    "actual_core_run": 47388517694,
+    "actual_core_job": 145235275068,
+    "actual_core_private_pair_contract": "a23dc3275cf6e55954890df8b97f64b6ae6c6f40",
+    "core": "9cd474dde7f89966701d96edd17f5bb91fe44500",
+    "worker": "04fe44cdd1c1afa1e1f0de813081d4f5c42ee0c4",
+    "builder": "ac5d38026556a3d551689f21507e9f4345499f82",
+    "setup_template": "09f7ad479f5f5c04cff0730728163c0d227f5ae5",
+    "input_observation_provenance": "aeddb5ab826d36fc2e8e074415503f3bf47c4a0d",
+    "alias": "translategemma-12b-q6_k-41d7c8a-translation-v1",
+    "protocol": "translategemma-12b-translation/1"
+  },
+  "source_authority": {
+    "geometry": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
+    "historical_geometry_label_and_native_count": "Retained unchanged as authored source provenance; it does not assert the current engine identity.",
+    "current_app_state": "488c9c23209933b86d266e0548064cbf8171cb5e",
+    "original_fixtures_64_both_notes_longs_and_464_parts": "UNCHANGED",
+    "generic_translation_posts": 93,
+    "generic_wire_records": 94,
+    "current_native_admission_calls": 7,
+    "current_native_calls": 286,
+    "native_calls_per_translation": 3,
+    "standalone_diagnostic_order_is_distinct": "Its actual7+93-preflight+186 route and this installed7+93x3 route each have286; no installed execution is inferred from standalone execution."
+  },
+  "retained_behavior": {
+    "exact_whole_controller_functions": [
+      "run_delivered_start",
+      "exact_reviews",
+      "deadline",
+      "Boundary",
+      "negative_control",
+      "evidence_inventory"
+    ],
+    "exact_seven_session_native_ownership_test_tail": true,
+    "scope": "Actual delivered Setup -> whole runtime move -> Start -> full source93 and14exports -> complete live286 before parent Stop -> second-start refusal -> exact Job/module settlement and before/after CORE/source equality.",
+    "original_source_guard_file_pins_refreshed": true,
+    "session_internal_core_git_pin": "9cd474dde7f89966701d96edd17f5bb91fe44500",
+    "no_output_repair": true,
+    "documented_empty_framing_only": false,
+    "no_extra_model_requests": true,
+    "installed_startup_seconds": 300,
+    "worker_request_seconds": 570,
+    "stock_provider_seconds": 600,
+    "controller_install_seconds": 3720,
+    "controller_run_seconds": 7200,
+    "model_inputs_and_recipe_changed_by_this_packet": false,
+    "declared_receipt_field": "input_observation_provenance"
+  },
+  "tests": {
+    "original_scenarios_retained": {
+      "probe": 8,
+      "session": 18,
+      "owner_controller": 8,
+      "exports": 14
+    },
+    "total": 48,
+    "original_probe8_and_exports14_method_bodies_byte_exact": true,
+    "session_fixture_changes": "Dedicated positive props/context/vocabulary, two language canaries, numeric BOS frame, ordinary synthetic output tokens, full7/286 offsets and no output framing removal; exact current APP alias node/core and probe pins.",
+    "controller_fixture_changes": "Dedicated names/paths/model protocol and actual Start launcher text; all ownership/restoration/refusal assertions remain.",
+    "new_fixture_or_method_count_increase": 0,
+    "execution": "NOT_RUN"
+  },
+  "acceptance": {
+    "installed_owner_execution": "NOT_RUN",
+    "semantic_review": "NOT_REVIEWED",
+    "default_promotion": false,
+    "owner_publication": "NOT_RUN"
+  }
+}

@@ -1,0 +1,662 @@
+{
+  "schema": "resonance-translategemma-owner-builder-source/1",
+  "status": "SOURCE_ONLY_UNEXECUTED",
+  "scope": "Stage the small community Q6 owner kit while original93 is executing; no native/model execution or owner publication and no application acceptance.",
+  "source_packet_inputs_setup": "ae4c88c75a63cc532494ae0783681d4603743cb1",
+  "sources": [
+    {
+      "path": "carr-library/packaging/build_translategemma_owner_kit.py",
+      "blob": "8c626dd9ff73d86d25d18b411cc7e241974d2308",
+      "bytes": 44208,
+      "sha256": "2b632dd6d13765ed744749069e9b3127a73dc2d354da00760123fdbd58330943",
+      "base_blob": "ce37dd7be0ffbe3b5412f7ebb9ba101b7c255920",
+      "transforms": [
+        {
+          "old": "\"\"\"Build the small, separately owned official Gemma 4 Windows CPU kit.",
+          "new": "\"\"\"Build the small, separately owned community TranslateGemma Q6 Windows CPU kit.",
+          "occurrences": 1
+        },
+        {
+          "old": "APP = \"48f08eea2b57d42e83d45493fda24c9df9db3898\"\nTREE = \"9cc9e4fdd5bf4fc45bc0c988042891531b76edeb\"",
+          "new": "APP = \"@@TRANSLATEGEMMA_APPLICATION@@\"\nTREE = \"@@TRANSLATEGEMMA_APPLICATION_TREE@@\"",
+          "occurrences": 1
+        },
+        {
+          "old": "SOURCE_PINS = {\n    \"packaging/gemma4-setup/setup_gemma4_translation.py.in\": \"db340b0e794dda186709b1bfbf0d3dc2a78ec7e1\",\n    \"packaging/gemma4-setup/START_UK_EN.txt\": \"e9c748fa7d4ecd6aa302a51fa6b82a2282236bb4\",\n    \"packaging/gemma4-setup/gemma4-owner.ps1\": \"4c475e785f1cbae993a1436ed5362139f9a50c43\",\n    \"packaging/gemma4-setup/SetupGemma4Translation.cmd\": \"ff6d6c6897ecb7d30fc8b9bde018d5a559a9d00e\",\n    \"packaging/gemma4-setup/StartGemma4Translation.cmd\": \"540016b285106d70720a43011f6148beebc41cc7\",\n    \"scripts/qualification/gemma4/worker.py\": \"0a5c5b866aac7bd2c892e8179a0f70fdde24d0c1\",\n    \"scripts/qualification/gemma4/gemma4_core.py\": \"b1bf30323b1df715eda4ca146b810b457fa9a742\",\n    \"scripts/qualification/gemma4/gemma4_inputs.py\": \"be7d0507828deb00d0db2c13558b19abcc0a1de8\",\n    \"scripts/qualification/gemma4/inspect_native_pe.py\": \"636856a2fa0ad878d1ca540f536d7f972336cf71\",\n    \"scripts/qualification/gemma4/input-inspection.json\": \"054775319d6b90e21b245c9f6003f3cddfd76a06\",\n    \"packaging/gemma4-setup/MODEL-LICENSE.txt\": \"bda551fa0d94f13745f72ee8336e5ff6d84c47e7\",\n    \"packaging/gemma4-setup/MODEL-CARD.md\": \"86fecef2c5b4e165ab4276c8f8e4be9d994d4ce1\",\n    \"packaging/gemma4-setup/RUNTIME-LICENSE.txt\": \"e7dca554bcb802f98408383a864404e3aa4eacca\"\n}",
+          "new": "SOURCE_PINS = {\n    \"packaging/translategemma12-setup/setup_translategemma_translation.py.in\": \"09f7ad479f5f5c04cff0730728163c0d227f5ae5\",\n    \"packaging/translategemma12-setup/START_UK_EN.txt\": \"d8a73ec57f28d29eefb12e00567101c00d4e8d5c\",\n    \"packaging/translategemma12-setup/translategemma12-owner.ps1\": \"26dda79652dd95325396289de1f51403261fdffe\",\n    \"packaging/translategemma12-setup/SetupTranslateGemma12.cmd\": \"2dc224c0d768c85169e12b09f71c40660bc45242\",\n    \"packaging/translategemma12-setup/StartTranslateGemma12.cmd\": \"834db515aab075a21f0022e24afbe073e9b8bd4d\",\n    \"packaging/translategemma12-setup/MODEL-LICENSE.html\": \"8d8aa62e90c340e27561acf415707eb332f742e1\",\n    \"packaging/translategemma12-setup/MODEL-CARD.md\": \"e156567c5a14d00e98d3af3962c41b9b05724351\",\n    \"packaging/translategemma12-setup/RUNTIME-LICENSE.txt\": \"e7dca554bcb802f98408383a864404e3aa4eacca\",\n    \"scripts/qualification/translategemma12/worker.py\": \"04fe44cdd1c1afa1e1f0de813081d4f5c42ee0c4\",\n    \"scripts/qualification/translategemma12/translategemma_core.py\": \"9cd474dde7f89966701d96edd17f5bb91fe44500\",\n    \"scripts/qualification/translategemma12/translategemma_inputs.py\": \"281d772d18a0aeae0aeb01ba1ddb2b590bbddf23\",\n    \"scripts/qualification/translategemma12/inspect_native_pe.py\": \"636856a2fa0ad878d1ca540f536d7f972336cf71\",\n    \"scripts/qualification/translategemma12/input-inspection.json\": \"aeddb5ab826d36fc2e8e074415503f3bf47c4a0d\",\n    \"scripts/qualification/translategemma12/model-metadata-observation.json\": \"ad82355f5e66fcea0fec39334239cade183f43b0\",\n    \"scripts/qualification/translategemma12/native-input-observation.json\": \"054775319d6b90e21b245c9f6003f3cddfd76a06\"\n}",
+          "occurrences": 1
+        },
+        {
+          "old": "ENGINE = \"gemma4-llama-cpu\"",
+          "new": "ENGINE = \"translategemma-llama-cpu\"",
+          "occurrences": 1
+        },
+        {
+          "old": "PROTOCOL = \"gemma4-12b-translation/1\"",
+          "new": "PROTOCOL = \"translategemma-12b-translation/1\"",
+          "occurrences": 1
+        },
+        {
+          "old": "MODEL = \"gemma4-12b-qat-q4_0-29d0977-translation-v1\"",
+          "new": "MODEL = \"translategemma-12b-q6_k-41d7c8a-translation-v1\"",
+          "occurrences": 1
+        },
+        {
+          "old": "INSPECTION_SHA = \"7eb21e97f7d1f8a46d24e9c1e3db01895c87022f9b00d771662f010ca66099f0\"",
+          "new": "INSPECTION_SHA = \"826df32eee6641c43f0687939b021e334bb5676ddcabd7ec437d0d5bc179d02a\"",
+          "occurrences": 1
+        },
+        {
+          "old": "KIT_MANIFEST = \"gemma4-kit.json\"",
+          "new": "KIT_MANIFEST = \"translategemma12-kit.json\"",
+          "occurrences": 1
+        },
+        {
+          "old": "RUNTIME_ARCHIVE = \"gemma4-runtime.zip\"",
+          "new": "RUNTIME_ARCHIVE = \"translategemma12-runtime.zip\"",
+          "occurrences": 1
+        },
+        {
+          "old": "PREFIX = \"scripts/qualification/gemma4/\"",
+          "new": "PREFIX = \"scripts/qualification/translategemma12/\"",
+          "occurrences": 1
+        },
+        {
+          "old": "SUPPORT = \"packaging/gemma4-setup/\"",
+          "new": "SUPPORT = \"packaging/translategemma12-setup/\"",
+          "occurrences": 1
+        },
+        {
+          "old": "RECIPE = {\"temperature\": 1.0, \"top_p\": 0.95, \"top_k\": 64,\n          \"repetition_penalty\": 1.0, \"max_output_tokens\": 4096,\n          \"context_tokens\": 8192, \"seed\": 42}",
+          "new": "RECIPE = {\"temperature\": 0.0, \"top_p\": 1.0, \"top_k\": 1,\n          \"repetition_penalty\": 1.0, \"max_output_tokens\": 2048,\n          \"context_tokens\": 4096, \"seed\": 42}",
+          "occurrences": 1
+        },
+        {
+          "old": "build_gemma4_owner_kit.py",
+          "new": "build_translategemma_owner_kit.py",
+          "occurrences": 2
+        },
+        {
+          "old": "\"_gemma4_packaging_crt_sources\"",
+          "new": "\"_translategemma12_packaging_crt_sources\"",
+          "occurrences": 1
+        },
+        {
+          "old": "\"resonance-gemma4-native-dependency-inspection/1\"",
+          "new": "\"resonance-translategemma12-native-dependency-inspection/1\"",
+          "occurrences": 1
+        },
+        {
+          "old": "\"resonance-gemma4-native-dependency-closure/1\"",
+          "new": "\"resonance-translategemma12-native-dependency-closure/1\"",
+          "occurrences": 1
+        },
+        {
+          "old": "__GEMMA4_SOURCE_LOCK_SHA256__",
+          "new": "__TRANSLATEGEMMA12_SOURCE_LOCK_SHA256__",
+          "occurrences": 1
+        },
+        {
+          "old": "\"__GEMMA4_\"",
+          "new": "\"__TRANSLATEGEMMA12_\"",
+          "occurrences": 1
+        },
+        {
+          "old": "\"setup_gemma4_translation.py\"",
+          "new": "\"setup_translategemma_translation.py\"",
+          "occurrences": 2
+        },
+        {
+          "old": "\"resonance-gemma4-owner-kit/1\"",
+          "new": "\"resonance-translategemma12-owner-kit/1\"",
+          "occurrences": 2
+        },
+        {
+          "old": "\"gemma4_inputs.py\"",
+          "new": "\"translategemma_inputs.py\"",
+          "occurrences": 4
+        },
+        {
+          "old": "\"_gemma4_packaging_inputs\"",
+          "new": "\"_translategemma12_packaging_inputs\"",
+          "occurrences": 1
+        },
+        {
+          "old": "\"_gemma4_packaging_pe\"",
+          "new": "\"_translategemma12_packaging_pe\"",
+          "occurrences": 1
+        },
+        {
+          "old": "\"gemma4_core.py\"",
+          "new": "\"translategemma_core.py\"",
+          "occurrences": 2
+        },
+        {
+          "old": "\"MODEL-LICENSE.txt\"",
+          "new": "\"MODEL-LICENSE.html\"",
+          "occurrences": 2
+        },
+        {
+          "old": "\"tools/gemma4-setup\"",
+          "new": "\"tools/translategemma12-setup\"",
+          "occurrences": 1
+        },
+        {
+          "old": "\"resonance-gemma4-runtime-components/1\"",
+          "new": "\"resonance-translategemma12-runtime-components/1\"",
+          "occurrences": 1
+        },
+        {
+          "old": "\"NOT_INCLUDED; actual owner Setup downloads the one pinned official file\"",
+          "new": "\"NOT_INCLUDED; actual owner Setup downloads the one pinned mradermacher community GGUF\"",
+          "occurrences": 1
+        },
+        {
+          "old": "\"resonance-gemma4-owner-source/1\"",
+          "new": "\"resonance-translategemma12-owner-source/1\"",
+          "occurrences": 1
+        },
+        {
+          "old": "\"actual_input_inspection\": row(inspection), \"original_native_archive\"",
+          "new": "\"input_observation_provenance\": row(inspection), \"original_native_archive\"",
+          "occurrences": 1
+        },
+        {
+          "old": "\"setup_gemma4_translation.py.in\"",
+          "new": "\"setup_translategemma_translation.py.in\"",
+          "occurrences": 1
+        },
+        {
+          "old": "\"gemma4-owner.ps1\", \"SetupGemma4Translation.cmd\", \"StartGemma4Translation.cmd\"",
+          "new": "\"translategemma12-owner.ps1\", \"SetupTranslateGemma12.cmd\", \"StartTranslateGemma12.cmd\"",
+          "occurrences": 1
+        },
+        {
+          "old": "\"Resonance-Gemma4-Translation-Kit.zip\"",
+          "new": "\"Resonance-TranslateGemma12-Translation-Kit.zip\"",
+          "occurrences": 1
+        },
+        {
+          "old": "\"original_input_inspection\": row(inspection), \"core_crt\"",
+          "new": "\"input_observation_provenance\": row(inspection), \"core_crt\"",
+          "occurrences": 1
+        },
+        {
+          "old": "\"resonance-gemma4-owner-kit-build/1\"",
+          "new": "\"resonance-translategemma12-owner-kit-build/1\"",
+          "occurrences": 1
+        },
+        {
+          "old": "def source_files(args):\n    source, application = args.qualification_source, args.application_checkout",
+          "new": "def source_files(args):\n    require(re.fullmatch(\"[0-9a-f]{40}\", APP) is not None\n            and re.fullmatch(\"[0-9a-f]{40}\", TREE) is not None,\n            \"The exact consuming application source is not bound.\")\n    source, application = args.qualification_source, args.application_checkout",
+          "occurrences": 1
+        },
+        {
+          "old": "def original_inputs(args, helper):\n    raw = read(args.qualification_source / (PREFIX + \"input-inspection.json\"))\n    require(hashlib.sha256(raw).hexdigest() == INSPECTION_SHA,\n            \"The complete actual header/native inspection changed.\")\n    report = decode(raw)\n    require(report[\"schema\"] == \"resonance-gemma4-input-inspection/1\"\n            and report[\"status\"] == \"PASS_METADATA_ONLY\"\n            and report[\"model\"] == helper.MODEL and report[\"native\"] == helper.NATIVE\n            and report[\"engine\"] == ENGINE and report[\"protocol\"] == PROTOCOL\n            and report[\"revision\"] == MODEL\n            and report[\"full_model_sha256_verified\"] is False\n            and report[\"model_execution\"] == \"NOT_RUN\",\n            \"The original data-only admission scope changed.\")\n    expected = {\"bytes\": helper.NATIVE[\"archive_bytes\"],\n                \"sha256\": helper.NATIVE[\"archive_sha256\"]}\n    check_row(args.native_archive, expected, empty=False)\n    with args.native_archive.open(\"rb\") as stream:\n        native = helper.inspect_native(stream)\n    require(native == report[\"native_inventory\"] and native[\"file_count\"] == 52\n            and native[\"all_crc_checked\"] is True and native[\"all_member_bytes_rechecked\"] is True,\n            \"The entire official native ZIP differs from its original measurement.\")\n    require(row(args.native_archive) == expected, \"The original native archive changed.\")\n    return report\n",
+          "new": "def original_inputs(args, helper):\n    raw = read(args.qualification_source / (PREFIX + \"input-inspection.json\"))\n    require(hashlib.sha256(raw).hexdigest() == INSPECTION_SHA,\n            \"The exact original-observation composition changed.\")\n    report = decode(raw)\n    require(report[\"schema\"] == \"resonance-translategemma12-input-provenance/1\"\n            and report[\"status\"] == \"PINNED_ORIGINAL_DATA_COMPOSITION\"\n            and report[\"model\"] == helper.MODEL and report[\"native\"] == helper.NATIVE\n            and report[\"engine\"] == ENGINE and report[\"protocol\"] == PROTOCOL\n            and report[\"revision\"] == MODEL\n            and report[\"full_model_sha256_verified\"] is False\n            and report[\"model_execution\"] == \"NOT_RUN\" and report[\"native_execution\"] == \"NOT_RUN\"\n            and report[\"combined_new_inspection_execution\"] == \"NOT_RUN\"\n            and report[\"linguistic_quality\"] == \"NOT_REVIEWED\",\n            \"The original data-only admission scope changed.\")\n    originals = {}\n    for key, name in ((\"model_metadata\", \"model-metadata-observation.json\"),\n                      (\"native_archive_observation\", \"native-input-observation.json\")):\n        origin = report[\"origins\"][key]\n        require(origin[\"path\"] == name and origin[\"blob\"] == SOURCE_PINS[PREFIX + name],\n                \"The original observation source identity changed.\")\n        path = args.qualification_source / (PREFIX + name)\n        expected_row = {field: origin[field] for field in (\"bytes\", \"sha256\")}\n        check_row(path, expected_row, empty=False)\n        original_raw = read(path)\n        require({\"bytes\": len(original_raw), \"sha256\": hashlib.sha256(original_raw).hexdigest()}\n                == expected_row, \"The complete original observation changed while reading.\")\n        originals[key] = decode(original_raw)\n    metadata, old_native = originals[\"model_metadata\"], originals[\"native_archive_observation\"]\n    require(metadata[\"schema\"] == \"resonance-translategemma-pinned-metadata/1\"\n            and metadata[\"status\"] == \"PASS_PUBLIC_METADATA_ONLY\"\n            and {key: metadata[\"model\"][key] for key in helper.MODEL} == helper.MODEL\n            and metadata[\"model\"][\"full_sha256_verified\"] is False\n            and metadata[\"model_execution\"] == \"NOT_RUN\"\n            and metadata[\"native_execution\"] == \"NOT_RUN\"\n            and metadata[\"full_weights_download\"] == \"NOT_RUN\"\n            and metadata[\"official_published_gguf\"] is False\n            and report[\"model_header\"] == metadata[\"metadata\"]\n            and report[\"model_header\"][\"metadata_bytes\"] == helper.METADATA_BYTES\n            and report[\"model_header\"][\"metadata_sha256\"] == helper.METADATA_SHA256\n            and report[\"model_header\"][\"template\"][\"sha256\"] == helper.TEMPLATE_SHA256,\n            \"The current community model metadata authority changed.\")\n    require(old_native[\"schema\"] == \"resonance-gemma4-input-inspection/1\"\n            and old_native[\"status\"] == \"PASS_METADATA_ONLY\"\n            and old_native[\"native\"] == helper.NATIVE\n            and report[\"native_inventory\"] == old_native[\"native_inventory\"],\n            \"The original complete native-only observation changed.\")\n    expected = {\"bytes\": helper.NATIVE[\"archive_bytes\"],\n                \"sha256\": helper.NATIVE[\"archive_sha256\"]}\n    check_row(args.native_archive, expected, empty=False)\n    with args.native_archive.open(\"rb\") as stream:\n        native = helper.inspect_native(stream)\n    require(native == report[\"native_inventory\"] and native[\"file_count\"] == 52\n            and native[\"all_crc_checked\"] is True and native[\"all_member_bytes_rechecked\"] is True,\n            \"The entire official native ZIP differs from its original measurement.\")\n    require(row(args.native_archive) == expected, \"The original native archive changed.\")\n    return report\n",
+          "occurrences": 1
+        },
+        {
+          "old": "\"original_model_revision\": helper.MODEL[\"revision\"],",
+          "new": "\"original_model_revision\": helper.MODEL[\"revision\"],\n            \"model_provenance\": original[\"provenance\"],\n            \"input_observation_origins\": original[\"origins\"],",
+          "occurrences": 1
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/qualification/test_translategemma_owner_builder.py",
+      "blob": "87addee6e5a8fd9049f46fcdb31ca5947fdc283a",
+      "bytes": 42532,
+      "sha256": "312b2a95da23c218dbaac0bc7cfcbc6acd5a0d1b037715d0e3bed22dccc189ec",
+      "base_blob": "387601e857ee9cdbe9a90f702e3617ba3e7c307b",
+      "transforms": [
+        {
+          "old": "Gemma 4",
+          "new": "TranslateGemma Q6",
+          "occurrences": 1
+        },
+        {
+          "old": "Gemma4OwnerBuilderContracts",
+          "new": "TranslateGemmaOwnerBuilderContracts",
+          "occurrences": 1
+        },
+        {
+          "old": "build_gemma4_owner_kit.py",
+          "new": "build_translategemma_owner_kit.py",
+          "occurrences": 1
+        },
+        {
+          "old": "scripts/qualification/gemma4/",
+          "new": "scripts/qualification/translategemma12/",
+          "occurrences": 1
+        },
+        {
+          "old": "packaging/gemma4-setup/",
+          "new": "packaging/translategemma12-setup/",
+          "occurrences": 1
+        },
+        {
+          "old": "tools/gemma4-setup/",
+          "new": "tools/translategemma12-setup/",
+          "occurrences": 1
+        },
+        {
+          "old": "gemma4-owner.ps1",
+          "new": "translategemma12-owner.ps1",
+          "occurrences": 1
+        },
+        {
+          "old": "SetupGemma4Translation.cmd",
+          "new": "SetupTranslateGemma12.cmd",
+          "occurrences": 1
+        },
+        {
+          "old": "StartGemma4Translation.cmd",
+          "new": "StartTranslateGemma12.cmd",
+          "occurrences": 1
+        },
+        {
+          "old": "setup_gemma4_translation.py",
+          "new": "setup_translategemma_translation.py",
+          "occurrences": 2
+        },
+        {
+          "old": "gemma4_inputs.py",
+          "new": "translategemma_inputs.py",
+          "occurrences": 1
+        },
+        {
+          "old": "MODEL-LICENSE.txt",
+          "new": "MODEL-LICENSE.html",
+          "occurrences": 1
+        },
+        {
+          "old": "resonance-gemma4-owner-kit/1",
+          "new": "resonance-translategemma12-owner-kit/1",
+          "occurrences": 1
+        },
+        {
+          "old": "_gemma4_builder_contract_subject",
+          "new": "_translategemma_builder_contract_subject",
+          "occurrences": 1
+        },
+        {
+          "old": "_gemma4_builder_data_parser",
+          "new": "_translategemma_builder_data_parser",
+          "occurrences": 1
+        },
+        {
+          "old": "_gemma4_packaging_crt_sources",
+          "new": "_translategemma12_packaging_crt_sources",
+          "occurrences": 1
+        },
+        {
+          "old": "__GEMMA4_",
+          "new": "__TRANSLATEGEMMA12_",
+          "occurrences": 3
+        },
+        {
+          "old": "    def test_original_full_native_inspection_keeps_metadata_only_scope_and_rechecks_bytes(self):\n        for raw in (b'{\"field\":1,\"field\":2}', b'{\"field\":NaN}'):\n            with self.subTest(raw=raw), self.assertRaises((RuntimeError, ValueError)):\n                subject.decode(raw)\n        source = self.root / \"qualification\"\n        path = source / (subject.PREFIX + \"input-inspection.json\")\n        files = {f\"public/{number:02d}.txt\": (\"fixed-\" + str(number)).encode()\n                 for number in range(52)}\n        raw_archive = archive_bytes(files)\n        archive = write(self.root, \"official-native-fixture.zip\", raw_archive)\n        inventory = {\"files\": {name: identity(raw) for name, raw in files.items()},\n                     \"file_count\": 52, \"all_crc_checked\": True,\n                     \"all_member_bytes_rechecked\": True,\n                     \"expanded_bytes\": sum(map(len, files.values()))}\n        native = {\"archive_bytes\": len(raw_archive), \"archive_sha256\": sha(raw_archive)}\n        model = {\"scope\": \"Synthetic metadata only; no model bytes\"}\n        calls = []\n        def inspect(stream):\n            calls.append(stream.read())\n            self.assertEqual(calls[-1], raw_archive)\n            return copy.deepcopy(inventory)\n        helper = SimpleNamespace(MODEL=model, NATIVE=native, inspect_native=inspect)\n        report = {\"schema\": \"resonance-gemma4-input-inspection/1\",\n                  \"status\": \"PASS_METADATA_ONLY\", \"model\": model, \"native\": native,\n                  \"engine\": subject.ENGINE, \"protocol\": subject.PROTOCOL, \"revision\": subject.MODEL,\n                  \"full_model_sha256_verified\": False, \"model_execution\": \"NOT_RUN\",\n                  \"native_inventory\": inventory}\n        write(source, subject.PREFIX + \"input-inspection.json\", subject.encoded(report))\n        args = SimpleNamespace(qualification_source=source, native_archive=archive)\n        with patch.object(subject, \"INSPECTION_SHA\", sha(path.read_bytes())):\n            self.assertEqual(subject.original_inputs(args, helper), report)\n        self.assertEqual(calls, [raw_archive])\n        for field, value in ((\"full_model_sha256_verified\", True), (\"model_execution\", \"PASS\"),\n                             (\"status\", \"PASS_NATIVE\"), (\"revision\", \"other\")):\n            changed = copy.deepcopy(report)\n            changed[field] = value\n            path.write_bytes(subject.encoded(changed))\n            with self.subTest(field=field), patch.object(subject, \"INSPECTION_SHA\", sha(path.read_bytes())):\n                with self.assertRaisesRegex(RuntimeError, \"data-only admission scope\"):\n                    subject.original_inputs(args, helper)\n        self.assertEqual(calls, [raw_archive])\n        path.write_bytes(subject.encoded(report))\n        def changed_after_inspection(stream):\n            result = inspect(stream)\n            archive.write_bytes(raw_archive + b\"changed\")\n            return result\n        helper.inspect_native = changed_after_inspection\n        with patch.object(subject, \"INSPECTION_SHA\", sha(path.read_bytes())):\n            with self.assertRaisesRegex(RuntimeError, \"archive changed\"):\n                subject.original_inputs(args, helper)\n        self.assertEqual(len(calls), 2)\n\n",
+          "new": "    def test_original_full_native_inspection_keeps_metadata_only_scope_and_rechecks_bytes(self):\n        for raw in (b'{\"field\":1,\"field\":2}', b'{\"field\":NaN}'):\n            with self.subTest(raw=raw), self.assertRaises((RuntimeError, ValueError)):\n                subject.decode(raw)\n        source = self.root / \"qualification\"\n        path = source / (subject.PREFIX + \"input-inspection.json\")\n        files = {f\"public/{number:02d}.txt\": (\"fixed-\" + str(number)).encode()\n                 for number in range(52)}\n        raw_archive = archive_bytes(files)\n        archive = write(self.root, \"official-native-fixture.zip\", raw_archive)\n        inventory = {\"files\": {name: identity(raw) for name, raw in files.items()},\n                     \"file_count\": 52, \"all_crc_checked\": True,\n                     \"all_member_bytes_rechecked\": True,\n                     \"expanded_bytes\": sum(map(len, files.values()))}\n        native = {\"archive_bytes\": len(raw_archive), \"archive_sha256\": sha(raw_archive)}\n        model = {\"repository\": \"public/synthetic-community\", \"revision\": \"fixture\",\n                 \"file\": \"fixture.gguf\", \"bytes\": 1234, \"sha256\": sha(b\"model identity only\")}\n        header = {\"metadata_bytes\": 3, \"metadata_sha256\": sha(b\"hdr\"),\n                  \"template\": {\"sha256\": sha(b\"prompt\")}}\n        calls = []\n        def inspect(stream):\n            calls.append(stream.read())\n            self.assertEqual(calls[-1], raw_archive)\n            return copy.deepcopy(inventory)\n        helper = SimpleNamespace(MODEL=model, NATIVE=native, inspect_native=inspect,\n            METADATA_BYTES=3, METADATA_SHA256=sha(b\"hdr\"), TEMPLATE_SHA256=sha(b\"prompt\"))\n        metadata = {\"schema\": \"resonance-translategemma-pinned-metadata/1\",\n            \"status\": \"PASS_PUBLIC_METADATA_ONLY\", \"model\": dict(model, full_sha256_verified=False),\n            \"model_execution\": \"NOT_RUN\", \"native_execution\": \"NOT_RUN\",\n            \"full_weights_download\": \"NOT_RUN\", \"official_published_gguf\": False, \"metadata\": header}\n        old_native = {\"schema\": \"resonance-gemma4-input-inspection/1\",\n            \"status\": \"PASS_METADATA_ONLY\", \"native\": native, \"native_inventory\": inventory,\n            \"model\": {\"scope\": \"Historical other-model metadata is not current-model authority\"}}\n        originals = {\n            \"model_metadata\": (\"model-metadata-observation.json\", metadata),\n            \"native_archive_observation\": (\"native-input-observation.json\", old_native)}\n        origins, pins = {}, {}\n        for key, (name, value) in originals.items():\n            raw = subject.encoded(value)\n            write(source, subject.PREFIX + name, raw)\n            pins[subject.PREFIX + name] = git_blob(raw)\n            origins[key] = dict(path=name, blob=git_blob(raw), **identity(raw))\n        report = {\"schema\": \"resonance-translategemma12-input-provenance/1\",\n                  \"status\": \"PINNED_ORIGINAL_DATA_COMPOSITION\", \"model\": model, \"native\": native,\n                  \"engine\": subject.ENGINE, \"protocol\": subject.PROTOCOL, \"revision\": subject.MODEL,\n                  \"full_model_sha256_verified\": False, \"model_execution\": \"NOT_RUN\",\n                  \"native_execution\": \"NOT_RUN\", \"combined_new_inspection_execution\": \"NOT_RUN\",\n                  \"linguistic_quality\": \"NOT_REVIEWED\", \"model_header\": header,\n                  \"native_inventory\": inventory, \"origins\": origins}\n        write(source, subject.PREFIX + \"input-inspection.json\", subject.encoded(report))\n        args = SimpleNamespace(qualification_source=source, native_archive=archive)\n        with patch.object(subject, \"INSPECTION_SHA\", sha(path.read_bytes())), \\\n                patch.object(subject, \"SOURCE_PINS\", pins):\n            self.assertEqual(subject.original_inputs(args, helper), report)\n        self.assertEqual(calls, [raw_archive])\n        for field, value in ((\"full_model_sha256_verified\", True), (\"model_execution\", \"PASS\"),\n                             (\"status\", \"PASS_NATIVE\"), (\"revision\", \"other\"),\n                             (\"combined_new_inspection_execution\", \"PASS\"),\n                             (\"linguistic_quality\", \"ACCEPTED\")):\n            changed = copy.deepcopy(report)\n            changed[field] = value\n            path.write_bytes(subject.encoded(changed))\n            with self.subTest(field=field), patch.object(subject, \"INSPECTION_SHA\", sha(path.read_bytes())), \\\n                    patch.object(subject, \"SOURCE_PINS\", pins):\n                with self.assertRaisesRegex(RuntimeError, \"data-only admission scope\"):\n                    subject.original_inputs(args, helper)\n        self.assertEqual(calls, [raw_archive])\n        # Rebinding a synthetic original's own hash does not admit a different\n        # community model, template, or a fabricated official-publication claim.\n        for field in (\"model\", \"template\", \"official\"):\n            changed = copy.deepcopy(metadata)\n            if field == \"model\":\n                changed[\"model\"][\"repository\"] = \"different/model\"\n            elif field == \"template\":\n                changed[\"metadata\"][\"template\"][\"sha256\"] = \"0\" * 64\n            else:\n                changed[\"official_published_gguf\"] = True\n            original_path = source / (subject.PREFIX + \"model-metadata-observation.json\")\n            new_raw = subject.encoded(changed)\n            original_path.write_bytes(new_raw)\n            changed_report = copy.deepcopy(report)\n            changed_report[\"origins\"][\"model_metadata\"].update(\n                blob=git_blob(new_raw), **identity(new_raw))\n            changed_pins = dict(pins, **{subject.PREFIX + original_path.name: git_blob(new_raw)})\n            path.write_bytes(subject.encoded(changed_report))\n            with self.subTest(field=field), patch.object(subject, \"INSPECTION_SHA\", sha(path.read_bytes())), \\\n                    patch.object(subject, \"SOURCE_PINS\", changed_pins):\n                with self.assertRaisesRegex(RuntimeError, \"community model metadata authority\"):\n                    subject.original_inputs(args, helper)\n        original_path.write_bytes(subject.encoded(metadata))\n        path.write_bytes(subject.encoded(report))\n        original_path.write_bytes(original_path.read_bytes() + b\" \")\n        with patch.object(subject, \"INSPECTION_SHA\", sha(path.read_bytes())), \\\n                patch.object(subject, \"SOURCE_PINS\", pins), self.assertRaises(RuntimeError):\n            subject.original_inputs(args, helper)\n        self.assertEqual(calls, [raw_archive])\n        original_path.write_bytes(subject.encoded(metadata))\n        def changed_after_inspection(stream):\n            result = inspect(stream)\n            archive.write_bytes(raw_archive + b\"changed\")\n            return result\n        helper.inspect_native = changed_after_inspection\n        with patch.object(subject, \"INSPECTION_SHA\", sha(path.read_bytes())), \\\n                patch.object(subject, \"SOURCE_PINS\", pins):\n            with self.assertRaisesRegex(RuntimeError, \"archive changed\"):\n                subject.original_inputs(args, helper)\n        self.assertEqual(len(calls), 2)\n",
+          "occurrences": 1
+        },
+        {
+          "old": "    def test_unadmitted_helper_source_is_refused_before_compile_or_execution(self):\n",
+          "new": "    def test_unadmitted_helper_source_is_refused_before_compile_or_execution(self):\n        with patch.object(subject, \"APP\", \"@@UNBOUND_APPLICATION@@\"), \\\n                patch.object(subject, \"git\", side_effect=AssertionError(\"Unbound source must fail first\")), \\\n                self.assertRaisesRegex(RuntimeError, \"not bound\"):\n            subject.source_files(SimpleNamespace())\n",
+          "occurrences": 1
+        }
+      ]
+    }
+  ],
+  "guide": {
+    "path": "carr-library/packaging/translategemma12-setup/START_UK_EN.txt",
+    "blob": "d8a73ec57f28d29eefb12e00567101c00d4e8d5c",
+    "base_blob": "e9c748fa7d4ecd6aa302a51fa6b82a2282236bb4",
+    "bytes": 14661,
+    "sha256": "ee246357e4f40bf660b98a35fccf493e03f08597048576b3fddab4e61b74189c",
+    "transforms": [
+      {
+        "old": "GEMMA 4 EN ↔ UK — ЛОКАЛЬНИЙ ПЕРЕКЛАДАЧ / LOCAL TRANSLATOR",
+        "new": "TRANSLATEGEMMA 12B Q6_K EN ↔ UK — ЛОКАЛЬНИЙ ПЕРЕКЛАДАЧ / LOCAL TRANSLATOR",
+        "occurrences": 1
+      },
+      {
+        "old": "Цей окремий комплект запускає офіційну модель Google Gemma 4-12B QAT Q4_0\nна процесорі. Він використовує перевірений Python 3.11.18 установленої",
+        "new": "Цей окремий комплект запускає TranslateGemma 12B у квантизації Q6_K\nна процесорі. Вихідну модель створила Google; файл GGUF опублікував\nнезалежний автор mradermacher. Це не GGUF, опублікований Google.\nТочну ревізію вихідних ваг, використану під час цієї конвертації,\nне встановлено; зафіксовані ревізія квантизації та повний хеш GGUF.\nКомплект використовує перевірений Python 3.11.18 установленої",
+        "occurrences": 1
+      },
+      {
+        "old": "підтримує профіль Gemma4 v1.",
+        "new": "підтримує точний профіль TranslateGemma 12B Q6_K v1.",
+        "occurrences": 1
+      },
+      {
+        "old": "завантажує з офіційного сховища Google файл моделі розміром\n6 975 879 296 байтів (приблизно 6,98 ГБ).",
+        "new": "завантажує зі сховища mradermacher точний файл GGUF розміром\n9 660 827 392 байти (приблизно 9,66 ГБ).",
+        "occurrences": 1
+      },
+      {
+        "old": "потрібно близько 10,2 ГБ вільної",
+        "new": "потрібно близько 13,42 ГБ вільної",
+        "occurrences": 1
+      },
+      {
+        "old": "не ще одну модель на 6,98 ГБ.",
+        "new": "не ще одну модель на 9,66 ГБ.",
+        "occurrences": 1
+      },
+      {
+        "old": "у tools\\gemma4-setup. Модель надана за Apache-2.0; llama.cpp — за MIT,\nа повідомлення про OpenMP збережене разом із native-файлами.",
+        "new": "у tools\\translategemma12-setup. До моделі застосовуються умови Gemma:\nhttps://gemma.ai/resources/terms/\nЇхній оригінал збережено в MODEL-LICENSE.html, а картку незалежної\nквантизації — у MODEL-CARD.md. llama.cpp надано за MIT;\nповідомлення про OpenMP збережене разом із native-файлами.",
+        "occurrences": 1
+      },
+      {
+        "old": "Setup перевірить кожен файл рушія, завантажить точну офіційну модель,",
+        "new": "Setup перевірить кожен файл рушія, завантажить точний GGUF від mradermacher,",
+        "occurrences": 1
+      },
+      {
+        "old": "This separate kit runs the official Google Gemma 4-12B QAT Q4_0 model on the\nCPU. It uses the installed Resonance application's verified Python 3.11.18",
+        "new": "This separate kit runs TranslateGemma 12B Q6_K on the CPU. Google created\nthe source model; independent quantizer mradermacher published this GGUF.\nThis is not a Google-published GGUF. The exact source-weight revision used\nfor that conversion has not been established; the quantization revision and\nwhole GGUF hash are fixed. The kit uses the installed Resonance\napplication's verified Python 3.11.18",
+        "occurrences": 1
+      },
+      {
+        "old": "Gemma4 v1 profile are required.",
+        "new": "exact TranslateGemma 12B Q6_K v1 profile are required.",
+        "occurrences": 1
+      },
+      {
+        "old": "Setup downloads one official Google model file, 6,975,879,296 bytes\n(about 6.98 GB),",
+        "new": "Setup downloads one fixed mradermacher GGUF, 9,660,827,392 bytes\n(about 9.66 GB),",
+        "occurrences": 1
+      },
+      {
+        "old": "about 10.2 GB of available RAM",
+        "new": "about 13.42 GB of available RAM",
+        "occurrences": 1
+      },
+      {
+        "old": "another 6.98 GB model.",
+        "new": "another 9.66 GB model.",
+        "occurrences": 1
+      },
+      {
+        "old": "tools\\gemma4-setup. The model is licensed under Apache-2.0, llama.cpp under\nMIT, and the OpenMP notice is retained with the native files.",
+        "new": "tools\\translategemma12-setup. The model is governed by the Gemma terms:\nhttps://gemma.ai/resources/terms/\nThe original terms are retained in MODEL-LICENSE.html and the independent\nquantizer's card in MODEL-CARD.md. llama.cpp uses MIT; its native files\nretain the OpenMP notice.",
+        "occurrences": 1
+      },
+      {
+        "old": "Setup verifies every runtime file, downloads the exact official model,",
+        "new": "Setup verifies every runtime file, downloads the exact mradermacher GGUF,",
+        "occurrences": 1
+      },
+      {
+        "old": "Resonance-Gemma4-Translation-Kit.zip",
+        "new": "Resonance-TranslateGemma12-Translation-Kit.zip",
+        "occurrences": 2
+      },
+      {
+        "old": "SetupGemma4Translation.cmd",
+        "new": "SetupTranslateGemma12.cmd",
+        "occurrences": 2
+      },
+      {
+        "old": "StartGemma4Translation.cmd",
+        "new": "StartTranslateGemma12.cmd",
+        "occurrences": 2
+      },
+      {
+        "old": "gemma4-12b-qat-q4-v1",
+        "new": "translategemma-12b-q6-v1",
+        "occurrences": 2
+      },
+      {
+        "old": "gemma4-translation-runtime.json",
+        "new": "translategemma12-translation-runtime.json",
+        "occurrences": 6
+      },
+      {
+        "old": "gemma4-12b-qat-q4_0-29d0977-translation-v1",
+        "new": "translategemma-12b-q6_k-41d7c8a-translation-v1",
+        "occurrences": 2
+      },
+      {
+        "old": "Gemma 4 EN ↔ UK",
+        "new": "TranslateGemma EN ↔ UK",
+        "occurrences": 2
+      }
+    ]
+  },
+  "input_composition": {
+    "path": "carr-library/scripts/qualification/translategemma12/input-inspection.json",
+    "blob": "aeddb5ab826d36fc2e8e074415503f3bf47c4a0d",
+    "bytes": 35034,
+    "sha256": "826df32eee6641c43f0687939b021e334bb5676ddcabd7ec437d0d5bc179d02a",
+    "status": "PINNED_ORIGINAL_DATA_COMPOSITION",
+    "model_header_exact_object_from": "ad82355f5e66fcea0fec39334239cade183f43b0",
+    "native_inventory_exact_object_from": "054775319d6b90e21b245c9f6003f3cddfd76a06",
+    "original_float_tokens_preserved": true,
+    "combined_new_execution": "NOT_RUN"
+  },
+  "pinned_dependencies": [
+    {
+      "path": "packaging/translategemma12-setup/setup_translategemma_translation.py.in",
+      "blob": "09f7ad479f5f5c04cff0730728163c0d227f5ae5",
+      "bytes": 40639,
+      "sha256": "2a63f5ecd7e09583f6537500f42242a3a7b1c2bce6eaee4b1e566e77310419fd"
+    },
+    {
+      "path": "packaging/translategemma12-setup/START_UK_EN.txt",
+      "blob": "d8a73ec57f28d29eefb12e00567101c00d4e8d5c",
+      "bytes": 14661,
+      "sha256": "ee246357e4f40bf660b98a35fccf493e03f08597048576b3fddab4e61b74189c"
+    },
+    {
+      "path": "packaging/translategemma12-setup/translategemma12-owner.ps1",
+      "blob": "26dda79652dd95325396289de1f51403261fdffe",
+      "bytes": 2134,
+      "sha256": "14df820089fe625be82689a271226078b8a629ed88f9a5ce5ded29b3b22c3584"
+    },
+    {
+      "path": "packaging/translategemma12-setup/SetupTranslateGemma12.cmd",
+      "blob": "2dc224c0d768c85169e12b09f71c40660bc45242",
+      "bytes": 217,
+      "sha256": "583cd19dc50f762807f167c5aa83107d8aa206e83deb6f06c149784f0fe02283"
+    },
+    {
+      "path": "packaging/translategemma12-setup/StartTranslateGemma12.cmd",
+      "blob": "834db515aab075a21f0022e24afbe073e9b8bd4d",
+      "bytes": 215,
+      "sha256": "4fc2d9e94f7c3add57dca2d0b0e4968bc2a268cb7b87db4e39796564adadead9"
+    },
+    {
+      "path": "packaging/translategemma12-setup/MODEL-LICENSE.html",
+      "blob": "8d8aa62e90c340e27561acf415707eb332f742e1",
+      "bytes": 123767,
+      "sha256": "1fcded8c53229f5114ea0b2c25cf2072651f7d08424125fb51985014e2d59c49"
+    },
+    {
+      "path": "packaging/translategemma12-setup/MODEL-CARD.md",
+      "blob": "e156567c5a14d00e98d3af3962c41b9b05724351",
+      "bytes": 4404,
+      "sha256": "c967757710fcb5828176db561e4feb549c9fc56e843b8050dda03d5d29b34e05"
+    },
+    {
+      "path": "packaging/translategemma12-setup/RUNTIME-LICENSE.txt",
+      "blob": "e7dca554bcb802f98408383a864404e3aa4eacca",
+      "bytes": 1078,
+      "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+    },
+    {
+      "path": "scripts/qualification/translategemma12/worker.py",
+      "blob": "04fe44cdd1c1afa1e1f0de813081d4f5c42ee0c4",
+      "bytes": 36914,
+      "sha256": "a67cf6ce3bb3d6818444ba03cb8ebeefa82fa55cce16cb20b6d8b1713f1dcd9c"
+    },
+    {
+      "path": "scripts/qualification/translategemma12/translategemma_core.py",
+      "blob": "9cd474dde7f89966701d96edd17f5bb91fe44500",
+      "bytes": 41623,
+      "sha256": "5753a1fe9b31b9228b2bbdb983f0876bb540f40f28fcc544cc00b373afd5d4a6"
+    },
+    {
+      "path": "scripts/qualification/translategemma12/translategemma_inputs.py",
+      "blob": "281d772d18a0aeae0aeb01ba1ddb2b590bbddf23",
+      "bytes": 26740,
+      "sha256": "1146811f000b8d48b20545dcca9f441f29c196abf11798473e99eab2bd6162db"
+    },
+    {
+      "path": "scripts/qualification/translategemma12/inspect_native_pe.py",
+      "blob": "636856a2fa0ad878d1ca540f536d7f972336cf71",
+      "bytes": 15603,
+      "sha256": "9cf1372f13adbb48693aa71457844ecf895fc1ca997c91714f1f11c141ea5814"
+    },
+    {
+      "path": "scripts/qualification/translategemma12/input-inspection.json",
+      "blob": "aeddb5ab826d36fc2e8e074415503f3bf47c4a0d",
+      "bytes": 35034,
+      "sha256": "826df32eee6641c43f0687939b021e334bb5676ddcabd7ec437d0d5bc179d02a"
+    },
+    {
+      "path": "scripts/qualification/translategemma12/model-metadata-observation.json",
+      "blob": "ad82355f5e66fcea0fec39334239cade183f43b0",
+      "bytes": 41899,
+      "sha256": "cefbc1cd95737c05d325cec8a5f38b7f3d3539089108972b24e15931458dd41b"
+    },
+    {
+      "path": "scripts/qualification/translategemma12/native-input-observation.json",
+      "blob": "054775319d6b90e21b245c9f6003f3cddfd76a06",
+      "bytes": 33484,
+      "sha256": "7eb21e97f7d1f8a46d24e9c1e3db01895c87022f9b00d771662f010ca66099f0"
+    }
+  ],
+  "unchanged_builder_definitions": [
+    {
+      "name": "require",
+      "sha256": "8b14f7d5eb0d9a9cafc6d1aaa990a73bad9c261d2c3c97d6713ed7fa789c829b"
+    },
+    {
+      "name": "unique",
+      "sha256": "5541973678e8ca076b284af07de0fc3d9859d4c0419278d9f11d8c06358533f4"
+    },
+    {
+      "name": "decode",
+      "sha256": "7ce83f0e90776728e9a5f1d28167fccc8e59d6752a60ad13eae2c406bd78089a"
+    },
+    {
+      "name": "encoded",
+      "sha256": "0e3eced16d6828e30967ed930264b9eca125186fdaf9daa5ce4970d70098a686"
+    },
+    {
+      "name": "plain",
+      "sha256": "feb03fbd14778c6e23a78ee2dcab4591e30a6a4f20aea9665d5e2c50731db106"
+    },
+    {
+      "name": "stable",
+      "sha256": "379d9e494ef31ab11a480a4740ddb5c40c27e0fcdb5daac53e35bed5c020d188"
+    },
+    {
+      "name": "digest",
+      "sha256": "e216bf754d821ce7cc41f10dc23decb88adf992aa15f2367e2bf544656605750"
+    },
+    {
+      "name": "read",
+      "sha256": "3a048cd907d761c4548f0d64392bcc746a513ba4ad29b46938bf5c40b7ff66c0"
+    },
+    {
+      "name": "write",
+      "sha256": "3b44b385ea8dde3aa5365bc86b0e9ceea63de3b8c734ea3768f6411c3054315c"
+    },
+    {
+      "name": "row",
+      "sha256": "10aaca0038761733b5f9a1c362b3f4493f1d6fc8b43fad2f53e5fccce058f5e3"
+    },
+    {
+      "name": "relative",
+      "sha256": "9b4604300915ffbcbec3ade02d21491aa33125aacd926737423a61990b41cb41"
+    },
+    {
+      "name": "identity",
+      "sha256": "0608a05ffdae94c2e85874e794abc259defa29d010d09d7c67ab05009a66b1ca"
+    },
+    {
+      "name": "check_row",
+      "sha256": "3df6dcb0e0ccb36594058676d14c4706a1d9be9efb06cb2b39ca5024cd885d05"
+    },
+    {
+      "name": "copy_exact",
+      "sha256": "837c4c8f3de56c6c4a72835531c6b29bf9e616a6cc557ed8576487c083000276"
+    },
+    {
+      "name": "inventory",
+      "sha256": "7dba95a90b98d3b8ede9483d439a9f593d28185940747d4712573c8012f4e284"
+    },
+    {
+      "name": "git",
+      "sha256": "2969645aafcb36c44e83f6c2e2aed85a8c31c24a4ba8401affbb622af8ff1f5b"
+    },
+    {
+      "name": "pinned_module",
+      "sha256": "ce5f47e27af7014746b84b99ce0f74895a15c367e2e62a8a038d0d692299e8eb"
+    },
+    {
+      "name": "extract_native",
+      "sha256": "0ea4939850ac9694f150633957bc59504ce77f5c07a46ab227074936ac47d014"
+    },
+    {
+      "name": "core_crt",
+      "sha256": "38c15d4159ec0f61d4f8cccf73c05ec88ec40638dc25181526c3403cba5c5cb8"
+    },
+    {
+      "name": "retained_native_closure",
+      "sha256": "9f8743fd0ab0d0f13f67c8d2cbddb64b858c4443fcf939a3107eb9a364ebb8fe"
+    },
+    {
+      "name": "check_archive",
+      "sha256": "cca51511e1ec9ff0c6ab7fcea6982e5d8ab0dd24e7b4e633468b4004552f2f5b"
+    },
+    {
+      "name": "make_archive",
+      "sha256": "a872f909b7dae15e431e7400d2af857955737dc8b3e4f9db6a96918526554460"
+    },
+    {
+      "name": "extract_kit",
+      "sha256": "d0e9684f6825b75730b8af1f5152e8b96d6a178b84409abd34e77b1a07154e8c"
+    }
+  ],
+  "tests": {
+    "methods": 21,
+    "previous_methods": 21,
+    "execution": "NOT_RUN",
+    "new_boundaries_inside_existing_methods": [
+      "Actual original two-file data provenance and exact community-model/header identity",
+      "Re-admitted synthetic originals cannot change model/template/official-publication status",
+      "Original full52 native data/CRC/after-write mutation refusal retained",
+      "Unbound future APP refused before git/file access"
+    ]
+  },
+  "application": {
+    "commit": "@@TRANSLATEGEMMA_APPLICATION@@",
+    "tree": "@@TRANSLATEGEMMA_APPLICATION_TREE@@",
+    "unbound_refused_before_native": true,
+    "old48f_not_current_target": true
+  },
+  "receipt_api_changes": {
+    "builder": "original_input_inspection -> input_observation_provenance",
+    "source_lock": "actual_input_inspection -> input_observation_provenance"
+  },
+  "preserved": {
+    "kit_members": 13,
+    "native_archive_files": 52,
+    "core_crt_files": 4,
+    "whole_native_zip_sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836",
+    "native_extraction_crc": "UNCHANGED",
+    "pe_symbol_closure": "UNCHANGED apart from receipt schema label",
+    "all_original_notices": true,
+    "no_model_payload_in_kit": true,
+    "no_source_or_model_execution_from_builder": true,
+    "real_source_before_after": true,
+    "complete_archive_reextract": true
+  },
+  "inverse_and_complete_readback": "PASS"
+}

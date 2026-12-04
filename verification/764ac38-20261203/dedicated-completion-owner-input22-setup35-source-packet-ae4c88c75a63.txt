@@ -1,0 +1,561 @@
+{
+  "schema": "resonance-translategemma-owner-input-setup-source/1",
+  "status": "SOURCE_ONLY_UNEXECUTED",
+  "scope": "Separate owner public-input and Setup preparation; no model/native execution, application mutation, owner publication or linguistic acceptance.",
+  "model": {
+    "repository": "mradermacher/translategemma-12b-it-GGUF",
+    "revision": "41d7c8aa650b26791225ad9d0597e674e680da96",
+    "file": "translategemma-12b-it.Q6_K.gguf",
+    "bytes": 9660827392,
+    "sha256": "c30995b3c145e6ef3b3a6fda63749186d83d9c8f16725ff1403c904b5e0ead8c",
+    "official_google_gguf": false,
+    "conversion_source_revision": "NOT_ESTABLISHED"
+  },
+  "metadata_authority": {
+    "actual_report": "ad82355f5e66fcea0fec39334239cade183f43b0",
+    "actual_receipt": "d840500b85eb479364446a165c0e20847cbdabdc",
+    "metadata_bytes": 6530566,
+    "metadata_sha256": "fb9e4f2e8676c1368fef5dce2750203bd5b6d91878bd7119f9ca5ffd5678defd",
+    "template": "d571968f9770221512d29627697012202451983c",
+    "template_sha256": "5e85514635b80a62b64c9982810bfdfbdd482be9a59ed12c25ded2bf3aabddaf",
+    "parser_source_workflow": "86cf91097e99ae171fd7e07cc596d5c55dbf5767",
+    "summary_schema_unchanged": "resonance-translategemma-gguf-observation/1"
+  },
+  "sources": [
+    {
+      "path": "carr-library/scripts/qualification/translategemma12/translategemma_inputs.py",
+      "blob": "281d772d18a0aeae0aeb01ba1ddb2b590bbddf23",
+      "bytes": 26740,
+      "sha256": "1146811f000b8d48b20545dcca9f441f29c196abf11798473e99eab2bd6162db",
+      "base_blob": "be7d0507828deb00d0db2c13558b19abcc0a1de8",
+      "transforms": [
+        {
+          "old": "\"\"\"Pinned Gemma4 inputs: bounded HTTPS data, GGUF observation and native ZIP admission.",
+          "new": "\"\"\"Pinned community TranslateGemma Q6 inputs: bounded HTTPS data and native ZIP admission.",
+          "occurrences": 1
+        },
+        {
+          "old": "ENGINE = 'gemma4-llama-cpu'\nPROTOCOL = 'gemma4-12b-translation/1'\nREVISION = 'gemma4-12b-qat-q4_0-29d0977-translation-v1'",
+          "new": "ENGINE = 'translategemma-llama-cpu'\nPROTOCOL = 'translategemma-12b-translation/1'\nREVISION = 'translategemma-12b-q6_k-41d7c8a-translation-v1'",
+          "occurrences": 1
+        },
+        {
+          "old": "    'repository': 'google/gemma-4-12B-it-qat-q4_0-gguf',\n    'revision': '29d097773436b69ff9feafd636ab4cf873786537',\n    'file': 'gemma-4-12b-it-qat-q4_0.gguf',\n    'bytes': 6975879296,\n    'sha256': '93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b',",
+          "new": "    'repository': 'mradermacher/translategemma-12b-it-GGUF',\n    'revision': '41d7c8aa650b26791225ad9d0597e674e680da96',\n    'file': 'translategemma-12b-it.Q6_K.gguf',\n    'bytes': 9660827392,\n    'sha256': 'c30995b3c145e6ef3b3a6fda63749186d83d9c8f16725ff1403c904b5e0ead8c',",
+          "occurrences": 1
+        },
+        {
+          "old": "MODEL_URL = ('https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/'\n             '29d097773436b69ff9feafd636ab4cf873786537/gemma-4-12b-it-qat-q4_0.gguf')",
+          "new": "MODEL_URL = ('https://huggingface.co/mradermacher/translategemma-12b-it-GGUF/resolve/'\n             '41d7c8aa650b26791225ad9d0597e674e680da96/translategemma-12b-it.Q6_K.gguf')",
+          "occurrences": 1
+        },
+        {
+          "old": "# The fixed full-file hash is authoritative after a complete download. This\n# first metadata-only operation records the embedded template and every scalar/\n# array identity; it does not pre-authorize an unobserved executable prompt.\nCONTROL_TOKEN_STRINGS = (\n    '<bos>', '<eos>', '<turn|>', '<|turn>', '<|channel>', '<channel|>',\n    '<|think|>', '<|tool_call>', '<tool_call|>', '<|tool_response>',\n    '<tool_response|>', '<|tool>', '<tool|>', '<|\"|>',\n)\n",
+          "new": "# The complete immutable GGUF hash and its independently observed full metadata\n# prefix are separate admissions. The quantization is published by mradermacher;\n# Google publishes the source model, under the retained Gemma terms.\nCONTROL_TOKEN_STRINGS = (\n    '<bos>', '<eos>', '<start_of_turn>', '<end_of_turn>',\n    '<start_of_image>', '<end_of_image>',\n)\nMETADATA_BYTES = 6530566\nMETADATA_SHA256 = 'fb9e4f2e8676c1368fef5dce2750203bd5b6d91878bd7119f9ca5ffd5678defd'\nTEMPLATE_SHA256 = '5e85514635b80a62b64c9982810bfdfbdd482be9a59ed12c25ded2bf3aabddaf'\n",
+          "occurrences": 1
+        },
+        {
+          "old": "KV_BYTES = 1073741824",
+          "new": "KV_BYTES = 1610612736",
+          "occurrences": 1
+        },
+        {
+          "old": "def inspect_gguf(stream):\n    \"\"\"Observe fixed-model metadata without claiming full weights or prompt admission.\"\"\"\n    stream.seek(0)\n    reader = Header(stream)\n    require(reader.raw(4) == b'GGUF' and reader.scalar(4) == 3, 'Expected GGUF version 3.')\n    tensors, fields = reader.scalar(10), reader.scalar(10)\n    require(1 <= tensors <= 10000 and 1 <= fields <= 4096, 'GGUF inventory exceeds its bounds.')\n    values, types = {}, {}\n    for _ in range(fields):\n        key = reader.string()\n        require(re.fullmatch(r'[A-Za-z0-9_.-]{1,200}', key) is not None and key not in values,\n                'Invalid or duplicate GGUF metadata key.')\n        kind = reader.scalar(4)\n        values[key] = reader.value(kind)\n        types[key] = kind\n    expected = {\n        'general.architecture': 'gemma4',\n        'general.file_type': 2,\n        'gemma4.block_count': 48,\n        'gemma4.embedding_length': 3840,\n        'gemma4.attention.head_count': 16,\n        'gemma4.attention.sliding_window': 1024,\n        'tokenizer.ggml.model': 'gemma4',\n        'tokenizer.ggml.bos_token_id': 2,\n        'tokenizer.ggml.eos_token_id': 1,\n    }\n    for key, wanted in expected.items():\n        require(key in values and type(values[key]) is type(wanted) and values[key] == wanted,\n                'Pinned GGUF metadata differs at ' + key + '.')\n    kv_heads = values.get('gemma4.attention.head_count_kv')\n    require(type(kv_heads) is list and len(kv_heads) == 48\n            and all(type(value) is int for value in kv_heads)\n            and kv_heads == [8, 8, 8, 8, 8, 1] * 8,\n            'Pinned GGUF sliding/global KV head pattern differs.')\n    for key, wanted in (\n            ('gemma4.attention.key_length', 512),\n            ('gemma4.attention.value_length', 512),\n            ('gemma4.attention.key_length_swa', 256),\n            ('gemma4.attention.value_length_swa', 256)):\n        require(type(values.get(key)) is int and values[key] == wanted,\n                'Pinned GGUF attention head length differs at ' + key + '.')\n    tokens = values.get('tokenizer.ggml.tokens')\n    require(type(tokens) is list and len(tokens) == 262144 and\n            all(type(token) is str for token in tokens), 'Pinned GGUF vocabulary differs.')\n    controls = {}\n    for text in CONTROL_TOKEN_STRINGS:\n        matches = [number for number, token in enumerate(tokens) if token == text]\n        require(len(matches) == 1, 'GGUF must contain one exact control token.')\n        controls[text] = matches[0]\n    require(controls['<bos>'] == 2 and controls['<eos>'] == 1\n            and controls['<turn|>'] == 106, 'Pinned GGUF role token mapping differs.')\n    merges = values.get('tokenizer.ggml.merges')\n    require(type(merges) is list and 0 < len(merges) <= 1000000\n            and all(type(item) is str and 0 < len(item.encode('utf-8')) <= 4096 for item in merges),\n            'Pinned GGUF BPE merges differ in structure.')\n    text = values.get('tokenizer.chat_template')\n    require(type(text) is str, 'GGUF chat template is absent.')\n    template = text.encode('utf-8')\n    require(0 < len(template) <= TEMPLATE_LIMIT and '\\x00' not in text\n            and all(marker in text for marker in\n                    ('bos_token', 'enable_thinking', 'add_generation_prompt',\n                     '<|turn>', '<turn|>', '<|channel>thought', '<channel|>')),\n            'Gemma4 template structure is not observable within its bound.')\n    arrays = {key: {'count': len(value),\n                    'canonical_sha256': hashlib.sha256(encoded(value)).hexdigest()}\n              for key, value in values.items() if type(value) is list}\n    scalars = {key: value for key, value in values.items()\n               if type(value) is not list and key != 'tokenizer.chat_template'}\n    result = {\n        'schema': 'resonance-gemma4-gguf-header/1',\n        'status': 'PASS_METADATA_STRUCTURE_ONLY', 'version': 3,\n        'tensor_count': tensors, 'metadata_count': fields,\n        'metadata_bytes': reader.count, 'metadata_sha256': reader.digest.hexdigest(),\n        'critical': {key: values[key] for key in expected},\n        'scalar_metadata': scalars, 'metadata_types': types,\n        'template': {'bytes': len(template), 'sha256': hashlib.sha256(template).hexdigest(),\n                     'text': text, 'protocol_template_admitted': False},\n        'vocabulary_count': len(tokens), 'bos_token_id': 2, 'eos_token_id': 1,\n        'end_of_turn_token_id': 106, 'control_tokens': controls, 'arrays': arrays,\n        'full_tensor_payload_verified': False,\n    }\n    require(len(encoded(result)) <= SMALL_LIMIT, 'Complete metadata observation exceeds its bound.')\n    return result\n",
+          "new": "def inspect_gguf(stream):\n    \"\"\"Read every metadata value and require the exact independently retained prefix.\"\"\"\n    stream.seek(0)\n    reader = Header(stream)\n    require(reader.raw(4) == b\"GGUF\" and reader.scalar(4) == 3, \"Expected GGUF version 3.\")\n    tensors, fields = reader.scalar(10), reader.scalar(10)\n    require(1 <= tensors <= 10000 and 1 <= fields <= 4096, \"GGUF inventory exceeds its bounds.\")\n    values, types = {}, {}\n    for _ in range(fields):\n        key = reader.string()\n        require(re.fullmatch(r\"[A-Za-z0-9_.-]{1,200}\", key) is not None and key not in values,\n                \"Invalid or duplicate GGUF metadata key.\")\n        kind = reader.scalar(4)\n        values[key], types[key] = reader.value(kind), kind\n    require(values.get(\"general.architecture\") == \"gemma3\", \"The observed architecture is not Gemma3.\")\n    tokens = values.get(\"tokenizer.ggml.tokens\")\n    require(type(tokens) is list and 1 <= len(tokens) <= 1000000\n            and all(type(token) is str for token in tokens), \"The observed vocabulary is invalid.\")\n    controls = {}\n    for text in (\"<bos>\", \"<eos>\", \"<start_of_turn>\", \"<end_of_turn>\",\n                 \"<start_of_image>\", \"<end_of_image>\"):\n        matches = [index for index, token in enumerate(tokens) if token == text]\n        require(len(matches) <= 1, \"An observed control token is duplicated.\")\n        controls[text] = matches[0] if matches else None\n    for key, token in ((\"tokenizer.ggml.bos_token_id\", \"<bos>\"),\n                       (\"tokenizer.ggml.eos_token_id\", \"<eos>\")):\n        require(type(values.get(key)) is int and controls[token] is not None\n                and values[key] == controls[token], \"A BOS/EOS mapping differs from its actual token.\")\n    for key in (\"tokenizer.ggml.add_bos_token\", \"tokenizer.ggml.add_eos_token\"):\n        require(key not in values or type(values[key]) is bool, \"Invalid automatic boundary-token setting.\")\n    text = values.get(\"tokenizer.chat_template\")\n    require(type(text) is str and 0 < len(text.encode(\"utf-8\")) <= TEMPLATE_LIMIT and \"\\x00\" not in text,\n            \"The provided complete template is outside its observation bound.\")\n    arrays = {key: {\"count\": len(value), \"canonical_sha256\": hashlib.sha256(encoded(value)).hexdigest()}\n              for key, value in values.items() if type(value) is list}\n    scalars = {key: value for key, value in values.items()\n               if type(value) is not list and key != \"tokenizer.chat_template\"}\n    summary = {\n        \"schema\": \"resonance-translategemma-gguf-observation/1\",\n        \"status\": \"PASS_METADATA_STRUCTURE_ONLY\", \"version\": 3,\n        \"tensor_count\": tensors, \"metadata_count\": fields, \"metadata_bytes\": reader.count,\n        \"metadata_sha256\": reader.digest.hexdigest(), \"metadata_types\": types,\n        \"scalar_metadata\": scalars, \"arrays\": arrays, \"vocabulary_count\": len(tokens),\n        \"control_tokens\": controls,\n        \"template\": {\"bytes\": len(text.encode(\"utf-8\")),\n            \"sha256\": hashlib.sha256(text.encode(\"utf-8\")).hexdigest(), \"text\": text,\n            \"mentions_source_lang_code\": \"source_lang_code\" in text,\n            \"mentions_target_lang_code\": \"target_lang_code\" in text,\n            \"protocol_template_admitted\": False},\n        \"full_tensor_payload_verified\": False,\n    }\n    require(reader.count == METADATA_BYTES and reader.digest.hexdigest() == METADATA_SHA256,\n            \"The complete pinned TranslateGemma metadata bytes changed.\")\n    require(summary[\"template\"][\"sha256\"] == TEMPLATE_SHA256,\n            \"The complete pinned TranslateGemma template changed.\")\n    require(len(encoded(summary)) <= SMALL_LIMIT, \"Complete metadata observation exceeds its bound.\")\n    return summary\n",
+          "occurrences": 1
+        },
+        {
+          "old": "fixed Gemma4 profile.",
+          "new": "fixed TranslateGemma profile.",
+          "occurrences": 2
+        },
+        {
+          "old": "schema='resonance-gemma4-capacity/1'",
+          "new": "schema='resonance-translategemma12-capacity/1'",
+          "occurrences": 1
+        },
+        {
+          "old": "model_missing=model_missing, context_tokens=8192,",
+          "new": "model_missing=model_missing, context_tokens=4096,",
+          "occurrences": 1
+        },
+        {
+          "old": "'schema': 'resonance-gemma4-input-inspection/1'",
+          "new": "'schema': 'resonance-translategemma12-input-inspection/1'",
+          "occurrences": 1
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/qualification/test_translategemma_inputs.py",
+      "blob": "c6420b252e52f3a156b517fa7c6ab76febf65b0e",
+      "bytes": 34233,
+      "sha256": "2520c0cd3ce5e008d8d07e154084f799890a1ad4e9615ebda4bb1c983478d3bc",
+      "base_blob": "2140a1e96d7816bf09f24b8804a343e97aaa47ab",
+      "transforms": [
+        {
+          "old": "exact Gemma4 input observation helper",
+          "new": "exact TranslateGemma input admission helper",
+          "occurrences": 1
+        },
+        {
+          "old": "\"_gemma4_inputs_contracts\", ROOT / \"scripts/qualification/gemma4/gemma4_inputs.py\"",
+          "new": "\"_translategemma_inputs_contracts\", ROOT / \"scripts/qualification/translategemma12/translategemma_inputs.py\"",
+          "occurrences": 1
+        },
+        {
+          "old": "class Gemma4InputContracts(unittest.TestCase):",
+          "new": "class TranslateGemmaInputContracts(unittest.TestCase):",
+          "occurrences": 1
+        },
+        {
+          "old": "    @classmethod\n    def setUpClass(cls):\n        cls.tokens = [\"synthetic\"] * 262144\n        cls.control_ids = {\"<bos>\": 2, \"<eos>\": 1, \"<turn|>\": 106}\n        for number, text in enumerate(q.CONTROL_TOKEN_STRINGS):\n            cls.control_ids.setdefault(text, 200 + number)\n        for text, number in cls.control_ids.items():\n            cls.tokens[number] = text\n        cls.template = (\"{{ bos_token }}{% if enable_thinking %}<|think|>{% endif %}\"\n            \"<|turn>user\\n{{ messages[0]['content'] }}<turn|>\\n\"\n            \"{% if add_generation_prompt %}<|turn>model\\n\"\n            \"<|channel>thought\\n<channel|>{% endif %}\")\n        cls.merges = [\"a b\", \"ab c\"]\n        values = [\n            (\"general.architecture\", 8, \"gemma4\"),\n            (\"general.file_type\", 4, 2),\n            (\"gemma4.block_count\", 4, 48),\n            (\"gemma4.embedding_length\", 4, 3840),\n            (\"gemma4.attention.head_count\", 4, 16),\n            (\"gemma4.attention.head_count_kv\", 9, (4, [8, 8, 8, 8, 8, 1] * 8)),\n            (\"gemma4.attention.key_length\", 4, 512),\n            (\"gemma4.attention.value_length\", 4, 512),\n            (\"gemma4.attention.key_length_swa\", 4, 256),\n            (\"gemma4.attention.value_length_swa\", 4, 256),\n            (\"gemma4.attention.sliding_window\", 4, 1024),\n            (\"gemma4.context_length\", 4, 262144),\n            (\"tokenizer.ggml.model\", 8, \"gemma4\"),\n            (\"tokenizer.ggml.bos_token_id\", 4, 2),\n            (\"tokenizer.ggml.eos_token_id\", 4, 1),\n            (\"tokenizer.chat_template\", 8, cls.template),\n            (\"tokenizer.ggml.tokens\", 9, (8, cls.tokens)),\n            (\"tokenizer.ggml.merges\", 9, (8, cls.merges)),\n        ]\n        cls.entries = {name: gguf_entry(name, kind, value) for name, kind, value in values}\n\n",
+          "new": "    @classmethod\n    def setUpClass(cls):\n        cls.tokens = [\"synthetic\"] * 262208\n        cls.control_ids = {\"<bos>\": 2, \"<eos>\": 1, \"<start_of_turn>\": 105,\n            \"<end_of_turn>\": 106, \"<start_of_image>\": 255999, \"<end_of_image>\": 256000}\n        for text, number in cls.control_ids.items():\n            cls.tokens[number] = text\n        cls.template = (\"{{ bos_token }}<start_of_turn>user\\n\"\n            \"{{ source_lang_code }} {{ target_lang_code }} {{ messages[0]['content'] }}\"\n            \"<end_of_turn>\\n{% if add_generation_prompt %}<start_of_turn>model\\n{% endif %}\")\n        cls.scores = [-1000.0] * 262208\n        values = [\n            (\"general.architecture\", 8, \"gemma3\"),\n            (\"general.file_type\", 4, 18),\n            (\"gemma3.block_count\", 4, 48),\n            (\"gemma3.embedding_length\", 4, 3840),\n            (\"gemma3.attention.head_count\", 4, 16),\n            (\"gemma3.attention.head_count_kv\", 4, 8),\n            (\"gemma3.attention.key_length\", 4, 256),\n            (\"gemma3.attention.value_length\", 4, 256),\n            (\"gemma3.attention.sliding_window\", 4, 1024),\n            (\"gemma3.context_length\", 4, 131072),\n            (\"tokenizer.ggml.model\", 8, \"llama\"),\n            (\"tokenizer.ggml.bos_token_id\", 4, 2),\n            (\"tokenizer.ggml.eos_token_id\", 4, 1),\n            (\"tokenizer.ggml.add_bos_token\", 7, True),\n            (\"tokenizer.ggml.add_eos_token\", 7, False),\n            (\"tokenizer.chat_template\", 8, cls.template),\n            (\"tokenizer.ggml.tokens\", 9, (8, cls.tokens)),\n            (\"tokenizer.ggml.scores\", 9, (6, cls.scores)),\n        ]\n        cls.entries = {name: gguf_entry(name, kind, value) for name, kind, value in values}\n\n    def setUp(self):\n        # Only finite fixture identities are admitted here; production pins stay\n        # frozen. Parser, framing and complete-hash comparison bodies are real.\n        self.fixture = self.gguf()\n        for name, value in ((\"METADATA_BYTES\", len(self.fixture)),\n                            (\"METADATA_SHA256\", sha(self.fixture)),\n                            (\"TEMPLATE_SHA256\", sha(self.template.encode(\"utf-8\")))):\n            guard = patch.object(q, name, value)\n            guard.start()\n            self.addCleanup(guard.stop)\n\n",
+          "occurrences": 1
+        },
+        {
+          "old": "    def test_full_cardinality_gguf_metadata_is_bound_without_tensor_claim(self):\n        raw = self.gguf(suffix=b\"unexamined synthetic tensor suffix\")\n        stream = io.BytesIO(raw)\n        result = q.inspect_gguf(stream)\n        consumed = stream.tell()\n        self.assertEqual(result[\"status\"], \"PASS_METADATA_STRUCTURE_ONLY\")\n        self.assertEqual(result[\"vocabulary_count\"], 262144)\n        self.assertEqual(result[\"bos_token_id\"], 2)\n        self.assertEqual(result[\"eos_token_id\"], 1)\n        self.assertEqual(result[\"end_of_turn_token_id\"], 106)\n        self.assertEqual(result[\"control_tokens\"], self.control_ids)\n        self.assertEqual(result[\"template\"], {\n            \"bytes\": len(self.template.encode(\"utf-8\")), \"sha256\": sha(self.template.encode(\"utf-8\")),\n            \"text\": self.template, \"protocol_template_admitted\": False})\n        self.assertEqual(result[\"metadata_bytes\"], consumed)\n        self.assertEqual(result[\"metadata_sha256\"], sha(raw[:consumed]))\n        self.assertEqual(result[\"arrays\"][\"tokenizer.ggml.tokens\"],\n            {\"count\": 262144, \"canonical_sha256\": sha(q.encoded(self.tokens))})\n        self.assertEqual(result[\"arrays\"][\"tokenizer.ggml.merges\"],\n            {\"count\": 2, \"canonical_sha256\": sha(q.encoded(self.merges))})\n        self.assertEqual(result[\"scalar_metadata\"][\"gemma4.context_length\"], 262144)\n        self.assertEqual(result[\"metadata_types\"][\"gemma4.attention.head_count_kv\"], 9)\n        self.assertIs(result[\"full_tensor_payload_verified\"], False)\n        self.assertEqual(stream.read(), b\"unexamined synthetic tensor suffix\")\n",
+          "new": "    def test_full_cardinality_gguf_metadata_is_bound_without_tensor_claim(self):\n        raw = self.gguf(suffix=b\"unexamined synthetic tensor suffix\")\n        stream = io.BytesIO(raw)\n        result = q.inspect_gguf(stream)\n        consumed = stream.tell()\n        self.assertEqual(result[\"status\"], \"PASS_METADATA_STRUCTURE_ONLY\")\n        self.assertEqual(result[\"vocabulary_count\"], 262208)\n        self.assertEqual(result[\"control_tokens\"], self.control_ids)\n        self.assertEqual(result[\"template\"], {\n            \"bytes\": len(self.template.encode(\"utf-8\")), \"sha256\": sha(self.template.encode(\"utf-8\")),\n            \"text\": self.template, \"mentions_source_lang_code\": True,\n            \"mentions_target_lang_code\": True, \"protocol_template_admitted\": False})\n        self.assertEqual(result[\"metadata_bytes\"], consumed)\n        self.assertEqual(result[\"metadata_sha256\"], sha(raw[:consumed]))\n        self.assertEqual(result[\"arrays\"][\"tokenizer.ggml.tokens\"],\n            {\"count\": 262208, \"canonical_sha256\": sha(q.encoded(self.tokens))})\n        self.assertEqual(result[\"arrays\"][\"tokenizer.ggml.scores\"],\n            {\"count\": 262208, \"canonical_sha256\": sha(q.encoded(self.scores))})\n        self.assertEqual(result[\"scalar_metadata\"][\"gemma3.context_length\"], 131072)\n        self.assertEqual(result[\"metadata_types\"][\"gemma3.attention.head_count_kv\"], 4)\n        self.assertIs(result[\"scalar_metadata\"][\"tokenizer.ggml.add_bos_token\"], True)\n        self.assertIs(result[\"scalar_metadata\"][\"tokenizer.ggml.add_eos_token\"], False)\n        self.assertIs(result[\"full_tensor_payload_verified\"], False)\n        self.assertEqual(stream.read(), b\"unexamined synthetic tensor suffix\")\n",
+          "occurrences": 1
+        },
+        {
+          "old": "\"tokenizer.ggml.merges\", \"gemma4.attention.head_count_kv\"",
+          "new": "\"tokenizer.ggml.scores\", \"gemma3.attention.head_count_kv\"",
+          "occurrences": 1
+        },
+        {
+          "old": "    def test_gguf_template_dimensions_and_role_tokens_cannot_be_substituted(self):\n        changes = [\n            {\"general.architecture\": (8, \"llama\")},\n            {\"general.file_type\": (4, 8)},\n            {\"gemma4.block_count\": (4, 42)},\n            {\"gemma4.attention.head_count_kv\": (4, 8)},\n            {\"gemma4.attention.head_count_kv\": (9, (4, [8] * 48))},\n            {\"gemma4.attention.key_length\": (4, 256)},\n            {\"gemma4.attention.key_length_swa\": (4, 512)},\n            {\"tokenizer.chat_template\": (8, \"not an observable canonical frame\")},\n            {\"tokenizer.ggml.bos_token_id\": (4, 1)},\n            {\"tokenizer.ggml.tokens\": (9, (8, self.tokens[:-1]))},\n            {\"tokenizer.ggml.merges\": (9, (8, []))},\n            {\"tokenizer.ggml.merges\": (9, (8, [\"\"]))},\n            {\"tokenizer.ggml.merges\": (9, (4, [1, 2]))},\n        ]\n        changed_bos = list(self.tokens)\n        changed_bos[2] = \"<wrong-bos>\"\n        changes.append({\"tokenizer.ggml.tokens\": (9, (8, changed_bos))})\n        duplicate_turn = list(self.tokens)\n        duplicate_turn[0] = \"<turn|>\"\n        changes.append({\"tokenizer.ggml.tokens\": (9, (8, duplicate_turn))})\n        missing_channel = list(self.tokens)\n        missing_channel[self.control_ids[\"<channel|>\"]] = \"synthetic\"\n        changes.append({\"tokenizer.ggml.tokens\": (9, (8, missing_channel))})\n        for number, changed in enumerate(changes):\n            with self.subTest(number=number), self.assertRaises(ValueError):\n                q.inspect_gguf(io.BytesIO(self.gguf(changed)))\n",
+          "new": "    def test_gguf_template_dimensions_and_role_tokens_cannot_be_substituted(self):\n        changes = [\n            {\"general.architecture\": (8, \"llama\")},\n            {\"general.file_type\": (4, 8)},\n            {\"gemma3.block_count\": (4, 42)},\n            {\"gemma3.attention.head_count_kv\": (9, (4, [8] * 48))},\n            {\"gemma3.attention.head_count_kv\": (4, 1)},\n            {\"gemma3.attention.key_length\": (4, 512)},\n            {\"gemma3.attention.value_length\": (4, 512)},\n            {\"tokenizer.chat_template\": (8, \"a different prompt\")},\n            {\"tokenizer.ggml.bos_token_id\": (4, 1)},\n            {\"tokenizer.ggml.add_bos_token\": (7, False)},\n            {\"tokenizer.ggml.add_eos_token\": (7, True)},\n            {\"tokenizer.ggml.tokens\": (9, (8, self.tokens[:-1]))},\n            {\"tokenizer.ggml.scores\": (9, (6, []))},\n            {\"tokenizer.ggml.scores\": (9, (6, [-1000.0]))},\n            {\"tokenizer.ggml.scores\": (9, (4, [1, 2]))},\n        ]\n        changed_bos = list(self.tokens)\n        changed_bos[2] = \"<wrong-bos>\"\n        changes.append({\"tokenizer.ggml.tokens\": (9, (8, changed_bos))})\n        duplicate_turn = list(self.tokens)\n        duplicate_turn[0] = \"<end_of_turn>\"\n        changes.append({\"tokenizer.ggml.tokens\": (9, (8, duplicate_turn))})\n        missing_image = list(self.tokens)\n        missing_image[self.control_ids[\"<end_of_image>\"]] = \"synthetic\"\n        changes.append({\"tokenizer.ggml.tokens\": (9, (8, missing_image))})\n        for number, changed in enumerate(changes):\n            with self.subTest(number=number), self.assertRaises(ValueError):\n                q.inspect_gguf(io.BytesIO(self.gguf(changed)))\n",
+          "occurrences": 1
+        },
+        {
+          "old": "self.assertEqual(result[\"context_tokens\"], 8192)",
+          "new": "self.assertEqual(result[\"context_tokens\"], 4096)",
+          "occurrences": 1
+        },
+        {
+          "old": "    def test_template_observation_retains_changed_bytes_without_claiming_protocol_admission(self):\n        values = []\n        for text in (self.template, self.template + \"\\n\", self.template + \"{# changed instruction #}\"):\n            with self.subTest(text=text[-20:]):\n                result = q.inspect_gguf(io.BytesIO(self.gguf({\"tokenizer.chat_template\": (8, text)})))\n                self.assertEqual(result[\"template\"][\"text\"], text)\n                self.assertEqual(result[\"template\"][\"bytes\"], len(text.encode(\"utf-8\")))\n                self.assertEqual(result[\"template\"][\"sha256\"], sha(text.encode(\"utf-8\")))\n                self.assertIs(result[\"template\"][\"protocol_template_admitted\"], False)\n                self.assertIs(result[\"full_tensor_payload_verified\"], False)\n                values.append(result[\"template\"][\"sha256\"])\n        self.assertEqual(len(set(values)), 3)\n        for text in (\"\", self.template + \"\\x00\", self.template + \"x\" * q.TEMPLATE_LIMIT):\n            with self.subTest(length=len(text)), self.assertRaises(ValueError):\n                q.inspect_gguf(io.BytesIO(self.gguf({\"tokenizer.chat_template\": (8, text)})))\n",
+          "new": "    def test_template_pin_refuses_changed_bytes_even_with_matching_metadata_fixture(self):\n        result = q.inspect_gguf(io.BytesIO(self.fixture))\n        self.assertEqual(result[\"template\"][\"text\"], self.template)\n        self.assertIs(result[\"template\"][\"protocol_template_admitted\"], False)\n        self.assertIs(result[\"full_tensor_payload_verified\"], False)\n        for text in (self.template + \"\\n\", self.template + \"{# changed instruction #}\"):\n            raw = self.gguf({\"tokenizer.chat_template\": (8, text)})\n            # Even an independently re-admitted metadata fixture cannot change\n            # the separately frozen prompt template.\n            with self.subTest(text=text[-20:]), \\\n                    patch.object(q, \"METADATA_BYTES\", len(raw)), \\\n                    patch.object(q, \"METADATA_SHA256\", sha(raw)), \\\n                    self.assertRaisesRegex(ValueError, \"template changed\"):\n                q.inspect_gguf(io.BytesIO(raw))\n        for text in (\"\", self.template + \"\\x00\", self.template + \"x\" * q.TEMPLATE_LIMIT):\n            with self.subTest(length=len(text)), self.assertRaises(ValueError):\n                q.inspect_gguf(io.BytesIO(self.gguf({\"tokenizer.chat_template\": (8, text)})))\n",
+          "occurrences": 1
+        },
+        {
+          "old": "    def test_full_scalar_array_and_output_observation_cannot_silently_omit_extra_metadata(self):\n        result = q.inspect_gguf(io.BytesIO(self.gguf({\n            \"synthetic.source\": (8, \"exact extra metadata\"),\n            \"synthetic.flags\": (9, (7, [True, False])),\n            \"synthetic.weight\": (6, 0.5)})))\n        self.assertEqual(result[\"scalar_metadata\"][\"synthetic.source\"], \"exact extra metadata\")\n        self.assertEqual(result[\"scalar_metadata\"][\"synthetic.weight\"], 0.5)\n        self.assertEqual(result[\"arrays\"][\"synthetic.flags\"],\n            {\"count\": 2, \"canonical_sha256\": sha(q.encoded([True, False]))})\n        self.assertEqual(result[\"metadata_types\"][\"synthetic.flags\"], 9)\n        self.assertEqual(result[\"metadata_types\"][\"synthetic.source\"], 8)\n        with patch.object(q, \"SMALL_LIMIT\", 1), self.assertRaisesRegex(ValueError, \"observation\"):\n            q.inspect_gguf(io.BytesIO(self.gguf()))\n",
+          "new": "    def test_full_scalar_array_and_output_observation_cannot_silently_omit_extra_metadata(self):\n        raw = self.gguf({\n            \"synthetic.source\": (8, \"exact extra metadata\"),\n            \"synthetic.flags\": (9, (7, [True, False])),\n            \"synthetic.weight\": (6, 0.5)})\n        with self.assertRaisesRegex(ValueError, \"metadata bytes changed\"):\n            q.inspect_gguf(io.BytesIO(raw))\n        with patch.object(q, \"METADATA_BYTES\", len(raw)), \\\n                patch.object(q, \"METADATA_SHA256\", sha(raw)):\n            result = q.inspect_gguf(io.BytesIO(raw))\n        self.assertEqual(result[\"scalar_metadata\"][\"synthetic.source\"], \"exact extra metadata\")\n        self.assertEqual(result[\"scalar_metadata\"][\"synthetic.weight\"], 0.5)\n        self.assertEqual(result[\"arrays\"][\"synthetic.flags\"],\n            {\"count\": 2, \"canonical_sha256\": sha(q.encoded([True, False]))})\n        self.assertEqual(result[\"metadata_types\"][\"synthetic.flags\"], 9)\n        self.assertEqual(result[\"metadata_types\"][\"synthetic.source\"], 8)\n        with patch.object(q, \"SMALL_LIMIT\", 1), self.assertRaisesRegex(ValueError, \"observation\"):\n            q.inspect_gguf(io.BytesIO(self.gguf()))\n",
+          "occurrences": 1
+        }
+      ]
+    },
+    {
+      "path": "carr-library/packaging/translategemma12-setup/setup_translategemma_translation.py.in",
+      "blob": "09f7ad479f5f5c04cff0730728163c0d227f5ae5",
+      "bytes": 40639,
+      "sha256": "2a63f5ecd7e09583f6537500f42242a3a7b1c2bce6eaee4b1e566e77310419fd",
+      "base_blob": "db340b0e794dda186709b1bfbf0d3dc2a78ec7e1",
+      "transforms": [
+        {
+          "old": "\"\"\"Prepare and own the official Gemma 4-12B QAT Q4_0 English/Ukrainian route.\n\nSetup downloads the one immutable official GGUF into a new external folder.",
+          "new": "\"\"\"Prepare and own the community TranslateGemma 12B Q6_K English/Ukrainian route.\n\nSetup downloads one immutable mradermacher GGUF into a new external folder.\nGoogle publishes the source model; its retained Gemma terms apply.",
+          "occurrences": 1
+        },
+        {
+          "old": "'gemma4-setup'",
+          "new": "'translategemma12-setup'",
+          "occurrences": 2
+        },
+        {
+          "old": "__GEMMA4_SOURCE_LOCK_SHA256__",
+          "new": "__TRANSLATEGEMMA12_SOURCE_LOCK_SHA256__",
+          "occurrences": 1
+        },
+        {
+          "old": "'gemma4-llama-cpu'",
+          "new": "'translategemma-llama-cpu'",
+          "occurrences": 1
+        },
+        {
+          "old": "'gemma4-12b-translation/1'",
+          "new": "'translategemma-12b-translation/1'",
+          "occurrences": 1
+        },
+        {
+          "old": "'gemma4-12b-qat-q4_0-29d0977-translation-v1'",
+          "new": "'translategemma-12b-q6_k-41d7c8a-translation-v1'",
+          "occurrences": 1
+        },
+        {
+          "old": "gemma4-translation-runtime.json",
+          "new": "translategemma12-translation-runtime.json",
+          "occurrences": 4
+        },
+        {
+          "old": "gemma4-runtime.zip",
+          "new": "translategemma12-runtime.zip",
+          "occurrences": 1
+        },
+        {
+          "old": "'resonance-gemma4-owner-source/1'",
+          "new": "'resonance-translategemma12-owner-source/1'",
+          "occurrences": 1
+        },
+        {
+          "old": "gemma4_core.py",
+          "new": "translategemma_core.py",
+          "occurrences": 2
+        },
+        {
+          "old": "'resonance-gemma4-gguf-header/1'",
+          "new": "'resonance-translategemma-gguf-observation/1'",
+          "occurrences": 1
+        },
+        {
+          "old": "gemma4_inputs.py",
+          "new": "translategemma_inputs.py",
+          "occurrences": 1
+        },
+        {
+          "old": "'resonance_gemma4_pinned_inputs'",
+          "new": "'resonance_translategemma12_pinned_inputs'",
+          "occurrences": 1
+        },
+        {
+          "old": "'resonance-local-gemma4/1'",
+          "new": "'resonance-local-translategemma12/1'",
+          "occurrences": 1
+        },
+        {
+          "old": "'.gemma4-prepare-'",
+          "new": "'.translategemma12-prepare-'",
+          "occurrences": 1
+        },
+        {
+          "old": "'gemma4-owned-output'",
+          "new": "'translategemma12-owned-output'",
+          "occurrences": 1
+        },
+        {
+          "old": "'resonance-gemma4-owner/1'",
+          "new": "'resonance-translategemma12-owner/1'",
+          "occurrences": 1
+        },
+        {
+          "old": "gemma4-native-diagnostics.json",
+          "new": "translategemma12-native-diagnostics.json",
+          "occurrences": 1
+        },
+        {
+          "old": "'resonance-gemma4-optional-diagnostics/1'",
+          "new": "'resonance-translategemma12-optional-diagnostics/1'",
+          "occurrences": 2
+        },
+        {
+          "old": "'resonance-gemma4-owned-'",
+          "new": "'resonance-translategemma12-owned-'",
+          "occurrences": 1
+        },
+        {
+          "old": "'Resonance/runtimes/gemma4-12b-qat-q4-v1'",
+          "new": "'Resonance/runtimes/translategemma-12b-q6-v1'",
+          "occurrences": 1
+        },
+        {
+          "old": "StartGemma4Translation.cmd",
+          "new": "StartTranslateGemma12.cmd",
+          "occurrences": 2
+        },
+        {
+          "old": "    'repository': 'google/gemma-4-12B-it-qat-q4_0-gguf',\n    'revision': '29d097773436b69ff9feafd636ab4cf873786537',\n    'file': 'gemma-4-12b-it-qat-q4_0.gguf', 'bytes': 6975879296,\n    'sha256': '93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b',",
+          "new": "    'repository': 'mradermacher/translategemma-12b-it-GGUF',\n    'revision': '41d7c8aa650b26791225ad9d0597e674e680da96',\n    'file': 'translategemma-12b-it.Q6_K.gguf', 'bytes': 9660827392,\n    'sha256': 'c30995b3c145e6ef3b3a6fda63749186d83d9c8f16725ff1403c904b5e0ead8c',",
+          "occurrences": 1
+        },
+        {
+          "old": "RECIPE = {'temperature': 1.0, 'top_p': 0.95, 'top_k': 64,\n          'repetition_penalty': 1.0, 'max_output_tokens': 4096,\n          'context_tokens': 8192, 'seed': 42}",
+          "new": "RECIPE = {'temperature': 0.0, 'top_p': 1.0, 'top_k': 1,\n          'repetition_penalty': 1.0, 'max_output_tokens': 2048,\n          'context_tokens': 4096, 'seed': 42}",
+          "occurrences": 1
+        },
+        {
+          "old": "\"\"\"Require the installed application's exact lossless Gemma4 v1 dispatch.\"\"\"",
+          "new": "\"\"\"Require the installed application's exact lossless TranslateGemma profile dispatch.\"\"\"",
+          "occurrences": 1
+        },
+        {
+          "old": "'GEMMA4_TRANSLATION_MODEL'",
+          "new": "'TRANSLATEGEMMA12_TRANSLATION_MODEL'",
+          "occurrences": 1
+        },
+        {
+          "old": "exact Gemma4 v1 ",
+          "new": "exact TranslateGemma v1 ",
+          "occurrences": 1
+        },
+        {
+          "old": "        raise ValueError('The reviewed Gemma 4 source lock changed.')",
+          "new": "        raise ValueError('The reviewed TranslateGemma 12B source lock changed.')",
+          "occurrences": 1
+        },
+        {
+          "old": "        raise ValueError('The selected Gemma 4 model or local translation contract changed.')",
+          "new": "        raise ValueError('The selected TranslateGemma 12B model or local translation contract changed.')",
+          "occurrences": 1
+        },
+        {
+          "old": "            raise ValueError('The selected runtime manifest differs from this exact Gemma 4 profile.')",
+          "new": "            raise ValueError('The selected runtime manifest differs from this exact TranslateGemma 12B profile.')",
+          "occurrences": 1
+        },
+        {
+          "old": "            print('Локальний перекладач Gemma 4 EN ↔ UK / Local Gemma 4 EN ↔ UK: ' + ENDPOINT)",
+          "new": "            print('Локальний перекладач TranslateGemma 12B EN ↔ UK / Local TranslateGemma 12B EN ↔ UK: ' + ENDPOINT)",
+          "occurrences": 1
+        },
+        {
+          "old": "            print('Google Gemma 4-12B QAT Q4_0 / English ↔ Ukrainian / Windows x64 CPU')",
+          "new": "            print('Google TranslateGemma 12B-12B QAT Q4_0 / English ↔ Ukrainian / Windows x64 CPU')",
+          "occurrences": 1
+        },
+        {
+          "old": "required_free_memory_bytes=MODEL_INPUT['bytes'] + 3 * 1024**3,",
+          "new": "required_free_memory_bytes=MODEL_INPUT['bytes'] + 1610612736 + 2 * 1024**3,",
+          "occurrences": 1
+        },
+        {
+          "old": "model_license='Apache-2.0; original Google license and model card retained',",
+          "new": "model_license='Gemma terms; original Google terms and mradermacher quantizer card retained',",
+          "occurrences": 1
+        },
+        {
+          "old": "scope='One pinned official download during Setup; offline owned Start; English/Ukrainian profile.',",
+          "new": "scope='One pinned community GGUF download during Setup; offline owned Start; English/Ukrainian profile.',",
+          "occurrences": 1
+        },
+        {
+          "old": "reviewed official prefix.",
+          "new": "reviewed community prefix.",
+          "occurrences": 1
+        },
+        {
+          "old": "for the pinned official download.",
+          "new": "for the pinned community GGUF download.",
+          "occurrences": 1
+        },
+        {
+          "old": "Google TranslateGemma 12B-12B QAT Q4_0 / English ↔ Ukrainian / Windows x64 CPU",
+          "new": "TranslateGemma 12B Q6_K by mradermacher / Google source model / English ↔ Ukrainian / Windows x64 CPU",
+          "occurrences": 1
+        },
+        {
+          "old": "Офіційне завантаження / Official download: ",
+          "new": "GGUF від mradermacher / Community GGUF download: ",
+          "occurrences": 1
+        },
+        {
+          "old": "Модель / Model: Apache-2.0. Оригінальні ліцензії / Original notices: ",
+          "new": "Модель / Model: Gemma terms. Оригінальні умови й картка квантизації / Original terms and quantizer card: ",
+          "occurrences": 1
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/qualification/test_translategemma_owner_setup.py",
+      "blob": "356c866cc9c519d62c7b460cce4c7a941e5f54f6",
+      "bytes": 33258,
+      "sha256": "5c636df643f2c2dbdd943404cf2648ca8aae7ca72332985ab99f60b0802bf6f5",
+      "base_blob": "764731b58dd28f817a372d9a857b9416a81dfd19",
+      "transforms": [
+        {
+          "old": "Gemma 4",
+          "new": "TranslateGemma 12B",
+          "occurrences": 2
+        },
+        {
+          "old": "packaging/gemma4-setup/setup_gemma4_translation.py.in",
+          "new": "packaging/translategemma12-setup/setup_translategemma_translation.py.in",
+          "occurrences": 1
+        },
+        {
+          "old": "__GEMMA4_SOURCE_LOCK_SHA256__",
+          "new": "__TRANSLATEGEMMA12_SOURCE_LOCK_SHA256__",
+          "occurrences": 1
+        },
+        {
+          "old": "'gemma4_owner_contract'",
+          "new": "'translategemma12_owner_contract'",
+          "occurrences": 1
+        },
+        {
+          "old": "GEMMA4_TRANSLATION_MODEL",
+          "new": "TRANSLATEGEMMA12_TRANSLATION_MODEL",
+          "occurrences": 2
+        },
+        {
+          "old": "'gemma4-owner-contract-'",
+          "new": "'translategemma12-owner-contract-'",
+          "occurrences": 1
+        },
+        {
+          "old": "kit/tools/gemma4-setup",
+          "new": "kit/tools/translategemma12-setup",
+          "occurrences": 1
+        },
+        {
+          "old": "gemma4_core.py",
+          "new": "translategemma_core.py",
+          "occurrences": 1
+        },
+        {
+          "old": "MODEL-LICENSE.txt",
+          "new": "MODEL-LICENSE.html",
+          "occurrences": 3
+        },
+        {
+          "old": "'resonance-gemma4-gguf-header/1'",
+          "new": "'resonance-translategemma-gguf-observation/1'",
+          "occurrences": 1
+        },
+        {
+          "old": "gemma4_inputs.py",
+          "new": "translategemma_inputs.py",
+          "occurrences": 2
+        },
+        {
+          "old": "'resonance-gemma4-owner-source/1'",
+          "new": "'resonance-translategemma12-owner-source/1'",
+          "occurrences": 1
+        },
+        {
+          "old": "'.gemma4-prepare-'",
+          "new": "'.translategemma12-prepare-'",
+          "occurrences": 3
+        },
+        {
+          "old": "'resonance-gemma4-owner/1'",
+          "new": "'resonance-translategemma12-owner/1'",
+          "occurrences": 1
+        },
+        {
+          "old": "gemma4-native-diagnostics.json",
+          "new": "translategemma12-native-diagnostics.json",
+          "occurrences": 2
+        },
+        {
+          "old": "'resonance-gemma4-optional-diagnostics/1'",
+          "new": "'resonance-translategemma12-optional-diagnostics/1'",
+          "occurrences": 1
+        }
+      ]
+    }
+  ],
+  "unchanged_input_definitions": [
+    {
+      "name": "require",
+      "sha256": "fba5518dbbe127c5d736b6a2ef99ebbb28b24be84759bc3ce649d93a6815e637"
+    },
+    {
+      "name": "cancelled_check",
+      "sha256": "4f5b92f2356f9b055d04530188606fadac383699f9472a6f5ad45e8d1d0faf8c"
+    },
+    {
+      "name": "unique",
+      "sha256": "00823b4447f42d931c41ba1aa8093a2dc3eebeaac216bec27264c0654457aef1"
+    },
+    {
+      "name": "decode",
+      "sha256": "a78c71ee01b83442f90303246b6b2586afa2d57f14d993295ff40fb20b39593d"
+    },
+    {
+      "name": "encoded",
+      "sha256": "ea7abe0876a368f842f05272fcae738380e27d1aefefa3d9c866328f349c175f"
+    },
+    {
+      "name": "plain",
+      "sha256": "a78a31106c4bdd88dbdb13fa6d0fb351ee5d0b2863f88fa809da4d2c89ffc097"
+    },
+    {
+      "name": "parent_chain",
+      "sha256": "86cb85652f912357006064412fbdb420ef55ef4617507a88ecfe7ed0e20b94f7"
+    },
+    {
+      "name": "ordinary",
+      "sha256": "0447bec3c458b48000bfb4dd08d059c63039ca172988120c7a02f64d50fbbb15"
+    },
+    {
+      "name": "read",
+      "sha256": "396ad01f15f8113785578d54dd70a02eb5e3c897b14b4ec607caf05025219dd9"
+    },
+    {
+      "name": "file_row",
+      "sha256": "0e4f1f2fe0108e02446823cd5fca5e5571cff95b51372b59166f0f7ce5e88117"
+    },
+    {
+      "name": "authority",
+      "sha256": "497d597b7aae85a99ad153f46dbd6ea23dfa93ee07983b117702a91b9c8c3913"
+    },
+    {
+      "name": "Redirects",
+      "sha256": "17be9078b4ef6eeff37cd5b55fd8c431fab7ae16061c89ca3cebb5842f663b75"
+    },
+    {
+      "name": "opener",
+      "sha256": "2cd5f3f923f486bf499a76fedb00fdb0540c62bfa4dc35b3a88943853cd81088"
+    },
+    {
+      "name": "_response_header",
+      "sha256": "f365b71f82f81c5e89cdbd8142fd5f43afe83474557eea51a3a99c66eed43972"
+    },
+    {
+      "name": "transfer",
+      "sha256": "cfc2f4b47d70d1346e04310888b8becdf1a233268b6606a2b92c76558958fd70"
+    },
+    {
+      "name": "Header",
+      "sha256": "19acbb8e61fe63a80a88e14a32a4493c4a2f76d49cb7c7a6e8ebd857fb58e826"
+    },
+    {
+      "name": "relative",
+      "sha256": "d77ab6a26ee1c3bd01ac9b9137942a2494fc12c967a1d70590d6d68148cf2346"
+    },
+    {
+      "name": "_pe_machine",
+      "sha256": "554e7a0d38fa3262e43b1503e1303db6f3843e2083031592b9b6ee3c2509565b"
+    },
+    {
+      "name": "inspect_native",
+      "sha256": "d1f8ee2bf7bfa897dadbbf4bb7322651d731e0fa58e9d8dba854b2004149a876"
+    },
+    {
+      "name": "memory",
+      "sha256": "8f925b5e4fdaa70ca2f42e68d29ba0ff2a6bbb4955f23b188575224873c976d2"
+    }
+  ],
+  "tests": {
+    "input_methods": 22,
+    "setup_methods": 35,
+    "execution": "NOT_RUN",
+    "scope": "Real finite transfers/ZIPs/full262208 synthetic vocabulary; only fixture metadata/template pins replaced in isolated tests. Entire original ownership test methods retain predicates with exact new schema/path/profile literals."
+  },
+  "application_admission": {
+    "required_constant": "TRANSLATEGEMMA12_TRANSLATION_MODEL",
+    "model": "translategemma-12b-q6_k-41d7c8a-translation-v1",
+    "required_dispatch": "profile_splitter(LOCAL_TRANSLATION_PROVIDER, MODEL) is split_gemma4_v1_text",
+    "required_limit": 1000,
+    "old_gemma4_constant_insufficient": true,
+    "actual_new_app": "UNBOUND; root source candidate is still qualifying"
+  },
+  "unbound": [
+    "__TRANSLATEGEMMA12_SOURCE_LOCK_SHA256__",
+    "owner worker/source lock/builder pins",
+    "future exact application commit/tree/wheel",
+    "native and semantic acceptance"
+  ],
+  "capacity": {
+    "kv_bytes": 1610612736,
+    "scratch_bytes": 2147483648,
+    "context_tokens": 4096
+  },
+  "license": {
+    "model_terms_blob": "8d8aa62e90c340e27561acf415707eb332f742e1",
+    "retained_filename": "MODEL-LICENSE.html",
+    "community_card_blob": "e156567c5a14d00e98d3af3962c41b9b05724351",
+    "explicit_yes_or_accept_licenses_unchanged": true
+  },
+  "inverse_and_complete_readback": "PASS"
+}

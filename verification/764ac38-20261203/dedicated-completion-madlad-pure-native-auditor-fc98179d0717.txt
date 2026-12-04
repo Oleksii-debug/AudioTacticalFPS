@@ -1,0 +1,122 @@
+function auditMadlad({H,texts,geometry,corpus}) {
+const assert=(b,m)=>{if(!b)throw Error(m);};
+const sorted=v=>Array.isArray(v)?v.map(sorted):v&&typeof v==="object"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,sorted(v[k])])):v;
+const eq=(a,b)=>JSON.stringify(sorted(a))===JSON.stringify(sorted(b));
+const canonical=v=>JSON.stringify(sorted(v));
+const ascii=v=>canonical(v).replace(/[\u007f-\uffff]/g,c=>"\\u"+c.charCodeAt(0).toString(16).padStart(4,"0"));
+const checkText=(s,bytes,sha,label)=>{assert(typeof s==="string"&&H.utf8bytes(s).length===bytes&&H.sha256text(s)===sha,label);};
+const json=n=>JSON.parse(texts[n]);
+const events=texts["diagnostic/events.jsonl"].trimEnd().split("\n").map(JSON.parse);
+assert(events.length===1118&&events.every((e,i)=>e.sequence===i+1),"full journal");
+const preflight=json("diagnostic/preflight.json"),expected=geometry.all_expected_ordered_requests;
+assert(expected.length===93&&preflight.status==="PASS"&&preflight.requests===93&&preflight.model_inference_calls===0&&preflight.whole_source_preflight_and_all_segment_bounds===true&&preflight.rows.length===93,"complete preflight");
+const segments=q=>{
+ assert([...q].length===q.length,"frozen BMP");
+ const out=[];let eventCursor=0;
+ while(eventCursor<q.length){const rest=q.slice(eventCursor),leading=rest.match(/^\s+/u);
+ if(leading){out.push({literal:true,source:leading[0]});eventCursor+=leading[0].length;continue;}
+ let fragment;
+ if(rest.length<=200)fragment=rest.trimEnd();
+ else{const choices=[...rest.slice(0,201).matchAll(/\s+/gu)],sentences=choices.filter(m=>m.index>=100&&".!?".includes(rest[m.index-1]));
+ assert(choices.length>0,"unbroken source");fragment=rest.slice(0,(sentences.length?sentences:choices).at(-1).index);}
+ assert(fragment.length>0&&fragment.length<=200,"segment bound");out.push({literal:false,source:fragment});eventCursor+=fragment.length;
+ }assert(out.map(x=>x.source).join("")===q,"lossless segment");return out;
+};
+const validTokens=(tokens,target,max)=>{
+ assert(Array.isArray(tokens)&&tokens.length>1&&tokens.length<=max&&tokens.every(x=>typeof x==="string")&&tokens.at(-1)==="</s>"&&!tokens.slice(0,-1).includes("</s>"),"input tokens");
+ const marker="<2"+target+">";assert(tokens.slice(0,2).includes(marker)&&eq(tokens.filter(x=>/^<2[A-Za-z0-9_-]+>$/.test(x)),[marker]),"target marker");
+};
+for(let i=0;i<93;i++){
+ const q=expected[i],pf=preflight.rows[i],e=events[i];
+ assert(q.index===i+2&&q.characters===[...q.q].length&&q.characters<=1000&&H.sha256text(q.q)===q.source_sha256,"source q");
+ assert(pf.outer_index===q.index&&pf.source===q.source&&pf.target===q.target&&pf.source_sha256===q.source_sha256,"preflight source");
+ validTokens(pf.complete_source_tokens,q.target,4096);
+ const parts=segments(q.q);assert(parts.length===pf.segments.length,"preflight parts");
+ parts.forEach((p,j)=>{const row=pf.segments[j];assert(row.literal===p.literal&&row.source===p.source,"preflight exact segment");if(p.literal)assert(row.tokens===null,"literal no tokenize");else validTokens(row.tokens,q.target,256);});
+ assert(e.event.outer_index===null&&eq(e.event.backend_event,{phase:"source_preflight",outer_index:q.index,source_tokens:pf.complete_source_tokens.length,inference_segments:parts.filter(p=>!p.literal).length}),"all preflight before inference");
+}
+let eventCursor=93,totalSegments=0,totalEncode=0,totalNativeSeconds=0;
+const outputs={},bindings=[],segmentBindings=[];
+const next=()=>{assert(eventCursor<events.length,"journal overrun");return events[eventCursor++];};
+const backend=(id,phase)=>{const row=next();assert(row.event.outer_index===id&&row.event.backend_event?.phase===phase,"backend order "+id+" "+phase);return{seq:row.sequence,value:row.event.backend_event};};
+for(let i=0;i<93;i++){
+ const q=expected[i],id=q.index,pf=preflight.rows[i],body={format:"text",q:q.q,source:q.source,target:q.target},request=json("diagnostic/requests/"+String(id).padStart(3,"0")+".json");
+ assert(request.outer_index===id&&request.status==="RETURNED"&&eq(request.request,body)&&eq(request.source_geometry,q)&&request.output_repaired===false&&H.sha256text(ascii(body))===request.request_canonical_sha256,"retained outer "+id);
+ const outerBegin=next();assert(eq(outerBegin.event,{phase:"outer_begin",outer_index:id,body,body_sha256:request.request_canonical_sha256}),"outer begin "+id);
+ const encode=(fragment,tokens)=>{
+ const e=backend(id,"encode_returned"),s="<2"+q.target+"> "+fragment;
+ assert(e.value.out_type==="str"&&e.value.source===s&&e.value.source_sha256===H.sha256text(s)&&eq([...e.value.pieces,"</s>"],tokens),"actual encoded source "+id);totalEncode++;return e.seq;
+ };
+ const completeEncodeSeq=encode(q.q,pf.complete_source_tokens),encodedSegments=[];
+ for(const p of pf.segments)if(!p.literal)encodedSegments.push(encode(p.source,p.tokens));
+ let nativeCalls=0,sourceTokens=0,outputTokens=0,nativeSeconds=0,translated="";
+ for(const part of pf.segments){
+ if(part.literal){translated+=part.source;continue;}
+ const limit=Math.min(768,Math.max(64,3*part.tokens.length)),call=backend(id,"translate_batch_begin");
+ nativeCalls++;assert(call.value.segment===nativeCalls&&eq(call.value.sources,[part.tokens])&&eq(call.value.kwargs,{beam_size:2,max_input_length:0,max_decoding_length:limit,return_end_token:true}),"actual CT2 input/kwargs "+id);
+ const returned=backend(id,"translate_batch_returned"),hyp=returned.value.hypotheses;
+ assert(returned.value.segment===nativeCalls&&Array.isArray(hyp)&&hyp.length===1&&Array.isArray(hyp[0])&&hyp[0].length===1&&Array.isArray(hyp[0][0]),"actual hypothesis shape");
+ const tokens=hyp[0][0];
+ assert(tokens.length>1&&tokens.at(-1)==="</s>"&&!tokens.slice(0,-1).includes("</s>")&&tokens.every(x=>typeof x==="string")&&tokens.length-1<limit,"real EOS and no length stop");
+ const decoded=backend(id,"decode_returned"),v=decoded.value;
+ assert(eq(v.pieces,tokens.slice(0,-1))&&typeof v.text==="string"&&v.text.trim()&&!v.text.includes("\0")&&v.text.length<=200000&&H.sha256text(v.text)===v.text_sha256,"actual decode");
+ translated+=v.text;sourceTokens+=part.tokens.length;outputTokens+=tokens.length-1;
+ assert(returned.value.elapsed_seconds>=0&&returned.value.elapsed_seconds<=7200,"native elapsed");nativeSeconds+=returned.value.elapsed_seconds;
+ segmentBindings.push({outer_index:id,segment:nativeCalls,source_sha256:H.sha256text(part.source),source_chars:part.source.length,encoded_event:encodedSegments[nativeCalls-1],call_event:call.seq,returned_event:returned.seq,decode_event:decoded.seq,input_tokens:part.tokens.length,output_tokens:tokens.length-1,max_decoding_length:limit,end_token:"</s>",input_token_sequence_sha256:H.sha256text(ascii(part.tokens)),output_token_sequence_sha256:H.sha256text(ascii(tokens)),decoded_bytes:H.utf8bytes(v.text).length,decoded_sha256:v.text_sha256,elapsed_seconds:returned.value.elapsed_seconds});
+ }
+ assert(outputTokens<=4096&&translated===request.derivative,"exact decoded concatenation "+id);
+ const infer=backend(id,"core_infer_returned");
+ assert(infer.value.segment_calls===nativeCalls&&infer.value.source_tokens===sourceTokens&&infer.value.output_tokens===outputTokens&&infer.value.derivative_sha256===request.derivative_sha256,"core return "+id);
+ const outerEnd=next();assert(eq(outerEnd.event,{phase:"outer_returned",outer_index:id,derivative_sha256:request.derivative_sha256}),"outer end "+id);
+ checkText(request.derivative,request.derivative_bytes,request.derivative_sha256,"request output");
+ assert(request.elapsed_seconds>=nativeSeconds-1e-6&&request.elapsed_seconds<7200,"outer elapsed");
+ totalSegments+=nativeCalls;totalNativeSeconds+=nativeSeconds;outputs[id]=translated;
+ bindings.push({outer_index:id,direction:q.source+"-"+q.target,document:q.document,section:q.section,source_sha256:q.source_sha256,request_canonical_sha256:request.request_canonical_sha256,source_complete_encode_event:completeEncodeSeq,outer_begin_event:outerBegin.sequence,outer_returned_event:outerEnd.sequence,segments:nativeCalls,source_tokens:sourceTokens,output_tokens:outputTokens,derivative_bytes:request.derivative_bytes,derivative_sha256:request.derivative_sha256,elapsed_seconds:request.elapsed_seconds,native_elapsed_seconds:nativeSeconds});
+}
+const closed=next();assert(closed.event.outer_index===94&&closed.event.backend_event.phase==="backend_close"&&closed.event.backend_event.status==="OBSERVER_CLOSED"&&closed.event.backend_event.owned_child===false&&eventCursor===events.length,"observer closed separately");
+assert(totalSegments===163&&totalEncode===256,"native/encode totals");
+const summary=json("diagnostic/summary.json");assert(eq(summary.completed_requests,expected.map(r=>r.index))&&summary.formal_cases===64&&summary.source_parts===464&&summary.backend_close_returned===true&&summary.output_repaired===false&&summary.references_sent===false,"summary");
+const groups={},allSource={},allOutput={};let cursor=0,literal=0;
+for(const p of geometry.all_source_parts){
+ assert(p.section===null?(p.remote===false&&p.q==="\n\n"):(H.sha256text(p.q)===p.source_sha256&&[...p.q].length===p.characters),"source part hash");
+ const direction=p.source+"-"+p.target;let derivative=p.q;
+ if(p.remote){const q=expected[cursor++];for(const k of ["source","target","document","section","part","kind","q","characters","source_sha256"])assert(eq(p[k],q[k]),"part mapping "+k);derivative=outputs[q.index];}else literal++;
+ (allSource[direction]??=[]).push(p.q);(allOutput[direction]??=[]).push(derivative);
+ if(p.section===null){assert(p.remote===false&&p.q==="\n\n","document separator");continue;}
+ const key=direction+"/"+p.document;const sec=(groups[key]??={})[p.section]??={kind:p.kind,text:"",translated:""};assert(sec.kind===p.kind,"section kind");sec.text+=p.q;sec.translated+=derivative;groups[key][p.section]=sec;
+}
+assert(cursor===93&&literal===371,"part totals");
+const parseLiteral=new Function(geometry.derivation_algorithms.literal_parser+";return parseLiteral;")();
+const cases=parseLiteral(corpus.slice(corpus.indexOf("CASES = ")+8,corpus.indexOf("\nEXACT_TOKENS")).trim());
+assert(cases.length===32,"cases");
+const formalRows=[],directions=[];
+for(const dir of geometry.directions){
+ const key=dir.direction,source=allSource[key].join(""),derivative=allOutput[key].join("");
+ assert(source===texts["diagnostic/"+key+"/original.txt"]&&derivative===texts["diagnostic/"+key+"/translated.txt"]&&H.sha256text(source)===dir.source_sha256,"document bytes "+key);
+ const docs=[0,1].map(n=>({document:n,sections:Object.keys(groups[key+"/"+n]).map(Number).sort((a,b)=>a-b).map(n2=>groups[key+"/"+n][n2])}));
+ assert(eq(docs,json("diagnostic/"+key+"/structured.json")),"structured "+key);
+ const long=json("diagnostic/"+key+"/long-review.json");assert(long.source===docs[1].sections[0].text&&long.derivative===docs[1].sections[0].translated&&H.sha256text(long.source)===long.source_sha256&&H.sha256text(long.derivative)===long.derivative_sha256,"long "+key);
+ const intros=docs[0].sections.filter(x=>x.kind!=="literal").slice(0,3).map(x=>({source:x.text,derivative:x.translated,semantic_review:"NOT_RUN",fluency_review:"NOT_RUN"}));
+ assert(eq(intros,json("diagnostic/"+key+"/note-introduction-review.json")),"intros "+key);
+ const sections=docs[0].sections,markers=sections.map((r,i)=>({r,i})).filter(x=>x.r.kind==="literal"&&x.r.text.trim().startsWith("RES09-Q"));
+ assert(eq(markers.map(x=>x.r.text.trim().slice(6)),cases.map(x=>x[0])),"formal marker order "+key);
+ const review=json("diagnostic/"+key+"/quality-review.json");
+ for(let j=0;j<32;j++){
+ const m=markers[j].i,frame=sections.slice(m-1,m+2);
+ assert(eq(frame.map(r=>r.text),["\`\`\`text\n","RES09-"+cases[j][0]+"\n","\`\`\`\n"])&&frame.every(r=>r.kind==="literal"&&r.text===r.translated),"literal frame");
+ const body=sections.slice(m+2,j+1<32?markers[j+1].i-1:sections.length),original=cases[j][key==="en-uk"?1:2],reference=cases[j][key==="en-uk"?2:1],translated=body.map(r=>r.translated).join("").replace(/[\r\n]+$/,""),row=review.cases[j];
+ assert(body.map(r=>r.text).join("")===original+"\n\n"&&row.source===original&&row.reference===reference&&row.checklist===cases[j][3]&&row.derivative===translated&&H.sha256text(original)===row.source_sha256&&H.sha256text(translated)===row.derivative_sha256,"formal exact "+key+cases[j][0]);
+ assert(body.filter(r=>r.kind==="literal").every(r=>r.text===r.translated),"formal literals");
+ formalRows.push({...row,direction:key});
+ }
+ const s=summary.directions.find(x=>x.direction===key);
+ checkText(source,s.original.bytes,s.original.sha256,key+" original");checkText(derivative,s.derivative.bytes,s.derivative.sha256,key+" derivative");
+ directions.push({direction:key,source_bytes:s.original.bytes,source_sha256:s.original.sha256,derivative_bytes:s.derivative.bytes,derivative_sha256:s.derivative.sha256,long_source_sha256:long.source_sha256,long_derivative_sha256:long.derivative_sha256,source_17_count:(long.source.match(/17/g)||[]).length,derivative_17_count:(long.derivative.match(/17/g)||[]).length});
+}
+assert(eq(json("diagnostic/all64-review.json").rows,formalRows),"all64 binding");
+
+const summaryBytes=H.utf8bytes(texts["diagnostic/events.jsonl"]).length;
+assert(summary.journal_records===1118&&summary.journal_bytes===summaryBytes&&summaryBytes===846645,"journal binding");
+const longBindings=bindings.filter(r=>r.document===1).map(r=>{const q=expected.find(q=>q.index===r.outer_index),v=outputs[r.outer_index];return{...r,source_17_count:(q.q.match(/17/g)||[]).length,derivative_17_count:(v.match(/17/g)||[]).length,source_location_count:(q.q.match(/Kyiv|Kiev|Київ/g)||[]).length,derivative_location_count:(v.match(/Kyiv|Kiev|Київ/g)||[]).length,source_resonance_count:(q.q.match(/resonance|резонанс/g)||[]).length,derivative_resonance_count:(v.match(/resonance|резонанс/g)||[]).length};});
+return {status:"PASS_EXACT163_NATIVE_AND93_LOSSLESS_OUTPUT_BINDINGS",counts:{outer_requests:93,source_parts:464,literal_parts:371,native_calls:163,encode_events:256,journal_events:1118,formal_cases:64,notes:2,longs:2},bindings,segmentBindings,directions,longBindings,total_native_seconds:totalNativeSeconds,ranges:{outer_seconds:[Math.min(...bindings.map(r=>r.elapsed_seconds)),Math.max(...bindings.map(r=>r.elapsed_seconds))],native_segment_seconds:[Math.min(...segmentBindings.map(r=>r.elapsed_seconds)),Math.max(...segmentBindings.map(r=>r.elapsed_seconds))],segment_input_tokens:[Math.min(...segmentBindings.map(r=>r.input_tokens)),Math.max(...segmentBindings.map(r=>r.input_tokens))],segment_output_tokens:[Math.min(...segmentBindings.map(r=>r.output_tokens)),Math.max(...segmentBindings.map(r=>r.output_tokens))]}};
+}

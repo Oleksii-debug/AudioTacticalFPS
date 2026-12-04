@@ -1,0 +1,224 @@
+TRANSLATEGEMMA 12B Q6_K EN ↔ UK — ЛОКАЛЬНИЙ ПЕРЕКЛАДАЧ / LOCAL TRANSLATOR
+======================================================
+
+УКРАЇНСЬКОЮ
+-----------
+
+Цей окремий комплект запускає TranslateGemma 12B у квантизації Q6_K
+на процесорі. Вихідну модель створила Google; файл GGUF опублікував
+незалежний автор mradermacher. Це не GGUF, опублікований Google.
+Точну ревізію вихідних ваг, використану під час цієї конвертації,
+не встановлено; зафіксовані ревізія квантизації та повний хеш GGUF.
+Комплект використовує перевірений Python 3.11.18 установленої
+Resonance та окремий native-рушій llama.cpp. Пакети у середовище програми
+не встановлюються. У цьому профілі доступні англійська й українська;
+заявлений виробником перелік інших мов не є їхньою перевіркою в Resonance.
+
+Потрібні Windows x64 і завершене встановлення поточної Resonance, яка
+підтримує точний профіль TranslateGemma 12B Q6_K v1. Setup перевіряє цю сумісність до завантаження;
+старій версії запропонує встановити поточний застосунок. Setup один раз
+завантажує зі сховища mradermacher точний файл GGUF розміром
+9 660 827 392 байти (приблизно 9,66 ГБ). Під час Setup потрібен Інтернет.
+Start працює з локальними файлами. Перед завантаженням і запуском
+перевіряються вільні пам’ять і диск: потрібно близько 13,42 ГБ вільної
+оперативної пам’яті та додаткове місце для моделі й робочих файлів.
+Setup показує точні межі; закрийте інші важкі програми, якщо пам’яті бракує.
+Модель займає місце один раз. У тимчасову папку Start копіює лише малий
+рушій, а не ще одну модель на 9,66 ГБ. Працюють два потоки процесора.
+
+1. ПІДГОТУЙТЕ МОДЕЛЬ
+
+Повністю розпакуйте Resonance-TranslateGemma12-Translation-Kit.zip у звичайну локальну
+папку. Відкрийте SetupTranslateGemma12.cmd. У текстовій консолі введіть
+папку встановленої програми, яка містить .venv. Якщо інсталятор створив
+вкладену папку app, виберіть саме app з її .venv.
+
+Виберіть НОВУ папку моделі поза програмою й поза розпакованим комплектом.
+Enter приймає запропонований шлях:
+%LOCALAPPDATA%\Resonance\runtimes\translategemma-12b-q6-v1
+Наявна папка не перезаписується.
+
+Прочитайте обсяг завантаження, вимоги та оригінальні повідомлення
+у tools\translategemma12-setup. До моделі застосовуються умови Gemma:
+https://gemma.ai/resources/terms/
+Їхній оригінал збережено в MODEL-LICENSE.html, а картку незалежної
+квантизації — у MODEL-CARD.md. llama.cpp надано за MIT;
+повідомлення про OpenMP збережене разом із native-файлами.
+Підтвердьте ліцензії та завантаження словом YES.
+
+Setup перевірить кожен файл рушія, завантажить точний GGUF від mradermacher,
+перевірить її повний SHA256 і заголовок та створить
+translategemma12-translation-runtime.json. Встановлення завершене лише після
+повідомлення PREPARED. При помилці неповна папка не публікується.
+Профіль у Resonance створюється окремо.
+
+2. ЗАПУСТІТЬ ПЕРЕКЛАДАЧ
+
+Відкрийте StartTranslateGemma12.cmd, укажіть папку програми з .venv,
+потім виберіть підготовлений translategemma12-translation-runtime.json.
+Підтвердьте запуск словом YES і дочекайтеся «Готово / Ready».
+Перевірка великого файлу та завантаження моделі можуть тривати.
+
+Адреса: http://127.0.0.1:18091
+Точна назва моделі:
+translategemma-12b-q6_k-41d7c8a-translation-v1
+
+Залиште вікно відкритим під час перекладу. Ctrl+C або закриття вікна
+зупиняє належні цьому запуску процеси. Другий Start при зайнятій адресі
+відмовляє й не втручається в інший сервер.
+
+3. СТВОРІТЬ ПРОФІЛЬ У RESONANCE
+
+У налаштуваннях API/підключень додайте профіль зі зручною назвою,
+наприклад «TranslateGemma EN ↔ UK». Виберіть тип:
+«Локальний LibreTranslate: явно вибрана адреса цього комп’ютера, без облікових даних».
+
+Це сумісний локальний протокол цього окремого компонента. Впишіть адресу
+та точну назву моделі з пункту 2. Ключ API не потрібний; локальна вартість
+нульова. Збережіть профіль. Setup/Start цього комплекту є окремими
+командами; вбудована дія налаштування керованого перекладача встановлює
+інший компонент.
+
+4. ПЕРЕКЛАДІТЬ І ПЕРЕВІРТЕ
+
+Відкрийте переклад вибраного матеріалу й виберіть створений профіль.
+Натисніть «Отримати перелік мов (&F)» та підтвердьте діалог
+«Погодити отримання переліку підтримуваних мов». Цей запит отримує лише
+перелік мов; вибраний текст ще не передається.
+
+Виберіть English → Ukrainian або Ukrainian → English явно.
+Автоматичне визначення мови й інші напрямки в цьому профілі не доступні.
+Натисніть «Переглянути (&P)», прочитайте попередній перегляд, потім
+«Перекласти / продовжити (&R)». Окремо підтвердьте діалог
+«Погодити передавання точного тексту».
+
+Цей профіль автоматично ділить довгу прозу на запити до 1000 символів,
+віддаючи перевагу межам речень і абзаців, а потім межам слів. Пробіли,
+переноси й позначені кодові фрагменти залишаються в структурі оригіналу.
+Нерозривний фрагмент прози понад 1000 символів відхиляється до передавання.
+
+Перевірте імена, числа, заперечення, терміни й двозначні слова.
+Оригінал і похідний переклад зберігаються окремо.
+«Експортувати похідну версію (&E)» створює доступні формати експорту.
+Успішне встановлення або запуск самі по собі не підтверджують мовну якість.
+
+5. ПЕРЕМІЩЕННЯ ТА ЗУПИНКА
+
+Спочатку зупиніть Start. Перемістіть УСЮ підготовлену папку разом із
+translategemma12-translation-runtime.json, source-lock.json, models, runtime і notices.
+Наступного разу виберіть manifest у новому місці. Папку комплекту
+з командами також збережіть. Файли моделі й рушія не редагуйте:
+їхні точні хеші перевіряються перед запуском і після його завершення.
+
+Якщо Ready не з’явилося, прочитайте повідомлення у консолі. Порожній
+ввід у першому запиті або відмова від YES скасовує дію. При помилці
+перевірки не послаблюються й інша модель не підставляється.
+
+
+ENGLISH
+-------
+
+This separate kit runs TranslateGemma 12B Q6_K on the CPU. Google created
+the source model; independent quantizer mradermacher published this GGUF.
+This is not a Google-published GGUF. The exact source-weight revision used
+for that conversion has not been established; the quantization revision and
+whole GGUF hash are fixed. The kit uses the installed Resonance
+application's verified Python 3.11.18
+and a separate native llama.cpp runtime. It installs no packages into
+the application's environment. This profile exposes English/Ukrainian;
+the vendor's broader language list is not qualification of those languages
+inside Resonance.
+
+Windows x64 and a completed current Resonance installation supporting the
+exact TranslateGemma 12B Q6_K v1 profile are required. Setup checks this compatibility before any
+download and asks users of older versions to install the current application.
+Setup downloads one fixed mradermacher GGUF, 9,660,827,392 bytes
+(about 9.66 GB), and requires Internet access. Start uses local files only.
+Fresh free memory and disk are checked before downloading and starting:
+about 13.42 GB of available RAM plus disk space for the model and working files
+are required. Setup displays exact bounds. Close other large programs if
+memory is insufficient. Start expands only the small runtime into its
+temporary folder; it does not copy another 9.66 GB model. It uses two CPU threads.
+
+1. PREPARE THE MODEL
+
+Extract the complete Resonance-TranslateGemma12-Translation-Kit.zip to an ordinary
+local folder. Open SetupTranslateGemma12.cmd. Enter the installed
+application folder containing .venv. If Setup created a nested app folder,
+choose that app folder and its .venv.
+
+Choose a NEW model folder outside both the application and extracted kit.
+Enter accepts:
+%LOCALAPPDATA%\Resonance\runtimes\translategemma-12b-q6-v1
+An existing folder is not overwritten.
+
+Read the download size, resource requirements and original notices under
+tools\translategemma12-setup. The model is governed by the Gemma terms:
+https://gemma.ai/resources/terms/
+The original terms are retained in MODEL-LICENSE.html and the independent
+quantizer's card in MODEL-CARD.md. llama.cpp uses MIT; its native files
+retain the OpenMP notice.
+Type YES to accept the licenses and download.
+
+Setup verifies every runtime file, downloads the exact mradermacher GGUF,
+verifies its complete SHA256 and header, and creates
+translategemma12-translation-runtime.json. Preparation is complete only when PREPARED
+appears. A failed partial directory is not published.
+Create the Resonance provider profile separately.
+
+2. START
+
+Open StartTranslateGemma12.cmd, enter the application folder containing
+.venv, select the prepared translategemma12-translation-runtime.json, and type YES.
+Wait for “Готово / Ready”. Checking and loading the large model can take time.
+
+Endpoint: http://127.0.0.1:18091
+Exact model label:
+translategemma-12b-q6_k-41d7c8a-translation-v1
+
+Keep this window open while translating. Ctrl+C or closing it stops the
+processes owned by this launch. A second Start refuses an occupied endpoint
+without adopting or stopping another server.
+
+3. ADD THE PROFILE
+
+In API/connections, add a friendly profile such as “TranslateGemma EN ↔ UK”.
+Choose “Local LibreTranslate service (explicit loopback; no credentials)”.
+This is the compatible local protocol used by this separate component.
+Enter the endpoint and exact model label from step 2. No API key is needed;
+local cost is zero. Save the profile. This kit's Setup/Start are separate
+commands; the application's managed translator setup installs another component.
+
+4. TRANSLATE AND REVIEW
+
+Open Translation for the selected material and select your profile.
+Choose “Fetch languages” and approve language discovery. That request
+fetches only the language list, without sending the selected source text.
+
+Choose English → Ukrainian or Ukrainian → English explicitly. This profile
+does not expose automatic detection or other directions.
+Choose “Preview”, inspect the proposed operation, then “Translate / resume”.
+Separately approve the exact-text transfer before the first text request.
+
+This profile automatically divides long prose into requests of at most 1000
+characters, preferring sentence and paragraph boundaries, then whole-word
+boundaries. Whitespace, line breaks and marked code remain in the original
+structure. An unbroken prose fragment over 1000 characters is refused before
+transfer.
+
+Review names, numbers, negation, terminology and ambiguous words.
+The original and derivative remain separate. “Export derivative” creates
+the available formats. Successful setup or startup alone does not establish
+linguistic quality.
+
+5. MOVE OR STOP
+
+Stop Start first. Move the ENTIRE prepared directory, including
+translategemma12-translation-runtime.json, source-lock.json, models, runtime and notices.
+Select the manifest at its new location on the next Start. Retain the
+original command kit too. Keep the model and runtime files unchanged:
+their exact hashes are checked before startup and after shutdown.
+
+If Ready does not appear, read the console message. Empty input at the
+first prompt or declining YES cancels. A failed check never weakens
+admission or silently substitutes another model.

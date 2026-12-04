@@ -1,0 +1,212 @@
+{
+  "schema": "resonance-madlad7-complete127-original-reader-binding/1",
+  "status": "STAGED_NOT_PUBLISHED",
+  "baseline": "0bcfbaf1e0d7782d1472f2c76cd0a9fbc576af29",
+  "baseline_peer": "0d83fb72ccec261a62b21d5ea53f1766a9017ca2",
+  "workflow": {
+    "path": ".github/workflows/resonance-inspect-madlad7-frozen93.yml",
+    "blob": "187e711602cbb34c90c8700e24c0127bdfd38a25",
+    "bytes": 19593,
+    "sha256": "38b9b56d4db24412a25696691a35f528157372ea268552ca95f2d7cf5ed98caa"
+  },
+  "changes": [
+    {
+      "before": "ARTIFACT_ID = 15868582529",
+      "after": "ARTIFACT_ID = 15876375530",
+      "count": 1
+    },
+    {
+      "before": "EXPECTED_SIZE = 3300",
+      "after": "EXPECTED_SIZE = 492863",
+      "count": 1
+    },
+    {
+      "before": "EXPECTED_SHA = \"2c6026cf7f33dd5483cda3df7fcbcab5d4e4c741b7ceca7c64bb61a895e11e1b\"",
+      "after": "EXPECTED_SHA = \"867100dc2dd75433ef330b0049473d005cf373e9240c0b2d756518354ff29b28\"",
+      "count": 1
+    },
+    {
+      "before": "EXPECTED_FILES = 4",
+      "after": "EXPECTED_FILES = 127",
+      "count": 1
+    },
+    {
+      "before": "SOURCE = \"ec083f99ba066720a00387ff45c7ef77fecbca88\"",
+      "after": "SOURCE = \"efdb1fd3f5966ac8021c2e04fc5c1f84403204f8\"",
+      "count": 1
+    },
+    {
+      "before": "ORIGINAL_RUN = 47386863540",
+      "after": "ORIGINAL_RUN = 47392597213",
+      "count": 1
+    },
+    {
+      "before": "REQUIRED_SUFFIXES = (\"source-admission.json\", \"four-wheel-inspection.json\", \"inspection.stdout.log\", \"inspection.stderr.log\")",
+      "after": "REQUIRED_SUFFIXES = (\"source-admission.json\", \"runtime-source18.json\", \"diagnostic-qualification.json\", \"runtime-context/runtime-after.json\", \"diagnostic/summary.json\", \"diagnostic/all64-review.json\", \"diagnostic/en-uk/quality-review.json\", \"diagnostic/uk-en/quality-review.json\", \"diagnostic/en-uk/long-review.json\", \"diagnostic/uk-en/long-review.json\", \"diagnostic/en-uk/note-introduction-review.json\", \"diagnostic/uk-en/note-introduction-review.json\")",
+      "count": 1
+    },
+    {
+      "before": "              for suffix in (\"source-admission.json\", \"four-wheel-inspection.json\",\n                             \"inspection.stdout.log\", \"inspection.stderr.log\"):\n",
+      "after": "              for suffix in (\"source-admission.json\", \"runtime-source18.json\",\n                             \"prepare-child.json\", \"native-child.json\", \"prepare.stdout.log\",\n                             \"prepare.stderr.log\", \"native.stdout.log\", \"native.stderr.log\",\n                             \"preparation/wheel-audit.json\", \"preparation/preparation.json\",\n                             \"preparation/preparation-failure.json\", \"runtime-context/runtime-admission.json\",\n                             \"runtime-context/runtime-after.json\", \"runtime-context/runtime-after-failure.json\",\n                             \"diagnostic/events.jsonl\", \"diagnostic/summary.json\", \"diagnostic/failure.json\",\n                             \"diagnostic/cleanup-failure.json\", \"diagnostic/all64-review.json\",\n                             \"diagnostic/en-uk/quality-review.json\", \"diagnostic/uk-en/quality-review.json\",\n                             \"diagnostic/en-uk/long-review.json\", \"diagnostic/uk-en/long-review.json\",\n                             \"diagnostic/en-uk/note-introduction-review.json\",\n                             \"diagnostic/uk-en/note-introduction-review.json\",\n                             \"diagnostic-qualification.json\", \"evidence-inventory.json\"):\n",
+      "count": 1
+    }
+  ],
+  "full_forward_inverse": true,
+  "original": {
+    "run": 47392597213,
+    "job": 145249651558,
+    "attempt": 1,
+    "status": "SUCCESS",
+    "source": "efdb1fd3f5966ac8021c2e04fc5c1f84403204f8",
+    "artifact": {
+      "id": 15876375530,
+      "node_id": "MDg6QXJ0aWZhY3QxNTg3NjM3NTUzMA==",
+      "name": "madlad7-frozen93-diagnostic-47392597213",
+      "size_in_bytes": 492863,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15876375530",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15876375530/zip",
+      "expired": false,
+      "digest": "sha256:867100dc2dd75433ef330b0049473d005cf373e9240c0b2d756518354ff29b28",
+      "created_at": "2026-12-04T18:22:48Z",
+      "updated_at": "2026-12-04T18:22:48Z",
+      "expires_at": "2026-12-18T18:22:48Z",
+      "workflow_run": {
+        "id": 47392597213,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/madlad7-frozen93-diagnostic-20261204-764ac38",
+        "head_sha": "efdb1fd3f5966ac8021c2e04fc5c1f84403204f8"
+      }
+    },
+    "raw": {
+      "blob": "e7ebcc80b2304f00d2573d6f0e8d502c103c5c49",
+      "bytes": 72625,
+      "sha256": "9b9d200143571615fe8f833df195f7beed60a414495bcdc3722550132b6142fa"
+    },
+    "uploader_original_files": 127,
+    "authored_inventory_files": 126,
+    "authored_original_bytes_excluding_inventory": 2719821,
+    "job_steps": [
+      {
+        "number": 1,
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 2,
+        "name": "Preserve committed source bytes",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 3,
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 4,
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 5,
+        "name": "Admit exact caller tree and unchanged actual source27",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 6,
+        "name": "Execute eighteen runtime contracts before any payload acquisition",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 7,
+        "name": "Acquire exact runtime then execute all93 in finite owned processes",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 8,
+        "name": "Seal complete original evidence inventory without model payload",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 9,
+        "name": "Retain all original diagnostic outputs and logs",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 17,
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 18,
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 19,
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "scope": "Technical source18/acquisition/full93/context-after/Job settlement SUCCESS; semantic acceptance awaits complete original review."
+  },
+  "candidate": {
+    "commit": "f01e3362031f2efe37f5e2c02cb3f124029794ba",
+    "tree": "4cadec04ab4606fa7cccdf805c9ce3b4deb4f623",
+    "parent": "15219f044a53fd7ba53a024d05ec2657f91da932"
+  },
+  "whole_union": {
+    "before": 3260,
+    "after": 3260,
+    "differences": [
+      {
+        "path": ".github/workflows/resonance-inspect-madlad7-frozen93.yml",
+        "before": {
+          "path": ".github/workflows/resonance-inspect-madlad7-frozen93.yml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "0bcfbaf1e0d7782d1472f2c76cd0a9fbc576af29",
+          "size": 18175,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/0bcfbaf1e0d7782d1472f2c76cd0a9fbc576af29"
+        },
+        "after": {
+          "path": ".github/workflows/resonance-inspect-madlad7-frozen93.yml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "187e711602cbb34c90c8700e24c0127bdfd38a25",
+          "size": 19593,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/187e711602cbb34c90c8700e24c0127bdfd38a25"
+        }
+      }
+    ],
+    "all_other3259_leaves_modes_types_unchanged": true
+  },
+  "required_files": [
+    "source-admission.json",
+    "runtime-source18.json",
+    "diagnostic-qualification.json",
+    "runtime-context/runtime-after.json",
+    "diagnostic/summary.json",
+    "diagnostic/all64-review.json",
+    "diagnostic/en-uk/quality-review.json",
+    "diagnostic/uk-en/quality-review.json",
+    "diagnostic/en-uk/long-review.json",
+    "diagnostic/uk-en/long-review.json",
+    "diagnostic/en-uk/note-introduction-review.json",
+    "diagnostic/uk-en/note-introduction-review.json"
+  ],
+  "guards": "Original full-member UTF8/CRC/hash/path/transport/no-projection/190000-byte immutable chunks/two pure tests unchanged. Complete16MiB and compact64KiB bounds unchanged and fail closed. Every original member retained, no model execution.",
+  "execution": "NOT_RUN"
+}

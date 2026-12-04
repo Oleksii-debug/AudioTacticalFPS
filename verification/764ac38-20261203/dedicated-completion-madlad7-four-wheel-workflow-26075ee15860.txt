@@ -1,0 +1,108 @@
+name: MADLAD7 exact four-wheel data inspection
+on:
+  push:
+    branches: [resonance/madlad7-wheel-inspection-20261204-764ac38]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - name: Preserve committed source bytes
+        shell: bash
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11"
+          architecture: x64
+      - name: Admit complete exact source and inspect four wheels without model acquisition
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -S -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, stat, subprocess, sys
+          root = pathlib.Path.cwd().resolve(strict=True)
+          parent = "f3ee44d59cf330b7a161f0e9b7e6ddb6c2a140a1"
+          workflow = ".github/workflows/resonance-madlad7-wheel-inspection.yml"
+          inspector = "carr-library/scripts/qualification/madlad7/inspect_madlad7_wheels.py"
+          pins = {
+              inspector: "99433e3fb8dd7011af644b88e45327dd2c6c01f1",
+              "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py": "bf7ffadff0c2e78d93362eb5f0dd6b956c631dd4",
+              "carr-library/scripts/qualification/madlad7/wheel_admission.py": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245"
+          }
+          def git(*args):
+              return subprocess.check_output(["git", "--no-replace-objects", *args], timeout=30)
+          def leaves(ref):
+              result = {}
+              for raw in git("ls-tree", "-r", "-z", "--full-tree", ref).split(b"\0"):
+                  if raw:
+                      metadata, name = raw.split(b"\t", 1)
+                      mode, kind, sha = metadata.decode("ascii").split()
+                      path = name.decode("utf-8")
+                      assert path not in result
+                      result[path] = (mode, kind, sha)
+              return result
+          assert git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
+          assert git("rev-list", "--parents", "-n", "1", "HEAD").decode().split()[1:] == [parent]
+          assert git("rev-parse", parent + "^{tree}").decode().strip() == "ca399268be7aa87e51d17cc94f9f742f4b43554c"
+          before, after = leaves(parent), leaves("HEAD")
+          assert len(before) == 3270 and len(after) == 3272
+          assert set(after) - set(before) == {workflow, inspector}
+          assert all(after[name] == row for name, row in before.items())
+          sources = {}
+          for name, pin in pins.items():
+              path = root / name
+              info = path.lstat()
+              assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and not path.is_symlink()
+              assert not getattr(info, "st_file_attributes", 0) & 0x400
+              raw = path.read_bytes()
+              assert hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest() == pin
+              assert after[name] == ("100644", "blob", pin)
+              sources[name] = dict(git_blob=pin, bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+          git("diff", "--exit-code", "--", *pins)
+          run = pathlib.Path(os.environ["RUNNER_TEMP"]) / (
+              "madlad7-wheel-inspection-" + os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"])
+          assert not run.exists()
+          run.mkdir()
+          evidence = run / "evidence"
+          evidence.mkdir()
+          with (evidence / "source-admission.json").open("x", encoding="ascii", newline="\n") as stream:
+              json.dump(dict(schema="resonance-madlad7-wheel-inspection-source/1",
+                  status="PASS", qualification_commit=os.environ["GITHUB_SHA"],
+                  run=int(os.environ["GITHUB_RUN_ID"]), attempt=int(os.environ["GITHUB_RUN_ATTEMPT"]),
+                  sources=sources, source_host=sys.version,
+                  original_refusal_run=47383751160, original_refusal_job=145218461092,
+                  original_source17_already_passed=True, model_acquisition="NOT_RUN",
+                  inference="NOT_RUN"), stream, ensure_ascii=True, sort_keys=True, indent=2)
+              stream.write("\n")
+          command = [sys.executable, "-I", "-S", "-B", "-X", "utf8", str(root / inspector),
+                     "--root", str(run / "wheels"), "--evidence", str(evidence)]
+          with (evidence / "inspection.stdout.log").open("xb") as out, \
+                  (evidence / "inspection.stderr.log").open("xb") as err:
+              result = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
+                                      timeout=240, check=False)
+          for name, row in sources.items():
+              raw = (root / name).read_bytes()
+              assert len(raw) == row["bytes"] and hashlib.sha256(raw).hexdigest() == row["sha256"]
+          git("diff", "--exit-code", "--", *pins)
+          summary = (evidence / "inspection.stdout.log").read_bytes()
+          assert len(summary) <= 65536
+          if summary:
+              print("MADLAD7_WHEEL_INSPECTION " + summary.decode("ascii").strip(), flush=True)
+          assert result.returncode == 0, "Four-wheel data inspection did not complete."
+          PY
+      - name: Retain the complete fixed-wheel observations and logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: madlad7-four-wheel-inspection-${{ github.run_id }}
+          path: ${{ runner.temp }}/madlad7-wheel-inspection-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
+          if-no-files-found: error
+          retention-days: 14

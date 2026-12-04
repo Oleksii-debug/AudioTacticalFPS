@@ -1,0 +1,164 @@
+{
+  "schema": "resonance-madlad7-unselected-extras-correction/1",
+  "status": "SOURCE_ONLY",
+  "actual_boundary": {
+    "original_refusal": {
+      "run": 47383751160,
+      "job": 145218461092,
+      "head": "f3ee44d59cf330b7a161f0e9b7e6ddb6c2a140a1",
+      "report": "1fea2c024196e0e3115700fe286c15060524e01c",
+      "source_tests": 17,
+      "result": "PASS",
+      "preparation": "FAIL",
+      "inference": "NOT_RUN"
+    },
+    "measured_wheels": {
+      "run": 47386863540,
+      "job": 145229387411,
+      "head": "ec083f99ba066720a00387ff45c7ef77fecbca88",
+      "report": "2ed22eed045c9eabc93d799e22e6f722bfc235fe",
+      "bytes": 6035,
+      "sha256": "e1b3e8f968854068d985232b5060eec048bd20566e11cd94de4175bb34669048",
+      "recovery": "47b249e960ca4cf432e35791c85320525d8b6d1e",
+      "original_four_texts": "b47566cca3d45c39f67e601736f82e40d9efd23a",
+      "all_four_archives": "PASS",
+      "target_map": "PASS",
+      "members": 1266,
+      "expanded_bytes": 114544240,
+      "target_files": 1140,
+      "closure": "REFUSED",
+      "error": "unreviewed dependency version expression",
+      "model_acquisition": "NOT_RUN",
+      "model_import": "NOT_RUN",
+      "inference": "NOT_RUN"
+    }
+  },
+  "cause": "The admitted SentencePiece wheel contains five optional Requires-Dist entries conditional on named extras; the fixed runtime requests no extras. The prior finite release parser treated their marker suffix as a version expression and refused before extraction or model acquisition.",
+  "correction": "Admit only the five exact observed SentencePiece extra declarations as inactive. Preserve the exact active CT2 -> numpy and CT2 -> pyyaml graph, version checks, package identity, four complete pinned wheel hashes, archive/RECORD/site, native/runtime, memory, model and inference controls.",
+  "selected_extras": [],
+  "actual_metadata_fixture": [
+    {
+      "name": "ctranslate2",
+      "version": "4.9.1",
+      "wheel_version": "1.0",
+      "root_is_purelib": "false",
+      "wheel_tags": [
+        "cp311-cp311-win_amd64"
+      ],
+      "requires_python": ">=3.9",
+      "requires_dist": [
+        "numpy",
+        "pyyaml<7,>=5.3"
+      ]
+    },
+    {
+      "name": "numpy",
+      "version": "2.4.6",
+      "wheel_version": "1.0",
+      "root_is_purelib": "false",
+      "wheel_tags": [
+        "cp311-cp311-win_amd64"
+      ],
+      "requires_python": ">=3.11",
+      "requires_dist": []
+    },
+    {
+      "name": "pyyaml",
+      "version": "6.0.4",
+      "wheel_version": "1.0",
+      "root_is_purelib": "false",
+      "wheel_tags": [
+        "cp311-cp311-win_amd64"
+      ],
+      "requires_python": ">=3.10",
+      "requires_dist": []
+    },
+    {
+      "name": "sentencepiece",
+      "version": "0.2.3",
+      "wheel_version": "1.0",
+      "root_is_purelib": "false",
+      "wheel_tags": [
+        "cp311-cp311-win_amd64"
+      ],
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "numpy; extra == \"numpy\"",
+        "protobuf; extra == \"protobuf\"",
+        "pytest; extra == \"test\"",
+        "numpy; extra == \"test\"",
+        "protobuf; extra == \"test\""
+      ]
+    }
+  ],
+  "primary_sources": [
+    {
+      "url": "https://packaging.python.org/en/latest/specifications/core-metadata/#requires-dist-multiple-use",
+      "finding": "Requires-Dist environment markers make dependencies conditional."
+    },
+    {
+      "url": "https://packaging.python.org/en/latest/specifications/core-metadata/#provides-extra-multiple-use",
+      "finding": "Optional-extra requirements apply when the named feature has been requested."
+    }
+  ],
+  "sources": [
+    {
+      "path": "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py",
+      "baseline": "bf7ffadff0c2e78d93362eb5f0dd6b956c631dd4",
+      "sha": "b9bfcd20aae6c4544859ecfc0ce52d13e2b83842",
+      "bytes": 45913,
+      "sha256": "21f1e61cb64c769132e037973357465664621e9fd8cfaa5134d1a5eeebdc3981",
+      "transforms": [
+        {
+          "label": "finite measured optional-extra table",
+          "old": "    resolved = []\n    for audit in audits:\n",
+          "new": "    # No optional extra is requested by this fixed four-wheel runtime.\n    # These five exact declarations are from the admitted SentencePiece 0.2.3 wheel.\n    inactive_extras = {\n        'numpy; extra == \"numpy\"': (\"numpy\", \"numpy\"),\n        'protobuf; extra == \"protobuf\"': (\"protobuf\", \"protobuf\"),\n        'pytest; extra == \"test\"': (\"pytest\", \"test\"),\n        'numpy; extra == \"test\"': (\"numpy\", \"test\"),\n        'protobuf; extra == \"test\"': (\"protobuf\", \"test\"),\n    }\n    resolved, inactive = [], []\n    for audit in audits:\n"
+        },
+        {
+          "label": "require exact SentencePiece inactive marker and retain decision",
+          "old": "            require(type(item) is str and len(item) <= 256, \"invalid dependency\")\n            match = re.fullmatch",
+          "new": "            require(type(item) is str and len(item) <= 256, \"invalid dependency\")\n            if \";\" in item:\n                require(audit[\"name\"] == \"sentencepiece\" and item in inactive_extras,\n                        \"unreviewed optional dependency marker\")\n                name, extra = inactive_extras[item]\n                inactive.append({\"distribution\": audit[\"name\"], \"requirement\": item,\n                                 \"name\": name, \"extra\": extra, \"active\": False})\n                continue\n            match = re.fullmatch"
+        },
+        {
+          "label": "truthful active/inactive dependency receipt",
+          "old": "            \"active_dependencies\": resolved, \"optional_or_host_dependencies_used\": False,\n            \"parser\": \"finite release-only constraints; markers, extras and URLs refused\"}\n",
+          "new": "            \"active_dependencies\": resolved, \"inactive_optional_requirements\": inactive,\n            \"selected_extras\": [], \"optional_or_host_dependencies_used\": False,\n            \"parser\": \"finite release-only constraints; only five exact unselected SentencePiece extra markers admitted\"}\n"
+        }
+      ],
+      "unique_forward_and_reverse": true
+    },
+    {
+      "path": "carr-library/tests/qualification/test_madlad7_runtime.py",
+      "baseline": "0d1fa05814a59d0da7b5ec1e6b8054e67943c733",
+      "sha": "9e562c76c4cff77eafc083e87552fef23bb71c2f",
+      "bytes": 30635,
+      "sha256": "5b0d6147dd0a122ef25e5914554f6d762fdc20f45b47519cd558c6133edc3e4c",
+      "transforms": [
+        {
+          "label": "one measured metadata optional-extras regression",
+          "old": "\n\nif __name__ == \"__main__\":\n",
+          "new": "\n    def test_measured_four_wheel_metadata_keeps_unselected_sentencepiece_extras_inactive(self):\n        # Exact metadata projection from original 2ed22eed045c9eabc93d799e22e6f722bfc235fe.\n        # Every wheel had already passed its complete byte, CRC and RECORD admission.\n        audits = json.loads(r'''\n[\n  {\n    \"name\": \"ctranslate2\",\n    \"version\": \"4.9.1\",\n    \"wheel_version\": \"1.0\",\n    \"root_is_purelib\": \"false\",\n    \"wheel_tags\": [\n      \"cp311-cp311-win_amd64\"\n    ],\n    \"requires_python\": \">=3.9\",\n    \"requires_dist\": [\n      \"numpy\",\n      \"pyyaml<7,>=5.3\"\n    ]\n  },\n  {\n    \"name\": \"numpy\",\n    \"version\": \"2.4.6\",\n    \"wheel_version\": \"1.0\",\n    \"root_is_purelib\": \"false\",\n    \"wheel_tags\": [\n      \"cp311-cp311-win_amd64\"\n    ],\n    \"requires_python\": \">=3.11\",\n    \"requires_dist\": []\n  },\n  {\n    \"name\": \"pyyaml\",\n    \"version\": \"6.0.4\",\n    \"wheel_version\": \"1.0\",\n    \"root_is_purelib\": \"false\",\n    \"wheel_tags\": [\n      \"cp311-cp311-win_amd64\"\n    ],\n    \"requires_python\": \">=3.10\",\n    \"requires_dist\": []\n  },\n  {\n    \"name\": \"sentencepiece\",\n    \"version\": \"0.2.3\",\n    \"wheel_version\": \"1.0\",\n    \"root_is_purelib\": \"false\",\n    \"wheel_tags\": [\n      \"cp311-cp311-win_amd64\"\n    ],\n    \"requires_python\": \">=3.10\",\n    \"requires_dist\": [\n      \"numpy; extra == \\\"numpy\\\"\",\n      \"protobuf; extra == \\\"protobuf\\\"\",\n      \"pytest; extra == \\\"test\\\"\",\n      \"numpy; extra == \\\"test\\\"\",\n      \"protobuf; extra == \\\"test\\\"\"\n    ]\n  }\n]\n''')\n        report = runtime.closure(audits, \"3.11.9\")\n        self.assertEqual(report[\"status\"], \"PASS\")\n        self.assertEqual(report[\"selected_extras\"], [])\n        self.assertFalse(report[\"optional_or_host_dependencies_used\"])\n        self.assertEqual(report[\"active_dependencies\"], [\n            {\"distribution\": \"ctranslate2\", \"requirement\": \"numpy\",\n             \"selected\": \"numpy\", \"version\": \"2.4.6\"},\n            {\"distribution\": \"ctranslate2\", \"requirement\": \"pyyaml<7,>=5.3\",\n             \"selected\": \"pyyaml\", \"version\": \"6.0.4\"},\n        ])\n        inactive = report[\"inactive_optional_requirements\"]\n        self.assertEqual([row[\"requirement\"] for row in inactive], audits[3][\"requires_dist\"])\n        self.assertEqual([(row[\"distribution\"], row[\"name\"], row[\"extra\"], row[\"active\"])\n                          for row in inactive], [\n            (\"sentencepiece\", \"numpy\", \"numpy\", False),\n            (\"sentencepiece\", \"protobuf\", \"protobuf\", False),\n            (\"sentencepiece\", \"pytest\", \"test\", False),\n            (\"sentencepiece\", \"numpy\", \"test\", False),\n            (\"sentencepiece\", \"protobuf\", \"test\", False),\n        ])\n        self.assertEqual(set(runtime.VERSIONS), {\"ctranslate2\", \"numpy\", \"pyyaml\", \"sentencepiece\"})\n        # No other marker, extra, source URL or active missing provider is admitted.\n        refused = (\n            'numpy; extra == \"unrequested\"',\n            'numpy; extra != \"numpy\"',\n            'numpy; extra == \"numpy\" or python_version >= \"3\"',\n            'numpy; sys_platform == \"win32\"',\n            'numpy; extra == \"numpy\" ',\n            \"numpy[numpy]\", \"protobuf\", \"pytest\",\n            \"numpy @ https://example.test/numpy.whl\",\n        )\n        for item in refused:\n            changed = copy.deepcopy(audits)\n            changed[3][\"requires_dist\"].append(item)\n            with self.subTest(requirement=item), self.assertRaises(ValueError):\n                runtime.closure(changed, \"3.11.9\")\n        changed = copy.deepcopy(audits)\n        changed[0][\"requires_dist\"].append(audits[3][\"requires_dist\"][0])\n        with self.assertRaises(ValueError):\n            runtime.closure(changed, \"3.11.9\")\n        changed = copy.deepcopy(audits)\n        changed[3][\"requires_dist\"].append(changed[3][\"requires_dist\"][0])\n        with self.assertRaises(ValueError):\n            runtime.closure(changed, \"3.11.9\")\n        changed = copy.deepcopy(audits)\n        changed[0][\"requires_dist\"][1] = \"pyyaml>=7\"\n        with self.assertRaises(ValueError):\n            runtime.closure(changed, \"3.11.9\")\n        with self.assertRaises(ValueError):\n            runtime.closure(audits, \"3.9.9\")\n\n\nif __name__ == \"__main__\":\n"
+        }
+      ],
+      "unique_forward_and_reverse": true
+    }
+  ],
+  "validation": {
+    "helper_transforms": 3,
+    "test_insertions": 1,
+    "original_test_methods": 17,
+    "original_methods_byte_exact": true,
+    "current_test_methods": 18,
+    "actual_metadata_fixture_rechecked_against_full_original": true,
+    "source_compile": "NOT_RUN",
+    "source_execution": "NOT_RUN",
+    "new_preparation": "NOT_RUN",
+    "new_inference": "NOT_RUN"
+  },
+  "caller_boundary": {
+    "owner": "product_failures",
+    "current_parent": "f3ee44d59cf330b7a161f0e9b7e6ddb6c2a140a1",
+    "only_required_followup": "Bind exact new helper/test and source18 gate in a reviewed child; retain original93 geometry, recipe, acquisition and7200s owned diagnostic limits.",
+    "no_model_or_wheel_identity_change": true
+  }
+}

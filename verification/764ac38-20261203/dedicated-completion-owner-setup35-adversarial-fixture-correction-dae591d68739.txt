@@ -1,0 +1,31 @@
+{
+  "schema": "resonance-translategemma-owner-setup-adversarial-fixture-correction/1",
+  "status": "SOURCE_ONLY_NO_EXECUTION",
+  "base_packet": "ae4c88c75a63cc532494ae0783681d4603743cb1",
+  "reason": "Final TranslateGemma RECIPE.temperature is exactly 0.0. The inherited negative fixture assigning 0.0 did not change it, so it could not exercise the required refusal.",
+  "path": "carr-library/tests/qualification/test_translategemma_owner_setup.py",
+  "old_blob": "356c866cc9c519d62c7b460cce4c7a941e5f54f6",
+  "new": {
+    "path": "carr-library/tests/qualification/test_translategemma_owner_setup.py",
+    "blob": "34ea26f5591bab84b89282afd42e1a0c01579b42",
+    "bytes": 33258,
+    "sha256": "bfaf53e8ed974b2bc1730a6974f9124c202ca547e7e65893e6b3d9aa6086d21b",
+    "methods": 35
+  },
+  "transforms": [
+    {
+      "before": "('recipe', 'temperature', 0.0)",
+      "after": "('recipe', 'temperature', 0.7)"
+    }
+  ],
+  "verification": {
+    "unique_forward": true,
+    "unique_inverse": true,
+    "full_blob_readback": true,
+    "unchanged_methods": 35,
+    "all_other_bytes_unchanged": true,
+    "production_template": "09f7ad479f5f5c04cff0730728163c0d227f5ae5",
+    "production_changed": false,
+    "actual_test_run": false
+  }
+}

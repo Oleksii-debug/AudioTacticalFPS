@@ -1,0 +1,466 @@
+{
+  "schema": "resonance-translategemma-owner-source114-caller/1",
+  "status": "STAGED_NOT_PUBLISHED",
+  "workflow": {
+    "path": ".github/workflows/resonance-translategemma12-owner-source.yml",
+    "blob": "ca0c4829f32d9d3ab8979fe941d60adac465bd10",
+    "bytes": 18715,
+    "sha256": "13fd2c78cc15f8a205ad11749050a6dcad0f6a58b89d2c5ed7e985261efa9470"
+  },
+  "baseline_workflow": {
+    "blob": "8ce1b4f076092d3cabd50c6a7416f6b54f32d319",
+    "actual_run": 47383520817,
+    "actual_source47_status": "SUCCESS",
+    "native_diagnostic": "SEPARATE_RUNNING_UNCHANGED"
+  },
+  "workflow_transforms": [
+    {
+      "label": "source-only workflow trigger permissions and bound",
+      "before": "name: TranslateGemma Q6 original93 owned native diagnostic\non:\n  push:\n    branches: [resonance/translategemma12-frozen93-20261204-764ac38]\n  workflow_dispatch:\npermissions:\n  contents: read\njobs:\n  diagnostic:\n    runs-on: windows-2022\n    timeout-minutes: 330\n    permissions:\n      contents: write\n      actions: read\n",
+      "after": "name: TranslateGemma owner complete114 source contracts\non:\n  push:\n    branches: [resonance/translategemma12-owner-source-20261204-764ac38]\n  workflow_dispatch:\npermissions:\n  contents: read\njobs:\n  source:\n    runs-on: windows-2022\n    timeout-minutes: 20\n",
+      "count": 1
+    },
+    {
+      "label": "admission step label",
+      "before": "Admit unchanged application and exact diagnostic sources",
+      "after": "Admit exact new application and complete owner source identities",
+      "count": 1
+    },
+    {
+      "label": "current application commit",
+      "before": "\"48f08eea2b57d42e83d45493fda24c9df9db3898\"",
+      "after": "\"016373a0dbb7270d5f2da8ba45112a91b4d784fa\"",
+      "count": 1
+    },
+    {
+      "label": "current application tree",
+      "before": "\"9cc9e4fdd5bf4fc45bc0c988042891531b76edeb\"",
+      "after": "\"a3f2de3c828f153484be9fb28efb37d6c1051203\"",
+      "count": 1
+    },
+    {
+      "label": "all33 exact source pins",
+      "before": "          pins = {\n              \"carr-library/scripts/qualification/translategemma12/translategemma_runtime.py\": \"cd786dfe1395c48662da216c8e0f32e208973c3b\",\n              \"carr-library/scripts/qualification/translategemma12/native-input-inventory.json\": \"4f76d61d8e98723364ab6c63c7bb2aa3b5890d67\",\n              \"carr-library/scripts/qualification/translategemma12/native_worker.py\": \"0a5c5b866aac7bd2c892e8179a0f70fdde24d0c1\",\n              \"carr-library/scripts/qualification/translategemma12/translategemma_core.py\": \"9cd474dde7f89966701d96edd17f5bb91fe44500\",\n              \"carr-library/scripts/qualification/translategemma12/translategemma_backend.py\": \"a7094b7aba5c26aa5d26b342d1e41ed7358a3402\",\n              \"carr-library/scripts/qualification/translategemma12/owned_diagnostic.py\": \"54f75b28517ebd00cdf1450969f37cc01e6ef965\",\n              \"carr-library/scripts/qualification/translategemma12/native_loopback_boundary.ps1\": \"ec293f6d06db25a1a796f9b941e5df0d43a677bf\",\n              \"carr-library/scripts/qualification/translategemma12/translategemma_diagnostic.py\": \"adc747df7517f3bdbcd2deb4393e021afaf01513\",\n              \"carr-library/scripts/qualification/translategemma12/metadata/community-model-card.md\": \"e156567c5a14d00e98d3af3962c41b9b05724351\",\n              \"carr-library/scripts/qualification/translategemma12/metadata/official-gemma-terms.html\": \"8d8aa62e90c340e27561acf415707eb332f742e1\",\n              \"carr-library/scripts/qualification/translategemma12/metadata/official-model-api.json\": \"ca7c3149e34db629a3d8243b68e8b049cfa75ea4\",\n              \"carr-library/scripts/qualification/res09/verify_windows_loopback_boundary.py\": \"cea373c7fb71aafbcc00292198a592bc0d88ffa9\",\n              \"carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py\": \"26a853377dedac3431f49d5206d333908486bee8\",\n              \"carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json\": \"87c51b0af5e7844f04bd6a0d5db1714125b2b763\",\n              \"carr-library/scripts/res09_quality_cases.py\": \"38e65befbed5872258cb8a0da12fa882f98d9a25\",\n              \"carr-library/src/carr_library/audio/capture_types.py\": \"a94b63e644f800b80b0cb507d52377c8416052bb\",\n              \"carr-library/src/carr_library/audio/cleanup.py\": \"f73a023a1078cce32138bfe0d8ba88076f40da4c\",\n              \"carr-library/src/carr_library/audio/windows_job.py\": \"64953a31f6949c9f85ff5a2c6426f6126715e473\",\n              \"carr-library/src/carr_library/audio/capture_process.py\": \"f55ee680c0d1e0924f030c60e1532dcd14670da6\",\n              \"carr-library/scripts/read_setup_asset_bytes.py\": \"267df4222b79fc6e9e975a62bb308dc1348e3445\",\n              \"carr-library/scripts/publish_owner_draft.py\": \"7abbd74f15771e593894add35c5b6873ea5d23b0\",\n              \"carr-library/scripts/observe_owner_publisher.py\": \"2b42f92e6ce47808215ae489dc9aacddb8a35f2e\",\n              \"carr-library/scripts/wait_owner_publisher.py\": \"f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf\",\n              \"carr-library/tests/qualification/test_translategemma_protocol.py\": \"9f1560ea99643d6dc54e632d6098ff5a18e672cd\",\n              \"carr-library/tests/qualification/test_translategemma_backend.py\": \"c69f03c28e2768b13c372f6cb85b054407b0b84d\",\n              \"carr-library/tests/qualification/test_translategemma_runtime.py\": \"c846dc47d9a8d48aed35fb36f951a3eb55135078\",\n              \"carr-library/tests/qualification/test_translategemma_retention.py\": \"1c50313bcae493cdecc9400f645f5436b446f715\"\n          }",
+      "after": "          pins = {\n              \"carr-library/packaging/translategemma12-setup/setup_translategemma_translation.py.in\": \"09f7ad479f5f5c04cff0730728163c0d227f5ae5\",\n              \"carr-library/packaging/translategemma12-setup/START_UK_EN.txt\": \"d76f7910cfd5aba77e6ecb72418ef7a6ea87c8b2\",\n              \"carr-library/packaging/translategemma12-setup/translategemma12-owner.ps1\": \"26dda79652dd95325396289de1f51403261fdffe\",\n              \"carr-library/packaging/translategemma12-setup/SetupTranslateGemma12.cmd\": \"2dc224c0d768c85169e12b09f71c40660bc45242\",\n              \"carr-library/packaging/translategemma12-setup/StartTranslateGemma12.cmd\": \"834db515aab075a21f0022e24afbe073e9b8bd4d\",\n              \"carr-library/packaging/translategemma12-setup/MODEL-LICENSE.html\": \"8d8aa62e90c340e27561acf415707eb332f742e1\",\n              \"carr-library/packaging/translategemma12-setup/MODEL-CARD.md\": \"e156567c5a14d00e98d3af3962c41b9b05724351\",\n              \"carr-library/packaging/translategemma12-setup/RUNTIME-LICENSE.txt\": \"e7dca554bcb802f98408383a864404e3aa4eacca\",\n              \"carr-library/scripts/qualification/translategemma12/worker.py\": \"04fe44cdd1c1afa1e1f0de813081d4f5c42ee0c4\",\n              \"carr-library/scripts/qualification/translategemma12/translategemma_core.py\": \"9cd474dde7f89966701d96edd17f5bb91fe44500\",\n              \"carr-library/scripts/qualification/translategemma12/translategemma_inputs.py\": \"fe49fdf1d499c4ff0ea91747ccf92bd52dd89f65\",\n              \"carr-library/scripts/qualification/translategemma12/inspect_native_pe.py\": \"636856a2fa0ad878d1ca540f536d7f972336cf71\",\n              \"carr-library/scripts/qualification/translategemma12/input-inspection.json\": \"aeddb5ab826d36fc2e8e074415503f3bf47c4a0d\",\n              \"carr-library/scripts/qualification/translategemma12/model-metadata-observation.json\": \"ad82355f5e66fcea0fec39334239cade183f43b0\",\n              \"carr-library/scripts/qualification/translategemma12/native-input-observation.json\": \"054775319d6b90e21b245c9f6003f3cddfd76a06\",\n              \"carr-library/packaging/build_translategemma_owner_kit.py\": \"ac5d38026556a3d551689f21507e9f4345499f82\",\n              \"carr-library/tests/qualification/test_translategemma_inputs.py\": \"c6420b252e52f3a156b517fa7c6ab76febf65b0e\",\n              \"carr-library/tests/qualification/test_translategemma_owner_setup.py\": \"34ea26f5591bab84b89282afd42e1a0c01579b42\",\n              \"carr-library/tests/qualification/test_translategemma_owner_builder.py\": \"87addee6e5a8fd9049f46fcdb31ca5947fdc283a\",\n              \"carr-library/tests/qualification/test_translategemma_worker.py\": \"a02b9426b70a33889c17a6e8daea7cc070c93023\",\n              \"carr-library/tests/qualification/test_translategemma_protocol.py\": \"9f1560ea99643d6dc54e632d6098ff5a18e672cd\",\n              \"carr-library/src/carr_library/native_runtime.py\": \"ae95261fc5d49c6df6deb3e5ca8575ee9de8beaa\",\n              \"carr-library/src/carr_library/native_file_metadata.py\": \"148a20112a70b0543d14782061c83a9426246a18\",\n              \"carr-library/packaging/runtime-notices/LICENSE.bzip2.txt\": \"cf96e1cb95cfcee7d762ba176bc5a953060e7003\",\n              \"carr-library/packaging/runtime-notices/LICENSE.cpython.txt\": \"2308494de96a4a483e9aa7e9e1eb8dddb03f099d\",\n              \"carr-library/packaging/runtime-notices/LICENSE.libffi.txt\": \"ad3c09a2dc506f8cdd6ef35cc11daa276c8d662c\",\n              \"carr-library/packaging/runtime-notices/LICENSE.liblzma.txt\": \"71bace856d56870590508924bea22e7c361ebb6b\",\n              \"carr-library/packaging/runtime-notices/LICENSE.libuuid.txt\": \"77dfae44b7606110a5535148c924f140c9e21086\",\n              \"carr-library/packaging/runtime-notices/LICENSE.openssl-3.txt\": \"3e705150955c622ca1e9d2c71a9c3dfe2c830fcb\",\n              \"carr-library/packaging/runtime-notices/LICENSE.sqlite.txt\": \"f43ea61f9d596168ad892459091c8377dc4e2892\",\n              \"carr-library/packaging/runtime-notices/LICENSE.tcl.txt\": \"393489a07af7eccf240029f62ce513e6fdc1e96e\",\n              \"carr-library/packaging/runtime-notices/LICENSE.tix.txt\": \"e9d1a6164d3d76c4c16637a8ecb50e13ca6745b6\",\n              \"carr-library/packaging/runtime-notices/SOURCES.json\": \"145181f42f418ebb70624de52407ac85401e0756\"\n          }",
+      "count": 1
+    },
+    {
+      "label": "qualification workflow path",
+      "before": "\".github/workflows/resonance-translategemma12-frozen93.yml\"",
+      "after": "\".github/workflows/resonance-translategemma12-owner-source.yml\"",
+      "count": 2
+    },
+    {
+      "label": "exact22 additions",
+      "before": "          added = set([\"carr-library/scripts/qualification/translategemma12/translategemma_runtime.py\",\"carr-library/scripts/qualification/translategemma12/native-input-inventory.json\",\"carr-library/scripts/qualification/translategemma12/native_worker.py\",\"carr-library/scripts/qualification/translategemma12/translategemma_core.py\",\"carr-library/scripts/qualification/translategemma12/translategemma_backend.py\",\"carr-library/scripts/qualification/translategemma12/owned_diagnostic.py\",\"carr-library/scripts/qualification/translategemma12/native_loopback_boundary.ps1\",\"carr-library/scripts/qualification/translategemma12/translategemma_diagnostic.py\",\"carr-library/scripts/qualification/translategemma12/metadata/community-model-card.md\",\"carr-library/scripts/qualification/translategemma12/metadata/official-gemma-terms.html\",\"carr-library/scripts/qualification/translategemma12/metadata/official-model-api.json\",\"carr-library/scripts/qualification/res09/verify_windows_loopback_boundary.py\",\"carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py\",\"carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json\",\"carr-library/scripts/read_setup_asset_bytes.py\",\"carr-library/scripts/observe_owner_publisher.py\",\"carr-library/scripts/wait_owner_publisher.py\",\"carr-library/tests/qualification/test_translategemma_protocol.py\",\"carr-library/tests/qualification/test_translategemma_backend.py\",\"carr-library/tests/qualification/test_translategemma_runtime.py\",\"carr-library/tests/qualification/test_translategemma_retention.py\",\".github/workflows/resonance-translategemma12-owner-source.yml\"])",
+      "after": "          added = set([\"carr-library/packaging/translategemma12-setup/setup_translategemma_translation.py.in\",\"carr-library/packaging/translategemma12-setup/START_UK_EN.txt\",\"carr-library/packaging/translategemma12-setup/translategemma12-owner.ps1\",\"carr-library/packaging/translategemma12-setup/SetupTranslateGemma12.cmd\",\"carr-library/packaging/translategemma12-setup/StartTranslateGemma12.cmd\",\"carr-library/packaging/translategemma12-setup/MODEL-LICENSE.html\",\"carr-library/packaging/translategemma12-setup/MODEL-CARD.md\",\"carr-library/packaging/translategemma12-setup/RUNTIME-LICENSE.txt\",\"carr-library/scripts/qualification/translategemma12/worker.py\",\"carr-library/scripts/qualification/translategemma12/translategemma_core.py\",\"carr-library/scripts/qualification/translategemma12/translategemma_inputs.py\",\"carr-library/scripts/qualification/translategemma12/inspect_native_pe.py\",\"carr-library/scripts/qualification/translategemma12/input-inspection.json\",\"carr-library/scripts/qualification/translategemma12/model-metadata-observation.json\",\"carr-library/scripts/qualification/translategemma12/native-input-observation.json\",\"carr-library/packaging/build_translategemma_owner_kit.py\",\"carr-library/tests/qualification/test_translategemma_inputs.py\",\"carr-library/tests/qualification/test_translategemma_owner_setup.py\",\"carr-library/tests/qualification/test_translategemma_owner_builder.py\",\"carr-library/tests/qualification/test_translategemma_worker.py\",\"carr-library/tests/qualification/test_translategemma_protocol.py\",\".github/workflows/resonance-translategemma12-owner-source.yml\"])",
+      "count": 1
+    },
+    {
+      "label": "exact current parent leaf count",
+      "before": "assert len(base) == 3259",
+      "after": "assert len(base) == 3260",
+      "count": 1
+    },
+    {
+      "label": "exclusive source evidence root",
+      "before": "\"translategemma-evidence\"",
+      "after": "\"translategemma-owner-source-evidence\"",
+      "count": 4
+    },
+    {
+      "label": "admit measured target identity and retain generated lock slot",
+      "before": "          snapshot = records()\n          proof = {",
+      "after": "          snapshot = records()\n          builder_path = root / \"carr-library/packaging/build_translategemma_owner_kit.py\"\n          builder_values = {}\n          for node in ast.parse(builder_path.read_text(encoding=\"utf-8\"), filename=str(builder_path)).body:\n              if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):\n                  if node.targets[0].id in (\"APP\", \"TREE\"):\n                      assert node.targets[0].id not in builder_values\n                      builder_values[node.targets[0].id] = ast.literal_eval(node.value)\n          assert builder_values == {\"APP\": application, \"TREE\": application_tree}\n          template_path = root / \"carr-library/packaging/translategemma12-setup/setup_translategemma_translation.py.in\"\n          template = template_path.read_text(encoding=\"utf-8\")\n          assert template.count(\"__TRANSLATEGEMMA12_SOURCE_LOCK_SHA256__\") == 1\n          ast.parse(template, filename=str(template_path))\n          assert \"TRANSLATEGEMMA12_PREPARATION_ROOT\" not in os.environ\n          assert \"TRANSLATION_DIAGNOSTIC_ROOT\" not in os.environ\n          proof = {",
+      "count": 1
+    },
+    {
+      "label": "source-only admission schema",
+      "before": "\"resonance-translategemma-frozen93-source-admission/1\"",
+      "after": "\"resonance-translategemma-owner-source-admission/1\"",
+      "count": 1
+    },
+    {
+      "label": "actual CORE identity explicit, no owner or semantic authority",
+      "before": "              \"new_runtime_or_model_execution\": \"NOT_RUN\", \"owner_publication\": \"NOT_RUN\",\n              \"frozen_driver15_actual_receipt\": \"5de3106a13356e3aea22a86306c0ba5bdcf719b6\",\n              \"frozen_driver15_scope\": \"Prior complete15 plusMADLAD12; current driver/workload bytes unchanged.\",",
+      "after": "              \"model_runtime_execution\": \"NOT_RUN\", \"owner_publication\": \"NOT_RUN\",\n              \"source_fixture_scope\": \"Finite standard-library, real-file, loopback and owned-child source contracts only.\",\n              \"actual_application_core_authority\": \"1df4b75e660fd8aca568e43e42aa8663c14a0b71\",\n              \"consumed_windows_application_wheel_sha256\": \"24099299ef97b68aef58129c2f2faab49bb934a9a0e2805cdaba1b6d3a556b46\",\n              \"builder_application_identity\": builder_values, \"generated_source_lock_slot_unbound\": True,\n              \"translation_quality\": \"PENDING_ORIGINAL93_AND_INDEPENDENT_REVIEW\",",
+      "count": 1
+    },
+    {
+      "label": "remove diagnostic metadata copy step",
+      "before": "          metadata = evidence / \"metadata\"\n          metadata.mkdir()\n          for filename in (\"community-model-card.md\", \"official-gemma-terms.html\", \"official-model-api.json\"):\n              original = root / \"carr-library/scripts/qualification/translategemma12/metadata\" / filename\n              (metadata / filename).write_bytes(original.read_bytes())\n",
+      "after": "          # Original source-only metadata files are covered by the exact33 pins above.\n",
+      "count": 1
+    },
+    {
+      "label": "complete114 step label",
+      "before": "Complete protocol14 backend13 runtime16 and original-Tape4 before acquisition",
+      "after": "Complete input22 Setup35 builder21 and worker36 source contracts",
+      "count": 1
+    },
+    {
+      "label": "four entire modules114",
+      "before": "          cases = (\n              (\"carr-library/tests/qualification/test_translategemma_protocol.py\", 14),\n              (\"carr-library/tests/qualification/test_translategemma_backend.py\", 13),\n              (\"carr-library/tests/qualification/test_translategemma_runtime.py\", 16),\n              (\"carr-library/tests/qualification/test_translategemma_retention.py\", 4),\n          )",
+      "after": "          cases = (\n              (\"carr-library/tests/qualification/test_translategemma_inputs.py\", 22),\n              (\"carr-library/tests/qualification/test_translategemma_owner_setup.py\", 35),\n              (\"carr-library/tests/qualification/test_translategemma_owner_builder.py\", 21),\n              (\"carr-library/tests/qualification/test_translategemma_worker.py\", 36),\n          )",
+      "count": 1
+    },
+    {
+      "label": "complete gate report schema",
+      "before": "\"resonance-translategemma-source47/1\"",
+      "after": "\"resonance-translategemma-owner-source114/1\"",
+      "count": 1
+    },
+    {
+      "label": "expected full case count",
+      "before": "\"expected\": 47",
+      "after": "\"expected\": 114",
+      "count": 1
+    },
+    {
+      "label": "precise source fixture scope",
+      "before": "                    \"model_execution\": \"NOT_RUN\", \"native_execution\": \"NOT_RUN\"}",
+      "after": "                    \"model_execution\": \"NOT_RUN\", \"model_runtime_execution\": \"NOT_RUN\"}",
+      "count": 1
+    },
+    {
+      "label": "sum full cases",
+      "before": "== 47\n",
+      "after": "== 114\n",
+      "count": 1
+    },
+    {
+      "label": "strict full114 status",
+      "before": "\"PASS_COMPLETE_47_ZERO_SKIP\"",
+      "after": "\"PASS_COMPLETE_114_ZERO_SKIP\"",
+      "count": 1
+    },
+    {
+      "label": "source114 report path",
+      "before": "\"source47.json\"",
+      "after": "\"source114.json\"",
+      "count": 1
+    },
+    {
+      "label": "final count",
+      "before": "\"tests\": 47",
+      "after": "\"tests\": 114",
+      "count": 1
+    },
+    {
+      "label": "remove all payload acquisition and native diagnostic steps",
+      "before": "      - name: Acquire exact public Q6 and privately retained native CRT bytes\n        timeout-minutes: 155\n        env:\n          GH_TOKEN: ${{ github.token }}\n        shell: pwsh\n        run: |\n          $ErrorActionPreference = 'Stop'\n          & python -I -S -B -X utf8 \"$env:GITHUB_WORKSPACE/carr-library/scripts/qualification/translategemma12/translategemma_runtime.py\" --qualification-root \"$env:GITHUB_WORKSPACE\" --inputs \"$env:RUNNER_TEMP/translategemma-inputs\" --evidence \"$env:RUNNER_TEMP/translategemma-evidence\"\n          if ($LASTEXITCODE -ne 0) { throw 'Exact TranslateGemma input admission failed; original bounded evidence retained.' }\n      - name: Execute all original93 once in the private owned Job with complete286 native trace\n        timeout-minutes: 130\n        shell: pwsh\n        run: |\n          $ErrorActionPreference = 'Stop'\n          & python -I -S -B -X utf8 \"$env:GITHUB_WORKSPACE/carr-library/scripts/qualification/translategemma12/translategemma_diagnostic.py\" run --qualification \"$env:GITHUB_WORKSPACE\" --qualification-commit \"$env:GITHUB_SHA\" --inputs \"$env:RUNNER_TEMP/translategemma-inputs\" --evidence \"$env:RUNNER_TEMP/translategemma-evidence\"\n          if ($LASTEXITCODE -ne 0) { throw 'Original93 diagnostic failed; original source/output/native/Job evidence retained.' }\n",
+      "after": "      # This source qualification ends after the four complete finite contract modules.\n",
+      "count": 1
+    },
+    {
+      "label": "remove model diagnostic retention inventory",
+      "before": "      - name: Inventory complete bounded authored originals without model payloads\n        if: always()\n        timeout-minutes: 5\n        shell: bash\n        run: |\n          set -euo pipefail\n          python -I -S -B -X utf8 - <<'PY'\n          import hashlib, json, os, pathlib, stat\n          root = pathlib.Path(os.environ[\"RUNNER_TEMP\"]).resolve(strict=True) / \"translategemma-owner-source-evidence\"\n          assert root.is_dir()\n          files = {}\n          total = 0\n          for path in sorted(root.rglob(\"*\")):\n              relative = path.relative_to(root).as_posix()\n              if relative == \"owned-temp\" or relative.startswith(\"owned-temp/\"):\n                  continue\n              info = path.lstat()\n              assert not stat.S_ISLNK(info.st_mode) and not getattr(info, \"st_file_attributes\", 0) & 0x400\n              if path.is_dir():\n                  continue\n              assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1\n              assert path.suffix.lower() in (\".json\", \".jsonl\", \".log\", \".txt\", \".html\", \".md\")\n              assert 0 <= info.st_size <= 32 * 1024**2\n              raw = path.read_bytes()\n              raw.decode(\"utf-8\")\n              after = path.stat()\n              assert (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns) == (\n                  after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns)\n              total += len(raw)\n              assert total <= 128 * 1024**2 and len(files) < 512\n              files[relative] = {\"bytes\": len(raw), \"sha256\": hashlib.sha256(raw).hexdigest()}\n          record = {\"schema\": \"resonance-translategemma-original-diagnostic-inventory/1\",\n                    \"qualification_commit\": os.environ[\"GITHUB_SHA\"], \"run\": int(os.environ[\"GITHUB_RUN_ID\"]),\n                    \"attempt\": int(os.environ[\"GITHUB_RUN_ATTEMPT\"]), \"files\": files,\n                    \"file_count\": len(files), \"total_original_bytes\": total,\n                    \"content_scope\": \"Complete authored text/JSON/raw Native Tape; no projection.\",\n                    \"excluded_scope\": \"owned-temp working files; no model/native/private-kit payload acquisition is retained here.\",\n                    \"complete_byte_recovery\": \"Bind measured original artifact ZIP and lossless UTF-8 chunks in a separate data-only reader.\",\n                    \"quality\": \"NOT_REVIEWED\", \"owner_publication\": \"NOT_RUN\"}\n          (root / \"evidence-retention.json\").write_text(json.dumps(record, ensure_ascii=True, sort_keys=True, indent=2) + \"\\n\", encoding=\"ascii\")\n          print(json.dumps({\"status\": \"BOUNDED_ORIGINAL_EVIDENCE_READY\", \"files\": len(files),\n                            \"bytes\": total, \"quality\": \"NOT_REVIEWED\"}, sort_keys=True))\n          PY\n",
+      "after": "      # Retain all complete source-contract outputs, including a failed original result.\n",
+      "count": 1
+    },
+    {
+      "label": "source artifact step label",
+      "before": "Preserve every original diagnostic source/output and ownership receipt",
+      "after": "Preserve full owner source114 outputs and before-after identities",
+      "count": 1
+    },
+    {
+      "label": "source-only artifact name",
+      "before": "name: translategemma12-frozen93-evidence-${{ github.run_id }}",
+      "after": "name: translategemma12-owner-source114-${{ github.run_id }}",
+      "count": 1
+    },
+    {
+      "label": "source-only artifact directory",
+      "before": "          path: |\n            ${{ runner.temp }}/translategemma-evidence/\n            !${{ runner.temp }}/translategemma-evidence/owned-temp/**",
+      "after": "          path: ${{ runner.temp }}/translategemma-owner-source-evidence/",
+      "count": 1
+    }
+  ],
+  "all_full_unique_forward_inverse": true,
+  "builder_binding": {
+    "base": "84d33ec3fb93067d72d877f359723298cfe23017",
+    "current": {
+      "path": "carr-library/packaging/build_translategemma_owner_kit.py",
+      "blob": "ac5d38026556a3d551689f21507e9f4345499f82",
+      "bytes": 44223,
+      "sha256": "4b20321c5f3a160d9dc8434e2839d2d678fffd8473f17dec2d1313e52e9a2db4"
+    },
+    "transforms": [
+      {
+        "before": "APP = \"@@TRANSLATEGEMMA_APPLICATION@@\"",
+        "after": "APP = \"016373a0dbb7270d5f2da8ba45112a91b4d784fa\""
+      },
+      {
+        "before": "TREE = \"@@TRANSLATEGEMMA_APPLICATION_TREE@@\"",
+        "after": "TREE = \"a3f2de3c828f153484be9fb28efb37d6c1051203\""
+      }
+    ],
+    "actual_installed_core_authority": "1df4b75e660fd8aca568e43e42aa8663c14a0b71",
+    "actual_qualified_wheel": {
+      "bytes": 2737463,
+      "sha256": "24099299ef97b68aef58129c2f2faab49bb934a9a0e2805cdaba1b6d3a556b46",
+      "stage": "INSTALLED_CORE_SOURCE_IDENTITY_PASS"
+    },
+    "all_other_builder_bytes_unchanged": true
+  },
+  "complete_source_rows": [
+    {
+      "path": "carr-library/packaging/translategemma12-setup/setup_translategemma_translation.py.in",
+      "blob": "09f7ad479f5f5c04cff0730728163c0d227f5ae5",
+      "bytes": 40639,
+      "sha256": "2a63f5ecd7e09583f6537500f42242a3a7b1c2bce6eaee4b1e566e77310419fd"
+    },
+    {
+      "path": "carr-library/packaging/translategemma12-setup/START_UK_EN.txt",
+      "blob": "d76f7910cfd5aba77e6ecb72418ef7a6ea87c8b2",
+      "bytes": 14665,
+      "sha256": "badf9f90a1a7c15622fa16edac06cddb2d76fdccaf7e76aaab7818d04ebd1e5f"
+    },
+    {
+      "path": "carr-library/packaging/translategemma12-setup/translategemma12-owner.ps1",
+      "blob": "26dda79652dd95325396289de1f51403261fdffe",
+      "bytes": 2134,
+      "sha256": "14df820089fe625be82689a271226078b8a629ed88f9a5ce5ded29b3b22c3584"
+    },
+    {
+      "path": "carr-library/packaging/translategemma12-setup/SetupTranslateGemma12.cmd",
+      "blob": "2dc224c0d768c85169e12b09f71c40660bc45242",
+      "bytes": 217,
+      "sha256": "583cd19dc50f762807f167c5aa83107d8aa206e83deb6f06c149784f0fe02283"
+    },
+    {
+      "path": "carr-library/packaging/translategemma12-setup/StartTranslateGemma12.cmd",
+      "blob": "834db515aab075a21f0022e24afbe073e9b8bd4d",
+      "bytes": 215,
+      "sha256": "4fc2d9e94f7c3add57dca2d0b0e4968bc2a268cb7b87db4e39796564adadead9"
+    },
+    {
+      "path": "carr-library/packaging/translategemma12-setup/MODEL-LICENSE.html",
+      "blob": "8d8aa62e90c340e27561acf415707eb332f742e1",
+      "bytes": 123767,
+      "sha256": "1fcded8c53229f5114ea0b2c25cf2072651f7d08424125fb51985014e2d59c49"
+    },
+    {
+      "path": "carr-library/packaging/translategemma12-setup/MODEL-CARD.md",
+      "blob": "e156567c5a14d00e98d3af3962c41b9b05724351",
+      "bytes": 4404,
+      "sha256": "c967757710fcb5828176db561e4feb549c9fc56e843b8050dda03d5d29b34e05"
+    },
+    {
+      "path": "carr-library/packaging/translategemma12-setup/RUNTIME-LICENSE.txt",
+      "blob": "e7dca554bcb802f98408383a864404e3aa4eacca",
+      "bytes": 1078,
+      "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+    },
+    {
+      "path": "carr-library/scripts/qualification/translategemma12/worker.py",
+      "blob": "04fe44cdd1c1afa1e1f0de813081d4f5c42ee0c4",
+      "bytes": 36914,
+      "sha256": "a67cf6ce3bb3d6818444ba03cb8ebeefa82fa55cce16cb20b6d8b1713f1dcd9c"
+    },
+    {
+      "path": "carr-library/scripts/qualification/translategemma12/translategemma_core.py",
+      "blob": "9cd474dde7f89966701d96edd17f5bb91fe44500",
+      "bytes": 41623,
+      "sha256": "5753a1fe9b31b9228b2bbdb983f0876bb540f40f28fcc544cc00b373afd5d4a6"
+    },
+    {
+      "path": "carr-library/scripts/qualification/translategemma12/translategemma_inputs.py",
+      "blob": "fe49fdf1d499c4ff0ea91747ccf92bd52dd89f65",
+      "bytes": 26770,
+      "sha256": "5953930c89d25bc679dbd1e1396514d8a5494cb941a8230e50f887b896e227df"
+    },
+    {
+      "path": "carr-library/scripts/qualification/translategemma12/inspect_native_pe.py",
+      "blob": "636856a2fa0ad878d1ca540f536d7f972336cf71",
+      "bytes": 15603,
+      "sha256": "9cf1372f13adbb48693aa71457844ecf895fc1ca997c91714f1f11c141ea5814"
+    },
+    {
+      "path": "carr-library/scripts/qualification/translategemma12/input-inspection.json",
+      "blob": "aeddb5ab826d36fc2e8e074415503f3bf47c4a0d",
+      "bytes": 35034,
+      "sha256": "826df32eee6641c43f0687939b021e334bb5676ddcabd7ec437d0d5bc179d02a"
+    },
+    {
+      "path": "carr-library/scripts/qualification/translategemma12/model-metadata-observation.json",
+      "blob": "ad82355f5e66fcea0fec39334239cade183f43b0",
+      "bytes": 41899,
+      "sha256": "cefbc1cd95737c05d325cec8a5f38b7f3d3539089108972b24e15931458dd41b"
+    },
+    {
+      "path": "carr-library/scripts/qualification/translategemma12/native-input-observation.json",
+      "blob": "054775319d6b90e21b245c9f6003f3cddfd76a06",
+      "bytes": 33484,
+      "sha256": "7eb21e97f7d1f8a46d24e9c1e3db01895c87022f9b00d771662f010ca66099f0"
+    },
+    {
+      "path": "carr-library/packaging/build_translategemma_owner_kit.py",
+      "blob": "ac5d38026556a3d551689f21507e9f4345499f82",
+      "bytes": 44223,
+      "sha256": "4b20321c5f3a160d9dc8434e2839d2d678fffd8473f17dec2d1313e52e9a2db4"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_translategemma_inputs.py",
+      "blob": "c6420b252e52f3a156b517fa7c6ab76febf65b0e",
+      "bytes": 34233,
+      "sha256": "2520c0cd3ce5e008d8d07e154084f799890a1ad4e9615ebda4bb1c983478d3bc"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_translategemma_owner_setup.py",
+      "blob": "34ea26f5591bab84b89282afd42e1a0c01579b42",
+      "bytes": 33258,
+      "sha256": "bfaf53e8ed974b2bc1730a6974f9124c202ca547e7e65893e6b3d9aa6086d21b"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_translategemma_owner_builder.py",
+      "blob": "87addee6e5a8fd9049f46fcdb31ca5947fdc283a",
+      "bytes": 42532,
+      "sha256": "312b2a95da23c218dbaac0bc7cfcbc6acd5a0d1b037715d0e3bed22dccc189ec"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_translategemma_worker.py",
+      "blob": "a02b9426b70a33889c17a6e8daea7cc070c93023",
+      "bytes": 53111,
+      "sha256": "257a4897ef1eacc21922df02bef12aebc8a8f8c2aaf24a10cfec5051839b63a2"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_translategemma_protocol.py",
+      "blob": "9f1560ea99643d6dc54e632d6098ff5a18e672cd",
+      "bytes": 22433,
+      "sha256": "e7d7cb6625bcb2edbfdf2ef7af33f7decf38917ef40e7372cf426e7b8cc26307"
+    }
+  ],
+  "source_pins": {
+    "carr-library/packaging/translategemma12-setup/setup_translategemma_translation.py.in": "09f7ad479f5f5c04cff0730728163c0d227f5ae5",
+    "carr-library/packaging/translategemma12-setup/START_UK_EN.txt": "d76f7910cfd5aba77e6ecb72418ef7a6ea87c8b2",
+    "carr-library/packaging/translategemma12-setup/translategemma12-owner.ps1": "26dda79652dd95325396289de1f51403261fdffe",
+    "carr-library/packaging/translategemma12-setup/SetupTranslateGemma12.cmd": "2dc224c0d768c85169e12b09f71c40660bc45242",
+    "carr-library/packaging/translategemma12-setup/StartTranslateGemma12.cmd": "834db515aab075a21f0022e24afbe073e9b8bd4d",
+    "carr-library/packaging/translategemma12-setup/MODEL-LICENSE.html": "8d8aa62e90c340e27561acf415707eb332f742e1",
+    "carr-library/packaging/translategemma12-setup/MODEL-CARD.md": "e156567c5a14d00e98d3af3962c41b9b05724351",
+    "carr-library/packaging/translategemma12-setup/RUNTIME-LICENSE.txt": "e7dca554bcb802f98408383a864404e3aa4eacca",
+    "carr-library/scripts/qualification/translategemma12/worker.py": "04fe44cdd1c1afa1e1f0de813081d4f5c42ee0c4",
+    "carr-library/scripts/qualification/translategemma12/translategemma_core.py": "9cd474dde7f89966701d96edd17f5bb91fe44500",
+    "carr-library/scripts/qualification/translategemma12/translategemma_inputs.py": "fe49fdf1d499c4ff0ea91747ccf92bd52dd89f65",
+    "carr-library/scripts/qualification/translategemma12/inspect_native_pe.py": "636856a2fa0ad878d1ca540f536d7f972336cf71",
+    "carr-library/scripts/qualification/translategemma12/input-inspection.json": "aeddb5ab826d36fc2e8e074415503f3bf47c4a0d",
+    "carr-library/scripts/qualification/translategemma12/model-metadata-observation.json": "ad82355f5e66fcea0fec39334239cade183f43b0",
+    "carr-library/scripts/qualification/translategemma12/native-input-observation.json": "054775319d6b90e21b245c9f6003f3cddfd76a06",
+    "carr-library/packaging/build_translategemma_owner_kit.py": "ac5d38026556a3d551689f21507e9f4345499f82",
+    "carr-library/tests/qualification/test_translategemma_inputs.py": "c6420b252e52f3a156b517fa7c6ab76febf65b0e",
+    "carr-library/tests/qualification/test_translategemma_owner_setup.py": "34ea26f5591bab84b89282afd42e1a0c01579b42",
+    "carr-library/tests/qualification/test_translategemma_owner_builder.py": "87addee6e5a8fd9049f46fcdb31ca5947fdc283a",
+    "carr-library/tests/qualification/test_translategemma_worker.py": "a02b9426b70a33889c17a6e8daea7cc070c93023",
+    "carr-library/tests/qualification/test_translategemma_protocol.py": "9f1560ea99643d6dc54e632d6098ff5a18e672cd",
+    "carr-library/src/carr_library/native_runtime.py": "ae95261fc5d49c6df6deb3e5ca8575ee9de8beaa",
+    "carr-library/src/carr_library/native_file_metadata.py": "148a20112a70b0543d14782061c83a9426246a18",
+    "carr-library/packaging/runtime-notices/LICENSE.bzip2.txt": "cf96e1cb95cfcee7d762ba176bc5a953060e7003",
+    "carr-library/packaging/runtime-notices/LICENSE.cpython.txt": "2308494de96a4a483e9aa7e9e1eb8dddb03f099d",
+    "carr-library/packaging/runtime-notices/LICENSE.libffi.txt": "ad3c09a2dc506f8cdd6ef35cc11daa276c8d662c",
+    "carr-library/packaging/runtime-notices/LICENSE.liblzma.txt": "71bace856d56870590508924bea22e7c361ebb6b",
+    "carr-library/packaging/runtime-notices/LICENSE.libuuid.txt": "77dfae44b7606110a5535148c924f140c9e21086",
+    "carr-library/packaging/runtime-notices/LICENSE.openssl-3.txt": "3e705150955c622ca1e9d2c71a9c3dfe2c830fcb",
+    "carr-library/packaging/runtime-notices/LICENSE.sqlite.txt": "f43ea61f9d596168ad892459091c8377dc4e2892",
+    "carr-library/packaging/runtime-notices/LICENSE.tcl.txt": "393489a07af7eccf240029f62ce513e6fdc1e96e",
+    "carr-library/packaging/runtime-notices/LICENSE.tix.txt": "e9d1a6164d3d76c4c16637a8ecb50e13ca6745b6",
+    "carr-library/packaging/runtime-notices/SOURCES.json": "145181f42f418ebb70624de52407ac85401e0756"
+  },
+  "source_peers": {
+    "input22_setup35": "46ed72acc1d743d900a8496602a068be2e9eaee2",
+    "builder21_guide": "09381fa207e6431c0f18d69a0b7553adaa084275",
+    "worker36_launchers": "544ae77093833fb004a2f4b4e615f0edc2c35596"
+  },
+  "source_packets": {
+    "input_setup": "ae4c88c75a63cc532494ae0783681d4603743cb1",
+    "builder": "c04405b941b7fce5adaa6771d518bbf757a2af01",
+    "labels": "4f80d1d838966d9f06be7697a254a1d42dad6c74",
+    "setup_negative_fixture": "dae591d6873966544ecc27e7f6570b7a4ded71f2",
+    "worker": "df0992afef1313f746892c35f5799ed38db1a443"
+  },
+  "tests": {
+    "complete_modules": [
+      {
+        "path": "carr-library/tests/qualification/test_translategemma_inputs.py",
+        "cases": 22
+      },
+      {
+        "path": "carr-library/tests/qualification/test_translategemma_owner_setup.py",
+        "cases": 35
+      },
+      {
+        "path": "carr-library/tests/qualification/test_translategemma_owner_builder.py",
+        "cases": 21
+      },
+      {
+        "path": "carr-library/tests/qualification/test_translategemma_worker.py",
+        "cases": 36
+      }
+    ],
+    "total": 114,
+    "fresh_isolated_stdlib_process_per_module": true,
+    "module_seconds": 180,
+    "step_minutes": 15,
+    "job_minutes": 20,
+    "no_skips_expected_failures_or_unexpected_successes": true,
+    "full_stdout_stderr_and_source_before_after_retained": true,
+    "scope": "Finite source contracts with synthetic model/PE data, real temporary files, loopback HTTP and owned standard-library child controls; no model/native runtime acquisition or execution."
+  },
+  "candidate": {
+    "commit": "2cdae32243cf3a4a7f0f8c6250556e6e0b3de179",
+    "tree": "6bcec378250f4dd21225db06f67840618e3d350e",
+    "parent": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "parent_tree": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+    "branch": "resonance/translategemma12-owner-source-20261204-764ac38",
+    "union": {
+      "before": 3260,
+      "after": 3282,
+      "all_untruncated": true,
+      "all_original_modes_types_blobs_unchanged": true,
+      "added": [
+        ".github/workflows/resonance-translategemma12-owner-source.yml",
+        "carr-library/packaging/build_translategemma_owner_kit.py",
+        "carr-library/packaging/translategemma12-setup/MODEL-CARD.md",
+        "carr-library/packaging/translategemma12-setup/MODEL-LICENSE.html",
+        "carr-library/packaging/translategemma12-setup/RUNTIME-LICENSE.txt",
+        "carr-library/packaging/translategemma12-setup/START_UK_EN.txt",
+        "carr-library/packaging/translategemma12-setup/SetupTranslateGemma12.cmd",
+        "carr-library/packaging/translategemma12-setup/StartTranslateGemma12.cmd",
+        "carr-library/packaging/translategemma12-setup/setup_translategemma_translation.py.in",
+        "carr-library/packaging/translategemma12-setup/translategemma12-owner.ps1",
+        "carr-library/scripts/qualification/translategemma12/input-inspection.json",
+        "carr-library/scripts/qualification/translategemma12/inspect_native_pe.py",
+        "carr-library/scripts/qualification/translategemma12/model-metadata-observation.json",
+        "carr-library/scripts/qualification/translategemma12/native-input-observation.json",
+        "carr-library/scripts/qualification/translategemma12/translategemma_core.py",
+        "carr-library/scripts/qualification/translategemma12/translategemma_inputs.py",
+        "carr-library/scripts/qualification/translategemma12/worker.py",
+        "carr-library/tests/qualification/test_translategemma_inputs.py",
+        "carr-library/tests/qualification/test_translategemma_owner_builder.py",
+        "carr-library/tests/qualification/test_translategemma_owner_setup.py",
+        "carr-library/tests/qualification/test_translategemma_protocol.py",
+        "carr-library/tests/qualification/test_translategemma_worker.py"
+      ],
+      "changed": [],
+      "fixed_pins": 33,
+      "workflow_self_pin": 1
+    }
+  },
+  "authority": {
+    "application": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "builder_app_tree_bound_to_actual_installed_core": true,
+    "source_lock_sha": "UNBOUND_GENERATED_BY_FUTURE_ACTUAL_KIT",
+    "owner_publication": "NOT_RUN",
+    "native93": "SEPARATE_ORIGINAL_RUN_IN_PROGRESS",
+    "translation_semantics": "PENDING",
+    "default_promotion": "NOT_PERFORMED"
+  },
+  "permissions": {
+    "contents": "read",
+    "credentials_persisted": false,
+    "payload_credentials": false,
+    "model_acquisition": false,
+    "native_diagnostic": false
+  }
+}

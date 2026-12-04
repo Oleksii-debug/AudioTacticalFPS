@@ -1,0 +1,79 @@
+{
+  "schema": "resonance-translategemma-owner-label-addendum/1",
+  "status": "SOURCE_ONLY_LITERAL_CORRECTIONS",
+  "base_packets": [
+    "ae4c88c75a63cc532494ae0783681d4603743cb1",
+    "c04405b941b7fce5adaa6771d518bbf757a2af01"
+  ],
+  "root_requested": true,
+  "sources": [
+    {
+      "key": "inputs",
+      "base": "281d772d18a0aeae0aeb01ba1ddb2b590bbddf23",
+      "blob": "fe49fdf1d499c4ff0ea91747ccf92bd52dd89f65",
+      "bytes": 26770,
+      "sha256": "5953930c89d25bc679dbd1e1396514d8a5494cb941a8230e50f887b896e227df",
+      "transforms": [
+        {
+          "old": "Gemma4 operation cancelled.",
+          "new": "TranslateGemma12 operation cancelled.",
+          "occurrences": 1
+        },
+        {
+          "old": "Resonance-Gemma4-Setup/1",
+          "new": "Resonance-TranslateGemma12-Setup/1",
+          "occurrences": 1
+        },
+        {
+          "old": "Gemma4 owner requires Windows x64.",
+          "new": "TranslateGemma12 owner requires Windows x64.",
+          "occurrences": 1
+        }
+      ]
+    },
+    {
+      "key": "guide",
+      "base": "d8a73ec57f28d29eefb12e00567101c00d4e8d5c",
+      "blob": "d76f7910cfd5aba77e6ecb72418ef7a6ea87c8b2",
+      "bytes": 14665,
+      "sha256": "badf9f90a1a7c15622fa16edac06cddb2d76fdccaf7e76aaab7818d04ebd1e5f",
+      "transforms": [
+        {
+          "old": "перевірить її повний SHA256",
+          "new": "перевірить його повний SHA256",
+          "occurrences": 1
+        }
+      ]
+    },
+    {
+      "key": "builder",
+      "base": "8c626dd9ff73d86d25d18b411cc7e241974d2308",
+      "blob": "84d33ec3fb93067d72d877f359723298cfe23017",
+      "bytes": 44208,
+      "sha256": "3201f3af35c0155ea5e3262795ed7653e0b0599df65d17423dbdee1744c97d08",
+      "transforms": [
+        {
+          "old": "281d772d18a0aeae0aeb01ba1ddb2b590bbddf23",
+          "new": "fe49fdf1d499c4ff0ea91747ccf92bd52dd89f65",
+          "occurrences": 1
+        },
+        {
+          "old": "d8a73ec57f28d29eefb12e00567101c00d4e8d5c",
+          "new": "d76f7910cfd5aba77e6ecb72418ef7a6ea87c8b2",
+          "occurrences": 1
+        }
+      ]
+    }
+  ],
+  "scope": "Exactly3 input error/User-Agent labels,1 Ukrainian pronoun and2 dependent builder pins; no behavioral/model/recipe/transport/bounds change.",
+  "tests_unchanged": {
+    "input22": "c6420b252e52f3a156b517fa7c6ab76febf65b0e",
+    "setup35": "356c866cc9c519d62c7b460cce4c7a941e5f54f6",
+    "builder21": "87addee6e5a8fd9049f46fcdb31ca5947fdc283a"
+  },
+  "historical_native_archive_schema_unchanged": "resonance-gemma4-native-archive/1",
+  "setup_template_unchanged": "09f7ad479f5f5c04cff0730728163c0d227f5ae5",
+  "input_metadata_composition_unchanged": "aeddb5ab826d36fc2e8e074415503f3bf47c4a0d",
+  "application_slots_still_unbound": true,
+  "execution": "NOT_RUN"
+}

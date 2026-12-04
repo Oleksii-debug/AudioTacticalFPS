@@ -1,0 +1,148 @@
+{
+  "schema": "resonance-current-setup-nvda-identity-peer/1",
+  "status": "CLEAR_SOURCE_LITERAL_ADAPTATION_CONTRACT_STILL_UNBOUND",
+  "reviewer": "release_state",
+  "packet": "94622b5d2e5c20bf39c19ce955381b6b96ce5c47",
+  "scope": "Independent exact identity-only source delta and all nineteen normalization checks, with current complete target tree and preserved native execution body.",
+  "sources": [
+    {
+      "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+      "base": "92ba5c28acda4f82259dc7ef291d0cc4bbca4a74",
+      "sha": "968563c82b738fd3170a7fc228944e991c031afa",
+      "bytes": 96127,
+      "sha256": "6b6089277c8c113ee739b7520803b46f404868c67037979aa66d92cffb288e95",
+      "changes": 7,
+      "forward_inverse": "PASS"
+    },
+    {
+      "path": "carr-library/scripts/read_successor_setup_owner_assets.py",
+      "base": "0d5ab3e1ff1d2fb16c3f1d534c000133168a2255",
+      "sha": "7efefa20b00a6ffce1f85230eaf4adeec84ede36",
+      "bytes": 8380,
+      "sha256": "a32372cf6f864b86bd7e51912ce2fba588f5eb880c1c37030bb718348e2df361",
+      "changes": 2,
+      "forward_inverse": "PASS"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_successor_setup_inputs.py",
+      "base": "d854c0931b9588993ac7253d84d81684a5c7f713",
+      "sha": "b6ec79f1206fb7db43778ab5a6e2b92fbebd93b8",
+      "bytes": 15053,
+      "sha256": "3715a1cf5481d27d315847000850a8c089db1fa459e090ba65b1794de583f673",
+      "changes": 2,
+      "forward_inverse": "PASS"
+    },
+    {
+      "path": "carr-library/scripts/read_successor_setup_with_wait.py",
+      "base": "1f8b68c156cde19f2760260cf870b39f934c96b0",
+      "sha": "e926ca57ce1796a2944bbaf96eaf3c0f64feca8c",
+      "bytes": 12822,
+      "sha256": "6a39b8d2ff9435f186da7baa457329a17fbc935d83eff3a38b13c81c4f8b85fb",
+      "changes": 4,
+      "forward_inverse": "PASS"
+    }
+  ],
+  "normalization_checks": [
+    {
+      "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+      "normalizations": 7,
+      "base": "5af5a443447ea51243f0727ef79b13853c20b46f",
+      "bytes": 96109,
+      "sha256": "75f248850f4eb6ed984142218050e12a62a5aaf839e2f549cfb51509e3952333",
+      "result": "FULL_BYTE_EXACT"
+    },
+    {
+      "path": "carr-library/scripts/read_successor_setup_with_wait.py",
+      "normalizations": 4,
+      "base": "07c7536063d9ff9c53c0072b9d9f3ee69e0ec30c",
+      "bytes": 12816,
+      "sha256": "edeb2ea99e579c8d1aa16dced8891b442fddb6da90d05ae312ec530d668ed930",
+      "result": "FULL_BYTE_EXACT"
+    },
+    {
+      "path": "carr-library/scripts/read_successor_setup_owner_assets.py",
+      "normalizations": 2,
+      "base": "0d5ab3e1ff1d2fb16c3f1d534c000133168a2255",
+      "bytes": 8380,
+      "sha256": "314b1582b2ffedebf2230c886a5f05107631c9498ba7a662f380fc8d8ae60c4f",
+      "result": "FULL_BYTE_EXACT"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_successor_setup_inputs.py",
+      "normalizations": 2,
+      "base": "d854c0931b9588993ac7253d84d81684a5c7f713",
+      "bytes": 15053,
+      "sha256": "2833ab2d39504e6d1731b53de439b101ca3104b597df11010fac42b107d62f95",
+      "result": "FULL_BYTE_EXACT"
+    },
+    {
+      "path": "carr-library/scripts/rebuild_application_successor_setup.py",
+      "normalizations": 4,
+      "base": "eaf208be01540bc4557b9fa898148dd7fbadb699",
+      "bytes": 34863,
+      "sha256": "134980ab838d59bfd0821cfbbf81eeff8124067315fd416590fe31fa7e9f9e68",
+      "result": "FULL_BYTE_EXACT"
+    }
+  ],
+  "application": {
+    "commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "tree": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+    "truncated": false,
+    "total_leaves": 3260,
+    "complete_target_sources": 651,
+    "src": 530,
+    "packaging": 121,
+    "pins": {
+      "carr-library/src/carr_library/assistant/translation.py": "732563c8c34108cd33702894375cf8c27c5001a5",
+      "carr-library/src/carr_library/assistant/translation_state.py": "488c9c23209933b86d266e0548064cbf8171cb5e"
+    }
+  },
+  "native_tail": {
+    "bytes": 45306,
+    "sha256": "6430ba74ac5ed18b4af5aaf9cc98ea0c053d6fbb361dab92fd0e19bfdcbc5073",
+    "base": "92ba5c28acda4f82259dc7ef291d0cc4bbca4a74",
+    "current": "968563c82b738fd3170a7fc228944e991c031afa",
+    "byte_exact": true
+  },
+  "contracts": {
+    "unchanged_native_tests": {
+      "blob": "cb798068b215fbcb8400c7395ec08d8bbf9dfba9",
+      "bytes": 119380,
+      "methods": 61
+    },
+    "reader_methods": 4,
+    "reader_changes": "Only exact target application and tree literals; every other byte and assertion remains unchanged.",
+    "fresh_source65": "NOT_RUN",
+    "native16": "NOT_RUN"
+  },
+  "review_findings": [
+    "All four whole-file forward/inverse transforms are exact: helper7, pair-reader2, reader-test2 and wait-reader4. All declared UTF-8 byte counts, SHA-256 and Git identities were independently rederived.",
+    "All nineteen normalizations across five complete files match the exact historical source140 bytes and SHA-256, including current build helper bf1d normalized to eaf208. This retains original historical authority rather than relabeling its actual run.",
+    "Changed helper literals identify only target APP/tree, build commit/tree/helper, current translation_state blob and complete leaf count3260. Native class through main is completely byte-identical to the prior successful target-helper baseline.",
+    "Fresh full recursive APP016 tree is untruncated with3260 leaves and651 source/packaging files (530+121); current service732563 and state488c pins match exactly.",
+    "Original6556 driver/legacy inputs and current016 target remain separate. Current archive/manifest/wheel/source predicates use current target identities.",
+    "The wait reader retains the same stock private-release/download APIs and one900-second active deadline plus measured completed waits bounded3605; final contract remains deliberately unbound.",
+    "The complete61 test source has no stale old48f/oldtree/oldstate/oldbuild identity literals. All61 source methods and original4 input scenarios remain in scope."
+  ],
+  "required_later_binding": {
+    "packet_build": {
+      "commit": "8c882afdadaa496988a0fc5291b48972a3673caf",
+      "tree": "d3599b10873cac00f4225f2fc3b143fe5f194c0f"
+    },
+    "corrected_build": {
+      "commit": "ac440bb1ac9449ce46da88e15960b2fef64f61d2",
+      "tree": "9dd97c77bdb48d650c457492a4c033890ad5fcc6",
+      "sole_parent": "8c882afdadaa496988a0fc5291b48972a3673caf",
+      "commit_api_readback": "EXACT"
+    },
+    "condition": "After actual corrected Setup lifecycle/private5 pass, replace only the two build literals and bind the measured current private input contract. This peer does not claim that pending build or assets passed.",
+    "contract_marker": "@@DEDICATED_TRANSLATION_SETUP_CONTRACT_BLOB@@"
+  },
+  "execution_and_authority": {
+    "source_only": true,
+    "new_payload_acquisition": false,
+    "new_native_run": false,
+    "new_assets_guessed": false,
+    "owner_model_semantic_acceptance": false
+  }
+}

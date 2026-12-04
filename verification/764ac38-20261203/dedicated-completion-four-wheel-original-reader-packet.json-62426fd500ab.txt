@@ -1,0 +1,119 @@
+{
+  "schema": "resonance-madlad7-four-wheel-original-reader-binding/1",
+  "status": "STAGED_NOT_PUBLISHED",
+  "baseline": "39fc168c11d5aa8613f29e71b74447c20812e245",
+  "baseline_peer": "f1a7d86b7891a288e0aaafec8b22ecc620416c88",
+  "workflow": {
+    "path": ".github/workflows/resonance-inspect-madlad7-frozen93.yml",
+    "blob": "0bcfbaf1e0d7782d1472f2c76cd0a9fbc576af29",
+    "bytes": 18175,
+    "sha256": "e7eada2afc431ad9f945c216a48bf3b64dfdf9be74587463ec6f433e4f5cdd52"
+  },
+  "changes": [
+    {
+      "before": "ARTIFACT_ID = 15864942195",
+      "after": "ARTIFACT_ID = 15868582529",
+      "count": 1
+    },
+    {
+      "before": "EXPECTED_SIZE = 6109",
+      "after": "EXPECTED_SIZE = 3300",
+      "count": 1
+    },
+    {
+      "before": "EXPECTED_SHA = \"29bef57ea984cc3c548f4e68998637b74ef27b14135d26f7ef7d558f3a3f88a3\"",
+      "after": "EXPECTED_SHA = \"2c6026cf7f33dd5483cda3df7fcbcab5d4e4c741b7ceca7c64bb61a895e11e1b\"",
+      "count": 1
+    },
+    {
+      "before": "EXPECTED_FILES = 9",
+      "after": "EXPECTED_FILES = 4",
+      "count": 1
+    },
+    {
+      "before": "SOURCE = \"f3ee44d59cf330b7a161f0e9b7e6ddb6c2a140a1\"",
+      "after": "SOURCE = \"ec083f99ba066720a00387ff45c7ef77fecbca88\"",
+      "count": 1
+    },
+    {
+      "before": "ORIGINAL_RUN = 47383751160",
+      "after": "ORIGINAL_RUN = 47386863540",
+      "count": 1
+    },
+    {
+      "before": "ORIGINAL_STATUS = \"FAILURE\"",
+      "after": "ORIGINAL_STATUS = \"SUCCESS\"",
+      "count": 1
+    },
+    {
+      "before": "REQUIRED_SUFFIXES = (\"source-admission.json\", \"runtime-source17.json\", \"prepare-child.json\", \"prepare.stdout.log\", \"prepare.stderr.log\", \"evidence-inventory.json\")",
+      "after": "REQUIRED_SUFFIXES = (\"source-admission.json\", \"four-wheel-inspection.json\", \"inspection.stdout.log\", \"inspection.stderr.log\")",
+      "count": 1
+    },
+    {
+      "before": "              for suffix in (\"source-admission.json\", \"runtime-source17.json\",\n                             \"prepare-child.json\", \"native-child.json\", \"prepare.stdout.log\",\n                             \"prepare.stderr.log\", \"native.stdout.log\", \"native.stderr.log\",\n                             \"preparation/wheel-audit.json\", \"preparation/preparation.json\",\n                             \"preparation/preparation-failure.json\", \"runtime-context/runtime-admission.json\",\n                             \"runtime-context/runtime-after.json\", \"runtime-context/runtime-after-failure.json\",\n                             \"diagnostic/events.jsonl\", \"diagnostic/summary.json\", \"diagnostic/failure.json\",\n                             \"diagnostic/cleanup-failure.json\", \"diagnostic/all64-review.json\",\n                             \"diagnostic/en-uk/quality-review.json\", \"diagnostic/uk-en/quality-review.json\",\n                             \"diagnostic/en-uk/long-review.json\", \"diagnostic/uk-en/long-review.json\",\n                             \"diagnostic/en-uk/note-introduction-review.json\",\n                             \"diagnostic/uk-en/note-introduction-review.json\",\n                             \"diagnostic-qualification.json\", \"evidence-inventory.json\"):\n",
+      "after": "              for suffix in (\"source-admission.json\", \"four-wheel-inspection.json\",\n                             \"inspection.stdout.log\", \"inspection.stderr.log\"):\n",
+      "count": 1
+    }
+  ],
+  "full_forward_inverse": true,
+  "original": {
+    "run": 47386863540,
+    "job": 145229387411,
+    "status": "SUCCESS",
+    "source": "ec083f99ba066720a00387ff45c7ef77fecbca88",
+    "artifact": {
+      "id": 15868582529,
+      "node_id": "MDg6QXJ0aWZhY3QxNTg2ODU4MjUyOQ==",
+      "name": "madlad7-four-wheel-inspection-47386863540",
+      "size_in_bytes": 3300,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15868582529",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15868582529/zip",
+      "expired": false,
+      "digest": "sha256:2c6026cf7f33dd5483cda3df7fcbcab5d4e4c741b7ceca7c64bb61a895e11e1b",
+      "created_at": "2026-12-04T17:26:45Z",
+      "updated_at": "2026-12-04T17:26:45Z",
+      "expires_at": "2026-12-18T17:26:44Z",
+      "workflow_run": {
+        "id": 47386863540,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/madlad7-wheel-inspection-20261204-764ac38",
+        "head_sha": "ec083f99ba066720a00387ff45c7ef77fecbca88"
+      }
+    },
+    "raw": "4c13f2549972d77608b6cdad38dc467bbdf7fad1",
+    "uploader_original_files": 4,
+    "report": {
+      "file": "four-wheel-inspection.json",
+      "bytes": 6035,
+      "sha256": "e1b3e8f968854068d985232b5060eec048bd20566e11cd94de4175bb34669048"
+    },
+    "scope": "Inspection success; original wheel admission REFUSED/unreviewed dependency version expression. No model acquisition/import/inference."
+  },
+  "candidate": {
+    "commit": "15219f044a53fd7ba53a024d05ec2657f91da932",
+    "tree": "3a405287bf6cd66e2cda7cccaa7082cb2a775d9c",
+    "parent": "93fea5a61df96eed4001954ee399b37f6577792d"
+  },
+  "whole_union": {
+    "before": 3260,
+    "after": 3260,
+    "differences": [
+      {
+        "path": ".github/workflows/resonance-inspect-madlad7-frozen93.yml",
+        "before": "39fc168c11d5aa8613f29e71b74447c20812e245",
+        "after": "0bcfbaf1e0d7782d1472f2c76cd0a9fbc576af29"
+      }
+    ],
+    "all_other3259_leaves_modes_types_unchanged": true
+  },
+  "required_files": [
+    "source-admission.json",
+    "four-wheel-inspection.json",
+    "inspection.stdout.log",
+    "inspection.stderr.log"
+  ],
+  "guards": "Original full-member UTF8/CRC/hash/path/transport/no-projection/190k chunk/two pure tests unchanged;16MiB complete/64KiB index bounds unchanged.",
+  "execution": "NOT_RUN"
+}

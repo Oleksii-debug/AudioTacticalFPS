@@ -1,0 +1,229 @@
+{
+  "schema": "resonance-independent-source-peer/1",
+  "status": "CLEAR_SOURCE_API_AND_48_TEST_SCENARIOS_ONLY",
+  "packet": "4f86d135c4eee0ad04dd0a2dfb229c4e4d5c5149",
+  "reviewer": "release_state",
+  "scope": "Independent full source/API review of the seven installed TranslateGemma observation files; no publication or execution.",
+  "sources": [
+    {
+      "path": "carr-library/scripts/qualification/translategemma12/probe_installed_translategemma.py",
+      "baseline": "ee10dda8e9309cf3a4bd04126ecd94304fb7f8d3",
+      "sha": "75db8758a194bbf7a5e8bae979f81102f6d80895",
+      "bytes": 34196,
+      "sha256": "3f6539f13b8c68b80b9b674f54e715f898d297d104c71e5869a71dc9754837e9",
+      "transforms": 6,
+      "declared_counts": [
+        3,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "methods": 0,
+      "forward_inverse": "PASS"
+    },
+    {
+      "path": "carr-library/scripts/qualification/translategemma12/translategemma_session_evidence.py",
+      "baseline": "ff6625c8be5caf7285fcc3d9c0a0eb869c93290b",
+      "sha": "04348220fbc514ea36a33870eba8a881facf9c1b",
+      "bytes": 20621,
+      "sha256": "d9e2acc66d47ce4284d40de98beff7c57990a302139129eec5d7dc1acc0bf0cd",
+      "transforms": 9,
+      "declared_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "methods": 0,
+      "forward_inverse": "PASS"
+    },
+    {
+      "path": "carr-library/scripts/qualification/translategemma12/qualify_translategemma_owner.py",
+      "baseline": "beb9a96dac626e9090e9622f6f9733bc1e5cd535",
+      "sha": "1330cda26c7fcde68ce6e49f15ccc6a35fd613f3",
+      "bytes": 47558,
+      "sha256": "a3ea18f129264a48a3175e33e9837abca1a6e5a1f885393321baf6cf9cb6f1e6",
+      "transforms": 9,
+      "declared_counts": [
+        1,
+        27,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "methods": 0,
+      "forward_inverse": "PASS"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_translategemma_installed_probe.py",
+      "baseline": "6ce4d38938fffda6ef1c2b41d285e215d0711859",
+      "sha": "9ef8dbff7bfaffd290fece33a84bc444ea3f421b",
+      "bytes": 9838,
+      "sha256": "7955129cc45d2efc19ebcdda7c2bc36d99d276bbee2d8ae1835753bb85e9774c",
+      "transforms": 3,
+      "declared_counts": [
+        1,
+        1,
+        1
+      ],
+      "methods": 8,
+      "forward_inverse": "PASS"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_translategemma_session.py",
+      "baseline": "27cda803089cfd9fd5822d29d634202449188e3f",
+      "sha": "6830d43a78b9b9ff444c738835465f430c0ba8b7",
+      "bytes": 40014,
+      "sha256": "32f6258cbb557d71cb67a4639198fadd1e4e318f9fa831a7da6a84d9cf2c135f",
+      "transforms": 28,
+      "declared_counts": [
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "methods": 18,
+      "forward_inverse": "PASS"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_translategemma_owner_controller.py",
+      "baseline": "92e1adaea506db86498cb4e15c7874b0b9da053f",
+      "sha": "71c96c6ee1b7e7178bde3c74686dcb7e9f72511d",
+      "bytes": 19586,
+      "sha256": "49536e05599890b6d2437e99215e19ab85080b98fddda6b4134ffefb88d29b15",
+      "transforms": 5,
+      "declared_counts": [
+        1,
+        16,
+        1,
+        2,
+        2
+      ],
+      "methods": 8,
+      "forward_inverse": "PASS"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_translategemma_exports.py",
+      "baseline": "551cfa85a07e4ed5f458a54d8fe67c2379b8d9b0",
+      "sha": "4ac14043ac05940d8e9300156c167129cd92faeb",
+      "bytes": 9411,
+      "sha256": "d39c0b87a9e500bc68cfa41ad14a82b945cd5a32feecd074620d3994bc660a0a",
+      "transforms": 3,
+      "declared_counts": [
+        1,
+        1,
+        1
+      ],
+      "methods": 14,
+      "forward_inverse": "PASS"
+    }
+  ],
+  "read_coverage": {
+    "complete_current_sources": 7,
+    "all_current_bytes": 181224,
+    "complete_methods": {
+      "probe": 8,
+      "session": 18,
+      "owner_controller": 8,
+      "exports": 14
+    },
+    "full_forward_and_inverse_transforms": 63,
+    "hashes": "Re-derived exact UTF-8 byte count, SHA-256 and Git blob identity for every current and baseline source after the tool-store reset."
+  },
+  "exact_method_bodies": [
+    {
+      "path": "carr-library/tests/qualification/test_translategemma_installed_probe.py",
+      "methods": 8,
+      "complete_test_bodies_byte_exact": true
+    },
+    {
+      "path": "carr-library/tests/qualification/test_translategemma_exports.py",
+      "methods": 14,
+      "complete_test_bodies_byte_exact": true
+    }
+  ],
+  "unchanged_controller_functions": [
+    {
+      "name": "run_delivered_start",
+      "byte_exact": true
+    },
+    {
+      "name": "exact_reviews",
+      "byte_exact": true
+    },
+    {
+      "name": "deadline",
+      "byte_exact": true
+    },
+    {
+      "name": "negative_control",
+      "byte_exact": true
+    },
+    {
+      "name": "evidence_inventory",
+      "byte_exact": true
+    }
+  ],
+  "api_sources": {
+    "installed_core_identity": "616f06032d08fc65b543ac1f5ddf569210171f37",
+    "builder": "ac5d38026556a3d551689f21507e9f4345499f82",
+    "core": "9cd474dde7f89966701d96edd17f5bb91fe44500",
+    "setup_template": "09f7ad479f5f5c04cff0730728163c0d227f5ae5"
+  },
+  "findings": [
+    "Actual APP016/treea3f identity, current CORE helper and final ac5d builder are explicit; source proof and complete installed wheel/475 Python-file verification remain delegated to the unchanged current CORE API.",
+    "The controller's input_observation_provenance field is exactly builder.row(inspection), in both the build receipt and source-lock provenance. Delivered Setup's exact StartTranslateGemma12 announcement and preparation fields match install_and_move.",
+    "Historical geometry87c51 remains authored source authority only. Current live evidence requires seven startup exchanges and 286 complete native exchanges for 93 generic POSTs, with no dropped records or inferred installed execution from the distinct standalone preflight order.",
+    "The pure core replay checks exact original requests, directions, sampler, EOS and detokenized wording. Framing removal is explicitly false; no output repair or reference text enters native requests.",
+    "Full64/notes/longs, pause/reopen/approval and all14 exports remain unchanged. Exact_reviews and run_delivered_start are byte-identical to the original observed controller bodies.",
+    "Real-file and finite Win32 fixture controls retain same-Job PID/executable/module inventory, held process handle, complete stock settlement, restoration, refusal and zero-byte evidence assertions.",
+    "All 48 scenarios were fully read. Probe8 and exports14 complete test bodies are independently byte-identical to their baselines. No concrete source/API or fixture blocker remains."
+  ],
+  "execution": {
+    "source48": "NOT_RUN",
+    "installed_owner": "NOT_RUN",
+    "model_rerun": "NOT_RUN",
+    "new_owner_publication": "NOT_RUN"
+  },
+  "acceptance": {
+    "semantic": "REJECTED by the separately owned full semantic reviews, as communicated by root; this source peer does not supersede them.",
+    "default_promotion": false,
+    "owner_native_authorized": false
+  },
+  "separate_actual_source114": "62aa5dcd2c2279b300be176e77cbbe9cb4ca0c0d"
+}

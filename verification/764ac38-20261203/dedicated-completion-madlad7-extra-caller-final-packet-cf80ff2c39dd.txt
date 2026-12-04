@@ -1,0 +1,165 @@
+{
+  "schema": "resonance-madlad7-source18-frozen93-caller-binding/1",
+  "status": "STAGED_NOT_PUBLISHED",
+  "component_packet": "2782a79f36bc607c49b71732e6bd5a82ae8fe7fa",
+  "component_peer": "f47bbb6f57342eecfef77c779194a430b8b5a7b2",
+  "previous_workflow": "bb84b4f523c586b2aa5a74aecbdd33808e88e998",
+  "previous_caller_peer": "45ec15f7c50c9198f65813f1ce6a6c517c6a7af6",
+  "previous_tree_peer": "0df26800cd6518c5b3b7714bcedf78d7bdb7a3dc",
+  "workflow": {
+    "path": ".github/workflows/resonance-madlad7-frozen93-diagnostic.yml",
+    "blob": "6a482a8b6b18c6781def9f95fa6b45313ce404da",
+    "bytes": 33979,
+    "sha256": "63ebcced8ebdb296500f4efee896cbb19cebd95a6a1d6012176c83cf059ecea0"
+  },
+  "changes": [
+    {
+      "before": "bf7ffadff0c2e78d93362eb5f0dd6b956c631dd4",
+      "after": "b9bfcd20aae6c4544859ecfc0ce52d13e2b83842",
+      "count": 4
+    },
+    {
+      "before": "0d1fa05814a59d0da7b5ec1e6b8054e67943c733",
+      "after": "9e562c76c4cff77eafc083e87552fef23bb71c2f",
+      "count": 3
+    },
+    {
+      "before": "          previous = \"1d0412f126232de833d38dcd2ade61770db23f82\"\n          assert git(\"rev-list\", \"--parents\", \"-n\", \"1\", \"HEAD\").decode().split()[1:] == [previous]\n          assert git(\"rev-list\", \"--parents\", \"-n\", \"1\", previous).decode().split()[1:] == [parent]\n          assert git(\"rev-parse\", previous + \"^{tree}\").decode().strip() == \"ae9bd706ea8898d3afc8963feeb5c7583f2331ee\"",
+      "after": "          previous = \"f3ee44d59cf330b7a161f0e9b7e6ddb6c2a140a1\"\n          first = \"1d0412f126232de833d38dcd2ade61770db23f82\"\n          assert git(\"rev-list\", \"--parents\", \"-n\", \"1\", \"HEAD\").decode().split()[1:] == [previous]\n          assert git(\"rev-list\", \"--parents\", \"-n\", \"1\", first).decode().split()[1:] == [parent]\n          assert git(\"rev-list\", \"--parents\", \"-n\", \"1\", previous).decode().split()[1:] == [first]\n          assert git(\"rev-parse\", previous + \"^{tree}\").decode().strip() == \"ca399268be7aa87e51d17cc94f9f742f4b43554c\"\n          assert git(\"rev-parse\", first + \"^{tree}\").decode().strip() == \"ae9bd706ea8898d3afc8963feeb5c7583f2331ee\"",
+      "count": 1
+    },
+    {
+      "before": "Execute seventeen runtime contracts before any payload acquisition",
+      "after": "Execute eighteen runtime contracts before any payload acquisition",
+      "count": 1
+    },
+    {
+      "before": "suite.countTestCases()==17",
+      "after": "suite.countTestCases()==18",
+      "count": 1
+    },
+    {
+      "before": "result.testsRun==17",
+      "after": "result.testsRun==18",
+      "count": 1
+    },
+    {
+      "before": "runtime-source17",
+      "after": "runtime-source18",
+      "count": 4
+    },
+    {
+      "before": "          source17 = json.loads((evidence / \"runtime-source18.json\").read_bytes())\n          assert source17 == dict(status=\"PASS\", tests=17, failures=0, errors=0, skipped=0)",
+      "after": "          source18 = json.loads((evidence / \"runtime-source18.json\").read_bytes())\n          assert source18 == dict(status=\"PASS\", tests=17, failures=0, errors=0, skipped=0)",
+      "count": 1
+    },
+    {
+      "before": "tests=17",
+      "after": "tests=18",
+      "count": 3
+    },
+    {
+      "before": "a90061637ae19bae1765a3c164b16e40c3572060edc6e7226912b4bcd4444808",
+      "after": "b3ea5ff8f324a4511e2665d42d831c99ffce4f5926e72191382de27c6bafb627",
+      "count": 1
+    },
+    {
+      "before": "fetch-depth: 3",
+      "after": "fetch-depth: 4",
+      "count": 1
+    }
+  ],
+  "all_full_forward_inverse": true,
+  "source_gate": {
+    "prior27": "5de3106a13356e3aea22a86306c0ba5bdcf719b6",
+    "original17_pass": "47305f5b46f115628efaafa28af60e6f3df8beaf",
+    "current": 18,
+    "zero_skips": true,
+    "before_any_payload": true,
+    "module": "RuntimeTests",
+    "source_before_equals_after": true
+  },
+  "inline_owned": {
+    "bytes": 7556,
+    "sha256": "7a4eb0ce3b70611c18a5352f281b5f08ec8be1eeeb2c7458aa298e8857af0049",
+    "donor": "54f75b28517ebd00cdf1450969f37cc01e6ef965",
+    "complete_prefix_byte_exact": true,
+    "separate_unchanged_caller_suffix": "\\nimport pathlib\\n"
+  },
+  "inline_child": {
+    "bytes": 1482,
+    "sha256": "b3ea5ff8f324a4511e2665d42d831c99ffce4f5926e72191382de27c6bafb627",
+    "only_change": "Exact helper Git blob bf7ff→b9bf; driver/backend/core/context invocation/93 and all after-audit semantics unchanged."
+  },
+  "candidate": {
+    "commit": "efdb1fd3f5966ac8021c2e04fc5c1f84403204f8",
+    "tree": "2388e9be77a35d004da7bdef7c1642f80d5c7f12",
+    "parent": "f3ee44d59cf330b7a161f0e9b7e6ddb6c2a140a1",
+    "parent_tree": "ca399268be7aa87e51d17cc94f9f742f4b43554c",
+    "application": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+    "application_tree": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+    "branch": "resonance/madlad7-frozen93-diagnostic-20261204-764ac38",
+    "full_untruncated_tree": {
+      "before": 3270,
+      "after": 3270,
+      "changes": [
+        ".github/workflows/resonance-madlad7-frozen93-diagnostic.yml",
+        "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py",
+        "carr-library/tests/qualification/test_madlad7_runtime.py"
+      ],
+      "added": [],
+      "removed": [],
+      "all_other_3267_exact": true,
+      "all_3259_application_leaves_exact": true,
+      "pin_maps": 3,
+      "pins_per_map": 16
+    },
+    "changed_paths": [
+      {
+        "path": "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "b9bfcd20aae6c4544859ecfc0ce52d13e2b83842"
+      },
+      {
+        "path": "carr-library/tests/qualification/test_madlad7_runtime.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "9e562c76c4cff77eafc083e87552fef23bb71c2f"
+      },
+      {
+        "path": ".github/workflows/resonance-madlad7-frozen93-diagnostic.yml",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "6a482a8b6b18c6781def9f95fa6b45313ce404da"
+      }
+    ]
+  },
+  "invariants": {
+    "frozen_geometry": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
+    "driver": "26a853377dedac3431f49d5206d333908486bee8",
+    "backend": "cbc1e72831f76ad12306224618d4061a4ece0b34",
+    "core": "7858ef53320287bd767b1f146a7f1ab4fd1ce036",
+    "requests": 93,
+    "formal_cases": 64,
+    "source_parts": 464,
+    "model_repository": "Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32",
+    "model_revision": "3a41f00d28a9018ca7106a47c5bb789f1b237718",
+    "model_sha256": "028675a47ec8a287161d24c01a62796595124d48e9972eacba4b08150ef09ba5",
+    "whole_four_wheels_unchanged": true,
+    "recipe": "CPU int8_float32/inter1/intra2; original200char/256token lossless segmentation and beam2",
+    "preparation_child_seconds": 3900,
+    "diagnostic_work_seconds": 7200,
+    "cleanup": "Stock owned cleanup retains ownership; no independent total cleanup timer claimed",
+    "full_original_retention": true,
+    "no_owner_package_or_default": true
+  },
+  "observed_cause": {
+    "full_inspection": "2ed22eed045c9eabc93d799e22e6f722bfc235fe",
+    "recovery": "47b249e960ca4cf432e35791c85320525d8b6d1e",
+    "original17_preparation_failure": "47305f5b46f115628efaafa28af60e6f3df8beaf"
+  },
+  "execution": "NOT_RUN",
+  "prior_staged_packet": "fa95c7abd81546d84e9cf030526e2e23f3b37714",
+  "closed_caller_finding": "Unpublished initial candidate retained depth3 for a four-commit guarded chain. Exactly fetch-depth3→4 restores availability of APP48f and all three parent edges; no weaker ancestry assertion."
+}
