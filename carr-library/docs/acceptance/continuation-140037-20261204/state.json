@@ -405,7 +405,7 @@
   },
   "next": "Await complete current producer/audio original evidence. Producer successful retention supplies actual15 provider. Bind and activate current root+managed, COM93 Hy, currentMusic after source peers. Require all five full-success gates, then finalplan/public19assets/tag/source/branch promotion. No partial final.",
   "producer_step18_started_at": "2026-12-04T14:51:17Z",
-  "checkpoint_updated_at": "2026-12-04 20:02:58 UTC",
+  "checkpoint_updated_at": "2026-12-04 20:10:23 UTC",
   "producer_steps": {
     "18": {
       "name": "Build, install and exercise the complete bundle with runtime egress blocked",
@@ -1710,7 +1710,13 @@
     },
     "run": 47413903363,
     "job": 145324434594,
-    "attempt": 1
+    "attempt": 1,
+    "source_cohort_step": {
+      "status": "SUCCESS",
+      "started_at": "2026-12-04T20:00:42Z",
+      "completed_at": "2026-12-04T20:09:47Z",
+      "individual_counts": "PENDING_ORIGINAL_TERMINAL_LOG"
+    }
   },
   "current_final_audio": {
     "status": "ACTIVATED_AFTER_ACTUAL_SOURCE213_AND_NATIVE_TWO_CASE_SUCCESS",
@@ -1739,14 +1745,38 @@
     "expected_cases": 25483,
     "historical_skips_expected": 595,
     "selectors": 11,
-    "parts": 8,
+    "parts": {
+      "0": 145326289069,
+      "1": 145326289163,
+      "2": 145326289135,
+      "3": 145326289174,
+      "4": 145326289122,
+      "5": 145326289113,
+      "6": 145326289109,
+      "7": 145326289061
+    },
     "root_whole_inverse_and_hash": true,
     "root_full_map_and_parent": true,
     "ref_created": true,
     "execution": "IN_PROGRESS",
     "run": 47413931307,
     "attempt": 1,
-    "collector_job": 145324533930
+    "collector_job": 145324533930,
+    "collection": {
+      "status": "CURRENT_ORIGINAL_25483_COLLECTION_CLOSED_EXECUTION_PENDING",
+      "workflow_commit": "aa49339ef8113bab62ce2de001f78c3b69ada8b4",
+      "run": 47413931307,
+      "collector_job": 145324533930,
+      "source_commit": "c129687442a6b8a66c39ea6dbd03af1ddd0949f4",
+      "source_tree": "555a09850a652fa7f98f3013ec7a0c7d989dae32",
+      "count": 25483,
+      "parts": 8,
+      "qualification_blob": "a6e300298cdd23ba5033e6b212d5ac14606fe6e8",
+      "original_pytest_driver_blob": "a593876380427b181b3a7a23cb81afbbb9b817ec",
+      "original_shard_driver_blob": "0843110b93405c2e2b88b6d98f6e35db052e0e06",
+      "authority_sha256": "503e09773fb1c2638c5d118b5a849460a3e34d87c860ddfd93a463da58fc9674"
+    },
+    "part_execution_status": "ALL_EIGHT_ORIGINAL_TEST_PHASES_IN_PROGRESS"
   },
   "current_final_shared": {
     "manifest": "c156a476f95535d0bd8bb7a419b07bcc395f07bc",
@@ -2130,7 +2160,9 @@
     "u_fn": "function u(r){if(r.isError)throw Error(JSON.stringify(r));let v=r.structuredContent?.content??r.structuredContent;if(v===undefined){const t=r.content?.find(x=>x.type===\"text\");if(!t)throw Error(\"Missing tool content\");v=t.text;}if(typeof v===\"string\"){try{return JSON.parse(v)}catch{return v}}return v;}",
     "root_rawtext_fn": "function raw(r){if(r.isError)throw Error(JSON.stringify(r));const v=r.structuredContent?.content??r.structuredContent;if(typeof v!==\"string\")throw Error(\"Expected raw text\");return v;}",
     "root_hash_source": "function utf8(s){const a=[];for(const c of s){let n=c.codePointAt(0);if(n>=0xD800&&n<=0xDFFF)n=0xFFFD;if(n<128)a.push(n);else if(n<2048)a.push(192|(n>>>6),128|(n&63));else if(n<65536)a.push(224|(n>>>12),128|((n>>>6)&63),128|(n&63));else a.push(240|(n>>>18),128|((n>>>12)&63),128|((n>>>6)&63),128|(n&63));}return new Uint8Array(a);}\nfunction sha256(data){const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];const H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];const length=data.length;const padded=new Uint8Array(Math.ceil((length+9)/64)*64);padded.set(data);padded[length]=128;const view=new DataView(padded.buffer);view.setUint32(padded.length-8,Math.floor(length/0x20000000));view.setUint32(padded.length-4,(length*8)>>>0);const rr=(x,n)=>(x>>>n)|(x<<(32-n));const w=new Uint32Array(64);for(let offset=0;offset<padded.length;offset+=64){for(let i=0;i<16;i++)w[i]=view.getUint32(offset+i*4);for(let i=16;i<64;i++){const s0=rr(w[i-15],7)^rr(w[i-15],18)^(w[i-15]>>>3),s1=rr(w[i-2],17)^rr(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0;}let[a,b,c,d,e,f,g,h]=H;for(let i=0;i<64;i++){const S1=rr(e,6)^rr(e,11)^rr(e,25),ch=(e&f)^((~e)&g),t1=(h+S1+ch+K[i]+w[i])>>>0,S0=rr(a,2)^rr(a,13)^rr(a,22),maj=(a&b)^(a&c)^(b&c),t2=(S0+maj)>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;}const s=[a,b,c,d,e,f,g,h];for(let i=0;i<8;i++)H[i]=(H[i]+s[i])>>>0;}return H.map(x=>x.toString(16).padStart(8,\"0\")).join(\"\");}",
-    "root_rebind_exact_fn": "function rebind(content,pairs){let out=content;for(const p of pairs){if(out.split(p.from).length-1!==p.count)throw Error(\"Forward count \"+p.from);out=out.split(p.from).join(p.to);}let back=out;for(const p of [...pairs].reverse()){if(back.split(p.to).length-1!==p.count)throw Error(\"Inverse count \"+p.to);back=back.split(p.to).join(p.from);}if(back!==content)throw Error(\"Full inverse mismatch\");return {content:out};}"
+    "root_rebind_exact_fn": "function rebind(content,pairs){let out=content;for(const p of pairs){if(out.split(p.from).length-1!==p.count)throw Error(\"Forward count \"+p.from);out=out.split(p.from).join(p.to);}let back=out;for(const p of [...pairs].reverse()){if(back.split(p.to).length-1!==p.count)throw Error(\"Inverse count \"+p.to);back=back.split(p.to).join(p.from);}if(back!==content)throw Error(\"Full inverse mismatch\");return {content:out};}",
+    "root_python_pretty_json_fn": "function pyPretty(value){\n  function string(s){let out='\"';for(let i=0;i<s.length;i++){const n=s.charCodeAt(i);if(n===34)out+='\\\\\"';else if(n===92)out+='\\\\\\\\';else if(n===8)out+='\\\\b';else if(n===9)out+='\\\\t';else if(n===10)out+='\\\\n';else if(n===12)out+='\\\\f';else if(n===13)out+='\\\\r';else if(n<32||n>126)out+='\\\\u'+n.toString(16).padStart(4,\"0\");else out+=s[i];}return out+'\"';}\n  function compare(a,b){const x=Array.from(a),y=Array.from(b);for(let i=0;i<Math.min(x.length,y.length);i++){const d=x[i].codePointAt(0)-y[i].codePointAt(0);if(d)return d;}return x.length-y.length;}\n  function write(v,n){if(v===null)return \"null\";if(typeof v===\"string\")return string(v);if(typeof v===\"boolean\")return v?\"true\":\"false\";if(typeof v===\"number\"){if(!Number.isSafeInteger(v))throw Error(\"Exact Python serializer requires safe integers\");return String(v);}if(Array.isArray(v)){if(!v.length)return \"[]\";return \"[\\n\"+v.map(x=>\" \".repeat(n+2)+write(x,n+2)).join(\",\\n\")+\"\\n\"+\" \".repeat(n)+\"]\";}if(typeof v===\"object\"){const ks=Object.keys(v).sort(compare);if(!ks.length)return \"{}\";return \"{\\n\"+ks.map(k=>\" \".repeat(n+2)+string(k)+\": \"+write(v[k],n+2)).join(\",\\n\")+\"\\n\"+\" \".repeat(n)+\"}\";}throw Error(\"Unsupported JSON value\");}\n  return write(value,0)+\"\\n\";\n}",
+    "root_checkpoint_fn": "async function checkpointCurrent(reason){\n const u=eval(\"(\"+load(\"u_fn\")+\")\"),raw=eval(\"(\"+load(\"root_rawtext_fn\")+\")\"),repo=\"Oleksii-debug/AudioTacticalFPS\",before=load(\"root_persistent_checkpoint\");\n const prepared=await Promise.allSettled([tools.mcp__codex_apps__github_fetch({url:\"https://api.github.com/repos/\"+repo+\"/git/ref/heads/\"+before.branch}),tools.clock__curr_time({})]);\n if(prepared.some(x=>x.status!==\"fulfilled\"))throw Error(\"Checkpoint prerequisite read failed\");\n if(u(prepared[0].value).object?.sha!==before.commit)throw Error(\"Checkpoint branch lease moved\");\n const s=load(\"root_continuation_progress\");s.checkpoint_updated_at=prepared[1].value.current_time;\n s.orchestration_helpers={u_fn:load(\"u_fn\"),root_rawtext_fn:load(\"root_rawtext_fn\"),root_hash_source:load(\"root_hash_source\"),root_rebind_exact_fn:load(\"root_rebind_exact_fn\"),root_python_pretty_json_fn:load(\"root_python_pretty_json_fn\"),root_checkpoint_fn:load(\"root_checkpoint_fn\")};\n const texts=[[\"carr-library/docs/acceptance/continuation-140037-20261204/state.json\",JSON.stringify(s,null,2)+\"\\n\"],[\"carr-library/docs/acceptance/continuation-140037-20261204/final-plan-draft.json\",JSON.stringify(load(\"literal_final_plan_draft\"),null,2)+\"\\n\"]],files=[];\n for(const [path,content]of texts){const made=await tools.mcp__codex_apps__github_create_blob({repository_full_name:repo,content,encoding:\"utf-8\"}),sha=u(made).sha;const checked=await tools.mcp__codex_apps__github_fetch_blob({repository_full_name:repo,blob_sha:sha});if(raw(checked)!==content)throw Error(\"Checkpoint file readback mismatch\");files.push({path,mode:\"100644\",type:\"blob\",sha});}\n const tree=u(await tools.mcp__codex_apps__github_create_tree({repository_full_name:repo,base_tree_sha:before.tree,tree_elements:files})).sha;\n const commit=u(await tools.mcp__codex_apps__github_create_commit({repository_full_name:repo,parent_sha:before.commit,tree_sha:tree,message:reason})).sha;\n store(\"root_checkpoint_pending\",{commit,tree,files,previous:before});\n const updated=await tools.mcp__codex_apps__github_update_ref({repository_full_name:repo,branch_name:before.branch,sha:commit,expected_sha:before.commit,force:false});store(\"root_checkpoint_last_update\",updated);if(updated.isError)throw Error(\"Checkpoint ref update failed\");\n const got=u(await tools.mcp__codex_apps__github_fetch({url:\"https://api.github.com/repos/\"+repo+\"/git/ref/heads/\"+before.branch}));if(got.object?.sha!==commit)throw Error(\"Checkpoint ref readback mismatch\");\n const record={commit,tree,branch:before.branch,files};store(\"root_persistent_checkpoint\",record);store(\"root_continuation_progress\",s);return record;\n}"
   },
   "runtime_recovery": {
     "last_reset": "2026-12-04 19:35 UTC",
@@ -2152,7 +2184,7 @@
       "receiver": "b405df71dca63992f2f373d57ab27a4cfe33f62c",
       "managed": "3e34a212d79c99dd4abc0512776e61079a4eee7c",
       "all4143_product_leaves_unchanged": true,
-      "status": "ROOT_MAP_AND_FULL_INVERSE_CLOSED_NULL_PROVIDER_NO_REF",
+      "status": "ROOT_AND_RUNTIME_FULL_SOURCE_ACCEPT_NULL_PROVIDER_NO_REF",
       "source_contracts": 97,
       "managed_contracts": 10,
       "ref_created": false,
@@ -2249,23 +2281,79 @@
           "sha256": "a9db91502b160fb69613e30108960e8702274c4d7300ebe8dcda24437981a237"
         }
       ],
-      "manifest": "43bbfe5a9a7f4f4bf7858ad4146dea8bd0b02b4c"
+      "runtime_peer": true
     },
     "hymt": {
       "commit": "ec066b80485c5ba63c8f38be54d2c93c984657bc",
       "tree": "411ddf93c17fe45316d1c713551bd809c7486150",
       "parent": "c129687442a6b8a66c39ea6dbd03af1ddd0949f4",
+      "files": 4167,
+      "additions": 24,
+      "pins": {
+        ".github/inputs/canonical-core-provider.json": "19765bd501b636fce433540d9e6735f51d66151d",
+        ".github/scripts/invoke-canonical-hymt-received-offline.ps1": "05aa5b8bbdc2ec77952437d15ac2da4cfcf05351",
+        ".github/scripts/invoke-canonical-receiver-offline.ps1": "373d431fb36c3b8697f51a4ed19fc360180b2b64",
+        ".github/scripts/retain-canonical-receiver.py": "493bc24f522701c096a787ce5f4c88b79af89033",
+        ".github/scripts/test-canonical-hymt-received-policy.ps1": "ce39921df286274a0062b44876b17f9bb1cb03ba",
+        "carr-library/scripts/check_installed_hymt3_observer.py": "07f7c758c1a858f804ea0c0b7d92cafc4a20dcb5",
+        "carr-library/scripts/prepare_canonical_voice_inputs.py": "c871f590c751c75d3fda44f13484a5913ba0bcde",
+        "carr-library/scripts/qualify_hymt3_received_core.py": "f2cd45af167ca3815fc74816e4061c4cbf514dee",
+        "carr-library/scripts/qualify_hymt3_workstation_public.py": "d58250ad383c0ae6f64694cfd40601774a87628f",
+        "carr-library/scripts/qualify_omnivoice_avx2_product.py": "52a12f87da45373ea0bd57b8353b98c86a4f5ec2",
+        "carr-library/scripts/qualify_omnivoice_drafts_installed.py": "93014dcd81e09f946c30897f1b9c4c1ebab78124",
+        "carr-library/scripts/qualify_qwen_selected_fields_installed.py": "10babbe80eef136dd69637c3ca893eda8fa655e7",
+        "carr-library/scripts/receive_canonical_core.py": "b405df71dca63992f2f373d57ab27a4cfe33f62c",
+        "carr-library/scripts/res09_installed_hymt3_observer.py": "1d6409ff6de0621b2fa1727af01b5e40bf908102",
+        "carr-library/scripts/res09_installed_hymt3_service.py": "dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f",
+        "carr-library/scripts/windows_hymt3_workstation_smoke.py": "4646f7c793da342bb4111e5c0e5fe728a73de931",
+        "carr-library/scripts/windows_local_companion_gui_smoke.py": "8e5743a771cb936707f1607e1ece33e0840c71e0",
+        "carr-library/tests/packaging/test_canonical_core_receiver.py": "ce8e6620bc118182fbb353c78e0afdb672825169",
+        "carr-library/tests/packaging/test_hymt3_received_core.py": "ed117780e6a47937de7cd27008260da2c67b8c21",
+        "carr-library/tests/packaging/test_hymt3_received_retention.py": "e9ec93c50a455161ffaa17516e9f62983c317757",
+        "carr-library/tests/packaging/test_installed_omnivoice_drafts.py": "023b3233b92de57748081ad912ca6e8a84f6fe65",
+        "carr-library/tests/packaging/test_qwen_selected_fields_installed.py": "0965879e660f213cbd8fd9e24fa7f045227e8ba0",
+        "carr-library/tests/ui/test_hymt3_workstation_probe.py": "86717d66803447de0552467502b89135856deee1"
+      },
       "manifest": "79bb09415b42f4938eaaa09aa31fb6adbc1b2313",
       "workflow": "e38cc20c497d1b1a879a00c4c6093f0a8b1a3ffd",
-      "controller": "f2cd45af167ca3815fc74816e4061c4cbf514dee",
-      "policy": "05aa5b8bbdc2ec77952437d15ac2da4cfcf05351",
-      "tests": "ce39921df286274a0062b44876b17f9bb1cb03ba",
-      "files": 4167,
+      "workflowPath": ".github/workflows/resonance-canonical-hymt-received.yml",
+      "branch": "resonance/canonical-hymt-received-verbatim-narration-20261204",
       "source_contracts": 93,
-      "status": "AUTHOR_FULL_MAP_INVERSE_ACCEPT_ROOT_REVIEW_PENDING_NULL_PROVIDER_NO_REF"
+      "all4143_product_leaves_exact": true,
+      "root_four_complete_inverses": true,
+      "root_all23_pins_match": true,
+      "status": "ROOT_AND_RUNTIME_SOURCE_ACCEPT_NULL_PROVIDER_NO_REF",
+      "ref_created": false,
+      "execution": "NOT_RUN"
     },
     "musicgen": {
-      "status": "RELEASE_AGENT_CURRENT_C129_MIGRATION_IN_PROGRESS"
+      "status": "ROOT_AND_RUNTIME_SOURCE_ACCEPT_NULL_PROVIDER_NO_REF",
+      "payload": "bb8d522e663d997369c9be7a907a8bbe47e3d783",
+      "payload_tree": "a2e41d7f0770c48b405834ee5a02e49f87df69f4",
+      "commit": "7629825a2b3244c4575179135210422eb5b5c388",
+      "tree": "61d576467be204afe056da7ae7e794c5a15114f4",
+      "product": {
+        "commit": "c129687442a6b8a66c39ea6dbd03af1ddd0949f4",
+        "tree": "555a09850a652fa7f98f3013ec7a0c7d989dae32",
+        "files": 4143,
+        "bytes": 149371510,
+        "modes": "100644"
+      },
+      "files": 4159,
+      "pins": 37,
+      "source_contracts": 48,
+      "workflow": "7c1e4be7763ec7b6038b3dcd9e4ccadacc2ea3e4",
+      "workflowPath": ".github/workflows/resonance-canonical-musicgen-received-native.yml",
+      "branch": "resonance/canonical-musicgen-current-c129-20261204",
+      "manifest": "ac18c3c9d61a63486dd43813afdf861b91097ff4",
+      "all4143_product_leaves_exact": true,
+      "all37_pins_match": true,
+      "four_helper_inverses": true,
+      "whole_workflow_inverse": true,
+      "all_deadlines_byte_identical": true,
+      "provider": null,
+      "ref_created": false,
+      "execution": "NOT_RUN"
     }
   },
   "current_final_publication": {
@@ -2282,6 +2370,24 @@
     "fixed_inputs": 16,
     "final_pins": 17,
     "final_additions": 18,
-    "final_assets": 19
+    "final_assets": 19,
+    "peer_review": "ROOT_AND_RUNTIME_COMPLETE_INVERSE_FIXED16_TREE_RAW_PINS_ACCEPT"
+  },
+  "preservation_observed": {
+    "main": "576c60ad86bae377cf5645908ad18e2c86aa72b8",
+    "canonical": "fe740581582df483254887bb1fcdfa65713a17a9",
+    "unrelated_release": {
+      "id": 468923566,
+      "draft": true,
+      "assets": 5,
+      "target": "576c60ad86bae377cf5645908ad18e2c86aa72b8"
+    },
+    "mutation": "NONE"
+  },
+  "serializer_recovery": {
+    "original_receipt": "7cf8d48214358742ace2fa08dc3b83197fa516bb",
+    "bytes": 3210,
+    "sha256": "6c6b8cc275bdc1bc28de01d1585b5de24463934f48181248dff12b78b196e8a7",
+    "complete_original_self_descriptor_reproduced": true
   }
 }
