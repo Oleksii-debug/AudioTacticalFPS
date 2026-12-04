@@ -1146,6 +1146,10 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
     # Reject legacy checkpoints without deleting their audio or state.
     elif engine == 'ace-step':
         settings['acestep_receipt_revision'] = 1
+        # The former CUDA path could silently produce audio on CPU/MPS/XPU.
+        # Preserve its files but reject those ambiguous direct-job checkpoints.
+        if model.settings.get('device', 'cpu') == 'cuda':
+            settings['acestep_device_revision'] = 1
     if description:
         settings['description'] = description
     if direction is not None:
