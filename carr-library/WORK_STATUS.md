@@ -736,3 +736,34 @@ Producer повідомив manifest candidate `54bbe7cb27ac16fa0f57d7f97b96f482
 **SOURCE_REVIEWED — мінімальний fixture-only candidate `c30d5439…`.** Незмінні schema та чотири початкові INSERT виконуються в одній явній транзакції; після commit залишається попередній BEGIN тесту. Обидві початкові PRAGMA, файлова SQLite, усі 52 test functions/decorators і 107 сценаріїв збережені. Зворотна заміна відновлює весь baseline побайтово. Production, assertions, selectors, ci_check та бюджети не змінено. [Author proof](acceptance/whole-product-20261203-0f16/f131-integrated-failure/fixture-author-proof.json) і [root review](acceptance/whole-product-20261203-0f16/f131-integrated-failure/fixture-root-review.json). Це усуває повторні autocommit setup operations; конкретна причина первинних 600 секунд і фактичний виграш ще не встановлені. Порівняльний Windows-прогін original107/fixed107 та фактична еквівалентність стану готуються; зараз **NOT_RUN**.
 
 Окремий native installer job `144827847362` зберігає свій **20/20 SUCCESS / DONE**. Проте full CARR — **FAIL**; receiver `9f221…` залишається **UNPUBLISHED / NOT_RUN** і відкладений через поточний failed gate. Producer candidate M не прийнято: **final M=None**. Private join 77/15 та owner ZIP — **NOT_RUN**. [Поточний checkpoint](acceptance/whole-product-20261203-0f16/f131-integrated-failure/checkpoint.json) доповнює попередню історію.
+
+## 3645 — перевірка academic fixture DONE; збережений F1 integrated SUCCESS; поточні обмежені набори DONE
+
+**DONE — порівняння повного academic-модуля у Windows.** У [diagnostic run 47279786997 / job 144862287833](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47279786997/job/144862287833) усі 10 кроків завершилися SUCCESS. Початковий і виправлений варіанти виконали той самий інвентар **107 унікальних cases**, кожен із нульовими failures/errors/skips. Фактичні controller durations — **11,906 с** та **2,719 с**; це два вимірювання одного впорядкованого прогону, а не гарантований коефіцієнт прискорення. Перевірено однакові SQLite schema/дані/PRAGMA, committed seed, rollback та yielded transaction; вихідний файл після порівняння відновлено побайтово. [Actual outcome](acceptance/whole-product-20261203-0f16/final-3645-checkpoint/academic/outcome.json) і [10 оригіналів та похідних доказів](acceptance/whole-product-20261203-0f16/final-3645-checkpoint/academic/index.json).
+
+Попередній F131 timeout 600 с не відтворився у цьому ізольованому прогоні; його конкретна причина залишається невстановленою, а первинний FAIL не змінено. Виправлення об’єднує тільки підготовку schema і чотирьох seed INSERT в одну транзакцію перед попереднім BEGIN. Усі 52 test functions/decorators, 107 cases, production, assertions та бюджети збережені.
+
+**DONE — історичний F1 integrated job, без перенесення PASS на новий source.** Job `144804545169` у run `47262332433`, exact source `f1e111687028bcd4d818e818033a6c192b7713ad`, завершився SUCCESS: **55/55 API steps**. [Оригінали та outcome](acceptance/whole-product-20261203-0f16/final-3645-checkpoint/historical-f1-integrated/outcome.json) відокремлюють такі результати:
+
+| Обсяг цього F1 integrated job | Фактичний результат |
+|---|---|
+| Повні source workflows | **303 модулі / 7 910 PASS**, 0 FAIL/SKIP. |
+| Installed bulk workflows | **7 225 PASS**, 0 FAIL/SKIP; strict JUnit receipt PASS. |
+| Цілісність встановленого комплекту | Повний seal до і після bulk — **UNCHANGED / PASS**; synthetic-child module виконав усі 36 cases. |
+| Standard installer step 51 | Фактичні install, repair, uninstall, звичайний запуск і збережена українська мова — **PASS**; користувацька бібліотека збережена. |
+
+Ці набори не додаються в один унікальний total. [Точні надруковані receipts](acceptance/whole-product-20261203-0f16/final-3645-checkpoint/historical-f1-integrated/critical-printed-originals.json) зберігають окремі NOT_RUN для NVDA, voices та MusicGen у цьому integrated installer scope. **Whole F1 CARR залишається FAIL** через його окремий native job. Його FULL-profile bundle manifest не є final CORE M поточного продукту.
+
+**DONE — п’ять обмежених наборів поточного source `3645baee3fbabafb999fa7cdd1afef1789173748`.** Усі шість jobs завершилися SUCCESS на поточному commit, attempt 1. [Current bounded index](acceptance/whole-product-20261203-0f16/final-3645-checkpoint/bounded/index.json) і [root admission](acceptance/whole-product-20261203-0f16/final-3645-checkpoint/bounded/root-admission.json) містять оригінальні журнали, API snapshots та незалежні від попередніх збірок підрахунки:
+
+| Поточний набір | Фактичний обсяг |
+|---|---|
+| Portable source | **7 448 unique PASS / 265 повних модулів**, 0 FAIL/SKIP; subtests не додані до main-case count. |
+| Native commands | **317 cases / 10 модулів**, окремо **16 native reports / 554 перелічені або числові checks**. |
+| NVDA EN/UK | **390 unique source cases / 14 модулів**, окремо **144 actual NVDA observations** та **68 LiveReader checks**; два locale-прогони не подвоюють унікальний інвентар. |
+| Українські голоси | **96 source cases**, окремо **15 native phases**, усі три Piper speakers. |
+| Bibliographic editions | **74 cases / 4 модулі**, окремо **62 native checks** — по 31 для EN та UK. |
+
+**IN_PROGRESS — повне приймання поточної збірки.** Published source `3645baee…` змінює лише academic fixture та доповнення canonical status; production і всі чотири product workflows незмінні. [Source publication](acceptance/whole-product-20261203-0f16/final-3645-checkpoint/source/source-publication.json) і збережена реєстрація чотирьох runs не підміняють їх кінцевих результатів. Поточний full CARR, integrated Windows та native delivery не оголошуються завершеними цим checkpoint; їх актуальні terminal originals потрібні окремо.
+
+**PREPARED_UNBOUND_NOT_RUN — поточний receiver.** [Source map і незмінені gates](acceptance/whole-product-20261203-0f16/final-3645-checkpoint/receiver-inactive/source-map.json) стосуються wrapper `3595415b…` і workflow `bc4daba0…`; копії лежать лише в evidence-теці та **не активовані**. Artifact binding і private approval — None. Receiver запускатиметься лише після фактичного SUCCESS усіх чотирьох поточних runs і восьми обов’язкових jobs та перевіреного artifact binding. **Final M=None; private join 77/15 UNBOUND/NOT_RUN; owner ZIP NOT_RUN.** [Повний індекс цього checkpoint](acceptance/whole-product-20261203-0f16/final-3645-checkpoint/index.json) доповнює історію, не змінюючи старі FAIL/cancellation records.

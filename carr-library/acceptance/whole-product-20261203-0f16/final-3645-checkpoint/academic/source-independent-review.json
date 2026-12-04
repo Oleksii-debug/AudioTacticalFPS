@@ -1,0 +1,152 @@
+{
+  "schema": "res-academic-fixture-windows-comparison-independent-source-review/1",
+  "verdict": "APPROVED_SOURCE_ONLY",
+  "reviewer": "research_e2e",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "proposed_parent_source": "f13128e8754a9cb1a1c73b7713a7eaa6c8cc8b95",
+  "branch": "diagnostics/res02-academic-fixture-20261204-0f16",
+  "inputs": {
+    "helper": {
+      "path": "carr-library/scripts/qualify_academic_fixture.py",
+      "blob": "c58a31935163ceca981723301c290a265b2ad15c",
+      "bytes": 29297,
+      "sha256": "faa66969e443f069042a610409f823cef4e7c94837e45ff6f97cb607c96835ac"
+    },
+    "workflow": {
+      "path": ".github/workflows/res02-academic-fixture.yml",
+      "blob": "3141743cb811ec95aacec4caaf4fe88e5d001c0a",
+      "bytes": 4622,
+      "sha256": "c167f30b124263ea3c4938a7f28e4b31a612b98ae0955910e077928d9a76cbe6"
+    },
+    "fixture": {
+      "path": "carr-library/tests/research/test_academic_library.py",
+      "baseline_blob": "0273c8a1f4ec9fe3b37bc32e27f5f952b4a49b9f",
+      "candidate_blob": "c30d5439d5b13ba9cb69bea4c4d8facedc7750dc",
+      "author_proof": "71489d2aa5a925dbd529e71aadb9137e5ff4ab46",
+      "independent_root_review": "f25b6f413741afa5a74cb8d33c722edda3f914e8"
+    },
+    "unchanged_runner_blob": "c97435cdd5f2bd61cc8426016a8323c4efc69a89"
+  },
+  "reviewed_scope": {
+    "full_helper_lines": 430,
+    "complete_workflow_read": true,
+    "final_vs_draft": "Only contextlib.closing import/use for the secondary real SQLite connection; original draft e8580dcebc7ccabf38a8b45b4c54e3767c82f011 otherwise byte-identical.",
+    "exact_pins_against_retained_untruncated_F131_source_tree": [
+      {
+        "path": "scripts/ci_check.py",
+        "pin": "c97435cdd5f2bd61cc8426016a8323c4efc69a89",
+        "matches": true
+      },
+      {
+        "path": "src/carr_library/research/academic_library.py",
+        "pin": "f4420ac94bc1978537c87fa05d13d56886d15580",
+        "matches": true
+      },
+      {
+        "path": "src/carr_library/storage/revisions.py",
+        "pin": "768a3213baa01428a02e9b83929c8b7917fe6464",
+        "matches": true
+      },
+      {
+        "path": "src/carr_library/storage/research_schema.py",
+        "pin": "52d77986d00c81c498c9a86b4d01173fa34ae08b",
+        "matches": true
+      },
+      {
+        "path": "src/carr_library/storage/academic_schema.py",
+        "pin": "7332699fcb62950463fcb29e5112d2afa4a238c3",
+        "matches": true
+      },
+      {
+        "path": "src/carr_library/audio/capture_process.py",
+        "pin": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+        "matches": true
+      },
+      {
+        "path": "src/carr_library/audio/windows_job.py",
+        "pin": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+        "matches": true
+      },
+      {
+        "path": "tests/conftest.py",
+        "pin": "2251b28b216497cf8a4b31a0bbef50d3c09ae58e",
+        "matches": true
+      },
+      {
+        "path": "pyproject.toml",
+        "pin": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+        "matches": true
+      },
+      {
+        "path": "packaging/windows-semantic-cp311.lock",
+        "pin": "1179b719c5e61dd8098ffe353d3160ddc5599b8e",
+        "matches": true
+      }
+    ],
+    "fixture_source_author_role": "This reviewer authored c30d; root's cited independent review covers that fixture. This review independently assesses catalog_integration's diagnostic helper/workflow."
+  },
+  "gates": {
+    "source_identity": "Exact repository/branch/event checkout; HEAD parent must be F131; diff names exactly fixture+helper+workflow. Source snapshots pin the runner/schema/process-owner/config/lock and every existing production Python file under src/bootstrap.",
+    "fixture_inverse": "The helper reconstructs baseline using exactly two unique inverse replacements, requires original Git SHA, and checks all 52 test AST bodies/decorators equal.",
+    "real_fixture_equivalence": "Executes the actual pytest fixture __wrapped__ generator for each variant against separate real on-disk databases. Requires identical sqlite_master signatures, user_version, foreign_keys, recursive_triggers, journal_mode, synchronous, seed rows and empty academic references.",
+    "transaction_and_durability": "Both variants must yield isolation_level=None and in_transaction=True. A separately opened and explicitly closed connection must observe committed schema/seeds. Rolling back the empty yielded transaction must preserve logical state; generator resumes to execute actual connection.close.",
+    "exact_source_runner": "Uses unchanged c974 PYTEST_CHILD with REQUIRE_ALL_COLLECTED=True, offline/source arguments, source root/PYTHONPATH, same pytest policy flags, no allowed skips/xfails/deselection, unchanged _run_test_process(...timeout=600).",
+    "owner_cleanup": "Original c974 _run_test_process always settles the native process family through stop_owned_process before log relay/return or timeout propagation. Original 16MiB-per-stream limits remain.",
+    "junit_retention": "Each variant writes its actual JUnit to a retained variant-specific results directory. Exact raw stdout/stderr and their byte/SHA/Git identities are retained; there is no dependence on already-deleted ci_check temporary JUnit.",
+    "mandatory_candidate_inventory": "Candidate must exit0 with full parsed JUnit107 unique nodes equal to expected set, zero failures/errors/skips, plus exactly matching107 unique printed PASSED names. Missing/invalid JUnit or exceptional process result remains FAIL.",
+    "baseline_truth": "Baseline executes once on the same host using the exact reconstructed old bytes. Its PASS or FAIL record/logs/JUnit remain separate. An expected baseline failure is not required and cannot become a baseline PASS through the comparison's final verdict.",
+    "restoration": "Finally restores candidate test bytes and requires the complete pinned source snapshot equal to before; restoration failure forces overall FAIL. The Python/SQLite runtime is not replaced during the comparison.",
+    "failure_scope": "The report retains original_timeout_cause=UNDETERMINED and full_product_qualification=NOT_RUN. Success means candidate107 plus real fixture equivalence only."
+  },
+  "inventory_review": {
+    "expected_unique_cases": 107,
+    "inventory_identity": {
+      "bytes": 12312,
+      "sha256": "3c2cf673cbc012d4c4f9fc9c9c43211d9b8911005d75a496dd5a6cbc5f192318"
+    },
+    "independently_matched_existing_printed_passed_nodes": 105,
+    "original_incomplete_node": "tests/research/test_academic_library.py::test_duplicate_lookup_keeps_complete_stored_metadata_validation[search_text-forged]",
+    "original_unreached_final_source_parameter": "tests/research/test_academic_library.py::test_duplicate_lookup_keeps_complete_stored_metadata_validation[doi-10.1234/UPPER]",
+    "reference_excerpt": "e0720940f0beee0dd99838a39399fa8b9a23a1a8",
+    "evidence_limit": "The two final names are expected source inventory, not previously observed PASS. Two variant executions are not214 different unique cases."
+  },
+  "workflow_review": {
+    "runner": "windows-2022",
+    "python_family": "3.11 x64",
+    "permissions": {
+      "contents": "read"
+    },
+    "checkout": "Exact github.sha, fetch-depth2, credentials not persisted",
+    "source_date_epoch": "315532800",
+    "runtime": "Same55 SHA-pinned Windows lock and declared test tools; pip check and actual installed package-version verification.",
+    "model_workload": "NONE",
+    "timeout_minutes": {
+      "job": 25,
+      "dependency_setup": 4,
+      "comparison": 21
+    },
+    "per_suite_timeout_seconds": 600,
+    "concurrency": "Source-SHA keyed; cancel-in-progress=false",
+    "retention": "Always-run artifact retention of both original logs/JUnit and comparison/bootstrap reports; missing files are an error.",
+    "allowed_product_delta": "Fixture only; no production code, schema SQL, runner, phase deadline or acceptance predicate change."
+  },
+  "concrete_blockers": [],
+  "execution": {
+    "compile": "NOT_RUN",
+    "python_311_grammar": "NOT_RUN",
+    "baseline_107": "NOT_RUN",
+    "candidate_107": "NOT_RUN",
+    "fixture_equivalence": "NOT_RUN",
+    "native_windows": "NOT_RUN",
+    "product_acceptance": "NOT_RUN",
+    "final_M": null
+  },
+  "activity": {
+    "new_tests": false,
+    "new_runs": false,
+    "ref_mutations": false,
+    "workflow_log_downloads": false,
+    "archive_downloads": false,
+    "source_edits_by_reviewer": false
+  }
+}

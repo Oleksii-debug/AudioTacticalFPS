@@ -1,0 +1,312 @@
+{
+  "schema": "res-windows-integrated-outcome/1",
+  "status": "PASS_HISTORICAL_INTEGRATED_JOB_ONLY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "f1e111687028bcd4d818e818033a6c192b7713ad",
+  "source_tree": "21d0b2d0951657ea30d9c5daaa2bbb71a9403ccd",
+  "product_tree": "484c149ab472603cddb5e74470c0ed8df518c715",
+  "workflow_blob": "235ea34c2743ba82c621071859e090c342181f75",
+  "branch": "resonance/res02-complete-integrated-20261203-0f16",
+  "run_id": 47262332433,
+  "run_attempt": 1,
+  "job_id": 144804545169,
+  "job_name": "Windows x64 / CPython 3.11 / integrated desktop",
+  "terminal": {
+    "run_status": "completed",
+    "run_conclusion": "failure",
+    "job_status": "completed",
+    "job_conclusion": "success",
+    "started_at": "2026-12-04T03:52:04Z",
+    "completed_at": "2026-12-04T06:23:35Z",
+    "all_job_steps": 55,
+    "all_job_steps_success": true,
+    "step47": {
+      "name": "Run required integrated source workflows",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 47,
+      "started_at": "2026-12-04T04:30:47Z",
+      "completed_at": "2026-12-04T04:54:48Z"
+    },
+    "step50": {
+      "name": "Build, install and exercise the complete bundle with runtime egress blocked",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 50,
+      "started_at": "2026-12-04T04:56:22Z",
+      "completed_at": "2026-12-04T06:12:15Z"
+    },
+    "step51": {
+      "name": "Build pinned standard setup and execute actual install, repair and uninstall",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 51,
+      "started_at": "2026-12-04T06:12:15Z",
+      "completed_at": "2026-12-04T06:23:22Z"
+    },
+    "evidence_preservation": {
+      "name": "Preserve exact-commit runtime and test evidence",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 52,
+      "started_at": "2026-12-04T06:23:22Z",
+      "completed_at": "2026-12-04T06:23:26Z"
+    },
+    "run_vs_job": "This integrated job succeeded. The same workflow run remains FAILURE because its separate native job failed; no global CARR PASS is asserted."
+  },
+  "originals": {
+    "raw": {
+      "bytes": 5441100,
+      "sha256": "19daa4d8d9d2f9f0cb38d236204d5558f216f1f0711ac41c97fa4790dc2d64b5",
+      "git_blob": "2ce797db9be8579a3828edab761bc93f80a5cb60",
+      "characters": 5439984,
+      "bom": "preserved U+FEFF",
+      "line_endings": {
+        "crlf": 37369,
+        "lone_lf": 0
+      },
+      "format": "Exact UTF-8 re-encoding of connector-decoded complete terminal job log; original HTTP response bytes were not separately exposed.",
+      "fetched_once": true,
+      "normalized_before_storage": false
+    },
+    "workflow_run_api": {
+      "bytes": 13735,
+      "sha256": "f6cc6c6b46356029e70ddbf724221f503029a12683ab925abb9ab0fea6f73f99",
+      "git_blob": "203cd70687b3cd48d13db54ebc53814b6eda26dd"
+    },
+    "terminal_attempt_jobs_api": {
+      "bytes": 26317,
+      "sha256": "a7f5e9e3e346f039d23684ac1280ad11897609219feeb84aed7a58b1bed29b05",
+      "git_blob": "c0e6fe3ae60cbf38c23e709ad2e5fa979ce29e0c"
+    },
+    "artifacts_api": {
+      "bytes": 3206,
+      "sha256": "4edc080e3de7f7839abd6f0e6946ead94f5cebe87905952229b15fbb2526c64f",
+      "git_blob": "717d48e98cde144c9f3936a4cdc7f9db0eb7336f"
+    },
+    "derived_ci_check_receipts": {
+      "blob": "d1003ec8d94ea8a80a7304b20de2a9057c4bc62d",
+      "bytes": 1420021,
+      "sha256": "7a4adddd489decb12fb29348971b696d226aaec29e39e14a35c109cbd4d7fc9b",
+      "git_blob": "d1003ec8d94ea8a80a7304b20de2a9057c4bc62d",
+      "rows": 495,
+      "observed_single_line_json_objects": 363
+    },
+    "critical_printed_reports": {
+      "blob": "914fab7df437b8f9f2af0848c3f86bb90f6864a2",
+      "bytes": 13514,
+      "sha256": "b7263540d0063719dcc8c1df4740a6e6f54e7c94fe86e5d3147111d3731eb4b8",
+      "git_blob": "914fab7df437b8f9f2af0848c3f86bb90f6864a2",
+      "reports": 4,
+      "original_artifact_json_downloaded": false
+    }
+  },
+  "completed_source_workflows": {
+    "status": "PASS_THIS_COHORT",
+    "step_number": 47,
+    "complete_modules": 303,
+    "distinct_modules": 303,
+    "passed": 7910,
+    "failed": 0,
+    "skipped": 0,
+    "all_pytest_exits": 0,
+    "raw_group_start_line": 20136,
+    "raw_summary_line": 33930,
+    "reported_summary": "Required suites complete: 303; passed=303; failed=0",
+    "limitation": "This source cohort is distinct from installed bulk acceptance; no cross-cohort sum.",
+    "academic_module": {
+      "passed": 107,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 218.8,
+      "raw_line": 26158,
+      "note": "Historical original fixture107 PASS in this source run; it does not relabel the later F131 timeout."
+    }
+  },
+  "installed_step50": {
+    "status": "PASS_THIS_JOB",
+    "configured_step_minutes": 90,
+    "configured_outer_job_minutes": 210,
+    "final_bulk_pytest": {
+      "status": "PASS_THIS_COHORT",
+      "python": "3.11.18",
+      "pytest": "9.0.2",
+      "collected": 7225,
+      "passed": 7225,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "warnings": 1,
+      "elapsed_seconds": 3881.53,
+      "process_exit": 0,
+      "raw_collection_line": 36794,
+      "raw_summary_line": 37158,
+      "summary": "================ 7225 passed, 1 warning in 3881.53s (1:04:41) =================",
+      "junit_path": "carr-library/ci-results/full-bundle-workflows.xml",
+      "junit_read_directly": false,
+      "strict_junit_printed_receipt_raw_line": 37160
+    },
+    "post_test_checks": {
+      "private_native_dll_paths": "PASS",
+      "private_native_dll_raw_line": 37159,
+      "strict_junit_receipt": "PASS",
+      "strict_junit_raw_line": 37160,
+      "post_test_sealed_bundle": "PASS",
+      "sealed_bundle_after_raw_line": 37161,
+      "retained_wheel": "PASS",
+      "retained_wheel_raw_line": 37162
+    },
+    "seal_boundary": {
+      "before_bulk": "PASS",
+      "before_bulk_raw_line": 36788,
+      "after_bulk": "PASS",
+      "after_bulk_raw_line": 37161,
+      "installer_blob": "fad5059a254eb510be6ee9173a1881027d456656",
+      "integrity_criteria": "Unchanged complete sealed-file digest verifier passed both before and after the full installed cohort.",
+      "synthetic_child_fixture": {
+        "path": "carr-library/tests/audio/test_dordiai_native_child.py",
+        "blob": "56f5935399f86240e00a47d25f078f2f509863ce",
+        "installed_cases": 36,
+        "raw_progress_lines_inclusive": [
+          36846,
+          36847
+        ],
+        "original_lines": [
+          "2026-12-04T05:18:53.2487587Z tests\\audio\\test_dordiai_native_child.py ............................... [ 11%]",
+          "2026-12-04T05:18:53.5570591Z .....                                                                    [ 11%]"
+        ],
+        "no_write_assertion": "The unchanged full selected module includes the actual early child sys.dont_write_bytecode assertion; no outer blanket workflow flag or seal waiver was added for this evidence packet."
+      },
+      "specific_historical_writer": "The prior4633 checksum failure is not retroactively assigned a traced writer; this F1e full run passed the strict before/after seal with the already-qualified fixture correction."
+    },
+    "retained_wheel": {
+      "status": "PASS",
+      "source_commit": "f1e111687028bcd4d818e818033a6c192b7713ad",
+      "source_tree": "21d0b2d0951657ea30d9c5daaa2bbb71a9403ccd",
+      "wheel_sha256": "879b48ea80cb64aced833d86a9c9ca00883de530288a135642cb17aa39c3a859",
+      "project_name": "universal-research-library",
+      "project_version": "0.2.0.dev3",
+      "payload_files": 552,
+      "required_runtime_files": 481
+    },
+    "other_completed_cohorts_not_added_to_final_bulk": [
+      {
+        "scope": "installed OCR inventory",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "installed cp1252/UTF8-off origin",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "installed local translation",
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "installed managed translation",
+        "passed": 57,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "installed HTTPS updater",
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "installed sync selection",
+        "collected": 398,
+        "selected": 383,
+        "passed": 383,
+        "failed": 0,
+        "unexpected_skips": 0,
+        "declared_posix_deselections": 15
+      }
+    ]
+  },
+  "standard_install_step51": {
+    "status": "PASS_THIS_COHORT",
+    "printed_receipt": {
+      "schema": 1,
+      "status": "PASS",
+      "source_commit": "f1e111687028bcd4d818e818033a6c192b7713ad",
+      "setup_sha256": "47254b1f61fe0454f28986fd15003295d3d4fced77de68c6b916ad47be707024",
+      "bundle_manifest_sha256": "1d7498bc6e3b084fa71a3da0f6421c94b9806301cc08715663978e31fd8b3ea2",
+      "actual_inno_install": true,
+      "actual_offline_runtime_bootstrap": true,
+      "per_user_start_menu": true,
+      "per_user_repair_uninstall_registration": true,
+      "fresh_shortcut_collision_refused": true,
+      "uninstaller_wrapper_removed": true,
+      "native_launcher_prelaunch_lease": true,
+      "live_job_preserved": true,
+      "repair_retains_modified_and_foreign_files": true,
+      "actual_repair": true,
+      "actual_uninstall": true,
+      "populated_library_bytes_preserved": true,
+      "actual_ordinary_native_launch": true,
+      "actual_saved_ukrainian_restart": true,
+      "desktop_semantic_inference": "PASS",
+      "ordinary_launch_sha256": "18867da61542b1393f23d7b209e890e167e1bec5963eb339e5e2d05e4d56af0c",
+      "desktop_first_run_sha256": "a9878a4c13324c6b8095e59346381a7ad6d0c4e9d89cad1aa873a83f5a984832",
+      "ukrainian_voice_setup": "NOT_RUN",
+      "installed_ukrainian_voices": 0,
+      "ukrainian_voice_receipt_sha256": null,
+      "voice_native_runtime_admission": null,
+      "authenticode_verified": false,
+      "nvda_verified": false,
+      "actual_installed_nvda": "NOT_RUN",
+      "nvda_qualification_sha256": null,
+      "nvda_languages": [],
+      "actual_installed_musicgen": "NOT_RUN",
+      "musicgen_qualification_sha256": null,
+      "musicgen_runtime_builder": null,
+      "manual_nvda": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN",
+      "physical_audio": "NOT_RUN",
+      "braille": "NOT_RUN",
+      "unprivileged_account_qualification": "NOT_RUN",
+      "native_network_trace": "NOT_RUN",
+      "release_status": "unsigned-private-candidate"
+    },
+    "raw_printed_lines_inclusive": [
+      37259,
+      37301
+    ],
+    "setup_build": {
+      "setup_bytes": 898907001,
+      "setup_sha256": "47254b1f61fe0454f28986fd15003295d3d4fced77de68c6b916ad47be707024",
+      "bundle_manifest_sha256": "1d7498bc6e3b084fa71a3da0f6421c94b9806301cc08715663978e31fd8b3ea2"
+    },
+    "limits": "This is this integrated FULL-profile installer and its source-bound receipt. Its bundle manifest is not the public primary CORE manifest, not receiver-qualified finalM, and not the current3645 artifact. MusicGen/voices/NVDA qualifications remain separately NOT_RUN in this printed installer receipt."
+  },
+  "evidence_artifact": {
+    "id": 15815790919,
+    "name": "carr-windows-f1e111687028bcd4d818e818033a6c192b7713ad-1",
+    "bytes": 3654924,
+    "sha256": "1d33f60a5df2bb5c52c0922ba47f022f3273b53be09e3dcd878bbed97793b75f",
+    "reported_files": 433,
+    "upload": "SUCCESS",
+    "downloaded_for_this_analysis": false
+  },
+  "scope_limits": {
+    "historical_integrated_job": "SUCCESS",
+    "historical_whole_CARR": "FAIL",
+    "current_final_source": "3645baee3fbabafb999fa7cdd1afef1789173748",
+    "transfer_of_historical_PASS_to_current_source": false,
+    "final_public_receiver": "NOT_RUN",
+    "qualified_CORE_manifest_sha256": null,
+    "private_installed_join": "NOT_RUN",
+    "owner_complete_delivery": "NOT_RUN",
+    "no_new_runs_or_refs": true,
+    "assertions_and_integrity_gates": "UNCHANGED"
+  }
+}
