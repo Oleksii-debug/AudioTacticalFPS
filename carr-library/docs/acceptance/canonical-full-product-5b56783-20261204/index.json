@@ -490,5 +490,54 @@
     },
     "historical_failures_preserved": true,
     "evidence_path": "focused-producer-2e524/source-binding-failure.json"
+  },
+  "source_stat_observation": {
+    "schema": "resonance.canonical-source-stat-evidence/1",
+    "status": "OBSERVED_NOT_A_PRODUCER_PASS",
+    "run_id": 47301187002,
+    "job_id": 144932847850,
+    "commit": "b3ae2760e318f553e5e28b4b69d5208e69920a0d",
+    "tree": "898827365c34456382e98bde2ad665d33876989d",
+    "workflow_blob": "9ff5e849a89e615cce4312a5b4a95c339d009cb8",
+    "product": "2e52459c558026bfd3a31fabb1283e1aa9e33482",
+    "product_tree": "967b85508290c63beb04e19a5513856e6134f04c",
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "python_executable": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+    "complete_job_log": {
+      "path": "job-144932847850.log",
+      "bytes": 422332,
+      "sha256": "a0c8bc436c7656b1b2f9b3eb459b475045e7e6d13d4e949df2f02077c2ff6c0c",
+      "blob": "8bc0b11fda359e0113b87e0ee38ef8b4aa5ab6d8"
+    },
+    "complete_original_report": {
+      "path": "source-stat.json",
+      "bytes": 183991,
+      "sha256": "1b05533247b21ed2a1bdb3e779ab9f5c9653147a7b029a66f5f68d06fb117fc8",
+      "blob": "25c9767a96ff50f597f5307fcf79c814826bc255",
+      "raw_integer_values": "Original bytes preserved without JSON numeric reserialization."
+    },
+    "observed_files": 87,
+    "original_cross_api_accepts": 85,
+    "original_cross_api_refusals": [
+      "carr-library/packaging/SetupLocalModel.cmd",
+      "carr-library/packaging/StartLocalModel.cmd"
+    ],
+    "only_differing_field": "st_mode",
+    "path_mode_decimal": 33279,
+    "descriptor_mode_decimal": 33206,
+    "suffix_execute_annotation_octal": "0111",
+    "all_raw_file_blobs_and_full_sha256_verified": true,
+    "all_same_path_and_same_descriptor_seven_field_identities_unchanged": true,
+    "original_failed_run": 47299934053,
+    "original_failed_job": 144928654992,
+    "original_failure_preserved": true,
+    "no_product_or_model_execution": true,
+    "proposed_correction": {
+      "commit": "2d67f6b5c4ab429462bb3185cb9462656551ef73",
+      "tree": "e480786e9cec0792e767a251bcd83f42cb8402de",
+      "status": "SOURCE_REVIEW_PENDING_NOT_RUN",
+      "scope": "Tooling-only cross-API comparison predicts documented Windows executable suffix mode annotation; full same-API seven-field identities remain exact."
+    },
+    "evidence_path": "source-stat-b3ae/evidence.json"
   }
 }
