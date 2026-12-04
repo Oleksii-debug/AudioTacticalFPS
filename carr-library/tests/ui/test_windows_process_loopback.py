@@ -567,5 +567,154 @@ class ProcessLoopbackContracts(unittest.TestCase):
         self.assertTrue(backend.cleanup_complete)
 
 
+    def test_agile_marker_uses_same_actual_iunknown_identity_and_balanced_reference(self):
+        self.assertEqual(m.AGILE_IID.lower(), "94ea2b94-e9cc-49e0-c0ff-ee64ca8f5b90")
+        api, agile, unknown = Api(self.image), m.PTR(), m.PTR()
+        callback = m._Completion(api.ole)
+        code = m._vcall(callback.pointer, 0, m.HRESULT, (C.POINTER(m.GUID), m.PPTR),
+                        C.byref(m.pcm._guid(m.AGILE_IID)), C.byref(agile))
+        self.assertEqual(code, 0)
+        self.assertEqual(agile.value, callback.pointer.value)
+        self.assertEqual(callback.count(), 2)
+        self.assertEqual(m._vcall(agile, 0, m.HRESULT, (C.POINTER(m.GUID), m.PPTR),
+                                 C.byref(m.pcm._guid(m.UNKNOWN_IID)), C.byref(unknown)), 0)
+        self.assertEqual(unknown.value, callback.pointer.value)
+        self.assertEqual(callback.count(), 3)
+        m._release(unknown)
+        m._release(agile)
+        self.assertEqual(callback.count(), 1)
+        self.assertEqual(callback.queries, [
+            dict(iid=m.AGILE_IID.lower(), hresult=0, route="CALLBACK_IDENTITY", returned_interface=True),
+            dict(iid=m.UNKNOWN_IID.lower(), hresult=0, route="CALLBACK_IDENTITY", returned_interface=True),
+        ])
+        self.assertEqual(callback.query_overflow, 0)
+        callback.close()
+        self.assertEqual((callback.count(), api.marshaler.refs), (0, 0))
+        self.assertTrue(callback.closed)
+        self.assertFalse(api.marshaler.errors)
+
+    def test_native_activation_observation_keeps_distinct_original_failure_operands(self):
+        for stage in ("apartment", "direct", "get_result", "activation_result"):
+            with self.subTest(stage=stage):
+                api = Api(self.image, sync_result=-2147483634 if stage == "direct" else 0,
+                          result=-2147024891 if stage == "activation_result" else 0)
+                if stage == "apartment":
+                    api.ole.CoInitializeEx = lambda unused, mode: -2147417850
+                elif stage == "get_result":
+                    api.operation.method(3, m.HRESULT, (C.POINTER(m.HRESULT), m.PPTR),
+                                         lambda result, output: -2147024891)
+                with mock.patch.object(m, "_WinApi", return_value=api):
+                    native = m._NativeProcessLoopback(self.popen, self.image)
+                    output = self.root / (stage + ".wav")
+                    with self.assertRaises(m.Error) as caught:
+                        m._capture(native, output, .25, 1024, threading.Event(),
+                                   lambda value: None, Clock())
+                evidence = caught.exception.evidence
+                observed = evidence["activation"]
+                self.assertEqual(evidence["status"], "FAIL")
+                self.assertEqual(observed["schema"], "resonance-process-loopback-activation/1")
+                self.assertEqual(observed["requested_apartment"], "COINIT_MULTITHREADED")
+                self.assertEqual(observed["requested_apartment_flag"], 0)
+                self.assertEqual(observed["device_interface"], m.DEVICE)
+                self.assertEqual(observed["requested_interface"], m.CLIENT_IID.lower())
+                self.assertTrue(observed["native_cleanup_complete"])
+                self.assertTrue(evidence["native_cleanup_complete"])
+                self.assertFalse(output.exists())
+                self.assertEqual(api.closed, [77])
+                if stage == "apartment":
+                    self.assertEqual(observed["coinitialize_hresult"], 0x80010106)
+                    self.assertFalse(observed["activation_attempted"])
+                    self.assertFalse(observed["activation_returned"])
+                    self.assertFalse(observed["operation_returned"])
+                    self.assertIsNone(observed["direct_hresult"])
+                    self.assertIsNone(observed["callback"])
+                    self.assertNotIn("couninit", [row[0] for row in api.events])
+                else:
+                    self.assertEqual(observed["coinitialize_hresult"], 0)
+                    self.assertTrue(observed["activation_attempted"] and observed["activation_returned"])
+                    self.assertEqual(observed["direct_hresult"], 0x8000000E if stage == "direct" else 0)
+                    self.assertEqual(observed["operation_returned"], stage != "direct")
+                    callback = observed["callback"]
+                    self.assertEqual(callback["free_threaded_marshaler_hresult"], 0)
+                    self.assertEqual(callback["completed_calls"], 0 if stage == "direct" else 1)
+                    self.assertEqual(callback["completion_signalled"], stage != "direct")
+                    self.assertTrue(callback["closed"])
+                    self.assertEqual(callback["remaining_references"], 0)
+                    self.assertEqual(callback["query_overflow"], 0)
+                    self.assertIsNone(callback["error"])
+                    self.assertEqual(api.marshaler.refs, 0)
+                    self.assertIn("8000000E" if stage == "direct" else "80070005",
+                                  str(caught.exception))
+                    self.assertIn("couninit", [row[0] for row in api.events])
+                if stage in ("apartment", "direct"):
+                    self.assertIsNone(observed["get_result_hresult"])
+                    self.assertIsNone(observed["activation_result_hresult"])
+                    self.assertIsNone(observed["activation_result_valid"])
+                else:
+                    self.assertEqual(observed["get_result_hresult"],
+                                     0x80070005 if stage == "get_result" else 0)
+                    self.assertEqual(observed["activation_result_hresult"],
+                                     0 if stage == "get_result" else 0x80070005)
+                    self.assertEqual(observed["activation_result_valid"], stage == "activation_result")
+                    self.assertEqual(api.operation.refs, 0)
+                self.assertTrue(all(not com.errors for com in
+                                    (api.operation, api.client, api.capture, api.marshaler)))
+
+    def test_query_observation_is_bounded_without_changing_actual_com_results(self):
+        api = Api(self.image)
+        callback = m._Completion(api.ole)
+        self.assertEqual(m.MAX_QUERY_OBSERVATIONS, 32)
+        for unused in range(m.MAX_QUERY_OBSERVATIONS + 2):
+            output = m.PTR(999)
+            code = m._vcall(callback.pointer, 0, m.HRESULT, (C.POINTER(m.GUID), m.PPTR),
+                            C.byref(m.pcm._guid(m.CLIENT_IID)), C.byref(output))
+            self.assertEqual(code & 0xFFFFFFFF, 0x80004002)
+            self.assertFalse(output.value)
+        self.assertEqual(len(callback.queries), 32)
+        self.assertEqual(callback.query_overflow, 2)
+        self.assertEqual(callback.count(), 1)
+        self.assertIsNone(callback.error)
+        self.assertTrue(all(row == dict(iid=m.CLIENT_IID.lower(), hresult=0x80004002,
+                            route="NO_INTERFACE", returned_interface=False)
+                            for row in callback.queries))
+        callback.close()
+        self.assertEqual((callback.count(), api.marshaler.refs), (0, 0))
+
+    def test_query_bookkeeping_failure_preserves_com_hresult_and_primary_capture_error(self):
+        class BrokenList(list):
+            def append(self, value):
+                raise OSError("inert observation failure")
+        api, output = Api(self.image), m.PTR()
+        callback = m._Completion(api.ole)
+        callback.queries = BrokenList()
+        code = m._vcall(callback.pointer, 0, m.HRESULT, (C.POINTER(m.GUID), m.PPTR),
+                        C.byref(m.pcm._guid(m.AGILE_IID)), C.byref(output))
+        self.assertEqual(code, 0)
+        self.assertEqual(output.value, callback.pointer.value)
+        self.assertEqual(callback.count(), 2)
+        self.assertIsInstance(callback.error, OSError)
+        self.assertIn("inert observation failure", str(callback.error))
+        m._release(output)
+        callback.close()
+        self.assertEqual((callback.count(), api.marshaler.refs), (0, 0))
+
+        api = Api(self.image, sync_result=-2147483634)
+        with mock.patch.object(m, "_WinApi", return_value=api):
+            native = m._NativeProcessLoopback(self.popen, self.image)
+            with mock.patch.object(native, "activation_observation",
+                                   side_effect=OSError("inert snapshot failure")):
+                with self.assertRaisesRegex(m.Error, "8000000E") as caught:
+                    m._capture(native, self.root / "failed-snapshot.wav", .25, 1024,
+                               threading.Event(), lambda value: None, Clock())
+        self.assertIn("8000000E", str(caught.exception.__cause__))
+        self.assertTrue(any("Native activation observation also failed: OSError: inert snapshot failure"
+                            in note for note in caught.exception.evidence["error_notes"]))
+        self.assertTrue(caught.exception.evidence["native_cleanup_complete"])
+        self.assertTrue(native.cleanup_complete)
+        self.assertEqual(api.closed, [77])
+        self.assertEqual(api.marshaler.refs, 0)
+        self.assertFalse((self.root / "failed-snapshot.wav").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

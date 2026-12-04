@@ -54,6 +54,8 @@ CAPTURE_IID = "C8ADBD64-E71E-48A0-A4DE-185C395CD317"
 CALLBACK_IID = "41D949AB-9862-444A-80F6-C261334DA5EB"
 UNKNOWN_IID = "00000000-0000-0000-C000-000000000046"
 MARSHAL_IID = "00000003-0000-0000-C000-000000000046"
+AGILE_IID = "94EA2B94-E9CC-49E0-C0FF-EE64CA8F5B90"
+MAX_QUERY_OBSERVATIONS = 32
 # After all counted native owners close, keep inert ctypes callback/vtable
 # storage through the final native Release return and diagnostic process exit.
 _CALLBACK_STORAGE, _CALLBACK_STORAGE_LOCK = [], threading.Lock()
@@ -298,6 +300,8 @@ class _Completion:
         self.ole, self.marshaler = ole, PTR()
         self.lock, self.done = threading.Lock(), threading.Event()
         self.references, self.calls, self.error, self.closed = 1, 0, None, False
+        self.ftm_hresult = None
+        self.queries, self.query_overflow = [], 0
         qi_type = CALL(HRESULT, PTR, C.POINTER(GUID), PPTR)
         count_type = CALL(U32, PTR)
         completed_type = CALL(HRESULT, PTR, PTR)
@@ -310,8 +314,9 @@ class _Completion:
             require(len(_CALLBACK_STORAGE) < 8, "This diagnostic process exhausted its eight callback slots.")
             _CALLBACK_STORAGE.append(self)
         try:
-            _hr(ole.CoCreateFreeThreadedMarshaler(self.pointer, C.byref(self.marshaler)),
-                "CoCreateFreeThreadedMarshaler")
+            self.ftm_hresult = int(ole.CoCreateFreeThreadedMarshaler(
+                self.pointer, C.byref(self.marshaler))) & 0xFFFFFFFF
+            _hr(self.ftm_hresult, "CoCreateFreeThreadedMarshaler")
             require(bool(self.marshaler.value), "The callback has no free-threaded marshaler.")
         except BaseException as first:
             try:
@@ -325,21 +330,45 @@ class _Completion:
             self.error = _keep(self.error, error, "Native callback also failed")
 
     def query(self, this, iid, output):
+        name, code, route, returned = None, -2147467259, "ERROR", False
         try:
             if not iid or not output:
-                return -2147467261
+                code, route = -2147467261, "INVALID_ARGUMENT"
+                return code
             output[0] = None
             name = str(uuid.UUID(bytes_le=C.string_at(iid, 16)))
-            if name in (UNKNOWN_IID.lower(), CALLBACK_IID.lower()):
+            if name in (UNKNOWN_IID.lower(), CALLBACK_IID.lower(), AGILE_IID.lower()):
+                # IAgileObject is an IUnknown-only marker. Match WRL FtmBase:
+                # the same identity and one balanced external reference.
                 self.addref(this)
                 output[0] = self.pointer.value
-                return 0
+                code, route, returned = 0, "CALLBACK_IDENTITY", True
+                return code
             if name == MARSHAL_IID.lower() and self.marshaler.value:
-                return _vcall(self.marshaler, 0, HRESULT, (C.POINTER(GUID), PPTR), iid, output)
-            return -2147467262
+                code = _vcall(self.marshaler, 0, HRESULT, (C.POINTER(GUID), PPTR), iid, output)
+                route, returned = "FREE_THREADED_MARSHALER", bool(output[0])
+                return code
+            code, route = -2147467262, "NO_INTERFACE"
+            return code
         except BaseException as error:
             self.failure(error)
-            return -2147467259
+            code, route = -2147467259, "ERROR"
+            return code
+        finally:
+            self.observe_query(name, code, route, returned)
+
+    def observe_query(self, name, code, route, returned):
+        # A diagnostic failure cannot change the COM method's actual HRESULT.
+        # It remains a qualification error through the existing callback owner.
+        try:
+            with self.lock:
+                if len(self.queries) == MAX_QUERY_OBSERVATIONS:
+                    self.query_overflow = min(self.query_overflow + 1, 2**31 - 1)
+                    return
+                self.queries.append(dict(iid=name, hresult=int(code) & 0xFFFFFFFF,
+                                         route=route, returned_interface=bool(returned)))
+        except BaseException as error:
+            self.failure(error)
 
     def addref(self, this):
         try:
@@ -421,6 +450,8 @@ class _NativeProcessLoopback:
         self.initialized = self.started = self.cleanup_complete = False
         self.activation_attempted = self.activation_returned = False
         self.activation_code = None
+        self.apartment_code = self.get_result_code = self.activation_result_code = None
+        self.operation_returned = False
         self.client = self.capture = None
         self.format, self.buffer_frames = pcm.MixFormat.parse(FORMAT), 0
 
@@ -434,6 +465,7 @@ class _NativeProcessLoopback:
             self.target = self._target_owner()
             self.target.__enter__()
             code = int(self.api.ole.CoInitializeEx(None, 0)) & 0xFFFFFFFF
+            self.apartment_code = code
             require(code in (0, 1), "The owned worker could not initialize its MTA apartment.")
             self.initialized = True
             self.callback = _Completion(self.api.ole)
@@ -447,6 +479,7 @@ class _NativeProcessLoopback:
                 DEVICE, C.byref(iid), C.byref(self.variant), self.callback.pointer,
                 C.byref(self.operation))) & 0xFFFFFFFF
             self.activation_returned = True
+            self.operation_returned = bool(self.operation.value)
             _hr(self.activation_code, "ActivateAudioInterfaceAsync")
             require(bool(self.operation.value), "Successful activation returned no owned operation.")
             first = _retain_until(self.callback.done.is_set)
@@ -459,6 +492,8 @@ class _NativeProcessLoopback:
                          C.byref(result), C.byref(unknown))
             if unknown.value:
                 self._owned(unknown, "GetActivateResult(IUnknown)")
+            self.get_result_code = int(code) & 0xFFFFFFFF
+            self.activation_result_code = int(result.value) & 0xFFFFFFFF
             _hr(code, "GetActivateResult")
             _hr(result.value, "Process-loopback activation result")
             require(bool(unknown.value), "Activation succeeded without an audio interface.")
@@ -488,6 +523,32 @@ class _NativeProcessLoopback:
             except BaseException as later:
                 _keep(first, later, "Owned process-loopback setup cleanup also failed")
             raise
+
+    def activation_observation(self):
+        self._owner()
+        callback = self.callback
+        observed = dict(schema="resonance-process-loopback-activation/1",
+            requested_apartment="COINIT_MULTITHREADED", requested_apartment_flag=0,
+            coinitialize_hresult=self.apartment_code, device_interface=DEVICE,
+            requested_interface=CLIENT_IID.lower(),
+            activation_attempted=self.activation_attempted,
+            activation_returned=self.activation_returned, direct_hresult=self.activation_code,
+            operation_returned=self.operation_returned, get_result_hresult=self.get_result_code,
+            activation_result_hresult=self.activation_result_code,
+            activation_result_valid=(None if self.get_result_code is None else self.get_result_code == 0),
+            native_cleanup_complete=self.cleanup_complete,
+            callback=None)
+        if callback is not None:
+            with callback.lock:
+                observed["callback"] = dict(
+                    free_threaded_marshaler_hresult=callback.ftm_hresult,
+                    completed_calls=callback.calls, completion_signalled=callback.done.is_set(),
+                    closed=callback.closed, remaining_references=callback.references,
+                    query_interfaces=[dict(row) for row in callback.queries],
+                    query_overflow=callback.query_overflow,
+                    error=None if callback.error is None else
+                        dict(type=type(callback.error).__name__, message=str(callback.error)[:512]))
+        return observed
 
     def observe(self):
         self._owner()
@@ -567,6 +628,10 @@ class _NativeProcessLoopback:
 class _NativeJobProcessLoopback(_NativeProcessLoopback):
     def _target_owner(self):
         return _OwnedJobNvda(self.process, self.executable, self.api.kernel)
+
+
+# Preserve the actual owner type when callers inject a portable backend factory.
+_NATIVE_LOOPBACK_TYPE = _NativeProcessLoopback
 
 
 def _capture(backend, output, seconds, max_bytes, stop, ready, clock=time.monotonic):
@@ -651,8 +716,17 @@ def _capture(backend, output, seconds, max_bytes, stop, ready, clock=time.monoto
                     evidence["signal_packets"] and evidence["nonzero_samples"])
                 require(evidence["signal_requirement_met"],
                         "Process loopback produced no non-silent sample evidence.")
+        if isinstance(backend, _NATIVE_LOOPBACK_TYPE):
+            evidence["activation"] = backend.activation_observation()
+            require(evidence["activation"]["callback"]["query_overflow"] == 0,
+                    "The native callback query observation exceeded its complete bound.")
         evidence["status"] = "CAPTURED"
     except BaseException as first:
+        if isinstance(backend, _NATIVE_LOOPBACK_TYPE):
+            try:
+                evidence["activation"] = backend.activation_observation()
+            except BaseException as later:
+                _keep(first, later, "Native activation observation also failed")
         evidence["error"] = type(first).__name__ + ": " + str(first)
         evidence["error_notes"] = list(getattr(first, "__notes__", ()))
         evidence["native_cleanup_complete"] = backend.cleanup_complete is True
