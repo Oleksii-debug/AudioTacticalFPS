@@ -498,6 +498,117 @@ class RuntimeTests(unittest.TestCase):
         root = next(path for path in self.root.iterdir() if not path.name.endswith("-evidence"))
         (root / "input.bin").write_bytes(b"unlocked")
 
+    def test_measured_four_wheel_metadata_keeps_unselected_sentencepiece_extras_inactive(self):
+        # Exact metadata projection from original 2ed22eed045c9eabc93d799e22e6f722bfc235fe.
+        # Every wheel had already passed its complete byte, CRC and RECORD admission.
+        audits = json.loads(r'''
+[
+  {
+    "name": "ctranslate2",
+    "version": "4.9.1",
+    "wheel_version": "1.0",
+    "root_is_purelib": "false",
+    "wheel_tags": [
+      "cp311-cp311-win_amd64"
+    ],
+    "requires_python": ">=3.9",
+    "requires_dist": [
+      "numpy",
+      "pyyaml<7,>=5.3"
+    ]
+  },
+  {
+    "name": "numpy",
+    "version": "2.4.6",
+    "wheel_version": "1.0",
+    "root_is_purelib": "false",
+    "wheel_tags": [
+      "cp311-cp311-win_amd64"
+    ],
+    "requires_python": ">=3.11",
+    "requires_dist": []
+  },
+  {
+    "name": "pyyaml",
+    "version": "6.0.4",
+    "wheel_version": "1.0",
+    "root_is_purelib": "false",
+    "wheel_tags": [
+      "cp311-cp311-win_amd64"
+    ],
+    "requires_python": ">=3.10",
+    "requires_dist": []
+  },
+  {
+    "name": "sentencepiece",
+    "version": "0.2.3",
+    "wheel_version": "1.0",
+    "root_is_purelib": "false",
+    "wheel_tags": [
+      "cp311-cp311-win_amd64"
+    ],
+    "requires_python": ">=3.10",
+    "requires_dist": [
+      "numpy; extra == \"numpy\"",
+      "protobuf; extra == \"protobuf\"",
+      "pytest; extra == \"test\"",
+      "numpy; extra == \"test\"",
+      "protobuf; extra == \"test\""
+    ]
+  }
+]
+''')
+        report = runtime.closure(audits, "3.11.9")
+        self.assertEqual(report["status"], "PASS")
+        self.assertEqual(report["selected_extras"], [])
+        self.assertFalse(report["optional_or_host_dependencies_used"])
+        self.assertEqual(report["active_dependencies"], [
+            {"distribution": "ctranslate2", "requirement": "numpy",
+             "selected": "numpy", "version": "2.4.6"},
+            {"distribution": "ctranslate2", "requirement": "pyyaml<7,>=5.3",
+             "selected": "pyyaml", "version": "6.0.4"},
+        ])
+        inactive = report["inactive_optional_requirements"]
+        self.assertEqual([row["requirement"] for row in inactive], audits[3]["requires_dist"])
+        self.assertEqual([(row["distribution"], row["name"], row["extra"], row["active"])
+                          for row in inactive], [
+            ("sentencepiece", "numpy", "numpy", False),
+            ("sentencepiece", "protobuf", "protobuf", False),
+            ("sentencepiece", "pytest", "test", False),
+            ("sentencepiece", "numpy", "test", False),
+            ("sentencepiece", "protobuf", "test", False),
+        ])
+        self.assertEqual(set(runtime.VERSIONS), {"ctranslate2", "numpy", "pyyaml", "sentencepiece"})
+        # No other marker, extra, source URL or active missing provider is admitted.
+        refused = (
+            'numpy; extra == "unrequested"',
+            'numpy; extra != "numpy"',
+            'numpy; extra == "numpy" or python_version >= "3"',
+            'numpy; sys_platform == "win32"',
+            'numpy; extra == "numpy" ',
+            "numpy[numpy]", "protobuf", "pytest",
+            "numpy @ https://example.test/numpy.whl",
+        )
+        for item in refused:
+            changed = copy.deepcopy(audits)
+            changed[3]["requires_dist"].append(item)
+            with self.subTest(requirement=item), self.assertRaises(ValueError):
+                runtime.closure(changed, "3.11.9")
+        changed = copy.deepcopy(audits)
+        changed[0]["requires_dist"].append(audits[3]["requires_dist"][0])
+        with self.assertRaises(ValueError):
+            runtime.closure(changed, "3.11.9")
+        changed = copy.deepcopy(audits)
+        changed[3]["requires_dist"].append(changed[3]["requires_dist"][0])
+        with self.assertRaises(ValueError):
+            runtime.closure(changed, "3.11.9")
+        changed = copy.deepcopy(audits)
+        changed[0]["requires_dist"][1] = "pyyaml>=7"
+        with self.assertRaises(ValueError):
+            runtime.closure(changed, "3.11.9")
+        with self.assertRaises(ValueError):
+            runtime.closure(audits, "3.9.9")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

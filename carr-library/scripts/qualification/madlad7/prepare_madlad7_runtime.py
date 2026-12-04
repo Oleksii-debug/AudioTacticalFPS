@@ -415,7 +415,16 @@ def closure(audits, python_version):
     require(len(audits) == len(WHEELS) == 4
             and {row["name"]: row["version"] for row in audits} == VERSIONS,
             "complete four-wheel identity required")
-    resolved = []
+    # No optional extra is requested by this fixed four-wheel runtime.
+    # These five exact declarations are from the admitted SentencePiece 0.2.3 wheel.
+    inactive_extras = {
+        'numpy; extra == "numpy"': ("numpy", "numpy"),
+        'protobuf; extra == "protobuf"': ("protobuf", "protobuf"),
+        'pytest; extra == "test"': ("pytest", "test"),
+        'numpy; extra == "test"': ("numpy", "test"),
+        'protobuf; extra == "test"': ("protobuf", "test"),
+    }
+    resolved, inactive = [], []
     for audit in audits:
         require(audit["wheel_version"] == "1.0"
                 and audit["root_is_purelib"] == "false"
@@ -429,6 +438,13 @@ def closure(audits, python_version):
                 "ambiguous dependency metadata")
         for item in requirements:
             require(type(item) is str and len(item) <= 256, "invalid dependency")
+            if ";" in item:
+                require(audit["name"] == "sentencepiece" and item in inactive_extras,
+                        "unreviewed optional dependency marker")
+                name, extra = inactive_extras[item]
+                inactive.append({"distribution": audit["name"], "requirement": item,
+                                 "name": name, "extra": extra, "active": False})
+                continue
             match = re.fullmatch(r"\s*([A-Za-z0-9_.-]+)\s*(.*)", item)
             require(match is not None, "invalid dependency name")
             name = re.sub(r"[-_.]+", "-", match.group(1)).lower()
@@ -443,8 +459,9 @@ def closure(audits, python_version):
             == {("ctranslate2", "numpy"), ("ctranslate2", "pyyaml")},
             "unexpected four-wheel dependency graph")
     return {"status": "PASS", "python_version": python_version,
-            "active_dependencies": resolved, "optional_or_host_dependencies_used": False,
-            "parser": "finite release-only constraints; markers, extras and URLs refused"}
+            "active_dependencies": resolved, "inactive_optional_requirements": inactive,
+            "selected_extras": [], "optional_or_host_dependencies_used": False,
+            "parser": "finite release-only constraints; only five exact unselected SentencePiece extra markers admitted"}
 
 
 def audited_wheels(root, python_version):
