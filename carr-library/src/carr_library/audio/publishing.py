@@ -697,6 +697,22 @@ def _epub_v2_package(container, package, content, nav, source, provenance, check
     check()
 
 
+def _epub_v2_metadata(metadata, node, provenance, check):
+    """Bind the unique passive provenance envelope and its exact audio size."""
+    check()
+    if (metadata.tag != '{' + METADATA + '}metadata' or metadata.attrib
+            or (metadata.text or '').strip() or (metadata.tail or '').strip()
+            or len(metadata) != 1 or metadata[0] is not node
+            or node.tag != '{' + PROVENANCE + '}provenance'
+            or node.attrib != {'format': 'application/json'} or len(node)
+            or (node.tail or '').strip()):
+        raise ValueError('EPUB provenance envelope differs from the local package profile.')
+    identity = provenance.get('audio', {}).get('identity')
+    if type(identity) is not dict or type(identity.get('size')) is not int:
+        raise ValueError('EPUB audio identity requires an exact integer byte size.')
+    check()
+
+
 def _sample_provenance(provenance):
     if not str(provenance.get('schema', '')).endswith('/2'):
         return  # Canonical v1 packages keep their documented clock-only proof.
@@ -857,6 +873,8 @@ def _inspect_epub(path, *, cancelled=lambda: False, max_bytes=32 * 1024**3):
         provenance = _json((node.text or '').encode('utf-8'))
         if provenance.get('schema') not in ('resonance-epub/1', 'resonance-epub/2'):
             raise ValueError('Unsupported EPUB provenance.')
+        if provenance['schema'] == 'resonance-epub/2':
+            _epub_v2_metadata(metadata, node, provenance, check)
         _sample_provenance(provenance)
         script = _source_text(provenance.get('original_script'))
         if sha256(script.encode('utf-8')).hexdigest() != provenance.get('source', {}).get('source_script_sha256'):
