@@ -922,6 +922,11 @@ class ChunkCache:
                 check_cancelled(self.cancelled)
                 if current_identity != identity:
                     raise RuntimeError('A cached audio component changed during verification; retry.')
+            # The last Stop callback may have dispatched another operation.
+            # Recheck the entire admitted inventory, including absent
+            # companions, after every callback and before returning a hit.
+            if any(entry_snapshot(path) != admitted[path] for path in paths):
+                raise RuntimeError('A cached audio component changed during verification; retry.')
             return audio, info
         except (ValueError, OSError, KeyError, TypeError, json.JSONDecodeError) as exc:
             # Stop or an unreadable component is not proof of corruption.
