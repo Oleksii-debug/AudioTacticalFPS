@@ -1,0 +1,648 @@
+name: Qualify Hy-MT on the exact received and installed canonical core
+on:
+  push:
+    branches: ['resonance/canonical-hymt-received-focus-140037-20261204']
+    paths:
+      - '.github/workflows/resonance-canonical-hymt-received.yml'
+      - '.github/inputs/canonical-core-provider.json'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: canonical-hymt-received-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  installed-core-hymt:
+    name: Windows / same received core / actual Hy-MT EN and UK workstation
+    runs-on: windows-2022
+    # Aggregate fail-only allowance. Individual original acquisition and worker
+    # deadlines remain unchanged; the job does not promise all worst-case caps fit.
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: bash
+        working-directory: control/carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PYTHONIOENCODING: utf-8
+      PIP_CONFIG_FILE: NUL
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      PRODUCT_SHA: 14003785610c18b625a24cdd12f6ce65115f8159
+      PRODUCT_TREE: bb836a361fb1afee0854ca05186c9cfb8a31fb56
+      PRODUCT_FILES: '4143'
+      CONTROL_PINS: >-
+        {".github/inputs/canonical-core-provider.json":"0877aa42df32a7bf41a2c5daf0ceabd172624ab4",".github/scripts/invoke-canonical-hymt-received-offline.ps1":"38bb0ce093345b51288c885a1c690d35af407f90",".github/scripts/invoke-canonical-receiver-offline.ps1":"da5888b461407dd5067939b4b5f49c675f6489a8",".github/scripts/retain-canonical-receiver.py":"493bc24f522701c096a787ce5f4c88b79af89033",".github/scripts/test-canonical-hymt-received-policy.ps1":"b9d3a03ddda72df56de3e01c2775a2029dd53299","carr-library/scripts/check_installed_hymt3_observer.py":"07f7c758c1a858f804ea0c0b7d92cafc4a20dcb5","carr-library/scripts/prepare_canonical_voice_inputs.py":"c871f590c751c75d3fda44f13484a5913ba0bcde","carr-library/scripts/qualify_hymt3_received_core.py":"336db46decb3cefe317d8e2c13688bdcf612636c","carr-library/scripts/qualify_hymt3_workstation_public.py":"eaba5bd9a2d54e618db688daaed50f1b874d1a28","carr-library/scripts/qualify_omnivoice_avx2_product.py":"52a12f87da45373ea0bd57b8353b98c86a4f5ec2","carr-library/scripts/qualify_omnivoice_drafts_installed.py":"23cb06b28c57390b9881a2d331c23294a1e652a6","carr-library/scripts/qualify_qwen_selected_fields_installed.py":"caf5eaa3e280dfe8e7f44f83cb237465f584232f","carr-library/scripts/receive_canonical_core.py":"a630beaca662425033a67902b4347205682a30ba","carr-library/scripts/res09_installed_hymt3_observer.py":"1d6409ff6de0621b2fa1727af01b5e40bf908102","carr-library/scripts/res09_installed_hymt3_service.py":"dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f","carr-library/scripts/windows_hymt3_workstation_smoke.py":"4eb1e69f51f19e5189f0d9863addf3e9cc628870","carr-library/scripts/windows_local_companion_gui_smoke.py":"8e5743a771cb936707f1607e1ece33e0840c71e0","carr-library/tests/packaging/test_canonical_core_receiver.py":"ce8e6620bc118182fbb353c78e0afdb672825169","carr-library/tests/packaging/test_hymt3_received_core.py":"ed117780e6a47937de7cd27008260da2c67b8c21","carr-library/tests/packaging/test_hymt3_received_retention.py":"e9ec93c50a455161ffaa17516e9f62983c317757","carr-library/tests/packaging/test_installed_omnivoice_drafts.py":"023b3233b92de57748081ad912ca6e8a84f6fe65","carr-library/tests/packaging/test_qwen_selected_fields_installed.py":"0965879e660f213cbd8fd9e24fa7f045227e8ba0","carr-library/tests/ui/test_hymt3_workstation_probe.py":"8902aa2bd4ca463cec7181b40f55bd16a2381cdd"}
+    steps:
+      - name: Preserve the admitted original LF source bytes
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - name: Check out the reviewed diagnostic source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          path: control
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Check out the exact successful producer source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 14003785610c18b625a24cdd12f6ce65115f8159
+          path: product
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Set up the original isolated host interpreter
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Bind every product byte and the twenty-four isolated diagnostic additions
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, importlib.util, json, os, pathlib, platform, stat, subprocess, sys
+          project = pathlib.Path.cwd().resolve(strict=True)
+          control = project.parent
+          product = control.parent / 'product'
+          output = control.parent / 'canonical-hymt-source'
+          output.mkdir(exist_ok=False)
+          assert sys.platform == 'win32' and platform.python_version() == '3.11.9'
+          def git(root, *args):
+              return subprocess.check_output(['git', '--no-replace-objects', *args], cwd=root, timeout=30).decode('utf-8').strip()
+          def tree(root):
+              result = {}
+              raw = subprocess.check_output(['git', '--no-replace-objects', 'ls-tree', '-r', '-z', 'HEAD'], cwd=root, timeout=30)
+              for entry in raw.split(b'\0'):
+                  if not entry:
+                      continue
+                  metadata, path = entry.split(b'\t', 1)
+                  mode, kind, oid = metadata.decode('ascii').split()
+                  name = path.decode('utf-8')
+                  assert mode == '100644' and kind == 'blob' and name not in result
+                  result[name] = oid
+              return result
+          def read(path, maximum=32*1024**2):
+              initial = path.lstat()
+              assert stat.S_ISREG(initial.st_mode) and initial.st_nlink == 1
+              assert not getattr(initial, 'st_file_attributes', 0) & 0x400
+              assert 0 <= initial.st_size <= maximum
+              stamp = lambda s: (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns, s.st_nlink)
+              with path.open('rb', buffering=0) as stream:
+                  assert stamp(os.fstat(stream.fileno())) == stamp(initial)
+                  raw = stream.read(maximum + 1)
+                  assert len(raw) == initial.st_size
+                  assert stamp(os.fstat(stream.fileno())) == stamp(initial) == stamp(path.lstat())
+              return raw
+          def blob(raw):
+              return hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+          assert git(control, 'rev-parse', 'HEAD') == os.environ['GITHUB_SHA']
+          assert git(control, 'rev-parse', 'HEAD^') == os.environ['PRODUCT_SHA']
+          assert git(product, 'rev-parse', 'HEAD') == os.environ['PRODUCT_SHA']
+          assert git(product, 'rev-parse', 'HEAD^{tree}') == os.environ['PRODUCT_TREE']
+          original, current = tree(product), tree(control)
+          pins = json.loads(os.environ['CONTROL_PINS'])
+          workflow = '.github/workflows/resonance-canonical-hymt-received.yml'
+          additions = {*pins, workflow}
+          assert len(pins) == 23 and len(additions) == 24
+          assert len(original) == int(os.environ['PRODUCT_FILES'])
+          assert len(current) == len(original) + 24 and not set(original).intersection(additions)
+          assert set(current) == set(original) | additions
+          assert all(current[path] == oid for path, oid in original.items())
+          observed = {}
+          for relative in sorted(additions):
+              raw = read(control / relative)
+              assert blob(raw) == current[relative]
+              if relative in pins:
+                  assert current[relative] == pins[relative], relative
+              if relative.endswith('.py'):
+                  compile(raw, relative, 'exec', dont_inherit=True)
+              observed[relative] = {'blob': current[relative], 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+          module_path = project / 'scripts/qualify_hymt3_workstation_public.py'
+          spec = importlib.util.spec_from_file_location('_fixed_receiver_source_support', module_path)
+          support = importlib.util.module_from_spec(spec)
+          sys.modules[spec.name] = support
+          spec.loader.exec_module(support)
+          assert support.CONFIG['source_commit'] == os.environ['PRODUCT_SHA']
+          assert support.CONFIG['source_tree'] == os.environ['PRODUCT_TREE']
+          before = support.source_snapshot(product)
+          assert before['file_count'] == len(original)
+          controller_path = project / 'scripts/qualify_hymt3_received_core.py'
+          controller_raw = read(controller_path)
+          assert blob(controller_raw) == pins['carr-library/scripts/qualify_hymt3_received_core.py']
+          controller_spec = importlib.util.spec_from_file_location('_exact_received_hymt_controller', controller_path)
+          controller = importlib.util.module_from_spec(controller_spec)
+          sys.modules[controller_spec.name] = controller
+          exec(compile(controller_raw, str(controller_path), 'exec', dont_inherit=True), controller.__dict__)
+          assert controller.CONFIG['source_commit'] == os.environ['PRODUCT_SHA']
+          assert controller.CONFIG['source_tree'] == os.environ['PRODUCT_TREE']
+          assert controller.SOURCE_FILE_COUNT == 4143 and controller.INSTALLED_PYTHON_FILES == 480
+          controller_bound = controller.controller_identity()
+          for name in ('SOCKET_CODE', 'INSTALLED_SOCKET_CODE'):
+              compile(getattr(controller, name), '<' + name + '>', 'exec', dont_inherit=True)
+          for relative, row in before['files'].items():
+              raw = read(control / relative)
+              assert len(raw) == row['bytes'] and hashlib.sha256(raw).hexdigest() == row['sha256']
+              assert blob(raw) == row['git_blob'] == original[relative], relative
+          population = {p: v for p, v in original.items() if p.startswith(('carr-library/src/carr_library/', 'carr-library/bootstrap/'))}
+          assert len(population) == 556 and sum(p.endswith('.py') for p in population) == 482
+          assert original['carr-library/scripts/ci_check.py'] == 'edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5'
+          for root in (product, control):
+              assert not git(root, 'status', '--porcelain', '--untracked-files=no')
+          record = {'schema': 'resonance.canonical-receiver-source/1', 'status': 'SOURCE_BOUND',
+              'workflow_commit': os.environ['GITHUB_SHA'], 'source_commit': os.environ['PRODUCT_SHA'],
+              'source_tree': os.environ['PRODUCT_TREE'], 'product': before,
+              'diagnostics': observed, 'controller': controller_bound,
+              'production_files': 556, 'production_python_files': 482,
+              'required_modules': {'tests/packaging/test_canonical_core_receiver.py': 39,
+                  'tests/ui/test_hymt3_workstation_probe.py': 19,
+                  'tests/packaging/test_hymt3_received_retention.py': 5},
+              'observer_contracts': 7, 'received_file_contracts': 14, 'policy_file_contracts': 7}
+          binding = json.loads(read(control / '.github/inputs/canonical-core-provider.json'))
+          assert isinstance(binding, dict), 'Provider authority is deliberately unbound; no input acquisition is allowed.'
+          (output / 'source-before.json').write_text(json.dumps(record, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps({k:v for k,v in record.items() if k != 'product'}, sort_keys=True))
+          PY
+      - name: Parse both exact Windows policies before any inputs
+        shell: pwsh
+        timeout-minutes: 3
+        env:
+          OBSERVED_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:OBSERVED_RUNNER_ENVIRONMENT -cne 'github-hosted') { throw 'The original disposable hosted Windows boundary is required.' }
+          [IO.File]::AppendAllText($env:GITHUB_ENV, 'RUNNER_ENVIRONMENT=' + $env:OBSERVED_RUNNER_ENVIRONMENT + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
+          foreach ($name in @('invoke-canonical-receiver-offline.ps1','invoke-canonical-hymt-received-offline.ps1','test-canonical-hymt-received-policy.ps1')) {
+            $tokens = $null
+            $errors = $null
+            $path = Join-Path (Split-Path (Get-Location).Path -Parent) ('.github/scripts/' + $name)
+            [void][Management.Automation.Language.Parser]::ParseFile($path, [ref]$tokens, [ref]$errors)
+            if ($errors.Count -ne 0) { throw ($errors | Out-String) }
+          }
+          $workflowPath = Join-Path $env:GITHUB_WORKSPACE 'control/.github/workflows/resonance-canonical-hymt-received.yml'
+          $lines = [IO.File]::ReadAllLines($workflowPath, [Text.UTF8Encoding]::new($false, $true))
+          $blocks = [Collections.Generic.List[string]]::new()
+          $isPowerShell = $false
+          for ($index = 0; $index -lt $lines.Length; $index++) {
+            if ($lines[$index].StartsWith('      - name: ', [StringComparison]::Ordinal)) { $isPowerShell = $false }
+            if ($lines[$index] -ceq '        shell: pwsh') { $isPowerShell = $true }
+            if (-not $isPowerShell -or $lines[$index] -cne '        run: |') { continue }
+            $body = [Collections.Generic.List[string]]::new()
+            for ($next = $index + 1; $next -lt $lines.Length; $next++) {
+              $line = $lines[$next]
+              if ($line.Length -eq 0) { $body.Add(''); continue }
+              if (-not $line.StartsWith('          ', [StringComparison]::Ordinal)) { break }
+              $body.Add($line.Substring(10))
+            }
+            $blocks.Add([string]::Join([Environment]::NewLine, $body))
+          }
+          if ($blocks.Count -ne 9) { throw 'The complete nine PowerShell step inventory differs.' }
+          foreach ($body in $blocks) {
+            $tokens = $null
+            $errors = $null
+            [void][Management.Automation.Language.Parser]::ParseInput($body, [ref]$tokens, [ref]$errors)
+            if ($errors.Count -ne 0) { throw ($errors | Out-String) }
+          }
+          Write-Output 'PASS: all three bound policy sources and nine actual PowerShell steps parse.'
+      - name: Prepare the original source contract dependency profile
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import importlib.metadata as metadata
+          import pathlib, subprocess, sys, tomllib
+          project = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          try:
+              metadata.distribution(project['name'])
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Source contracts require the exact checkout without a host application install.')
+          requirements = [*project['dependencies'], *project['optional-dependencies']['test'],
+                          'setuptools==84.2.1', 'wheel==0.48.0']
+          subprocess.check_call([sys.executable, '-I', '-B', '-m', 'pip', 'install', *requirements])
+          PY
+          python -I -B -m pip check | tee ../../canonical-hymt-source/pip-check.txt
+          python -I -B -m pip list --format=json > ../../canonical-hymt-source/dependencies.json
+      - name: Execute all original receiver and workstation contracts plus the received-core file guards
+        id: contracts
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 scripts/check_installed_hymt3_observer.py \
+            2>&1 | tee ../../canonical-hymt-source/source-contracts.txt
+          python -I -S -B -X utf8 tests/packaging/test_hymt3_received_core.py \
+            2>&1 | tee -a ../../canonical-hymt-source/source-contracts.txt
+          pwsh -NoLogo -NoProfile -NonInteractive -File ../.github/scripts/test-canonical-hymt-received-policy.ps1 \
+            -Policy ../.github/scripts/invoke-canonical-hymt-received-offline.ps1 \
+            -PolicySha256 460c970d120585488357a234eaeb7f5bf09bc1a369659e58226a4df4f018d2ac \
+            -Output ../../canonical-hymt-source/policy-contracts.json \
+            2>&1 | tee -a ../../canonical-hymt-source/source-contracts.txt
+          python -I -B -X utf8 scripts/ci_check.py --jobs 2 \
+            tests/packaging/test_canonical_core_receiver.py \
+            tests/ui/test_hymt3_workstation_probe.py \
+            tests/packaging/test_hymt3_received_retention.py \
+            2>&1 | tee -a ../../canonical-hymt-source/source-contracts.txt
+      - name: Require exact actual contract counts and unchanged source bytes
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, importlib.util, json, os, pathlib, re, sys
+          project = pathlib.Path.cwd().resolve(strict=True)
+          control = project.parent
+          product = control.parent / 'product'
+          output = control.parent / 'canonical-hymt-source'
+          before = json.loads((output / 'source-before.json').read_bytes())
+          raw = (output / 'source-contracts.txt').read_bytes()
+          assert len(raw) <= 16*1024**2
+          pattern = re.compile(r'^(PASS|FAIL): (.+): junit_passed=([0-9]+), failed=([0-9]+), skipped=([0-9]+), pytest_exit=(-?[0-9]+), elapsed_seconds=[0-9]+\.[0-9]{2}$')
+          lines = raw.decode('utf-8-sig').splitlines()
+          rows = [m.groups() for line in lines if (m := pattern.fullmatch(line))]
+          expected = before['required_modules']
+          assert len(rows) == len(expected) == 3 and len({row[1] for row in rows}) == 3
+          assert {row[1] for row in rows} == set(expected) and sum(expected.values()) == 63
+          for status, path, passed, failed, skipped, code in rows:
+              assert status == 'PASS' and (int(passed), int(failed), int(skipped), int(code)) == (expected[path], 0, 0, 0)
+          assert [line for line in lines if line.startswith('Required suites complete:')] == ['Required suites complete: 3; passed=3; failed=0']
+          assert len([line for line in lines if re.fullmatch(r'Ran 7 tests in [0-9.]+s', line)]) == 1
+          assert len([line for line in lines if re.fullmatch(r'Ran 14 tests in [0-9.]+s', line)]) == 1
+          assert lines.count('OK') == 2
+          json_rows = [json.loads(line) for line in lines if line.startswith('{"')]
+          received = [row for row in json_rows if row.get('schema') == 'resonance.received-hymt3-source-contracts/1']
+          assert len(received) == 1 and type(received[0]['tests']) is int and received[0]['tests'] == 14
+          assert all(type(received[0][key]) is int and received[0][key] == 0 for key in (
+              'failures','errors','skipped','expected_failures','unexpected_successes'))
+          policy = json.loads((output / 'policy-contracts.json').read_bytes())
+          assert policy['schema'] == 'resonance.received-hymt-policy-source-contracts/1'
+          assert policy['status'] == 'PASS' and type(policy['tests']) is int and policy['tests'] == 7
+          assert policy['policy_sha256'] == '460c970d120585488357a234eaeb7f5bf09bc1a369659e58226a4df4f018d2ac'
+          assert policy['firewall_actions'] == 'NOT_EXECUTED' and policy['primary_error'] is None
+          assert all(type(policy[key]) is int and policy[key] == 0 for key in (
+              'failures','skipped','expected_failures','unexpected_successes'))
+          assert len(policy['cases']) == len({row['case'] for row in policy['cases']}) == 7
+          assert all(row['status'] == 'PASS' for row in policy['cases'])
+          spec = importlib.util.spec_from_file_location('_fixed_receiver_source_support', project / 'scripts/qualify_hymt3_workstation_public.py')
+          support = importlib.util.module_from_spec(spec)
+          sys.modules[spec.name] = support
+          spec.loader.exec_module(support)
+          assert support.source_snapshot(product) == before['product']
+          for relative, row in before['product']['files'].items():
+              data = support.ordinary_bytes(control / relative)
+              assert len(data) == row['bytes'] and hashlib.sha256(data).hexdigest() == row['sha256'], relative
+          for relative, row in before['diagnostics'].items():
+              data = support.ordinary_bytes(control / relative)
+              assert len(data) == row['bytes'] and hashlib.sha256(data).hexdigest() == row['sha256'], relative
+          for root in (product, control):
+              assert not support.git(root, 'status', '--porcelain', '--untracked-files=no').strip()
+          result = {'schema': 'resonance.canonical-receiver-source/1', 'status': 'PASS',
+              'workflow_commit': os.environ['GITHUB_SHA'], 'source_commit': os.environ['PRODUCT_SHA'],
+              'source_tree': os.environ['PRODUCT_TREE'], 'cases': 91, 'failed': 0, 'skipped': 0,
+              'whole_modules': 63, 'observer_contracts': 7, 'received_file_contracts': received[0],
+              'policy_file_contracts': policy,
+              'modules': rows, 'original_log_bytes': len(raw), 'original_log_sha256': hashlib.sha256(raw).hexdigest(),
+              'complete_product_and_diagnostic_source': 'UNCHANGED', 'installed_native': 'NOT_RUN_BY_SOURCE_GATE'}
+          (output / 'qualification.json').write_text(json.dumps(result, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+          (output / 'source-after.json').write_text(json.dumps({
+              'status': 'PASS_UNCHANGED', 'product_commit': os.environ['PRODUCT_SHA'],
+              'product_tree': os.environ['PRODUCT_TREE'], 'diagnostics': before['diagnostics'],
+              'product': before['product']}, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(result, sort_keys=True))
+          PY
+      - name: Receive the exact tested public core and prepare official NVDA
+        # Original 1200s artifact + 360s NVDA download + 360s extraction, then bounded archive verification.
+        timeout-minutes: 40
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 scripts/receive_canonical_core.py receive \
+            --product ../../product --work "$RUNNER_TEMP/resonance-canonical-receiver" \
+            --binding ../.github/inputs/canonical-core-provider.json
+      - name: Install and exercise the received core under the original Windows policy
+        shell: pwsh
+        timeout-minutes: 35
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-canonical-receiver'
+          $plan = Join-Path $work 'native-core-plan.json'
+          $digest = (Get-FileHash -LiteralPath $plan -Algorithm SHA256).Hash.ToLowerInvariant()
+          $product = (Resolve-Path -LiteralPath '../../product').Path
+          $bundle = Join-Path $work 'received/Universal-Research-Library'
+          if ($env:GITHUB_ACTIONS -cne 'true' -or $env:RUNNER_ENVIRONMENT -cne 'github-hosted' -or $env:RUNNER_OS -cne 'Windows') { throw 'Temporary foreground preparation requires the original hosted Windows runner.' }
+          $focusObservation = [ordered]@{
+            schema = 'resonance.native-core-foreground-precondition/1'
+            scope = 'TEMPORARY_HOSTED_NATIVE_CORE_OPERATION'
+            source_commit = '14003785610c18b625a24cdd12f6ce65115f8159'
+            original_nvda_probe_blob = 'df0410a69356e63a2546e20a9f55a89f8e872eae'
+            original_probe_and_keyboard_guards = 'UNCHANGED'
+            historical_foreground_owner = 'NOT_OBSERVED'
+            historical_failure_cause = 'NOT_ESTABLISHED'
+            native_core_deadline_minutes = 35
+            profile_write = $false
+            setting_broadcast = $false
+            flags = 0
+            status = 'PREPARING'
+          }
+          $focusPrimary = $null
+          $focusRestoreError = $null
+          $focusReceiptError = $null
+          $focusExecutionExit = $null
+          $focusSetAttempted = $false
+          [uint32]$focusSaved = 0
+          function Read-ResonanceForegroundTimeout {
+            [uint32]$value = 0
+            $ok = [ResonanceCoreForeground]::Read(0x2000, 0, [ref]$value, 0)
+            $lastError = [Runtime.InteropServices.Marshal]::GetLastWin32Error()
+            return [ordered]@{ ok = [bool]$ok; value = $value; win32_error = $(if ($ok) { $null } else { $lastError }) }
+          }
+          function Set-ResonanceForegroundTimeout([uint32]$Value) {
+            $ok = [ResonanceCoreForeground]::Set(0x2001, 0, [IntPtr]([long]$Value), 0)
+            $lastError = [Runtime.InteropServices.Marshal]::GetLastWin32Error()
+            return [ordered]@{ ok = [bool]$ok; requested = $Value; win32_error = $(if ($ok) { $null } else { $lastError }); flags = 0 }
+          }
+          function Read-ResonanceForegroundWindow {
+            $window = [ResonanceCoreForeground]::Foreground()
+            [uint32]$owner = 0
+            $thread = [ResonanceCoreForeground]::Owner($window, [ref]$owner)
+            return [ordered]@{ hwnd = $window.ToInt64(); process_id = $owner; thread_id = $thread }
+          }
+          function Read-ResonanceFocusError($Record) {
+            $message = [string]$Record.Exception.Message
+            return [ordered]@{ type = $Record.Exception.GetType().FullName; message = $message.Substring(0, [Math]::Min(2000, $message.Length)) }
+          }
+          try {
+            Add-Type -TypeDefinition @'
+          using System;
+          using System.Runtime.InteropServices;
+          public static class ResonanceCoreForeground {
+              [DllImport("user32.dll", EntryPoint="SystemParametersInfoW", SetLastError=true)]
+              [return: MarshalAs(UnmanagedType.Bool)]
+              public static extern bool Read(uint action, uint param, out uint value, uint flags);
+              [DllImport("user32.dll", EntryPoint="SystemParametersInfoW", SetLastError=true)]
+              [return: MarshalAs(UnmanagedType.Bool)]
+              public static extern bool Set(uint action, uint param, IntPtr value, uint flags);
+              [DllImport("user32.dll", EntryPoint="GetForegroundWindow")]
+              public static extern IntPtr Foreground();
+              [DllImport("user32.dll", EntryPoint="GetWindowThreadProcessId")]
+              public static extern uint Owner(IntPtr window, out uint owner);
+          }
+          '@
+            $focusObservation.before = Read-ResonanceForegroundTimeout
+            $focusObservation.foreground_before = Read-ResonanceForegroundWindow
+            if (-not $focusObservation.before.ok) { throw 'Cannot read the original foreground timeout.' }
+            $focusSaved = [uint32]$focusObservation.before.value
+            $focusSetAttempted = $true
+            $focusObservation.preparation = Set-ResonanceForegroundTimeout 0
+            $focusObservation.prepared = Read-ResonanceForegroundTimeout
+            if (-not $focusObservation.preparation.ok -or -not $focusObservation.prepared.ok -or $focusObservation.prepared.value -ne 0) { throw 'The temporary foreground precondition was not established.' }
+            & ../.github/scripts/invoke-canonical-receiver-offline.ps1 -Phase Native -Product $product -Bundle $bundle -Work $work -Plan $plan -PlanSha256 $digest
+            $focusExecutionExit = $LASTEXITCODE
+            $focusObservation.native_exit = $focusExecutionExit
+            $focusObservation.foreground_after_native = Read-ResonanceForegroundWindow
+          } catch {
+            $focusPrimary = $_
+            $focusObservation.error = Read-ResonanceFocusError $_
+          } finally {
+            if ($focusSetAttempted) {
+              try {
+                $focusObservation.restoration = Set-ResonanceForegroundTimeout $focusSaved
+                $focusObservation.restored = Read-ResonanceForegroundTimeout
+                $focusObservation.foreground_after_restoration = Read-ResonanceForegroundWindow
+                if (-not $focusObservation.restoration.ok -or -not $focusObservation.restored.ok -or $focusObservation.restored.value -ne $focusSaved) { throw 'The original foreground timeout was not restored and independently read back.' }
+              } catch {
+                $focusRestoreError = $_
+                $focusObservation.restoration_error = Read-ResonanceFocusError $_
+              }
+            }
+            try {
+              $focusObservation.status = if ($null -eq $focusPrimary -and $null -eq $focusRestoreError -and $null -ne $focusExecutionExit -and $focusExecutionExit -eq 0 -and $focusSetAttempted) { 'PASS_NATIVE_CORE_AND_RESTORED_PRECONDITION' } else { 'FAIL' }
+              $focusRaw = $focusObservation | ConvertTo-Json -Depth 12 -Compress
+              if ([Text.Encoding]::UTF8.GetByteCount($focusRaw) -gt 32768) { throw 'Foreground preparation evidence exceeded 32 KiB.' }
+              Write-Output ('CANONICAL_FOREGROUND_POLICY_JSON=' + $focusRaw)
+            } catch {
+              $focusReceiptError = $_
+            }
+          }
+          if ($null -ne $focusExecutionExit -and $focusExecutionExit -ne 0) { exit $focusExecutionExit }
+          if ($null -ne $focusPrimary) { throw $focusPrimary }
+          if ($null -ne $focusRestoreError) { throw $focusRestoreError }
+          if ($null -ne $focusReceiptError) { throw $focusReceiptError }
+          if ($null -eq $focusExecutionExit) { throw 'The original native policy did not return its exit code.' }
+      - name: Select an original fresh Hy-MT input area after the received core closes
+        shell: pwsh
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $controller = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/qualify_hymt3_received_core.py'
+          $lines = @(& python -I -B -X utf8 $controller choose-work --product (Join-Path $env:GITHUB_WORKSPACE 'product'))
+          if ($LASTEXITCODE -ne 0 -or $lines.Count -ne 1) { throw 'Original public work-volume admission failed.' }
+          $choice = [string]$lines[0] | ConvertFrom-Json
+          if (Test-Path -LiteralPath $choice.work) { throw 'The original run-attempt work leaf must be fresh.' }
+          [IO.File]::AppendAllText($env:GITHUB_ENV, 'HYMT_INSTALLED_WORK=' + [string]$choice.work + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
+      - name: Bind the actual installed core and acquire only the original five Hy-MT inputs
+        shell: pwsh
+        timeout-minutes: 55
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $controller = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/qualify_hymt3_received_core.py'
+          $received = Join-Path $env:RUNNER_TEMP 'resonance-canonical-receiver'
+          $corePlan = Join-Path $received 'native-core-plan.json'
+          $coreDigest = (Get-FileHash -LiteralPath $corePlan -Algorithm SHA256).Hash.ToLowerInvariant()
+          & python -I -B -X utf8 $controller prepare --product (Join-Path $env:GITHUB_WORKSPACE 'product') --work $env:HYMT_INSTALLED_WORK --receiver-work $received --core-plan-sha256 $coreDigest
+          if ($LASTEXITCODE -ne 0) { throw 'The same received-core authority or original fixed input preparation failed.' }
+          $planHash = (Get-FileHash -LiteralPath (Join-Path $env:HYMT_INSTALLED_WORK 'plan.json') -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::AppendAllText($env:GITHUB_ENV, 'HYMT_INSTALLED_PLAN_SHA=' + $planHash + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
+      - name: Exercise the same installed EN and UK keyboard workstation under the original offline policy
+        shell: pwsh
+        # The controller keeps its original 135-minute total, 900-second shipped
+        # preparation and 3600-second GUI limits; no second install or bundle build.
+        timeout-minutes: 140
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $controller = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/qualify_hymt3_received_core.py'
+          $policy = Join-Path $env:GITHUB_WORKSPACE 'control/.github/scripts/invoke-canonical-hymt-received-offline.ps1'
+          & $policy -Product (Join-Path $env:GITHUB_WORKSPACE 'product') -Work $env:HYMT_INSTALLED_WORK -PlanSha256 $env:HYMT_INSTALLED_PLAN_SHA -Controller $controller
+          if ($LASTEXITCODE -ne 0) { throw 'The actual received-core workstation or original offline policy did not complete.' }
+      - name: Confirm only this run's original Hy-MT firewall cleanup after every outcome
+        if: always()
+        shell: pwsh
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not $env:HYMT_INSTALLED_WORK -or -not $env:HYMT_INSTALLED_PLAN_SHA) {
+            Write-Output 'OWNED_FIREWALL_NOT_STARTED: no admitted original Hy-MT plan.'
+            exit 0
+          }
+          $request = Join-Path $env:HYMT_INSTALLED_WORK 'evidence/firewall-owned-request.json'
+          if (-not (Test-Path -LiteralPath $request)) {
+            Write-Output 'OWNED_FIREWALL_NOT_STARTED: no owned Hy-MT policy request.'
+            exit 0
+          }
+          $controller = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/qualify_hymt3_received_core.py'
+          $policy = Join-Path $env:GITHUB_WORKSPACE 'control/.github/scripts/invoke-canonical-hymt-received-offline.ps1'
+          & $policy -Product (Join-Path $env:GITHUB_WORKSPACE 'product') -Work $env:HYMT_INSTALLED_WORK -PlanSha256 $env:HYMT_INSTALLED_PLAN_SHA -Controller $controller -RestoreOnly
+          if ($LASTEXITCODE -ne 0) { throw 'Original owned Hy-MT policy cleanup is not confirmed.' }
+      - name: Always close only the received core's own original policy
+        if: always()
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-canonical-receiver'
+          $plan = Join-Path $work 'native-core-plan.json'
+          if (-not (Test-Path -LiteralPath $plan)) {
+            Write-Output 'RECEIVED_CORE_POLICY_NOT_STARTED: no original received-core plan.'
+            exit 0
+          }
+          $digest = (Get-FileHash -LiteralPath $plan -Algorithm SHA256).Hash.ToLowerInvariant()
+          $product = (Resolve-Path -LiteralPath '../../product').Path
+          $bundle = Join-Path $work 'received/Universal-Research-Library'
+          & ../.github/scripts/invoke-canonical-receiver-offline.ps1 -Phase RestoreOnly -Product $product -Bundle $bundle -Work $work -Plan $plan -PlanSha256 $digest
+          if ($LASTEXITCODE -ne 0) { throw 'Original received-core owned cleanup is not confirmed.' }
+      - name: Retain every fixed original received-core result including failures
+        id: retain_core
+        if: always()
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-canonical-receiver'
+          $output = Join-Path $env:RUNNER_TEMP 'canonical-receiver-retained'
+          if (Test-Path -LiteralPath $work) {
+            python -I -B -X utf8 ../.github/scripts/retain-canonical-receiver.py --work $work --output $output
+            if ($LASTEXITCODE -ne 0) { throw 'Original received-core text retention did not close.' }
+            'admitted=true' | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          } else {
+            Write-Output 'Receiver input phase did not begin; no received-product result is inferred.'
+          }
+      - name: Retain exact bounded Hy-MT failure text and original text exports
+        id: retain_hymt
+        if: always()
+        shell: pwsh
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:HYMT_INSTALLED_WORK -and (Test-Path -LiteralPath (Join-Path $env:HYMT_INSTALLED_WORK 'evidence'))) {
+            $controller = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/qualify_hymt3_received_core.py'
+            & python -I -B -X utf8 $controller retain --product (Join-Path $env:GITHUB_WORKSPACE 'product') --work $env:HYMT_INSTALLED_WORK
+            if ($LASTEXITCODE -ne 0) { throw 'Original held Hy-MT text retention did not complete.' }
+            'admitted=true' | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          } else {
+            Write-Output 'Hy-MT execution did not begin; source and received-core observations remain separate.'
+          }
+      - name: Admit only the complete fixed original source records for retention
+        id: retain_source
+        if: always()
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import base64, hashlib, json, os, pathlib, stat
+          from contextlib import ExitStack
+          workspace = pathlib.Path(os.environ['GITHUB_WORKSPACE'])
+          source, target = workspace / 'canonical-hymt-source', workspace / 'canonical-hymt-source-retained'
+          names = ('source-before.json','dependencies.json','pip-check.txt','source-contracts.txt',
+                   'source-after.json','qualification.json','policy-contracts.json')
+          if not source.exists() or not any((source/name).exists() for name in names):
+              print('SOURCE_RECORDS_NOT_CREATED: no source outcome is inferred.')
+              raise SystemExit(0)
+          for parent in (workspace, source):
+              info = parent.lstat()
+              assert stat.S_ISDIR(info.st_mode) and not getattr(info,'st_file_attributes',0)&0x400
+          target.mkdir(exist_ok=False)
+          def identity(info):
+              return (info.st_dev,info.st_ino,info.st_mode,info.st_size,info.st_mtime_ns,info.st_ctime_ns,info.st_nlink)
+          records, originals, total = {}, [], 0
+          with ExitStack() as stack:
+              for name in names:
+                  path = source/name
+                  if not os.path.lexists(path): continue
+                  before = path.lstat()
+                  assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+                  assert not getattr(before,'st_file_attributes',0)&0x400 and 0 <= before.st_size <= 16*1024**2
+                  held = stack.enter_context(path.open('rb',buffering=0))
+                  assert identity(os.fstat(held.fileno())) == identity(before)
+                  raw = held.read(before.st_size+1)
+                  assert len(raw) == before.st_size
+                  total += len(raw)
+                  assert total <= 64*1024**2
+                  checksum = hashlib.sha256(raw).hexdigest()
+                  with (target/name).open('xb') as output:
+                      assert output.write(raw) == len(raw)
+                      output.flush()
+                      os.fsync(output.fileno())
+                  records[name] = {'bytes':len(raw),'sha256':checksum}
+                  originals.append((path,held,before,checksum))
+                  if name in ('source-contracts.txt','qualification.json','policy-contracts.json'):
+                      shown = raw if len(raw) <= 256*1024 else raw[-65536:]
+                      print(json.dumps({'received_hymt_source_original':name,**records[name],
+                          'selected_bytes':len(shown),'complete':len(shown)==len(raw)},sort_keys=True),flush=True)
+                      for offset in range(0,len(shown),8192):
+                          block=shown[offset:offset+8192]
+                          print(json.dumps({'received_hymt_source_original':name,'selected_offset':offset,
+                              'bytes':len(block),'sha256':hashlib.sha256(block).hexdigest(),
+                              'base64':base64.b64encode(block).decode('ascii')},sort_keys=True),flush=True)
+              for path,held,before,checksum in originals:
+                  held.seek(0)
+                  raw = held.read(before.st_size+1)
+                  assert len(raw) == before.st_size and hashlib.sha256(raw).hexdigest() == checksum
+                  assert identity(os.fstat(held.fileno())) == identity(before) == identity(path.lstat())
+              assert {p.name for p in target.iterdir()} == set(records)
+              for name,row in records.items():
+                  path=target/name
+                  before=path.lstat()
+                  assert stat.S_ISREG(before.st_mode) and before.st_nlink==1
+                  assert not getattr(before,'st_file_attributes',0)&0x400
+                  with path.open('rb',buffering=0) as held:
+                      raw=held.read(row['bytes']+1)
+                      assert len(raw)==row['bytes'] and hashlib.sha256(raw).hexdigest()==row['sha256']
+                      assert identity(os.fstat(held.fileno()))==identity(before)==identity(path.lstat())
+          receipt={'schema':'resonance.received-hymt-source-retention/1',
+              'status':'RETAINED_AVAILABLE_ORIGINALS','files':records,'bytes':total,
+              'qualification_inferred_from_retention':False}
+          (target/'retention.json').write_bytes((json.dumps(receipt,sort_keys=True,indent=2)+'\n').encode('utf-8'))
+          print(json.dumps(receipt,sort_keys=True),flush=True)
+          with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8',newline='\n') as output:
+              output.write('admitted=true\n')
+          PY
+      - name: Preserve only admitted original received-core observations
+        if: ${{ always() && steps.retain_core.outcome == 'success' && steps.retain_core.outputs.admitted == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: canonical-hymt-received-core-${{ github.run_id }}
+          path: ${{ runner.temp }}/canonical-receiver-retained/
+          if-no-files-found: error
+          compression-level: 6
+          retention-days: 14
+      - name: Preserve only admitted original Hy-MT workstation text
+        if: ${{ always() && steps.retain_hymt.outcome == 'success' && steps.retain_hymt.outputs.admitted == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: canonical-hymt-received-workstation-${{ github.run_id }}
+          path: ${{ env.HYMT_INSTALLED_WORK }}/retained-text/
+          if-no-files-found: error
+          compression-level: 6
+          retention-days: 14
+          include-hidden-files: false
+      - name: Preserve only admitted original source observations
+        if: ${{ always() && steps.retain_source.outcome == 'success' && steps.retain_source.outputs.admitted == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: canonical-hymt-received-source-${{ github.run_id }}
+          path: canonical-hymt-source-retained/
+          if-no-files-found: error
+          compression-level: 6
+          retention-days: 14
