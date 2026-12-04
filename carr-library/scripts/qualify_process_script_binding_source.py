@@ -23,8 +23,8 @@ import traceback
 import unittest
 
 SOURCE = {
-    "commit": "6fa8e7c60bc30d1502404d2931ab18161649d710",
-    "tree": "95fc34805b5bc2fa89ff1c42837492a17b45fd7d",
+    "commit": "6583ec3004143d215c15b65778f9629778914321",
+    "tree": "46788a2b2fd43f3c9cc1bd2a75fef2087a5e36e7",
     "source_tree": "9207fb96499aad93f979c244e86d41a4e3c56dd0",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
 }
@@ -33,7 +33,7 @@ MODULES = (
     ("carr-library/tests/ui/test_windows_render_endpoints.py", 27),
     ("carr-library/tests/ui/test_windows_wasapi_capture.py", 27),
     ("carr-library/tests/ui/test_nvda_paired_audio.py", 24),
-    ("carr-library/tests/ui/test_nvda_process_loopback_binding.py", 32),
+    ("carr-library/tests/ui/test_nvda_process_loopback_binding.py", 37),
     ("carr-library/tests/ui/test_nvda_process_job_ownership.py", 13),
 )
 PYTHON_FILES = (
@@ -58,7 +58,7 @@ PYTHON_FILES = (
     "carr-library/src/carr_library/audio/capture_process.py",
 )
 MANIFEST = "carr-library/tests/res02_process_script_binding_source_cases.json"
-COUNT = 149
+COUNT = 154
 MAX_LOG_BYTES = 8 * 1024 * 1024
 
 
@@ -242,7 +242,7 @@ def main(argv=None):
             suite.addTests(selected)
         names = test_names(suite)
         require(len(names) == COUNT and len(set(names)) == COUNT,
-                "The six complete modules must contribute all 149 unique methods.")
+                "The six complete modules must contribute all 154 unique methods.")
         record["module_inventories"] = inventories
         log = (evidence / "unittest-original.log").open("x", encoding="utf-8", newline="\n")
         with redirect_stdout(log), redirect_stderr(log):
@@ -254,7 +254,7 @@ def main(argv=None):
         }
         require(result.testsRun == COUNT and result.wasSuccessful()
                 and not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses,
-                "The complete 26+27+27+24+32+13-method gate did not pass without skips.")
+                "The complete 26+27+27+24+37+13-method gate did not pass without skips.")
     except BaseException as error:
         failure = error
         record["traceback"] = traceback.format_exc()

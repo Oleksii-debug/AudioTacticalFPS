@@ -1,12 +1,12 @@
 {
   "schema": "carr-process-script-binding-source-cases/1",
   "source": {
-    "commit": "6fa8e7c60bc30d1502404d2931ab18161649d710",
-    "tree": "95fc34805b5bc2fa89ff1c42837492a17b45fd7d",
+    "commit": "6583ec3004143d215c15b65778f9629778914321",
+    "tree": "46788a2b2fd43f3c9cc1bd2a75fef2087a5e36e7",
     "source_tree": "9207fb96499aad93f979c244e86d41a4e3c56dd0",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212"
   },
-  "required_methods": 149,
+  "required_methods": 154,
   "modules": [
     {
       "path": "carr-library/tests/ui/test_windows_process_loopback.py",
@@ -142,8 +142,8 @@
     },
     {
       "path": "carr-library/tests/ui/test_nvda_process_loopback_binding.py",
-      "git_blob_sha1": "e7b6412d95b50832500a77081109c8db39dc0322",
-      "required_methods": 32,
+      "git_blob_sha1": "c5990386a5b12b870963a0c08468d0c2fac7ee0e",
+      "required_methods": 37,
       "test_methods": [
         "CallerOwnershipContracts.test_actual_configuration_and_route_readback_remain_exact",
         "CallerOwnershipContracts.test_new_profile_keeps_source_plugin_bytes_and_only_child_environment",
@@ -151,6 +151,11 @@
         "CallerOwnershipContracts.test_real_owned_process_and_file_survive_repeated_settlement_interrupts",
         "CallerOwnershipContracts.test_real_retained_input_preserves_body_error_over_late_mutation",
         "CallerOwnershipContracts.test_transcript_complete_partial_duplicate_and_original_bytes",
+        "FocusAdmissionContracts.test_closed_original_focus_prefixes_and_keyboard_clocks_are_revalidated",
+        "FocusAdmissionContracts.test_exact_latest_nvda_focus_is_required_and_later_contrary_observation_revokes_it",
+        "FocusAdmissionContracts.test_focus_loss_after_modifier_refuses_command_and_releases_only_owned_modifier",
+        "FocusAdmissionContracts.test_native_foreground_and_nonce_queue_alone_cannot_extend_four_second_focus_budget",
+        "FocusAdmissionContracts.test_shipped_caller_waits_for_observed_focus_before_one_real_key_protocol",
         "OriginalIntervalContracts.test_cancel_other_text_and_unrelated_callback_are_preserved_and_refused",
         "OriginalIntervalContracts.test_complete_original_packet_interval_and_large_integer_clocks",
         "OriginalIntervalContracts.test_duplicate_and_overbound_real_execution_stack_refuse",
