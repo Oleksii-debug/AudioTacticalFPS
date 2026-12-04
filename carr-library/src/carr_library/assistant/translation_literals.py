@@ -1,7 +1,8 @@
 """Conservative exact literal spans for Markdown paragraphs.
 
 This is not a full Markdown parser. It protects matched equal-length backtick
-runs, narrow uppercase identifiers and explicit HTTP(S)/mailto URI or email autolinks.
+runs, narrow uppercase identifiers, explicit HTTP(S)/mailto URI or email autolinks,
+and simple inline link destinations.
 It does not recognize arbitrary identifiers or terminology.
 """
 import re
@@ -11,6 +12,11 @@ MAX_BACKTICK_RUNS = 20_000
 LINE_BREAK_CHARACTERS = "\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029"
 MAX_IDENTIFIER_SPANS = 10_000
 MAX_AUTOLINK_SPANS = 10_000
+MAX_INLINE_LINK_SPANS = 10_000
+# Only simple labels and explicit destinations, not a general Markdown parser.
+_INLINE_LINK_START = re.compile(
+    r"(?<![!\[])\[(?P<label>[^\[\]\\`\r\n\v\f\x1c-\x1e\x85\u2028\u2029]{1,256})\]\((?ai:https?://|mailto:)"
+)
 _AUTOLINK_START = re.compile(r"<(?ai:https?://|mailto:)?")
 # Conservative ASCII email autolinks: existing backtick precedence is retained.
 _EMAIL_AUTOLINK = re.compile(
@@ -184,6 +190,39 @@ def inline_parts(value, *, cancelled=lambda: False):
             raise ValueError('Choose a smaller Markdown paragraph within the autolink allowance.')
         autolinks += 1
         extra.append(_expand_whitespace(value, prefix, end, check))
+    # Preserve the brackets and destination of simple explicit Markdown links;
+    # only the label is translatable. Titles, nested labels, images, relative
+    # destinations, escaped delimiters and balanced URI parentheses are out of scope.
+    covered = 0
+    links = 0
+    for match in _INLINE_LINK_START.finditer(value):
+        check()
+        start = match.start()
+        prefix = _escape_prefix(value, start, check)
+        if (start - prefix) % 2:
+            continue
+        while covered < len(ranges) and ranges[covered][1] <= start:
+            covered += 1
+        if covered < len(ranges) and ranges[covered][0] < match.end():
+            continue
+        end = match.end()
+        while end < len(value):
+            char = value[end]
+            if char in '<>[]()`\\' or char.isspace() or ord(char) < 32 or ord(char) == 127:
+                break
+            end += 1
+            if (end - match.end()) % 1024 == 0:
+                check()
+        if end == match.end() or end == len(value) or value[end] != ')':
+            continue
+        end += 1
+        if covered < len(ranges) and ranges[covered][0] < end:
+            continue
+        if links >= MAX_INLINE_LINK_SPANS:
+            raise ValueError('Choose a smaller Markdown paragraph within the inline link allowance.')
+        links += 1
+        extra.append(_expand_whitespace(value, prefix, match.start('label'), check))
+        extra.append(_expand_whitespace(value, match.end('label'), end, check))
     check()
     if extra:
         merged = []

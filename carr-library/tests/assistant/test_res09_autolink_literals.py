@@ -175,3 +175,101 @@ def test_mixed_lossless():
     for _ in range(1000):
         value = ''.join(rng.choices(fragments, k=rng.randrange(1, 50)))
         assert ''.join(part for _, part in literals.inline_parts(value)) == value
+
+
+@pytest.mark.parametrize('url', [
+    'https://example.invalid/path?q=one&n=42#part',
+    'HTTP://example.invalid/українська', 'mailto:editor@example.invalid',
+    'https://example.invalid/QX-17', 'https://example.invalid/%28x%29',
+])
+@pytest.mark.parametrize('label', ['Read more', 'Докладніше', 'More details'])
+def test_inline_destination_and_markers_are_literal(url, label):
+    value = f'Before [{label}]({url}) after.'
+    parts = literals.inline_parts(value)
+    assert parts == ((False, 'Before'), (True, ' ['), (False, label),
+                     (True, f']({url}) '), (False, 'after.'))
+    assert ''.join(part for _, part in parts) == value
+    translated = ''.join(part if literal else 'X' for literal, part in parts)
+    assert translated == f'X [X]({url}) X'
+
+
+@pytest.mark.parametrize('value', [
+    r'Before \[label](https://a.invalid) after.',
+    'Before ![label](https://a.invalid) after.',
+    'Before [label](https://) after.',
+    'Before [label](https://a.invalid after.',
+    'Before [label](https://a.invalid "title") after.',
+    'Before [label](https://a.invalid/a(b)) after.',
+    'Before [label](ftp://a.invalid) after.',
+    'Before [label](relative/path) after.',
+    'Before [label](https://a.invalid/\x7f) after.',
+    'Before [label](https://a.invalid/\u00a0) after.',
+    'Before [multi\nline](https://a.invalid) after.',
+    'Before [multi\u2028line](https://a.invalid) after.',
+])
+def test_inline_unsupported_syntax_unchanged(value):
+    assert literals.inline_parts(value) == ((False, value),)
+
+
+def test_inline_code_wins_and_even_escape_is_retained():
+    value = r'Before `[code](https://a.invalid)` \\[ label ](https://b.invalid) after.'
+    assert literals.inline_parts(value) == (
+        (False, 'Before'), (True, r' `[code](https://a.invalid)` \\[ '),
+        (False, 'label'), (True, ' ](https://b.invalid) '), (False, 'after.'))
+
+
+def test_inline_bound_and_code_precedence(monkeypatch):
+    monkeypatch.setattr(literals, 'MAX_INLINE_LINK_SPANS', 1, raising=False)
+    value = '`[code](https://a.invalid)` [one](https://b.invalid)'
+    assert ''.join(part for _, part in literals.inline_parts(value)) == value
+    with pytest.raises(ValueError, match='inline link allowance'):
+        literals.inline_parts(value + ' [two](https://c.invalid)')
+
+
+@pytest.mark.parametrize('suffix', [')', '', ' )'])
+def test_inline_long_destination_can_cancel(suffix):
+    calls = 0
+
+    def stop():
+        nonlocal calls
+        calls += 1
+        return calls >= 24
+
+    with pytest.raises(InterruptedError):
+        literals.inline_parts('Before [label](https://' + 'x'*65536 + suffix, cancelled=stop)
+    assert calls == 24
+
+
+def test_inline_mixed_lossless():
+    rng = random.Random(9013)
+    fragments = ['text', 'текст', '[label](https://a.invalid)', '[label](mailto:a@b)',
+                 '`[label](https://a.invalid)`', '[label](https://broken', ']', '[',
+                 ' ', '\n', '\\', '🙂', 'QX-17', '<a@b>']
+    for _ in range(1000):
+        value = ''.join(rng.choices(fragments, k=rng.randrange(1, 50)))
+        assert ''.join(part for _, part in literals.inline_parts(value)) == value
+
+
+@pytest.mark.parametrize('url', ['https://example.invalid/path?n=42', 'mailto:editor@example.invalid'])
+def test_inline_structure_preserves_destinations_and_old_receipt_numbering(url):
+    from carr_library.assistant.translation_structure import (
+        capture_text, parts_and_mask, section_results, source_text)
+    from carr_library.assistant.translation_state import text_hash
+    value = f'Read [the article]({url}) now.'
+    old = capture_text(value, markdown=False)
+    assert parts_and_mask(value, old) == ((value,), (True,))
+    document = capture_text(value, markdown=True)
+    parts, mask = parts_and_mask(value, document)
+    assert parts == ('Read', ' [', 'the article', f']({url}) ', 'now.')
+    assert mask == (True, False, True, False, True)
+    outputs = iter(['Читайте', 'статтю', 'зараз.'])
+    receipts = []
+    for index, (part, send) in enumerate(zip(parts, mask)):
+        output = next(outputs) if send else part
+        receipts.append({'index': index, 'source_sha256': text_hash(part),
+                         'translation_sha256': text_hash(output), 'text': output,
+                         'detected_source': None, 'operation_id': None,
+                         'request_hash': None, 'response_sha256': None})
+    rows = section_results(document, receipts)[0]['sections']
+    assert source_text(document) == value == ''.join(row['text'] for row in rows)
+    assert ''.join(row['translated'] for row in rows) == f'Читайте [статтю]({url}) зараз.'
