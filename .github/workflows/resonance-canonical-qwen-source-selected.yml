@@ -1,0 +1,244 @@
+name: Canonical Qwen source selected-field observation
+on:
+  push:
+    branches: [resonance/canonical-qwen-source-narration-20261204]
+permissions:
+  contents: read
+jobs:
+  source-native:
+    name: Windows / source-only / two original Qwen proposals
+    runs-on: windows-2022
+    timeout-minutes: 125
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      PRODUCT_SHA: '6e578d0dff34f74a9c34ee298084995011814e70'
+      PRODUCT_TREE: 'e26e9f90a235d734dfcc698dc26300d30d99cc33'
+      PAYLOAD_SHA: '32dd99212625f9cb47b0d6630a537ab3a75488ab'
+      QWEN_SOURCE_DRIVER_BLOB: '84a14024aaa7f66bb0f532019215cae378a3e880'
+      CONTROL_PINS: '{".github/scripts/observe_qwen_source_selected.py":"84a14024aaa7f66bb0f532019215cae378a3e880",".github/scripts/qwen_source_original_cases.py":"32263a81a253e5b8a92a70ed30f5e6d060c715de",".github/scripts/qwen_source_stock_runtime.py":"6bb0b67992eee9b9a5f913b8b0f8714c7afd6567",".github/scripts/res09_installed_hymt3_service.py":"dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f"}'
+    steps:
+      - name: Preserve exact original LF bytes
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw 'Git byte-preservation configuration failed.' }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: control
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.PRODUCT_SHA }}
+          path: product
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+      - name: Bind exact source, four original controls and source-only boundaries before acquisition
+        env:
+          OBSERVED_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import ast, hashlib, json, os, pathlib, struct, subprocess, sys
+          assert os.name == 'nt' and sys.version_info[:3] == (3, 11, 9) and struct.calcsize('P') == 8
+          assert os.environ['OBSERVED_RUNNER_ENVIRONMENT'] == 'github-hosted'
+          root = pathlib.Path(os.environ['GITHUB_WORKSPACE'])
+          product, control = root / 'product', root / 'control'
+          pins = json.loads(os.environ['CONTROL_PINS'])
+          assert len(pins) == 4
+          def git(where, *args):
+              p = subprocess.run(['git', '-c', 'core.fsmonitor=false', '-C', str(where), *args],
+                                 stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
+              assert p.returncode == 0 and len(p.stdout) < 2 * 1024**2 and len(p.stderr) < 131072
+              return p.stdout
+          def tree(where):
+              answer = {}
+              for entry in git(where, 'ls-tree', '-r', '-z', '--full-tree', 'HEAD').split(b'\0'):
+                  if not entry:
+                      continue
+                  meta, name = entry.split(b'\t', 1)
+                  mode, kind, oid = meta.decode('ascii').split()
+                  name = name.decode('utf-8')
+                  assert mode == '100644' and kind == 'blob' and name not in answer
+                  path = where / name
+                  assert not path.is_symlink() and not getattr(path.lstat(), 'st_file_attributes', 0) & 0x400
+                  raw = path.read_bytes()
+                  assert len(raw) <= 16 * 1024**2
+                  assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == oid
+                  answer[name] = oid
+              return answer
+          assert git(product, 'rev-parse', 'HEAD').decode().strip() == os.environ['PRODUCT_SHA']
+          assert git(product, 'rev-parse', 'HEAD^{tree}').decode().strip() == os.environ['PRODUCT_TREE']
+          assert git(control, 'rev-parse', 'HEAD^').decode().strip() == os.environ['PAYLOAD_SHA']
+          assert git(control, 'rev-parse', 'HEAD').decode().strip() == os.environ['GITHUB_SHA']
+          original, actual = tree(product), tree(control)
+          assert len(original) == 4143 and len(actual) == 4148
+          workflow = '.github/workflows/resonance-canonical-qwen-source-selected.yml'
+          expected = dict(original, **pins)
+          expected[workflow] = actual[workflow]
+          assert expected == actual
+          for name, oid in pins.items():
+              raw = (control / name).read_bytes()
+              assert actual[name] == oid
+              compile(raw, str(control / name), 'exec')
+          driver = ast.parse((control / '.github/scripts/observe_qwen_source_selected.py').read_bytes())
+          assignments = {node.targets[0].id: ast.literal_eval(node.value) for node in driver.body
+                         if isinstance(node, ast.Assign) and len(node.targets) == 1
+                         and isinstance(node.targets[0], ast.Name)
+                         and node.targets[0].id in ('PRODUCT','PRODUCT_TREE','PRODUCT_FILES','PINS','NATIVE_SECONDS','PREPARE_SECONDS','SOURCE_TARGETS_JSON')}
+          assert assignments['PRODUCT'] == os.environ['PRODUCT_SHA']
+          assert assignments['PRODUCT_TREE'] == os.environ['PRODUCT_TREE'] and assignments['PRODUCT_FILES'] == 4143
+          assert assignments['NATIVE_SECONDS'] == 1680 and assignments['PREPARE_SECONDS'] == 1800
+          assert len(assignments['PINS']) == 17
+          targets = json.loads(assignments['SOURCE_TARGETS_JSON'])
+          assert set(targets) == {'tests/assistant/test_local_llm.py', 'tests/assistant/test_planning_handlers.py',
+                                 'tests/assistant/test_res06_proposal_review_source.py',
+                                 'tests/assistant/test_res06_final_model_review.py',
+                                 'tests/assistant/test_dialog_lifecycle.py', 'tests/assistant/test_res06_review_to_studio.py'}
+          assert targets['tests/assistant/test_local_llm.py'] == 124
+          assert targets['tests/assistant/test_res06_final_model_review.py'] == 12
+          assert targets['tests/assistant/test_dialog_lifecycle.py'] == targets['tests/assistant/test_res06_review_to_studio.py'] == 1
+          assert all(type(value) is int and value > 0 for value in targets.values())
+          for name, oid in assignments['PINS'].items():
+              assert original['carr-library/' + name] == oid
+          work = pathlib.Path(os.environ['RUNNER_TEMP']) / 'resonance-qwen-source-narration-6e578'
+          assert not work.exists()
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as out:
+              out.write('RUNNER_ENVIRONMENT=github-hosted\nQWEN_SOURCE_WORK=' + str(work) + '\n')
+          print(json.dumps({'status':'PASS','scope':'SOURCE_ONLY','product':os.environ['PRODUCT_SHA'],
+                            'product_files':4143,'controls':4,'installed480':'NOT_RUN',
+                            'os_external_denial':'NOT_RUN'}, sort_keys=True), flush=True)
+          '@ | python -I -S -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Exact source/control preflight failed.' }
+      - name: Prepare only the original fixed f317 source controller
+        timeout-minutes: 5
+        run: |
+          python -I -B -X utf8 control/.github/scripts/observe_qwen_source_selected.py bootstrap --product product --work $env:QWEN_SOURCE_WORK
+          if ($LASTEXITCODE -ne 0) { throw 'Original stock source-controller preparation failed.' }
+      - name: Prepare separate declared stock-source and hosted-test dependencies
+        timeout-minutes: 10
+        run: |
+          @'
+          import importlib.metadata, json, os, pathlib, subprocess, sys, tomllib
+          work = pathlib.Path(os.environ['QWEN_SOURCE_WORK'])
+          reports = work / 'reports'
+          requirements = json.loads((reports / 'dependency-requirements.json').read_bytes())
+          dependencies = work / 'dependencies'
+          assert not dependencies.exists() and len(requirements) == 11
+          code = subprocess.call([sys.executable, '-I', '-B', '-X', 'utf8', '-m', 'pip', 'install',
+                                  '--disable-pip-version-check', '--no-compile', '--target', str(dependencies),
+                                  *requirements])
+          assert code == 0, 'Original declared source dependencies failed.'
+          result = subprocess.run([sys.executable, '-I', '-B', '-X', 'utf8', '-m', 'pip', 'list',
+                                   '--disable-pip-version-check', '--path', str(dependencies), '--format=json'],
+                                  capture_output=True, timeout=60)
+          assert result.returncode == 0 and 0 < len(result.stdout) <= 2 * 1024**2
+          json.loads(result.stdout)
+          with (reports / 'dependencies.json').open('xb') as stream:
+              stream.write(result.stdout)
+          project = tomllib.loads((pathlib.Path(os.environ['GITHUB_WORKSPACE']) / 'product/carr-library/pyproject.toml').read_text(encoding='utf-8'))['project']
+          assert requirements == project['dependencies'] + project['optional-dependencies']['sync']
+          assert [row for row in project['optional-dependencies']['test'] if row.startswith('pytest==')] == ['pytest==9.0.2']
+          host_requirements = requirements + ['pytest==9.0.2']
+          with (reports / 'targeted-host-requirements.json').open('x', encoding='utf-8', newline='\n') as stream:
+              stream.write(json.dumps(host_requirements, sort_keys=True, indent=2) + '\n')
+          code = subprocess.call([sys.executable, '-I', '-B', '-X', 'utf8', '-m', 'pip', 'install',
+                                  '--disable-pip-version-check', '--no-compile', *host_requirements])
+          assert code == 0, 'Separate declared host source-test dependencies failed.'
+          for requirement in host_requirements:
+              name, version = requirement.split('==')
+              assert importlib.metadata.version(name) == version
+          result = subprocess.run([sys.executable, '-I', '-B', '-X', 'utf8', '-m', 'pip', 'list',
+                                   '--disable-pip-version-check', '--format=json'], capture_output=True, timeout=60)
+          assert result.returncode == 0 and 0 < len(result.stdout) <= 2 * 1024**2
+          json.loads(result.stdout)
+          with (reports / 'targeted-host-dependencies.json').open('xb') as stream:
+              stream.write(result.stdout)
+          '@ | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Source dependency preparation failed.' }
+      - name: Require all six targeted source modules through original offline owned runner
+        timeout-minutes: 33
+        run: |
+          python -I -B -X utf8 control/.github/scripts/observe_qwen_source_selected.py contracts --product product --work $env:QWEN_SOURCE_WORK
+          if ($LASTEXITCODE -ne 0) { throw 'Targeted whole source contracts failed before model preparation.' }
+          @'
+          import json, os, pathlib
+          report = json.loads((pathlib.Path(os.environ['QWEN_SOURCE_WORK']) / 'reports/targeted-source-results.json').read_bytes())
+          assert report['status'] == 'PASS' and report['source_commit'] == os.environ['PRODUCT_SHA']
+          assert report['source_tree'] == os.environ['PRODUCT_TREE']
+          assert report['source_after_equal'] and report['stock_runtime_after_equal'] and report['owned_family_settled']
+          assert report['models'] == 'NOT_ACQUIRED' and report['failed'] == report['skipped'] == report['returncode'] == 0
+          assert len(report['source_modules']) == len(report['actual']) == 6
+          print(json.dumps({'targeted_source_contracts': report}, sort_keys=True), flush=True)
+          '@ | python -I -S -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Targeted source result is incomplete.' }
+      - name: Prepare the original Qwen runtime through unchanged source helper and original input lock
+        timeout-minutes: 35
+        run: |
+          $env:TEMP = Join-Path $env:QWEN_SOURCE_WORK 'native-temp'
+          $env:TMP = $env:TEMP
+          $runtime = Join-Path $env:QWEN_SOURCE_WORK 'runtime/python.exe'
+          & $runtime -I -B -X utf8 control/.github/scripts/observe_qwen_source_selected.py prepare --product product --work $env:QWEN_SOURCE_WORK
+          if ($LASTEXITCODE -ne 0) { throw 'Original source Qwen preparation failed.' }
+      - name: Observe exactly two fresh source proposals and ordinary typed draft persistence
+        timeout-minutes: 35
+        run: |
+          $env:TEMP = Join-Path $env:QWEN_SOURCE_WORK 'native-temp'
+          $env:TMP = $env:TEMP
+          $runtime = Join-Path $env:QWEN_SOURCE_WORK 'runtime/python.exe'
+          & $runtime -I -B -X utf8 control/.github/scripts/observe_qwen_source_selected.py qualify --product product --work $env:QWEN_SOURCE_WORK
+          if ($LASTEXITCODE -ne 0) { throw 'Actual source proposal or typed draft observation failed.' }
+          @'
+          import json, os, pathlib
+          report = json.loads((pathlib.Path(os.environ['QWEN_SOURCE_WORK']) / 'reports/qualify.json').read_bytes())
+          assert report['status'] == 'PASS' and report['source_commit'] == os.environ['PRODUCT_SHA']
+          assert report['source_tree'] == os.environ['PRODUCT_TREE']
+          assert report['installed480'] == report['os_external_denial'] == 'NOT_RUN'
+          assert report['application_installed'] is False and report['automatic_retry'] is False
+          assert report['source_after_equal'] and report['runtime_after_equal'] and report['held_contexts_exited']
+          assert len(report['ready']) == 1 and len(report['cases']) == 2
+          assert [row['locale'] for row in report['cases']] == ['en','uk']
+          for row in report['cases']:
+              assert row['status'] == 'PASS' and row['model_calls'] == 1 and row['separate_submit']
+              assert row['saved_reopened_equal'] and row['literal_source_unchanged'] and row['job_checkpoint_unchanged']
+              assert row['selection_authority']['source'] == 'EXPLICIT_USER_BEFORE_REQUEST_APPROVAL'
+              assert row['selection_authority']['public_api'] == 'AudioDraftSelection'
+              assert row['selection_authority']['values'] == {
+                  **{key: row['selected_fields'][key] for key in ('title','language','format','stems')},
+                  'narration_text': row['selected_fields']['text']}
+              assert row['selection_authority']['derived_argument_authority'] == row['selected_fields']
+              assert row['selection_authority']['values']['stems'] is False
+              assert row['selection_provenance']['raw_response_modified'] is False
+              assert row['selection_provenance']['reviewed_selection_authority'] == 'PUBLIC_AUDIO_DRAFT_SELECTION_API'
+              assert row['selection_provenance']['reviewed_arguments'] == row['selected_fields']
+              assert row['selection_provenance']['raw_response_sha256'] == row['transport'][0]['response_sha256']
+          owner = report['native_owner']
+          assert owner['original_start_delegations'] == owner['original_stop_delegations'] == 1
+          assert owner['owned_family_stopped'] and owner['native_reader_released_after_family']
+          print('SOURCE_ONLY_TWO_ORIGINAL_PROPOSALS_AND_TYPED_DRAFTS_PASS', flush=True)
+          '@ | python -I -S -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Original two-case source receipt is incomplete.' }
+      - name: Retain every fixed original source diagnostic without model or runtime payloads
+        id: retain
+        if: always()
+        timeout-minutes: 3
+        run: |
+          python -I -B -X utf8 control/.github/scripts/observe_qwen_source_selected.py retain --product product --work $env:QWEN_SOURCE_WORK
+          if ($LASTEXITCODE -ne 0) { throw 'Fixed original source diagnostic retention failed.' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && steps.retain.outcome == 'success'
+        with:
+          name: Qwen-source-narration-6e578-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.QWEN_SOURCE_WORK }}/reports/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 9
