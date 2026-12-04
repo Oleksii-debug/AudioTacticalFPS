@@ -156,12 +156,12 @@ def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lam
     def emit(kind, fragment, start, level=0):
         if not fragment:
             return
-        if markdown and kind == 'paragraph':
+        if markdown and kind in ('paragraph', 'heading'):
             from .translation_literals import inline_parts
             pieces = inline_parts(fragment, cancelled=cancelled)
             if any(literal for literal, _ in pieces):
                 for literal, part in pieces:
-                    emit_raw('literal' if literal else kind, part, start, level)
+                    emit_raw('literal' if literal else kind, part, start, 0 if literal else level)
                     start += len(part)
                 return
         emit_raw(kind, fragment, start, level)
@@ -212,12 +212,7 @@ def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lam
             flush()
             prefix = match[1] + match[2] + match[3]
             emit('literal', prefix, offset)
-            heading, closing = match[4], ''
-            closing_match = re.match(r'^(.*?)([ \t]+#+[ \t]*)$', heading)
-            if re.fullmatch(r'#+[ \t]*', heading):
-                heading, closing = '', heading
-            elif closing_match:
-                heading, closing = closing_match.groups()
+            heading, closing = _heading_body(match[4])
             emit('heading', heading, offset + len(prefix), len(match[2]))
             emit('literal', closing, offset + len(prefix) + len(heading))
             emit('literal', match[5] or '', offset + len(line) - len(match[5] or ''))
@@ -397,6 +392,60 @@ def section_results(document, receipts, *, cancelled=lambda: False, splitter=Non
     return result
 
 
+def _heading_body(value):
+    """Split the optional ATX closing marker from the heading's exact body."""
+    if re.fullmatch(r'#+[ \t]*', value):
+        return '', value
+    closing = re.match(r'^(.*?)([ \t]+#+[ \t]*)$', value)
+    return closing.groups() if closing else (value, '')
+
+
+def _html_sections(sections, *, cancelled):
+    """Rejoin split ATX heading bodies for HTML only; receipts/JSON stay exact."""
+    cursor = 0
+    while cursor < len(sections):
+        _structure_stop(cancelled)
+        row = sections[cursor]
+        yield row
+        match = (re.fullmatch(r'[ ]{0,3}(#{1,6})[ \t]+', row['text'])
+                 if row['kind'] == 'literal' and (not cursor or
+                     sections[cursor - 1]['text'].endswith(('\r', '\n'))) else None)
+        cursor += 1
+        if match is None:
+            continue
+        level = len(match[1])
+        end = cursor
+        source = []
+        while end < len(sections):
+            _structure_stop(cancelled)
+            item = sections[end]
+            if ('\r' in item['text'] or '\n' in item['text'] or
+                    item['kind'] not in ('literal', 'heading') or
+                    (item['kind'] == 'heading' and item['level'] != level)):
+                break
+            source.append(item['text'])
+            end += 1
+        # Capture emits a separate line ending (or reaches the end of the document).
+        # Do not reinterpret arbitrary persisted structures lacking that boundary.
+        if end < len(sections) and not sections[end]['text'].startswith(('\r', '\n')):
+            continue
+        body, _ = _heading_body(''.join(source))
+        boundary, size = cursor, 0
+        while boundary < end and size + len(sections[boundary]['text']) <= len(body):
+            _structure_stop(cancelled)
+            size += len(sections[boundary]['text'])
+            boundary += 1
+        if size != len(body) or boundary == cursor:
+            continue
+        # Plain historical headings retain their previous rendering and receipt layout.
+        if boundary == cursor + 1 and sections[cursor]['kind'] == 'heading':
+            continue
+        pieces = sections[cursor:boundary]
+        yield {'kind': 'heading', 'level': level, 'text': body,
+               'translated': ''.join(item['translated'] for item in pieces)}
+        cursor = boundary
+
+
 def export_structure(document, receipts, *, cancelled=lambda: False, splitter=None):
     result = section_results(document, receipts, cancelled=cancelled, splitter=splitter)
     _structure_stop(cancelled)
@@ -407,7 +456,7 @@ def export_structure(document, receipts, *, cancelled=lambda: False, splitter=No
     for item in result:
         _structure_stop(cancelled)
         lines.append('<article><h1>' + html.escape(item['title']) + '</h1>')
-        for section in item['sections']:
+        for section in _html_sections(item['sections'], cancelled=cancelled):
             _structure_stop(cancelled)
             if section['kind'] == 'literal':
                 # Literal Markdown markers and blank lines are retained exactly
