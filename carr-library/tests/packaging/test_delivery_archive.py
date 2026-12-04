@@ -233,13 +233,15 @@ def test_complete_archive_verification_rejects_changed_zip_bytes(bundle, tmp_pat
 
 
 
-@pytest.mark.parametrize("profile", ["complete", "missing-lock", "without-python"])
+@pytest.mark.parametrize("profile", ["complete", "missing-lock", "without-python", "owner-setup"])
 @pytest.mark.parametrize("single_archive", [False, True])
 def test_delivery_selects_only_the_complete_sealed_local_setup(bundle, tmp_path, profile, single_archive):
     manifest_path = bundle / delivery.MANIFEST
     manifest = json.loads(manifest_path.read_bytes())
     names = ["SetupOnThisPC.cmd", "tools/install-setup/setup_local_install.py",
              "tools/install-setup/local-install-helper.lock.json"]
+    if profile == "owner-setup":
+        names.append("Setup.cmd")
     if profile == "missing-lock":
         names.pop()
     if profile != "without-python":
@@ -255,7 +257,14 @@ def test_delivery_selects_only_the_complete_sealed_local_setup(bundle, tmp_path,
     manifest_path.write_bytes(original)
     report = create(bundle, tmp_path, single_archive=single_archive)
     instructions = (Path(report["output"]) / "START_HERE_UK.txt").read_text(encoding="utf-8")
-    if profile == "complete":
+    if profile == "owner-setup":
+        assert "запустіть Setup.cmd" in instructions
+        assert "Only then run Setup.cmd." in report["instructions"]
+        assert "Only then run Install.cmd" not in report["instructions"]
+        assert "SetupOnThisPC.cmd" not in instructions
+        if not single_archive:
+            assert "повинні бути Setup.cmd та ocr-corresponding-source.tar" in instructions
+    elif profile == "complete":
         assert "Запустіть SetupOnThisPC.cmd" in instructions
         assert "ПАПКИ, ЯКУ" in instructions
         assert "Python уже є в комплекті" in instructions
