@@ -3,7 +3,7 @@ name: RES-02 owned NVDA script-synth-process PCM qualification
 on:
   push:
     branches:
-      - verification/res02-process-agile-native-20261203
+      - verification/res02-process-buffer-native-20261203
 
 permissions:
   contents: read
@@ -25,11 +25,11 @@ env:
   TRANSFORMERS_OFFLINE: '1'
   DO_NOT_TRACK: '1'
   CONTROL_COMMIT: ${{ github.sha }}
-  PRODUCT_SOURCE_COMMIT: e7b69570ea9918eccf299d1fee13e13457e464c3
+  PRODUCT_SOURCE_COMMIT: 6fa8e7c60bc30d1502404d2931ab18161649d710
 
 jobs:
   qualify:
-    name: Windows / complete144 + controller11 + prerequisite190 before owned native observation
+    name: Windows / complete149 + controller12 + prerequisite190 before owned native observation
     runs-on: windows-2022
     timeout-minutes: 35
     defaults:
@@ -50,7 +50,7 @@ jobs:
       - name: Check out the exact source with reviewed fixture corrections
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: e7b69570ea9918eccf299d1fee13e13457e464c3
+          ref: 6fa8e7c60bc30d1502404d2931ab18161649d710
           path: source
           fetch-depth: 1
           persist-credentials: false
@@ -99,13 +99,13 @@ jobs:
                   stream.write(key + "=" + value + "\n")
           '@ | python -I -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Compile nineteen complete files and require all144 portable methods
-        id: source144
+      - name: Compile nineteen complete files and require all149 portable methods
+        id: source149
         timeout-minutes: 6
         run: |
-          & $env:PROCESS_SOURCE_PYTHON -I -B -X utf8 (Join-Path $env:PROCESS_CONTROL_ROOT 'carr-library/scripts/qualify_process_script_binding_source.py') --source $env:PROCESS_SOURCE_ROOT --evidence (Join-Path $env:PROCESS_NATIVE_EVIDENCE 'source144') --control-commit $env:CONTROL_COMMIT
+          & $env:PROCESS_SOURCE_PYTHON -I -B -X utf8 (Join-Path $env:PROCESS_CONTROL_ROOT 'carr-library/scripts/qualify_process_script_binding_source.py') --source $env:PROCESS_SOURCE_ROOT --evidence (Join-Path $env:PROCESS_NATIVE_EVIDENCE 'source149') --control-commit $env:CONTROL_COMMIT
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Require complete eleven native-controller source contracts before preparation
+      - name: Require complete twelve native-controller source contracts before preparation
         id: control_contracts
         timeout-minutes: 2
         run: |
@@ -176,7 +176,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Prepare the unchanged ordinary signed owned endpoint and official NVDA
         id: prepare
-        if: ${{ success() && steps.source144.outcome == 'success' && steps.control_contracts.outcome == 'success' && steps.prerequisites.outcome == 'success' && steps.driver_contracts.outcome == 'success' && steps.wdk_contracts.outcome == 'success' }}
+        if: ${{ success() && steps.source149.outcome == 'success' && steps.control_contracts.outcome == 'success' && steps.prerequisites.outcome == 'success' && steps.driver_contracts.outcome == 'success' && steps.wdk_contracts.outcome == 'success' }}
         timeout-minutes: 8
         run: |
           $ErrorActionPreference = 'Stop'
@@ -190,7 +190,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Observe actual say-all script then synth and owned-process PCM
         id: native
-        if: ${{ success() && steps.prepare.outcome == 'success' && steps.source144.outcome == 'success' && steps.control_contracts.outcome == 'success' && steps.prerequisites.outcome == 'success' }}
+        if: ${{ success() && steps.prepare.outcome == 'success' && steps.source149.outcome == 'success' && steps.control_contracts.outcome == 'success' && steps.prerequisites.outcome == 'success' }}
         timeout-minutes: 4
         run: |
           $env:GITHUB_SHA = $env:PRODUCT_SOURCE_COMMIT
@@ -255,7 +255,7 @@ jobs:
         timeout-minutes: 3
         env:
           OUTCOME_IDENTITY: ${{ steps.identity.outcome }}
-          OUTCOME_SOURCE144: ${{ steps.source144.outcome }}
+          OUTCOME_SOURCE149: ${{ steps.source149.outcome }}
           OUTCOME_CONTROL_CONTRACTS: ${{ steps.control_contracts.outcome }}
           OUTCOME_DEPENDENCIES: ${{ steps.dependencies.outcome }}
           OUTCOME_PREREQUISITES: ${{ steps.prerequisites.outcome }}

@@ -38,7 +38,7 @@ def gate_fixture():
     for row in manifest["modules"]:
         files[row["path"]]["git_blob_sha1"] = row["git_blob_sha1"]
     record = dict(schema="carr-process-script-binding-portable-contracts/1", status="PASS",
-        required_methods=144, tests=dict(run=144, failures=0, errors=0, skipped=0,
+        required_methods=149, tests=dict(run=149, failures=0, errors=0, skipped=0,
             expected_failures=0, unexpected_successes=0),
         identity_before=deepcopy(identities), identity_after=deepcopy(identities),
         driver_sha256=sha256(gate_raw).hexdigest(), compiled_source_files=files,
@@ -73,13 +73,13 @@ def family_fixture():
 
 
 class ProcessNativeControlContracts(unittest.TestCase):
-    def test_complete_source144_requires_original_logs_all_methods_and_zero_skips(self):
+    def test_complete_source149_requires_original_logs_all_methods_and_zero_skips(self):
         record, raw, manifest, driver = gate_fixture()
-        self.assertEqual(control.require_source_gate(record, raw, manifest, driver, CONTROL)["methods"], 144)
+        self.assertEqual(control.require_source_gate(record, raw, manifest, driver, CONTROL)["methods"], 149)
         changes = [
             lambda x: x.update(status="FAIL"),
-            lambda x: x.update(required_methods=143),
-            lambda x: x["tests"].update(run=143),
+            lambda x: x.update(required_methods=148),
+            lambda x: x["tests"].update(run=148),
             lambda x: x["tests"].update(failures=1),
             lambda x: x["tests"].update(errors=1),
             lambda x: x["tests"].update(skipped=1),
@@ -99,7 +99,7 @@ class ProcessNativeControlContracts(unittest.TestCase):
         with self.assertRaises(ValueError):
             control.require_source_gate(record, raw + b"changed", manifest, driver, CONTROL)
 
-    def test_source144_compilation_and_immutable_identity_cannot_be_rebound_by_a_receipt(self):
+    def test_source149_compilation_and_immutable_identity_cannot_be_rebound_by_a_receipt(self):
         record, raw, manifest, driver = gate_fixture()
         for change in (
             lambda x: x["identity_after"]["source"].update(commit="d" * 40),
@@ -124,10 +124,10 @@ class ProcessNativeControlContracts(unittest.TestCase):
         control.require_prerequisites(record, raw, CONTROL)
         receiver = deepcopy(record)
         receiver["modules"] = ["test_process_script_binding_native_control.py"]
-        receiver["tests"]["run"] = 11
+        receiver["tests"]["run"] = 12
         control.require_receiver_contracts(receiver, raw, CONTROL)
         for change in (
-            lambda x: x["tests"].update(run=10),
+            lambda x: x["tests"].update(run=11),
             lambda x: x["tests"].update(skipped=1),
             lambda x: x.update(modules=[]),
             lambda x: x.update(status="FAIL"),
@@ -203,7 +203,7 @@ class ProcessNativeControlContracts(unittest.TestCase):
                 (output / "prerequisites-original.log").write_bytes(raw)
                 receiver = deepcopy(value)
                 receiver["modules"] = ["test_process_script_binding_native_control.py"]
-                receiver["tests"]["run"] = 11
+                receiver["tests"]["run"] = 12
                 control.write_new(output / "control-contracts.json", receiver)
                 (output / "control-contracts-original.log").write_bytes(raw)
                 original_error = RuntimeError("original native action failure")
@@ -487,6 +487,81 @@ class ProcessNativeControlContracts(unittest.TestCase):
         bounded["callback"]["query_interfaces"].append(deepcopy(queried["callback"]["query_interfaces"][0]))
         with self.assertRaises(ValueError):
             control.require_activation_observation(bounded)
+
+
+    def test_stream_capacity_metadata_cannot_relax_packet_output_or_time_budget(self):
+        raw_format = bytes.fromhex("0100020044ac000010b10200040010000000")
+        fmt = dict(kind="pcm", channels=2, sample_rate=44100,
+            container_bits=16, valid_bits=16, block_align=4, channel_mask=0,
+            waveformat_hex=raw_format.hex(), waveformat_sha256=sha256(raw_format).hexdigest())
+        value = dict(schema="resonance-process-loopback-stream-setup/1",
+            share_mode=0, stream_flags=0x80060000,
+            requested_buffer_duration_100ns=0, requested_periodicity_100ns=0,
+            requested_format=fmt, initialize_attempted=True, initialize_hresult=0,
+            get_buffer_size_attempted=True, get_buffer_size_hresult=0,
+            get_buffer_size_result_valid=True, reported_engine_capacity_frames=0,
+            engine_capacity_used_as_copy_size=False, maximum_packet_frames=88200,
+            maximum_packet_bytes=352800, native_cleanup_complete=True)
+        capture = dict(format=deepcopy(fmt), maximum_audio_bytes=16 * 1024 * 1024,
+                       maximum_seconds=20, audio_bytes=8, packets=[dict(frames=2)])
+        for capacity in (0, 1, 88201, 2**32 - 1):
+            changed = deepcopy(value)
+            changed["reported_engine_capacity_frames"] = capacity
+            self.assertIs(control.require_stream_setup_observation(changed, capture), changed)
+        full_packet = deepcopy(capture)
+        full_packet.update(maximum_audio_bytes=352800, audio_bytes=352800, packets=[dict(frames=88200)])
+        control.require_stream_setup_observation(value, full_packet)
+        for field in tuple(value):
+            changed = deepcopy(value)
+            changed.pop(field)
+            with self.subTest(missing=field), self.assertRaises(ValueError):
+                control.require_stream_setup_observation(changed, capture)
+        for change in (
+            lambda x: x.update(schema="capacity-is-copy-size"),
+            lambda x: x.update(share_mode=True),
+            lambda x: x.update(stream_flags=0),
+            lambda x: x.update(requested_buffer_duration_100ns=20000000),
+            lambda x: x.update(requested_periodicity_100ns=1),
+            lambda x: x["requested_format"].update(sample_rate=48000),
+            lambda x: x.update(initialize_attempted=False),
+            lambda x: x.update(initialize_hresult=0x80070005),
+            lambda x: x.update(get_buffer_size_attempted=False),
+            lambda x: x.update(get_buffer_size_hresult=0x80070005),
+            lambda x: x.update(get_buffer_size_result_valid=False),
+            lambda x: x.update(reported_engine_capacity_frames=False),
+            lambda x: x.update(reported_engine_capacity_frames=-1),
+            lambda x: x.update(reported_engine_capacity_frames=2**32),
+            lambda x: x.update(engine_capacity_used_as_copy_size=True),
+            lambda x: x.update(maximum_packet_frames=88201),
+            lambda x: x.update(maximum_packet_bytes=352804),
+            lambda x: x.update(native_cleanup_complete=False),
+            lambda x: x.update(pointer_address=1),
+        ):
+            changed = deepcopy(value)
+            change(changed)
+            with self.subTest(setup=repr(change)), self.assertRaises(ValueError):
+                control.require_stream_setup_observation(changed, capture)
+        for change in (
+            lambda x: x["format"].update(channel_mask=3),
+            lambda x: x.update(maximum_audio_bytes=True),
+            lambda x: x.update(maximum_audio_bytes=16 * 1024 * 1024 + 1),
+            lambda x: x.update(maximum_audio_bytes=0),
+            lambda x: x.update(maximum_seconds=True),
+            lambda x: x.update(maximum_seconds=.249),
+            lambda x: x.update(maximum_seconds=30.001),
+            lambda x: x.update(audio_bytes=0),
+            lambda x: x.update(audio_bytes=16 * 1024 * 1024 + 1),
+            lambda x: x.update(packets=[]),
+            lambda x: x.update(packets=None),
+            lambda x: x.update(packets=[dict(frames=False)]),
+            lambda x: x.update(packets=[dict(frames=0)]),
+            lambda x: x.update(packets=[dict(frames=88201)]),
+            lambda x: x.update(packets=[dict(frames=2)], maximum_audio_bytes=4, audio_bytes=4),
+        ):
+            changed = deepcopy(capture)
+            change(changed)
+            with self.subTest(capture=repr(change)), self.assertRaises(ValueError):
+                control.require_stream_setup_observation(value, changed)
 
 
 if __name__ == "__main__":

@@ -23,13 +23,13 @@ import traceback
 import unittest
 
 SOURCE = {
-    "commit": "e7b69570ea9918eccf299d1fee13e13457e464c3",
-    "tree": "3299cf4bec79ec28181ade8796e033c0df9e3718",
+    "commit": "6fa8e7c60bc30d1502404d2931ab18161649d710",
+    "tree": "95fc34805b5bc2fa89ff1c42837492a17b45fd7d",
     "source_tree": "9207fb96499aad93f979c244e86d41a4e3c56dd0",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
 }
 MODULES = (
-    ("carr-library/tests/ui/test_windows_process_loopback.py", 21),
+    ("carr-library/tests/ui/test_windows_process_loopback.py", 26),
     ("carr-library/tests/ui/test_windows_render_endpoints.py", 27),
     ("carr-library/tests/ui/test_windows_wasapi_capture.py", 27),
     ("carr-library/tests/ui/test_nvda_paired_audio.py", 24),
@@ -58,7 +58,7 @@ PYTHON_FILES = (
     "carr-library/src/carr_library/audio/capture_process.py",
 )
 MANIFEST = "carr-library/tests/res02_process_script_binding_source_cases.json"
-COUNT = 144
+COUNT = 149
 MAX_LOG_BYTES = 8 * 1024 * 1024
 
 
@@ -242,7 +242,7 @@ def main(argv=None):
             suite.addTests(selected)
         names = test_names(suite)
         require(len(names) == COUNT and len(set(names)) == COUNT,
-                "The six complete modules must contribute all 144 unique methods.")
+                "The six complete modules must contribute all 149 unique methods.")
         record["module_inventories"] = inventories
         log = (evidence / "unittest-original.log").open("x", encoding="utf-8", newline="\n")
         with redirect_stdout(log), redirect_stderr(log):
@@ -254,7 +254,7 @@ def main(argv=None):
         }
         require(result.testsRun == COUNT and result.wasSuccessful()
                 and not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses,
-                "The complete 21+27+27+24+32+13-method gate did not pass without skips.")
+                "The complete 26+27+27+24+32+13-method gate did not pass without skips.")
     except BaseException as error:
         failure = error
         record["traceback"] = traceback.format_exc()
