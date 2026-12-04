@@ -45,7 +45,8 @@ CLAIMS = dict(application_build="NOT_RUN", application_install="NOT_RUN",
     semantic_listening="NOT_RUN", acoustic_text_identity="NOT_ESTABLISHED",
     physical_hearing="NOT_RUN", product_reader_acceptance="NOT_RUN",
     prior_endpoint_and_capture_failures="UNCHANGED")
-MAX_JSON, MAX_WAV, CHUNK = 8 * 1024 * 1024, 16 * 1024 * 1024 + 1024, 48 * 1024
+MAX_JSON, MAX_WAV, CHUNK = 8 * 1024 * 1024, 16 * 1024 * 1024 + 1024, 6 * 1024
+MAX_FRAME = 16 * 1024
 COMMANDS = ("vbcable-kernel-0", "vbcable-kernel-1", "vbcable-kernel-2", "vbcable-kernel-3",
             "vbcable-install", "vbcable-remove-device", "vbcable-delete-package")
 ORIGINALS = {
@@ -283,16 +284,40 @@ def require_cleanup_boundary(attempt, settled, report_raw, control_commit, run_i
             and same(settled, family_receipt(decode(report_raw), attempt, report_raw)),
             "The retained family witness is absent, stale, partial or changed.")
 
+def emit_frame(kind, value, stream=None):
+    require(kind in ("PROCESS_SCRIPT_NATIVE_ORIGINAL", "PROCESS_SCRIPT_NATIVE_CHUNK",
+                     "PROCESS_SCRIPT_NATIVE_ORIGINAL_INVENTORY", "PROCESS_SCRIPT_NATIVE_QUALIFICATION"),
+            "An unknown primary frame kind is not admitted.")
+    line = kind + " " + json.dumps(value, ensure_ascii=True, allow_nan=False, separators=(",", ":")) + "\n"
+    require(len(line.encode("ascii")) <= MAX_FRAME, "The complete original primary frame exceeds 16 KiB.")
+    stream = sys.stdout if stream is None else stream
+    first = None
+    try:
+        written = stream.write(line)
+        require(type(written) is int and written == len(line), "The original primary frame write was short.")
+    except BaseException as error:
+        first = error
+    finally:
+        try:
+            stream.flush()
+        except BaseException as error:
+            first = keep(first, error, "Original primary frame flush")
+    if first is not None:
+        raise first
+
 def emit_original(name, raw):
-    require(name in ORIGINALS and type(raw) is bytes and len(raw) <= ORIGINALS[name],
+    # final.json is emitted after the preceding original inventory, avoiding a
+    # circular receipt hash. Every complete phase receipt also has byte frames.
+    bound = MAX_JSON if name == "final.json" else ORIGINALS.get(name)
+    require(bound is not None and type(raw) is bytes and len(raw) <= bound,
             "An original evidence leaf or byte count is unadmitted.")
     count = (len(raw) + CHUNK - 1) // CHUNK
     metadata = dict(path=name, bytes=len(raw), sha256=sha256(raw).hexdigest(), chunks=count)
-    print("PROCESS_SCRIPT_NATIVE_ORIGINAL " + json.dumps(metadata, ensure_ascii=True), flush=True)
+    emit_frame("PROCESS_SCRIPT_NATIVE_ORIGINAL", metadata)
     for number in range(count):
         block = raw[number * CHUNK:(number + 1) * CHUNK]
-        print("PROCESS_SCRIPT_NATIVE_CHUNK " + json.dumps(dict(path=name, number=number,
-              data_base64=base64.b64encode(block).decode("ascii")), ensure_ascii=True), flush=True)
+        emit_frame("PROCESS_SCRIPT_NATIVE_CHUNK", dict(path=name, number=number,
+                   data_base64=base64.b64encode(block).decode("ascii")))
     return metadata
 
 def retain_originals(evidence):
@@ -308,7 +333,7 @@ def retain_originals(evidence):
         require(total <= 64 * 1024 * 1024, "The complete original evidence exceeds its total bound.")
         inventory.append(dict(path=name, status="PRESENT", bytes=len(raw),
                               sha256=sha256(raw).hexdigest()))
-    print("PROCESS_SCRIPT_NATIVE_ORIGINAL_INVENTORY " + json.dumps(inventory, ensure_ascii=True), flush=True)
+    emit_frame("PROCESS_SCRIPT_NATIVE_ORIGINAL_INVENTORY", inventory)
     for row in inventory:
         if row["status"] == "PRESENT":
             raw = original(evidence / row["path"], ORIGINALS[row["path"]], allow_empty=True)
@@ -581,16 +606,31 @@ def main(argv=None):
     if first is not None:
         record.update(status="FAIL", error=type(first).__name__ + ": " + str(first),
                       secondary_notes=list(getattr(first, "__notes__", ())))
+    receipt, complete = None, False
     try:
-        write_new(evidence / (args.phase + ".json"), record)
+        path = evidence / (args.phase + ".json")
+        receipt = write_new(path, record)
+        raw = original(path, MAX_JSON)
+        require(receipt == dict(bytes=len(raw), sha256=sha256(raw).hexdigest()),
+                "The complete phase receipt changed before primary retention.")
+        emit_original(path.name, raw)
+        complete = True
     except BaseException as error:
-        first = keep(first, error, "Phase receipt retention")
-        record.update(status="FAIL", error=type(first).__name__ + ": " + str(first),
-                      secondary_notes=list(getattr(first, "__notes__", ())))
+        first = keep(first, error, "Complete phase receipt retention")
+    # A receipt's full JSON may be larger than one safe log line. Only this
+    # bounded completion summary is single-line; exact full bytes precede it.
+    summary = dict(schema=1, phase=args.phase,
+        status="FAIL" if first is not None else record["status"],
+        source=SOURCE, control=args.control_commit,
+        receipt=receipt, complete_original_receipt_emitted=complete, **CLAIMS)
+    if first is not None:
+        summary["error"] = (type(first).__name__ + ": " + str(first))[:256]
+        summary["secondary_notes"] = [str(note)[:128] for note in getattr(first, "__notes__", ())[:4]]
     try:
-        print("PROCESS_SCRIPT_NATIVE_QUALIFICATION " + json.dumps(record, ensure_ascii=True, allow_nan=False), flush=True)
+        emit_frame("PROCESS_SCRIPT_NATIVE_QUALIFICATION", summary)
     except BaseException as error:
-        first = keep(first, error, "Phase primary receipt output")
+        first = keep(first, error, "Phase primary completion output")
+
     if first is not None:
         raise first
     return 0

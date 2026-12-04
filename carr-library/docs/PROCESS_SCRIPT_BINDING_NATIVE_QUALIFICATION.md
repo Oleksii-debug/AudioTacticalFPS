@@ -41,7 +41,7 @@ The existing endpoint remover retains all current-run ownership, ordinary kernel
 
 ## Original evidence and result scope
 
-The final phase requires all source, dependency, preparation, native and cleanup step outcomes to succeed. It re-admits the original source140 receipt/log,190-module receipt/log, native report, closed observer witness, exact runtime/route and full original command outputs/process receipts. A successful native process exit alone is insufficient.
+The final phase requires all source, dependency, preparation, native and cleanup step outcomes to succeed. It re-admits the original source140 receipt/log, the 190-case prerequisite receipt/log, native report, closed observer witness, exact runtime/route and full original command outputs/process receipts. A successful native process exit alone is insufficient.
 
 Complete bounded original evidence is retained in primary-log frames as well as files:
 
@@ -50,6 +50,6 @@ Complete bounded original evidence is retained in primary-log frames as well as 
 - all source/control logs and receipts;
 - unchanged ordinary preparation/cleanup receipts, full pinned VBCABLE archive, all seven fixed command stdout/stderr/request/process files and any pending cleanup marker.
 
-The inventory is bounded before payload emission. Each payload carries exact byte count/SHA256 and ordered 48 KiB base64 chunks; empty and absent files remain explicit. Total retained leaves are bounded to 64 MiB; no partial file is promoted as complete. Optional Actions artifact upload may fail separately (including storage quota) without replacing the mandatory original primary frames or changing an actual source/native verdict.
+The inventory is bounded before payload emission. Each payload carries exact byte count/SHA256 and ordered 6 KiB base64 chunks; empty and absent files remain explicit. Every complete ASCII frame, including its kind/JSON/newline, is limited to 16 KiB and requires a full write plus successful flush, retaining the first error. Full phase receipts, including final.json, are also emitted as original byte chunks; a small completion summary binds their exact bytes/hash and successful complete emission. The final receipt follows the preceding original inventory to avoid a circular self-hash. Total retained leaves are bounded to 64 MiB; no partial file is promoted as complete. Optional Actions artifact upload may fail separately (including storage quota) without replacing the mandatory original primary frames or changing an actual source/native verdict.
 
 A possible final SCRIPT_SYNTH_PROCESS_PCM_OBSERVED_WITH_OWNED_CLEANUP result would establish machine audio during the selected owned script/synth interval. It would not establish acoustic text recognition, semantic listening, physical hearing, installed-product reader accessibility or a pass for the earlier endpoint/eCapture probes. Those claims remain NOT_RUN/NOT_ESTABLISHED or unchanged.

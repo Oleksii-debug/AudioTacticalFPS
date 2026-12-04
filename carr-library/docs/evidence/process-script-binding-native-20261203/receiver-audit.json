@@ -136,22 +136,25 @@
   "primary_retention": {
     "required": true,
     "full_originals": true,
-    "chunk_bytes": 49152,
+    "chunk_bytes": 6144,
     "total_limit_bytes": 67108864,
     "original_metadata_and_base64": true,
     "uint64": "Python exact integers/unaltered original bytes; no JavaScript or host monotonic clock conversion",
-    "optional_artifact": "continue-on-error only on upload; actual source/native/final verdict unaffected by storage quota"
+    "optional_artifact": "continue-on-error only on upload; actual source/native/final verdict unaffected by storage quota",
+    "frame_bytes": 16384,
+    "complete_write_and_flush": "REQUIRED; first error retained",
+    "phase_receipts": "Full original phase JSON bytes, including final.json, precede a bounded completion summary binding bytes/hash and complete emission."
   },
   "new_files": [
     {
       "path": "carr-library/scripts/qualify_process_script_binding_native.py",
-      "bytes": 35068,
-      "sha256": "f2399c3a29adf84f67f41bb4aa91c28e1ad40cc901c65944d7098077e76078b1"
+      "bytes": 36923,
+      "sha256": "b3ce999897931840d12f90f9a6ff8376fefa542c6eab84cff5332df2b5238d8d"
     },
     {
       "path": "carr-library/tests/ui/test_process_script_binding_native_control.py",
-      "bytes": 19491,
-      "sha256": "9f7dc3f5ae69cf29f138e6227069dca27c89f95b6419689dff0a92d79a42542a"
+      "bytes": 23653,
+      "sha256": "f172f3310b3e6a5fbc7e114bc3523cca6367dad4aebc5a8e32aad1596d445dbe"
     },
     {
       "path": "carr-library/tests/res02-process-script-native-cp311.lock",
@@ -165,8 +168,8 @@
     },
     {
       "path": "carr-library/docs/PROCESS_SCRIPT_BINDING_NATIVE_QUALIFICATION.md",
-      "bytes": 8284,
-      "sha256": "b22ab0064f5e0c532615ef3b2f2cd5463baf99e2d46b4ad8d2d0a5a9a7114606"
+      "bytes": 8722,
+      "sha256": "7b16a75ef1df6dc09f2b518c97f57e5aef05359e58be12a361b2f022132e1c0e"
     }
   ],
   "inherited_workflow_count": 64,
@@ -1302,5 +1305,12 @@
   ],
   "trigger_audit_basis": "All63 previously read on-blocks match exact actual c573 tree blobs; the64th source140 on-block was read in full. Every push pattern re-evaluated for this sole new literal branch; no inherited matches.",
   "application_source_changes": "NONE",
-  "syntax_or_execution": "NOT_RUN for new source and workflow; no local executor retried"
+  "syntax_or_execution": "NOT_RUN for new source and workflow; no local executor retried",
+  "frame_correction": {
+    "parent": "608b38d9fa46abfdb716ec91d71c6b8b253787ba",
+    "reason": "48 KiB of raw payload became 64 KiB of base64 before JSON metadata; explicit 6 KiB chunks and 16 KiB complete frames prevent overlong log lines.",
+    "tests": "Same ten method IDs; the existing binary/empty method now runs actual inert main finalization with a receipt containing a 100,000-character synthetic field and tests an oversized frame, short write, original write/interrupt with secondary flush, and flush-only failure.",
+    "native_or_source_gate_changes": "NONE",
+    "execution": "NOT_RUN"
+  }
 }

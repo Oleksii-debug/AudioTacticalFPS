@@ -285,6 +285,67 @@ class ProcessNativeControlContracts(unittest.TestCase):
         self.assertEqual(meta["sha256"], sha256(raw).hexdigest())
         self.assertEqual(empty["bytes"], 0)
         self.assertEqual(empty["chunks"], 0)
+        self.assertEqual(control.CHUNK, 6 * 1024)
+        for line in output.getvalue().splitlines(keepends=True):
+            self.assertLessEqual(len(line.encode("ascii")), 16 * 1024)
+        for row in chunks:
+            self.assertLessEqual(len(base64.b64decode(row["data_base64"], validate=True)), 6 * 1024)
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve(strict=True)
+            identities = dict(control=dict(commit=CONTROL), source=dict(control.SOURCE))
+            gate = SimpleNamespace(identity=lambda path, expected: dict(expected))
+            def inert_final(args, source, evidence, admitted, record):
+                record.update(status="SYNTHETIC_RECEIPT_FIXTURE", original_long_field="z" * 100000)
+            final_output = io.StringIO()
+            with patch.object(control, "context", return_value=(root, root, gate, identities)), \
+                 patch.object(control, "final", side_effect=inert_final), \
+                 patch.object(control, "retain_originals", return_value=[]), \
+                 redirect_stdout(final_output):
+                self.assertEqual(control.main(["--phase", "final", "--source", str(root),
+                    "--evidence", str(root), "--control-commit", CONTROL]), 0)
+            final_raw = (root / "final.json").read_bytes()
+            self.assertGreater(len(final_raw), 16 * 1024)
+            final_rows = [json.loads(line.split(" ", 1)[1]) for line in final_output.getvalue().splitlines()]
+            self.assertEqual(b"".join(base64.b64decode(row["data_base64"], validate=True)
+                                     for row in final_rows if "data_base64" in row), final_raw)
+            self.assertEqual(final_rows[-1]["receipt"],
+                             dict(bytes=len(final_raw), sha256=sha256(final_raw).hexdigest()))
+            self.assertIs(final_rows[-1]["complete_original_receipt_emitted"], True)
+            self.assertNotIn("original_long_field", final_rows[-1])
+            self.assertTrue(all(len(line.encode("ascii")) <= 16 * 1024
+                                for line in final_output.getvalue().splitlines(keepends=True)))
+        class Stream:
+            def __init__(self, write_error=None, flush_error=None, short=False):
+                self.write_error, self.flush_error, self.short = write_error, flush_error, short
+                self.writes = self.flushes = 0
+            def write(self, line):
+                self.writes += 1
+                if self.write_error is not None:
+                    raise self.write_error
+                return len(line) - int(self.short)
+            def flush(self):
+                self.flushes += 1
+                if self.flush_error is not None:
+                    raise self.flush_error
+        first, later = OSError("original frame write"), OSError("later frame flush")
+        interrupted = KeyboardInterrupt("original frame interruption")
+        for stream, expected in ((Stream(first, later), first), (Stream(flush_error=later), later),
+                                 (Stream(interrupted, later), interrupted)):
+            with self.subTest(expected=repr(expected)), self.assertRaises(BaseException) as caught:
+                control.emit_frame("PROCESS_SCRIPT_NATIVE_ORIGINAL", {"bytes": 1}, stream)
+            self.assertIs(caught.exception, expected)
+            self.assertEqual((stream.writes, stream.flushes), (1, 1))
+        self.assertTrue(any("later frame flush" in note for note in first.__notes__))
+        short = Stream(short=True, flush_error=later)
+        with self.assertRaises(ValueError) as caught:
+            control.emit_frame("PROCESS_SCRIPT_NATIVE_ORIGINAL", {"bytes": 1}, short)
+        self.assertIn("short", str(caught.exception))
+        self.assertTrue(any("later frame flush" in note for note in caught.exception.__notes__))
+        self.assertEqual((short.writes, short.flushes), (1, 1))
+        overbound = Stream()
+        with self.assertRaises(ValueError):
+            control.emit_frame("PROCESS_SCRIPT_NATIVE_CHUNK", {"x": "x" * control.MAX_FRAME}, overbound)
+        self.assertEqual((overbound.writes, overbound.flushes), (0, 0))
         for name, payload in (("../outside", b"x"), ("preparation.txt", "not bytes"),
                               ("native/observer-complete.json", b"x" * 65537)):
             with self.assertRaises(ValueError):
