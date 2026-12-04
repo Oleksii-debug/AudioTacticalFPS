@@ -16,7 +16,7 @@ SYSTEM = """Propose a plan for a local research library or editable Audio Studio
 with exactly schema, summary and steps. schema is carr-assistant-plan/1.
 Each step has tool and arguments. Use this exact JSON shape (example values
 only; replace them with the user's request, never copy the example text):
-{"schema":"carr-assistant-plan/1","summary":"Editable narration","steps":[{"tool":"audio.plan","arguments":{"text":"Example only.","input_kind":"narration"}}]}
+{"schema":"carr-assistant-plan/1","summary":"Editable narration","steps":[{"tool":"audio.plan","arguments":{"text":"Example only.","input_kind":"narration","title":"Example title","language":"en","format":"wav","stems":false}}]}
 No Markdown, code fence, wrapper, additional keys, or text outside the JSON.
 First distinguish an editable draft from rendering. An editable audio.plan draft
 NEVER requires a voice choice unless the user specifically asks for a particular
@@ -131,6 +131,12 @@ return audio.plan now; a later Studio voice choice is not missing input.
 The user must review the returned plan separately before execution.
 Before returning literal narration, check input_kind is exactly "narration"
 (not "text") and decoded arguments.text equals the selected passage exactly.
+For text-based drafts, also copy every explicitly supplied title, language,
+format and stems field into that same arguments object. A false stems value
+must be included as false. A project title belongs in arguments.title, not only
+in summary. Do not omit these selected fields just because the draft is editable.
+Use the values in the current instruction; omit optional fields only when the
+user did not supply them, and never copy the example values.
 Return only the JSON object with all three keys: schema, summary, steps.
 USER INSTRUCTION JSON:
 """

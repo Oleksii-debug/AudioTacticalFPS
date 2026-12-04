@@ -91,7 +91,7 @@ def simulate(monkeypatch):
     return state, invoke
 
 
-@pytest.mark.parametrize('delay', [0, 0.1, 29, 31, 90, 121, 240, 299])
+@pytest.mark.parametrize('delay', [0, 0.1, 29, 31, 90, 121, 240, 299, 300, 420, 599])
 def test_local_llm_waits_for_first_bytes_with_one_transmission(simulate, delay):
     state, invoke = simulate
     assert invoke(delay) == PAYLOAD
@@ -100,20 +100,20 @@ def test_local_llm_waits_for_first_bytes_with_one_transmission(simulate, delay):
     assert state.polls and max(state.polls) <= 0.2
 
 
-@pytest.mark.parametrize('delay', [300, 301, 1000])
+@pytest.mark.parametrize('delay', [600, 601, 1000])
 def test_local_llm_total_deadline_prevents_read_or_resend(simulate, delay):
     state, invoke = simulate
     with pytest.raises(api.ProviderError, match='total elapsed-time budget'):
         invoke(delay)
-    assert state.now == pytest.approx(300)
+    assert state.now == pytest.approx(600)
     assert (state.sent, state.responses, state.closed) == (1, 0, 1)
 
 
-@pytest.mark.parametrize('cancel_at', [0.1, 31, 121, 240])
+@pytest.mark.parametrize('cancel_at', [0.1, 31, 121, 240, 420])
 def test_cancellation_is_polled_during_long_quiet_interval(simulate, cancel_at):
     state, invoke = simulate
     with pytest.raises(api.ProviderError, match='cancelled'):
-        invoke(299, cancel_at=cancel_at)
+        invoke(599, cancel_at=cancel_at)
     assert cancel_at <= state.now <= cancel_at + 0.201
     assert (state.sent, state.responses, state.closed) == (1, 0, 1)
 
