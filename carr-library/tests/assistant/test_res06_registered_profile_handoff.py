@@ -286,3 +286,70 @@ def test_direct_journal_receipt_bound_to_renderer_and_reviewed_plan(tmp_path, pr
     else:
         with pytest.raises(ValueError, match='Direct output|Direct job'):
             probe.verify_direct_receipt(actual, scope, plan)
+
+
+@pytest.mark.parametrize('variant', [
+    'exact', 'integer-duration', 'directory-output', 'zero-duration', 'negative-duration',
+    'bool-duration', 'marker-bool-duration', 'string-duration', 'infinite-duration',
+    'nan-duration', 'huge-duration', 'empty-inventory', 'mapping-inventory',
+    'tuple-artifacts', 'bool-size', 'marker-bool-size', 'zero-size', 'negative-size',
+    'fractional-size', 'float-size',
+])
+def test_direct_journal_receipt_requires_strict_numeric_types_and_regular_output(tmp_path, probe, variant):
+    """Match the direct Piper oracle without changing the MP3 renderer contract."""
+    import json
+    from dataclasses import replace
+    from types import SimpleNamespace
+    from carr_library.audio.models import digest
+    from carr_library.audio.production import parse_script
+
+    plan = replace(parse_script(probe.script_for(VOICE, ('uk', 'en'), edited=True)),
+                   disk_budget_bytes=probe.BUDGET)
+    scope = SimpleNamespace(output_root=tmp_path / 'approved')
+    folder = scope.output_root / 'run'
+    folder.mkdir(parents=True)
+    master = folder / 'master.mp3'
+    master.write_bytes(b'x')
+    identity = probe.sha(master)
+    marker = {'status': 'complete', 'output_name': master.name, 'run_key': 'fixture',
+              'source_sha256': plan.source_sha256, 'input_kind': plan.input_kind,
+              'plan_sha256': digest(plan.to_dict()), 'duration_seconds': 1.0,
+              'files': [{'name': master.name, 'size': 1, 'sha256': identity}]}
+    actual = {'output': str(master), 'run_key': 'fixture', 'source_sha256': plan.source_sha256,
+              'input_kind': plan.input_kind, 'duration_seconds': 1.0,
+              'artifacts': [{'path': str(master), 'size': 1, 'sha256': identity}]}
+    if variant == 'integer-duration':
+        actual['duration_seconds'] = marker['duration_seconds'] = 1
+    elif variant == 'directory-output':
+        master.unlink()
+        master.mkdir()
+    elif variant in ('zero-duration', 'negative-duration', 'string-duration',
+                     'infinite-duration', 'nan-duration', 'huge-duration'):
+        value = {'zero-duration': 0, 'negative-duration': -1, 'string-duration': '1.0',
+                 'infinite-duration': float('inf'), 'nan-duration': float('nan'),
+                 'huge-duration': 10**400}[variant]
+        actual['duration_seconds'] = marker['duration_seconds'] = value
+    elif variant == 'bool-duration':
+        actual['duration_seconds'] = True
+    elif variant == 'marker-bool-duration':
+        marker['duration_seconds'] = True
+    elif variant == 'empty-inventory':
+        actual['artifacts'] = marker['files'] = []
+    elif variant == 'mapping-inventory':
+        actual['artifacts'] = marker['files'] = {}
+    elif variant == 'tuple-artifacts':
+        actual['artifacts'] = tuple(actual['artifacts'])
+    elif variant == 'bool-size':
+        actual['artifacts'][0]['size'] = True
+    elif variant == 'marker-bool-size':
+        marker['files'][0]['size'] = True
+    elif variant in ('zero-size', 'negative-size', 'fractional-size', 'float-size'):
+        value = {'zero-size': 0, 'negative-size': -1,
+                 'fractional-size': 0.5, 'float-size': 1.0}[variant]
+        marker['files'][0]['size'] = actual['artifacts'][0]['size'] = value
+    (folder / 'complete.json').write_text(json.dumps(marker), encoding='utf-8')
+    if variant in ('exact', 'integer-duration'):
+        assert probe.verify_direct_receipt(actual, scope, plan) == {**marker, 'output': str(master)}
+    else:
+        with pytest.raises(ValueError, match='Direct output|Direct job|Invalid direct'):
+            probe.verify_direct_receipt(actual, scope, plan)
