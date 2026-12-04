@@ -1,15 +1,15 @@
-name: RES-02 script-synth-PCM portable source contracts
+name: RES-02 current product Reader and immutable NVDA helper source contracts
 
 on:
   push:
     branches:
-      - verification/res02-process-empty-continuation-source-20261203
+      - verification/res02-current-product-reader-source-20261204
 
 permissions:
   contents: read
 
 concurrency:
-  group: res02-process-script-binding-source-${{ github.ref }}
+  group: res02-current-product-reader-source-${{ github.ref }}
   cancel-in-progress: false
 
 env:
@@ -21,10 +21,11 @@ env:
   HF_HUB_OFFLINE: '1'
   TRANSFORMERS_OFFLINE: '1'
   DO_NOT_TRACK: '1'
+  CONTROL_COMMIT: ${{ github.sha }}
 
 jobs:
   portable:
-    name: ${{ matrix.os }} / complete 163 portable contracts
+    name: ${{ matrix.os }} / complete helper163 + current Reader35
     strategy:
       fail-fast: false
       matrix:
@@ -41,25 +42,32 @@ jobs:
     steps:
       - name: Preserve exact source bytes before checkout
         run: git config --global core.autocrlf false
-      - name: Check out the verification controller
+      - name: Check out the separate verification controller
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
           path: verification
           fetch-depth: 1
           persist-credentials: false
-      - name: Check out the immutable process-script-binding source
+      - name: Check out the immutable reviewed NVDA helpers
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: 023ae371d42e5ea43ffcec931ff1a79437132387
-          path: source
+          path: helpers
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check out the exact current product
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0c5c8fa6a22f7456a960084a8d4980a20575bb2d
+          path: product
           fetch-depth: 1
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: ${{ matrix.python }}
           architecture: x64
-      - name: Create a fresh standard-library-only interpreter
+      - name: Create one fresh standard-library-only interpreter and evidence directory
         run: |
           set -euo pipefail
           python -I -B -X utf8 - <<'PY'
@@ -75,36 +83,57 @@ jobs:
                   or sys.maxsize != 2**63 - 1
                   or platform.machine().lower() not in ('amd64', 'x86_64')):
               raise SystemExit('The source interpreter differs from its explicit OS/x64 pin.')
-          root = Path(os.environ['RUNNER_TEMP']) / 'process-script-binding-source-runtime'
-          if root.exists():
-              raise SystemExit('The source runtime directory must be fresh.')
-          venv.EnvBuilder(with_pip=False, system_site_packages=False).create(root)
-          executable = root / ('Scripts/python.exe' if sys.platform == 'win32' else 'bin/python')
-          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
-              stream.write('PROCESS_SCRIPT_BINDING_SOURCE_PYTHON=' + executable.as_posix() + '\n')
+          temp = Path(os.environ['RUNNER_TEMP']).resolve(strict=True)
+          workspace = Path(os.environ['GITHUB_WORKSPACE']).resolve(strict=True)
+          suffix = os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT']
+          runtime = temp / ('current-product-nvda-source-runtime-' + suffix)
+          evidence = temp / ('current-product-nvda-source-evidence-' + suffix)
+          if runtime.exists() or evidence.exists():
+              raise SystemExit('Both owned source directories must be fresh.')
+          evidence.mkdir()
+          venv.EnvBuilder(with_pip=False, system_site_packages=False).create(runtime)
+          executable = runtime / ('Scripts/python.exe' if sys.platform == 'win32' else 'bin/python')
+          values = dict(CURRENT_PRODUCT_SOURCE_PYTHON=executable,
+              CURRENT_PRODUCT_SOURCE_EVIDENCE=evidence,
+              CURRENT_PRODUCT_ROOT=workspace / 'product',
+              CURRENT_PRODUCT_HELPERS=workspace / 'helpers')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8', newline='\n') as stream:
+              for name, value in values.items():
+                  stream.write(name + '=' + value.as_posix() + '\n')
           PY
-      - name: Compile complete files and require all six modules with 163 zero-skip methods
+      - name: Require all unchanged helper163 methods and nineteen complete source files
+        id: source163
         timeout-minutes: 6
         run: |
           set -euo pipefail
-          "$PROCESS_SCRIPT_BINDING_SOURCE_PYTHON" -I -B -X utf8 \
+          "$CURRENT_PRODUCT_SOURCE_PYTHON" -I -B -X utf8 \
             verification/carr-library/scripts/qualify_process_script_binding_source.py \
-            --source "$GITHUB_WORKSPACE/source" \
-            --evidence "$RUNNER_TEMP/process-script-binding-source-evidence" \
-            --control-commit "$GITHUB_SHA"
-      - name: Optionally upload original logs already retained in primary output
+            --source "$CURRENT_PRODUCT_HELPERS" \
+            --evidence "$CURRENT_PRODUCT_SOURCE_EVIDENCE/source163" \
+            --control-commit "$CONTROL_COMMIT"
+      - name: Require all35 new current product route and diagnostic ownership methods
+        id: current_product_source
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          "$CURRENT_PRODUCT_SOURCE_PYTHON" -I -B -X utf8 \
+            verification/carr-library/scripts/qualify_current_product_nvda.py \
+            --phase source-contracts --product "$CURRENT_PRODUCT_ROOT" \
+            --helpers "$CURRENT_PRODUCT_HELPERS" --evidence "$CURRENT_PRODUCT_SOURCE_EVIDENCE" \
+            --control-commit "$CONTROL_COMMIT"
+      - name: Optionally retain originals already framed in primary output
         id: original_artifact
         if: always()
         continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: process-script-binding-source-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/process-script-binding-source-evidence
+          name: current-product-nvda-source-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.CURRENT_PRODUCT_SOURCE_EVIDENCE }}
           if-no-files-found: error
           retention-days: 14
-      - name: Record optional artifact retention separately from source verdict
+      - name: Record optional artifact retention separately from complete source verdicts
         if: always()
         env:
           ARTIFACT_RETENTION_OUTCOME: ${{ steps.original_artifact.outcome }}
         run: |
-          printf 'PROCESS_SCRIPT_BINDING_ARTIFACT_RETENTION {"optional":true,"outcome":"%s","source_verdict_authority":"PROCESS_SCRIPT_BINDING_SOURCE_QUALIFICATION in original primary log"}\n' "$ARTIFACT_RETENTION_OUTCOME"
+          printf 'CURRENT_PRODUCT_NVDA_ARTIFACT_RETENTION {"optional":true,"outcome":"%s","source_verdict_authority":"Original helper163 and current Reader35 receipts and unittest bytes in primary log"}\n' "$ARTIFACT_RETENTION_OUTCOME"
