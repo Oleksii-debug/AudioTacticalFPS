@@ -28,10 +28,10 @@ jobs:
           from urllib.request import HTTPRedirectHandler, Request, build_opener
           import zipfile
           
-          ARTIFACT_ID = 15812748317
-          EXPECTED_SIZE = 2456645
-          EXPECTED_SHA = "9d68b01fa957a6d17e30e254209003a444a07e5c9b0aa24cd230c68db5a51f02"
-          SOURCE = "84b962da45fdfb27868347c1a90f1324f48ce223"
+          ARTIFACT_ID = 15814498607
+          EXPECTED_SIZE = 2463616
+          EXPECTED_SHA = "22b507923a70c1dd4d5e60b9b860331863b35ef89a3d942c4731bd4ca6361113"
+          SOURCE = "45a8e1e90ab2e5d2e95fdb240cc23d22e71f687e"
           
           def require(value, message):
               if not value:
@@ -161,8 +161,8 @@ jobs:
               require(sum(len(value.encode("utf-8")) for value in retained.values())
                       + len(json.dumps(selected, ensure_ascii=True).encode("ascii")) <= 4 * 1024**2,
                       "Selected original native evidence exceeds its output bound.")
-              require(len(files) == 55, "The exact original failed native inventory differs.")
-              required = ("source/source-contracts.json", "core/source-wheel-before.json",
+              require(len(files) == 60, "The exact original failed native inventory differs.")
+              required = ("source/source-contracts.json", "source/worker-startup-contracts.json", "core/source-wheel-before.json",
                           "conversion-inputs.json", "windows-capacity-before-inputs.json",
                           "kit-build.json", "native/qualification.json", "control/installed-owner.log")
               for suffix in required:
@@ -178,7 +178,7 @@ jobs:
               print("MARIAN_NATIVE_EVIDENCE_JSON_BEGIN", flush=True)
               output = json.dumps({"inspection": "COMPLETE", "artifact_id": ARTIFACT_ID,
                   "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
-                  "original_qualification_commit": SOURCE, "original_run": 47273383738,
+                  "original_qualification_commit": SOURCE, "original_run": 47278390167,
                   "original_status": "FAILURE", "new_native_execution": "NOT_RUN",
                   "files": files, "retained_original_text": retained,
                   "quality_and_diagnostic_file_presence": evidence_presence,
