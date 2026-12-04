@@ -40,6 +40,35 @@ def test_hash_of_another_locked_wheel_does_not_authorize_selected_sbom(layout):
     no_publication(layout[-1])
 
 
+@pytest.mark.parametrize('bad', [
+    None, True, 42, [], {}, '', 'pkg:pypi/other@1.0',
+    'pkg:pypi/fixture@2.0', 'pkg:npm/fixture@1.0',
+    'pkg:pypi/fixture@1.0?repository_url=other',
+    'pkg:pypi/fixture@1.0#other', 'pkg:pypi/fixture@1.0\n',
+])
+def test_contradictory_purl_cannot_authorize_selected_wheel(layout, bad):
+    source = sbom_input(layout, ['selected'])
+    bom = json.loads(source.read_bytes())
+    bom['components'][0]['purl'] = bad
+    source.write_text(json.dumps(bom), encoding='utf-8')
+    with pytest.raises(ValueError, match='package URL'):
+        build(layout, sbom=source)
+    no_publication(layout[-1])
+
+
+@pytest.mark.parametrize('present', [False, True])
+def test_optional_or_canonical_purl_preserves_original_sbom(layout, present):
+    source = sbom_input(layout, ['selected'])
+    bom = json.loads(source.read_bytes())
+    bom['components'][0]['name'] = 'Fixture'
+    if present:
+        bom['components'][0]['purl'] = 'pkg:pypi/fixture@1.0'
+    raw = json.dumps(bom).encode()
+    source.write_bytes(raw)
+    build(layout, sbom=source)
+    assert (layout[-1] / 'runtime-sbom.cdx.json').read_bytes() == raw
+
+
 @pytest.mark.parametrize('mutation', ['rewrite', 'delete', 'inject'])
 def test_final_inventory_cannot_adopt_unreviewed_sbom(layout, monkeypatch, mutation):
     mod, dep, app, lock, output = layout
