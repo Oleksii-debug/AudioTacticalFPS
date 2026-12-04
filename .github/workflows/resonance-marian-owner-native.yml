@@ -72,7 +72,7 @@ jobs:
           base="9bb3a812678d4b58001db98bd7d06fcdfa0ae983"
           tree="6e1784170dfb0e4fb5fe466c847e44d818ec24fa"
           expected={
-              "carr-library/packaging/build_marian_owner_kit.py": "5dea07a2e122dc25466a6ef6f0408e298d307da1",
+              "carr-library/packaging/build_marian_owner_kit.py": "4d8eb263d65ddf1c6f32e61c0146459b3f02ffab",
               "carr-library/packaging/marian-pair-setup/setup_marian_translation.py.in": "ce3099a60cfb5b18df5d944d590bf15100562965",
               "carr-library/packaging/marian-pair-setup/MARIAN_OWNER_SETUP.txt": "48eb8337b8b74d290826ecc2ed9bfb36054eaf71",
               "carr-library/packaging/marian-owner.ps1": "9b540143242b24def90c456ccc7c6b7a2ebc757d",
@@ -82,9 +82,9 @@ jobs:
               "carr-library/scripts/qualify_musicgen_owner_kit.py": "504248217e601b2a4aea79e6515c1ef88adc44c4",
               "carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1": "cc60a76e83f37759a5b40d90ab71b1216421cb5b",
               "carr-library/scripts/qualification/marian_pair/probe_installed_marian_pair.py": "f4ccf855a7109eb781d7654669da629acc4c9cf6",
-              "carr-library/scripts/qualification/marian_pair/qualify_marian_owner.py": "dd974ace87d4317d7764662d6a4e5005f2f27b58",
-              "carr-library/scripts/qualification/marian_pair/extract_marian_conversion.py": "9d42e5d76f88037eaee6e6a86693ff31b4c6d0d3",
-              "carr-library/scripts/qualification/marian_pair/retain_marian_owner_delivery.py": "b1d6f46207999a1203df2a0c80df5f24523e2570",
+              "carr-library/scripts/qualification/marian_pair/qualify_marian_owner.py": "4e0b5d0ae606237bca6b29fdfca6afcab5089986",
+              "carr-library/scripts/qualification/marian_pair/extract_marian_conversion.py": "2d93ea6c7c04aa1b2645bf22a6cd2e305f992ad5",
+              "carr-library/scripts/qualification/marian_pair/retain_marian_owner_delivery.py": "1f9f886d7512fb0af36caebd2e19349049ce4836",
               "carr-library/scripts/materialize_marian_conversion_input.py": "456056fdfd29346c3779f0b727322e5b3d0b9045",
               "carr-library/tests/qualification/test_marian_owner_setup.py": "6be3e7cc7bb64046032a3f5b52fee2123045ca95",
               "carr-library/tests/qualification/test_marian_owner_builder.py": "fc91294fbbf32937af55eed3350f38e0408538c3",
@@ -100,8 +100,11 @@ jobs:
               "carr-library/tests/packaging/test_owner_publisher_observation.py": "0eefac5232fcbb126aed709b217a21ee8805eb48",
               "carr-library/tests/packaging/test_owner_publisher_rate_wait.py": "99c17c07dff4d869570e4b819f1df46e4ef725bd",
               "carr-library/tests/packaging/test_owner_draft_delivery.py": "5200ea7f3539e827d108e8721896d9749a3ecf32",
+              "carr-library/scripts/qualification/marian_pair/convert_marian_pair_safely.py": "4874a8a9788e634cccbe24accd4dba5ed1912a83",
+              "carr-library/tests/qualification/test_marian_pair_contracts.py": "b86227bd9e83bab25352a2ae979790e1f663b821",
+              "carr-library/tests/qualification/test_marian_startup_diagnostics.py": "469f2129f500a9eb5c413063cadd50af45b1ec6e",
               "carr-library/scripts/qualification/marian_pair/marian_pair_core.py": "3d10587b9feaa13724e6adb8b817332221fd36f2",
-              "carr-library/scripts/qualification/marian_pair/marian_pair_worker.py": "d70a851ebb270110cab19f68caa06295250336bd",
+              "carr-library/scripts/qualification/marian_pair/marian_pair_worker.py": "78bc72869f9c43661c5f1e53eb5148a710568146",
               "carr-library/scripts/qualification/marian_pair/prepare_marian_inputs.py": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
               "carr-library/scripts/qualification/marian_pair/marian-input-metadata.json": "6e642b8e1e379442f018ab28a9182f338eec9521",
               "carr-library/scripts/qualification/marian_pair/marian-official-inputs.json": "cca48cf4f96c8715887cdfcde8b6ce4884db4a6c",
@@ -183,6 +186,24 @@ jobs:
               row=json.loads(result.stdout.decode("utf-8").splitlines()[-1])
               assert row=={"status":"PASS","tests":count,"skipped":0}
               publisher_reports.append({"path":path,**row})
+          startup_reports=[]
+          startup_selected=(
+              ("carr-library/tests/qualification/test_marian_pair_contracts.py",26),
+              ("carr-library/tests/qualification/test_marian_startup_diagnostics.py",13),
+          )
+          startup_env={**os.environ,
+                       "MARIAN_PREPARATION_ROOT":str(root/"carr-library/scripts/qualification/marian_pair")}
+          for path,count in startup_selected:
+              result=subprocess.run([sys.executable,"-I","-B","-X","utf8","-c",script,str(root/path),str(count)],
+                                    capture_output=True,timeout=150,check=False,env=startup_env)
+              assert len(result.stdout)<=8*1024**2 and len(result.stderr)<=8*1024**2
+              (evidence/(pathlib.Path(path).stem+".stdout.log")).write_bytes(result.stdout)
+              (evidence/(pathlib.Path(path).stem+".stderr.log")).write_bytes(result.stderr)
+              print(result.stderr.decode("utf-8",errors="replace"),end="")
+              assert result.returncode==0, "Complete worker startup contract module failed: "+path
+              row=json.loads(result.stdout.decode("utf-8").splitlines()[-1])
+              assert row=={"status":"PASS","tests":count,"skipped":0}
+              startup_reports.append({"path":path,**row})
           after=sources()
           assert before==after and not git("diff","--name-only","HEAD","--")
           publisher_report={"status":"PASS","scope":"SEPARATE_PUBLISHER_SOURCE_CONTRACTS_ONLY",
@@ -191,6 +212,15 @@ jobs:
                             "original_marian_source_tests":109,"publication":"NOT_RUN"}
           assert publisher_report["tests"]==30
           (evidence/"publisher-wait-contracts.json").write_text(json.dumps(publisher_report,indent=2)+"\n",
+                                                              encoding="utf-8",newline="\n")
+          startup_report={"status":"PASS","scope":"SEPARATE_MARIAN_STARTUP_SOURCE_CONTRACTS_ONLY",
+                          "source_commit":git("rev-parse","HEAD"),
+                          "tests":sum(r["tests"] for r in startup_reports),"modules":startup_reports,
+                          "source_before":before,"source_after":after,
+                          "original_marian_source_tests":109,"separate_publisher_source_tests":30,
+                          "native":"NOT_RUN","model_acquisition":"NOT_RUN","quality":"NOT_REVIEWED"}
+          assert startup_report["tests"]==39
+          (evidence/"worker-startup-contracts.json").write_text(json.dumps(startup_report,indent=2)+"\n",
                                                               encoding="utf-8",newline="\n")
           report={"status":"PASS","scope":"SOURCE_CONTRACTS_ONLY","source_commit":git("rev-parse","HEAD"),
                   "application_commit":base,"application_tree":tree,"tests":sum(r["tests"] for r in reports),

@@ -41,7 +41,7 @@ QUALIFICATION_PINS = {
     FIREWALL: "cc60a76e83f37759a5b40d90ab71b1216421cb5b",
     PROBE: "f4ccf855a7109eb781d7654669da629acc4c9cf6",
     ADMISSION: "504248217e601b2a4aea79e6515c1ef88adc44c4",
-    BUILDER: "5dea07a2e122dc25466a6ef6f0408e298d307da1",
+    BUILDER: "4d8eb263d65ddf1c6f32e61c0146459b3f02ffab",
     "carr-library/scripts/qualification/marian_pair/marian-input-metadata.json": "6e642b8e1e379442f018ab28a9182f338eec9521",
 }
 APPLICATION_PINS = {

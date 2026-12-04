@@ -43,7 +43,7 @@ SOURCE_PINS = {
     "packaging/marian-owner.ps1": "9b540143242b24def90c456ccc7c6b7a2ebc757d",
     "packaging/SetupMarianTranslation.cmd": "653c359a9dc623454bbeda00125a78fd176ec434",
     "packaging/StartMarianTranslation.cmd": "8e4135c7ddd3adf761fea59bde8a041488c9f6f6",
-    PREFIX + "marian_pair_worker.py": "d70a851ebb270110cab19f68caa06295250336bd",
+    PREFIX + "marian_pair_worker.py": "78bc72869f9c43661c5f1e53eb5148a710568146",
     PREFIX + "marian_pair_core.py": "3d10587b9feaa13724e6adb8b817332221fd36f2",
     PREFIX + "prepare_marian_inputs.py": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
     PREFIX + "marian-input-metadata.json": "6e642b8e1e379442f018ab28a9182f338eec9521",

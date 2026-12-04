@@ -4,6 +4,26 @@ Only the parent-approved complete runtime is added to the import path. The
 parent's stdin pipe is a lifetime lease: an exited parent cannot leave a server.
 Python socket guards complement pinned native code; they are not an OS sandbox.
 """
+# Fixed startup diagnostics contain no paths, source text or exception details.
+# Emit before the remaining stdlib imports so a stalled startup has a phase.
+import sys as _startup_sys
+import time as _startup_time
+_STARTUP_BEGAN_NS = _startup_time.monotonic_ns()
+_STARTUP_PHASES = frozenset(["script_enter","stdlib_ready","lease_read","lease_received","parent_lease_started","runtime_verify","runtime_verified","network_guarded","native_admission","native_admitted","listener_bound","tokenizer_source_verified","core_loaded","ctranslate2_import","ctranslate2_imported","sentencepiece_import","sentencepiece_imported","transformers_import","transformers_imported","sacremoses_import","sacremoses_imported","tokenizer_classes_imported","runtime_versions_verified","tokenizer_en_uk_load","tokenizer_en_uk_loaded","model_en_uk_load","model_en_uk_loaded","tokenizer_uk_en_load","tokenizer_uk_en_loaded","model_uk_en_load","model_uk_en_loaded","ready_identity","serving","startup_failed"])
+
+
+def _startup_phase(phase):
+    if type(phase) is not str or phase not in _STARTUP_PHASES:
+        raise ValueError('Unknown fixed Marian startup phase.')
+    elapsed_ms = max(0, (_startup_time.monotonic_ns() - _STARTUP_BEGAN_NS) // 1000000)
+    _startup_sys.stderr.write('MARIAN_STARTUP phase=' + phase
+                              + ' elapsed_ms=' + str(elapsed_ms) + '\n')
+    _startup_sys.stderr.flush()
+
+
+if __name__ == '__main__':
+    _startup_phase('script_enter')
+
 import hashlib
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import importlib.util
@@ -230,8 +250,10 @@ def handler(core, tokenizer, translator, identity):
 
 
 def main():
+    _startup_phase('stdlib_ready')
     if len(sys.argv) != 3 or not re.fullmatch('[0-9a-f]{64}', sys.argv[2]):
         raise ValueError('explicit reviewed runtime required')
+    _startup_phase('lease_read')
     raw = sys.stdin.buffer.readline(1025)
     if not raw.endswith(b'\n') or len(raw) > 1024:
         raise ValueError('invalid startup lease')
@@ -239,17 +261,24 @@ def main():
     if (set(startup) != {'nonce', 'threads'} or not re.fullmatch('[0-9a-f]{32}', startup['nonce'])
             or type(startup['threads']) is not int or not 1 <= startup['threads'] <= 4):
         raise ValueError('invalid startup lease')
+    _startup_phase('lease_received')
     threading.Thread(target=_parent_lifetime, daemon=True).start()
+    _startup_phase('parent_lease_started')
     root = Path(sys.argv[1]).absolute()
+    _startup_phase('runtime_verify')
     manifest = verify(root, sys.argv[2])
+    _startup_phase('runtime_verified')
     port = manifest['settings']['port']
     if type(port) is not int or not 1024 <= port <= 65535:
         raise ValueError('invalid loopback port')
     _network_guard(port)
+    _startup_phase('network_guarded')
     # Reserve the real OS port before loading the selected pair. Never probe or
     # attach to an unknown process that happens to answer at this address.
+    _startup_phase('native_admission')
     native_handle = _activate_native_runtime(root)
     try:
+        _startup_phase('native_admitted')
         serve(root, manifest, startup, port)
     finally:
         if native_handle is not None:
@@ -258,6 +287,7 @@ def main():
 
 def serve(root, manifest, startup, port):
     with LoopbackServer(('127.0.0.1', port), BaseHTTPRequestHandler) as server:
+        _startup_phase('listener_bound')
         site = root / 'site'
         sys.path.insert(0, str(site))
         for name, value in {
@@ -269,15 +299,26 @@ def serve(root, manifest, startup, port):
         tokenizer_source = site / 'transformers/models/marian/tokenization_marian.py'
         if _digest(tokenizer_source) != TOKENIZER_SOURCE_SHA256:
             raise ValueError('reviewed Marian tokenizer source changed')
+        _startup_phase('tokenizer_source_verified')
         spec = importlib.util.spec_from_file_location('marian_pair_core', root / 'marian_pair_core.py')
         core = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(core)
+        _startup_phase('core_loaded')
+        _startup_phase('ctranslate2_import')
         import ctranslate2
+        _startup_phase('ctranslate2_imported')
+        _startup_phase('sentencepiece_import')
         import sentencepiece
+        _startup_phase('sentencepiece_imported')
+        _startup_phase('transformers_import')
         import transformers
+        _startup_phase('transformers_imported')
+        _startup_phase('sacremoses_import')
         import sacremoses
+        _startup_phase('sacremoses_imported')
         from transformers import MarianTokenizer
         from sacremoses import MosesPunctNormalizer
+        _startup_phase('tokenizer_classes_imported')
         for name, expected in {
                 'ctranslate2': '4.9.1', 'sentencepiece': '0.2.3',
                 'transformers': '4.57.6', 'sacremoses': '0.1.1',
@@ -289,10 +330,12 @@ def serve(root, manifest, startup, port):
                 raise ValueError('runtime package escaped its reviewed inventory')
         if core.PROTOCOL != manifest['protocol'] or core.BEAMS != {('en', 'uk'): 4, ('uk', 'en'): 6}:
             raise ValueError('Marian inference recipe changed')
+        _startup_phase('runtime_versions_verified')
         tokenizers, translators = {}, {}
         for direction in ('en-uk', 'uk-en'):
             pair = tuple(direction.split('-'))
             model_root = root / 'models' / direction
+            _startup_phase('tokenizer_en_uk_load' if direction == 'en-uk' else 'tokenizer_uk_en_load')
             tokenizer = MarianTokenizer.from_pretrained(
                 str(model_root / 'tokenizer'), local_files_only=True,
                 trust_remote_code=False, source_lang=pair[0], target_lang=pair[1])
@@ -303,30 +346,36 @@ def serve(root, manifest, startup, port):
                     or type(getattr(tokenizer.punc_normalizer, '__self__', None))
                         is not MosesPunctNormalizer):
                 raise ValueError('bilingual Marian tokenizer identity changed')
+            _startup_phase('tokenizer_en_uk_loaded' if direction == 'en-uk' else 'tokenizer_uk_en_loaded')
             ct2_config = json.loads((model_root / 'ct2/config.json').read_text(encoding='utf-8'),
                                     object_pairs_hook=_unique)
             if (ct2_config.get('eos_token') != '</s>'
                     or ct2_config.get('decoder_start_token') != '</s>'
                     or ct2_config.get('add_source_eos', False) is not False):
                 raise ValueError('Marian source EOS convention changed')
+            _startup_phase('model_en_uk_load' if direction == 'en-uk' else 'model_uk_en_load')
             translator = ctranslate2.Translator(
                 str(model_root / 'ct2'), device='cpu', compute_type='int8',
                 intra_threads=startup['threads'], inter_threads=1)
             if translator.device != 'cpu' or translator.compute_type not in ('int8', 'int8_float32'):
                 raise ValueError('Marian CPU compute recipe changed')
             tokenizers[pair], translators[pair] = tokenizer, translator
+            _startup_phase('model_en_uk_loaded' if direction == 'en-uk' else 'model_uk_en_loaded')
         identity = {'schema': 'resonance-opus-marian-owner/1', 'nonce': startup['nonce'],
                     'manifest_sha256': sys.argv[2], 'revision': manifest['revision'],
                     'model_pair': MODEL_PAIR, 'protocol': core.PROTOCOL,
                     'port': port, 'pid': os.getpid()}
         server.RequestHandlerClass = handler(core, tokenizers, translators, identity)
+        _startup_phase('ready_identity')
         print(json.dumps(identity), flush=True)
+        _startup_phase('serving')
         server.serve_forever(poll_interval=.2)
 
 if __name__ == '__main__':
     try:
         main()
     except Exception:
+        _startup_phase('startup_failed')
         # Do not disclose model paths or untrusted native error strings.
         print('{"error":"The reviewed local translator could not start."}', flush=True)
         sys.exit(1)
