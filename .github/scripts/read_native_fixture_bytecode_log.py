@@ -127,11 +127,23 @@ def original_log():
     raise ValueError("The fixed log redirect allowance was exhausted.")
 
 
-def physical_lines(log):
-    # Remove only the runner's physical CRLF delimiter, not content separators
-    # such as U+0085/U+2028 or an additional CR retained from a raw stream.
-    return [STAMP.sub("", line.removesuffix("\r"))
-            for line in log.decode("utf-8-sig").split("\n")]
+def physical_lines(log, transport=None):
+    # Remove only physical log envelopes; complete record bytes still require
+    # their original announced size and SHA before any content is admitted.
+    events, result = [] if transport is None else transport, []
+    for number, physical in enumerate(log.decode("utf-8-sig").split("\n"), 1):
+        line = physical.removesuffix("\r")
+        match = STAMP.match(line[1:]) if line.startswith("\ufeff") else None
+        if match is not None:
+            span = physical.encode("utf-8")
+            require(len(events) < 128 and len(span) <= 4096,
+                    "Internal log-envelope observations exceed their fixed bound.")
+            events.append({"line": number,
+                           "removed_prefix_hex": ("\ufeff" + match.group()).encode("utf-8").hex(),
+                           "raw_physical_span_hex": span.hex()})
+            line = line[1:]
+        result.append(STAMP.sub("", line))
+    return result
 
 
 def record_bytes(row, lines):
@@ -170,6 +182,20 @@ def framing_contracts():
                       for line in normalized.split("\n")).encode("utf-8")
         recovered = physical_lines(log)[:-1]
         require(record_bytes(row, recovered) == original, "Exact framed byte contract failed.")
+    # A later log segment's BOM is an envelope only directly before STAMP.
+    # Preserve that actual physical span, and preserve a content BOM verbatim.
+    value = '{"text":"\\ufeffliteral"}\n'.replace("\\ufeff", "\ufeff")
+    original = value.encode("utf-8")
+    row = {"name": "summary.json", "size": len(original), "sha256": sha256(original).hexdigest()}
+    envelope = "\ufeff2026-12-04T00:00:00.0000000Z "
+    events = []
+    lines = physical_lines(("outside\r\n" + envelope + value.replace("\n", "\r\n")
+                            + "2026-12-04T00:00:00.0000000Z \r\n").encode("utf-8"), events)
+    require(record_bytes(row, lines[1:-1]) == original and len(events) == 1
+            and events[0]["line"] == 2
+            and bytes.fromhex(events[0]["removed_prefix_hex"]) == envelope.encode("utf-8")
+            and bytes.fromhex(events[0]["raw_physical_span_hex"]).startswith(envelope.encode("utf-8")),
+            "Internal BOM envelope/content preservation contract failed.")
     # Contract 2: neither a changed byte nor a JSON CRLF reinterpretation is
     # accepted; diagnostics identify the mismatch without dropping its SHA.
     for name, original, altered in (
@@ -186,8 +212,8 @@ def framing_contracts():
     return {"contracts": 2, "status": "PASS", "native_or_network_execution": False}
 
 
-def framed_records(log):
-    lines = physical_lines(log)
+def framed_records(log, transport=None):
+    lines = physical_lines(log, transport)
     records, absent, index = {}, set(), 0
     while index < len(lines):
         line = lines[index]
@@ -285,7 +311,8 @@ def main():
     args = parser.parse_args()
     before = metadata()
     log = original_log()
-    records = framed_records(log)
+    transport = []
+    records = framed_records(log, transport)
     observations = verify(records)
     require(metadata() == before, "Original run/job changed during read-only recovery.")
     index = {"schema": "carr.pyc-fixed-log-reader/1", "status": "VERIFIED_ORIGINAL_RECORDS",
@@ -293,7 +320,8 @@ def main():
         "partition": args.arm, "total_original_records": len(records),
         "record_index": {name: row["metadata"] for name, row in records.items()},
         "observations": observations, "historical_cause": "NOT_ESTABLISHED",
-        "native_or_archive_reexecution": False}
+        "native_or_archive_reexecution": False,
+        "removed_log_prefixes": len(transport), "original_physical_log_spans": transport}
     print("PYC_READER_ATTESTATION " + json.dumps(index, sort_keys=True, ensure_ascii=True), flush=True)
     selected = [name for name in records if name.startswith(args.arm + "/")]
     if args.arm == ARMS[0]:
