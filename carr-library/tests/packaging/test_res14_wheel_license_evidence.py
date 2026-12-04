@@ -1475,3 +1475,125 @@ def test_report_persisted_bytes_refused_before_publication(tmp_path, monkeypatch
     audit._publish_evidence(output, evidence)
     assert json.loads(output.read_bytes()) == evidence
     assert list(tmp_path.iterdir()) == [output]
+
+
+@pytest.mark.parametrize("damage", ["stable", "same-size", "missing", "short", "long"])
+def test_exact_final_wheel_identity(tmp_path, damage):
+    wheel = tmp_path / "fixture.whl"
+    data = b"wheel fixture"
+    wheel.write_bytes(data)
+    if damage == "missing":
+        wheel.unlink()
+    elif damage != "stable":
+        wheel.write_bytes({"same-size": b"x" + data[1:], "short": data[:-1],
+                           "long": data + b"x"}[damage])
+    if damage == "stable":
+        audit._verify_selected_wheel(wheel, len(data), sha256(data).hexdigest())
+    else:
+        with pytest.raises(ValueError, match="changed during the evidence audit"):
+            audit._verify_selected_wheel(wheel, len(data), sha256(data).hexdigest())
+
+
+@pytest.mark.parametrize("damage", ["short", "long"])
+def test_final_size_mismatch_refused_without_reading_payload(tmp_path, monkeypatch, damage):
+    wheel = tmp_path / "fixture.whl"
+    data = b"wheel fixture"
+    wheel.write_bytes(data[:-1] if damage == "short" else data + b"x")
+    original_open = Path.open
+
+    class NoRead:
+        def __enter__(self):
+            self.stream = original_open(wheel, "rb")
+            return self
+
+        def __exit__(self, *args):
+            self.stream.close()
+
+        def fileno(self):
+            return self.stream.fileno()
+
+        def read(self, *args):
+            raise AssertionError("size mismatch must fail before reading payload")
+
+        def readable(self):
+            return True
+
+        def readinto(self, *args):
+            raise AssertionError("size mismatch must fail before reading payload")
+
+    def patched(path, *args, **kwargs):
+        if path == wheel and args == ("rb",):
+            return NoRead()
+        return original_open(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", patched)
+    with pytest.raises(ValueError, match="wheel bytes changed"):
+        audit._verify_selected_wheel(wheel, len(data), sha256(data).hexdigest())
+
+
+@pytest.mark.parametrize("damage", ["append", "truncate"])
+def test_final_growth_or_truncation_after_fstat(tmp_path, monkeypatch, damage):
+    wheel = tmp_path / "fixture.whl"
+    data = b"a" * (1024 * 1024 + 19)
+    wheel.write_bytes(data)
+    original_open = Path.open
+    requests = []
+
+    class MutatingReader:
+        def __enter__(self):
+            self.stream = original_open(wheel, "rb")
+            return self
+
+        def __exit__(self, *args):
+            self.stream.close()
+
+        def fileno(self):
+            return self.stream.fileno()
+
+        def read(self, n=-1):
+            requests.append(n)
+            if len(requests) == 1:
+                with original_open(wheel, "r+b") as out:
+                    if damage == "append":
+                        out.seek(0, 2)
+                        out.write(b"extra")
+                    else:
+                        out.truncate(1)
+            return self.stream.read(n)
+
+        def readable(self):
+            return True
+
+        def readinto(self, buffer):
+            block = self.read(len(buffer))
+            buffer[:len(block)] = block
+            return len(block)
+
+    def patched(path, *args, **kwargs):
+        if path == wheel and args == ("rb",):
+            return MutatingReader()
+        return original_open(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", patched)
+    with pytest.raises(ValueError, match="wheel bytes changed"):
+        audit._verify_selected_wheel(wheel, len(data), sha256(data).hexdigest())
+    assert all(0 < n <= 1024 * 1024 for n in requests)
+    if damage == "append":
+        assert sum(requests) <= len(data) + 1
+    else:
+        assert len(requests) <= 3
+
+
+def test_audit_binds_final_check_to_original_wheel_size_and_digest(fixture, monkeypatch):
+    lock, sbom, wheels, wheel = fixture
+    data = wheel.read_bytes()
+    original = audit._verify_selected_wheel
+    checks = []
+
+    def spy(path, expected_size, expected_digest):
+        checks.append((path, expected_size, expected_digest))
+        return original(path, expected_size, expected_digest)
+
+    monkeypatch.setattr(audit, "_verify_selected_wheel", spy)
+    audit.audit(lock, sbom, wheels)
+    assert checks == [(wheel, len(data), sha256(data).hexdigest())]
