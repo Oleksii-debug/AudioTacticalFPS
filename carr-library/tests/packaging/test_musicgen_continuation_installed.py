@@ -131,7 +131,10 @@ def test_original_phase_failure_survives_after_inventory_refusal_and_releases_ac
 def test_actual_source_music_module_is_refused_without_inserting_source_path_in_installed_mode(tmp_path, monkeypatch):
     args, _ = fixture(tmp_path, monkeypatch)
     assert Path(music.__file__).is_file()
-    monkeypatch.setattr(sys, "platform", "win32")
+    # Only this inert context precondition is supplied; the imported source module
+    # and shared sys.path below remain real and must be refused unchanged.
+    monkeypatch.setattr(API, "sys", SimpleNamespace(platform="win32",
+        flags=SimpleNamespace(isolated=True), dont_write_bytecode=True, path=sys.path))
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
     monkeypatch.setenv("RUNNER_ENVIRONMENT", "github-hosted")
     before = list(sys.path)
