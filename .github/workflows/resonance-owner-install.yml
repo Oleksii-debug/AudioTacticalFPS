@@ -125,6 +125,16 @@ jobs:
           if ($receipt.status -ne 'PASS' -or $receipt.source_commit -ne $env:GITHUB_SHA) { throw 'Owner setup did not confirm this exact installed source.' }
           if (Test-Path -LiteralPath (Join-Path $base '.venv')) { throw 'Owner setup changed the transferred base.' }
 
+      - name: Qualify SAPI voice identity against real prepared Windows audio
+        timeout-minutes: 6
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $audio = Join-Path $env:RESONANCE_OWNER_WORK 'audio/runtime'
+          if (!(Test-Path -LiteralPath (Join-Path $audio 'ffmpeg.exe') -PathType Leaf)) { throw 'Verified owner audio is required for the native speech contracts.' }
+          $env:PATH = "$audio;$env:PATH"
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_engines.py tests/audio/test_sapi_native_worker_admission.py tests/reader/test_live_speech.py tests/assistant/test_res06_concrete_sapi_voice.py 2>&1 | Tee-Object 'owner-install-results/source-sapi-contracts.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Exercise installed native desktop and real local runtime with egress blocked
         timeout-minutes: 25
         run: |
@@ -241,7 +251,8 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             & $installed -I -B -X utf8 -m pip install --no-index --only-binary=:all: --find-links (Join-Path $env:RUNNER_TEMP 'owner-test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 tests/e2e/test_semantic_runtime.py tests/e2e/test_managed_ocr_import.py tests/e2e/test_epub_import.py tests/reader/test_res02_long_language_route.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_res13_job_control_state.py 2>&1 | Tee-Object 'owner-install-results/installed-contracts.txt'
+            $env:PATH = "$audio;$env:PATH"
+            & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 tests/e2e/test_semantic_runtime.py tests/e2e/test_managed_ocr_import.py tests/e2e/test_epub_import.py tests/reader/test_res02_long_language_route.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_res13_job_control_state.py tests/audio/test_engines.py tests/audio/test_sapi_native_worker_admission.py tests/reader/test_live_speech.py tests/assistant/test_res06_concrete_sapi_voice.py 2>&1 | Tee-Object 'owner-install-results/installed-contracts.txt'
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           } finally {
             foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
@@ -531,7 +542,7 @@ jobs:
           $researchNvda = Get-Content 'owner-install-results/research-nvda/acceptance.json' -Raw | ConvertFrom-Json
           $researchLanguages = @($researchNvda.cases.PSObject.Properties.Name | Sort-Object)
           if ($researchNvda.status -cne 'PASS' -or $researchNvda.scope -cne 'INSTALLED_RESEARCH_NVDA_GENERATED_TEXT' -or $researchNvda.source_sha -cne $env:GITHUB_SHA -or ($researchLanguages -join ',') -cne 'en,uk' -or $researchNvda.audio_synthesis -cne 'NOT_RUN') { throw 'The generated-text NVDA receipt does not cover both languages on this source.' }
-          @{schema=1; status='PASS'; source_commit=$env:GITHUB_SHA; transferred_base_manifest=$original.manifest_sha256; actual_owner_setup='PASS'; advertised_setup_cmd='PASS'; actual_research_nvda_generated_text='PASS'; nvda_audio_synthesis='NOT_RUN'; installed_native_desktop='PASS'; native_launcher='PASS'; native_sapi_studio_production='PASS'; native_reader_uk='PASS'; private_transcription_preparation_contracts='PASS'; installed_transcription_helpers='PASS'; private_transcription_inference='NOT_RUN'; automatic_audio_activation='PASS'; offline_runtime='PASS'; installed_semantic_ocr_reader='PASS'; transferred_supplemental_runtime=$false; transferred_ffmpeg=$false; actual_nvda='SEPARATE_GATE'; authenticode='NOT_CLAIMED'} | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/qualification.json'
+          @{schema=1; status='PASS'; source_commit=$env:GITHUB_SHA; transferred_base_manifest=$original.manifest_sha256; actual_owner_setup='PASS'; advertised_setup_cmd='PASS'; actual_research_nvda_generated_text='PASS'; nvda_audio_synthesis='NOT_RUN'; installed_native_desktop='PASS'; native_launcher='PASS'; installed_command_help='PASS'; native_cmd_argument_routing='PASS'; source_sapi_voice_identity='PASS'; installed_sapi_voice_identity='PASS'; native_sapi_studio_production='PASS'; native_reader_uk='PASS'; private_transcription_preparation_contracts='PASS'; installed_transcription_helpers='PASS'; private_transcription_inference='NOT_RUN'; automatic_audio_activation='PASS'; offline_runtime='PASS'; installed_semantic_ocr_reader='PASS'; transferred_supplemental_runtime=$false; transferred_ffmpeg=$false; actual_nvda='SEPARATE_GATE'; authenticode='NOT_CLAIMED'} | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/qualification.json'
 
       - name: Retain the exact complete ZIP for one extraction
         id: delivery-upload
