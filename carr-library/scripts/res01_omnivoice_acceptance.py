@@ -42,8 +42,9 @@ def clean_source(repo):
     # Include ignored files: local Python/native modules can alter imports
     # without appearing in normal Git status. Ordinary __pycache__ artifacts
     # and non-code notes are not source changes.
-    names = git('ls-files', '--others', '-z', '--', 'carr-library/src',
-                'carr-library/scripts').split('\0')
+    # The director CI runs Python from carr-library itself; an untracked
+    # module or package there can shadow an import even outside src/scripts.
+    names = git('ls-files', '--others', '-z', '--', 'carr-library').split('\0')
     for name in filter(None, names):
         path = Path(name)
         suffix = path.suffix.lower()
