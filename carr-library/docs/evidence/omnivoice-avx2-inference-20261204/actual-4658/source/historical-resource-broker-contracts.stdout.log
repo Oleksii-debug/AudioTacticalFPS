@@ -1,0 +1,74 @@
+RUN: required suite: tests/operations/test_resources.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\omnivoice-inference-controller\environment\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+configfile: pyproject.toml
+collecting ... collected 55 items
+
+tests/operations/test_resources.py::test_declared_cpu_memory_capacity_and_release_on_exception PASSED [  1%]
+tests/operations/test_resources.py::test_request_above_policy_never_waits_or_starts PASSED [  3%]
+tests/operations/test_resources.py::test_exclusive_configured_gpus_and_device_ids PASSED [  5%]
+tests/operations/test_resources.py::test_real_free_disk_and_same_volume_commitments PASSED [  7%]
+tests/operations/test_resources.py::test_multiple_output_directories_are_admitted_as_one_atomic_request PASSED [  9%]
+tests/operations/test_resources.py::test_waiting_cancellation_is_prompt_and_adds_no_reservation PASSED [ 10%]
+tests/operations/test_resources.py::test_active_timeout_is_stop_signal_never_forced_reclaim[0.01] PASSED [ 12%]
+tests/operations/test_resources.py::test_active_timeout_is_stop_signal_never_forced_reclaim[0.02] PASSED [ 14%]
+tests/operations/test_resources.py::test_policy_persistence_cannot_invalidate_live_work PASSED [ 16%]
+tests/operations/test_resources.py::test_one_runtime_coordinator_cannot_bind_two_policies PASSED [ 18%]
+tests/operations/test_resources.py::test_capacity_freed_after_deadline_does_not_start_late_worker PASSED [ 20%]
+tests/operations/test_resources.py::test_actual_spawned_process_crash_releases_without_pid_reaping PASSED [ 21%]
+tests/operations/test_resources.py::test_actual_process_contention_has_no_overlapping_admission PASSED [ 23%]
+tests/operations/test_resources.py::test_bad_live_metadata_stops_admission_and_unlock_recovers PASSED [ 25%]
+tests/operations/test_resources.py::test_failed_publication_releases_native_lock PASSED [ 27%]
+tests/operations/test_resources.py::test_unowned_lock_resolves_parent_while_released_leaf_disappears[construction] PASSED [ 29%]
+tests/operations/test_resources.py::test_unowned_lock_resolves_parent_while_released_leaf_disappears[acquisition] PASSED [ 30%]
+tests/operations/test_resources.py::test_absent_unowned_lock_leaf_keeps_portable_filename_refusals[NUL] PASSED [ 32%]
+tests/operations/test_resources.py::test_absent_unowned_lock_leaf_keeps_portable_filename_refusals[gate.lock:stream] PASSED [ 34%]
+tests/operations/test_resources.py::test_absent_unowned_lock_leaf_keeps_portable_filename_refusals[gate.lock.] PASSED [ 36%]
+tests/operations/test_resources.py::test_released_lock_leaf_may_disappear_before_native_acquisition[construction] PASSED [ 38%]
+tests/operations/test_resources.py::test_released_lock_leaf_may_disappear_before_native_acquisition[acquisition] PASSED [ 40%]
+tests/operations/test_resources.py::test_released_lock_leaf_recreated_before_missing_observation_recovers[1-construction] PASSED [ 41%]
+tests/operations/test_resources.py::test_released_lock_leaf_recreated_before_missing_observation_recovers[1-acquisition] PASSED [ 43%]
+tests/operations/test_resources.py::test_released_lock_leaf_recreated_before_missing_observation_recovers[2-construction] PASSED [ 45%]
+tests/operations/test_resources.py::test_released_lock_leaf_recreated_before_missing_observation_recovers[2-acquisition] PASSED [ 47%]
+tests/operations/test_resources.py::test_recreated_unowned_lock_is_revalidated_before_native_open[hardlink-construction] PASSED [ 49%]
+tests/operations/test_resources.py::test_recreated_unowned_lock_is_revalidated_before_native_open[hardlink-acquisition] PASSED [ 50%]
+tests/operations/test_resources.py::test_recreated_unowned_lock_is_revalidated_before_native_open[directory-construction] PASSED [ 52%]
+tests/operations/test_resources.py::test_recreated_unowned_lock_is_revalidated_before_native_open[directory-acquisition] PASSED [ 54%]
+tests/operations/test_resources.py::test_recreated_unowned_lock_is_revalidated_before_native_open[reparse-construction] PASSED [ 56%]
+tests/operations/test_resources.py::test_recreated_unowned_lock_is_revalidated_before_native_open[reparse-acquisition] PASSED [ 58%]
+tests/operations/test_resources.py::test_released_leaf_does_not_hide_a_missing_or_non_directory_parent[missing] PASSED [ 60%]
+tests/operations/test_resources.py::test_released_leaf_does_not_hide_a_missing_or_non_directory_parent[file] PASSED [ 61%]
+tests/operations/test_resources.py::test_recreated_unowned_leaf_does_not_hide_a_denied_validation PASSED [ 63%]
+tests/operations/test_resources.py::test_repeated_unowned_leaf_churn_fails_without_native_acquisition PASSED [ 65%]
+tests/operations/test_resources.py::test_unowned_leaf_metadata_errors_are_not_absence[PermissionError-initial-construction] PASSED [ 67%]
+tests/operations/test_resources.py::test_unowned_leaf_metadata_errors_are_not_absence[PermissionError-initial-acquisition] PASSED [ 69%]
+tests/operations/test_resources.py::test_unowned_leaf_metadata_errors_are_not_absence[PermissionError-recreated-construction] PASSED [ 70%]
+tests/operations/test_resources.py::test_unowned_leaf_metadata_errors_are_not_absence[PermissionError-recreated-acquisition] PASSED [ 72%]
+tests/operations/test_resources.py::test_unowned_leaf_metadata_errors_are_not_absence[OSError-initial-construction] PASSED [ 74%]
+tests/operations/test_resources.py::test_unowned_leaf_metadata_errors_are_not_absence[OSError-initial-acquisition] PASSED [ 76%]
+tests/operations/test_resources.py::test_unowned_leaf_metadata_errors_are_not_absence[OSError-recreated-construction] PASSED [ 78%]
+tests/operations/test_resources.py::test_unowned_leaf_metadata_errors_are_not_absence[OSError-recreated-acquisition] PASSED [ 80%]
+tests/operations/test_resources.py::test_unowned_lock_replacement_still_rejects_a_hardlink_alias PASSED [ 81%]
+tests/operations/test_resources.py::test_partial_windows_lock_identity_uses_shared_metadata[construction] PASSED [ 83%]
+tests/operations/test_resources.py::test_partial_windows_lock_identity_uses_shared_metadata[acquisition] PASSED [ 85%]
+tests/operations/test_resources.py::test_partial_windows_lock_identity_revalidates_a_hardlink_replacement PASSED [ 87%]
+tests/operations/test_resources.py::test_partial_windows_lock_identity_rejects_invalid_handle_metadata[directory] PASSED [ 89%]
+tests/operations/test_resources.py::test_partial_windows_lock_identity_rejects_invalid_handle_metadata[reparse] PASSED [ 90%]
+tests/operations/test_resources.py::test_partial_windows_lock_identity_rejects_invalid_handle_metadata[unidentified] PASSED [ 92%]
+tests/operations/test_resources.py::test_partial_windows_lock_identity_preserves_denied_native_query PASSED [ 94%]
+tests/operations/test_resources.py::test_runtime_leases_outside_backup_state_and_truthful_capabilities PASSED [ 96%]
+tests/operations/test_resources.py::test_forked_child_cannot_release_parent_reservation PASSED [ 98%]
+tests/operations/test_resources.py::test_paths_do_not_follow_links_and_invalid_requests_are_rejected PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-alk2fak6\junit.xml -
+============================= slowest 5 durations =============================
+2.67s call     tests/operations/test_resources.py::test_actual_process_contention_has_no_overlapping_admission
+2.39s call     tests/operations/test_resources.py::test_actual_spawned_process_crash_releases_without_pid_reaping
+0.68s call     tests/operations/test_resources.py::test_exclusive_configured_gpus_and_device_ids
+0.42s call     tests/operations/test_resources.py::test_policy_persistence_cannot_invalidate_live_work
+0.40s call     tests/operations/test_resources.py::test_real_free_disk_and_same_volume_commitments
+============================= 55 passed in 11.63s =============================
+PASS: tests/operations/test_resources.py: junit_passed=55, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=12.66
+Required suites complete: 1; passed=1; failed=0

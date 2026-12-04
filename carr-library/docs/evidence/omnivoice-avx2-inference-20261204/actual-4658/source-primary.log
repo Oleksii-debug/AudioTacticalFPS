@@ -1,0 +1,960 @@
+﻿2026-12-04T00:00:29.1253523Z Current runner version: '2.338.2'
+2026-12-04T00:00:29.1277793Z ##[group]Runner Image Provisioner
+2026-12-04T00:00:29.1278564Z Hosted Compute Agent
+2026-12-04T00:00:29.1279121Z Version: 20261111.635
+2026-12-04T00:00:29.1279687Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T00:00:29.1280373Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T00:00:29.1281032Z Worker ID: {984d7cef-fdbd-4a73-bfcc-fe138b1f8e36}
+2026-12-04T00:00:29.1281723Z Region: westus2
+2026-12-04T00:00:29.1282222Z Cloud: Azure
+2026-12-04T00:00:29.1282687Z ##[endgroup]
+2026-12-04T00:00:29.1283998Z ##[group]Operating System
+2026-12-04T00:00:29.1284732Z Microsoft Windows Server 2022
+2026-12-04T00:00:29.1285351Z 10.0.20348
+2026-12-04T00:00:29.1285813Z Datacenter
+2026-12-04T00:00:29.1286307Z ##[endgroup]
+2026-12-04T00:00:29.1286804Z ##[group]Runner Image
+2026-12-04T00:00:29.1287355Z Image: windows-2022
+2026-12-04T00:00:29.1287877Z Version: 20261129.381.1
+2026-12-04T00:00:29.1289400Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-04T00:00:29.1290984Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-04T00:00:29.1291916Z ##[endgroup]
+2026-12-04T00:00:29.1292901Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T00:00:29.1294777Z Contents: read
+2026-12-04T00:00:29.1295333Z Metadata: read
+2026-12-04T00:00:29.1295852Z ##[endgroup]
+2026-12-04T00:00:29.1297934Z Secret source: Actions
+2026-12-04T00:00:29.1298831Z Cache mode: write
+2026-12-04T00:00:29.1299551Z Prepare workflow directory
+2026-12-04T00:00:29.1780883Z Prepare all required actions
+2026-12-04T00:00:29.1875057Z Getting action download info
+2026-12-04T00:00:29.6925161Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T00:00:29.8040466Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-04T00:00:29.9335272Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-04T00:00:30.1822172Z Complete job name: All original and optimized source contracts plus historical resource accounting
+2026-12-04T00:00:30.3277751Z ##[group]Run git config --global core.autocrlf false
+2026-12-04T00:00:30.3278602Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-04T00:00:30.3502527Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T00:00:30.3503766Z env:
+2026-12-04T00:00:30.3504427Z   PRODUCT_SHA: 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-04T00:00:30.3505349Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T00:00:30.3506038Z   PYTHONUTF8: 1
+2026-12-04T00:00:30.3506646Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T00:00:30.3507390Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T00:00:30.3508092Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-04T00:00:30.3508837Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T00:00:30.3509465Z   DO_NOT_TRACK: 1
+2026-12-04T00:00:30.3510014Z ##[endgroup]
+2026-12-04T00:00:31.1810079Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T00:00:31.1811007Z with:
+2026-12-04T00:00:31.1811480Z   ref: 4658ac9ef4ced69ac942e8ba5a32c1686402711c
+2026-12-04T00:00:31.1812075Z   path: control
+2026-12-04T00:00:31.1812519Z   persist-credentials: false
+2026-12-04T00:00:31.1813070Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T00:00:31.1817026Z   token: ***
+2026-12-04T00:00:31.1817465Z   ssh-strict: true
+2026-12-04T00:00:31.1817891Z   ssh-user: git
+2026-12-04T00:00:31.1818317Z   clean: true
+2026-12-04T00:00:31.1818757Z   sparse-checkout-cone-mode: true
+2026-12-04T00:00:31.1819280Z   fetch-depth: 1
+2026-12-04T00:00:31.1819709Z   fetch-tags: false
+2026-12-04T00:00:31.1820137Z   show-progress: true
+2026-12-04T00:00:31.1820584Z   lfs: false
+2026-12-04T00:00:31.1821003Z   submodules: false
+2026-12-04T00:00:31.1824334Z   set-safe-directory: true
+2026-12-04T00:00:31.1824935Z   allow-unsafe-pr-checkout: false
+2026-12-04T00:00:31.1825619Z env:
+2026-12-04T00:00:31.1826134Z   PRODUCT_SHA: 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-04T00:00:31.1826783Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T00:00:31.1827275Z   PYTHONUTF8: 1
+2026-12-04T00:00:31.1827717Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T00:00:31.1828254Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T00:00:31.1828773Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-04T00:00:31.1829295Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T00:00:31.1829761Z   DO_NOT_TRACK: 1
+2026-12-04T00:00:31.1830164Z ##[endgroup]
+2026-12-04T00:00:31.3552116Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T00:00:31.3554340Z ##[group]Getting Git version info
+2026-12-04T00:00:31.3555253Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\control'
+2026-12-04T00:00:31.4456847Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T00:00:31.4749456Z git version 2.56.1.windows.1
+2026-12-04T00:00:31.4798390Z ##[endgroup]
+2026-12-04T00:00:31.4807546Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\e02653aa-b60e-4d4f-a4e9-50b0a649cb68\.gitconfig'
+2026-12-04T00:00:31.4832050Z Temporarily overriding HOME='D:\a\_temp\e02653aa-b60e-4d4f-a4e9-50b0a649cb68' before making global git config changes
+2026-12-04T00:00:31.4834273Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T00:00:31.4853385Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\control
+2026-12-04T00:00:31.5157331Z ##[group]Determining repository object format
+2026-12-04T00:00:31.5159522Z ##[endgroup]
+2026-12-04T00:00:31.5161688Z ##[group]Initializing the repository
+2026-12-04T00:00:31.5170730Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\control
+2026-12-04T00:00:31.5992271Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git/
+2026-12-04T00:00:31.6031598Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T00:00:31.6727201Z ##[endgroup]
+2026-12-04T00:00:31.6728363Z ##[group]Disabling automatic garbage collection
+2026-12-04T00:00:31.6736039Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-04T00:00:31.7036236Z ##[endgroup]
+2026-12-04T00:00:31.7037922Z ##[group]Setting up auth
+2026-12-04T00:00:31.7038976Z Removing SSH command configuration
+2026-12-04T00:00:31.7047614Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T00:00:31.7351614Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T00:00:33.1448738Z Removing HTTP extra header
+2026-12-04T00:00:33.1464640Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T00:00:33.1781774Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T00:00:33.6550412Z Removing includeIf entries pointing to credentials config files
+2026-12-04T00:00:33.6551246Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T00:00:33.6907645Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T00:00:34.2078600Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-32e0e0a4-5b13-40e1-9fab-2303f3209204.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-04T00:00:34.2404187Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git.path D:\a\_temp\git-credentials-32e0e0a4-5b13-40e1-9fab-2303f3209204.config
+2026-12-04T00:00:34.2716155Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path D:\a\_temp\git-credentials-32e0e0a4-5b13-40e1-9fab-2303f3209204.config
+2026-12-04T00:00:34.3078357Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/control/.git.path /github/runner_temp/git-credentials-32e0e0a4-5b13-40e1-9fab-2303f3209204.config
+2026-12-04T00:00:34.3390882Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/control/.git/worktrees/*.path /github/runner_temp/git-credentials-32e0e0a4-5b13-40e1-9fab-2303f3209204.config
+2026-12-04T00:00:34.3709170Z ##[endgroup]
+2026-12-04T00:00:34.3709673Z ##[group]Fetching the repository
+2026-12-04T00:00:34.3727976Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 4658ac9ef4ced69ac942e8ba5a32c1686402711c
+2026-12-04T00:00:36.9851693Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T00:00:36.9853074Z  * branch            4658ac9ef4ced69ac942e8ba5a32c1686402711c -> FETCH_HEAD
+2026-12-04T00:00:36.9909720Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 4658ac9ef4ced69ac942e8ba5a32c1686402711c^{object}
+2026-12-04T00:00:37.0265230Z 4658ac9ef4ced69ac942e8ba5a32c1686402711c
+2026-12-04T00:00:37.0297483Z ##[endgroup]
+2026-12-04T00:00:37.0298040Z ##[group]Determining the checkout info
+2026-12-04T00:00:37.0298650Z ##[endgroup]
+2026-12-04T00:00:37.0305864Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-04T00:00:37.0775995Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-04T00:00:37.1089459Z ##[group]Checking out the ref
+2026-12-04T00:00:37.1098961Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 4658ac9ef4ced69ac942e8ba5a32c1686402711c
+2026-12-04T00:00:37.9803466Z Note: switching to '4658ac9ef4ced69ac942e8ba5a32c1686402711c'.
+2026-12-04T00:00:37.9804986Z 
+2026-12-04T00:00:37.9805978Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T00:00:37.9807139Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T00:00:37.9808838Z state without impacting any branches by switching back to a branch.
+2026-12-04T00:00:37.9809485Z 
+2026-12-04T00:00:37.9809851Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T00:00:37.9810778Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T00:00:37.9811346Z 
+2026-12-04T00:00:37.9811609Z   git switch -c <new-branch-name>
+2026-12-04T00:00:37.9811944Z 
+2026-12-04T00:00:37.9812145Z Or undo this operation with:
+2026-12-04T00:00:37.9812527Z 
+2026-12-04T00:00:37.9812733Z   git switch -
+2026-12-04T00:00:37.9814352Z 
+2026-12-04T00:00:37.9814857Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T00:00:37.9815548Z 
+2026-12-04T00:00:37.9816139Z HEAD is now at 4658ac9 Bind primary reference retention to the actual authenticated acquisition path
+2026-12-04T00:00:37.9895169Z ##[endgroup]
+2026-12-04T00:00:38.0239915Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-04T00:00:38.0530879Z 4658ac9ef4ced69ac942e8ba5a32c1686402711c
+2026-12-04T00:00:38.0564534Z ##[group]Removing auth
+2026-12-04T00:00:38.0564889Z Removing SSH command configuration
+2026-12-04T00:00:38.0573896Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T00:00:38.0886921Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T00:00:38.5894904Z Removing HTTP extra header
+2026-12-04T00:00:38.5906348Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T00:00:38.6239908Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T00:00:39.1341595Z Removing includeIf entries pointing to credentials config files
+2026-12-04T00:00:39.1351141Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T00:00:39.1625261Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git.path
+2026-12-04T00:00:39.1626339Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path
+2026-12-04T00:00:39.1627209Z includeif.gitdir:/github/workspace/control/.git.path
+2026-12-04T00:00:39.1627896Z includeif.gitdir:/github/workspace/control/.git/worktrees/*.path
+2026-12-04T00:00:39.1664195Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git.path
+2026-12-04T00:00:39.1949964Z D:\a\_temp\git-credentials-32e0e0a4-5b13-40e1-9fab-2303f3209204.config
+2026-12-04T00:00:39.1987735Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git.path D\:\\a\\_temp\\git\-credentials\-32e0e0a4\-5b13\-40e1\-9fab\-2303f3209204\.config
+2026-12-04T00:00:39.2302806Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path
+2026-12-04T00:00:39.2578115Z D:\a\_temp\git-credentials-32e0e0a4-5b13-40e1-9fab-2303f3209204.config
+2026-12-04T00:00:39.2624371Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-32e0e0a4\-5b13\-40e1\-9fab\-2303f3209204\.config
+2026-12-04T00:00:39.2940562Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/control/.git.path
+2026-12-04T00:00:39.3215634Z /github/runner_temp/git-credentials-32e0e0a4-5b13-40e1-9fab-2303f3209204.config
+2026-12-04T00:00:39.3260283Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/control/.git.path \/github\/runner_temp\/git\-credentials\-32e0e0a4\-5b13\-40e1\-9fab\-2303f3209204\.config
+2026-12-04T00:00:39.3639024Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/control/.git/worktrees/*.path
+2026-12-04T00:00:39.3908974Z /github/runner_temp/git-credentials-32e0e0a4-5b13-40e1-9fab-2303f3209204.config
+2026-12-04T00:00:39.3946499Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/control/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-32e0e0a4\-5b13\-40e1\-9fab\-2303f3209204\.config
+2026-12-04T00:00:39.4258074Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T00:00:39.9516142Z Removing credentials config 'D:\a\_temp\git-credentials-32e0e0a4-5b13-40e1-9fab-2303f3209204.config'
+2026-12-04T00:00:39.9527745Z ##[endgroup]
+2026-12-04T00:00:39.9869227Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T00:00:39.9869662Z with:
+2026-12-04T00:00:39.9869882Z   ref: 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-04T00:00:39.9870166Z   path: product
+2026-12-04T00:00:39.9870365Z   persist-credentials: false
+2026-12-04T00:00:39.9870627Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T00:00:39.9873201Z   token: ***
+2026-12-04T00:00:39.9873578Z   ssh-strict: true
+2026-12-04T00:00:39.9873769Z   ssh-user: git
+2026-12-04T00:00:39.9873947Z   clean: true
+2026-12-04T00:00:39.9874142Z   sparse-checkout-cone-mode: true
+2026-12-04T00:00:39.9874384Z   fetch-depth: 1
+2026-12-04T00:00:39.9874568Z   fetch-tags: false
+2026-12-04T00:00:39.9874760Z   show-progress: true
+2026-12-04T00:00:39.9874956Z   lfs: false
+2026-12-04T00:00:39.9875131Z   submodules: false
+2026-12-04T00:00:39.9875326Z   set-safe-directory: true
+2026-12-04T00:00:39.9875566Z   allow-unsafe-pr-checkout: false
+2026-12-04T00:00:39.9875839Z env:
+2026-12-04T00:00:39.9876067Z   PRODUCT_SHA: 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-04T00:00:39.9876393Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T00:00:39.9876619Z   PYTHONUTF8: 1
+2026-12-04T00:00:39.9876818Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T00:00:39.9877067Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T00:00:39.9877300Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-04T00:00:39.9877538Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T00:00:39.9877748Z   DO_NOT_TRACK: 1
+2026-12-04T00:00:39.9877933Z ##[endgroup]
+2026-12-04T00:00:40.0978511Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T00:00:40.0985196Z ##[group]Getting Git version info
+2026-12-04T00:00:40.0985664Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\product'
+2026-12-04T00:00:40.1867942Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T00:00:40.2148647Z git version 2.56.1.windows.1
+2026-12-04T00:00:40.2188583Z ##[endgroup]
+2026-12-04T00:00:40.2197120Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\65956b33-1715-4506-8124-c6df69eaae96\.gitconfig'
+2026-12-04T00:00:40.2218085Z Temporarily overriding HOME='D:\a\_temp\65956b33-1715-4506-8124-c6df69eaae96' before making global git config changes
+2026-12-04T00:00:40.2218951Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T00:00:40.2228175Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\product
+2026-12-04T00:00:40.2522713Z ##[group]Determining repository object format
+2026-12-04T00:00:40.2524686Z ##[endgroup]
+2026-12-04T00:00:40.2525333Z ##[group]Initializing the repository
+2026-12-04T00:00:40.2534437Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\product
+2026-12-04T00:00:40.2891761Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/
+2026-12-04T00:00:40.2929622Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T00:00:40.3242104Z ##[endgroup]
+2026-12-04T00:00:40.3242582Z ##[group]Disabling automatic garbage collection
+2026-12-04T00:00:40.3252160Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-04T00:00:40.3551551Z ##[endgroup]
+2026-12-04T00:00:40.3552127Z ##[group]Setting up auth
+2026-12-04T00:00:40.3553515Z Removing SSH command configuration
+2026-12-04T00:00:40.3564586Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T00:00:40.3876364Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T00:00:40.9174941Z Removing HTTP extra header
+2026-12-04T00:00:40.9184315Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T00:00:40.9483453Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T00:00:41.4513067Z Removing includeIf entries pointing to credentials config files
+2026-12-04T00:00:41.4524204Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T00:00:41.4868959Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T00:00:41.9523862Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-5488336f-61fd-4f29-8673-9aced03e5ba7.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-04T00:00:41.9831882Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git.path D:\a\_temp\git-credentials-5488336f-61fd-4f29-8673-9aced03e5ba7.config
+2026-12-04T00:00:42.0128989Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path D:\a\_temp\git-credentials-5488336f-61fd-4f29-8673-9aced03e5ba7.config
+2026-12-04T00:00:42.0437475Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/product/.git.path /github/runner_temp/git-credentials-5488336f-61fd-4f29-8673-9aced03e5ba7.config
+2026-12-04T00:00:42.0759626Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/product/.git/worktrees/*.path /github/runner_temp/git-credentials-5488336f-61fd-4f29-8673-9aced03e5ba7.config
+2026-12-04T00:00:42.1077174Z ##[endgroup]
+2026-12-04T00:00:42.1077628Z ##[group]Fetching the repository
+2026-12-04T00:00:42.1090559Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-04T00:00:43.9293031Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T00:00:43.9293693Z  * branch            4fb660975d74a13e4d20b484bfb60d2715fb83b4 -> FETCH_HEAD
+2026-12-04T00:00:43.9331297Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 4fb660975d74a13e4d20b484bfb60d2715fb83b4^{object}
+2026-12-04T00:00:43.9607158Z 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-04T00:00:43.9634597Z ##[endgroup]
+2026-12-04T00:00:43.9635117Z ##[group]Determining the checkout info
+2026-12-04T00:00:43.9635729Z ##[endgroup]
+2026-12-04T00:00:43.9645140Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-04T00:00:43.9989719Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-04T00:00:44.0291300Z ##[group]Checking out the ref
+2026-12-04T00:00:44.0301206Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-04T00:00:44.8495137Z Note: switching to '4fb660975d74a13e4d20b484bfb60d2715fb83b4'.
+2026-12-04T00:00:44.8496398Z 
+2026-12-04T00:00:44.8496738Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T00:00:44.8497361Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T00:00:44.8497961Z state without impacting any branches by switching back to a branch.
+2026-12-04T00:00:44.8498360Z 
+2026-12-04T00:00:44.8498587Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T00:00:44.8499136Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T00:00:44.8499456Z 
+2026-12-04T00:00:44.8499580Z   git switch -c <new-branch-name>
+2026-12-04T00:00:44.8499789Z 
+2026-12-04T00:00:44.8499895Z Or undo this operation with:
+2026-12-04T00:00:44.8500085Z 
+2026-12-04T00:00:44.8500172Z   git switch -
+2026-12-04T00:00:44.8501202Z 
+2026-12-04T00:00:44.8501473Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T00:00:44.8501868Z 
+2026-12-04T00:00:44.8502157Z HEAD is now at 4fb6609 Retain child ownership across initial capture setup failures
+2026-12-04T00:00:44.8561885Z ##[endgroup]
+2026-12-04T00:00:44.8884642Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-04T00:00:44.9161845Z 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-04T00:00:44.9192392Z ##[group]Removing auth
+2026-12-04T00:00:44.9192869Z Removing SSH command configuration
+2026-12-04T00:00:44.9201021Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T00:00:44.9504162Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T00:00:45.4237528Z Removing HTTP extra header
+2026-12-04T00:00:45.4247510Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T00:00:45.4564502Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T00:00:45.9620489Z Removing includeIf entries pointing to credentials config files
+2026-12-04T00:00:45.9629595Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T00:00:45.9908202Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-04T00:00:45.9909775Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-04T00:00:45.9910673Z includeif.gitdir:/github/workspace/product/.git.path
+2026-12-04T00:00:45.9911834Z includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-04T00:00:45.9942380Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-04T00:00:46.0223062Z D:\a\_temp\git-credentials-5488336f-61fd-4f29-8673-9aced03e5ba7.config
+2026-12-04T00:00:46.0261338Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git.path D\:\\a\\_temp\\git\-credentials\-5488336f\-61fd\-4f29\-8673\-9aced03e5ba7\.config
+2026-12-04T00:00:46.0572539Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-04T00:00:46.0848212Z D:\a\_temp\git-credentials-5488336f-61fd-4f29-8673-9aced03e5ba7.config
+2026-12-04T00:00:46.0886649Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-5488336f\-61fd\-4f29\-8673\-9aced03e5ba7\.config
+2026-12-04T00:00:46.1202213Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/product/.git.path
+2026-12-04T00:00:46.1472696Z /github/runner_temp/git-credentials-5488336f-61fd-4f29-8673-9aced03e5ba7.config
+2026-12-04T00:00:46.1506611Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/product/.git.path \/github\/runner_temp\/git\-credentials\-5488336f\-61fd\-4f29\-8673\-9aced03e5ba7\.config
+2026-12-04T00:00:46.1822415Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-04T00:00:46.2096510Z /github/runner_temp/git-credentials-5488336f-61fd-4f29-8673-9aced03e5ba7.config
+2026-12-04T00:00:46.2131433Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/product/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-5488336f\-61fd\-4f29\-8673\-9aced03e5ba7\.config
+2026-12-04T00:00:46.2449883Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T00:00:46.7581955Z Removing credentials config 'D:\a\_temp\git-credentials-5488336f-61fd-4f29-8673-9aced03e5ba7.config'
+2026-12-04T00:00:46.7593264Z ##[endgroup]
+2026-12-04T00:00:46.7918444Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-04T00:00:46.7919317Z with:
+2026-12-04T00:00:46.7919660Z   python-version: 3.11.9
+2026-12-04T00:00:46.7920103Z   architecture: x64
+2026-12-04T00:00:46.7920499Z   check-latest: false
+2026-12-04T00:00:46.7924481Z   token: ***
+2026-12-04T00:00:46.7924832Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-04T00:00:46.7925246Z   update-environment: true
+2026-12-04T00:00:46.7925480Z   allow-prereleases: false
+2026-12-04T00:00:46.7925690Z   freethreaded: false
+2026-12-04T00:00:46.7925880Z env:
+2026-12-04T00:00:46.7926094Z   PRODUCT_SHA: 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-04T00:00:46.7926399Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T00:00:46.7926621Z   PYTHONUTF8: 1
+2026-12-04T00:00:46.7926820Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T00:00:46.7927058Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T00:00:46.7927328Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-04T00:00:46.7927582Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T00:00:46.7927774Z   DO_NOT_TRACK: 1
+2026-12-04T00:00:46.7927951Z ##[endgroup]
+2026-12-04T00:00:46.9395254Z ##[group]Installed versions
+2026-12-04T00:00:46.9441530Z Successfully set up CPython (3.11.9)
+2026-12-04T00:00:46.9442703Z ##[endgroup]
+2026-12-04T00:00:46.9683901Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-04T00:00:46.9684423Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-04T00:00:46.9685094Z [36;1mif ((git -C control rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Control source identity mismatch.' }[0m
+2026-12-04T00:00:46.9686008Z [36;1mif ((git -C product rev-parse HEAD).Trim() -ne $env:PRODUCT_SHA) { throw 'Product source identity mismatch.' }[0m
+2026-12-04T00:00:46.9687024Z [36;1mif ((git -C product rev-parse 'HEAD^{tree}').Trim() -ne 'b2bfcb0af1de76898336dca9b1e9c1aa2c60d42c') { throw 'Product tree mismatch.' }[0m
+2026-12-04T00:00:46.9687800Z [36;1mforeach ($source in @('product', 'control')) {[0m
+2026-12-04T00:00:46.9688966Z [36;1m  $dirty = git -C $source status --porcelain=v1 --untracked-files=all --ignored -- carr-library/src carr-library/bootstrap carr-library/packaging carr-library/scripts carr-library/tests carr-library/pyproject.toml[0m
+2026-12-04T00:00:46.9690372Z [36;1m  if ($LASTEXITCODE -ne 0 -or $dirty) { throw 'Executable source inventory changed before preparation.' }[0m
+2026-12-04T00:00:46.9690940Z [36;1m}[0m
+2026-12-04T00:00:46.9691353Z [36;1m$evidence = Join-Path $env:RUNNER_TEMP 'omnivoice-inference-controller-evidence'[0m
+2026-12-04T00:00:46.9692010Z [36;1m$stage = Join-Path $env:RUNNER_TEMP 'omnivoice-inference-controller'[0m
+2026-12-04T00:00:46.9692850Z [36;1mif ((Test-Path -LiteralPath $stage) -or (Test-Path -LiteralPath $evidence)) { throw 'Qualification directories already exist.' }[0m
+2026-12-04T00:00:46.9693635Z [36;1mNew-Item -ItemType Directory -Path $stage | Out-Null[0m
+2026-12-04T00:00:46.9694111Z [36;1mNew-Item -ItemType Directory -Path $evidence | Out-Null[0m
+2026-12-04T00:00:46.9694790Z [36;1m"OMNI_CPU_CONTROLLER_EVIDENCE=$evidence" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-04T00:00:46.9695364Z [36;1m$extract = @'[0m
+2026-12-04T00:00:46.9695752Z [36;1mimport hashlib, json, pathlib, shutil, sys, tarfile, urllib.request[0m
+2026-12-04T00:00:46.9696269Z [36;1mstage, product = map(pathlib.Path, sys.argv[1:])[0m
+2026-12-04T00:00:46.9696801Z [36;1mraw = (product / 'carr-library/packaging/windows-python.json').read_bytes()[0m
+2026-12-04T00:00:46.9697566Z [36;1mif hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() != '3945fc762a831fcf59c66a5f8afe88f7fef6c97a':[0m
+2026-12-04T00:00:46.9698228Z [36;1m    raise SystemExit('Controller lock source bytes changed.')[0m
+2026-12-04T00:00:46.9698597Z [36;1mlock = json.loads(raw)[0m
+2026-12-04T00:00:46.9698832Z [36;1mrow = lock['download'][0m
+2026-12-04T00:00:46.9699290Z [36;1mif (row['major'], row['minor'], row['patch'], row['arch']['family'], row['os']) != (3, 11, 18, 'x86_64', 'windows'):[0m
+2026-12-04T00:00:46.9700073Z [36;1m    raise SystemExit('Wrong pinned controller identity.')[0m
+2026-12-04T00:00:46.9700607Z [36;1mif row['sha256'] != 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f':[0m
+2026-12-04T00:00:46.9701161Z [36;1m    raise SystemExit('The reviewed controller pin changed.')[0m
+2026-12-04T00:00:46.9701562Z [36;1mif shutil.disk_usage(stage).free < 8 * 1024**3:[0m
+2026-12-04T00:00:46.9702073Z [36;1m    raise SystemExit('This public runtime qualification requires at least 8 GiB free disk.')[0m
+2026-12-04T00:00:46.9702573Z [36;1marchive = stage / 'python.tar.gz'[0m
+2026-12-04T00:00:46.9702860Z [36;1mtotal, hashed = 0, hashlib.sha256()[0m
+2026-12-04T00:00:46.9703339Z [36;1mwith urllib.request.urlopen(row['url'], timeout=60) as source, archive.open('xb') as output:[0m
+2026-12-04T00:00:46.9703831Z [36;1m    while chunk := source.read(1024**2):[0m
+2026-12-04T00:00:46.9704128Z [36;1m        total += len(chunk)[0m
+2026-12-04T00:00:46.9704387Z [36;1m        if total > 128 * 1024**2:[0m
+2026-12-04T00:00:46.9704813Z [36;1m            raise SystemExit('The pinned controller archive exceeded its byte bound.')[0m
+2026-12-04T00:00:46.9705253Z [36;1m        output.write(chunk)[0m
+2026-12-04T00:00:46.9707112Z [36;1m        hashed.update(chunk)[0m
+2026-12-04T00:00:46.9707456Z [36;1mif hashed.hexdigest() != row['sha256']:[0m
+2026-12-04T00:00:46.9707865Z [36;1m    raise SystemExit('Pinned controller archive checksum mismatch.')[0m
+2026-12-04T00:00:46.9708294Z [36;1mwith tarfile.open(archive, 'r:gz') as source:[0m
+2026-12-04T00:00:46.9708618Z [36;1m    members = source.getmembers()[0m
+2026-12-04T00:00:46.9709008Z [36;1m    if len(members) > 50000 or sum(item.size for item in members) > 512 * 1024**2:[0m
+2026-12-04T00:00:46.9709511Z [36;1m        raise SystemExit('Pinned controller inventory exceeds its bound.')[0m
+2026-12-04T00:00:46.9709893Z [36;1m    for item in members:[0m
+2026-12-04T00:00:46.9710192Z [36;1m        path = pathlib.PurePosixPath(item.name)[0m
+2026-12-04T00:00:46.9710599Z [36;1m        if (not path.parts or path.parts[0] != 'python' or path.is_absolute()[0m
+2026-12-04T00:00:46.9711057Z [36;1m            or '..' in path.parts or '\\' in item.name or ':' in item.name[0m
+2026-12-04T00:00:46.9711434Z [36;1m            or not (item.isfile() or item.isdir())):[0m
+2026-12-04T00:00:46.9711866Z [36;1m            raise SystemExit('Pinned controller archive contains an unsafe member.')[0m
+2026-12-04T00:00:46.9712346Z [36;1m    source.extractall(stage / 'expanded', filter='data')[0m
+2026-12-04T00:00:46.9712907Z [36;1mprint(json.dumps(dict(lock=lock, archive_bytes=total, archive_sha256=hashed.hexdigest()), sort_keys=True))[0m
+2026-12-04T00:00:46.9713402Z [36;1m'@[0m
+2026-12-04T00:00:46.9713855Z [36;1m$extract | python -I -B -X utf8 - $stage (Join-Path $PWD 'product') | Tee-Object (Join-Path $evidence 'controller.json')[0m
+2026-12-04T00:00:46.9714437Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T00:00:46.9714828Z [36;1m$basePython = Join-Path $stage 'expanded/python/python.exe'[0m
+2026-12-04T00:00:46.9715491Z [36;1m& $basePython -I -B -X utf8 -c "import sys; assert sys.version_info[:3] == (3,11,18); assert sys.maxsize > 2**32; print(sys.version)"[0m
+2026-12-04T00:00:46.9716077Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T00:00:46.9716479Z [36;1m& $basePython -I -B -X utf8 -m venv (Join-Path $stage 'environment')[0m
+2026-12-04T00:00:46.9716884Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T00:00:46.9717279Z [36;1m$controller = Join-Path $stage 'environment/Scripts/python.exe'[0m
+2026-12-04T00:00:46.9717817Z [36;1m"OMNI_CPU_PYTHON=$controller" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-04T00:00:46.9807426Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T00:00:46.9807888Z env:
+2026-12-04T00:00:46.9808960Z   PRODUCT_SHA: 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-04T00:00:46.9809346Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T00:00:46.9809615Z   PYTHONUTF8: 1
+2026-12-04T00:00:46.9809850Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T00:00:46.9810144Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T00:00:46.9810435Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-04T00:00:46.9810719Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T00:00:46.9810974Z   DO_NOT_TRACK: 1
+2026-12-04T00:00:46.9811289Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T00:00:46.9811859Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T00:00:46.9812406Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T00:00:46.9812902Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T00:00:46.9813392Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T00:00:46.9813786Z ##[endgroup]
+2026-12-04T00:00:53.7564375Z {"archive_bytes": 25470122, "archive_sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f", "lock": {"download": {"arch": {"family": "x86_64", "variant": null}, "build": "20261110", "libc": "none", "major": 3, "minor": 11, "name": "cpython", "os": "windows", "patch": 18, "prerelease": "", "sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f", "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.11.18%2B20261110-x86_64-pc-windows-msvc-install_only_stripped.tar.gz", "variant": null}, "metadata_url": "https://raw.githubusercontent.com/astral-sh/uv/6b2d39dcc390293d51c9c0d2bbcd650f4bcbfdce/crates/uv-python-managed/download-metadata.json", "target": "cpython-3.11.18-windows-x86_64-none", "uv_commit": "6b2d39dcc390293d51c9c0d2bbcd650f4bcbfdce", "uv_version": "0.13.9"}}
+2026-12-04T00:00:53.8057377Z 3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]
+2026-12-04T00:00:58.9669115Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-04T00:00:58.9669618Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-04T00:00:58.9671142Z [36;1m& $env:OMNI_CPU_PYTHON -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --no-deps --no-compile --require-hashes -r product/carr-library/packaging/windows-cp311.lock -r product/carr-library/packaging/trusted-client.lock -r product/carr-library/packaging/windows-sync-test-cp311.lock[0m
+2026-12-04T00:00:58.9672685Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T00:00:58.9673781Z [36;1m& $env:OMNI_CPU_PYTHON -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --no-deps --no-compile -r control/carr-library/packaging/omnivoice-cpu/inference-source-requirements.txt[0m
+2026-12-04T00:00:58.9674858Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T00:00:58.9675290Z [36;1m& $env:OMNI_CPU_PYTHON -I -B -X utf8 -m pip check[0m
+2026-12-04T00:00:58.9675678Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T00:00:58.9676502Z [36;1m& $env:OMNI_CPU_PYTHON -I -B -X utf8 -m pip list --format=json | Out-File (Join-Path $env:OMNI_CPU_CONTROLLER_EVIDENCE 'third-party-distributions.json') -Encoding utf8[0m
+2026-12-04T00:00:58.9677336Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T00:00:58.9677661Z [36;1m$verify = @'[0m
+2026-12-04T00:00:58.9677955Z [36;1mimport importlib.metadata as m, json, pathlib, sys[0m
+2026-12-04T00:00:58.9678346Z [36;1massert sys.version_info[:3] == (3, 11, 18)[0m
+2026-12-04T00:00:58.9678834Z [36;1massert sys.flags.isolated and sys.dont_write_bytecode and sys.flags.utf8_mode == 1[0m
+2026-12-04T00:00:58.9679332Z [36;1massert sys.prefix != sys.base_prefix[0m
+2026-12-04T00:00:58.9679727Z [36;1mfor name in ('universal-research-library', 'carr-library'):[0m
+2026-12-04T00:00:58.9680173Z [36;1m    assert not list(m.distributions(name=name)), name[0m
+2026-12-04T00:00:58.9680675Z [36;1mexpected = {'beautifulsoup4':'4.15.0', 'soupsieve':'4.1.4', 'openpyxl':'3.1.5',[0m
+2026-12-04T00:00:58.9681433Z [36;1m            'et-xmlfile':'2.0.0', 'reportlab':'4.4.9', 'charset-normalizer':'3.5.3',[0m
+2026-12-04T00:00:58.9681868Z [36;1m            'packaging':'26.4'}[0m
+2026-12-04T00:00:58.9682172Z [36;1mfor name, version in expected.items():[0m
+2026-12-04T00:00:58.9682578Z [36;1m    assert m.version(name) == version, (name, m.version(name))[0m
+2026-12-04T00:00:58.9683092Z [36;1mprint(json.dumps(dict(python=sys.version, executable=sys.executable,[0m
+2026-12-04T00:00:58.9683651Z [36;1m    isolated=True, no_bytecode=True, utf8=True, application_installed=False,[0m
+2026-12-04T00:00:58.9684105Z [36;1m    supplement=expected), sort_keys=True))[0m
+2026-12-04T00:00:58.9684376Z [36;1m'@[0m
+2026-12-04T00:00:58.9684849Z [36;1m$verify | & $env:OMNI_CPU_PYTHON -I -B -X utf8 - | Tee-Object (Join-Path $env:OMNI_CPU_CONTROLLER_EVIDENCE 'runtime.json')[0m
+2026-12-04T00:00:58.9685453Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T00:00:58.9725487Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T00:00:58.9725843Z env:
+2026-12-04T00:00:58.9726069Z   PRODUCT_SHA: 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-04T00:00:58.9726391Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T00:00:58.9726624Z   PYTHONUTF8: 1
+2026-12-04T00:00:58.9726837Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T00:00:58.9727097Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T00:00:58.9727331Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-04T00:00:58.9727572Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T00:00:58.9727780Z   DO_NOT_TRACK: 1
+2026-12-04T00:00:58.9728050Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T00:00:58.9728516Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T00:00:58.9728981Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T00:00:58.9731048Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T00:00:58.9731581Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T00:00:58.9732089Z   OMNI_CPU_CONTROLLER_EVIDENCE: D:\a\_temp\omnivoice-inference-controller-evidence
+2026-12-04T00:00:58.9732688Z   OMNI_CPU_PYTHON: D:\a\_temp\omnivoice-inference-controller\environment\Scripts\python.exe
+2026-12-04T00:00:58.9733133Z ##[endgroup]
+2026-12-04T00:01:00.7665075Z Collecting comtypes==1.5.0 (from -r product/carr-library/packaging/windows-cp311.lock (line 2))
+2026-12-04T00:01:00.8348046Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-04T00:01:00.9022469Z Collecting defusedxml==0.7.1 (from -r product/carr-library/packaging/windows-cp311.lock (line 5))
+2026-12-04T00:01:00.9107011Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-04T00:01:00.9686756Z Collecting filelock==3.29.0 (from -r product/carr-library/packaging/windows-cp311.lock (line 7))
+2026-12-04T00:01:00.9775319Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-04T00:01:01.2552128Z Collecting lxml==6.1.3 (from -r product/carr-library/packaging/windows-cp311.lock (line 10))
+2026-12-04T00:01:01.2658480Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-04T00:01:01.4049120Z      ---------------------------------------- 4.0/4.0 MB 30.2 MB/s  0:00:00
+2026-12-04T00:01:01.6642508Z Collecting numpy==2.4.6 (from -r product/carr-library/packaging/windows-cp311.lock (line 187))
+2026-12-04T00:01:01.6746487Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-04T00:01:01.8634748Z      ---------------------------------------- 12.6/12.6 MB 65.7 MB/s  0:00:00
+2026-12-04T00:01:02.0577829Z Collecting pillow==13.0.0 (from -r product/carr-library/packaging/windows-cp311.lock (line 260))
+2026-12-04T00:01:02.0667896Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-04T00:01:02.1423361Z      ---------------------------------------- 7.3/7.3 MB 90.0 MB/s  0:00:00
+2026-12-04T00:01:02.1824683Z Collecting platformdirs==4.10.0 (from -r product/carr-library/packaging/windows-cp311.lock (line 344))
+2026-12-04T00:01:02.1915365Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-04T00:01:02.2391576Z Collecting pypdf==7.1.1 (from -r product/carr-library/packaging/windows-cp311.lock (line 347))
+2026-12-04T00:01:02.2483800Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-04T00:01:02.3686450Z Collecting pypdfium2==5.13.0 (from -r product/carr-library/packaging/windows-cp311.lock (line 350))
+2026-12-04T00:01:02.3836859Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-04T00:01:02.4320083Z      ---------------------------------------- 3.9/3.9 MB 77.1 MB/s  0:00:00
+2026-12-04T00:01:02.4638514Z Collecting python-docx==1.2.0 (from -r product/carr-library/packaging/windows-cp311.lock (line 373))
+2026-12-04T00:01:02.4768155Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-04T00:01:02.5404323Z Collecting typing-extensions==4.16.0 (from -r product/carr-library/packaging/windows-cp311.lock (line 376))
+2026-12-04T00:01:02.5491773Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-04T00:01:02.6106062Z Collecting wxpython==4.2.4 (from -r product/carr-library/packaging/windows-cp311.lock (line 379))
+2026-12-04T00:01:02.6218018Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-04T00:01:02.9029011Z      ---------------------------------------- 16.5/16.5 MB 57.9 MB/s  0:00:00
+2026-12-04T00:01:02.9537262Z Collecting bibtexparser==2.1.0 (from -r product/carr-library/packaging/windows-cp311.lock (line 409))
+2026-12-04T00:01:02.9624486Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-04T00:01:03.0038632Z Collecting pylatexenc==2.11 (from -r product/carr-library/packaging/windows-cp311.lock (line 411))
+2026-12-04T00:01:03.0128064Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-04T00:01:03.0691557Z Collecting quickjs-ng==0.18.0.2 (from -r product/carr-library/packaging/windows-cp311.lock (line 413))
+2026-12-04T00:01:03.0811775Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-04T00:01:03.3319765Z Collecting cryptography==50.0.2 (from -r product/carr-library/packaging/windows-cp311.lock (line 417))
+2026-12-04T00:01:03.3418897Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-04T00:01:03.3903236Z      ---------------------------------------- 3.8/3.8 MB 75.8 MB/s  0:00:00
+2026-12-04T00:01:03.5477162Z Collecting cffi==2.1.1 (from -r product/carr-library/packaging/windows-cp311.lock (line 419))
+2026-12-04T00:01:03.5571017Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-04T00:01:03.6042353Z Collecting pycparser==3.12 (from -r product/carr-library/packaging/windows-cp311.lock (line 421))
+2026-12-04T00:01:03.6126416Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-04T00:01:03.6553951Z Collecting securesystemslib==1.6.0 (from -r product/carr-library/packaging/trusted-client.lock (line 165))
+2026-12-04T00:01:03.6655183Z   Downloading securesystemslib-1.6.0-py3-none-any.whl (874 kB)
+2026-12-04T00:01:03.6876681Z      ---------------------------------------- 874.8/874.8 kB 38.3 MB/s  0:00:00
+2026-12-04T00:01:03.7194755Z Collecting tuf==7.0.1 (from -r product/carr-library/packaging/trusted-client.lock (line 167))
+2026-12-04T00:01:03.7280360Z   Downloading tuf-7.0.1-py3-none-any.whl (56 kB)
+2026-12-04T00:01:03.7737336Z Collecting urllib3==2.8.0 (from -r product/carr-library/packaging/trusted-client.lock (line 169))
+2026-12-04T00:01:03.7821435Z   Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+2026-12-04T00:01:03.8390488Z Collecting pytest==9.0.2 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 3))
+2026-12-04T00:01:03.8478275Z   Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-04T00:01:03.8949130Z Collecting pluggy==1.7.0 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 5))
+2026-12-04T00:01:03.9040176Z   Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-04T00:01:03.9509132Z Collecting iniconfig==2.3.1 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 7))
+2026-12-04T00:01:03.9593095Z   Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-04T00:01:04.0264308Z Collecting Pygments==2.21.0 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 9))
+2026-12-04T00:01:04.0375696Z   Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-04T00:01:04.0698603Z      ---------------------------------------- 1.3/1.3 MB 30.9 MB/s  0:00:00
+2026-12-04T00:01:04.1136680Z Collecting colorama==0.4.6 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 11))
+2026-12-04T00:01:04.1588304Z   Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-04T00:01:04.2556990Z Collecting setuptools==84.2.1 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 13))
+2026-12-04T00:01:04.2657849Z   Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-04T00:01:04.2892187Z      ---------------------------------------- 876.3/876.3 kB 19.8 MB/s  0:00:00
+2026-12-04T00:01:04.3244735Z Collecting wheel==0.48.0 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 15))
+2026-12-04T00:01:04.3333407Z   Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-04T00:01:04.3837107Z Collecting packaging==26.4 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 17))
+2026-12-04T00:01:04.3921164Z   Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-04T00:01:04.4625408Z Installing collected packages: pylatexenc, wxpython, wheel, urllib3, typing-extensions, tuf, setuptools, securesystemslib, quickjs-ng, python-docx, pytest, pypdfium2, pypdf, Pygments, pycparser, pluggy, platformdirs, pillow, packaging, numpy, lxml, iniconfig, filelock, defusedxml, cryptography, comtypes, colorama, cffi, bibtexparser
+2026-12-04T00:01:04.8911901Z   Attempting uninstall: setuptools
+2026-12-04T00:01:04.8931531Z     Found existing installation: setuptools 79.0.1
+2026-12-04T00:01:04.9904249Z     Uninstalling setuptools-79.0.1:
+2026-12-04T00:01:05.0461777Z       Successfully uninstalled setuptools-79.0.1
+2026-12-04T00:01:06.4985626Z 
+2026-12-04T00:01:06.5005795Z Successfully installed Pygments-2.21.0 bibtexparser-2.1.0 cffi-2.1.1 colorama-0.4.6 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 iniconfig-2.3.1 lxml-6.1.3 numpy-2.4.6 packaging-26.4 pillow-13.0.0 platformdirs-4.10.0 pluggy-1.7.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 pytest-9.0.2 python-docx-1.2.0 quickjs-ng-0.18.0.2 securesystemslib-1.6.0 setuptools-84.2.1 tuf-7.0.1 typing-extensions-4.16.0 urllib3-2.8.0 wheel-0.48.0 wxpython-4.2.4
+2026-12-04T00:01:08.0753347Z Collecting beautifulsoup4==4.15.0 (from -r control/carr-library/packaging/omnivoice-cpu/inference-source-requirements.txt (line 6))
+2026-12-04T00:01:08.1187939Z   Downloading beautifulsoup4-4.15.0-py3-none-any.whl.metadata (3.8 kB)
+2026-12-04T00:01:08.1675675Z Collecting soupsieve==4.1.4 (from -r control/carr-library/packaging/omnivoice-cpu/inference-source-requirements.txt (line 7))
+2026-12-04T00:01:08.1782747Z   Downloading soupsieve-4.1.4-py3-none-any.whl.metadata (4.4 kB)
+2026-12-04T00:01:08.2244601Z Collecting openpyxl==3.1.5 (from -r control/carr-library/packaging/omnivoice-cpu/inference-source-requirements.txt (line 8))
+2026-12-04T00:01:08.2338267Z   Downloading openpyxl-3.1.5-py2.py3-none-any.whl.metadata (2.5 kB)
+2026-12-04T00:01:08.2708157Z Collecting et-xmlfile==2.0.0 (from -r control/carr-library/packaging/omnivoice-cpu/inference-source-requirements.txt (line 9))
+2026-12-04T00:01:08.2807776Z   Downloading et_xmlfile-2.0.0-py3-none-any.whl.metadata (2.7 kB)
+2026-12-04T00:01:08.4925896Z Collecting reportlab==4.4.9 (from -r control/carr-library/packaging/omnivoice-cpu/inference-source-requirements.txt (line 10))
+2026-12-04T00:01:08.5020507Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-04T00:01:08.6762567Z Collecting charset-normalizer==3.5.3 (from -r control/carr-library/packaging/omnivoice-cpu/inference-source-requirements.txt (line 11))
+2026-12-04T00:01:08.6858627Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl.metadata (44 kB)
+2026-12-04T00:01:08.7126113Z Requirement already satisfied: packaging==26.4 in D:\a\_temp\omnivoice-inference-controller\environment\Lib\site-packages (from -r control/carr-library/packaging/omnivoice-cpu/inference-source-requirements.txt (line 12)) (26.4)
+2026-12-04T00:01:08.7242945Z Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
+2026-12-04T00:01:08.7589246Z Downloading soupsieve-4.1.4-py3-none-any.whl (62 kB)
+2026-12-04T00:01:08.7888883Z Downloading openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+2026-12-04T00:01:08.8123401Z Downloading et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+2026-12-04T00:01:08.8477681Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-04T00:01:08.8851204Z    ---------------------------------------- 2.0/2.0 MB 54.6 MB/s  0:00:00
+2026-12-04T00:01:08.8981756Z Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-12-04T00:01:09.0063423Z Installing collected packages: soupsieve, reportlab, openpyxl, et-xmlfile, charset-normalizer, beautifulsoup4
+2026-12-04T00:01:09.2248164Z 
+2026-12-04T00:01:09.2267980Z Successfully installed beautifulsoup4-4.15.0 charset-normalizer-3.5.3 et-xmlfile-2.0.0 openpyxl-3.1.5 reportlab-4.4.9 soupsieve-4.1.4
+2026-12-04T00:01:09.9833943Z No broken requirements found.
+2026-12-04T00:01:11.2074775Z {"application_installed": false, "executable": "D:\\a\\_temp\\omnivoice-inference-controller\\environment\\Scripts\\python.exe", "isolated": true, "no_bytecode": true, "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]", "supplement": {"beautifulsoup4": "4.15.0", "charset-normalizer": "3.5.3", "et-xmlfile": "2.0.0", "openpyxl": "3.1.5", "packaging": "26.4", "reportlab": "4.4.9", "soupsieve": "4.1.4"}, "utf8": true}
+2026-12-04T00:01:11.2511460Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-04T00:01:11.2512014Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-04T00:01:11.2512531Z [36;1m$PSNativeCommandUseErrorActionPreference = $false[0m
+2026-12-04T00:01:11.2514747Z [36;1m& $env:OMNI_CPU_PYTHON -I -B -X utf8 control/carr-library/scripts/qualify_res02_omnivoice_avx2_inference.py contracts --product (Join-Path $PWD 'product') --control-commit $env:GITHUB_SHA --output (Join-Path $env:RUNNER_TEMP 'omnivoice-inference-source-contracts') 2>&1 | Tee-Object (Join-Path $env:OMNI_CPU_CONTROLLER_EVIDENCE 'source-contracts.log')[0m
+2026-12-04T00:01:11.2516612Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T00:01:11.2557153Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T00:01:11.2557525Z env:
+2026-12-04T00:01:11.2557769Z   PRODUCT_SHA: 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-04T00:01:11.2558110Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T00:01:11.2558388Z   PYTHONUTF8: 1
+2026-12-04T00:01:11.2558610Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T00:01:11.2558880Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T00:01:11.2559129Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-04T00:01:11.2559385Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T00:01:11.2559604Z   DO_NOT_TRACK: 1
+2026-12-04T00:01:11.2559888Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T00:01:11.2560382Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T00:01:11.2560871Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T00:01:11.2561308Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T00:01:11.2561744Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T00:01:11.2562264Z   OMNI_CPU_CONTROLLER_EVIDENCE: D:\a\_temp\omnivoice-inference-controller-evidence
+2026-12-04T00:01:11.2562902Z   OMNI_CPU_PYTHON: D:\a\_temp\omnivoice-inference-controller\environment\Scripts\python.exe
+2026-12-04T00:01:11.2563375Z ##[endgroup]
+2026-12-04T00:01:19.6036238Z [31;1mtest_added_empty_directory_invalidates_extracted_inventory (_res02_cpu_full_contract_0.Boundaries.test_added_empty_directory_invalidates_extracted_inventory) ... ok[0m
+2026-12-04T00:01:19.9560053Z [31;1mtest_assume_unchanged_does_not_hide_changed_source_bytes (_res02_cpu_full_contract_0.Boundaries.test_assume_unchanged_does_not_hide_changed_source_bytes) ... ok[0m
+2026-12-04T00:01:19.9582390Z [31;1mtest_case_colliding_members_are_refused (_res02_cpu_full_contract_0.Boundaries.test_case_colliding_members_are_refused) ... ok[0m
+2026-12-04T00:01:19.9801552Z OMNIVOICE_FAILED_COMMAND_DIAGNOSTIC {"command": {"argv": ["D:\\a\\_temp\\omnivoice-inference-controller\\environment\\Scripts\\python.exe"], "cwd": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\tmp3o6i1426", "elapsed_seconds": 0.0, "error": "RuntimeError: clock failed after spawn", "exit_code": 0, "label": "synthetic", "pid": 12345, "started_utc": "2026-12-04T00:01:19.943257+00:00", "status": "FAIL", "stderr": "00-synthetic.stderr.log", "stdout": "00-synthetic.stdout.log"}, "schema": "res02-omnivoice-command-diagnostic/1", "streams": {"stderr": {"bytes": 0, "content_status": "FULL_UTF8", "path": "00-synthetic.stderr.log", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "text": ""}, "stdout": {"bytes": 21, "content_status": "FULL_UTF8", "path": "00-synthetic.stdout.log", "sha256": "b4bbfe87fc0fa88ab4afa72e3f9940b213e52be6c801336d93660c90d34ae5ba", "text": "full original output\n"}}}
+2026-12-04T00:01:19.9814711Z [31;1mtest_clock_exception_after_spawn_is_inside_retaining_finally (_res02_cpu_full_contract_0.Boundaries.test_clock_exception_after_spawn_is_inside_retaining_finally) ... ok[0m
+2026-12-04T00:01:19.9949159Z [31;1mtest_cpu_configuration_disables_discovery_downloads_and_host_isa (_res02_cpu_full_contract_0.Boundaries.test_cpu_configuration_disables_discovery_downloads_and_host_isa) ... ok[0m
+2026-12-04T00:01:20.0002256Z [31;1mtest_dependency_graph_visits_transitive_system_edges_and_cycles (_res02_cpu_full_contract_0.Boundaries.test_dependency_graph_visits_transitive_system_edges_and_cycles) ... ok[0m
+2026-12-04T00:01:20.0010340Z [31;1mtest_download_does_not_accept_cross_host_redirect (_res02_cpu_full_contract_0.Boundaries.test_download_does_not_accept_cross_host_redirect) ... ok[0m
+2026-12-04T00:01:20.0120100Z [31;1mtest_download_requires_exact_length_and_hash (_res02_cpu_full_contract_0.Boundaries.test_download_requires_exact_length_and_hash) ... ok[0m
+2026-12-04T00:01:20.0216683Z [31;1mtest_exact_archive_and_all_extracted_bytes_are_checked (_res02_cpu_full_contract_0.Boundaries.test_exact_archive_and_all_extracted_bytes_are_checked) ... ok[0m
+2026-12-04T00:01:20.0326170Z OMNIVOICE_FAILED_COMMAND_DIAGNOSTIC {"command": {"argv": ["D:\\a\\_temp\\omnivoice-inference-controller\\environment\\Scripts\\python.exe"], "cwd": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\tmpvy4jksbn", "elapsed_seconds": 0.0, "error": "RuntimeError: post-spawn observation failed", "exit_code": null, "label": "synthetic", "pid": 12345, "started_utc": "2026-12-04T00:01:20.021441+00:00", "status": "FAIL", "stderr": "00-synthetic.stderr.log", "stdout": "00-synthetic.stdout.log"}, "schema": "res02-omnivoice-command-diagnostic/1", "streams": {"stderr": {"bytes": 0, "content_status": "FULL_UTF8", "path": "00-synthetic.stderr.log", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "text": ""}, "stdout": {"bytes": 21, "content_status": "FULL_UTF8", "path": "00-synthetic.stdout.log", "sha256": "b4bbfe87fc0fa88ab4afa72e3f9940b213e52be6c801336d93660c90d34ae5ba", "text": "full original output\n"}}}
+2026-12-04T00:01:20.0339798Z [31;1mtest_exception_after_actual_spawn_boundary_still_settles_owner (_res02_cpu_full_contract_0.Boundaries.test_exception_after_actual_spawn_boundary_still_settles_owner) ... ok[0m
+2026-12-04T00:01:20.0353935Z [31;1mtest_expired_deadline_cannot_spawn (_res02_cpu_full_contract_0.Boundaries.test_expired_deadline_cannot_spawn) ... ok[0m
+2026-12-04T00:01:20.0366947Z [31;1mtest_forwarded_runtime_export_is_rejected (_res02_cpu_full_contract_0.Boundaries.test_forwarded_runtime_export_is_rejected) ... ok[0m
+2026-12-04T00:01:20.4216263Z [31;1mtest_ignored_executable_extra_is_rejected (_res02_cpu_full_contract_0.Boundaries.test_ignored_executable_extra_is_rejected) ... ok[0m
+2026-12-04T00:01:20.4226618Z [31;1mtest_import_path_instead_of_basename_is_rejected (_res02_cpu_full_contract_0.Boundaries.test_import_path_instead_of_basename_is_rejected) ... ok[0m
+2026-12-04T00:01:20.4238387Z [31;1mtest_independent_x64_layout_oracle_covers_tail_and_callbacks (_res02_cpu_full_contract_0.Boundaries.test_independent_x64_layout_oracle_covers_tail_and_callbacks) ... ok[0m
+2026-12-04T00:01:20.4260935Z [31;1mtest_linked_zip_member_is_not_extracted (_res02_cpu_full_contract_0.Boundaries.test_linked_zip_member_is_not_extracted) ... ok[0m
+2026-12-04T00:01:20.4374556Z OMNIVOICE_FAILED_COMMAND_DIAGNOSTIC {"command": {"argv": ["D:\\a\\_temp\\omnivoice-inference-controller\\environment\\Scripts\\python.exe"], "cwd": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\tmpoje794j9", "elapsed_seconds": 0.0, "error": "RuntimeError: The command exceeded its full-log byte bound.", "exit_code": 0, "label": "synthetic", "pid": 12345, "started_utc": "2026-12-04T00:01:20.415577+00:00", "status": "FAIL", "stderr": "00-synthetic.stderr.log", "stdout": "00-synthetic.stdout.log"}, "schema": "res02-omnivoice-command-diagnostic/1", "streams": {"stderr": {"bytes": 0, "content_status": "FULL_UTF8", "path": "00-synthetic.stderr.log", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "text": ""}, "stdout": {"content_status": "OBSERVATION_FAILED", "error": "The original command diagnostic exceeds its full-log bound.", "error_type": "ValueError", "path": "00-synthetic.stdout.log"}}}
+2026-12-04T00:01:20.4387193Z [31;1mtest_log_bound_failure_still_settles_process (_res02_cpu_full_contract_0.Boundaries.test_log_bound_failure_still_settles_process) ... ok[0m
+2026-12-04T00:01:20.4398183Z [31;1mtest_missing_import_terminator_is_rejected (_res02_cpu_full_contract_0.Boundaries.test_missing_import_terminator_is_rejected) ... ok[0m
+2026-12-04T00:01:20.4521792Z [31;1mtest_missing_required_export_cannot_admit_runtime (_res02_cpu_full_contract_0.Boundaries.test_missing_required_export_cannot_admit_runtime) ... ok[0m
+2026-12-04T00:01:20.4543437Z [31;1mtest_new_output_cannot_overlap_or_mutate_source_tree (_res02_cpu_full_contract_0.Boundaries.test_new_output_cannot_overlap_or_mutate_source_tree) ... ok[0m
+2026-12-04T00:01:20.4713244Z [31;1mtest_nonzero_exit_retains_original_full_log_and_cannot_pass (_res02_cpu_full_contract_0.Boundaries.test_nonzero_exit_retains_original_full_log_and_cannot_pass) ... ok[0m
+2026-12-04T00:01:20.4724132Z [31;1mtest_one_compiled_offset_mismatch_is_rejected (_res02_cpu_full_contract_0.Boundaries.test_one_compiled_offset_mismatch_is_rejected) ... ok[0m
+2026-12-04T00:01:20.4848139Z OMNIVOICE_FAILED_COMMAND_DIAGNOSTIC {"command": {"argv": ["D:\\a\\_temp\\omnivoice-inference-controller\\environment\\Scripts\\python.exe"], "cwd": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\tmpuy7978kj", "elapsed_seconds": 0.0, "error": "Pending: owned cleanup pending", "exit_code": 0, "label": "synthetic", "pid": 12345, "started_utc": "2026-12-04T00:01:20.462441+00:00", "status": "FAIL", "stderr": "00-synthetic.stderr.log", "stdout": "00-synthetic.stdout.log"}, "schema": "res02-omnivoice-command-diagnostic/1", "streams": {"stderr": {"bytes": 0, "content_status": "FULL_UTF8", "path": "00-synthetic.stderr.log", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "text": ""}, "stdout": {"bytes": 21, "content_status": "FULL_UTF8", "path": "00-synthetic.stdout.log", "sha256": "b4bbfe87fc0fa88ab4afa72e3f9940b213e52be6c801336d93660c90d34ae5ba", "text": "full original output\n"}}}
+2026-12-04T00:01:20.4862405Z [31;1mtest_pending_cleanup_is_settled_before_stream_release_and_still_fails (_res02_cpu_full_contract_0.Boundaries.test_pending_cleanup_is_settled_before_stream_release_and_still_fails) ... ok[0m
+2026-12-04T00:01:20.4872416Z [31;1mtest_pinned_rc_and_archive_rules_are_bound_after_platform_initialization (_res02_cpu_full_contract_0.Boundaries.test_pinned_rc_and_archive_rules_are_bound_after_platform_initialization) ... ok[0m
+2026-12-04T00:01:20.4899279Z [31;1mtest_plan_cannot_download_or_build (_res02_cpu_full_contract_0.Boundaries.test_plan_cannot_download_or_build) ... ok[0m
+2026-12-04T00:01:20.4917272Z [31;1mtest_primary_download_read_error_survives_response_close_error (_res02_cpu_full_contract_0.Boundaries.test_primary_download_read_error_survives_response_close_error) ... ok[0m
+2026-12-04T00:01:20.4974568Z [31;1mtest_primary_failure_survives_cleanup_and_receipt_failures (_res02_cpu_full_contract_0.Boundaries.test_primary_failure_survives_cleanup_and_receipt_failures) ... ok[0m
+2026-12-04T00:01:20.4984440Z [31;1mtest_primary_writer_failure_survives_close_failure (_res02_cpu_full_contract_0.Boundaries.test_primary_writer_failure_survives_close_failure) ... ok[0m
+2026-12-04T00:01:20.9202012Z [31;1mtest_real_git_source_identity_is_admitted (_res02_cpu_full_contract_0.Boundaries.test_real_git_source_identity_is_admitted) ... ok[0m
+2026-12-04T00:01:20.9216543Z [31;1mtest_runtime_pe_imports_and_all_exports_are_observed (_res02_cpu_full_contract_0.Boundaries.test_runtime_pe_imports_and_all_exports_are_observed) ... ok[0m
+2026-12-04T00:01:20.9342744Z OMNIVOICE_FAILED_COMMAND_DIAGNOSTIC {"command": {"argv": ["D:\\a\\_temp\\omnivoice-inference-controller\\environment\\Scripts\\python.exe"], "cwd": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\tmps4a686h1", "elapsed_seconds": null, "error": "ValueError: original operation failure", "exit_code": null, "label": "synthetic", "pid": 12345, "started_utc": "2026-12-04T00:01:20.916099+00:00", "status": "FAIL", "stderr": "00-synthetic.stderr.log", "stdout": "00-synthetic.stdout.log"}, "schema": "res02-omnivoice-command-diagnostic/1", "streams": {"stderr": {"bytes": 0, "content_status": "FULL_UTF8", "path": "00-synthetic.stderr.log", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "text": ""}, "stdout": {"bytes": 21, "content_status": "FULL_UTF8", "path": "00-synthetic.stdout.log", "sha256": "b4bbfe87fc0fa88ab4afa72e3f9940b213e52be6c801336d93660c90d34ae5ba", "text": "full original output\n"}}}
+2026-12-04T00:01:20.9362641Z [31;1mtest_secondary_timing_failure_cannot_mask_the_primary_operation_error (_res02_cpu_full_contract_0.Boundaries.test_secondary_timing_failure_cannot_mask_the_primary_operation_error) ... ok[0m
+2026-12-04T00:01:20.9450189Z [31;1mtest_success_settles_family_before_log_streams_close (_res02_cpu_full_contract_0.Boundaries.test_success_settles_family_before_log_streams_close) ... ok[0m
+2026-12-04T00:01:20.9460868Z [31;1mtest_successful_body_does_not_hide_close_failure (_res02_cpu_full_contract_0.Boundaries.test_successful_body_does_not_hide_close_failure) ... ok[0m
+2026-12-04T00:01:20.9472524Z [31;1mtest_traversal_ads_reserved_names_and_windows_aliases_are_rejected (_res02_cpu_full_contract_0.Boundaries.test_traversal_ads_reserved_names_and_windows_aliases_are_rejected) ... ok[0m
+2026-12-04T00:01:20.9491165Z [31;1mtest_truncated_wrong_arch_and_overlapping_pe_sections_are_rejected (_res02_cpu_full_contract_0.Boundaries.test_truncated_wrong_arch_and_overlapping_pe_sections_are_rejected) ... ok[0m
+2026-12-04T00:01:20.9778105Z [31;1mtest_unresolved_system_dependency_is_not_reclassified_as_complete (_res02_cpu_full_contract_0.Boundaries.test_unresolved_system_dependency_is_not_reclassified_as_complete) ... ok[0m
+2026-12-04T00:01:20.9781499Z [31;1mtest_voice_reference_uses_the_exact_public_header_member_names (_res02_cpu_full_contract_0.Boundaries.test_voice_reference_uses_the_exact_public_header_member_names) ... ok[0m
+2026-12-04T00:01:20.9802359Z [31;1mtest_wrong_archive_digest_is_rejected_before_extraction (_res02_cpu_full_contract_0.Boundaries.test_wrong_archive_digest_is_rejected_before_extraction) ... ok[0m
+2026-12-04T00:01:21.3244960Z [31;1mtest_wrong_source_tree_is_rejected (_res02_cpu_full_contract_0.Boundaries.test_wrong_source_tree_is_rejected) ... ok[0m
+2026-12-04T00:01:21.3617232Z [31;1mtest_actual_callback_path_observes_both_masks_and_restores_ownership (_res02_cpu_full_contract_1.AffinityContracts.test_actual_callback_path_observes_both_masks_and_restores_ownership) ... ok[0m
+2026-12-04T00:01:21.3623869Z [31;1mtest_count_cap_preserves_heuristic_and_requires_real_integer_mask (_res02_cpu_full_contract_1.AffinityContracts.test_count_cap_preserves_heuristic_and_requires_real_integer_mask) ... ok[0m
+2026-12-04T00:01:22.7025969Z [31;1mtest_exact_header_definition_and_real_git_patch_agree (_res02_cpu_full_contract_1.AffinityContracts.test_exact_header_definition_and_real_git_patch_agree) ... ok[0m
+2026-12-04T00:01:22.7031788Z [31;1mtest_native_count_parser_refuses_ambiguous_unbounded_or_foreign_messages (_res02_cpu_full_contract_1.AffinityContracts.test_native_count_parser_refuses_ambiguous_unbounded_or_foreign_messages) ... ok[0m
+2026-12-04T00:01:22.7095093Z [31;1mtest_original_count_is_observation_only_and_cannot_satisfy_derivative (_res02_cpu_full_contract_1.AffinityContracts.test_original_count_is_observation_only_and_cannot_satisfy_derivative) ... ok[0m
+2026-12-04T00:01:22.7192833Z [31;1mtest_source_definition_and_hardlinks_cannot_be_resealed (_res02_cpu_full_contract_1.AffinityContracts.test_source_definition_and_hardlinks_cannot_be_resealed) ... ok[0m
+2026-12-04T00:01:22.7204053Z [31;1mtest_source_write_preserves_original_error_and_closes_once (_res02_cpu_full_contract_1.AffinityContracts.test_source_write_preserves_original_error_and_closes_once) ... ok[0m
+2026-12-04T00:01:22.7239651Z [31;1mtest_unexpected_context_cleanup_error_keeps_original_refusal (_res02_cpu_full_contract_1.AffinityContracts.test_unexpected_context_cleanup_error_keeps_original_refusal) ... ok[0m
+2026-12-04T00:01:26.3675299Z [31;1mtest_unknown_worktree_index_and_ignored_changes_are_refused (_res02_cpu_full_contract_1.AffinityContracts.test_unknown_worktree_index_and_ignored_changes_are_refused) ... ok[0m
+2026-12-04T00:01:27.7038858Z [31;1mtest_wrong_original_and_metadata_refuse_before_source_replacement (_res02_cpu_full_contract_1.AffinityContracts.test_wrong_original_and_metadata_refuse_before_source_replacement) ... ok[0m
+2026-12-04T00:01:27.8843130Z [31;1mtest_actual_downloader_and_publisher_prepare_only_the_fixed_pair (_res02_cpu_full_contract_2.AcquisitionTests.test_actual_downloader_and_publisher_prepare_only_the_fixed_pair) ... ok[0m
+2026-12-04T00:01:28.0436840Z [31;1mtest_atomic_publication_preserves_a_destination_created_after_download (_res02_cpu_full_contract_2.AcquisitionTests.test_atomic_publication_preserves_a_destination_created_after_download) ... ok[0m
+2026-12-04T00:01:28.2325085Z [31;1mtest_body_error_remains_primary_when_post_inventory_also_fails (_res02_cpu_full_contract_2.AcquisitionTests.test_body_error_remains_primary_when_post_inventory_also_fails) ... ok[0m
+2026-12-04T00:01:28.3019461Z [31;1mtest_cancellation_after_first_packet_stops_before_second_file (_res02_cpu_full_contract_2.AcquisitionTests.test_cancellation_after_first_packet_stops_before_second_file) ... ok[0m
+2026-12-04T00:01:28.3088678Z [31;1mtest_cleanup_failure_cannot_replace_the_original_download_error (_res02_cpu_full_contract_2.AcquisitionTests.test_cleanup_failure_cannot_replace_the_original_download_error) ... ok[0m
+2026-12-04T00:01:28.5112931Z [31;1mtest_deadline_expiring_during_final_source_check_cannot_be_verified (_res02_cpu_full_contract_2.AcquisitionTests.test_deadline_expiring_during_final_source_check_cannot_be_verified) ... ok[0m
+2026-12-04T00:01:28.5155557Z [31;1mtest_existing_destination_is_preserved_before_network (_res02_cpu_full_contract_2.AcquisitionTests.test_existing_destination_is_preserved_before_network) ... ok[0m
+2026-12-04T00:01:28.9560289Z [31;1mtest_hash_length_and_overflow_failures_leave_no_partial_admission (_res02_cpu_full_contract_2.AcquisitionTests.test_hash_length_and_overflow_failures_leave_no_partial_admission) ... ok[0m
+2026-12-04T00:01:29.1330479Z [31;1mtest_held_verification_is_offline_and_checks_both_complete_snapshots (_res02_cpu_full_contract_2.AcquisitionTests.test_held_verification_is_offline_and_checks_both_complete_snapshots) ... ok[0m
+2026-12-04T00:01:29.3059570Z [31;1mtest_new_empty_directory_is_rejected_after_the_held_operation (_res02_cpu_full_contract_2.AcquisitionTests.test_new_empty_directory_is_rejected_after_the_held_operation) ... ok[0m
+2026-12-04T00:01:29.3721377Z [31;1mtest_operation_deadline_interrupts_the_reused_download_loop (_res02_cpu_full_contract_2.AcquisitionTests.test_operation_deadline_interrupts_the_reused_download_loop) ... ok[0m
+2026-12-04T00:01:29.5235743Z [31;1mtest_owned_reader_close_failure_cannot_publish_a_successful_pair (_res02_cpu_full_contract_2.AcquisitionTests.test_owned_reader_close_failure_cannot_publish_a_successful_pair) ... ok[0m
+2026-12-04T00:01:29.6557692Z [31;1mtest_partial_http_or_foreign_final_url_is_refused (_res02_cpu_full_contract_2.AcquisitionTests.test_partial_http_or_foreign_final_url_is_refused) ... ok[0m
+2026-12-04T00:01:29.6605788Z [31;1mtest_product_control_and_parent_traversal_destinations_are_refused (_res02_cpu_full_contract_2.AcquisitionTests.test_product_control_and_parent_traversal_destinations_are_refused) ... ok[0m
+2026-12-04T00:01:29.8737159Z [31;1mtest_source_change_before_publication_keeps_destination_absent (_res02_cpu_full_contract_2.AcquisitionTests.test_source_change_before_publication_keeps_destination_absent) ... ok[0m
+2026-12-04T00:01:30.0572229Z [31;1mtest_wrong_bytes_or_unlisted_runtime_file_cannot_be_admitted (_res02_cpu_full_contract_2.AcquisitionTests.test_wrong_bytes_or_unlisted_runtime_file_cannot_be_admitted) ... ok[0m
+2026-12-04T00:01:30.0575403Z [31;1mtest_inert_plan_selects_only_the_two_literal_upstream_files (_res02_cpu_full_contract_2.PublicSelectionTests.test_inert_plan_selects_only_the_two_literal_upstream_files) ... ok[0m
+2026-12-04T00:01:30.0578441Z [31;1mtest_invalid_or_unbounded_deadline_is_refused (_res02_cpu_full_contract_2.PublicSelectionTests.test_invalid_or_unbounded_deadline_is_refused) ... ok[0m
+2026-12-04T00:01:30.0604979Z [31;1mtest_only_explicit_true_allows_source_or_filesystem_access (_res02_cpu_full_contract_2.PublicSelectionTests.test_only_explicit_true_allows_source_or_filesystem_access) ... ok[0m
+2026-12-04T00:01:30.0618581Z [31;1mtest_already_admitted_product_module_is_rechecked_and_can_be_reused (_res02_cpu_full_contract_2.SourceBoundaryTests.test_already_admitted_product_module_is_rechecked_and_can_be_reused) ... ok[0m
+2026-12-04T00:01:30.0631186Z [31;1mtest_consumer_binding_is_delegated_again_without_changing_legacy_producer (_res02_cpu_full_contract_2.SourceBoundaryTests.test_consumer_binding_is_delegated_again_without_changing_legacy_producer) ... ok[0m
+2026-12-04T00:01:30.0640834Z [31;1mtest_foreign_preloaded_origin_is_refused_before_loading_product_helper (_res02_cpu_full_contract_2.SourceBoundaryTests.test_foreign_preloaded_origin_is_refused_before_loading_product_helper) ... ok[0m
+2026-12-04T00:01:30.0768907Z [31;1mtest_incomplete_or_partial_final_phase_never_becomes_completion (_res02_cpu_full_contract_3.DurablePhaseContracts.test_incomplete_or_partial_final_phase_never_becomes_completion) ... ok[0m
+2026-12-04T00:01:30.1165187Z [31;1mtest_native_failure_stays_primary_when_cleanup_phase_record_also_fails (_res02_cpu_full_contract_3.DurablePhaseContracts.test_native_failure_stays_primary_when_cleanup_phase_record_also_fails) ... ok[0m
+2026-12-04T00:01:30.1179474Z [31;1mtest_phase_close_failure_preserves_a_native_error_and_attempts_close_once (_res02_cpu_full_contract_3.DurablePhaseContracts.test_phase_close_failure_preserves_a_native_error_and_attempts_close_once) ... ok[0m
+2026-12-04T00:01:30.1692694Z [31;1mtest_real_journal_flushes_entry_before_call_and_records_actual_return (_res02_cpu_full_contract_3.DurablePhaseContracts.test_real_journal_flushes_entry_before_call_and_records_actual_return) ... ok[0m
+2026-12-04T00:01:30.1884544Z [31;1mtest_unknown_changed_identity_reordered_or_oversized_phase_is_refused (_res02_cpu_full_contract_3.DurablePhaseContracts.test_unknown_changed_identity_reordered_or_oversized_phase_is_refused) ... ok[0m
+2026-12-04T00:01:30.1962833Z [31;1mtest_complete_source_sized_native_inventory_is_accepted (_res02_cpu_full_contract_3.LanguageContracts.test_complete_source_sized_native_inventory_is_accepted) ... ok[0m
+2026-12-04T00:01:30.2388762Z [31;1mtest_null_duplicate_or_invalid_native_code_is_refused (_res02_cpu_full_contract_3.LanguageContracts.test_null_duplicate_or_invalid_native_code_is_refused) ... ok[0m
+2026-12-04T00:01:30.2395947Z [31;1mtest_wrong_count_is_refused_before_reading_any_language_pointer (_res02_cpu_full_contract_3.LanguageContracts.test_wrong_count_is_refused_before_reading_any_language_pointer) ... ok[0m
+2026-12-04T00:01:30.2399384Z [31;1mtest_actual_guard_tail_detects_a_default_write_beyond_the_structure (_res02_cpu_full_contract_3.OwnershipContracts.test_actual_guard_tail_detects_a_default_write_beyond_the_structure) ... ok[0m
+2026-12-04T00:01:30.2484796Z [31;1mtest_callback_error_is_retained_and_all_native_owners_are_released (_res02_cpu_full_contract_3.OwnershipContracts.test_callback_error_is_retained_and_all_native_owners_are_released) ... ok[0m
+2026-12-04T00:01:30.2578491Z [31;1mtest_diagnostic_failure_cannot_replace_observed_native_status (_res02_cpu_full_contract_3.OwnershipContracts.test_diagnostic_failure_cannot_replace_observed_native_status) ... ok[0m
+2026-12-04T00:01:30.2654283Z [31;1mtest_expired_deadline_before_spawn_has_no_native_model (_res02_cpu_full_contract_3.OwnershipContracts.test_expired_deadline_before_spawn_has_no_native_model) ... ok[0m
+2026-12-04T00:01:30.2739643Z [31;1mtest_failed_initialization_never_frees_a_nonexistent_context (_res02_cpu_full_contract_3.OwnershipContracts.test_failed_initialization_never_frees_a_nonexistent_context) ... ok[0m
+2026-12-04T00:01:30.2816091Z [31;1mtest_invalid_reference_never_reaches_synthesis_and_still_releases_owner (_res02_cpu_full_contract_3.OwnershipContracts.test_invalid_reference_never_reaches_synthesis_and_still_releases_owner) ... ok[0m
+2026-12-04T00:01:30.2872687Z [31;1mtest_invalid_text_reference_or_deadline_cannot_initialize_a_model (_res02_cpu_full_contract_3.OwnershipContracts.test_invalid_text_reference_or_deadline_cannot_initialize_a_model) ... ok[0m
+2026-12-04T00:01:30.2951018Z [31;1mtest_native_error_is_not_replaced_by_a_later_deadline_observation (_res02_cpu_full_contract_3.OwnershipContracts.test_native_error_is_not_replaced_by_a_later_deadline_observation) ... ok[0m
+2026-12-04T00:01:30.3030687Z [31;1mtest_native_failure_remains_primary_through_two_cleanup_failures (_res02_cpu_full_contract_3.OwnershipContracts.test_native_failure_remains_primary_through_two_cleanup_failures) ... ok[0m
+2026-12-04T00:01:30.3107957Z [31;1mtest_success_keeps_native_reference_until_synthesis_and_frees_in_order (_res02_cpu_full_contract_3.OwnershipContracts.test_success_keeps_native_reference_until_synthesis_and_frees_in_order) ... ok[0m
+2026-12-04T00:01:30.3186573Z [31;1mtest_successful_native_call_with_cleanup_failure_does_not_return_pcm (_res02_cpu_full_contract_3.OwnershipContracts.test_successful_native_call_with_cleanup_failure_does_not_return_pcm) ... ok[0m
+2026-12-04T00:01:30.3264430Z [31;1mtest_unexpected_request_pointer_is_refused_before_initialization (_res02_cpu_full_contract_3.OwnershipContracts.test_unexpected_request_pointer_is_refused_before_initialization) ... ok[0m
+2026-12-04T00:01:30.3268250Z [31;1mtest_invalid_dimensions_refuse_before_dereferencing_an_unusable_pointer (_res02_cpu_full_contract_3.PcmContracts.test_invalid_dimensions_refuse_before_dereferencing_an_unusable_pointer) ... ok[0m
+2026-12-04T00:01:30.3271546Z [31;1mtest_nonfinite_or_quantized_silence_cannot_be_published (_res02_cpu_full_contract_3.PcmContracts.test_nonfinite_or_quantized_silence_cannot_be_published) ... ok[0m
+2026-12-04T00:01:30.3274736Z [31;1mtest_null_pcm_pointer_is_rejected_before_copy (_res02_cpu_full_contract_3.PcmContracts.test_null_pcm_pointer_is_rejected_before_copy) ... ok[0m
+2026-12-04T00:01:30.3278005Z [31;1mtest_real_float_buffer_saturates_positive_full_scale_without_wrap (_res02_cpu_full_contract_3.PcmContracts.test_real_float_buffer_saturates_positive_full_scale_without_wrap) ... ok[0m
+2026-12-04T00:01:30.3280487Z [31;1mtest_reference_dimensions_never_copy_a_native_array (_res02_cpu_full_contract_3.PcmContracts.test_reference_dimensions_never_copy_a_native_array) ... ok[0m
+2026-12-04T00:01:30.3282917Z [31;1mtest_reference_pointer_count_and_model_codebooks_are_all_required (_res02_cpu_full_contract_3.PcmContracts.test_reference_pointer_count_and_model_codebooks_are_all_required) ... ok[0m
+2026-12-04T00:01:30.3302866Z [31;1mtest_changed_request_is_refused_before_json_or_native_work (_res02_cpu_full_contract_3.PublicRequestContracts.test_changed_request_is_refused_before_json_or_native_work) ... ok[0m
+2026-12-04T00:01:30.3323540Z [31;1mtest_exact_held_public_file_and_original_stdin_are_equivalent (_res02_cpu_full_contract_3.PublicRequestContracts.test_exact_held_public_file_and_original_stdin_are_equivalent) ... ok[0m
+2026-12-04T00:01:30.3335683Z [31;1mtest_partial_selection_cannot_fall_back_to_another_input (_res02_cpu_full_contract_3.PublicRequestContracts.test_partial_selection_cannot_fall_back_to_another_input) ... ok[0m
+2026-12-04T00:01:30.3379635Z [31;1mtest_request_size_duplicate_keys_and_foreign_fields_are_refused (_res02_cpu_full_contract_3.PublicRequestContracts.test_request_size_duplicate_keys_and_foreign_fields_are_refused) ... ok[0m
+2026-12-04T00:01:30.3418703Z [31;1mtest_bound_hash_refuses_changed_or_excessive_real_input (_res02_cpu_full_contract_3.RealFileContracts.test_bound_hash_refuses_changed_or_excessive_real_input) ... ok[0m
+2026-12-04T00:01:30.3462072Z [31;1mtest_real_wav_truncation_and_wrong_geometry_are_refused (_res02_cpu_full_contract_3.RealFileContracts.test_real_wav_truncation_and_wrong_geometry_are_refused) ... ok[0m
+2026-12-04T00:01:30.3464822Z [31;1mtest_cleanup_failure_on_success_does_not_return_success (_res02_cpu_full_contract_4.OwnershipAndEvidenceContracts.test_cleanup_failure_on_success_does_not_return_success) ... ok[0m
+2026-12-04T00:01:30.3499950Z [31;1mtest_exact_evidence_inventory_is_recorded_without_model_files (_res02_cpu_full_contract_4.OwnershipAndEvidenceContracts.test_exact_evidence_inventory_is_recorded_without_model_files) ... ok[0m
+2026-12-04T00:01:30.3518184Z [31;1mtest_first_error_remains_primary_when_evidence_record_also_fails (_res02_cpu_full_contract_4.OwnershipAndEvidenceContracts.test_first_error_remains_primary_when_evidence_record_also_fails) ... ok[0m
+2026-12-04T00:01:30.3534839Z [31;1mtest_pending_owned_native_child_settles_before_failure_escapes (_res02_cpu_full_contract_4.OwnershipAndEvidenceContracts.test_pending_owned_native_child_settles_before_failure_escapes) ... ok[0m
+2026-12-04T00:01:30.3545676Z [31;1mtest_record_failure_after_completed_scenario_never_returns_success (_res02_cpu_full_contract_4.OwnershipAndEvidenceContracts.test_record_failure_after_completed_scenario_never_returns_success) ... ok[0m
+2026-12-04T00:01:30.3548814Z [31;1mtest_session_cleanup_is_attempted_without_replacing_the_first_failure (_res02_cpu_full_contract_4.OwnershipAndEvidenceContracts.test_session_cleanup_is_attempted_without_replacing_the_first_failure) ... ok[0m
+2026-12-04T00:01:30.3559984Z [31;1mtest_workspace_cleanup_does_not_replace_the_original_reader_failure (_res02_cpu_full_contract_4.OwnershipAndEvidenceContracts.test_workspace_cleanup_does_not_replace_the_original_reader_failure) ... ok[0m
+2026-12-04T00:01:30.3644217Z [31;1mtest_bounded_snapshot_refuses_excessive_bytes (_res02_cpu_full_contract_4.PcmContracts.test_bounded_snapshot_refuses_excessive_bytes) ... ok[0m
+2026-12-04T00:01:30.3681585Z [31;1mtest_changed_range_or_text_digest_is_refused_before_publication (_res02_cpu_full_contract_4.PcmContracts.test_changed_range_or_text_digest_is_refused_before_publication) ... ok[0m
+2026-12-04T00:01:30.3729090Z [31;1mtest_exact_bytes_and_original_range_are_retained_create_only (_res02_cpu_full_contract_4.PcmContracts.test_exact_bytes_and_original_range_are_retained_create_only) ... ok[0m
+2026-12-04T00:01:30.3929971Z [31;1mtest_exact_three_second_reference_boundary_is_admitted (_res02_cpu_full_contract_4.PcmContracts.test_exact_three_second_reference_boundary_is_admitted) ... ok[0m
+2026-12-04T00:01:30.3976526Z [31;1mtest_existing_evidence_is_not_overwritten (_res02_cpu_full_contract_4.PcmContracts.test_existing_evidence_is_not_overwritten) ... ok[0m
+2026-12-04T00:01:30.4520088Z [31;1mtest_long_reference_is_refused_without_reading_a_second_file (_res02_cpu_full_contract_4.PcmContracts.test_long_reference_is_refused_without_reading_a_second_file) ... ok[0m
+2026-12-04T00:01:30.4548351Z [31;1mtest_missing_utterance_cannot_be_saved_as_success (_res02_cpu_full_contract_4.PcmContracts.test_missing_utterance_cannot_be_saved_as_success) ... ok[0m
+2026-12-04T00:01:30.4613490Z [31;1mtest_receipt_hash_frames_and_sample_rate_cannot_replace_actual_pcm (_res02_cpu_full_contract_4.PcmContracts.test_receipt_hash_frames_and_sample_rate_cannot_replace_actual_pcm) ... ok[0m
+2026-12-04T00:01:30.4652654Z [31;1mtest_reference_shorter_than_three_seconds_is_not_padded_into_admission (_res02_cpu_full_contract_4.PcmContracts.test_reference_shorter_than_three_seconds_is_not_padded_into_admission) ... ok[0m
+2026-12-04T00:01:30.4712579Z [31;1mtest_silent_or_truncated_pcm_is_rejected (_res02_cpu_full_contract_4.PcmContracts.test_silent_or_truncated_pcm_is_rejected) ... ok[0m
+2026-12-04T00:01:30.4761092Z [31;1mtest_wrong_pcm_geometry_is_rejected (_res02_cpu_full_contract_4.PcmContracts.test_wrong_pcm_geometry_is_rejected) ... ok[0m
+2026-12-04T00:01:30.4802503Z [31;1mtest_zero_frames_is_rejected (_res02_cpu_full_contract_4.PcmContracts.test_zero_frames_is_rejected) ... ok[0m
+2026-12-04T00:01:30.7890052Z [31;1mtest_actual_registered_manifest_and_speakers_are_bound_without_native_inference (_res02_cpu_full_contract_4.PublicPiperInventoryContracts.test_actual_registered_manifest_and_speakers_are_bound_without_native_inference) ... ok[0m
+2026-12-04T00:01:31.0640083Z [31;1mtest_cooperative_source_check_failure_does_not_emit_pcm_or_advance (_res02_cpu_full_contract_4.RealReaderScenarioContracts.test_cooperative_source_check_failure_does_not_emit_pcm_or_advance) ... ok[0m
+2026-12-04T00:01:34.3256180Z [31;1mtest_later_inference_failure_retains_partial_evidence_but_never_returns_completion (_res02_cpu_full_contract_4.RealReaderScenarioContracts.test_later_inference_failure_retains_partial_evidence_but_never_returns_completion) ... ok[0m
+2026-12-04T00:01:38.6321008Z [31;1mtest_real_reader_stop_retry_bookmark_reopen_and_changed_source_boundaries (_res02_cpu_full_contract_4.RealReaderScenarioContracts.test_real_reader_stop_retry_bookmark_reopen_and_changed_source_boundaries) ... ok[0m
+2026-12-04T00:01:39.7177679Z [31;1mtest_real_session_refuses_voice_identity_change_during_render (_res02_cpu_full_contract_4.RealReaderScenarioContracts.test_real_session_refuses_voice_identity_change_during_render) ... ok[0m
+2026-12-04T00:01:39.9334738Z [31;1mtest_selected_voice_cannot_be_substituted_from_another_registration (_res02_cpu_full_contract_4.RealReaderScenarioContracts.test_selected_voice_cannot_be_substituted_from_another_registration) ... ok[0m
+2026-12-04T00:01:41.0839742Z [31;1mtest_wrong_output_rate_cannot_pass_the_reader_probe (_res02_cpu_full_contract_4.RealReaderScenarioContracts.test_wrong_output_rate_cannot_pass_the_reader_probe) ... ok[0m
+2026-12-04T00:01:41.1045994Z [31;1mtest_actual_zip_transfer_checks_complete_hash_and_exact_length (_res02_cpu_full_contract_5.ApiTests.test_actual_zip_transfer_checks_complete_hash_and_exact_length) ... ok[0m
+2026-12-04T00:01:41.1508299Z [31;1mtest_changed_metadata_or_rerun_refuses_original_receipt (_res02_cpu_full_contract_5.ApiTests.test_changed_metadata_or_rerun_refuses_original_receipt) ... ok[0m
+2026-12-04T00:01:41.1973311Z [31;1mtest_duplicate_missing_or_incomplete_artifact_list_refuses_before_download (_res02_cpu_full_contract_5.ApiTests.test_duplicate_missing_or_incomplete_artifact_list_refuses_before_download) ... ok[0m
+2026-12-04T00:01:41.1986920Z [31;1mtest_hostile_or_authenticated_nonarchive_redirect_never_receives_token (_res02_cpu_full_contract_5.ApiTests.test_hostile_or_authenticated_nonarchive_redirect_never_receives_token) ... ok[0m
+2026-12-04T00:01:41.1996792Z [31;1mtest_token_goes_only_to_github_and_is_not_forwarded_to_blob (_res02_cpu_full_contract_5.ApiTests.test_token_goes_only_to_github_and_is_not_forwarded_to_blob) ... ok[0m
+2026-12-04T00:01:41.1999908Z [31;1mtest_child_receipt_is_bound_to_parent_inputs_actual_pcm_and_repeated_abi (_res02_cpu_full_contract_5.ChildEvidenceTests.test_child_receipt_is_bound_to_parent_inputs_actual_pcm_and_repeated_abi) ... ok[0m
+2026-12-04T00:01:41.2006388Z [31;1mtest_partial_changed_or_product_admission_claim_cannot_pass (_res02_cpu_full_contract_5.ChildEvidenceTests.test_partial_changed_or_product_admission_claim_cannot_pass) ... ok[0m
+2026-12-04T00:01:41.4012811Z [31;1mtest_fast_exit_still_checks_log_output_disk_and_cancellation_bounds (_res02_cpu_full_contract_5.FileOwnedCommandTests.test_fast_exit_still_checks_log_output_disk_and_cancellation_bounds) ... ok[0m
+2026-12-04T00:01:41.4875667Z [31;1mtest_first_failure_survives_independent_diagnostic_and_receipt_errors (_res02_cpu_full_contract_5.FileOwnedCommandTests.test_first_failure_survives_independent_diagnostic_and_receipt_errors) ... ok[0m
+2026-12-04T00:01:41.5207710Z [31;1mtest_pending_acquisition_and_stop_keep_input_and_log_readers_owned (_res02_cpu_full_contract_5.FileOwnedCommandTests.test_pending_acquisition_and_stop_keep_input_and_log_readers_owned) ... ok[0m
+2026-12-04T00:01:41.5396864Z [31;1mtest_pre_spawn_refusals_never_reuse_or_read_another_owners_log (_res02_cpu_full_contract_5.FileOwnedCommandTests.test_pre_spawn_refusals_never_reuse_or_read_another_owners_log) ... ok[0m
+2026-12-04T00:01:41.6936894Z [31;1mtest_real_exit_preserves_exact_utf8_and_non_utf8_streams (_res02_cpu_full_contract_5.FileOwnedCommandTests.test_real_exit_preserves_exact_utf8_and_non_utf8_streams) ... ok[0m
+2026-12-04T00:01:43.7409926Z [31;1mtest_real_timeout_retains_native_bytes_after_family_settlement (_res02_cpu_full_contract_5.FileOwnedCommandTests.test_real_timeout_retains_native_bytes_after_family_settlement) ... ok[0m
+2026-12-04T00:01:43.7822894Z [31;1mtest_replaced_log_path_cannot_be_admitted_as_the_acquired_stream (_res02_cpu_full_contract_5.FileOwnedCommandTests.test_replaced_log_path_cannot_be_admitted_as_the_acquired_stream) ... ok[0m
+2026-12-04T00:01:43.7962809Z [31;1mtest_actual_returned_failure_streams_are_retained_before_error_is_raised (_res02_cpu_full_contract_5.OwnedFamilyTests.test_actual_returned_failure_streams_are_retained_before_error_is_raised) ... ok[0m
+2026-12-04T00:01:43.8117140Z OMNI_NATIVE_PHASES {"bytes": 216, "completed": false, "entered_without_return": ["worker", "model-initialization"], "incomplete_tail_bytes": 0, "incomplete_tail_sha256": null, "path": "omnivoice-phase.log", "pid": 2908, "records": [{"elapsed_seconds": 0, "phase": "worker", "pid": 2908, "schema": 1, "sequence": 1, "state": "ENTER"}, {"elapsed_seconds": 0, "phase": "model-initialization", "pid": 2908, "schema": 1, "sequence": 2, "state": "ENTER"}], "scope": "ACTUAL_WORKER_PHASE_BOUNDARIES_ONLY; NOT_RUNTIME_OR_PCM_ADMISSION", "sha256": "6cae325f10c0da7218b1bda31427887580851ab1db092830d318493b552888a6", "status": "INCOMPLETE"}
+2026-12-04T00:01:43.8332583Z [31;1mtest_durable_phase_observation_follows_settlement_and_preserves_original_timeout (_res02_cpu_full_contract_5.OwnedFamilyTests.test_durable_phase_observation_follows_settlement_and_preserves_original_timeout) ... ok[0m
+2026-12-04T00:01:43.8406435Z [31;1mtest_generic_runner_error_cannot_be_reported_as_settled_or_pass (_res02_cpu_full_contract_5.OwnedFamilyTests.test_generic_runner_error_cannot_be_reported_as_settled_or_pass) ... ok[0m
+2026-12-04T00:01:43.8490439Z [31;1mtest_native_exit_remains_primary_when_a_diagnostic_file_cannot_be_written (_res02_cpu_full_contract_5.OwnedFamilyTests.test_native_exit_remains_primary_when_a_diagnostic_file_cannot_be_written) ... ok[0m
+2026-12-04T00:01:43.8513124Z [31;1mtest_original_failure_survives_post_hash_and_close_failures (_res02_cpu_full_contract_5.OwnedFamilyTests.test_original_failure_survives_post_hash_and_close_failures) ... ok[0m
+2026-12-04T00:01:43.8660122Z [31;1mtest_pending_deadline_keeps_all_real_input_readers_until_positive_settlement (_res02_cpu_full_contract_5.OwnedFamilyTests.test_pending_deadline_keeps_all_real_input_readers_until_positive_settlement) ... ok[0m
+2026-12-04T00:01:43.8792147Z [31;1mtest_second_interrupt_during_event_probe_and_wait_cannot_release_readers (_res02_cpu_full_contract_5.OwnedFamilyTests.test_second_interrupt_during_event_probe_and_wait_cannot_release_readers) ... ok[0m
+2026-12-04T00:01:44.0211738Z [31;1mtest_changed_second_dll_cannot_reuse_first_build_observation (_res02_cpu_full_contract_5.ProducerReceiptTests.test_changed_second_dll_cannot_reuse_first_build_observation) ... ok[0m
+2026-12-04T00:01:44.0218513Z [31;1mtest_duplicate_receipt_keys_are_not_silently_overwritten (_res02_cpu_full_contract_5.ProducerReceiptTests.test_duplicate_receipt_keys_are_not_silently_overwritten) ... ok[0m
+2026-12-04T00:01:44.2235945Z [31;1mtest_original_two_builds_are_bound_to_actual_pe_bytes (_res02_cpu_full_contract_5.ProducerReceiptTests.test_original_two_builds_are_bound_to_actual_pe_bytes) ... ok[0m
+2026-12-04T00:01:44.9414280Z [31;1mtest_wrong_original_source_or_native_layout_cannot_be_relabelled (_res02_cpu_full_contract_5.ProducerReceiptTests.test_wrong_original_source_or_native_layout_cannot_be_relabelled) ... ok[0m
+2026-12-04T00:01:44.9424183Z [31;1mtest_artifact_must_have_authenticated_finite_digest_and_origin (_res02_cpu_full_contract_5.SourceAndSelectionTests.test_artifact_must_have_authenticated_finite_digest_and_origin) ... ok[0m
+2026-12-04T00:01:44.9447644Z [31;1mtest_missing_explicit_selection_refuses_before_source_or_filesystem (_res02_cpu_full_contract_5.SourceAndSelectionTests.test_missing_explicit_selection_refuses_before_source_or_filesystem) ... ok[0m
+2026-12-04T00:01:44.9464774Z [31;1mtest_plan_is_inert_and_does_not_select_an_executable_from_a_receipt (_res02_cpu_full_contract_5.SourceAndSelectionTests.test_plan_is_inert_and_does_not_select_an_executable_from_a_receipt) ... ok[0m
+2026-12-04T00:01:44.9472935Z [31;1mtest_qualified_producer_default_and_consumer_tuple_are_strict (_res02_cpu_full_contract_5.SourceAndSelectionTests.test_qualified_producer_default_and_consumer_tuple_are_strict) ... ok[0m
+2026-12-04T00:01:44.9482121Z [31;1mtest_run_must_be_the_literal_successful_original_attempt (_res02_cpu_full_contract_5.SourceAndSelectionTests.test_run_must_be_the_literal_successful_original_attempt) ... ok[0m
+2026-12-04T00:01:44.9560639Z [31;1mtest_archive_error_stays_primary_when_post_authentication_also_fails (_res02_cpu_full_contract_5.ZipTests.test_archive_error_stays_primary_when_post_authentication_also_fails) ... ok[0m
+2026-12-04T00:01:44.9711519Z [31;1mtest_authenticated_archive_hash_and_original_crc_are_both_mandatory (_res02_cpu_full_contract_5.ZipTests.test_authenticated_archive_hash_and_original_crc_are_both_mandatory) ... ok[0m
+2026-12-04T00:01:45.0935849Z [31;1mtest_fixed_members_are_extracted_and_every_crc_is_read_without_archived_exe (_res02_cpu_full_contract_5.ZipTests.test_fixed_members_are_extracted_and_every_crc_is_read_without_archived_exe) ... ok[0m
+2026-12-04T00:01:45.2100519Z [31;1mtest_flat_or_missing_member_layout_is_not_guessed (_res02_cpu_full_contract_5.ZipTests.test_flat_or_missing_member_layout_is_not_guessed) ... ok[0m
+2026-12-04T00:01:45.2377366Z [31;1mtest_original_snapshot_survives_the_hash_to_zip_open_boundary (_res02_cpu_full_contract_5.ZipTests.test_original_snapshot_survives_the_hash_to_zip_open_boundary) ... ok[0m
+2026-12-04T00:01:46.0242505Z [31;1mtest_unsafe_names_links_and_case_collisions_fail_closed (_res02_cpu_full_contract_5.ZipTests.test_unsafe_names_links_and_case_collisions_fail_closed) ... ok[0m
+2026-12-04T00:01:46.0298714Z [31;1mtest_actual_affinity_api_shape_selects_only_two_existing_bits_and_default_one_survives (_res02_cpu_full_contract_6.TwoCpuContracts.test_actual_affinity_api_shape_selects_only_two_existing_bits_and_default_one_survives) ... ok[0m
+2026-12-04T00:01:46.0470903Z [31;1mtest_actual_post_inference_affinity_and_environment_are_rechecked (_res02_cpu_full_contract_6.TwoCpuContracts.test_actual_post_inference_affinity_and_environment_are_rechecked) ... ok[0m
+2026-12-04T00:01:46.1265777Z [31;1mtest_authenticated_original_archive_reuses_reference_and_reads_all_crc_without_execution (_res02_cpu_full_contract_6.TwoCpuContracts.test_authenticated_original_archive_reuses_reference_and_reads_all_crc_without_execution) ... ok[0m
+2026-12-04T00:01:46.1313288Z [31;1mtest_complete_historical_resource_verdict_and_explicit_cli_are_required (_res02_cpu_full_contract_6.TwoCpuContracts.test_complete_historical_resource_verdict_and_explicit_cli_are_required) ... ok[0m
+2026-12-04T00:01:46.1640138Z [31;1mtest_insufficient_denied_or_unverified_affinity_never_passes (_res02_cpu_full_contract_6.TwoCpuContracts.test_insufficient_denied_or_unverified_affinity_never_passes) ... ok[0m
+2026-12-04T00:01:46.1652337Z [31;1mtest_original_native_log_must_bind_exact_count_and_before_after_affinity (_res02_cpu_full_contract_6.TwoCpuContracts.test_original_native_log_must_bind_exact_count_and_before_after_affinity) ... ok[0m
+2026-12-04T00:01:46.1661923Z [31;1mtest_original_reference_api_is_literal_and_preserves_failed_run (_res02_cpu_full_contract_6.TwoCpuContracts.test_original_reference_api_is_literal_and_preserves_failed_run) ... ok[0m
+2026-12-04T00:01:47.1604146Z [31;1mtest_pending_native_cleanup_keeps_real_cpu_lease_and_original_timeout (_res02_cpu_full_contract_6.TwoCpuContracts.test_pending_native_cleanup_keeps_real_cpu_lease_and_original_timeout) ... ok[0m
+2026-12-04T00:01:47.7754845Z [31;1mtest_primary_failure_survives_resource_readback_and_release_errors (_res02_cpu_full_contract_6.TwoCpuContracts.test_primary_failure_survives_resource_readback_and_release_errors) ... ok[0m
+2026-12-04T00:01:48.4058820Z [31;1mtest_real_cpu_reservation_rejects_contention_and_releases_after_primary_error (_res02_cpu_full_contract_6.TwoCpuContracts.test_real_cpu_reservation_rejects_contention_and_releases_after_primary_error) ... ok[0m
+2026-12-04T00:01:48.9135544Z [31;1mtest_real_owned_child_receives_two_thread_environment_and_keeps_exact_deadline (_res02_cpu_full_contract_6.TwoCpuContracts.test_real_owned_child_receives_two_thread_environment_and_keeps_exact_deadline) ... ok[0m
+2026-12-04T00:01:48.9506801Z [31;1mtest_reference_bytes_provenance_requests_and_archive_names_fail_closed (_res02_cpu_full_contract_6.TwoCpuContracts.test_reference_bytes_provenance_requests_and_archive_names_fail_closed) ... ok[0m
+2026-12-04T00:01:48.9516228Z [31;1mtest_actual_capabilities_cover_every_permitted_processor (_res02_cpu_full_contract_7.Boundaries.test_actual_capabilities_cover_every_permitted_processor) ... ok[0m
+2026-12-04T00:01:48.9594256Z [31;1mtest_actual_compiler_commands_require_both_vector_kernels (_res02_cpu_full_contract_7.Boundaries.test_actual_compiler_commands_require_both_vector_kernels) ... ok[0m
+2026-12-04T00:01:49.8169765Z [31;1mtest_actual_isolated_cli_imports_from_foreign_working_directory (_res02_cpu_full_contract_7.Boundaries.test_actual_isolated_cli_imports_from_foreign_working_directory) ... ok[0m
+2026-12-04T00:01:49.8478415Z [31;1mtest_capability_compile_vector_is_baseline_and_owned (_res02_cpu_full_contract_7.Boundaries.test_capability_compile_vector_is_baseline_and_owned) ... ok[0m
+2026-12-04T00:01:49.8489565Z [31;1mtest_capability_record_types_and_extra_fields_are_strict (_res02_cpu_full_contract_7.Boundaries.test_capability_record_types_and_extra_fields_are_strict) ... ok[0m
+2026-12-04T00:01:49.8646260Z [31;1mtest_compiler_options_are_not_substituted_for_actual_commands (_res02_cpu_full_contract_7.Boundaries.test_compiler_options_are_not_substituted_for_actual_commands) ... ok[0m
+2026-12-04T00:01:49.8855456Z [31;1mtest_compiler_rejects_ambient_isa_or_escaped_source (_res02_cpu_full_contract_7.Boundaries.test_compiler_rejects_ambient_isa_or_escaped_source) ... ok[0m
+2026-12-04T00:01:49.8873424Z [31;1mtest_complete_origin_inventory_is_required_not_only_changed_hash (_res02_cpu_full_contract_7.Boundaries.test_complete_origin_inventory_is_required_not_only_changed_hash) ... ok[0m
+2026-12-04T00:01:49.8961349Z [31;1mtest_const_derivative_uses_the_complete_original_source (_res02_cpu_full_contract_7.Boundaries.test_const_derivative_uses_the_complete_original_source) ... ok[0m
+2026-12-04T00:01:49.8972463Z [31;1mtest_every_required_instruction_flag_is_independent (_res02_cpu_full_contract_7.Boundaries.test_every_required_instruction_flag_is_independent) ... ok[0m
+2026-12-04T00:01:49.9054890Z [31;1mtest_fixed_derivation_files_and_only_three_options (_res02_cpu_full_contract_7.Boundaries.test_fixed_derivation_files_and_only_three_options) ... ok[0m
+2026-12-04T00:01:49.9190009Z [31;1mtest_guarded_native_holds_all_inputs_through_success (_res02_cpu_full_contract_7.Boundaries.test_guarded_native_holds_all_inputs_through_success) ... ok[0m
+2026-12-04T00:01:49.9400646Z [31;1mtest_guarded_native_refuses_before_any_dll_or_layout_call (_res02_cpu_full_contract_7.Boundaries.test_guarded_native_refuses_before_any_dll_or_layout_call) ... ok[0m
+2026-12-04T00:01:49.9408795Z [31;1mtest_hardware_flags_without_usable_os_vector_state_refuse (_res02_cpu_full_contract_7.Boundaries.test_hardware_flags_without_usable_os_vector_state_refuse) ... ok[0m
+2026-12-04T00:01:49.9445682Z [31;1mtest_held_native_reader_enforces_actual_file_boundary (_res02_cpu_full_contract_7.Boundaries.test_held_native_reader_enforces_actual_file_boundary) ... ok[0m
+2026-12-04T00:01:49.9457125Z [31;1mtest_missing_duplicate_foreign_and_changed_cpu_masks_refuse (_res02_cpu_full_contract_7.Boundaries.test_missing_duplicate_foreign_and_changed_cpu_masks_refuse) ... ok[0m
+2026-12-04T00:01:49.9610005Z [31;1mtest_native_first_error_survives_later_affinity_refusal (_res02_cpu_full_contract_7.Boundaries.test_native_first_error_survives_later_affinity_refusal) ... ok[0m
+2026-12-04T00:01:49.9800697Z [31;1mtest_native_result_requires_exact_guard_and_runtime_receipts (_res02_cpu_full_contract_7.Boundaries.test_native_result_requires_exact_guard_and_runtime_receipts) ... ok[0m
+2026-12-04T00:01:50.0098138Z OMNIVOICE_FAILED_COMMAND_DIAGNOSTIC {"command": {"argv": ["C:\\Users\\runneradmin\\AppData\\Local\\Temp\\res02-avx2-ch333sp1\\capability.exe"], "cwd": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\res02-avx2-ch333sp1", "elapsed_seconds": 60.0, "error": "TimeoutError: The owned command exceeded its time bound.", "exit_code": null, "label": "actual-capability-abi", "pid": 3680, "started_utc": "2026-12-04T00:01:49.990060+00:00", "status": "FAIL", "stderr": "00-actual-capability-abi.stderr.log", "stdout": "00-actual-capability-abi.stdout.log"}, "schema": "res02-omnivoice-command-diagnostic/1", "streams": {"stderr": {"bytes": 0, "content_status": "FULL_UTF8", "path": "00-actual-capability-abi.stderr.log", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "text": ""}, "stdout": {"bytes": 0, "content_status": "FULL_UTF8", "path": "00-actual-capability-abi.stdout.log", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "text": ""}}}
+2026-12-04T00:01:50.0127292Z [31;1mtest_observer_timeout_stays_primary_and_never_loads (_res02_cpu_full_contract_7.Boundaries.test_observer_timeout_stays_primary_and_never_loads) ... ok[0m
+2026-12-04T00:01:50.0227530Z [31;1mtest_plan_is_separate_and_cannot_start_build_or_acquisition (_res02_cpu_full_contract_7.Boundaries.test_plan_is_separate_and_cannot_start_build_or_acquisition) ... ok[0m
+2026-12-04T00:01:50.0276759Z [31;1mtest_reader_close_error_does_not_replace_primary (_res02_cpu_full_contract_7.Boundaries.test_reader_close_error_does_not_replace_primary) ... ok[0m
+2026-12-04T00:01:50.8233211Z [31;1mtest_real_git_derivative_inventory_rejects_unlisted_changes (_res02_cpu_full_contract_7.Boundaries.test_real_git_derivative_inventory_rejects_unlisted_changes) ... ok[0m
+2026-12-04T00:01:50.8377505Z [31;1mtest_resealed_variant_or_guard_source_is_not_authority (_res02_cpu_full_contract_7.Boundaries.test_resealed_variant_or_guard_source_is_not_authority) ... ok[0m
+2026-12-04T00:01:50.8418324Z [31;1mtest_wrong_held_input_hash_or_hardlink_never_enters (_res02_cpu_full_contract_7.Boundaries.test_wrong_held_input_hash_or_hardlink_never_enters) ... ok[0m
+2026-12-04T00:01:50.8436754Z [31;1mtest_absent_measured_pins_refuse_before_source_or_external_commands (_res02_cpu_full_contract_8.Boundaries.test_absent_measured_pins_refuse_before_source_or_external_commands) ... ok[0m
+2026-12-04T00:01:50.8604690Z [31;1mtest_actual_kernel_compiler_flags_are_revalidated_from_original_bytes (_res02_cpu_full_contract_8.Boundaries.test_actual_kernel_compiler_flags_are_revalidated_from_original_bytes) ... ok[0m
+2026-12-04T00:01:50.9327278Z [31;1mtest_actual_worker_checks_each_guard_before_the_corresponding_dll_load (_res02_cpu_full_contract_8.Boundaries.test_actual_worker_checks_each_guard_before_the_corresponding_dll_load) ... ok[0m
+2026-12-04T00:01:51.0408257Z [31;1mtest_actual_worker_never_loads_after_missing_os_state_or_guard_timeout (_res02_cpu_full_contract_8.Boundaries.test_actual_worker_never_loads_after_missing_os_state_or_guard_timeout) ... ok[0m
+2026-12-04T00:01:51.4139863Z [31;1mtest_both_original_optimized_builds_require_real_file_pe_and_guard_receipts (_res02_cpu_full_contract_8.Boundaries.test_both_original_optimized_builds_require_real_file_pe_and_guard_receipts) ... ok[0m
+2026-12-04T00:01:51.4341476Z [31;1mtest_changed_loader_mask_refuses_before_the_next_observer (_res02_cpu_full_contract_8.Boundaries.test_changed_loader_mask_refuses_before_the_next_observer) ... ok[0m
+2026-12-04T00:01:51.6660642Z [31;1mtest_complete_original_zip_extracts_only_the_declared_baseline_observer (_res02_cpu_full_contract_8.Boundaries.test_complete_original_zip_extracts_only_the_declared_baseline_observer) ... ok[0m
+2026-12-04T00:01:51.6925336Z [31;1mtest_final_guard_receipt_requires_both_original_stdout_and_process_identity (_res02_cpu_full_contract_8.Boundaries.test_final_guard_receipt_requires_both_original_stdout_and_process_identity) ... ok[0m
+2026-12-04T00:01:51.8629546Z [31;1mtest_full_legacy_contract_inventory_and_finite_cli_are_preserved (_res02_cpu_full_contract_8.Boundaries.test_full_legacy_contract_inventory_and_finite_cli_are_preserved) ... ok[0m
+2026-12-04T00:01:52.8283287Z [31;1mtest_isolated_new_cli_imports_from_a_foreign_working_directory (_res02_cpu_full_contract_8.Boundaries.test_isolated_new_cli_imports_from_a_foreign_working_directory) ... ok[0m
+2026-12-04T00:01:52.8299794Z [31;1mtest_original_python_network_and_subprocess_refusals_remain_strict (_res02_cpu_full_contract_8.Boundaries.test_original_python_network_and_subprocess_refusals_remain_strict) ... ok[0m
+2026-12-04T00:01:52.8320290Z [31;1mtest_original_run_and_artifact_identity_cannot_be_relabelled (_res02_cpu_full_contract_8.Boundaries.test_original_run_and_artifact_identity_cannot_be_relabelled) ... ok[0m
+2026-12-04T00:01:52.8335158Z [31;1mtest_plan_is_inert_and_preserves_the_exact_controlled_experiment (_res02_cpu_full_contract_8.Boundaries.test_plan_is_inert_and_preserves_the_exact_controlled_experiment) ... ok[0m
+2026-12-04T00:01:52.8941107Z [31;1mtest_primary_guard_timeout_survives_input_close_failure (_res02_cpu_full_contract_8.Boundaries.test_primary_guard_timeout_survives_input_close_failure) ... ok[0m
+2026-12-04T00:01:53.7365900Z [31;1mtest_resealed_or_missing_native_guard_and_changed_second_binary_refuse (_res02_cpu_full_contract_8.Boundaries.test_resealed_or_missing_native_guard_and_changed_second_binary_refuse) ... ok[0m
+2026-12-04T00:01:53.7625412Z [31;1mtest_two_fresh_guards_hold_all_inputs_and_preserve_order (_res02_cpu_full_contract_8.Boundaries.test_two_fresh_guards_hold_all_inputs_and_preserve_order) ... ok[0m
+2026-12-04T00:01:53.7640046Z [31;1m[0m
+2026-12-04T00:01:53.7643843Z [31;1m----------------------------------------------------------------------[0m
+2026-12-04T00:01:53.7655880Z [31;1mRan 217 tests in 34.307s[0m
+2026-12-04T00:01:53.7658752Z [31;1m[0m
+2026-12-04T00:01:53.7661933Z [31;1mOK[0m
+2026-12-04T00:02:15.3015261Z OMNI_ORIGINAL_BEGIN {"bytes": 25541, "chunks": 5, "path": "source-contracts.json", "phase": "source", "schema": 1, "sha256": "531a0d0f77bb193f38eb1ffabdb79a79abb47d1e9c77cd7653d6122c256b3318"}
+2026-12-04T00:02:15.3636799Z OMNI_ORIGINAL_CHUNK {"base64": "ewogICJhcHBsaWNhdGlvbl9idWlsZF9pbnN0YWxsIjogIk5PVF9SVU4iLAogICJlcnJvcnMiOiAwLAogICJmYWlsdXJlcyI6IDAsCiAgIm1vZHVsZXMiOiBbCiAgICB7CiAgICAgICJleHBlY3RlZCI6IDM5LAogICAgICAibW9kdWxlIjogInRlc3RzL3BhY2thZ2luZy90ZXN0X3JlczAyX29tbml2b2ljZV9jcHVfcHJvZHVjZXIucHkiCiAgICB9LAogICAgewogICAgICAiZXhwZWN0ZWQiOiAxMCwKICAgICAgIm1vZHVsZSI6ICJ0ZXN0cy9wYWNrYWdpbmcvdGVzdF9yZXMwMl9vbW5pdm9pY2VfY3B1X2FmZmluaXR5LnB5IgogICAgfSwKICAgIHsKICAgICAgImV4cGVjdGVkIjogMjIsCiAgICAgICJtb2R1bGUiOiAidGVzdHMvcGFja2FnaW5nL3Rlc3RfcmVzMDJfb21uaXZvaWNlX21vZGVscy5weSIKICAgIH0sCiAgICB7CiAgICAgICJleHBlY3RlZCI6IDMyLAogICAgICAibW9kdWxlIjogInRlc3RzL3BhY2thZ2luZy90ZXN0X3JlczAyX29tbml2b2ljZV9jcHVfaW5mZXJlbmNlX3dvcmtlci5weSIKICAgIH0sCiAgICB7CiAgICAgICJleHBlY3RlZCI6IDI2LAogICAgICAibW9kdWxlIjogInRlc3RzL3JlYWRlci90ZXN0X3JlczAyX29tbml2b2ljZV9yZWFkZXJfcHJvYmUucHkiCiAgICB9LAogICAgewogICAgICAiZXhwZWN0ZWQiOiAzNiwKICAgICAgIm1vZHVsZSI6ICJ0ZXN0cy9wYWNrYWdpbmcvdGVzdF9yZXMwMl9vbW5pdm9pY2VfY3B1X2luZmVyZW5jZS5weSIKICAgIH0sCiAgICB7CiAgICAgICJleHBlY3RlZCI6IDEyLAogICAgICAibW9kdWxlIjogInRlc3RzL3BhY2thZ2luZy90ZXN0X3JlczAyX29tbml2b2ljZV90d29fY3B1LnB5IgogICAgfSwKICAgIHsKICAgICAgImV4cGVjdGVkIjogMjQsCiAgICAgICJtb2R1bGUiOiAidGVzdHMvcGFja2FnaW5nL3Rlc3RfcmVzMDJfb21uaXZvaWNlX2F2eDIucHkiCiAgICB9LAogICAgewogICAgICAiZXhwZWN0ZWQiOiAxNiwKICAgICAgIm1vZHVsZSI6ICJ0ZXN0cy9wYWNrYWdpbmcvdGVzdF9yZXMwMl9vbW5pdm9pY2VfYXZ4Ml9pbmZlcmVuY2UucHkiCiAgICB9CiAgXSwKICAibmF0aXZlX2luZmVyZW5jZSI6ICJOT1RfUlVOIiwKICAicHJvZHVjZXJfYXJ0aWZhY3RfYWNxdWlzaXRpb24iOiAiTk9UX1JVTiIsCiAgInJlc291cmNlX2Jyb2tlcl9jb250cmFjdHMiOiB7CiAgICAiY29tbWFuZCI6IHsKICAgICAgImFyZ3YiOiBbCiAgICAgICAgIkQ6XFxhXFxfdGVtcFxcb21uaXZvaWNlLWluZmVyZW5jZS1jb250cm9sbGVyXFxlbnZpcm9ubWVudFxcU2NyaXB0c1xccHl0aG9uLmV4ZSIsCiAgICAgICAgIi1JIiwKICAgICAgICAiLUIiLAogICAgICAgICItWCIsCiAgICAgICAgInV0ZjgiLAogICAgICAgICJEOlxcYVxcQXVkaW9UYWN0aWNhbEZQU1xcQXVkaW9UYWN0aWNhbEZQU1xccHJvZHVjdFxcY2Fyci1saWJyYXJ5XFxzY3JpcHRzXFxjaV9jaGVjay5weSIsCiAgICAgICAgIi0tam9icyIsCiAgICAgICAgIjEiLAogICAgICAgICJ0ZXN0cy9vcGVyYXRpb25zL3Rlc3RfcmVzb3VyY2VzLnB5IgogICAgICBdLAogICAgICAiY29udHJvbGxlcl9lbGFwc2VkX3NlY29uZHMiOiAxMi45Mzc5OTk5OTk5OTk5ODgsCiAgICAgICJkaWFnbm9zdGljcyI6ICJBQ1RVQUxfQ09NUExFVEVfQ0FQVFVSRURfU1RSRUFNUyIsCiAgICAgICJlbGFwc2VkX3NlY29uZHMiOiAxMi45Mzc5OTk5OTk5OTk5ODgsCiAgICAgICJleGl0X2NvZGUiOiAwLAogICAgICAib3duZWRfZmFtaWx5X2NsZWFudXAiOiAiU0VUVExFRCIsCiAgICAgICJzdGF0dXMiOiAiUEFTUyIsCiAgICAgICJzdGRlcnIiOiB7CiAgICAgICAgImJ5dGVzIjogMCwKICAgICAgICAicGF0aCI6ICJoaXN0b3JpY2FsLXJlc291cmNlLWJyb2tlci1jb250cmFjdHMuc3RkZXJyLmxvZyIsCiAgICAgICAgInNoYTI1NiI6ICJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IgogICAgICB9LAogICAgICAic3Rkb3V0IjogewogICAgICAgICJieXRlcyI6IDgxMzAsCiAgICAgICAgInBhdGgiOiAiaGlzdG9yaWNhbC1yZXNvdXJjZS1icm9rZXItY29udHJhY3RzLnN0ZG91dC5sb2ciLAogICAgICAgICJzaGEyNTYiOiAiMGE3NGMyNzQ1M2M3YjliMGNlMTJlNThmMWQ2Yjc5ZjIzZTJjNGQ4YmVlNjNkOGQ3ZTI1M2JjYjg3NTljMTU3YiIKICAgICAgfSwKICAgICAgInRpbWVvdXRfc2Vjb25kcyI6IDYwMAogICAgfSwKICAgICJjdXJyZW50X3Byb2R1Y3RfYnJva2VyX2NsYWltIjogIk5PVF9NQURFIiwKICAgICJyZXN1bHQiOiB7CiAgICAgICJlbGFwc2VkX3NlY29uZHMiOiAiMTIuNjYiLAogICAgICAiZmFpbGVkIjogMCwKICAgICAgIm1vZHVsZSI6ICJ0ZXN0cy9vcGVyYXRpb25zL3Rlc3RfcmVzb3VyY2VzLnB5IiwKICAgICAgInBhc3NlZCI6IDU1LAogICAgICAicHl0ZXN0X2V4aXQiOiAwLAogICAgICAic2tpcHBlZCI6IDAKICAgIH0sCiAgICAicnVubmVyX3NvdXJjZSI6ICIzYTM2ZWRmNzUxMzM4NTlkZGI0YWY5OTA0N2ZhOWNmZWYxYzY1YWUwYjlkNjIyNjM0ZWJjODhhYTlkZjViOGIwIiwKICAgICJzb3VyY2VfcHJvZHVjdCI6IFsKICAgICAgIjRmYjY2MDk3NWQ3NGExM2U0ZDIwYjQ4NGJmYjYwZDI3MTVmYjgzYjQiLAogICAgICAiYjJiZmNiMGFmMWRlNzY4OTgzMzZkY2E5YjFlOWMxYWEyYzYwZDQyYyIsCiAgICAgICJjMGJiZDc0ZjU1M2UyMzhhZjhjMzlkMjAzMDE0NGY3NWRkOGU3NjIwIgogICAgXSwKICAgICJzdWl0ZV9zb3VyY2UiOiAiZGQwNTM3M2Y0MmRkZTVkZDFkNWU5YTc5MWNkYzI1Y2ZjNzU5NWIyMTE3ZDQ0NzA4ZDYxOWM5MTFlZDJlYWI4MSIKICB9LAogICJzY2hlbWEiOiAxLAogICJzY29wZSI6ICJjb21wbGV0ZSBzb3VyY2UgY29udHJhY3RzIG9ubHkiLAogICJza2lwcyI6IDAsCiAgInNvdXJjZSI6IHsKICAgICJhcHBsaWNhdGlvbl9pbnN0YWxsZWQiOiBmYWxzZSwKICAgICJjb250cm9sX2NvbW1pdCI6ICI0NjU4YWM5ZWY0Y2VkNjlhYzk0MmU4YmE1YTMyYzE2ODY0MDI3MTFjIiwKICAgICJjb250cm9sX2hlbHBlcnMiOiB7CiAgICAgICJjYXJyLWxpYnJhcnkvc2NyaXB0cy9wcmVwYXJlX3JlczAyX29tbml2b2ljZV9jcHUucHkiOiAiMTA3MTcxODZhNjA5ZDcxYzM0MDVjZGE2YThjZjczM2U5YjA0MTNiYzg3ZmI3YTRhMTg4YmU1ZGE3NzkzMWE2MCIsCiAgICAgICJjYXJyLWxpYnJhcnkvc2NyaXB0cy9wcmVwYXJlX3JlczAyX29tbml2b2ljZV9tb2RlbHMucHkiOiAiZWY4ZGQyMTg1NmJkMGFmMWVhN2ZiM2E2NzY4ZDk4MDI5MGRiNGIyNmFkYmI3Mjk1MmI1MDAxYWRjNjMwNWVmMSIsCiAgICAgICJjYXJyLWxpYnJhcnkvc2NyaXB0cy9yZXMwMl9vbW5pdm9pY2VfY3B1X2FiaS5weSI6ICI3OGY5MDE2YjRkMjMwY2JjNjhkOTE0YjJiYTZjZTI3MjRkZTMyY2JhNGY2ZjY0NWFlYjRlYTBjNWZiNDRkYzMzIiwKICAgICAgImNhcnItbGlicmFyeS9zY3JpcHRzL3JlczAyX29tbml2b2ljZV9jcHVfcGUucHkiOiAiYThhMjg0ZTJhMjhlZDYzYWZhZWI0ZjA2MjJlZTkxMTY4ZTA5NDFlZTY0NzliOTEwODA5YWMyNGNkYjBhZjExOCIsCiAgICAgICJjYXJyLWxpYnJhcnkvc2NyaXB0cy9yZXMwMl9vbW5pdm9pY2VfcmVhZGVyX3Byb2JlLnB5IjogImQ1NzNjMTc2YjIwNzAyYjE1MzEwMjFiZDVmMmU4ZGVhYTkwODMyMThhZmQzMDZlMTgyZjcyOGMxYWM1NmM4ZDkiCiAgICB9LAogICAgImNvbnRyb2xfdHJlZSI6ICI4ZTYzNDBhNDk1YWQyN2ZjZTQ0MjVmNTY4YzI4MjU2ODA0N2E2YzkyIiwKICAgICJsb2FkZWRfb3JpZ2lucyI6IHsKICAgICAgImJvb3RzdHJhcCI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvYm9vdHN0cmFwL19faW5pdF9fLnB5IiwKICAgICAgICAic2hhMjU2IjogImE5MGU4YjFkMzc0MTNlZjRmYmM1NGNkYmVhN2Y2N2E4YzJhMDlhYzAxZWQ4Y2VlNTRlNWI5YzQ3ZmU4ZmM5MzAiCiAgICAgIH0sCiAgICAgICJib290c3RyYXAudmVuZG9yIjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9ib290c3RyYXAvdmVuZG9yL19faW5pdF9fLnB5IiwKICAgICAgICAic2hhMjU2IjogIjhmMTdlMDBhMmMxYWYzNjc4MDM1MGI4ZmM0ZTU5OTM5MWQwZjNiMWQwYjYwMjUyNjE3NWE5MGZiMzAzYjc4NTgiCiAgICAgIH0sCiAgICAgICJib290c3RyYXAudmVuZG9yLmNhaXJuX2V4dHJhY3RvcnMiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L2Jvb3RzdHJhcC92ZW5kb3IvY2Fpcm5fZXh0cmFjdG9ycy9fX2luaXRfXy5weSIsCiAgICAgICAgInNoYTI1NiI6ICI1Y2ZlNGQyMzU2NDJlMmRjNWQwNTYwNjYwMTY4ODE3OTQ3NzUwNTUyYTFhNTM2ZjAwYWFlZmI5YTM1NmVjMjNmIgogICAgICB9LAogICAgICAiYm9vdHN0cmFwLnZlbmRvci5jYWlybl9leHRyYWN0b3JzLmhhc2hlciI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvYm9vdHN0cmFwL3ZlbmRvci9jYWlybl9leHRyYWN0b3JzL2hhc2hlci5weSIsCiAgICAgICAgInNoYTI1NiI6ICI4MTlhMGY0MmEyZDUyNjczNDYzNzMxNjUzMmFhZDE2MzEzMTU2Yjk3MGEzZWU3NTkwMDkzZTYwMzFkYmVjNDZiIgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5IjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L19faW5pdF9fLnB5IiwKICAgICAgICAic2hhMjU2IjogImRjNWFhMTFmNjAwNjFjZTIzZmUxNWM2MjQ3MmFlMDEyZjE0ZDhkNDY3OTYyZmM3MDE0ODJkMjhkZDA2NDlhMjUiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkuYXBwbGljYXRpb24iOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvYXBwbGljYXRpb24ucHkiLAogICAgICAgICJzaGEyNTYiOiAiMTg1MTA4NTZkNTdkMWE1MGI3ZGUwN2FjMjkyODg1MjcxYTg0MGE1MzA0Zjc0ODAzNzdkMmM0NjMwNTI0YmFjNyIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5hc3Npc3RhbnQiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvYXNzaXN0YW50L19faW5pdF9fLnB5IiwKICAgICAgICAic2hhMjU2IjogImFjZGUzZDk0YjgwNjEwNmQ4M2RjYzJhZjY3MTNjNGFiMWUzZTVlM2I2NTM2N2M0NDk0MGM1MTJiMWRkZDcwMmYiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkuYXNzaXN0YW50LmJhY2t1cF9yZWNlaXB0IjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L2Fzc2lzdGFudC9iYWNrdXBfcmVjZWlwdC5weSIsCiAgICAgICAgInNoYTI1NiI6ICJkODQ2ODUzY2NmOWE2YzhkZTFjNTAwOGFlOGYzNWNjMDVlZWRkOWIwNGQ5NmI3MDE0MmFhMzZhNjc3ZDNiMzM2IgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LmFzc2lzdGFudC5sb2NhbF90b29scyI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9hc3Npc3RhbnQvbG9jYWxfdG9vbHMucHkiLAogICAgICAgICJzaGEyNTYiOiAiNTU5OWMyNDA5NWNhNzIzYzBlMzIwMjcwYzgxNTRlYTU1YzMwMGIzZDg3OGJiYTAwZjRiZmE5NzkxNjY5N2U4ZCIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5hc3Npc3RhbnQubW9kZWxzIjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L2Fzc2lzdGFudC9tb2RlbHMucHkiLAogICAgICAgICJzaGEyNTYiOiAiNjBmZWY0ZGE0MTM5MGNiZWE0NWUyZTY1NTBkMDJhOGFmYjg0NTNkM2MxMzBhZmZmNTZiOTlkZjIyMDEwZWU0MCIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5hc3Npc3RhbnQucGxhbm5lciI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9hc3Npc3RhbnQvcGxhbm5lci5weSIsCiAgICAgICAgInNoYTI1NiI6ICJlOGMxZDNjMDk0Y2NhZDc5NWRkZWQ3OTcxMjk1M2U0ZTMwOTk1YmQ3ZDg4YjVjYzA5NGY0Njk2NjJmNzJmZDk0IgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LmFzc2lzdGFudC5zY2hlZHVsZV9tb2RlbCI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9hc3Npc3RhbnQvc2NoZWR1bGVfbW9kZWwucHkiLAogICAgICAgICJzaGEyNTYiOiAiZjA0YTE1NGNkZGJjODYwYjU2Nzk5YmU1ZTIxMmU3Yjg2MDNkMTBlNGY3ZGRl", "bytes": 6144, "chunks": 5, "index": 0, "path": "source-contracts.json", "phase": "source", "schema": 1, "sha256": "fc51fd7e4f7101117453fb844776f968e0b5152ec6d96d17705e5fa735d66107"}
+2026-12-04T00:02:15.4716971Z OMNI_ORIGINAL_CHUNK {"base64": "ZjAzZjZmNTg4MzYxNjI1YmIzZSIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5hc3Npc3RhbnQuc2VydmljZSI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9hc3Npc3RhbnQvc2VydmljZS5weSIsCiAgICAgICAgInNoYTI1NiI6ICIzOTZiY2E0MjhlNGRiODhkM2E1NjA4ZjNmNDE4ODY5NDBmY2M2NjAxNThkZTAwM2FiMjAyMWE4YzgzNzE0ZDE0IgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LmFzc2lzdGFudC5zdGF0ZSI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9hc3Npc3RhbnQvc3RhdGUucHkiLAogICAgICAgICJzaGEyNTYiOiAiNTUxNDNjNTdhZjhiMzZlZTc0NmMyOGNhMDk0ODEyODhmM2VmOGVjZTY4ZTcyYTFjMzkwZDY1ZTZkNGFiYmJlYyIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5hc3Npc3RhbnQudHJhbnNsYXRpb25fcXdlbiI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9hc3Npc3RhbnQvdHJhbnNsYXRpb25fcXdlbi5weSIsCiAgICAgICAgInNoYTI1NiI6ICJjM2M5OTBhZDAyNWNlYTIwOGVkNjQ3ZmM1NDdkNzY1M2U5Yzk0MmE0OTM2OGNhY2E4NzU5MjMwZjljOTk2OGNlIgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LmFzc2lzdGFudC52YWxpZGF0aW9uIjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L2Fzc2lzdGFudC92YWxpZGF0aW9uLnB5IiwKICAgICAgICAic2hhMjU2IjogIjY0ZWViY2U2ZDQxMjNmZDVmOGRiNTkyODhmN2JiZTNlZGRlOWVjZWY1NWFkZmYzMzhhZTE2ODYxZWE0NzUwMDQiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkuYXVkaW8iOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvYXVkaW8vX19pbml0X18ucHkiLAogICAgICAgICJzaGEyNTYiOiAiMWM4MzMyOGZhYzUzZjk1M2E3ZmVmZjQwY2QyNzRjODIxMGY0OTQzOTRkOGMxN2VlMjFkMjNmNmFlYWI3ZDA0ZiIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5hdWRpby5jYXB0dXJlX3Byb2Nlc3MiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvYXVkaW8vY2FwdHVyZV9wcm9jZXNzLnB5IiwKICAgICAgICAic2hhMjU2IjogIjRjZTk2YTM3MTliMTkyZTgxMGE2MGE4NjNjMzM1MzIyMTAwOGEzOTlkM2YyY2U1NTc5MmNhNmUxNDRlNjRjNWQiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkuYXVkaW8uY2FwdHVyZV90eXBlcyI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9hdWRpby9jYXB0dXJlX3R5cGVzLnB5IiwKICAgICAgICAic2hhMjU2IjogImZjMWM4MjQ2NjdkMTc5Y2RhNTlhNTgyNTM0OTczYWZlYmI2M2U2MTBmYWZjNmNjOGMwNzdmYWU4MmYwM2RlZGIiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkuYXVkaW8uY2xlYW51cCI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9hdWRpby9jbGVhbnVwLnB5IiwKICAgICAgICAic2hhMjU2IjogIjM1Zjc2ZDAxNTdiZjVjNjc3NTYzMTRmZDI4ZDk1ZmJmYzg4YjY3N2Q0MTlkYWFlYzMzNzQyNDVmYTNhNjc2OGUiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkuYXVkaW8uZG9yZGlhaV9kaXNjb3ZlcnkiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvYXVkaW8vZG9yZGlhaV9kaXNjb3ZlcnkucHkiLAogICAgICAgICJzaGEyNTYiOiAiODBlMDU3MGEyNzdlYjcwMDJjMWI3MmJlYzAxOWZjOTk4MDM0ZWY3MzI0MWQ4MjY0ZjQxYTVkYzc0MzFmMDc1OSIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5hdWRpby5kb3JkaWFpX3dvcmtlciI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9hdWRpby9kb3JkaWFpX3dvcmtlci5weSIsCiAgICAgICAgInNoYTI1NiI6ICJkOWUwMTg1YTkzNWUzOGNjMmU0MTgwM2UxMDY0MmUxNzE0ZGVkNGE4OTA3MDI0MTEyM2IwYzExMjdmNWFhYTEzIgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LmF1ZGlvLmVuZ2luZXMiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvYXVkaW8vZW5naW5lcy5weSIsCiAgICAgICAgInNoYTI1NiI6ICJlNDEwZTdmNjkwMDBhNDcxYjQ3Mzc5OTU5MDJiZDNlMGMxNzJjYjZhZDNmZTE1Y2I4MTQyOGI4YWRjZTZmODMwIgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LmF1ZGlvLmV4cG9ydF9tZWFzdXJlbWVudCI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9hdWRpby9leHBvcnRfbWVhc3VyZW1lbnQucHkiLAogICAgICAgICJzaGEyNTYiOiAiYmE2OWIwMzliOTEwZDJmYWI4NGZmNGYxZTA3MmM5Njk4NjgyMzEwZDYyNGU5ZGQ3ODI0NmNlZGJkYzI5ZWZjMCIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5hdWRpby5mZm1wZWciOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvYXVkaW8vZmZtcGVnLnB5IiwKICAgICAgICAic2hhMjU2IjogImQwZTM0YjFkZGMzNjk0OGY3MzllMTZjMjlkNDM2NmMxNjc3MGMxNjI5MmExMTg5YjI2ZmM1ZjQ4NzVkNWY3MjUiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkuYXVkaW8uam9icyI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9hdWRpby9qb2JzLnB5IiwKICAgICAgICAic2hhMjU2IjogImY1YWVmMWRhNDA2ZjA5MzMzYWExYjJmNDFkZDE5MjljOGZlOGNjN2JlODNmMjczNTkzODVlNjE4ZTcwZGZmMTgiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkuYXVkaW8ubW9kZWxfbWFuaWZlc3QiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvYXVkaW8vbW9kZWxfbWFuaWZlc3QucHkiLAogICAgICAgICJzaGEyNTYiOiAiMDkxMDFjNzlkZTY4ODU1ZTU4ZDhkZTE2MzY4MTRkMDYwNTVmODZjMWQ3YTMyNGE4NzgxYjllZmI1OGMyZGYxNyIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5hdWRpby5tb2RlbHMiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvYXVkaW8vbW9kZWxzLnB5IiwKICAgICAgICAic2hhMjU2IjogImM0NWQ1NWMzZGMxZDg1MGFmNGI3ZDM1YjY4NTk1Mjc3NThkMTc2ZDAzMGVmMDJiODRkMzViZTBkYWM5OTFjMTYiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkuYXVkaW8ubXAzX2dhcGxlc3MiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvYXVkaW8vbXAzX2dhcGxlc3MucHkiLAogICAgICAgICJzaGEyNTYiOiAiMDZmYzgwN2M5ZGUzYjNkNjZjNjBhNTk0ZDQzYTcwNjA5NzJlN2JiZGYxYTE4N2IwYThlMTVhMTkxMzE4NWYxMSIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5hdWRpby5wYXRocyI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9hdWRpby9wYXRocy5weSIsCiAgICAgICAgInNoYTI1NiI6ICJiNDljZDkzY2E3ZTg1ZWI2YWIxZTViZmNkOGUwNmQ2YjU1ZmU4M2Q1MjU1ZWZmY2M1MzFjN2MyYjc3NGY2MzA4IgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LmF1ZGlvLnBlYWtfZ3VhcmQiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvYXVkaW8vcGVha19ndWFyZC5weSIsCiAgICAgICAgInNoYTI1NiI6ICJjYTMxZGIyNzBhNGFlNWQ4ZTEzOGRhNWRmYTZkNTU4ZmRlMjk2ZDljOGI0YTVkMTEwZDJhMDI1ZDQ3MjA1NTRiIgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LmF1ZGlvLnBsYXliYWNrX3Byb2Nlc3NpbmciOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvYXVkaW8vcGxheWJhY2tfcHJvY2Vzc2luZy5weSIsCiAgICAgICAgInNoYTI1NiI6ICI4MjA2ZDNjM2JjMjc2ZTYyNTQ0ZDZkODE0NDgwMDNhNTg3YzhiZjZkYjRlNDBlYWU3NjFkMmI4OTkxMTI5NjI1IgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LmF1ZGlvLnByb2R1Y3Rpb24iOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvYXVkaW8vcHJvZHVjdGlvbi5weSIsCiAgICAgICAgInNoYTI1NiI6ICJlNWQ3YTNkM2JkMTEyNTAzMzlmNDhhMmEyZDU5MmQ4ZGEzYzkyYWE0ZDY0OWEwNGM5YWE1N2E4MjBlNTVhMzk1IgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LmF1ZGlvLnByb2R1Y3Rpb25fbWFya2VycyI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9hdWRpby9wcm9kdWN0aW9uX21hcmtlcnMucHkiLAogICAgICAgICJzaGEyNTYiOiAiOTI0NWRmNzJlZDA4Y2ZkNTU2ZGM1YzBjMDA3MzRlOTQ5ZjA2YTNjMjg0NmVmNjc1OWI0NmU1NjQ5YzY5YTQ5MiIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5hdWRpby5ydW50aW1lIjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L2F1ZGlvL3J1bnRpbWUucHkiLAogICAgICAgICJzaGEyNTYiOiAiMjFmZWQwYzQyMTM4NDE2NmZkYzQ3ZWFjNDdlZTM5M2YxY2I1M2U4ZjAzN2JmMTVkZjg1NmI2ZTA4NTM0ODFhOSIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5hdWRpby52b2ljZV9wcm9maWxlcyI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9hdWRpby92b2ljZV9wcm9maWxlcy5weSIsCiAgICAgICAgInNoYTI1NiI6ICI4ODRiZDc4ZjI2NjU5NzdiNTdmOTI1NTAxYmNjMTlhZWMyNjc0ZWY5MGZjOTgxMTAzNWQ0OWMwZDBmYTE2MzgyIgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LmF1ZGlvLndpbmRvd3Nfam9iIjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L2F1ZGlvL3dpbmRvd3Nfam9iLnB5IiwKICAgICAgICAic2hhMjU2IjogIjNjMzA4ODU2OWQyZWFmYzNhMDI3MzAyZGM1ODM2MjcxZmUwZjE3NjZjY2I0OTY2NjgzM2IxMWRiYjZhYTRiOWYiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkuYmFja3VwX2ZpbGVzIjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L2JhY2t1cF9maWxlcy5weSIsCiAgICAgICAgInNoYTI1NiI6ICI1Njg2NWUzNjczNDJhNDRjODliMzgyMmRhZGY3NTE3ZmUyYWQyZGE0MDU0ZDZiYTQyNjkxMGYzMzc3ZTY4YWYwIgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LmNhdGFsb2ciOiB7CiAgICAgICAgIm5hbWVzcGFjZSI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9jYXRhbG9nIgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LmNhdGFsb2cuX2ZpbGV0eXBlIjogewogICAgICAgICJuYW1lc3BhY2UiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvY2F0YWxvZy9fZmlsZXR5cGUiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkuY2F0YWxvZy5fZmlsZXR5cGUuYXJjaGl2ZSI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9jYXRhbG9nL19maWxldHlwZS9hcmNoaXZlLnB5IiwKICAgICAgICAic2hhMjU2IjogIjJiZTQxZTQ5YzYyZmIwM2M5ZTYxNWM3N2Y2ZjRiYTMyYjU0NWY4NTBhNjVjZGM4ODRlMzQ3ZTJlOGY2NWUwYjMiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkuY2F0YWxvZy5fZmlsZXR5cGUuYmFzZSI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9jYXRhbG9nL19maWxldHlwZS9iYXNlLnB5IiwKICAgICAgICAic2hhMjU2IjogIjc2ZmJlYTU2M2I5MmFiMGI1Yjg3NmFiMjNmYjQyNzk5ZTU5NDU5NGIxZmFjN2MwOWZlYjM4NDgwOTk4MzQxOWYiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkuY2F0YWxvZy5pbnRha2UiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvY2F0", "bytes": 6144, "chunks": 5, "index": 1, "path": "source-contracts.json", "phase": "source", "schema": 1, "sha256": "c61b18eb292fc21f8bf0c978588ee572ea12b1ad654520856ba6d701a9db26a8"}
+2026-12-04T00:02:15.5718082Z OMNI_ORIGINAL_CHUNK {"base64": "YWxvZy9pbnRha2UucHkiLAogICAgICAgICJzaGEyNTYiOiAiOGUzNmMyMzJiYWZiNTJhNDZiNjBjYjUyMWIwMzNmMzBjZmUyOGNiN2JhYmJmYzAxZTY5ODdlYzBmOGUxNGQ3MiIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5jYXRhbG9nLm1lbWJlcnNoaXAiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvY2F0YWxvZy9tZW1iZXJzaGlwLnB5IiwKICAgICAgICAic2hhMjU2IjogImJhNzc5NGZkZWQxZDU1MWM5YzJmYmFhZGE3OTEwZWYxMjJjZGUyM2Q1OGY4YWNhYjljYmVlYzA2ZGQwNTFiYzAiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkuY2F0YWxvZy5vZmZpY2VfYXJjaGl2ZSI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9jYXRhbG9nL29mZmljZV9hcmNoaXZlLnB5IiwKICAgICAgICAic2hhMjU2IjogIjQ2ODU4Y2E2NzIxYWMwYmM2NTBlMDBkZGRiZGU0N2ExZjBkMDU0NTFjNjM2ZTU5NjAzZjNiZWE1YzBhNTk1OTMiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkuY2F0YWxvZy5yZWFkX3ZpZXdzIjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L2NhdGFsb2cvcmVhZF92aWV3cy5weSIsCiAgICAgICAgInNoYTI1NiI6ICI1YTRhNDRjNjViNDUzNjIxMWNkNzQzNDhkYTZlMmIyYThiZmY0YWZmNDQ5ODdkMWZmMDUwMzgwZmNmYzkwNzQ2IgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LmNhdGFsb2cucmVnaXN0cmF0aW9uIjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L2NhdGFsb2cvcmVnaXN0cmF0aW9uLnB5IiwKICAgICAgICAic2hhMjU2IjogImQ1MWFjZTVhNWZlYmE2NWI0MjZlYTlhMjgyMGUwZjNlYTg1MmFjYjI1NmI3ZGVhZDFiNWRhYmM5ODNlYjI3YTEiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkuY2l0YXRpb25zIjogewogICAgICAgICJuYW1lc3BhY2UiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvY2l0YXRpb25zIgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LmNpdGF0aW9ucy5hbmNob3JzIjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L2NpdGF0aW9ucy9hbmNob3JzLnB5IiwKICAgICAgICAic2hhMjU2IjogImYzNmY3NDcwMDI1YzY0NTM2MDdjYmIxYjg3ODA1YzBlMGM0NGUyN2FmNGQ4NTU1YjAzN2U5YjIwNjQwNmJkNjAiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkuY2l0YXRpb25zLmZpbGVfcGRmX2F0dGVzdGF0aW9uIjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L2NpdGF0aW9ucy9maWxlX3BkZl9hdHRlc3RhdGlvbi5weSIsCiAgICAgICAgInNoYTI1NiI6ICI0NTY2ZGQzZWM1ZGY3MzQyOWY2OWRlZWRhMTkyYmRjMzM2MDE4ZDA1ZTU1Nzg0ZWI0NDNjYmQyYzlhZWM3MDM3IgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LmNpdGF0aW9ucy5oaXN0b3JpY2FsIjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L2NpdGF0aW9ucy9oaXN0b3JpY2FsLnB5IiwKICAgICAgICAic2hhMjU2IjogImE0NDIxZjA1ZTVjODBjNjE0MjE5YzRiNGIwMDQ1NmQ3ZjFhYzZiNjZlMmNkNzY5MDQ1YTBiOWM3MTE2MTNkOWUiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkuY2l0YXRpb25zLnBkZl9yZXZpZXdfYXR0ZXN0YXRpb24iOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvY2l0YXRpb25zL3BkZl9yZXZpZXdfYXR0ZXN0YXRpb24ucHkiLAogICAgICAgICJzaGEyNTYiOiAiYWRjZDNhOTIyYTIxOGU5YWE0YmY3YWFlYmMxMzMxYmVmNTMyMmY4MDczODNjMzdkY2VkMjZkYWZiZGJlMTRmZCIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5jaXRhdGlvbnMucHJpbnRlZF9sYWJlbF9hdHRlc3RhdGlvbiI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9jaXRhdGlvbnMvcHJpbnRlZF9sYWJlbF9hdHRlc3RhdGlvbi5weSIsCiAgICAgICAgInNoYTI1NiI6ICI1NTAxNGI0NzJjYmM0YmJlZmJkNWY2OWJiMThkZThkODIwMDY4NjQ5NTExZjJkYzc3YjhjMGU0YmJjM2NjYWFiIgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LmNpdGF0aW9ucy5zdHJlYW1lZF90ZXh0X2F0dGVzdGF0aW9uIjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L2NpdGF0aW9ucy9zdHJlYW1lZF90ZXh0X2F0dGVzdGF0aW9uLnB5IiwKICAgICAgICAic2hhMjU2IjogImE0YjVlYTdmZTE1OGY5MGIyYTA2OTQ4YTkxMGYyZTlmYzRlNzVkOGVhMWQ3MmMwYTcyMzgxMzQ5MDZiMjE4YzIiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkuY2l0YXRpb25zLnRleHRfYXR0ZXN0YXRpb24iOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvY2l0YXRpb25zL3RleHRfYXR0ZXN0YXRpb24ucHkiLAogICAgICAgICJzaGEyNTYiOiAiNTU0YTU2N2Q0OTVkMjUxMjVlNGZhNWYwYjlhOWVjZDJjYTQ3MDBkOTc3YmY3NWE5ZGQ5NWNkNzUyNDFhZjNhMiIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5kYXRhX3BhdGhzIjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L2RhdGFfcGF0aHMucHkiLAogICAgICAgICJzaGEyNTYiOiAiZTcxMzZhNzUzOGRmN2IzNTQ5Yzg3YWIxYjJhMjYwZGVlOTY3N2M5ZTQwNzNmM2QwZDM5OWRlYTBjZWQyODVjMSIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5leHRyYWN0IjogewogICAgICAgICJuYW1lc3BhY2UiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvZXh0cmFjdCIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5leHRyYWN0LmRvY3VtZW50X2Zvcm1hdHMiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvZXh0cmFjdC9kb2N1bWVudF9mb3JtYXRzLnB5IiwKICAgICAgICAic2hhMjU2IjogIjk2ZGNlYzYwZTMwOTFjNDU0NjA3ZmJmMGZiNDJiYzgwZjRkMWExNmU0OTkzNDM2Mjk3YWI2MjMzOTczNzMzNmMiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkuZXh0cmFjdC5sYW5ndWFnZV9tYW5hZ2VyIjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L2V4dHJhY3QvbGFuZ3VhZ2VfbWFuYWdlci5weSIsCiAgICAgICAgInNoYTI1NiI6ICIzYWJkNjNkYTQ3Y2UxZDlkZmNlMzFmYjc4MmRlOTQ2NzU2NmRiNDkwZDBiZGRmMjU1NTRmNTM4OWE3ZjM4YjVmIgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LmV4dHJhY3Qub2NyX2xhbmd1YWdlcyI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9leHRyYWN0L29jcl9sYW5ndWFnZXMucHkiLAogICAgICAgICJzaGEyNTYiOiAiOTcwNDY5NzlmN2YyYWNlNThjMTVlNTNmMTU2ODBjYjQ0NGYyNTBiOThhZmE0MGY2YjkwYWJiYzhjZmYyMWQ1NiIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5leHRyYWN0Lm9jcl9tb2RlbF9jYXRhbG9nIjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L2V4dHJhY3Qvb2NyX21vZGVsX2NhdGFsb2cucHkiLAogICAgICAgICJzaGEyNTYiOiAiMmY1ZDc2NjBmN2FlZWI4YzczZjVkMGE5MmFhY2ZhYzBlODEzNzQzODljMGI4NGM5OWViODFjNTNjMDAyYWMwYSIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5leHRyYWN0Lm9jcl9wcm9jZXNzIjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L2V4dHJhY3Qvb2NyX3Byb2Nlc3MucHkiLAogICAgICAgICJzaGEyNTYiOiAiOWY3MTQyZDg1YmI4MjE0YTFlM2M2MmJjYmRhYjRlMWNiYzkxYTg1MWI0NjhlOTgwZDUyYmJkMzU3ODYwNDMxZSIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5leHRyYWN0Lm9jcl9ydW50aW1lIjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L2V4dHJhY3Qvb2NyX3J1bnRpbWUucHkiLAogICAgICAgICJzaGEyNTYiOiAiYWU2NmU3YWE1NjZmZjg5NDEwYTM0ZGI0NzgxYTAwM2I2Yzg2NmE3MTMxNjdjYWU2Yjg3ZjI5YmFhZTViZDZiOCIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5leHRyYWN0LnBhZ2Vfb2NyIjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L2V4dHJhY3QvcGFnZV9vY3IucHkiLAogICAgICAgICJzaGEyNTYiOiAiNmQzMGEzZDE4OTk1YWYzNjhkNzNmZGRiYWJkYTlhNWM1NmFkYmFhN2YyNDZjMGQ1MDczMjBhMTNjY2JkZjU4MSIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5leHRyYWN0LnBpbm5lZF90ZXNzZGF0YSI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9leHRyYWN0L3Bpbm5lZF90ZXNzZGF0YS5weSIsCiAgICAgICAgInNoYTI1NiI6ICIwMmJiZmNjZDU2MGQyNmM0MmFjZmVhZjZmMGY3Nzk4YzRhMGVjMDI1Y2YwYmM3MGQyOTY0Yjk4OTRmMmExNzM1IgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LmZpbGVfcHVibGljYXRpb24iOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvZmlsZV9wdWJsaWNhdGlvbi5weSIsCiAgICAgICAgInNoYTI1NiI6ICJjNDE0NjUzNDQ1Mjg5ZDU4MTBmMjQ4YzdkZTdjOWJhMmNkMmYzYzExYTMwYjVhMGEwNjAwMWFjZTNmYWMyM2QzIgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LmluZ2VzdCI6IHsKICAgICAgICAibmFtZXNwYWNlIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L2luZ2VzdCIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5pbmdlc3QucGlwZWxpbmUiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvaW5nZXN0L3BpcGVsaW5lLnB5IiwKICAgICAgICAic2hhMjU2IjogIjQ2ZjM2ZGM4NjAxZGU4ZDliZDE2ODAwNGY5ODYyMjhjNmQwN2M3ZDA5OTE3MmVhMzQzMWViODJmZDNiNGY4NjUiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkuaW5nZXN0LnJldGFpbmVkX2Fzc2V0cyI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9pbmdlc3QvcmV0YWluZWRfYXNzZXRzLnB5IiwKICAgICAgICAic2hhMjU2IjogImE5ZTRlZTgyNDExNDk4MTMyNjAyMTU3OWQ4ODc0ZWE3MzliMmY2MTZiM2UyY2FlYzFmYTM1YWEyMDJlYTliYzciCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkuaW5nZXN0LnNvdXJjZV9wcm9maWxlcyI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9pbmdlc3Qvc291cmNlX3Byb2ZpbGVzLnB5IiwKICAgICAgICAic2hhMjU2IjogImYyNDE1MTg1MTM1ODY5NTkyZDY4OWU4MGMyMzk5ZDUwZTI1ZDI3MDk0MzZjMmE0OTFiODg1NTljMTM5YWFhNGIiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkuaW5nZXN0LnN0cmVhbWVkX3RleHQiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvaW5nZXN0L3N0cmVhbWVkX3RleHQucHkiLAogICAgICAgICJzaGEyNTYiOiAiM2FkZGFmNWEwNzc0NzI4NWUwZjNiZTYwNzg1YzdiMmFlMDE0NjJiNzZmMGVmMGNiZjk0ZTJkMTFjZGFmOGY4NCIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5pbmdlc3Qud29ya2VyIjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L2luZ2VzdC93b3JrZXIucHkiLAogICAgICAgICJzaGEyNTYiOiAiNDk3Y2RhZWYzZjAwZWMxMWM0ODhlOTdhOWMyYzkyYTg2NGFiZjI4ZmIxZDVmMWZkNjUxNjEyZWMwMmEzOTdmYSIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5pbmdlc3Qud3JpdGVyX2d1YXJkIjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L2luZ2VzdC93cml0ZXJfZ3VhcmQucHkiLAogICAgICAgICJzaGEy", "bytes": 6144, "chunks": 5, "index": 2, "path": "source-contracts.json", "phase": "source", "schema": 1, "sha256": "95e98bff859e72ef04ae1f412902be72e4a4819ad2e248a94481099d6c1d6d3e"}
+2026-12-04T00:02:15.6748674Z OMNI_ORIGINAL_CHUNK {"base64": "NTYiOiAiNDU2ZTA0YWI2MTA1ZDIyZWFiZWNhMTVlZTk5Njg0ZTczNDYxYTZkNDVjNDdmMTc0NDM2YmYxNGJjNTIxZDY5MiIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5pbnN0YWxsYXRpb25fbGVhc2UiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvaW5zdGFsbGF0aW9uX2xlYXNlLnB5IiwKICAgICAgICAic2hhMjU2IjogImZjNzJmYWRmMzI2MmIwM2U2NzhhZTJmNjZjNGJjZDI1ODQ0NTM3YzBkY2M0M2JlOGMzOTE2NDE0ZGQ2M2Y0NWEiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkubmF0aXZlX2ZpbGVfbWV0YWRhdGEiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvbmF0aXZlX2ZpbGVfbWV0YWRhdGEucHkiLAogICAgICAgICJzaGEyNTYiOiAiMGM5YWE4ZWIxMjE5MDYxZDQwZDU5YmY2ZWYwMTA2YmY4Y2RiNjdhZmIwOTk5M2M4MmNhYjVmNjA3ODY5MzM2ZSIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5vZmZsaW5lX3BvbGljeSI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9vZmZsaW5lX3BvbGljeS5weSIsCiAgICAgICAgInNoYTI1NiI6ICIwYzZkYzI4ZGFlNzc5OTliNmVkZjEyYTI3YTc1OGM5YjVjMmFjMDM4M2IzNGZhYTkwOGQxNTM0MGEwYTcxZmEwIgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5Lm9wZXJhdGlvbnMiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvb3BlcmF0aW9ucy9fX2luaXRfXy5weSIsCiAgICAgICAgInNoYTI1NiI6ICJlYmRlYTNjODJmMjExMjcxNTViM2JlN2Y2ODIzZmY3NTI5MjY0NGU5YWJkOTM4NTdjZmY3NjYwNTQzYzgwYmY3IgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5Lm9wZXJhdGlvbnMuX2xvY2tzIjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L29wZXJhdGlvbnMvX2xvY2tzLnB5IiwKICAgICAgICAic2hhMjU2IjogIjZiMmRmMWJlMmYxOTRhN2VjMjcxNTdlNDYyMjMyNDNiMGI5ODE1OTU5YzBkOTc4YTlhNDM4OTU0MTExODhiMWUiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkub3BlcmF0aW9ucy5fc3RhdGUiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvb3BlcmF0aW9ucy9fc3RhdGUucHkiLAogICAgICAgICJzaGEyNTYiOiAiZTA5MzAwNTNlZDVlMzhhYTQzYmQzNjIwZTEyNThhNTMzMDVlYTRiZmEzOWE5ODkyM2I4Y2VmYWM3ZGYwMTUzZiIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5vcGVyYXRpb25zLmFkbWlzc2lvbiI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9vcGVyYXRpb25zL2FkbWlzc2lvbi5weSIsCiAgICAgICAgInNoYTI1NiI6ICJiZDFmYTU0ZmNjM2EyOWM2NjFhZjFlY2RmMDBiOWUyYzUwMTgzYjJjYjI3ZmQwODg1ZjRjZDFiZTQ3NzAwNjI3IgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5Lm9wZXJhdGlvbnMuYnJva2VyIjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L29wZXJhdGlvbnMvYnJva2VyLnB5IiwKICAgICAgICAic2hhMjU2IjogIjlkYzE1NzllNGJjYWEyMWZiNDM5NzdhZmI3NzQ4NzlkMDkyODg1ZTJjMWEzMmE5MTk2MDM5MTRmOTk5NzQ1NzEiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkub3BlcmF0aW9ucy5mYWNhZGUiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvb3BlcmF0aW9ucy9mYWNhZGUucHkiLAogICAgICAgICJzaGEyNTYiOiAiYjkxN2I0MDgwMTU0NjAwNjUzYmJlN2I2MzZiZWQyMGZjNTQ2NDk3M2RmZDIzYWRmOTU3MTZlZTQ4MjhhZjg5MyIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5vcGVyYXRpb25zLm1vZGVscyI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9vcGVyYXRpb25zL21vZGVscy5weSIsCiAgICAgICAgInNoYTI1NiI6ICIzNWZlMzRjMTZkYmNmYjNiNTc2NGMwZjUzN2M2MTUyZDNiYjE0NWFkMDMwNGI1MzkxN2U4ZThhNzVhMjE5OGU2IgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LnByb2dyZXNzIjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L3Byb2dyZXNzLnB5IiwKICAgICAgICAic2hhMjU2IjogIjAyMDVkMmVmMDZmMGIyNmRlZjVkZDIwNDEwZjU4NjlkOTA4YWYyY2ZjYjRiMDkzNWI5OTQxYTk3N2JjYTQzYjQiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkucmVhZGVyIjogewogICAgICAgICJuYW1lc3BhY2UiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvcmVhZGVyIgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LnJlYWRlci5jb250ZXh0IjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L3JlYWRlci9jb250ZXh0LnB5IiwKICAgICAgICAic2hhMjU2IjogImEwZjVjMjRkMWY2NzM0OGM5M2ViOTU4NTFkODM5Y2RjNzlhNDE0NTBiODE5NWFlNjdiMTgxOWY1YzBjMDMxZTkiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkucmVhZGVyLmxhbmd1YWdlX3JvdXRpbmciOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvcmVhZGVyL2xhbmd1YWdlX3JvdXRpbmcucHkiLAogICAgICAgICJzaGEyNTYiOiAiZTgwYWI1MTkyN2YyMzhjNmQwNWE1ZDlkZDA1YjQwNDUyNmY4MjAwNmI4OWMyNWZhZjAxOWRjOTY3MTRjZWJlMiIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5yZWFkZXIubGl2ZV9zcGVlY2giOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvcmVhZGVyL2xpdmVfc3BlZWNoLnB5IiwKICAgICAgICAic2hhMjU2IjogIjA5YTZmOTc4MmZmMjE3NjI0ODEzOTNmZjE2YzZmMjA3NmNkZGQzZjY2ZDE3MjU1Nzg4NWU0NTNmOWNiNDA1YjgiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkucmVhZGVyLnJlYWRpbmdfZGVzayI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9yZWFkZXIvcmVhZGluZ19kZXNrLnB5IiwKICAgICAgICAic2hhMjU2IjogImM0YzBhODQ4MjE4ZmE2MzVhZDM5NjBlOGY2YjNmODMzODRlODE2NGJmNzIzMjM5NzdjNGUzZjcwZjBkNjVmOGYiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkucmVhZGVyLnJlYWRpbmdfc3RhdGUiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvcmVhZGVyL3JlYWRpbmdfc3RhdGUucHkiLAogICAgICAgICJzaGEyNTYiOiAiNmQ4YWViYTIzOWM0ZTU0MmM4ZDdiOWQ3Njg2ZDU3YWUxZDUzNTJlN2JiNTU5NGM4Nzg5MmNlYzJmNmFjMGY3YiIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5yZXNlYXJjaCI6IHsKICAgICAgICAibmFtZXNwYWNlIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L3Jlc2VhcmNoIgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LnJlc2VhcmNoLmFjYWRlbWljX2xpYnJhcnkiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvcmVzZWFyY2gvYWNhZGVtaWNfbGlicmFyeS5weSIsCiAgICAgICAgInNoYTI1NiI6ICJiZDAyOGZiZjFlOTcyYmRiOGQ4ZjEzYjUxMGQ3YzljYTgwNWUxYzkyNDEyOTEzNTYyZmFjYzczYmNiNGJiMDI2IgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LnJlc2VhcmNoLmFuY2hvcmVkX2V4cG9ydCI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9yZXNlYXJjaC9hbmNob3JlZF9leHBvcnQucHkiLAogICAgICAgICJzaGEyNTYiOiAiOTBiYzc3YmMzYTc5NjY1NTRkYzFkMjYwODEzZGZlZWNjMzkxYWVlZGIzNWZjNDA3NDY3NGI1MWE1OWM1NDFkMCIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5yZXNlYXJjaC5ldmlkZW5jZV9leHBvcnQiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvcmVzZWFyY2gvZXZpZGVuY2VfZXhwb3J0LnB5IiwKICAgICAgICAic2hhMjU2IjogIjI0OGQ2NWFhMzQxNjlhZWY2NGMxMjdjNThjYzg4ZDNjMTY1NmIzMTNiOTA1MWRhMTMzYzFhNTA5NmI3NmEyOWEiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkucmVzZWFyY2guc2F2ZWRfZXZpZGVuY2UiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvcmVzZWFyY2gvc2F2ZWRfZXZpZGVuY2UucHkiLAogICAgICAgICJzaGEyNTYiOiAiM2FmMjYwYWJkOWE2YzY5ZTNjMmY4MTk5MTYyYzg1ODUyYmIwNmI5NTkzMmM5ZjY4OWE5M2YyNzVhZDk5NDhjZSIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5yZXNlYXJjaC5zYXZlZF90b3BpY19xdWVyeSI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9yZXNlYXJjaC9zYXZlZF90b3BpY19xdWVyeS5weSIsCiAgICAgICAgInNoYTI1NiI6ICI3ZGFiMjAwMjdiMzEyYzhkOTQxM2M3NmI5MjgxNmY4MzczN2NiNjE2ZTc4MGY1NmRhYjA5ZmExMmMwMzJkZDllIgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LnJlc2VhcmNoLnNwYW5fc25hcHNob3QiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvcmVzZWFyY2gvc3Bhbl9zbmFwc2hvdC5weSIsCiAgICAgICAgInNoYTI1NiI6ICJjMzUxMjNhNDY4OGQwODQwM2YyYmNlNmI1MTI2YjQwYTg5OTcwNTc0YzRhZmY3N2RjZWYyNWIzOWU2ZGIwNTU5IgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LnJlc2VhcmNoLnRvcGljX3NlYXJjaCI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9yZXNlYXJjaC90b3BpY19zZWFyY2gucHkiLAogICAgICAgICJzaGEyNTYiOiAiOTg5YmNlMTQxY2QyZDE5YmZjOTVkNDFmNWZmNzRiYTZkYjBjYjE4Y2M5ZjBiNjBkYTEwZjdhZDc3OWZlYjA4NSIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5yZXNlYXJjaC50b3BpY190cmVlIjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L3Jlc2VhcmNoL3RvcGljX3RyZWUucHkiLAogICAgICAgICJzaGEyNTYiOiAiOWEzNGY0YzEzNjkwMTFjMTlkYjdmMjcyMzYxYjVjN2Y4NDAwMTEzMzFlMGIwZGM5N2ZjMTA0M2Q3Zjc3NDhhNyIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5ydW50aW1lX3NldHRpbmdzIjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L3J1bnRpbWVfc2V0dGluZ3MucHkiLAogICAgICAgICJzaGEyNTYiOiAiM2U3NjljZmY4Mjc1MTFmYjBhMGIwYzM2NmE1YjE3OGJmZjgwYzU3ZDM1MDk3NWZhNTBhZTcyMTliZWJiZGM0MiIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5zZWFyY2giOiB7CiAgICAgICAgIm5hbWVzcGFjZSI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9zZWFyY2giCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkuc2VhcmNoLmxpdGVyYWwiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvc2VhcmNoL2xpdGVyYWwucHkiLAogICAgICAgICJzaGEyNTYiOiAiYTRkNmZmYzk1ZGQ0MDVmZWMwMmFkODQ3YThkMzM1YzMxZTVhNTJkYzgzZmUwNmJmYTEwMTBkZTdjYjVjNjllYiIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5zZWFyY2gudGhlbWF0aWMiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvc2VhcmNoL3RoZW1hdGljLnB5IiwKICAgICAgICAic2hhMjU2IjogImY1YTIyZTA1NmEyOWMyNzM2NzdhMzE2NTNmNzVlY2Q4YjY1MWE5MWQ5ZGU4NDRjYTQ2NTZiM2EyYmJlMDdkZjMiCiAgICAgIH0sCiAgICAgICJjYXJyX2xpYnJhcnkuc3RvcmFnZSI6IHsKICAgICAgICAibmFtZXNwYWNlIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L3N0b3JhZ2UiCiAgICAgIH0sCiAgICAgICJj", "bytes": 6144, "chunks": 5, "index": 3, "path": "source-contracts.json", "phase": "source", "schema": 1, "sha256": "668ef347f42b197f542f507a6a64b0bb61520e04dc721e25c977822882135e0c"}
+2026-12-04T00:02:15.7270467Z OMNI_ORIGINAL_CHUNK {"base64": "YXJyX2xpYnJhcnkuc3RvcmFnZS5hY2FkZW1pY19zY2hlbWEiOiB7CiAgICAgICAgInBhdGgiOiAiY2Fyci1saWJyYXJ5L3NyYy9jYXJyX2xpYnJhcnkvc3RvcmFnZS9hY2FkZW1pY19zY2hlbWEucHkiLAogICAgICAgICJzaGEyNTYiOiAiYzNmY2I0YjQ1Njc4MjY0YWIxZDE4NjNkZGE5NzRjYjFmYzdlZjk1YzA1MTU4ZjViZDZmZmJiZTQwYTJiMDJjMCIKICAgICAgfSwKICAgICAgImNhcnJfbGlicmFyeS5zdG9yYWdlLnJlc2VhcmNoX3NjaGVtYSI6IHsKICAgICAgICAicGF0aCI6ICJjYXJyLWxpYnJhcnkvc3JjL2NhcnJfbGlicmFyeS9zdG9yYWdlL3Jlc2VhcmNoX3NjaGVtYS5weSIsCiAgICAgICAgInNoYTI1NiI6ICI2YWE4M2Y3MzFiM2I4NWZhNWRhNjliM2VkZjRkZjQxMGNlYTc0ZWQxOTcwZDNkOTkzZTA5ZGQ5MzYxNTY3ZTkwIgogICAgICB9LAogICAgICAiY2Fycl9saWJyYXJ5LnN0b3JhZ2UucmV2aXNpb25zIjogewogICAgICAgICJwYXRoIjogImNhcnItbGlicmFyeS9zcmMvY2Fycl9saWJyYXJ5L3N0b3JhZ2UvcmV2aXNpb25zLnB5IiwKICAgICAgICAic2hhMjU2IjogIjgxZDg2OGIwOGUwMTdhMGNiNjE4N2YxMTg5YzFkZGNhY2JjNWRhM2NhYTc4Mjk3MThjMTVhNzM3NGMyOWE0NTIiCiAgICAgIH0KICAgIH0sCiAgICAicHJvZHVjdF9jb21taXQiOiAiNGZiNjYwOTc1ZDc0YTEzZTRkMjBiNDg0YmZiNjBkMjcxNWZiODNiNCIsCiAgICAicHJvZHVjdF9zb3VyY2UiOiAiYzBiYmQ3NGY1NTNlMjM4YWY4YzM5ZDIwMzAxNDRmNzVkZDhlNzYyMCIsCiAgICAicHJvZHVjdF90cmVlIjogImIyYmZjYjBhZjFkZTc2ODk4MzM2ZGNhOWIxZTljMWFhMmM2MGQ0MmMiLAogICAgInNldHVwX3NoYTI1NiI6ICI4ZTE1NzAyYTliNDVmYjFhMmI1MTRhYmU4Y2I1MjE0ODE3NzcwOWI2ZDdkYmI4OTk3N2UyNjU5NzhlZmQ0YThjIgogIH0sCiAgInN0YXR1cyI6ICJQQVNTIiwKICAidGVzdHMiOiAyMTcKfQo=", "bytes": 965, "chunks": 5, "index": 4, "path": "source-contracts.json", "phase": "source", "schema": 1, "sha256": "179ad7a903d115cb02f665a86de954af83fe018ca11c81f3c3f015ebe0b2209e"}
+2026-12-04T00:02:15.7288296Z OMNI_ORIGINAL_END {"bytes": 25541, "chunks": 5, "path": "source-contracts.json", "phase": "source", "schema": 1, "sha256": "531a0d0f77bb193f38eb1ffabdb79a79abb47d1e9c77cd7653d6122c256b3318"}
+2026-12-04T00:02:15.7289713Z OMNI_ORIGINAL_BEGIN {"bytes": 914, "chunks": 1, "path": "historical-resource-broker-contracts-command.json", "phase": "source", "schema": 1, "sha256": "509016b2b4cf31d55d9e3160a2f5f74181cf37fbdb8d6f8a42f9d870de552e92"}
+2026-12-04T00:02:15.7306026Z OMNI_ORIGINAL_CHUNK {"base64": "ewogICJhcmd2IjogWwogICAgIkQ6XFxhXFxfdGVtcFxcb21uaXZvaWNlLWluZmVyZW5jZS1jb250cm9sbGVyXFxlbnZpcm9ubWVudFxcU2NyaXB0c1xccHl0aG9uLmV4ZSIsCiAgICAiLUkiLAogICAgIi1CIiwKICAgICItWCIsCiAgICAidXRmOCIsCiAgICAiRDpcXGFcXEF1ZGlvVGFjdGljYWxGUFNcXEF1ZGlvVGFjdGljYWxGUFNcXHByb2R1Y3RcXGNhcnItbGlicmFyeVxcc2NyaXB0c1xcY2lfY2hlY2sucHkiLAogICAgIi0tam9icyIsCiAgICAiMSIsCiAgICAidGVzdHMvb3BlcmF0aW9ucy90ZXN0X3Jlc291cmNlcy5weSIKICBdLAogICJjb250cm9sbGVyX2VsYXBzZWRfc2Vjb25kcyI6IDEyLjkzNzk5OTk5OTk5OTk4OCwKICAiZGlhZ25vc3RpY3MiOiAiQUNUVUFMX0NPTVBMRVRFX0NBUFRVUkVEX1NUUkVBTVMiLAogICJlbGFwc2VkX3NlY29uZHMiOiAxMi45Mzc5OTk5OTk5OTk5ODgsCiAgImV4aXRfY29kZSI6IDAsCiAgIm93bmVkX2ZhbWlseV9jbGVhbnVwIjogIlNFVFRMRUQiLAogICJzdGF0dXMiOiAiUEFTUyIsCiAgInN0ZGVyciI6IHsKICAgICJieXRlcyI6IDAsCiAgICAicGF0aCI6ICJoaXN0b3JpY2FsLXJlc291cmNlLWJyb2tlci1jb250cmFjdHMuc3RkZXJyLmxvZyIsCiAgICAic2hhMjU2IjogImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiCiAgfSwKICAic3Rkb3V0IjogewogICAgImJ5dGVzIjogODEzMCwKICAgICJwYXRoIjogImhpc3RvcmljYWwtcmVzb3VyY2UtYnJva2VyLWNvbnRyYWN0cy5zdGRvdXQubG9nIiwKICAgICJzaGEyNTYiOiAiMGE3NGMyNzQ1M2M3YjliMGNlMTJlNThmMWQ2Yjc5ZjIzZTJjNGQ4YmVlNjNkOGQ3ZTI1M2JjYjg3NTljMTU3YiIKICB9LAogICJ0aW1lb3V0X3NlY29uZHMiOiA2MDAKfQo=", "bytes": 914, "chunks": 1, "index": 0, "path": "historical-resource-broker-contracts-command.json", "phase": "source", "schema": 1, "sha256": "509016b2b4cf31d55d9e3160a2f5f74181cf37fbdb8d6f8a42f9d870de552e92"}
+2026-12-04T00:02:15.7322688Z OMNI_ORIGINAL_END {"bytes": 914, "chunks": 1, "path": "historical-resource-broker-contracts-command.json", "phase": "source", "schema": 1, "sha256": "509016b2b4cf31d55d9e3160a2f5f74181cf37fbdb8d6f8a42f9d870de552e92"}
+2026-12-04T00:02:15.7324137Z OMNI_ORIGINAL_BEGIN {"bytes": 8130, "chunks": 2, "path": "historical-resource-broker-contracts.stdout.log", "phase": "source", "schema": 1, "sha256": "0a74c27453c7b9b0ce12e58f1d6b79f23e2c4d8bee63d8d7e253bcb8759c157b"}
+2026-12-04T00:02:15.7786526Z OMNI_ORIGINAL_CHUNK {"base64": "UlVOOiByZXF1aXJlZCBzdWl0ZTogdGVzdHMvb3BlcmF0aW9ucy90ZXN0X3Jlc291cmNlcy5weQ0KPT09PT09PT09PT09PT09PT09PT09PT09PT09PT0gdGVzdCBzZXNzaW9uIHN0YXJ0cyA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PQ0KcGxhdGZvcm0gd2luMzIgLS0gUHl0aG9uIDMuMTEuMTgsIHB5dGVzdC05LjAuMiwgcGx1Z2d5LTEuNy4wIC0tIEQ6XGFcX3RlbXBcb21uaXZvaWNlLWluZmVyZW5jZS1jb250cm9sbGVyXGVudmlyb25tZW50XFNjcmlwdHNccHl0aG9uLmV4ZQ0KY2FjaGVkaXI6IC5weXRlc3RfY2FjaGUNCnJvb3RkaXI6IEQ6XGFcQXVkaW9UYWN0aWNhbEZQU1xBdWRpb1RhY3RpY2FsRlBTXHByb2R1Y3RcY2Fyci1saWJyYXJ5DQpjb25maWdmaWxlOiBweXByb2plY3QudG9tbA0KY29sbGVjdGluZyAuLi4gY29sbGVjdGVkIDU1IGl0ZW1zDQoNCnRlc3RzL29wZXJhdGlvbnMvdGVzdF9yZXNvdXJjZXMucHk6OnRlc3RfZGVjbGFyZWRfY3B1X21lbW9yeV9jYXBhY2l0eV9hbmRfcmVsZWFzZV9vbl9leGNlcHRpb24gUEFTU0VEIFsgIDElXQ0KdGVzdHMvb3BlcmF0aW9ucy90ZXN0X3Jlc291cmNlcy5weTo6dGVzdF9yZXF1ZXN0X2Fib3ZlX3BvbGljeV9uZXZlcl93YWl0c19vcl9zdGFydHMgUEFTU0VEIFsgIDMlXQ0KdGVzdHMvb3BlcmF0aW9ucy90ZXN0X3Jlc291cmNlcy5weTo6dGVzdF9leGNsdXNpdmVfY29uZmlndXJlZF9ncHVzX2FuZF9kZXZpY2VfaWRzIFBBU1NFRCBbICA1JV0NCnRlc3RzL29wZXJhdGlvbnMvdGVzdF9yZXNvdXJjZXMucHk6OnRlc3RfcmVhbF9mcmVlX2Rpc2tfYW5kX3NhbWVfdm9sdW1lX2NvbW1pdG1lbnRzIFBBU1NFRCBbICA3JV0NCnRlc3RzL29wZXJhdGlvbnMvdGVzdF9yZXNvdXJjZXMucHk6OnRlc3RfbXVsdGlwbGVfb3V0cHV0X2RpcmVjdG9yaWVzX2FyZV9hZG1pdHRlZF9hc19vbmVfYXRvbWljX3JlcXVlc3QgUEFTU0VEIFsgIDklXQ0KdGVzdHMvb3BlcmF0aW9ucy90ZXN0X3Jlc291cmNlcy5weTo6dGVzdF93YWl0aW5nX2NhbmNlbGxhdGlvbl9pc19wcm9tcHRfYW5kX2FkZHNfbm9fcmVzZXJ2YXRpb24gUEFTU0VEIFsgMTAlXQ0KdGVzdHMvb3BlcmF0aW9ucy90ZXN0X3Jlc291cmNlcy5weTo6dGVzdF9hY3RpdmVfdGltZW91dF9pc19zdG9wX3NpZ25hbF9uZXZlcl9mb3JjZWRfcmVjbGFpbVswLjAxXSBQQVNTRUQgWyAxMiVdDQp0ZXN0cy9vcGVyYXRpb25zL3Rlc3RfcmVzb3VyY2VzLnB5Ojp0ZXN0X2FjdGl2ZV90aW1lb3V0X2lzX3N0b3Bfc2lnbmFsX25ldmVyX2ZvcmNlZF9yZWNsYWltWzAuMDJdIFBBU1NFRCBbIDE0JV0NCnRlc3RzL29wZXJhdGlvbnMvdGVzdF9yZXNvdXJjZXMucHk6OnRlc3RfcG9saWN5X3BlcnNpc3RlbmNlX2Nhbm5vdF9pbnZhbGlkYXRlX2xpdmVfd29yayBQQVNTRUQgWyAxNiVdDQp0ZXN0cy9vcGVyYXRpb25zL3Rlc3RfcmVzb3VyY2VzLnB5Ojp0ZXN0X29uZV9ydW50aW1lX2Nvb3JkaW5hdG9yX2Nhbm5vdF9iaW5kX3R3b19wb2xpY2llcyBQQVNTRUQgWyAxOCVdDQp0ZXN0cy9vcGVyYXRpb25zL3Rlc3RfcmVzb3VyY2VzLnB5Ojp0ZXN0X2NhcGFjaXR5X2ZyZWVkX2FmdGVyX2RlYWRsaW5lX2RvZXNfbm90X3N0YXJ0X2xhdGVfd29ya2VyIFBBU1NFRCBbIDIwJV0NCnRlc3RzL29wZXJhdGlvbnMvdGVzdF9yZXNvdXJjZXMucHk6OnRlc3RfYWN0dWFsX3NwYXduZWRfcHJvY2Vzc19jcmFzaF9yZWxlYXNlc193aXRob3V0X3BpZF9yZWFwaW5nIFBBU1NFRCBbIDIxJV0NCnRlc3RzL29wZXJhdGlvbnMvdGVzdF9yZXNvdXJjZXMucHk6OnRlc3RfYWN0dWFsX3Byb2Nlc3NfY29udGVudGlvbl9oYXNfbm9fb3ZlcmxhcHBpbmdfYWRtaXNzaW9uIFBBU1NFRCBbIDIzJV0NCnRlc3RzL29wZXJhdGlvbnMvdGVzdF9yZXNvdXJjZXMucHk6OnRlc3RfYmFkX2xpdmVfbWV0YWRhdGFfc3RvcHNfYWRtaXNzaW9uX2FuZF91bmxvY2tfcmVjb3ZlcnMgUEFTU0VEIFsgMjUlXQ0KdGVzdHMvb3BlcmF0aW9ucy90ZXN0X3Jlc291cmNlcy5weTo6dGVzdF9mYWlsZWRfcHVibGljYXRpb25fcmVsZWFzZXNfbmF0aXZlX2xvY2sgUEFTU0VEIFsgMjclXQ0KdGVzdHMvb3BlcmF0aW9ucy90ZXN0X3Jlc291cmNlcy5weTo6dGVzdF91bm93bmVkX2xvY2tfcmVzb2x2ZXNfcGFyZW50X3doaWxlX3JlbGVhc2VkX2xlYWZfZGlzYXBwZWFyc1tjb25zdHJ1Y3Rpb25dIFBBU1NFRCBbIDI5JV0NCnRlc3RzL29wZXJhdGlvbnMvdGVzdF9yZXNvdXJjZXMucHk6OnRlc3RfdW5vd25lZF9sb2NrX3Jlc29sdmVzX3BhcmVudF93aGlsZV9yZWxlYXNlZF9sZWFmX2Rpc2FwcGVhcnNbYWNxdWlzaXRpb25dIFBBU1NFRCBbIDMwJV0NCnRlc3RzL29wZXJhdGlvbnMvdGVzdF9yZXNvdXJjZXMucHk6OnRlc3RfYWJzZW50X3Vub3duZWRfbG9ja19sZWFmX2tlZXBzX3BvcnRhYmxlX2ZpbGVuYW1lX3JlZnVzYWxzW05VTF0gUEFTU0VEIFsgMzIlXQ0KdGVzdHMvb3BlcmF0aW9ucy90ZXN0X3Jlc291cmNlcy5weTo6dGVzdF9hYnNlbnRfdW5vd25lZF9sb2NrX2xlYWZfa2VlcHNfcG9ydGFibGVfZmlsZW5hbWVfcmVmdXNhbHNbZ2F0ZS5sb2NrOnN0cmVhbV0gUEFTU0VEIFsgMzQlXQ0KdGVzdHMvb3BlcmF0aW9ucy90ZXN0X3Jlc291cmNlcy5weTo6dGVzdF9hYnNlbnRfdW5vd25lZF9sb2NrX2xlYWZfa2VlcHNfcG9ydGFibGVfZmlsZW5hbWVfcmVmdXNhbHNbZ2F0ZS5sb2NrLl0gUEFTU0VEIFsgMzYlXQ0KdGVzdHMvb3BlcmF0aW9ucy90ZXN0X3Jlc291cmNlcy5weTo6dGVzdF9yZWxlYXNlZF9sb2NrX2xlYWZfbWF5X2Rpc2FwcGVhcl9iZWZvcmVfbmF0aXZlX2FjcXVpc2l0aW9uW2NvbnN0cnVjdGlvbl0gUEFTU0VEIFsgMzglXQ0KdGVzdHMvb3BlcmF0aW9ucy90ZXN0X3Jlc291cmNlcy5weTo6dGVzdF9yZWxlYXNlZF9sb2NrX2xlYWZfbWF5X2Rpc2FwcGVhcl9iZWZvcmVfbmF0aXZlX2FjcXVpc2l0aW9uW2FjcXVpc2l0aW9uXSBQQVNTRUQgWyA0MCVdDQp0ZXN0cy9vcGVyYXRpb25zL3Rlc3RfcmVzb3VyY2VzLnB5Ojp0ZXN0X3JlbGVhc2VkX2xvY2tfbGVhZl9yZWNyZWF0ZWRfYmVmb3JlX21pc3Npbmdfb2JzZXJ2YXRpb25fcmVjb3ZlcnNbMS1jb25zdHJ1Y3Rpb25dIFBBU1NFRCBbIDQxJV0NCnRlc3RzL29wZXJhdGlvbnMvdGVzdF9yZXNvdXJjZXMucHk6OnRlc3RfcmVsZWFzZWRfbG9ja19sZWFmX3JlY3JlYXRlZF9iZWZvcmVfbWlzc2luZ19vYnNlcnZhdGlvbl9yZWNvdmVyc1sxLWFjcXVpc2l0aW9uXSBQQVNTRUQgWyA0MyVdDQp0ZXN0cy9vcGVyYXRpb25zL3Rlc3RfcmVzb3VyY2VzLnB5Ojp0ZXN0X3JlbGVhc2VkX2xvY2tfbGVhZl9yZWNyZWF0ZWRfYmVmb3JlX21pc3Npbmdfb2JzZXJ2YXRpb25fcmVjb3ZlcnNbMi1jb25zdHJ1Y3Rpb25dIFBBU1NFRCBbIDQ1JV0NCnRlc3RzL29wZXJhdGlvbnMvdGVzdF9yZXNvdXJjZXMucHk6OnRlc3RfcmVsZWFzZWRfbG9ja19sZWFmX3JlY3JlYXRlZF9iZWZvcmVfbWlzc2luZ19vYnNlcnZhdGlvbl9yZWNvdmVyc1syLWFjcXVpc2l0aW9uXSBQQVNTRUQgWyA0NyVdDQp0ZXN0cy9vcGVyYXRpb25zL3Rlc3RfcmVzb3VyY2VzLnB5Ojp0ZXN0X3JlY3JlYXRlZF91bm93bmVkX2xvY2tfaXNfcmV2YWxpZGF0ZWRfYmVmb3JlX25hdGl2ZV9vcGVuW2hhcmRsaW5rLWNvbnN0cnVjdGlvbl0gUEFTU0VEIFsgNDklXQ0KdGVzdHMvb3BlcmF0aW9ucy90ZXN0X3Jlc291cmNlcy5weTo6dGVzdF9yZWNyZWF0ZWRfdW5vd25lZF9sb2NrX2lzX3JldmFsaWRhdGVkX2JlZm9yZV9uYXRpdmVfb3BlbltoYXJkbGluay1hY3F1aXNpdGlvbl0gUEFTU0VEIFsgNTAlXQ0KdGVzdHMvb3BlcmF0aW9ucy90ZXN0X3Jlc291cmNlcy5weTo6dGVzdF9yZWNyZWF0ZWRfdW5vd25lZF9sb2NrX2lzX3JldmFsaWRhdGVkX2JlZm9yZV9uYXRpdmVfb3BlbltkaXJlY3RvcnktY29uc3RydWN0aW9uXSBQQVNTRUQgWyA1MiVdDQp0ZXN0cy9vcGVyYXRpb25zL3Rlc3RfcmVzb3VyY2VzLnB5Ojp0ZXN0X3JlY3JlYXRlZF91bm93bmVkX2xvY2tfaXNfcmV2YWxpZGF0ZWRfYmVmb3JlX25hdGl2ZV9vcGVuW2RpcmVjdG9yeS1hY3F1aXNpdGlvbl0gUEFTU0VEIFsgNTQlXQ0KdGVzdHMvb3BlcmF0aW9ucy90ZXN0X3Jlc291cmNlcy5weTo6dGVzdF9yZWNyZWF0ZWRfdW5vd25lZF9sb2NrX2lzX3JldmFsaWRhdGVkX2JlZm9yZV9uYXRpdmVfb3BlbltyZXBhcnNlLWNvbnN0cnVjdGlvbl0gUEFTU0VEIFsgNTYlXQ0KdGVzdHMvb3BlcmF0aW9ucy90ZXN0X3Jlc291cmNlcy5weTo6dGVzdF9yZWNyZWF0ZWRfdW5vd25lZF9sb2NrX2lzX3JldmFsaWRhdGVkX2JlZm9yZV9uYXRpdmVfb3BlbltyZXBhcnNlLWFjcXVpc2l0aW9uXSBQQVNTRUQgWyA1OCVdDQp0ZXN0cy9vcGVyYXRpb25zL3Rlc3RfcmVzb3VyY2VzLnB5Ojp0ZXN0X3JlbGVhc2VkX2xlYWZfZG9lc19ub3RfaGlkZV9hX21pc3Npbmdfb3Jfbm9uX2RpcmVjdG9yeV9wYXJlbnRbbWlzc2luZ10gUEFTU0VEIFsgNjAlXQ0KdGVzdHMvb3BlcmF0aW9ucy90ZXN0X3Jlc291cmNlcy5weTo6dGVzdF9yZWxlYXNlZF9sZWFmX2RvZXNfbm90X2hpZGVfYV9taXNzaW5nX29yX25vbl9kaXJlY3RvcnlfcGFyZW50W2ZpbGVdIFBBU1NFRCBbIDYxJV0NCnRlc3RzL29wZXJhdGlvbnMvdGVzdF9yZXNvdXJjZXMucHk6OnRlc3RfcmVjcmVhdGVkX3Vub3duZWRfbGVhZl9kb2VzX25vdF9oaWRlX2FfZGVuaWVkX3ZhbGlkYXRpb24gUEFTU0VEIFsgNjMlXQ0KdGVzdHMvb3BlcmF0aW9ucy90ZXN0X3Jlc291cmNlcy5weTo6dGVzdF9yZXBlYXRlZF91bm93bmVkX2xlYWZfY2h1cm5fZmFpbHNfd2l0aG91dF9uYXRpdmVfYWNxdWlzaXRpb24gUEFTU0VEIFsgNjUlXQ0KdGVzdHMvb3BlcmF0aW9ucy90ZXN0X3Jlc291cmNlcy5weTo6dGVzdF91bm93bmVkX2xlYWZfbWV0YWRhdGFfZXJyb3JzX2FyZV9ub3RfYWJzZW5jZVtQZXJtaXNzaW9uRXJyb3ItaW5pdGlhbC1jb25zdHJ1Y3Rpb25dIFBBU1NFRCBbIDY3JV0NCnRlc3RzL29wZXJhdGlvbnMvdGVzdF9yZXNvdXJjZXMucHk6OnRlc3RfdW5vd25lZF9sZWFmX21ldGFkYXRhX2Vycm9yc19hcmVfbm90X2Fic2VuY2VbUGVybWlzc2lvbkVycm9yLWluaXRpYWwtYWNxdWlzaXRpb25dIFBBU1NFRCBbIDY5JV0NCnRlc3RzL29wZXJhdGlvbnMvdGVzdF9yZXNvdXJjZXMucHk6OnRlc3RfdW5vd25lZF9sZWFmX21ldGFkYXRhX2Vycm9yc19hcmVfbm90X2Fic2VuY2VbUGVybWlzc2lvbkVycm9yLXJlY3JlYXRlZC1jb25zdHJ1Y3Rpb25dIFBBU1NFRCBbIDcwJV0NCnRlc3RzL29wZXJhdGlvbnMvdGVzdF9yZXNvdXJjZXMucHk6OnRlc3RfdW5vd25lZF9sZWFmX21ldGFkYXRhX2Vycm9yc19hcmVfbm90X2Fic2VuY2VbUGVybWlzc2lvbkVycm9yLXJlY3JlYXRlZC1hY3F1aXNpdGlvbl0gUEFTU0VEIFsgNzIlXQ0KdGVzdHMvb3BlcmF0aW9ucy90ZXN0X3Jlc291cmNlcy5weTo6dGVzdF91bm93bmVkX2xlYWZfbWV0YWRhdGFfZXJyb3JzX2FyZV9ub3RfYWJzZW5jZVtPU0Vycm9yLWluaXRpYWwtY29uc3RydWN0aW9uXSBQQVNTRUQgWyA3NCVdDQp0ZXN0cy9vcGVyYXRpb25zL3Rlc3RfcmVzb3VyY2VzLnB5Ojp0ZXN0X3Vub3duZWRfbGVhZl9tZXRhZGF0YV9lcnJvcnNfYXJlX25vdF9hYnNlbmNlW09TRXJyb3ItaW5pdGlhbC1hY3F1aXNpdGlvbl0gUEFTU0VEIFsgNzYlXQ0KdGVzdHMvb3BlcmF0aW9ucy90ZXN0X3Jlc291cmNlcy5weTo6dGVzdF91bm93bmVkX2xlYWZfbWV0YWRhdGFfZXJyb3JzX2FyZV9ub3RfYWJzZW5jZVtPU0Vycm9yLXJlY3JlYXRlZC1jb25zdHJ1Y3Rpb25dIFBBU1NFRCBbIDc4JV0NCnRlc3RzL29wZXJhdGlvbnMvdGVzdF9yZXNvdXJjZXMucHk6OnRlc3RfdW5vd25lZF9sZWFmX21ldGFkYXRhX2Vycm9yc19hcmVfbm90X2Fic2VuY2VbT1NFcnJvci1yZWNyZWF0ZWQtYWNxdWlzaXRpb25dIFBBU1NFRCBbIDgwJV0NCnRlc3RzL29wZXJhdGlvbnMvdGVzdF9yZXNvdXJjZXMucHk6OnRlc3RfdW5vd25lZF9sb2NrX3JlcGxhY2VtZW50X3N0aWxsX3JlamVjdHNfYV9oYXJkbGlua19hbGlhcyBQQVNTRUQgWyA4MSVdDQp0ZXN0cy9vcGVyYXRpb25zL3Rlc3RfcmVzb3VyY2VzLnB5Ojp0ZXN0X3BhcnRpYWxfd2luZG93c19sb2NrX2lkZW50aXR5X3VzZXNfc2hhcmVkX21ldGFkYXRhW2NvbnN0cnVjdGlvbl0gUEFTU0VEIFsgODMlXQ0KdGVzdHMvb3BlcmF0aW9ucy90ZXN0X3Jlc291cmNlcy5weTo6dGVzdF9wYXJ0", "bytes": 6144, "chunks": 2, "index": 0, "path": "historical-resource-broker-contracts.stdout.log", "phase": "source", "schema": 1, "sha256": "e70ae998b8e4f267fab304f83f03fdc117ce2afd8c84bf84279df7c054bdac73"}
+2026-12-04T00:02:15.8304523Z OMNI_ORIGINAL_CHUNK {"base64": "aWFsX3dpbmRvd3NfbG9ja19pZGVudGl0eV91c2VzX3NoYXJlZF9tZXRhZGF0YVthY3F1aXNpdGlvbl0gUEFTU0VEIFsgODUlXQ0KdGVzdHMvb3BlcmF0aW9ucy90ZXN0X3Jlc291cmNlcy5weTo6dGVzdF9wYXJ0aWFsX3dpbmRvd3NfbG9ja19pZGVudGl0eV9yZXZhbGlkYXRlc19hX2hhcmRsaW5rX3JlcGxhY2VtZW50IFBBU1NFRCBbIDg3JV0NCnRlc3RzL29wZXJhdGlvbnMvdGVzdF9yZXNvdXJjZXMucHk6OnRlc3RfcGFydGlhbF93aW5kb3dzX2xvY2tfaWRlbnRpdHlfcmVqZWN0c19pbnZhbGlkX2hhbmRsZV9tZXRhZGF0YVtkaXJlY3RvcnldIFBBU1NFRCBbIDg5JV0NCnRlc3RzL29wZXJhdGlvbnMvdGVzdF9yZXNvdXJjZXMucHk6OnRlc3RfcGFydGlhbF93aW5kb3dzX2xvY2tfaWRlbnRpdHlfcmVqZWN0c19pbnZhbGlkX2hhbmRsZV9tZXRhZGF0YVtyZXBhcnNlXSBQQVNTRUQgWyA5MCVdDQp0ZXN0cy9vcGVyYXRpb25zL3Rlc3RfcmVzb3VyY2VzLnB5Ojp0ZXN0X3BhcnRpYWxfd2luZG93c19sb2NrX2lkZW50aXR5X3JlamVjdHNfaW52YWxpZF9oYW5kbGVfbWV0YWRhdGFbdW5pZGVudGlmaWVkXSBQQVNTRUQgWyA5MiVdDQp0ZXN0cy9vcGVyYXRpb25zL3Rlc3RfcmVzb3VyY2VzLnB5Ojp0ZXN0X3BhcnRpYWxfd2luZG93c19sb2NrX2lkZW50aXR5X3ByZXNlcnZlc19kZW5pZWRfbmF0aXZlX3F1ZXJ5IFBBU1NFRCBbIDk0JV0NCnRlc3RzL29wZXJhdGlvbnMvdGVzdF9yZXNvdXJjZXMucHk6OnRlc3RfcnVudGltZV9sZWFzZXNfb3V0c2lkZV9iYWNrdXBfc3RhdGVfYW5kX3RydXRoZnVsX2NhcGFiaWxpdGllcyBQQVNTRUQgWyA5NiVdDQp0ZXN0cy9vcGVyYXRpb25zL3Rlc3RfcmVzb3VyY2VzLnB5Ojp0ZXN0X2ZvcmtlZF9jaGlsZF9jYW5ub3RfcmVsZWFzZV9wYXJlbnRfcmVzZXJ2YXRpb24gUEFTU0VEIFsgOTglXQ0KdGVzdHMvb3BlcmF0aW9ucy90ZXN0X3Jlc291cmNlcy5weTo6dGVzdF9wYXRoc19kb19ub3RfZm9sbG93X2xpbmtzX2FuZF9pbnZhbGlkX3JlcXVlc3RzX2FyZV9yZWplY3RlZCBQQVNTRUQgWzEwMCVdDQoNCi0gZ2VuZXJhdGVkIHhtbCBmaWxlOiBDOlxVc2Vyc1xSVU5ORVJ+MVxBcHBEYXRhXExvY2FsXFRlbXBcY2Fyci1jaS1hbGsyZmFrNlxqdW5pdC54bWwgLQ0KPT09PT09PT09PT09PT09PT09PT09PT09PT09PT0gc2xvd2VzdCA1IGR1cmF0aW9ucyA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PQ0KMi42N3MgY2FsbCAgICAgdGVzdHMvb3BlcmF0aW9ucy90ZXN0X3Jlc291cmNlcy5weTo6dGVzdF9hY3R1YWxfcHJvY2Vzc19jb250ZW50aW9uX2hhc19ub19vdmVybGFwcGluZ19hZG1pc3Npb24NCjIuMzlzIGNhbGwgICAgIHRlc3RzL29wZXJhdGlvbnMvdGVzdF9yZXNvdXJjZXMucHk6OnRlc3RfYWN0dWFsX3NwYXduZWRfcHJvY2Vzc19jcmFzaF9yZWxlYXNlc193aXRob3V0X3BpZF9yZWFwaW5nDQowLjY4cyBjYWxsICAgICB0ZXN0cy9vcGVyYXRpb25zL3Rlc3RfcmVzb3VyY2VzLnB5Ojp0ZXN0X2V4Y2x1c2l2ZV9jb25maWd1cmVkX2dwdXNfYW5kX2RldmljZV9pZHMNCjAuNDJzIGNhbGwgICAgIHRlc3RzL29wZXJhdGlvbnMvdGVzdF9yZXNvdXJjZXMucHk6OnRlc3RfcG9saWN5X3BlcnNpc3RlbmNlX2Nhbm5vdF9pbnZhbGlkYXRlX2xpdmVfd29yaw0KMC40MHMgY2FsbCAgICAgdGVzdHMvb3BlcmF0aW9ucy90ZXN0X3Jlc291cmNlcy5weTo6dGVzdF9yZWFsX2ZyZWVfZGlza19hbmRfc2FtZV92b2x1bWVfY29tbWl0bWVudHMNCj09PT09PT09PT09PT09PT09PT09PT09PT09PT09IDU1IHBhc3NlZCBpbiAxMS42M3MgPT09PT09PT09PT09PT09PT09PT09PT09PT09PT0NClBBU1M6IHRlc3RzL29wZXJhdGlvbnMvdGVzdF9yZXNvdXJjZXMucHk6IGp1bml0X3Bhc3NlZD01NSwgZmFpbGVkPTAsIHNraXBwZWQ9MCwgcHl0ZXN0X2V4aXQ9MCwgZWxhcHNlZF9zZWNvbmRzPTEyLjY2DQpSZXF1aXJlZCBzdWl0ZXMgY29tcGxldGU6IDE7IHBhc3NlZD0xOyBmYWlsZWQ9MA0K", "bytes": 1986, "chunks": 2, "index": 1, "path": "historical-resource-broker-contracts.stdout.log", "phase": "source", "schema": 1, "sha256": "392d912ccdd7e6edd33c3175d3e9e9df47dada5362d4e4a81cd49fd6128258eb"}
+2026-12-04T00:02:15.8361171Z OMNI_ORIGINAL_END {"bytes": 8130, "chunks": 2, "path": "historical-resource-broker-contracts.stdout.log", "phase": "source", "schema": 1, "sha256": "0a74c27453c7b9b0ce12e58f1d6b79f23e2c4d8bee63d8d7e253bcb8759c157b"}
+2026-12-04T00:02:15.8362646Z OMNI_ORIGINAL_BEGIN {"bytes": 0, "chunks": 1, "path": "historical-resource-broker-contracts.stderr.log", "phase": "source", "schema": 1, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+2026-12-04T00:02:15.8364123Z OMNI_ORIGINAL_CHUNK {"base64": "", "bytes": 0, "chunks": 1, "index": 0, "path": "historical-resource-broker-contracts.stderr.log", "phase": "source", "schema": 1, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+2026-12-04T00:02:15.8365622Z OMNI_ORIGINAL_END {"bytes": 0, "chunks": 1, "path": "historical-resource-broker-contracts.stderr.log", "phase": "source", "schema": 1, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+2026-12-04T00:02:15.8371924Z OMNI_ORIGINAL_COMPLETE {"artifact_upload": "SEPARATE_OPTIONAL_WORKFLOW_OUTCOME", "errors": [], "expected_files": ["source-contracts.json", "historical-resource-broker-contracts-command.json", "historical-resource-broker-contracts.stdout.log", "historical-resource-broker-contracts.stderr.log"], "gate_status": "PASS", "kind": "res02-omnivoice-exact-original-retention", "maximum_total_bytes": 16777216, "missing": [], "native_or_source_acceptance": "UNCHANGED; COMPLETE_PRIMARY_REQUIRED_FOR_SUCCESS", "operation_status": "PASS", "originals": [{"bytes": 25541, "chunks": 5, "path": "source-contracts.json", "phase": "source", "schema": 1, "sha256": "531a0d0f77bb193f38eb1ffabdb79a79abb47d1e9c77cd7653d6122c256b3318"}, {"bytes": 914, "chunks": 1, "path": "historical-resource-broker-contracts-command.json", "phase": "source", "schema": 1, "sha256": "509016b2b4cf31d55d9e3160a2f5f74181cf37fbdb8d6f8a42f9d870de552e92"}, {"bytes": 8130, "chunks": 2, "path": "historical-resource-broker-contracts.stdout.log", "phase": "source", "schema": 1, "sha256": "0a74c27453c7b9b0ce12e58f1d6b79f23e2c4d8bee63d8d7e253bcb8759c157b"}, {"bytes": 0, "chunks": 1, "path": "historical-resource-broker-contracts.stderr.log", "phase": "source", "schema": 1, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}], "phase": "source", "retention_status": "COMPLETE", "schema": 1, "source_control": "4658ac9ef4ced69ac942e8ba5a32c1686402711c", "source_product": ["4fb660975d74a13e4d20b484bfb60d2715fb83b4", "b2bfcb0af1de76898336dca9b1e9c1aa2c60d42c", "c0bbd74f553e238af8c39d2030144f75dd8e7620"], "total_bytes": 34585}
+2026-12-04T00:02:15.8513212Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-04T00:02:15.8513742Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-04T00:02:15.8514185Z [36;1mforeach ($source in @('control', 'product')) {[0m
+2026-12-04T00:02:15.8514670Z [36;1m  $head = (git -C $source rev-parse HEAD).Trim()[0m
+2026-12-04T00:02:15.8515230Z [36;1m  if ($LASTEXITCODE -ne 0) { throw 'Could not read source identity.' }[0m
+2026-12-04T00:02:15.8515888Z [36;1m  $expected = if ($source -eq 'control') { $env:GITHUB_SHA } else { $env:PRODUCT_SHA }[0m
+2026-12-04T00:02:15.8516509Z [36;1m  if ($head -ne $expected) { throw 'Source checkout changed.' }[0m
+2026-12-04T00:02:15.8517722Z [36;1m  $dirty = git -C $source status --porcelain=v1 --untracked-files=all --ignored -- carr-library/src carr-library/bootstrap carr-library/packaging carr-library/scripts carr-library/tests carr-library/pyproject.toml[0m
+2026-12-04T00:02:15.8519283Z [36;1m  if ($LASTEXITCODE -ne 0 -or $dirty) { throw 'Executable source inventory changed.' }[0m
+2026-12-04T00:02:15.8519816Z [36;1m}[0m
+2026-12-04T00:02:15.8561267Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T00:02:15.8561690Z env:
+2026-12-04T00:02:15.8561997Z   PRODUCT_SHA: 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-04T00:02:15.8562386Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T00:02:15.8562684Z   PYTHONUTF8: 1
+2026-12-04T00:02:15.8562977Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T00:02:15.8563313Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T00:02:15.8563664Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-04T00:02:15.8564001Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T00:02:15.8564277Z   DO_NOT_TRACK: 1
+2026-12-04T00:02:15.8564653Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T00:02:15.8565210Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T00:02:15.8565770Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T00:02:15.8566285Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T00:02:15.8566806Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T00:02:15.8567408Z   OMNI_CPU_CONTROLLER_EVIDENCE: D:\a\_temp\omnivoice-inference-controller-evidence
+2026-12-04T00:02:15.8568098Z   OMNI_CPU_PYTHON: D:\a\_temp\omnivoice-inference-controller\environment\Scripts\python.exe
+2026-12-04T00:02:15.8568621Z ##[endgroup]
+2026-12-04T00:02:16.3993616Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-04T00:02:16.3994105Z with:
+2026-12-04T00:02:16.3994446Z   name: res02-avx2-cpu-two-contracts-4658ac9ef4ced69ac942e8ba5a32c1686402711c
+2026-12-04T00:02:16.3995175Z   path: D:\a\_temp/omnivoice-inference-controller-evidence/
+D:\a\_temp/omnivoice-inference-source-contracts/
+
+2026-12-04T00:02:16.3995749Z   if-no-files-found: error
+2026-12-04T00:02:16.3995996Z   retention-days: 14
+2026-12-04T00:02:16.3996196Z   compression-level: 6
+2026-12-04T00:02:16.3996394Z   overwrite: false
+2026-12-04T00:02:16.3996591Z   include-hidden-files: false
+2026-12-04T00:02:16.3996813Z   archive: true
+2026-12-04T00:02:16.3996988Z env:
+2026-12-04T00:02:16.3997205Z   PRODUCT_SHA: 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-04T00:02:16.3997522Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T00:02:16.3997746Z   PYTHONUTF8: 1
+2026-12-04T00:02:16.3997942Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T00:02:16.3998243Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T00:02:16.3998480Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-04T00:02:16.3998724Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T00:02:16.3998933Z   DO_NOT_TRACK: 1
+2026-12-04T00:02:16.3999203Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T00:02:16.3999669Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T00:02:16.4000203Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T00:02:16.4000656Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T00:02:16.4001103Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T00:02:16.4001604Z   OMNI_CPU_CONTROLLER_EVIDENCE: D:\a\_temp\omnivoice-inference-controller-evidence
+2026-12-04T00:02:16.4002206Z   OMNI_CPU_PYTHON: D:\a\_temp\omnivoice-inference-controller\environment\Scripts\python.exe
+2026-12-04T00:02:16.4002650Z ##[endgroup]
+2026-12-04T00:02:16.5805790Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-04T00:02:16.5823080Z The least common ancestor is D:\a\_temp. This will be the root directory of the artifact
+2026-12-04T00:02:16.5823907Z With the provided path, there will be 8 files uploaded
+2026-12-04T00:02:16.5824699Z Artifact name is valid!
+2026-12-04T00:02:16.5825021Z Root directory input is valid!
+2026-12-04T00:02:16.9908365Z Uploading artifact: res02-avx2-cpu-two-contracts-4658ac9ef4ced69ac942e8ba5a32c1686402711c.zip
+2026-12-04T00:02:16.9949107Z Beginning upload of artifact content to blob storage
+2026-12-04T00:02:17.4064764Z Uploaded bytes 35645
+2026-12-04T00:02:17.4849822Z Finished uploading artifact content to blob storage!
+2026-12-04T00:02:17.4850954Z SHA256 digest of uploaded artifact is 54a7aaa7249f143bb8558731be53cc46b9c9e2eaf9004780493699d6763937ac
+2026-12-04T00:02:17.4851966Z Finalizing artifact upload
+2026-12-04T00:02:18.0547238Z Artifact res02-avx2-cpu-two-contracts-4658ac9ef4ced69ac942e8ba5a32c1686402711c successfully finalized. Artifact ID 15787063143
+2026-12-04T00:02:18.0549995Z Artifact res02-avx2-cpu-two-contracts-4658ac9ef4ced69ac942e8ba5a32c1686402711c has been successfully uploaded! Final size is 35645 bytes. Artifact ID is 15787063143
+2026-12-04T00:02:18.0555272Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47232455561/artifacts/15787063143
+2026-12-04T00:02:18.0831187Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-04T00:02:18.0831731Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-04T00:02:18.0832301Z [36;1m$passed = $env:OBSERVED_OPERATION -eq 'success' -and $env:OBSERVED_CLEANLINESS -eq 'success'[0m
+2026-12-04T00:02:18.0832848Z [36;1m$row = [ordered]@{[0m
+2026-12-04T00:02:18.0833114Z [36;1m  schema = 1[0m
+2026-12-04T00:02:18.0833352Z [36;1m  phase = 'source'[0m
+2026-12-04T00:02:18.0833634Z [36;1m  control_commit = $env:GITHUB_SHA[0m
+2026-12-04T00:02:18.0833994Z [36;1m  operation_step = $env:OBSERVED_OPERATION[0m
+2026-12-04T00:02:18.0834427Z [36;1m  source_cleanliness_step = $env:OBSERVED_CLEANLINESS[0m
+2026-12-04T00:02:18.0834890Z [36;1m  optional_artifact_upload = $env:OBSERVED_UPLOAD[0m
+2026-12-04T00:02:18.0835409Z [36;1m  mandatory_original_primary_frames = 'ENFORCED_INSIDE_OPERATION_STEP'[0m
+2026-12-04T00:02:18.0835954Z [36;1m  gate_status = $(if ($passed) { 'PASS' } else { 'FAIL' })[0m
+2026-12-04T00:02:18.0836463Z [36;1m  upload_failure_does_not_relabel_operation = $true[0m
+2026-12-04T00:02:18.0836835Z [36;1m}[0m
+2026-12-04T00:02:18.0837252Z [36;1mWrite-Output ('OMNI_RETENTION_OUTCOME ' + ($row | ConvertTo-Json -Depth 4 -Compress))[0m
+2026-12-04T00:02:18.0837779Z [36;1mif (-not $passed) { exit 1 }[0m
+2026-12-04T00:02:18.0879271Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T00:02:18.0879634Z env:
+2026-12-04T00:02:18.0879869Z   PRODUCT_SHA: 4fb660975d74a13e4d20b484bfb60d2715fb83b4
+2026-12-04T00:02:18.0880201Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T00:02:18.0880441Z   PYTHONUTF8: 1
+2026-12-04T00:02:18.0880652Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T00:02:18.0880918Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T00:02:18.0881170Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-04T00:02:18.0881419Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T00:02:18.0881632Z   DO_NOT_TRACK: 1
+2026-12-04T00:02:18.0881921Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T00:02:18.0882395Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T00:02:18.0882864Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T00:02:18.0883283Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T00:02:18.0883700Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T00:02:18.0884199Z   OMNI_CPU_CONTROLLER_EVIDENCE: D:\a\_temp\omnivoice-inference-controller-evidence
+2026-12-04T00:02:18.0884801Z   OMNI_CPU_PYTHON: D:\a\_temp\omnivoice-inference-controller\environment\Scripts\python.exe
+2026-12-04T00:02:18.0885255Z   OBSERVED_OPERATION: success
+2026-12-04T00:02:18.0885504Z   OBSERVED_CLEANLINESS: success
+2026-12-04T00:02:18.0885752Z   OBSERVED_UPLOAD: success
+2026-12-04T00:02:18.0885967Z ##[endgroup]
+2026-12-04T00:02:18.4335917Z OMNI_RETENTION_OUTCOME {"schema":1,"phase":"source","control_commit":"4658ac9ef4ced69ac942e8ba5a32c1686402711c","operation_step":"success","source_cleanliness_step":"success","optional_artifact_upload":"success","mandatory_original_primary_frames":"ENFORCED_INSIDE_OPERATION_STEP","gate_status":"PASS","upload_failure_does_not_relabel_operation":true}
+2026-12-04T00:02:18.5063414Z Post job cleanup.
+2026-12-04T00:02:18.6748287Z Post job cleanup.
+2026-12-04T00:02:18.8808282Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T00:02:18.9096129Z git version 2.56.1.windows.1
+2026-12-04T00:02:18.9152152Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\407c233f-2487-4a14-b7e2-b14e91e6501f\.gitconfig'
+2026-12-04T00:02:18.9174490Z Temporarily overriding HOME='D:\a\_temp\407c233f-2487-4a14-b7e2-b14e91e6501f' before making global git config changes
+2026-12-04T00:02:18.9175652Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T00:02:18.9186926Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\product
+2026-12-04T00:02:18.9494188Z Removing SSH command configuration
+2026-12-04T00:02:18.9506550Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T00:02:18.9840748Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T00:02:19.5261828Z Removing HTTP extra header
+2026-12-04T00:02:19.5273484Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T00:02:19.5593118Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T00:02:20.0907297Z Removing includeIf entries pointing to credentials config files
+2026-12-04T00:02:20.0919698Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T00:02:20.1236496Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T00:02:20.6845607Z Post job cleanup.
+2026-12-04T00:02:20.8858467Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T00:02:20.9146704Z git version 2.56.1.windows.1
+2026-12-04T00:02:20.9200829Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\8ff3c0f4-88b5-4256-aa8c-ac4550e50af9\.gitconfig'
+2026-12-04T00:02:20.9223694Z Temporarily overriding HOME='D:\a\_temp\8ff3c0f4-88b5-4256-aa8c-ac4550e50af9' before making global git config changes
+2026-12-04T00:02:20.9224883Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T00:02:20.9235359Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\control
+2026-12-04T00:02:20.9544961Z Removing SSH command configuration
+2026-12-04T00:02:20.9556906Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T00:02:20.9873160Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T00:02:21.5498109Z Removing HTTP extra header
+2026-12-04T00:02:21.5509498Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T00:02:21.5844174Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T00:02:22.1255012Z Removing includeIf entries pointing to credentials config files
+2026-12-04T00:02:22.1266283Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T00:02:22.1580559Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T00:02:22.6952080Z Cleaning up orphan processes
