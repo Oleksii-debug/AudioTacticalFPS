@@ -20,6 +20,7 @@ def exercise(fault, manual=False):
     alive, busy, plan, job_id, approved_inputs = True, False, None, None, None
     revision, input_version, library_ok = 0, 0, True
     model_goal = 'Read: Тихий ранок.'
+    model_selection = None
     current_goal = 'Покажи бібліотеки' if manual else '{"schema":"carr-assistant-plan/1"}'
     cancel = Event()
     frame = SimpleNamespace(ui_language='en')
