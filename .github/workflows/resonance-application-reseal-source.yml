@@ -1,0 +1,196 @@
+name: Exact application payload reseal source contracts
+on:
+  push:
+    branches: [resonance/application-payload-reseal-source-20261204-764ac38]
+    paths:
+      - .github/workflows/resonance-application-reseal-source.yml
+      - carr-library/scripts/qualification/reseal_application_payload.py
+      - carr-library/tests/packaging/test_application_payload_reseal.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    name: ${{ matrix.os }} / complete ten reseal source contracts
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - name: Preserve exact checkout bytes
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot preserve exact source bytes.' }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Install only the existing source-wheel host dependency
+        timeout-minutes: 3
+        run: |
+          python -I -B -m pip install --only-binary=:all: --no-deps packaging==26.4
+          if ($LASTEXITCODE -ne 0) { throw 'The fixed build-host dependency failed.' }
+      - name: Bind all source bytes and run the complete ten finite contracts
+        timeout-minutes: 7
+        run: |
+          @'
+          import ast
+          import hashlib
+          import importlib.metadata
+          import json
+          import os
+          from pathlib import Path
+          import platform
+          import subprocess
+          import sys
+
+          root = Path.cwd()
+          base = "6556e370c7b179161148c03ee74c375ccdf99be5"
+          base_tree = "9e9e9ff2c419461e5584fe6059311dcd2d69f464"
+          workflow = ".github/workflows/resonance-application-reseal-source.yml"
+          changed = {
+              "carr-library/scripts/qualification/reseal_application_payload.py": "12f707221dab39ecf7af5d10e02c3d39164afbd1",
+              "carr-library/tests/packaging/test_application_payload_reseal.py": "181968a49b74e7ca555f36dc8c7dc282e005d85c",
+          }
+          frozen = {
+              "carr-library/packaging/source_wheel.py": "8e74ae23a7f299824dcee67c326580738be98651",
+              "carr-library/packaging/windows_installer/maintenance.py": "3bd7ea6138102ef68d6bfb03779b1c7b2ed9cd90",
+              "carr-library/packaging/install_windows.py": "d1d9314fd78cec4ece69398949018e8b79977ca9",
+              "carr-library/src/carr_library/installation_lease.py": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+              "carr-library/src/carr_library/managed_installation.py": "b68013ba422d40dc0daa5c9be68bd5447af2d0bf",
+              "carr-library/src/carr_library/file_publication.py": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+          }
+          def git(*args):
+              return subprocess.check_output(
+                  ["git", "--no-replace-objects", "-C", str(root), *args], timeout=30)
+          def tree(commit):
+              rows = {}
+              for row in git("ls-tree", "-rz", "--full-tree", commit).split(b"\0"):
+                  if row:
+                      header, path = row.split(b"\t", 1)
+                      mode, kind, identity = header.decode("ascii").split()
+                      name = path.decode("utf-8")
+                      assert name not in rows
+                      rows[name] = (mode, kind, identity)
+              return rows
+          def snapshot(pins):
+              result = {}
+              for name, identity in pins.items():
+                  raw = (root / name).read_bytes()
+                  assert hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() == identity
+                  assert git("rev-parse", "HEAD:" + name).decode().strip() == identity
+                  if name.endswith(".py"):
+                      ast.parse(raw.decode("utf-8"), filename=name, feature_version=(3, 11))
+                  result[name] = {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+              return result
+          assert sys.flags.isolated and sys.dont_write_bytecode
+          assert not os.environ.get("GH_TOKEN") and not os.environ.get("GITHUB_TOKEN")
+          assert importlib.metadata.version("packaging") == "26.4"
+          head = git("rev-parse", "HEAD").decode().strip()
+          assert head == os.environ["GITHUB_SHA"]
+          assert git("show", "-s", "--format=%P", head).decode().strip() == base
+          assert git("rev-parse", base + "^{tree}").decode().strip() == base_tree
+          old, new = tree(base), tree(head)
+          added = set(changed) | {workflow}
+          assert len(old) == 3258 and len(new) == 3261 and set(new) == set(old) | added
+          assert not set(old) & added and all(new[name] == value for name, value in old.items())
+          for name, identity in changed.items():
+              assert new[name] == ("100644", "blob", identity)
+          assert new[workflow][:2] == ("100644", "blob")
+          for name, identity in frozen.items():
+              assert old[name] == new[name] == ("100644", "blob", identity)
+          pins = {**changed, **frozen, workflow: new[workflow][2]}
+          before = snapshot(pins)
+          subprocess.run(["git", "-C", str(root), "diff", "--exit-code", "HEAD", "--"], check=True, timeout=30)
+          out = root / "reseal-source-evidence"
+          out.mkdir()
+          report = {"schema": "resonance-application-reseal-source-contracts/1",
+                    "status": "FAIL", "application_base": base, "application_tree": base_tree,
+                    "qualification_commit": head, "qualification_tree": git("rev-parse", "HEAD^{tree}").decode().strip(),
+                    "platform": sys.platform, "python": sys.version, "machine": platform.machine(),
+                    "source_before": before, "packaging": importlib.metadata.version("packaging"),
+                    "actual_successor_wheel": "NOT_ACQUIRED", "native_installation": "NOT_RUN",
+                    "model_acquisition": "NOT_RUN", "private_payload_acquisition": "NOT_RUN",
+                    "scope": "Complete ten finite source contracts only; real temporary Git/wheel/files, no real application payload."}
+          child = r'''
+          import json, runpy, sys, unittest
+          assert sys.flags.isolated and sys.dont_write_bytecode
+          namespace = runpy.run_path(sys.argv[1], run_name="_reseal_source_contracts")
+          suite = unittest.defaultTestLoader.loadTestsFromTestCase(namespace["ApplicationPayloadResealContracts"])
+          assert suite.countTestCases() == 10
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          value = {"run": result.testsRun, "failed": len(result.failures), "errors": len(result.errors),
+                   "skipped": len(result.skipped), "unexpected_successes": len(result.unexpectedSuccesses),
+                   "expected_failures": len(result.expectedFailures)}
+          print("RESEAL_CONTRACT_RESULT " + json.dumps(value, sort_keys=True), flush=True)
+          raise SystemExit(0 if result.wasSuccessful() and result.testsRun == 10
+                           and not result.skipped and not result.expectedFailures else 1)
+          '''
+          error = None
+          try:
+              with (out / "contracts.log").open("xb") as log:
+                  completed = subprocess.run(
+                      [sys.executable, "-I", "-B", "-X", "utf8", "-c", child,
+                       str(root / "carr-library/tests/packaging/test_application_payload_reseal.py")],
+                      cwd=root, stdout=log, stderr=subprocess.STDOUT, timeout=300)
+              raw = (out / "contracts.log").read_bytes()
+              assert len(raw) <= 1024 * 1024
+              prefix = "RESEAL_CONTRACT_RESULT "
+              summaries = [json.loads(line[len(prefix):]) for line in raw.decode("utf-8").splitlines()
+                           if line.startswith(prefix)]
+              assert len(summaries) == 1
+              report["contracts"] = summaries[0]
+              assert completed.returncode == 0 and summaries[0] == {
+                  "run": 10, "failed": 0, "errors": 0, "skipped": 0,
+                  "unexpected_successes": 0, "expected_failures": 0}
+              report["status"] = "PASS"
+          except BaseException as problem:
+              error = problem
+              report["error_type"] = type(problem).__name__
+          finally:
+              try:
+                  report["source_after"] = snapshot(pins)
+                  assert report["source_after"] == before
+                  subprocess.run(["git", "-C", str(root), "diff", "--exit-code", "HEAD", "--"], check=True, timeout=30)
+                  report["source_unchanged"] = True
+              except BaseException as problem:
+                  report["status"] = "FAIL"
+                  report["source_unchanged"] = False
+                  if error is None:
+                      error = problem
+              if (out / "contracts.log").exists():
+                  raw = (out / "contracts.log").read_bytes()
+                  assert len(raw) <= 1024 * 1024
+                  report["contracts_log"] = {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+                  report["complete_contract_output"] = raw.decode("utf-8", "replace")
+              encoded = json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True)
+              (out / "result.json").write_text(encoded + "\n", encoding="utf-8")
+              safe = encoded.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
+              assert len(safe.encode("ascii")) <= 2 * 1024 * 1024 and json.loads(safe) == report
+              print(safe, flush=True)
+          if error is not None:
+              raise error
+          '@ | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Complete ten reseal source contracts failed.' }
+      - name: Retain complete source-only evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: application-reseal-source-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: reseal-source-evidence/
+          if-no-files-found: error
+          retention-days: 14
