@@ -1,0 +1,124 @@
+name: RES14 fixed OmniVoice upstream notice originals
+on:
+  push:
+    branches: [verification/res14-omnivoice-upstream-notices-20261204]
+permissions:
+  contents: read
+concurrency:
+  group: res14-omnivoice-upstream-notices-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONUTF8: '1'
+  PYTHONNOUSERSITE: '1'
+  PYTHONUNBUFFERED: '1'
+jobs:
+  inspect:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.ref == 'refs/heads/verification/res14-omnivoice-upstream-notices-20261204'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Preserve committed source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Prepare a fresh standard-library-only inspector environment
+        timeout-minutes: 1
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import os, pathlib, sys
+          if sys.version_info[:3] != (3, 11, 9):
+              raise RuntimeError("Require the exact inspector CPython.")
+          destination = pathlib.Path(os.environ["RUNNER_TEMP"]) / "omnivoice-upstream-notice-env"
+          if os.path.lexists(destination):
+              raise FileExistsError("The standard-library-only environment must be new.")
+          PY
+          python -I -B -X utf8 -m venv --without-pip "$RUNNER_TEMP/omnivoice-upstream-notice-env"
+      - name: Compile all four files and require both complete modules (20 plus 24)
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/omnivoice-upstream-notice-env/bin/python" -I -B -X utf8 - <<'PY' 2>&1 | tee "$RUNNER_TEMP/omnivoice-upstream-notice-source-original.log"
+          import hashlib, importlib.util, json, pathlib, sys, unittest
+          root = pathlib.Path.cwd()
+          if sys.version_info[:3] != (3, 11, 9) or sys.prefix == sys.base_prefix:
+              raise RuntimeError("Require the exact fresh inspector CPython.")
+          if importlib.util.find_spec("pip") is not None:
+              raise RuntimeError("The inspector must remain standard-library only.")
+          paths = [
+              'carr-library/scripts/capture_omnivoice_model_notices.py',
+              'carr-library/tests/test_capture_omnivoice_model_notices.py',
+              'carr-library/scripts/capture_omnivoice_upstream_notices.py',
+              'carr-library/tests/test_capture_omnivoice_upstream_notices.py',
+          ]
+          compiled = []
+          for relative in paths:
+              path = root / relative
+              raw = path.read_bytes()
+              compile(raw, str(path), 'exec', dont_inherit=True)
+              compiled.append(dict(path=relative, bytes=len(raw),
+                  sha256=hashlib.sha256(raw).hexdigest(),
+                  git_blob_sha1=hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()))
+          suites, modules, inventories = [], [], []
+          def cases(suite):
+              for item in suite:
+                  if isinstance(item, unittest.TestSuite):
+                      yield from cases(item)
+                  else:
+                      yield item.id()
+          for relative, name, expected in [
+              (paths[1], 'omnivoice_prior_notice_contracts', 20),
+              (paths[3], 'omnivoice_upstream_notice_contracts', 24),
+          ]:
+              spec = importlib.util.spec_from_file_location(name, root / relative)
+              module = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(module)
+              suite = unittest.defaultTestLoader.loadTestsFromModule(module)
+              ids = list(cases(suite))
+              if suite.countTestCases() != expected or len(ids) != expected or len(set(ids)) != expected:
+                  raise RuntimeError('Require every method of each complete notice module.')
+              modules.append(module)
+              suites.append(suite)
+              inventories.append(dict(path=relative, expected=expected, actual_ids=ids))
+          before = modules[1].subject.source_identity()
+          result = unittest.TextTestRunner(verbosity=2).run(unittest.TestSuite(suites))
+          after = modules[1].subject.source_identity()
+          if (result.testsRun != 44 or not result.wasSuccessful() or result.skipped
+                  or result.expectedFailures or result.unexpectedSuccesses or after != before):
+              raise RuntimeError('The complete inert source contracts or exact source identity failed.')
+          print('OMNIVOICE_UPSTREAM_NOTICE_SOURCE ' + json.dumps(dict(status='PASS', tests=44,
+              failures=0, errors=0, skipped=0, source_before=before, source_after=after,
+              compiled_files=compiled, complete_modules=inventories,
+              python=list(sys.version_info[:3]), standard_library_only=True,
+              native_execution='NOT_RUN', model_download='NOT_RUN',
+              redistribution_rights='NOT_ESTABLISHED'), sort_keys=True), flush=True)
+          PY
+      - name: Capture only four fixed upstream texts and their before/after metadata
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/omnivoice-upstream-notice-env/bin/python" -I -B -X utf8 \
+            carr-library/scripts/capture_omnivoice_upstream_notices.py \
+            2>&1 | tee "$RUNNER_TEMP/omnivoice-upstream-notice-capture-original.log"
+      - name: Optionally retain the same original primary observations
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: omnivoice-fixed-upstream-notice-originals-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/omnivoice-upstream-notice-source-original.log
+            ${{ runner.temp }}/omnivoice-upstream-notice-capture-original.log
+          if-no-files-found: error
+          retention-days: 14

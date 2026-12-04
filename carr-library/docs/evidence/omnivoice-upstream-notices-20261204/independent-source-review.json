@@ -1,0 +1,173 @@
+{
+  "schema": "resonance-four-upstream-notices-independent-source-review/1",
+  "reviewer": "/root/nvda_activation",
+  "status": "SOURCE_API_CLEAR_NOT_EXECUTED",
+  "candidate": {
+    "commit": "c87bc7554bbf29328e157af3d0f9270ea0397463",
+    "tree": "ba13715f4e5e237d981352a79a881dc1c2ab63b4",
+    "sole_parent": "f32ee54cd4dca226b263b72a34f52de7d62ce4f8",
+    "parent_tree": "965f21180c198109945e77160cc6068318637318",
+    "parent_leaves": 3719,
+    "leaves": 3723,
+    "all_parent_leaves_unchanged": true,
+    "delta": [
+      {
+        "path": ".github/workflows/res14-omnivoice-upstream-notices.yml",
+        "before": null,
+        "after": "71597dffb4764714d2fe1be0ba2c5c6c8ceb1b66",
+        "bytes": 6295
+      },
+      {
+        "path": "carr-library/docs/acceptance/OMNIVOICE_FIXED_UPSTREAM_NOTICES_20261204.md",
+        "before": null,
+        "after": "876f69d69ec1e73d56159c38234e984a673b49b0",
+        "bytes": 6298
+      },
+      {
+        "path": "carr-library/scripts/capture_omnivoice_upstream_notices.py",
+        "before": null,
+        "after": "a938e091fe0d306a0d8f51f49e65df05fbadab82",
+        "bytes": 20333
+      },
+      {
+        "path": "carr-library/tests/test_capture_omnivoice_upstream_notices.py",
+        "before": null,
+        "after": "1d9ef6795e42528567c9bf19495ce2c68b6c41bd",
+        "bytes": 34639
+      }
+    ]
+  },
+  "complete_reads": [
+    {
+      "path": "carr-library/scripts/capture_omnivoice_model_notices.py",
+      "git_blob_sha1": "70a8f73a6f901b1591dc74235a0264d09faa2618",
+      "bytes": 18307,
+      "sha256": "9cbb34535e339a73c8114eb307997e7ae506e1d156bf2a4c25ccc93c9a082b6f",
+      "lines": 380
+    },
+    {
+      "path": "carr-library/tests/test_capture_omnivoice_model_notices.py",
+      "git_blob_sha1": "7834ccdcc038ca8cc12dfab7c83b299d8ea697b4",
+      "bytes": 22386,
+      "sha256": "f03ce290d775c2e36e441c31279c69b2abffa7831c156a0e13d22ecd451bf825",
+      "lines": 418,
+      "whole_methods": 20
+    },
+    {
+      "path": "carr-library/scripts/capture_omnivoice_upstream_notices.py",
+      "git_blob_sha1": "a938e091fe0d306a0d8f51f49e65df05fbadab82",
+      "bytes": 20333,
+      "sha256": "e1868e67b49c381944cae72acba6297c6c485d96948a9cfeb0a45d1db9c4b459",
+      "full_initial_source_and_complete_successor_delta_read": true
+    },
+    {
+      "path": "carr-library/tests/test_capture_omnivoice_upstream_notices.py",
+      "git_blob_sha1": "1d9ef6795e42528567c9bf19495ce2c68b6c41bd",
+      "bytes": 34639,
+      "sha256": "5e7d068d99a030c99f0da207eff2d7e37c3e377e82189eea4d3def3b24ea3157",
+      "whole_methods": 24,
+      "all_bodies_read": true
+    },
+    {
+      "path": ".github/workflows/res14-omnivoice-upstream-notices.yml",
+      "git_blob_sha1": "71597dffb4764714d2fe1be0ba2c5c6c8ceb1b66",
+      "bytes": 6295,
+      "sha256": "a7d8bbb357eed05cbff4ccfb25d36fb203cc1a24e428d6c9d34ae4eb2fc15e54",
+      "full_read": true
+    },
+    {
+      "path": "carr-library/docs/acceptance/OMNIVOICE_FIXED_UPSTREAM_NOTICES_20261204.md",
+      "git_blob_sha1": "876f69d69ec1e73d56159c38234e984a673b49b0",
+      "bytes": 6298,
+      "sha256": "29cae3d4460f0234dd95ff6e79fd45bccffe3d8cd9bf5a13b43fbf5027fd4cd1",
+      "full_read": true
+    }
+  ],
+  "finding_and_resolution": {
+    "initial_commit": "a88e32b4358fbf0b338fd9e626186abbd1932c28",
+    "initial_source": "314b4927abafcc361119954078cba09b18c1b46f",
+    "initial_tests": "bf7535b9b1ec61b41a4c04f9d3b5d48776ab2ef0",
+    "finding": "The inherited pre-read-only clock check could accept a final EOF read returning after the absolute collection deadline; response close had no late-completion check.",
+    "fixed_in": "c87bc7554bbf29328e157af3d0f9270ea0397463",
+    "source_delta": "One check immediately after every actual read, including EOF; preserving deadline admission after actual close. The same absolute deadline and all original caps/timeouts remain.",
+    "fixture_delta": "Only test_response_deadline_and_primary_read_error_survive_close_error extended. Real finite BytesIO bodies advance a controlled clock during body read, EOF or close; each refuses, closes exactly once and preserves earlier deadline/read failure with later-close notes.",
+    "other_new_method_bodies_identical": 23,
+    "old20_source_and_tests": "Immutable and unchanged; their previous execution is not reclassified."
+  },
+  "target_review": {
+    "fixed_documents": [
+      [
+        "k2-fsa/OmniVoice",
+        "1d8c8a8fd2510535edab4f55aeae328b3e8a456e",
+        "README.md",
+        "35baac15316d81cd8bb69420ce5befee40f9351b"
+      ],
+      [
+        "k2-fsa/OmniVoice",
+        "c5fdb5ccb189668d56333f77ba2629f4cd7535f4",
+        "README.md",
+        "d34ff79ef4f3c48658aa47044df30a88607ee304"
+      ],
+      [
+        "k2-fsa/OmniVoice",
+        "c5fdb5ccb189668d56333f77ba2629f4cd7535f4",
+        "audio_tokenizer/LICENSE",
+        "000139f87ffdc03106fc422a3bd3cebebb9808b3"
+      ],
+      [
+        "bosonai/higgs-audio-v2-tokenizer",
+        "8e4ffa88afb96da78dd04984dca0415a289f872b",
+        "LICENSE",
+        "3275de3797b6932a91d4a7b3db41494f933305e6"
+      ]
+    ],
+    "independent_semantics": "For each fixed document: original info/tree before, fixed raw text, original info/tree after. Exact public repository/revision, full repo-relative path, ordinary non-LFS positive size and fixed Git OID must match; returned bytes independently match length/Git blob. Selected card/target bindings must remain equal. Unrelated counters may differ and all original API bytes remain separately retained.",
+    "hf_primary_reference": "https://huggingface.co/docs/huggingface_hub/package_reference/hf_api#huggingface_hub.RepoFile",
+    "primary_reference_read": "Independently opened official current HfApi Client documentation and read RepoFile.path, size and blob_id definitions: path is repository-relative, so the nested target is audio_tokenizer/LICENSE.",
+    "new_target_readmission": "No live upstream acquisition performed by this review; actual collected bytes must still prove the fixed OIDs."
+  },
+  "transport_and_originals": {
+    "fixed_logical_acquisitions": 20,
+    "complete_raw_originals_before_report": 20,
+    "complete_with_capture_json": 21,
+    "redirects": "At most one checked credential-free same-host raw-file redirect per raw acquisition, retaining exact repository/revision/full path. Metadata redirects and any second/foreign hop refuse.",
+    "credential_scope": "No model/repository token is added to HTTP; proxy environment is bypassed. Read-only Git receives a sanitized copy without GIT_* overrides or listed credential variables.",
+    "bounds": {
+      "http_open_seconds": 25,
+      "absolute_collection_seconds": 300,
+      "api_bytes": 1048576,
+      "text_bytes": 262144,
+      "directory_entries": 256,
+      "aggregate_originals_bytes": 8388608,
+      "chunk_bytes": 6144,
+      "frame_bytes": 16384
+    },
+    "raw_retention": "Original metadata and rejected received raw text are retained before parsing/identity refusal; failure stops later targets. Original bytes are framed with path/length/SHA and ordered data/completion records. No raw text, front matter or archive/model content is executed.",
+    "failure_scope": "First acquisition/read failure survives response close, later source checks and output failures. Short writes/flush failure cannot yield successful process completion.",
+    "conclusions": "Redistribution, legal, delivery and exact GGUF-to-upstream weight mapping remain NOT_ESTABLISHED. Historical GGUF README and four upstream documents remain separate authorities."
+  },
+  "source_gate_review": {
+    "whole_modules": [
+      20,
+      24
+    ],
+    "total": 44,
+    "compiled_files": 4,
+    "python": "CPython3.11.9 x64 in fresh --without-pip venv",
+    "zero_skips_and_expected_failures": true,
+    "source_before_after": "Actual new subject source_identity checks GITHUB_SHA, exact direct f32 parent/tree, unchanged product source/corpus and clean checkout before and after all44 tests; same checks surround acquisition.",
+    "workflow_limits_minutes": {
+      "job": 10,
+      "source": 2,
+      "capture": 6
+    },
+    "permissions": {
+      "contents": "read"
+    },
+    "no_dependency_install_or_model_run": true,
+    "candidate_execution": "NOT_RUN",
+    "full_inherited_trigger_audit": "OUTSIDE_THIS_PEER_SCOPE; root and implementing agent retain final closure and publication."
+  },
+  "publication_note": "The collector source requires a direct child of f32ee54. This peer-review document may be retained separately; a docs-only child of c87bc is not itself a runnable collector head. Final executable bytes/source parent must be separately reviewed at publication.",
+  "actions": "No refs, runs, job logs, model acquisitions or native actions requested by this reviewer."
+}
