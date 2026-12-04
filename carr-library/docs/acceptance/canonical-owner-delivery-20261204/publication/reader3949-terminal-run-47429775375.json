@@ -1,0 +1,141 @@
+{
+  "schema": "reader3949-terminal-remote-observation/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "head_sha": "3949b91d08015090ae03fc2a27a05267c62adf15",
+  "event": "push",
+  "run_id": 47429775375,
+  "job_id": 145379695905,
+  "observed_utc": "2026-12-04 22:49:15 UTC",
+  "run_lookup": {
+    "workflow_runs": [
+      {
+        "id": 47429775375,
+        "name": "RES-02 source-only Windows reading qualification",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "run_number": 121,
+        "jobs_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/runs/47429775375/jobs",
+        "logs_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/runs/47429775375/logs",
+        "workflow_id": 437675877
+      }
+    ]
+  },
+  "job_lookup": {
+    "jobs": [
+      {
+        "id": 145379695905,
+        "name": "Windows source reader, actual SAPI and native controls",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "run_id": 47429775375,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Acquire pinned dependencies and attest exact source imports",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Prepare the existing hash-pinned FFmpeg test runtime",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Require reader transactions, exact navigation and cursor authority without skips",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 6
+          },
+          {
+            "name": "Require paced reading and speech preparation without skips",
+            "status": "pending",
+            "conclusion": null,
+            "number": 7
+          },
+          {
+            "name": "Require actual pinned playback processing without skips",
+            "status": "pending",
+            "conclusion": null,
+            "number": 8
+          },
+          {
+            "name": "Require source import and real Flite speech resume when the pinned filter exists",
+            "status": "pending",
+            "conclusion": null,
+            "number": 9
+          },
+          {
+            "name": "Actual native live-reader controls and installed SAPI PCM from source",
+            "status": "pending",
+            "conclusion": null,
+            "number": 10
+          },
+          {
+            "name": "Actual native reader appearance controls from source",
+            "status": "pending",
+            "conclusion": null,
+            "number": 11
+          },
+          {
+            "name": "Actual native speech-preparation controls from source",
+            "status": "pending",
+            "conclusion": null,
+            "number": 12
+          },
+          {
+            "name": "Preserve exact step outcomes and acceptance limits",
+            "status": "pending",
+            "conclusion": null,
+            "number": 13
+          },
+          {
+            "name": "Upload source and native evidence without PCM or runtime payloads",
+            "status": "pending",
+            "conclusion": null,
+            "number": 14
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "pending",
+            "conclusion": null,
+            "number": 27
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "pending",
+            "conclusion": null,
+            "number": 28
+          }
+        ]
+      }
+    ]
+  },
+  "terminal_log_fetch": {
+    "error": "GitHub API error 404: \ufeff<?xml version=\"1.0\" encoding=\"utf-8\"?><Error><Code>BlobNotFound</Code><Message>The specified blob does not exist.\nRequestId:7971fe9a-e01e-0066-7941-843add000000\nTime:2026-12-04T22:46:55.6518221Z</Message></Error>",
+    "error_code": "NOT_FOUND",
+    "error_data": {
+      "error_str": "GitHub API error 404: \ufeff<?xml version=\"1.0\" encoding=\"utf-8\"?><Error><Code>BlobNotFound</Code><Message>The specified blob does not exist.\nRequestId:7971fe9a-e01e-0066-7941-843add000000\nTime:2026-12-04T22:46:55.6518221Z</Message></Error>"
+    }
+  },
+  "scope": "Actual completed/cancelled state only. The normalized reader step remains in_progress and the terminal log is unavailable (404 BlobNotFound), so no test failure cause, successful contract suite or native success is inferred."
+}
