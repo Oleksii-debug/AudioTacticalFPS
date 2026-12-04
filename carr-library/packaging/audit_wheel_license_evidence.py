@@ -663,6 +663,10 @@ def _publish_evidence(output, evidence):
                 raise OSError("short evidence report write")
             stream.flush()
             os.fsync(stream.fileno())
+        # A successful write/fsync does not prove that the persisted bytes match.
+        with staged.open("rb") as stream:
+            if stream.read(len(raw) + 1) != raw:
+                raise OSError("evidence report differs from approved bytes")
         # Same-filesystem exclusive publication, including a competing writer.
         # Fail closed on filesystems without hard-link support.
         os.link(staged, output)
