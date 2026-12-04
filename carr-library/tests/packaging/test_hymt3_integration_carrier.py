@@ -1132,3 +1132,156 @@ def test_fixed_worker_cli_requires_source_admission_before_dispatch(carrier, tmp
     with pytest.raises(ValueError, match="UNBOUND"):
         carrier.main()
     assert touched == []
+
+
+def finite_redirect_response(code, headers, body=b"unused redirect body"):
+    """Real parsed HTTPResponse; redirect/error bodies must never be drained."""
+    wire = (("HTTP/1.1 " + str(code) + " Finite response\r\n"
+             + "Content-Length: " + str(len(body)) + "\r\n"
+             + "".join(name + "\r\n" for name in headers)
+             + "\r\n").encode("ascii") + body)
+    sock = MemorySocket(wire)
+    response = http.client.HTTPResponse(sock)
+    response.begin()
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("An intermediate or error response body must not be read")
+
+    response.read = forbidden
+    response.read1 = forbidden
+    return response, sock
+
+
+def install_finite_redirect_transport(carrier, monkeypatch, rows):
+    """Exercise OpenerDirector and HTTPErrorProcessor without any socket."""
+    original_builder = urllib.request.build_opener
+
+    class FiniteHTTPS(urllib.request.BaseHandler):
+        handler_order = 100
+
+        def __init__(self):
+            self.requests = []
+
+        def https_open(self, request):
+            index = len(self.requests)
+            assert index < len(rows), "No unlisted request may be attempted"
+            expected, response, sock = rows[index]
+            assert request.full_url == expected
+            for _, _, prior in rows[:index]:
+                assert prior.closed and prior.stream.close_calls == 1
+            self.requests.append(request)
+            # Match the response adapter in CPython's actual do_open().
+            response.url = request.full_url
+            response.msg = response.reason
+            return response
+
+    transport = FiniteHTTPS()
+
+    def build(*handlers):
+        assert any(isinstance(handler, carrier._Redirects) for handler in handlers)
+        return original_builder(*handlers, transport)
+
+    monkeypatch.setattr(carrier.urllib.request, "build_opener", build)
+    return transport
+
+
+def test_real_redirect_dispatch_closes_unread_original_and_uses_same_remaining_deadline(carrier, tmp_path, monkeypatch):
+    body = b"fixed final archive after an owned redirect"
+    row = input_row(body)
+    target_url = "https://release-assets.githubusercontent.com/fixed/archive"
+    for code in (301, 302, 303, 307, 308):
+        redirect, previous = finite_redirect_response(code, ("Location: " + target_url,))
+        final, received = http_fixture(body)
+        clock = Clock()
+        previous.on_close = lambda: setattr(clock, "now", .25)
+        with monkeypatch.context() as patch:
+            transport = install_finite_redirect_transport(carrier, patch, (
+                (row["url"], redirect, previous), (target_url, final, received)))
+            path = tmp_path / ("redirect-" + str(code))
+            result = carrier.download_input(row, path, clock=clock, seconds=1)
+        assert path.read_bytes() == body and result["sha256"] == row["sha256"]
+        assert len(transport.requests) == 2
+        assert [request.timeout for request in transport.requests] == [1.0, .75]
+        assert received.timeouts == [.75]
+        assert previous.closed and received.closed
+        assert previous.stream.close_calls == received.stream.close_calls == 1
+        for request in transport.requests:
+            keys = {key.lower() for key, _ in request.header_items()}
+            assert not ({"authorization", "cookie", "proxy-authorization"} & keys)
+            assert request.get_header("Accept-encoding") == "identity"
+
+
+def test_real_redirect_dispatch_refuses_ambiguous_foreign_late_or_excessive_followups(carrier, tmp_path, monkeypatch):
+    row = input_row(b"never received")
+    valid = "https://release-assets.githubusercontent.com/fixed/archive"
+    cases = (
+        ("foreign", ("Location: https://unadmitted.invalid/input",), ValueError, False, False),
+        ("credential", ("Location: https://user:secret@github.com/input",), ValueError, False, False),
+        ("missing", (), ValueError, False, False),
+        ("duplicate", ("Location: " + valid, "Location: " + valid), ValueError, False, False),
+        ("oversized", ("Location: https://github.com/" + "x" * 32768,), ValueError, False, False),
+        ("late-close", ("Location: " + valid,), TimeoutError, True, False),
+        ("close-error", ("Location: " + valid,), OSError, False, True),
+        ("foreign-close-deadline", ("Location: https://unadmitted.invalid/input",), ValueError, True, True),
+    )
+    for label, headers, expected, late, close_error in cases:
+        response, sock = finite_redirect_response(302, headers)
+        clock = Clock()
+        if late:
+            sock.on_close = lambda: setattr(clock, "now", 1)
+        if close_error:
+            sock.close_error = OSError("finite intermediate response close")
+        with monkeypatch.context() as patch:
+            transport = install_finite_redirect_transport(carrier, patch, ((row["url"], response, sock),))
+            path = tmp_path / label
+            with pytest.raises(expected) as caught:
+                carrier.download_input(row, path, clock=clock, seconds=1)
+        assert len(transport.requests) == 1 and not path.exists()
+        assert response.isclosed() and sock.closed and sock.stream.close_calls == 1
+        if label == "foreign-close-deadline":
+            assert "credential-free HTTPS" in str(caught.value)
+            notes = "\n".join(caught.value.__notes__)
+            assert "intermediate redirect close" in notes
+            assert "intermediate redirect deadline" in notes
+
+    for label in ("repeated-target", "total-hops"):
+        clock = Clock()
+        count = 3 if label == "repeated-target" else 6
+        urls = ([row["url"]] * (count + 1) if label == "repeated-target" else
+                [row["url"], *["https://github.com/fixed/hop-" + str(index)
+                               for index in range(1, count + 1)]])
+        responses = [finite_redirect_response(302, ("Location: " + urls[index + 1],))
+                     for index in range(count)]
+        rows = tuple((urls[index], *responses[index]) for index in range(count))
+        with monkeypatch.context() as patch:
+            transport = install_finite_redirect_transport(carrier, patch, rows)
+            with pytest.raises(ValueError, match="redirect allowance"):
+                carrier.download_input(row, tmp_path / label, clock=clock, seconds=1)
+        assert len(transport.requests) == count
+        assert not (tmp_path / label).exists()
+        assert all(sock.closed and sock.stream.close_calls == 1 for _, sock in responses)
+
+
+def test_real_redirect_followed_by_http_error_retains_first_error_and_both_closed_originals(carrier, tmp_path, monkeypatch):
+    row = input_row(b"never received")
+    target_url = "https://release-assets.githubusercontent.com/fixed/refused"
+    for later_failure in (False, True):
+        first, previous = finite_redirect_response(302, ("Location: " + target_url,))
+        final, refused = finite_redirect_response(403, (), body=b"fixed error body")
+        clock = Clock()
+        if later_failure:
+            refused.close_error = OSError("finite final error response close")
+            refused.on_close = lambda: setattr(clock, "now", 1)
+        with monkeypatch.context() as patch:
+            transport = install_finite_redirect_transport(carrier, patch, (
+                (row["url"], first, previous), (target_url, final, refused)))
+            path = tmp_path / ("after-error-" + str(later_failure))
+            with pytest.raises(urllib.error.HTTPError) as caught:
+                carrier.download_input(row, path, clock=clock, seconds=1)
+        assert caught.value.code == 403
+        assert len(transport.requests) == 2 and not path.exists()
+        assert first.isclosed() and final.isclosed()
+        assert previous.stream.close_calls == refused.stream.close_calls == 1
+        if later_failure:
+            notes = "\n".join(caught.value.__notes__)
+            assert "HTTP response close" in notes and "final acquisition deadline" in notes

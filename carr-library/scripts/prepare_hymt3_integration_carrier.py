@@ -394,9 +394,65 @@ class _Redirects(urllib.request.HTTPRedirectHandler):
     max_redirections = 5
     max_repeats = 2
 
+    def __init__(self, remaining=None):
+        self._remaining = remaining
+
     def redirect_request(self, request, fp, code, message, headers, newurl):
         return urllib.request.Request(_download_url(newurl), headers={
             "Accept-Encoding": "identity", "User-Agent": "Resonance-public-carrier/1"})
+
+    def http_error_302(self, request, source, code, message, headers):
+        """Close each intermediate original without reading its unused body.
+
+        The inherited dispatcher drains fp.read() before closing. This owned
+        replacement keeps the fixed GET route and one original download window,
+        including rejected redirects and intermediate response-close failures.
+        """
+        first, selected, left = None, None, None
+        try:
+            require(callable(self._remaining),
+                    "A carrier redirect requires the original download deadline.")
+            self._remaining()
+            require(type(code) is int and code in (301, 302, 303, 307, 308)
+                    and request.get_method() == "GET",
+                    "Only the fixed carrier GET redirects are admitted.")
+            locations = headers.get_all("Location", []) or headers.get_all("URI", [])
+            require(type(locations) is list and len(locations) == 1
+                    and type(locations[0]) is str and 0 < len(locations[0]) <= 32768
+                    and all(33 <= ord(char) <= 126 for char in locations[0]),
+                    "A carrier redirect requires one bounded unambiguous target.")
+            target = urllib.parse.urljoin(request.full_url, locations[0])
+            selected = self.redirect_request(request, source, code, message, headers, target)
+            count = getattr(request, "_carrier_redirect_count", 0)
+            visits = getattr(request, "redirect_dict", {})
+            require(type(count) is int and 0 <= count < self.max_redirections
+                    and type(visits) is dict and len(visits) <= self.max_redirections
+                    and all(type(name) is str and type(value) is int
+                            and 0 < value <= self.max_repeats
+                            for name, value in visits.items())
+                    and visits.get(target, 0) < self.max_repeats,
+                    "The fixed carrier redirect allowance is exhausted.")
+            selected._carrier_redirect_count = count + 1
+            selected.redirect_dict = {**visits, target: visits.get(target, 0) + 1}
+        except BaseException as error:
+            first = error
+        finally:
+            try:
+                source.close()
+            except BaseException as error:
+                first = retain(first, error, "Carrier intermediate redirect close")
+            if callable(self._remaining):
+                try:
+                    left = self._remaining()
+                except BaseException as error:
+                    first = retain(first, error, "Carrier intermediate redirect deadline")
+        if first is not None:
+            raise first.with_traceback(first.__traceback__)
+        # The previous original is physically closed before another request.
+        # Only the exact remaining portion of the same download window is used.
+        return self.parent.open(selected, timeout=min(30, left))
+
+    http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302
 
 
 def download_input(row, destination, *, seconds=180, opener=None, clock=time.monotonic):
@@ -418,7 +474,7 @@ def download_input(row, destination, *, seconds=180, opener=None, clock=time.mon
         request = urllib.request.Request(_download_url(row["url"]), headers={
             "Accept-Encoding": "identity", "User-Agent": "Resonance-public-carrier/1"})
         selected = opener or urllib.request.build_opener(
-            urllib.request.ProxyHandler({}), _Redirects())
+            urllib.request.ProxyHandler({}), _Redirects(remaining))
         source = selected.open(request, timeout=min(30, remaining()))
         remaining()
         require(type(source.status) is int and source.status == 200
