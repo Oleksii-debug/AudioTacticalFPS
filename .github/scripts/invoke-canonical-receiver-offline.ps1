@@ -256,7 +256,7 @@ function Assert-ServerIntent($Value, $Outer) {
 function Remove-OwnedPolicy($Outer) {
     Assert-Phase $Outer
     $removePrograms = @($programs); $removeNames = @($Outer.names)
-    if (Test-Path -LiteralPath $serverIntentPath) {
+    if ($binding.operation -ceq 'qwen-selected-fields' -and (Test-Path -LiteralPath $serverIntentPath)) {
         $intent = Read-ObservedJson $serverIntentPath 131072
         Assert-ServerIntent $intent $Outer
         $removePrograms += [string]$intent.program
