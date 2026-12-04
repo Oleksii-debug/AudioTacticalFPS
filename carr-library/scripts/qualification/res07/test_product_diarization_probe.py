@@ -11,8 +11,10 @@ import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest import mock
+import wave
 
 import product_diarization_probe as probe
+from compare_native_product import compare
 
 
 class ProductProbeContracts(unittest.TestCase):
@@ -203,6 +205,205 @@ class ProductProbeContracts(unittest.TestCase):
                 mock.patch.object(probe.admitted, '_json', side_effect=OSError('diagnostic disk')):
             with self.assertRaisesRegex(RuntimeError, 'native primary'):
                 probe.qualify(self.root, self.evidence, '1' * 64, '2' * 64, 'a' * 40)
+
+
+    def test_product_score_rejects_mismatched_pcm_before_loading_project(self):
+        work = self.root / 'work'
+        media = work / 'pack' / probe.admitted.PCM_FILE
+        media.parent.mkdir(parents=True)
+        media.write_bytes(b'actual fixture bytes')
+        case = {'media_sha256': probe.admitted._digest(media),
+                'runtime': {'decoded_sha256': '0' * 64}}
+        with self.assertRaisesRegex(ValueError, 'exact public PCM'):
+            probe.score_product_case(work, self.evidence, case)
+
+    def _actual_fixed_fixture_reports(self):
+        """Use actual PCM/RTTM scorers and saved projects; native calls are synthetic."""
+        reviewed = self.reviewed()
+        work = self.root / 'work'
+        media = work / 'pack' / probe.admitted.PCM_FILE
+        media.parent.mkdir(parents=True)
+        with wave.open(str(media), 'wb') as stream:
+            stream.setparams((1, 2, 16000, 0, 'NONE', 'not compressed'))
+            stream.writeframes(bytes(probe.admitted.DURATION_MS * 32))
+        rttm = ('SPEAKER ' + probe.admitted.RECORDING_ID + ' 1 0.000 '
+                + probe.admitted._timestamp(probe.admitted.DURATION_MS)
+                + ' <NA> <NA> speaker_1 <NA> <NA>\n').encode('ascii')
+        (work / 'pack' / probe.admitted.REFERENCE_FILE).write_bytes(rttm)
+        product = self.evidence / 'product'
+        product.mkdir()
+        with mock.patch.object(probe.native, 'diarize_project',
+                side_effect=lambda project, *a, **kw: self.result(project, reviewed)):
+            case = probe.observe_case('ami-public', media, probe.admitted.DURATION_MS,
+                                      reviewed, self.private, product)
+        # Both qualification paths use one synthetic model identity. The real
+        # native process and public model/pack admission are not exercised here.
+        model = dict(probe.admitted.MODEL, sha256=case['runtime']['model_sha256'])
+        result = SimpleNamespace(returncode=0, elapsed=.25, stdout=rttm, stderr=b'')
+        with mock.patch.object(probe.admitted, 'MODEL', model), \
+                mock.patch.object(probe.admitted, 'review_pack', return_value={}), \
+                mock.patch.object(probe.admitted, 'cpu_preflight', return_value={'synthetic': True}), \
+                mock.patch.object(probe.admitted, 'observe_firewall', return_value={'enforced': False}), \
+                mock.patch.object(probe.admitted, 'run_process', return_value=result) as run:
+            standalone = probe.admitted.qualify(work, self.evidence, '1' * 64, 'a' * 40)
+        command = run.call_args.args[0]
+        self.assertEqual(command[command.index('--preset') + 1], 'v3-offline')
+        self.assertNotIn('--offline', command)
+        self.assertEqual(standalone['inference_mode'], 'streaming')
+        self.assertEqual(standalone['segmentation_profile'], 'default')
+        return reviewed, work, case, standalone
+
+    def _qualify_fixed_fixture(self, reviewed, work, case):
+        with mock.patch.object(probe, 'source_identity', return_value={'mode': 'source'}), \
+                mock.patch.object(probe.admitted, 'review_pack', return_value={}), \
+                mock.patch.object(probe.native, 'inspect_runtime', return_value=reviewed), \
+                mock.patch.object(probe.admitted, 'observe_firewall', return_value={'enforced': False}), \
+                mock.patch.object(probe, 'observe_cases', return_value=[case]):
+            return probe.qualify(work, self.evidence, '1' * 64,
+                                 reviewed.manifest.manifest_sha256, 'a' * 40)
+
+    def test_fixed_native_and_saved_product_reports_use_actual_scorers(self):
+        reviewed, work, case, standalone = self._actual_fixed_fixture_reports()
+        report = self._qualify_fixed_fixture(reviewed, work, case)
+        self.assertEqual(report['status'], 'PASS')
+        self.assertEqual(report['standalone_comparison']['status'], 'PASS')
+        self.assertTrue(all(report['standalone_comparison']['checks'].values()))
+        self.assertEqual(report['public_pcm_score']['metrics'], standalone['metrics'])
+        self.assertEqual(report['public_pcm_score']['metrics']['der']['result']['der'], 0.0)
+        self.assertEqual(report['asr_inference'], 'NOT_RUN')
+        self.assertEqual(report['general_acceptance'], 'NOT_CERTIFIED')
+        self.assertFalse(report['os_network_isolation'])
+
+    def test_product_qualification_persists_failed_standalone_comparison(self):
+        reviewed, work, case, standalone = self._actual_fixed_fixture_reports()
+        standalone['child_exit_code'] = False
+        (self.evidence / 'report.json').write_text(json.dumps(standalone), encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'Standalone and product observations differ'):
+            self._qualify_fixed_fixture(reviewed, work, case)
+        report = json.loads((self.evidence / 'product-report.json').read_text('utf-8'))
+        self.assertEqual(report['status'], 'FAIL')
+        self.assertEqual(report['phase'], 'standalone_comparison')
+        self.assertFalse(report['standalone_comparison']['checks']['standalone_execution'])
+        self.assertEqual(report['error_type'], 'ValueError')
+
+
+class ParityContracts(unittest.TestCase):
+    def inputs(self):
+        fixture = {'duration_ms': 60000, 'recording_id': 'fixed'}
+        metrics = {'der': {'status': 'MEASURED', 'result': dict(
+            duration_ms=60000, reference_speaker_ms=28, hypothesis_speaker_ms=21,
+            reference_overlap_ms=0, missed_speaker_ms=7, false_alarm_speaker_ms=0,
+            confusion_speaker_ms=0, correct_speaker_ms=21, error_speaker_ms=7,
+            der=.25, hypothesis_to_reference={'H': 'R'}, reference_speakers=1,
+            hypothesis_speakers=1, collar_ms=0, overlap_scored=True)}}
+        hashes = dict(media_sha256='1'*64, reference_sha256='2'*64, hypothesis_sha256='3'*64)
+        standalone = dict(schema='res07-native-diarization-run-v1', status='PASS', phase='complete',
+            inference='NATIVE_PIPELINE_RETURNED', child_exit_code=0, source_commit='a'*40,
+            manifest_sha256='4'*64, fixture=fixture, duration_ms=60000, inference_mode='streaming',
+            segmentation_profile='default', model={'sha256': '5'*64, 'revision': 'pinned'},
+            metrics=metrics, **hashes)
+        score = dict(duration_ms=60000, metrics=deepcopy(metrics), **hashes)
+        case = dict(duration_ms=60000, media_sha256='1'*64,
+            runtime=dict(model_sha256='5'*64, model_revision='pinned', decoded_sha256='1'*64))
+        args = dict(fixture=fixture, source_commit='a'*40, manifest_sha256='4'*64, inference_mode='streaming')
+        return standalone, score, case, args
+
+    def test_equal_observations(self):
+        native, score, case, args = self.inputs()
+        report = compare(native, score, case, **args)
+        self.assertEqual(report['status'], 'PASS')
+        self.assertEqual(len(report['checks']), 9)
+
+    def test_stale_or_failed_standalone(self):
+        for key, value in [('source_commit', 'b'*40), ('manifest_sha256', '6'*64),
+                           ('child_exit_code', 1), ('phase', 'preflight'), ('inference_mode', 'full-attention'),
+                           ('segmentation_profile', 'short-turns'), ('duration_ms', 30000)]:
+            with self.subTest(key=key):
+                native, score, case, args = self.inputs()
+                native[key] = value
+                self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
+
+    def test_missing_or_changed_hashes(self):
+        for key in ('media_sha256', 'reference_sha256', 'hypothesis_sha256'):
+            with self.subTest(key=key):
+                native, score, case, args = self.inputs()
+                score[key] = '6'*64
+                self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
+                del score[key]
+                del native[key]
+                self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
+
+    def test_model_or_decoded_pcm_change(self):
+        for key in ('model_sha256', 'model_revision', 'decoded_sha256'):
+            with self.subTest(key=key):
+                native, score, case, args = self.inputs()
+                case['runtime'][key] = 'wrong'
+                self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
+
+    def test_same_der_scalar_different_components_fails(self):
+        native, score, case, args = self.inputs()
+        score['metrics']['der']['result']['missed_speaker_ms'] = 8
+        self.assertFalse(compare(native, score, case, **args)['checks']['der_components'])
+
+    def test_not_measured_is_not_parity(self):
+        native, score, case, args = self.inputs()
+        native['metrics'] = score['metrics'] = {'der': {'status': 'NOT_RUN'}}
+        self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
+
+    def test_exact_execution_and_duration_types(self):
+        for key, value in [('child_exit_code', False), ('child_exit_code', 0.0),
+                           ('duration_ms', 60000.0)]:
+            with self.subTest(key=key, value=value):
+                native, score, case, args = self.inputs()
+                native[key] = value
+                self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
+        for index in (1, 2):
+            with self.subTest(index=index):
+                inputs = self.inputs()
+                inputs[index]['duration_ms'] = 60000.0
+                self.assertEqual(compare(*inputs[:3], **inputs[3])['status'], 'FAIL')
+        native, score, case, args = self.inputs()
+        native['fixture'] = dict(native['fixture'], duration_ms=60000.0)
+        self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
+
+    def test_matching_malformed_der_is_not_parity(self):
+        for key, value in [('missed_speaker_ms', None), ('correct_speaker_ms', True),
+                           ('duration_ms', 60000.0), ('der', .5), ('der', float('inf')),
+                           ('der', float('nan')), ('overlap_scored', 1), ('collar_ms', 1),
+                           ('reference_speaker_ms', -1), ('reference_speakers', 13),
+                           ('hypothesis_to_reference', {'H': []}), ('error_speaker_ms', 6)]:
+            with self.subTest(key=key, value=value):
+                native, score, case, args = self.inputs()
+                for row in (native, score):
+                    result = row['metrics']['der']['result']
+                    if value is None:
+                        del result[key]
+                    else:
+                        result[key] = value
+                self.assertFalse(compare(native, score, case, **args)['checks']['der_components'])
+        native, score, case, args = self.inputs()
+        for row in (native, score):
+            row['metrics']['der']['result'] = {'der': .25}
+        self.assertFalse(compare(native, score, case, **args)['checks']['der_components'])
+
+    def test_python_equal_but_differently_typed_nested_diagnostics(self):
+        native, score, case, args = self.inputs()
+        native['metrics']['der']['result']['diagnostics'] = {'flag': True}
+        score['metrics']['der']['result']['diagnostics'] = {'flag': 1}
+        self.assertFalse(compare(native, score, case, **args)['checks']['der_components'])
+
+    def test_reference_silence_and_der_above_one_remain_valid(self):
+        for changes in (dict(reference_speaker_ms=0, hypothesis_speaker_ms=7,
+                             reference_speakers=0, correct_speaker_ms=0, missed_speaker_ms=0,
+                             false_alarm_speaker_ms=7, error_speaker_ms=7, der=None,
+                             hypothesis_to_reference={}),
+                        dict(hypothesis_speaker_ms=56, false_alarm_speaker_ms=35,
+                             error_speaker_ms=42, der=1.5)):
+            with self.subTest(changes=changes):
+                native, score, case, args = self.inputs()
+                for row in (native, score):
+                    row['metrics']['der']['result'].update(changes)
+                self.assertEqual(compare(native, score, case, **args)['status'], 'PASS')
 
 
 if __name__ == '__main__':

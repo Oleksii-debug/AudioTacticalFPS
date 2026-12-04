@@ -515,6 +515,7 @@ def qualify(work, evidence, manifest_sha256, source_commit, firewall_rule=None):
     _ordinary(evidence, directory=True)
     report = dict(schema="res07-native-diarization-run-v1", source_commit=source_commit,
         status="FAIL", phase="preflight", runtime=RUNTIME, model=MODEL, fixture=FIXTURE,
+        inference_mode="streaming", segmentation_profile="default",
         environment=dict(system=platform.system(), release=platform.release(),
                          version=platform.version(), machine=platform.machine(),
                          python=platform.python_version()),

@@ -24,6 +24,7 @@ from carr_library.audio.capture_types import AudioBudget
 from carr_library.audio.jobs import publish_new
 from carr_library.operations import ResourceBroker, ResourceLimits
 import native_diarization_probe as admitted
+from compare_native_product import compare as compare_standalone
 
 SCHEMA = 'res07-native-product-diarization/1'
 MANIFEST = 'product-model-manifest.json'
@@ -212,6 +213,36 @@ def prepare(work, evidence, manifest_sha256, source_commit):
     return report
 
 
+def score_product_case(work, evidence, case):
+    """Score the actual saved product observation against the original pinned PCM."""
+    fixture = admitted.FIXTURE
+    media = work / 'pack' / fixture['pcm']
+    reference = work / 'pack' / fixture['reference']
+    media_sha = admitted._digest(media)
+    if case['media_sha256'] != media_sha or case['runtime']['decoded_sha256'] != media_sha:
+        raise ValueError('Product observation is not bound to the exact public PCM.')
+    if case['duration_ms'] != fixture['duration_ms']:
+        raise ValueError('Product observation has the wrong fixture duration.')
+    project, checksum = subtitles.load_project(evidence / 'product/ami-public/saved-project.json')
+    if project['duration_ms'] != fixture['duration_ms']:
+        raise ValueError('Saved product project has the wrong fixture duration.')
+    if checksum != case['project_sha256']:
+        raise ValueError('Saved product observation changed before scoring.')
+    annotation = project['speaker_annotation']
+    if annotation['sha256'] != case['native_observation_sha256'] or annotation['runtime'] != case['runtime']:
+        raise ValueError('Saved product provenance changed before scoring.')
+    ref = admitted.rttm_observation(media, reference, expected_media_sha256=media_sha,
+        expected_rttm_sha256=admitted._digest(reference), duration_ms=fixture['duration_ms'],
+        recording_id=fixture['recording_id'], role='reference', origin='independent_review')
+    ref_path = evidence / 'product-reference.observation.json'
+    hyp_path = evidence / 'product-hypothesis.observation.json'
+    admitted._json(ref_path, ref)
+    admitted._json(hyp_path, annotation['observation'])
+    score = admitted.score_pcm(media, ref_path, hyp_path)
+    admitted._json(evidence / 'product-score.json', score)
+    return score
+
+
 def qualify(work, evidence, manifest_sha256, product_sha256, source_commit, firewall_rule=None):
     work, evidence = Path(work), Path(evidence)
     report = dict(schema=SCHEMA, status='FAIL', phase='preflight', source_commit=source_commit,
@@ -231,6 +262,14 @@ def qualify(work, evidence, manifest_sha256, product_sha256, source_commit, fire
         report['native_inference'] = 'ATTEMPTED'
         report['cases'] = observe_cases(reviewed, work / 'pack' / admitted.PCM_FILE,
             work / 'product-library', evidence / 'product')
+        report['public_pcm_score'] = score_product_case(work, evidence, report['cases'][0])
+        report['phase'] = 'standalone_comparison'
+        standalone = json.loads((evidence / 'report.json').read_text(encoding='utf-8'))
+        report['standalone_comparison'] = compare_standalone(
+            standalone, report['public_pcm_score'], report['cases'][0], fixture=admitted.FIXTURE,
+            source_commit=source_commit, manifest_sha256=manifest_sha256, inference_mode='streaming')
+        if report['standalone_comparison']['status'] != 'PASS':
+            raise ValueError('Standalone and product observations differ; inspect comparison evidence.')
         reviewed.manifest.verify(require_complete=True, require_unlinked=True)
         if admitted.inventory(reviewed.manifest.root) != before or admitted.review_pack(work, manifest_sha256, source_commit) != meta:
             raise ValueError('The measured or product native input inventory changed.')
