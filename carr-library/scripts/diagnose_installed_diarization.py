@@ -17,12 +17,12 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 SUITE = "tests/test_transcription_diarization.py"
 EXPECTED_CASES = 79
-EXPECTED_PYTHON_FILES = 474
+EXPECTED_PYTHON_FILES = 479
 PINS = {
     "tests/test_transcription_diarization.py": "0b95a5285510df372986bbca29f7f047b332a641",
     "tests/test_transcription_subtitles.py": "5b7eb42df7f903819cd67bd7b2eeae424e1a6014",
     "tests/test_transcription_service.py": "cf68daa2327eccc2621671df914735f885548f69",
-    "scripts/ci_check.py": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5",
+    "scripts/ci_check.py": "269ec41b58a8688b9ab743924ff755583be7e562",
     "src/carr_library/audio/capture_process.py": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
     "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
     "pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",

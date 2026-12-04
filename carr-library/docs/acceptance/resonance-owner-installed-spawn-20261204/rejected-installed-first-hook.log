@@ -1,0 +1,95 @@
+..F                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_spawn_keeps_package_origins_and_checkout_helpers[installed-with-unrelated-tests-package] _
+tests/packaging/test_ci_check_spawn_origins.py:127: in test_spawn_keeps_package_origins_and_checkout_helpers
+    assert result.returncode == 0, result.stdout + result.stderr
+E   AssertionError: RUN: required suite: tests/test_spawn_fixture.py
+E     PASS: isolated installed package bytes match this exact source checkout; 4 declared Python files
+E     ============================= test session starts ==============================
+E     platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/resonance-spawn-regression-candidate-data/test_spawn_keeps_package_origi2/installed-environment/bin/python
+E     cachedir: .pytest_cache
+E     rootdir: /tmp/resonance-spawn-regression-candidate-data/test_spawn_keeps_package_origi2/checkout
+E     configfile: pyproject.toml
+E     collecting ... collected 2 items
+E     
+E     tests/test_spawn_fixture.py::test_real_spawn[False] FAILED               [ 50%]
+E     tests/test_spawn_fixture.py::test_real_spawn[True] FAILED                [100%]
+E     
+E     =================================== FAILURES ===================================
+E     ____________________________ test_real_spawn[False] ____________________________
+E     
+E     abrupt = False
+E     
+E         @pytest.mark.parametrize('abrupt', [False, True])
+E         def test_real_spawn(abrupt):
+E             assert helpers.TOKEN == 'checkout helper'
+E             report = REPORT_ROOT / ('abrupt.json' if abrupt else 'normal.json')
+E             process = get_context('spawn').Process(target=child, args=(str(report), abrupt))
+E             process.start()
+E             try:
+E                 process.join(20)
+E                 assert not process.is_alive()
+E     >           assert process.exitcode == (73 if abrupt else 0)
+E     E           AssertionError: assert 1 == 0
+E     E            +  where 1 = <SpawnProcess name='SpawnProcess-1' pid=27 parent=24 stopped exitcode=1>.exitcode
+E     
+E     tests/test_spawn_fixture.py:34: AssertionError
+E     ----------------------------- Captured stderr call -----------------------------
+E     Traceback (most recent call last):
+E       File "<string>", line 1, in <module>
+E       File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/multiprocessing/spawn.py", line 122, in spawn_main
+E         exitcode = _main(fd, parent_sentinel)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/multiprocessing/spawn.py", line 132, in _main
+E         self = reduction.pickle.load(from_parent)
+E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     ModuleNotFoundError: No module named 'tests.test_spawn_fixture'
+E     ____________________________ test_real_spawn[True] _____________________________
+E     
+E     abrupt = True
+E     
+E         @pytest.mark.parametrize('abrupt', [False, True])
+E         def test_real_spawn(abrupt):
+E             assert helpers.TOKEN == 'checkout helper'
+E             report = REPORT_ROOT / ('abrupt.json' if abrupt else 'normal.json')
+E             process = get_context('spawn').Process(target=child, args=(str(report), abrupt))
+E             process.start()
+E             try:
+E                 process.join(20)
+E                 assert not process.is_alive()
+E     >           assert process.exitcode == (73 if abrupt else 0)
+E     E           AssertionError: assert 1 == 73
+E     E            +  where 1 = <SpawnProcess name='SpawnProcess-2' pid=29 parent=24 stopped exitcode=1>.exitcode
+E     
+E     tests/test_spawn_fixture.py:34: AssertionError
+E     ----------------------------- Captured stderr call -----------------------------
+E     Traceback (most recent call last):
+E       File "<string>", line 1, in <module>
+E       File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/multiprocessing/spawn.py", line 122, in spawn_main
+E         exitcode = _main(fd, parent_sentinel)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/multiprocessing/spawn.py", line 132, in _main
+E         self = reduction.pickle.load(from_parent)
+E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     ModuleNotFoundError: No module named 'tests.test_spawn_fixture'
+E     ------------- generated xml file: /tmp/carr-ci-oma6civ4/junit.xml --------------
+E     ============================= slowest 5 durations ==============================
+E     0.05s call     tests/test_spawn_fixture.py::test_real_spawn[False]
+E     0.05s call     tests/test_spawn_fixture.py::test_real_spawn[True]
+E     0.00s teardown tests/test_spawn_fixture.py::test_real_spawn[False]
+E     0.00s setup    tests/test_spawn_fixture.py::test_real_spawn[False]
+E     0.00s setup    tests/test_spawn_fixture.py::test_real_spawn[True]
+E     =========================== short test summary info ============================
+E     FAILED tests/test_spawn_fixture.py::test_real_spawn[False] - AssertionError: assert 1 == 0
+E      +  where 1 = <SpawnProcess name='SpawnProcess-1' pid=27 parent=24 stopped exitcode=1>.exitcode
+E     FAILED tests/test_spawn_fixture.py::test_real_spawn[True] - AssertionError: assert 1 == 73
+E      +  where 1 = <SpawnProcess name='SpawnProcess-2' pid=29 parent=24 stopped exitcode=1>.exitcode
+E     ============================== 2 failed in 0.14s ===============================
+E     FAIL: tests/test_spawn_fixture.py: junit_passed=0, failed=2, skipped=0, pytest_exit=1, elapsed_seconds=0.46
+E     Required suites complete: 1; passed=0; failed=1
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/tmp/resonance-spawn-regression-candidate-data/test_spawn_keeps_package_origi2/installed-envir...ailed=2, skipped=0, pytest_exit=1, elapsed_seconds=0.46\nRequired suites complete: 1; passed=0; failed=1\n', stderr='').returncode
+=========================== short test summary info ============================
+FAILED tests/packaging/test_ci_check_spawn_origins.py::test_spawn_keeps_package_origins_and_checkout_helpers[installed-with-unrelated-tests-package]
+1 failed, 2 passed in 2.48s
