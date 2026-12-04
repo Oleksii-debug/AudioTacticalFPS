@@ -38,6 +38,7 @@ class Widget:
     def Unbind(self, event, handler=None): self.handlers.pop((event, None), None)
     def IsModal(self): return self.modal
     def EndModal(self, value):
+        assert self.modal and not self.destroyed, 'EndModal requires a live modal dialog'
         self.result = value
         self.modal = False
     def Destroy(self):
@@ -50,6 +51,7 @@ class Widget:
         return Sizer()
 
     def ShowModal(self):
+        assert not self.modal and not self.destroyed
         self.modal = True
         try:
             callback = self.handlers.get((wx.EVT_SHOW, None))
@@ -291,7 +293,8 @@ def test_res13_clip_fields_and_mnemonics_keep_canonical_edit(language):
 
 
 @pytest.mark.parametrize('book_format', ['epub', 'daisy-2.02'])
-def test_publication_duplicate_confirm_cannot_replace_settled_metadata(book_format):
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_publication_duplicate_confirm_cannot_replace_settled_metadata(book_format, language):
     seen = []
     def ready(dialog, fields, status):
         assert dialog.IsModal()
@@ -306,7 +309,7 @@ def test_publication_duplicate_confirm_cannot_replace_settled_metadata(book_form
         if book_format == 'daisy-2.02':
             fields['publisher'].ChangeValue('Late publisher')
         dialog.click(wx.ID_OK)
-    result = show_publication_options(owner('en'), book_format, on_ready=ready)
+    result = show_publication_options(owner(language), book_format, on_ready=ready)
     expected = {'language': 'uk', 'creator': 'First author'}
     if book_format == 'daisy-2.02':
         expected['publisher'] = 'First publisher'
@@ -314,7 +317,8 @@ def test_publication_duplicate_confirm_cannot_replace_settled_metadata(book_form
 
 
 @pytest.mark.parametrize('book_format', ['epub', 'daisy-2.02'])
-def test_publication_deferred_confirm_after_cancel_is_inert(book_format):
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_publication_deferred_confirm_after_cancel_is_inert(book_format, language):
     seen = []
     def ready(dialog, fields, status):
         seen.append(dialog)
@@ -324,5 +328,22 @@ def test_publication_deferred_confirm_after_cancel_is_inert(book_format):
             fields['publisher'].ChangeValue('Unapproved publisher')
         dialog.EndModal(wx.ID_CANCEL)
         wx.CallAfter(dialog.click, wx.ID_OK)
-    assert show_publication_options(owner('en'), book_format, on_ready=ready) is None
+    assert show_publication_options(owner(language), book_format, on_ready=ready) is None
     assert seen[0].result == wx.ID_CANCEL and seen[0].destroyed
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('book_format', ['epub', 'daisy-2.02'])
+def test_publication_delayed_ready_after_destroy_is_inert(monkeypatch, language, book_format):
+    captured, seen = [], []
+    def cancel_before_dispatch(dialog):
+        captured.append(dialog)
+        return wx.ID_CANCEL
+    monkeypatch.setattr(Widget, 'ShowModal', cancel_before_dispatch)
+    assert show_publication_options(owner(language), book_format,
+                                    on_ready=lambda *args: seen.append(args)) is None
+    assert captured[0].destroyed and not captured[0].IsModal()
+    assert len(wx.pending) == 1
+    callback, args = wx.pending.pop()
+    callback(*args)
+    assert not seen and captured[0].result is None
