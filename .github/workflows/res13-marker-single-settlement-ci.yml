@@ -23,7 +23,7 @@ jobs:
       TRANSFORMERS_OFFLINE: '1'
       HF_HUB_DISABLE_TELEMETRY: '1'
       ORT_DISABLE_TELEMETRY: '1'
-      TESTED_SHA: b389a75c06cfcde5ec7746e84fd9a0da87702f8b
+      TESTED_SHA: 0860b64dd609b10b556a16dc5ff97583f1f57794
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -75,6 +75,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res13-marker-settlement-b389a75
+          name: res13-marker-settlement-0860b64
           path: carr-library/res13-marker-settlement-results/
           if-no-files-found: warn
