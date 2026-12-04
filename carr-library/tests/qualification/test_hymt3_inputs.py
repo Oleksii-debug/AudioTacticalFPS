@@ -136,6 +136,9 @@ def native_zip(rows=None, *, compression=zipfile.ZIP_STORED):
     with zipfile.ZipFile(output, "w", compression=compression) as archive:
         for name, raw, mode in rows:
             info = zipfile.ZipInfo(name)
+            # Preserve the requested wire name on every host; ZipInfo otherwise
+            # rewrites Windows backslashes and truncates NUL before serializing.
+            info.filename = name
             info.create_system = 3
             info.external_attr = mode << 16
             info.compress_type = compression
@@ -457,11 +460,19 @@ class HyMT3InputContracts(unittest.TestCase):
 
     def test_native_paths_case_aliases_and_links_are_refused(self):
         for name in ("../evil", "/absolute", "a\\b", "a:b", "a/./b", "CON.txt",
-                     "folder/LPT1", "trailing. ", "double//name"):
-            with self.subTest(name=name), self.assertRaises(ValueError):
-                q.inspect_native(io.BytesIO(native_zip([
+                     "folder/LPT1", "trailing. ", "double//name", "a\x00b"):
+            with self.subTest(name=name):
+                raw = native_zip([
                     ("llama-server.exe", native_pe(), stat.S_IFREG | 0o644),
-                    (name, b"x", stat.S_IFREG | 0o644)])))
+                    (name, b"x", stat.S_IFREG | 0o644)])
+                with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+                    entry = archive.infolist()[1]
+                    self.assertEqual(entry.orig_filename, name)
+                    name_size = struct.unpack_from("<H", raw, entry.header_offset + 26)[0]
+                    start = entry.header_offset + 30
+                    self.assertEqual(raw[start:start + name_size], name.encode("utf-8"))
+                with self.assertRaises(ValueError):
+                    q.inspect_native(io.BytesIO(raw))
         for name, mode in (("LLAMA-SERVER.EXE", stat.S_IFREG | 0o644),
                            ("linked.txt", stat.S_IFLNK | 0o777)):
             with self.subTest(name=name), self.assertRaises(ValueError):

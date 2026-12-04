@@ -437,6 +437,8 @@ def inspect_native(stream):
         entries = archive.infolist()
         require(0 < len(entries) <= MAX_ARCHIVE_FILES, 'Native ZIP inventory exceeds its bound.')
         for entry in entries:
+            require(entry.filename == entry.orig_filename,
+                    'The native ZIP member name was normalized.')
             name = relative(entry.filename[:-1] if entry.is_dir() else entry.filename)
             folded = name.casefold()
             require(folded not in seen and not (entry.flag_bits & 1),

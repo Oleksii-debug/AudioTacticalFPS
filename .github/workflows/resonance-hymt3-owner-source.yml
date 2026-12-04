@@ -79,21 +79,21 @@ jobs:
               "carr-library/packaging/StartHyMT3Translation.cmd": "bb0cd26fd4967a0e5424c3989c3bcba6a9cbd393",
               "carr-library/scripts/qualification/hymt3/worker.py": "5c93766f09865d474a658e0a01130d6da88c2557",
               "carr-library/scripts/qualification/hymt3/hymt3_core.py": "9ceeba44dd03dd69e2ba36230752e347b2f22bbc",
-              "carr-library/scripts/qualification/hymt3/hymt3_inputs.py": "0a335d377fc7b4b79f1c7d001e087e0a4f8b9702",
-              "carr-library/scripts/qualification/hymt3/inspect_native_pe.py": "4d9d3af04677e2bf8dc541f800ec5b9e06017935",
+              "carr-library/scripts/qualification/hymt3/hymt3_inputs.py": "142d856ba363476e7c1bfbb3135deae4aee71473",
+              "carr-library/scripts/qualification/hymt3/inspect_native_pe.py": "636856a2fa0ad878d1ca540f536d7f972336cf71",
               "carr-library/scripts/qualification/hymt3/input-inspection.json": "c596d0d3f905c1efc3fb58873708899b737db466",
               "carr-library/packaging/hymt3-setup/MODEL-LICENSE.txt": "7a3099d9e85efe74232548b47874c3fafe71c96c",
               "carr-library/packaging/hymt3-setup/MODEL-CARD.md": "33746de77454a596e66d4b60284697618c73297b",
               "carr-library/packaging/hymt3-setup/RUNTIME-LICENSE.txt": "e7dca554bcb802f98408383a864404e3aa4eacca",
-              "carr-library/packaging/build_hymt3_owner_kit.py": "1250acce26e1f390959ca76bb290fd0a84faf379",
-              "carr-library/scripts/qualification/hymt3/qualify_hymt3_owner.py": "6168927316a3509366d41aaf8fc9757ac9d64307",
+              "carr-library/packaging/build_hymt3_owner_kit.py": "b1146ff31a6ae8f4e2926931eb003695aedd5a68",
+              "carr-library/scripts/qualification/hymt3/qualify_hymt3_owner.py": "952de63b56a7ff69c31200df21787aaec9aad26f",
               "carr-library/scripts/qualification/hymt3/probe_installed_hymt3.py": "b8cc0c14454096c3759ddefce1d35a02382fa629",
               "carr-library/scripts/qualification/hymt3/hymt3_session_evidence.py": "b0ee2c67e56316929627b0955266bca278d6ca50",
               "carr-library/scripts/qualification/hymt3/frozen-request-geometry.json": "414fd6e8b38ce5725e1c9701ccd7603185d1a880",
               "carr-library/scripts/prepare_owner_engine_core.ps1": "d58fb1fd0c67a35640a3b1c416903f08dbbe426f",
               "carr-library/scripts/qualify_musicgen_owner_kit.py": "09f5183b17831999103db472617bca8ebb149a7d",
               "carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1": "cc60a76e83f37759a5b40d90ab71b1216421cb5b",
-              "carr-library/tests/qualification/test_hymt3_inputs.py": "be1580caf17ea13d1ad83ed07baf34f76949e18d",
+              "carr-library/tests/qualification/test_hymt3_inputs.py": "d9ec1a694f80c4ced39236b1bbe3047913f9a2a2",
               "carr-library/tests/packaging/test_hymt3_owner_setup.py": "04ad88534e0ae95f35d71429ebcd993356d79d31",
               "carr-library/tests/packaging/test_hymt3_owner_launcher.py": "efd17f0d54388df65e3179fa2e02d825d0de357c",
               "carr-library/tests/qualification/test_hymt3_protocol.py": "473fe805629c80610aab386b58878e2700e6f4ab",
@@ -126,7 +126,7 @@ jobs:
               return result
           old,new=leaves(base),leaves("HEAD")
           assert git("rev-parse","HEAD")==os.environ["GITHUB_SHA"]
-          assert git("rev-list","--parents","-n","1","HEAD").split()[1:]==[base]
+          assert git("rev-list","--parents","-n","1","HEAD").split()[1:]==["fa68cc98c206e4003c40d9fa07bbc3444aaf80e1"]
           assert len(old)==3258 and len(new)==3291
           assert set(new)-set(old)=={*additions,workflow}
           assert all(new[path]==value for path,value in old.items())
