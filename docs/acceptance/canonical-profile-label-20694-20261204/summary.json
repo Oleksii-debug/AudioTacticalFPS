@@ -1,0 +1,171 @@
+{
+  "schema": "resonance.profile-list-label-actual-evidence/1",
+  "status": "PASS_WITHIN_SCOPE",
+  "scope": "Production source API dialog: exact localized native list name, keyboard traversal, normal modal Close, unchanged saved profile and no task ledger.",
+  "product_commit": "20694eb4286c04f57822da6e9ff83089eefb4d0d",
+  "product_tree": "ee4a546873484da6c5ca718a83dcfa22ba3d45b3",
+  "carrier_commit": "f8974a3a3aba38a4aaee1e7424c7f4d79ea16036",
+  "run_id": 47280947843,
+  "job_id": 144866112920,
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47280947843",
+  "job_log": {
+    "file": "job.log",
+    "bytes": 144668,
+    "sha256": "bc44de546da5da92c80ddb0bf21bed408f8be128c68d6ccdbb072567bb305181"
+  },
+  "source_tests": {
+    "status": "PASS",
+    "whole_suites": {
+      "tests/ui/test_api_connections.py": 5,
+      "tests/ui/test_api_connections_locale.py": 18
+    },
+    "passed": 23,
+    "failed": 0,
+    "skipped": 0,
+    "pytest_exit": 0
+  },
+  "native": {
+    "en": {
+      "name": "Saved provider accounts",
+      "uia_role": 50008,
+      "msaa_role": 33,
+      "msaa_state": 1048580,
+      "native_static_label": {
+        "hwnd": 131504,
+        "class": "Static",
+        "text": "Saved provider accounts",
+        "warning": "Default: LOCAL ONLY. Profiles do not enable automatic external requests.",
+        "warning_hwnd": 131636,
+        "list_hwnd": 131272
+      },
+      "keyboard": {
+        "tab": 15,
+        "space": 1
+      },
+      "owned_cleanup": "PASS",
+      "profile_sha256": "7158a8a2b44e3859e837bc4fdcc5bfa3ec4041d7d5f8a4834317a46ba2996496",
+      "receipt": {
+        "bytes": 4645,
+        "sha256": "83774c52a18b42114e6ac4c4051b9bebb5241904366c449c4df249eda5b85c4c"
+      },
+      "provider": {
+        "bytes": 461,
+        "sha256": "3639c75ec917011d9a518b3ac660d285d8fb92bb62b3c2eebdb0818a4bfbad4c"
+      }
+    },
+    "uk": {
+      "name": "Збережені підключення до постачальників",
+      "uia_role": 50008,
+      "msaa_role": 33,
+      "msaa_state": 1048580,
+      "native_static_label": {
+        "hwnd": 327996,
+        "class": "Static",
+        "text": "Збережені підключення до постачальників",
+        "warning": "Типово — лише локальна робота. Профілі не вмикають автоматичні зовнішні запити.",
+        "warning_hwnd": 524768,
+        "list_hwnd": 459256
+      },
+      "keyboard": {
+        "tab": 15,
+        "space": 1
+      },
+      "owned_cleanup": "PASS",
+      "profile_sha256": "7158a8a2b44e3859e837bc4fdcc5bfa3ec4041d7d5f8a4834317a46ba2996496",
+      "receipt": {
+        "bytes": 5771,
+        "sha256": "eeda783abe985e31150e050f7dbd6f0fba605fa20e112364b0106223438809e7"
+      },
+      "provider": {
+        "bytes": 617,
+        "sha256": "e5e2c8e91a8527c474d19a71443e15cc1175972bbc0ee7ffe8f0471a1a8a0d6e"
+      }
+    }
+  },
+  "source_unchanged": true,
+  "not_run": [
+    "application installation",
+    "model acquisition or inference",
+    "full Hy-MT3 workstation task lifecycle",
+    "NVDA speech or human accessibility assessment"
+  ],
+  "correction": {
+    "product_path": "carr-library/src/carr_library/ui/api_connections.py",
+    "original_blob": "b08414c2e76f1103a94df1aea584e28f2c367416",
+    "corrected_blob": "b9a640a43930cd631eeaa3d60b3650d01472dd88",
+    "change": "One localized visible StaticText immediately precedes the saved-profile ListBox. Original warning, SetName, task approval and all business handlers are unchanged.",
+    "primary_references": [
+      "https://learn.microsoft.com/en-us/windows/win32/winauto/providing-the-name-property",
+      "https://learn.microsoft.com/en-us/windows/win32/winauto/list-box",
+      "https://github.com/wxWidgets/wxWidgets/blob/v3.2.8/src/msw/stattext.cpp"
+    ]
+  },
+  "historical_failure": {
+    "carrier_commit": "9ebecd96e98aeeff22243aace797412475ad86b3",
+    "run_id": 47273752117,
+    "job_id": 144842384844,
+    "provider_record": "workstation/en/providers-01.json",
+    "bytes": 554,
+    "sha256": "efdcb9752a9e680433c3f0f54ad25dc6c0e1011c71817edc978d46b9cca04435",
+    "observed_name": "Default: LOCAL ONLY. Profiles do not enable automatic external requests.",
+    "reader_evidence_commit": "ebcc39035d4500c54aebe3d700de7f60eb58c2dc",
+    "preserved": true
+  },
+  "files": [
+    {
+      "path": "source-before.json",
+      "bytes": 3664,
+      "sha256": "6e099fa1c643ee6b34f09c2b038a14d711455852c7cd25858c6aa5009b665d7b"
+    },
+    {
+      "path": "dependencies.json",
+      "bytes": 2501,
+      "sha256": "b205d20d2445c102b9af6aa684deb6a0e55469c2f51a72f89df0eab5ccd63591"
+    },
+    {
+      "path": "source-contracts.txt",
+      "bytes": 8078,
+      "sha256": "74618e4789a0e138cd94da963b9d6a362258c3553ff562a2296daf2c02a6a52f"
+    },
+    {
+      "path": "source-results.json",
+      "bytes": 219,
+      "sha256": "f6de01a37fb3f43a975b06a7eb87e358572d4b94fdbaf1ca8a61e867e80e5642"
+    },
+    {
+      "path": "en/qualification.json",
+      "bytes": 4645,
+      "sha256": "83774c52a18b42114e6ac4c4051b9bebb5241904366c449c4df249eda5b85c4c"
+    },
+    {
+      "path": "en/providers.json",
+      "bytes": 461,
+      "sha256": "3639c75ec917011d9a518b3ac660d285d8fb92bb62b3c2eebdb0818a4bfbad4c"
+    },
+    {
+      "path": "native-en.log",
+      "bytes": 3666,
+      "sha256": "92327986e19bb34064696099502818e89a4ab6ece71d26970b39ad7fd1ded3da"
+    },
+    {
+      "path": "uk/qualification.json",
+      "bytes": 5771,
+      "sha256": "eeda783abe985e31150e050f7dbd6f0fba605fa20e112364b0106223438809e7"
+    },
+    {
+      "path": "uk/providers.json",
+      "bytes": 617,
+      "sha256": "e5e2c8e91a8527c474d19a71443e15cc1175972bbc0ee7ffe8f0471a1a8a0d6e"
+    },
+    {
+      "path": "native-uk.log",
+      "bytes": 4792,
+      "sha256": "c641c50724bf37ce0db81bdb650e69f46651f54d86e136814d2eb99e4b263ad6"
+    },
+    {
+      "path": "native-summary.json",
+      "bytes": 565,
+      "sha256": "94c8bff284502f7dbbb3fdae04450007a394199f54c0315dcdf2fa8d21b5c2f6"
+    }
+  ]
+}

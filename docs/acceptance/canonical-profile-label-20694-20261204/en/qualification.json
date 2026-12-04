@@ -1,0 +1,179 @@
+{
+  "schema": "resonance.profile-list-native-label/1",
+  "status": "PASS",
+  "source_commit": "20694eb4286c04f57822da6e9ff83089eefb4d0d",
+  "source_tree": "ee4a546873484da6c5ca718a83dcfa22ba3d45b3",
+  "language": "en",
+  "keyboard": [
+    {
+      "key": 9,
+      "root": 131634,
+      "pid": 7940
+    },
+    {
+      "key": 9,
+      "root": 131634,
+      "pid": 7940
+    },
+    {
+      "key": 9,
+      "root": 131634,
+      "pid": 7940
+    },
+    {
+      "key": 9,
+      "root": 131634,
+      "pid": 7940
+    },
+    {
+      "key": 9,
+      "root": 131634,
+      "pid": 7940
+    },
+    {
+      "key": 9,
+      "root": 131634,
+      "pid": 7940
+    },
+    {
+      "key": 9,
+      "root": 131634,
+      "pid": 7940
+    },
+    {
+      "key": 9,
+      "root": 131634,
+      "pid": 7940
+    },
+    {
+      "key": 9,
+      "root": 131634,
+      "pid": 7940
+    },
+    {
+      "key": 9,
+      "root": 131634,
+      "pid": 7940
+    },
+    {
+      "key": 9,
+      "root": 131634,
+      "pid": 7940
+    },
+    {
+      "key": 9,
+      "root": 131634,
+      "pid": 7940
+    },
+    {
+      "key": 9,
+      "root": 131634,
+      "pid": 7940
+    },
+    {
+      "key": 9,
+      "root": 131634,
+      "pid": 7940
+    },
+    {
+      "key": 9,
+      "root": 131634,
+      "pid": 7940
+    },
+    {
+      "key": 32,
+      "root": 131634,
+      "pid": 7940
+    }
+  ],
+  "checks": [
+    "actual UIA and MSAA expose the exact localized list name and focused role",
+    "native Close returned and destroyed the actual modal",
+    "saved profile and approval ledger remain unchanged"
+  ],
+  "application_install": "NOT_RUN",
+  "model_inference": "NOT_RUN",
+  "nvda": "NOT_RUN",
+  "scope": "PRODUCTION_API_DIALOG_NATIVE_LABEL_ONLY",
+  "native_label": {
+    "hwnd": 131504,
+    "class": "Static",
+    "text": "Saved provider accounts",
+    "warning": "Default: LOCAL ONLY. Profiles do not enable automatic external requests.",
+    "warning_hwnd": 131636,
+    "list_hwnd": 131272
+  },
+  "provider_observation": {
+    "client_pid": 7332,
+    "rows": [
+      {
+        "control": "profile_list",
+        "hwnd": 131272,
+        "expected_name": "Saved provider accounts",
+        "expected_uia_role": 50008,
+        "expected_msaa_role": 33,
+        "expected_focus": true,
+        "uia": {
+          "result": "OBSERVED",
+          "name": "Saved provider accounts",
+          "role": 50008,
+          "enabled": true,
+          "focusable": true,
+          "has_focus": true
+        },
+        "msaa": {
+          "result": "OBSERVED",
+          "name": "Saved provider accounts",
+          "role": 33,
+          "state": 1048580
+        }
+      }
+    ],
+    "initialization_errors": {}
+  },
+  "provider_sha256": "3639c75ec917011d9a518b3ac660d285d8fb92bb62b3c2eebdb0818a4bfbad4c",
+  "source_files": {
+    "src/carr_library/ui/api_connections.py": {
+      "bytes": 21677,
+      "sha256": "4f76f994cee1ec2737f3023433cf4e1f33377d6e064211bef90638be41af5cd8",
+      "blob": "b9a640a43930cd631eeaa3d60b3650d01472dd88"
+    },
+    "src/carr_library/ui/api_connection_labels.py": {
+      "bytes": 11779,
+      "sha256": "bfd4d0b1613d22c7c1b91ea9236bddd70ed81a1bbbbd6ce82048d5313566b369",
+      "blob": "6cc85430618b9f677ef9cb48d7bcd26a4ff20179"
+    },
+    "src/carr_library/ui/studio_dialog_language.py": {
+      "bytes": 1018,
+      "sha256": "755b0e966ea94a925e5aacdc73d108021345a4bbe0c27e4f8ee16d4b544ed66b",
+      "blob": "7b36b90dd7da4b5cae2bda8e794068ec53f5e066"
+    },
+    "src/carr_library/providers.py": {
+      "bytes": 78235,
+      "sha256": "ba8b80f8527856c42a172bdb70c5bb07fc9bded5472d87ffa292df7dddaa9e61",
+      "blob": "61e4569c3f7dd51cedafe1efd1fb0cca9a5cf6ee"
+    },
+    "src/carr_library/application.py": {
+      "bytes": 85004,
+      "sha256": "18510856d57d1a50b7de07ac292885271a840a5304f7480377d2c4630524bac7",
+      "blob": "7f601b8114b187ed6efba7822c2a66eeae627070"
+    },
+    "scripts/windows_standard_installer_smoke.py": {
+      "bytes": 20747,
+      "sha256": "fdef711f3a5f5b3be507833449e636fb1feefb0bccfc9ca3cdef2d7f2646a713",
+      "blob": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023"
+    },
+    "tests/ui/probe_catalog_quality_providers.py": {
+      "bytes": 12644,
+      "sha256": "408802964695522f95c170cfb4c3c1bb29df691c0a069cda7651eee8628f368b",
+      "blob": "c8e9390cb991e038442c7d3cd756effdd05c6b1f"
+    },
+    "tests/ui/native_federated_provider_smoke.py": {
+      "bytes": 14063,
+      "sha256": "92ec46291cc1ddfff8d9f9cef7159aaef391ed38b234ca823538847e7ab27d15",
+      "blob": "b2385fa2cdb567c10b3847959a8f530df695dbb4"
+    }
+  },
+  "profile_sha256": "7158a8a2b44e3859e837bc4fdcc5bfa3ec4041d7d5f8a4834317a46ba2996496",
+  "owned_cleanup": "PASS"
+}
