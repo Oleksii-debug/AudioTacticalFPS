@@ -12,7 +12,7 @@
     "source_tree": "9207fb96499aad93f979c244e86d41a4e3c56dd0",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212"
   },
-  "required_methods": 75,
+  "required_methods": 122,
   "unchanged_helper_source_methods": 163,
   "modules": [
     {
@@ -110,6 +110,60 @@
         "SetupApiParserContracts.test_utf8_and_both_utf16_boms_preserve_original_byte_ranges"
       ],
       "git_blob_sha1": "6d249b5980f2cdcd3c026b0e874f1c18c54a6765"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owned_devnode_cleanup_observer.py",
+      "required_methods": 47,
+      "test_methods": [
+        "ControllerDiagnosticWiringContracts.test_each_phase_invokes_complete_gates_and_retains_query_failure_without_touching_cleanup",
+        "ControllerDiagnosticWiringContracts.test_fixed_worker_entry_requires_both_complete_source_gates_and_owners_before_native_boundary",
+        "ControllerDiagnosticWiringContracts.test_invalid_worker_arguments_and_failed_source_gate_never_enter_observer",
+        "ControllerDiagnosticWiringContracts.test_ordinary_cleanup_gate_requires_old_and_new_query_families_and_preserves_refusal",
+        "ControllerDiagnosticWiringContracts.test_worker_failure_survives_secondary_final_checkout_identity_failure",
+        "NativeBoundaryContracts.test_actual_baseline_walk_matches_every_literal_lookup_parent_and_complete_child_set",
+        "NativeBoundaryContracts.test_actual_ctypes_signatures_use_uint32_outputs_and_only_six_read_apis",
+        "NativeBoundaryContracts.test_before_and_after_native_call_deadlines_keep_finite_partial_originals",
+        "NativeBoundaryContracts.test_buffer_small_or_unterminated_native_identity_stays_unobserved",
+        "NativeBoundaryContracts.test_changed_native_identity_is_retained_without_status_parent_or_target_adoption",
+        "NativeBoundaryContracts.test_changed_parent_is_not_followed_and_cannot_supply_a_baseline",
+        "NativeBoundaryContracts.test_cyclic_or_missing_immediate_child_enumeration_never_becomes_complete",
+        "NativeBoundaryContracts.test_mutating_flags_zero_handles_and_call_count_cap_fail_before_the_native_boundary",
+        "NativeBoundaryContracts.test_native_consumer_refuses_changed_request_targets_flags_trace_or_problem_semantics",
+        "NativeBoundaryContracts.test_new_immediate_child_is_rejected_after_identity_only_without_recursive_or_status_query",
+        "NativeBoundaryContracts.test_no_original_root_lookup_does_not_invent_a_parent_identity",
+        "NativeBoundaryContracts.test_post_refusal_consumer_rejects_extra_enumeration_and_unadmitted_parent_reads",
+        "NativeBoundaryContracts.test_post_refusal_distinguishes_normal_phantom_unknown_and_conditional_problem_results",
+        "NativeBoundaryContracts.test_real_ctypes_callback_roundtrip_does_not_truncate_unsigned_devinst_or_return_code",
+        "NativeBoundaryContracts.test_status_failure_never_invents_flags_or_a_problem_from_output_buffer_contents",
+        "NativeBoundaryContracts.test_system_root_validation_refuses_unc_parent_nul_and_foreign_directory_without_loading_dll",
+        "OriginalAdmissionContracts.test_after_original_cleanup_wrapper_and_exact_baseline_family_cannot_be_swapped",
+        "OriginalAdmissionContracts.test_after_query_reuses_only_complete_original_baseline_and_preserves_cleanup_failure",
+        "OriginalAdmissionContracts.test_changed_original_during_actual_query_retains_native_bytes_and_refuses_recheck",
+        "OriginalAdmissionContracts.test_complete_original_relations_and_three_source_bindings_admit_only_literal_targets",
+        "OriginalAdmissionContracts.test_final_receipt_write_failure_cannot_replace_the_first_worker_failure",
+        "OriginalAdmissionContracts.test_incomplete_changed_foreign_or_nonzero_relations_cannot_supply_child_scope",
+        "OriginalAdmissionContracts.test_missing_or_incomplete_baseline_never_opens_an_after_native_worker",
+        "OriginalAdmissionContracts.test_no_request_is_not_started_but_orphan_result_or_stream_is_refused",
+        "OriginalAdmissionContracts.test_nonzero_original_worker_retains_raw_output_and_settled_owner_without_baseline_success",
+        "OriginalAdmissionContracts.test_original_request_stream_live_ownership_and_interpreter_changes_fail_before_creation",
+        "OriginalAdmissionContracts.test_pending_or_missing_query_family_cannot_authorize_ordinary_cleanup",
+        "OriginalAdmissionContracts.test_real_owned_query_produces_complete_originals_and_positive_before_family_gate",
+        "OriginalAdmissionContracts.test_secondary_held_source_close_preserves_actual_nonzero_execute_and_validation_failures",
+        "OriginalAdmissionContracts.test_source_blob_pin_and_complete_source_bytes_are_rechecked",
+        "OriginalAdmissionContracts.test_stale_attempt_unsettled_native_or_product_owner_is_refused_before_any_query",
+        "RelationOriginalContracts.test_actual_original_relation_shape_selects_only_three_literal_immediate_children",
+        "RelationOriginalContracts.test_case_duplicate_prefix_lookalike_and_over_cap_children_never_expand_scope",
+        "RelationOriginalContracts.test_duplicate_record_unknown_localized_and_unterminated_framing_are_refused",
+        "RelationOriginalContracts.test_foreign_root_package_class_or_parent_cannot_supply_a_native_selector",
+        "RelationOriginalContracts.test_original_byte_and_line_bounds_refuse_nul_non_ascii_and_oversized_streams",
+        "WorkerReadmissionContracts.test_changed_worker_target_mode_limit_or_source_never_loads_a_native_library",
+        "WorkerReadmissionContracts.test_complete_worker_stdout_write_and_flush_failure_propagate_without_false_completion",
+        "WorkerReadmissionContracts.test_post_native_request_mutation_retains_bytes_and_never_replaces_an_earlier_native_error",
+        "WorkerReadmissionContracts.test_system_root_change_and_original_receipt_change_refuse_before_library_load",
+        "WorkerReadmissionContracts.test_worker_independently_readmits_exact_request_before_actual_inert_ctypes_collection",
+        "WorkerReadmissionContracts.test_worker_startup_native_error_is_retained_as_unobserved_with_zero_native_calls"
+      ],
+      "git_blob_sha1": "f57bb631343786f74f9e4472fc031901378fa603"
     }
   ],
   "compile_files": [
@@ -244,6 +298,18 @@
       "path": "carr-library/tests/packaging/test_owned_setupapi_removal_observer.py",
       "bytes": 36298,
       "git_blob_sha1": "6d249b5980f2cdcd3c026b0e874f1c18c54a6765"
+    },
+    {
+      "root": "control",
+      "path": "carr-library/scripts/observe_owned_devnode_cleanup.py",
+      "bytes": 49787,
+      "git_blob_sha1": "62c287f69d325f38494b87824197553766b15a92"
+    },
+    {
+      "root": "control",
+      "path": "carr-library/tests/packaging/test_owned_devnode_cleanup_observer.py",
+      "bytes": 57531,
+      "git_blob_sha1": "f57bb631343786f74f9e4472fc031901378fa603"
     }
   ]
 }

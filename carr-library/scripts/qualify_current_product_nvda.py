@@ -31,12 +31,14 @@ DRIVER_PATH = "carr-library/scripts/windows_current_product_nvda_reader.py"
 DIAGNOSTIC_PATH = "carr-library/scripts/observe_owned_endpoint_cleanup.py"
 SETUPAPI_PATH = "carr-library/scripts/observe_owned_setupapi_removal.py"
 SETUPAPI_BLOB = "0a85351093936a5f0d0a396471e8cac92c56a7c4"
+PNP_PATH = "carr-library/scripts/observe_owned_devnode_cleanup.py"
+PNP_BLOB = "62c287f69d325f38494b87824197553766b15a92"
 MANIFEST_PATH = "carr-library/tests/current_product_nvda_source_cases.json"
 DRIVER_BLOB = "f3230eb8bcdd703b1e8557c9b4ecf1f86e76ba28"
 DIAGNOSTIC_BLOB = "ee5d30ecf35b5debf359e0d780f77c15f731f694"
-MANIFEST_BLOB = "8e4698a41a6db45f529dabcd9cc31757be375ec9"
+MANIFEST_BLOB = "199d5ffafc1bc0eb270b406a7e48e0f9cba25ded"
 SUPPORT_BLOB = "021aae187fb401c925abb80724737f90def8e393"
-METHOD_COUNT = 75
+METHOD_COUNT = 122
 PRIOR_PRODUCT_GATE = {
     "control": "3cf08eec61e5512f6df20089e62a5780b5a79f8d",
     "run_id": "47263274923", "run_attempt": "1",
@@ -61,6 +63,11 @@ EXTRA_ORIGINALS = {
     "cleanup-readonly-admission.json": MAX_JSON,
     "setupapi-after-refusal.json": MAX_JSON,
     "readonly-endpoint/setupapi-after-refusal.json": 512 * 1024,
+    "devnodes-before-removal.json": MAX_JSON, "devnodes-after-refusal.json": MAX_JSON,
+    **{"readonly-endpoint/" + mode + suffix: (MAX_JSON if suffix == ".audio.json" else 65536)
+       for mode in ("devnodes-before-removal", "devnodes-after-refusal")
+       for suffix in (".json", ".request.json", ".audio.json", ".stdout.bin", ".stderr.bin")},
+
     "native/reader-source.txt": 16384,
     "native/reader-state-before.json": 65536,
     "native/reader-state-after.json": 65536,
@@ -549,11 +556,47 @@ def retain_originals(evidence, support):
     return inventory
 
 
+def devnode_worker(phase):
+    require(phase in ("devnodes-before-removal", "devnodes-after-refusal"),
+            "Only the two literal read-only devnode worker modes exist.")
+    args = SimpleNamespace(phase=phase, product=Path(os.environ["CURRENT_PRODUCT_ROOT"]),
+        helpers=Path(os.environ["CURRENT_PRODUCT_HELPERS"]),
+        evidence=Path(os.environ["PROCESS_NATIVE_EVIDENCE"]), control_commit=os.environ["CONTROL_COMMIT"])
+    product, helpers, evidence, driver, support, gate, before = context(args)
+    first, result = None, None
+    try:
+        support.source_gate(evidence, gate, args.control_commit)
+        source_gate(evidence, driver, support, args.control_commit)
+        cleanup_admission(args, evidence, driver, support, {})
+        observer = load_file(CONTROL / PNP_PATH, "_current_reader_devnode_worker", PNP_BLOB)
+        result = observer.worker(phase, evidence, product, helpers, args.control_commit,
+                                 driver, support, sys.modules[__name__])
+    except BaseException as error:
+        first = error
+    finally:
+        try:
+            after = dict(product=driver.identity(product, driver.PRODUCT),
+                         helpers=driver.identity(helpers, driver.HELPERS),
+                         control=driver.identity(CONTROL, {"commit": args.control_commit}))
+            require(before == after, "An independent worker checkout changed during read-only observation.")
+        except BaseException as error:
+            first = keep(first, error, "Read-only worker final source identity")
+    if first is not None:
+        raise first
+    require(type(result) is int and result == 0, "The exact read-only worker did not complete.")
+    return result
+
+
 def main(argv=None):
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    if arguments[:1] == ["--devnode-worker"]:
+        require(len(arguments) == 2, "The native worker accepts only its one literal phase argument.")
+        return devnode_worker(arguments[1])
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--phase", required=True, choices=(
         "source-contracts", "native", "cleanup-admission", "cleanup-readonly-admission",
-        "device-relations", "service-after-refusal", "setupapi-after-refusal", "final"))
+        "device-relations", "service-after-refusal", "setupapi-after-refusal",
+        "devnodes-before-removal", "devnodes-after-refusal", "final"))
     parser.add_argument("--product", required=True, type=Path)
     parser.add_argument("--helpers", required=True, type=Path)
     parser.add_argument("--evidence", required=True, type=Path)
@@ -584,12 +627,24 @@ def main(argv=None):
             cleanup_admission(args, evidence, driver, support, record)
         elif args.phase == "cleanup-readonly-admission":
             readonly_admission(args, product, helpers, evidence, driver, support, record)
+            observer = load_file(CONTROL / PNP_PATH, "_current_reader_devnode_cleanup_admission", PNP_BLOB)
+            record["devnode_family_settlement"] = observer.require_before_settlement(
+                evidence, product, helpers, args.control_commit, driver, support, sys.modules[__name__])
+
         elif args.phase in ("device-relations", "service-after-refusal"):
             cleanup_admission(args, evidence, driver, support, record)
             diagnostic = load_file(CONTROL / DIAGNOSTIC_PATH, "_current_reader_readonly_endpoint", DIAGNOSTIC_BLOB)
             record["readonly_observation"] = diagnostic.observe(
                 args.phase, evidence, product, helpers, args.control_commit, driver, support)
             record["status"] = record["readonly_observation"]["status"]
+        elif args.phase in ("devnodes-before-removal", "devnodes-after-refusal"):
+            cleanup_admission(args, evidence, driver, support, record)
+            record["source163"] = support.source_gate(evidence, gate, args.control_commit)
+            record["current_product_source"] = source_gate(evidence, driver, support, args.control_commit)
+            observer = load_file(CONTROL / PNP_PATH, "_current_reader_owned_devnodes", PNP_BLOB)
+            record["devnode_observation"] = observer.observe(
+                args.phase, evidence, product, helpers, args.control_commit, driver, support, sys.modules[__name__])
+            record["status"] = record["devnode_observation"]["status"]
         elif args.phase == "setupapi-after-refusal":
             cleanup_admission(args, evidence, driver, support, record)
             observer = load_file(CONTROL / SETUPAPI_PATH, "_current_reader_owned_setupapi", SETUPAPI_BLOB)
