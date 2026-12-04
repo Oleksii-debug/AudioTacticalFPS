@@ -48,6 +48,7 @@ def main():
     script, expected = fixture()
     profiles = tuple(PROFILES[i % len(PROFILES)] for i in range(CHAPTERS * 2))
     language_overrides = (None,) * (CHAPTERS * 2)
+    expected_roles = ('Guide', 'Guest') * CHAPTERS
     original = root / 'original.txt'
     original.write_bytes(script.encode('utf-8'))
     original_hash = sha(original)
@@ -83,7 +84,8 @@ def main():
     studio.open(saved)
     first = render()
     before = verify_output(first, expected, ffmpeg, chapter_count=CHAPTERS,
-                           profiles=profiles, language_overrides=language_overrides)
+                           profiles=profiles, language_overrides=language_overrides,
+                           expected_roles=expected_roles)
     require(len(engine.calls) == CHAPTERS*2, 'Resume did not reuse the completed six chapters')
     require(len(set(engine.calls)) == len(engine.calls), 'Repeated synthesis request')
     verify_synthesis_requests(engine.calls, [
@@ -108,7 +110,8 @@ def main():
     expected[edited_index] = edited
     second = render()
     after = verify_output(second, expected, ffmpeg, chapter_count=CHAPTERS,
-                           profiles=profiles, language_overrides=language_overrides)
+                           profiles=profiles, language_overrides=language_overrides,
+                           expected_roles=expected_roles)
     require(len(engine.calls) == CHAPTERS*2 + 1 and engine.calls[-1] == ('fixture:guest', 'uk', edited),
             'Text edit did not make exactly one synthesis request')
     old, new = line_events(before), line_events(after)
@@ -126,10 +129,12 @@ def main():
 
     third = take('take-a.wav')
     selected = verify_output(third, expected, ffmpeg, chapter_count=CHAPTERS,
-                           profiles=profiles, language_overrides=language_overrides)
+                           profiles=profiles, language_overrides=language_overrides,
+                           expected_roles=expected_roles)
     fourth = take('take-b.wav')
     replaced = verify_output(fourth, expected, ffmpeg, chapter_count=CHAPTERS,
-                           profiles=profiles, language_overrides=language_overrides)
+                           profiles=profiles, language_overrides=language_overrides,
+                           expected_roles=expected_roles)
     a, b = line_events(selected), line_events(replaced)
     require(len(engine.calls) == CHAPTERS*2+1, 'Selected take triggered synthesis')
     require(a[edited_index]['sha256'] != b[edited_index]['sha256'], 'Changed take kept old PCM')
