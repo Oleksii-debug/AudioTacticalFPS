@@ -82,7 +82,7 @@ function Invoke-CurrentServicePhase([string]$Phase) {
     if ($Phase -cnotin @('owned-service-baseline', 'owned-service-finalize')) {
         throw 'Only the two literal current service phases are available.'
     }
-    & $sourcePython -I -B -X utf8 $controller --phase $Phase --product $env:CURRENT_PRODUCT_ROOT --helpers $env:CURRENT_PRODUCT_HELPERS --evidence $evidence --control-commit $env:CONTROL_COMMIT
+    & $sourcePython -I -B -X utf8 $controller --phase $Phase --product $env:CURRENT_PRODUCT_ROOT --helpers $env:CURRENT_PRODUCT_HELPERS --evidence $evidence --control-commit $env:CONTROL_COMMIT 2>&1 | ForEach-Object { [Console]::Out.WriteLine($_.ToString()) }
     [int]$code = $LASTEXITCODE
     $path = Join-Path $evidence ($Phase + '.json')
     $file = Get-VbCableFile $path
@@ -161,7 +161,7 @@ function Remove-CurrentOwnedVbCableEndpoint($Receipt) {
         $response = $request.path.Substring(0, $request.path.Length - '.request.json'.Length) + '.process.json'
         $null = Get-VbCableSettlement $response $request.path (Join-Path $helperScripts 'windows_prerequisite_command.py')
     }
-    $primary = $null; $baselinePrimary = $null
+    $primary = $null
     try {
         if (-not $Receipt.install_started) {
             Assert-VbCableAbsent (Get-VbCableInventory)
@@ -184,32 +184,17 @@ function Remove-CurrentOwnedVbCableEndpoint($Receipt) {
             ordinary_cleanup_admission = $baseline.operation.ordinary_cleanup_admission
             worker_receipt = $baseline.operation.worker_receipt
         }) -Force
-        if ($baseline.operation.ordinary_cleanup_admission -ceq 'EXACT_ORDINARY_SCOPE_AND_SINGLE_SERVICE_FINALIZATION') {
-            if ($baseline.code -ne 0 -or $baseline.record.status -cne 'COMPLETE_BASELINE' -or
-                $baseline.operation.native_result.status -cne 'COMPLETE_BASELINE' -or
-                -not $baseline.operation.native_result.all_opened_handles_closed -or
-                -not $baseline.operation.native_result.handle_closes_within_deadline -or
-                -not $baseline.operation.native_result.completed_within_deadline) {
-                throw 'The complete service baseline is inconsistent.'
-            }
-        } elseif ($baseline.operation.ordinary_cleanup_admission -ceq 'EXACT_ORDINARY_SCOPE_ONLY_AFTER_FRESH_LEGACY_READMISSION') {
-            if ($baseline.code -eq 0 -or $baseline.record.status -cne 'FAIL' -or
-                $baseline.operation.baseline_failure_class -cne 'COMPLETE_TECHNICAL_READ_FAILURE' -or
-                -not $baseline.operation.native_result.all_opened_handles_closed -or
-                -not $baseline.operation.native_result.handle_closes_within_deadline -or
-                -not $baseline.operation.native_result.completed_within_deadline) {
-                throw 'A failed baseline has no narrowly retained ordinary-cleanup authority.'
-            }
-            $baselinePrimary = [System.Management.Automation.ErrorRecord]::new(
-                [InvalidOperationException]::new([string]$baseline.operation.error),
-                'CurrentServiceBaselineFailure', [Management.Automation.ErrorCategory]::ReadError, $null)
-        } else {
-            throw ('The service baseline refused all cleanup: ' + [string]$baseline.operation.error)
+        if ($baseline.code -ne 0 -or $baseline.record.status -cne 'COMPLETE_BASELINE' -or
+            $baseline.operation.ordinary_cleanup_admission -cne 'EXACT_ORDINARY_SCOPE_AND_SINGLE_SERVICE_FINALIZATION' -or
+            $baseline.operation.native_result.status -cne 'COMPLETE_BASELINE' -or
+            -not $baseline.operation.native_result.all_opened_handles_closed -or
+            -not $baseline.operation.native_result.handle_closes_within_deadline -or
+            -not $baseline.operation.native_result.completed_within_deadline) {
+            throw ('The complete service baseline refused all cleanup: ' + [string]$baseline.operation.error)
         }
-        # No failed observation overrides a contradictory identity. The receiver
-        # permits only a fully decoded technical API failure here, after its
-        # actual handles/worker settled. Re-admit the original exact legacy
-        # device/package predicates before any ordinary command in either case.
+        # The new complete baseline must succeed. No failed observation,
+        # technical error or pending owner grants either ordinary or SCM
+        # removal authority through this successor.
         $actual = Get-VbCableOwnership $owned.device_id -AllowUnhealthy
         Assert-VbCableOwnershipEqual $owned $actual
         Assert-VbCableExclusivePackage $owned.package.published_inf $owned.device_id
@@ -237,29 +222,23 @@ function Remove-CurrentOwnedVbCableEndpoint($Receipt) {
             $clock = [ordered]@{ clock = 'WINDOWS_QPC'; frequency = $frequency
                 started_ticks = $started; deadline_ticks = $started + 15 * $frequency; maximum_seconds = 15 }
             $Receipt | Add-Member -NotePropertyName service_finalization_deadline -NotePropertyValue $clock -Force
-            if ($null -eq $baselinePrimary) {
-                Save-AudioReceipt $Receipt
-                Write-CurrentServiceHandoff $Receipt $clock
-                $finalized = Invoke-CurrentServicePhase 'owned-service-finalize'
-                $Receipt | Add-Member -NotePropertyName service_finalization -NotePropertyValue ([ordered]@{
-                    phase_receipt = $finalized.phase_receipt
-                    status = $finalized.operation.status
-                    worker_receipt = $finalized.operation.worker_receipt
-                    disposition = $finalized.operation.native_result.disposition
-                    delete_calls = $finalized.operation.native_result.delete_calls
-                }) -Force
-                if ($finalized.code -ne 0 -or $finalized.record.status -cne 'READY_FOR_ORIGINAL_ABSENCE_GATE' -or
-                    $finalized.operation.native_result.status -cne 'READY_FOR_ORIGINAL_ABSENCE_GATE' -or
-                    -not $finalized.operation.native_result.all_opened_handles_closed -or
-                    -not $finalized.operation.native_result.handle_closes_within_deadline -or
-                    -not $finalized.operation.native_result.completed_within_deadline -or
-                    -not $finalized.operation.native_result.absence_gate_authorized) {
-                    throw ('The single owned service finalization failed: ' + [string]$finalized.operation.error)
-                }
-            } else {
-                $Receipt | Add-Member -NotePropertyName service_finalization -NotePropertyValue ([ordered]@{
-                    status = 'NOT_ATTEMPTED'; reason = 'EARLIER_TECHNICAL_BASELINE_FAILURE'; delete_calls = 0
-                }) -Force
+            Save-AudioReceipt $Receipt
+            Write-CurrentServiceHandoff $Receipt $clock
+            $finalized = Invoke-CurrentServicePhase 'owned-service-finalize'
+            $Receipt | Add-Member -NotePropertyName service_finalization -NotePropertyValue ([ordered]@{
+                phase_receipt = $finalized.phase_receipt
+                status = $finalized.operation.status
+                worker_receipt = $finalized.operation.worker_receipt
+                disposition = $finalized.operation.native_result.disposition
+                delete_calls = $finalized.operation.native_result.delete_calls
+            }) -Force
+            if ($finalized.code -ne 0 -or $finalized.record.status -cne 'READY_FOR_ORIGINAL_ABSENCE_GATE' -or
+                $finalized.operation.native_result.status -cne 'READY_FOR_ORIGINAL_ABSENCE_GATE' -or
+                -not $finalized.operation.native_result.all_opened_handles_closed -or
+                -not $finalized.operation.native_result.handle_closes_within_deadline -or
+                -not $finalized.operation.native_result.completed_within_deadline -or
+                -not $finalized.operation.native_result.absence_gate_authorized) {
+                throw ('The single owned service finalization failed: ' + [string]$finalized.operation.error)
             }
             $null = Assert-CurrentServiceDeadline $clock
             $settlement = Wait-CurrentVbCableRegistrySettlement $owned $clock
@@ -283,14 +262,9 @@ function Remove-CurrentOwnedVbCableEndpoint($Receipt) {
         if ($packageCount -ne 0 -or $servicePresent -or $softwarePresent) {
             throw (New-VbCableCleanupMismatch $deleted $owned)
         }
-        if ($null -ne $baselinePrimary) { throw $baselinePrimary }
         $Receipt | Add-Member -NotePropertyName cleanup -NotePropertyValue 'PASS' -Force
     } catch {
         $primary = $_
-        if ($null -ne $baselinePrimary -and $primary -ne $baselinePrimary) {
-            $baselinePrimary.Exception.Data['CURRENT_ORDINARY_CLEANUP_SECONDARY'] = $primary.Exception.ToString()
-            $primary = $baselinePrimary
-        }
         $Receipt | Add-Member -NotePropertyName cleanup -NotePropertyValue 'FAIL' -Force
         $Receipt | Add-Member -NotePropertyName cleanup_error -NotePropertyValue $primary.Exception.ToString() -Force
         throw $primary
