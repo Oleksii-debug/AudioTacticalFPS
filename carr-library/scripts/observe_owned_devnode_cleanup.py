@@ -92,7 +92,9 @@ def relation_targets(raw, device, published_inf):
     text = raw.decode("ascii", "strict")
     require("\0" not in text and "\r" not in text.replace("\r\n", ""),
             "The original relations framing contains invalid control characters.")
-    lines = text.replace("\r\n", "\n").split("\n")
+    normalized = text.replace("\r\n", "\n")
+    require(normalized.endswith("\n\n"), "The complete relations record terminator is missing.")
+    lines = normalized.split("\n")
     require(len(lines) <= 32 and lines[0] == "Microsoft PnP Utility"
             and all(len(line) <= 1024 for line in lines),
             "Only one bounded complete original PnP Utility record is admitted.")
@@ -382,7 +384,7 @@ def require_native(value, phase, targets, request_raw, *, baseline=False):
                     "A failed lookup invented a device identity or state.")
             continue
         require(type(located["devinst"]) is int and 0 < located["devinst"] <= 0xFFFFFFFF
-                and row["identity"] == dict(return_code=0, device_id=row["device_id"]),
+                and same(row["identity"], dict(return_code=0, device_id=row["device_id"])),
                 "A native row adopted another devnode identity.")
         status = row["status"]
         require(type(status) is dict and set(status) == {"return_code", "flags", "has_problem", "problem_number"}
@@ -471,7 +473,7 @@ def require_native(value, phase, targets, request_raw, *, baseline=False):
         for child in enumeration["children"]:
             require(type(child) is dict and set(child) == {"devinst", "identity"}
                     and type(child["identity"]) is dict
-                    and child["identity"] == dict(return_code=0, device_id=child["identity"].get("device_id"))
+                    and same(child["identity"], dict(return_code=0, device_id=child["identity"].get("device_id")))
                     and child["identity"]["device_id"] in by_id
                     and child["identity"]["device_id"] not in seen
                     and type(child["devinst"]) is int
@@ -730,20 +732,27 @@ def observe(phase, evidence, product, helpers, control_commit, driver, native_co
             recheck(context)
             streams = diagnostic.execute([str(context["runtime"]), *context["spec"]["arguments"]],
                 directory / (phase + "-work"), family, record, seconds=SECONDS)
+            # Capture the first command/native failure before closing any held
+            # source. A secondary close/read failure must not replace it.
+            require(record.get("family_settlement") == "SETTLED",
+                    "The exact devnode command family has no positive settlement.")
+            if record.get("status") != "COMPLETE_READ_ONLY_OBSERVATION":
+                record["command_error_original"] = record.get("error", "Incomplete owned query.")
+                first = ValueError(record["command_error_original"])
+            elif record.get("exit_code") != 0:
+                first = ValueError("The bounded native worker exited nonzero; original streams are retained.")
+            else:
+                require(streams.get("stderr") == b"", "A successful native worker produced unexpected stderr.")
+                native = native_control.decode(streams["stdout"])
+                record["native_observation"] = require_native(native, phase, context["targets"], request_raw)
+                if native["error"] is not None:
+                    first = ValueError(native["error"])
             # The shared runner returns only after positive settlement or retains
             # its owner internally. No data/error path can bypass this boundary.
-        require(record.get("family_settlement") == "SETTLED",
-                "The exact devnode command family has no positive settlement.")
         recheck(context)
         record["original_receipts_rechecked"] = True
-        if record.get("status") == "COMPLETE_READ_ONLY_OBSERVATION" and record.get("exit_code") == 0:
-            require(streams.get("stderr") == b"", "A successful native worker produced unexpected stderr.")
-            native = native_control.decode(streams["stdout"])
-            record["native_observation"] = require_native(native, phase, context["targets"], request_raw)
-        elif record.get("status") == "COMPLETE_READ_ONLY_OBSERVATION":
-            raise ValueError("The bounded native worker exited nonzero; original streams are retained.")
     except BaseException as error:
-        first = error
+        first = keep(first, error, "Owned devnode query source/original close")
     for name in ("stdout", "stderr"):
         try:
             raw = streams.get(name, b"")
@@ -759,7 +768,11 @@ def observe(phase, evidence, product, helpers, control_commit, driver, native_co
         record["status"] = "INCOMPLETE_READ_ONLY_OBSERVATION"
         record["error"] = (type(first).__name__ + ": " + str(first))[:2048]
         record["secondary_notes"] = list(getattr(first, "__notes__", ()))
-    caller.write_new(directory / (phase + ".json"), packed(record))
+    try:
+        caller.write_new(directory / (phase + ".json"), packed(record))
+    except BaseException as error:
+        first = keep(first, error, "Complete devnode query receipt retention")
+        raise first
     return record
 
 
