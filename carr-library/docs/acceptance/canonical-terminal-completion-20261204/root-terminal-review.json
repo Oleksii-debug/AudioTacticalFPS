@@ -1,0 +1,612 @@
+{
+  "schema": "resonance.canonical-terminal-root-review/2",
+  "status": "THREE_TERMINAL_SCOPES_DONE",
+  "observed_at_utc": "2026-12-04 21:31:24 UTC",
+  "base": {
+    "status": "INERT_EVIDENCE_SAVED",
+    "commit": "1baec4d2354980546fb63bf00d2437b28c7f36cc",
+    "tree": "b65bcf617a41fc909f6f3efa094de5dacce9d322",
+    "parent": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+    "branch": "resonance/reviewed-canonical-outcomes-20261204",
+    "leaves": 4666,
+    "new_entries": 88,
+    "existing_entries_preserved": 4578,
+    "manifest": "c86456c57d6b27e76d0da6268b23dbdfcddec8f9",
+    "readback": "PASS",
+    "runtime_workflow_test_changes": 0,
+    "source_runs_not_retried": true
+  },
+  "canonical_source": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+  "actual_run_and_job_bindings": [
+    {
+      "name": "capacity",
+      "run": 47416735806,
+      "head": "12841e0cfbbe68f13ec794396dbd0b9594f2a6ca",
+      "attempt": 1,
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 145334323586,
+          "name": "Actual corpus and scoped validation contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": 0
+        },
+        {
+          "id": 145334848184,
+          "name": "10000 retained books and 20 actual source segments per book",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": 0
+        },
+        {
+          "id": 145334848318,
+          "name": "1000 retained books and 20 actual source segments per book",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": 0
+        },
+        {
+          "id": 145334848338,
+          "name": "50000 retained books and 20 actual source segments per book",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": 0
+        }
+      ]
+    },
+    {
+      "name": "large",
+      "run": 47421489860,
+      "head": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+      "attempt": 1,
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 145350888191,
+          "name": "windows-2022 actual 2048 MiB TXT and 2048 MiB PDF",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": 0
+        },
+        {
+          "id": 145350888563,
+          "name": "ubuntu-24.04 actual 257 MiB TXT and 129 MiB PDF",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": 0
+        },
+        {
+          "id": 145350888905,
+          "name": "ubuntu-24.04 actual 2048 MiB TXT and 2048 MiB PDF",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": 0
+        },
+        {
+          "id": 145350888915,
+          "name": "ubuntu-24.04 actual 513 MiB legacy playback queue",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": 0
+        },
+        {
+          "id": 145350888944,
+          "name": "windows-2022 actual 257 MiB TXT and 129 MiB PDF",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": 0
+        },
+        {
+          "id": 145350888960,
+          "name": "windows-2022 actual 513 MiB legacy playback queue",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": 0
+        }
+      ]
+    },
+    {
+      "name": "managed",
+      "run": 47421489928,
+      "head": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+      "attempt": 1,
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 145350888416,
+          "name": "Windows x64 / real standard setup A-to-B and rollback",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": 0
+        }
+      ]
+    }
+  ],
+  "root_raw_verification": {
+    "objects": 47,
+    "bytes": 1524089,
+    "all_readback_bytes_and_sha256_exact": true,
+    "records": [
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-capacity-large-sources-20261204/originals/job-145334323586.log",
+        "mode": "100644",
+        "type": "blob",
+        "bytes": 51099,
+        "sha256": "ea19dc84916422764bb95ac53ce812e7184cf71f12429cc66ef7ef65682ecd95",
+        "sha": "62e342bb8ffa7aef9976f4be062ba09983a09f07",
+        "packet": "capacity_C_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-capacity-large-sources-20261204/originals/job-145334848318.log",
+        "mode": "100644",
+        "type": "blob",
+        "bytes": 69147,
+        "sha256": "0a8ec83c5440efe5fe61dcaec630664aec6d6ecaa63b5efd56d03eef005b30a1",
+        "sha": "a5f3bae9287054d84d79a154ed593952cfd25098",
+        "packet": "capacity_C_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-capacity-large-sources-20261204/originals/job-145334848184.log",
+        "mode": "100644",
+        "type": "blob",
+        "bytes": 74416,
+        "sha256": "fe5c1e181193593e766f820ac20e065db73304b7bc2239523dc8f83897a00c11",
+        "sha": "c968364c5dc2fa91008df9f8abcd3809a09416e3",
+        "packet": "capacity_C_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-capacity-large-sources-20261204/originals/job-145334848338.log",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "d3ae2ba4c11474efb51a01d1b67a6e4f071979cb",
+        "bytes": 97708,
+        "sha256": "c51cf5afbceca257ead8fcebba70da04457cf04995b4bcdf2beaecef7f651c33",
+        "packet": "capacity_C_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-capacity-large-sources-20261204/artifacts/15883418996/original.zip.base64.txt",
+        "sha": "407b6f51d1c1fc4c69c41e08a3c6b1d6a7355420",
+        "bytes": 1573,
+        "sha256": "fa2ef3d91af86fe885c317b78cf132559467eef5c4672f040d5a30bd8101b0e6",
+        "mode": "100644",
+        "type": "blob",
+        "artifact_id": 15883418996,
+        "packet": "capacity_C_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-capacity-large-sources-20261204/artifacts/15883418996/members.json",
+        "sha": "52f5c1b04b0d60ef1084c6ee3e931026dace3b71",
+        "bytes": 6508,
+        "sha256": "b522bc2b1ff7cdd11869d03b9c1313f238cf57b92f1552fe061079e8083c93bf",
+        "mode": "100644",
+        "type": "blob",
+        "artifact_id": 15883418996,
+        "packet": "capacity_C_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-capacity-large-sources-20261204/artifacts/15883782843/original.zip.base64.txt",
+        "sha": "bb5fbcb030ae6f978cddbfc5571a461f8e843dfc",
+        "bytes": 6725,
+        "sha256": "90d8d0a23103620afcd55a77fc846e004c407c04917b7215b79d2e920ba67845",
+        "mode": "100644",
+        "type": "blob",
+        "artifact_id": 15883782843,
+        "packet": "capacity_C_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-capacity-large-sources-20261204/artifacts/15883782843/members.json",
+        "sha": "4c548c399bb9d264652c04678210f12f3d744934",
+        "bytes": 20806,
+        "sha256": "7bfd0b8de7a7a336e8cbb5d886c86e16d1d72b7c3ddd71c5a6c2fd75b7724451",
+        "mode": "100644",
+        "type": "blob",
+        "artifact_id": 15883782843,
+        "packet": "capacity_C_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-capacity-large-sources-20261204/artifacts/15885565627/original.zip.base64.txt",
+        "sha": "1426d5471a34fb2cadb17bdb00b6406187270c21",
+        "bytes": 7401,
+        "sha256": "97908ecda1f7eae53b2b90d8f1211ea5cb07d98d15f094a6991ceff60c8e07a2",
+        "mode": "100644",
+        "type": "blob",
+        "artifact_id": 15885565627,
+        "packet": "capacity_C_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-capacity-large-sources-20261204/artifacts/15885565627/members.json",
+        "sha": "117eea27bbf9520bc69198577adf5cf29be508c2",
+        "bytes": 26288,
+        "sha256": "2226860dde7cb897cb39945dbdff89f8d98dc4de5d9b3d5260d6981643b9ff1e",
+        "mode": "100644",
+        "type": "blob",
+        "artifact_id": 15885565627,
+        "packet": "capacity_C_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-capacity-large-sources-20261204/artifacts/15888604128/original.zip.base64.txt",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "eaae69e68aafb8d11b64f6e18e98602741c2bfb0",
+        "bytes": 10069,
+        "sha256": "b22b31e0d754c651255067fcfeb2cb068cf2a158583d22b7709424e882eaeda6",
+        "artifact_id": 15888604128,
+        "packet": "capacity_C_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-capacity-large-sources-20261204/artifacts/15888604128/members-lossless.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "87c1599d54d502f93b64bc079518a79c14cb7de2",
+        "bytes": 50529,
+        "sha256": "7a13bd55fa4457800360c85dcfc7558def876d4fa502a11234a6d041770aeab9",
+        "artifact_id": 15888604128,
+        "packet": "capacity_C_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-capacity-large-sources-20261204/capacity-terminal-run.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "58b9f51670835dc2408e1552224717c8d847aa51",
+        "bytes": 13879,
+        "sha256": "70be2c3c90b062d2f5ad731318f88542ac56560464fb13387fec43f1d4cfbe41",
+        "packet": "capacity_C_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-capacity-large-sources-20261204/capacity-terminal-jobs.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "d984ab8df18e0afe19c5c74c3c3825a868626b1c",
+        "bytes": 8262,
+        "sha256": "f6544de88d8bf60eeb4cb6d707cbeba75cf58594a969d1dd9e4ddb295d7d9496",
+        "packet": "capacity_C_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-capacity-large-sources-20261204/capacity-terminal-artifacts.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "16f0e933a14f23d109b059bc1949e8f2ec455be5",
+        "bytes": 3495,
+        "sha256": "ffa76fa74cf828129aa88ac7fa19a7c11ac4168b2bb4b1bf6195a012a9a93b35",
+        "packet": "capacity_C_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-capacity-large-sources-20261204/capacity-actual-ledger.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e56dc9fc8c5b5eb57792d5d8317e748a110ec458",
+        "bytes": 10761,
+        "sha256": "a514f2e133c54320577bdf226926942b4a3dea591908dc6468bfb06b0c80a1a1",
+        "packet": "capacity_C_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-capacity-large-sources-20261204/capacity-terminal-observation.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "c97ae3af3351c0cdca616615952455ea2ed09608",
+        "bytes": 2085,
+        "sha256": "2ecd7d9fbde023ce919758a4df9036fcb573c1c3587f6f78a5099c18e5fe5358",
+        "packet": "capacity_C_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-capacity-large-sources-20261204/CAPACITY_README.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "82930da745220d0b194083564c768e6293157d16",
+        "bytes": 1129,
+        "sha256": "75c8bea186570f31cdf50d93525e26e0b4e62ebb8dbba5dfc9fc0ea4b697aaca",
+        "packet": "capacity_C_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-large-sources-20261204/originals/job-145350888191.log",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "5fa0a752bd7ab1128841707254ad323cab057350",
+        "bytes": 73027,
+        "sha256": "07ace3e3ebbcd56c74a222400b501edc7b8c461f90d6e8fe83fa2295eba1fc15",
+        "packet": "large_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-large-sources-20261204/originals/job-145350888563.log",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "6077544fdc4f5065948b3cdfbd5f15fb9f819565",
+        "bytes": 72437,
+        "sha256": "a5c3879671186cc0d692177dc377c032e75520a213382873dc273a833c63946b",
+        "packet": "large_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-large-sources-20261204/originals/job-145350888915.log",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "10d5cd0346f67782692a82ab537b261c72509e30",
+        "bytes": 68608,
+        "sha256": "bf73082f57939ae5184e58d90115a38770bca060695cc77fb6533911e1b6abdf",
+        "packet": "large_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-large-sources-20261204/originals/job-145350888944.log",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "637e9ee51fa9ed97dc4a56b96d186da971824956",
+        "bytes": 73773,
+        "sha256": "1e0c675056a505a33c3601a09f61dfb74a904f61de54c8f885b7564c055d88c4",
+        "packet": "large_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-large-sources-20261204/originals/job-145350888960.log",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "29099434e59db9899748f19f2f1fc2af4cfba633",
+        "bytes": 69903,
+        "sha256": "dedae9f12c3bcc583ebbf354764b258f4cb17a7f5223e04156b58e2a2dd6fd19",
+        "packet": "large_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-large-sources-20261204/originals/job-145350888905.log",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "d5fac5b1d4825c055eb4b23347c21fb9a7316a2d",
+        "bytes": 72447,
+        "sha256": "23f6c830f5026c990081755b7a69adb42e3d296d66fa903954fc9728a9e02830",
+        "packet": "large_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-large-sources-20261204/artifacts/15889971691/original.zip.base64.txt",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "853e933b66e96f4f3352af00644ffbbbb171249f",
+        "bytes": 6905,
+        "sha256": "98fa301b8a47079dd3d0166c5f7ada877506ffac4698114b1799f393b3ee1a8e",
+        "artifact_id": 15889971691,
+        "packet": "large_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-large-sources-20261204/artifacts/15889971691/members.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "01efdda784ae83037316c7db6027d2d5ed8cde02",
+        "bytes": 27906,
+        "sha256": "966bdbb4ca835c8e3a3468ab977bef7a98ef1923e0e53f6f3078840cf6a9b836",
+        "artifact_id": 15889971691,
+        "packet": "large_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-large-sources-20261204/artifacts/15888312218/original.zip.base64.txt",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "6b66db0fdde0895334c4614432b8f5349137a8a5",
+        "bytes": 7597,
+        "sha256": "55402f13e0d86fadc110d52a239f24764777a15918d295965235de288fb412cf",
+        "artifact_id": 15888312218,
+        "packet": "large_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-large-sources-20261204/artifacts/15888312218/members.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "f828da2cd17ffd3fb4608bcc44bf2c2047bdfee2",
+        "bytes": 33750,
+        "sha256": "2049b33254b2c7d88aa9bfc9f04c17cf55ab2b89dba795be43f97686438dba9c",
+        "artifact_id": 15888312218,
+        "packet": "large_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-large-sources-20261204/artifacts/15890476072/original.zip.base64.txt",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "afea9cd6d52426775662e52c4462504fb9b9e5f6",
+        "bytes": 7017,
+        "sha256": "a418c361ef082eea12a37c0e59bcc883c81ac7d0c5beb55002d563d242687804",
+        "artifact_id": 15890476072,
+        "packet": "large_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-large-sources-20261204/artifacts/15890476072/members-lossless.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "6ba03b798e0e803e265d113c34051826f75e0727",
+        "bytes": 28098,
+        "sha256": "34184836ce9fffeb4f7dd1a8aec13709a278d8565f8b1b33c26fff6e440e3e74",
+        "artifact_id": 15890476072,
+        "packet": "large_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-large-sources-20261204/artifacts/15888544216/original.zip.base64.txt",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "41d4ddd9abbde842ca4dcc1f59c0f92bd34fc223",
+        "bytes": 7637,
+        "sha256": "78898b8ec4ce1bf8b2fb61b4724edcc3c96e8414aaa50379d7f1a78b7038d134",
+        "artifact_id": 15888544216,
+        "packet": "large_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-large-sources-20261204/artifacts/15888544216/members-lossless.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "c12da0fc4ba0a97906a8339052122280d5d6908c",
+        "bytes": 34082,
+        "sha256": "cb20abeb634eaba7ff0749aa5be52742ded9b5a35a2d91740beab0eed20ad1e5",
+        "artifact_id": 15888544216,
+        "packet": "large_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-large-sources-20261204/artifacts/15890735537/original.zip.base64.txt",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "f64f4cccaf167c8ca226b31cfafcdf85d4b20f33",
+        "bytes": 7601,
+        "sha256": "6e5305fb7838e63639c317c6979ad8023ed68305536b61d9f66638ebd8972b72",
+        "artifact_id": 15890735537,
+        "packet": "large_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-large-sources-20261204/artifacts/15890735537/members-lossless.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "a31b673eb53fa901412f8e9e2f2fddf09362c9d5",
+        "bytes": 34068,
+        "sha256": "8a6fc608de1cc65f6639c03a72816e48f56a034242b77ccea2ae32e2b72569e1",
+        "artifact_id": 15890735537,
+        "packet": "large_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-large-sources-20261204/artifacts/15892550662/original.zip.base64.txt",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "f358aa18b465e3d4ffd4f48b24ddd77efe014b9c",
+        "bytes": 7593,
+        "sha256": "86b93d2602f3f71845c2107b19b8eac710797d11f2a673b22a72425172d42388",
+        "artifact_id": 15892550662,
+        "packet": "large_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-large-sources-20261204/artifacts/15892550662/members-lossless.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "71fe78a6919d9e75bd3e80f3fd01692e20560fab",
+        "bytes": 33736,
+        "sha256": "87c38bccc2a4076aa594abc7f745fb2f823d38cbbd2da462cd187b1125753f00",
+        "artifact_id": 15892550662,
+        "packet": "large_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-large-sources-20261204/terminal-run.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "7e60d8bb77f5135a72704f6634367d71c24a6a86",
+        "bytes": 13894,
+        "sha256": "f70ee9e152fa342f8ce473a5d6ebcc6a40fbbc22c30a13751ac63c27ef3cc8a2",
+        "packet": "large_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-large-sources-20261204/terminal-jobs.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "952872e842b12f545b16622793054bda20ce42d5",
+        "bytes": 12834,
+        "sha256": "988e1df8d2fe82432657120a0b8e80a4eeb8fc721672a46cd1102c462798d5c6",
+        "packet": "large_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-large-sources-20261204/terminal-artifacts.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "a3e97cf751fc07e069cf91e95d7c41eb0e5281d8",
+        "bytes": 5300,
+        "sha256": "7fd601497759072c34aec11fbf00ed2351987341d3287f0e1e0a01b60964ed07",
+        "packet": "large_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-large-sources-20261204/actual-ledger.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "725136446b44d594fa6fb7d5bf667dcf002a7eef",
+        "bytes": 32698,
+        "sha256": "07ea894160b115f4dcebb7c1ea756e89705376f5b5f44ae876b21e92f6192f97",
+        "packet": "large_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-large-sources-20261204/terminal-observation.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "cc9b5111f936d7739b529f0fd5a9cca96ae02911",
+        "bytes": 2932,
+        "sha256": "026b784b555d4efa6b443747a77f2322cc958d1d9464af400f6fc3c841b5a7fd",
+        "packet": "large_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-large-sources-20261204/README.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "b13de86517fe8ae5207a2fdd557c5f6551085f5a",
+        "bytes": 1716,
+        "sha256": "12fd6b5081705c01e88b60d4f05ccd519c172f9752c231d129078e4d743f2353",
+        "packet": "large_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-post-integration-20261204/managed-update/run-api.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "2c55b8489ea350da8300b4805be10976baac329f",
+        "bytes": 13895,
+        "sha256": "0d98aba7595e1e83d26193b796a3fd16eae0bd0aa62e30b4220c3e70434447c0",
+        "packet": "managed_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-post-integration-20261204/managed-update/jobs-api.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "37153a8815b7f575c8075a5f61fb4b36698dbf19",
+        "bytes": 4021,
+        "sha256": "8d3ae45d39700b9a8e55dcfad5f2b6feec251979ca5f542f1975f444e5250fa3",
+        "packet": "managed_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-post-integration-20261204/managed-update/artifacts.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "83f55c7069689816c7e37fef1eef9284784d635a",
+        "bytes": 785,
+        "sha256": "4022c08c7e520d243e04c6f02a95419793b4ce62221c5f6fdb623a8f20d26ae9",
+        "packet": "managed_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-post-integration-20261204/managed-update/windows-original.log",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "988f187512e043e7a602f6fa4dc3283462b81433",
+        "bytes": 288849,
+        "sha256": "6d4451d7f5c92ae7272a37f725bd1d80cf95473ff83804a8b21bd8174a261132",
+        "packet": "managed_D_manifest"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-D-post-integration-20261204/managed-update/observation.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "47e693a37181e5f6ac74ff0624f85cc5a3d1f24b",
+        "bytes": 19100,
+        "sha256": "f889894f781d03a049204872cf485c532ead8a2f57ec7cfd5d733c8b0a1155e6",
+        "packet": "managed_D_manifest"
+      }
+    ]
+  },
+  "retention": {
+    "C_capacity": "All four original logs and four ZIPs with all member bytes;9 scoped contracts plus 1k/10k/50k synthetic profiles; distinct from Hy96.",
+    "D_large": "All six original logs and six ZIPs/30 members;24 installed module executions/516 passed,0 failed/skipped;24 runtime474-file identities. Original C failures and intermediate local failure preserved.",
+    "D_managed": "Original Windows log plus run/jobs/artifact API;all16stepsSUCCESS;source15/426 and installed10/241 separate;56nested subtests separately;actual update/rollback/repair/uninstall and V5-to-V6 host15 checks."
+  },
+  "unchanged_source_scope": {
+    "runtime_test_workflow_changes": 0,
+    "all_existing_O1_leaves_exact": 4666,
+    "expected_new_entries": 53,
+    "no_deletions": true
+  },
+  "inert_trigger_guard": {
+    "proof_blob": "9d54d8ccef7c8b7a63317179eab4bfecaa6d4264",
+    "source_workflow_count": 76,
+    "branch": "resonance/reviewed-canonical-outcomes-20261204",
+    "possible_matches": [],
+    "unsupported_patterns": [],
+    "all_workflow_bytes_exact_D_O1": true
+  },
+  "limits": {
+    "whole_D_full": "PENDING_TERMINAL",
+    "C_full": "PENDING_TERMINAL",
+    "D_audio": "PENDING_TERMINAL",
+    "sync_D_original": "FAILURE_AT480_SECONDS_RETAINED",
+    "sync_observing_diagnostic": "Reported SUCCESS; raw timing packet under independent retention, not consumed by this proof",
+    "capacity": "Synthetic library corpus; no model/Hy repeat or aggregate RAM/GPU claim",
+    "large": "Measured sizes and one-page padded PDF only; no4GiB or complex PDF/OCR-quality claim",
+    "managed": "No Authenticode, manual NVDA or configured production publisher claim",
+    "retries": "NO_SOURCE_RUN_RETRY_OR_CAP_CHANGE"
+  }
+}
