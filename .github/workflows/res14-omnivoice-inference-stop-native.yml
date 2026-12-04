@@ -18,6 +18,12 @@ env:
   SOURCE_GATE_SHA: 'UNBOUND'
   # Prospective only: root must bind actual source44 originals before publication.
   SOURCE_GATE_RUN: 'UNBOUND'
+  FULL_SOURCE_GATE_SHA: 'b8e604298f47af384e2352a958a7f6557e36c13a'
+  FULL_SOURCE_GATE_RUN: '47297077535'
+  FULL_SOURCE_PROOF_COMMIT: '1d117a1f2ee06f5ec8960a9a82aa723a545a25c0'
+  FULL_SOURCE_PROOF_TREE: '8e43d5d4739e2373eb479821f39002d56f4897a1'
+  FULL_SOURCE_PROOF_MANIFEST_SHA256: '52c71ec5221df3437db6d180e55787f2eeb9d21d4b1b59e5097ea732d4acda9f'
+  FULL_SOURCE_ROOT_ACCEPTANCE_COMMIT: '0d17c8ef436d11de5d47fef010c49fc5227abe9a'
   PYTHONDONTWRITEBYTECODE: '1'
   PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
   PYTHONUNBUFFERED: '1'
@@ -174,6 +180,81 @@ jobs:
                                       COMPOSED_RUNTIME_ROOT=stage).items():
                   stream.write(name + '=' + str(value) + '\n')
           print(json.dumps(observed, ensure_ascii=True), flush=True)
+          PY
+
+      - name: Independently require the accepted complete current75ff source320 authority
+        timeout-minutes: 2
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          "$COMPOSED_PYTHON" -I -B -X utf8 - <<'PY'
+          import json, os, pathlib, re, urllib.request
+          proof = os.environ['FULL_SOURCE_PROOF_COMMIT']
+          if not re.fullmatch('[0-9a-f]{40}', proof):
+              raise SystemExit('Native qualification remains blocked without the independent root-accepted full320 original authority.')
+          run = os.environ['FULL_SOURCE_GATE_RUN']
+          if not re.fullmatch('[1-9][0-9]*', run):
+              raise SystemExit('Require the actual successful complete source320 run independently of source44.')
+          # Reuse the reviewed first-party run/attempt/job gate. Original phase
+          # bytes were independently admitted by root; do not call this a replay.
+          manifest = json.loads(pathlib.Path(
+              'control/carr-library/tests/omnivoice_inference_stop_source_cases.json').read_text(encoding='utf-8'))
+          authority = manifest['accepted_product_source']
+          if (manifest['product']['commit'] != os.environ['PRODUCT_SHA']
+                  or authority['control_commit'] != os.environ['FULL_SOURCE_GATE_SHA']
+                  or authority['run_id'] != int(run) or authority['run_attempt'] != 1
+                  or authority['original_proof_commit'] != proof
+                  or authority['original_proof_tree'] != os.environ['FULL_SOURCE_PROOF_TREE']
+                  or authority['root_acceptance_commit'] != os.environ['FULL_SOURCE_ROOT_ACCEPTANCE_COMMIT']
+                  or os.environ['FULL_SOURCE_PROOF_MANIFEST_SHA256']
+                      != '52c71ec5221df3437db6d180e55787f2eeb9d21d4b1b59e5097ea732d4acda9f'):
+              raise ValueError('The independent accepted full320 authority differs from current75ff inputs.')
+          token = os.environ.pop('GH_READ_TOKEN')
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, request, fp, code, message, headers, newurl):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect())
+          base = 'https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/runs/' + run
+          def read(suffix):
+              url = base + suffix
+              request = urllib.request.Request(url, headers={'Authorization': 'Bearer ' + token,
+                  'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28',
+                  'Accept-Encoding': 'identity'})
+              with opener.open(request, timeout=30) as source:
+                  if (source.status != 200 or source.geturl() != url
+                          or source.headers.get('Content-Encoding', 'identity') != 'identity'):
+                      raise ValueError('Require unredirected original source-gate metadata.')
+                  raw = source.read(1024**2 + 1)
+              if len(raw) > 1024**2:
+                  raise ValueError('Source-gate metadata exceeds its fixed bound.')
+              return json.loads(raw)
+          actual, jobs = read(''), read('/jobs?per_page=100')
+          expected_names = {'Composed source / ubuntu-24.04',
+                            'Composed source / windows-2022'}
+          rows = jobs.get('jobs')
+          if (actual.get('id') != int(run) or actual.get('head_sha') != os.environ['FULL_SOURCE_GATE_SHA']
+                  or actual.get('head_branch') != 'verification/res11-provider-composed-source-20261204'
+                  or actual.get('event') != 'push' or actual.get('path') != '.github/workflows/res11-provider-composed-source.yml'
+                  or actual.get('status') != 'completed' or actual.get('conclusion') != 'success'
+                  or actual.get('run_attempt') != 1
+                  or type(rows) is not list or jobs.get('total_count') != 2
+                  or len(rows) != 2 or {row.get('name') for row in rows} != expected_names
+                  or any(row.get('run_id') != int(run) or row.get('head_sha') != os.environ['FULL_SOURCE_GATE_SHA']
+                      or row.get('status') != 'completed' or row.get('conclusion') != 'success' for row in rows)):
+              raise ValueError('The exact complete source320 gate has not passed on both selected operating systems.')
+          record = dict(run=actual, jobs=jobs, product_commit=os.environ['PRODUCT_SHA'],
+                        original_evidence_commit=proof,
+                        original_evidence_tree=os.environ['FULL_SOURCE_PROOF_TREE'],
+                        root_accepted_manifest_sha256=os.environ['FULL_SOURCE_PROOF_MANIFEST_SHA256'],
+                        root_acceptance_commit=os.environ['FULL_SOURCE_ROOT_ACCEPTANCE_COMMIT'],
+                        original14_reconstructed_here=False, complete_tests_repeated=False,
+                        acceptance='FULL_SOURCE_320; original14 independently root-reviewed; separate from source44')
+          path = pathlib.Path(os.environ['COMPOSED_EVIDENCE']) / 'full-source-gate.json'
+          with path.open('x', encoding='utf-8', newline='\n') as output:
+              json.dump(record, output, indent=2)
+              output.write('\n')
+          print('OMNIVOICE_INDEPENDENT_FULL_SOURCE_GATE ' + json.dumps(record, sort_keys=True), flush=True)
           PY
 
       - name: Require the exact independently reviewed source44 run
@@ -372,7 +453,7 @@ jobs:
               'product': root / 'omnivoice-current-product-observations',
           }
           plan = [('control', name, 4 * 1024**2) for name in
-              ('controller.json', 'dependencies.json', 'source-gate.json', 'current-product-original.log')]
+              ('controller.json', 'dependencies.json', 'full-source-gate.json', 'source-gate.json', 'current-product-original.log')]
           plan += [('inputs', name, 4 * 1024**2) for name in (
               'api-run-original.json', 'api-run-attempt.json', 'api-producer-jobs.json',
               'api-artifacts.json', 'api-artifact.json', 'producer-api.json', 'api-run-after.json',

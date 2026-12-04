@@ -107,6 +107,20 @@ Prospective source branch:
 Prospective native branch:
 `verification/res14-omnivoice-inference-stop-native-20261204`.
 
+Before the narrow source44 gate or any voice input acquisition, a separate
+full320 admission step rechecks the original successful run47297077535,
+attempt1, exact b8e604 head/branch/workflow and both successful complete-source
+jobs. It uses the reviewed950c first-party gate and separately binds the accepted
+1d117 proof commit/tree, expected manifest SHA256
+`52c71ec5221df3437db6d180e55787f2eeb9d21d4b1b59e5097ea732d4acda9f`,
+and root acceptance0d17. That authority must agree with the exact75ff input
+manifest. It is independent of the still-UNBOUND source44 head/run.
+
+This step re-admits the actual Actions metadata and binds the already
+root-reviewed original14 authority. It does not reconstruct those14 phase
+originals or rerun full320. Its original `control/full-source-gate.json`
+records that limitation and is retained separately from source44 metadata.
+
 The existing exact4658 acquisition and its historical4fb helper checkout remain
 separate from current75ff. The complete old acquisition/owned-runtime handoff
 block is byte-identical (SHA256 `5f500d033fdfd7e82fda8c4074ad5b3a6dd8ba3384000bc09411070e9c96c3e0`).
@@ -125,7 +139,9 @@ Whole-pool memory reservation is cooperative admission, not a measured RSS or
 physical-memory limit.
 
 The old40 primary original leaves remain in the fixed plan. The new operation
-adds five finite leaves:
+and independent full320 admission add six finite leaves:
+
+- `control/full-source-gate.json`
 
 - `product/reader-inference-stop-native.json`
 - `product/reader-inference-stop-1-request.json`
@@ -133,7 +149,7 @@ adds five finite leaves:
 - `product/reader-inference-stop-1-stderr.bin`
 - `product/reader-inference-stop-trigger-stderr.bin`
 
-The fixed combined plan is45 leaves. Its existing64-file and64MiB combined byte
+The fixed combined plan is46 leaves. Its existing64-file and64MiB combined byte
 caps, per-file caps, bounded framing and failure-original retention remain.
 The actual product report must include admitted inference Stop and subsequent
 Studio reuse, and its exact file inventory must equal the retained originals.
