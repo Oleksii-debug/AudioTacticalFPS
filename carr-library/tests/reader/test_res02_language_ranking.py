@@ -90,3 +90,41 @@ def test_numpy_log_scores_are_supported(monkeypatch):
     np = pytest.importorskip('numpy')
     install_ranking(monkeypatch, [('uk', np.float32(-20.)), ('en', np.float32(-30.))])
     assert routing.detect_language(SAMPLE) == 'uk'
+
+
+@pytest.mark.parametrize('tail', [
+    [('de', -1.)], [('de', -21.)], [('uk', -40.)], [('en', -40.)],
+    [('de', -40.), ('de', -50.)], [('de', -40.), ('fr', -35.)],
+    [('de', float('nan'))], [('de', float('-inf'))], [('DE', -40.)],
+    [('de', True)], [('de',)], [None],
+])
+def test_invalid_tail_cannot_select_voice(monkeypatch, tail):
+    ranked = [('uk', -10.), ('en', -30.)] + tail
+    monkeypatch.setattr(routing, '_ranker', lambda: lambda _: ranked)
+    with pytest.raises(ValueError, match='invalid ranking'):
+        routing.resolve_language(SAMPLE, 'en-US', {'uk': object()})
+
+
+def test_oversized_ranking_rejected(monkeypatch):
+    ranked = [('uk', -10.), ('en', -30.)] + [('de', -40.)] * (26**2 + 26**3)
+    monkeypatch.setattr(routing, '_ranker', lambda: lambda _: ranked)
+    with pytest.raises(ValueError, match='invalid ranking'):
+        routing.detect_language(SAMPLE)
+
+
+@pytest.mark.parametrize('ranked, expected', [
+    ([('uk', -10.), ('en', -30.), ('de', -30.), ('fra', -40.)], 'uk'),
+    ((('uk', -10.), ('en', -10.), ('de', -40.)), None),
+    ([('uk', -20.), ('en', -30.), ('de', -40.)], 'uk'),
+    ([('uk', -20.01), ('en', -30.), ('de', -40.)], None),
+])
+def test_valid_tail_preserves_confidence(monkeypatch, ranked, expected):
+    monkeypatch.setattr(routing, '_ranker', lambda: lambda _: ranked)
+    assert routing.detect_language(SAMPLE) == expected
+
+
+def test_ambiguous_top_does_not_hide_invalid_tail(monkeypatch):
+    ranked = [('uk', -10.), ('en', -10.), ('de', -1.)]
+    monkeypatch.setattr(routing, '_ranker', lambda: lambda _: ranked)
+    with pytest.raises(ValueError, match='invalid ranking'):
+        routing.resolve_language(SAMPLE, 'en-US', {})
