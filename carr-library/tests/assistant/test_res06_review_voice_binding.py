@@ -263,3 +263,107 @@ def test_supported_native_controls_survive_review_and_submit(tmp_path, monkeypat
     plan = adapter.require_render_authority(args, max_bytes=2*MIB, cancelled=lambda: False)
     assert all(getattr(plan.roles[0], k) == v for k, v in role_controls.items())
     assert not list(output.iterdir())
+
+
+
+@pytest.mark.parametrize('boundary', ['receipt', 'production'])
+@pytest.mark.parametrize('kind,when', [
+    ('replace', 1), ('replace', 2), ('rewrite', 1), ('rewrite', 2),
+    ('remove', 1), ('remove', 2), ('stop', 2), ('none', 2),
+])
+def test_final_receipt_callback_cannot_invalidate_earlier_artifact(tmp_path, monkeypatch, boundary, kind, when):
+    from carr_library.assistant import render_receipt as receipt
+    from carr_library.audio.jobs import RenderCancelled
+
+    adapter, _, _, output, _ = setup(tmp_path, monkeypatch, [], speech=False)
+    paths = [output / 'audio-' / name for name in ('master.wav', 'stem.wav')]
+    settled = False
+    reads = 0
+    fired = False
+
+    def rows():
+        return [dict(path=str(path), size=3, sha256=sha256(b'old').hexdigest())
+                for path in paths]
+
+    def prepare(directory):
+        # Receipt-only synthetic bytes; neither engine nor decoder is exercised.
+        directory.mkdir()
+        for path in paths:
+            path.write_bytes(b'old')
+
+    def cancelled():
+        nonlocal fired
+        if settled and reads == when and not fired:
+            fired = True
+            if kind == 'replace':
+                replacement = paths[0].with_name('replacement')
+                replacement.write_bytes(b'new')
+                replacement.replace(paths[0])
+            elif kind == 'rewrite':
+                paths[0].write_bytes(b'new-longer')
+            elif kind == 'remove':
+                paths[0].unlink()
+            elif kind == 'stop':
+                return True
+        return False
+
+    owner = receipt if boundary == 'receipt' else p
+    real_regular = owner.regular_file
+
+    def regular(path):
+        nonlocal reads
+        info = real_regular(path)
+        if settled:
+            reads += 1
+        return info
+
+    monkeypatch.setattr(owner, 'regular_file', regular)
+
+    if boundary == 'receipt':
+        prepare(paths[0].parent)
+        expected = rows()
+        result = {'artifacts': [row['path'] for row in expected]}
+
+        def collect(*args):
+            nonlocal settled
+            settled = True
+            return [dict(row) for row in expected]
+
+        def run():
+            return receipt.bind_render_receipts(result, expected, Scope(output_root=output),
+                                                cancelled, collect)
+    else:
+        def renderer(plan, directory, **kwargs):
+            paths[:] = [directory / path.name for path in paths]
+            prepare(directory)
+            return {'status': 'complete', 'output': str(paths[0]), 'files': [
+                {'name': Path(row['path']).name, 'size': row['size'], 'sha256': row['sha256']}
+                for row in rows()]}
+
+        monkeypatch.setattr(adapter, 'renderer', renderer)
+        real_hash = p.sha256_file
+        hashes = 0
+
+        def hash_file(*args, **kwargs):
+            nonlocal hashes, settled
+            value = real_hash(*args, **kwargs)
+            hashes += 1
+            if hashes == 2:
+                settled = True
+            return value
+
+        monkeypatch.setattr(p, 'sha256_file', hash_file)
+
+        def run():
+            return adapter({'operation_id': 'a'*32, '_artifact_budget_bytes': 2*MIB},
+                           output, cancelled, lambda _: None)
+
+    if kind == 'none':
+        assert run()
+        assert all(path.read_bytes() == b'old' for path in paths)
+    else:
+        error = (InterruptedError, RenderCancelled) if kind == 'stop' else (
+            FileNotFoundError, PermissionError, RuntimeError)
+        with pytest.raises(error):
+            run()
+    assert fired

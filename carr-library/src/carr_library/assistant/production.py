@@ -431,6 +431,11 @@ class LocalProduction:
             if file_identity(regular_file(path)) != verified_identity:
                 raise RuntimeError('A verified renderer artifact changed before acceptance.')
         check_cancelled(cancelled)
+        # A non-stopping cancellation probe can still invalidate a previously
+        # checked artifact. Do not call external code after this final sweep.
+        for path, verified_identity in identities.items():
+            if file_identity(regular_file(path)) != verified_identity:
+                raise RuntimeError('A verified renderer artifact changed before acceptance.')
         return {'artifacts': artifacts, 'output': str(output), 'operation_id': identity,
                 '_renderer_receipts': renderer_receipts,
                 'source_sha256': plan.source_sha256, 'input_kind': plan.input_kind,
