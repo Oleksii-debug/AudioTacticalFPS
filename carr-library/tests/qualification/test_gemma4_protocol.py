@@ -60,7 +60,7 @@ def result(text='Hello.\r\nKeep\tspacing.', source='en', target='uk', output='П
 
 
 def catalogue(model_path):
-    props = {'build_info': 'b12774-171527522', 'chat_template': core.CHAT_TEMPLATE,
+    props = {'build_info': 'b12774-171527522', 'chat_template': core.API_CHAT_TEMPLATE,
         'bos_token': '<bos>', 'eos_token': '<eos>', 'model_alias': core.REVISION,
         'total_slots': 1, 'default_generation_settings': {'n_ctx': 8192, 'params': {}},
         'model_path': str(model_path), 'modalities': {'vision': False, 'video': False, 'audio': False},
@@ -520,6 +520,44 @@ class Gemma4ProtocolContracts(unittest.TestCase):
             with self.subTest(tokens=generated), self.assertRaises(core.ProtocolError):
                 core.completion_result(value, text='Hello.\r\nKeep\tspacing.',
                     source='en', target='uk', prompt_tokens=tokens)
+
+
+    def test_stock_props_template_projection_preserves_raw_metadata_and_refuses_drift(self):
+        # Measured original /props body in failed run 47336006655; no inference
+        # had occurred. These independent hashes distinguish the raw GGUF
+        # template from b12774's exact Jinja-lexer source representation.
+        raw = core.CHAT_TEMPLATE
+        self.assertEqual(len(raw.encode('utf-8')), 18683)
+        self.assertEqual(hashlib.sha256(raw.encode('utf-8')).hexdigest(),
+            'ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4')
+        self.assertNotIn('\r', raw)
+        self.assertTrue(raw.endswith('\n'))
+        self.assertFalse(raw.endswith('\n\n'))
+        api = raw[:-1]
+        self.assertEqual(len(api.encode('utf-8')), 18682)
+        self.assertEqual(hashlib.sha256(api.encode('utf-8')).hexdigest(),
+            '6a1015c47ccfcfa67c3b772385bccee357a4d37c3cda37bd202e9047f391ab82')
+        self.assertEqual(core.API_CHAT_TEMPLATE, api)
+        with tempfile.TemporaryDirectory() as temporary:
+            model = Path(temporary).resolve(strict=True) / 'official.gguf'
+            model.write_bytes(b'finite source fixture')
+            props, models = catalogue(model)
+            self.assertEqual(props['chat_template'], api)
+            proof = core.native_admission(props, models, model)
+            self.assertEqual(proof['template_sha256'], core.CHAT_TEMPLATE_SHA256)
+            self.assertIs(proof['native_api_weight_attestation'], False)
+            variants = [raw, raw + '\n', api + ' ', '\t' + api,
+                        api.replace('\n', '\r\n'),
+                        api.replace('Google Gemma 4 Canonical Chat Template',
+                                    'Changed Gemma 4 Canonical Chat Template', 1),
+                        api[:-1]]
+            for changed in variants:
+                with self.subTest(template=repr(changed[:32]) + repr(changed[-16:])):
+                    self.assertNotEqual(changed, api)
+                    bad = copy.deepcopy(props)
+                    bad['chat_template'] = changed
+                    with self.assertRaises(core.ProtocolError):
+                        core.native_admission(bad, models, model)
 
 
 

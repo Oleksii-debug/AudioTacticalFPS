@@ -73,7 +73,7 @@ SOURCE_PINS = {
     "packaging/gemma4-setup/SetupGemma4Translation.cmd": "ff6d6c6897ecb7d30fc8b9bde018d5a559a9d00e",
     "packaging/gemma4-setup/StartGemma4Translation.cmd": "540016b285106d70720a43011f6148beebc41cc7",
     "scripts/qualification/gemma4/worker.py": "0a5c5b866aac7bd2c892e8179a0f70fdde24d0c1",
-    "scripts/qualification/gemma4/gemma4_core.py": "c47ff8f837ada52773414084f92f4948019cd7e2",
+    "scripts/qualification/gemma4/gemma4_core.py": "fe53971734eb7255615e715477d6592decead1fd",
     "scripts/qualification/gemma4/gemma4_inputs.py": "be7d0507828deb00d0db2c13558b19abcc0a1de8",
     "scripts/qualification/gemma4/inspect_native_pe.py": "636856a2fa0ad878d1ca540f536d7f972336cf71",
     "scripts/qualification/gemma4/input-inspection.json": "054775319d6b90e21b245c9f6003f3cddfd76a06",

@@ -170,7 +170,7 @@ def main_harness(f, fail_phase=None, fail_health=False):
                 'native_wire': {'records': [], 'total_records': 0, 'dropped_records': 0}}
         def call(self, method, route, body, deadline):
             if route == '/props':
-                return {'build_info': 'b12774-171527522', 'chat_template': core.CHAT_TEMPLATE,
+                return {'build_info': 'b12774-171527522', 'chat_template': core.API_CHAT_TEMPLATE,
                     'bos_token': '<bos>', 'eos_token': '<eos>', 'model_alias': core.REVISION,
                     'total_slots': 1, 'default_generation_settings': {'n_ctx': 8192},
                     'model_path': str(f.model), 'modalities': {'vision': False, 'video': False, 'audio': False},

@@ -56,7 +56,7 @@ jobs:
           if ((git -C $application rev-parse 'HEAD^{tree}').Trim() -cne '9cc9e4fdd5bf4fc45bc0c988042891531b76edeb') { throw 'The consuming application tree differs.' }
           git -C $application diff --exit-code HEAD --
           if ($LASTEXITCODE -ne 0) { throw 'The consuming checkout is not immutable.' }
-      - name: Bind every source and run all274 isolated stdlib contracts
+      - name: Bind every source and run all275 isolated stdlib contracts
         timeout-minutes: 20
         run: |
           $ErrorActionPreference = 'Stop'
@@ -80,33 +80,33 @@ jobs:
               "carr-library/packaging/gemma4-setup/StartGemma4Translation.cmd": "540016b285106d70720a43011f6148beebc41cc7",
               "carr-library/packaging/gemma4-setup/START_UK_EN.txt": "e9c748fa7d4ecd6aa302a51fa6b82a2282236bb4",
               "carr-library/scripts/qualification/gemma4/worker.py": "0a5c5b866aac7bd2c892e8179a0f70fdde24d0c1",
-              "carr-library/scripts/qualification/gemma4/gemma4_core.py": "c47ff8f837ada52773414084f92f4948019cd7e2",
+              "carr-library/scripts/qualification/gemma4/gemma4_core.py": "fe53971734eb7255615e715477d6592decead1fd",
               "carr-library/scripts/qualification/gemma4/gemma4_inputs.py": "be7d0507828deb00d0db2c13558b19abcc0a1de8",
               "carr-library/scripts/qualification/gemma4/inspect_native_pe.py": "636856a2fa0ad878d1ca540f536d7f972336cf71",
               "carr-library/scripts/qualification/gemma4/input-inspection.json": "054775319d6b90e21b245c9f6003f3cddfd76a06",
               "carr-library/packaging/gemma4-setup/MODEL-LICENSE.txt": "bda551fa0d94f13745f72ee8336e5ff6d84c47e7",
               "carr-library/packaging/gemma4-setup/MODEL-CARD.md": "86fecef2c5b4e165ab4276c8f8e4be9d994d4ce1",
               "carr-library/packaging/gemma4-setup/RUNTIME-LICENSE.txt": "e7dca554bcb802f98408383a864404e3aa4eacca",
-              "carr-library/packaging/build_gemma4_owner_kit.py": "9188eb9d13b1a34771f8d5251406897f39ab90fa",
-              "carr-library/scripts/qualification/gemma4/qualify_gemma4_owner.py": "5ef161f607de30a1e65751581d4aaedb1622a3d3",
+              "carr-library/packaging/build_gemma4_owner_kit.py": "2ab39f4f634c748f6d88f21f995307aef22c102a",
+              "carr-library/scripts/qualification/gemma4/qualify_gemma4_owner.py": "4678e6b0ac759ed087e8f41882e9314421da7bfb",
               "carr-library/scripts/qualification/gemma4/probe_installed_gemma4.py": "ee10dda8e9309cf3a4bd04126ecd94304fb7f8d3",
               "carr-library/scripts/qualification/gemma4/gemma4_session_evidence.py": "ff6625c8be5caf7285fcc3d9c0a0eb869c93290b",
               "carr-library/scripts/qualification/gemma4/frozen-request-geometry.json": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
-              "carr-library/scripts/prepare_owner_engine_core.ps1": "c8c9845088f496737dc923e7a3c5864494ff2849",
+              "carr-library/scripts/prepare_owner_engine_core.ps1": "a8e1a23cd998c7823572f2928f1785d13d542620",
               "carr-library/scripts/qualify_musicgen_owner_kit.py": "196445d357f173b0f79ae520c8619ee46ec20643",
               "carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1": "cc60a76e83f37759a5b40d90ab71b1216421cb5b",
               "carr-library/tests/qualification/test_gemma4_inputs.py": "2140a1e96d7816bf09f24b8804a343e97aaa47ab",
-              "carr-library/tests/qualification/test_gemma4_protocol.py": "c9f2e6e6101bba466821d90f8e297d3cf4317c10",
-              "carr-library/tests/qualification/test_gemma4_worker.py": "d87cff69360d94b117b8664b3b3afaba6d19c25d",
+              "carr-library/tests/qualification/test_gemma4_protocol.py": "4d95b7e88049fb7e420615d3b777726f300748be",
+              "carr-library/tests/qualification/test_gemma4_worker.py": "36aa793a73d80e36e8fc0fa2ce50d08f46ff7c10",
               "carr-library/tests/qualification/test_gemma4_owner_builder.py": "387601e857ee9cdbe9a90f702e3617ba3e7c307b",
               "carr-library/tests/qualification/test_gemma4_installed_probe.py": "6ce4d38938fffda6ef1c2b41d285e215d0711859",
               "carr-library/tests/qualification/test_gemma4_owner_controller.py": "92e1adaea506db86498cb4e15c7874b0b9da053f",
               "carr-library/tests/qualification/test_gemma4_exports.py": "551cfa85a07e4ed5f458a54d8fe67c2379b8d9b0",
-              "carr-library/tests/qualification/test_gemma4_session.py": "333e3f19b94e6fae81ddf183dff6e2614cfb4ce2",
+              "carr-library/tests/qualification/test_gemma4_session.py": "135a72365fd202299965ea781627c62504142efa",
               "carr-library/tests/qualification/test_gemma4_native_pe.py": "11a8cef932e868e956618af350ff071e27f7e6c4",
               "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
               "carr-library/scripts/res09_quality_cases.py": "38e65befbed5872258cb8a0da12fa882f98d9a25",
-              "carr-library/scripts/qualification/gemma4/retain_gemma4_owner_delivery.py": "26fe9b87a94e0692b56821fccfd3de5ab8235115",
+              "carr-library/scripts/qualification/gemma4/retain_gemma4_owner_delivery.py": "1995abb5b2a7ade1da14ba3c2db356591c8c8f46",
               "carr-library/tests/qualification/test_gemma4_owner_delivery.py": "5836dd5546ef0e24711e509a776810233b44e139",
               "carr-library/scripts/publish_owner_draft.py": "7abbd74f15771e593894add35c5b6873ea5d23b0",
               "carr-library/scripts/observe_owner_publisher.py": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
@@ -116,6 +116,11 @@ jobs:
               "carr-library/tests/packaging/test_owner_publisher_rate_wait.py": "99c17c07dff4d869570e4b819f1df46e4ef725bd",
               "carr-library/scripts/qualification/gemma4/measure_windows_application_wheel.py": "5071525d12844a4473499f6691f313e37b0355b1",
               "carr-library/scripts/qualification/gemma4/retain_windows_application_wheel.py": "6805500203409e6aafb120ac62703a3c7e101d45",
+              "carr-library/scripts/read_qualified_application_wheel.py": "e14cadbd8cbf13acc483fee72389c23374c2ac50",
+              "carr-library/packaging/qualified-windows-application-wheel-inputs.json": "cc813d453e2a8e180d74f687702b6b7bb4bbc47e",
+              "carr-library/scripts/read_standard_setup_owner_assets.py": "5fda85837b2eeaf49dec049ee4e5760f78c2b1f3",
+              "carr-library/scripts/read_setup_asset_bytes.py": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+              "carr-library/packaging/setup-nvda-owner-inputs.json": "f8d79f159d69d7bd659e5c52dc1488a2cc238064",
           }
           workflow=".github/workflows/resonance-gemma4-owner-native.yml"
           def git(*args):
@@ -136,11 +141,26 @@ jobs:
               return result
           old,new=leaves(base),leaves("HEAD")
           assert git("rev-parse","HEAD")==os.environ["GITHUB_SHA"]
-          assert git("rev-list","--parents","-n","1","HEAD").split()[1:]==["bc3a8a6714f6499947d72553040d1026389cf139"]
-          assert git("rev-list","--parents","-n","1","HEAD^").split()[1:]==[base]
+          assert git("rev-list","--parents","-n","1","HEAD").split()[1:]==["d8f30e356734c04daab4db57c9c3b209b4656241"]
+          assert git("rev-list","--parents","-n","1","HEAD^").split()[1:]==["bc3a8a6714f6499947d72553040d1026389cf139"]
+          assert git("rev-list","--parents","-n","1","HEAD^^").split()[1:]==[base]
           assert set(git("diff","--name-only","HEAD^","HEAD").splitlines())=={
-              workflow,"carr-library/tests/qualification/test_gemma4_native_pe.py"}
-          assert len(old)==3259 and len(new)==3300
+              ".github/workflows/resonance-gemma4-owner-native.yml",
+              "carr-library/packaging/build_gemma4_owner_kit.py",
+              "carr-library/packaging/qualified-windows-application-wheel-inputs.json",
+              "carr-library/packaging/setup-nvda-owner-inputs.json",
+              "carr-library/scripts/prepare_owner_engine_core.ps1",
+              "carr-library/scripts/qualification/gemma4/gemma4_core.py",
+              "carr-library/scripts/qualification/gemma4/qualify_gemma4_owner.py",
+              "carr-library/scripts/qualification/gemma4/retain_gemma4_owner_delivery.py",
+              "carr-library/scripts/read_qualified_application_wheel.py",
+              "carr-library/scripts/read_setup_asset_bytes.py",
+              "carr-library/scripts/read_standard_setup_owner_assets.py",
+              "carr-library/tests/qualification/test_gemma4_protocol.py",
+              "carr-library/tests/qualification/test_gemma4_session.py",
+              "carr-library/tests/qualification/test_gemma4_worker.py",
+          }
+          assert len(old)==3259 and len(new)==3305
           assert set(new)-set(old)=={*additions,workflow}
           assert all(new[path]==value for path,value in old.items())
           assert all(new[path]==("100644","blob",value) for path,value in expected.items())
@@ -175,7 +195,7 @@ jobs:
               ("carr-library/tests/qualification/test_gemma4_inputs.py",22),
               ("carr-library/tests/qualification/test_gemma4_owner_setup.py",35),
               ("carr-library/tests/qualification/test_gemma4_owner_launcher.py",17),
-              ("carr-library/tests/qualification/test_gemma4_protocol.py",32),
+              ("carr-library/tests/qualification/test_gemma4_protocol.py",33),
               ("carr-library/tests/qualification/test_gemma4_worker.py",34),
               ("carr-library/tests/qualification/test_gemma4_owner_builder.py",21),
               ("carr-library/tests/qualification/test_gemma4_installed_probe.py",8),
@@ -208,7 +228,7 @@ jobs:
                   "application_commit":base,"application_tree":tree,"tests":sum(r["tests"] for r in reports),
                   "modules":reports,"source_before":before,"source_after":after,
                   "model_native_execution":"NOT_RUN","model_acquisition":"NOT_RUN","quality":"NOT_REVIEWED"}
-          assert report["tests"]==274
+          assert report["tests"]==275
           (evidence/"source-contracts.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8",newline="\n")
           '@
           $program | python -I -B -X utf8 -
@@ -228,34 +248,44 @@ jobs:
           if (-not (Test-Path -LiteralPath $pwsh)) { throw 'Use the exact available PowerShell7 boundary host.' }
           & $pwsh -NoProfile -NonInteractive -Command '$ErrorActionPreference="Stop"; foreach($name in @("Get-FileHash","Get-NetFirewallProfile","Set-NetFirewallProfile","New-NetFirewallRule","Get-NetFirewallRule","Get-NetFirewallApplicationFilter","Get-NetFirewallAddressFilter","Remove-NetFirewallRule")) { [void](Get-Command $name -ErrorAction Stop) }'
           if ($LASTEXITCODE -ne 0) { throw 'Native boundary command availability failed.' }
-      - name: Build and admit the separate installed CORE3.11.18
-        id: core
-        timeout-minutes: 35
-        run: |
-          $ErrorActionPreference = 'Stop'
-          & ./carr-library/scripts/prepare_owner_engine_core.ps1 -ApplicationCheckout (Join-Path $env:GITHUB_WORKSPACE 'application/carr-library') -Work (Join-Path $env:GEMMA_OWNER_STAGE 'core') -Evidence (Join-Path $env:GEMMA_OWNER_EVIDENCE 'core') -Stage Prepare
-          if ($LASTEXITCODE -ne 0) { throw 'The complete installed CORE preparation failed.' }
-      - name: Measure the exact Windows application wheel on the original build host
-        timeout-minutes: 5
-        run: |
-          $ErrorActionPreference = 'Stop'
-          python -I -B -X utf8 carr-library/scripts/qualification/gemma4/measure_windows_application_wheel.py
-          if ($LASTEXITCODE -ne 0) { throw 'The exact fresh Windows application source-wheel proof failed.' }
-      - name: Retain the actual consumed Windows wheel under complete installed CORE identity
-        timeout-minutes: 8
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $installed = Join-Path $env:GEMMA_OWNER_STAGE 'core/prepared/.venv/Scripts/python.exe'
-          & $installed -I -B -X utf8 carr-library/scripts/qualification/gemma4/retain_windows_application_wheel.py
-          if ($LASTEXITCODE -ne 0) { throw 'The exact installed Windows application wheel handoff failed.' }
-      - name: Retain the Windows application wheel and proof as a separately guarded private pair
+      - name: Reuse the exact previously qualified Windows wheel and original receipt
         timeout-minutes: 80
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
-          python -I -B -X utf8 carr-library/scripts/wait_owner_publisher.py --qualification-root (Get-Location).Path --qualification-commit $env:GITHUB_SHA --observation (Join-Path $env:GEMMA_OWNER_EVIDENCE 'private-windows-application-wheel-rate-wait.json') -- --repository $env:GITHUB_REPOSITORY --application-repository Oleksii-debug/AudioTacticalFPS --application-commit 48f08eea2b57d42e83d45493fda24c9df9db3898 --artifact-dir (Join-Path $env:GEMMA_OWNER_STAGE 'private-windows-application-wheel') --manifest (Join-Path $env:GEMMA_OWNER_STAGE 'private-windows-application-wheel/private-handoff-manifest.json') --receipt (Join-Path $env:GEMMA_OWNER_EVIDENCE 'private-windows-application-wheel-publication.json')
-          if ($LASTEXITCODE -ne 0) { throw 'The unchanged private publisher refused the Windows application wheel pair.' }
+          $inputRoot = Join-Path $env:GEMMA_OWNER_STAGE 'qualified-wheel'
+          $inputReceipt = Join-Path $env:GEMMA_OWNER_EVIDENCE 'qualified-windows-application-wheel-input.json'
+          $observation = Join-Path $env:GEMMA_OWNER_EVIDENCE 'qualified-windows-application-wheel-requests.json'
+          python -I -B -X utf8 carr-library/scripts/read_qualified_application_wheel.py --qualification-root (Get-Location).Path --qualification-commit $env:GITHUB_SHA --output $inputRoot --receipt $inputReceipt --observation $observation
+          if ($LASTEXITCODE -ne 0) { throw 'The exact existing Windows wheel pair was not materialized.' }
+          $qualified = Get-Content -LiteralPath $inputReceipt -Raw | ConvertFrom-Json
+          if ($qualified.status -cne 'PASS' -or $qualified.application_commit -cne '48f08eea2b57d42e83d45493fda24c9df9db3898' -or $qualified.application_tree -cne '9cc9e4fdd5bf4fc45bc0c988042891531b76edeb' -or $qualified.qualification_commit -cne $env:GITHUB_SHA -or $qualified.selected_asset_count -ne 2) { throw 'The materialized wheel authority differs.' }
+          $wheel = $qualified.inputs.wheel
+          $receipt = $qualified.inputs.receipt
+          if ($wheel.bytes -ne 2737344 -or $wheel.sha256 -cne 'a0f4875d8270975b1e2b52e946963eb2d06c3afe7d950a2678671cf4aa68e580' -or $receipt.bytes -ne 2880 -or $receipt.sha256 -cne 'c0527da7be900ddffccf58e29b88a21973d7d52abebf0b7bafa47f6f90661dae') { throw 'The measured original wheel or receipt identity differs.' }
+          if ((Get-FileHash -LiteralPath $wheel.path -Algorithm SHA256).Hash.ToLowerInvariant() -cne $wheel.sha256 -or (Get-FileHash -LiteralPath $receipt.path -Algorithm SHA256).Hash.ToLowerInvariant() -cne $receipt.sha256) { throw 'The materialized wheel pair changed.' }
+          $historical = Get-Content -LiteralPath $receipt.path -Raw | ConvertFrom-Json
+          if ($historical.schema -cne 'resonance-qualified-windows-application-wheel/1' -or $historical.status -cne 'PASS' -or $historical.stage -cne 'INSTALLED_CORE_SOURCE_IDENTITY_PASS' -or $historical.application_commit -cne $qualified.application_commit -or $historical.application_tree -cne $qualified.application_tree -or $historical.qualification_commit -cne 'd8f30e356734c04daab4db57c9c3b209b4656241' -or $historical.qualification_run -ne 47336006655 -or $historical.wheel.sha256 -cne $wheel.sha256 -or $historical.source_proof.wheel_sha256 -cne $wheel.sha256) { throw 'The unchanged original installed-source receipt does not bind this wheel.' }
+          $retainedReceipt = Join-Path $env:GEMMA_OWNER_EVIDENCE 'reused-windows-application-wheel-original-receipt.json'
+          [System.IO.File]::Copy($receipt.path, $retainedReceipt, $false)
+          if ((Get-FileHash -LiteralPath $retainedReceipt -Algorithm SHA256).Hash.ToLowerInvariant() -cne $receipt.sha256) { throw 'The retained original wheel receipt changed during copy.' }
+          "GEMMA_OWNER_QUALIFIED_WHEEL=$($wheel.path)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Build and admit CORE3.11.18 with the exact previously consumed wheel
+        id: core
+        timeout-minutes: 35
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GH_TOKEN -or $env:GITHUB_TOKEN) { throw 'Installed CORE preparation must not inherit API credentials.' }
+          if (-not $env:GEMMA_OWNER_QUALIFIED_WHEEL) { throw 'The exact retained Windows wheel path is missing.' }
+          & ./carr-library/scripts/prepare_owner_engine_core.ps1 -ApplicationCheckout (Join-Path $env:GITHUB_WORKSPACE 'application/carr-library') -Work (Join-Path $env:GEMMA_OWNER_STAGE 'core') -Evidence (Join-Path $env:GEMMA_OWNER_EVIDENCE 'core') -Stage Prepare -QualifiedApplicationWheel $env:GEMMA_OWNER_QUALIFIED_WHEEL
+          if ($LASTEXITCODE -ne 0) { throw 'The complete installed CORE preparation failed.' }
+      - name: Measure the unchanged retained Windows wheel against the complete current source
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -X utf8 carr-library/scripts/qualification/gemma4/measure_windows_application_wheel.py
+          if ($LASTEXITCODE -ne 0) { throw 'The exact fresh Windows application source-wheel proof failed.' }
       - name: Admit fresh capacity and download only the fixed small native archive
         timeout-minutes: 7
         run: |
@@ -323,7 +353,7 @@ jobs:
         timeout-minutes: 8
         run: |
           $ErrorActionPreference = 'Stop'
-          & ./carr-library/scripts/prepare_owner_engine_core.ps1 -ApplicationCheckout (Join-Path $env:GITHUB_WORKSPACE 'application/carr-library') -Work (Join-Path $env:GEMMA_OWNER_STAGE 'core') -Evidence (Join-Path $env:GEMMA_OWNER_EVIDENCE 'core') -Stage Verify
+          & ./carr-library/scripts/prepare_owner_engine_core.ps1 -ApplicationCheckout (Join-Path $env:GITHUB_WORKSPACE 'application/carr-library') -Work (Join-Path $env:GEMMA_OWNER_STAGE 'core') -Evidence (Join-Path $env:GEMMA_OWNER_EVIDENCE 'core') -Stage Verify -QualifiedApplicationWheel $env:GEMMA_OWNER_QUALIFIED_WHEEL
           if ($LASTEXITCODE -ne 0) { throw 'The complete installed CORE changed.' }
       - name: Bind exact full93POST64 live evidence and retain three small owner assets
         timeout-minutes: 12

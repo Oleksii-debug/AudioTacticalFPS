@@ -126,7 +126,7 @@ def native_settings():
 
 def native_catalogue(path):
     return ({
-        "build_info": "b12774-171527522", "chat_template": core.CHAT_TEMPLATE,
+        "build_info": "b12774-171527522", "chat_template": core.API_CHAT_TEMPLATE,
         "bos_token": "<bos>", "eos_token": "<eos>", "model_alias": core.REVISION,
         "total_slots": 1, "default_generation_settings": {"n_ctx": 8192},
         "model_path": str(path), "modalities": {"vision": False, "video": False, "audio": False},

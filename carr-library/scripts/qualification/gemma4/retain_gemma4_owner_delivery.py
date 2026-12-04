@@ -20,8 +20,8 @@ from types import SimpleNamespace
 APP = "48f08eea2b57d42e83d45493fda24c9df9db3898"
 TREE = "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb"
 ALIAS = "gemma4-12b-qat-q4_0-29d0977-translation-v1"
-BUILDER = "9188eb9d13b1a34771f8d5251406897f39ab90fa"
-CONTROLLER = "5ef161f607de30a1e65751581d4aaedb1622a3d3"
+BUILDER = "2ab39f4f634c748f6d88f21f995307aef22c102a"
+CONTROLLER = "4678e6b0ac759ed087e8f41882e9314421da7bfb"
 
 def require(value, message):
     if not value:
@@ -117,7 +117,7 @@ def bind(args):
         "carr-library/tests/qualification/test_gemma4_inputs.py": 22,
         "carr-library/tests/qualification/test_gemma4_owner_setup.py": 35,
         "carr-library/tests/qualification/test_gemma4_owner_launcher.py": 17,
-        "carr-library/tests/qualification/test_gemma4_protocol.py": 32,
+        "carr-library/tests/qualification/test_gemma4_protocol.py": 33,
         "carr-library/tests/qualification/test_gemma4_worker.py": 34,
         "carr-library/tests/qualification/test_gemma4_owner_builder.py": 21,
         "carr-library/tests/qualification/test_gemma4_installed_probe.py": 8,
@@ -131,7 +131,7 @@ def bind(args):
         "carr-library/tests/packaging/test_owner_publisher_rate_wait.py": 24,
     }
     require({row["path"]: row["tests"] for row in contracts["modules"]} == required_modules
-            and len(contracts["modules"]) == len(required_modules) and contracts["tests"] == 274,
+            and len(contracts["modules"]) == len(required_modules) and contracts["tests"] == 275,
             "Every complete required source module must run before payload acquisition.")
     require(contracts["status"] == "PASS" and contracts["application_commit"] == APP
             and contracts["application_tree"] == TREE

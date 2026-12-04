@@ -3,7 +3,8 @@ param(
   [Parameter(Mandatory=$true)][string]$ApplicationCheckout,
   [Parameter(Mandatory=$true)][string]$Work,
   [Parameter(Mandatory=$true)][string]$Evidence,
-  [ValidateSet('Prepare','Verify')][string]$Stage = 'Prepare'
+  [ValidateSet('Prepare','Verify')][string]$Stage = 'Prepare',
+  [string]$QualifiedApplicationWheel = ''
 )
 $ErrorActionPreference = 'Stop'
 $ApplicationCheckout = (Resolve-Path -LiteralPath $ApplicationCheckout).Path
@@ -11,6 +12,9 @@ $Work = [System.IO.Path]::GetFullPath($Work)
 $Evidence = [System.IO.Path]::GetFullPath($Evidence)
 $expectedCommit = '48f08eea2b57d42e83d45493fda24c9df9db3898'
 $expectedTree = '9cc9e4fdd5bf4fc45bc0c988042891531b76edeb'
+$qualifiedWheelName = 'universal_research_library-0.2.0.dev3-py3-none-any.whl'
+$qualifiedWheelBytes = 2737344
+$qualifiedWheelSha = 'a0f4875d8270975b1e2b52e946963eb2d06c3afe7d950a2678671cf4aa68e580'
 Push-Location -LiteralPath $ApplicationCheckout
 try {
   $source = (git --no-replace-objects rev-parse HEAD).Trim()
@@ -33,8 +37,20 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'The existing build tools failed to install.' }
     python -m pip download --only-binary=:all: --no-deps --require-hashes -r packaging/windows-cp311.lock --dest $wheelhouse
     if ($LASTEXITCODE -ne 0) { throw 'The exact CORE18 wheel acquisition failed.' }
-    python -m pip wheel --no-build-isolation --no-deps --wheel-dir $firstParty .
-    if ($LASTEXITCODE -ne 0) { throw 'Application wheel creation failed.' }
+    if ($QualifiedApplicationWheel) {
+      if (-not [System.IO.Path]::IsPathFullyQualified($QualifiedApplicationWheel)) { throw 'Use an absolute qualified application wheel path.' }
+      $retainedWheel = Get-Item -LiteralPath $QualifiedApplicationWheel -Force
+      if ($retainedWheel -isnot [System.IO.FileInfo] -or ($retainedWheel.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0 -or [string]$retainedWheel.LinkType -ne '') { throw 'The qualified application wheel must be an ordinary unlinked file.' }
+      if ($retainedWheel.Name -cne $qualifiedWheelName -or $retainedWheel.Length -ne $qualifiedWheelBytes -or (Get-FileHash -LiteralPath $retainedWheel.FullName -Algorithm SHA256).Hash.ToLowerInvariant() -cne $qualifiedWheelSha) { throw 'The exact retained Windows application wheel differs.' }
+      $retainedCopy = Join-Path $firstParty $qualifiedWheelName
+      if (Test-Path -LiteralPath $retainedCopy) { throw 'The first-party wheel copy must be new.' }
+      [System.IO.File]::Copy($retainedWheel.FullName, $retainedCopy, $false)
+      $copiedWheel = Get-Item -LiteralPath $retainedCopy -Force
+      if ($copiedWheel.Length -ne $qualifiedWheelBytes -or (Get-FileHash -LiteralPath $retainedCopy -Algorithm SHA256).Hash.ToLowerInvariant() -cne $qualifiedWheelSha) { throw 'The retained wheel changed during its exclusive copy.' }
+    } else {
+      python -m pip wheel --no-build-isolation --no-deps --wheel-dir $firstParty .
+      if ($LASTEXITCODE -ne 0) { throw 'Application wheel creation failed.' }
+    }
     $app = @(Get-ChildItem -LiteralPath $firstParty -Filter '*.whl')
     if ($app.Count -ne 1) { throw 'Expected exactly one first-party application wheel.' }
     $pythonLock = Get-Content packaging/windows-python.json -Raw | ConvertFrom-Json
@@ -122,6 +138,10 @@ print(json.dumps(proof, sort_keys=True))
 '@
   $checkSourceWheel | & python -I -B -X utf8 - $prepared $ApplicationCheckout $sourceProof $source $tree 2>&1 | Tee-Object (Join-Path $Evidence ($proofName + '.txt'))
   if ($LASTEXITCODE -ne 0) { throw 'The full build-host source-wheel verification failed.' }
+  if ($QualifiedApplicationWheel) {
+    $qualifiedProof = Get-Content -LiteralPath $sourceProof -Raw | ConvertFrom-Json
+    if ($qualifiedProof.wheel_sha256 -cne $qualifiedWheelSha -or $qualifiedProof.wheel_relative -cne ('wheelhouse/' + $qualifiedWheelName)) { throw 'The installed CORE did not consume the exact retained Windows wheel.' }
+  }
   if ($Stage -eq 'Verify') {
     $before = Get-Content -LiteralPath (Join-Path $Evidence 'source-wheel-before.json') -Raw
     $after = Get-Content -LiteralPath $sourceProof -Raw
