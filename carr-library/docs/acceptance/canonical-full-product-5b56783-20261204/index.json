@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "status": "PARTIAL_ACCEPTANCE_IN_PROGRESS",
-  "observed_utc": "2026-12-04T04:56:19Z",
+  "status": "AUDIO_COLLECTION_FAILED_INTEGRATED_RUNNING",
+  "observed_utc": "2026-12-04T05:00:59Z",
   "source_commit": "5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec",
   "source_tree": "9693dd478440b531950d87b06655c2620129a6c7",
   "applicable_jobs": 7,
@@ -78,11 +78,6 @@
       "id": 144827119417,
       "run_id": 47269137717,
       "scope": "Integrated full build, installed tests, immutable seal, original and transferable-core installer lifecycle, owner-local setup and final delivery retention"
-    },
-    {
-      "id": 144827119339,
-      "run_id": 47269137750,
-      "scope": "Actual SAPI, FFmpeg, native Studio and recording/source controls"
     }
   ],
   "conditional_skip": {
@@ -105,8 +100,8 @@
       "mixed_assistant_modules": 5,
       "mixed_assistant_cases": 751
     },
-    "all_recorded_failures": 0,
-    "all_recorded_skips": 0
+    "preceding_admitted_suites_failed": 0,
+    "preceding_admitted_suites_skipped": 0
   },
   "native_scope": {
     "nvda": "Installed EN/UK queued OneCore speech, native keyboard, owned application identity and ordinary exit checks passed. Manual listening, auditory quality and physical braille NOT_RUN.",
@@ -118,5 +113,21 @@
     "No installer, Application ZIP or Sources ZIP was yet produced by this checkpoint.",
     "Artifact identities are current GitHub metadata, not independent downloaded-byte verification.",
     "Source and native outcomes from earlier divergent 4633 builds are not transferred."
+  ],
+  "terminal_failed_jobs": 1,
+  "failed_jobs": [
+    {
+      "job_id": 144827119339,
+      "run_id": 47269137750,
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47269137750/job/144827119339",
+      "log": {
+        "path": "jobs/144827119339.log",
+        "bytes": 777782,
+        "sha256": "3e492f4023e9e0d17018cd82214def696d363eae990373ffb5ce27ec5be2eb01"
+      },
+      "cause": "Two final bulk collection failures; complete details in audio-collection-failure.json"
+    }
   ]
 }

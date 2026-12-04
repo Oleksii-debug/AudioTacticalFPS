@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "status": "FAIL_PRESERVED",
+  "source_commit": "5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec",
+  "run_id": 47269137750,
+  "job_id": 144827119339,
+  "step": 14,
+  "step_name": "Run provider safety, source integrity and audio recovery regressions",
+  "first_collection_error": {
+    "file": "tests/audio/test_dordiai_native_child.py",
+    "line": 21,
+    "type": "ModuleNotFoundError",
+    "message": "No module named 'test_dordiai_discovery'",
+    "statement": "from test_dordiai_discovery import installed, write_manifest",
+    "import_mode": "importlib"
+  },
+  "independent_collection_preflight_refusal": {
+    "collected": 25107,
+    "limit_utf16_units": 32767,
+    "max_assignment_utf16_units_with_nul": 65650,
+    "max_value_utf16_units_with_nul": 65630,
+    "oversized_count": 1,
+    "oversized_labels": [
+      "tests/audio/test_local_setup_runtime.py::test_receipt_read_is_bounded_and_typed"
+    ],
+    "input_bytes": 65537,
+    "input_is_preserved_by_proposed_test_id_only_correction": true
+  },
+  "actual_test_execution_in_failed_bulk_stage": "NOT_RUN_COLLECTION_ERROR",
+  "native_scope_before_failure": "Actual SAPI, FFmpeg/native controls and source/loopback stages completed separately. These successes do not make the final failed audio job pass.",
+  "followup": "Unreferenced test-only correction proposed separately; original5b run is not relabelled.",
+  "log_bytes": 777782,
+  "log_sha256": "3e492f4023e9e0d17018cd82214def696d363eae990373ffb5ce27ec5be2eb01"
+}
