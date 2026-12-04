@@ -135,6 +135,12 @@ jobs:
         run: |
           python scripts/ci_check.py --jobs 2 tests/audio/test_res04_positioned_eof_native.py tests/audio/test_res04_book_export_unicode.py 2>&1 | Tee-Object studio-source-results/strict-positioned-eof-and-names.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require generated music envelopes, dry stereo stems and four-track DSP
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          python scripts/ci_check.py --jobs 2 tests/audio/test_res04_dry_music_stem.py tests/audio/test_res04_positioned_music_fades.py tests/audio/test_res04_scene_native_matrix.py 2>&1 | Tee-Object studio-source-results/strict-generated-bed-and-stems.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require retained output integrity, book provenance and render budget polling
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 10
