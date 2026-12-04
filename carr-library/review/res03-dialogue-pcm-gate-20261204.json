@@ -1,0 +1,35 @@
+{
+  "scope": "RES-03 dialogue PCM regression cardinality",
+  "source_commit": "7188670d49886bc0db08b0b2e94bce211b0e5ab6",
+  "pull_request": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2124",
+  "original_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47418980178/job/145342183620",
+  "original_result": {
+    "test_cases": 41,
+    "passed": 41,
+    "failed_step": "Bind dialogue PCM bytes to exact master receipt",
+    "failure": "The workflow required exactly 34 cases after the test module added four physical same-size mutation cases and three cancellation boundaries. All 41 cases passed; the following count assertion failed."
+  },
+  "change": "Update only the existing exact expected count from 34 to 41. Preserve the selected module, pytest exit enforcement, no-skip assertion and every product/test byte.",
+  "local_verification": {
+    "platform": "Linux",
+    "python": "3.11.18",
+    "dialogue_pcm_binding": {"tests": 41, "failures": 0, "errors": 0, "skipped": 0},
+    "adjacent_modules": [
+      "tests/audio/test_res03_dialogue_admission.py",
+      "tests/audio/test_res03_dialogue_range_cancel.py",
+      "tests/audio/test_res03_measured_mapping_cancel.py",
+      "tests/audio/test_res03_publication_timeline.py"
+    ],
+    "adjacent_result": {"tests": 101, "failures": 0, "errors": 0, "skipped": 0},
+    "original_gate_same_report": "EXPECTED_ASSERTION_FAILURE",
+    "updated_gate_same_report": "PASS",
+    "git_diff_check": "PASS",
+    "initial_local_attempt": "The pre-existing Python 3.12 test environment lacked defusedxml and failed during collection. No cases executed there. The complete verification used the pre-existing Python 3.11.18 environment without modifying dependencies."
+  },
+  "remaining": {
+    "updated_remote_workflow": "NOT_RUN",
+    "windows": "NOT_RUN",
+    "installed_application": "NOT_RUN",
+    "listening_and_nvda": "NOT_RUN"
+  }
+}

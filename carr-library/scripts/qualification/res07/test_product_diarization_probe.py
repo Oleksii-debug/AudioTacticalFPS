@@ -13,6 +13,7 @@ import unittest
 from unittest import mock
 
 import product_diarization_probe as probe
+from compare_native_product import compare
 
 
 class ProductProbeContracts(unittest.TestCase):
@@ -351,6 +352,66 @@ class ProductProbeContracts(unittest.TestCase):
         review.assert_called_once_with(self.root, '1' * 64, 'a' * 40, fixture_name='full-recording')
         self.assertEqual(result['fixture']['duration_ms'], 60000)
         self.assertEqual(result['native_inference'], 'NOT_RUN')
+
+
+
+class ParityContracts(unittest.TestCase):
+    def inputs(self):
+        fixture = {'duration_ms': 60000, 'recording_id': 'fixed'}
+        metrics = {'der': {'status': 'MEASURED', 'result': {'der': .25, 'missed_speaker_ms': 7}}}
+        hashes = dict(media_sha256='1'*64, reference_sha256='2'*64, hypothesis_sha256='3'*64)
+        standalone = dict(schema='res07-native-diarization-run-v1', status='PASS', phase='complete',
+            inference='NATIVE_PIPELINE_RETURNED', child_exit_code=0, source_commit='a'*40,
+            manifest_sha256='4'*64, fixture=fixture, duration_ms=60000, inference_mode='streaming',
+            segmentation_profile='default', model={'sha256': '5'*64, 'revision': 'pinned'},
+            metrics=metrics, **hashes)
+        score = dict(duration_ms=60000, metrics=deepcopy(metrics), **hashes)
+        case = dict(duration_ms=60000, media_sha256='1'*64,
+            runtime=dict(model_sha256='5'*64, model_revision='pinned', decoded_sha256='1'*64))
+        args = dict(fixture=fixture, source_commit='a'*40, manifest_sha256='4'*64, inference_mode='streaming')
+        return standalone, score, case, args
+
+    def test_equal_observations(self):
+        native, score, case, args = self.inputs()
+        report = compare(native, score, case, **args)
+        self.assertEqual(report['status'], 'PASS')
+        self.assertEqual(len(report['checks']), 9)
+
+    def test_stale_or_failed_standalone(self):
+        for key, value in [('source_commit', 'b'*40), ('manifest_sha256', '6'*64),
+                           ('child_exit_code', 1), ('phase', 'preflight'), ('inference_mode', 'full-attention'),
+                           ('segmentation_profile', 'short-turns'), ('duration_ms', 30000)]:
+            with self.subTest(key=key):
+                native, score, case, args = self.inputs()
+                native[key] = value
+                self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
+
+    def test_missing_or_changed_hashes(self):
+        for key in ('media_sha256', 'reference_sha256', 'hypothesis_sha256'):
+            with self.subTest(key=key):
+                native, score, case, args = self.inputs()
+                score[key] = '6'*64
+                self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
+                del score[key]
+                del native[key]
+                self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
+
+    def test_model_or_decoded_pcm_change(self):
+        for key in ('model_sha256', 'model_revision', 'decoded_sha256'):
+            with self.subTest(key=key):
+                native, score, case, args = self.inputs()
+                case['runtime'][key] = 'wrong'
+                self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
+
+    def test_same_der_scalar_different_components_fails(self):
+        native, score, case, args = self.inputs()
+        score['metrics']['der']['result']['missed_speaker_ms'] = 8
+        self.assertFalse(compare(native, score, case, **args)['checks']['der_components'])
+
+    def test_not_measured_is_not_parity(self):
+        native, score, case, args = self.inputs()
+        native['metrics'] = score['metrics'] = {'der': {'status': 'NOT_RUN'}}
+        self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
 
 
 if __name__ == '__main__':

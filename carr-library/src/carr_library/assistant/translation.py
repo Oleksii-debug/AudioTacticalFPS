@@ -19,7 +19,7 @@ from .translation_state import (
     ADVANCED_CACHE_SCHEMA, ADVANCED_SCHEMA, CACHE_SCHEMA, LOCAL_CACHE_SCHEMA, LOCAL_SCHEMA, MAX_CACHE_BYTES,
     QWEN_SCHEMA, QWEN_CACHE_SCHEMA, profile_splitter,
     MAX_OUTPUT_CHARACTERS, SCHEMA, STRUCTURED_SCHEMA, TranslationStore, job_parts, is_advanced_job,
-    allocations, approval_from_dict, split_text, text_hash, validate_language_cache)
+    allocations, approval_from_dict, rendered_translation, split_text, text_hash, validate_language_cache)
 from .translation_structure import parts_and_mask, structure_hash, validate_structure, export_structure
 from ..ingest.writer_guard import exclusive_writer
 from ..providers import (
@@ -487,7 +487,7 @@ class TranslationService:
             local_path(target.parent)
             conflict = FileExistsError('Choose a new translation export folder.')
             destination = _destination(target, self.root, reject_existing=conflict)
-            translated = ''.join(row['text'] for row in job['receipts'])
+            translated = rendered_translation(job, cancelled=cancelled)
             draft = NarrationDraft(job['source_text'], source_id='translation-source:' + job['source_sha256'])
             draft.replace_range(0, len(draft.text), translated,
                                 reason='Machine translation derivative; not a source quotation')
@@ -511,6 +511,7 @@ class TranslationService:
                 'target_language': job['target_language'], 'provider': job['profile']['provider'],
                 'endpoint': job['profile']['endpoint'], 'model': job['profile']['model'],
                 'source_is_immutable': True, 'quotation_authority': False,
+                'chunk_join_policy': 'restore missing source whitespace at artificial chunk seams; stored receipts unchanged',
                 'automated_translation_quality': 'not independently qualified',
                 'billed_cost': 'unknown; local amounts are reservations only',
                 'chunks': [{key: value for key, value in row.items() if key != 'text'} for row in job['receipts']],

@@ -13,6 +13,7 @@ from unittest.mock import Mock
 
 import pytest
 
+from carr_library.assistant.translation_state import rendered_translation
 
 def handlers():
     default = Path(__file__).resolve().parents[2] / 'src/carr_library/ui/translation_dialog.py'
@@ -49,7 +50,8 @@ def ui(tmp_path):
     env = dict(frame=frame, scoped_library=library, service=service, cancel=cancel, controller=controller,
                dialog=object(), wx=NS(ID_OK=1, NOT_FOUND=-1, SingleChoiceDialog=Mock(return_value=chooser)),
                profiles=[NS(fingerprint='p')], controls=Mock(), report=Mock(),
-               t=lambda s, **kw: 'UK:' + s.format(**kw), Path=Path, Decimal=Decimal, json=json, **controls)
+               t=lambda s, **kw: 'UK:' + s.format(**kw), Path=Path, Decimal=Decimal, json=json,
+               rendered_translation=rendered_translation, **controls)
     exec(handlers(), env)
     begin, jobs, state = env['factory']()
     return NS(**env, begin=begin, jobs=jobs, state=state, chooser=chooser)

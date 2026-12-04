@@ -51,6 +51,10 @@ def context(tmp_path, monkeypatch):
     service.jobs = SimpleNamespace(lock=lambda identity: nullcontext(), load=lambda identity: deepcopy(job))
     monkeypatch.setattr(tr, 'NarrationDraft', Draft)
     monkeypatch.setattr(tr, 'job_parts', lambda job: ((job['source_text'],), (True,)))
+    # This suite isolates the folder coordinator with controlled rendering;
+    # actual checkpoint assembly is exercised by the chunk-separator suites.
+    monkeypatch.setattr(tr, 'rendered_translation',
+                        lambda job, **kwargs: ''.join(row['text'] for row in job['receipts']))
     monkeypatch.setattr(tr, 'is_advanced_job', lambda job: False)
     monkeypatch.setattr(tr, 'structure_hash', lambda value: 'a' * 64)
     monkeypatch.setattr(tr, 'export_structure', lambda structure, receipts, **kwargs: {

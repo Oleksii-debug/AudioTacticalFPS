@@ -629,7 +629,7 @@ def test_image_mixed_lossless():
 @pytest.mark.parametrize('ending', ['\n', '\r\n', '\r'])
 @pytest.mark.parametrize('heading', [False, True])
 @pytest.mark.parametrize('label,translated', [('A crane', 'Журавель'), ('Журавель', 'A crane'), ('', '')])
-@pytest.mark.parametrize('url', ['https://example.invalid/a(b).png?n=42', '../assets/ілюстрація(2).png', '<assets/a(b)>', '#part', '<каталог книг/назва файла.png>'])
+@pytest.mark.parametrize('url', ['https://example.invalid/a(b).png?n=42', '../assets/ілюстрація(2).png', '<assets/a(b)>', '#part', '<каталог книг/назва файла.png>', 'report.txt', 'звіт.pdf', '<назва файла.epub>', '<chapter 01.md>'])
 def test_image_structure_roundtrip_and_literal_receipts(ending, heading, label, translated, url):
     import json
     from carr_library.assistant.translation_structure import (
@@ -694,7 +694,7 @@ def test_local_destination_is_literal(url, marker, label):
     'Before [label](assets/a "title") after.',
     'Before [label](assets/a\x7f) after.',
     r'Before \[label](assets/a) after.',
-    'Before [label](plain) after.', 'Before [label](plain.txt) after.',
+    'Before [label](plain) after.',
     'Before [label](' + 'a'*257 + '/b) after.',
 ])
 def test_local_unsupported_syntax_does_not_expand_policy(value):
@@ -745,7 +745,7 @@ def test_local_angle_path_spaces(url, marker, label):
     assert ''.join(part if literal else 'X' for literal,part in parts) == f'X {marker}[{"X" if label else ""}]({url}) X'
 
 
-@pytest.mark.parametrize('value', ['[label](assets/my file.png)', '[label](<assets/a\nb>)', '[label](<assets/a\tb>)', '[label](<assets/a\u2028b>)', '[label](<assets/a\x00b>)', '[label](<https://example.invalid/a b>)', '[label](<mailto:a b@example.invalid>)', '[label](<ftp://assets/a b>)', '[label](<plain filename.txt>)', '[label](< assets/a b>)', '[label](<assets/a b> "title")'])
+@pytest.mark.parametrize('value', ['[label](assets/my file.png)', '[label](<assets/a\nb>)', '[label](<assets/a\tb>)', '[label](<assets/a\u2028b>)', '[label](<assets/a\x00b>)', '[label](<https://example.invalid/a b>)', '[label](<mailto:a b@example.invalid>)', '[label](<ftp://assets/a b>)', '[label](< assets/a b>)', '[label](<assets/a b> "title")'])
 def test_space_policy_stays_narrow(value):
     assert literals.inline_parts(value) == ((False,value),)
 
@@ -761,3 +761,27 @@ def test_long_local_angle_path_cancels():
     with pytest.raises(InterruptedError):
         literals.inline_parts('[label](<assets/'+'a '*65536+'b>)', cancelled=stop)
     assert calls == 24
+
+
+@pytest.mark.parametrize('url', ['report.txt','звіт.pdf','read-me.MD','audio_01.wav','book.tar.gz','<назва файла.epub>','<chapter 01.md>','<chapter.md>','a.mp3','x.a','a'*256+'.txt'])
+@pytest.mark.parametrize('marker,label',[('', 'Read more'), ('!', 'Ілюстрація'), ('!', '')])
+def test_exact_filename(url,marker,label):
+    value=f'Before {marker}[{label}]({url}) after.'
+    parts=literals.inline_parts(value)
+    expected=((False,'Before'),(True,f' {marker}['),(False,label),(True,f']({url}) '),(False,'after.')) if label else ((False,'Before'),(True,f' {marker}[]({url}) '),(False,'after.'))
+    assert parts==expected
+    assert ''.join(part if literal else 'X' for literal,part in parts)==f'X {marker}[{"X" if label else ""}]({url}) X'
+
+@pytest.mark.parametrize('url',['plain','plain filename.txt','< plain.txt>','a.','a..','a.123','a.abcdefghijklmnopq','a'*257+'.txt','<a\tb.txt>','<a\nb.txt>','a.txt "title"','a.txt?x=1','<a.txt)','a.txt>','javascript:alert(1)','a.txt\\','a.txt\x00'])
+def test_unrecognized_filename(url):
+    value=f'[label]({url})'
+    assert literals.inline_parts(value)==((False,value),)
+
+def test_filename_counts_against_shared_budget(monkeypatch):
+    monkeypatch.setattr(literals,'MAX_INLINE_LINK_SPANS',1)
+    with pytest.raises(ValueError,match='inline link allowance'):
+        literals.inline_parts('[one](a.txt) [two](./a)')
+
+def test_filename_code_precedence(monkeypatch):
+    monkeypatch.setattr(literals,'MAX_INLINE_LINK_SPANS',1)
+    assert literals.inline_parts('`[one](a.txt)` [two](b.txt)') == ((True,'`[one](a.txt)` ['),(False,'two'),(True,'](b.txt)'))
