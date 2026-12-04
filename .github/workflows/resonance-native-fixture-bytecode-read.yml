@@ -32,7 +32,7 @@ jobs:
       - name: Exact public read-only diagnostic source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 67b0f5cab0dcfd715bda025554bc659eaf0a6a06
+          ref: f58f3942a0616af6e84031ccd1d03359c95df04c
           persist-credentials: false
 
       - name: Original ordinary control host
@@ -44,8 +44,8 @@ jobs:
       - name: Bind and compile only the fixed GET reader
         shell: bash
         run: |
-          test "$(git rev-parse HEAD)" = "67b0f5cab0dcfd715bda025554bc659eaf0a6a06"
-          test "$(git rev-parse 'HEAD^{tree}')" = "c11a7a9e5d092c2f9e1e03f74df7893e65b28b9c"
+          test "$(git rev-parse HEAD)" = "f58f3942a0616af6e84031ccd1d03359c95df04c"
+          test "$(git rev-parse 'HEAD^{tree}')" = "b92ab1b4c03b1ec07f09bc15e4cf6c5def1f384a"
           python -I -B -X utf8 - <<'PY'
           from hashlib import sha1
           from pathlib import Path
@@ -53,8 +53,11 @@ jobs:
           assert sys.version_info[:3] == (3, 11, 18)
           path = Path(".github/scripts/read_native_fixture_bytecode_log.py")
           raw = path.read_bytes()
-          assert sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest() == "601d4d2c5df9e47ce9b2a28442c84200bfd249dd"
-          compile(raw, str(path), "exec")
+          assert sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest() == "086fedc5cadd77f0ff00d3695a76143ec1001705"
+          scope = {"__name__": "_fixed_reader_contracts"}
+          exec(compile(raw, str(path), "exec"), scope)
+          assert scope["framing_contracts"]() == {"contracts": 2, "status": "PASS", "native_or_network_execution": False}
+          print("Exact framed-byte preservation and refusal contracts: 2 PASS.")
           print("Exact GET-only reader admitted; no native process or runtime archive is invoked.")
           PY
 
