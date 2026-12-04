@@ -46,16 +46,30 @@ def test_invalid_plan(engine,mode,chunk,budget):
     ('ace-step','resume','wrong_assembly'), ('ace-step','short','bad_receipt'), ('ace-step','short','bad_peak'),
     ('ace-step','short','bad_loudness'), ('ace-step','short','changed_measurement'),
     ('ace-step','short','existing'), ('ace-step','short','inside_model'),
+    ('ace-step','short','wrong_model'), ('musicgen','resume','wrong_prompt'),
+    ('ace-step','short','wrong_seed'), ('ace-step','short','bool_channels'),
+    ('ace-step','short','changed_receipt'), ('ace-step','short','changed_output_identity'),
+    ('ace-step','short','changed_state'), ('ace-step','short','model_changed'),
+    ('ace-step','short','uppercase_lock'),
+
 ])
 def test_probe(tmp_path,engine,mode,defect):
     root = tmp_path / 'model'; root.mkdir()
     output = (root if defect=='inside_model' else tmp_path) / 'cue.wav'
     if defect == 'existing': output.write_bytes(b'preserve')
+    if defect == 'uppercase_lock':
+        output = output.with_suffix('.WAV')
+        output.with_name(output.stem + '.wav.music.lock').touch()
     work=output.with_name(output.stem+'.music-work')
     receipt=output.with_suffix('.music.json')
     verify_calls=[]; render_calls=[]
+    model_id = {'engine':engine,'model_id':'fixture','revision':'r1','license':'fixture','manifest_sha256':'a'*64}
+    def verify(**kw):
+        verify_calls.append(kw)
+        if defect == 'model_changed' and len(verify_calls)==2:
+            model_id['manifest_sha256']='b'*64
     manifest=SimpleNamespace(root=root,settings={'chunk_seconds':10,'device':'cpu'},
-                             verify=lambda **kw:verify_calls.append(kw))
+                             verify=verify, cache_identity=lambda:dict(model_id))
     def render(target, *, cancelled=lambda:False, on_status=lambda _:None, **settings):
         render_calls.append(settings)
         duration, frames = plan(engine, manifest.settings, mode,30)
@@ -79,7 +93,13 @@ def test_probe(tmp_path,engine,mode,defect):
                 raise InterruptedError()
         write_pcm(output,sum(frames),value=3000 if defect=='wrong_assembly' else 2000)
         provenance=dict(engine=engine,frames=sum(frames),sample_rate=RATE,channels=1,chunks=len(frames),
-                        reused_chunks=reused,sha256=digest(output))
+                        reused_chunks=reused,sha256=digest(output),model=manifest.cache_identity(),
+                        mood=settings['mood'],tempo=settings['tempo'],seed=settings['seed'],
+                        description=settings['description'])
+        if defect=='wrong_model': provenance['model']['manifest_sha256']='b'*64
+        if defect=='wrong_prompt': provenance['description']='another prompt'
+        if defect=='wrong_seed': provenance['seed']=108
+        if defect=='bool_channels': provenance['channels']=True
         receipt.write_text(json.dumps(provenance))
         if defect=='bad_receipt': provenance['chunks']+=1
         return dict(path=output,manifest=receipt,midi=None,provenance=provenance)
@@ -88,6 +108,12 @@ def test_probe(tmp_path,engine,mode,defect):
                     channels=1,peak=0 if defect=='bad_peak' else .1,clipped=0)
     def loudness(path,**_):
         if defect=='changed_measurement': path.write_bytes(b'changed')
+        if defect=='changed_receipt': receipt.write_text('{}')
+        if defect=='changed_output_identity':
+            replacement=path.with_suffix('.replacement'); replacement.write_bytes(path.read_bytes()); replacement.replace(path)
+        if defect=='changed_state':
+            state_path=work/'state.json'; state=json.loads(state_path.read_text()); state['unexpected']=True
+            state_path.write_text(json.dumps(state))
         return dict(integrated_lufs=-20,true_peak_dbfs=1 if defect=='bad_loudness' else -10,loudness_range_lu=0)
     def run():
         return run_probe(engine=engine,manifest=manifest,mode=mode,max_chunk_seconds=30,
