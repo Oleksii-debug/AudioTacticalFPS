@@ -26,8 +26,8 @@ jobs:
       run:
         shell: pwsh
     env:
-      ACE_ROPE_SOURCE_REF: 210da9594d24e0c259417179ce241da8e894fafa
-      ACE_ROPE_SOURCE_TREE: e0aa219e6b34e5f989a9f1715d2d64d22d2a1228
+      ACE_ROPE_SOURCE_REF: fe65e3135965602a3afd73c15026ea5de3257d1c
+      ACE_ROPE_SOURCE_TREE: a630f67ce8ff55ffa785d35ae16eaa08913e9f2f
       ACE_ROPE_PYTHON: ${{ matrix.python }}
       ACE_ROPE_PLATFORM: ${{ matrix.platform }}
       PYTHONDONTWRITEBYTECODE: '1'
@@ -37,7 +37,7 @@ jobs:
         run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 210da9594d24e0c259417179ce241da8e894fafa
+          ref: fe65e3135965602a3afd73c15026ea5de3257d1c
           path: source
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -64,11 +64,11 @@ jobs:
           root=pathlib.Path(sys.argv[1]); evidence=pathlib.Path(sys.argv[2])
           pins={
               '.github/scripts/verify_acestep_loaded_values.py':'eed0db4979cf0a265cd58a6bcc2b66a1c0eda5d4',
-              '.github/scripts/verify_acestep_derived_rope.py':'f30dc141e0bba9b0da980fd36faa61ad62db055a',
-              '.github/scripts/test_acestep_derived_rope.py':'7014ad497bbaf2a5d3d1153bc02c02ef1279cf92',
+              '.github/scripts/verify_acestep_derived_rope.py':'c8e3e02a3cd3f8223d82b7e216f37c7e7a8756ce',
+              '.github/scripts/test_acestep_derived_rope.py':'40cb4aca027e065cd7a725b1cb96c42db7e95ada',
               '.github/scripts/observe_acestep_loaded_values.py':'7562f623b9f08fc150e719ced7822ea3959463c1',
-              '.github/scripts/observe_acestep_derived_rope.py':'831325ec588be93aab93327459e5f581af29f61d',
-              '.github/scripts/test_acestep_derived_initializer.py':'101306b57af6189c802a54fb9081e8cec34a68ad',
+              '.github/scripts/observe_acestep_derived_rope.py':'d934bf0ae216b6a93815ee4a92f724c41815044f',
+              '.github/scripts/test_acestep_derived_initializer.py':'ce264db5801a691558b2ff0e23fb50bd023461e9',
               'carr-library/src/carr_library/audio/music.py':'345515381aa159d3d9c5ba74c7ac9a555742aa77',
           }
           observed={}
