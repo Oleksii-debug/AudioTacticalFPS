@@ -1,0 +1,326 @@
+"""Source-only boundaries for receiving a fixed artifact, never a product PASS."""
+from __future__ import annotations
+from contextlib import redirect_stdout
+import copy
+import hashlib
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import stat
+import sys
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+import warnings
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def load(name, relative):
+    spec = importlib.util.spec_from_file_location(name, ROOT / relative)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+RECEIVER = load("_core_receiver_source_contract", "scripts/receive_canonical_core.py")
+PUBLISHER = load("_core_receiver_original_archive_verifier", "packaging/create_delivery.py")
+
+
+class StreamedBuffer(io.BytesIO):
+    def seek(self, *args):
+        raise io.UnsupportedOperation("Explicit unseekable Actions-style transport fixture")
+
+
+class ReceiverBoundaries(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix="core receiver \u041f\u0435\u0440\u0435\u0432\u0456\u0440\u043a\u0430 ")
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+
+    def binding(self):
+        return {
+            "schema": "resonance.canonical-core-provider/1",
+            "repository": RECEIVER.REPOSITORY,
+            "source_commit": RECEIVER.SOURCE_COMMIT,
+            "source_tree": RECEIVER.SOURCE_TREE,
+            "producer_run": RECEIVER.PRODUCER_RUN,
+            "producer_job": RECEIVER.PRODUCER_JOB,
+            "producer_attempt": RECEIVER.PRODUCER_ATTEMPT,
+            "artifact": {"id": 12345, "name": RECEIVER.ARTIFACT_NAME, "bytes": 100,
+                         "sha256": hashlib.sha256(b"explicit inert artifact").hexdigest()},
+            "retained_files": {name: {"bytes": 1, "sha256": hashlib.sha256(b"x").hexdigest()}
+                               for name in RECEIVER.RETAINED_NAMES},
+        }
+
+    def producer(self, binding):
+        run = {"id": RECEIVER.PRODUCER_RUN, "head_sha": RECEIVER.SOURCE_COMMIT,
+            "run_attempt": RECEIVER.PRODUCER_ATTEMPT, "path": RECEIVER.PRODUCER_WORKFLOW,
+            "head_branch": RECEIVER.PRODUCER_BRANCH, "event": "push",
+            "status": "completed", "conclusion": "success",
+            "repository": {"full_name": RECEIVER.REPOSITORY}}
+        jobs = {"total_count": len(RECEIVER.PRODUCER_JOBS),
+            "jobs": [{"id": number, "name": name, "run_id": RECEIVER.PRODUCER_RUN,
+                      "head_sha": RECEIVER.SOURCE_COMMIT, "status": "completed",
+                      "conclusion": "success"} for number, name in RECEIVER.PRODUCER_JOBS.items()]}
+        artifact = {"id": binding["artifact"]["id"], "name": binding["artifact"]["name"],
+            "size_in_bytes": binding["artifact"]["bytes"],
+            "digest": "sha256:" + binding["artifact"]["sha256"], "expired": False,
+            "workflow_run": {"id": RECEIVER.PRODUCER_RUN, "head_sha": RECEIVER.SOURCE_COMMIT}}
+        return run, jobs, artifact
+
+    def archive(self, *, streamed=False, damaged=False, duplicate=False, linked=False):
+        binding = self.binding()
+        buffer = StreamedBuffer() if streamed else io.BytesIO()
+        names = sorted(RECEIVER.RETAINED_NAMES)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", UserWarning)
+            with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+                for index, name in enumerate(names):
+                    selected = names[0] if duplicate and index == 1 else name
+                    info = zipfile.ZipInfo(selected)
+                    info.compress_type = zipfile.ZIP_DEFLATED
+                    if linked and index == 0:
+                        info.create_system = 3
+                        info.external_attr = (stat.S_IFLNK | 0o777) << 16
+                    archive.writestr(info, b"z" if damaged and index == 0 else b"x")
+        raw = buffer.getvalue()
+        buffer.close()
+        path = self.root / "outer.zip"
+        path.write_bytes(raw)
+        binding["artifact"].update(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+        return path, binding
+
+    def test_explicit_source_fixture_accepts_only_all_original_producer_members(self):
+        binding = self.binding()
+        RECEIVER.validate_producer(*self.producer(binding), binding)
+        self.assertEqual(len(binding["retained_files"]), 15)
+
+    def test_another_product_commit_is_refused(self):
+        binding = self.binding()
+        binding["source_commit"] = "0" * 40
+        with self.assertRaises(ValueError):
+            RECEIVER.validate_binding(binding)
+
+    def test_boolean_attempt_is_not_a_real_attempt_number(self):
+        binding = self.binding()
+        binding["producer_attempt"] = True
+        with self.assertRaises(ValueError):
+            RECEIVER.validate_binding(binding)
+
+    def test_missing_retained_file_is_refused(self):
+        binding = self.binding()
+        del binding["retained_files"]["ResonanceSetup.exe"]
+        with self.assertRaises(ValueError):
+            RECEIVER.validate_binding(binding)
+
+    def test_foreign_retained_path_is_refused(self):
+        binding = self.binding()
+        binding["retained_files"]["../unexpected.exe"] = {"bytes": 1, "sha256": "0" * 64}
+        with self.assertRaises(ValueError):
+            RECEIVER.validate_binding(binding)
+
+    def test_unbounded_aggregate_cannot_hide_behind_bounded_members(self):
+        binding = self.binding()
+        for row in binding["retained_files"].values():
+            row["bytes"] = RECEIVER.MAX_TRANSFER
+        with self.assertRaises(ValueError):
+            RECEIVER.validate_binding(binding)
+
+    def test_incomplete_or_failed_producer_is_refused(self):
+        binding = self.binding()
+        for status, conclusion in (("in_progress", None), ("completed", "failure")):
+            with self.subTest(status=status, conclusion=conclusion):
+                run, jobs, artifact = self.producer(binding)
+                run.update(status=status, conclusion=conclusion)
+                with self.assertRaises(ValueError):
+                    RECEIVER.validate_producer(run, jobs, artifact, binding)
+
+    def test_missing_original_producer_job_is_refused(self):
+        binding = self.binding()
+        run, jobs, artifact = self.producer(binding)
+        jobs["jobs"].pop()
+        jobs["total_count"] -= 1
+        with self.assertRaises(ValueError):
+            RECEIVER.validate_producer(run, jobs, artifact, binding)
+
+    def test_an_artifact_from_another_head_is_refused(self):
+        binding = self.binding()
+        run, jobs, artifact = self.producer(binding)
+        artifact["workflow_run"]["head_sha"] = "0" * 40
+        with self.assertRaises(ValueError):
+            RECEIVER.validate_producer(run, jobs, artifact, binding)
+
+    def test_expired_artifact_is_refused(self):
+        binding = self.binding()
+        run, jobs, artifact = self.producer(binding)
+        artifact["expired"] = True
+        with self.assertRaises(ValueError):
+            RECEIVER.validate_producer(run, jobs, artifact, binding)
+
+    def test_duplicate_json_fields_are_refused(self):
+        with self.assertRaises(ValueError):
+            RECEIVER.decode(b'{"source_commit":"first","source_commit":"second"}')
+
+    def test_bound_read_checks_real_file_size(self):
+        path = self.root / "input.json"
+        path.write_bytes(b"exact original bytes")
+        self.assertEqual(RECEIVER.read_bound(path, 20), b"exact original bytes")
+        with self.assertRaises(ValueError):
+            RECEIVER.read_bound(path, 4)
+
+    def test_a_real_hardlinked_input_is_refused(self):
+        path, alias = self.root / "original", self.root / "alias"
+        path.write_bytes(b"held")
+        os.link(path, alias)
+        with self.assertRaises(ValueError):
+            RECEIVER.read_bound(path)
+
+    def test_complete_seekable_outer_transport_extracts_exact_declared_files(self):
+        path, binding = self.archive()
+        proof = RECEIVER.verify_actions_outer(PUBLISHER, path, binding)
+        self.assertEqual(proof["streamed_data_descriptors"], 0)
+        target = self.root / "received"
+        expected = {name: row["sha256"] for name, row in binding["retained_files"].items()}
+        RECEIVER.extract_verified(PUBLISHER, path, target, expected, proof)
+        self.assertEqual({child.name for child in target.iterdir()}, RECEIVER.RETAINED_NAMES)
+        self.assertTrue(all(child.read_bytes() == b"x" for child in target.iterdir()))
+
+    def test_actual_streaming_data_descriptors_are_admitted_only_for_the_outer_transport(self):
+        path, binding = self.archive(streamed=True)
+        proof = RECEIVER.verify_actions_outer(PUBLISHER, path, binding)
+        self.assertEqual(proof["streamed_data_descriptors"], 15)
+        with self.assertRaises(ValueError):
+            PUBLISHER._verify_archive(path,
+                {name: row["sha256"] for name, row in binding["retained_files"].items()},
+                lambda: False, prefix="")
+        expected = {name: row["sha256"] for name, row in binding["retained_files"].items()}
+        RECEIVER.extract_verified(PUBLISHER, path, self.root / "received", expected, proof)
+
+    def test_whole_transport_hash_does_not_replace_independent_member_hashes(self):
+        path, binding = self.archive(streamed=True, damaged=True)
+        with self.assertRaises(ValueError):
+            RECEIVER.verify_actions_outer(PUBLISHER, path, binding)
+        self.assertFalse((self.root / "received").exists())
+
+    def test_duplicate_outer_names_are_refused_even_with_exact_transport_hash(self):
+        path, binding = self.archive(duplicate=True)
+        with self.assertRaises(ValueError):
+            RECEIVER.verify_actions_outer(PUBLISHER, path, binding)
+
+    def test_linked_outer_entry_is_refused_even_with_exact_transport_hash(self):
+        path, binding = self.archive(linked=True)
+        with self.assertRaises(ValueError):
+            RECEIVER.verify_actions_outer(PUBLISHER, path, binding)
+
+    def test_existing_extraction_target_is_never_overwritten(self):
+        path, binding = self.archive()
+        proof = RECEIVER.verify_actions_outer(PUBLISHER, path, binding)
+        target = self.root / "received"
+        target.mkdir()
+        (target / "owner.txt").write_bytes(b"owner data")
+        with self.assertRaises(ValueError):
+            RECEIVER.extract_verified(PUBLISHER, path, target,
+                {name: row["sha256"] for name, row in binding["retained_files"].items()}, proof)
+        self.assertEqual((target / "owner.txt").read_bytes(), b"owner data")
+
+    def test_changed_archive_bytes_are_refused_even_with_a_current_stat_stamp(self):
+        path, binding = self.archive()
+        proof = RECEIVER.verify_actions_outer(PUBLISHER, path, binding)
+        changed = bytearray(path.read_bytes())
+        changed[20] ^= 1
+        path.write_bytes(changed)
+        proof["_verified_stamp"] = PUBLISHER._stamp(path.stat())
+        with self.assertRaises(ValueError):
+            RECEIVER.extract_verified(PUBLISHER, path, self.root / "received",
+                {name: row["sha256"] for name, row in binding["retained_files"].items()}, proof)
+        self.assertFalse(any((self.root / "received").iterdir()))
+
+
+    def test_receipt_collision_preserves_the_original_failure(self):
+        path = self.root / "original-receipt.json"
+        path.write_bytes(b"original evidence")
+        primary = RuntimeError("actual original native failure")
+        self.assertIs(RECEIVER.publish_final(path, {"status": "FAIL"}, primary), primary)
+        self.assertEqual(path.read_bytes(), b"original evidence")
+        self.assertEqual(len(primary.__notes__), 1)
+        self.assertIn("FileExistsError", primary.__notes__[0])
+
+    def test_receipt_failure_is_returned_when_there_was_no_prior_error(self):
+        path = self.root / "missing-parent/receipt.json"
+        error = RECEIVER.publish_final(path, {"status": "PASS"}, None)
+        self.assertIsInstance(error, FileNotFoundError)
+        self.assertFalse(path.exists())
+
+    def observe_fixture(self, *, changed=False):
+        from carr_library import installation_lease
+        from carr_library.audio.jobs import verified_reader
+        managed = self.root / "managed"
+        environment = managed / "app/.venv"
+        environment.mkdir(parents=True)
+        (managed / installation_lease.MARKER).write_text("[installation]\nstate=complete\n", encoding="utf-8")
+        (managed / installation_lease.LEASE).write_bytes(b"")
+        (environment / ".installation-complete").write_bytes(b"")
+        work = self.root / "work"
+        (work / "evidence").mkdir(parents=True)
+        plan = {"bundle": str(managed / "app"), "product": str(self.root / "product"),
+                "work": str(work), "bundle_manifest_sha256": "3" * 64}
+        calls = []
+        socket_calls = []
+
+        def installed_identity(*arguments):
+            self.assertTrue(installation_lease._application_holds)
+            calls.append(arguments)
+            return {"explicit_inert_inventory": True}, {
+                "python_files": 474, "fixture_revision": len(calls) if changed else 1}
+
+        class DeniedSocket:
+            def settimeout(self, seconds):
+                socket_calls.append(("timeout", seconds))
+            def connect(self, address):
+                socket_calls.append(("connect", address))
+                error = PermissionError(13, "Explicit source-only socket fixture")
+                error.winerror = 10013
+                raise error
+            def close(self):
+                socket_calls.append(("close",))
+
+        control = SimpleNamespace(SOCKET_CODE=RECEIVER.support().SOCKET_CODE)
+        identity = SimpleNamespace(installed_entrypoint=installation_lease.installed_entrypoint,
+            verified_reader=verified_reader, installed_identity=installed_identity)
+        arguments = SimpleNamespace(observation="before")
+        self.assertFalse(installation_lease._application_holds)
+        captured = io.StringIO()
+        with patch.object(RECEIVER, "read_plan", return_value=(control, PUBLISHER, plan, {}, b"fixture")), \
+                patch.object(RECEIVER, "load_checked", return_value=identity), \
+                patch.object(sys, "prefix", str(environment)), \
+                patch("socket.socket", return_value=DeniedSocket()), redirect_stdout(captured):
+            if changed:
+                with self.assertRaises(ValueError):
+                    RECEIVER.installed_observe(arguments)
+            else:
+                self.assertEqual(RECEIVER.installed_observe(arguments), 0)
+        self.assertFalse(installation_lease._application_holds)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(socket_calls, [("timeout", 3), ("connect", ("1.1.1.1", 443)), ("close",)])
+        self.assertEqual(json.loads(captured.getvalue()), {
+            "external_socket": "DENIED", "errno": 13, "winerror": 10013})
+        return work
+
+    def test_actual_installed_callback_uses_original_lease_and_releases_it(self):
+        work = self.observe_fixture()
+        receipt = json.loads((work / "evidence/installed-before.json").read_bytes())
+        self.assertEqual(receipt["status"], "PASS")
+        self.assertEqual(receipt["full_shipped_python_files"], 474)
+
+    def test_changed_installed_identity_cannot_publish_a_receipt_or_keep_the_lease(self):
+        work = self.observe_fixture(changed=True)
+        self.assertFalse((work / "evidence/installed-before.json").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
