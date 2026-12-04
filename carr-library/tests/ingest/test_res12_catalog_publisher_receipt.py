@@ -1,6 +1,8 @@
 """Catalog COMMIT receipts through the production publisher and current schemas."""
 from contextlib import closing
 import errno
+import importlib.util
+from pathlib import Path
 import sqlite3
 
 import pytest
@@ -15,7 +17,14 @@ from carr_library.ingest.streamed_text import TextProfile
 from carr_library.ingest.file_pdf_ingest import FilePdfIngest
 from carr_library.ingest.source_profiles import PdfProfile
 from carr_library.storage.revisions import Storage
-from test_res12_terminal_receipt import _source, _checkpoints, _graph
+
+fixture_spec = importlib.util.spec_from_file_location('_res12_terminal_receipt_fixture',
+    Path(__file__).resolve().with_name('test_res12_terminal_receipt.py'))
+terminal_fixture = importlib.util.module_from_spec(fixture_spec)
+fixture_spec.loader.exec_module(terminal_fixture)
+_source = terminal_fixture._source
+_checkpoints = terminal_fixture._checkpoints
+_graph = terminal_fixture._graph
 
 
 @pytest.mark.parametrize('schema', [5, 6])
