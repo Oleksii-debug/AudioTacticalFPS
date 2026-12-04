@@ -123,3 +123,79 @@ def test_registration_labels_and_denied_permission_preserve_form_identity(monkey
 def test_registration_progress_uses_same_presentation_without_changing_canonical_id(key):
     assert studio_text("en", key) == caption("en", key) == key
     assert studio_text("uk", key) == caption("uk", key) != key
+
+
+@pytest.mark.parametrize("locale", ["en", "uk"])
+@pytest.mark.parametrize("stage", ["scan", "choice", "folder", "fields", "consent"])
+@pytest.mark.parametrize("signal", ["cancelled", "close_pending", "closed"])
+def test_abandoned_discovery_or_modal_never_starts_registration(monkeypatch, locale, stage, signal, tmp_path):
+    studio, _ = harness(locale, tmp_path)
+    visited = []
+    studio.closed = False
+
+    def stop_here(name):
+        visited.append(name)
+        if name == stage:
+            if signal == "cancelled":
+                studio.cancelled.set()
+            else:
+                setattr(studio, signal, True)
+
+    def run(title, action, finished):
+        assert title == "Finding installed carrier voices", "Abandoned selection dispatched registration"
+        result = action()
+        stop_here("scan")
+        finished(result)
+
+    def modal(name, result, **extra):
+        def show():
+            stop_here(name)
+            return result
+        return NS(ShowModal=show, Destroy=lambda: visited.append("destroy-" + name), **extra)
+
+    def fields(*args):
+        stop_here("fields")
+        return {"name": "Test", "folder": "profile"}
+
+    studio._run = run
+    studio.wx = NS(
+        MultiChoiceDialog=lambda *args, **kw: modal("choice", 1, GetSelections=lambda: [0, 1]),
+        DirDialog=lambda *args, **kw: modal("folder", 1, GetPath=lambda: str(tmp_path / "voices")),
+        MessageDialog=lambda *args, **kw: modal("consent", 3),
+        ID_OK=1, ID_YES=3, DD_DIR_MUST_EXIST=4, YES_NO=8, NO_DEFAULT=16, ICON_QUESTION=32)
+    monkeypatch.setattr(named, "NativeDialogs", lambda: NS(fields=fields))
+    monkeypatch.setattr(named, "EngineProfileStore", lambda root: NS(library_root=Path(root)))
+    named.show_named_voice(studio, Path("engine"), Path("reference.npz"))
+    order = ["scan", "choice", "folder", "fields", "consent"]
+    reached = order[:order.index(stage) + 1]
+    expected = []
+    for step in reached:
+        expected.append(step)
+        if step in ("choice", "folder", "consent"):
+            expected.append("destroy-" + step)
+    assert visited == expected
+
+
+@pytest.mark.parametrize("locale,labels,names", [
+    ("en", ["&OK", "&Cancel"], ["OK", "Cancel"]),
+    ("uk", ["Гаразд (&O)", "Скасувати (&C)"], ["Гаразд", "Скасувати"]),
+])
+def test_carrier_choice_reuses_stock_button_locale_and_native_ids(locale, labels, names, tmp_path):
+    studio, events = harness(locale, tmp_path)
+    studio.dialog = NS(ui_language=locale)
+    recorded = {1: {}, 2: {}}
+
+    def button(identity):
+        return NS(SetLabel=lambda value: recorded[identity].update(label=value),
+                  SetName=lambda value: recorded[identity].update(name=value))
+
+    def choice(*args, **kwargs):
+        return NS(FindWindow=button, ShowModal=lambda: 2,
+                  Destroy=lambda: events.append(("destroy-choice",)))
+
+    studio.wx = NS(MultiChoiceDialog=choice, ID_OK=1, ID_CANCEL=2,
+                   DirDialog=lambda *args, **kw: pytest.fail("Cancel reached folder picker"))
+    named.show_named_voice(studio, Path("engine"), Path("reference.npz"))
+    assert [recorded[key]["label"] for key in (1, 2)] == labels
+    assert [recorded[key]["name"] for key in (1, 2)] == names
+    assert events == [("job", "Finding installed carrier voices"), ("destroy-choice",)]

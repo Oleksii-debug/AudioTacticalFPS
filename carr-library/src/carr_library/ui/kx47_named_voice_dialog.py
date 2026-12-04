@@ -8,7 +8,7 @@ from ..audio.paths import filename_component
 from ..operations import ResourceRequest
 from ..progress import report_progress
 from ..runtime_settings import EngineProfileStore
-from .research_actions import NativeDialogs
+from .research_actions import NativeDialogs, localize_dialog_buttons
 
 
 def _selected_carriers(pairs, indices):
@@ -35,8 +35,14 @@ def show_named_voice(studio, toolkit, embedding=None, *, recordings=None):
                        and not isinstance(registry.engines[row.engine], (NamedOpenVoiceEngine, OmniVoiceEngine)))
         return registry, voices
 
+    def abandoned():
+        # A scan can finish successfully just before the user cancels it.
+        # Never turn that cancelled discovery into a new registration job.
+        return (studio.close_pending or studio.cancelled.is_set()
+                or getattr(studio, 'closed', False))
+
     def choose(result):
-        if studio.close_pending:
+        if abandoned():
             return
         registry, available = result
         if not available:
@@ -45,25 +51,30 @@ def show_named_voice(studio, toolkit, embedding=None, *, recordings=None):
         choices = wx.MultiChoiceDialog(window, _studio_text(studio, 'Select one installed carrier for each language you want to use.'),
             _studio_text(studio, 'Voice carriers by language'), choices=[f'{language} — {row.name}' for language, row in pairs])
         try:
-            if choices.ShowModal() != wx.ID_OK:
+            localize_dialog_buttons(choices, window, wx)
+            if choices.ShowModal() != wx.ID_OK or abandoned():
                 return
             indices = tuple(choices.GetSelections())
         finally:
             choices.Destroy()
+        if abandoned():
+            return
         carriers = _selected_carriers(pairs, indices)
         picker = wx.DirDialog(window, _studio_text(studio, 'Choose a folder separate from the library to hold the new profile'),
                               style=wx.DD_DIR_MUST_EXIST)
         try:
-            if picker.ShowModal() != wx.ID_OK:
+            if picker.ShowModal() != wx.ID_OK or abandoned():
                 return
             parent = Path(picker.GetPath())
         finally:
             picker.Destroy()
+        if abandoned():
+            return
         fields = dialogs.fields(window, _studio_text(studio, 'Name the local OpenVoice voice'), (
             ('name', _studio_text(studio, 'Voice name in the voice list'), 'Local OpenVoice voice', False),
             ('folder', _studio_text(studio, 'New folder for this voice revision'), 'openvoice-profile', False),
         ))
-        if fields is None:
+        if fields is None or abandoned():
             return
         destination = parent / filename_component(fields['folder'])
         store = EngineProfileStore(studio.controller.private_root)
@@ -74,10 +85,12 @@ def show_named_voice(studio, toolkit, embedding=None, *, recordings=None):
         check = wx.MessageDialog(window, _studio_text(studio, permission),
                                  _studio_text(studio, 'Local voice permission'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
         try:
-            if check.ShowModal() != wx.ID_YES:
+            if check.ShowModal() != wx.ID_YES or abandoned():
                 return
         finally:
             check.Destroy()
+        if abandoned():
+            return
 
         def work():
             stopped = studio.cancelled.is_set
