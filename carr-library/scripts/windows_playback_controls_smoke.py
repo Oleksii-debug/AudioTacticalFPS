@@ -194,9 +194,36 @@ def main():
                           focused(window.position) and window.position.GetValue() == '.25')
                     state['phase'] = 'seek_before_play'
                 elif phase == 'seek_before_play':
+                    selected_pcm = workspace.selection
                     press(window.buttons['seek'])
                     check('seeking before explicit Play is rejected through native status',
                           'Start the prepared recording' in window.status.GetValue())
+                    # Invalid positions must be rejected before the native output
+                    # owner is called. Do not start a physical device in CI.
+                    for invalid in ('not a number', 'nan', 'inf', '-0.01', '1.01'):
+                        window.position.ChangeValue(invalid)
+                        press(window.buttons['play'])
+                        check('invalid native Play position rejected: ' + invalid,
+                              ('could not convert string to float' in window.status.GetValue()
+                               if invalid == 'not a number'
+                               else 'Original recording position' in window.status.GetValue())
+                              and player.path is None and player.status().state == 'stopped')
+                        check('invalid position retains the pinned PCM: ' + invalid,
+                              workspace.selection is selected_pcm
+                              and selected_pcm.prepared.ready() == selected_pcm.prepared.audio)
+                    window.position.ChangeValue('.25')
+                    press(window.buttons['pause'])
+                    check('Pause before Play is rejected without opening a device',
+                          'Start the prepared recording' in window.status.GetValue()
+                          and player.path is None and player.status().state == 'stopped')
+                    press(window.buttons['stop'])
+                    check('native Stop before Play preserves checked PCM and the stopped state',
+                          'Prepared playback stopped' in window.status.GetValue()
+                          and workspace.selection is selected_pcm
+                          and selected_pcm.prepared.ready() == selected_pcm.prepared.audio
+                          and player.path is None and player.status().state == 'stopped')
+                    check('Stop does not overwrite the typed original position',
+                          window.position.GetValue() == '.25')
                     state['pcm'] = workspace.selection.prepared.audio
                     press(window.buttons['reset'])
                     state['phase'] = 'reset'
