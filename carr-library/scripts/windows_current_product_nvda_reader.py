@@ -130,6 +130,61 @@ def source_bytes(path, maximum=MAX_SOURCE):
     return raw
 
 
+@contextmanager
+def held_empty_product_source(path, admitted):
+    """Retain only a regular zero-byte source pinned by the actual Git catalogue."""
+    require(type(admitted) is dict and set(admitted) == {"mode", "git_blob_sha1"}
+            and admitted["mode"] in ("100644", "100755")
+            and admitted["git_blob_sha1"] == "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+            "Only an exact tracked empty product source may use the empty reader.")
+    path = Path(path)
+    before = path.lstat()
+    require(not path.is_symlink() and not getattr(before, "st_file_attributes", 0) & 0x400
+            and stat.S_ISREG(before.st_mode) and before.st_size == 0,
+            "The exact empty product source is indirect, nonregular or nonempty: " + str(path))
+    stream, first = path.open("rb"), None
+    def observe():
+        current = path.lstat()
+        require(not path.is_symlink() and not getattr(current, "st_file_attributes", 0) & 0x400
+                and stat.S_ISREG(current.st_mode)
+                and signature(current) == signature(before) == signature(os.fstat(stream.fileno())),
+                "The retained empty product source identity changed.")
+        stream.seek(0)
+        require(stream.read(1) == b"" and signature(path.lstat()) == signature(before)
+                == signature(os.fstat(stream.fileno())),
+                "The retained empty product source changed while reading.")
+        return dict(bytes=0, sha256=sha256(b"").hexdigest())
+    try:
+        record = observe()
+        yield record
+    except BaseException as error:
+        first = error
+    finally:
+        try:
+            if "record" in locals():
+                require(observe() == record, "The retained empty product source changed during its owner.")
+        except BaseException as error:
+            first = keep(first, error, "Final retained empty product source")
+        try:
+            stream.close()
+        except BaseException as error:
+            first = keep(first, error, "Empty product source reader close")
+    if first is not None:
+        raise first.with_traceback(first.__traceback__)
+
+
+def catalog_source_bytes(path, admitted):
+    require(type(admitted) is dict and set(admitted) == {"mode", "git_blob_sha1"}
+            and admitted["mode"] in ("100644", "100755")
+            and type(admitted["git_blob_sha1"]) is str
+            and re.fullmatch(r"[0-9a-f]{40}", admitted["git_blob_sha1"]) is not None,
+            "A current product source has no exact regular Git catalogue entry.")
+    if admitted["git_blob_sha1"] == "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391":
+        with held_empty_product_source(path, admitted):
+            return b""
+    return source_bytes(path)
+
+
 def load_exact(path, name, expected):
     require(name not in sys.modules, "The explicit controller namespace is occupied.")
     raw = source_bytes(path)
@@ -217,7 +272,7 @@ def product_origins(product, catalog, *, required=REQUIRED_MODULES, previous=Non
         admitted = catalog.get(path)
         require(type(admitted) is dict and admitted.get("mode") in ("100644", "100755"),
                 "A product module has no regular tracked source: " + name)
-        raw = source_bytes(origin)
+        raw = catalog_source_bytes(origin, admitted)
         total += len(raw)
         require(total <= MAX_MODULE_BYTES and blob(raw) == admitted["git_blob_sha1"],
                 "A loaded product source differs from its exact tree: " + name)
@@ -236,7 +291,12 @@ def retain_product_origins(product, catalog, held, caller, retained, *, previous
     for row in records.values():
         if row["path"] not in retained:
             expected = {key: row[key] for key in ("bytes", "sha256")}
-            held.enter_context(caller.held_file(Path(product) / row["path"], MAX_SOURCE, expected))
+            path = Path(product) / row["path"]
+            if row["bytes"] == 0:
+                observed = held.enter_context(held_empty_product_source(path, catalog[row["path"]]))
+                require(observed == expected, "A retained empty product source differs from its admitted bytes.")
+            else:
+                held.enter_context(caller.held_file(path, MAX_SOURCE, expected))
             retained.add(row["path"])
     return records
 
@@ -880,7 +940,7 @@ def validate_product_observation(report, product, catalog, caller, rows, origina
         require(row["path"] in possibilities and row["path"] in catalog
                 and catalog[row["path"]]["mode"] in ("100644", "100755"),
                 "An actual product module record points outside its exact source origin.")
-        raw = source_bytes(Path(product) / row["path"])
+        raw = catalog_source_bytes(Path(product) / row["path"], catalog[row["path"]])
         total += len(raw)
         require(total <= MAX_MODULE_BYTES and type(row["bytes"]) is int and row["bytes"] == len(raw)
                 and row["sha256"] == sha256(raw).hexdigest()
@@ -936,11 +996,8 @@ def validate_product_observation(report, product, catalog, caller, rows, origina
     actual = caller.observed_owned_edit(rows[:departure["through_sequence"]],
         nvda_pid=report["owned_nvda_pid"], target_pid=report["target_pid"],
         hwnd=departure["hwnd"], source=departure["source"], after_sequence=departure["after_sequence"])
-    require(actual is not None and actual == departure["event"]
-            and actual["focus"].get("name") == "Current source location and verification status"
-            and all(check["focus_event"]["focus"].get("name") == "Full source page or text segment"
-                    for check in report["focus_admission"]["checks"]),
-            "The original focus events do not identify the two genuine current Reader controls.")
+    require(actual is not None and actual == departure["event"],
+            "The original fresh focus event does not identify the owned current Reader departure control.")
     caller.require_focus_admission(report, rows)
     return dict(status="CURRENT_PRODUCT_READER_SCRIPT_SYNTH_PCM_OBSERVED",
                 product=PRODUCT, helpers=HELPERS, control=control_commit,

@@ -85,13 +85,16 @@ def product_fixture(base):
         if not path.exists():
             path.write_text("# complete inert source fixture\n", encoding="utf-8")
         paths[name] = relative.as_posix()
+    empty_path = "carr-library/src/carr_library/ui/__init__.py"
+    (product / empty_path).write_bytes(b"")
+    paths["carr_library.ui"] = empty_path
     wiring.git_command(product, "add", ".")
     wiring.git_command(product, "-c", "user.name=Source contract", "-c", "user.email=source-contract@example.invalid",
                        "commit", "--quiet", "-m", "Complete finite module inventory")
     catalog = route.source_catalog(product)
     origins = {}
     for name, relative in paths.items():
-        raw = route.source_bytes(product / relative)
+        raw = route.catalog_source_bytes(product / relative, catalog[relative])
         origins[name] = dict(path=relative, bytes=len(raw), sha256=sha256(raw).hexdigest(),
                              git_blob_sha1=route.blob(raw))
     source = report["source_text"].encode("utf-8")
@@ -233,6 +236,81 @@ class CurrentProductControlContracts(unittest.TestCase):
             path.write_bytes(b"# changed current source\n")
             with self.assertRaisesRegex(ValueError, "exact product tree"):
                 observe()
+
+
+    def test_current_reader_consumer_binds_empty_package_bytes_and_keeps_explicit_loader_nonempty(self):
+        with TemporaryDirectory() as tmp:
+            route, report, product, catalog, caller, rows, originals, control = product_fixture(Path(tmp))
+            def observe(value=report, selected_catalog=catalog):
+                return route.validate_product_observation(value, product, selected_catalog, caller,
+                                                          rows, originals, control)
+            entry = report["product_module_origins_after"]["carr_library.ui"]
+            self.assertEqual(entry["bytes"], 0)
+            self.assertEqual(entry["git_blob_sha1"], route.blob(b""))
+            self.assertEqual(observe()["status"], "CURRENT_PRODUCT_READER_SCRIPT_SYNTH_PCM_OBSERVED")
+            path = product / entry["path"]
+            with patch.object(Path, "open", side_effect=AssertionError("Empty controller must not open")):
+                with self.assertRaisesRegex(ValueError, "empty"):
+                    controller.load_file(path, "_empty_current_control_refused", route.blob(b""))
+            self.assertNotIn("_empty_current_control_refused", sys.modules)
+            for field, value in (("bytes", False), ("bytes", 1), ("sha256", "0" * 64),
+                                 ("git_blob_sha1", "0" * 40)):
+                changed = deepcopy(report)
+                for name in ("product_module_origins_before", "product_module_origins_after"):
+                    changed[name]["carr_library.ui"][field] = value
+                with self.assertRaises(ValueError):
+                    observe(changed)
+            changed_catalog = deepcopy(catalog)
+            changed_catalog[entry["path"]]["git_blob_sha1"] = route.blob(b"x")
+            with self.assertRaises(ValueError):
+                observe(selected_catalog=changed_catalog)
+            changed_catalog.pop(entry["path"])
+            with self.assertRaises(ValueError):
+                observe(selected_catalog=changed_catalog)
+            path.write_bytes(b"# changed empty tracked product source\n")
+            with self.assertRaisesRegex(ValueError, "empty product source"):
+                observe()
+            path.unlink()
+            with self.assertRaises(OSError):
+                observe()
+
+    def test_actual_emitted_focus_schema_is_required_without_inventing_names_or_relaxing_boundaries(self):
+        with TemporaryDirectory() as tmp:
+            route, report, product, catalog, caller, rows, originals, control = product_fixture(Path(tmp))
+            def observe(value=report, events=rows):
+                return route.validate_product_observation(value, product, catalog, caller,
+                                                          events, originals, control)
+            self.assertEqual(observe()["status"], "CURRENT_PRODUCT_READER_SCRIPT_SYNTH_PCM_OBSERVED")
+            for row in rows:
+                if row["kind"] == "focus":
+                    self.assertEqual(set(row["focus"]),
+                                     {"owned", "process_id", "hwnd", "role", "text_info", "states"})
+            for field, value in (("owned", False), ("process_id", report["target_pid"] + 1),
+                                 ("hwnd", 999), ("text_info", "different source position"),
+                                 ("states", ["FOCUSABLE", "MULTILINE", "READONLY"])):
+                changed, events = deepcopy(report), deepcopy(rows)
+                events[1]["focus"][field] = value
+                events[1]["focus"]["name"] = "Current source location and verification status"
+                changed["current_product_reader"]["focus_departure"]["event"] = deepcopy(events[1])
+                with self.assertRaises(ValueError):
+                    observe(changed, events)
+            for mutation in (
+                lambda value: value["current_product_reader"]["focus_departure"].update(after_sequence=2),
+                lambda value: value["focus_admission"]["checks"][0]["checked_qpc"].update(ticks="1"),
+                lambda value: value["focus_admission"]["checks"][1]["checked_qpc"].update(ticks="99999999"),
+                lambda value: value["focus_admission"]["checks"][2]["checked_qpc"].update(frequency="1001"),
+                lambda value: value["keyboard"].update(sent=False),
+            ):
+                changed = deepcopy(report)
+                mutation(changed)
+                with self.assertRaises(ValueError):
+                    observe(changed)
+            changed, events = deepcopy(report), deepcopy(rows)
+            events[1]["kind"] = "observer_error"
+            changed["current_product_reader"]["focus_departure"]["event"] = deepcopy(events[1])
+            with self.assertRaises(ValueError):
+                observe(changed, events)
+
 
     def test_final_keeps_original_cleanup_failure_and_still_runs_independent_product_readmission(self):
         calls, original = [], ValueError("original strict endpoint cleanup refusal")

@@ -4,12 +4,13 @@ These are finite source fixtures, including real private Git repositories,
 real current ReadingState parsing, actual helper focus/gesture functions and
 actual owned stdlib child processes. Windows audio/NVDA/device queries NOT_RUN.
 """
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 from copy import deepcopy
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 import importlib
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
@@ -18,7 +19,7 @@ import sys
 from tempfile import TemporaryDirectory
 import threading
 import time
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -41,6 +42,7 @@ caller = route.load_exact(HELPERS / "carr-library/scripts/windows_nvda_process_l
                           "_current_product_route_contract_caller", route.CALLER_BLOB)
 reader_helper = caller.load_source("windows_nvda_reader_smoke")
 capture = caller.load_source("windows_process_loopback")
+observer = caller.load_source("nvda_process_loopback_observer")
 family = capture.owned_job_support()
 cable_fixture = load("_current_product_route_cable_fixture",
                      HELPERS / "carr-library/tests/ui/test_nvda_vbcable_receipt.py")
@@ -69,6 +71,50 @@ def new_repository(root, value):
     git_command(root, "-c", "user.name=Source contract", "-c", "user.email=source-contract@example.invalid",
                 "commit", "--quiet", "-m", "Finite current-source contract")
     return root
+
+
+def new_empty_package_repository(root):
+    new_repository(root, 57)
+    for name in route.REQUIRED_MODULES:
+        if name in ("carr_library", "bootstrap"):
+            continue
+        path = root / "carr-library/src" / Path(*name.split(".")).with_suffix(".py")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("VALUE = 57\n", encoding="utf-8", newline="\n")
+    (root / "carr-library/src/carr_library/ui/__init__.py").write_bytes(b"")
+    git_command(root, "add", ".")
+    git_command(root, "-c", "user.name=Source contract", "-c", "user.email=source-contract@example.invalid",
+                "commit", "--quiet", "-m", "Actual empty tracked package fixture")
+    return root
+
+
+def passive_focus_fixture(target_pid, hwnd, source, label, *, focus_pid=None):
+    """Execute the unchanged passive producer with only its external NVDA APIs inert."""
+    names = ("api", "config", "controlTypes", "core", "globalCommands", "globalPluginHandler",
+             "globalVars", "keyboardHandler", "scriptHandler", "speech", "speech.extensions",
+             "synthDriverHandler", "textInfos", "versionInfo")
+    modules = {name: ModuleType(name) for name in names}
+    role = SimpleNamespace(name="EDITABLETEXT")
+    modules["controlTypes"].Role = SimpleNamespace(EDITABLETEXT=role)
+    modules["textInfos"].POSITION_ALL = object()
+    def make_text_info(position):
+        if position is not modules["textInfos"].POSITION_ALL:
+            raise AssertionError("The real passive producer must request the complete text.")
+        return SimpleNamespace(text=source)
+    focused = SimpleNamespace(processID=target_pid if focus_pid is None else focus_pid,
+        windowHandle=hwnd, role=role, name=label, makeTextInfo=make_text_info,
+        states=[SimpleNamespace(name=value) for value in ("FOCUSED", "FOCUSABLE", "MULTILINE", "READONLY")])
+    modules["api"].getFocusObject = lambda: focused
+    modules["globalPluginHandler"].GlobalPlugin = object
+    modules["speech"].__path__ = []
+    modules["speech"].commands = modules["speech"].manager = modules["speech"].sayAll = SimpleNamespace()
+    modules["speech"].extensions = modules["speech.extensions"]
+    modules["speech.extensions"].pre_speechQueued = modules["speech.extensions"].pre_speechCanceled = object()
+    with patch.dict(sys.modules, modules):
+        plugin_type = observer.plugin_class(None)
+        plugin = plugin_type.__new__(plugin_type)
+        plugin.recorder = SimpleNamespace(target_pid=target_pid)
+        return plugin.focus()
 
 
 @contextmanager
@@ -205,6 +251,154 @@ class ExactSourceBoundaries(unittest.TestCase):
                              record["git_blob_sha1"])
 
 
+    def test_actual_empty_tracked_package_is_imported_and_retained_through_the_owner_scope(self):
+        with imported_product(PRODUCT, "carr_library.ui"):
+            actual = route.product_origins(PRODUCT, route.source_catalog(PRODUCT),
+                                           required=("carr_library.ui",))
+            self.assertEqual(actual["carr_library.ui"], dict(
+                path="carr-library/src/carr_library/ui/__init__.py", bytes=0,
+                sha256=sha256(b"").hexdigest(), git_blob_sha1=route.blob(b"")))
+        with TemporaryDirectory() as tmp:
+            root = new_empty_package_repository(Path(tmp) / "product")
+            catalog = route.source_catalog(root)
+            path = root / "carr-library/src/carr_library/ui/__init__.py"
+            streams, original_open = [], Path.open
+            def opened(selected, *args, **kwargs):
+                stream = original_open(selected, *args, **kwargs)
+                if selected == path and args and args[0] == "rb":
+                    streams.append(stream)
+                return stream
+            with imported_product(root, *route.REQUIRED_MODULES):
+                with patch.object(Path, "open", opened):
+                    with ExitStack() as held:
+                        retained = set()
+                        records = route.retain_product_origins(root, catalog, held, caller, retained)
+                        self.assertIn("carr_library.ui", records)
+                        self.assertEqual(records["carr_library.ui"]["bytes"], 0)
+                        self.assertEqual(records["carr_library.ui"]["git_blob_sha1"], route.blob(b""))
+                        self.assertEqual(retained, {row["path"] for row in records.values()})
+                        self.assertTrue(any(not stream.closed for stream in streams))
+                        self.assertEqual(route.product_origins(root, catalog, previous=records), records)
+                    self.assertTrue(streams)
+                    self.assertTrue(all(stream.closed for stream in streams))
+
+    def test_empty_package_cannot_hide_changed_missing_untracked_or_wrong_catalog_source(self):
+        with TemporaryDirectory() as tmp:
+            root = new_empty_package_repository(Path(tmp) / "product")
+            catalog = route.source_catalog(root)
+            relative = "carr-library/src/carr_library/ui/__init__.py"
+            path = root / relative
+            with imported_product(root, *route.REQUIRED_MODULES):
+                for mutation in (
+                    lambda value: value.pop(relative),
+                    lambda value: value[relative].update(git_blob_sha1="0" * 40),
+                    lambda value: value[relative].update(mode="120000"),
+                ):
+                    changed = deepcopy(catalog)
+                    mutation(changed)
+                    with self.assertRaises(ValueError):
+                        route.product_origins(root, changed)
+                path.write_bytes(b"# changed formerly empty source\n")
+                with self.assertRaisesRegex(ValueError, "empty product source"):
+                    route.product_origins(root, catalog)
+                path.unlink()
+                with self.assertRaises(OSError):
+                    route.product_origins(root, catalog)
+
+    def test_empty_original_reader_closes_and_preserves_first_error_after_real_source_change(self):
+        with TemporaryDirectory() as tmp:
+            root = new_empty_package_repository(Path(tmp) / "product")
+            relative = "carr-library/src/carr_library/ui/__init__.py"
+            path, admitted = root / relative, route.source_catalog(root)[relative]
+            streams, original_open = [], Path.open
+            def opened(selected, *args, **kwargs):
+                stream = original_open(selected, *args, **kwargs)
+                if selected == path and args and args[0] == "rb":
+                    streams.append(stream)
+                return stream
+            with patch.object(Path, "open", opened):
+                with self.assertRaisesRegex(ValueError, "empty product source"):
+                    with route.held_empty_product_source(path, admitted):
+                        path.write_bytes(b"# changed during held lifetime\n")
+                self.assertTrue(streams)
+                self.assertTrue(all(stream.closed for stream in streams))
+                path.write_bytes(b"")
+                original = ValueError("original selected Reader failure")
+                with self.assertRaises(ValueError) as caught:
+                    with route.held_empty_product_source(path, admitted):
+                        path.write_bytes(b"# changed during failure cleanup\n")
+                        raise original
+                self.assertIs(caught.exception, original)
+                self.assertTrue(all(stream.closed for stream in streams))
+                self.assertTrue(any("retained empty product source" in note for note in original.__notes__))
+
+    def test_empty_product_catalog_does_not_enable_empty_explicit_code_loaders(self):
+        with TemporaryDirectory() as tmp:
+            root = new_empty_package_repository(Path(tmp) / "product")
+            relative = "carr-library/src/carr_library/ui/__init__.py"
+            path, admitted = root / relative, route.source_catalog(root)[relative]
+            self.assertEqual(route.catalog_source_bytes(path, admitted), b"")
+            with patch.object(Path, "open", side_effect=AssertionError("An empty explicit loader must not open")):
+                with self.assertRaisesRegex(ValueError, "empty"):
+                    route.source_bytes(path)
+                with self.assertRaisesRegex(ValueError, "empty"):
+                    route.load_exact(path, "_empty_explicit_source_refused", route.blob(b""))
+            self.assertNotIn("_empty_explicit_source_refused", sys.modules)
+            for changed in (
+                dict(admitted, git_blob_sha1=route.blob(b"x")),
+                dict(admitted, mode="120000"),
+                dict(admitted, extra=True),
+            ):
+                with self.assertRaises(ValueError):
+                    with route.held_empty_product_source(path, changed):
+                        self.fail("Only the exact regular tracked empty Git blob may open.")
+
+
+    def test_empty_reader_final_failures_are_not_hidden_by_an_outer_exception_handler(self):
+        with TemporaryDirectory() as tmp:
+            root = new_empty_package_repository(Path(tmp) / "product")
+            relative = "carr-library/src/carr_library/ui/__init__.py"
+            path, admitted = root / relative, route.source_catalog(root)[relative]
+            try:
+                raise LookupError("unrelated active outer exception")
+            except LookupError:
+                with self.assertRaisesRegex(ValueError, "empty product source"):
+                    with route.held_empty_product_source(path, admitted):
+                        path.write_bytes(b"# changed during otherwise normal scope\n")
+            path.write_bytes(b"")
+            streams, original_open = [], Path.open
+            class FailingClose:
+                def __init__(self, stream):
+                    self.stream = stream
+                def __getattr__(self, name):
+                    return getattr(self.stream, name)
+                def close(self):
+                    self.stream.close()
+                    raise OSError("finite empty-source close failure")
+            def opened(selected, *args, **kwargs):
+                stream = original_open(selected, *args, **kwargs)
+                if selected == path and args and args[0] == "rb":
+                    streams.append(stream)
+                    return FailingClose(stream)
+                return stream
+            with patch.object(Path, "open", opened):
+                try:
+                    raise LookupError("unrelated active outer exception")
+                except LookupError:
+                    with self.assertRaisesRegex(OSError, "finite empty-source close failure"):
+                        with route.held_empty_product_source(path, admitted):
+                            pass
+                original = ValueError("original body failure before close")
+                with self.assertRaises(ValueError) as caught:
+                    with route.held_empty_product_source(path, admitted):
+                        raise original
+                self.assertIs(caught.exception, original)
+                self.assertTrue(any("finite empty-source close failure" in note for note in original.__notes__))
+            self.assertEqual(len(streams), 2)
+            self.assertTrue(all(stream.closed for stream in streams))
+
+
+
 class ActualStateAndExecutorBoundaries(unittest.TestCase):
     def state_fixture(self, directory):
         module = importlib.import_module("carr_library.reader.reading_state")
@@ -302,6 +496,9 @@ class ReaderActionWiring(unittest.TestCase):
         self.marker = reader_helper.spoken_source_marker("0" * 32)
         self.source = "Current product reader source " + self.marker + "."
         self.rows, self.keys = [], []
+        self.observer_stream = io.BytesIO()
+        self.recorder = observer.Recorder(self.observer_stream,
+            lambda: dict(ticks=str((len(self.rows) + 1) * 10), frequency="1000"), self.nvda_pid, self.pid)
         self.on_modifier = self.before_focus = None
         self.append_focus = True
         self.focus = None
@@ -348,18 +545,17 @@ class ReaderActionWiring(unittest.TestCase):
         self.ticks = 1000
 
     def tearDown(self):
+        self.recorder.close(lambda: {})
         self.temporary.cleanup()
 
     def focus_record(self, hwnd, source, name):
-        return dict(owned=True, process_id=self.pid, hwnd=hwnd, role="EDITABLETEXT",
-                    text_info=source, name=name,
-                    states=["FOCUSED", "FOCUSABLE", "MULTILINE", "READONLY"])
+        owned, value = passive_focus_fixture(self.pid, hwnd, source, name)
+        self.assertTrue(owned)
+        return value
 
     def append(self, kind, **fields):
-        self.rows.append(dict(sequence=len(self.rows) + 1, kind=kind, nvda_pid=self.nvda_pid,
-            target_pid=self.pid, qpc=dict(ticks=str((len(self.rows) + 1) * 10), frequency="1000"), **fields))
-        self.events.write_text("".join(json.dumps(row, ensure_ascii=True) + "\n" for row in self.rows),
-                               encoding="ascii", newline="\n")
+        self.rows.append(self.recorder.emit(kind, **fields))
+        self.events.write_bytes(self.observer_stream.getvalue())
 
     def qpc(self):
         self.ticks += 10
@@ -438,6 +634,26 @@ class ReaderActionWiring(unittest.TestCase):
             self.session.selected_action(dict(target=dict(pid=self.nvda_pid + 1),
                                               capture_started=True), self.qpc)
         self.assertEqual(self.keys, [])
+
+
+    def test_actual_passive_focus_producer_and_recorder_emit_no_unobserved_control_name(self):
+        self.act()
+        rows = caller.read_events(self.events)
+        emitted = [row for row in rows if row["kind"] == "focus"]
+        self.assertEqual(len(emitted), 2)
+        for row in emitted:
+            self.assertEqual(set(row["focus"]),
+                             {"owned", "process_id", "hwnd", "role", "text_info", "states"})
+            self.assertNotIn("name", row["focus"])
+            self.assertEqual(row["focus"]["process_id"], self.pid)
+            self.assertEqual(row["focus"]["states"], ["FOCUSABLE", "FOCUSED", "MULTILINE", "READONLY"])
+        self.assertEqual(rows, self.rows)
+        self.assertIs(caller.require_focus_admission(self.session.report, rows),
+                      self.session.report["focus_admission"])
+        owned, foreign = passive_focus_fixture(self.pid, 200, self.source,
+            "Full source page or text segment", focus_pid=self.pid + 1)
+        self.assertFalse(owned)
+        self.assertEqual(foreign, {"owned": False})
 
 
 def prepared_fixture():
