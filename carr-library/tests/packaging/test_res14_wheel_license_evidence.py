@@ -1374,3 +1374,58 @@ def test_complete_wheel_snapshot_identity(fixture, tmp_path):
     assert snapshot.read_bytes() == wheel.read_bytes()
     assert digest == sha256(snapshot.read_bytes()).hexdigest()
     assert size == snapshot.stat().st_size
+
+
+@pytest.mark.parametrize("damage", ["short", "same-length"])
+def test_lock_snapshot_write_fault_refused_before_parse(fixture, monkeypatch, damage):
+    lock, sbom, wheels, _ = fixture
+    original = Path.write_bytes
+    original_parse = audit.bundle.read_lock
+    parsed = []
+
+    def damaged_write(path, data):
+        if path.name == "runtime.lock" and path != lock:
+            if damage == "short":
+                return original(path, data[:-1])
+            return original(path, data[:-1] + b" ")
+        return original(path, data)
+
+    def spy(path):
+        parsed.append(path)
+        return original_parse(path)
+
+    monkeypatch.setattr(Path, "write_bytes", damaged_write)
+    monkeypatch.setattr(audit.bundle, "read_lock", spy)
+    with pytest.raises(OSError, match="lock snapshot"):
+        audit.audit(lock, sbom, wheels)
+    assert parsed == []
+
+
+@pytest.mark.parametrize("damage", ["same-length", "extra-byte"])
+def test_wheel_snapshot_full_count_write_corruption_refused(fixture, monkeypatch, tmp_path, damage):
+    _, _, _, wheel = fixture
+    snapshot = tmp_path / "snapshot.whl"
+    original = Path.open
+
+    class CorruptWriter:
+        def __enter__(self):
+            self.stream = original(snapshot, "xb")
+            return self
+
+        def __exit__(self, *args):
+            self.stream.close()
+
+        def write(self, data):
+            corrupted = (bytes([data[0] ^ 1]) + data[1:]
+                         if damage == "same-length" else data + b"x")
+            self.stream.write(corrupted)
+            return len(data)
+
+    def patched(path, *args, **kwargs):
+        if path == snapshot and args == ("xb",):
+            return CorruptWriter()
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", patched)
+    with pytest.raises(OSError, match="wheel snapshot differs"):
+        audit._copy_wheel_snapshot(wheel, snapshot)
