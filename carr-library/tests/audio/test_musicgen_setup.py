@@ -820,6 +820,8 @@ def _musicgen_native_picker_probe(*, folder=False):
 
     controls.window = lambda title: window
     controls.one = one
+    controls.ready_path_field = lambda actual_window, names, _metadata: controls.one(
+        actual_window, controls.types.UIA_EditControlTypeId, names, "native Windows path field")
     controls.pattern = lambda _field, name: pattern if name == "Value" else None
     controls.controls = Mock(side_effect=AssertionError("Do not require a UIA Button in a native file picker."))
     controls.user.IsWindowVisible = lambda handle: handle == 20 or (handle == 10 and not state["closed"])
@@ -1771,3 +1773,283 @@ def test_musicgen_launch_observer_counts_real_owned_child_once_and_matches_child
     finally:
         observer.close()
     assert engines.start_owned_process is capture
+
+
+
+def _musicgen_path_readiness_probe(monkeypatch):
+    """Run the actual readiness, controls and until methods over OS/UIA fixtures."""
+    fixture = _musicgen_native_picker_probe()
+    controls, module = fixture.controls, fixture.module
+    state = SimpleNamespace(rows=[fixture.field], before_find=None, finds=0,
+                            pattern_reads=0, waits=[], clock=0.0, advance=.1,
+                            stopped=False, stop_on_wait=False)
+    controls.types.UIA_ControlTypePropertyId = 30003
+    controls.types.TreeScope_Descendants = 4
+    controls.types.UIA_ValuePatternId = 10002
+    controls.types.IUIAutomationValuePattern = object()
+    fixture.field.CurrentControlType = 50004
+    fixture.field.CurrentAutomationId = "FileNameControlHost"
+
+    def condition(property_id, value):
+        assert (property_id, value) == (30003, 50004)
+        return property_id, value
+
+    def find_all(scope, requested):
+        assert scope == 4 and requested == (30003, 50004)
+        state.finds += 1
+        if state.before_find:
+            state.before_find(state.finds)
+        rows = [row for row in state.rows if row.CurrentControlType == requested[1]]
+        return SimpleNamespace(Length=len(rows), GetElement=lambda index: rows[index])
+
+    def query_interface(interface):
+        assert interface is controls.types.IUIAutomationValuePattern
+        return fixture.pattern
+
+    def current_pattern(pattern_id):
+        assert pattern_id == 10002
+        state.pattern_reads += 1
+        return SimpleNamespace(QueryInterface=query_interface)
+
+    class Stop:
+        def is_set(self):
+            return state.stopped
+
+        def wait(self, seconds):
+            assert seconds == .1
+            state.waits.append(seconds)
+            state.clock += state.advance
+            if state.stop_on_wait:
+                state.stopped = True
+            return state.stopped
+
+    controls.api.CreatePropertyCondition = condition
+    fixture.window.FindAll = find_all
+    fixture.field.GetCurrentPattern = current_pattern
+    controls.stop = Stop()
+    monkeypatch.setattr(module, "time", SimpleNamespace(monotonic=lambda: state.clock))
+    for name in ("ready_path_field", "controls", "pattern", "until"):
+        setattr(controls, name, getattr(module.NativeControls, name).__get__(controls))
+    return fixture, state
+
+
+@pytest.mark.parametrize("initial", ("missing", "disabled"))
+def test_musicgen_picker_waits_for_actual_path_descendant_before_native_input(monkeypatch, initial):
+    fixture, state = _musicgen_path_readiness_probe(monkeypatch)
+    original_pattern = fixture.field.GetCurrentPattern
+
+    def enabled_pattern(pattern_id):
+        if not fixture.field.CurrentIsEnabled:
+            raise OSError("The disabled native Edit has no usable Value pattern yet.")
+        return original_pattern(pattern_id)
+
+    fixture.field.GetCurrentPattern = enabled_pattern
+
+    def present_after_one_wait(attempt):
+        assert fixture.controls.user.SendInput.call_count == 0
+        assert state.pattern_reads == 0
+        if initial == "missing":
+            state.rows = [] if attempt == 1 else [fixture.field]
+        else:
+            fixture.field.CurrentIsEnabled = attempt > 1
+
+    state.before_find = present_after_one_wait
+    fixture.controls.picker("Native picker", fixture.path, save=True)
+    assert state.finds == 2 and state.waits == [.1]
+    assert fixture.state["accepted_filename"] == fixture.path
+    assert len(fixture.unicode_packets) == 1
+    assert fixture.packets == [[(1, 0x0D, 0), (1, 0x0D, 2)]]
+    assert fixture.controls.active_picker is None
+    assert fixture.state["closed"] is True
+
+
+@pytest.mark.parametrize("unready", ("missing", "disabled"))
+def test_musicgen_picker_missing_or_disabled_path_keeps_existing_45_second_bound(monkeypatch, unready):
+    fixture, state = _musicgen_path_readiness_probe(monkeypatch)
+    state.advance = 45.0
+    if unready == "missing":
+        state.rows = []
+    else:
+        fixture.field.CurrentIsEnabled = False
+    with pytest.raises(TimeoutError, match="native Windows path field"):
+        fixture.controls.picker("Native picker", fixture.path, save=True)
+    assert state.clock == 45.0 and state.waits == [.1]
+    assert state.pattern_reads == 0
+    assert fixture.controls.active_picker["window"] == 10
+    assert fixture.state["closed"] is False
+    fixture.controls.user.SendInput.assert_not_called()
+    assert fixture.controls.actions == []
+
+
+def test_musicgen_picker_ambiguous_path_refuses_without_retry_or_input(monkeypatch):
+    fixture, state = _musicgen_path_readiness_probe(monkeypatch)
+    state.rows = [fixture.field, fixture.field]
+    with pytest.raises(AssertionError, match="Ambiguous native Windows path field"):
+        fixture.controls.picker("Native picker", fixture.path, save=True)
+    assert state.waits == [] and state.clock == 0
+    assert fixture.controls.active_picker["window"] == 10
+    fixture.controls.user.SendInput.assert_not_called()
+    assert state.pattern_reads == 0
+
+
+@pytest.mark.parametrize("boundary", ("foreign-field", "offscreen-field"))
+def test_musicgen_path_readiness_rechecks_field_after_matching(monkeypatch, boundary):
+    fixture, state = _musicgen_path_readiness_probe(monkeypatch)
+    field_type = type(fixture.field)
+
+    class ChangedAfterName(field_type):
+        @property
+        def CurrentName(self):
+            if boundary == "foreign-field":
+                self.CurrentProcessId += 1
+            else:
+                self.CurrentIsOffscreen = True
+            return fixture.state["caption"]
+
+    fixture.field.__class__ = ChangedAfterName
+    with pytest.raises(AssertionError, match="outside the owned application|not visible"):
+        fixture.controls.picker("Native picker", fixture.path, save=True)
+    assert state.waits == []
+    assert state.pattern_reads == 0
+    fixture.controls.user.SendInput.assert_not_called()
+    assert fixture.controls.active_picker["window"] == 10
+
+
+def test_musicgen_path_readiness_readonly_field_is_hard_refusal(monkeypatch):
+    fixture, state = _musicgen_path_readiness_probe(monkeypatch)
+    fixture.pattern.CurrentIsReadOnly = True
+    with pytest.raises(AssertionError, match="path field is read-only"):
+        fixture.controls.picker("Native picker", fixture.path, save=True)
+    assert state.waits == [] and state.pattern_reads == 1
+    fixture.controls.user.SendInput.assert_not_called()
+    assert fixture.controls.active_picker["window"] == 10
+
+
+@pytest.mark.parametrize("boundary", (
+    "uia-handle", "uia-title", "native-title", "native-pid", "native-owner",
+    "parent-pid", "active-picker",
+))
+def test_musicgen_path_readiness_revalidates_captured_picker_each_attempt(monkeypatch, boundary):
+    fixture, state = _musicgen_path_readiness_probe(monkeypatch)
+    metadata = fixture.controls.track_picker(fixture.window, "Native picker")
+    assert fixture.controls.ready_path_field(
+        fixture.window, ("File name:", "File name"), metadata) is fixture.field
+    prior_finds = state.finds
+    if boundary == "uia-handle":
+        fixture.window.CurrentNativeWindowHandle = 11
+    elif boundary == "uia-title":
+        fixture.window.CurrentName = "Different owned window"
+    elif boundary == "native-title":
+        fixture.values[10]["title"] = "Different native title"
+    elif boundary == "native-pid":
+        fixture.state["pid"] += 1
+    elif boundary == "native-owner":
+        fixture.values[10]["owner"] = 99
+    elif boundary == "parent-pid":
+        fixture.state["owner_pid"] += 1
+    else:
+        fixture.controls.active_picker = dict(metadata)
+    with pytest.raises(AssertionError, match="picker|owned parent"):
+        fixture.controls.ready_path_field(
+            fixture.window, ("File name:", "File name"), metadata)
+    assert state.finds == prior_finds
+    assert state.waits == []
+    fixture.controls.user.SendInput.assert_not_called()
+
+
+@pytest.mark.parametrize("boundary", ("different-caption", "different-control-type"))
+def test_musicgen_path_readiness_does_not_broaden_caption_or_control_type(monkeypatch, boundary):
+    fixture, state = _musicgen_path_readiness_probe(monkeypatch)
+    state.advance = 45.0
+    if boundary == "different-caption":
+        fixture.state["caption"] = "File name: (I)"
+    else:
+        fixture.field.CurrentControlType = 50003
+    with pytest.raises(TimeoutError, match="native Windows path field"):
+        fixture.controls.picker("Native picker", fixture.path, save=True)
+    assert state.pattern_reads == 0
+    fixture.controls.user.SendInput.assert_not_called()
+    assert fixture.controls.active_picker["window"] == 10
+
+
+def test_musicgen_path_readiness_stop_preserves_owned_picker_for_cleanup(monkeypatch):
+    fixture, state = _musicgen_path_readiness_probe(monkeypatch)
+    state.rows = []
+    state.stop_on_wait = True
+    with pytest.raises(InterruptedError, match="native acceptance was stopped"):
+        fixture.controls.picker("Native picker", fixture.path, save=True)
+    assert state.waits == [.1] and state.stopped is True
+    assert fixture.controls.active_picker["window"] == 10
+    fixture.controls.user.SendInput.assert_not_called()
+
+
+def test_musicgen_path_failure_inventory_is_bounded_and_never_reads_value_or_foreign_text(monkeypatch, capsys):
+    import os
+
+    fixture, state = _musicgen_path_readiness_probe(monkeypatch)
+    state.advance = 45.0
+
+    class InventoryEdit:
+        CurrentControlType = 50004
+        CurrentProcessId = os.getpid()
+        CurrentIsOffscreen = False
+        CurrentIsEnabled = True
+        CurrentName = "Other " + "n" * 300
+        CurrentAutomationId = "id" * 200
+
+        @property
+        def CurrentValue(self):
+            raise AssertionError("Do not read UIA Value for diagnostics.")
+
+        def GetCurrentPattern(self, _kind):
+            raise AssertionError("Do not read patterns of unmatched fields.")
+
+    class ForeignEdit(InventoryEdit):
+        CurrentProcessId = os.getpid() + 1000
+
+        @property
+        def CurrentName(self):
+            raise AssertionError("Do not read foreign control text.")
+
+        @property
+        def CurrentAutomationId(self):
+            raise AssertionError("Do not read foreign control identifiers.")
+
+    state.rows = [InventoryEdit() for _ in range(70)] + [ForeignEdit()]
+    with pytest.raises(TimeoutError, match="native Windows path field"):
+        fixture.controls.picker("Native picker", fixture.path, save=True)
+    records = [json.loads(line.removeprefix("RES05_NATIVE_UI_TRACE "))
+               for line in capsys.readouterr().out.splitlines()
+               if line.startswith("RES05_NATIVE_UI_TRACE ")]
+    failures = [row for row in records if row["event"] == "native-path-field-lookup-failed"]
+    assert len(failures) == 1
+    failure = failures[0]
+    assert failure["observed_total"] == 70
+    assert len(failure["observed"]) == 64 and failure["truncated"] is True
+    assert failure["inventory_error"] is None and failure["error"] == "TimeoutError"
+    assert all(set(row) == {"name", "automation_id", "control_type", "enabled"}
+               and len(row["name"]) <= 256 and len(row["automation_id"]) <= 256
+               and row["control_type"] == 50004 and row["enabled"] is True
+               for row in failure["observed"])
+    assert state.pattern_reads == 0
+    fixture.controls.user.SendInput.assert_not_called()
+
+
+def test_musicgen_path_failure_inventory_error_cannot_replace_admission_failure(monkeypatch, capsys):
+    fixture, state = _musicgen_path_readiness_probe(monkeypatch)
+    state.rows = [fixture.field, fixture.field]
+
+    def unavailable_on_diagnostic(attempt):
+        if attempt > 1:
+            raise OSError("Diagnostic-only inventory unavailable")
+
+    state.before_find = unavailable_on_diagnostic
+    with pytest.raises(AssertionError, match="Ambiguous native Windows path field"):
+        fixture.controls.picker("Native picker", fixture.path, save=True)
+    records = [json.loads(line.removeprefix("RES05_NATIVE_UI_TRACE "))
+               for line in capsys.readouterr().out.splitlines()
+               if line.startswith("RES05_NATIVE_UI_TRACE ")]
+    failure = next(row for row in records if row["event"] == "native-path-field-lookup-failed")
+    assert failure["error"] == "AssertionError" and failure["inventory_error"] == "OSError"
+    assert state.waits == []
+    fixture.controls.user.SendInput.assert_not_called()
