@@ -1,5 +1,17 @@
 # Реєстр виконання «Резонансу»
 
+## 4 грудня 2026 — DONE: виправлений пакет і транспорт оригіналу; Windows-поставка IN_PROGRESS
+
+**DONE — точна остаточна Linux-кваліфікація після виправлень PCM, spawned installed origins і Named OpenVoice.** На локальному `076829e1` виконано ті самі 12 повних модулів із source та зі свіжовстановленого wheel: окремо **333 PASS + 26 subtests, 0 FAIL/SKIP**. Звірено всі **566 source files / 491 Python**, усі **561 installed files / 489 Python** та рівно п'ять явних source-only винятків. Дві справжні детерміновані збірки CPython 3.11.18 / setuptools 84.2.1 / wheel 0.48.0 дали однакові 2 862 199 bytes, SHA256 `f9070ac7227377964cf4cf0ef3f02f2f1143c48e1feb58535a8a4594cb41b896`.
+
+**DONE — зв'язок із точним опублікованим producer.** [2adac96b](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/2adac96b248a8069cb4827fdd2613ec084357b9d), tree `e4db193eb3d8c0a979c71a80ddc9b4b9844a584a`: всі 566 application files і 15 qualification inputs збігаються з виконаним `076829e1`; існуючий source-wheel verifier прийняв той самий f907 wheel проти публічного Git. Різні повні trees позначено окремо, наступні control/fixture зміни не оголошено повторним запуском тестів. Первинна відмова OpenVoice відтворена на справжніх байтах: **25 PASS / 6 FAIL → 31 PASS**; окремі PCM/spawn/runner модулі дали **122 PASS + 68 subtests**, зі збереженням двох початкових fixture failures.
+
+**DONE — безпечне отримання великого оригінального CORE.** [d2bd3b9e](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/d2bd3b9e9f8b3f5c533fa6821f2db26947e706e3) зберігає exact receiver і чотири first-party handoff files, додає максимум шість частин по 400 MiB після успішного exact receipt. Той самий архів не перебудовується й не виконується; зміни оригіналу/частин після flush та сторонні файли блокують publication. Два повні Linux-модулі: **94 PASS, 0 FAIL/SKIP**. Actual artifact і CORE M залишаються unbound до успішної поточної Windows-збірки.
+
+[Повні первинні докази](../review/product-final-convergence-20261204/README_UK.md) збережено як **61 original + manifest** у звичайному tar.xz і окремий **66-member producer control ZIP**. Старі 1341 OpenVoice/publisher та 815 translation спостереження позначені historical/raw-not-retained після host restart; їх не підмінено відновленими журналами й не додано до нового scoped підсумку.
+
+**IN_PROGRESS — фактична Windows-поставка й кінцеве приймання.** [Producer 47448624967](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47448624967) і [completion 47448711593](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47448711593) мають exact source 2adac96b; збережені snapshots показують pending/queued без успішного conclusion. Попередній bc producer завершився failure до jobs і не зарахований. Native Windows, фактичний CORE M, private installed join та власницькі inference gates не прийняті цією Linux-кваліфікацією.
+
 ## 4 грудня 2026 — DONE: зведений продукт і перевірений встановлений пакет
 
 **DONE — композиція канонічного продукту й повної Windows-гілки.** [5767a372](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/5767a3721044915c3deb1f67074d310fd1df6621) зберігає обох публічних батьків та exact tree `db98388fa2107613e5c77539d2469be1030aae5a`. Поєднано SAPI4/OCR, CPU/AVX2, читалку, транскрипційні майстри, бібліотеки, голосові профілі та аудіостудію. Старі Qwen schemas 5/6 збережені; новий HyMT має schema 7, історичний HyMT 6 розпізнається лише за точним provider/model.
