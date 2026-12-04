@@ -492,6 +492,12 @@ jobs:
         run: |
           python -B scripts/ci_check.py --jobs 2 tests/audio/test_res04_pcm_partitions.py tests/audio/test_res12_project_restore_close.py tests/citations/test_finish_label_integrity.py tests/citations/test_res11_visible_printed_label.py tests/storage/test_pending_backup.py tests/audio/test_recording.py tests/audio/test_res01_omnivoice_avx2_guard.py 2>&1 | Tee-Object res15-source-results/current-cross-module-recovery.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Current bounded import, pronunciation worker and speaker progress
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/ingest/test_res10_existing_asset_inventory_bound.py tests/reader/test_pronunciation_worker_contract.py tests/ui/test_transcription_diarization.py 2>&1 | Tee-Object res15-source-results/current-import-pronunciation-speaker.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Current signed update TLS loopback only
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 12
@@ -639,6 +645,12 @@ jobs:
         run: |
           set -euo pipefail
           python -B scripts/ci_check.py --jobs 2 tests/audio/test_res04_pcm_partitions.py tests/audio/test_res12_project_restore_close.py tests/citations/test_finish_label_integrity.py tests/citations/test_res11_visible_printed_label.py tests/storage/test_pending_backup.py 2>&1 | tee res15-linux-results/current-cross-module-recovery.txt
+      - name: Current portable bounded import, pronunciation worker and speaker progress
+        if: ${{ !cancelled() }}
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 tests/ingest/test_res10_existing_asset_inventory_bound.py tests/reader/test_pronunciation_worker_contract.py tests/ui/test_transcription_diarization.py 2>&1 | tee res15-linux-results/current-import-pronunciation-speaker.txt
       - name: Current portable signed update TLS loopback only
         if: ${{ !cancelled() }}
         timeout-minutes: 12
