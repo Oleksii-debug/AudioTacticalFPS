@@ -746,19 +746,23 @@ class Observer:
             self.native.foreground(root)
             if hwnd is not None:
                 require(self.native.focus(root) == hwnd, "Focus changed during the NVDA query.")
-            names = input_names(self.nvda_tools["read_log"](self.log)[start_log:])
+            raw = self.nvda_tools["read_log"](self.log)
+            names = input_names(raw[start_log:])
             require(not names or names == [gesture], "NVDA received a different native query.")
             if names != [gesture]:
                 return False
-            return speech_match(event_rows(self.events)[start_events:], nvda_pid=self.nvda_child.pid,
+            events = event_rows(self.events)
+            rows = speech_match(events[start_events:], nvda_pid=self.nvda_child.pid,
                                 setup_pid=pid, hwnd=hwnd, required=required, role=role, name=name)
-        rows = self.wait(spoken, QUERY_SECONDS, "NVDA did not read the exact owned wizard state: " + key)
+            return ({"rows": rows, "log_end": len(raw), "events_end": len(events)}
+                    if rows else False)
+        observed = self.wait(spoken, QUERY_SECONDS, "NVDA did not read the exact owned wizard state: " + key)
         self.report["observations"].append({"key": key, "root": root, "hwnd": hwnd,
             "setup_pid": pid, "nvda_pid": self.nvda_child.pid, "gesture": gesture,
             "required": list(required), "role": role, "name": name, "native_foreground": "PASS",
             "owned_process": "PASS", "log_start": start_log,
-            "log_end": len(self.nvda_tools["read_log"](self.log)), "events_start": start_events,
-            "events_end": len(event_rows(self.events)), "generated_speech": rows})
+            "log_end": observed["log_end"], "events_start": start_events,
+            "events_end": observed["events_end"], "generated_speech": observed["rows"]})
 
     def tab_to(self, root, predicate):
         import wx
@@ -854,19 +858,23 @@ class Observer:
         def spoken():
             self.native.foreground(root)
             require(self.native.owned(root) == pid, "The owned foreground window changed during its query.")
-            names = input_names(self.nvda_tools["read_log"](self.log)[start_log:])
+            raw = self.nvda_tools["read_log"](self.log)
+            names = input_names(raw[start_log:])
             require(not names or names == ["nvda+b"], "NVDA received a different native query.")
             if names != ["nvda+b"]:
                 return False
-            return window_speech_match(event_rows(self.events)[start_events:],
+            events = event_rows(self.events)
+            rows = window_speech_match(events[start_events:],
                 nvda_pid=self.nvda_child.pid, setup_pid=pid, root=root, required=required)
-        rows = self.wait(spoken, QUERY_SECONDS, "NVDA did not read the exact owned wizard state: " + key)
+            return ({"rows": rows, "log_end": len(raw), "events_end": len(events)}
+                    if rows else False)
+        observed = self.wait(spoken, QUERY_SECONDS, "NVDA did not read the exact owned wizard state: " + key)
         self.report["observations"].append({"key": key, "root": root, "hwnd": root,
             "target": "foreground_window", "setup_pid": pid, "nvda_pid": self.nvda_child.pid,
             "gesture": "nvda+b", "required": list(required), "role": None, "name": None,
             "native_foreground": "PASS", "owned_process": "PASS", "log_start": start_log,
-            "log_end": len(self.nvda_tools["read_log"](self.log)), "events_start": start_events,
-            "events_end": len(event_rows(self.events)), "generated_speech": rows})
+            "log_end": observed["log_end"], "events_start": start_events,
+            "events_end": observed["events_end"], "generated_speech": observed["rows"]})
 
     def root(self, *, wizard, seconds=30):
         def find():

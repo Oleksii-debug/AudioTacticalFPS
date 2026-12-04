@@ -513,6 +513,39 @@ class NvdaFocusSynchronizationContracts(unittest.TestCase):
                 observer.query(100, "destination-page", ("Select Destination Location", "Resonance"), hwnd=200)
         return observer, state, query
 
+    def test_focused_query_retains_its_successful_snapshot_when_more_evidence_arrives(self):
+        observer, state, query = self.fixture(initial=[{"hwnd": 200}])
+        original_match = subject.speech_match
+        appended = []
+        def match_then_append(rows, **arguments):
+            selected = original_match(rows, **arguments)
+            if selected and not appended:
+                late = copy.deepcopy(selected[-1])
+                late.update(sequence=late["sequence"] + 1, text="Later owned control speech")
+                with observer.events.open("ab") as stream:
+                    stream.write(encoded(late))
+                with observer.log.open("ab") as stream:
+                    stream.write(b"Input: kb(desktop):NVDA+tab\n")
+                appended.append(late)
+            return selected
+        with patch.object(subject, "speech_match", side_effect=match_then_append):
+            query()
+        item = observer.report["observations"][0]
+        raw, events = observer.log.read_bytes(), subject.event_rows(observer.events)
+        self.assertEqual(len(appended), 1)
+        self.assertEqual(item["events_end"], len(events) - 1)
+        self.assertEqual(item["log_end"], len(raw) // 2)
+        self.assertNotIn(appended[0], item["generated_speech"])
+        with patch.object(subject, "REQUIRED_OBSERVATIONS", ("destination-page",)):
+            subject.verify_observations(observer.report, raw, events)
+            for field, end, message in (
+                    ("events_end", len(events), "Retained actual NVDA speech differs"),
+                    ("log_end", len(raw), "Retained NVDA query evidence differs")):
+                bad = copy.deepcopy(observer.report)
+                bad["observations"][0][field] = end
+                with self.subTest(field=field), self.assertRaisesRegex(AssertionError, message):
+                    subject.verify_observations(bad, raw, events)
+
     def test_dialog_to_edit_focus_settles_before_the_single_focused_control_query(self):
         observer, state, query = self.fixture(ready_after=.125)
         query()
@@ -1228,6 +1261,39 @@ class ForegroundWindowQueryContracts(unittest.TestCase):
         bad = self.event(foreground_hwnd=102)
         bad["focus"] = {"process_id": 88, "window_handle": 101}
         self.assertEqual(subject.window_speech_match([bad], **kwargs), [])
+
+    def test_window_query_retains_its_successful_snapshot_when_more_evidence_arrives(self):
+        observer, actions, waits, foreground, wx = self.observer()
+        original_match = subject.window_speech_match
+        appended = []
+        def match_then_append(rows, **arguments):
+            selected = original_match(rows, **arguments)
+            if selected and not appended:
+                late = copy.deepcopy(selected[-1])
+                late.update(sequence=late["sequence"] + 1, text="Later owned window speech")
+                with observer.events.open("ab") as stream:
+                    stream.write(encoded(late))
+                with observer.log.open("ab") as stream:
+                    stream.write(b"Input: kb(desktop):NVDA+b\n")
+                appended.append(late)
+            return selected
+        with wx, patch.object(subject, "window_speech_match", side_effect=match_then_append):
+            observer.query(101, "install-progress", (subject.PROGRESS,), window=True)
+        item = observer.report["observations"][0]
+        raw, events = observer.log.read_bytes(), subject.event_rows(observer.events)
+        self.assertEqual(len(appended), 1)
+        self.assertEqual(item["events_end"], len(events) - 1)
+        self.assertEqual(item["log_end"], len(raw) // 2)
+        self.assertNotIn(appended[0], item["generated_speech"])
+        with patch.object(subject, "REQUIRED_OBSERVATIONS", ("install-progress",)):
+            subject.verify_observations(observer.report, raw, events)
+            for field, end, message in (
+                    ("events_end", len(events), "Retained actual NVDA speech differs"),
+                    ("log_end", len(raw), "Retained NVDA query evidence differs")):
+                bad = copy.deepcopy(observer.report)
+                bad["observations"][0][field] = end
+                with self.subTest(field=field), self.assertRaisesRegex(AssertionError, message):
+                    subject.verify_observations(bad, raw, events)
 
     def test_window_query_reads_exact_foreground_without_calling_native_focus(self):
         observer, actions, waits, foreground, wx = self.observer()
