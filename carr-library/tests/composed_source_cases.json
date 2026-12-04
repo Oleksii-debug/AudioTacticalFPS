@@ -2,19 +2,19 @@
   "schema": 1,
   "kind": "resonance-composed-source-qualification",
   "product": {
-    "commit": "405a9a2cfec06783f4d682ea9fce21802fdc5017",
-    "tree": "7c29a4b37ae4942abe48b2842a866156d0c5952f",
-    "source_tree": "58e0e093015d7b9502aaee33a467960c5a4c166f",
+    "commit": "5d0377af260636a2e6ab9580d6d26c1a7a4d056c",
+    "tree": "e49317e09374846497ce76060e9863627b54753d",
+    "source_tree": "ff704b4d98a73a0921bae0ec7708821c21641ca1",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
-    "ci_check_blob": "c35efa0da92279e4290785c28065f3a182c4ebe3"
+    "ci_check_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39"
   },
   "counts": {
-    "unique_offline": 325,
-    "strict_unique_offline": 321,
-    "common": 286,
-    "linux_offline": 293,
-    "windows_offline": 322,
-    "loopback": 7,
+    "unique_offline": 324,
+    "strict_unique_offline": 320,
+    "common": 285,
+    "linux_offline": 292,
+    "windows_offline": 321,
+    "loopback": 8,
     "mixed": 4
   },
   "groups": {
@@ -299,7 +299,6 @@
       "tests/assistant/test_translation_hymt3_gateway.py",
       "tests/assistant/test_translation_hymt3_model.py",
       "tests/assistant/test_translation_hymt3_evidence.py",
-      "tests/assistant/test_translation_hymt3_runtime.py",
       "tests/assistant/test_translation_hymt3_job.py",
       "tests/assistant/test_translation_hymt3_setup.py",
       "tests/test_hymt3_engine_registration.py",
@@ -354,7 +353,8 @@
       "tests/loopback/test_translation_qwen3_adapter.py",
       "tests/packaging/test_local_qwen3_setup.py",
       "tests/loopback/test_provider_absolute_deadline.py",
-      "tests/e2e/test_hymt3_transport_boundaries.py"
+      "tests/e2e/test_hymt3_transport_boundaries.py",
+      "tests/assistant/test_translation_hymt3_runtime.py"
     ],
     "mixed": [
       "tests/storage/test_res12_restore_writer_close.py",
@@ -471,7 +471,9 @@
     "prior_full320_source_control": "b8e604298f47af384e2352a958a7f6557e36c13a",
     "prior_full320_original_proof": "1d117a1f2ee06f5ec8960a9a82aa723a545a25c0",
     "prior_full320_root_acceptance": "0d17c8ef436d11de5d47fef010c49fc5227abe9a",
-    "current_hymt3_composition": "405a9a2cfec06783f4d682ea9fce21802fdc5017"
+    "current_hymt3_composition": "5d0377af260636a2e6ab9580d6d26c1a7a4d056c",
+    "prior_hymt3_composition": "405a9a2cfec06783f4d682ea9fce21802fdc5017",
+    "prior_hymt3_source332_control": "dcef72f6a9d7f8a5ba723c321f3228c5754bc065"
   },
   "claims": {
     "application_build": "NOT_RUN",
@@ -483,11 +485,11 @@
     "managed_windows_update": "NOT_RUN"
   },
   "strict_counts": {
-    "unique_offline": 321,
-    "common": 286,
-    "linux_offline": 289,
-    "windows_offline": 318,
-    "loopback": 7
+    "unique_offline": 320,
+    "common": 285,
+    "linux_offline": 288,
+    "windows_offline": 317,
+    "loopback": 8
   },
   "mixed_platform": {
     "node_ids": [
@@ -847,7 +849,6 @@
       "tests/assistant/test_translation_hymt3_gateway.py",
       "tests/assistant/test_translation_hymt3_model.py",
       "tests/assistant/test_translation_hymt3_evidence.py",
-      "tests/assistant/test_translation_hymt3_runtime.py",
       "tests/assistant/test_translation_hymt3_job.py",
       "tests/assistant/test_translation_hymt3_setup.py",
       "tests/test_hymt3_engine_registration.py",
@@ -855,9 +856,10 @@
       "tests/ui/test_narration_editor.py"
     ],
     "new_loopback_modules": [
-      "tests/e2e/test_hymt3_transport_boundaries.py"
+      "tests/e2e/test_hymt3_transport_boundaries.py",
+      "tests/assistant/test_translation_hymt3_runtime.py"
     ],
-    "product_commit": "405a9a2cfec06783f4d682ea9fce21802fdc5017",
+    "product_commit": "5d0377af260636a2e6ab9580d6d26c1a7a4d056c",
     "complete_changed_test_blob_inventory": [
       {
         "path": "tests/assistant/test_translation_review.py",
@@ -885,9 +887,9 @@
       },
       {
         "path": "tests/assistant/test_translation_hymt3_gateway.py",
-        "git_blob": "1fa3318de56dfe5471cb0d759accc97273320443",
-        "bytes": 19552,
-        "sha256": "1534f1a1595e2f2b7e957ac18499dc5a5c0dcfaebc028fdb455edc19d26b4953",
+        "git_blob": "07b73c9f8db7f6ae91d6db265ef97302f70ceba4",
+        "bytes": 20010,
+        "sha256": "af6fb4e2b4f42956f96d3b9e8c785e97448df7a6b0097076c4141cddd8df8eb1",
         "methods": 16,
         "declared_cases": 23,
         "group": "common",
@@ -926,7 +928,7 @@
         "sha256": "baf6520fd6d076444f1bc63d3a7824213729fd6f76412a555edc54aec0be33ca",
         "methods": 15,
         "declared_cases": 25,
-        "group": "common",
+        "group": "loopback",
         "previous_product_blob": null,
         "already_scheduled_in_prior320": false,
         "execution": "NOT_RUN"
@@ -1040,7 +1042,8 @@
       "path": "docs/acceptance/HY3_MACHINE_DRAFT_PRODUCT_COMPOSITION_20261204.json",
       "bytes": 24223,
       "sha256": "adb73dcec543ef58ae64c8faae967cef11752489a8565209872b6abfa422241d",
-      "blob": "8bb4ac1bde65d9477e742b5f459d033036e8dfc5"
+      "blob": "8bb4ac1bde65d9477e742b5f459d033036e8dfc5",
+      "scope": "Historical405 composition inventory, retained exactly; the current narrow correction is pinned separately below."
     },
     "prior_suite_byte_preservation": {
       "unchanged": 318,
@@ -1065,16 +1068,41 @@
     },
     "ci_allowlist": {
       "old_git_blob": "426cb9191f1a84710b2c0a5d4ddcad3766617e61",
-      "new_git_blob": "c35efa0da92279e4290785c28065f3a182c4ebe3",
-      "sha256": "459deceb0754c0d3e206a4738820e43f0e91070437887c45459e75e9a56dd1d6",
-      "bytes": 30790,
-      "only_added_literal": "tests/e2e/test_hymt3_transport_boundaries.py",
+      "previous_current_git_blob": "c35efa0da92279e4290785c28065f3a182c4ebe3",
+      "new_git_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39",
+      "sha256": "c39e8a0f4c74f0c3c12a01a9f75d9557c19417f8785dfe1a0443832f877eb50b",
+      "bytes": 30847,
+      "added_literals": [
+        "tests/e2e/test_hymt3_transport_boundaries.py",
+        "tests/assistant/test_translation_hymt3_runtime.py"
+      ],
+      "only_new_literal_since_previous_current": "tests/assistant/test_translation_hymt3_runtime.py",
       "all_other_bytes_unchanged": true
     },
     "platform_modules": {
       "linux": 300,
       "windows": 329
     },
-    "no_new_dependencies": true
+    "no_new_dependencies": true,
+    "correction": {
+      "status": "SOURCE_CORRECTION_NOT_EXECUTED",
+      "previous_product": "405a9a2cfec06783f4d682ea9fce21802fdc5017",
+      "failed_control": "dcef72f6a9d7f8a5ba723c321f3228c5754bc065",
+      "failed_run": 47418936971,
+      "attempt": 1,
+      "linux_job": 145342025681,
+      "linux_job_conclusion": "failure",
+      "windows_old_run": "MUST_REACH_TERMINAL_AND_BE_REVIEWED_BEFORE_PUBLICATION",
+      "product_failure_note": {
+        "path": "docs/acceptance/HYMT3_SOURCE_332_FAILURE_REPAIR_20261204.json",
+        "git_blob": "e8735a357ecc3f7f01efbc50777b2ddbd653eef3",
+        "bytes": 8695,
+        "sha256": "26fc3cb538703e4ba3c93b1d01d81a42644a9639cdedf2dd3ea00230af1e1ede"
+      },
+      "gateway": "Only the two shipped rows now use the actual shared language/name/targets schema. Existing directional routes and strict require_pair are unchanged.",
+      "gateway_regression": "The existing language method passes the decoded reply to actual require_pair for both directions and refuses three undeclared pairs;16methods/23cases retained.",
+      "runtime_scheduling": "The complete unchanged25-case runtime module moves from common to the explicit numeric-loopback child because four actual ordinary-child lifecycle cases bind the fixed loopback port. No case, owner, runtime or network-policy substitution.",
+      "whole_suite_replay": "All332 complete modules and56 mixed obligations are required again; prior PASS groups do not transfer."
+    }
   }
 }

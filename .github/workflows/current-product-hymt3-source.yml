@@ -1,10 +1,10 @@
-name: Complete current Hy3 product source acceptance
+name: Complete corrected Hy3 product source acceptance
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - verification/current-product-hymt3-source-20261204
+      - verification/current-product-hymt3-pair-source-20261204
 
 permissions:
   contents: read
@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PRODUCT_SHA: '405a9a2cfec06783f4d682ea9fce21802fdc5017'
+  PRODUCT_SHA: '5d0377af260636a2e6ab9580d6d26c1a7a4d056c'
   PYTHONDONTWRITEBYTECODE: '1'
   PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
   PYTHONUNBUFFERED: '1'
@@ -63,7 +63,7 @@ jobs:
       - name: Check out the immutable composed product
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: '405a9a2cfec06783f4d682ea9fce21802fdc5017'
+          ref: '5d0377af260636a2e6ab9580d6d26c1a7a4d056c'
           path: product
           fetch-depth: 1
           persist-credentials: false
@@ -227,7 +227,7 @@ jobs:
           "$COMPOSED_PYTHON" -I -B -X utf8 control/carr-library/scripts/qualify_composed_source.py \
             --phase identity --project "$COMPOSED_PROJECT" --evidence "$COMPOSED_EVIDENCE" \
             --control-commit "$GITHUB_SHA"
-      - name: Require all 286 common complete offline modules
+      - name: Require all 285 common complete offline modules
         id: common
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: ${{ matrix.common_minutes }}
@@ -298,7 +298,7 @@ jobs:
           "$COMPOSED_PYTHON" -I -B -X utf8 control/carr-library/scripts/qualify_composed_source.py \
             --phase media --project "$COMPOSED_PROJECT" --evidence "$COMPOSED_EVIDENCE" \
             --control-commit "$GITHUB_SHA"
-      - name: Require all seven explicit numeric-loopback fixture modules
+      - name: Require all eight explicit numeric-loopback fixture modules
         id: loopback
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 12
