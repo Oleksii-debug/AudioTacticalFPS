@@ -243,7 +243,7 @@ class LocalModelManifest:
         actual_engine = _text(raw.get('engine'), 'engine')
         if actual_engine not in {'musicgen', 'piper', 'dordiai-voices', 'ace-step', 'fluidsynth',
                                  'supplied-whisper', 'kx47-openvoice', 'kx47-omnivoice',
-                                 'nemo-diarization'}:
+                                 'nemo-diarization', 'sapi4'}:
             raise ModelManifestError('Unsupported local model engine.')
         if engine is not None and actual_engine != engine:
             raise ModelManifestError('The model manifest belongs to another engine.')
@@ -304,6 +304,8 @@ class LocalModelManifest:
             raise ModelManifestError('Review the exact ACE-Step checkpoints and installed code before execution.')
         if self.engine == 'supplied-whisper' and not self.trusted_weights:
             raise ModelManifestError('Review the supplied transcription worker, interpreter and exact local model before execution.')
+        if self.engine == 'sapi4' and not self.trusted_weights:
+            raise ModelManifestError('Review and locally verify the exact installed SAPI 4 voice before execution.')
         if self.engine == 'nemo-diarization' and not self.trusted_weights:
             raise ModelManifestError('Review the exact local diarization executable, libraries and model before execution.')
         if self.engine == 'musicgen':
