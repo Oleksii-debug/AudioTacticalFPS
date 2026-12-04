@@ -289,5 +289,69 @@ class ProductProbeContracts(unittest.TestCase):
                 probe.qualify(self.root, self.evidence, '1' * 64, '2' * 64, 'a' * 40)
 
 
+    def test_full_recording_observer_uses_whole_duration_and_separate_silence(self):
+        reviewed = self.reviewed()
+        root = self.root / 'long-library'
+        evidence = self.root / 'long-evidence'
+        with mock.patch.object(probe, 'observe_case', return_value={'status': 'PASS'}) as run:
+            reports = probe.observe_cases(reviewed, self.media, root, evidence,
+                fixture_name='full-recording')
+        self.assertEqual(len(reports), 2)
+        self.assertEqual(run.call_args_list[0].args[:3], ('ami-public', self.media, 60000))
+        self.assertEqual(run.call_args_list[1].args[2], 5000)
+        self.assertTrue(run.call_args_list[1].kwargs['silence'])
+        with probe.wave.open(str(evidence / 'silence-control.wav'), 'rb') as source:
+            self.assertEqual(source.getnframes(), 80000)
+
+    def test_full_recording_score_rejects_wrong_duration_before_loading_project(self):
+        work = self.root / 'work'
+        fixture = probe.admitted.fixture_for('full-recording')
+        media = work / 'pack' / fixture['pcm']
+        media.parent.mkdir(parents=True)
+        media.write_bytes(b'actual full fixture bytes')
+        digest = probe.admitted._digest(media)
+        case = {'media_sha256': digest, 'runtime': {'decoded_sha256': digest},
+                'duration_ms': 30000}
+        with mock.patch.object(probe.subtitles, 'load_project') as load:
+            with self.assertRaisesRegex(ValueError, 'wrong fixture duration'):
+                probe.score_product_case(work, self.evidence, case, fixture_name='full-recording')
+        load.assert_not_called()
+
+    def test_full_recording_score_uses_exact_fixture_id_and_reference(self):
+        work = self.root / 'work'
+        fixture = probe.admitted.fixture_for('full-recording')
+        media = work / 'pack' / fixture['pcm']
+        reference = work / 'pack' / fixture['reference']
+        media.parent.mkdir(parents=True)
+        media.write_bytes(b'actual full fixture bytes')
+        reference.write_bytes(b'actual full reference bytes')
+        digest = probe.admitted._digest(media)
+        runtime = {'decoded_sha256': digest}
+        case = {'media_sha256': digest, 'runtime': runtime, 'duration_ms': 60000,
+                'project_sha256': 'p', 'native_observation_sha256': 'h'}
+        project = {'duration_ms': 60000, 'speaker_annotation': {
+            'sha256': 'h', 'runtime': runtime, 'observation': {}}}
+        with mock.patch.object(probe.subtitles, 'load_project', return_value=(project, 'p')), \
+                mock.patch.object(probe.admitted, 'rttm_observation', return_value={}) as ref, \
+                mock.patch.object(probe.admitted, 'score_pcm', return_value={'der': 0.25}) as score:
+            result = probe.score_product_case(work, self.evidence, case, fixture_name='full-recording')
+        self.assertEqual(result, {'der': 0.25})
+        self.assertEqual(ref.call_args.args, (media, reference))
+        self.assertEqual(ref.call_args.kwargs['duration_ms'], 60000)
+        self.assertEqual(ref.call_args.kwargs['recording_id'], fixture['recording_id'])
+        self.assertEqual(score.call_args.args[0], media)
+
+    def test_full_recording_preparation_binds_selected_pack(self):
+        reviewed = self.reviewed()
+        with mock.patch.object(probe, 'source_identity'), \
+                mock.patch.object(probe.admitted, 'review_pack', return_value={'files': self.inventory}) as review, \
+                mock.patch.object(probe, 'materialize_runtime', return_value=reviewed):
+            result = probe.prepare(self.root, self.evidence, '1' * 64, 'a' * 40,
+                fixture_name='full-recording')
+        review.assert_called_once_with(self.root, '1' * 64, 'a' * 40, fixture_name='full-recording')
+        self.assertEqual(result['fixture']['duration_ms'], 60000)
+        self.assertEqual(result['native_inference'], 'NOT_RUN')
+
+
 if __name__ == '__main__':
     unittest.main()

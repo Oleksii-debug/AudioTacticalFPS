@@ -37,7 +37,7 @@ jobs:
       matrix:
         # Extra development profiles run only on the explicit qualification branch.
         # Ordinary PRs retain the existing two production comparison jobs.
-        include: ${{ fromJSON(github.event_name == 'pull_request' && startsWith(github.head_ref, 'res07/holdout-') && '[{"mode":"streaming","profile":"default","fixture":"first-half"},{"mode":"full-attention","profile":"default","fixture":"first-half"},{"mode":"full-attention","profile":"short-turns","fixture":"first-half"},{"mode":"streaming","profile":"default","fixture":"full-recording"}]' || github.event_name == 'pull_request' && startsWith(github.head_ref, 'res07/segmentation-') && '[{"mode":"streaming","profile":"default","fixture":"baseline"},{"mode":"full-attention","profile":"default","fixture":"baseline"},{"mode":"full-attention","profile":"short-turns","fixture":"baseline"},{"mode":"full-attention","profile":"lower-threshold","fixture":"baseline"}]' || github.event_name == 'pull_request' && '[{"mode":"streaming","profile":"default","fixture":"baseline"},{"mode":"full-attention","profile":"default","fixture":"baseline"}]' || '[{"mode":"streaming","profile":"default","fixture":"baseline"}]') }}
+        include: ${{ fromJSON(github.event_name == 'pull_request' && (startsWith(github.head_ref, 'res07/holdout-') || startsWith(github.head_ref, 'res07/continuous-reconcile-')) && '[{"mode":"streaming","profile":"default","fixture":"first-half"},{"mode":"full-attention","profile":"default","fixture":"first-half"},{"mode":"full-attention","profile":"short-turns","fixture":"first-half"},{"mode":"streaming","profile":"default","fixture":"full-recording"},{"mode":"streaming","profile":"default","fixture":"baseline"},{"mode":"full-attention","profile":"default","fixture":"baseline"}]' || github.event_name == 'pull_request' && startsWith(github.head_ref, 'res07/segmentation-') && '[{"mode":"streaming","profile":"default","fixture":"baseline"},{"mode":"full-attention","profile":"default","fixture":"baseline"},{"mode":"full-attention","profile":"short-turns","fixture":"baseline"},{"mode":"full-attention","profile":"lower-threshold","fixture":"baseline"}]' || github.event_name == 'pull_request' && '[{"mode":"streaming","profile":"default","fixture":"baseline"},{"mode":"full-attention","profile":"default","fixture":"baseline"}]' || '[{"mode":"streaming","profile":"default","fixture":"baseline"}]') }}
     defaults:
       run:
         shell: pwsh
@@ -72,7 +72,7 @@ jobs:
           python -m pip install --only-binary=:all: filelock==3.29.0 platformdirs==4.10.0 pytest==9.0.2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify the source-loaded product observer contracts
-        if: github.event_name == 'pull_request' && matrix.profile == 'default' && matrix.fixture == 'baseline'
+        if: github.event_name == 'pull_request' && matrix.profile == 'default' && (matrix.fixture == 'baseline' || matrix.fixture == 'full-recording')
         run: |
           python -B -m unittest discover -s scripts/qualification/res07 -p test_product_diarization_probe.py -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -125,7 +125,7 @@ jobs:
           }
           exit $exitCode
       - name: Compare exact source-loaded product service with the standalone native result
-        if: github.event_name == 'pull_request' && matrix.profile == 'default' && matrix.fixture == 'baseline'
+        if: github.event_name == 'pull_request' && matrix.profile == 'default' && (matrix.fixture == 'baseline' || matrix.fixture == 'full-recording')
         env:
           RES07_MANIFEST_SHA: ${{ steps.prepare.outputs.manifest_sha256 }}
         run: |
@@ -133,7 +133,7 @@ jobs:
           $evidence = Join-Path $env:RUNNER_TEMP 'res07-native-diar-evidence'
           $output = python -B scripts/qualification/res07/product_diarization_probe.py prepare `
             --work-dir $work --evidence-dir $evidence --source-commit $env:RES07_SOURCE_SHA `
-            --manifest-sha256 $env:RES07_MANIFEST_SHA
+            --manifest-sha256 $env:RES07_MANIFEST_SHA --fixture $env:RES07_FIXTURE
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $prepared = ($output -join [Environment]::NewLine) | ConvertFrom-Json
           if ($prepared.product_manifest_sha256 -notmatch '^[0-9a-f]{64}$') { throw 'Missing product pack identity' }
@@ -152,7 +152,7 @@ jobs:
             python -B scripts/qualification/res07/product_diarization_probe.py qualify `
               --work-dir $work --evidence-dir $evidence --source-commit $env:RES07_SOURCE_SHA `
               --manifest-sha256 $env:RES07_MANIFEST_SHA --product-sha256 $prepared.product_manifest_sha256 `
-              --firewall-rule $rule --inference-mode $env:RES07_INFERENCE_MODE
+              --firewall-rule $rule --inference-mode $env:RES07_INFERENCE_MODE --fixture $env:RES07_FIXTURE
             $exitCode = $LASTEXITCODE
           } finally {
             if ($created) { Remove-NetFirewallRule -Name $rule -ErrorAction Stop }
