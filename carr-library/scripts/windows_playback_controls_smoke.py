@@ -679,6 +679,109 @@ def main():
                     button.Destroy()
                     for control in (owner.segment_choice, owner.loop_start, owner.loop_end, owner.sleep_minutes):
                         control.Destroy()
+
+        # Actual installed queue buttons and native selections; the receipt,
+        # verification worker, scheduler and device remain controlled fixtures.
+        from threading import Event
+        from carr_library.ui.playback_queue import install_queue_controls
+        queue_labels = {
+            'en': ('Save queue and position', 'Restore saved queue', 'Resume saved position'),
+            'uk': ('Зберегти чергу й позицію', 'Відновити збережену чергу',
+                   'Продовжити відтворення зі збереженої позиції'),
+        }
+        queue_cases = ('restore', 'default', 'named', 'invalid', 'end',
+                       'no-cursor', 'changed-selection', 'changed-session')
+        for language in ('en', 'uk'):
+            locale.ui_language = language
+            for case in queue_cases:
+                tag = f'{language}/{case}'
+                calls, errors, messages, installs, jobs = [], [], [], [], []
+                owner = audio_studio.AudioStudioDialog.__new__(audio_studio.AudioStudioDialog)
+                owner.parent, owner.wx, owner.controls = locale, wx, []
+                owner.closed = owner.busy = False
+                owner.cancelled = Event()
+                owner.controller = SimpleNamespace(project_id='queue', project_path='queue.json', result=None)
+                owner._content_request = None
+                owner._error = errors.append
+                owner._message = lambda message, **kw: messages.append(message)
+                owner._refresh_playback_choices = lambda: None
+                owner.read_playback_status = lambda: None
+                owner.operation_progress = SimpleNamespace(media_action=PendingResume)
+                owner.playback_device = wx.Choice(choice_owner, choices=['Default', 'Named'])
+                owner.playback_device.SetSelection(wx.NOT_FOUND if case in ('restore', 'invalid')
+                                                   else (0 if case == 'default' else 1))
+                owner.playback_device_ids = [None, 7]
+                owner.playlist_choice = wx.Choice(choice_owner, choices=['Україна'])
+                model = SimpleNamespace(
+                    native=SimpleNamespace(_lock=RLock(), _thread=object(), _stop_generation=0),
+                    path=None, _queue=(), playlist_index=None, segments=(), _device_id=None, process=None,
+                    play_index=lambda index, **kw: calls.append((index, kw)) or True)
+
+                def install(paths):
+                    installs.append(paths)
+                    model._queue = tuple(list(paths))
+
+                model.set_playlist = install
+                owner.playback = model
+
+                def run(label, action, done, **kw):
+                    jobs.append(label)
+                    done(action())
+                    return True
+
+                owner._run = run
+                layout = wx.BoxSizer(wx.VERTICAL)
+                manager = install_queue_controls(owner, choice_owner, layout)
+                store = SimpleNamespace()
+                cursor = None if case == 'no-cursor' else (8000 if case == 'end' else 4000)
+                receipt = SimpleNamespace(owner=store, state=SimpleNamespace(
+                    index=0, frame=cursor, accuracy='historical_cursor', controls=manager.controls,
+                    items=(SimpleNamespace(frames=8000, sample_rate=8000),)))
+                store.review = lambda **kw: receipt
+                store.paths = lambda value: (original,)
+                manager.key, manager.store = ('queue', 'queue.json'), store
+                manager._managed = lambda: store
+                buttons = owner.controls[:3]
+                try:
+                    check('native retained queue has three localized named actions: ' + tag,
+                          tuple(b.GetName() for b in buttons) == queue_labels[language]
+                          and tuple(b.GetLabel() for b in buttons) == queue_labels[language])
+                    press(buttons[1] if case == 'restore' else buttons[2])
+                    if case == 'invalid':
+                        check('native retained resume rejects missing output before verification: ' + tag,
+                              not jobs and not installs and not calls and len(errors) == 1)
+                        continue
+                    check('native retained queue installs exact verified receipt stopped: ' + tag,
+                          len(jobs) == 1 and installs == [(original,)] and not calls
+                          and manager.review is receipt and owner.playlist_choice.GetSelection() == 0)
+                    if case in ('restore', 'end', 'no-cursor'):
+                        check('native retained queue requires an explicit admissible resume: ' + tag,
+                              owner._content_request is None and not calls
+                              and ((len(errors) == 1 and not messages) if case == 'no-cursor'
+                                   else (not errors and len(messages) == 1)))
+                        continue
+                    request = owner._content_request
+                    check('native retained resume awaits quiet output: ' + tag,
+                          isinstance(request, PendingResume) and request.alive() and not errors and not messages)
+                    if case == 'changed-selection':
+                        owner.playback_device.SetSelection(0)
+                    elif case == 'changed-session':
+                        model.native._stop_generation += 1
+                    request.action()
+                    request.action()
+                    stale = case.startswith('changed-')
+                    check('native retained resume dispatches the exact cursor or refuses stale intent: ' + tag,
+                          (not calls and len(errors) == 1 and not messages) if stale else
+                          (calls == [(0, {'device_id': None if case == 'default' else 7,
+                                          'start_seconds': 0.5})]
+                           and not errors and len(messages) == 1))
+                    check('native retained resume consumes its request once: ' + tag,
+                          owner._content_request is None and owner._content_token is None
+                          and not request.alive())
+                finally:
+                    layout.Clear(False)
+                    for control in (*owner.controls, owner.playback_device, owner.playlist_choice):
+                        control.Destroy()
     finally:
         choice_owner.Destroy()
     frame.Destroy()
