@@ -1,0 +1,98 @@
+{
+  "cases": 91,
+  "complete_product_and_diagnostic_source": "UNCHANGED",
+  "failed": 0,
+  "installed_native": "NOT_RUN_BY_SOURCE_GATE",
+  "modules": [
+    [
+      "PASS",
+      "tests/packaging/test_canonical_core_receiver.py",
+      "39",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "PASS",
+      "tests/packaging/test_hymt3_received_retention.py",
+      "5",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "PASS",
+      "tests/ui/test_hymt3_workstation_probe.py",
+      "19",
+      "0",
+      "0",
+      "0"
+    ]
+  ],
+  "observer_contracts": 7,
+  "original_log_bytes": 21249,
+  "original_log_sha256": "efb93cf9acf47e95b125e188560c7e691cb5955e1cfe9368503dab17067864aa",
+  "policy_file_contracts": {
+    "cases": [
+      {
+        "case": "exact same-core paths and complete real-file receipts",
+        "status": "PASS"
+      },
+      {
+        "case": "foreign core and same-count foreign program refusal",
+        "status": "PASS"
+      },
+      {
+        "case": "native traversal and additional executable refusal",
+        "status": "PASS"
+      },
+      {
+        "case": "actual same-size original proof overwrite",
+        "status": "PASS"
+      },
+      {
+        "case": "rehashed foreign run remains outside authority",
+        "status": "PASS"
+      },
+      {
+        "case": "rehashed incomplete core or policy is refused",
+        "status": "PASS"
+      },
+      {
+        "case": "restore derivation needs no mutable payload or completed child",
+        "status": "PASS"
+      }
+    ],
+    "expected_failures": 0,
+    "failures": 0,
+    "firewall_actions": "NOT_EXECUTED",
+    "model_inputs": "NOT_ACQUIRED",
+    "native_workstation": "NOT_RUN",
+    "policy_sha256": "460c970d120585488357a234eaeb7f5bf09bc1a369659e58226a4df4f018d2ac",
+    "powershell": "7.6.10",
+    "primary_error": null,
+    "schema": "resonance.received-hymt-policy-source-contracts/1",
+    "skipped": 0,
+    "status": "PASS",
+    "tests": 7,
+    "unexpected_successes": 0
+  },
+  "received_file_contracts": {
+    "errors": 0,
+    "expected_failures": 0,
+    "failures": 0,
+    "model_inputs": "NOT_ACQUIRED",
+    "native_workstation": "NOT_RUN",
+    "schema": "resonance.received-hymt3-source-contracts/1",
+    "skipped": 0,
+    "tests": 14,
+    "unexpected_successes": 0
+  },
+  "schema": "resonance.canonical-receiver-source/1",
+  "skipped": 0,
+  "source_commit": "14003785610c18b625a24cdd12f6ce65115f8159",
+  "source_tree": "bb836a361fb1afee0854ca05186c9cfb8a31fb56",
+  "status": "PASS",
+  "whole_modules": 63,
+  "workflow_commit": "c183d1bf44b4218a4c2f7291c5f42cf91c1c8206"
+}

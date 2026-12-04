@@ -1,0 +1,50 @@
+{
+  "schema": "resonance.hymt-fixed-plan-binding-diagnosis/1",
+  "status": "ORIGINAL_REFUSAL_REPRODUCED_WITHOUT_POLICY_MAIN",
+  "run": 47385345108,
+  "job": 145224090729,
+  "source": "3a4571c402ca2978875ed850f3b296cc1cbd7e78",
+  "image": "20261129.381.1",
+  "powershell": "7.6.10",
+  "original_function": {
+    "accepted": false,
+    "binding": null,
+    "error_type": "System.Management.Automation.RuntimeException",
+    "error_message": "A firewall program is outside the exact same-core or original native set."
+  },
+  "instrumented_function": {
+    "accepted": false,
+    "binding": null,
+    "error_type": "System.Management.Automation.RuntimeException",
+    "error_message": "A firewall program is outside the exact same-core or original native set."
+  },
+  "actual_controller_command_sources": [
+    "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+    "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe"
+  ],
+  "constructed_expected_controller": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+  "sole_unmatched_original": {
+    "original": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+    "actual_type": "System.String",
+    "is_rooted": true,
+    "canonical": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+    "canonical_equal": true,
+    "expected_exact": [],
+    "expected_ignore_case": [],
+    "exact_count": 0,
+    "ignore_case_count": 0
+  },
+  "other_exact_programs": 28,
+  "canonical_equal_programs": 29,
+  "case_only_mismatches": 0,
+  "diagnosis": "The original Application lookup returns two command objects. Reading .Source before selecting one produces two strings; GetFullPath coerces those into one space-joined string, which is not the original controller path.",
+  "source_correction": "Select the first actual Application command before .Source; retain the original exact core-plan controller comparison and all 29 program guards.",
+  "scope": {
+    "original_failed_attempt_retained": true,
+    "historical_expected_strings": "NOT_RETAINED",
+    "original_plan_hash": "96e1fb6d2c00d2111ef5b82226f8bfe23e40029df30b043a2ffda89289af3f82",
+    "firewall_mutation": false,
+    "native_or_model_execution": false,
+    "treatment_native_execution": "NOT_RUN"
+  }
+}
