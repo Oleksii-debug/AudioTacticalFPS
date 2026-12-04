@@ -18,7 +18,7 @@ def settings_hash(settings):
 
 
 @pytest.mark.parametrize('engine,old_revision,device', [
-    ('musicgen',None,'cpu'),('musicgen',1,'cpu'),('ace-step',None,'cpu'),
+    ('musicgen',None,'cpu'),('musicgen',1,'cpu'),('musicgen',2,'cpu'),('ace-step',None,'cpu'),
     ('ace-step',0,'cpu'),('ace-step',None,'cuda'),('ace-step',0,'cuda'),
     ('fluidsynth',None,'cpu'),('procedural',None,'cpu')])
 def test_receipt_revision_and_continuation(tmp_path, monkeypatch,engine,old_revision,device):
@@ -74,7 +74,7 @@ def test_receipt_revision_and_continuation(tmp_path, monkeypatch,engine,old_revi
     else:
         assert 'acestep_device_revision' not in state['settings']
     if engine in ('musicgen','ace-step'):
-        key,revision,other = ('musicgen_receipt_revision',2,'acestep_receipt_revision') if engine=='musicgen' else ('acestep_receipt_revision',1,'musicgen_receipt_revision')
+        key,revision,other = ('musicgen_receipt_revision',3,'acestep_receipt_revision') if engine=='musicgen' else ('acestep_receipt_revision',1,'musicgen_receipt_revision')
         assert state['settings'][key]==revision
         assert other not in state['settings']
         if old_revision is None:del state['settings'][key]

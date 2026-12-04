@@ -219,6 +219,15 @@ def verify_direct_receipt(actual, scope, plan):
 
 
 
+def verify_profile_identity(result, expected):
+    """The renderer retains the registry cache identity, not a generic voice key."""
+    require(isinstance(expected, dict) and bool(expected),
+            'Selected profile has no verified identity.')
+    identities = result.get('engines')
+    require(isinstance(identities, dict) and identities == {'Narrator': expected},
+            'Rendered profile identity differs from the selected registry.')
+
+
 def render_checked(handoff, voice, languages):
     from carr_library.assistant import Plan, Step
     from carr_library.assistant.studio_handoff import current_studio_result, studio_results
@@ -239,12 +248,14 @@ def render_checked(handoff, voice, languages):
     require(sha(source) == source_sha and sha(saved) == saved_sha
             and current_studio_result(service, studio_results(service.get(job)), 0) == row,
             'Cancellation mutated the source, saved project or approved proposal.')
+    expected_identity = dict(studio.registry.cache_identity(voice))
+    require(bool(expected_identity), 'Selected profile has no verified identity.')
     result = studio.render()
     expected = [CASES[languages[0]][0], CASES[languages[1]][1]]
     stem_label = 'Narrator (pre-master)' if plan.render_schema_version >= 3 else 'Narrator'
     verify_render(result, expected, stem_label=stem_label)
     verify_requested_timeline(result, plan)
-    require(result['engines']['Narrator']['voice'] == voice, 'Studio rendered a different profile.')
+    verify_profile_identity(result, expected_identity)
     before = service.store.identities()
     direct = service.review(Plan(scope, (Step('audio.produce', {'script': plan.to_dict()}),)))
     typed = service.production.plan(dict(direct.steps[0].arguments), max_bytes=scope.max_bytes)
@@ -264,8 +275,9 @@ def render_checked(handoff, voice, languages):
             'Direct completed receipt did not survive reopen.')
     require(actual['source_sha256'] == result['source_sha256'] == plan.source_sha256,
             'Typed and manual production source identities differ.')
-    require(direct_result['engines']['Narrator'] == result['engines']['Narrator'],
-            'Typed and manual production selected different profile identities.')
+    verify_profile_identity(direct_result, expected_identity)
+    require(studio.registry.cache_identity(voice) == expected_identity,
+            'Selected profile identity changed during production.')
     require(sha(source) == source_sha and sha(saved) == saved_sha
             and current_studio_result(service, studio_results(service.get(job)), 0) == row,
             'Rendering mutated the source, saved project or approved proposal.')

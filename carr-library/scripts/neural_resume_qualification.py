@@ -43,6 +43,8 @@ def canonical(value):
 def identity(path, digest):
     require(path.is_file() and not path.is_symlink(), 'Missing or redirected evidence file.')
     before = path.stat()
+    require(before.st_nlink == 1 and not getattr(before, 'st_file_attributes', 0) & 0x400,
+            'Evidence file must have exactly one link and no reparse point.')
     sha = digest(path)
     after = path.stat()
     key = lambda st: (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_nlink)
@@ -66,7 +68,10 @@ def checked_json(path, digest, maximum=16 * 1024**2):
             result[key] = value
         return result
 
-    return json.loads(data.decode('utf-8'), object_pairs_hook=unique)
+    def nonfinite(value):
+        raise ValueError(f'Nonfinite JSON evidence value: {value}.')
+
+    return json.loads(data.decode('utf-8'), object_pairs_hook=unique, parse_constant=nonfinite)
 
 
 def checkpoint(work, frames, engine, digest, expected_settings):
@@ -90,7 +95,8 @@ def checkpoint(work, frames, engine, digest, expected_settings):
         require(path.is_file() and not path.is_symlink(), 'Missing or redirected accepted chunk.')
         current = identity(path, digest)
         record = records[str(n)]
-        require(type(record.get('frames')) is int and record['frames'] == count
+        require(isinstance(record, dict) and 'parent_sha256' in record
+                and type(record.get('frames')) is int and record['frames'] == count
                 and record.get('sha256') == current[1]
                 and record.get('parent_sha256') == (parent if engine == 'musicgen' else None),
                 'Accepted chunk receipt does not bind its exact PCM and parent.')
@@ -167,7 +173,8 @@ def run_probe(*, engine, manifest, mode, max_chunk_seconds, output, ffmpeg,
     provenance = result['provenance']
     receipt_identity = identity(receipt_path, digest)
     state_identity = identity(work / 'state.json', digest)
-    require(canonical(provenance['model']) == model_identity
+    require(type(provenance.get('schema_version')) is int and provenance['schema_version'] == 1
+            and canonical(provenance['model']) == model_identity
             and all(canonical(provenance[k]) == canonical(settings[k])
                     for k in ('mood', 'tempo', 'seed', 'description'))
             and all(type(provenance[k]) is int for k in

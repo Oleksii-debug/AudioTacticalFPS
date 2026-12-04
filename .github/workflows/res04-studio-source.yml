@@ -127,7 +127,7 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 12
         run: |
-          python scripts/ci_check.py --jobs 2 tests/audio/test_res04_consolidation_settlement.py tests/audio/test_clip_consolidation.py tests/audio/test_clip_render.py tests/audio/test_res04_silent_sidechain_master_matrix.py tests/audio/test_res04_clip_admission.py tests/audio/test_res04_clip_line_boundaries.py tests/audio/test_res04_crossfade_native.py tests/audio/test_res04_mix_admission.py tests/audio/test_res04_mix_cancellation.py tests/audio/test_res04_master_admission.py 2>&1 | Tee-Object studio-source-results/strict-clip-consolidation.txt
+          python scripts/ci_check.py --jobs 2 tests/audio/test_res04_consolidation_settlement.py tests/audio/test_clip_consolidation.py tests/audio/test_clip_render.py tests/audio/test_res04_silent_sidechain_master_matrix.py tests/audio/test_res04_clip_admission.py tests/audio/test_res04_clip_line_boundaries.py tests/audio/test_res04_crossfade_native.py tests/audio/test_res04_mix_admission.py tests/audio/test_res04_mix_cancellation.py tests/audio/test_res04_master_admission.py tests/audio/test_res04_pcm_partitions.py 2>&1 | Tee-Object studio-source-results/strict-clip-consolidation.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require final positioned PCM frames and portable export names
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}

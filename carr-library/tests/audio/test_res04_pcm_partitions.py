@@ -132,3 +132,70 @@ def test_invalid_partition_never_publishes_any_chapter(tmp_path, bounds):
     with pytest.raises(ValueError):
         split_master(source, bounds, tmp_path)
     assert not list(tmp_path.glob('chapter-*.wav'))
+
+
+@pytest.mark.parametrize('point', ['first-poll', 'first-destination'])
+@pytest.mark.parametrize('mutation', ['clear', 'replace', 'pair', 'reverse', 'retime'])
+def test_partition_intent_is_frozen_before_external_callbacks(tmp_path, monkeypatch, point, mutation):
+    source = tmp_path / 'майстер.wav'
+    pcm = _stereo(source)
+    original = source.read_bytes()
+    bounds = [[0, 400], [400, 800], [800, 1200]]
+    changed = False
+
+    def mutate():
+        nonlocal changed
+        if changed:
+            return
+        changed = True
+        if mutation == 'clear':
+            bounds.clear()
+        elif mutation == 'replace':
+            bounds[1] = [400, 401]
+        elif mutation == 'pair':
+            bounds[1][:] = [401, 800]
+        elif mutation == 'reverse':
+            bounds.reverse()
+        else:
+            # Even a different but valid partition must not replace the request.
+            bounds[0][1] = 399
+            bounds[1][0] = 399
+
+    def cancelled():
+        if point == 'first-poll':
+            mutate()
+        return False
+
+    real_destination = mastering.audio._destination
+
+    def destination(path):
+        if point == 'first-destination':
+            mutate()
+        return real_destination(path)
+
+    monkeypatch.setattr(mastering.audio, '_destination', destination)
+    parts = split_master(source, bounds, tmp_path, cancelled=cancelled)
+    assert changed
+    assert [wav_info(part).frames for part in parts] == [400, 400, 400]
+    assert b''.join(_pcm(part) for part in parts) == pcm
+    assert source.read_bytes() == original
+
+
+@pytest.mark.parametrize('stop', range(1, 8))
+def test_cancelled_before_partition_copy(tmp_path, stop):
+    from carr_library.audio.jobs import RenderCancelled
+    source = tmp_path / 'source.wav'
+    _stereo(source)
+    original = source.read_bytes()
+    calls = 0
+
+    def cancelled():
+        nonlocal calls
+        calls += 1
+        return calls >= stop
+
+    with pytest.raises(RenderCancelled):
+        split_master(source, [[0, 400], [400, 800], [800, 1200]], tmp_path,
+                     cancelled=cancelled)
+    assert not list(tmp_path.glob('chapter-*.wav'))
+    assert source.read_bytes() == original

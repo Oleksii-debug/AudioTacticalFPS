@@ -1006,3 +1006,61 @@ def test_qualified_source_has_one_selected_digest(monkeypatch, source, mutation)
     else:
         with pytest.raises(ValueError, match="selected digest"):
             audit._validate_wheel_license_declaration(component, metadata, digest, notices, files, [])
+
+
+@pytest.mark.parametrize("profile,version", [("windows", "2.4.6"), ("windows-semantic", "2.3.5")])
+@pytest.mark.parametrize("mutation", ["valid", "missing", "foreign-version", "sha256", "commit",
+                                      "source", "file", "duplicate", "wheel"])
+def test_numpy_native_supplemental_notice_exact_profile(tmp_path, profile, version, mutation):
+    from email.parser import BytesParser
+    root = Path(__file__).resolve().parents[2] / "packaging"
+    pins = audit.bundle.read_lock(root / (profile + "-cp311.lock"))
+    bom = json.loads((root / (profile + "-sbom.cdx.json")).read_text(encoding="utf-8"))
+    component, = [row for row in bom["components"] if row["name"] == "numpy"]
+    digest, = [row["content"] for row in component["hashes"] if row["alg"] == "SHA-256"]
+    assert pins["numpy"][0] == version and digest in pins["numpy"][1]
+    stage = tmp_path / "stage"
+    stage.mkdir()
+    audit.bundle.copy_wheel_notices(root / "wheel-notices",
+                                  {name: pin[0] for name, pin in pins.items()}, stage)
+    target = stage / "notices/wheels"
+    records = json.loads((target / "SOURCES.json").read_text(encoding="utf-8"))
+    notices = [row for row in records if row["component"] == "numpy"]
+    record, = notices
+    assert record["version"] == version
+    assert sha256((target / record["file"]).read_bytes()).hexdigest() == record["sha256"]
+    assert b"1992-2023" in (target / record["file"]).read_bytes()
+    assert b"2000-2023" in (target / record["file"]).read_bytes()
+    assert b"2006-2023" in (target / record["file"]).read_bytes()
+    all_notices = json.loads((root / "wheel-notices/SOURCES.json").read_text(encoding="utf-8"))
+    other, = [row for row in all_notices if row["component"] == "numpy" and row["version"] != version]
+    assert not (target / other["file"]).exists()
+    if version == "2.3.5":
+        metadata = _embedded_metadata("numpy")
+        expected = next(case for case in _EMBEDDED_CASES if case[0] == "numpy")
+        files = [dict(path=p, sha256=h, text_candidate=True, nonblank=True)
+                 for p, h in expected[4]]
+    else:
+        expression = component["licenses"][0]["expression"]
+        metadata = BytesParser().parsebytes(("License-Expression: " + expression + "\n\n").encode())
+        files = []
+    if mutation == "missing":
+        notices = []
+    elif mutation == "foreign-version":
+        notices = [other]
+    elif mutation in ("sha256", "commit", "source", "file"):
+        notices = [dict(record, **{mutation: "changed"})]
+    elif mutation == "duplicate":
+        notices *= 2
+    elif mutation == "wheel":
+        digest = "0" * 64
+    if mutation == "valid":
+        audit._validate_wheel_license_declaration(component, metadata, digest, notices, files, [],
+                                                   require_native_supplemental=True)
+        # Declaration-only review is still allowed, without pretending that the
+        # missing native supplement has been supplied.
+        audit._validate_wheel_license_declaration(component, metadata, digest, [], files, [])
+    else:
+        with pytest.raises(ValueError, match="native supplemental notice"):
+            audit._validate_wheel_license_declaration(component, metadata, digest, notices, files, [],
+                                                       require_native_supplemental=True)

@@ -55,6 +55,11 @@ def test_invalid_plan(engine,mode,chunk,budget):
     ('ace-step','short','wrong_state_model'), ('ace-step','short','wrong_state_schema'),
     ('ace-step','short','wrong_receipt_hash'), ('musicgen','resume','changed_state_settings'),
     ('ace-step','short','duplicate_state_key'), ('ace-step','short','duplicate_receipt_key'),
+    ('ace-step','short','missing_parent'), ('ace-step','short','bad_chunk_record'),
+    ('ace-step','short','missing_receipt_schema'), ('ace-step','short','bool_receipt_schema'),
+    ('ace-step','short','nonfinite_state'), ('ace-step','short','linked_chunk'),
+    ('ace-step','short','linked_output'), ('ace-step','short','linked_state'),
+    ('ace-step','short','linked_receipt'),
 
 ])
 def test_probe(tmp_path,engine,mode,defect):
@@ -108,8 +113,16 @@ def test_probe(tmp_path,engine,mode,defect):
             if cancelled() and defect!='no_cancel':
                 if defect=='publish_on_cancel': write_pcm(output, sum(frames))
                 raise InterruptedError()
+        if defect == 'missing_parent':
+            del state['chunks']['0']['parent_sha256']
+        if defect == 'bad_chunk_record':
+            state['chunks']['0'] = []
+        if defect == 'nonfinite_state':
+            state['unexpected'] = float('nan')
+        if defect in ('missing_parent', 'bad_chunk_record', 'nonfinite_state'):
+            state_path.write_text(json.dumps(state))
         write_pcm(output,sum(frames),value=3000 if defect=='wrong_assembly' else 2000)
-        provenance=dict(engine=engine,frames=sum(frames),sample_rate=RATE,channels=1,chunks=len(frames),
+        provenance=dict(schema_version=1,engine=engine,frames=sum(frames),sample_rate=RATE,channels=1,chunks=len(frames),
                         reused_chunks=reused,sha256=digest(output),model=manifest.cache_identity(),
                         mood=settings['mood'],tempo=float(settings['tempo']),seed=settings['seed'],
                         description=settings['description'])
@@ -118,7 +131,16 @@ def test_probe(tmp_path,engine,mode,defect):
         if defect=='wrong_prompt': provenance['description']='another prompt'
         if defect=='wrong_seed': provenance['seed']=108
         if defect=='bool_channels': provenance['channels']=True
+        if defect == 'missing_receipt_schema': del provenance['schema_version']
+        if defect == 'bool_receipt_schema': provenance['schema_version'] = True
         receipt.write_text(json.dumps(provenance) if defect!='duplicate_receipt_key' else '{"seed":999,'+json.dumps(provenance)[1:])
+        if defect in ('linked_chunk', 'linked_output', 'linked_state', 'linked_receipt'):
+            source = {'linked_chunk': work/'part-00000000.wav', 'linked_output': output,
+                      'linked_state': state_path, 'linked_receipt': receipt}[defect]
+            try:
+                (tmp_path/'foreign-evidence').hardlink_to(source)
+            except OSError as exc:
+                pytest.skip(f'Hardlinks unavailable: {exc}')
         if defect=='bad_receipt': provenance['chunks']+=1
         return dict(path=output,manifest=receipt,midi=None,provenance=provenance)
     def peak(_):

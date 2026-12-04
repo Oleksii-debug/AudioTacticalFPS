@@ -357,6 +357,42 @@ _REVIEWED_EMBEDDED_LEGACY_FIELDS = {
 }
 
 
+# Exact supplemental LAPACK notices, distinct from wheel metadata and embedded
+# notices. Native binary matches: Actions 47316072094 and 47324642943.
+# Retain original publisher bytes and do not infer redistribution clearance.
+_REVIEWED_NATIVE_SUPPLEMENTAL_NOTICES = {
+    ("numpy", "2.3.5",
+     "a414504bef8945eae5f2d7cb7be2d4af77c5d1cb5e20b296c2c25b61dff2900c"): {
+        "component": "numpy",
+        "version": "2.3.5",
+        "commit": "b5456c1b41ea88d4e0041778aa8ec09ee2a111a0",
+        "source": "https://github.com/OpenMathLib/OpenBLAS/blob/b5456c1b41ea88d4e0041778aa8ec09ee2a111a0/lapack-netlib/LICENSE",
+        "file": "numpy-2_3_5-LAPACK-LICENSE.txt",
+        "sha256": "978539245c405775bf347b1256c36df4daf8b69a64b099e94b1d53742201621e",
+    },
+    ("numpy", "2.4.6",
+     "1e254a00cdf42b1e4d5b3d68d33af63268d41340d8885df2ab6470f2e1500147"): {
+        "component": "numpy",
+        "version": "2.4.6",
+        "commit": "4956446ca26d365f209bf729123349f19dd820b6",
+        "source": "https://github.com/OpenMathLib/OpenBLAS/blob/4956446ca26d365f209bf729123349f19dd820b6/lapack-netlib/LICENSE",
+        "file": "numpy-2_4_6-LAPACK-LICENSE.txt",
+        "sha256": "978539245c405775bf347b1256c36df4daf8b69a64b099e94b1d53742201621e",
+    },
+}
+
+
+def _validate_native_supplemental_notice(identity, notices, *, required=False):
+    expected = _REVIEWED_NATIVE_SUPPLEMENTAL_NOTICES.get(identity)
+    if identity[0] != "numpy":
+        return
+    if expected is None:
+        if notices or (required and identity[1] in ("2.3.5", "2.4.6")):
+            raise ValueError("unreviewed native supplemental notice identity")
+    elif (notices or required) and notices != [expected]:
+        raise ValueError("native supplemental notice differs from exact reviewed provenance")
+
+
 def _validate_reviewed_embedded_license(component, metadata, digest, notices, files, missing):
     identity = (component.get("name"), component.get("version"), digest)
     reviewed = _REVIEWED_EMBEDDED_LICENSES.get(identity)
@@ -372,7 +408,9 @@ def _validate_reviewed_embedded_license(component, metadata, digest, notices, fi
             raise ValueError("embedded license source conflicts with wheel declaration")
     elif len(legacy) != 1 or sha256(str(legacy[0]).encode("utf-8")).hexdigest() != expected_legacy:
         raise ValueError("embedded license legacy declaration differs from reviewed source")
-    if notices or missing or files is None:
+    supplemental = _REVIEWED_NATIVE_SUPPLEMENTAL_NOTICES.get(identity)
+    if (missing or files is None
+            or (notices and (supplemental is None or notices != [supplemental]))):
         raise ValueError("embedded license notice inventory is incomplete or conflicting")
     actual = tuple((row["path"], row["sha256"]) for row in files
                    if row.get("text_candidate") is True and row.get("nonblank") is True)
@@ -386,7 +424,8 @@ def _validate_reviewed_embedded_license(component, metadata, digest, notices, fi
         raise ValueError("SBOM embedded license source is not bound to exact selected digest")
 
 
-def _validate_wheel_license_declaration(component, metadata, digest, notices=None, files=None, missing=None):
+def _validate_wheel_license_declaration(component, metadata, digest, notices=None, files=None, missing=None,
+                                        *, require_native_supplemental=False):
     """Check selected-wheel declarations or exact reviewed source notices; not clearance."""
     properties = component.get("properties", [])
     if not isinstance(properties, list) or any(not isinstance(row, dict) for row in properties):
@@ -395,6 +434,7 @@ def _validate_wheel_license_declaration(component, metadata, digest, notices=Non
     name = component.get("name")
     identity = (bundle.canonicalize_name(name) if isinstance(name, str) else name,
                 component.get("version"), digest)
+    _validate_native_supplemental_notice(identity, notices, required=require_native_supplemental)
     required_source = next((source for records, source in (
         (_REVIEWED_LEGACY_LICENSE_ALIASES, "wheel-metadata:License-reviewed-alias"),
         (_REVIEWED_UPSTREAM_LICENSES, "reviewed-upstream:LICENSE"),
@@ -505,7 +545,8 @@ def audit(lock, sbom, wheelhouse, notices=None):
     for name, (path, version, metadata) in sorted(selected.items()):
         size, declared, missing, files = license_details[name]
         _validate_wheel_license_declaration(sbom_components[name], metadata, inventory[path.name],
-                                            extra_notices.get(name, []), files, missing)
+                                            extra_notices.get(name, []), files, missing,
+                                            require_native_supplemental=notices is not None)
         old_license = metadata.get("License")
         legacy = None if old_license is None else str(old_license)
         row = dict(name=name, version=str(version), wheel=path.name, bytes=size,
@@ -517,7 +558,10 @@ def audit(lock, sbom, wheelhouse, notices=None):
                    license_members=files, reviewed_supplemental_notices=extra_notices.get(name, []),
                    source_sbom_licenses=sbom_components[name].get('licenses', []))
         row["notice_review_required"] = bool(missing or any(not item["text_candidate"] for item in files)
-                                             or not (files or extra_notices.get(name)))
+                                             or not (files or extra_notices.get(name))
+                                             or ((name, str(version), inventory[path.name])
+                                                 in _REVIEWED_NATIVE_SUPPLEMENTAL_NOTICES
+                                                 and not extra_notices.get(name)))
         records.append(row)
     for path, _version, _metadata in selected.values():
         try:
