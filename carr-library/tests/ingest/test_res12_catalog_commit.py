@@ -1,4 +1,12 @@
-"""A catalog COMMIT acknowledgement must not mislabel a durable import."""
+"""Catalog acknowledgement and retained-reader regressions from PR #2140.
+
+All 36 real-SQLite fault cases from f90bf30a7798121249df04002bf570bb34155e5c
+are retained. A publication verified against the source, catalog and current
+journal returns a successful result in this implementation. If that verification
+or its receipt fails, the original exception and durable pending/complete state
+survive. Only the successful return and diagnostic-note assertions differ from
+the donor; the six retained-exception reader cases are unchanged.
+"""
 from contextlib import closing, contextmanager
 import errno
 from hashlib import sha256
@@ -98,7 +106,15 @@ def test_catalog_commit_acknowledgement(tmp_path, monkeypatch, route, kind, boun
             checkpoints, before = _checkpoints(ingest, job), _graph(storage)
             armed = True
             try:
-                if boundary == 'before' and kind == 'stop' and route != 'ordinary':
+                if boundary == 'after':
+                    result = ingest.run('A', job, tmp_path, source.name,
+                                        cancelled=lambda: fired and kind == 'stop')
+                    assert result['state'] == 'complete'
+                    assert result['publication_recovered'] is True
+                    assert result['recovered_publication'] is True
+                    assert result['completed'] == result['total'] == steps
+                    assert result['error'] is None
+                elif kind == 'stop' and route != 'ordinary':
                     result = ingest.run('A', job, tmp_path, source.name,
                                         cancelled=lambda: fired and kind == 'stop')
                     assert result['state'] == 'cancelled'
@@ -197,8 +213,7 @@ def test_catalog_error_survives_reconciliation_receipt_error(
                 ingest.run('A', job, tmp_path, source.name, cancelled=lambda: catalog_fired and kind == 'stop')
             assert caught.value is primary
             assert catalog_fired and journal_fired
-            assert any(f'failure status write also failed (errno={errno.ENOSPC})' in note
-                       for note in primary.__notes__)
+            assert any('publication recovery could not be completed' in note for note in primary.__notes__)
             expected = 'complete' if receipt_boundary == 'after' else 'pending'
             assert ingest.inspect('A', job)['state'] == expected
             assert _checkpoints(ingest, job) == checkpoints
@@ -413,8 +428,7 @@ def test_reconciliation_revalidates_current_journal_identity(
             current = ingest.db.execute('SELECT * FROM job WHERE id=?', (job,)).fetchone()
             assert current['state'] == 'pending' and current['error'] is None
             assert current[field] == replacement
-            assert any('publication reconciliation did not finish' in note
-                       for note in primary.__notes__)
+            assert any('publication recovery could not be completed' in note for note in primary.__notes__)
             assert not ingest.db.in_transaction and not storage.db.in_transaction
             assert _checkpoints(ingest, job) == checkpoints
             graph = _graph(storage)

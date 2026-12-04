@@ -1,0 +1,13 @@
+diff --git a/carr-library/src/carr_library/ingest/publication_settlement.py b/carr-library/src/carr_library/ingest/publication_settlement.py
+index f01ef911..8dd5ebb8 100644
+--- a/carr-library/src/carr_library/ingest/publication_settlement.py
++++ b/carr-library/src/carr_library/ingest/publication_settlement.py
+@@ -14,7 +14,7 @@
+         # A still-active catalog transaction is not durable publication. In
+         # particular, a failed rollback must never become an accepted import.
+         if ingest.storage.db.in_transaction:
+-            return None
++            raise RuntimeError('Catalog transaction is still active; reopen storage.')
+         if ingest.storage.db.execute('SELECT 1 FROM revision WHERE id=?',
+                                      (row['id'],)).fetchone() is None:
+             return None

@@ -11,6 +11,7 @@ from ..extract.runtime_identity import runtime_identity
 from ..storage.revisions import Page
 from .file_pdf import inspect_pdf, open_pdf
 from .pipeline import IngestError, canonical, digest
+from .publication_settlement import settle_publication_error
 from .source_profiles import PdfProfile, profile_from_value
 from .streamed_text import check_cancelled
 from .worker import RuntimeBoundIngest
@@ -119,15 +120,16 @@ class FilePdfIngest(RuntimeBoundIngest):
             raise IngestError('published file-backed PDF identity mismatch')
         if self.storage.db.execute('SELECT 1 FROM sealed WHERE revision=?', (row['id'],)).fetchone() is None:
             raise IngestError('file-backed PDF publication is incomplete')
-        with closing(self.storage.db.execute(
-                'SELECT ordinal,physical,printed,verified,raw,digest '
-                'FROM page WHERE revision=? ORDER BY ordinal', (row['id'],))) as actual:
+        # Explicitly settle both readers even when their exception traceback
+        # survives closing the journal and catalog connections.
+        with closing(self.storage.db.execute('SELECT ordinal,physical,printed,verified,raw,digest '
+                'FROM page WHERE revision=? ORDER BY ordinal', (row['id'],))) as actual, \
+                closing(self._records(row, eligible=True)) as records:
             count = 0
-            with closing(self._records(row, eligible=True)) as records:
-                for count, value in enumerate(records, 1):
-                    saved = next(actual, None)
-                    if saved is None or tuple(saved) != (count, count, None, 0, value['raw_text'], digest(value['raw_text'])):
-                        raise IngestError('published file-backed PDF differs from its checkpoints')
+            for count, value in enumerate(records, 1):
+                saved = next(actual, None)
+                if saved is None or tuple(saved) != (count, count, None, 0, value['raw_text'], digest(value['raw_text'])):
+                    raise IngestError('published file-backed PDF differs from its checkpoints')
             if count != row['count'] or next(actual, None) is not None:
                 raise IngestError('published file-backed PDF count mismatch')
         self.storage.check()
@@ -139,6 +141,16 @@ class FilePdfIngest(RuntimeBoundIngest):
         if not isinstance(self.review_asset, (str, Path)):
             return None
         return inspect_pdf(self.review_asset, self.profile, cancelled=self._cancelled).digest
+
+    def _settle_publication_error(self, row, primary):
+        # Cancellation cannot undo the catalog COMMIT. Reuse all source,
+        # checkpoint and review checks while settling that committed outcome.
+        cancelled = self._cancelled
+        self._cancelled = lambda: False
+        try:
+            return settle_publication_error(self, row, primary, lambda: self._published(row))
+        finally:
+            self._cancelled = cancelled
 
     def _render_review(self, physical):
         from ..citations.pdf_review_attestation import render_document_fingerprint
@@ -166,7 +178,7 @@ class FilePdfIngest(RuntimeBoundIngest):
         row = self._job(workspace, job)
         self._cancelled = cancelled
         completion_write = False
-        recover_publication = None
+        publishing = False
         try:
             path = self._path(root, relative)
             with self._open(path, asset=row['asset'], cancelled=cancelled) as (reader, document, snapshot):
@@ -221,29 +233,26 @@ class FilePdfIngest(RuntimeBoundIngest):
                 with self.transaction():
                     self._set(job, 'conflict', 'active_revision_changed')
                 return self.inspect(workspace, job)
-            def recover_publication():
-                # Cancellation may stop publication, but cannot undo a catalog
-                # commit. Recheck accepted rows without reapplying that stop.
-                previous = self._cancelled
-                self._cancelled = lambda: False
-                try:
-                    return self._reconcile_publication(row, self._published)
-                finally:
-                    self._cancelled = previous
-
+            publishing = True
             self.storage.publish_revision(workspace, row['edition'], job, row['asset'], row['config'],
                                           self._pages(row))
-            recover_publication = None
+            publishing = False
             completion_write = True
             with self.transaction():
                 self._set(job, 'complete')
             return self.inspect(workspace, job)
         except InterruptedError as primary:
-            self._record_failure(job, 'cancelled', None, primary, preserve_terminal=completion_write,
-                                 recover_publication=recover_publication)
+            if publishing:
+                recovered = self._settle_publication_error(row, primary)
+                if recovered is not None:
+                    return recovered
+            self._record_failure(job, 'cancelled', None, primary, preserve_terminal=completion_write)
             return self.inspect(workspace, job)
         except Exception as primary:
+            if publishing:
+                recovered = self._settle_publication_error(row, primary)
+                if recovered is not None:
+                    return recovered
             self._record_failure(job, 'failed', 'file_pdf_validation_failed', primary,
-                                 preserve_terminal=completion_write,
-                                 recover_publication=recover_publication)
+                                 preserve_terminal=completion_write)
             raise

@@ -172,7 +172,7 @@ def test_real_commit_process_death(tmp_path, monkeypatch, route, boundary):
 
 @pytest.mark.parametrize("route", ["ordinary", "streamed", "file-pdf"])
 @pytest.mark.parametrize("kind", ["io", "stop"])
-def test_commit_returns_error_after_actual_publication(tmp_path, monkeypatch, route, kind):
+def test_repeated_commit_errors_preserve_pending_publication_recovery(tmp_path, monkeypatch, route, kind):
     target = tmp_path / "library.sqlite"
     relative, original = _source(tmp_path, route)
     original_connect = sqlite3.connect
@@ -197,17 +197,17 @@ def test_commit_returns_error_after_actual_publication(tmp_path, monkeypatch, ro
             job = ingest.start("A", "edition", tmp_path, relative)
             armed = True
             try:
+                # The fault repeats during the recovery integrity check, so
+                # this run cannot acknowledge even the committed publication.
+                # Preserve the original error and resumable pending receipt;
+                # do not misreport a durable catalog change as cancellation.
                 with pytest.raises(type(error)) as caught:
                     ingest.run("A", job, tmp_path, relative)
                 assert caught.value is error
+                assert ingest.inspect("A", job)["state"] == "pending"
+                assert any("publication recovery" in note for note in error.__notes__)
             finally:
                 armed = False
-            # Every catalog COMMIT still fails, including recovery's integrity
-            # transaction. Preserve the unresolved receipt until reopening;
-            # an already published source must not be reported as cancelled.
-            assert ingest.inspect("A", job)["state"] == "pending"
-            assert any('reconciliation did not finish' in note
-                       for note in getattr(error, '__notes__', ()))
             checkpoints = _checkpoints(ingest, job)
             graph = _graph(storage)
             assert storage.db.execute("SELECT count(*) FROM sealed").fetchone()[0] == 1

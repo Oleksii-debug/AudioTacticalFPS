@@ -56,9 +56,9 @@ def test_post_publication_check_commit_reconciles_exact_revision(tmp_path, monke
             assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
             checkpoints = _checkpoints(ingest, job)
             armed = True
-            with pytest.raises(type(primary)) as caught:
-                ingest.run('A', job, tmp_path, source.name)
-            assert caught.value is primary
+            result = ingest.run('A', job, tmp_path, source.name)
+            assert result['state'] == 'complete' and result['publication_recovered'] is True
+            assert result['completed'] == result['total'] and result['error'] is None
             assert catalog_commits == 2 and not armed
             assert ingest.inspect('A', job)['state'] == 'complete'
             assert ingest.inspect('A', job)['error'] is None
