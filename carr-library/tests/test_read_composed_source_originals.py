@@ -198,5 +198,195 @@ class OriginalContracts(unittest.TestCase):
                     for operation in (mkdir, identity, binding_read, api, child):
                         operation.assert_not_called()
 
+
+    def test_final_data_and_empty_eof_must_finish_inside_the_same_absolute_deadline(self):
+        class Response:
+            def __init__(self, clock, data_tick, eof_tick):
+                self.stream = io.BytesIO(b"1234")
+                self.clock, self.data_tick, self.eof_tick = clock, data_tick, eof_tick
+                self.reads = []
+            def read(self, maximum):
+                self.reads.append(maximum)
+                raw = self.stream.read(maximum)
+                self.clock[0] = self.data_tick if raw else self.eof_tick
+                return raw
+        for label, data_tick, eof_tick, successful, reads in (
+                ("within179", 179.0, 179.0, True, 2),
+                ("within_budget", 239.5, 239.999, True, 2),
+                ("late_final_data", 240.0, 240.0, False, 1),
+                ("late_empty_eof", 179.0, 240.0, False, 2),
+                ("after_empty_eof", 179.0, 241.0, False, 2)):
+            with self.subTest(boundary=label):
+                clock = [178.0]
+                response = Response(clock, data_tick, eof_tick)
+                with mock.patch.object(subject, "DEADLINE", 240.0), \
+                     mock.patch.object(subject.time, "monotonic", side_effect=lambda: clock[0]):
+                    if successful:
+                        self.assertEqual(subject.read_bounded(response, 4), b"1234")
+                    else:
+                        with self.assertRaisesRegex(ValueError, "deadline"):
+                            subject.read_bounded(response, 4)
+                self.assertEqual(len(response.reads), reads)
+                self.assertTrue(all(0 < maximum <= 5 for maximum in response.reads))
+                response.stream.close()
+
+    def test_actual_api_response_close_cannot_hide_read_error_or_admit_late_success(self):
+        class Response:
+            def __init__(self, clock, *, read_error=None, close_error=None,
+                         eof_tick=179.0, close_tick=179.0):
+                self.stream = io.BytesIO(b'{"fixed":true}')
+                self.clock = clock
+                self.read_error, self.close_error = read_error, close_error
+                self.eof_tick, self.close_tick = eof_tick, close_tick
+                self.closes = 0
+            def read(self, maximum):
+                if self.read_error is not None:
+                    raise self.read_error
+                raw = self.stream.read(maximum)
+                if not raw:
+                    self.clock[0] = self.eof_tick
+                return raw
+            def close(self):
+                self.closes += 1
+                self.stream.close()
+                self.clock[0] = self.close_tick
+                if self.close_error is not None:
+                    raise self.close_error
+        for label in ("within", "late_close", "read_first", "read_then_close",
+                      "close_only", "late_eof_then_close", "read_then_late_close"):
+            with self.subTest(boundary=label):
+                clock = [178.0]
+                primary = RuntimeError("Finite original body read failure.")
+                secondary = OSError("Finite response close failure.")
+                response = Response(clock,
+                    read_error=primary if label in ("read_first", "read_then_close", "read_then_late_close") else None,
+                    close_error=secondary if label in ("read_then_close", "close_only", "late_eof_then_close") else None,
+                    eof_tick=240.0 if label == "late_eof_then_close" else 179.0,
+                    close_tick=240.0 if label in ("late_close", "read_then_late_close", "late_eof_then_close") else 179.0)
+                opener = mock.Mock()
+                opener.open.return_value = response
+                caught = None
+                with mock.patch.object(subject, "DEADLINE", 240.0), \
+                     mock.patch.object(subject.time, "monotonic", side_effect=lambda: clock[0]), \
+                     mock.patch.dict(subject.os.environ, {"GH_READ_TOKEN": "inert-source-token"}), \
+                     mock.patch.object(subject.urllib.request, "build_opener", return_value=opener):
+                    try:
+                        payload = subject.open_api("/actions/runs/" + str(subject.RUN))
+                    except BaseException as error:
+                        caught = error
+                self.assertEqual(response.closes, 1)
+                self.assertTrue(response.stream.closed)
+                opener.open.assert_called_once()
+                request = opener.open.call_args.args[0]
+                self.assertEqual(request.full_url, "https://api.github.com/repos/"
+                                 + subject.REPOSITORY + "/actions/runs/" + str(subject.RUN))
+                self.assertEqual(request.get_header("Authorization"), "Bearer inert-source-token")
+                self.assertEqual(opener.open.call_args.kwargs, {"timeout": 25})
+                if label == "within":
+                    self.assertIsNone(caught)
+                    self.assertEqual(payload, b'{"fixed":true}')
+                elif label in ("read_first", "read_then_close", "read_then_late_close"):
+                    self.assertIs(caught, primary)
+                elif label == "close_only":
+                    self.assertIs(caught, secondary)
+                else:
+                    self.assertIsInstance(caught, ValueError)
+                    self.assertIn("deadline", str(caught))
+                if label in ("read_then_close", "late_eof_then_close"):
+                    self.assertTrue(any("Response close also failed: OSError" == note
+                                        for note in caught.__notes__))
+                if label in ("read_then_late_close", "late_eof_then_close"):
+                    self.assertTrue(any("Response close admission also failed: ValueError" == note
+                                        for note in caught.__notes__))
+
+    def test_redirect_header_body_is_closed_before_checked_credential_free_archive_read(self):
+        from email.message import Message
+        class Body:
+            def __init__(self, clock, *, tick=179.0, failure=None, raw=b"archive"):
+                self.clock, self.tick, self.failure = clock, tick, failure
+                self.stream = io.BytesIO(raw)
+                self.closes = 0
+            def read(self, maximum):
+                return self.stream.read(maximum)
+            def close(self):
+                self.closes += 1
+                self.stream.close()
+                self.clock[0] = self.tick
+                if self.failure is not None:
+                    raise self.failure
+        for label in ("within", "late_header_close", "header_close_failure", "original_http_failure",
+                      "archive_http_failure", "archive_http_then_close"):
+            with self.subTest(boundary=label):
+                clock = [178.0]
+                secondary = OSError("Finite redirect-header close failure.")
+                header_body = Body(clock, tick=240.0 if label == "late_header_close" else 179.0,
+                    failure=secondary if label in ("header_close_failure", "original_http_failure") else None,
+                    raw=b"retained header body")
+                archive_body = Body(clock, failure=secondary if label == "archive_http_then_close" else None)
+                headers = Message()
+                location = "https://owned.blob.core.windows.net/fixed.zip?sig=inert"
+                headers["Location"] = location
+                original = subject.urllib.error.HTTPError("https://api.github.com/fixed",
+                    403 if label == "original_http_failure" else 302,
+                    "Finite API response", headers, header_body)
+                archive_error = (subject.urllib.error.HTTPError(location, 403,
+                    "Finite signed response failure", Message(), archive_body)
+                    if label in ("archive_http_failure", "archive_http_then_close") else None)
+                requests = []
+                def opened(request, *, timeout):
+                    self.assertEqual(timeout, 25)
+                    requests.append(request)
+                    if len(requests) == 1:
+                        raise original
+                    self.assertEqual(header_body.closes, 1)
+                    self.assertTrue(header_body.stream.closed)
+                    if label in ("archive_http_failure", "archive_http_then_close"):
+                        raise archive_error
+                    return archive_body
+                opener = mock.Mock()
+                opener.open.side_effect = opened
+                caught = None
+                with mock.patch.object(subject, "DEADLINE", 240.0), \
+                     mock.patch.object(subject.time, "monotonic", side_effect=lambda: clock[0]), \
+                     mock.patch.dict(subject.os.environ, {"GH_READ_TOKEN": "inert-source-token"}), \
+                     mock.patch.object(subject.urllib.request, "build_opener", return_value=opener):
+                    try:
+                        payload = subject.open_api("/actions/artifacts/1/zip", 7)
+                    except BaseException as error:
+                        caught = error
+                self.assertEqual(header_body.closes, 1)
+                self.assertTrue(header_body.stream.closed)
+                if label == "within":
+                    self.assertIsNone(caught)
+                    self.assertEqual(payload, b"archive")
+                    self.assertEqual(len(requests), 2)
+                    self.assertEqual(requests[1].full_url, location)
+                    self.assertIsNone(requests[1].get_header("Authorization"))
+                    self.assertEqual(archive_body.closes, 1)
+                    self.assertTrue(archive_body.stream.closed)
+                elif label in ("archive_http_failure", "archive_http_then_close"):
+                    self.assertEqual(len(requests), 2)
+                    self.assertEqual(requests[1].full_url, location)
+                    self.assertIsNone(requests[1].get_header("Authorization"))
+                    self.assertIs(caught, archive_error)
+                    self.assertEqual(archive_body.closes, 1)
+                    self.assertTrue(archive_body.stream.closed)
+                    if label == "archive_http_then_close":
+                        self.assertIn("Response close also failed: OSError", caught.__notes__)
+                else:
+                    self.assertEqual(len(requests), 1)
+                    self.assertEqual(archive_body.closes, 0)
+                    if label == "original_http_failure":
+                        self.assertIs(caught, original)
+                        self.assertIn("Response close also failed: OSError", caught.__notes__)
+                    elif label == "header_close_failure":
+                        self.assertIs(caught, secondary)
+                    else:
+                        self.assertIsInstance(caught, ValueError)
+                        self.assertIn("deadline", str(caught))
+                # The unused finite archive fixture is not an acquired response.
+                if not archive_body.stream.closed:
+                    archive_body.stream.close()
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

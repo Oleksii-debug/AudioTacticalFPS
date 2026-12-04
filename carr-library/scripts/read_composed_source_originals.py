@@ -1,4 +1,4 @@
-"""Collect exact full320 phase JSON originals after both fixed source artifacts are bound."""
+"""Collect exact full332 phase JSON originals after both fixed source artifacts are bound."""
 from __future__ import annotations
 import base64
 import hashlib
@@ -15,35 +15,35 @@ import urllib.request
 import zipfile
 
 REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
-RUN = 47297077535
+RUN = 47418936971
 ATTEMPT = 1
-CONTROL = "b8e604298f47af384e2352a958a7f6557e36c13a"
-CONTROL_TREE = "953d5728848584a4d1ef2efa55a160738c9d0391"
-BRANCH = "verification/res11-provider-composed-source-20261204"
-WORKFLOW = ".github/workflows/res11-provider-composed-source.yml"
-CASE_BLOB = "e68446a3bd93113c09477ea8b00e35ad6414f206"
+CONTROL = "dcef72f6a9d7f8a5ba723c321f3228c5754bc065"
+CONTROL_TREE = "3de0d02f2f0a970601493278983ae7ac4a3e2d3b"
+BRANCH = "verification/current-product-hymt3-source-20261204"
+WORKFLOW = ".github/workflows/current-product-hymt3-source.yml"
+CASE_BLOB = "e19bb1b4ca3c4035f5daf2bd9352f6056c70c59e"
 PRODUCT = {
-    "commit": "75ffb29717a42551e1d248a17be595ac572446fc",
-    "tree": "91200dafa2634699c4347e22eeb56348857ebe52",
-    "source_tree": "832bfac916a5b0eb40007cdb0031b9f9670eab10",
+    "commit": "405a9a2cfec06783f4d682ea9fce21802fdc5017",
+    "tree": "7c29a4b37ae4942abe48b2842a866156d0c5952f",
+    "source_tree": "58e0e093015d7b9502aaee33a467960c5a4c166f",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
-    "ci_check_blob": "426cb9191f1a84710b2c0a5d4ddcad3766617e61",
+    "ci_check_blob": "c35efa0da92279e4290785c28065f3a182c4ebe3",
 }
 PHASES = ("identity", "common", "platform", "media", "loopback", "mixed", "final")
 PINS = {
     "linux": {
-        "job_id": 144919148420, "job_name": "Composed source / ubuntu-24.04",
-        "id": 15822218131,
+        "job_id": 145342025681, "job_name": "Composed source / ubuntu-24.04",
+        "id": "UNBOUND",
         "name": "composed-source-ubuntu-24.04-" + CONTROL + "-1",
-        "bytes": 37128811,
-        "sha256": "35d8bce16369d6551de0b585eb0266c3899ca84d6c62168fa9afd2a1d982addf",
+        "bytes": "UNBOUND",
+        "sha256": "UNBOUND",
     },
     "windows": {
-        "job_id": 144919148938, "job_name": "Composed source / windows-2022",
-        "id": 15824496723,
+        "job_id": 145342026216, "job_name": "Composed source / windows-2022",
+        "id": "UNBOUND",
         "name": "composed-source-windows-2022-" + CONTROL + "-1",
-        "bytes": 369348,
-        "sha256": "3485f912a724142bad558a7c33c25ef0a789d03eda40d95ed4a0f0560ec34de8",
+        "bytes": "UNBOUND",
+        "sha256": "UNBOUND",
     },
 }
 DEADLINE = time.monotonic() + 240
@@ -81,10 +81,43 @@ def read_bounded(response, maximum):
     while True:
         require(time.monotonic() < DEADLINE, "The fixed collection deadline expired.")
         block = response.read(min(65536, maximum + 1 - len(data)))
+        require(time.monotonic() < DEADLINE, "The fixed collection deadline expired after response read.")
         if not block:
             return bytes(data)
         data.extend(block)
         require(len(data) <= maximum, "A response exceeded its byte bound.")
+
+
+def close_owned_response(response, failure=None):
+    """Close once and admit time only after close, retaining the first failure."""
+    try:
+        response.close()
+    except BaseException as error:
+        if failure is None:
+            failure = error
+        else:
+            failure.add_note("Response close also failed: " + type(error).__name__)
+    try:
+        require(time.monotonic() < DEADLINE,
+                "The fixed collection deadline expired after response close.")
+    except BaseException as error:
+        if failure is None:
+            failure = error
+        else:
+            failure.add_note("Response close admission also failed: " + type(error).__name__)
+    if failure is not None:
+        raise failure
+
+def read_owned_response(response, maximum):
+    """Consume an acquired API response without letting close replace its error."""
+    failure = None
+    payload = None
+    try:
+        payload = read_bounded(response, maximum)
+    except BaseException as error:
+        failure = error
+    close_owned_response(response, failure)
+    return payload
 
 def open_api(path, archive_bytes=0):
     require(path.startswith("/") and not path.startswith("//"), "Invalid API path.")
@@ -97,9 +130,15 @@ def open_api(path, archive_bytes=0):
         response = opener.open(request, timeout=25)
     except urllib.error.HTTPError as error:
         if not archive_bytes or error.code not in (301, 302, 303, 307, 308):
+            close_owned_response(error, error)
             raise
-        location = error.headers.get("Location", "")
-        error.close()
+        location = ""
+        failure = None
+        try:
+            location = error.headers.get("Location", "")
+        except BaseException as first:
+            failure = first
+        close_owned_response(error, failure)
         parsed = urllib.parse.urlsplit(location)
         host = (parsed.hostname or "").lower()
         require(parsed.scheme == "https" and not parsed.username and not parsed.password
@@ -108,10 +147,13 @@ def open_api(path, archive_bytes=0):
                      or host.endswith(".actions.githubusercontent.com")),
                 "The archive redirect is outside the admitted artifact hosts.")
         # The repository token is deliberately absent from the signed URL request.
-        with opener.open(urllib.request.Request(location), timeout=25) as body:
-            return read_bounded(body, archive_bytes)
-    with response:
-        return read_bounded(response, archive_bytes or 1024**2)
+        try:
+            body = opener.open(urllib.request.Request(location), timeout=25)
+        except urllib.error.HTTPError as error:
+            close_owned_response(error, error)
+            raise
+        return read_owned_response(body, archive_bytes)
+    return read_owned_response(response, archive_bytes or 1024**2)
 
 def validate_binding(run, jobs, artifacts):
     require(run["id"] == RUN and run["head_sha"] == CONTROL
