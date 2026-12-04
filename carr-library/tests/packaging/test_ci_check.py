@@ -39,7 +39,8 @@ def _sync_selection_fixture(target):
 
 
 class CIEntrypointTests(unittest.TestCase):
-    def run_fixture(self, source, *suites, extra_env=None, fixture_path='test_sample.py', conftest=None):
+    def run_fixture(self, source, *suites, extra_env=None, fixture_path='test_sample.py',
+                    conftest=None, second_fixture_path=None):
         with tempfile.TemporaryDirectory(prefix='Research Ž ') as temp:
             root = Path(temp) / 'Дослідження'
             (root / 'scripts').mkdir(parents=True)
@@ -54,6 +55,10 @@ class CIEntrypointTests(unittest.TestCase):
             fixture = root / fixture_path
             fixture.parent.mkdir(parents=True, exist_ok=True)
             fixture.write_text(source, encoding='utf-8')
+            if second_fixture_path is not None:
+                second = root / second_fixture_path
+                second.parent.mkdir(parents=True, exist_ok=True)
+                second.write_text(source, encoding='utf-8')
             if conftest is not None:
                 (root / 'conftest.py').write_text(conftest, encoding='utf-8')
             env = dict(os.environ)
@@ -163,7 +168,8 @@ def test_parallel_barrier():
         assert time.monotonic()<deadline, 'The second isolated suite never started'
         time.sleep(.02)
 '''
-        result = self.run_fixture(source, '--jobs', '2', 'test_sample.py', 'test_sample.py')
+        result = self.run_fixture(source, '--jobs', '2', 'test_sample.py', 'test_second.py',
+                                  second_fixture_path='test_second.py')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('Required suites complete: 2; passed=2; failed=0', result.stdout)
 
@@ -175,15 +181,45 @@ def test_parallel_barrier():
 
     def test_parallel_skips_remain_failed_required_suites(self):
         result = self.run_fixture('import pytest\n@pytest.mark.skip\ndef test_skip(): pass\n',
-                                  '--jobs', '2', 'test_sample.py', 'test_sample.py')
+                                  '--jobs', '2', 'test_sample.py', 'test_second.py',
+                                  second_fixture_path='test_second.py')
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn('Required suites complete: 2; passed=0; failed=2', result.stdout)
 
     def test_parallel_failures_remain_failed_required_suites(self):
         result = self.run_fixture('def test_bad(): assert False\n',
-                                  '--jobs', '2', 'test_sample.py', 'test_sample.py')
+                                  '--jobs', '2', 'test_sample.py', 'test_second.py',
+                                  second_fixture_path='test_second.py')
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn('Required suites complete: 2; passed=0; failed=2', result.stdout)
+
+    def test_duplicate_required_suite_is_rejected_before_launch(self):
+        for alias in ('test_sample.py', './test_sample.py'):
+            with self.subTest(alias=alias):
+                result = self.run_fixture('def test_ok(): assert True\n',
+                                          '--jobs', '2', 'test_sample.py', alias)
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertIn('Duplicate required suite:', result.stderr)
+                self.assertNotIn('RUN: required suite:', result.stdout)
+
+    def test_overlapping_required_suites_rejected_before_launch(self):
+        file = 'fixtures/nested/test_sample.py'
+        for first, second in (('fixtures', file), (file, 'fixtures'),
+                              ('fixtures', 'fixtures/nested'), ('fixtures/nested', 'fixtures')):
+            with self.subTest(first=first, second=second):
+                result = self.run_fixture('def test_ok(): assert True\n',
+                                          '--jobs', '2', first, second, fixture_path=file)
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertIn('Overlapping required suites:', result.stderr)
+                self.assertNotIn('RUN: required suite:', result.stdout)
+
+    def test_disjoint_directory_and_file_still_run(self):
+        result = self.run_fixture('def test_ok(): assert True\n',
+                                  '--jobs', '2', 'fixtures', 'other/test_second.py',
+                                  fixture_path='fixtures/test_sample.py',
+                                  second_fixture_path='other/test_second.py')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('Required suites complete: 2; passed=2; failed=0', result.stdout)
 
     def test_worker_limit_is_explicit_and_bounded(self):
         for workers in ('0', '5', 'not-a-number'):
