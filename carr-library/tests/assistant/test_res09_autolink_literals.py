@@ -629,7 +629,7 @@ def test_image_mixed_lossless():
 @pytest.mark.parametrize('ending', ['\n', '\r\n', '\r'])
 @pytest.mark.parametrize('heading', [False, True])
 @pytest.mark.parametrize('label,translated', [('A crane', 'Журавель'), ('Журавель', 'A crane'), ('', '')])
-@pytest.mark.parametrize('url', ['https://example.invalid/a(b).png?n=42', '../assets/ілюстрація(2).png', '<assets/a(b)>', '#part', '<каталог книг/назва файла.png>'])
+@pytest.mark.parametrize('url', ['https://example.invalid/a(b).png?n=42', '../assets/ілюстрація(2).png', '<assets/a(b)>', '#part', '<каталог книг/назва файла.png>', 'report.txt', 'звіт.pdf', '<назва файла.epub>', '<chapter 01.md>'])
 def test_image_structure_roundtrip_and_literal_receipts(ending, heading, label, translated, url):
     import json
     from carr_library.assistant.translation_structure import (
