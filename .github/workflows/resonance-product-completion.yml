@@ -74,20 +74,54 @@ jobs:
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: '3.11.18'
+          python-version: ${{ runner.os == 'Windows' && '3.11' || '3.11.18' }}
           architecture: x64
 
       - name: Prepare a fresh dependency environment and bind the source
         id: dependencies
         timeout-minutes: 10
         run: |
-          import json, os, subprocess, sys, tomllib
+          import hashlib, json, os, subprocess, sys, tarfile, tomllib, urllib.request
           from pathlib import Path
           evidence = Path(os.environ['RUNNER_TEMP']) / 'product-completion-evidence'
           evidence.mkdir()
           environment = Path(os.environ['RUNNER_TEMP']) / 'product-completion-python'
-          subprocess.run([sys.executable, '-m', 'venv', str(environment)], check=True)
+          interpreter = Path(sys.executable)
+          if os.name == 'nt':
+              # setup-python has no Windows 3.11.18 build. Use the same exact
+              # pinned CPython archive as the delivered application instead.
+              pin = json.loads(Path('packaging/windows-python.json').read_bytes())['download']
+              archive_path = evidence.parent / 'product-completion-cpython.tar.gz'
+              with urllib.request.urlopen(pin['url'], timeout=60) as response, archive_path.open('xb') as output:
+                  size = 0
+                  while block := response.read(1024 * 1024):
+                      size += len(block)
+                      assert size <= 128 * 1024 * 1024, 'Pinned interpreter download exceeds its limit'
+                      output.write(block)
+              with archive_path.open('rb') as stream:
+                  checksum = hashlib.file_digest(stream, 'sha256').hexdigest()
+              assert checksum == pin['sha256'], 'Pinned interpreter archive differs'
+              unpacked = evidence.parent / 'product-completion-cpython'
+              unpacked.mkdir()
+              with tarfile.open(archive_path, 'r:gz') as archive:
+                  members = archive.getmembers()
+                  assert len(members) <= 50000 and sum(item.size for item in members) <= 512 * 1024 * 1024
+                  for item in members:
+                      parts = Path(item.name).parts
+                      assert parts and parts[0] == 'python' and '..' not in parts
+                      assert item.isfile() or item.isdir(), 'Unexpected interpreter archive entry'
+                  archive.extractall(unpacked, filter='data')
+              interpreter = unpacked / 'python/python.exe'
+              (evidence / 'python-archive.json').write_text(json.dumps({
+                  'bytes': size, 'sha256': checksum, 'source': 'packaging/windows-python.json',
+              }, indent=2) + '\n', encoding='utf-8')
+          subprocess.run([str(interpreter), '-I', '-B', '-m', 'venv', str(environment)], check=True)
           python = environment / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+          runtime_identity = json.loads(subprocess.check_output([str(python), '-I', '-B', '-c',
+              'import json, struct, sys; assert sys.version_info[:3] == (3, 11, 18); '
+              'assert struct.calcsize("P") == 8; '
+              'print(json.dumps({"version": sys.version, "executable": sys.executable, "prefix": sys.prefix}))']))
+          (evidence / 'python-identity.json').write_text(json.dumps(runtime_identity, indent=2) + '\n', encoding='utf-8')
           head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
           assert head == os.environ['PRODUCT_SOURCE_SHA'], 'Unexpected checkout revision'
           subprocess.run(['git', 'diff', '--exit-code', 'HEAD', '--', '.'], check=True)
@@ -107,7 +141,7 @@ jobs:
           (evidence / 'source.json').write_text(json.dumps({
               'source_commit': head, 'source_tree': subprocess.check_output(
                   ['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip(),
-              'python': sys.version, 'platform': sys.platform,
+              'python': runtime_identity['version'], 'bootstrap_python': sys.version, 'platform': sys.platform,
               'scope': 'source and fresh installed wheel recovery and desktop lifecycle; no final product acceptance',
           }, indent=2) + '\n', encoding='utf-8')
           with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as output:
