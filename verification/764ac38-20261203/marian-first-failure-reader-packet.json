@@ -1,0 +1,73 @@
+{
+  "schema": "resonance-marian-original-wheel-failure-reader/1",
+  "baseline": "4befb9ed3cd85e611e957c851847cb750ebf8e44",
+  "candidate": "ff7af25518a5242d7f8bb1e0a3fc6d09bf359be2",
+  "changes": [
+    {
+      "before": "name: Inspect original literal source boundary failure",
+      "after": "name: Inspect original Marian wheel audit failure"
+    },
+    {
+      "before": "resonance/inspect-planner-source-boundary-20261203-764ac38",
+      "after": "resonance/inspect-marian-wheel-failure-20261204-764ac38"
+    },
+    {
+      "before": ".github/workflows/resonance-inspect-planner-source-boundary.yml",
+      "after": ".github/workflows/resonance-inspect-marian-wheel-failure.yml"
+    },
+    {
+      "before": "Read the exact actual-planning artifact without executing its contents",
+      "after": "Read the exact failed Marian audit artifact without executing its contents"
+    },
+    {
+      "before": "ARTIFACT_ID = 15787734020",
+      "after": "ARTIFACT_ID = 15807690954"
+    },
+    {
+      "before": "EXPECTED_SIZE = 100548",
+      "after": "EXPECTED_SIZE = 7104"
+    },
+    {
+      "before": "EXPECTED_SHA = \"36f3b54dc3f7fd56d1b7b00cfaaf8c159d0d9a762a18aee19da4d5c6f43c508d\"",
+      "after": "EXPECTED_SHA = \"d3d9d64e93b29dc38bde833701eb15b470ec416a7d9d29c337a8182ccca890eb\""
+    },
+    {
+      "before": "SOURCE = \"ec27fd8abd3445cb3af763a80f520941363fad4a\"",
+      "after": "SOURCE = \"f9dbab3b5dc9dfe6bd7e98aa88dde6a2bc875a77\""
+    },
+    {
+      "before": "require(len(files) == 55, \"The complete original actual planning inventory differs.\")",
+      "after": "require(len(files) == 4, \"The complete original actual planning inventory differs.\")"
+    },
+    {
+      "before": "required = (\"run/qualification.json\", \"run/owned-server.log\", \"run/planning/planning-evidence.json\")",
+      "after": "required = (\"source-contracts.json\", \"source-contracts.log\", \"conversion-wheel-acquisition.json\", \"conversion-wheel-audit.json\")"
+    },
+    {
+      "before": "print(\"PLANNER_SOURCE_BOUNDARY_EVIDENCE_JSON_BEGIN\", flush=True)",
+      "after": "print(\"MARIAN_WHEEL_FAILURE_EVIDENCE_JSON_BEGIN\", flush=True)"
+    },
+    {
+      "before": "\"original_qualification_commit\": SOURCE, \"original_run\": 47235216714,",
+      "after": "\"original_qualification_commit\": SOURCE, \"original_run\": 47261553515,"
+    },
+    {
+      "before": "print(\"PLANNER_SOURCE_BOUNDARY_EVIDENCE_JSON_END\", flush=True)",
+      "after": "print(\"MARIAN_WHEEL_FAILURE_EVIDENCE_JSON_END\", flush=True)"
+    }
+  ],
+  "all_forward_inverse": true,
+  "scope": "Read only the exact four-file failed original artifact. No wheel, model, checkout, extraction or payload execution. All original transport, path, CRC, size, SHA and output guards byte-identical.",
+  "original": {
+    "commit": "f9dbab3b5dc9dfe6bd7e98aa88dde6a2bc875a77",
+    "run": 47261553515,
+    "job": 144801957686,
+    "artifact": 15807690954,
+    "bytes": 7104,
+    "sha256": "d3d9d64e93b29dc38bde833701eb15b470ec416a7d9d29c337a8182ccca890eb",
+    "raw": "10d375b0ac6ee05183f38860940324cba0a9d3e3",
+    "status": "FAIL"
+  },
+  "parent": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+  "base_tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa"
+}

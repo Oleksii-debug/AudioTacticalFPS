@@ -1,0 +1,280 @@
+name: Official Marian pair safe conversion
+
+on:
+  push:
+    branches: ["resonance/marian-pair-conversion-20261204-764ac38"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  conversion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 190
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: qualification
+        shell: bash
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      MARIAN_APPLICATION_COMMIT: "9bb3a812678d4b58001db98bd7d06fcdfa0ae983"
+      MARIAN_METADATA_SHA: "74d8c75ea818301a5260ef7ecb4a46ebcdf0144f58c7fb68e4e1f654d61fe166"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: qualification
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 9bb3a812678d4b58001db98bd7d06fcdfa0ae983
+          path: application
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12.16"
+          architecture: x64
+      - name: Create only the new owned conversion paths
+        run: |
+          set -euo pipefail
+          marian_stage="$RUNNER_TEMP/resonance-marian-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          test ! -e "$marian_stage"
+          mkdir -- "$marian_stage"
+          mkdir -- "$marian_stage/evidence"
+          mkdir -- "$marian_stage/converted"
+          echo "MARIAN_ROOT=$marian_stage" >> "$GITHUB_ENV"
+          echo "MARIAN_EVIDENCE=$marian_stage/evidence" >> "$GITHUB_ENV"
+          echo "MARIAN_PREPARATION_ROOT=$GITHUB_WORKSPACE/qualification/carr-library/scripts/qualification/marian_pair" >> "$GITHUB_ENV"
+          echo "MARIAN_APPLICATION=$GITHUB_WORKSPACE/application" >> "$GITHUB_ENV"
+          python -I -B -c 'import sys; print("MARIAN_BOOTSTRAP="+sys.executable)' >> "$GITHUB_ENV"
+      - name: Admit exact source union and all65 contracts before payload acquisition
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY' 2>&1 | tee "$MARIAN_EVIDENCE/source-contracts.log"
+          import ast, hashlib, importlib.util, json, os, pathlib, subprocess, sys, unittest
+          assert sys.version_info[:3] == (3,12,16) and sys.flags.isolated and sys.dont_write_bytecode
+          root = pathlib.Path.cwd().resolve()
+          app = pathlib.Path(os.environ["MARIAN_APPLICATION"]).resolve()
+          base = "9bb3a812678d4b58001db98bd7d06fcdfa0ae983"
+          tree = "6e1784170dfb0e4fb5fe466c847e44d818ec24fa"
+          def git(folder,*args):
+              return subprocess.check_output(["git","--no-replace-objects","-C",str(folder),*args],timeout=30).decode().strip()
+          assert git(root,"rev-parse","HEAD^") == base
+          assert git(root,"rev-parse",base+"^{tree}") == tree
+          assert git(app,"rev-parse","HEAD") == base and git(app,"rev-parse","HEAD^{tree}") == tree
+          expected = {
+              "carr-library/scripts/qualification/marian_pair/convert_marian_pair_safely.py": "4874a8a9788e634cccbe24accd4dba5ed1912a83",
+              "carr-library/scripts/qualification/marian_pair/marian_pair_core.py": "3d10587b9feaa13724e6adb8b817332221fd36f2",
+              "carr-library/scripts/qualification/marian_pair/marian_pair_worker.py": "d70a851ebb270110cab19f68caa06295250336bd",
+              "carr-library/tests/qualification/test_marian_pair_contracts.py": "b86227bd9e83bab25352a2ae979790e1f663b821",
+              "carr-library/scripts/qualification/marian_pair/prepare_marian_inputs.py": "6efbaa5bf4c022c6440db6a0b19d6adf4df074c4",
+              "carr-library/tests/qualification/test_marian_inputs.py": "7f4807cda6ab6569785a1d3563895333f14bb20e",
+              "carr-library/scripts/qualification/marian_pair/check_marian_long_sources.py": "2a7f078672bc7bbc48bb736616ac7fcbd6139374",
+              "carr-library/tests/qualification/test_marian_long_sources.py": "ffb87e1e9f1b30035a81e20b0c0ee947feaf74a8",
+              "carr-library/scripts/qualification/marian_pair/preflight_marian_runtime.py": "5f9d450d14ba8bdb723a1628168d5cf44e9ce90e",
+              "carr-library/scripts/qualification/marian_pair/own_marian_conversion.py": "6e9c2387572a99c9ac219f2583733471ceb17265",
+              "carr-library/tests/qualification/test_marian_conversion_owner.py": "1479da744170223b0e20675167e98e35c663c8f2",
+              "carr-library/scripts/qualification/marian_pair/retain_marian_conversion.py": "dea05c1468381a7bc480d681356283856ec64d38",
+              "carr-library/tests/qualification/test_marian_conversion_handoff.py": "2d8011df51659a652e7e214b2cdf06d739116650",
+              "carr-library/scripts/qualification/marian_pair/namespace_marian.py": "face0b8695b00551051d5a84f2e891c667ca4357",
+              "carr-library/scripts/qualification/marian_pair/marian-input-metadata.json": "6e642b8e1e379442f018ab28a9182f338eec9521",
+              "carr-library/scripts/qualification/marian_pair/marian-official-inputs.json": "cca48cf4f96c8715887cdfcde8b6ce4884db4a6c",
+              "carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock": "c181c3f92c0a264293258060dfbb254ac6674852",
+              "carr-library/scripts/qualification/marian_pair/marian-runtime-wheels.lock": "9b250e6fd94d3032588007cce7458979cedfe6b5",
+              "carr-library/scripts/qualification/marian_pair/APACHE-2.0.txt": "d645695673349e3947e8e5ae42332d0ac3164cd7"
+          }
+          workflow = ".github/workflows/resonance-marian-pair-conversion.yml"
+          def leaves(folder,ref):
+              raw=subprocess.check_output(["git","--no-replace-objects","-C",str(folder),"ls-tree","-r","--full-tree",ref],timeout=30)
+              result={}
+              for line in raw.decode().splitlines():
+                  meta,name=line.split("\t",1);mode,kind,digest=meta.split()
+                  assert kind=="blob" and name not in result
+                  result[name]=(mode,kind,digest)
+              return result
+          original,current = leaves(root,base),leaves(root,"HEAD")
+          assert len(original)==3258 and len(current)==3278
+          assert all(current.get(name)==row for name,row in original.items())
+          assert set(current)-set(original)==set(expected)|{workflow}
+          assert set(git(root,"diff","--name-status",base,"HEAD","--").splitlines())=={"A\t"+p for p in (*expected,workflow)}
+          existing = {
+              "carr-library/scripts/publish_owner_draft.py":"7abbd74f15771e593894add35c5b6873ea5d23b0",
+              "carr-library/tests/packaging/test_owner_draft_delivery.py":"5200ea7f3539e827d108e8721896d9749a3ecf32",
+          }
+          def source_state():
+              result={}
+              for name,pin in {**expected,**existing}.items():
+                  target=root/name
+                  assert target.is_file() and not target.is_symlink()
+                  raw=target.read_bytes()
+                  assert hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()==pin==git(root,"rev-parse","HEAD:"+name)
+                  if name.endswith(".py"):
+                      ast.parse(raw.decode("utf-8"),filename=name,feature_version=(3,12));compile(raw,name,"exec")
+                  result[name]={"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest(),"git_blob":pin}
+              return result
+          before=source_state()
+          tests={
+              "runtime":("carr-library/tests/qualification/test_marian_pair_contracts.py",26),
+              "inputs":("carr-library/tests/qualification/test_marian_inputs.py",16),
+              "long-sources":("carr-library/tests/qualification/test_marian_long_sources.py",4),
+              "owner":("carr-library/tests/qualification/test_marian_conversion_owner.py",2),
+              "binder":("carr-library/tests/qualification/test_marian_conversion_handoff.py",4),
+              "publisher":("carr-library/tests/packaging/test_owner_draft_delivery.py",13),
+          }
+          suite=unittest.TestSuite()
+          for index,(label,(path,count)) in enumerate(tests.items()):
+              spec=importlib.util.spec_from_file_location("_marian_contract_"+str(index),root/path)
+              module=importlib.util.module_from_spec(spec);sys.modules[spec.name]=module;spec.loader.exec_module(module)
+              selected=unittest.defaultTestLoader.loadTestsFromModule(module)
+              assert selected.countTestCases()==count
+              suite.addTests(selected)
+          result=unittest.TextTestRunner(verbosity=2).run(suite)
+          after=source_state()
+          good=result.testsRun==65 and result.wasSuccessful() and not result.skipped and before==after
+          assert not git(root,"diff","--name-only","HEAD","--") and not git(app,"diff","--name-only","HEAD","--")
+          assert pathlib.Path("/usr/bin/unshare").is_file() and pathlib.Path("/usr/sbin/ip").is_file()
+          report={"status":"PASS" if good else "FAIL","tests":{label:count for label,(_,count) in tests.items()},
+                  "test_count":result.testsRun,"failed":len(result.failures)+len(result.errors),"skipped":len(result.skipped),
+                  "source_before":before,"source_after":after,"original_leaves":3258,"qualified_leaves":3278}
+          with (pathlib.Path(os.environ["MARIAN_EVIDENCE"])/"source-contracts.json").open("x",encoding="utf-8") as stream:
+              json.dump(report,stream,ensure_ascii=True,sort_keys=True,indent=2);stream.write("\n")
+          assert good
+          PY
+      - name: Acquire and completely audit the fixed Linux30 wheel closure
+        timeout-minutes: 27
+        run: |
+          set -euo pipefail
+          helper="$MARIAN_PREPARATION_ROOT"
+          python -I -B -X utf8 "$helper/prepare_marian_inputs.py" acquire \
+            --metadata "$helper/marian-input-metadata.json" --metadata-sha256 "$MARIAN_METADATA_SHA" \
+            --phase conversion --output "$MARIAN_ROOT/conversion-wheels" \
+            --receipt "$MARIAN_EVIDENCE/conversion-wheel-acquisition.json" 2>&1
+          python -I -B -X utf8 "$helper/prepare_marian_inputs.py" audit-wheels \
+            --metadata "$helper/marian-input-metadata.json" --metadata-sha256 "$MARIAN_METADATA_SHA" \
+            --phase conversion --wheels "$MARIAN_ROOT/conversion-wheels" \
+            --receipt "$MARIAN_EVIDENCE/conversion-wheel-audit.json" 2>&1
+      - name: Acquire and completely audit the fixed Windows25 runtime wheel closure
+        timeout-minutes: 27
+        run: |
+          set -euo pipefail
+          helper="$MARIAN_PREPARATION_ROOT"
+          python -I -B -X utf8 "$helper/prepare_marian_inputs.py" acquire \
+            --metadata "$helper/marian-input-metadata.json" --metadata-sha256 "$MARIAN_METADATA_SHA" \
+            --phase runtime --output "$MARIAN_ROOT/runtime-wheels" \
+            --receipt "$MARIAN_EVIDENCE/runtime-wheel-acquisition.json" 2>&1
+          python -I -B -X utf8 "$helper/prepare_marian_inputs.py" audit-wheels \
+            --metadata "$helper/marian-input-metadata.json" --metadata-sha256 "$MARIAN_METADATA_SHA" \
+            --phase runtime --wheels "$MARIAN_ROOT/runtime-wheels" \
+            --receipt "$MARIAN_EVIDENCE/runtime-wheel-audit.json" 2>&1
+      - name: Install the complete converter closure in a separate offline environment
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          python -I -B -m venv --without-pip "$MARIAN_ROOT/venv"
+          python -I -B -m pip --python "$MARIAN_ROOT/venv/bin/python" --isolated install \
+            --no-index --no-deps --require-hashes --only-binary=:all: --no-compile \
+            --find-links "$MARIAN_ROOT/conversion-wheels" -r "$MARIAN_PREPARATION_ROOT/marian-conversion-wheels.lock"
+          python -I -B -m pip --python "$MARIAN_ROOT/venv/bin/python" --isolated check
+      - name: Prove the actual isolated stock ABI before acquiring any model weights
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          helper="$MARIAN_PREPARATION_ROOT"
+          host_netns="$(readlink /proc/self/ns/net)"
+          sudo -- /usr/bin/unshare --net -- /usr/bin/python3 -I -B "$helper/namespace_marian.py" \
+            "$(id -u)" "$(id -g)" "$host_netns" "$MARIAN_BOOTSTRAP" "$helper/own_marian_conversion.py" \
+            preflight --python "$MARIAN_ROOT/venv/bin/python" \
+            --metadata "$helper/marian-input-metadata.json" --wheels "$MARIAN_ROOT/conversion-wheels" --host-netns "$host_netns" \
+            --receipt "$MARIAN_EVIDENCE/abi-owner.json" --child-receipt "$MARIAN_EVIDENCE/abi.json" \
+            --log "$MARIAN_EVIDENCE/abi.log" --scratch "$MARIAN_ROOT/abi-scratch"
+      - name: Acquire only the exact sixteen official pair model and tokenizer inputs
+        timeout-minutes: 22
+        run: |
+          set -euo pipefail
+          helper="$MARIAN_PREPARATION_ROOT"
+          python -I -B -X utf8 "$helper/prepare_marian_inputs.py" acquire \
+            --metadata "$helper/marian-input-metadata.json" --metadata-sha256 "$MARIAN_METADATA_SHA" \
+            --phase models --output "$MARIAN_ROOT/official-models" \
+            --receipt "$MARIAN_EVIDENCE/model-acquisition.json" 2>&1
+      - name: Convert the original EN to UK checkpoint with stock safe local loading
+        timeout-minutes: 32
+        run: |
+          set -euo pipefail
+          helper="$MARIAN_PREPARATION_ROOT"
+          host_netns="$(readlink /proc/self/ns/net)"
+          sudo -- /usr/bin/unshare --net -- /usr/bin/python3 -I -B "$helper/namespace_marian.py" \
+            "$(id -u)" "$(id -g)" "$host_netns" "$MARIAN_BOOTSTRAP" "$helper/own_marian_conversion.py" \
+            convert --python "$MARIAN_ROOT/venv/bin/python" \
+            --metadata "$helper/marian-input-metadata.json" --wheels "$MARIAN_ROOT/conversion-wheels" --host-netns "$host_netns" \
+            --source "$MARIAN_ROOT/official-models/en-uk" --output "$MARIAN_ROOT/converted/en-uk" --direction en-uk \
+            --contract "$helper/marian-official-inputs.json" --license-file "$helper/APACHE-2.0.txt" \
+            --receipt "$MARIAN_EVIDENCE/conversion-en-uk-owner.json" --child-receipt "$MARIAN_EVIDENCE/conversion-en-uk.json" \
+            --log "$MARIAN_EVIDENCE/conversion-en-uk.log" --scratch "$MARIAN_ROOT/convert-en-uk-scratch"
+      - name: Convert the original UK to EN checkpoint with stock safe local loading
+        timeout-minutes: 32
+        run: |
+          set -euo pipefail
+          helper="$MARIAN_PREPARATION_ROOT"
+          host_netns="$(readlink /proc/self/ns/net)"
+          sudo -- /usr/bin/unshare --net -- /usr/bin/python3 -I -B "$helper/namespace_marian.py" \
+            "$(id -u)" "$(id -g)" "$host_netns" "$MARIAN_BOOTSTRAP" "$helper/own_marian_conversion.py" \
+            convert --python "$MARIAN_ROOT/venv/bin/python" \
+            --metadata "$helper/marian-input-metadata.json" --wheels "$MARIAN_ROOT/conversion-wheels" --host-netns "$host_netns" \
+            --source "$MARIAN_ROOT/official-models/uk-en" --output "$MARIAN_ROOT/converted/uk-en" --direction uk-en \
+            --contract "$helper/marian-official-inputs.json" --license-file "$helper/APACHE-2.0.txt" \
+            --receipt "$MARIAN_EVIDENCE/conversion-uk-en-owner.json" --child-receipt "$MARIAN_EVIDENCE/conversion-uk-en.json" \
+            --log "$MARIAN_EVIDENCE/conversion-uk-en.log" --scratch "$MARIAN_ROOT/convert-uk-en-scratch"
+      - name: Admit every original long source span with actual stock tokenizers without inference
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          helper="$MARIAN_PREPARATION_ROOT"
+          host_netns="$(readlink /proc/self/ns/net)"
+          sudo -- /usr/bin/unshare --net -- /usr/bin/python3 -I -B "$helper/namespace_marian.py" \
+            "$(id -u)" "$(id -g)" "$host_netns" "$MARIAN_BOOTSTRAP" "$helper/own_marian_conversion.py" \
+            long-sources --python "$MARIAN_ROOT/venv/bin/python" \
+            --metadata "$helper/marian-input-metadata.json" --wheels "$MARIAN_ROOT/conversion-wheels" --host-netns "$host_netns" \
+            --application "$MARIAN_APPLICATION" --pair "$MARIAN_ROOT/converted" --contract "$helper/marian-official-inputs.json" \
+            --receipt "$MARIAN_EVIDENCE/long-sources-owner.json" --child-receipt "$MARIAN_EVIDENCE/long-sources.json" \
+            --log "$MARIAN_EVIDENCE/long-sources.log" --scratch "$MARIAN_ROOT/long-sources-scratch"
+      - name: Reaudit every original converter package and seal the complete two-asset handoff
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          helper="$MARIAN_PREPARATION_ROOT"
+          "$MARIAN_ROOT/venv/bin/python" -I -B -X utf8 "$helper/prepare_marian_inputs.py" audit-installed \
+            --metadata "$helper/marian-input-metadata.json" --metadata-sha256 "$MARIAN_METADATA_SHA" \
+            --phase conversion --wheels "$MARIAN_ROOT/conversion-wheels" \
+            --receipt "$MARIAN_EVIDENCE/installed-after.json"
+          python -I -B -X utf8 "$helper/retain_marian_conversion.py" \
+            --root "$MARIAN_ROOT" --application "$MARIAN_APPLICATION" --qualification "$GITHUB_WORKSPACE/qualification" \
+            --qualification-commit "$GITHUB_SHA" --output "$MARIAN_ROOT/private-inputs" \
+            --receipt "$MARIAN_EVIDENCE/private-input-binding.json"
+          git diff --exit-code HEAD --
+      - name: Retain the exact pair and runtime inputs in the proven private container
+        timeout-minutes: 18
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 carr-library/scripts/publish_owner_draft.py \
+            --repository "$GITHUB_REPOSITORY" --application-repository Oleksii-debug/AudioTacticalFPS \
+            --application-commit "$MARIAN_APPLICATION_COMMIT" --artifact-dir "$MARIAN_ROOT/private-inputs" \
+            --manifest "$MARIAN_ROOT/private-inputs/private-handoff-manifest.json" \
+            --receipt "$MARIAN_EVIDENCE/private-input-publication.json"
+      - name: Retain only original public execution evidence with no model or wheel payload
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: marian-pair-conversion-evidence-${{ github.run_id }}
+          path: |
+            ${{ env.MARIAN_EVIDENCE }}/*.json
+            ${{ env.MARIAN_EVIDENCE }}/*.log
+          if-no-files-found: warn
+          retention-days: 14

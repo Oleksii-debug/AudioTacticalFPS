@@ -1,0 +1,166 @@
+{
+  "schema": "resonance-marian-private-input-reader-structure/1",
+  "status": "UNBOUND_SOURCE_CANDIDATE_NOT_EXECUTED",
+  "application": {
+    "input_commit": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+    "input_tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa",
+    "consuming_commit": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+    "consuming_tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa"
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/materialize_marian_conversion_input.py",
+      "blob": "7ec25bcaed8e166e6609fab0f21189645c231f3e",
+      "bytes": 13015,
+      "sha256": "253d1650487eeb7acf3af1b665bd93703fac994c8bae28734eebe3f328f1e867"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_marian_conversion_inputs.py",
+      "blob": "21602d545f85172d08c46a64ee67aed04dd688e3",
+      "bytes": 18800,
+      "sha256": "f657f25e47cd0c021f2efdcd3478809bdd376cc453a11ba134b0dd203abeb37a"
+    }
+  ],
+  "donors": {
+    "reader": "7e4b5bbc3d66e2deeda51deb9d63c53d021d948e",
+    "tests": "3d0094d7d7635f97f72f75fc66c1ea11b09f7e06",
+    "structure_peer": "60bb2e2eadd72f0ddf55da39271e3fb981e8937e",
+    "original_reader": "8db7213f78759f8d7d321b673f499d90bd643282",
+    "publisher": "7abbd74f15771e593894add35c5b6873ea5d23b0"
+  },
+  "transforms": {
+    "reader": [
+      {
+        "before": "\"\"\"Read only the six sealed private Qwen3 conversion inputs; credentials never follow redirects.\"\"\"",
+        "after": "\"\"\"Read only the two sealed private Marian conversion inputs; credentials never follow redirects.\"\"\""
+      },
+      {
+        "before": "INPUT_APPLICATION = \"545fafb5bdb7664cef545ca67518c6fd0289a4a3\"",
+        "after": "INPUT_APPLICATION = \"9bb3a812678d4b58001db98bd7d06fcdfa0ae983\""
+      },
+      {
+        "before": "INPUT_APPLICATION_TREE = \"2883f67fe235361de7d3245857f780fce3e34548\"",
+        "after": "INPUT_APPLICATION_TREE = \"6e1784170dfb0e4fb5fe466c847e44d818ec24fa\""
+      },
+      {
+        "before": "CONSUMING_APPLICATION = \"f07e394bbcdb731d62d7df84d6f918a5e4bef162\"",
+        "after": "CONSUMING_APPLICATION = \"9bb3a812678d4b58001db98bd7d06fcdfa0ae983\""
+      },
+      {
+        "before": "CONSUMING_APPLICATION_TREE = \"f00a52ed397723c3234d51fd11d5e1a6d393b731\"",
+        "after": "CONSUMING_APPLICATION_TREE = \"6e1784170dfb0e4fb5fe466c847e44d818ec24fa\""
+      },
+      {
+        "before": "CONTRACT_PATHS = {\n    \"qwen3-conversion\": \"carr-library/packaging/owner-engine-inputs/qwen3-conversion.json\",\n}\nCONTRACT_SHA256 = {\n    \"qwen3-conversion\": \"<FINAL_PRIVATE_CONTRACT_SHA256_NOT_YET_AVAILABLE>\",\n}\nREPOSITORIES = {\n    \"qwen3-conversion\": \"Oleksii-debug/AudioTacticalFPS\",\n}\nEXPECTED = {\n    \"qwen3-conversion\": {\n        \"shard1\": (\"qwen3-4b-instruct-2507-q8_0-00001-of-00003.gguf\", 1598997024,\n            \"d61430b480d87c434f720d3614b3852ad9088222307d4963a5182c97e0464475\"),\n        \"shard2\": (\"qwen3-4b-instruct-2507-q8_0-00002-of-00003.gguf\", 1594915392,\n            \"a67891080f9b193e2f4f26bc21067b3ac4094ca678d74a8e9190964f5d179c70\"),\n        \"shard3\": (\"qwen3-4b-instruct-2507-q8_0-00003-of-00003.gguf\", 1086491296,\n            \"0adc40e259982ab69bf5115b0d9a38602de35ec64cd3dba74dca5a5ac2eab21f\"),\n        \"license\": (\"QWEN3_LICENSE.txt\", 11343,\n            \"832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e\"),\n        \"model_card\": (\"QWEN3_MODEL_CARD.md\", 8168,\n            \"8e3dd0c3b5b11897cc71092ccfe517bb7a9783479baa3665aad73c8d1a2041cd\"),\n        \"conversion\": (\"qwen3-converted-inputs.json\", 492062,\n            \"51143c97f13284855512bac04aa5ea838a1aaabbf1c5c5bbc97e2da23359885e\"),\n    },\n}\nASSET_COUNTS = {\"qwen3-conversion\": 6}\n",
+        "after": "CONTRACT_PATHS = {\n    \"marian-conversion\": \"carr-library/packaging/owner-engine-inputs/marian-conversion.json\",\n}\nCONTRACT_SHA256 = {\n    \"marian-conversion\": \"<FINAL_PRIVATE_CONTRACT_SHA256_NOT_YET_AVAILABLE>\",\n}\nREPOSITORIES = {\n    \"marian-conversion\": \"Oleksii-debug/AudioTacticalFPS\",\n}\nEXPECTED = {\n    \"marian-conversion\": {\n        \"archive\": (\"Resonance-Marian-EN-UK-Conversion-Inputs.zip\", None,\n            \"<FINAL_ARCHIVE_SHA256_NOT_YET_AVAILABLE>\"),\n        \"conversion\": (\"Resonance-Marian-EN-UK-Conversion-Qualification.json\", None,\n            \"<FINAL_QUALIFICATION_SHA256_NOT_YET_AVAILABLE>\"),\n    },\n}\nASSET_COUNTS = {\"marian-conversion\": 2}\n"
+      },
+      {
+        "before": "print('{\"status\":\"PRIVATE_INPUTS_MATERIALIZED\",\"inputs\":6,\"payload_execution\":\"NOT_RUN\"}')",
+        "after": "print('{\"status\":\"PRIVATE_INPUTS_MATERIALIZED\",\"inputs\":2,\"payload_execution\":\"NOT_RUN\"}')"
+      }
+    ],
+    "tests": [
+      {
+        "before": "import hashlib\n",
+        "after": "from contextlib import contextmanager\nimport hashlib\n"
+      },
+      {
+        "before": "reader = load(\"qwen3_conversion_input_contracts\", \"scripts/materialize_qwen3_conversion_input.py\")",
+        "after": "reader = load(\"marian_conversion_input_contracts\", \"scripts/materialize_marian_conversion_input.py\")"
+      },
+      {
+        "before": "class API:\n",
+        "after": "ENGINE = \"marian-conversion\"\n\n\ndef fixture():\n    payloads = {\"archive\": b\"synthetic conversion ZIP\\n\",\n                \"conversion\": b'{\"schema\":\"resonance-marian-conversion-qualification/1\",\"status\":\"PASS\"}\\n'}\n    expected = {key: (reader.EXPECTED[ENGINE][key][0], len(raw), hashlib.sha256(raw).hexdigest())\n                for key, raw in payloads.items()}\n    value = {\"schema\": 2, \"repository\": reader.REPOSITORIES[ENGINE],\n             \"application_commit\": reader.INPUT_APPLICATION,\n             \"application_tree\": reader.INPUT_APPLICATION_TREE,\n             \"release\": {\"id\": 42, \"tag\": \"resonance-owner-123-1-deadbeef\",\n                         \"container_commit\": \"a\" * 40, \"asset_count\": 2},\n             \"files\": {key: {\"id\": 100 + index, \"name\": name, \"bytes\": size, \"sha256\": checksum}\n                       for index, (key, (name, size, checksum)) in enumerate(expected.items())}}\n    return value, expected\n\n\n@contextmanager\ndef admitted_fixture(root):\n    value, expected = fixture()\n    path = root / reader.CONTRACT_PATHS[ENGINE]\n    path.parent.mkdir(parents=True)\n    raw = reader.encoded(value)\n    path.write_bytes(raw)\n    with patch.dict(reader.EXPECTED, {ENGINE: expected}), patch.dict(\n            reader.CONTRACT_SHA256, {ENGINE: hashlib.sha256(raw).hexdigest()}):\n        yield value, path\n\n\nclass API:\n"
+      },
+      {
+        "before": "base = \"/repos/\" + reader.REPOSITORIES[\"qwen3-conversion\"]",
+        "after": "base = \"/repos/\" + reader.REPOSITORIES[\"marian-conversion\"]"
+      },
+      {
+        "before": "    def test_committed_contract_requires_all_six_exact_conversion_files(self):\n        engine = \"qwen3-conversion\"\n        value, checksum = reader.contract(ROOT.parent, engine)\n        self.assertEqual(value[\"schema\"], 2)\n        self.assertEqual(value[\"application_commit\"], reader.INPUT_APPLICATION)\n        self.assertEqual(value[\"application_tree\"], reader.INPUT_APPLICATION_TREE)\n        self.assertNotEqual(value[\"application_commit\"], reader.CONSUMING_APPLICATION)\n        self.assertNotEqual(value[\"application_tree\"], reader.CONSUMING_APPLICATION_TREE)\n        self.assertEqual(value[\"repository\"], reader.REPOSITORIES[engine])\n        self.assertEqual(value[\"release\"][\"asset_count\"], 6)\n        self.assertEqual(checksum, reader.CONTRACT_SHA256[engine])\n        self.assertEqual(set(value[\"files\"]),\n                         {\"shard1\", \"shard2\", \"shard3\", \"license\", \"model_card\", \"conversion\"})\n        self.assertEqual(len({item[\"id\"] for item in value[\"files\"].values()}), 6)\n        self.assertEqual(sum(item[\"bytes\"] for item in value[\"files\"].values()), 4280915285)\n        for key, (name, size, sha256) in reader.EXPECTED[engine].items():\n            self.assertEqual((value[\"files\"][key][\"name\"], value[\"files\"][key][\"bytes\"],\n                              value[\"files\"][key][\"sha256\"]), (name, size, sha256))\n        with tempfile.TemporaryDirectory() as directory:\n            root = Path(directory)\n            path = root / reader.CONTRACT_PATHS[engine]\n            path.parent.mkdir(parents=True)\n            for mutation in (\"size\", \"name\", \"digest\", \"id\", \"repository\", \"release\", \"tree\"):\n                bad = json.loads(json.dumps(value))\n                if mutation == \"size\":\n                    bad[\"files\"][\"shard1\"][\"bytes\"] += 1\n                elif mutation == \"name\":\n                    bad[\"files\"][\"shard1\"][\"name\"] = \"../owner.gguf\"\n                elif mutation == \"digest\":\n                    bad[\"files\"][\"shard1\"][\"sha256\"] = \"B\" * 64\n                elif mutation == \"id\":\n                    bad[\"files\"][\"shard1\"][\"id\"] = bad[\"files\"][\"shard2\"][\"id\"]\n                elif mutation == \"repository\":\n                    bad[\"repository\"] = \"another/repository\"\n                elif mutation == \"tree\":\n                    bad[\"application_tree\"] = reader.CONSUMING_APPLICATION_TREE\n                else:\n                    bad[\"release\"][\"asset_count\"] -= 1\n                path.write_bytes(reader.encoded(bad))\n                with self.subTest(mutation=mutation), self.assertRaisesRegex(ValueError, \"contract_identity\"):\n                    reader.contract(root, engine)\n",
+        "after": "    def test_exact_two_asset_contract_fixture_and_original_hash_refusals(self):\n        engine = ENGINE\n        with tempfile.TemporaryDirectory() as directory:\n            root = Path(directory)\n            with admitted_fixture(root) as (expected, path):\n                value, checksum = reader.contract(root, engine)\n                self.assertEqual(value, expected)\n                self.assertEqual(value[\"schema\"], 2)\n                self.assertEqual(value[\"application_commit\"], reader.INPUT_APPLICATION)\n                self.assertEqual(value[\"application_tree\"], reader.INPUT_APPLICATION_TREE)\n                self.assertEqual(value[\"application_commit\"], reader.CONSUMING_APPLICATION)\n                self.assertEqual(value[\"application_tree\"], reader.CONSUMING_APPLICATION_TREE)\n                self.assertEqual(value[\"repository\"], reader.REPOSITORIES[engine])\n                self.assertEqual(value[\"release\"][\"asset_count\"], 2)\n                self.assertEqual(checksum, reader.CONTRACT_SHA256[engine])\n                self.assertEqual(set(value[\"files\"]), {\"archive\", \"conversion\"})\n                self.assertEqual(len({item[\"id\"] for item in value[\"files\"].values()}), 2)\n                self.assertEqual(value[\"files\"][\"archive\"][\"name\"],\n                                 \"Resonance-Marian-EN-UK-Conversion-Inputs.zip\")\n                self.assertEqual(value[\"files\"][\"conversion\"][\"name\"],\n                                 \"Resonance-Marian-EN-UK-Conversion-Qualification.json\")\n                for key, (name, size, sha256) in reader.EXPECTED[engine].items():\n                    self.assertEqual((value[\"files\"][key][\"name\"], value[\"files\"][key][\"bytes\"],\n                                      value[\"files\"][key][\"sha256\"]), (name, size, sha256))\n                for mutation in (\"size\", \"name\", \"digest\", \"id\", \"repository\", \"release\", \"tree\"):\n                    bad = json.loads(json.dumps(value))\n                    if mutation == \"size\":\n                        bad[\"files\"][\"archive\"][\"bytes\"] += 1\n                    elif mutation == \"name\":\n                        bad[\"files\"][\"archive\"][\"name\"] = \"../owner.zip\"\n                    elif mutation == \"digest\":\n                        bad[\"files\"][\"archive\"][\"sha256\"] = \"B\" * 64\n                    elif mutation == \"id\":\n                        bad[\"files\"][\"archive\"][\"id\"] = bad[\"files\"][\"conversion\"][\"id\"]\n                    elif mutation == \"repository\":\n                        bad[\"repository\"] = \"another/repository\"\n                    elif mutation == \"tree\":\n                        bad[\"application_tree\"] = \"0\" * 40\n                    else:\n                        bad[\"release\"][\"asset_count\"] -= 1\n                    path.write_bytes(reader.encoded(bad))\n                    with self.subTest(mutation=mutation), self.assertRaisesRegex(ValueError, \"contract_identity\"):\n                        reader.contract(root, engine)\n"
+      },
+      {
+        "before": "    def test_foreign_donor_or_tree_is_refused_after_test_only_hash_admission(self):\n        engine = \"qwen3-conversion\"\n        value, _ = reader.contract(ROOT.parent, engine)\n        with tempfile.TemporaryDirectory() as directory:\n            root = Path(directory)\n            path = root / reader.CONTRACT_PATHS[engine]\n            path.parent.mkdir(parents=True)\n            for field, replacement in ((\"application_commit\", reader.CONSUMING_APPLICATION),\n                                       (\"application_tree\", reader.CONSUMING_APPLICATION_TREE),\n                                       (\"repository\", \"another/repository\"), (\"schema\", 1)):\n                bad = {**value, field: replacement}\n                raw = reader.encoded(bad)\n                path.write_bytes(raw)\n                with self.subTest(field=field), patch.dict(reader.CONTRACT_SHA256,\n                        {engine: hashlib.sha256(raw).hexdigest()}):\n                    with self.assertRaisesRegex(ValueError, \"input_contract\"):\n                        reader.contract(root, engine)\n",
+        "after": "    def test_foreign_donor_or_tree_is_refused_after_test_only_hash_admission(self):\n        engine = ENGINE\n        with tempfile.TemporaryDirectory() as directory:\n            root = Path(directory)\n            with admitted_fixture(root) as (value, path):\n                for field, replacement in ((\"application_commit\", \"0\" * 40),\n                                           (\"application_tree\", \"0\" * 40),\n                                           (\"repository\", \"another/repository\"), (\"schema\", 1)):\n                    bad = {**value, field: replacement}\n                    raw = reader.encoded(bad)\n                    path.write_bytes(raw)\n                    with self.subTest(field=field), patch.dict(reader.CONTRACT_SHA256,\n                            {engine: hashlib.sha256(raw).hexdigest()}):\n                        with self.assertRaisesRegex(ValueError, \"input_contract\"):\n                            reader.contract(root, engine)\n"
+      },
+      {
+        "before": "    def test_exact_six_asset_semantics_reject_malformed_fixed_rows(self):\n        engine = \"qwen3-conversion\"\n        value, _ = reader.contract(ROOT.parent, engine)\n        with tempfile.TemporaryDirectory() as directory:\n            root = Path(directory)\n            path = root / reader.CONTRACT_PATHS[engine]\n            path.parent.mkdir(parents=True)\n            for mutation, code in ((\"size\", \"input_asset\"), (\"name\", \"input_asset\"),\n                                   (\"sha256\", \"input_asset\"), (\"duplicate_id\", \"input_asset\"),\n                                   (\"boolean_id\", \"input_asset\"), (\"missing\", \"input_set\"),\n                                   (\"producer_manifest\", \"input_set\"), (\"asset_count\", \"input_release\")):\n                bad = json.loads(json.dumps(value))\n                if mutation == \"size\":\n                    bad[\"files\"][\"shard1\"][\"bytes\"] += 1\n                elif mutation == \"name\":\n                    bad[\"files\"][\"shard1\"][\"name\"] = \"../owner.gguf\"\n                elif mutation == \"sha256\":\n                    bad[\"files\"][\"shard1\"][\"sha256\"] = \"0\" * 64\n                elif mutation == \"duplicate_id\":\n                    bad[\"files\"][\"shard2\"][\"id\"] = bad[\"files\"][\"shard1\"][\"id\"]\n                elif mutation == \"boolean_id\":\n                    bad[\"files\"][\"shard1\"][\"id\"] = True\n                elif mutation == \"missing\":\n                    del bad[\"files\"][\"shard3\"]\n                elif mutation == \"producer_manifest\":\n                    bad[\"files\"][\"producer_manifest\"] = {\n                        **bad[\"files\"][\"conversion\"], \"id\": 999999999, \"name\": \"private-upload-manifest.json\"}\n                else:\n                    bad[\"release\"][\"asset_count\"] += 1\n                raw = reader.encoded(bad)\n                path.write_bytes(raw)\n                with self.subTest(mutation=mutation), patch.dict(reader.CONTRACT_SHA256,\n                        {engine: hashlib.sha256(raw).hexdigest()}):\n                    with self.assertRaisesRegex(ValueError, code):\n                        reader.contract(root, engine)\n",
+        "after": "    def test_exact_two_asset_semantics_reject_malformed_fixed_rows(self):\n        engine = ENGINE\n        with tempfile.TemporaryDirectory() as directory:\n            root = Path(directory)\n            with admitted_fixture(root) as (value, path):\n                for mutation, code in ((\"size\", \"input_asset\"), (\"name\", \"input_asset\"),\n                                       (\"sha256\", \"input_asset\"), (\"duplicate_id\", \"input_asset\"),\n                                       (\"boolean_id\", \"input_asset\"), (\"missing\", \"input_set\"),\n                                       (\"producer_manifest\", \"input_set\"), (\"asset_count\", \"input_release\")):\n                    bad = json.loads(json.dumps(value))\n                    if mutation == \"size\":\n                        bad[\"files\"][\"archive\"][\"bytes\"] += 1\n                    elif mutation == \"name\":\n                        bad[\"files\"][\"archive\"][\"name\"] = \"../owner.zip\"\n                    elif mutation == \"sha256\":\n                        bad[\"files\"][\"archive\"][\"sha256\"] = \"0\" * 64\n                    elif mutation == \"duplicate_id\":\n                        bad[\"files\"][\"conversion\"][\"id\"] = bad[\"files\"][\"archive\"][\"id\"]\n                    elif mutation == \"boolean_id\":\n                        bad[\"files\"][\"archive\"][\"id\"] = True\n                    elif mutation == \"missing\":\n                        del bad[\"files\"][\"conversion\"]\n                    elif mutation == \"producer_manifest\":\n                        bad[\"files\"][\"producer_manifest\"] = {\n                            **bad[\"files\"][\"conversion\"], \"id\": 999999999, \"name\": \"private-upload-manifest.json\"}\n                    else:\n                        bad[\"release\"][\"asset_count\"] += 1\n                    raw = reader.encoded(bad)\n                    path.write_bytes(raw)\n                    with self.subTest(mutation=mutation), patch.dict(reader.CONTRACT_SHA256,\n                            {engine: hashlib.sha256(raw).hexdigest()}):\n                        with self.assertRaisesRegex(ValueError, code):\n                            reader.contract(root, engine)\n"
+      },
+      {
+        "before": "    def test_guard_requires_all_six_assets_without_extra_producer_manifest(self):\n        value, _ = reader.contract(ROOT.parent, \"qwen3-conversion\")\n        release = {\"id\": value[\"release\"][\"id\"], \"draft\": True, \"published_at\": None,\n                   \"tag_name\": value[\"release\"][\"tag\"],\n                   \"target_commitish\": value[\"release\"][\"container_commit\"],\n                   \"assets\": [remote(item) for item in value[\"files\"].values()]}\n        hidden = []\n        api = SimpleNamespace(get=lambda _suffix: release, hidden=lambda suffix: hidden.append(suffix))\n        reader.guard(api, publisher, value)\n        self.assertEqual(hidden, [\"/releases/\" + str(value[\"release\"][\"id\"])])\n        for mutation in (\"missing\", \"extra\", \"replaced_digest\", \"replaced_id\"):\n            changed = json.loads(json.dumps(release))\n            if mutation == \"missing\":\n                changed[\"assets\"].pop()\n            elif mutation == \"extra\":\n                changed[\"assets\"].append({\"id\": 999999999, \"name\": \"private-upload-manifest.json\"})\n            elif mutation == \"replaced_digest\":\n                changed[\"assets\"][0][\"digest\"] = \"sha256:\" + \"0\" * 64\n            else:\n                changed[\"assets\"][0][\"id\"] = 999999999\n            api.get = lambda _suffix, changed=changed: changed\n            with self.subTest(mutation=mutation), self.assertRaises(\n                    publisher.DeliveryError if mutation == \"replaced_digest\" else ValueError):\n                reader.guard(api, publisher, value)\n",
+        "after": "    def test_guard_requires_both_assets_without_extra_producer_manifest(self):\n        value, _ = fixture()\n        release = {\"id\": value[\"release\"][\"id\"], \"draft\": True, \"published_at\": None,\n                   \"tag_name\": value[\"release\"][\"tag\"],\n                   \"target_commitish\": value[\"release\"][\"container_commit\"],\n                   \"assets\": [remote(item) for item in value[\"files\"].values()]}\n        hidden = []\n        api = SimpleNamespace(get=lambda _suffix: release, hidden=lambda suffix: hidden.append(suffix))\n        reader.guard(api, publisher, value)\n        self.assertEqual(hidden, [\"/releases/\" + str(value[\"release\"][\"id\"])])\n        for mutation in (\"missing\", \"extra\", \"replaced_digest\", \"replaced_id\"):\n            changed = json.loads(json.dumps(release))\n            if mutation == \"missing\":\n                changed[\"assets\"].pop()\n            elif mutation == \"extra\":\n                changed[\"assets\"].append({\"id\": 999999999, \"name\": \"private-upload-manifest.json\"})\n            elif mutation == \"replaced_digest\":\n                changed[\"assets\"][0][\"digest\"] = \"sha256:\" + \"0\" * 64\n            else:\n                changed[\"assets\"][0][\"id\"] = 999999999\n            api.get = lambda _suffix, changed=changed: changed\n            with self.subTest(mutation=mutation), self.assertRaises(\n                    publisher.DeliveryError if mutation == \"replaced_digest\" else ValueError):\n                reader.guard(api, publisher, value)\n\n    def test_unbound_contract_or_asset_identity_never_admits_test_fixture(self):\n        value, _ = fixture()\n        with tempfile.TemporaryDirectory() as directory:\n            root = Path(directory)\n            path = root / reader.CONTRACT_PATHS[ENGINE]\n            path.parent.mkdir(parents=True)\n            raw = reader.encoded(value)\n            path.write_bytes(raw)\n            with patch.dict(reader.CONTRACT_SHA256,\n                    {ENGINE: \"<FINAL_PRIVATE_CONTRACT_SHA256_NOT_YET_AVAILABLE>\"}):\n                with self.assertRaisesRegex(ValueError, \"contract_identity\"):\n                    reader.contract(root, ENGINE)\n            unbound = {key: (row[\"name\"], None, \"<UNBOUND>\") for key, row in value[\"files\"].items()}\n            with patch.dict(reader.CONTRACT_SHA256, {ENGINE: hashlib.sha256(raw).hexdigest()}), patch.dict(\n                    reader.EXPECTED, {ENGINE: unbound}):\n                with self.assertRaisesRegex(ValueError, \"input_asset\"):\n                    reader.contract(root, ENGINE)\n"
+      }
+    ]
+  },
+  "inverse_exact": true,
+  "full_source_readbacks_exact": true,
+  "unchanged_functions": [
+    "require",
+    "encoded",
+    "digest",
+    "ordinary",
+    "git",
+    "tools",
+    "contract",
+    "guard",
+    "download"
+  ],
+  "unchanged_generic_test_methods": [
+    "test_unknown_engine_is_refused_before_reading_a_path",
+    "test_guard_requires_hidden_draft_and_both_exact_asset_memberships",
+    "test_redirect_sends_credentials_only_to_api_and_rechecks_exact_downloaded_bytes",
+    "test_unapproved_redirect_is_refused_before_another_connection",
+    "test_wrong_digest_refuses_publication_and_removes_only_its_partial",
+    "test_length_and_stream_growth_refuse_an_output",
+    "test_existing_output_is_never_replaced",
+    "test_expired_deadline_prevents_native_download_connection"
+  ],
+  "test_count": 13,
+  "expected_api": {
+    "engine": "marian-conversion",
+    "input_contract_path": "carr-library/packaging/owner-engine-inputs/marian-conversion.json",
+    "contract_schema": 2,
+    "receipt_schema": 2,
+    "functions": [
+      "tools(root, commit, engine)",
+      "contract(root, engine)",
+      "guard(api, publisher, admitted)",
+      "download(api, publisher, row, root, deadline)"
+    ],
+    "receipt_inputs": {
+      "archive": "Resonance-Marian-EN-UK-Conversion-Inputs.zip",
+      "conversion": "Resonance-Marian-EN-UK-Conversion-Qualification.json"
+    },
+    "receipt_rows": "Unchanged download row: path,id,name,bytes,sha256. Provenance/consumer app and tree remain separate explicit fields.",
+    "seconds": 900
+  },
+  "authority": {
+    "private_release": "UNBOUND",
+    "actual_asset_ids": "UNBOUND",
+    "actual_bytes": "UNBOUND",
+    "actual_sha256": "UNBOUND",
+    "contract_sha256": "UNBOUND",
+    "sentinels_default_refuse": true,
+    "final_contract_file_created": false,
+    "test_authorities": "Only lexically scoped synthetic fixture dictionaries; both unbound contract hash and unbound byte/hash rows have explicit refusal tests."
+  },
+  "original_source": {
+    "conversion_binder": "dea05c1468381a7bc480d681356283856ec64d38",
+    "binder_peer": "df7bb79a9951d51f2798d24283f94ee587936c17",
+    "archive_member_roots": [
+      "models/",
+      "runtime-wheels/",
+      "metadata/",
+      "evidence/"
+    ],
+    "qualification_schema": "resonance-marian-conversion-qualification/1",
+    "qualification_status": "PASS",
+    "qualification_inventory": "archive.files[] {path,bytes,sha256}"
+  },
+  "downstream_scope": "Product owner separately implements full original ZIP admission, safe fresh extraction and unchanged external qualification copy to converted-inputs/conversion-qualification.json. Reader does not extract or execute payloads.",
+  "runtime_or_payload_execution": "NOT_RUN",
+  "source_tests": "NOT_RUN",
+  "refs_changed": 0
+}

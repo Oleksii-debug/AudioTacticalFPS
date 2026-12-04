@@ -1,0 +1,40 @@
+{
+  "schema": "resonance-marian-conversion-materializer-source/1",
+  "status": "SOURCE_CANDIDATE_NOT_EXECUTED",
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/marian_pair/extract_marian_conversion.py",
+      "blob": "6d9ea2855773a9d4c3677ef809bddb1e05cd24c2",
+      "bytes": 13644,
+      "sha256": "ec18237327394ea00c0b31ff96b624bcb381844ef8fde553fbb3d982c3c67004"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_marian_conversion_materializer.py",
+      "blob": "a8fb3a59ea57afe68b41f48cb5bd59078af6687c",
+      "bytes": 10388,
+      "sha256": "dec558a48f6e0c5a427e714d704de3d75d757011f7e77ef21a1343e498c7505d"
+    }
+  ],
+  "application": {
+    "commit": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+    "tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa"
+  },
+  "dependencies": {
+    "builder": "9a951eaa781b59a24a73753c8ce9aae9005d6cb3",
+    "builder_peer": "e0edc543679d08168b0da619ec35af7e2d3e6a9a",
+    "linux_binder": "dea05c1468381a7bc480d681356283856ec64d38",
+    "linux_binder_peer": "df7bb79a9951d51f2798d24283f94ee587936c17"
+  },
+  "interface": {
+    "input": "schema2 exact private reader receipt with archive/conversion keys and independently supplied SHA256",
+    "output": "NEW converted-inputs with four original ZIP roots and raw copied conversion-qualification.json",
+    "archive": "Exact original qualification.archive.files[] set; Windows-safe ordinary members; full CRC/SHA checked before any extraction and streamed again; strict count/size bounds.",
+    "admission": "Before/after hashes of original assets/reader; actual builder.admitted_conversion both directions/25wheel provenance before and after no-replace Windows rename.",
+    "execution": "No application/model/package payload import or native execution; only exact source-bound stdlib packager module.",
+    "failure": "Remove only the newly owned unpublished stage, preserve original assets and existing destinations."
+  },
+  "contracts": 8,
+  "actual_input_contract": "NOT_YET_PUBLISHED",
+  "pending_identity_update": "Linux auditor nested dist-info repair and strict actual source-test total will be synchronized before executable caller publication; no validation predicate relaxation.",
+  "refs_changed": 0
+}
