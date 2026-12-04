@@ -863,9 +863,16 @@ class ChunkCache:
             return (file_identity(entry), entry.st_mode, entry.st_nlink,
                     getattr(entry, 'st_file_attributes', 0))
 
+        def require_empty_inventory():
+            # A Stop callback can dispatch a publisher. Do not authorize a new
+            # render using a stale cache miss, even for an incomplete receipt.
+            if any(entry_snapshot(path) is not None for path in paths):
+                raise RuntimeError('A cached audio component changed during verification; retry.')
+
         admitted = {path: entry_snapshot(path) for path in paths}
         if not any(value is not None for value in admitted.values()):
             check_cancelled(self.cancelled)
+            require_empty_inventory()
             return None
         try:
             check_cancelled(self.cancelled)
@@ -954,6 +961,9 @@ class ChunkCache:
             # Corruption may change a file's size. Retaining it never releases
             # its storage allowance, either now or after the next restart.
             self.used = self._retained_bytes()
+            # Accounting also probes Stop, so a newly published chunk must
+            # not be hidden behind the miss for the quarantined inventory.
+            require_empty_inventory()
             return None
 
     def seal(self, key, source, *, provenance=None, companions=()):
