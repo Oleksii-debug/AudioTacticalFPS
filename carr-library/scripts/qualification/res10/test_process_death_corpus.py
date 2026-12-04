@@ -136,7 +136,7 @@ def run_child(app, scope, batch, phase, expected):
             'seconds': round(time.monotonic()-started, 3)}
 
 
-def verify_scope(app, scope, cols, final, authority, *, edition_scoped=False):
+def verify_scope(app, scope, cols, final, authority, *, edition_scoped=False, checkpoint=None):
     valid = len(authority)
     rows = [r for r in final['rows'] if r['state'] == 'complete']
     assert len(rows) == valid
@@ -175,7 +175,8 @@ def verify_scope(app, scope, cols, final, authority, *, edition_scoped=False):
         assert len(by_edition) == valid
         assert db.execute('SELECT count(*) FROM sealed s JOIN revision r ON s.revision=r.id '
                           'WHERE r.workspace=?', (scope,)).fetchone()[0] == valid
-    for row in rows:
+    unscoped_formats = set()
+    for index, row in enumerate(rows, 1):
         h = row['manifest']['sha256']
         kind, marker = authority[h]
         assert by_edition[row['edition_id']] == h
@@ -191,7 +192,16 @@ def verify_scope(app, scope, cols, final, authority, *, edition_scoped=False):
         assert hit.quote == marker
         assert marker in app.preview(scope, hit.ref, hit.revision)
         assert bool(hit.verified) == (kind == 'txt')
-        if kind != 'txt':
+        if edition_scoped and kind not in unscoped_formats:
+            # Keep one full collection query for every format, while the
+            # exhaustive per-source verification uses its proven edition.
+            unscoped, = app.search(scope, marker, collection=cols[0])
+            assert (unscoped.edition_id, unscoped.revision, unscoped.quote) == (
+                hit.edition_id, hit.revision, hit.quote)
+            unscoped_formats.add(kind)
+        if kind == 'txt':
+            assert app.copy(scope, hit.ref, hit.revision, 'quote') == marker
+        else:
             with pytest.raises(ValueError, match='unverified'):
                 app.copy(scope, hit.ref, hit.revision, 'quote')
         with app.read(scope) as db:
@@ -199,6 +209,10 @@ def verify_scope(app, scope, cols, final, authority, *, edition_scoped=False):
                               'AND instr(raw,?)>0', (hit.revision, marker)).fetchall()
             assert len(page) == 1
             assert sha256(page[0]['raw'].encode('utf-8')).hexdigest() == page[0]['digest']
+        if checkpoint is not None and (index % 32 == 0 or index == valid):
+            checkpoint('verified_sources', count=index)
+    if edition_scoped:
+        assert unscoped_formats == {kind for kind, _ in authority.values()}
     return expected_editions, expected_revisions
 
 
@@ -218,16 +232,35 @@ def test_process_death_mixed_corpus(tmp_path, per_format):
               'workspaces': len(scopes), 'collections_per_workspace': 2,
               'formats': dict.fromkeys(FORMATS, per_format), 'scopes': []}
     identities = []
-    for scope, cols in zip(scopes, collections):
+    output = os.environ.get('RES10_CRASH_REPORT')
+    phase_path = None
+    if output:
+        phase_path = Path(output).with_stem(Path(output).stem + f'-{valid}-phases').with_suffix('.jsonl')
+        phase_path.parent.mkdir(parents=True, exist_ok=True)
+        # Never append a previous run's diagnostics to this run.
+        with phase_path.open('x', encoding='utf-8'):
+            pass
+    for scope_index, (scope, cols) in enumerate(zip(scopes, collections), 1):
         t0 = time.monotonic()
+        def checkpoint(phase, **detail):
+            event = {'profile': valid, 'scope': scope_index, 'phase': phase,
+                     'seconds': round(time.monotonic()-t0, 3), **detail}
+            if phase_path is not None:
+                with phase_path.open('a', encoding='utf-8') as stream:
+                    stream.write(json.dumps(event, ensure_ascii=False) + '\n')
+                    stream.flush()
+                    os.fsync(stream.fileno())
+        checkpoint('plan_start')
         plan = app.plan_import_batch(scope, [source], collections=cols)
         assert plan['counts']['queued'] == valid, plan['counts']
         assert plan['counts']['duplicate'] == 4 and plan['counts']['rejected'] == 2
+        checkpoint('plan_complete')
         batch = plan['batch_id']
         other = next(s for s in scopes if s != scope)
         with pytest.raises(ValueError):
             app.import_batch(other, batch)
         first = run_child(app, scope, batch, 'before', CRASH_BEFORE)
+        checkpoint('before_worker_exit', exit_code=first['exit_code'])
         app = LibraryApp(app.root)
         prior = app.import_batch(scope, batch)
         running, = [r for r in prior['rows'] if r['state'] == 'running']
@@ -235,6 +268,7 @@ def test_process_death_mixed_corpus(tmp_path, per_format):
         assert prior['counts']['complete'] == 0 and not publication_ids(app, scope)
         assert app.browse(scope) == ()
         second = run_child(app, scope, batch, 'after', CRASH_AFTER)
+        checkpoint('after_commit_exit', exit_code=second['exit_code'])
         app = LibraryApp(app.root)
         # The durable journal is still running, while the public read
         # reconciles a committed worker receipt without rewriting the journal.
@@ -263,22 +297,29 @@ def test_process_death_mixed_corpus(tmp_path, per_format):
 
         partial = app.run_import_batch(scope, batch, cancelled=lambda: stopped, progress=progress)
         assert partial['state'] == 'paused' and partial['counts']['complete'] == 8
+        checkpoint('paused', count=8)
         app = LibraryApp(app.root)
         final = app.run_import_batch(scope, batch)
         assert final['counts']['complete'] == valid
+        checkpoint('publication_complete', count=valid)
         assert final['counts']['duplicate'] == 4 and final['counts']['rejected'] == 2
         assert all(final['counts'][key] == 0 for key in ('queued', 'running', 'failed', 'quarantined'))
         assert app.run_import_batch(scope, batch)['rows'] == final['rows']
         done, = [r for r in final['rows'] if r['request_id'] == same['request_id']]
         assert done['result']['id'] == revision
-        ids = verify_scope(app, scope, cols, final, authority)
+        checkpoint('replay_complete')
+        ids = verify_scope(app, scope, cols, final, authority,
+                           edition_scoped=valid > 100, checkpoint=checkpoint)
+        checkpoint('verification_complete')
         if not identities:
             assert app.browse(other) == ()
             assert app.search(other, next(iter(authority.values()))[1]) == ()
         identities.append(ids)
         report['scopes'].append({'before_worker_crash': first, 'after_commit_crash': second,
             'same_request_and_revision': True, 'cancelled_after': 8, 'counts': final['counts'],
-            'verified_source_markers': valid, 'catalog_metadata': 'PASS',
+            'verified_source_markers': valid, 'verified_txt_copies': per_format,
+            'search_scope': 'edition + per-format collection' if valid > 100 else 'collection',
+            'catalog_metadata': 'PASS',
             'integrity': 'PASS', 'foreign_keys': 'PASS', 'idempotent_replay': 'PASS',
             'seconds': round(time.monotonic()-t0, 3)})
     assert identities[0][0].isdisjoint(identities[1][0])
