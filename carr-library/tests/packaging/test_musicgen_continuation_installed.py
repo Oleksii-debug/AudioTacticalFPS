@@ -206,3 +206,30 @@ def test_prepare_delegates_original_cli_under_real_lease_and_retains_complete_or
     assert report["code_receipt"]["sha256"] == args.code_sha256
     assert code_path.read_bytes() == original_code
     assert_actual_lease_released(args)
+
+
+def test_resume_refuses_substituted_original_receipt_even_when_installed_envelope_still_matches(tmp_path, monkeypatch):
+    args, _ = fixture(tmp_path, monkeypatch, phase="resume")
+    original = args.work / "evidence/continuation-first.json"
+    original.write_bytes(b'{"same_source_and_run":true,"diagnostic":"one"}\n')
+    declaration = {"bytes":original.stat().st_size, "sha256":hashlib.sha256(original.read_bytes()).hexdigest()}
+    details = {"python_files":480, "prefix":str(args.bundle / ".venv"),
+               "bundle_manifest_sha256":args.bundle_manifest_sha256}
+    API.write_new(args.work / "evidence/continuation-first-installed.json", {
+        "schema":API.INSTALLED_SCHEMA, "status":"PASS", "phase":"first", "returncode":130,
+        "source_commit":API.PRODUCT, "source_tree":API.PRODUCT_TREE, "workflow_commit":"1" * 40,
+        "run_id":"123", "run_attempt":"1", "bundle":str(args.bundle),
+        "bundle_manifest_sha256":args.bundle_manifest_sha256, "installed_entrypoint_returned":True,
+        "held_verifier_exited":True, "installed_before":details, "installed_after":details,
+        "original_continuation_receipt":declaration})
+    original.write_bytes(b'{"same_source_and_run":true,"diagnostic":"two"}\n')
+    assert original.stat().st_size == declaration["bytes"]
+    calls = []
+    monkeypatch.setattr(API, "qualify", lambda _args: calls.append("must not execute"))
+    with pytest.raises(ValueError, match="does not bind these original continuation bytes"):
+        API.installed_qualify(args)
+    assert calls == []
+    assert original.read_bytes() == b'{"same_source_and_run":true,"diagnostic":"two"}\n'
+    report = json.loads((args.work / "evidence/continuation-resume-installed.json").read_bytes())
+    assert report["status"] == "FAIL" and report["held_verifier_exited"] is True
+    assert_actual_lease_released(args)

@@ -621,6 +621,7 @@ def installed_qualify(args):
         nonlocal primary, baseline, result
         stack = ExitStack()
         stream = None
+        resume_inputs = []
         try:
             stream = stack.enter_context(identity.verified_reader(path))
             require(stream.read(len(identity_raw) + 1) == identity_raw,
@@ -644,7 +645,19 @@ def installed_qualify(args):
                         and first.get("held_verifier_exited") is True
                         and first.get("installed_before") == first.get("installed_after") == baseline[1],
                         "The first accepted checkpoint was not qualified in this same installed core.")
+                original_path = evidence / "continuation-first.json"
+                original_raw, original_id = snapshot(original_path, 8 * 1024**2)
+                require(first.get("original_continuation_receipt") == original_id,
+                        "The first installed envelope does not bind these original continuation bytes.")
+                for admitted_path, admitted_raw in (
+                        (evidence / "continuation-first-installed.json", first_raw),
+                        (original_path, original_raw)):
+                    admitted = stack.enter_context(identity.verified_reader(admitted_path))
+                    require(admitted.read(len(admitted_raw) + 1) == admitted_raw,
+                            "An accepted first-phase receipt changed before resume.")
+                    resume_inputs.append((admitted, admitted_path, admitted_raw))
                 report["first_installed_receipt"] = first_id
+                report["first_original_receipt"] = original_id
             if args.phase == "check":
                 result = 0
             elif args.phase == "prepare":
@@ -668,6 +681,15 @@ def installed_qualify(args):
         except BaseException as error:
             primary = error
         finally:
+            for admitted, admitted_path, admitted_raw in resume_inputs:
+                try:
+                    admitted.seek(0, os.SEEK_END)
+                    admitted.seek(0)
+                    require(admitted.read(len(admitted_raw) + 1) == admitted_raw
+                            and snapshot(admitted_path, 8 * 1024**2)[0] == admitted_raw,
+                            "An accepted first-phase receipt changed during resume.")
+                except BaseException as error:
+                    primary = _preserve_primary(primary, error, "First-phase held receipt readback also failed")
             if baseline is not None:
                 try:
                     after = identity.installed_identity(args.bundle, args.product, PRODUCT, PRODUCT_TREE,
