@@ -1,0 +1,67 @@
+name: Read original canonical HyMT provider observations
+
+on:
+  push:
+    branches: ['resonance/canonical-hymt-provider-read-47273752117-20261204']
+    paths:
+      - '.github/workflows/resonance-canonical-hymt-provider-read.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: canonical-hymt-provider-read-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  original-text:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Preserve exact original LF source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 9a130fdd9ff90f9dbfab0ebe1249c31f53072c83
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+          architecture: x64
+      - name: Bind and compile only the fixed public artifact reader
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, pathlib, subprocess, sys
+          assert sys.version_info[:3] == (3, 11, 18)
+          assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == '9a130fdd9ff90f9dbfab0ebe1249c31f53072c83'
+          assert subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip() == '1166658d963f67689c04aa011c3d35a31532152a'
+          path = pathlib.Path('.github/scripts/read_hymt_workstation_artifact.py')
+          raw = path.read_bytes()
+          assert len(raw) == 16447
+          assert hashlib.sha256(raw).hexdigest() == '266c08f001bdb9aa6d2fed78fbc086f04860622ef042383794db58e0fc8c7bf2'
+          assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == 'c6834b41c62ea1825c0087226bb3b3b8d64db77e'
+          compile(raw, str(path), 'exec')
+          print('SOURCE_BOUND: fixed GET-only reader; no native or model execution.')
+          PY
+      - name: Recover the two fixed original observations and complete verified inventory
+        env:
+          GH_ARTIFACT_READ_TOKEN: ${{ github.token }}
+        run: python -I -B -X utf8 .github/scripts/read_hymt_workstation_artifact.py
+      - name: Require the admitted reader source to remain unchanged
+        if: always()
+        run: |
+          set -euo pipefail
+          git diff --exit-code
+          git diff --cached --exit-code
+          test -z "$(git ls-files --others --exclude-standard)"
