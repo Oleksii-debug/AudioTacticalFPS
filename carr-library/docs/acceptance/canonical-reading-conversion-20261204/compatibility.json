@@ -1,0 +1,290 @@
+{
+  "schema": "resonance-canonical-corrections-compatibility/1",
+  "status": "PASS_SOURCE_COMPATIBILITY",
+  "canonical_commit": "3c8ce4807bef971852b9f1d09104df12a35895d2",
+  "reviewed_composed_commit": "1a719d2018bb1dfac517b75b6d08f6f897cdfb78",
+  "scope": "Read-only Git preimage, AST API and packaging inventory review; runtime qualification is separately recorded.",
+  "production_preimages": "All five existing production paths equal the reviewed pre-fix blobs; new reader helper absent.",
+  "shared_api_comparisons": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "canonical_blob": "7f601b8114b187ed6efba7822c2a66eeae627070",
+      "reviewed_blob": "7f601b8114b187ed6efba7822c2a66eeae627070",
+      "file_equal": true,
+      "symbols": {
+        "_retained_source": {
+          "canonical_count": 1,
+          "reviewed_count": 1,
+          "ast_equal": true
+        },
+        "_search_read": {
+          "canonical_count": 1,
+          "reviewed_count": 1,
+          "ast_equal": true
+        },
+        "_loaders": {
+          "canonical_count": 1,
+          "reviewed_count": 1,
+          "ast_equal": true
+        }
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "canonical_blob": "d542630569f30541e30fa628e3f3435fb19f746f",
+      "reviewed_blob": "3bb27b87a471e2d107dfbf29e48b0ce372929c3c",
+      "file_equal": false,
+      "symbols": {
+        "file_identity": {
+          "canonical_count": 1,
+          "reviewed_count": 1,
+          "ast_equal": true
+        },
+        "regular_file": {
+          "canonical_count": 1,
+          "reviewed_count": 1,
+          "ast_equal": true
+        },
+        "verified_reader": {
+          "canonical_count": 1,
+          "reviewed_count": 1,
+          "ast_equal": true
+        },
+        "checked_directory": {
+          "canonical_count": 1,
+          "reviewed_count": 1,
+          "ast_equal": true
+        },
+        "read_json": {
+          "canonical_count": 1,
+          "reviewed_count": 1,
+          "ast_equal": true
+        },
+        "_windows_descriptor": {
+          "canonical_count": 1,
+          "reviewed_count": 1,
+          "ast_equal": true
+        },
+        "_replacement_identity": {
+          "canonical_count": 1,
+          "reviewed_count": 1,
+          "ast_equal": true
+        },
+        "publish_noreplace": {
+          "canonical_count": 1,
+          "reviewed_count": 1,
+          "ast_equal": false
+        }
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/retained_assets.py",
+      "canonical_blob": "503bb0d2fe553e8e89fb87cb2c22d21e3b008464",
+      "reviewed_blob": "503bb0d2fe553e8e89fb87cb2c22d21e3b008464",
+      "file_equal": true,
+      "symbols": {
+        "RetainedAssets": {
+          "canonical_count": 1,
+          "reviewed_count": 1,
+          "ast_equal": true
+        }
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/native_file_metadata.py",
+      "canonical_blob": "148a20112a70b0543d14782061c83a9426246a18",
+      "reviewed_blob": "148a20112a70b0543d14782061c83a9426246a18",
+      "file_equal": true,
+      "symbols": {
+        "stream_change_time": {
+          "canonical_count": 1,
+          "reviewed_count": 1,
+          "ast_equal": true
+        }
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/anchors.py",
+      "canonical_blob": "861f926e10447ba59ae07b75954ee9b27028735f",
+      "reviewed_blob": "42360e4c60b1b5d3fbe01b632d7368ddbe56ef6f",
+      "file_equal": false,
+      "symbols": {
+        "Identity": {
+          "canonical_count": 1,
+          "reviewed_count": 1,
+          "ast_equal": true
+        },
+        "Locator": {
+          "canonical_count": 1,
+          "reviewed_count": 1,
+          "ast_equal": false
+        },
+        "digest": {
+          "canonical_count": 1,
+          "reviewed_count": 1,
+          "ast_equal": true
+        }
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "canonical_blob": "2895e13568f04be6b6627eb71205c50ca9066729",
+      "reviewed_blob": "0abe30c5fc106564306cfe39cd40e242cadfb19b",
+      "file_equal": false,
+      "symbols": {
+        "exact_resample_filters": {
+          "canonical_count": 1,
+          "reviewed_count": 1,
+          "ast_equal": true
+        },
+        "short_voice_resample_frames": {
+          "canonical_count": 1,
+          "reviewed_count": 1,
+          "ast_equal": true
+        },
+        "wav_info": {
+          "canonical_count": 1,
+          "reviewed_count": 1,
+          "ast_equal": false
+        }
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "canonical_blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+      "reviewed_blob": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+      "file_equal": false,
+      "symbols": {
+        "run_process": {
+          "canonical_count": 1,
+          "reviewed_count": 1,
+          "ast_equal": false
+        },
+        "wait_for_cleanup": {
+          "canonical_count": 1,
+          "reviewed_count": 1,
+          "ast_equal": true
+        }
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/runtime.py",
+      "canonical_blob": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088",
+      "reviewed_blob": "4b8dd520d74375e3d9e43303fe971d5236ed44e6",
+      "file_equal": false,
+      "symbols": {
+        "resolve_ffmpeg": {
+          "canonical_count": 1,
+          "reviewed_count": 1,
+          "ast_equal": false
+        }
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/page_ocr.py",
+      "canonical_blob": "361578ae3915ee798188128e48a954fd4ad7c951",
+      "reviewed_blob": "e57c3f7f75d8531dc1674e5133c85af73e88bd63",
+      "file_equal": false,
+      "symbols": {
+        "Config": {
+          "canonical_count": 1,
+          "reviewed_count": 1,
+          "ast_equal": true
+        },
+        "config_dict": {
+          "canonical_count": 1,
+          "reviewed_count": 1,
+          "ast_equal": true
+        }
+      }
+    }
+  ],
+  "packaging_identity": [
+    {
+      "path": "carr-library/pyproject.toml",
+      "canonical_and_reviewed_blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0"
+    },
+    {
+      "path": "carr-library/packaging/windows-cp311.lock",
+      "canonical_and_reviewed_blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b"
+    },
+    {
+      "path": "carr-library/packaging/source_wheel.py",
+      "canonical_and_reviewed_blob": "8e74ae23a7f299824dcee67c326580738be98651"
+    },
+    {
+      "path": "carr-library/MANIFEST.in",
+      "canonical_and_reviewed_blob": "52aff1bfb489c21a7e0bbae66c1f366e6d1115ea"
+    }
+  ],
+  "preserved_canonical_files": [
+    {
+      "path": "carr-library/scripts/windows_incremental_backup_smoke.py",
+      "canonical_blob": "67f5a0d619985893bcdc64c621d4ba5f8455e2b9",
+      "sha256": "514d8b188fc33610b60db3647519d7404d338f947b5a93c58fc12a5f6f35f550"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_incremental_backup_native_probe.py",
+      "canonical_blob": "3ab576fee10994cf300591bf1835e31709403012",
+      "sha256": "cfa7bb5647d75355770bcf11f9a3a96c7c425a2c0ff86a710aa958dbe392ab2e"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "canonical_blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+      "sha256": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/runtime.py",
+      "canonical_blob": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088",
+      "sha256": "f9febdfd4d2850ca62507b5b58ee1a6c66e5064b01da3b99d067478793eb565b"
+    },
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "canonical_blob": "a3853716f2db5edfc91a981d748eef1ad3342adb",
+      "sha256": "b9d7daf2e083f58ab43bfed3de55f68e379f9fb9fd58e0f9b6352d43439164ff"
+    },
+    {
+      "path": "carr-library/packaging/create_delivery.py",
+      "canonical_blob": "38f60b13e72a4305466fd56a0a4296160ea0efa2",
+      "sha256": "526c0584734b661649271829da31301e713743fae44abbfae48854b3d6bea1e4"
+    },
+    {
+      "path": "carr-library/packaging/assemble_owner_delivery.py",
+      "canonical_blob": "002a832fdc47682172e58e57946c90c92c003342",
+      "sha256": "e94df958824c99ef292ec7a00875df118ffb5d95af657d768aba7332492a6530"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation.py",
+      "canonical_blob": "594d7acd342c585d031cd182703df827e4e5690f",
+      "sha256": "b706c08ea2e8878dc5e7655974995645040f7c6e237cc63c2003d7ca7bdd0c92"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_audio.py",
+      "canonical_blob": "71170d5d1f5926e2a4366e29c99b08d8f65a93ae",
+      "sha256": "e6b8c68058d03ecd1e9ac226ae1f8c6ac213da9162a5bd9d2081924791d1c97e"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_batch.py",
+      "canonical_blob": "4b260cb7257a1c011215c83ca0102acdcfcc71ca",
+      "sha256": "c03afe86187ae5997fd4c8b5871cbc02924386d0c015104332edb4da41526035"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "canonical_blob": "f5c106adaf8f611d8b29463928571a86dd806955",
+      "sha256": "37c4801102181dfe2a11e7c3502b44385cdb07554e6624367a2a96475704cec1"
+    }
+  ],
+  "semantic_differences": [
+    "audio/jobs.py: retain canonical JSON/chunk-cache implementation. Required reader/identity APIs are identical; publish_noreplace has compatible signature and checks. Handoff additionally wraps stage close failures, not needed by this correction.",
+    "citations/anchors.py: retain canonical printed-label and edition behavior. Identity/digest equal; new optimization only attests logical_segment strict TXT.",
+    "audio/capture_process.py: retain canonical process-construction and stream-cleanup safeguards. Public call signature compatible.",
+    "audio/runtime.py: retain canonical owner-local FFmpeg resolution. Explicit executable selection remains compatible.",
+    "audio/ffmpeg.py: retain canonical integer WAV API. Handoff optional float32/music changes are not prerequisites.",
+    "extract/page_ocr.py: Config and config_dict identical; OCR layout changes are unrelated.",
+    "scripts/ci_check.py: run the unchanged canonical harness, preserving its own function-selector and watchdog behavior."
+  ],
+  "packaging_conclusion": "Existing explicit carr_library.reader package automatically includes the new committed _capture_original.py. source_wheel and installed byte inventory derive Python paths from declared packages. No dependency or package list update required.",
+  "new_worktree_only": true,
+  "full_product_build": "NOT_RUN",
+  "backup_scope": "Later canonical 67f5a0d helper and 3ab576f test preserved; older c773 helper not carried."
+}
