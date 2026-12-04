@@ -1,0 +1,71 @@
+name: Observe original HyMT program path binding
+
+on:
+  push:
+    branches: ['resonance/hymt-received-program-binding-47378703130-20261204']
+    paths:
+      - '.github/workflows/resonance-hymt-received-program-binding.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hymt-received-program-binding-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  original-binding:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Preserve the exact original LF source bytes
+        shell: pwsh
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3851378fe51bae6ec76fcde0ee68774d0ba1c81d
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Bind the fixed original plan and policy plus the observation source
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, pathlib, stat, subprocess, sys
+          assert sys.version_info[:3] == (3, 11, 9)
+          assert subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip() == '3851378fe51bae6ec76fcde0ee68774d0ba1c81d'
+          assert subprocess.check_output(['git','rev-parse','HEAD^{tree}'], text=True).strip() == 'c9c4a1fb62247b374be7658c42afe08b7d44912d'
+          pins = [{"s":".github/scripts/observe-hymt-received-program-binding.ps1","bytes":10155,"sha256":"2359dac000e117f9a35751270932e2fff822ab79dbc8de9ddf77724935d663d1","blob":"b7c5cd7ddfdf66add9a8a0f25ee8ff33c9e464e8"},{"s":".github/inputs/hymt-received-failed-plan-c183.json","bytes":16668,"sha256":"96e1fb6d2c00d2111ef5b82226f8bfe23e40029df30b043a2ffda89289af3f82","blob":"c992dc832e4b66a1846a95130f0b7388289dc3d5"},{"s":".github/scripts/invoke-canonical-hymt-received-offline.ps1","bytes":26969,"sha256":"460c970d120585488357a234eaeb7f5bf09bc1a369659e58226a4df4f018d2ac","blob":"38bb0ce093345b51288c885a1c690d35af407f90"}]
+          for row in pins:
+              path = pathlib.Path(row['s'])
+              before = path.lstat()
+              assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1 and not getattr(before, 'st_file_attributes', 0) & 0x400
+              raw = path.read_bytes()
+              assert len(raw) == row['bytes'] and hashlib.sha256(raw).hexdigest() == row['sha256']
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == row['blob']
+          print('SOURCE_BOUND: immutable original plan and pure binding functions only; no policy main or model.')
+          PY
+      - name: Observe the original binding and all exact canonical path comparisons
+        shell: pwsh
+        env:
+          RUNNER_ENVIRONMENT: github-hosted
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & .github/scripts/observe-hymt-received-program-binding.ps1 -PolicyPath .github/scripts/invoke-canonical-hymt-received-offline.ps1 -PlanPath .github/inputs/hymt-received-failed-plan-c183.json -Output (Join-Path $env:RUNNER_TEMP 'hymt-received-program-binding.json')
+      - name: Require the fixed source and plan to remain unchanged
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code
+          git diff --cached --exit-code
+          test -z "$(git ls-files --others --exclude-standard)"
