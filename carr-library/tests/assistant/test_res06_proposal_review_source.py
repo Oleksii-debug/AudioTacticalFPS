@@ -76,3 +76,79 @@ def test_release_interface_languages_preserve_the_same_model_json(language, labe
     assert warning in review
     assert json.loads(encoded) == draft
     assert encoded == format_model_proposal_review(goal, draft)[0]
+
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('reviewed', [False, True])
+def test_selected_settings_show_request_provenance_without_reapplying_to_json(language, reviewed):
+    from carr_library.assistant.llm import AudioDraftSelection
+    selected = AudioDraftSelection(title='Selected title', language='uk', format='flac', stems=False)
+    selected_before = selected.to_dict()
+    arguments = dict(selected_before)
+    if reviewed:
+        arguments.update(title='Manually edited title', language='pl', format='mp3', stems=True)
+    draft = draft_for(narration('Tихий ранок.', input_kind='narration', **arguments))
+    before = copy.deepcopy(draft)
+    goal = 'Озвуч дослівно: Тихий ранок.'
+    encoded, review = format_model_proposal_review(
+        goal, draft, language=language, reviewed=reviewed, audio_selection=selected)
+    assert encoded == json.dumps(before, ensure_ascii=False, indent=2, allow_nan=False)
+    assert json.loads(encoded) == before == draft and selected.to_dict() == selected_before
+    settings = json.dumps(selected_before, ensure_ascii=False, indent=2, allow_nan=False)
+    if language == 'uk':
+        original_label = 'Початкова мета (без змін):'
+        choices_label = 'Параметри аудіо, які ви вибрали під час цього запиту:'
+        draft_label = ('Поточний перевірений план і дозволи:' if reviewed else
+                       'Редагована чернетка з пропозиції моделі та вашого вибору:')
+        assert 'Попередження про точність тексту:' in review
+        assert 'Нічого не виконано.' in review
+        if reviewed:
+            assert 'цей перегляд не застосовує їх повторно' in review
+            assert 'Виберіть Run лише для явного дозволу поточного плану.' in review
+        else:
+            assert 'Вибрані вами параметри аудіо застосовано до цієї чернетки.' in review
+            assert 'Запуск недоступний до успішного перегляду.' in review
+        assert 'Редагована чернетка моделі:\n' not in review
+    else:
+        original_label = 'Original goal (unchanged):'
+        choices_label = 'Audio settings you selected during this request:'
+        draft_label = ('Current reviewed plan and permissions:' if reviewed else
+                       'Editable draft derived from the model proposal and your choices:')
+        assert 'Text-fidelity warning:' in review and 'Nothing has run.' in review
+        if reviewed:
+            assert 'preview does not apply them again' in review
+            assert 'Choose Run only to authorize the current plan.' in review
+        else:
+            assert 'Your selected audio settings have been applied to this draft.' in review
+            assert 'Run remains disabled until that preview succeeds.' in review
+        assert 'Editable model draft:\n' not in review
+    assert original_label + '\n' + goal in review
+    assert choices_label + '\n' + settings in review
+    assert draft_label + '\n' + encoded in review
+    assert review.index(original_label) < review.index(choices_label) < review.index(draft_label)
+    assert '"stems": false' in review
+    if reviewed:
+        assert '"stems": true' in review and 'Manually edited title' in review
+        assert '"language": "pl"' in encoded and '"language": "uk"' in settings
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('reviewed', [False, True])
+def test_none_and_all_unselected_settings_preserve_exact_existing_review(language, reviewed):
+    from carr_library.assistant.llm import AudioDraftSelection
+    goal = 'Read exactly: Keep  two spaces.\nОригінал.'
+    draft = draft_for(narration('Changed text.'))
+    old = format_model_proposal_review(goal, draft, language=language, reviewed=reviewed)
+    for selection in (None, AudioDraftSelection()):
+        assert format_model_proposal_review(goal, draft, language=language,
+            reviewed=reviewed, audio_selection=selection) == old
+
+
+def test_provenance_requires_typed_request_choices_not_an_unchecked_mapping():
+    draft = draft_for(narration('Original literal.'))
+    before = copy.deepcopy(draft)
+    with pytest.raises(TypeError, match='typed audio settings'):
+        format_model_proposal_review('Read: Original literal.', draft,
+                                     audio_selection={'language': 'uk', 'stems': False})
+    assert draft == before

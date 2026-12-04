@@ -18,6 +18,10 @@ class Widget:
         self.parent, self.value, self.label, self.choices = parent, value, label, list(choices)
         self.enabled, self.selection, self.name = True, -1, ''
         self.bindings, self.destroyed, self.modal = {}, False, False
+        self.children, self.focused = [], False
+        self.title, self.style = kwargs.get('title', ''), kwargs.get('style', 0)
+        if isinstance(parent, Widget):
+            parent.children.append(self)
     def SetName(self, value): self.name = value
     def GetValue(self): return self.value
     def SetValue(self, value):
@@ -33,8 +37,15 @@ class Widget:
     def SetFocus(self):
         if self.destroyed:
             raise AssertionError('A late callback focused a destroyed control.')
+        self.focused = True
     def Bind(self, event, callback, **kwargs): self.bindings[event] = callback
     def SetSizer(self, sizer): pass
+    def SetSizerAndFit(self, sizer): self.fitted = True
+    def SetEscapeId(self, code): self.escape_id = code
+    def CreateStdDialogButtonSizer(self, buttons):
+        self.standard_buttons = buttons
+        return Sizer()
+    def Wrap(self, width): self.wrap_width = width
     def IsModal(self): return self.modal
     def EndModal(self, code): self.modal = False
     def Hide(self): self.hidden = True
@@ -76,12 +87,13 @@ def native_handlers(tmp_path, monkeypatch):
     store.save(profile)
     e = SimpleNamespace(app=app, profile=profile, store=store, calls=[], queue=[], choices=[],
                         before_response=lambda: None, on_confirmation=lambda: None,
-                        approve=True, executor=ControlledExecutor())
+                        approve=True, executor=ControlledExecutor(),
+                        settings_scenario=None, settings_windows=[], settings_errors=[])
     e.frame = SimpleNamespace(library=app, active=None)
     constants = ('DEFAULT_DIALOG_STYLE', 'RESIZE_BORDER', 'VERTICAL', 'HORIZONTAL', 'LEFT', 'TOP',
         'ALL', 'EXPAND', 'TE_MULTILINE', 'TE_READONLY', 'EVT_BUTTON', 'EVT_TEXT', 'EVT_CHOICE',
         'EVT_CHECKBOX', 'EVT_CLOSE', 'ID_OK', 'ID_CLOSE', 'ID_YES', 'ID_NO', 'YES_NO',
-        'NO_DEFAULT', 'ICON_QUESTION')
+        'NO_DEFAULT', 'ICON_QUESTION', 'RIGHT', 'OK', 'CANCEL', 'ID_CANCEL', 'ICON_ERROR')
     wx = SimpleNamespace(**{name: index + 1 for index, name in enumerate(constants)})
     e.wx = wx
     def drain():
@@ -91,6 +103,10 @@ def native_handlers(tmp_path, monkeypatch):
     e.drain = drain
     class Dialog(Widget):
         def ShowModal(self):
+            if self.title in ('Audio draft settings', 'Параметри аудіочернетки'):
+                assert e.settings_scenario is not None
+                e.settings_windows.append(self)
+                return e.settings_scenario(self)
             self.modal = True
             e.dialog = self
             e.drain()
@@ -99,9 +115,12 @@ def native_handlers(tmp_path, monkeypatch):
             return wx.ID_CLOSE
         def Destroy(self):
             super().Destroy()
-            for value in e.controls.values():
-                if isinstance(value, Widget):
-                    value.destroyed = True
+            for child in self.children:
+                child.destroyed = True
+            if self is e.dialog:
+                for value in e.controls.values():
+                    if isinstance(value, Widget):
+                        value.destroyed = True
     class Choice(Widget):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, **kwargs)
@@ -118,6 +137,10 @@ def native_handlers(tmp_path, monkeypatch):
         setattr(wx, name, Widget)
     wx.CheckBox = lambda parent, **kwargs: Widget(parent, value=False, **kwargs)
     wx.BoxSizer = Sizer
+    def message_box(message, title, **kwargs):
+        e.settings_errors.append((message, title))
+        return wx.ID_OK
+    wx.MessageBox = message_box
     wx.CallAfter = lambda callback, *args: e.queue.append((callback, args))
     monkeypatch.setitem(sys.modules, 'wx', wx)
     monkeypatch.setattr(assistant_dialog, 'ThreadPoolExecutor', lambda **kwargs: e.executor)
@@ -133,9 +156,10 @@ def native_handlers(tmp_path, monkeypatch):
         assert kwargs['approval'].max_calls == 1 and kwargs['approval'].budget_micros == 0
         e.calls.append((selected, request))
         e.before_response()
-        return json.dumps({'choices': [{'message': {'content': json.dumps({
+        document = getattr(e, 'model_document', {
             'schema': 'carr-assistant-plan/1', 'summary': 'Synthetic proposal, no model quality claim',
-            'steps': [{'tool': 'library.create', 'arguments': {'name': 'Reviewed library'}}]})}}]}).encode('utf-8')
+            'steps': [{'tool': 'library.create', 'arguments': {'name': 'Reviewed library'}}]})
+        return json.dumps({'choices': [{'message': {'content': json.dumps(document)}}]}).encode('utf-8')
     monkeypatch.setattr(ProviderGateway, 'perform', synthetic_request)
     def ready(dialog, controls):
         e.controls = controls
@@ -367,3 +391,275 @@ def test_cancel_after_run_click_before_dispatch_never_submits(native_handlers):
         assert AssistantService(e.app).jobs() == () and e.app.workspaces() == ()
         assert 'before submitting' in e.controls['review'].GetValue()
     native_handlers.show(scenario)
+
+
+
+_AUDIO_SETTING_NAMES = {
+    'en': ('Project title', 'Language code, for example uk, sk or en',
+           'Audio output format', 'Separate WAV stems'),
+    'uk': ('Назва проєкту', 'Код мови, наприклад uk, sk або en',
+           'Формат аудіорезультату', 'Окремі доріжки WAV'),
+}
+
+
+def _draft_fields(dialog, language='en'):
+    fields = {child.name: child for child in dialog.children if child.name}
+    names = _AUDIO_SETTING_NAMES[language]
+    assert set(fields) == set(names)
+    return tuple(fields[name] for name in names)
+
+
+def _audio_document(text='Original literal.'):
+    return {'schema': 'carr-assistant-plan/1', 'summary': 'Synthetic editable audio',
+            'steps': [{'tool': 'audio.plan',
+                       'arguments': {'text': text, 'input_kind': 'narration'}}]}
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('stems', [None, False])
+def test_draft_settings_modal_names_none_and_false(native_handlers, language, stems):
+    e = native_handlers
+    e.frame.ui_language = language
+    def settings(dialog):
+        title, code, output, separate = _draft_fields(dialog, language)
+        assert dialog.title == ('Параметри аудіочернетки' if language == 'uk' else 'Audio draft settings')
+        assert dialog.escape_id == e.wx.ID_CANCEL and dialog.fitted
+        assert dialog.standard_buttons == (e.wx.OK | e.wx.CANCEL) and title.focused
+        assert [getattr(child, 'wrap_width', None) for child in dialog.children].count(500) == 1
+        assert title.GetValue() == code.GetValue() == ''
+        assert output.GetSelection() == separate.GetSelection() == 0
+        assert output.choices[0] == ('Не вибрано' if language == 'uk' else 'Not selected')
+        title.ChangeValue('Тиха сцена 7')
+        code.ChangeValue('uk')
+        output.SetSelection(output.choices.index('FLAC'))
+        separate.SetSelection(0 if stems is None else 2)
+        return e.wx.ID_OK
+    e.settings_scenario = settings
+    def scenario(e):
+        before = e.controls['instruction'].GetValue()
+        button, summary = e.controls['draft_settings'], e.controls['draft_settings_summary']
+        assert button.name == ('Параметри чернетки...' if language == 'uk' else 'Draft settings...')
+        assert summary.style == e.wx.TE_READONLY
+        assert summary.name == ('Параметри аудіо для наступної пропозиції моделі'
+                                if language == 'uk' else 'Audio settings for next model proposal')
+        e.press('draft_settings')
+        assert e.settings_windows[-1].destroyed and button.focused
+        assert 'Тиха сцена 7' in summary.GetValue() and '"uk"' in summary.GetValue()
+        assert '"flac"' in summary.GetValue()
+        master_only = 'Лише майстер-файл' if language == 'uk' else 'Master only'
+        assert (master_only in summary.GetValue()) is (stems is False)
+        assert e.controls['instruction'].GetValue() == before
+        assert not e.calls and not e.executor.pending and not e.controls['run'].enabled
+        assert AssistantService(e.app).jobs() == ()
+    e.show(scenario)
+
+
+@pytest.mark.parametrize('finish', ['cancel', 'clear'])
+def test_cancel_preserves_review_but_clear_invalidates_it(native_handlers, finish):
+    e = native_handlers
+    def select(dialog):
+        title, code, output, separate = _draft_fields(dialog)
+        title.ChangeValue('Chosen title')
+        code.ChangeValue('en')
+        separate.SetSelection(1)
+        return e.wx.ID_OK
+    def clear(dialog):
+        title, code, output, separate = _draft_fields(dialog)
+        assert title.GetValue() == 'Chosen title' and code.GetValue() == 'en'
+        assert separate.GetSelection() == 1
+        title.ChangeValue('   ')
+        code.ChangeValue('')
+        output.SetSelection(0)
+        separate.SetSelection(0)
+        return e.wx.ID_CANCEL if finish == 'cancel' else e.wx.ID_OK
+    def scenario(e):
+        e.settings_scenario = select
+        e.press('draft_settings')
+        summary = e.controls['draft_settings_summary'].GetValue()
+        e.controls['instruction'].ChangeValue('Create library "Not submitted"')
+        e.press('preview')
+        e.finish()
+        assert e.controls['run'].enabled
+        reviewed = e.controls['review'].GetValue()
+        e.settings_scenario = clear
+        e.press('draft_settings')
+        if finish == 'cancel':
+            assert e.controls['run'].enabled
+            assert e.controls['review'].GetValue() == reviewed
+            assert e.controls['draft_settings_summary'].GetValue() == summary
+        else:
+            assert not e.controls['run'].enabled
+            assert 'No audio settings selected.' in e.controls['draft_settings_summary'].GetValue()
+            assert 'existing draft was not changed' in e.controls['review'].GetValue()
+        assert not e.calls and not e.executor.pending and AssistantService(e.app).jobs() == ()
+    e.show(scenario)
+
+
+def test_invalid_modal_values_stay_editable_before_any_request(native_handlers):
+    e = native_handlers
+    visits = []
+    def settings(dialog):
+        visits.append(dialog)
+        title, code, output, separate = _draft_fields(dialog)
+        assert title.focused and not dialog.destroyed
+        if len(visits) == 1:
+            title.ChangeValue('Keep this title')
+            output.SetSelection(-1)
+        elif len(visits) == 2:
+            assert title.GetValue() == 'Keep this title'
+            output.SetSelection(0)
+            code.ChangeValue('not a language')
+        else:
+            assert len(visits) == 3 and code.GetValue() == 'not a language'
+            code.ChangeValue('sk-SK')
+        return e.wx.ID_OK
+    e.settings_scenario = settings
+    def scenario(e):
+        e.press('draft_settings')
+        assert len(visits) == 3 and all(dialog is visits[0] for dialog in visits)
+        assert visits[0].destroyed and len(e.settings_errors) == 2
+        assert 'listed format' in e.settings_errors[0][0]
+        assert all(title == 'Invalid audio draft settings' for _, title in e.settings_errors)
+        assert 'Keep this title' in e.controls['draft_settings_summary'].GetValue()
+        assert '"sk-SK"' in e.controls['draft_settings_summary'].GetValue()
+        assert not e.calls and not e.executor.pending and AssistantService(e.app).jobs() == ()
+    e.show(scenario)
+
+
+def test_selected_request_capture_and_manual_preview_keep_distinct_provenance(
+        native_handlers, tmp_path, monkeypatch):
+    from carr_library.assistant import llm
+    e = native_handlers
+    e.model_document = _audio_document()
+    original_document = json.dumps(e.model_document, sort_keys=True)
+    output_dir = tmp_path / 'audio-output'
+    output_dir.mkdir()
+    requests, proposals = [], []
+    original_request, original_propose = llm.local_plan_request, llm.propose_local_plan
+    def request(*args, **kwargs):
+        requests.append(kwargs.get('audio_selection'))
+        return original_request(*args, **kwargs)
+    def propose(*args, **kwargs):
+        proposals.append(kwargs.get('audio_selection'))
+        return original_propose(*args, **kwargs)
+    monkeypatch.setattr(llm, 'local_plan_request', request)
+    monkeypatch.setattr(llm, 'propose_local_plan', propose)
+    def settings(dialog):
+        title, code, output, separate = _draft_fields(dialog)
+        title.ChangeValue('Request title')
+        code.ChangeValue('uk')
+        output.SetSelection(output.choices.index('FLAC'))
+        separate.SetSelection(2)
+        return e.wx.ID_OK
+    def next_settings(dialog):
+        title, code, output, separate = _draft_fields(dialog)
+        title.ChangeValue('Next request title')
+        code.ChangeValue('en')
+        return e.wx.ID_OK
+    def scenario(e):
+        e.controls['output'].ChangeValue(str(output_dir))
+        e.controls['instruction'].ChangeValue('Read exactly: Original literal.')
+        e.settings_scenario = settings
+        e.press('draft_settings')
+        e.press('model')
+        assert not e.controls['draft_settings'].enabled
+        opened = len(e.settings_windows)
+        e.press('draft_settings')
+        assert len(e.settings_windows) == opened
+        e.finish()
+        assert len(e.calls) == 1 and proposals[0] is requests[0]
+        assert proposals[0].to_dict() == {
+            'title': 'Request title', 'language': 'uk', 'format': 'flac', 'stems': False}
+        request_document = json.loads(e.calls[0][1].text[len(llm.SYSTEM):])
+        assert request_document['audio_selection'] == proposals[0].to_dict()
+        draft = json.loads(e.controls['instruction'].GetValue())
+        assert draft['steps'][0]['arguments'] == {
+            'text': 'Original literal.', 'input_kind': 'narration',
+            'title': 'Request title', 'language': 'uk', 'format': 'flac', 'stems': False}
+        assert json.dumps(e.model_document, sort_keys=True) == original_document
+        assert 'Editable draft derived from the model proposal and your choices:' in e.controls['review'].GetValue()
+        assert not e.controls['run'].enabled and e.controls['draft_settings'].enabled
+        args = draft['steps'][0]['arguments']
+        args.update(title='Manual title', language='pl', format='mp3', stems=True)
+        edited = json.dumps(draft)
+        e.controls['instruction'].ChangeValue(edited)
+        e.invalidate()
+        e.settings_scenario = next_settings
+        e.press('draft_settings')
+        assert e.controls['instruction'].GetValue() == edited
+        assert 'Next request title' in e.controls['draft_settings_summary'].GetValue()
+        e.press('preview')
+        e.finish()
+        review = e.controls['review'].GetValue()
+        assert e.controls['run'].enabled
+        assert 'Request title' in review and 'Manual title' in review
+        assert '"language": "uk"' in review and '"language": "pl"' in review
+        assert '"stems": false' in review and '"stems": true' in review
+        assert 'Next request title' not in review and 'does not apply them again' in review
+        assert e.controls['instruction'].GetValue() == edited
+        assert len(e.calls) == 1 and AssistantService(e.app).jobs() == ()
+        assert not list(output_dir.iterdir())
+    e.show(scenario)
+
+
+def test_selection_changed_during_confirmation_cannot_use_old_approval(native_handlers):
+    e = native_handlers
+    def settings(dialog):
+        _draft_fields(dialog)[1].ChangeValue('uk')
+        return e.wx.ID_OK
+    def scenario(e):
+        e.settings_scenario = settings
+        e.on_confirmation = lambda: e.press('draft_settings')
+        e.press('model')
+        assert not e.calls and not e.executor.pending and not e.controls['run'].enabled
+        assert 'changed before' in e.controls['review'].GetValue()
+        assert '"uk"' in e.controls['draft_settings_summary'].GetValue()
+        assert AssistantService(e.app).jobs() == ()
+    e.show(scenario)
+
+
+def test_new_request_without_selection_resets_previous_derived_note(native_handlers, tmp_path):
+    from carr_library.assistant import llm
+    e = native_handlers
+    output_dir = tmp_path / 'audio-output'
+    output_dir.mkdir()
+    def settings(dialog):
+        title, code, output, separate = _draft_fields(dialog)
+        title.ChangeValue('Earlier selected title')
+        code.ChangeValue('uk')
+        separate.SetSelection(2)
+        return e.wx.ID_OK
+    def clear(dialog):
+        title, code, output, separate = _draft_fields(dialog)
+        title.ChangeValue('')
+        code.ChangeValue('')
+        output.SetSelection(0)
+        separate.SetSelection(0)
+        return e.wx.ID_OK
+    def scenario(e):
+        e.controls['output'].ChangeValue(str(output_dir))
+        e.controls['instruction'].ChangeValue('Read exactly: Original literal.')
+        e.model_document = _audio_document()
+        e.settings_scenario = settings
+        e.press('draft_settings')
+        e.press('model')
+        e.finish()
+        assert 'Earlier selected title' in e.controls['review'].GetValue()
+        e.settings_scenario = clear
+        e.press('draft_settings')
+        e.controls['instruction'].ChangeValue('Read exactly: A new literal.')
+        e.invalidate()
+        e.model_document = _audio_document('A new literal.')
+        e.press('model')
+        e.finish()
+        review = e.controls['review'].GetValue()
+        assert 'Editable model draft:' in review and 'Earlier selected title' not in review
+        assert 'selected during this request' not in review and len(e.calls) == 2
+        assert 'audio_selection' not in json.loads(e.calls[-1][1].text[len(llm.SYSTEM):])
+        assert not e.controls['run'].enabled
+        e.press('preview')
+        e.finish()
+        assert e.controls['run'].enabled and 'Earlier selected title' not in e.controls['review'].GetValue()
+        assert 'selected during this request' not in e.controls['review'].GetValue()
+        assert AssistantService(e.app).jobs() == () and not list(output_dir.iterdir())
+    e.show(scenario)
