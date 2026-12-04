@@ -1,0 +1,46 @@
+name: RES-11 collect exact current75ff full320 source originals
+on:
+  push:
+    branches: [verification/res11-provider-source-originals-20261204]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: res11-provider-source-originals-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  read-original:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Preserve committed source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Require all ten inert source-original collection contracts
+        run: |
+          set -euo pipefail
+          python3 -I -B -X utf8 carr-library/tests/test_read_composed_source_originals.py 2>&1 | tee "$RUNNER_TEMP/composed-original-contracts.log"
+          git diff --exit-code
+      - name: Read only both exact source artifacts and preserve their original phase JSON bytes
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -I -B -X utf8 carr-library/scripts/read_composed_source_originals.py
+          git diff --exit-code
+      - name: Retain source phase originals and complete artifact inventories
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: composed-source-originals-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/composed-source-originals/
+            ${{ runner.temp }}/composed-original-contracts.log
+          if-no-files-found: error
+          retention-days: 14

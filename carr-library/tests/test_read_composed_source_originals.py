@@ -162,5 +162,41 @@ class OriginalContracts(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "deadline"):
                 subject.read_bounded(io.BytesIO(b"1"), 4)
 
+    def test_unbound_or_malformed_pins_stop_before_environment_filesystem_git_or_api(self):
+        bound = copy.deepcopy(subject.PINS)
+        # These values are inert fixtures, never evidence or production pins.
+        bound["windows"].update(id=1, bytes=1, sha256="a" * 64)
+        with mock.patch.object(subject, "PINS", bound):
+            subject.require_artifact_pins()
+        changes = (
+            ("id", "UNBOUND"), ("id", True), ("id", 0),
+            ("bytes", "UNBOUND"), ("bytes", False), ("bytes", -1),
+            ("job_id", "UNBOUND"), ("job_id", True), ("job_id", 0),
+            ("sha256", "UNBOUND"), ("sha256", "A" * 64),
+            ("sha256", "a" * 63), ("sha256", None),
+            ("name", "foreign"), ("job_name", "foreign"),
+            ("missing_platform", None), ("extra_platform", None),
+            ("missing_field", None), ("extra_field", None),
+        )
+        for field, value in changes:
+            with self.subTest(field=field, value=value):
+                pins = copy.deepcopy(bound)
+                if field == "missing_platform": del pins["windows"]
+                elif field == "extra_platform": pins["foreign"] = {}
+                elif field == "missing_field": del pins["windows"]["id"]
+                elif field == "extra_field": pins["windows"]["foreign"] = True
+                else: pins["windows"][field] = value
+                with mock.patch.object(subject, "PINS", pins), \
+                     mock.patch.dict(subject.os.environ, {}, clear=True), \
+                     mock.patch.object(Path, "mkdir") as mkdir, \
+                     mock.patch.object(subject, "source_identity") as identity, \
+                     mock.patch.object(subject, "read_binding") as binding_read, \
+                     mock.patch.object(subject, "open_api") as api, \
+                     mock.patch.object(subject.subprocess, "check_output") as child:
+                    with self.assertRaisesRegex(ValueError, "UNBOUND or malformed"):
+                        subject.main()
+                    for operation in (mkdir, identity, binding_read, api, child):
+                        operation.assert_not_called()
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -1,4 +1,4 @@
-"""Collect the exact completed 3cf08e phase JSON originals without executing product code."""
+"""Collect exact full320 phase JSON originals after both fixed source artifacts are bound."""
 from __future__ import annotations
 import base64
 import hashlib
@@ -15,35 +15,35 @@ import urllib.request
 import zipfile
 
 REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
-RUN = 47263274923
+RUN = 47297077535
 ATTEMPT = 1
-CONTROL = "3cf08eec61e5512f6df20089e62a5780b5a79f8d"
-CONTROL_TREE = "d4ad8cdb486df2aa6c6e72444991b46c4f0921be"
-BRANCH = "verification/res11-local-voice-composed-source-20261204"
-WORKFLOW = ".github/workflows/res11-local-voice-composed-source.yml"
-CASE_BLOB = "ae81cb5abacd06af17d3aab317ab6ba72f536579"
+CONTROL = "b8e604298f47af384e2352a958a7f6557e36c13a"
+CONTROL_TREE = "953d5728848584a4d1ef2efa55a160738c9d0391"
+BRANCH = "verification/res11-provider-composed-source-20261204"
+WORKFLOW = ".github/workflows/res11-provider-composed-source.yml"
+CASE_BLOB = "e68446a3bd93113c09477ea8b00e35ad6414f206"
 PRODUCT = {
-    "commit": "0c5c8fa6a22f7456a960084a8d4980a20575bb2d",
-    "tree": "8d4b269947af3c62dc3a5014f4f1b0f0cdab32b3",
-    "source_tree": "1464dcdd4e47c9a48332ddd58ce7ce174c28fe7c",
+    "commit": "75ffb29717a42551e1d248a17be595ac572446fc",
+    "tree": "91200dafa2634699c4347e22eeb56348857ebe52",
+    "source_tree": "832bfac916a5b0eb40007cdb0031b9f9670eab10",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
-    "ci_check_blob": "6b501eec6e4fcfbf6113af484135e428bf517878",
+    "ci_check_blob": "426cb9191f1a84710b2c0a5d4ddcad3766617e61",
 }
 PHASES = ("identity", "common", "platform", "media", "loopback", "mixed", "final")
 PINS = {
     "linux": {
-        "job_id": 144807720132, "job_name": "Composed source / ubuntu-24.04",
-        "id": 15808540007,
+        "job_id": 144919148420, "job_name": "Composed source / ubuntu-24.04",
+        "id": 15822218131,
         "name": "composed-source-ubuntu-24.04-" + CONTROL + "-1",
-        "bytes": 37127810,
-        "sha256": "4490c079818307f396917b434c126e7e441bd0614de0e608bf4b72609cce0b50",
+        "bytes": 37128811,
+        "sha256": "35d8bce16369d6551de0b585eb0266c3899ca84d6c62168fa9afd2a1d982addf",
     },
     "windows": {
-        "job_id": 144807720500, "job_name": "Composed source / windows-2022",
-        "id": 15810145767,
+        "job_id": 144919148938, "job_name": "Composed source / windows-2022",
+        "id": "UNBOUND",
         "name": "composed-source-windows-2022-" + CONTROL + "-1",
-        "bytes": 369617,
-        "sha256": "ccd124d03051e06310b7e4e46572be7410618f1a4650b1bdf8b8e8a8f23357a4",
+        "bytes": "UNBOUND",
+        "sha256": "UNBOUND",
     },
 }
 DEADLINE = time.monotonic() + 240
@@ -54,6 +54,23 @@ ROOT = Path(__file__).resolve().parents[2]
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+def require_artifact_pins():
+    # A prospective collector must stop before any filesystem, Git or API work.
+    message = "The source artifact pins are UNBOUND or malformed."
+    require(type(PINS) is dict and set(PINS) == {"linux", "windows"}, message)
+    for platform, image in (("linux", "ubuntu-24.04"), ("windows", "windows-2022")):
+        pin = PINS[platform]
+        require(type(pin) is dict and set(pin) ==
+                {"job_id", "job_name", "id", "name", "bytes", "sha256"}, message)
+        require(all(type(pin[key]) is int and pin[key] > 0
+                    for key in ("job_id", "id", "bytes")), message)
+        require(pin["job_name"] == "Composed source / " + image
+                and pin["name"] == "composed-source-" + image + "-" + CONTROL + "-1",
+                message)
+        digest = pin["sha256"]
+        require(type(digest) is str and len(digest) == 64
+                and all(char in "0123456789abcdef" for char in digest), message)
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, request, response, code, message, headers, newurl):
@@ -226,6 +243,7 @@ def emit_original(path, raw):
         print("RES11_ORIGINAL_JSON " + json.dumps(frame, separators=(",", ":")), flush=True)
 
 def main():
+    require_artifact_pins()
     root = Path(os.environ["RUNNER_TEMP"]) / "composed-source-originals"
     root.mkdir(exist_ok=False)
     collector_before = source_identity()
