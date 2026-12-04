@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from .pipeline import Ingest, IngestError, canonical, digest
+from .publication_settlement import settle_publication_error
 from .streamed_text import (
     MAX_FRAGMENTS, Fragment, TextProfile, check_cancelled, fragments,
     inspect_text, profile_from_value,
@@ -87,10 +88,11 @@ class StreamedTextIngest(Ingest):
 
     def _pages(self, row, plan, cancelled):
         count = 0
-        for count, saved in enumerate(self._rows(row['id'], row['count']), 1):
-            check_cancelled(cancelled)
-            value = checked_checkpoint(saved, row['asset'], plan.fragments[count - 1], count)
-            yield Page(value['raw_text'])
+        with closing(self._rows(row['id'], row['count'])) as rows:
+            for count, saved in enumerate(rows, 1):
+                check_cancelled(cancelled)
+                value = checked_checkpoint(saved, row['asset'], plan.fragments[count - 1], count)
+                yield Page(value['raw_text'])
         if count != row['count'] or self.db.execute('SELECT count(*) FROM checkpoint WHERE job=?',
                                                    (row['id'],)).fetchone()[0] != count:
             raise IngestError('streamed checkpoint count mismatch')
@@ -104,14 +106,17 @@ class StreamedTextIngest(Ingest):
             raise IngestError('published streamed identity mismatch')
         if self.storage.db.execute('SELECT 1 FROM sealed WHERE revision=?', (row['id'],)).fetchone() is None:
             raise IngestError('incomplete published streamed revision')
-        published = iter(self.storage.db.execute('SELECT ordinal,physical,printed,verified,raw,digest '
-                            'FROM page WHERE revision=? ORDER BY ordinal', (row['id'],)))
-        for ordinal, page in enumerate(self._pages(row, plan, cancelled), 1):
-            saved = next(published, None)
-            if saved is None or tuple(saved) != (ordinal, None, None, 0, page.raw, digest(page.raw)):
-                raise IngestError('published streamed page mismatch')
-        if next(published, None) is not None:
-            raise IngestError('published streamed count mismatch')
+        # A retained failure traceback must not retain an unfinished SQLite
+        # reader and keep the catalog or journal locked after their close.
+        with closing(self.storage.db.execute('SELECT ordinal,physical,printed,verified,raw,digest '
+                'FROM page WHERE revision=? ORDER BY ordinal', (row['id'],))) as published, \
+                closing(self._pages(row, plan, cancelled)) as pages:
+            for ordinal, page in enumerate(pages, 1):
+                saved = next(published, None)
+                if saved is None or tuple(saved) != (ordinal, None, None, 0, page.raw, digest(page.raw)):
+                    raise IngestError('published streamed page mismatch')
+            if next(published, None) is not None:
+                raise IngestError('published streamed count mismatch')
         self.storage.check()
         return True
 
@@ -124,7 +129,7 @@ class StreamedTextIngest(Ingest):
             raise IngestError('invalid streamed step limit')
         row = self._job(workspace, job)
         completion_write = False
-        publication = None
+        publishing = False
         try:
             path, plan = self._source(root, relative, cancelled=cancelled)
             if (plan.digest, len(plan.fragments), canonical(self.profile.configuration())) != (
@@ -173,21 +178,30 @@ class StreamedTextIngest(Ingest):
             # The final source checksum and native identity have been checked.
             # A cancelled page generator rolls back the whole existing catalog
             # transaction. Once it commits, report its durable completion.
-            publication = (row, lambda current: self._published(current, plan, lambda: False))
+            publishing = True
             self.storage.publish_revision(workspace, row['edition'], job, plan.digest, row['config'],
                                           self._pages(row, plan, cancelled))
-            publication = None
+            publishing = False
             completion_write = True
             with self.transaction():
                 self._set(job, 'complete')
             return self.inspect(workspace, job)
         except InterruptedError as primary:
-            self._record_failure(job, 'cancelled', None, primary,
-                                 preserve_terminal=completion_write, publication=publication)
+            if publishing:
+                recovered = settle_publication_error(
+                    self, row, primary, lambda: self._published(row, plan, lambda: False))
+                if recovered is not None:
+                    return recovered
+            self._record_failure(job, 'cancelled', None, primary, preserve_terminal=completion_write)
             return self.inspect(workspace, job)
         except Exception as primary:
+            if publishing:
+                recovered = settle_publication_error(
+                    self, row, primary, lambda: self._published(row, plan, lambda: False))
+                if recovered is not None:
+                    return recovered
             # A post-commit journal failure can still be reconciled from the
             # exact stored source on the next run; no partial revision is made.
             self._record_failure(job, 'failed', 'streamed_validation_failed', primary,
-                                 preserve_terminal=completion_write, publication=publication)
+                                 preserve_terminal=completion_write)
             raise

@@ -1,4 +1,18 @@
-"""A durable catalog publication must not acquire a false failed/cancelled receipt."""
+"""Retain every native fault scenario from the merged catalog receipt donor.
+
+Donor: PR #2136, e8352ccc370332d2e495bafe8f7424a7a209793f;
+original test blob: 98af9b67a760ea229da5ed6ee18fb8be9ee2bdfa.
+All 45 cases and their actual SQLite boundaries are preserved, including
+OperationalError, an independent superseding Storage and malformed checkpoints.
+
+The single reconciled implementation reports a fully verified committed import
+as a successful terminal result with publication_recovered=True; the donor
+instead raised its original acknowledgement error after saving that receipt.
+An unverifiable catalog/checkpoint or failed recovery write keeps the original
+exception and the pending/already committed journal state, without attempting a
+secondary failed-status write. Assertions below reflect that outcome contract;
+the publication, identity, immutability and no-replay requirements are unchanged.
+"""
 from contextlib import closing
 import errno
 import json
@@ -58,8 +72,17 @@ def test_catalog_commit_acknowledgement_retains_publication(tmp_path, monkeypatc
             assert pending['completed'] == pending['total'] == steps
             checkpoints = _checkpoints(ingest, job)
             armed = True
+            terminal = 'superseded' if boundary == 'after-superseded' else 'complete'
             try:
-                if boundary == 'before' and kind == 'stop' and route != 'ordinary':
+                if boundary != 'before':
+                    result = ingest.run('A', job, tmp_path, source.name,
+                                        cancelled=lambda: cancelled)
+                    assert result['state'] == terminal
+                    assert result['publication_recovered'] is True
+                    assert result['recovered_publication'] is True
+                    assert result['completed'] == result['total'] == steps
+                    assert result['error'] is None
+                elif kind == 'stop' and route != 'ordinary':
                     assert ingest.run('A', job, tmp_path, source.name,
                                       cancelled=lambda: cancelled)['state'] == 'cancelled'
                 else:
@@ -69,13 +92,12 @@ def test_catalog_commit_acknowledgement_retains_publication(tmp_path, monkeypatc
             finally:
                 armed = False
             assert fired
-            terminal = 'superseded' if boundary == 'after-superseded' else 'complete'
             expected = terminal if boundary != 'before' else (
                 'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
             assert ingest.inspect('A', job)['state'] == expected
             if boundary != 'before':
                 assert ingest.inspect('A', job)['error'] is None
-                assert any('durable publication receipt' in note for note in primary.__notes__)
+                assert result['state'] == ingest.inspect('A', job)['state']
             assert _checkpoints(ingest, job) == checkpoints
             assert source.read_bytes() == original
             assert not ingest.db.in_transaction and not storage.db.in_transaction
@@ -151,8 +173,8 @@ def test_catalog_receipt_recovery_refuses_changed_publication(tmp_path, monkeypa
             with pytest.raises(OSError) as caught:
                 ingest.run('A', job, tmp_path, source.name)
             assert caught.value is primary and fired
-            assert ingest.inspect('A', job)['state'] == 'failed'
-            assert any('publication recovery could not be verified' in note for note in primary.__notes__)
+            assert ingest.inspect('A', job)['state'] == 'pending'
+            assert any('publication recovery could not be completed' in note for note in primary.__notes__)
             assert not any('durable publication receipt' in note for note in primary.__notes__)
             assert _checkpoints(ingest, job) == checkpoints
             assert source.read_bytes() == original
@@ -214,7 +236,7 @@ def test_catalog_recovery_receipt_error_retains_primary_and_durable_state(tmp_pa
                 ingest.run('A', job, tmp_path, source.name)
             assert caught.value is primary and fired and receipt_fired
             assert ingest.inspect('A', job)['state'] == ('complete' if journal_boundary == 'after' else 'pending')
-            assert any('failure status write also failed' in note for note in primary.__notes__)
+            assert any('publication recovery could not be completed' in note for note in primary.__notes__)
             assert _checkpoints(ingest, job) == checkpoints
             assert not ingest.db.in_transaction and not storage.db.in_transaction
             graph = _graph(storage)
@@ -288,14 +310,14 @@ def test_catalog_recovery_corrupt_checkpoint_preserves_primary(tmp_path, monkeyp
         with pytest.raises(OSError) as caught:
             ingest.run('A', job, tmp_path, source.name)
         assert caught.value is primary and changed
-        assert ingest.inspect('A', job)['state'] == 'failed'
-        assert any('publication recovery could not be verified' in note for note in primary.__notes__)
+        assert ingest.inspect('A', job)['state'] == 'pending'
+        assert any('publication recovery could not be completed' in note for note in primary.__notes__)
         assert not any('durable publication receipt' in note for note in primary.__notes__)
         assert storage.db.execute('SELECT revision FROM active').fetchone()[0] == job
         assert storage.db.execute('SELECT 1 FROM sealed WHERE revision=?', (job,)).fetchone()
         assert not ingest.db.in_transaction and not storage.db.in_transaction
         with closing(original_connect(journal)) as independent:
-            assert independent.execute('SELECT state FROM job WHERE id=?', (job,)).fetchone()[0] == 'failed'
+            assert independent.execute('SELECT state FROM job WHERE id=?', (job,)).fetchone()[0] == 'pending'
         assert source.read_bytes() == original
         storage.check()
 
