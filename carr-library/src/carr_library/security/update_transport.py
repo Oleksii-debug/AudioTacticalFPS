@@ -23,6 +23,24 @@ from .updates import LocalRepositoryClient, UpdateCancelled, _cancel, _release
 from .update_http_worker import _directories, _endpoint, _file_identity
 
 
+class _OperationGuard:
+    """One cooperative deadline from admission through the last reversible check."""
+
+    def __init__(self, timeout, cancelled):
+        if type(timeout) not in (int, float) or not 1 <= timeout <= 3600:
+            raise TrustError('Invalid signed-update transfer deadline.')
+        self.deadline = time.monotonic() + timeout
+        self.cancelled = cancelled
+
+    def __call__(self):
+        if time.monotonic() >= self.deadline:
+            raise TimeoutError('The signed update reached its operation deadline.')
+        stopped = self.cancelled()
+        if time.monotonic() >= self.deadline:
+            raise TimeoutError('The signed update reached its operation deadline.')
+        return stopped
+
+
 class HttpsRepositoryClient(LocalRepositoryClient):
     """One explicitly configured site; no contact occurs during construction."""
     def __init__(self, cache, policy, *, endpoint, timeout=1800, ca_pem=None):
@@ -41,6 +59,19 @@ class HttpsRepositoryClient(LocalRepositoryClient):
         self.partials = directory(self.downloads / 'partial', create=True)
         self._active_fetcher = None
         self.notice = None
+
+    def check(self, repository, target, *, cancelled=lambda: False):
+        guard = _OperationGuard(self.timeout, cancelled)
+        return super().check(repository, target, cancelled=guard)
+
+    def download(self, repository, target, *, reviewed_sha256, reviewed_release=None,
+                 cancelled=lambda: False, progress=None):
+        guard = _OperationGuard(self.timeout, cancelled)
+        # The common publisher deliberately disables cancellation after commit.
+        # Do not add a late deadline check that would report a saved package as failed.
+        return super().download(repository, target, reviewed_sha256=reviewed_sha256,
+                                reviewed_release=reviewed_release, cancelled=guard,
+                                progress=progress)
 
     def _updater(self, repository, cancelled):
         if repository != self.endpoint:
@@ -69,7 +100,8 @@ def _fetcher(client, cancelled):
 
     class FixedSiteFetcher(FetcherInterface):
         def __init__(self):
-            self.deadline = time.monotonic() + client.timeout
+            self.deadline = (cancelled.deadline if type(cancelled) is _OperationGuard
+                             else time.monotonic() + client.timeout)
             self.target = None
             self.progress = None
             self.prefix = None
