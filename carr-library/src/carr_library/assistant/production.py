@@ -459,7 +459,9 @@ class LocalProduction:
         check_cancelled(cancelled)
         if output not in seen:
             raise ValueError('The audio inventory omits the selected master.')
-        if self._default_renderer:
+        # Only the actual shared renderer owns this publication format.
+        # An injected adapter can use the default broker without adopting it.
+        if self.renderer is render_project:
             marker, marker_identity = _completed_renderer_marker(result, project, output, plan, cancelled)
             if marker in seen:
                 raise ValueError('The completion marker cannot be a renderer payload.')
