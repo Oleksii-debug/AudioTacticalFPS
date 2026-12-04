@@ -1033,7 +1033,6 @@ class ChunkCache:
         # exposing any new payload; quarantine never releases storage allowance.
         self.reserve(payload_size + metadata_size)
         published = []
-        receipt_started = False
         try:
             for path, name, identity in prepared:
                 check_cancelled(self.cancelled)
@@ -1044,14 +1043,16 @@ class ChunkCache:
             ownership = publish_new(source, target, cancelled=self.cancelled, expected_identity=source_identity)
             published.append((target, ownership))
             check_cancelled(self.cancelled)
-            receipt_started = True
-            atomic_json(receipt, metadata, create_only=True)
+            atomic_json(receipt, metadata, create_only=True,
+                        guard=lambda: check_cancelled(self.cancelled))
         except Exception as primary:
             # A directory-sync or identity error can follow the receipt rename.
             # Never destroy the payload of a possibly published receipt. The
             # next get() verifies all bytes; this call still reports failure.
             retain = False
-            if receipt_started:
+            # Stop or a payload publication failure may precede our own
+            # receipt attempt but follow an independent receipt publication.
+            if published:
                 try:
                     receipt.lstat()
                 except FileNotFoundError:
