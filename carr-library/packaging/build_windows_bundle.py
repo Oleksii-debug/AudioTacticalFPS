@@ -591,12 +591,22 @@ def copy_wheel_notices(notices_root, selected_versions, staged):
         for record, body in snapshots:
             target = notices_destination / record["file"]
             with target.open("xb") as stream:
-                stream.write(body)
+                if stream.write(body) != len(body):
+                    raise OSError("short wheel notice write")
         for record, _body in snapshots:
             if sha256(regular(notices_destination / record["file"])) != record["sha256"]:
                 raise ValueError("wheel notice differs from its reviewed source checksum")
-        with (notices_destination / "SOURCES.json").open("x", encoding="utf-8") as stream:
-            stream.write(json.dumps(included, indent=2) + "\n")
+        # Retain the previous platform-specific newline representation, but
+        # bind the staged manifest to the exact approved records, not just
+        # a later inventory hash of whatever bytes happened to be written.
+        manifest = notices_destination / "SOURCES.json"
+        expected = (json.dumps(included, indent=2) + "\n").replace("\n", os.linesep).encode("utf-8")
+        with manifest.open("xb") as stream:
+            if stream.write(expected) != len(expected):
+                raise OSError("short wheel notice inventory write")
+        with regular(manifest).open("rb") as stream:
+            if stream.read(len(expected) + 1) != expected:
+                raise OSError("wheel notice inventory differs from approved records")
 
 
 def publish_bundle(stage, output):

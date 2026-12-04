@@ -159,3 +159,39 @@ def test_cancellation_after_final_status_preserves_checkpoints(tmp_path, ffmpeg)
         music.render_music(target, **options(ffmpeg), on_status=status, cancelled=lambda: len(calls) == 2)
     assert not target.exists()
     assert len(json.loads((workdir(target) / 'state.json').read_text())['chunks']) == 2
+
+
+@pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
+def test_concat_refusal_is_not_success(tmp_path, ffmpeg, rate):
+    part = tmp_path / 'part-00000000.wav'
+    target = tmp_path / 'assembled.partial.wav'
+    for path, sample in ((part, 777), (target, -777)):
+        with wave.open(str(path), 'wb') as stream:
+            stream.setparams((1, 2, rate, 0, 'NONE', 'not compressed'))
+            stream.writeframes(sample.to_bytes(2, 'little', signed=True) * 133)
+    before = part.read_bytes(), target.read_bytes()
+    with pytest.raises(music.EngineUnavailable):
+        music._assemble_music_chunks(ffmpeg, tmp_path, 1, target, 133, rate, lambda: False)
+    assert (part.read_bytes(), target.read_bytes()) == before
+    assert not list(tmp_path.glob('.music-*.concat'))
+
+
+def test_concat_same_geometry_collision_never_publishes(tmp_path, ffmpeg, monkeypatch):
+    target = tmp_path / 'collision.wav'
+    original = music._run
+    fired = []
+    def run(command, **kwargs):
+        if 'concat' in command:
+            fired.append(True)
+            with wave.open(str(command[-1]), 'wb') as stream:
+                stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+                stream.writeframes(b'\x11\x00' * 40000)
+        return original(command, **kwargs)
+    monkeypatch.setattr(music, '_run', run)
+    with pytest.raises(music.EngineUnavailable):
+        music.render_music(target, **options(ffmpeg))
+    assert fired == [True]
+    assert not target.exists()
+    assert not target.with_suffix('.mid').exists()
+    assert not target.with_suffix('.music.json').exists()
+    assert len(json.loads((workdir(target) / 'state.json').read_text())['chunks']) == 2

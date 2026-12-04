@@ -98,7 +98,12 @@ def _copy_wheel_snapshot(path, snapshot):
             remaining -= len(block)
         if source.read(1):
             raise ValueError("wheel grew during the evidence audit")
-    return digest.hexdigest(), info.st_size
+    expected = digest.hexdigest()
+    # The source digest alone cannot establish what the parser will read.
+    # Verify the completed private snapshot after the writer has closed.
+    if snapshot.stat().st_size != info.st_size or bundle.sha256(bundle.regular(snapshot)) != expected:
+        raise OSError("wheel snapshot differs from copied bytes")
+    return expected, info.st_size
 
 
 def _notice_text_candidate(raw):
@@ -577,7 +582,10 @@ def audit(lock, sbom, wheelhouse, notices=None):
     # Parse precisely the same bytes whose digest is reported; retain the shared parser.
     with tempfile.TemporaryDirectory(prefix="carr-lock-audit-") as directory:
         snapshot = Path(directory) / "runtime.lock"
-        snapshot.write_bytes(lock_raw)
+        if snapshot.write_bytes(lock_raw) != len(lock_raw):
+            raise OSError("short lock snapshot write")
+        if _bounded_bytes(snapshot, 1024 * 1024) != lock_raw:
+            raise OSError("lock snapshot differs from admitted bytes")
         pins = bundle.read_lock(snapshot)
     raw = _bounded_bytes(sbom, 4 * 1024 * 1024)
     bom = bundle.load_runtime_sbom(raw)
@@ -655,6 +663,10 @@ def _publish_evidence(output, evidence):
                 raise OSError("short evidence report write")
             stream.flush()
             os.fsync(stream.fileno())
+        # A successful write/fsync does not prove that the persisted bytes match.
+        with staged.open("rb") as stream:
+            if stream.read(len(raw) + 1) != raw:
+                raise OSError("evidence report differs from approved bytes")
         # Same-filesystem exclusive publication, including a competing writer.
         # Fail closed on filesystems without hard-link support.
         os.link(staged, output)

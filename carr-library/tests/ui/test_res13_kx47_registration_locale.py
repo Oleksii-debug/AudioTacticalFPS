@@ -199,3 +199,123 @@ def test_carrier_choice_reuses_stock_button_locale_and_native_ids(locale, labels
     assert [recorded[key]["label"] for key in (1, 2)] == labels
     assert [recorded[key]["name"] for key in (1, 2)] == names
     assert events == [("job", "Finding installed carrier voices"), ("destroy-choice",)]
+
+
+@pytest.mark.parametrize("locale", ["en", "uk"])
+@pytest.mark.parametrize("stage,signal", [
+    (stage, signal) for stage in ("entry", "fields", "folder", "folder-destroy", "consent", "consent-destroy")
+    for signal in ("cancelled", "close_pending", "closed", "job")
+    if (stage, signal) != ("entry", "job")
+])
+def test_omnivoice_abandoned_modal_chain_never_dispatches(monkeypatch, locale, stage, signal, tmp_path):
+    studio, events = harness(locale, tmp_path)
+    studio.closed = False
+    studio.busy = False
+    studio._job_token = object()
+    visited = []
+
+    def step(name):
+        visited.append(name)
+        if name == stage:
+            if signal == "cancelled":
+                studio.cancelled.set()
+            elif signal == "job":
+                studio._job_token = object()
+            else:
+                setattr(studio, signal, True)
+
+    def fields(*args):
+        step("fields")
+        return {"name": "Voice {X}&", "folder": "profile", "transcript": "Original",
+                "languages": "uk, en", "device": "CPU"}
+
+    def modal(name, result, **extra):
+        def show():
+            step(name)
+            return result
+        return NS(ShowModal=show, Destroy=lambda: step(name + "-destroy"), **extra)
+
+    studio._run = lambda *args: pytest.fail("Abandoned OmniVoice registration dispatched")
+    studio.wx = NS(DirDialog=lambda *args, **kw: modal("folder", 1, GetPath=lambda: str(tmp_path / "voices")),
+                   MessageDialog=lambda *args, **kw: modal("consent", 3),
+                   ID_OK=1, ID_YES=3, DD_DIR_MUST_EXIST=4, YES_NO=8, NO_DEFAULT=16, ICON_QUESTION=32)
+    monkeypatch.setattr(omni, "NativeDialogs", lambda: NS(fields=fields))
+    monkeypatch.setattr(omni, "EngineProfileStore", lambda root: NS(library_root=Path(root)))
+    step("entry")
+    omni.show_omnivoice(studio, Path("engine"), Path("reference.wav"))
+    order = ["entry", "fields", "folder", "folder-destroy", "consent", "consent-destroy"]
+    stop = order.index(stage)
+    if stage in ("folder", "consent"):
+        stop += 1
+    assert visited == order[:stop + 1]
+
+
+@pytest.mark.parametrize("locale", ["en", "uk"])
+@pytest.mark.parametrize("stage", ["mode", "mode-destroy", "toolkit", "file", "file-destroy"])
+@pytest.mark.parametrize("signal", ["cancelled", "close_pending", "closed", "job"])
+def test_kx47_abandoned_outer_picker_never_dispatches(monkeypatch, locale, stage, signal, tmp_path):
+    from carr_library.ui.audio_studio import AudioStudioDialog
+    from carr_library.ui import speech_preparation
+    studio, events = harness(locale, tmp_path)
+    studio.closed = False
+    studio.busy = False
+    studio._job_token = object()
+    studio._error = lambda exc: pytest.fail(str(exc))
+    visited = []
+
+    def step(name):
+        visited.append(name)
+        if name == stage:
+            if signal == "cancelled":
+                studio.cancelled.set()
+            elif signal == "job":
+                studio._job_token = object()
+            else:
+                setattr(studio, signal, True)
+
+    def modal(name, **extra):
+        def show():
+            step(name)
+            return 1
+        return NS(ShowModal=show, Destroy=lambda: step(name + "-destroy"), **extra)
+
+    def toolkit(*args):
+        step("toolkit")
+        return Path("engine")
+
+    studio.wx = NS(SingleChoiceDialog=lambda *args, **kw: modal("mode", GetSelection=lambda: 4),
+                   FileDialog=lambda *args, **kw: modal("file", GetPath=lambda: "reference.wav"),
+                   ID_OK=1, FD_OPEN=2, FD_FILE_MUST_EXIST=4, FD_MULTIPLE=8, FD_SAVE=16)
+    monkeypatch.setattr(speech_preparation, "choose_kx47_installation", toolkit)
+    monkeypatch.setattr(omni, "show_omnivoice", lambda *args: pytest.fail("Abandoned outer route opened registration"))
+    AudioStudioDialog.kx47_voice(studio)
+    order = ["mode", "mode-destroy", "toolkit", "file", "file-destroy"]
+    stop = order.index(stage)
+    if stage in ("mode", "file"):
+        stop += 1
+    assert visited == order[:stop + 1]
+
+
+@pytest.mark.parametrize("locale", ["en", "uk"])
+def test_kx47_new_explicit_command_can_retry_after_previous_cancellation(monkeypatch, locale, tmp_path):
+    from carr_library.ui.audio_studio import AudioStudioDialog
+    from carr_library.ui import speech_preparation
+    studio, events = harness(locale, tmp_path)
+    studio.closed = False
+    studio.busy = False
+    studio.cancelled.set()
+    studio._error = lambda exc: pytest.fail(str(exc))
+    studio.wx = NS(SingleChoiceDialog=lambda *args, **kw: NS(ShowModal=lambda: 1,
+                   GetSelection=lambda: 4, Destroy=lambda: None),
+                   FileDialog=lambda *args, **kw: NS(ShowModal=lambda: 1,
+                   GetPath=lambda: "reference.wav", Destroy=lambda: None),
+                   ID_OK=1, FD_OPEN=2, FD_FILE_MUST_EXIST=4, FD_MULTIPLE=8, FD_SAVE=16)
+    monkeypatch.setattr(speech_preparation, "choose_kx47_installation", lambda *args: Path("engine"))
+
+    def selected(owner, toolkit, recording):
+        assert not owner.cancelled.is_set()
+        events.append((toolkit, recording))
+
+    monkeypatch.setattr(omni, "show_omnivoice", selected)
+    AudioStudioDialog.kx47_voice(studio)
+    assert events == [(Path("engine"), Path("reference.wav"))]
