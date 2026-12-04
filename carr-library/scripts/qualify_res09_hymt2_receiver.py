@@ -26,17 +26,34 @@ import unittest
 
 CONTROL = Path(__file__).resolve().parents[2]
 MANIFEST = CONTROL / 'carr-library/tests/res09_hymt2_prospective_cases.json'
-PRODUCT = 'b689a18dccfac4191fa6069a08c08b3a20aa8274'
-PRODUCT_TREE = 'db8d884f5fadf07cf1577f2ff30a4dbce6355d2d'
+PRODUCT = '2236079cb9979eca4833bfa293b02c2c60523247'
+PRODUCT_TREE = '5eb3fe67062dd340c6397588354fa5a027ecf44d'
 SOURCE_TREE = '1464dcdd4e47c9a48332ddd58ce7ce174c28fe7c'
 BOOTSTRAP_TREE = 'f0122ae5349f55ccf39137ca85961e230bfc2212'
 CI_BLOB = '6b501eec6e4fcfbf6113af484135e428bf517878'
 MAX_FILE = 4 * 1024**2
 MAX_LOG = 4 * 1024**2
 GROUPS = ('oracles', 'common', 'loopback')
-COUNTS = {'oracles': 10, 'common': 50, 'loopback': 10}
+COUNTS = {'oracles': 10, 'common': 60, 'loopback': 11}
 CONTROL_TEST = 'carr-library/tests/packaging/test_hymt2_receiver.py'
 CONTROL_SCRIPT = 'carr-library/scripts/qualify_res09_hymt2_receiver.py'
+
+
+RECIPE_ID = 'hymt2-greedy-temperature-0-v1'
+BASELINE_RECIPE = 'hymt2-recommended-temperature-0.7-v1'
+
+
+def expected_recipe():
+    return {'id': RECIPE_ID,
+        'label': 'Prospective greedy temperature 0 comparison; quality not accepted',
+        'sampling': {'temperature': 0.0, 'seed': 42, 'top_k': 20, 'top_p': 0.6,
+            'min_p': 0.0, 'repeat_penalty': 1.05, 'presence_penalty': 0.0,
+            'frequency_penalty': 0.0, 'repeat_last_n': 2048},
+        'default_recipe': BASELINE_RECIPE,
+        'baseline_source_lock_sha256': '0b754c5e047814206e7531801a9f0f725388b30717b48b95bcac09c102f4d2ad',
+        'input': {'path': 'carr-library/packaging/hymt2-qualification/evaluation-recipes.json',
+            'bytes': 1182, 'sha256': '31745c6fd6780d4c03c87a6272e32f719f67e478aaf6a089d7313b3ed8158cb4'},
+        'quality_acceptance': 'NOT_ACCEPTED'}
 
 
 def require(value, message):
@@ -134,10 +151,12 @@ def inventory():
     expected = {'commit': PRODUCT, 'tree': PRODUCT_TREE, 'source_tree': SOURCE_TREE,
                 'bootstrap_tree': BOOTSTRAP_TREE, 'ci_check_blob': CI_BLOB}
     require(value.get('product') == expected, 'The immutable prospective source changed.')
-    require(value.get('counts') == {'oracles': 10, 'common': 50, 'loopback': 10,
-                'product_methods': 60, 'all_methods': 70, 'product_modules': 4,
-                'controller_modules': 1, 'linux': 70, 'windows': 70},
+    require(value.get('counts') == {'oracles': 10, 'common': 60, 'loopback': 11,
+                'product_methods': 71, 'all_methods': 81, 'product_modules': 5,
+                'controller_modules': 1, 'linux': 81, 'windows': 81},
             'The complete source counts changed.')
+    require(value.get('evaluation_recipe') == expected_recipe(),
+            'The explicit separately identified greedy comparison changed.')
     groups, modules = value.get('groups'), value.get('modules')
     require(type(groups) is dict and set(groups) == set(GROUPS)
             and type(modules) is dict, 'The source groups are incomplete.')
@@ -145,7 +164,8 @@ def inventory():
         'oracles': [CONTROL_TEST],
         'common': ['carr-library/tests/packaging/test_res09_hymt2_protocol.py',
                    'carr-library/tests/packaging/test_res09_hymt2_gguf.py',
-                   'carr-library/tests/packaging/test_res09_hymt2_source_qualification.py'],
+                   'carr-library/tests/packaging/test_res09_hymt2_source_qualification.py',
+                   'carr-library/tests/packaging/test_res09_hymt2_recipes.py'],
         'loopback': ['carr-library/tests/loopback/test_hymt2_native_protocol.py']}
     require(groups == expected_groups and set(modules) == set(sum(groups.values(), [])),
             'A complete source module was removed, duplicated or replaced.')
@@ -162,7 +182,7 @@ def inventory():
             count += len(row['ids'])
         require(count == COUNTS[group], 'The exact source group count changed.')
     files = value.get('product_files')
-    require(type(files) is dict and len(files) == 16
+    require(type(files) is dict and len(files) == 18
             and all(type(path) is str and path.startswith('carr-library/')
                     and type(blob) is str and re.fullmatch('[0-9a-f]{40}', blob)
                     for path, blob in files.items()),
@@ -491,11 +511,11 @@ def finalize(evidence, manifest, report):
         require(row.get('module_results') == checked and row.get('passed') == COUNTS[phase],
                 'A retained phase differs from its original whole-module receipts and logs.')
         modules.extend(checked)
-    require(len(modules) == 5 and sum(row['passed'] for row in modules) == 70,
-            'All original 62 and eight additional parent-transport contracts are mandatory.')
+    require(len(modules) == 6 and sum(row['passed'] for row in modules) == 81,
+            'All original 70 and eleven explicit recipe contracts are mandatory.')
     report.update(status='PASS', phases=records, module_results=modules,
-                  totals={'modules': 5, 'passed': 70, 'failed': 0, 'skipped': 0,
-                          'product_methods': 60, 'controller_methods': 10})
+                  totals={'modules': 6, 'passed': 81, 'failed': 0, 'skipped': 0,
+                          'product_methods': 71, 'controller_methods': 10})
 
 
 def expected_native_source():
@@ -506,6 +526,7 @@ def expected_native_source():
 
 def native_contract(qualification, provenance, files, probe, lock):
     expected_source = expected_native_source()
+    recipe = expected_recipe()
     require(qualification.get('schema') == 'res09-hymt2-source-qualification/1'
             and qualification.get('status') == 'SOURCE_NATIVE_PROTOCOL_PASS'
             and qualification.get('native_protocol') == 'PASS'
@@ -513,7 +534,9 @@ def native_contract(qualification, provenance, files, probe, lock):
             and qualification.get('linguistic_quality') == 'NOT_REVIEWED'
             and qualification.get('source') == expected_source
             and qualification.get('model') == lock['model']
-            and qualification.get('sampling') == lock['sampling']
+            and lock['sampling'] == dict(recipe['sampling'], temperature=0.7)
+            and qualification.get('sampling') == recipe['sampling']
+            and qualification.get('evaluation_recipe') == recipe
             and qualification.get('prompt') == lock['prompt']
             and qualification.get('retained_inputs_reverified_after_family_settlement') is True,
             'The actual native result lacks exact source/model/protocol/settlement admission.')
@@ -530,6 +553,9 @@ def native_contract(qualification, provenance, files, probe, lock):
             and type(qualification['probe_process'].get('returncode')) is int
             and qualification['probe_process']['returncode'] == 0,
             'The actual protocol child failed.')
+    require(files.get('evaluation-recipe-input.json') == {
+                key: recipe['input'][key] for key in ('bytes', 'sha256')},
+            'The exact original recipe input is absent or changed.')
     require(provenance == dict(qualification=qualification, files=files),
             'Original files differ from the actual emitted provenance.')
     expected = {(direction, prefix + str(i).zfill(3))
@@ -538,11 +564,23 @@ def native_contract(qualification, provenance, files, probe, lock):
                 for i in range(1, count + 1)}
     rows = probe.get('cases', [])
     require(probe.get('status') == 'NATIVE_PROTOCOL_PASS' and probe.get('source_commit') == PRODUCT
+            and probe.get('evaluation_recipe') == recipe
             and probe.get('quality_acceptance') == 'NOT_ACCEPTED'
             and len(rows) == 96 and len({(r.get('direction'), r.get('id')) for r in rows}) == 96
             and {(r.get('direction'), r.get('id')) for r in rows} == expected,
             'The retained original 96 directional outputs changed inventory.')
     for row in rows:
+        require(row.get('recipe_id') == RECIPE_ID
+                and row.get('requested_sampling') == recipe['sampling']
+                and type(row.get('observed_sampling')) is dict
+                and set(row['observed_sampling']) == set(recipe['sampling'])
+                and all(type(row['observed_sampling'][key]) in (int, float)
+                        and math.isfinite(row['observed_sampling'][key])
+                        and row['observed_sampling'][key] in (value, struct.unpack('<f', struct.pack('<f', value))[0])
+                        for key, value in recipe['sampling'].items())
+                and all(type(row['observed_sampling'][key]) is int
+                        for key in ('seed', 'top_k', 'repeat_last_n')),
+                'An original result lost the exact selected/observed greedy recipe.')
         require(row.get('response_admitted') is True
                 and type(row.get('source')) is str and type(row.get('derivative')) is str
                 and row.get('source_sha256') == digest(row['source'].encode('utf-8'))
@@ -720,9 +758,12 @@ def run_native(product, evidence, destination, manifest, owner, report):
             'Native evidence must be fresh and separate from all source/control evidence.')
     lock, lock_raw = owner.models.load_lock(product)
     report['source_lock_sha256'] = digest(lock_raw)
+    selected, _ = owner.models.load_recipe(product, RECIPE_ID)
+    require(selected == expected_recipe(), 'The actual pinned recipe differs from this explicit comparison.')
+    report['evaluation_recipe'] = selected
     argv = owner.command(owner.source_client_python(), product, 'qualify_res09_hymt2_source.py',
         '--product', product, '--source-commit', PRODUCT, '--output', destination,
-        '--allow-public-models', '--allow-loopback', '--parent-evidence')
+        '--allow-public-models', '--allow-loopback', '--recipe', RECIPE_ID, '--parent-evidence')
     primary = None
     process = {}
     report['native_process'] = process
@@ -775,6 +816,7 @@ def main(argv=None):
     try:
         manifest, observed = inventory()
         report['manifest'] = observed
+        report['evaluation_recipe'] = manifest['evaluation_recipe']
         owner = load_owner(product, manifest)
         report['identity_before'] = identity(product, args.control_commit, manifest, owner)
         if args.phase == 'identity':

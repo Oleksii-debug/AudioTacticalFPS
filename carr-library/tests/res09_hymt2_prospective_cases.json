@@ -1,22 +1,22 @@
 {
   "schema": "res09-hymt2-prospective-source/1",
   "product": {
-    "commit": "b689a18dccfac4191fa6069a08c08b3a20aa8274",
-    "tree": "db8d884f5fadf07cf1577f2ff30a4dbce6355d2d",
+    "commit": "2236079cb9979eca4833bfa293b02c2c60523247",
+    "tree": "5eb3fe67062dd340c6397588354fa5a027ecf44d",
     "source_tree": "1464dcdd4e47c9a48332ddd58ce7ce174c28fe7c",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
     "ci_check_blob": "6b501eec6e4fcfbf6113af484135e428bf517878"
   },
   "counts": {
     "oracles": 10,
-    "common": 50,
-    "loopback": 10,
-    "product_methods": 60,
-    "all_methods": 70,
-    "product_modules": 4,
+    "common": 60,
+    "loopback": 11,
+    "product_methods": 71,
+    "all_methods": 81,
+    "product_modules": 5,
     "controller_modules": 1,
-    "linux": 70,
-    "windows": 70
+    "linux": 81,
+    "windows": 81
   },
   "groups": {
     "oracles": [
@@ -25,7 +25,8 @@
     "common": [
       "carr-library/tests/packaging/test_res09_hymt2_protocol.py",
       "carr-library/tests/packaging/test_res09_hymt2_gguf.py",
-      "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py"
+      "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py",
+      "carr-library/tests/packaging/test_res09_hymt2_recipes.py"
     ],
     "loopback": [
       "carr-library/tests/loopback/test_hymt2_native_protocol.py"
@@ -124,27 +125,45 @@
         "HyMT2LoopbackContracts.test_post_read_deadline_refuses_late_data_and_eof_before_complete_receipt",
         "HyMT2LoopbackContracts.test_raw_write_and_close_faults_preserve_first_error_and_short_write",
         "HyMT2LoopbackContracts.test_real_http_all_96_cases_keep_raw_requests_outputs_and_no_references",
+        "HyMT2LoopbackContracts.test_real_http_greedy_all_96_keep_exact_sources_and_only_change_temperature",
         "HyMT2LoopbackContracts.test_second_official_eos_inside_token_vector_stops_before_completion"
+      ]
+    },
+    "carr-library/tests/packaging/test_res09_hymt2_recipes.py": {
+      "checkout": "product",
+      "ids": [
+        "HyMT2RecipeContracts.test_actual_response_temperature_must_match_explicit_selected_recipe",
+        "HyMT2RecipeContracts.test_changed_capped_and_nonordinary_recipe_inputs_are_refused",
+        "HyMT2RecipeContracts.test_greedy_refuses_dynamic_stochastic_and_changed_sampler_receipts",
+        "HyMT2RecipeContracts.test_one_case_binds_recipe_and_actual_settings_without_adding_payload_metadata",
+        "HyMT2RecipeContracts.test_owner_failure_preserves_recipe_input_originals_and_first_error",
+        "HyMT2RecipeContracts.test_pinned_recipe_input_preserves_baseline_and_only_changes_temperature",
+        "HyMT2RecipeContracts.test_real_cli_and_probe_argv_keep_explicit_recipe_and_refuse_unknown",
+        "HyMT2RecipeContracts.test_recipe_reader_retains_original_read_error_across_close_and_rejects_close_failure",
+        "HyMT2RecipeContracts.test_requests_keep_source_token_vector_limits_and_only_selected_temperature",
+        "HyMT2RecipeContracts.test_unknown_recipe_refuses_before_any_source_or_case_mutation"
       ]
     }
   },
   "product_files": {
-    "carr-library/scripts/res09_hymt2_protocol.py": "45819037a141c9540c88711e89c1f6b0749c7926",
-    "carr-library/scripts/res09_hymt2_assets.py": "98efb28d4e58acd524a4235e2938efb4555dfa7b",
+    "carr-library/scripts/res09_hymt2_protocol.py": "2d86d645b09e1ab0e6ad06c847704e48ab3ee17f",
+    "carr-library/scripts/res09_hymt2_assets.py": "00b1d20f8d73259603fc91a208eb468a98d8011f",
     "carr-library/scripts/res09_hymt2_gguf.py": "a10327206912bece4177e247bd8d45bcc87f83cb",
-    "carr-library/scripts/res09_hymt2_runtime_probe.py": "db16c4d604729ade8b67f8e5236959795bb47ac7",
-    "carr-library/scripts/qualify_res09_hymt2_source.py": "f8972ceabba02ae55e808e354ae42f15e104c42c",
+    "carr-library/scripts/res09_hymt2_runtime_probe.py": "2e786af3ca8d470e5e466f32ab50e812cf94528f",
+    "carr-library/scripts/qualify_res09_hymt2_source.py": "7ca60f7df5ae570e80213aeaddebdf6df4d651b4",
     "carr-library/tests/packaging/test_res09_hymt2_protocol.py": "5335ccf12c06a230e88e599cf29061ee41fc5f5a",
     "carr-library/tests/packaging/test_res09_hymt2_gguf.py": "2f70980658751cc96db8c08363ac43fb31ae66af",
     "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py": "4a50c91c79b770c19963b5ceb7fc97fbcff932f9",
-    "carr-library/tests/loopback/test_hymt2_native_protocol.py": "da04d72f4add3e5ff733a1801f68407f91eddd7c",
+    "carr-library/tests/loopback/test_hymt2_native_protocol.py": "cf91e20e83456986d6c3232b8ba627acd1f46788",
     "carr-library/packaging/setup_local_model.py": "4368425132eb7ac37d9b7e6fd3889ea1f71b1982",
     "carr-library/scripts/ci_check.py": "6b501eec6e4fcfbf6113af484135e428bf517878",
     "carr-library/scripts/res09_quality_cases.py": "38e65befbed5872258cb8a0da12fa882f98d9a25",
     "carr-library/scripts/res09_hplt_holdout.json": "2062a6b23edb2fb83cb5b75413ceeb422468dd7b",
     "carr-library/scripts/res09_translategemma_holdout.json": "d0a7658c7528708076f9476f6c97a873d688d91b",
     "carr-library/packaging/hymt2-qualification/source-lock.json": "955dcd015b26a217ac6b5123e40483dc18688d10",
-    "carr-library/packaging/hymt2-qualification-requirements.lock": "4efd2832ccdc23930b42244044bc2dea9a5d8fb4"
+    "carr-library/packaging/hymt2-qualification-requirements.lock": "4efd2832ccdc23930b42244044bc2dea9a5d8fb4",
+    "carr-library/packaging/hymt2-qualification/evaluation-recipes.json": "4ae70b66e6739d9bae04faa2534d4c958b2dce12",
+    "carr-library/tests/packaging/test_res09_hymt2_recipes.py": "e1d92efdfbf617cc3701ce3bff7f888177cf583d"
   },
   "compiled_product": [
     "carr-library/scripts/res09_hymt2_protocol.py",
@@ -158,7 +177,8 @@
     "carr-library/tests/loopback/test_hymt2_native_protocol.py",
     "carr-library/packaging/setup_local_model.py",
     "carr-library/scripts/ci_check.py",
-    "carr-library/scripts/res09_quality_cases.py"
+    "carr-library/scripts/res09_quality_cases.py",
+    "carr-library/tests/packaging/test_res09_hymt2_recipes.py"
   ],
   "compiled_control": [
     "carr-library/scripts/qualify_res09_hymt2_receiver.py",
@@ -173,9 +193,33 @@
   },
   "native_scope": {
     "cases": 96,
-    "source_gate": "All original62 contracts plus eight parent-transport contracts in the same five complete modules on both platforms; native entrance remains separate and unexecuted",
+    "source_gate": "All original70 contracts retained plus ten recipe contracts and one complete96-case numeric-loopback comparison in six complete modules on both platforms; explicit greedy native entrance remains separate and unexecuted",
     "model_weights": "NOT_DOWNLOADED",
     "native": "NOT_RUN",
+    "quality_acceptance": "NOT_ACCEPTED",
+    "evaluation_recipe": "hymt2-greedy-temperature-0-v1"
+  },
+  "evaluation_recipe": {
+    "id": "hymt2-greedy-temperature-0-v1",
+    "label": "Prospective greedy temperature 0 comparison; quality not accepted",
+    "sampling": {
+      "temperature": 0.0,
+      "seed": 42,
+      "top_k": 20,
+      "top_p": 0.6,
+      "min_p": 0,
+      "repeat_penalty": 1.05,
+      "presence_penalty": 0,
+      "frequency_penalty": 0,
+      "repeat_last_n": 2048
+    },
+    "default_recipe": "hymt2-recommended-temperature-0.7-v1",
+    "baseline_source_lock_sha256": "0b754c5e047814206e7531801a9f0f725388b30717b48b95bcac09c102f4d2ad",
+    "input": {
+      "path": "carr-library/packaging/hymt2-qualification/evaluation-recipes.json",
+      "bytes": 1182,
+      "sha256": "31745c6fd6780d4c03c87a6272e32f719f67e478aaf6a089d7313b3ed8158cb4"
+    },
     "quality_acceptance": "NOT_ACCEPTED"
   }
 }

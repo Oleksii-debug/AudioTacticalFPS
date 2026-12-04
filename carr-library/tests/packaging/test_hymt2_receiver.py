@@ -60,6 +60,7 @@ def completed_sources(folder, manifest):
 
 def native_fixture():
     lock = json.loads((ROOT / 'packaging/hymt2-qualification/source-lock.json').read_bytes())
+    recipe = subject.expected_recipe()
     original_roles = {'bos': {'id': 127958, 'piece': '<|startoftext|>'},
                       'eos': {'id': 3, 'piece': '$'},
                       'eot': {'id': 127960, 'piece': '<|eos|>'}}
@@ -76,7 +77,8 @@ def native_fixture():
         'source': dict(commit=subject.PRODUCT, tree=subject.PRODUCT_TREE, clean=True,
                        application_installed=False, application_source_tree=subject.SOURCE_TREE,
                        base_product='0c5c8fa6a22f7456a960084a8d4980a20575bb2d'),
-        'model': lock['model'], 'sampling': lock['sampling'], 'prompt': lock['prompt'],
+        'model': lock['model'], 'sampling': recipe['sampling'], 'prompt': lock['prompt'],
+        'evaluation_recipe': deepcopy(recipe),
         'runtime': {'release': lock['runtime']['release'], 'source_commit': lock['runtime']['revision'],
                     'archive': lock['runtime']['archive'], 'files': lock['runtime']['files']},
         'original_metadata_and_notices': lock['originals'], 'accepted_metadata_proof': lock['inspection'],
@@ -107,10 +109,13 @@ def native_fixture():
                     'source': 'public fixture', 'derivative': 'synthetic output',
                     'source_sha256': hashlib.sha256(b'public fixture').hexdigest(),
                     'derivative_sha256': hashlib.sha256(b'synthetic output').hexdigest(),
-                    'response_admitted': True, 'quality_acceptance': 'NOT_ACCEPTED'})
+                    'response_admitted': True, 'quality_acceptance': 'NOT_ACCEPTED',
+                    'recipe_id': subject.RECIPE_ID, 'requested_sampling': deepcopy(recipe['sampling']),
+                    'observed_sampling': deepcopy(recipe['sampling'])})
     probe = {'status': 'NATIVE_PROTOCOL_PASS', 'source_commit': subject.PRODUCT,
-             'quality_acceptance': 'NOT_ACCEPTED', 'cases': rows}
-    files = {'fixture.json': {'bytes': 2, 'sha256': hashlib.sha256(b'{}').hexdigest()}}
+             'quality_acceptance': 'NOT_ACCEPTED', 'evaluation_recipe': deepcopy(recipe), 'cases': rows}
+    files = {'fixture.json': {'bytes': 2, 'sha256': hashlib.sha256(b'{}').hexdigest()},
+             'evaluation-recipe-input.json': {key: recipe['input'][key] for key in ('bytes', 'sha256')}}
     # These are consumer-shape fixtures. No actual header/server bytes or native
     # tokenization are asserted by this ordinary source oracle.
     return qualification, {'qualification': qualification, 'files': files}, files, probe, lock
@@ -170,8 +175,9 @@ class ReceiverOracles(unittest.TestCase):
     def test_exact_manifest_retains_all_56_product_and_six_receiver_methods(self):
         manifest, _ = subject.inventory()
         self.assertEqual([sum(len(manifest['modules'][p]['ids']) for p in manifest['groups'][group])
-                          for group in subject.GROUPS], [10, 50, 10])
-        self.assertEqual(len(manifest['compiled_product']), 12)
+                          for group in subject.GROUPS], [10, 60, 11])
+        self.assertEqual(len(manifest['compiled_product']), 13)
+        self.assertEqual(manifest['evaluation_recipe'], subject.expected_recipe())
         self.assertEqual(manifest['runtime']['dependency'], 'filelock==3.29.0')
         with TemporaryDirectory() as temporary:
             path = Path(temporary).resolve() / 'cases.json'
@@ -181,6 +187,11 @@ class ReceiverOracles(unittest.TestCase):
                 path.write_bytes(encoded(changed))
                 with patch.object(subject, 'MANIFEST', path), self.assertRaises(AssertionError):
                     subject.inventory()
+            changed = deepcopy(manifest)
+            changed['evaluation_recipe']['id'] = subject.BASELINE_RECIPE
+            path.write_bytes(encoded(changed))
+            with patch.object(subject, 'MANIFEST', path), self.assertRaises(AssertionError):
+                subject.inventory()
             changed = deepcopy(manifest)
             changed['modules'][manifest['groups']['common'][0]]['ids'].pop()
             path.write_bytes(encoded(changed))
@@ -222,8 +233,8 @@ class ReceiverOracles(unittest.TestCase):
             folder = Path(temporary).resolve()
             report = completed_sources(folder, manifest)
             subject.finalize(folder, manifest, report)
-            self.assertEqual(report['totals']['passed'], 70)
-            self.assertEqual(report['totals']['product_methods'], 60)
+            self.assertEqual(report['totals']['passed'], 81)
+            self.assertEqual(report['totals']['product_methods'], 71)
             target = folder / 'common-00/required.stderr.log'
             original = target.read_bytes()
             target.write_bytes(original + b'changed after execution')
@@ -306,6 +317,17 @@ class ReceiverOracles(unittest.TestCase):
             lambda v: v[3]['cases'][0].update(quality_acceptance='PASS'),
             lambda v: v[0].update(linguistic_quality='PASS'),
             lambda v: v[0].update(quality_acceptance='ACCEPTED'),
+            lambda v: v[0].pop('evaluation_recipe'),
+            lambda v: v[0]['evaluation_recipe'].update(id=subject.BASELINE_RECIPE),
+            lambda v: v[0]['sampling'].update(temperature=0.7),
+            lambda v: v[2].pop('evaluation-recipe-input.json'),
+            lambda v: v[3].pop('evaluation_recipe'),
+            lambda v: v[3]['cases'][0].update(recipe_id=subject.BASELINE_RECIPE),
+            lambda v: v[3]['cases'][0]['requested_sampling'].update(temperature=0.7),
+            lambda v: v[3]['cases'][0]['observed_sampling'].update(temperature=0.7),
+            lambda v: v[3]['cases'][0]['observed_sampling'].update(temperature=False),
+            lambda v: v[3]['cases'][0]['observed_sampling'].update(seed=42.0),
+            lambda v: v[3]['cases'][0].pop('observed_sampling'),
         ]
         for change in changes:
             candidate = deepcopy(native_fixture())
@@ -446,7 +468,7 @@ class ReceiverOracles(unittest.TestCase):
                 self.assertEqual(folder, evidence)
                 self.assertEqual(label, 'native-command')
                 self.assertEqual(seconds, owner.TOTAL_SECONDS + 60)
-                self.assertEqual(argv[-1], '--parent-evidence')
+                self.assertEqual(argv[-3:], ['--recipe', subject.RECIPE_ID, '--parent-evidence'])
                 self.assertEqual(record, {})
                 native_retention_fixture(owner, evidence, destination, argv, process=record)
                 raise original

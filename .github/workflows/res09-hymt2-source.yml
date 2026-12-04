@@ -1,9 +1,9 @@
-name: RES-09 Hy-MT2 parent evidence source70 and separately reviewed native96
+name: RES-09 Hy-MT2 explicit greedy recipe source81 and separately reviewed native96
 on:
   push:
     branches:
-      - verification/res09-hymt2-parent-evidence-source-20261204
-      - verification/res09-hymt2-parent-evidence-native-20261204
+      - verification/res09-hymt2-greedy-source-20261204
+      - verification/res09-hymt2-greedy-native-20261204
 permissions:
   contents: read
 concurrency:
@@ -29,7 +29,7 @@ jobs:
       run:
         shell: pwsh
     env:
-      PRODUCT_SHA: 'b689a18dccfac4191fa6069a08c08b3a20aa8274'
+      PRODUCT_SHA: '2236079cb9979eca4833bfa293b02c2c60523247'
       PYTHONDONTWRITEBYTECODE: '1'
       PYTHONUTF8: '1'
       OMP_NUM_THREADS: '1'
@@ -49,7 +49,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 'b689a18dccfac4191fa6069a08c08b3a20aa8274'
+          ref: '2236079cb9979eca4833bfa293b02c2c60523247'
           path: product
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -62,7 +62,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           if ((git -C control rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Control source identity mismatch.' }
           if ((git -C product rev-parse HEAD).Trim() -ne $env:PRODUCT_SHA) { throw 'Product source identity mismatch.' }
-          if ((git -C product rev-parse 'HEAD^{tree}').Trim() -ne 'db8d884f5fadf07cf1577f2ff30a4dbce6355d2d') { throw 'Product tree mismatch.' }
+          if ((git -C product rev-parse 'HEAD^{tree}').Trim() -ne '5eb3fe67062dd340c6397588354fa5a027ecf44d') { throw 'Product tree mismatch.' }
           foreach ($source in @('product', 'control')) {
             $dirty = git -C $source status --porcelain=v1 --untracked-files=all --ignored=matching -- carr-library/src carr-library/bootstrap carr-library/packaging carr-library/scripts carr-library/tests carr-library/pyproject.toml
             if ($LASTEXITCODE -ne 0 -or $dirty) { throw 'Executable source inventory changed before preparation.' }
@@ -125,7 +125,7 @@ jobs:
           $relativePython = if ($IsWindows) { 'Scripts/python.exe' } else { 'bin/python' }
           $controller = Join-Path (Join-Path $stage 'environment') $relativePython
           "HYMT2_SOURCE_PYTHON=$controller" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-      - name: Compile all fourteen selected Python files before import or source tests
+      - name: Compile all fifteen selected Python files before import or source tests
         timeout-minutes: 2
         run: |
           $ErrorActionPreference = 'Stop'
@@ -142,7 +142,7 @@ jobs:
                   compile(raw, str(path), 'exec')
                   observed.append(dict(checkout=label, path=relative, bytes=len(raw),
                                        sha256=hashlib.sha256(raw).hexdigest()))
-          if len(observed) != 14:
+          if len(observed) != 15:
               raise SystemExit('The full selected compile inventory changed.')
           print(json.dumps(dict(status='COMPILED_ONLY', files=observed), sort_keys=True))
           '@
@@ -173,7 +173,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           & $env:HYMT2_SOURCE_PYTHON -I -B -X utf8 control/carr-library/scripts/qualify_res09_hymt2_receiver.py --phase oracles --product (Join-Path $PWD 'product') --control-commit $env:GITHUB_SHA --evidence $env:HYMT2_SOURCE_EVIDENCE
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Require all fifty offline contracts from three complete product modules
+      - name: Require all sixty offline contracts from four complete product modules
         id: common
         if: ${{ !cancelled() && steps.identity.outcome == 'success' && steps.oracles.outcome == 'success' }}
         timeout-minutes: 32
@@ -181,7 +181,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           & $env:HYMT2_SOURCE_PYTHON -I -B -X utf8 control/carr-library/scripts/qualify_res09_hymt2_receiver.py --phase common --product (Join-Path $PWD 'product') --control-commit $env:GITHUB_SHA --evidence $env:HYMT2_SOURCE_EVIDENCE
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Require all ten real numeric-loopback contracts from the complete product module
+      - name: Require all eleven real numeric-loopback contracts from the complete product module
         id: loopback
         if: ${{ !cancelled() && steps.identity.outcome == 'success' && steps.oracles.outcome == 'success' }}
         timeout-minutes: 12
@@ -197,11 +197,11 @@ jobs:
           $ErrorActionPreference = 'Stop'
           & $env:HYMT2_SOURCE_PYTHON -I -B -X utf8 control/carr-library/scripts/qualify_res09_hymt2_receiver.py --phase final --product (Join-Path $PWD 'product') --control-commit $env:GITHUB_SHA --evidence $env:HYMT2_SOURCE_EVIDENCE
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Separately reviewed native entrance only - retain all unchanged 96 directional cases
+      - name: Separately reviewed explicit greedy native entrance only - retain all unchanged 96 cases
         id: native
         # Publish this second literal entrance only after both OS source results
         # for the identical immutable control have passed and been reviewed.
-        if: ${{ !cancelled() && github.ref == 'refs/heads/verification/res09-hymt2-parent-evidence-native-20261204' && matrix.name == 'windows' && steps.oracles.outcome == 'success' && steps.identity.outcome == 'success' && steps.common.outcome == 'success' && steps.loopback.outcome == 'success' && steps.source_final.outcome == 'success' }}
+        if: ${{ !cancelled() && github.ref == 'refs/heads/verification/res09-hymt2-greedy-native-20261204' && matrix.name == 'windows' && steps.oracles.outcome == 'success' && steps.identity.outcome == 'success' && steps.common.outcome == 'success' && steps.loopback.outcome == 'success' && steps.source_final.outcome == 'success' }}
         timeout-minutes: 245
         run: |
           $ErrorActionPreference = 'Stop'
@@ -254,7 +254,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res09-hymt2-${{ matrix.name }}-${{ github.sha }}-${{ github.run_attempt }}
+          name: res09-hymt2-greedy-${{ matrix.name }}-${{ github.sha }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/res09-hymt2-evidence/
             ${{ runner.temp }}/res09-hymt2-native/*.json
