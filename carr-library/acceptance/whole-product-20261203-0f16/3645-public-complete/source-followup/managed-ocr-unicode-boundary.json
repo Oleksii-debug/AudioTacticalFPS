@@ -1,0 +1,139 @@
+{
+  "schema": "res02-3645-managed-ocr-unicode-boundary-followup/1",
+  "status": "NO_CONCRETE_PRODUCT_BLOCKER_INFERRED_FROM_PRESERVED_FIXTURE_FAILURE",
+  "scope": "Read-only review of the preserved Unicode-root diagnostic and the exact current production managed-OCR execution path; no new execution or broad audit.",
+  "source": {
+    "commit": "3645baee3fbabafb999fa7cdd1afef1789173748",
+    "root_tree": "da2cd36c8687369a7319f9391e6ee9829d5ae404",
+    "product_tree": "0c9ad6d6e6f55d6371e93cca709bfdadd4e57d1b",
+    "tree_untruncated": true,
+    "source_admission": "efaa32c1e6fd5a5501058308ded3a80f87aac177"
+  },
+  "preserved_evidence": {
+    "boundary": "65cf7fd8190e97170f4eac297581e501a82bc12c",
+    "failed_original_raw": "9d5dcb087aebf28354638bb5909da3b28505cffe",
+    "failed_diagnostic": {
+      "source": "d45616606e482ab0161de213b8d4608c01a38df7",
+      "run": 47246783864,
+      "job": 144751967885,
+      "setup_errors": 7,
+      "test_bodies": "NOT_REACHED"
+    },
+    "corrected_ascii_root_outcome": "6d17e78f69d7b4f0569a6731e36672adb01f0b0e",
+    "corrected_diagnostic": {
+      "source": "17837fb9c13ae8c2018c5f96f114f7e47ea8f6e7",
+      "run": 47247970909,
+      "job": 144756021226,
+      "whole_cases_passed": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "test_blob_in_both_and_current": "4cb26a9d859dffe379ca73f05027daa5a2dd2e5c",
+    "native_evidence_not_reexecuted": true
+  },
+  "source_files": {
+    "carr-library/src/carr_library/extract/ocr_runtime.py": {
+      "blob": "bc939724405ed6611e2567cc649143819baf2985",
+      "bytes": 20919
+    },
+    "carr-library/src/carr_library/extract/ocr_process.py": {
+      "blob": "4d4827c45f7a4684879dcafe17c93d52cbbd88d3",
+      "bytes": 18382
+    },
+    "carr-library/src/carr_library/extract/page_ocr.py": {
+      "blob": "361578ae3915ee798188128e48a954fd4ad7c951",
+      "bytes": 21416
+    },
+    "carr-library/src/carr_library/extract/managed_ocr.py": {
+      "blob": "70388de61362bb959ef9c4f1a10fb729b0764ebb",
+      "bytes": 4486
+    }
+  },
+  "exact_failure_boundary": {
+    "fixture": "tests/e2e/test_managed_ocr_import.py::managed_import",
+    "lines": [
+      39,
+      43
+    ],
+    "invocation": "subprocess.run(runtime.command([runtime.executable, '--list-langs']), check=True, capture_output=True, timeout=15, cwd=runtime.root, creationflags=CREATE_NO_WINDOW)",
+    "actual_original_lines": [
+      352,
+      364,
+      434
+    ],
+    "result": "The launched native process returned exit 1 before any of the seven test bodies.",
+    "actual_argv": "Absolute executable and absolute --tessdata-dir under 'Resonance installed Ω'.",
+    "stderr_limit": "The retained pytest output abbreviates stderr; it displays 'Resonance installed O'. This is not a complete native stderr dump and does not identify a specific upstream/vendor root cause."
+  },
+  "production_route": [
+    {
+      "path": "ocr_runtime.py",
+      "lines": [
+        117,
+        124,
+        356,
+        370
+      ],
+      "finding": "command() binds the admitted model path; discover_ocr_runtime selects/verifies the runtime and optional managed model profile. Neither is the execution adapter."
+    },
+    {
+      "path": "managed_ocr.py",
+      "lines": [
+        40,
+        66,
+        72,
+        107
+      ],
+      "finding": "ManagedOcrRuntime retains the underlying exact executable/root, selects the verified model directory, and verifies both authorities; it does not substitute an executable."
+    },
+    {
+      "path": "page_ocr.py",
+      "lines": [
+        222,
+        289
+      ],
+      "finding": "Production page extraction routes model queries, recognition and orientation through the run_ocr closure; this includes managed Fast/Best model profiles."
+    },
+    {
+      "path": "ocr_runtime.py",
+      "lines": [
+        408,
+        458
+      ],
+      "finding": "The real installation/runtime self-check also routes --version, --list-langs and synthetic recognition through run_ocr."
+    },
+    {
+      "path": "ocr_process.py",
+      "lines": [
+        254,
+        269,
+        288,
+        404
+      ],
+      "finding": "On Windows, a non-ASCII model query binds --tessdata-dir '.' and uses the actual model directory as cwd; list-langs output is identity-checked before its directory spelling is normalized. Recognition first uses ASCII relative arguments, otherwise bounded verified image/model staging and verified output copying. The exact original executable remains selected."
+    }
+  ],
+  "documented_boundary": {
+    "source": "ocr_process.py module docstring and run_ocr docstring",
+    "scope": "Existing implementation explicitly addresses Windows native narrow-argv loss for Ukrainian/non-ASCII absolute file arguments. It relies on Unicode CreateProcess cwd plus ASCII native file arguments. This documents the compatibility mechanism, not a new attribution of the preserved failure to a particular vendor defect.",
+    "no_global_ascii_root_requirement": "The selected runtime/model/source paths need not themselves be ASCII; relative arguments or a private staging working directory are used. The user files are not renamed, overwritten or transliterated.",
+    "integrity_preserved": "Runtime/model identities, selected-model digests, regular-file/reparse/link admission, streaming copy readback, size/time/output bounds and source/output stability checks remain active."
+  },
+  "existing_execution_scope": {
+    "seven_case_success": "The retained ASCII-install-root diagnostic executes all seven unchanged tests, including production managed OCR with 'managed models Україна' and a Cyrillic synthetic source path, plus both backup version-5 assertions and second restore.",
+    "limitation": "That execution is not a separate qualification of every Windows account/profile spelling. The former Omega fixture failure remains preserved and is not reclassified as PASS."
+  },
+  "conclusion": "The known failing direct fixture command bypasses the existing production execution adapter. Exact current source still uses that adapter for both normal managed OCR and the installation OCR check. Therefore the preserved diagnostic does not establish a product blocker for an ordinary installation under a Ukrainian Windows user path. No new unrestricted Unicode compatibility guarantee or specific vendor/root-cause conclusion is made.",
+  "actions": {
+    "production_edits": false,
+    "candidate_edits": false,
+    "workflow_edits": false,
+    "tests": false,
+    "new_runs": false,
+    "ref_changes": false,
+    "job_polls": false,
+    "artifact_downloads": false,
+    "current_ci_interrupted": false
+  }
+}

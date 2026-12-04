@@ -1,0 +1,388 @@
+{
+  "schema": "res-public-integrated-critical-originals/1",
+  "source_commit": "3645baee3fbabafb999fa7cdd1afef1789173748",
+  "source_tree": "da2cd36c8687369a7319f9391e6ee9829d5ae404",
+  "product_tree": "0c9ad6d6e6f55d6371e93cca709bfdadd4e57d1b",
+  "run": 47281052483,
+  "job": 144866463417,
+  "attempt": 1,
+  "raw": {
+    "blob": "854e79d1dfccc7193a637895edf7a5122127aaf5",
+    "bytes": 5452429,
+    "sha256": "426212c9cfd0205ff7464ae08ded75f675c3b582edc19807298807d8b5289c66",
+    "git_blob": "854e79d1dfccc7193a637895edf7a5122127aaf5"
+  },
+  "provenance": "Each record retains the exact decoded original timestamped line(s) from the already-preserved terminal log. Parsed JSON is derived from printed output, not claimed to be byte-identical to artifact JSON files.",
+  "records": [
+    {
+      "name": "full-bundle-verified",
+      "start_line": 36528,
+      "end_line": 36528,
+      "value": {
+        "status": "PASS",
+        "runtime_sbom": "VERIFIED",
+        "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+        "manifest_unchanged": true,
+        "sealed_files_verified": true,
+        "model": "INCLUDED",
+        "ocr": "INCLUDED",
+        "private_native_runtime": "INCLUDED",
+        "audio_runtime": "INCLUDED",
+        "nvda": "NOT_RUN"
+      },
+      "normalized_text": "{\"status\": \"PASS\", \"runtime_sbom\": \"VERIFIED\", \"python\": \"3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]\", \"manifest_unchanged\": true, \"sealed_files_verified\": true, \"model\": \"INCLUDED\", \"ocr\": \"INCLUDED\", \"private_native_runtime\": \"INCLUDED\", \"audio_runtime\": \"INCLUDED\", \"nvda\": \"NOT_RUN\"}",
+      "original_lines": [
+        "2026-12-04T07:35:29.7099425Z {\"status\": \"PASS\", \"runtime_sbom\": \"VERIFIED\", \"python\": \"3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]\", \"manifest_unchanged\": true, \"sealed_files_verified\": true, \"model\": \"INCLUDED\", \"ocr\": \"INCLUDED\", \"private_native_runtime\": \"INCLUDED\", \"audio_runtime\": \"INCLUDED\", \"nvda\": \"NOT_RUN\"}"
+      ]
+    },
+    {
+      "name": "installed-cp1252-origin",
+      "start_line": 36590,
+      "end_line": 36590,
+      "value": {
+        "status": "PASS",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "preferred_encoding": "cp1252",
+        "utf8_mode": 0,
+        "installed_origins": {
+          "carr_library": "D:\\a\\_temp\\carr-bundle-ci\\complete bundle\\.venv\\Lib\\site-packages\\carr_library\\__init__.py",
+          "carr_library.ui.audio_studio": "D:\\a\\_temp\\carr-bundle-ci\\complete bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\audio_studio.py",
+          "carr_library.audio.media_conversion": "D:\\a\\_temp\\carr-bundle-ci\\complete bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\media_conversion.py",
+          "carr_library.citations.csl": "D:\\a\\_temp\\carr-bundle-ci\\complete bundle\\.venv\\Lib\\site-packages\\carr_library\\citations\\csl.py"
+        }
+      },
+      "normalized_text": "{\"status\": \"PASS\", \"passed\": 5, \"failed\": 0, \"skipped\": 0, \"preferred_encoding\": \"cp1252\", \"utf8_mode\": 0, \"installed_origins\": {\"carr_library\": \"D:\\\\a\\\\_temp\\\\carr-bundle-ci\\\\complete bundle\\\\.venv\\\\Lib\\\\site-packages\\\\carr_library\\\\__init__.py\", \"carr_library.ui.audio_studio\": \"D:\\\\a\\\\_temp\\\\carr-bundle-ci\\\\complete bundle\\\\.venv\\\\Lib\\\\site-packages\\\\carr_library\\\\ui\\\\audio_studio.py\", \"carr_library.audio.media_conversion\": \"D:\\\\a\\\\_temp\\\\carr-bundle-ci\\\\complete bundle\\\\.venv\\\\Lib\\\\site-packages\\\\carr_library\\\\audio\\\\media_conversion.py\", \"carr_library.citations.csl\": \"D:\\\\a\\\\_temp\\\\carr-bundle-ci\\\\complete bundle\\\\.venv\\\\Lib\\\\site-packages\\\\carr_library\\\\citations\\\\csl.py\"}}",
+      "original_lines": [
+        "2026-12-04T07:35:38.5723815Z {\"status\": \"PASS\", \"passed\": 5, \"failed\": 0, \"skipped\": 0, \"preferred_encoding\": \"cp1252\", \"utf8_mode\": 0, \"installed_origins\": {\"carr_library\": \"D:\\\\a\\\\_temp\\\\carr-bundle-ci\\\\complete bundle\\\\.venv\\\\Lib\\\\site-packages\\\\carr_library\\\\__init__.py\", \"carr_library.ui.audio_studio\": \"D:\\\\a\\\\_temp\\\\carr-bundle-ci\\\\complete bundle\\\\.venv\\\\Lib\\\\site-packages\\\\carr_library\\\\ui\\\\audio_studio.py\", \"carr_library.audio.media_conversion\": \"D:\\\\a\\\\_temp\\\\carr-bundle-ci\\\\complete bundle\\\\.venv\\\\Lib\\\\site-packages\\\\carr_library\\\\audio\\\\media_conversion.py\", \"carr_library.citations.csl\": \"D:\\\\a\\\\_temp\\\\carr-bundle-ci\\\\complete bundle\\\\.venv\\\\Lib\\\\site-packages\\\\carr_library\\\\citations\\\\csl.py\"}}"
+      ]
+    },
+    {
+      "name": "installed-sync-platform",
+      "start_line": 36803,
+      "end_line": 36803,
+      "value": {
+        "status": "PASS",
+        "installed_module": "D:\\a\\_temp\\carr-bundle-ci\\complete bundle\\.venv\\Lib\\site-packages\\carr_library\\sync\\service.py",
+        "tests": 383,
+        "failed_or_skipped": 0,
+        "platform_selection": {
+          "collected": 398,
+          "deselected": [
+            "tests/sync/test_crypto.py::test_private_stage_permissions_and_cancelled_parent_move_cleanup",
+            "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-decrypt]",
+            "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-encrypt]",
+            "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-decrypt]",
+            "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-encrypt]",
+            "tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[directory]",
+            "tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[fifo]",
+            "tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[regular]",
+            "tests/sync/test_res12_portable_archive.py::test_archive_replacement_during_unpack_rejected",
+            "tests/sync/test_res12_portable_archive.py::test_fifo_replacement_between_admission_and_open_does_not_hang",
+            "tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[hash]",
+            "tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[metadata]",
+            "tests/sync/test_res12_portable_archive.py::test_replaced_output_is_not_accepted_or_removed",
+            "tests/sync/test_res12_portable_archive.py::test_replaced_output_not_removed_on_cancellation",
+            "tests/sync/test_res12_vault_native_recovery.py::test_source_replaced_by_fifo_does_not_block_worker"
+          ],
+          "platform": "win32",
+          "policy_sha256": "611c5cb8aea70a4e3e06c386053ab3d8555b33fe3d4e0722bd3bcadd545c6c3c",
+          "posix_cases": [
+            "tests/sync/test_crypto.py::test_private_stage_permissions_and_cancelled_parent_move_cleanup",
+            "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-decrypt]",
+            "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-encrypt]",
+            "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-decrypt]",
+            "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-encrypt]",
+            "tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[directory]",
+            "tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[fifo]",
+            "tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[regular]",
+            "tests/sync/test_res12_portable_archive.py::test_archive_replacement_during_unpack_rejected",
+            "tests/sync/test_res12_portable_archive.py::test_fifo_replacement_between_admission_and_open_does_not_hang",
+            "tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[hash]",
+            "tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[metadata]",
+            "tests/sync/test_res12_portable_archive.py::test_replaced_output_is_not_accepted_or_removed",
+            "tests/sync/test_res12_portable_archive.py::test_replaced_output_not_removed_on_cancellation",
+            "tests/sync/test_res12_vault_native_recovery.py::test_source_replaced_by_fifo_does_not_block_worker"
+          ],
+          "selected": 383,
+          "status": "PASS",
+          "unexpected_skips": []
+        },
+        "nvda": "NOT_RUN"
+      },
+      "normalized_text": "{\"status\": \"PASS\", \"installed_module\": \"D:\\\\a\\\\_temp\\\\carr-bundle-ci\\\\complete bundle\\\\.venv\\\\Lib\\\\site-packages\\\\carr_library\\\\sync\\\\service.py\", \"tests\": 383, \"failed_or_skipped\": 0, \"platform_selection\": {\"collected\": 398, \"deselected\": [\"tests/sync/test_crypto.py::test_private_stage_permissions_and_cancelled_parent_move_cleanup\", \"tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-decrypt]\", \"tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-encrypt]\", \"tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-decrypt]\", \"tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-encrypt]\", \"tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[directory]\", \"tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[fifo]\", \"tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[regular]\", \"tests/sync/test_res12_portable_archive.py::test_archive_replacement_during_unpack_rejected\", \"tests/sync/test_res12_portable_archive.py::test_fifo_replacement_between_admission_and_open_does_not_hang\", \"tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[hash]\", \"tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[metadata]\", \"tests/sync/test_res12_portable_archive.py::test_replaced_output_is_not_accepted_or_removed\", \"tests/sync/test_res12_portable_archive.py::test_replaced_output_not_removed_on_cancellation\", \"tests/sync/test_res12_vault_native_recovery.py::test_source_replaced_by_fifo_does_not_block_worker\"], \"platform\": \"win32\", \"policy_sha256\": \"611c5cb8aea70a4e3e06c386053ab3d8555b33fe3d4e0722bd3bcadd545c6c3c\", \"posix_cases\": [\"tests/sync/test_crypto.py::test_private_stage_permissions_and_cancelled_parent_move_cleanup\", \"tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-decrypt]\", \"tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-encrypt]\", \"tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-decrypt]\", \"tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-encrypt]\", \"tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[directory]\", \"tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[fifo]\", \"tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[regular]\", \"tests/sync/test_res12_portable_archive.py::test_archive_replacement_during_unpack_rejected\", \"tests/sync/test_res12_portable_archive.py::test_fifo_replacement_between_admission_and_open_does_not_hang\", \"tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[hash]\", \"tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[metadata]\", \"tests/sync/test_res12_portable_archive.py::test_replaced_output_is_not_accepted_or_removed\", \"tests/sync/test_res12_portable_archive.py::test_replaced_output_not_removed_on_cancellation\", \"tests/sync/test_res12_vault_native_recovery.py::test_source_replaced_by_fifo_does_not_block_worker\"], \"selected\": 383, \"status\": \"PASS\", \"unexpected_skips\": []}, \"nvda\": \"NOT_RUN\"}",
+      "original_lines": [
+        "2026-12-04T07:41:03.0340691Z {\"status\": \"PASS\", \"installed_module\": \"D:\\\\a\\\\_temp\\\\carr-bundle-ci\\\\complete bundle\\\\.venv\\\\Lib\\\\site-packages\\\\carr_library\\\\sync\\\\service.py\", \"tests\": 383, \"failed_or_skipped\": 0, \"platform_selection\": {\"collected\": 398, \"deselected\": [\"tests/sync/test_crypto.py::test_private_stage_permissions_and_cancelled_parent_move_cleanup\", \"tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-decrypt]\", \"tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-encrypt]\", \"tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-decrypt]\", \"tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-encrypt]\", \"tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[directory]\", \"tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[fifo]\", \"tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[regular]\", \"tests/sync/test_res12_portable_archive.py::test_archive_replacement_during_unpack_rejected\", \"tests/sync/test_res12_portable_archive.py::test_fifo_replacement_between_admission_and_open_does_not_hang\", \"tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[hash]\", \"tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[metadata]\", \"tests/sync/test_res12_portable_archive.py::test_replaced_output_is_not_accepted_or_removed\", \"tests/sync/test_res12_portable_archive.py::test_replaced_output_not_removed_on_cancellation\", \"tests/sync/test_res12_vault_native_recovery.py::test_source_replaced_by_fifo_does_not_block_worker\"], \"platform\": \"win32\", \"policy_sha256\": \"611c5cb8aea70a4e3e06c386053ab3d8555b33fe3d4e0722bd3bcadd545c6c3c\", \"posix_cases\": [\"tests/sync/test_crypto.py::test_private_stage_permissions_and_cancelled_parent_move_cleanup\", \"tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-decrypt]\", \"tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-encrypt]\", \"tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-decrypt]\", \"tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-encrypt]\", \"tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[directory]\", \"tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[fifo]\", \"tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[regular]\", \"tests/sync/test_res12_portable_archive.py::test_archive_replacement_during_unpack_rejected\", \"tests/sync/test_res12_portable_archive.py::test_fifo_replacement_between_admission_and_open_does_not_hang\", \"tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[hash]\", \"tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[metadata]\", \"tests/sync/test_res12_portable_archive.py::test_replaced_output_is_not_accepted_or_removed\", \"tests/sync/test_res12_portable_archive.py::test_replaced_output_not_removed_on_cancellation\", \"tests/sync/test_res12_vault_native_recovery.py::test_source_replaced_by_fifo_does_not_block_worker\"], \"selected\": 383, \"status\": \"PASS\", \"unexpected_skips\": []}, \"nvda\": \"NOT_RUN\"}"
+      ]
+    },
+    {
+      "name": "sealed-before-installed-bulk",
+      "line": 36804,
+      "original": "2026-12-04T07:41:07.3378372Z PASS: sealed bundle unchanged before installed bulk workflows",
+      "text": "PASS: sealed bundle unchanged before installed bulk workflows"
+    },
+    {
+      "name": "installed-bulk-collection",
+      "line": 36810,
+      "original": "2026-12-04T07:41:22.7808718Z collected 7245 items",
+      "text": "collected 7245 items"
+    },
+    {
+      "name": "installed-dordiai-native-child-36",
+      "start_line": 36862,
+      "end_line": 36863,
+      "original_lines": [
+        "2026-12-04T07:53:27.1141542Z tests\\audio\\test_dordiai_native_child.py ............................... [ 11%]",
+        "2026-12-04T07:53:27.4516129Z .....                                                                    [ 11%]"
+      ],
+      "scope": "36 passing dots in the actually completed installed collection; early dont_write_bytecode assertion is part of the selected unchanged test module."
+    },
+    {
+      "name": "installed-musicgen-setup-131",
+      "start_line": 37046,
+      "end_line": 37048,
+      "original_lines": [
+        "2026-12-04T08:16:40.4116135Z tests\\audio\\test_musicgen_setup.py ..................................... [ 70%]",
+        "2026-12-04T08:16:41.0055094Z ........................................................................ [ 71%]",
+        "2026-12-04T08:16:41.2279791Z ......................                                                   [ 71%]"
+      ],
+      "scope": "131 passing dots within the same installed collection; do not add again to 7245."
+    },
+    {
+      "name": "installed-bulk-summary",
+      "line": 37174,
+      "original": "2026-12-04T08:47:28.0315021Z ================ 7245 passed, 1 warning in 3978.53s (1:06:18) =================",
+      "text": "================ 7245 passed, 1 warning in 3978.53s (1:06:18) ================="
+    },
+    {
+      "name": "installed-private-native-dll-paths",
+      "start_line": 37175,
+      "end_line": 37175,
+      "value": {
+        "status": "PASS",
+        "private_native_dll_paths": "PASS"
+      },
+      "normalized_text": "{\"status\": \"PASS\", \"private_native_dll_paths\": \"PASS\"}",
+      "original_lines": [
+        "2026-12-04T08:47:28.0315836Z {\"status\": \"PASS\", \"private_native_dll_paths\": \"PASS\"}"
+      ]
+    },
+    {
+      "name": "installed-bulk-result",
+      "start_line": 37176,
+      "end_line": 37176,
+      "value": {
+        "status": "PASS",
+        "passed": 7245,
+        "failed": 0,
+        "skipped": 0,
+        "semantic_inference": "PASS",
+        "scanned_source_workflow": "PASS",
+        "import_batch_review": "PASS",
+        "academic_workflow": "PASS",
+        "notebook_research": "PASS",
+        "large_source_presentation": "PASS",
+        "streamed_original_import": "PASS",
+        "streamed_cross_root_recovery": "PASS",
+        "academic_documents": "PASS",
+        "nvda": "NOT_RUN"
+      },
+      "normalized_text": "{\"status\": \"PASS\", \"passed\": 7245, \"failed\": 0, \"skipped\": 0, \"semantic_inference\": \"PASS\", \"scanned_source_workflow\": \"PASS\", \"import_batch_review\": \"PASS\", \"academic_workflow\": \"PASS\", \"notebook_research\": \"PASS\", \"large_source_presentation\": \"PASS\", \"streamed_original_import\": \"PASS\", \"streamed_cross_root_recovery\": \"PASS\", \"academic_documents\": \"PASS\", \"nvda\": \"NOT_RUN\"}",
+      "original_lines": [
+        "2026-12-04T08:47:29.1244925Z {\"status\": \"PASS\", \"passed\": 7245, \"failed\": 0, \"skipped\": 0, \"semantic_inference\": \"PASS\", \"scanned_source_workflow\": \"PASS\", \"import_batch_review\": \"PASS\", \"academic_workflow\": \"PASS\", \"notebook_research\": \"PASS\", \"large_source_presentation\": \"PASS\", \"streamed_original_import\": \"PASS\", \"streamed_cross_root_recovery\": \"PASS\", \"academic_documents\": \"PASS\", \"nvda\": \"NOT_RUN\"}"
+      ]
+    },
+    {
+      "name": "sealed-after-installed-bulk",
+      "line": 37177,
+      "original": "2026-12-04T08:47:33.3788937Z PASS: sealed bundle unchanged after native inference and OCR workflows",
+      "text": "PASS: sealed bundle unchanged after native inference and OCR workflows"
+    },
+    {
+      "name": "retained-wheel-proof",
+      "start_line": 37178,
+      "end_line": 37178,
+      "value": {
+        "status": "PASS",
+        "source_commit": "3645baee3fbabafb999fa7cdd1afef1789173748",
+        "source_tree": "da2cd36c8687369a7319f9391e6ee9829d5ae404",
+        "wheel_sha256": "879b48ea80cb64aced833d86a9c9ca00883de530288a135642cb17aa39c3a859",
+        "project_name": "universal-research-library",
+        "project_version": "0.2.0.dev3",
+        "payload_files": 552,
+        "required_runtime_files": 481
+      },
+      "normalized_text": "{\"status\": \"PASS\", \"source_commit\": \"3645baee3fbabafb999fa7cdd1afef1789173748\", \"source_tree\": \"da2cd36c8687369a7319f9391e6ee9829d5ae404\", \"wheel_sha256\": \"879b48ea80cb64aced833d86a9c9ca00883de530288a135642cb17aa39c3a859\", \"project_name\": \"universal-research-library\", \"project_version\": \"0.2.0.dev3\", \"payload_files\": 552, \"required_runtime_files\": 481}",
+      "original_lines": [
+        "2026-12-04T08:47:49.9800090Z {\"status\": \"PASS\", \"source_commit\": \"3645baee3fbabafb999fa7cdd1afef1789173748\", \"source_tree\": \"da2cd36c8687369a7319f9391e6ee9829d5ae404\", \"wheel_sha256\": \"879b48ea80cb64aced833d86a9c9ca00883de530288a135642cb17aa39c3a859\", \"project_name\": \"universal-research-library\", \"project_version\": \"0.2.0.dev3\", \"payload_files\": 552, \"required_runtime_files\": 481}"
+      ]
+    },
+    {
+      "name": "standard-setup-build",
+      "start_line": 37243,
+      "end_line": 37274,
+      "original_lines": [
+        "2026-12-04T08:50:00.9008745Z Preprocessing{",
+        "2026-12-04T08:50:00.9010542Z   \"schema\": 1,",
+        "2026-12-04T08:50:00.9013473Z   \"status\": \"BUILT_NOT_INSTALLED\",",
+        "2026-12-04T08:50:00.9016370Z   \"source_commit\": \"3645baee3fbabafb999fa7cdd1afef1789173748\",",
+        "2026-12-04T08:50:00.9024894Z   \"bundle_manifest_sha256\": \"b91a22b76a3d1b71e17117c329994a52649bb985dc13a952b211731c770af12c\",",
+        "2026-12-04T08:50:00.9026888Z   \"application_version\": \"0.2.0.dev3\",",
+        "2026-12-04T08:50:00.9029769Z   \"managed_upgrade_protocol\": \"carr-managed-upgrade/1\",",
+        "2026-12-04T08:50:00.9032207Z   \"template_sha256\": \"6fbb4519184eb4a9eb0a68076da8cfae7f5ca76a8e2782c5d0ff7dc60c672dd1\",",
+        "2026-12-04T08:50:00.9033855Z   \"maintenance_sha256\": {",
+        "2026-12-04T08:50:00.9036881Z     \"maintenance.py\": \"24caa6233df7cef43b4b35dcd7615c72cd72914d135569725dfd7bfe0c973ad0\",",
+        "2026-12-04T08:50:00.9041105Z     \"installation_lease.py\": \"fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a\",",
+        "2026-12-04T08:50:00.9046150Z     \"bundle_verifier.py\": \"6010aafa1c8de536505f917f36462eb3e2dae22fdbdd6514c57a9c4d05d35d54\",",
+        "2026-12-04T08:50:00.9048318Z     \"managed_installation.py\": \"1582a4f24401e98345210d08b013b1a9a50f87e9f694597cc498f3db1a761e93\",",
+        "2026-12-04T08:50:00.9050186Z     \"windows_job.py\": \"3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f\",",
+        "2026-12-04T08:50:00.9052048Z     \"cleanup.py\": \"35f76d0157bf5c67756314fd28d95fbfc88b677d419daaec3374245fa3a6768e\",",
+        "2026-12-04T08:50:00.9055606Z     \"capture_types.py\": \"fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb\"",
+        "2026-12-04T08:50:00.9056605Z   },",
+        "2026-12-04T08:50:00.9057511Z   \"release_status\": \"unsigned-private-candidate\",",
+        "2026-12-04T08:50:00.9059209Z   \"authenticode_verified\": false,",
+        "2026-12-04T08:50:00.9061014Z   \"windows_installation_verified\": false,",
+        "2026-12-04T08:50:00.9062745Z   \"nvda_verified\": false,",
+        "2026-12-04T08:50:00.9065201Z   \"setup_sha256\": \"c38ec58ca7bc6a193d53ba2a6ef0762c14bb0f7b1d39f3fe0d9557046f019678\",",
+        "2026-12-04T08:50:00.9066814Z   \"setup_bytes\": 898906971,",
+        "2026-12-04T08:50:00.9069601Z   \"toolchain\": {",
+        "2026-12-04T08:50:00.9071618Z     \"iscc_sha256\": \"f02fa0e5f237b47d7ed1edae9b991866ec94fe02af61eb6a73e94f92fe8e0604\",",
+        "2026-12-04T08:50:00.9073106Z     \"schema\": 1,",
+        "2026-12-04T08:50:00.9075570Z     \"publisher\": \"Pyrsys B.V.\",",
+        "2026-12-04T08:50:00.9077492Z     \"upstream_signature\": \"Valid\",",
+        "2026-12-04T08:50:00.9079166Z     \"version\": \"6.7.4\",",
+        "2026-12-04T08:50:00.9081209Z     \"archive_sha256\": \"a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c\"",
+        "2026-12-04T08:50:00.9082442Z   }",
+        "2026-12-04T08:50:00.9084064Z }"
+      ],
+      "parsed_value": {
+        "schema": 1,
+        "status": "BUILT_NOT_INSTALLED",
+        "source_commit": "3645baee3fbabafb999fa7cdd1afef1789173748",
+        "bundle_manifest_sha256": "b91a22b76a3d1b71e17117c329994a52649bb985dc13a952b211731c770af12c",
+        "application_version": "0.2.0.dev3",
+        "managed_upgrade_protocol": "carr-managed-upgrade/1",
+        "template_sha256": "6fbb4519184eb4a9eb0a68076da8cfae7f5ca76a8e2782c5d0ff7dc60c672dd1",
+        "maintenance_sha256": {
+          "maintenance.py": "24caa6233df7cef43b4b35dcd7615c72cd72914d135569725dfd7bfe0c973ad0",
+          "installation_lease.py": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a",
+          "bundle_verifier.py": "6010aafa1c8de536505f917f36462eb3e2dae22fdbdd6514c57a9c4d05d35d54",
+          "managed_installation.py": "1582a4f24401e98345210d08b013b1a9a50f87e9f694597cc498f3db1a761e93",
+          "windows_job.py": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f",
+          "cleanup.py": "35f76d0157bf5c67756314fd28d95fbfc88b677d419daaec3374245fa3a6768e",
+          "capture_types.py": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb"
+        },
+        "release_status": "unsigned-private-candidate",
+        "authenticode_verified": false,
+        "windows_installation_verified": false,
+        "nvda_verified": false,
+        "setup_sha256": "c38ec58ca7bc6a193d53ba2a6ef0762c14bb0f7b1d39f3fe0d9557046f019678",
+        "setup_bytes": 898906971,
+        "toolchain": {
+          "iscc_sha256": "f02fa0e5f237b47d7ed1edae9b991866ec94fe02af61eb6a73e94f92fe8e0604",
+          "schema": 1,
+          "publisher": "Pyrsys B.V.",
+          "upstream_signature": "Valid",
+          "version": "6.7.4",
+          "archive_sha256": "a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c"
+        }
+      },
+      "normalization": "The initial original line is 'Preprocessing{'. Only this observed progress prefix is removed to parse JSON; original timestamped lines are preserved verbatim. This is not a claim of byte equality with setup-build.json."
+    },
+    {
+      "name": "standard-installer-lifecycle",
+      "start_line": 37275,
+      "end_line": 37317,
+      "value": {
+        "schema": 1,
+        "status": "PASS",
+        "source_commit": "3645baee3fbabafb999fa7cdd1afef1789173748",
+        "setup_sha256": "c38ec58ca7bc6a193d53ba2a6ef0762c14bb0f7b1d39f3fe0d9557046f019678",
+        "bundle_manifest_sha256": "b91a22b76a3d1b71e17117c329994a52649bb985dc13a952b211731c770af12c",
+        "actual_inno_install": true,
+        "actual_offline_runtime_bootstrap": true,
+        "per_user_start_menu": true,
+        "per_user_repair_uninstall_registration": true,
+        "fresh_shortcut_collision_refused": true,
+        "uninstaller_wrapper_removed": true,
+        "native_launcher_prelaunch_lease": true,
+        "live_job_preserved": true,
+        "repair_retains_modified_and_foreign_files": true,
+        "actual_repair": true,
+        "actual_uninstall": true,
+        "populated_library_bytes_preserved": true,
+        "actual_ordinary_native_launch": true,
+        "actual_saved_ukrainian_restart": true,
+        "desktop_semantic_inference": "PASS",
+        "ordinary_launch_sha256": "2e72c3449db4e6010959326e42e050d2ff0940feaf54b8fd12626627f165e7c9",
+        "desktop_first_run_sha256": "c43948c804341865b038f80e1f2542462ab445a9df50f6b3f9df729f7ee68458",
+        "ukrainian_voice_setup": "NOT_RUN",
+        "installed_ukrainian_voices": 0,
+        "ukrainian_voice_receipt_sha256": null,
+        "voice_native_runtime_admission": null,
+        "authenticode_verified": false,
+        "nvda_verified": false,
+        "actual_installed_nvda": "NOT_RUN",
+        "nvda_qualification_sha256": null,
+        "nvda_languages": [],
+        "actual_installed_musicgen": "NOT_RUN",
+        "musicgen_qualification_sha256": null,
+        "musicgen_runtime_builder": null,
+        "manual_nvda": "NOT_RUN",
+        "physical_keyboard": "NOT_RUN",
+        "physical_audio": "NOT_RUN",
+        "braille": "NOT_RUN",
+        "unprivileged_account_qualification": "NOT_RUN",
+        "native_network_trace": "NOT_RUN",
+        "release_status": "unsigned-private-candidate"
+      },
+      "normalized_text": "{\n  \"schema\": 1,\n  \"status\": \"PASS\",\n  \"source_commit\": \"3645baee3fbabafb999fa7cdd1afef1789173748\",\n  \"setup_sha256\": \"c38ec58ca7bc6a193d53ba2a6ef0762c14bb0f7b1d39f3fe0d9557046f019678\",\n  \"bundle_manifest_sha256\": \"b91a22b76a3d1b71e17117c329994a52649bb985dc13a952b211731c770af12c\",\n  \"actual_inno_install\": true,\n  \"actual_offline_runtime_bootstrap\": true,\n  \"per_user_start_menu\": true,\n  \"per_user_repair_uninstall_registration\": true,\n  \"fresh_shortcut_collision_refused\": true,\n  \"uninstaller_wrapper_removed\": true,\n  \"native_launcher_prelaunch_lease\": true,\n  \"live_job_preserved\": true,\n  \"repair_retains_modified_and_foreign_files\": true,\n  \"actual_repair\": true,\n  \"actual_uninstall\": true,\n  \"populated_library_bytes_preserved\": true,\n  \"actual_ordinary_native_launch\": true,\n  \"actual_saved_ukrainian_restart\": true,\n  \"desktop_semantic_inference\": \"PASS\",\n  \"ordinary_launch_sha256\": \"2e72c3449db4e6010959326e42e050d2ff0940feaf54b8fd12626627f165e7c9\",\n  \"desktop_first_run_sha256\": \"c43948c804341865b038f80e1f2542462ab445a9df50f6b3f9df729f7ee68458\",\n  \"ukrainian_voice_setup\": \"NOT_RUN\",\n  \"installed_ukrainian_voices\": 0,\n  \"ukrainian_voice_receipt_sha256\": null,\n  \"voice_native_runtime_admission\": null,\n  \"authenticode_verified\": false,\n  \"nvda_verified\": false,\n  \"actual_installed_nvda\": \"NOT_RUN\",\n  \"nvda_qualification_sha256\": null,\n  \"nvda_languages\": [],\n  \"actual_installed_musicgen\": \"NOT_RUN\",\n  \"musicgen_qualification_sha256\": null,\n  \"musicgen_runtime_builder\": null,\n  \"manual_nvda\": \"NOT_RUN\",\n  \"physical_keyboard\": \"NOT_RUN\",\n  \"physical_audio\": \"NOT_RUN\",\n  \"braille\": \"NOT_RUN\",\n  \"unprivileged_account_qualification\": \"NOT_RUN\",\n  \"native_network_trace\": \"NOT_RUN\",\n  \"release_status\": \"unsigned-private-candidate\"\n}",
+      "original_lines": [
+        "2026-12-04T08:59:02.2828354Z {",
+        "2026-12-04T08:59:02.2828969Z   \"schema\": 1,",
+        "2026-12-04T08:59:02.2830346Z   \"status\": \"PASS\",",
+        "2026-12-04T08:59:02.2832202Z   \"source_commit\": \"3645baee3fbabafb999fa7cdd1afef1789173748\",",
+        "2026-12-04T08:59:02.2834037Z   \"setup_sha256\": \"c38ec58ca7bc6a193d53ba2a6ef0762c14bb0f7b1d39f3fe0d9557046f019678\",",
+        "2026-12-04T08:59:02.2836309Z   \"bundle_manifest_sha256\": \"b91a22b76a3d1b71e17117c329994a52649bb985dc13a952b211731c770af12c\",",
+        "2026-12-04T08:59:02.2837141Z   \"actual_inno_install\": true,",
+        "2026-12-04T08:59:02.2839328Z   \"actual_offline_runtime_bootstrap\": true,",
+        "2026-12-04T08:59:02.2840862Z   \"per_user_start_menu\": true,",
+        "2026-12-04T08:59:02.2843297Z   \"per_user_repair_uninstall_registration\": true,",
+        "2026-12-04T08:59:02.2844849Z   \"fresh_shortcut_collision_refused\": true,",
+        "2026-12-04T08:59:02.2846484Z   \"uninstaller_wrapper_removed\": true,",
+        "2026-12-04T08:59:02.2848438Z   \"native_launcher_prelaunch_lease\": true,",
+        "2026-12-04T08:59:02.2849961Z   \"live_job_preserved\": true,",
+        "2026-12-04T08:59:02.2852491Z   \"repair_retains_modified_and_foreign_files\": true,",
+        "2026-12-04T08:59:02.2854051Z   \"actual_repair\": true,",
+        "2026-12-04T08:59:02.2857847Z   \"actual_uninstall\": true,",
+        "2026-12-04T08:59:02.2859414Z   \"populated_library_bytes_preserved\": true,",
+        "2026-12-04T08:59:02.2861041Z   \"actual_ordinary_native_launch\": true,",
+        "2026-12-04T08:59:02.2862511Z   \"actual_saved_ukrainian_restart\": true,",
+        "2026-12-04T08:59:02.2864010Z   \"desktop_semantic_inference\": \"PASS\",",
+        "2026-12-04T08:59:02.2865797Z   \"ordinary_launch_sha256\": \"2e72c3449db4e6010959326e42e050d2ff0940feaf54b8fd12626627f165e7c9\",",
+        "2026-12-04T08:59:02.2867083Z   \"desktop_first_run_sha256\": \"c43948c804341865b038f80e1f2542462ab445a9df50f6b3f9df729f7ee68458\",",
+        "2026-12-04T08:59:02.2868764Z   \"ukrainian_voice_setup\": \"NOT_RUN\",",
+        "2026-12-04T08:59:02.2870225Z   \"installed_ukrainian_voices\": 0,",
+        "2026-12-04T08:59:02.2871780Z   \"ukrainian_voice_receipt_sha256\": null,",
+        "2026-12-04T08:59:02.2873446Z   \"voice_native_runtime_admission\": null,",
+        "2026-12-04T08:59:02.2875105Z   \"authenticode_verified\": false,",
+        "2026-12-04T08:59:02.2876773Z   \"nvda_verified\": false,",
+        "2026-12-04T08:59:02.2878848Z   \"actual_installed_nvda\": \"NOT_RUN\",",
+        "2026-12-04T08:59:02.2880279Z   \"nvda_qualification_sha256\": null,",
+        "2026-12-04T08:59:02.2881851Z   \"nvda_languages\": [],",
+        "2026-12-04T08:59:02.2883523Z   \"actual_installed_musicgen\": \"NOT_RUN\",",
+        "2026-12-04T08:59:02.2885295Z   \"musicgen_qualification_sha256\": null,",
+        "2026-12-04T08:59:02.2886765Z   \"musicgen_runtime_builder\": null,",
+        "2026-12-04T08:59:02.2888292Z   \"manual_nvda\": \"NOT_RUN\",",
+        "2026-12-04T08:59:02.2889861Z   \"physical_keyboard\": \"NOT_RUN\",",
+        "2026-12-04T08:59:02.2891364Z   \"physical_audio\": \"NOT_RUN\",",
+        "2026-12-04T08:59:02.2892990Z   \"braille\": \"NOT_RUN\",",
+        "2026-12-04T08:59:02.2894717Z   \"unprivileged_account_qualification\": \"NOT_RUN\",",
+        "2026-12-04T08:59:02.2896076Z   \"native_network_trace\": \"NOT_RUN\",",
+        "2026-12-04T08:59:02.2897937Z   \"release_status\": \"unsigned-private-candidate\"",
+        "2026-12-04T08:59:02.2899115Z }"
+      ]
+    }
+  ]
+}

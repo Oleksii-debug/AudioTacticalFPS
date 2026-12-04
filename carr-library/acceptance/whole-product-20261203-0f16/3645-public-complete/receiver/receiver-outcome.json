@@ -1,0 +1,538 @@
+{
+  "schema": "res02-3645-public-core-receiver-outcome/1",
+  "status": "PASS_PUBLIC_CORE_ARTIFACT_AND_EXECUTION_GATES",
+  "source": {
+    "commit": "3645baee3fbabafb999fa7cdd1afef1789173748",
+    "root_tree": "da2cd36c8687369a7319f9391e6ee9829d5ae404",
+    "product_tree": "0c9ad6d6e6f55d6371e93cca709bfdadd4e57d1b"
+  },
+  "receiver": {
+    "source_commit": "80f4cda9822688d2f4f30a9ed7cd0c12f1f571a3",
+    "source_tree": "21fa385d017a73b9ea74e11a49432b32e75e2c3b",
+    "wrapper_blob": "542f7113675019fecb83ae4ac03dd3c02dd12efe",
+    "workflow_blob": "2f504e5b5a51a7e20dda25a5496df3ee2b62659b",
+    "offline_blob": "94c177dc3a3ffbc5b85125a7df5d550aa0418f09",
+    "transport_blob": "ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d",
+    "publication": "6db0c757bc725b823fb709d1af1984ad0fe45eff",
+    "prepublication_gate_admission": "9234f3ac0cbf454e0fdc48b2fac36cfd04762fd3"
+  },
+  "execution": {
+    "run_id": 47302770677,
+    "job_id": 144938160670,
+    "branch": "diagnostics/res02-final-artifact-receiver-20261203-0f16",
+    "workflow": ".github/workflows/res02-final-artifact-receiver.yml",
+    "event": "push",
+    "run_attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "job_conclusion": "success",
+    "started_at": "2026-12-04T09:02:11Z",
+    "completed_at": "2026-12-04T09:02:35Z",
+    "actual_steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-12-04T09:02:12Z",
+        "completed_at": "2026-12-04T09:02:13Z"
+      },
+      {
+        "name": "Check out only the exact verification source",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-12-04T09:02:13Z",
+        "completed_at": "2026-12-04T09:02:15Z"
+      },
+      {
+        "name": "Select isolated CPython 3.11",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-12-04T09:02:15Z",
+        "completed_at": "2026-12-04T09:02:15Z"
+      },
+      {
+        "name": "Verify and compile the reviewed read-only wrapper",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-12-04T09:02:15Z",
+        "completed_at": "2026-12-04T09:02:16Z"
+      },
+      {
+        "name": "Download and verify the retained source-qualified installer artifact",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-12-04T09:02:16Z",
+        "completed_at": "2026-12-04T09:02:32Z"
+      },
+      {
+        "name": "Retain original API snapshots and the exact verification result",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-12-04T09:02:32Z",
+        "completed_at": "2026-12-04T09:02:33Z"
+      },
+      {
+        "name": "Post Select isolated CPython 3.11",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11,
+        "started_at": "2026-12-04T09:02:33Z",
+        "completed_at": "2026-12-04T09:02:33Z"
+      },
+      {
+        "name": "Post Check out only the exact verification source",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12,
+        "started_at": "2026-12-04T09:02:33Z",
+        "completed_at": "2026-12-04T09:02:33Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13,
+        "started_at": "2026-12-04T09:02:33Z",
+        "completed_at": "2026-12-04T09:02:33Z"
+      }
+    ],
+    "successful_steps": 9,
+    "controller_python": "3.11.18",
+    "wrapper_source_compile": "PASS_EXACT_542f7113675019fecb83ae4ac03dd3c02dd12efe",
+    "process_exit": 0,
+    "offline_receiver_exit": 0,
+    "receiver_elapsed_seconds": 15.639
+  },
+  "original_raw": {
+    "name": "receiver-original.log",
+    "blob": "9f23b93ff6fc5ed7436d0317190738cacade1a93",
+    "representation": "Unmodified full terminal GitHub job log; original BOM and CRLF retained.",
+    "bytes": 40843,
+    "sha256": "4ae739dfcda58d5b5d9bb65b0907e77eba149a8da881abaf172e92028ad8a8d9"
+  },
+  "exact_emitted_receiver_json": {
+    "name": "receiver-emitted.json",
+    "blob": "dde357075aee3d0e60685b95086bf718229032b1",
+    "representation": "Exact JSON after the sole RES02_FINAL_ARTIFACT_RECEIVER marker at original line219, with timestamp/marker removed; captured line ending retained.",
+    "bytes": 17511,
+    "sha256": "dbcb5ad74c8e40cb7675a0ece2d9832dda399e07576a1dbe6c07f027ff1201ac"
+  },
+  "emitted_status": "PUBLIC_CORE_ARTIFACT_VERIFIED",
+  "exact_admission": {
+    "status": "PASS",
+    "source_root_product": "EXACT",
+    "artifact": {
+      "artifact_id": 15816743243,
+      "bytes": 664927201,
+      "sha256": "16b3247bb7a79fb5bd4476231b99c0029646487f6cae95388351aa90c9f2ab74"
+    },
+    "artifact_verification": "PASS",
+    "artifact_origin_binding": "PASS",
+    "github_artifact_digest": "MATCH",
+    "public_execution_gates": {
+      "carr": {
+        "conclusion": "success",
+        "jobs": [
+          {
+            "conclusion": "success",
+            "id": 144866463126,
+            "name": "Windows x64 / complete semantic, OCR and native installer delivery",
+            "runner_id": 1000503053,
+            "runner_name": "GitHub Actions 1000503053",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 144866463417,
+            "name": "Windows x64 / CPython 3.11 / integrated desktop",
+            "runner_id": 1000503059,
+            "runner_name": "GitHub Actions 1000503059",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 144866463465,
+            "name": "Windows x64 / native commands and draft recovery",
+            "runner_id": 1000503073,
+            "runner_name": "GitHub Actions 1000503073",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 144866463510,
+            "name": "Linux / portable shared state and process boundaries",
+            "runner_id": 1000503078,
+            "runner_name": "GitHub Actions 1000503078",
+            "status": "completed"
+          }
+        ],
+        "run_attempt": 1,
+        "run_id": 47281052483,
+        "run_status": "completed",
+        "source_commit": "3645baee3fbabafb999fa7cdd1afef1789173748",
+        "status": "PASS",
+        "workflow_blob": "235ea34c2743ba82c621071859e090c342181f75",
+        "workflow_path": ".github/workflows/carr-windows.yml"
+      },
+      "editions": {
+        "conclusion": "success",
+        "jobs": [
+          {
+            "conclusion": "success",
+            "id": 144866461819,
+            "name": "windows-runtime",
+            "runner_id": 1000503050,
+            "runner_name": "GitHub Actions 1000503050",
+            "status": "completed"
+          }
+        ],
+        "run_attempt": 1,
+        "run_id": 47281052466,
+        "run_status": "completed",
+        "source_commit": "3645baee3fbabafb999fa7cdd1afef1789173748",
+        "status": "PASS",
+        "workflow_blob": "216b8cbd882510ecdcd2434213e85db2ce1dfb94",
+        "workflow_path": ".github/workflows/res11-bibliographic-edition-runtime.yml"
+      },
+      "nvda": {
+        "conclusion": "success",
+        "jobs": [
+          {
+            "conclusion": "success",
+            "id": 144866461493,
+            "name": "Actual NVDA with uk application",
+            "runner_id": 1000503051,
+            "runner_name": "GitHub Actions 1000503051",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 144866461826,
+            "name": "Actual NVDA with en application",
+            "runner_id": 1000503052,
+            "runner_name": "GitHub Actions 1000503052",
+            "status": "completed"
+          }
+        ],
+        "run_attempt": 1,
+        "run_id": 47281052399,
+        "run_status": "completed",
+        "source_commit": "3645baee3fbabafb999fa7cdd1afef1789173748",
+        "status": "PASS",
+        "workflow_blob": "b9d48dc7054e580005634d5a3ecd0f8060dcad74",
+        "workflow_path": ".github/workflows/res02-actual-nvda.yml"
+      },
+      "voices": {
+        "conclusion": "success",
+        "jobs": [
+          {
+            "conclusion": "success",
+            "id": 144866461027,
+            "name": "Windows installed setup, three actual Piper voices and reader cursor",
+            "runner_id": 1000503061,
+            "runner_name": "GitHub Actions 1000503061",
+            "status": "completed"
+          }
+        ],
+        "run_attempt": 1,
+        "run_id": 47281052402,
+        "run_status": "completed",
+        "source_commit": "3645baee3fbabafb999fa7cdd1afef1789173748",
+        "status": "PASS",
+        "workflow_blob": "29084e0b170f42643052da62a725955e8810b586",
+        "workflow_path": ".github/workflows/res02-installed-ukrainian-voices.yml"
+      }
+    },
+    "distinct_public_runs": 4,
+    "distinct_successful_public_jobs": 8,
+    "verified_archive_files": {
+      "ResonanceSetup.exe": {
+        "bytes": 664882487,
+        "sha256": "868901fb2b56fa5c9bb69fb895a6ce005c1ba4df5eb27fd8e404d340df8c4c75"
+      },
+      "START_HERE_UK.txt": {
+        "bytes": 17158,
+        "sha256": "e6dd4f42960c237bce5fea5646ef174e90497fdcb604baea440a305f18515a15"
+      },
+      "core-installation-qualification.json": {
+        "bytes": 4510,
+        "sha256": "83b1cb34889a7fa84d25159ec95d1181c9c6971cae515ac27e562117ecfe72f5"
+      },
+      "setup-build.json": {
+        "bytes": 1678,
+        "sha256": "1bf3c2a82751e45eef8cd662c9ffd51b19a026c60a93f6bde6044310ad157836"
+      },
+      "standard-delivery-verification.json": {
+        "bytes": 2865,
+        "sha256": "9dc700959db9d61e1ec76bda476c2114c0d1a9b30a17f14ae0cab3f23831ccb3"
+      },
+      "standard-installer-qualification.json": {
+        "bytes": 2379,
+        "sha256": "78fe1ca488af81f721181c44771e1a2c38dac090981837348383eed2dec38850"
+      },
+      "standard-musicgen-qualification.json": {
+        "bytes": 4150,
+        "sha256": "1b1339841c7ba55c1a852a5331482dbed84cc3f5d8a5eb3639b9960a11177d31"
+      },
+      "standard-nvda-qualification.json": {
+        "bytes": 1757,
+        "sha256": "a705fc769436de145dd8d036371da16c8e804b2941ab8738bddd43c5f54f71ca"
+      },
+      "standard-ukrainian-voice-qualification.json": {
+        "bytes": 8827,
+        "sha256": "b9d5072d38f8b79fb24a0ad1c9d8ba40ba3f2a8f20340b2beff396101478c67f"
+      }
+    },
+    "root_file_count": 9,
+    "observed_core_manifest_sha256": "20e7dac20991460fef5ac52c173ca0896c3bc48fee107b3551c91c588c0e21dc",
+    "manifest_authority": "Admitted by the actual exact-source offline receiver after downloaded-byte and current public execution-gate verification; no longer merely a producer candidate."
+  },
+  "receipt_binding": {
+    "actual_standard_installed_musicgen": "PASS",
+    "braille": "NOT_RUN",
+    "bundle_manifest_sha256": "20e7dac20991460fef5ac52c173ca0896c3bc48fee107b3551c91c588c0e21dc",
+    "external_proof_hashes": {
+      "ci-results/delivery-standard-installer/desktop-first-run.json": "3da0f7e0269dc1e11d4ae2cedf369746ed2d10bab959d86fb331c22190adb229",
+      "ci-results/delivery-standard-installer/musicgen-installed/egress.json": "f484e6a8dafc6d6de11b54b7d65b949a5ed7566e2c4d34f6ff12f74de7b65464",
+      "ci-results/delivery-standard-installer/musicgen-installed/generation.json": "ab28af4d0da7da44941529674e8465ba9c83820ac1949389da5de37d053229e5",
+      "ci-results/delivery-standard-installer/musicgen-installed/generation.log": "b63146deb324126baa9d4b24e9dfe2b1b71a22bfa92eba8013f0ac674f008322",
+      "ci-results/delivery-standard-installer/musicgen-installed/setup.json": "bc9068268f251e5a16b02701cb41ba8c256da278caea356def8aab353d775134",
+      "ci-results/delivery-standard-installer/musicgen-installed/setup.log": "be5139d51235dab52a0390268e24b37624be63f0d76dbe89041e934802f43542",
+      "ci-results/delivery-standard-installer/nvda-installed-en/nvda-observations.jsonl": "d63c8284ba475e6e3d8a550b9155f12d2a3f6e9199cf1d126c6912641f8b8615",
+      "ci-results/delivery-standard-installer/nvda-installed-en/result.json": "62d1b59d495f5d9b051c59f19344b3e5fb8f0901d28048cf23a17e06e6223411",
+      "ci-results/delivery-standard-installer/nvda-installed-uk/nvda-observations.jsonl": "e524b3b1d5cad9f23bd75d4727ed4411e2ce0067df3ce2b28b80cba8875ad691",
+      "ci-results/delivery-standard-installer/nvda-installed-uk/result.json": "385293a525a8198a46ad7e1f932cd68204a6367de2cbbcf76f3b62cf5bf77e07",
+      "ci-results/delivery-standard-installer/ordinary-native-launcher.json": "97732c5ddbc5db86353bc53c7f6c6134a6fa05fe7a764cff59c789a00bf9a6de",
+      "ci-results/native-setup-help.json": "2683ddd062e89fe42e759bd660896c04f1733dded39feb0cfc00b127f12c0972",
+      "ci-results/shipped-setup-help.log": "fdd9681885b4fda072c871fe01d37c28c987a0d9a1d29abac7319a7761a960fe"
+    },
+    "external_proof_scope": "Bound by receipts; checked by producer; not present or rehashed in this nine-file ZIP.",
+    "first_party_wheel_sha256": "879b48ea80cb64aced833d86a9c9ca00883de530288a135642cb17aa39c3a859",
+    "manual_nvda": "NOT_RUN",
+    "model_manifest_sha256": "33d54752e4b5b8e6566901b4b5899e5aaff880a9f0ec547557d1db8ff30655aa",
+    "musicgen_native_audio_seconds": 2,
+    "musicgen_physical_listening": "NOT_RUN",
+    "musicgen_runtime_builder_binding": {
+      "archive_bytes": 738210079,
+      "archive_sha256": "375ae824c2ad7ca97488f4286403e07101de754524e47bfeacd1a49f39b921d3",
+      "files": 32764,
+      "manifest_sha256": "eb84be824fe6976016cdda310e8acf6c1ebbd1940710d9bc084e37972a098b00",
+      "source_commit": "9a31f57fd68ca2f1bf777e18b9bf295df2e6bfd3",
+      "unpacked_bytes": 2441528207,
+      "workflow_run_id": 47083884069
+    },
+    "native_launcher_sha256": "adeb3c5a2ab42f997da1c6e4285ce4e0104f9339eca6eae5b52842d32c06c950",
+    "physical_audio": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "product_authenticode": "NOT_VERIFIED",
+    "source_derived_runtime_sbom": {
+      "base_runtime_components": 55,
+      "base_runtime_sbom_sha256": "3a20c90221460285c7e0a8a4bbd5a753c528936e4eb85c96500d6d6d19d65cc9",
+      "runtime_sbom_sha256": "b64dcb151e29b6edc5d8e8ea3bef5dd4c83068c9bc4904011c5907a119978921",
+      "sealed_runtime_components": 56,
+      "spellcheck_wheel_sha256": "10b65cc18b2166c2fe4ae2aba1ee0839e7a0a4a0f5aa2a76d13ec653f9c71b66"
+    },
+    "standard_installed_program_observed_on_runner": "D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\Resonance installed Ω\\app",
+    "unsigned": true,
+    "voice_listening_quality": "NOT_RUN"
+  },
+  "retained_receiver_evidence": {
+    "id": 15825156126,
+    "node_id": "MDg6QXJ0aWZhY3QxNTgyNTE1NjEyNg==",
+    "name": "res02-final-installer-verification-47302770677-1",
+    "size_in_bytes": 390248,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15825156126",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15825156126/zip",
+    "expired": false,
+    "digest": "sha256:5b3572780c94633cff48f73791c820be73d7c5fbc140744ed661e98846cdf756",
+    "created_at": "2026-12-04T09:02:33Z",
+    "updated_at": "2026-12-04T09:02:33Z",
+    "expires_at": "2026-12-18T09:02:32Z",
+    "workflow_run": {
+      "id": 47302770677,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "diagnostics/res02-final-artifact-receiver-20261203-0f16",
+      "head_sha": "80f4cda9822688d2f4f30a9ed7cd0c12f1f571a3"
+    }
+  },
+  "api_snapshots": {
+    "count": 14,
+    "records": [
+      {
+        "bytes": 105309,
+        "endpoint": "/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/94c177dc3a3ffbc5b85125a7df5d550aa0418f09",
+        "file": "api/receiver-source.json",
+        "http_status": 200,
+        "sha256": "11ef53221f110538390ced9472fb3dda924b186e5f3292e6b26d14311a979448"
+      },
+      {
+        "bytes": 1258,
+        "endpoint": "/repos/Oleksii-debug/AudioTacticalFPS/git/commits/3645baee3fbabafb999fa7cdd1afef1789173748",
+        "file": "api/source-commit.json",
+        "http_status": 200,
+        "sha256": "9f380422c999360641d57d695dc8a239939274313b1e472496b4107fe03e1a17"
+      },
+      {
+        "bytes": 931664,
+        "endpoint": "/repos/Oleksii-debug/AudioTacticalFPS/git/trees/da2cd36c8687369a7319f9391e6ee9829d5ae404?recursive=1",
+        "file": "api/source-tree.json",
+        "http_status": 200,
+        "sha256": "9bcafcc8ce588fcfa1917b90f885e5c55fd208d04cb92ffaa8a582153863462a"
+      },
+      {
+        "bytes": 13721,
+        "endpoint": "/repos/Oleksii-debug/AudioTacticalFPS/actions/runs/47281052483",
+        "file": "api/carr-run.json",
+        "http_status": 200,
+        "sha256": "9ad034d53a4674a500b188756be48474d2f127fec2a007b592f90233b332c31e"
+      },
+      {
+        "bytes": 26277,
+        "endpoint": "/repos/Oleksii-debug/AudioTacticalFPS/actions/runs/47281052483/attempts/1/jobs?per_page=100",
+        "file": "api/carr-jobs.json",
+        "http_status": 200,
+        "sha256": "8536e26ccfae75b268ca5799773fc9c4f359d280bad6c37785b8cef341af6417"
+      },
+      {
+        "bytes": 13609,
+        "endpoint": "/repos/Oleksii-debug/AudioTacticalFPS/actions/runs/47281052399",
+        "file": "api/nvda-run.json",
+        "http_status": 200,
+        "sha256": "3a29ae934449f9f5f6c47cd21ffd7c796b99d2cfe02bf2c54d9def053fcd930f"
+      },
+      {
+        "bytes": 7196,
+        "endpoint": "/repos/Oleksii-debug/AudioTacticalFPS/actions/runs/47281052399/attempts/1/jobs?per_page=100",
+        "file": "api/nvda-jobs.json",
+        "http_status": 200,
+        "sha256": "595bacb3f293117dcad62fb9d6090b361e1c5bc0cb36d13ed8531d0f2372dbb6"
+      },
+      {
+        "bytes": 13613,
+        "endpoint": "/repos/Oleksii-debug/AudioTacticalFPS/actions/runs/47281052402",
+        "file": "api/voices-run.json",
+        "http_status": 200,
+        "sha256": "d169cc209e4a9362bdff1d07dd8d055b5bd88c773f1a37071c43b2563d1868ae"
+      },
+      {
+        "bytes": 3042,
+        "endpoint": "/repos/Oleksii-debug/AudioTacticalFPS/actions/runs/47281052402/attempts/1/jobs?per_page=100",
+        "file": "api/voices-jobs.json",
+        "http_status": 200,
+        "sha256": "900de82bce4e06f4da02419418d24af977198c0fed5726f6d19017d4a102260f"
+      },
+      {
+        "bytes": 13621,
+        "endpoint": "/repos/Oleksii-debug/AudioTacticalFPS/actions/runs/47281052466",
+        "file": "api/editions-run.json",
+        "http_status": 200,
+        "sha256": "8e0ee405802546cedbda3df1560d2a9595e090ee47e91c89916b9612221d9431"
+      },
+      {
+        "bytes": 3139,
+        "endpoint": "/repos/Oleksii-debug/AudioTacticalFPS/actions/runs/47281052466/attempts/1/jobs?per_page=100",
+        "file": "api/editions-jobs.json",
+        "http_status": 200,
+        "sha256": "f63c7e700384b8aafb69048c5e56bbe25e9f067d44668d9254ac103501ec8883"
+      },
+      {
+        "bytes": 63657,
+        "endpoint": "/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/a48f8fc90f7b2a42cac79c7ac88b9f59a7a91415",
+        "file": "api/base-sbom-source.json",
+        "http_status": 200,
+        "sha256": "b54447f4fdfc887b86198ef3cc11cf0c12a3b98fc491f842af010cb64088ef3b"
+      },
+      {
+        "bytes": 2430,
+        "endpoint": "/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/512da9a43eaf2f0c9e7ab58ffdf55cea3b82851c",
+        "file": "api/spelling-sbom-source.json",
+        "http_status": 200,
+        "sha256": "72c3da8098be1e66b6f30be539b11b1acfa73898a4bcb1df5405fb6fc6e4097e"
+      },
+      {
+        "bytes": 798,
+        "endpoint": "/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15816743243",
+        "file": "api/artifact.json",
+        "http_status": 200,
+        "sha256": "9fb0a59ee9c49d9b7d5a11133eb3da0c1bb841d31084267878ff7defface7b6b"
+      }
+    ],
+    "scope": "Fresh GitHub API snapshots fetched by the reviewed wrapper; exact files retained in the receiver evidence artifact. This agent did not redownload that archive."
+  },
+  "evidence_files": [
+    {
+      "name": "receiver-original.log",
+      "blob": "9f23b93ff6fc5ed7436d0317190738cacade1a93",
+      "representation": "Unmodified full terminal GitHub job log; original BOM and CRLF retained.",
+      "bytes": 40843,
+      "sha256": "4ae739dfcda58d5b5d9bb65b0907e77eba149a8da881abaf172e92028ad8a8d9"
+    },
+    {
+      "name": "receiver-emitted.json",
+      "blob": "dde357075aee3d0e60685b95086bf718229032b1",
+      "representation": "Exact JSON after the sole RES02_FINAL_ARTIFACT_RECEIVER marker at original line219, with timestamp/marker removed; captured line ending retained.",
+      "bytes": 17511,
+      "sha256": "dbcb5ad74c8e40cb7675a0ece2d9832dda399e07576a1dbe6c07f027ff1201ac"
+    },
+    {
+      "name": "receiver-terminal-jobs-original.json",
+      "blob": "0b27e6d2cb3eb218bf1ec40f751649d2d2c0644f",
+      "representation": "Unmodified explicit attempt1 jobs API response.",
+      "bytes": 2729,
+      "sha256": "22935ffa2aa5eeab5f82ecefac08bac5c84623ece325c37418833c7182c4eb70"
+    },
+    {
+      "name": "receiver-terminal-run-original.json",
+      "blob": "e62b525de8736940a78a2c5f8019e11494f6e863",
+      "representation": "Unmodified terminal run API response.",
+      "bytes": 13608,
+      "sha256": "5932c74fbd58b77842d6d550d669a953184e601b07042a2acc69a2036304a1b4"
+    },
+    {
+      "name": "receiver-artifact-collection-original.json",
+      "blob": "24678db0163475288f012f13bf191b013487310f",
+      "representation": "Unmodified receiver evidence artifact collection API response; evidence ZIP not downloaded.",
+      "bytes": 819,
+      "sha256": "6043b5b4f7f4a88aa5ddabd099f8c1d491b57f47a78f8c25b908b42026165f09"
+    },
+    {
+      "name": "receiver-head-registration-original.json",
+      "blob": "91c4e567fab8347c31a462308bc50059c61f4964",
+      "representation": "Unmodified first exact receiver head registration response, already terminal.",
+      "bytes": 13644,
+      "sha256": "c1206d11ab8151134576fbda3adb4f89f81a1647c62005b3f0a20dcfe3cd1da7"
+    }
+  ],
+  "scope_limits": {
+    "whole_product_readiness": "NOT_ESTABLISHED_BY_CORE_ARTIFACT_VERIFICATION",
+    "private_join_binding": "UNBOUND",
+    "private_execution": {
+      "historical_f11_identity": "NOT_ASSERTED",
+      "installed_openvoice": "PENDING",
+      "installed_product": "PENDING",
+      "native_component": "PENDING",
+      "reason": "FINAL_PRIVATE_JOIN_NOT_BOUND",
+      "static_consumer_binding": "NOT_CHECKED"
+    },
+    "remaining": {
+      "authenticode_signed_release": "NOT_VERIFIED",
+      "installed_final_openvoice": "PENDING",
+      "installed_final_private_asr": "PENDING",
+      "manual_and_physical_accessibility": "NOT_RUN",
+      "professional_translation_quality": "NOT_QUALIFIED_BY_THIS_RECEIVER"
+    },
+    "archive_extraction": "NOT_RUN",
+    "installer_payload_execution": "NOT_RUN",
+    "local_original_core_redownload": "NOT_RUN",
+    "new_model_inference": "NOT_RUN",
+    "source_changes": "NONE",
+    "reference_changes": "NONE"
+  }
+}
