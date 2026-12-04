@@ -1,0 +1,110 @@
+name: RES12 storage transaction owner qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-storage-transaction-owner-ci-20261204.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 930f2dad66680614abf69956c0ae6edfe613f181
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Admit exact source and dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p res12-native-results
+          test "$(git rev-parse HEAD)" = 930f2dad66680614abf69956c0ae6edfe613f181
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/storage/revisions.py)" = 27d74aa9433f44a870789eb47699a70ad4f62723
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/jobs.py)" = 3bb27b87a471e2d107dfbf29e48b0ce372929c3c
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_storage_transaction_owners.py)" = 0767ad1f7e93b64c754213c2cc95b774d743d3ef
+          git rev-parse HEAD > res12-native-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > res12-native-results/source-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+            python -m pip install --only-binary=:all: reportlab==4.4.9 openpyxl==3.1.5 et-xmlfile==2.0.0 zstandard==0.25.0 pytesseract==0.3.13
+          else
+            python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+          fi
+          python - <<'PY'
+          import importlib.metadata as m
+          import os
+          from pathlib import Path
+          import tomllib
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          try:
+              m.distribution(p['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application installation is prohibited.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res12-native-results/dependencies.json
+      - name: Baseline reproduction with exact original source files
+        run: |
+          set -euo pipefail
+          git show e7a1ccb338adb05a8b5127ef6af3c9e26c3a0240:carr-library/src/carr_library/storage/revisions.py > src/carr_library/storage/revisions.py
+          git show e7a1ccb338adb05a8b5127ef6af3c9e26c3a0240:carr-library/src/carr_library/audio/jobs.py > src/carr_library/audio/jobs.py
+          test "$(git hash-object src/carr_library/storage/revisions.py)" = ac67cbaa207e11af279293e7f9ca262cc6802336
+          test "$(git hash-object src/carr_library/audio/jobs.py)" = 3bb27b87a471e2d107dfbf29e48b0ce372929c3c
+          rc=0
+          python -m pytest -ra -q tests/storage/test_res12_storage_transaction_owners.py --junitxml=res12-native-results/baseline.xml || rc=$?
+          git restore --source=HEAD -- src/carr_library/storage/revisions.py src/carr_library/audio/jobs.py
+          test "$rc" = 1
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/baseline.xml').findall('.//testcase')
+          assert len(cases) == 12, len(cases)
+          assert not any(c.find('error') is not None or c.find('skipped') is not None for c in cases)
+          failed = [c.attrib['name'] for c in cases if c.find('failure') is not None]
+          assert len(failed) == 10, failed
+          assert all(name.startswith(('test_failed_storage_admission','test_transaction_preserves_failure')) for name in failed), failed
+          PY
+      - name: Candidate targeted and adjacent regressions
+        if: success() || failure()
+        run: |
+          set -euo pipefail
+          test "$(git hash-object src/carr_library/storage/revisions.py)" = 27d74aa9433f44a870789eb47699a70ad4f62723
+          test "$(git hash-object src/carr_library/audio/jobs.py)" = 3bb27b87a471e2d107dfbf29e48b0ce372929c3c
+          python -m pytest -ra -q tests/storage/test_res12_storage_transaction_owners.py --junitxml=res12-native-results/candidate.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/candidate.xml').findall('.//testcase')
+          assert len(cases) == 12, len(cases)
+          assert not any(c.find(k) is not None for c in cases for k in ('failure','error','skipped'))
+          PY
+          python -m pytest -ra -q tests/storage/test_res12_sqlite_snapshot_owners.py tests/storage/test_res12_library_stage_owners.py tests/storage/test_res12_library_schema_close.py tests/storage/test_res12_pending_sqlite_close.py tests/storage/test_library_backup.py tests/storage/test_backup_pending_integration.py tests/storage/test_res12_backup_writer_close.py tests/storage/test_res12_real_complete_graph.py tests/storage/test_preserved_source_graph.py --junitxml=res12-native-results/adjacent.xml
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: res12-storage-transaction-${{ matrix.os }}
+          path: carr-library/res12-native-results/
+          if-no-files-found: error
