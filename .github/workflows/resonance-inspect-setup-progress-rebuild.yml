@@ -168,8 +168,10 @@ jobs:
                       decoded[entry.filename] = value
                   require(name.suffix in (".json", ".txt", ".log", ".jsonl", ".iss", ".xml"),
                           "The fixed original observation includes an unexpected payload.")
-                  retained[entry.filename] = base64.b64encode(data).decode("ascii")
-              require(sum(len(value) for value in retained.values()) <= 12 * 1024**2,
+                  encoded_member = base64.b64encode(data).decode("ascii")
+                  retained[entry.filename] = [encoded_member[start:start + 4096]
+                                              for start in range(0, len(encoded_member), 4096)]
+              require(sum(len(chunk) for chunks in retained.values() for chunk in chunks) <= 12 * 1024**2,
                       "The complete original observation exceeds its output bound.")
               require(len(files) == len(retained) == 58 and {
                       "source/result.json", "source/contracts.log",
@@ -213,7 +215,7 @@ jobs:
                   "original_attempt": 1, "original_status": ORIGINAL_CONCLUSION.upper(), "new_native_execution": "NOT_RUN",
                   "original_full_job_log": "26ef4c61bfea181bc8e5cc2e3aead830d8d60fa7",
                   "original_steps": job["steps"], "files": files,
-                  "retained_original_base64": retained},
+                  "base64_chunk_characters": 4096, "retained_original_base64_chunks": retained},
                   ensure_ascii=True, sort_keys=True, indent=2)
               encoded = output.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
               require("##[" not in encoded and "::" not in encoded
