@@ -1,0 +1,154 @@
+{
+  "schema": "resonance-scoped-acceptance/1",
+  "scope": "RES-FINISH-CANONICAL-HELP-PORT",
+  "status": "DONE",
+  "pull_request": 2166,
+  "source_commit": "576be93f385da249b7450a11ef0e06009ff0e19d",
+  "source_tree": "266aafb1c346b6ad48fc72713604b02fcbdd54c0",
+  "local_reviewed_commit": "48b68db9b1112cfcb2f1878e09e71d9b423ba59c",
+  "parent_commit": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+  "merge_commit": "cd21fb2cacae79899bbfb652522ad1b212326eb2",
+  "merge_parents": [
+    "c362073de9730107691bb01259d66bffafaf0980",
+    "576be93f385da249b7450a11ef0e06009ff0e19d"
+  ],
+  "merge_tree": "f0adcc765c577ae953cf9ffc0e634846994d2ca9",
+  "source_blobs": {
+    ".github/workflows/res11-convergence-source.yml": {
+      "donor": "0572f66151b6ba255152c9f2e156d6fcc2a9c188",
+      "merged": "0572f66151b6ba255152c9f2e156d6fcc2a9c188"
+    },
+    "carr-library/src/carr_library/extract/document_formats.py": {
+      "donor": "d15eaecb3e16ec637b8d82015741e0953d073814",
+      "merged": "d15eaecb3e16ec637b8d82015741e0953d073814"
+    },
+    "carr-library/src/carr_library/ui/desktop_app.py": {
+      "donor": "f5c106adaf8f611d8b29463928571a86dd806955",
+      "merged": "f5c106adaf8f611d8b29463928571a86dd806955"
+    },
+    "carr-library/tests/citations/test_pdf_review_attestation.py": {
+      "donor": "921cdab8dc3c966b0d3364d55a3e6829b1745a17",
+      "merged": "921cdab8dc3c966b0d3364d55a3e6829b1745a17"
+    },
+    "carr-library/tests/ui/test_desktop_handlers.py": {
+      "donor": "245a06ff55ab378019cc75854714402f82901c93",
+      "merged": "245a06ff55ab378019cc75854714402f82901c93"
+    },
+    "carr-library/tests/ui/test_res13_job_status_locale.py": {
+      "donor": "826155f82ebe28c0acc5195f102b110996492229",
+      "merged": "826155f82ebe28c0acc5195f102b110996492229"
+    }
+  },
+  "readback": {
+    "donor_blobs_exact": 6,
+    "receiver_paths_exact": 33,
+    "receiver_changes": [
+      "Two delivery instruction paths",
+      "Fourteen translation integrity paths",
+      "Seventeen BookAudio acknowledged export paths"
+    ],
+    "unexpected_paths": 0,
+    "scope": "Static exact-blob composition review; execution belongs to the qualified donor, not every file in the newer merged product."
+  },
+  "qualification": {
+    "runner": "carr-library/scripts/ci_check.py",
+    "arguments": [
+      "--jobs",
+      "1"
+    ],
+    "distinct_cases": 618,
+    "modules": 7,
+    "python": "3.11.18",
+    "pytest": "9.0.2",
+    "source": {
+      "passed": 618,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "log": "canonical-help-source-strict.log",
+      "sha256": "b38dd2666fa8e809156494a765528729daf8b349bb8e36aa0ba4eb84205dc330"
+    },
+    "installed": {
+      "passed": 618,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "log": "canonical-help-installed-strict.log",
+      "sha256": "3121d325fa2f470c9ed34638c40662274f3231e05c5225f6e96cba4de31b5a49",
+      "identity_checks": 7,
+      "declared_runtime_files_each": 474
+    },
+    "selectors": {
+      "tests/ui/test_desktop_handlers.py": 73,
+      "tests/extract/test_document_formats_text.py": 82,
+      "tests/extract/test_document_formats_xml.py": 123,
+      "tests/citations/test_pdf_review_attestation.py": 13,
+      "tests/ui/test_res13_job_control_state.py": 271,
+      "tests/ui/test_res13_keyboard_refresh_guide.py": 16,
+      "tests/ui/test_res13_job_status_locale.py": 40
+    }
+  },
+  "wheel": {
+    "filename": "universal_research_library-0.2.0.dev3-py3-none-any.whl",
+    "sha256": "628dcfe07d2e122718c22c3fa9dda69a6f70d8bc471e45bc02dd214a1e82bb44",
+    "payload_files": 545,
+    "required_runtime_files": 474,
+    "proof": "canonical-help-source-wheel-proof.json"
+  },
+  "historical_runs": [
+    {
+      "source": "48b68db9b1112cfcb2f1878e09e71d9b423ba59c",
+      "runner": "direct pytest -q",
+      "passed": 618,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "log": "canonical-help-source.log",
+      "sha256": "e68deae7ba905499875c7e6712725dd6f3ec1b543c0bbab7bd347571886ab961",
+      "note": "Same candidate tree, earlier direct run; not added to distinct-case total."
+    },
+    {
+      "source": "Original01691ea production plus unchanged donor Help regression",
+      "status": "FAIL",
+      "failed": 1,
+      "log": "canonical-help-baseline.log",
+      "sha256": "8c4f6ece1610655597f37a2f5ad9c02415b94580a11d8eaeefd06f0f1cf050ab"
+    },
+    {
+      "status": "NOT_RUN",
+      "exit_code": 4,
+      "cause": "Initial proposed donor lifetime selector does not exist in canonical. No test ran; existing keyboard-refresh/guide module used in the final selection.",
+      "log": "canonical-help-missing-selector.log",
+      "sha256": "57ee69dac0188b93197517cc046a0e95bcff7ce18cd110eb121c888e02f2c183"
+    }
+  ],
+  "gate": {
+    "path": ".github/workflows/res11-convergence-source.yml",
+    "before": 91,
+    "after": 98,
+    "old_selectors_and_other_bytes_preserved": true,
+    "installed_bulk_inventory_unchanged": true
+  },
+  "independent_reviews": [
+    {
+      "scope": "Exact six-file canonical adaptation",
+      "verdict": "ACCEPT"
+    },
+    {
+      "scope": "Actual merge and all33 receiver path identities",
+      "verdict": "ACCEPT"
+    }
+  ],
+  "hosted_source_run": {
+    "id": 47431226013,
+    "head": "576be93f385da249b7450a11ef0e06009ff0e19d",
+    "status_at_merge": "QUEUED",
+    "acceptance": "NOT_RUN"
+  },
+  "limitations": [
+    "Source and installed modes execute the same618cases; do not sum them as1236distinctcases.",
+    "Existing desktop-handler and keyboard-guide tests extract methods from checkout paths. Exact source/wheel byte correspondence supports equivalence; this is not native installed-window evidence.",
+    "No physical keyboard/audio, current native NVDA, final combined installer or whole-product release acceptance is claimed.",
+    "The separate shipping union must retain its unique runtime paths and reconcile these narrow accepted changes; no full file or branch replacement is authorized by this receipt."
+  ]
+}
