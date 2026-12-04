@@ -1,0 +1,73 @@
+name: RES-02 real offline LangID source probe
+
+# Diagnostic only: no application build or installation, no private text or voice.
+on:
+  push:
+    branches:
+      - 'resonance/res02-langid-real-*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  actual-langid:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Acquire declared optional components by exact published hashes
+        run: |
+          $results = Join-Path (Get-Location) 'res02-real-langid-results'
+          New-Item -ItemType Directory -Force $results | Out-Null
+          $commit = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $commit -ne $env:GITHUB_SHA) { throw 'Source identity mismatch.' }
+          $commit | Set-Content (Join-Path $results 'commit.txt')
+          $temporary = Join-Path $env:RUNNER_TEMP 'res02-real-langid'
+          New-Item -ItemType Directory -Force $temporary | Out-Null
+          $venv = Join-Path $temporary 'venv'
+          python -m venv $venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $venv 'Scripts/python.exe'
+          $lock = Join-Path $temporary 'numpy.lock'
+          'numpy==2.3.5 --hash=sha256:a414504bef8945eae5f2d7cb7be2d4af77c5d1cb5e20b296c2c25b61dff2900c' | Set-Content $lock -Encoding ascii
+          & $python -m pip install --only-binary=:all: --require-hashes --no-deps -r $lock 2>&1 | Tee-Object (Join-Path $results 'numpy-install.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $temporary 'langid-1.1.6.tar.gz'
+          Invoke-WebRequest -Uri 'https://files.pythonhosted.org/packages/ea/4c/0fb7d900d3b0b9c8703be316fbddffecdab23c64e1b46c7a83561d78bd43/langid-1.1.6.tar.gz' -OutFile $archive
+          $hash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($hash -ne '044bcae1912dab85c33d8e98f2811b8f4ff1213e5e9a9e9510137b84da2cb293') { throw 'LangID archive identity mismatch.' }
+          $hash | Set-Content (Join-Path $results 'langid-archive-sha256.txt')
+          "RES02_LANGID_ARCHIVE=$archive" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "RES02_LANGID_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Run real local classifier on synthetic reader material
+        run: |
+          & $env:RES02_LANGID_PYTHON -I -B scripts/res02_langid_source_probe.py --archive $env:RES02_LANGID_ARCHIVE --output res02-real-langid-results/result.json --commit $env:GITHUB_SHA 2>&1 | Tee-Object res02-real-langid-results/probe.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain primary results (no model or audio files)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-real-langid-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/res02-real-langid-results/
+          if-no-files-found: warn
+          retention-days: 7
