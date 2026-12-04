@@ -15,7 +15,7 @@ MAX_AUTOLINK_SPANS = 10_000
 MAX_INLINE_LINK_SPANS = 10_000
 # Only simple labels and explicit destinations, not a general Markdown parser.
 _INLINE_LINK_START = re.compile(
-    r"(?<![!\[])\[(?P<label>[^\[\]\\`\r\n\v\f\x1c-\x1e\x85\u2028\u2029]{1,256})\]\((?ai:https?://|mailto:)"
+    r"(?<![!\[])\[(?P<label>[^\[\]\\`\r\n\v\f\x1c-\x1e\x85\u2028\u2029]{1,256})\]\((?P<angle><)?(?ai:https?://|mailto:)"
 )
 _AUTOLINK_START = re.compile(r"<(?ai:https?://|mailto:)?")
 # Conservative ASCII email autolinks: existing backtick precedence is retained.
@@ -192,7 +192,8 @@ def inline_parts(value, *, cancelled=lambda: False):
         extra.append(_expand_whitespace(value, prefix, end, check))
     # Preserve the brackets and destination of simple explicit Markdown links;
     # only the label is translatable. Titles, nested labels, images, relative
-    # destinations, escaped delimiters and balanced URI parentheses are out of scope.
+    # destinations, escaped delimiters and unwrapped URI parentheses are out of scope.
+    # Angle-wrapped explicit destinations may contain parentheses.
     covered = 0
     links = 0
     for match in _INLINE_LINK_START.finditer(value):
@@ -206,16 +207,19 @@ def inline_parts(value, *, cancelled=lambda: False):
         if covered < len(ranges) and ranges[covered][0] < match.end():
             continue
         end = match.end()
+        angle = match.group('angle') is not None
+        forbidden = '<>[]`\\' if angle else '<>[]()`\\'
         while end < len(value):
             char = value[end]
-            if char in '<>[]()`\\' or char.isspace() or ord(char) < 32 or ord(char) == 127:
+            if char in forbidden or char.isspace() or ord(char) < 32 or ord(char) == 127:
                 break
             end += 1
             if (end - match.end()) % 1024 == 0:
                 check()
-        if end == match.end() or end == len(value) or value[end] != ')':
+        closing = '>)' if angle else ')'
+        if end == match.end() or not value.startswith(closing, end):
             continue
-        end += 1
+        end += len(closing)
         if covered < len(ranges) and ranges[covered][0] < end:
             continue
         if links >= MAX_INLINE_LINK_SPANS:
