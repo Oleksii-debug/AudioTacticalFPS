@@ -2497,10 +2497,22 @@ class AudioStudioDialog:
             self.playlist_choice.SetSelection(self.playback.playlist_index)
         elif self.playback.playlist:
             self.playlist_choice.SetSelection(0)
-        self.segment_choice.SetItems([_studio_text(self, '{seconds:.2f} seconds — {title}', seconds=seconds, title=title)
-                                      for seconds, title in self.playback.segments])
-        if self.playback.segments:
-            self.segment_choice.SetSelection(0)
+        segments = self.playback.segments
+        path = self.playback.path
+        labels = [_studio_text(self, '{seconds:.2f} seconds — {title}', seconds=seconds, title=title)
+                  for seconds, title in segments]
+        previous = getattr(self, '_displayed_segment_binding', None)
+        same = previous is not None and previous[0] == path and previous[1] is segments
+        selection = self.segment_choice.GetSelection() if same else 0
+        # Do not rebuild an unchanged native choice or silently jump to the first
+        # chapter when another playback action merely refreshes the controls.
+        if not same or list(self.segment_choice.GetItems()) != labels:
+            self.segment_choice.SetItems(labels)
+        if segments:
+            selection = selection if 0 <= selection < len(segments) else 0
+            if self.segment_choice.GetSelection() != selection:
+                self.segment_choice.SetSelection(selection)
+        self._displayed_segment_binding = (path, segments)
 
     def add_recordings(self, event=None):
         wx = self.wx
