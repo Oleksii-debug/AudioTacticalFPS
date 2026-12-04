@@ -22,7 +22,17 @@ def _ranker():
     except ImportError as exc:
         raise ValueError('Automatic language switching needs the local LangID component. '
                          'Use an explicitly selected voice to continue reading.') from exc
-    return LanguageIdentifier.from_modelstring(model).rank
+    except Exception as exc:
+        raise ValueError('The local language identifier could not initialize. '
+                         'Use an explicitly selected voice to continue reading.') from exc
+    try:
+        rank = LanguageIdentifier.from_modelstring(model).rank
+        if not callable(rank):
+            raise TypeError('Invalid local language identifier rank method.')
+    except Exception as exc:
+        raise ValueError('The local language identifier could not initialize. '
+                         'Use an explicitly selected voice to continue reading.') from exc
+    return rank
 
 
 def _rank_entry(entry):
