@@ -2573,15 +2573,18 @@ class AudioStudioDialog:
         finally:
             dialog.Destroy()
 
-    def _playback_action(self, action, *, retained=None):
-        invoke = lambda: self._playback_action_after_progress(action)
+    def _playback_action(self, action, *, retained=None, require_current=None):
+        invoke = (lambda: self._playback_action_after_progress(action)) if require_current is None else (
+            lambda: self._playback_action_after_progress(action, require_current=require_current))
         if retained is None:
             self._with_quiet_output(invoke)
         else:
             self._with_quiet_output(invoke, retained=retained)
 
-    def _playback_action_after_progress(self, action):
+    def _playback_action_after_progress(self, action, *, require_current=None):
         try:
+            if require_current is not None:
+                require_current()
             result = action()
             self._refresh_playback_choices()
             self.read_playback_status()
@@ -2655,11 +2658,21 @@ class AudioStudioDialog:
             self._cancel_content_request()
             self._error(exc)
 
+    def _relative_playback_action(self, method):
+        # A deferred relative command may follow cursor progress within the
+        # same session, but must never navigate a replacement queue or recording.
+        try:
+            player, require_current = self._selected_playback_context()
+            self._playback_action(getattr(player, method), require_current=require_current)
+        except Exception as exc:
+            self._cancel_content_request()
+            self._error(exc)
+
     def previous_recording(self, event=None):
-        self._playback_action(self.playback.previous_track)
+        self._relative_playback_action('previous_track')
 
     def next_recording(self, event=None):
-        self._playback_action(self.playback.next_track)
+        self._relative_playback_action('next_track')
 
     def apply_loop(self, event=None):
         self._playback_action(lambda: self.playback.set_ab_loop(float(self.loop_start.GetValue()), float(self.loop_end.GetValue())))
@@ -2690,10 +2703,10 @@ class AudioStudioDialog:
             self._error(exc)
 
     def previous_segment(self, event=None):
-        self._playback_action(self.playback.previous_segment)
+        self._relative_playback_action('previous_segment')
 
     def next_segment(self, event=None):
-        self._playback_action(self.playback.next_segment)
+        self._relative_playback_action('next_segment')
 
     def close(self, event=None):
         if self.closed:
