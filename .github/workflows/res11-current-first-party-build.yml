@@ -2,7 +2,7 @@ name: Exact current Resonance first-party wheel and launcher build
 
 on:
   push:
-    branches: ['verification/res11-current-first-party-build-20261204']
+    branches: ['verification/res14-current-first-party-build-20261204']
 
 permissions:
   contents: read
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   first-party-build:
     name: Linux / exact current source wheel and Windows launcher
-    if: github.ref == 'refs/heads/verification/res11-current-first-party-build-20261204'
+    if: github.ref == 'refs/heads/verification/res14-current-first-party-build-20261204'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     defaults:
@@ -30,18 +30,18 @@ jobs:
       OPENBLAS_NUM_THREADS: '1'
       OMP_NUM_THREADS: '1'
       MKL_NUM_THREADS: '1'
-      CARR_FIRST_PARTY_SOURCE: '0c5c8fa6a22f7456a960084a8d4980a20575bb2d'
+      CARR_FIRST_PARTY_SOURCE: '75ffb29717a42551e1d248a17be595ac572446fc'
       CARR_FIRST_PARTY_CONTROL: ${{ github.sha }}
-      SOURCE_GATE_SHA: '3cf08eec61e5512f6df20089e62a5780b5a79f8d'
-      SOURCE_GATE_RUN: '47263274923'
-      FULL_SOURCE_PROOF_COMMIT: '289755e3b62e0815d8b6a5938444969e8345f91c'
+      SOURCE_GATE_SHA: 'b8e604298f47af384e2352a958a7f6557e36c13a'
+      SOURCE_GATE_RUN: 'UNBOUND'
+      FULL_SOURCE_PROOF_COMMIT: 'UNBOUND'
     steps:
       - name: Preserve committed source bytes
         working-directory: ${{ github.workspace }}
         run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: '0c5c8fa6a22f7456a960084a8d4980a20575bb2d'
+          ref: '75ffb29717a42551e1d248a17be595ac572446fc'
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -57,7 +57,7 @@ jobs:
             setuptools==84.2.1 wheel==0.48.0 packaging==26.4 \
             2>&1 | tee "$CARR_FIRST_PARTY_ROOT/logs/build-tools.txt"
           python -I -B -X utf8 -m pip check 2>&1 | tee "$CARR_FIRST_PARTY_ROOT/logs/pip-check.txt"
-      - name: Require the exact reviewed complete source317 run
+      - name: Require the exact reviewed complete source320 run
         timeout-minutes: 2
         env:
           GH_READ_TOKEN: ${{ github.token }}
@@ -67,10 +67,10 @@ jobs:
           import json, os, pathlib, re, urllib.request
           proof = os.environ['FULL_SOURCE_PROOF_COMMIT']
           if not re.fullmatch('[0-9a-f]{40}', proof):
-              raise SystemExit('Build remains blocked until root reviews and binds the exact complete original source317 evidence.')
+              raise SystemExit('Build remains blocked until root reviews and binds the exact complete original source320 evidence.')
           run = os.environ['SOURCE_GATE_RUN']
           if not re.fullmatch('[1-9][0-9]*', run):
-              raise SystemExit('Prospective build controller: bind the actual successful complete source317 run before publication.')
+              raise SystemExit('Prospective build controller: bind the actual successful complete source320 run before publication.')
           token = os.environ.pop('GH_READ_TOKEN')
           class NoRedirect(urllib.request.HTTPRedirectHandler):
               def redirect_request(self, request, fp, code, message, headers, newurl):
@@ -95,18 +95,18 @@ jobs:
                             'Composed source / windows-2022'}
           rows = jobs.get('jobs')
           if (actual.get('id') != int(run) or actual.get('head_sha') != os.environ['SOURCE_GATE_SHA']
-                  or actual.get('head_branch') != 'verification/res11-local-voice-composed-source-20261204'
-                  or actual.get('event') != 'push' or actual.get('path') != '.github/workflows/res11-local-voice-composed-source.yml'
+                  or actual.get('head_branch') != 'verification/res11-provider-composed-source-20261204'
+                  or actual.get('event') != 'push' or actual.get('path') != '.github/workflows/res11-provider-composed-source.yml'
                   or actual.get('status') != 'completed' or actual.get('conclusion') != 'success'
                   or actual.get('run_attempt') != 1
                   or type(rows) is not list or jobs.get('total_count') != 2
                   or len(rows) != 2 or {row.get('name') for row in rows} != expected_names
                   or any(row.get('run_id') != int(run) or row.get('head_sha') != os.environ['SOURCE_GATE_SHA']
                       or row.get('status') != 'completed' or row.get('conclusion') != 'success' for row in rows)):
-              raise ValueError('The exact complete source317 gate has not passed on both selected operating systems.')
+              raise ValueError('The exact complete source320 gate has not passed on both selected operating systems.')
           record = dict(run=actual, jobs=jobs, product_commit=os.environ['CARR_FIRST_PARTY_SOURCE'],
                         original_evidence_commit=proof,
-                        acceptance='FULL_SOURCE_317; original evidence independently reviewed before this build')
+                        acceptance='FULL_SOURCE_320; original evidence independently reviewed before this build')
           path = pathlib.Path(os.environ['CARR_FIRST_PARTY_ROOT']) / 'logs/source-gate.json'
           with path.open('x', encoding='utf-8', newline='\n') as output:
               json.dump(record, output, indent=2)
@@ -193,8 +193,8 @@ jobs:
           assert git('rev-parse', 'HEAD') == sha
           assert git('status', '--porcelain', '--untracked-files=no') == ''
           source_tree = git('rev-parse', 'HEAD^{tree}')
-          assert sha == '0c5c8fa6a22f7456a960084a8d4980a20575bb2d'
-          assert source_tree == '8d4b269947af3c62dc3a5014f4f1b0f0cdab32b3'
+          assert sha == '75ffb29717a42551e1d248a17be595ac572446fc'
+          assert source_tree == '91200dafa2634699c4347e22eeb56348857ebe52'
           gate = json.loads((root / 'logs/source-gate.json').read_text('utf-8'))
           assert gate['product_commit'] == sha
           assert gate['original_evidence_commit'] == os.environ['FULL_SOURCE_PROOF_COMMIT']
