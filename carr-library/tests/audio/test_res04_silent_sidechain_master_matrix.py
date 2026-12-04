@@ -121,3 +121,25 @@ def test_dialogue_bed_reaction_ducking(tmp_path, ffmpeg, rate, generated_channel
     assert b''.join(map(pcm,chapters))==pcm(master)
     assert [audio.wav_info(p).frames for p in chapters]==[b-a for a,b in zip(cuts,cuts[1:])]
     print(rate, generated_channels, 'raw',raw, 'master',result)
+
+
+@pytest.mark.parametrize('rate', SAMPLE_RATES)
+@pytest.mark.parametrize('rf64', ['never', 'always'])
+def test_pcm_fixture_reads_native_wav_without_stdlib_reader(tmp_path, ffmpeg, rate, rf64, monkeypatch):
+    import subprocess
+    expected = [1000 + i % 97 for i in range(1025)]
+    source = write(tmp_path/'input.wav', rate, len(expected), lambda i,c:expected[i] if c == 0 else -2*expected[i])
+    target = tmp_path/'native.wav'
+    subprocess.run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-nostdin',
+                    '-protocol_whitelist', 'file', '-i', str(source), '-c:a', 'pcm_s16le',
+                    '-rf64', rf64, '-f', 'wav', '-n', str(target)], check=True, timeout=20)
+    assert target.read_bytes()[:4] == (b'RF64' if rf64 == 'always' else b'RIFF')
+    # Deliberately disallow stdlib wave reads on all versions, so the 3.11
+    # compatibility guarantee is also exercised by newer Python versions.
+    def no_wave_reader(*args, **kwargs):
+        raise AssertionError('The fixture must not depend on wave.open for native PCM')
+    monkeypatch.setattr(wave, 'open', no_wave_reader)
+    info, left, right = read(target)
+    assert (info.frames, info.rate, info.channels) == (len(expected), rate, 2)
+    assert list(left) == expected and list(right) == [-2*i for i in expected]
+    assert pcm(target) == pcm(source)
