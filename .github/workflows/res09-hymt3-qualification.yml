@@ -2,8 +2,8 @@ name: RES-09 Hy-MT3 explicit README and dual-EOS source94 and separate native96
 on:
   push:
     branches:
-      - verification/res09-hymt3-qualification-source-20261204
-      - verification/res09-hymt3-qualification-native-20261204
+      - verification/res09-hymt3-qualification-fixture-source-20261204
+      - verification/res09-hymt3-qualification-fixture-native-20261204
 permissions:
   contents: read
 concurrency:
@@ -29,7 +29,7 @@ jobs:
       run:
         shell: pwsh
     env:
-      PRODUCT_SHA: '75d4627b800cc0f7119f0f2502f70cd2b807fa20'
+      PRODUCT_SHA: 'd5849eb878a165af5b0c29e10a7204253796c6fa'
       PYTHONDONTWRITEBYTECODE: '1'
       PYTHONUTF8: '1'
       OMP_NUM_THREADS: '1'
@@ -49,7 +49,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: '75d4627b800cc0f7119f0f2502f70cd2b807fa20'
+          ref: 'd5849eb878a165af5b0c29e10a7204253796c6fa'
           path: product
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -62,7 +62,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           if ((git -C control rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Control source identity mismatch.' }
           if ((git -C product rev-parse HEAD).Trim() -ne $env:PRODUCT_SHA) { throw 'Product source identity mismatch.' }
-          if ((git -C product rev-parse 'HEAD^{tree}').Trim() -ne 'cd689bd2e97574d2799fb43bac8a802de7345eaf') { throw 'Product tree mismatch.' }
+          if ((git -C product rev-parse 'HEAD^{tree}').Trim() -ne '8c36dba0a83123d72825ad9ae5fbd96689877d42') { throw 'Product tree mismatch.' }
           foreach ($source in @('product', 'control')) {
             $dirty = git -C $source status --porcelain=v1 --untracked-files=all --ignored=matching -- carr-library/src carr-library/bootstrap carr-library/packaging carr-library/scripts carr-library/tests carr-library/pyproject.toml
             if ($LASTEXITCODE -ne 0 -or $dirty) { throw 'Executable source inventory changed before preparation.' }
@@ -133,7 +133,7 @@ jobs:
           import hashlib, json, pathlib, sys
           control, product = map(pathlib.Path, sys.argv[1:])
           manifest_raw = (control / 'carr-library/tests/res09_hymt3_prospective_cases.json').read_bytes()
-          if hashlib.sha256(manifest_raw).hexdigest() != '371cdb7b0b0c985eb2fc23a9fbfea6cdcb877b5488f0119aeaab1e05e01bdcf3':
+          if hashlib.sha256(manifest_raw).hexdigest() != '4142fcd0eb2e55aeb09ddd82b1ea3ff6994018c7bdd15d8fda4c11547573b91c':
               raise SystemExit('The reviewed complete source94 manifest changed.')
           manifest = json.loads(manifest_raw)
           observed = []
@@ -204,7 +204,7 @@ jobs:
         id: native
         # Publish this second literal entrance only after both OS source results
         # for the identical immutable control have passed and been reviewed.
-        if: ${{ !cancelled() && github.ref == 'refs/heads/verification/res09-hymt3-qualification-native-20261204' && matrix.name == 'windows' && steps.oracles.outcome == 'success' && steps.identity.outcome == 'success' && steps.common.outcome == 'success' && steps.loopback.outcome == 'success' && steps.source_final.outcome == 'success' }}
+        if: ${{ !cancelled() && github.ref == 'refs/heads/verification/res09-hymt3-qualification-fixture-native-20261204' && matrix.name == 'windows' && steps.oracles.outcome == 'success' && steps.identity.outcome == 'success' && steps.common.outcome == 'success' && steps.loopback.outcome == 'success' && steps.source_final.outcome == 'success' }}
         timeout-minutes: 245
         run: |
           $ErrorActionPreference = 'Stop'
@@ -253,7 +253,7 @@ jobs:
           }
           if ($nativeExit -ne 0) { exit $nativeExit }
       - name: Retain original source and all bounded public native evidence
-        continue-on-error: ${{ github.ref != 'refs/heads/verification/res09-hymt3-qualification-native-20261204' }}
+        continue-on-error: ${{ github.ref != 'refs/heads/verification/res09-hymt3-qualification-fixture-native-20261204' }}
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

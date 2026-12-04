@@ -26,8 +26,8 @@ import unittest
 
 CONTROL = Path(__file__).resolve().parents[2]
 MANIFEST = CONTROL / 'carr-library/tests/res09_hymt3_prospective_cases.json'
-PRODUCT = '75d4627b800cc0f7119f0f2502f70cd2b807fa20'
-PRODUCT_TREE = 'cd689bd2e97574d2799fb43bac8a802de7345eaf'
+PRODUCT = 'd5849eb878a165af5b0c29e10a7204253796c6fa'
+PRODUCT_TREE = '8c36dba0a83123d72825ad9ae5fbd96689877d42'
 SOURCE_TREE = '832bfac916a5b0eb40007cdb0031b9f9670eab10'
 BOOTSTRAP_TREE = 'f0122ae5349f55ccf39137ca85961e230bfc2212'
 CI_BLOB = '426cb9191f1a84710b2c0a5d4ddcad3766617e61'

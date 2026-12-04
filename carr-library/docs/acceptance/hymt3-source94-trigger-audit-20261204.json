@@ -2,21 +2,21 @@
   "schema": "res09-hymt3-source94-trigger-audit/1",
   "status": "SOURCE_ONLY_REVIEW_NOT_PUBLISHED",
   "repository": "Oleksii-debug/AudioTacticalFPS",
-  "base_commit": "75d4627b800cc0f7119f0f2502f70cd2b807fa20",
-  "base_tree": "cd689bd2e97574d2799fb43bac8a802de7345eaf",
-  "base_workflows": 64,
+  "base_commit": "019588de049396f48b4eff0aa8101f3d9fc8e7f9",
+  "base_tree": "64ac106f6c8c0d23889bb92c712b8688fa99797f",
+  "base_workflows": 65,
   "total_workflows": 65,
   "proposed_literal_branches": [
-    "verification/res09-hymt3-qualification-source-20261204",
-    "verification/res09-hymt3-qualification-native-20261204"
+    "verification/res09-hymt3-qualification-fixture-source-20261204",
+    "verification/res09-hymt3-qualification-fixture-native-20261204"
   ],
   "admission": {
     "source": "Only the first literal is proposed initially; no model acquisition or native phase matches it.",
     "native": "Second literal remains unpublished until both exact94 original source results and separate root review.",
-    "inherited": "All64 complete workflow files fetched, their full Git/SHA256/length authenticated, and every actual on block read; no inherited push matches either proposed branch.",
+    "inherited": "All64 unchanged full workflow blobs and actual on blocks remain exact to the reviewed source94 inventory; neither new literal matches them. The sole edited literal receiver retains its complete original gates and permissions.",
     "downstream": "No automatic workflow_run/repository_dispatch/check/merge listener exists in the65 on blocks. Two inherited workflow_call entries are not invoked by the new workflow.",
     "permissions": "contents:read only",
-    "publication": "NOT_DONE; root must recheck exact refs and all-state PR absence immediately before any authorized publication.",
+    "publication": "NOT_DONE; root must review exact delta and recheck both fresh refs plus all-state PR absence before publication.",
     "native_evidence": "Mandatory original artifact on native literal; source artifact remains an optional copy of complete primary frames."
   },
   "rows": [
@@ -1274,25 +1274,28 @@
     },
     {
       "path": ".github/workflows/res09-hymt3-qualification.yml",
-      "git_blob_sha1": "761702b528b0be74f6e2dc8972fa2cc55896a47d",
-      "bytes": 17170,
-      "sha256": "a5156c2750e6b74ba023711ec5117f29cd09be50b0fc0593830432e808e8546e",
+      "git_blob_sha1": "68db3edf6d58b618df3d173f8afc2f03fc97d306",
+      "bytes": 17202,
+      "sha256": "0936fdcadf78983679b093f40fe1ef548c4f9da7b309a14b581114ef666960b6",
       "original_on_start_line": 2,
-      "original_on": "on:\n  push:\n    branches:\n      - verification/res09-hymt3-qualification-source-20261204\n      - verification/res09-hymt3-qualification-native-20261204",
+      "original_on": "on:\n  push:\n    branches:\n      - verification/res09-hymt3-qualification-fixture-source-20261204\n      - verification/res09-hymt3-qualification-fixture-native-20261204",
       "events": [
         "push"
       ],
       "push_branches": [
-        "verification/res09-hymt3-qualification-source-20261204",
-        "verification/res09-hymt3-qualification-native-20261204"
+        "verification/res09-hymt3-qualification-fixture-source-20261204",
+        "verification/res09-hymt3-qualification-fixture-native-20261204"
       ],
       "matching_proposed_push_branches": [
-        "verification/res09-hymt3-qualification-source-20261204",
-        "verification/res09-hymt3-qualification-native-20261204"
+        "verification/res09-hymt3-qualification-fixture-source-20261204",
+        "verification/res09-hymt3-qualification-fixture-native-20261204"
       ],
       "automatic_downstream_events": [],
       "workflow_call": false,
-      "verdict": "SOLE_NEW_LITERAL_RECEIVER"
+      "verdict": "SOLE_EDITED_LITERAL_RECEIVER",
+      "previous_git_blob_sha1": "761702b528b0be74f6e2dc8972fa2cc55896a47d"
     }
-  ]
+  ],
+  "unchanged_inherited_workflows": 64,
+  "original_reviewed_control": "891a5496493811ea0352eacb3bc9800655d16a61"
 }
