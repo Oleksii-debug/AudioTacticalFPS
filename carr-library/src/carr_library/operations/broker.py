@@ -4,6 +4,7 @@ Reservations are estimates declared by trusted adapters. No process is killed,
 no PID is taken as proof of liveness, and elapsed time never revokes a live lock.
 """
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import replace
 import os
 from pathlib import Path
@@ -34,6 +35,21 @@ _MAX_RECORD_BYTES = 32768
 _PROCESS_ID, _PROCESS_TOKEN = os.getpid(), uuid4().hex
 # Nested current-owner snapshot validation may borrow only this thread's gate.
 _GATES = threading.local()
+# Synchronous adapters may borrow only the innermost reservation in their own
+# execution context and thread; a copied context cannot authorize another thread.
+_ACTIVE_LEASE = ContextVar('carr_active_resource_lease', default=None)
+
+
+def current_cpu_allowance():
+    """Return the active checked lease's CPU slots, or None without a lease."""
+    active = _ACTIVE_LEASE.get()
+    if active is None:
+        return None
+    lease, thread = active
+    if thread != threading.get_ident():
+        raise ResourceStateError('A resource reservation cannot authorize another thread.')
+    lease.checkpoint()
+    return lease.request.cpu_slots
 
 
 def _process_token():
@@ -575,7 +591,11 @@ class ResourceBroker:
                         raise ResourceTimeout('Timed out waiting for ' + reason + '; heavy work was not started.')
                     time.sleep(min(_POLL_SECONDS, max(0, deadline - time.monotonic())))
             lease.checkpoint()
-            yield lease
+            token = _ACTIVE_LEASE.set((lease, threading.get_ident()))
+            try:
+                yield lease
+            finally:
+                _ACTIVE_LEASE.reset(token)
 
     def snapshot(self, *, timeout=5, cancelled=lambda: False):
         with self._gate(time.monotonic() + _seconds(timeout, 'Snapshot timeout'), cancelled):

@@ -359,3 +359,167 @@ def test_current_normalized_revision_and_undo_survive_complete_backup(tmp_path):
     ui.undo_speech(reopened, applied, applied)
     assert reopened.pending_text == 'Original 12 kg\r\n'
     assert reopened.project.original_text == 'Original 12 kg\r\n'
+
+
+@pytest.mark.parametrize("locale", ["en", "uk"])
+def test_res13_speech_preparation_names_choices_and_canonical_options(view, locale):
+    view.parent.ui_language = locale
+    dialog = ui.create_speech_preparation(
+        view.parent, capture=view.capture, apply=view.apply, undo=view.undo,
+        guard=view.guard, run=view.worker, cancel=view.cancel, wx_module=view.wx)
+    try:
+        labels = {
+            "mode": ("Preparation mode", "Режим підготовки"),
+            "locale": ("Speech language", "Мова озвучення"),
+            "scope": ("Text scope", "Обсяг тексту"),
+            "numbers": ("Read numbers as", "Читати числа як"),
+            "decimal": ("Decimal marker", "Десятковий роздільник"),
+            "date_format": ("Exact date format", "Точний формат дати"),
+            "before": ("Exact selected source", "Точне виділене джерело"),
+            "after": ("Proposed reading text", "Запропонований текст для читання"),
+            "status": ("Speech preparation status", "Стан підготовки до озвучення"),
+        }
+        uk = locale == "uk"
+        for key, names in labels.items():
+            assert getattr(dialog, key).GetName() == names[uk]
+        assert dialog.mode.focused
+        assert dialog.locale.choices == (
+            ["Виберіть мову", "Українська — uk-UA", "Англійська — en-US"]
+            if uk else ["Choose a locale", "Ukrainian — uk-UA", "English — en-US"])
+        assert dialog.mode.GetSelection() == 0
+        assert dialog.options(dialog.form()) == SpeechOptions()
+        for key, names in {
+            "preview": ("Preview", "Переглянути"),
+            "apply": ("Apply reviewed text", "Застосувати перевірений текст"),
+            "undo": ("Undo last preparation", "Скасувати останню підготовку"),
+            "cancel": ("Cancel preview", "Скасувати перегляд"),
+            "close": ("Close", "Закрити"),
+        }.items():
+            assert dialog.buttons[key].GetName() == names[uk]
+        for key, letter in {"mode": "M", "locale": "L", "scope": "S"}.items():
+            control = getattr(dialog, key)
+            siblings = control.parent.children
+            previous = siblings[siblings.index(control) - 1]
+            assert "&" + letter in previous.label.upper()
+        for key, letter in {"preview": "P", "apply": "A", "undo": "U"}.items():
+            assert "&" + letter in dialog.buttons[key].label.upper()
+        configure(dialog)
+        options = dialog.options(dialog.form())
+        assert options.locale == "en-US" and options.numbers and options.units
+        assert dialog.structures["headings"].GetSelection() == 0
+    finally:
+        dialog.Destroy()
+
+
+@pytest.mark.parametrize("locale", ["en", "uk"])
+def test_res13_speech_preparation_localized_status_keeps_original_and_notices(view, locale):
+    view.parent.ui_language = locale
+    dialog = ui.create_speech_preparation(
+        view.parent, capture=view.capture, apply=view.apply, undo=view.undo,
+        guard=view.guard, run=view.worker, cancel=view.cancel, wx_module=view.wx)
+    try:
+        source = view.state.document.pending_text
+        dialog.mode.SetSelection(1)
+        dialog.on_preview()
+        assert dialog.status.value == (
+            "Явно виберіть українську або англійську; резервна мова не вибирається."
+            if locale == "uk" else
+            "Choose Ukrainian or English explicitly; no fallback language is selected.")
+        configure(dialog)
+        dialog.on_preview()
+        view.worker.drain()
+        assert dialog.before.value == source
+        assert dialog.proposal is not None
+        assert "twelve kilograms" in dialog.after.value
+        assert dialog.status.value.startswith(
+            "Змін, прив’язаних до джерела:" if locale == "uk"
+            else str(len(dialog.proposal.result.edits)) + " source-bound changes.")
+        assert dialog.status.value.endswith("\n".join(dialog.proposal.result.notices))
+        assert view.state.document.pending_text == source
+        dialog.on_apply()
+        assert view.state.document.project.original_text == source
+        assert dialog.status.value.startswith(
+            "Перевірений текст озвучення застосовано" if locale == "uk"
+            else "Reviewed speech text applied")
+        dialog.on_undo()
+        assert view.state.document.pending_text == source
+        assert dialog.status.value.startswith(
+            "Попередній текст для читання відновлено." if locale == "uk"
+            else "Earlier reading text restored.")
+        raw = "External diagnostic {X}& 😀"
+        dialog.report(raw)
+        assert dialog.status.value == raw
+    finally:
+        dialog.Destroy()
+
+
+@pytest.mark.parametrize("locale", ["en", "uk"])
+@pytest.mark.parametrize("accepted", [False, True])
+def test_res13_kx47_directory_picker_language_and_path(locale, accepted):
+    events = []
+    raw = "Локальний {KX}&"
+    def picker(parent, title, **kwargs):
+        events.append((title, kwargs))
+        return SimpleNamespace(
+            ShowModal=lambda: int(accepted), GetPath=lambda: raw,
+            Destroy=lambda: events.append(("destroy",)))
+    wx = SimpleNamespace(DirDialog=picker, DD_DIR_MUST_EXIST=4, ID_OK=1)
+    result = ui.choose_kx47_installation(SimpleNamespace(ui_language=locale), wx)
+    from pathlib import Path
+    assert result == (Path(raw) if accepted else None)
+    assert events == [
+        ("Виберіть наявну локальну інсталяцію KX-47" if locale == "uk"
+         else "Choose the existing local KX-47 installation", {"style": 4}),
+        ("destroy",),
+    ]
+
+
+@pytest.mark.parametrize("locale", ["en", "uk"])
+def test_res13_speech_preparation_cancel_status_and_no_edit(view, locale):
+    view.parent.ui_language = locale
+    dialog = ui.create_speech_preparation(
+        view.parent, capture=view.capture, apply=view.apply, undo=view.undo,
+        guard=view.guard, run=view.worker, cancel=view.cancel, wx_module=view.wx)
+    try:
+        source = view.state.document.pending_text
+        configure(dialog)
+        view.worker.gate.clear()
+        dialog.on_preview()
+        dialog.on_cancel()
+        assert dialog.status.value == (
+            "Скасування перегляду; очікуємо завершення поточного процесу."
+            if locale == "uk" else
+            "Cancelling preview; waiting for the existing worker to settle.")
+        view.worker.gate.set()
+        view.worker.drain()
+        assert dialog.proposal is None
+        assert not dialog.buttons["apply"].enabled
+        assert source == view.state.document.pending_text and not view.state.applied
+    finally:
+        view.worker.gate.set()
+        dialog.Destroy()
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_res13_speech_wrong_library_preflight_is_localized(language, tmp_path):
+    parent = SimpleNamespace(ui_language=language)
+    frame = SimpleNamespace(library=SimpleNamespace(root=tmp_path / 'other'))
+    def unexpected(*args):
+        pytest.fail('Wrong library must not invoke a host callback or native control.')
+    with pytest.raises(ValueError) as error:
+        ui.show_speech_preparation(parent, frame=frame, library_root=tmp_path / 'expected',
+            capture=unexpected, apply=unexpected, undo=unexpected, guard=unexpected, wx_module=object())
+    assert str(error.value) == ('Копія для читання належить іншій вибраній бібліотеці.'
+        if language == 'uk' else 'The reading copy belongs to a different selected library.')
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_res13_speech_missing_frame_preflight_is_localized(language, tmp_path, monkeypatch):
+    from carr_library.ui import spellcheck_dialog
+    def reject(*args):
+        raise ValueError('no active frame')
+    monkeypatch.setattr(spellcheck_dialog, 'spelling_frame', reject)
+    with pytest.raises(ValueError) as error:
+        ui.reading_frame(SimpleNamespace(ui_language=language), tmp_path)
+    assert str(error.value) == ('Відкрийте підготовку до озвучення з поточного вікна читання бібліотеки.'
+        if language == 'uk' else 'Open speech preparation from the current library reading window.')

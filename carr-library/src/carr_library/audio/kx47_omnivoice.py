@@ -69,11 +69,24 @@ if sys.platform == 'win32':
     if not kernel.GetProcessAffinityMask(process, ctypes.byref(allowed), ctypes.byref(system)):
         raise RuntimeError('Could not inspect the worker CPU budget.')
     remaining, mask = allowed.value, 0
-    for _ in range(int(slots)):
+    requested = int(slots)
+    # The CPU worker must not silently run with fewer slots than requested.
+    # Keep the existing Vulkan path unchanged.
+    if device == 'CPU' and (not 1 <= requested <= 2 or not allowed.value
+                            or allowed.value & ~system.value):
+        raise RuntimeError('The worker cannot obtain the requested CPU budget.')
+    for _ in range(requested):
         mask |= remaining & -remaining
         remaining &= remaining - 1
+    if device == 'CPU' and mask.bit_count() != requested:
+        raise RuntimeError('The worker cannot obtain the requested CPU budget.')
     if not mask or not kernel.SetProcessAffinityMask(process, mask):
         raise RuntimeError('Could not apply the worker CPU budget.')
+    if device == 'CPU':
+        actual, current_system = ctypes.c_size_t(), ctypes.c_size_t()
+        if (not kernel.GetProcessAffinityMask(process, ctypes.byref(actual), ctypes.byref(current_system))
+                or actual.value != mask or actual.value & ~current_system.value):
+            raise RuntimeError('Could not verify the applied worker CPU budget.')
 raw = sys.stdin.buffer.read(1601)
 if len(raw) > 1600:
     raise ValueError('Choose a short OmniVoice speech segment.')
@@ -104,8 +117,29 @@ finally:
 '''
 
 
+def _worker_cpu_slots(device, native):
+    # Only the independently admitted CPU pack has a two-slot diagnostic.
+    # Do not increase unbrokered work or change the legacy/Vulkan route.
+    if device != 'CPU':
+        return '2'
+    if native != _CPU_NATIVE:
+        return '1'
+    from ..operations.broker import current_cpu_allowance
+    allowed = current_cpu_allowance()
+    if allowed == 0:
+        raise EngineUnavailable('The active local resource reservation has no CPU slots.')
+    return '2' if allowed is not None and allowed >= 2 else '1'
+
+
 def _interpreter(root):
     return root / '.venv-host' / 'Scripts' / 'python.exe'
+
+
+def _worker_environment(stage):
+    env = offline_environment()
+    env.update(TEMP=str(stage), TMP=str(stage), OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
+               MKL_NUM_THREADS='1')
+    return env
 
 
 def _language(value):
@@ -353,9 +387,7 @@ class OmniVoiceEngine:
                 if actual != assets[name]:
                     raise ModelManifestError('The approved OmniVoice reference changed.')
             ready = stage / 'speech.wav'
-            env = offline_environment()
-            env.update(TEMP=str(stage), TMP=str(stage), OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
-                       MKL_NUM_THREADS='1')
+            env = _worker_environment(stage)
             device = cfg['device']
             native, runtime_assets = _runtime_spec(device, runtime_sha=cfg['runtime'])
             with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
@@ -370,7 +402,7 @@ class OmniVoiceEngine:
                         if digest_file(candidate, cancelled=cancelled, max_bytes=_REF_BYTES) != assets[name]:
                             raise ModelManifestError('A staged OmniVoice reference changed before launch.')
                     _run([python, '-I', '-B', '-c', _WORKER, root / _SCRIPT, runtime_assets[_SCRIPT],
-                          root / _MODELS, root / native, device, locale, '1' if device == 'CPU' else '2', ready],
+                          root / _MODELS, root / native, device, locale, _worker_cpu_slots(device, native), ready],
                          data=text.encode('utf-8'), cwd=stage, env=env, output=ready, timeout=600, cancelled=cancelled)
                 # Retain exact output identity through geometry, gain and
                 # registration checks; publication admits that same identity.
