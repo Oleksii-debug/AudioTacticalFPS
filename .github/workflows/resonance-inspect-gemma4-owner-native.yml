@@ -10,8 +10,11 @@ jobs:
   inspect:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
     steps:
-      - name: Read the exact installed owner evidence without executing any archive content
+      - name: Validate two pure chunk contracts and retain the exact installed owner evidence as bounded data
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -23,17 +26,18 @@ jobs:
           import os
           from pathlib import PurePosixPath, PureWindowsPath
           import stat
+          import unittest
           from urllib.error import HTTPError, URLError
           from urllib.parse import urlsplit
           from urllib.request import HTTPRedirectHandler, Request, build_opener
           import zipfile
           
-          ARTIFACT_ID = 15841918218
-          EXPECTED_SIZE = 850722
-          EXPECTED_SHA = "b3bd9e44ffef0e7f8f44140921963a831ffc02eecfee5a5426a4f7a81c2e9f1b"
+          ARTIFACT_ID = 15844729838
+          EXPECTED_SIZE = 852744
+          EXPECTED_SHA = "5cc8383264828d07e9eab56a342bca86dfa96391c82cea83caf2e589964154d3"
           EXPECTED_FILES = 66
-          SOURCE = "d8f30e356734c04daab4db57c9c3b209b4656241"
-          ORIGINAL_RUN = 47336006655
+          SOURCE = "eaa0d9138aefe9ccf3b407d83d9b09cdd719e7aa"
+          ORIGINAL_RUN = 47344753406
           ORIGINAL_STATUS = "FAILURE"
           REQUIRED_SUFFIXES = (
               "source/source-contracts.json",
@@ -44,9 +48,9 @@ jobs:
               "native/qualification.json",
               "control/installed-owner.log",
               "core/windows-application-wheel-source-proof.json",
-              "windows-application-wheel-handoff.json",
-              "private-windows-application-wheel-rate-wait.json",
-              "private-windows-application-wheel-publication.json",
+              "reused-windows-application-wheel-original-receipt.json",
+              "qualified-windows-application-wheel-requests.json",
+              "qualified-windows-application-wheel-input.json",
           )
           
           def require(value, message):
@@ -111,8 +115,77 @@ jobs:
                   and type(REQUIRED_SUFFIXES) is tuple and 0 < len(REQUIRED_SUFFIXES) <= 12,
                   "The actual Gemma 4 artifact authority has not been bound.")
           
+          REPOSITORY_API = "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS"
+          CHUNK_BYTES = 190000
+
+          def blob_identity(raw):
+              return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+
+          def chunks(text):
+              require(type(text) is str, "Complete original text must be a string.")
+              raw = text.encode("ascii")
+              require(0 < len(raw) <= 16 * 1024**2, "Complete original text exceeds its fixed bound.")
+              parts = [raw[offset:offset + CHUNK_BYTES] for offset in range(0, len(raw), CHUNK_BYTES)]
+              require(parts and b"".join(parts) == raw
+                      and all(0 < len(part) <= CHUNK_BYTES for part in parts),
+                      "Exact original evidence chunking failed.")
+              return raw, parts
+
+          def blob_response(raw, status, expected):
+              require(type(raw) is bytes and 0 < len(raw) <= 65536 and status == 201,
+                      "Immutable evidence blob creation did not return its bounded success.")
+              value = json.loads(raw.decode("utf-8"), object_pairs_hook=unique,
+                                 parse_constant=bad_constant)
+              require(type(value) is dict and value.get("sha") == expected
+                      and value.get("url") == REPOSITORY_API + "/git/blobs/" + expected,
+                      "Immutable evidence blob identity or repository differs.")
+              return expected
+
+          class ChunkContracts(unittest.TestCase):
+              def test_exact_chunk_boundaries_and_roundtrip(self):
+                  original = '{"original":"\\ufeff\\u0410::#"}\n' + "x" * (CHUNK_BYTES * 2 + 7)
+                  raw, parts = chunks(original)
+                  self.assertEqual(raw, original.encode("ascii"))
+                  self.assertEqual(b"".join(parts).decode("utf-8"), original)
+                  self.assertEqual([len(part) for part in parts[:2]], [CHUNK_BYTES, CHUNK_BYTES])
+                  self.assertEqual(len(parts), 3)
+                  self.assertTrue(0 < len(parts[-1]) < CHUNK_BYTES)
+                  self.assertEqual(chunks("a" * CHUNK_BYTES)[1], [b"a" * CHUNK_BYTES])
+                  for invalid in ("", b"x", "\u0410"):
+                      with self.subTest(invalid=repr(invalid)):
+                          with self.assertRaises((RuntimeError, UnicodeEncodeError)):
+                              chunks(invalid)
+
+              def test_blob_response_refuses_changed_status_repository_and_identity(self):
+                  expected = blob_identity(b"retained original bytes\n")
+                  value = {"sha": expected, "url": REPOSITORY_API + "/git/blobs/" + expected}
+                  good = json.dumps(value).encode("utf-8")
+                  self.assertEqual(blob_response(good, 201, expected), expected)
+                  negatives = [
+                      (good, 200),
+                      (json.dumps(dict(value, sha="0" * 40)).encode("utf-8"), 201),
+                      (json.dumps(dict(value, url="https://api.github.com/repos/foreign/repository/git/blobs/" + expected)).encode("utf-8"), 201),
+                      (b'{"sha":"a","sha":"b"}', 201),
+                      (b'{"sha":NaN}', 201),
+                      (b'[]', 201),
+                      (b'', 201),
+                      (b'x' * 65537, 201),
+                  ]
+                  for data, status in negatives:
+                      with self.subTest(status=status, bytes=len(data)):
+                          with self.assertRaises((RuntimeError, ValueError)):
+                              blob_response(data, status, expected)
+
+          source_result = unittest.TextTestRunner(verbosity=2).run(
+              unittest.defaultTestLoader.loadTestsFromTestCase(ChunkContracts))
+          require(source_result.testsRun == 2 and source_result.wasSuccessful()
+                  and not source_result.skipped and not source_result.expectedFailures
+                  and not source_result.unexpectedSuccesses,
+                  "The two source-only chunk/response contracts failed.")
+
           opener = build_opener(NoRedirect())
           token = os.environ.pop("GH_TOKEN")
+          evidence_token = token
           request = Request(
               "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/"
               + str(ARTIFACT_ID) + "/zip",
@@ -211,13 +284,12 @@ jobs:
                              "native/run/native-live-failed.json", "native-dependency-inspection.json",
                              "official-native-input.json", "kit-build.json", "native/qualification.json",
                              "core/windows-application-wheel-source-proof.json",
-                             "windows-application-wheel-handoff.json",
-                             "private-windows-application-wheel-rate-wait.json",
-                             "private-windows-application-wheel-publication.json"):
+                             "reused-windows-application-wheel-original-receipt.json",
+                             "qualified-windows-application-wheel-requests.json",
+                             "qualified-windows-application-wheel-input.json"):
                   matches = [name for name in files if name == suffix or name.endswith("/" + suffix)]
                   require(len(matches) <= 1, "Original partial native evidence is ambiguous.")
                   evidence_presence[suffix] = matches[0] if matches else None
-              print("GEMMA4_NATIVE_EVIDENCE_JSON_BEGIN", flush=True)
               output = json.dumps({"inspection": "COMPLETE", "artifact_id": ARTIFACT_ID,
                   "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
                   "original_qualification_commit": SOURCE, "original_run": ORIGINAL_RUN,
@@ -233,7 +305,53 @@ jobs:
               require("##[" not in encoded and "::" not in encoded
                       and json.loads(encoded) == json.loads(output),
                       "Log transport changed the selected original evidence.")
-              print(encoded, flush=True)
-              print("GEMMA4_NATIVE_EVIDENCE_JSON_END", flush=True)
+              complete, parts = chunks(encoded + "\n")
+              chunk_index = []
+              try:
+                  for number, part in enumerate(parts):
+                      expected = blob_identity(part)
+                      request_body = json.dumps({"encoding": "utf-8", "content": part.decode("ascii")},
+                                                ensure_ascii=True, separators=(",", ":")).encode("ascii")
+                      request = Request(REPOSITORY_API + "/git/blobs", data=request_body, method="POST",
+                          headers={"Authorization": "Bearer " + evidence_token,
+                                   "Accept": "application/vnd.github+json", "Content-Type": "application/json",
+                                   "X-GitHub-Api-Version": "2022-11-28",
+                                   "User-Agent": "Resonance-immutable-original-observation-retention"})
+                      try:
+                          with opener.open(request, timeout=30) as response:
+                              created = blob_response(response.read(65537), response.status, expected)
+                      except HTTPError as error:
+                          error.close()
+                          raise RuntimeError("Immutable evidence blob creation failed.") from None
+                      except (URLError, TimeoutError, OSError):
+                          raise RuntimeError("Immutable evidence blob creation did not complete.") from None
+                      chunk_index.append({"part": number, "bytes": len(part),
+                          "sha256": hashlib.sha256(part).hexdigest(), "git_blob": created})
+              finally:
+                  del evidence_token
+              index = {"schema": "resonance-original-native-evidence-chunks/1", "status": "PASS",
+                  "inspection": "COMPLETE_SELECTED_GEMMA4_EVIDENCE",
+                  "source_chunk_contracts": {"passed": 2, "failed": 0, "skipped": 0},
+                  "original_qualification_commit": SOURCE, "original_run": ORIGINAL_RUN,
+                  "original_status": ORIGINAL_STATUS, "new_native_execution": "NOT_RUN",
+                  "artifact_id": ARTIFACT_ID, "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
+                  "encoding": "UTF-8 (ASCII-escaped complete JSON; unchanged original text/projection representation)",
+                  "whole_bytes": len(complete), "whole_sha256": hashlib.sha256(complete).hexdigest(),
+                  "whole_git_identity": blob_identity(complete), "max_chunk_bytes": CHUNK_BYTES,
+                  "chunks": chunk_index, "original_files": files, "original_file_count": len(files),
+                  "complete_original_text": "REASSEMBLE_ALL_CHUNKS_IN_PART_ORDER; unchanged text maps and declared projections",
+                  "repository_mutations": "IMMUTABLE_GIT_BLOBS_ONLY; no ref, commit or release changes",
+                  "quality_and_diagnostic_file_presence": evidence_presence,
+                  "selected_projection_files": sorted(selected),
+                  "quality_completeness_and_semantic_verdict": "NOT_INFERRED_BY_DATA_READER",
+                  "transport_only_bounds": {"complete_ascii_json_bytes": 16 * 1024**2,
+                                            "compact_index_ascii_bytes": 65536}}
+              safe_index = json.dumps(index, ensure_ascii=True, sort_keys=True, indent=2)
+              safe_index = safe_index.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
+              require(len(safe_index.encode("ascii")) <= 65536
+                      and json.loads(safe_index) == index, "Compact retention index changed.")
+              print("GEMMA4_NATIVE_EVIDENCE_CHUNK_INDEX_BEGIN", flush=True)
+              print(safe_index, flush=True)
+              print("GEMMA4_NATIVE_EVIDENCE_CHUNK_INDEX_END", flush=True)
           PY
 
