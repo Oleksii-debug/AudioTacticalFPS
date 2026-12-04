@@ -39,7 +39,7 @@ NEW_PAGES = {
              'Маленький ґудзь прикрашає рукав.', 'ІРИНА РОЗГЛЯДАЄ ГІЛЛЯ.', 'Архів: запис 91, том 4.'),
             ('ҐРУНТ І ГРАНІТ У КОЛЕКЦІЇ.', 'Дзиґа крутиться на підлозі.',
              'Її ґазда повернувся додому.', 'РІГ БУДИНКУ НА ВУЛИЦІ.', 'Опис: сторінка 84, номер 19.')],
-    'slk': [('STĹP A KŔDEĽ — dva pojmy.', 'Ruža rastie vedľa starej lipy.',
+    'slk': [('STĹP A KŔDEĽ — dva pojmy.', 'Vŕba rastie vedľa starej lipy.',
              'Dĺžka a hĺbka majú iný význam.', 'ÍRSKO A RÍM SÚ V ATLASE.', 'Archív: zápis 91, zväzok 4.'),
             ('VŔBA A MŔTVE DREVO V LESE.', 'Vĺča sa skrylo pod stromom.',
              'Znaky Ĺ a Ŕ nesú dĺžeň.', 'LISTY A RUKA NA OBRÁZKU.', 'Opis: strana 84, číslo 19.')],
@@ -62,6 +62,13 @@ def added_lines(lang):
     return list(dict.fromkeys(rows))
 
 
+def require_target_coverage(lang, *groups):
+    for group in groups:
+        text = ''.join(group)
+        if any(g not in text for g in line.TARGET[lang]):
+            raise ValueError('holdout does not cover every target glyph')
+
+
 _original_configure = coverage.configure
 
 
@@ -72,6 +79,7 @@ def configure(lang):
              *(s for p in page.PAGES[lang] for s in p), *coverage.FRESH_LINES[lang],
              *(s for p in coverage.FRESH_PAGES[lang] for s in p)]
     groups = [prior, added_lines(lang), NEW_LINES[lang], [s for p in NEW_PAGES[lang] for s in p]]
+    require_target_coverage(lang, groups[2], groups[3])
     normalized = [set(map(page.norm,g)) for g in groups]
     if any(len(g)!=len(n) for g,n in zip(groups,normalized)) or any(a&b for i,a in enumerate(normalized) for b in normalized[i+1:]):
         raise ValueError('context/development/holdout overlap')
