@@ -1,0 +1,46 @@
+name: RES-10 integrated document format source qualification
+on:
+  push:
+    branches: [resonance/res10-ci-doc-formats-b3cbfb8]
+permissions:
+  contents: read
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b3cbfb827c33d5c1df68399e982d8af41a91b353
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pytest==9.0.2 defusedxml==0.7.1 python-docx==1.2.0
+      - name: Exact integrated source and strict document regressions
+        working-directory: carr-library
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ../res10-evidence
+          git rev-parse HEAD | tee ../res10-evidence/head.txt
+          test "$(git rev-parse HEAD)" = "b3cbfb827c33d5c1df68399e982d8af41a91b353"
+          python -m pip freeze > ../res10-evidence/dependencies.txt
+          python -B -m pytest -q -rs --junitxml=../res10-evidence/result.xml tests/extract/test_epub_ordered.py tests/extract/test_epub_navigation.py tests/extract/test_docx_dynamic_content.py tests/extract/test_res10_docx_root_coverage.py tests/extract/test_res10_docx_text_paths.py tests/extract/test_res10_docx_cell_revisions.py tests/extract/test_res10_docx_grid.py tests/extract/test_res10_archive_extra.py | tee ../res10-evidence/pytest.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse('../res10-evidence/result.xml').getroot()
+          cases = list(root.iter('testcase'))
+          assert len(cases) >= 195
+          assert len({(n.get('classname'), n.get('name')) for n in cases}) == len(cases)
+          assert not any(n.tag in {'failure','error','skipped'} for n in root.iter())
+          print('Exact integrated source PASS:', len(cases))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res10-doc-formats-${{ matrix.os }}
+          path: res10-evidence/
