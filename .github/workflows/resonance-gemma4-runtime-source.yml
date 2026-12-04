@@ -10,9 +10,12 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 10
     steps:
+      - name: Preserve committed byte line endings in this ephemeral checkout
+        shell: bash
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -26,8 +29,10 @@ jobs:
           import ast, hashlib, os, pathlib, subprocess, sys
           assert sys.platform == "win32" and sys.version_info[:2] == (3, 11)
           root = pathlib.Path.cwd().resolve(strict=True)
-          parent = "6f91c97e745bff9db2e761f8bc8261381757e0c4"
-          parent_tree = "a395b4e3cdd51f7a21d4ed2eefad4c1af0a85900"
+          parent = "44491d9dd9e600c5e7de3682e8c71d7dd4ad5e4a"
+          parent_tree = "1f5a15f3c9f1233241f9bf0d5b0b719b5c6cfff9"
+          metadata = "6f91c97e745bff9db2e761f8bc8261381757e0c4"
+          metadata_tree = "a395b4e3cdd51f7a21d4ed2eefad4c1af0a85900"
           pins = {
               "carr-library/scripts/qualification/gemma4/gemma4_core.py": "c47ff8f837ada52773414084f92f4948019cd7e2",
               "carr-library/scripts/qualification/gemma4/worker.py": "0a5c5b866aac7bd2c892e8179a0f70fdde24d0c1",
@@ -50,10 +55,13 @@ jobs:
           assert git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
           assert git("rev-list", "--parents", "-n", "1", "HEAD").decode().split()[1:] == [parent]
           assert git("rev-parse", parent + "^{tree}").decode().strip() == parent_tree
-          before, after = leaves(parent), leaves("HEAD")
-          assert len(before) == 3261 and len(after) == 3266
-          assert set(after) - set(before) == {*pins, workflow}
-          assert all(after[path] == value for path, value in before.items())
+          assert git("rev-list", "--parents", "-n", "1", parent).decode().split()[1:] == [metadata]
+          assert git("rev-parse", metadata + "^{tree}").decode().strip() == metadata_tree
+          before, after, original = leaves(parent), leaves("HEAD"), leaves(metadata)
+          assert len(before) == len(after) == 3266 and set(before) == set(after)
+          assert [path for path in before if before[path] != after[path]] == [workflow]
+          assert len(original) == 3261 and set(after) - set(original) == {*pins, workflow}
+          assert all(after[path] == value for path, value in original.items())
           for path, expected in pins.items():
               raw = (root / path).read_bytes()
               digest = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
@@ -64,7 +72,7 @@ jobs:
           assert after[workflow] == ("100644", "blob",
               hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest())
           assert not git("status", "--porcelain=v1", "-z")
-          print("Complete3261 parent leaves unchanged; exact five source-only additions.")
+          print("Complete3261 metadata leaves unchanged; sole workflow-only child of original source qualification.")
           print("ACTUAL_SOURCE_HOST=" + sys.version)
           PY
       - name: Execute exact32 protocol and34 worker controls in fresh stdlib processes
