@@ -8,6 +8,11 @@ on:
       - 'carr-library/src/carr_library/ingest/pipeline.py'
       - 'carr-library/src/carr_library/ingest/streamed_ingest.py'
       - 'carr-library/src/carr_library/ingest/file_pdf_ingest.py'
+      - 'carr-library/src/carr_library/application.py'
+      - 'carr-library/src/carr_library/ingest/publication_settlement.py'
+      - 'carr-library/scripts/ci_check.py'
+      - 'carr-library/tests/packaging/test_ci_check.py'
+      - 'carr-library/tests/packaging/test_ci_check_spawn_origins.py'
       - 'carr-library/src/carr_library/ui/save_all.py'
       - 'carr-library/src/carr_library/ui/audio_studio.py'
       - 'carr-library/src/carr_library/ui/narration_editor.py'
@@ -134,6 +139,10 @@ jobs:
             tests/storage/test_res12_revision_savepoint_owners.py \
             tests/storage/test_res12_storage_transaction_owners.py \
             tests/storage/test_res12_outer_transaction_owners.py \
+            tests/ingest/test_res12_catalog_acknowledgement.py \
+            tests/ingest/test_res12_catalog_postcheck.py \
+            tests/packaging/test_ci_check.py \
+            tests/packaging/test_ci_check_spawn_origins.py \
             2>&1 | tee res12-source-results/import.txt
       - name: Require Save All reentry, receipt and deferred-close regressions
         if: steps.admission.outcome == 'success' && !cancelled()
