@@ -1,0 +1,461 @@
+{
+  "archive_sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f",
+  "arms": {
+    "grandchild_no_bytecode": {
+      "after": {
+        "cache": {
+          "flags": 0,
+          "header_hex": "a70d0d0a00000000695bde6afd1d0000",
+          "magic_hex": "a70d0d0a",
+          "sha256": "3b13b531b6001c56b25b38358058fc21f04f220a570865932524bb7323406fe2",
+          "size": 8240,
+          "source_size": 7677,
+          "source_timestamp": 1792957289,
+          "timestamp_and_size_match": false
+        },
+        "source": {
+          "mtime_integer": 1704067200,
+          "mtime_ns": 1704067200000000000,
+          "sha256": "5499e1be7ba52d4715a911ae65ef2d703db9379d21fff2a07fad8877c318e070",
+          "size": 7677
+        }
+      },
+      "before": {
+        "cache": {
+          "flags": 0,
+          "header_hex": "a70d0d0a00000000695bde6afd1d0000",
+          "magic_hex": "a70d0d0a",
+          "sha256": "3b13b531b6001c56b25b38358058fc21f04f220a570865932524bb7323406fe2",
+          "size": 8240,
+          "source_size": 7677,
+          "source_timestamp": 1792957289,
+          "timestamp_and_size_match": false
+        },
+        "source": {
+          "mtime_integer": 1704067200,
+          "mtime_ns": 1704067200000000000,
+          "sha256": "5499e1be7ba52d4715a911ae65ef2d703db9379d21fff2a07fad8877c318e070",
+          "size": 7677
+        }
+      },
+      "changed": {},
+      "copyreg_rewritten": false,
+      "seconds": 1.7809999999999775,
+      "status": "PASS",
+      "test": {
+        "all_owned_families_settled": true,
+        "arm": "grandchild_no_bytecode",
+        "executed_module_sha256": "58e257f469757f72b030b7c7ca0b6b18e178224f0f58d3ab71349e28e8928e11",
+        "historical_writer": "NOT_ESTABLISHED",
+        "launches": [
+          {
+            "argv": [
+              "D:\\a\\_temp\\local-model-fixture-bytecode\\grandchild_no_bytecode\\.venv\\Scripts\\python.exe",
+              "-I",
+              "-B",
+              "-c",
+              "import subprocess,sys,time; subprocess.Popen([sys.executable,\"-B\",\"-c\",'import pathlib,time; p=pathlib.Path(\\'D:\\\\\\\\a\\\\\\\\_temp\\\\\\\\local-model-fixture-bytecode\\\\\\\\grandchild_no_bytecode\\\\\\\\cancel\\\\\\\\heartbeat\\'); p.write_text(\"started\");\\nwhile True:\\n p.write_text(str(time.time_ns())); time.sleep(.02)']); print(\"HTTP server is listening, hostname: 127.0.0.1, port: 18089, http threads: 1\",flush=True); time.sleep(60)"
+            ],
+            "backend": "JobProcess",
+            "bytecode_environment": null,
+            "cwd": "D:\\a\\_temp\\local-model-fixture-bytecode\\grandchild_no_bytecode\\cancel",
+            "pid": 6032
+          },
+          {
+            "argv": [
+              "D:\\a\\_temp\\local-model-fixture-bytecode\\grandchild_no_bytecode\\.venv\\Scripts\\python.exe",
+              "-I",
+              "-B",
+              "-c",
+              "import subprocess,sys,time; subprocess.Popen([sys.executable,\"-B\",\"-c\",'import pathlib,time; p=pathlib.Path(\\'D:\\\\\\\\a\\\\\\\\_temp\\\\\\\\local-model-fixture-bytecode\\\\\\\\grandchild_no_bytecode\\\\\\\\interrupt\\\\\\\\heartbeat\\'); p.write_text(\"started\");\\nwhile True:\\n p.write_text(str(time.time_ns())); time.sleep(.02)']); print(\"HTTP server is listening, hostname: 127.0.0.1, port: 18089, http threads: 1\",flush=True); time.sleep(60)"
+            ],
+            "backend": "JobProcess",
+            "bytecode_environment": null,
+            "cwd": "D:\\a\\_temp\\local-model-fixture-bytecode\\grandchild_no_bytecode\\interrupt",
+            "pid": 2200
+          }
+        ],
+        "original_module_sha256": "919cb28e285ab9a007d52694a68a78e2313e13b4f1aa8895fa307b84c0b49eb1",
+        "original_test": "test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt",
+        "parameters": [
+          {
+            "elapsed_seconds": 0.4379999999999882,
+            "heartbeat": {
+              "sha256": "478b8227bc25079b02442cba2f9110eaef193c2ff8f10e23a05ba0d187402071",
+              "size": 19
+            },
+            "interrupt": false,
+            "original_assertions_returned": true,
+            "status": "PASS"
+          },
+          {
+            "elapsed_seconds": 0.35900000000000887,
+            "heartbeat": {
+              "sha256": "6d0e6b04ae0493e7190f680cde5e968ae1f98bceda8ecef3bfd4a00d38f0d7fa",
+              "size": 19
+            },
+            "interrupt": true,
+            "original_assertions_returned": true,
+            "status": "PASS"
+          }
+        ],
+        "parent_base_prefix": "D:\\a\\_temp\\local-model-fixture-bytecode\\grandchild_no_bytecode\\runtime",
+        "parent_dont_write_bytecode": true,
+        "parent_isolated": 1,
+        "parent_prefix": "D:\\a\\_temp\\local-model-fixture-bytecode\\grandchild_no_bytecode\\.venv",
+        "parent_python": "D:\\a\\_temp\\local-model-fixture-bytecode\\grandchild_no_bytecode\\.venv\\Scripts\\python.exe",
+        "schema": "resonance.copyreg-fixture-case/1",
+        "sole_treatment": "Authored grandchild argv adds -B",
+        "status": "PASS"
+      }
+    },
+    "original": {
+      "after": {
+        "cache": {
+          "flags": 0,
+          "header_hex": "a70d0d0a0000000080009265fd1d0000",
+          "magic_hex": "a70d0d0a",
+          "sha256": "d3760cbcd0483e7fed2ee99db251d11f59e5322409980ac30fd616fbdb56eb83",
+          "size": 8219,
+          "source_size": 7677,
+          "source_timestamp": 1704067200,
+          "timestamp_and_size_match": true
+        },
+        "source": {
+          "mtime_integer": 1704067200,
+          "mtime_ns": 1704067200000000000,
+          "sha256": "5499e1be7ba52d4715a911ae65ef2d703db9379d21fff2a07fad8877c318e070",
+          "size": 7677
+        }
+      },
+      "before": {
+        "cache": {
+          "flags": 0,
+          "header_hex": "a70d0d0a00000000695bde6afd1d0000",
+          "magic_hex": "a70d0d0a",
+          "sha256": "3b13b531b6001c56b25b38358058fc21f04f220a570865932524bb7323406fe2",
+          "size": 8240,
+          "source_size": 7677,
+          "source_timestamp": 1792957289,
+          "timestamp_and_size_match": false
+        },
+        "source": {
+          "mtime_integer": 1704067200,
+          "mtime_ns": 1704067200000000000,
+          "sha256": "5499e1be7ba52d4715a911ae65ef2d703db9379d21fff2a07fad8877c318e070",
+          "size": 7677
+        }
+      },
+      "changed": {
+        "Lib/__pycache__/copyreg.cpython-311.pyc": {
+          "after": {
+            "sha256": "d3760cbcd0483e7fed2ee99db251d11f59e5322409980ac30fd616fbdb56eb83",
+            "size": 8219
+          },
+          "before": {
+            "sha256": "3b13b531b6001c56b25b38358058fc21f04f220a570865932524bb7323406fe2",
+            "size": 8240
+          }
+        },
+        "Lib/__pycache__/enum.cpython-311.pyc": {
+          "after": {
+            "sha256": "bdba92125403f6d35e739f1cc662cdd67e861bdb80451ddbc425286893b2c10c",
+            "size": 88035
+          },
+          "before": {
+            "sha256": "6986a4f86a184a944ba25827ec4fd5c964c6caf754f6ac67935e8061eba25b45",
+            "size": 88056
+          }
+        },
+        "Lib/__pycache__/fnmatch.cpython-311.pyc": {
+          "after": {
+            "sha256": "3c5367cc8268b29725c8f7158b6cbbde0a69d9110063010e2a1e8c4137981e4e",
+            "size": 7510
+          },
+          "before": {
+            "sha256": "302b925a601d7282fca054325623c361730b986d462b542bc95e38cd57f8d6e4",
+            "size": 7531
+          }
+        },
+        "Lib/__pycache__/functools.cpython-311.pyc": {
+          "after": {
+            "sha256": "d29f8fe3fd9d44617fdd41ae4166d4dbbb0799b2b147b368b8de98b715c722a2",
+            "size": 46674
+          },
+          "before": {
+            "sha256": "44a24bead4b70c99b8cf2ab5cb4d6ac1112fa13d0fa6f5e62bbc245542e8b3e7",
+            "size": 46695
+          }
+        },
+        "Lib/__pycache__/ipaddress.cpython-311.pyc": {
+          "after": {
+            "sha256": "f2b49560f14f130de34abd1d9765d5866361a44d1cf5f86df0a21c63748a8469",
+            "size": 99710
+          },
+          "before": {
+            "sha256": "5bf519357d462a9d1b726d94ae982405ec74d9c3d9bcb9871bfeb9a31b5dd11e",
+            "size": 99731
+          }
+        },
+        "Lib/__pycache__/keyword.cpython-311.pyc": {
+          "after": {
+            "sha256": "f3ae8294ea1a12c937ce0e70fd59776e24702ab3bb16e251a10eb8b2881eba5e",
+            "size": 1109
+          },
+          "before": {
+            "sha256": "f54be48df17df474dcd2955cd6a9d8455e4ca19c70eab4e8370ced4dc8c05f09",
+            "size": 1130
+          }
+        },
+        "Lib/__pycache__/operator.cpython-311.pyc": {
+          "after": {
+            "sha256": "a2f476259821882544d38c026518cae254f4ae55e9a0adf1a3169cebeb4dd696",
+            "size": 18800
+          },
+          "before": {
+            "sha256": "663069f91742ed810b607320d694507caf4bf98d5843e2c2d882c51d4f570fad",
+            "size": 18821
+          }
+        },
+        "Lib/__pycache__/pathlib.cpython-311.pyc": {
+          "after": {
+            "sha256": "2a61a7ce0327f21e2477c90afa9e91a814867f3366741fd02dd224f452fb3063",
+            "size": 67761
+          },
+          "before": {
+            "sha256": "b9fef32e8cfc5e3730e80a4b436e2e3e0575e48732bbe7dd29ab01ba9789c48c",
+            "size": 67782
+          }
+        },
+        "Lib/__pycache__/reprlib.cpython-311.pyc": {
+          "after": {
+            "sha256": "c3fe57a6fd5ca7fbae83f3a426af28a37e685c2a70a8ef335807ab3c5a27eeab",
+            "size": 9719
+          },
+          "before": {
+            "sha256": "abecb4c4f6674b27ac94b600f3af8a4474509df74358c3fc2fd9872db448d224",
+            "size": 9740
+          }
+        },
+        "Lib/__pycache__/types.cpython-311.pyc": {
+          "after": {
+            "sha256": "498536e3ff263e064de66522405a4a6cb0f96d838c8542da5e3557f1b891cd43",
+            "size": 14860
+          },
+          "before": {
+            "sha256": "eec1f5ccaa64b75f38065bb3bc35efe937e0f9c1e67a41efe95eeff257751d71",
+            "size": 14881
+          }
+        },
+        "Lib/__pycache__/warnings.cpython-311.pyc": {
+          "after": {
+            "sha256": "50cd8f8193b88d850326d41eb628d92af963527e30bd42709daba3d60e5d675f",
+            "size": 25102
+          },
+          "before": {
+            "sha256": "ea5dde93dacbc1b7a4ae5f1fe9d9b3e842a2e28dc13d1e615feb4d17a8b20c09",
+            "size": 25123
+          }
+        },
+        "Lib/collections/__pycache__/__init__.cpython-311.pyc": {
+          "after": {
+            "sha256": "7eccd096c3f40c5b1041abd0b43aacfe25463544eaea3f9d99b7c5ba6280769c",
+            "size": 78256
+          },
+          "before": {
+            "sha256": "7fc56735703b8d1ba20f25c3f0bc985b18d6c9cc67d3594f833cf97c16740e62",
+            "size": 78277
+          }
+        },
+        "Lib/encodings/__pycache__/__init__.cpython-311.pyc": {
+          "after": {
+            "sha256": "60782f4bc9310d0e732f08d4ccadffc553f52e1c18f0ef3a6486e40266da166e",
+            "size": 6498
+          },
+          "before": {
+            "sha256": "cfc96932b3d4848d7392f8a92378abbb7a2a0e3f6611a41b760d2f0906998e6c",
+            "size": 6519
+          }
+        },
+        "Lib/encodings/__pycache__/aliases.cpython-311.pyc": {
+          "after": {
+            "sha256": "4c1d8d82de39bd5bb0685f64e3fbeee6fc775b4990e7ed4f8ee8ba4685f8e060",
+            "size": 12688
+          },
+          "before": {
+            "sha256": "347ce36778ae1252115c6e04532c292c4197d78af82686dc978bff9ae732596f",
+            "size": 12709
+          }
+        },
+        "Lib/encodings/__pycache__/cp1252.cpython-311.pyc": {
+          "after": {
+            "sha256": "cedc2aecdcfe38060f82c781de19385cd5f23ce7c447e49c7959d78346dc320b",
+            "size": 3452
+          },
+          "before": {
+            "sha256": "e9f07819a6a0f2c13c910bfeee7a085956445b763cb14748e9b6f9152c062802",
+            "size": 3473
+          }
+        },
+        "Lib/encodings/__pycache__/utf_8.cpython-311.pyc": {
+          "after": {
+            "sha256": "d54b8a960ddf9569b561b7f5a9b34ab1b3adc8266e23a31c47ff963cf9c1ae27",
+            "size": 2357
+          },
+          "before": {
+            "sha256": "41d14b9b6ddffedad07203b853c41d00fd7dd19e75eb8d0e458da2ff4264b217",
+            "size": 2378
+          }
+        },
+        "Lib/re/__pycache__/__init__.cpython-311.pyc": {
+          "after": {
+            "sha256": "d9d152c9a3a355b6a42c8441a1f215903064969e523cc9c1b96afdd998476c4b",
+            "size": 19355
+          },
+          "before": {
+            "sha256": "62367a05676c3cfe330ac030180a12447d813ef8d690995d38717aea7a1644d7",
+            "size": 19376
+          }
+        },
+        "Lib/re/__pycache__/_casefix.cpython-311.pyc": {
+          "after": {
+            "sha256": "1ca6e86ef190ccdf8a524ac730c7056c99518eab94fc3845d305a9738c635a8d",
+            "size": 1887
+          },
+          "before": {
+            "sha256": "0c19617bba0e4c95892f85fc365a3b575a6ce5c2d0bcd20ad5a6b4fa930457e1",
+            "size": 1908
+          }
+        },
+        "Lib/re/__pycache__/_compiler.cpython-311.pyc": {
+          "after": {
+            "sha256": "1fce05c18fdfef4caaee98cb877a2ad339927281b22229a95a0e95df7fe76472",
+            "size": 31908
+          },
+          "before": {
+            "sha256": "9a0af4ea5e5951eed39f1d70033665439701960904ddb14ea634c7c324a1d963",
+            "size": 31929
+          }
+        },
+        "Lib/re/__pycache__/_constants.cpython-311.pyc": {
+          "after": {
+            "sha256": "65fb6585d6662139a4810308cfac3669233ece155e361aafe5e408439ecba73b",
+            "size": 5991
+          },
+          "before": {
+            "sha256": "18c31a3aa737e857963531db0aaee56f5fb9e9e863509e5c9e1eb0b1a71c4f75",
+            "size": 6012
+          }
+        },
+        "Lib/re/__pycache__/_parser.cpython-311.pyc": {
+          "after": {
+            "sha256": "ca4fcbbd55a10ad7d549aa0b6f4c9f6aa0e1de9513654f652f3e95780fe314ad",
+            "size": 50182
+          },
+          "before": {
+            "sha256": "113f8ea3eeaf3c5372cebe24507bd1b95b9867c36202a281e8b73c1e3ca56727",
+            "size": 50203
+          }
+        },
+        "Lib/urllib/__pycache__/__init__.cpython-311.pyc": {
+          "after": {
+            "sha256": "b03c9f6e7baccafe9ebfd9d06fd55102addcaf6ea9592490390c1785a08fee74",
+            "size": 188
+          },
+          "before": {
+            "sha256": "cca8c7ec6fcb428c360e49a701dfd60afe688bd2032f327f1fa9ee7e0a471fea",
+            "size": 209
+          }
+        },
+        "Lib/urllib/__pycache__/parse.cpython-311.pyc": {
+          "after": {
+            "sha256": "42caa100aa0132a7cfeb983d0dfac332346dade98d78dbe9afa012a255a3b4e1",
+            "size": 55571
+          },
+          "before": {
+            "sha256": "bd99797e486ce7f97e7570f98c720e07819713afbc15903e12c11a3c580053a5",
+            "size": 55592
+          }
+        }
+      },
+      "copyreg_rewritten": true,
+      "seconds": 1.6869999999999834,
+      "status": "PASS",
+      "test": {
+        "all_owned_families_settled": true,
+        "arm": "original",
+        "executed_module_sha256": "919cb28e285ab9a007d52694a68a78e2313e13b4f1aa8895fa307b84c0b49eb1",
+        "historical_writer": "NOT_ESTABLISHED",
+        "launches": [
+          {
+            "argv": [
+              "D:\\a\\_temp\\local-model-fixture-bytecode\\original\\.venv\\Scripts\\python.exe",
+              "-I",
+              "-B",
+              "-c",
+              "import subprocess,sys,time; subprocess.Popen([sys.executable,\"-c\",'import pathlib,time; p=pathlib.Path(\\'D:\\\\\\\\a\\\\\\\\_temp\\\\\\\\local-model-fixture-bytecode\\\\\\\\original\\\\\\\\cancel\\\\\\\\heartbeat\\'); p.write_text(\"started\");\\nwhile True:\\n p.write_text(str(time.time_ns())); time.sleep(.02)']); print(\"HTTP server is listening, hostname: 127.0.0.1, port: 18089, http threads: 1\",flush=True); time.sleep(60)"
+            ],
+            "backend": "JobProcess",
+            "bytecode_environment": null,
+            "cwd": "D:\\a\\_temp\\local-model-fixture-bytecode\\original\\cancel",
+            "pid": 6224
+          },
+          {
+            "argv": [
+              "D:\\a\\_temp\\local-model-fixture-bytecode\\original\\.venv\\Scripts\\python.exe",
+              "-I",
+              "-B",
+              "-c",
+              "import subprocess,sys,time; subprocess.Popen([sys.executable,\"-c\",'import pathlib,time; p=pathlib.Path(\\'D:\\\\\\\\a\\\\\\\\_temp\\\\\\\\local-model-fixture-bytecode\\\\\\\\original\\\\\\\\interrupt\\\\\\\\heartbeat\\'); p.write_text(\"started\");\\nwhile True:\\n p.write_text(str(time.time_ns())); time.sleep(.02)']); print(\"HTTP server is listening, hostname: 127.0.0.1, port: 18089, http threads: 1\",flush=True); time.sleep(60)"
+            ],
+            "backend": "JobProcess",
+            "bytecode_environment": null,
+            "cwd": "D:\\a\\_temp\\local-model-fixture-bytecode\\original\\interrupt",
+            "pid": 6864
+          }
+        ],
+        "original_module_sha256": "919cb28e285ab9a007d52694a68a78e2313e13b4f1aa8895fa307b84c0b49eb1",
+        "original_test": "test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt",
+        "parameters": [
+          {
+            "elapsed_seconds": 0.45299999999997453,
+            "heartbeat": {
+              "sha256": "f69a997cf864d1354d21a2f5ee33e5aa4699d45c8c5b2fbad363ac350bdf77bd",
+              "size": 19
+            },
+            "interrupt": false,
+            "original_assertions_returned": true,
+            "status": "PASS"
+          },
+          {
+            "elapsed_seconds": 0.26600000000001955,
+            "heartbeat": {
+              "sha256": "d62cabfd033210820a6d10c528c22412af8269e9a19b1cc0c37fbadfef5d9f6d",
+              "size": 19
+            },
+            "interrupt": true,
+            "original_assertions_returned": true,
+            "status": "PASS"
+          }
+        ],
+        "parent_base_prefix": "D:\\a\\_temp\\local-model-fixture-bytecode\\original\\runtime",
+        "parent_dont_write_bytecode": true,
+        "parent_isolated": 1,
+        "parent_prefix": "D:\\a\\_temp\\local-model-fixture-bytecode\\original\\.venv",
+        "parent_python": "D:\\a\\_temp\\local-model-fixture-bytecode\\original\\.venv\\Scripts\\python.exe",
+        "schema": "resonance.copyreg-fixture-case/1",
+        "sole_treatment": "NONE",
+        "status": "PASS"
+      }
+    }
+  },
+  "fixture_only_suppression_preserved_runtime": true,
+  "historical_writer": "NOT_ESTABLISHED",
+  "interpretation": "A fresh exact-runtime repetition does not identify the missing historical writer.",
+  "limits": "Two original cases in each of two pristine runtime copies; no models/application build.",
+  "mechanism": "ORIGINAL_WRITE_AND_FIXED_PRESERVATION_OBSERVED",
+  "schema": "resonance.copyreg-causal-observation/1",
+  "source": "1eae3436afd9c7ea78c326e9651d53a6200c4a50",
+  "source_tree": "b9f51430941002b7f96ba1121909f03f26c93248",
+  "status": "OBSERVED"
+}
