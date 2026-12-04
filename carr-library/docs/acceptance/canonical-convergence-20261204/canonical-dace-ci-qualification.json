@@ -1,0 +1,581 @@
+{
+  "schema": "resonance-dace-ci-qualification/1",
+  "status": "DONE",
+  "created_utc": "2026-12-04T23:47:32.240550+00:00",
+  "source_commit": "2ca3ba1422066b17f706104289f49e8c8ee55a36",
+  "source_tree": "ddfe5e126bb57fb72405ec1614e38be0f99fe432",
+  "prior_convergence_commit": "35f8a0789fdebad22935596be64d512862c8c720",
+  "canonical_received": "dace07e9b5388e0e3989e8a1d6fa43a0a0a8d088",
+  "source_files": {
+    "carr-library/scripts/ci_check.py": {
+      "git_blob": "daae210d5b34f516da18a874d323db65fcafeb25",
+      "sha256": "2db70d005abe65cdc9ad05cfccb64da8ac9274e85a08ce2d5d0428ea6565ba53",
+      "bytes": 25463
+    },
+    "carr-library/scripts/installed_bulk_qualification.py": {
+      "git_blob": "cf739339ed884ccd10b24a7ba634e826b6fc2298",
+      "sha256": "14acfbed3ecbcd88878ddd21bbba96c006e16db087de3a05667e506c1f065cb1",
+      "bytes": 52800
+    },
+    "carr-library/scripts/diagnose_installed_diarization.py": {
+      "git_blob": "50e7b4917e37c3fc45a18acbfee225cc20d3abb5",
+      "sha256": "ab6dc812deac0d8b96bbb9d5b6a93d075a6f61c33afa1e5934a710b5bb8d35d6",
+      "bytes": 9895
+    },
+    ".github/workflows/resonance-installed-bulk-controller-windows.yml": {
+      "git_blob": "e9d63a6ea0fe307bad7808f3dea3cc058371b0dd",
+      "sha256": "477074a996737fdea3e7af8c136487858aa692b67d209a6e1d25137ec46509cc",
+      "bytes": 12619
+    },
+    ".github/workflows/resonance-owner-install.yml": {
+      "git_blob": "17bd0ba5645c90110cc7c08195f39f83ac42307d",
+      "sha256": "ca3f4d186dc36e7f3492fb81512e9747be00d6daee4c323560eec6952214d00b",
+      "bytes": 63592
+    },
+    ".github/workflows/res12-recovery-source.yml": {
+      "git_blob": "e07f4e7c2b5d11cbabab8f16dfabf60a73eb1ac3",
+      "sha256": "df8542203628aba0ac3b666a6fe62c164f106e03803abb1cee3c8ded1a8930e1",
+      "bytes": 10225
+    },
+    ".github/workflows/carr-windows.yml": {
+      "git_blob": "c86d6686f0cbde5fdc1fde7bea562dc65f93ea5f",
+      "sha256": "1690eaf088652fe8e4f27435b3247d9a438dea8b40d313033a70f6bc0f92319b",
+      "bytes": 137445
+    },
+    "carr-library/scripts/final_core_selectors.py": {
+      "git_blob": "d12a1870a706befa7d0b4fb50840faa2f922b24f",
+      "sha256": "cf8eff83851416c00663959e46104dc8727dad892f5b9faaeb1906b89b558e20",
+      "bytes": 5416
+    },
+    "carr-library/scripts/final_core_windows_selectors.json": {
+      "git_blob": "51fdcd81d6faddda1654bf14cbef0b3621602157",
+      "sha256": "9dc17f0f445b8cedf7e61c322ff333eae04f5fb95860cf49c0ab895ba468b1ff",
+      "bytes": 30621
+    }
+  },
+  "execution": {
+    "attempt": "20261204T234526Z-cd9f77f4",
+    "finished_utc": "2026-12-04T23:45:56.917429+00:00",
+    "counts": {
+      "tests": 100,
+      "passed": 100,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "input_sha256_before": "288ffc71ea4596f406a2f939db122a10d005ca8634b05cd3fae5ffff16d54ef1",
+    "input_sha256_after": "288ffc71ea4596f406a2f939db122a10d005ca8634b05cd3fae5ffff16d54ef1",
+    "source_changes_during_run": {}
+  },
+  "manifest_inputs": 2599,
+  "recorded_inputs_still_match_current_source": true,
+  "modules": [
+    {
+      "module": "tests/packaging/test_ci_check.py",
+      "counts": {
+        "tests": 70,
+        "passed": 70,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "test_sha256": "4dc161aa8348a95fc7c89017600cb9fa4cf7bf1b49d1ba33bebb6b003e73b068",
+      "git_blob": "8760e3eeeac66464a20a86f5a57da2aad1981b8a",
+      "junit_sha256": "92f9ff6870aca2418efc74d6a685208c6b66f37964043406bb2257a473d12424",
+      "archive_xml": "run/tests_packaging_test_ci_check_py-4f27906d16.xml",
+      "case_identities": [
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_actual_live_stdout_and_stderr_growth_fail_before_owned_spools_close"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_actual_spool_close_error_cannot_turn_success_into_a_pass"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_actual_spool_close_errors_preserve_timeout_and_control_signals"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_completed_pytest_reaps_its_actual_remaining_descendant_before_report_cleanup"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_control_signals_propagate_only_after_real_spooled_child_quiescence"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_directory_overlap_rejected_before_launch_in_both_orders"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_disjoint_directory_and_file_still_run"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_disjoint_functions_in_one_module_still_run_all_parameters"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_distinct_functions_share_module_without_duplicate_parameter_execution"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_duplicate_function_aliases_rejected_before_launch"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_duplicate_module_and_function_aliases_rejected_before_launch"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_duplicate_required_suite_is_rejected_before_launch"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_empty_deselection_notification_allows_pass"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_empty_not_green"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_explicit_function_runs_all_parameters_without_collecting_other_functions"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_explicit_nonstrict_xpass_not_green"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_explicit_spooled_child_deadline_preserves_timeout_after_real_cleanup"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_failure_not_green"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_function_and_containing_module_or_directory_rejected_before_launch"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_function_selector_does_not_expand_numeric_loopback_allowlist"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_function_selector_retains_existing_path_boundary_and_requires_python_file"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_inactive_xfail_marker_allows_pass"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_inherited_loopback_environment_does_not_change_default_offline_policy"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_inherited_pytest_addopts_cannot_turn_failure_green"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_missing_explicit_function_does_not_fall_back_to_whole_module"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_missing_suite_not_hidden_by_passing_suite"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_mixed_pass_xpass_not_green"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_module_and_function_overlap_rejected_in_both_orders"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_non_function_selector_syntax_is_rejected_before_launch"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_numeric_loopback_requires_the_explicit_fixture_path"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_offline_gate_blocks_connections_and_name_resolution"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_outside_tree_rejected"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_overlapping_required_suites_rejected_before_launch"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_owned_runner_accepts_probe_directory_and_explicit_timeout"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_parallel_failures_remain_failed_required_suites"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_parallel_missing_suite_cannot_hide_passing_suite"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_parallel_skips_remain_failed_required_suites"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_parallel_workers_are_real_independent_processes"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_pass"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_persistent_report_cleanup_permission_error_is_named_and_never_passes"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_regular_spools_work_under_actual_pipe_parent_and_relay_only_after_quiescence"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_report_cleanup_permission_error_preserves_original_timeout"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_selected_adverse_outcomes_remain_failed_required_suites"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_selected_function_cannot_hide_one_of_its_parameter_variants"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_single_directory_and_disjoint_nested_modules_remain_accepted"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_skipped_not_green"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_source_subprocess_imports_both_reviewed_package_roots"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_transient_report_cleanup_permission_error_is_retried_before_pass"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_unexpected_deselection_not_green"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_worker_limit_is_explicit_and_bounded"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.CIEntrypointTests",
+          "name": "test_xfail_not_green"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.SyncPlatformPolicyTests",
+          "name": "test_actual_child_records_exact_partition"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.SyncPlatformPolicyTests",
+          "name": "test_actual_missing_reviewed_module_fails_collection"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.SyncPlatformPolicyTests",
+          "name": "test_additional_filter_cannot_hide_common_cases"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.SyncPlatformPolicyTests",
+          "name": "test_duplicate_test_identity_is_rejected"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.SyncPlatformPolicyTests",
+          "name": "test_missing_dependency_collection_skip_is_fatal"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.SyncPlatformPolicyTests",
+          "name": "test_missing_or_added_parameter_variant_requires_inventory_review"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.SyncPlatformPolicyTests",
+          "name": "test_unlisted_runtime_skip_is_fatal"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.SyncPlatformPolicyTests",
+          "name": "test_windows_partition_retains_every_common_and_similarly_named_case"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.InstalledIdentityTests",
+          "name": "test_changed_shipped_python_is_rejected"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.InstalledIdentityTests",
+          "name": "test_declared_wheel_python_excludes_unshipped_developer_probe"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.InstalledIdentityTests",
+          "name": "test_installed_sync_caller_cannot_bypass_changed_installed_bytes"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.InstalledIdentityTests",
+          "name": "test_installed_sync_caller_runs_real_origin_and_offline_child_contract"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.InstalledIdentityTests",
+          "name": "test_missing_application_root_cannot_shrink_installed_verification"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.InstalledIdentityTests",
+          "name": "test_missing_shipped_python_is_rejected"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.InstalledIdentityTests",
+          "name": "test_source_shadowing_is_rejected"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check.InstalledIdentityTests",
+          "name": "test_unexpected_installed_python_is_rejected"
+        }
+      ]
+    },
+    {
+      "module": "tests/packaging/test_ci_check_spawn_origins.py",
+      "counts": {
+        "tests": 3,
+        "passed": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "test_sha256": "6c16f9dd5082dcd583868abc05e23676f09822a399d8ed5eb388b5760954164d",
+      "git_blob": "b75ec9a731cf71532be96d6a1aac5113bc2b05c7",
+      "junit_sha256": "4a6e17ec2b0cf1a9305e49a1c4174be78cb9957718cd9ef53df86569d3fbe1c5",
+      "archive_xml": "run/tests_packaging_test_ci_check_spawn_origins_py-bc441694e0.xml",
+      "case_identities": [
+        {
+          "classname": "tests.packaging.test_ci_check_spawn_origins",
+          "name": "test_spawn_keeps_package_origins_and_checkout_helpers[source-with-unrelated-tests-package]"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check_spawn_origins",
+          "name": "test_spawn_keeps_package_origins_and_checkout_helpers[installed-spawned-package-origins]"
+        },
+        {
+          "classname": "tests.packaging.test_ci_check_spawn_origins",
+          "name": "test_spawn_keeps_package_origins_and_checkout_helpers[installed-with-unrelated-tests-package]"
+        }
+      ]
+    },
+    {
+      "module": "tests/packaging/test_installed_bulk_qualification.py",
+      "counts": {
+        "tests": 27,
+        "passed": 27,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "test_sha256": "27fd5ce764d8aa9bbd6b0039dd17c3275e77e4d45c6b05e2ae41e26a3ddd41c7",
+      "git_blob": "7bfefcfc0084ec4af957b3fcecb9655ab38cd8f7",
+      "junit_sha256": "e2e24b98eb56ef608c7c2c251f6fb443664cc36d7272f28a2ae4a531396e00c2",
+      "archive_xml": "run/tests_packaging_test_installed_bulk_qualification_py-d21fb7525c.xml",
+      "case_identities": [
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.SelectionAndResults",
+          "name": "test_any_adverse_phase_or_xfail_and_nonzero_exit_is_refused"
+        },
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.SelectionAndResults",
+          "name": "test_duplicate_ordinary_call_report_is_still_refused"
+        },
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.SelectionAndResults",
+          "name": "test_equal_junit_count_with_wrong_case_or_failure_is_refused"
+        },
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.SelectionAndResults",
+          "name": "test_junit_refuses_forged_totals_or_a_foreign_parent_allowance"
+        },
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.SelectionAndResults",
+          "name": "test_junit_subreports_are_bound_to_each_duplicate_parent_occurrence"
+        },
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.SelectionAndResults",
+          "name": "test_merge_preserves_duplicate_cases_and_writes_only_after_both_validate"
+        },
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.SelectionAndResults",
+          "name": "test_missing_reordered_extra_or_filter_argument_is_refused_before_launch"
+        },
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.SelectionAndResults",
+          "name": "test_missing_teardown_is_not_complete_despite_equal_counts"
+        },
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.SelectionAndResults",
+          "name": "test_partition_keeps_every_occurrence_and_both_real_duplicates"
+        },
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.SelectionAndResults",
+          "name": "test_prefix_only_or_swapped_completed_occurrence_is_refused"
+        },
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.SelectionAndResults",
+          "name": "test_shared_deadline_reserves_cleanup_and_does_not_grant_another_hour"
+        },
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.SelectionAndResults",
+          "name": "test_subreport_ledger_rejects_adverse_or_foreign_parent_records"
+        },
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.ActualPytestObserver",
+          "name": "test_real_pytest_accepts_unittest_subtests_without_extra_parent_cases"
+        },
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.ActualPytestObserver",
+          "name": "test_real_pytest_deselection_cannot_be_hidden_by_matching_remaining_count"
+        },
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.ActualPytestObserver",
+          "name": "test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused"
+        },
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.ActualPytestObserver",
+          "name": "test_real_pytest_keeps_original_duplicate_argument_collection_semantics"
+        },
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.ActualPytestObserver",
+          "name": "test_real_pytest_subtests_in_setup_call_and_teardown_keep_one_parent"
+        },
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.ActualPytestObserver",
+          "name": "test_real_subtest_failures_skips_and_xfail_keep_original_reasons"
+        },
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.RealOwnedWorkers",
+          "name": "test_close_and_evidence_failures_do_not_replace_original_failure"
+        },
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.RealOwnedWorkers",
+          "name": "test_completed_leader_cannot_leave_a_descendant_alive"
+        },
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.RealOwnedWorkers",
+          "name": "test_deferred_cleanup_retains_both_streams_until_actual_family_settlement"
+        },
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.RealOwnedWorkers",
+          "name": "test_failure_marker_cancels_both_before_the_leader_exits"
+        },
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.RealOwnedWorkers",
+          "name": "test_failure_stops_parallel_waiting_family_and_preserves_original_trace"
+        },
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.RealOwnedWorkers",
+          "name": "test_output_overrun_stops_both_without_accepting_truncation"
+        },
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.RealOwnedWorkers",
+          "name": "test_second_stream_open_failure_closes_first_and_stops_existing_family"
+        },
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.RealOwnedWorkers",
+          "name": "test_shared_deadline_stops_both_real_families_before_logs_close"
+        },
+        {
+          "classname": "tests.packaging.test_installed_bulk_qualification.RealOwnedWorkers",
+          "name": "test_two_real_children_complete_without_default_600_second_wrapper"
+        }
+      ]
+    }
+  ],
+  "bulk_inventory": {
+    "python_files": 482,
+    "product_python_files": 467,
+    "bootstrap_python_files": 15,
+    "required_cases": {
+      "A": 6665,
+      "B": 118
+    },
+    "required_total": 6783,
+    "selector_occurrences": 240,
+    "unique_module_files": 235,
+    "all_previous_selector_occurrences_identical": true,
+    "all_selected_module_bytes_identical_to_prior": true,
+    "required_cases_are_not_new_native_execution": true,
+    "previous_cardinality_proof": "canonical-4f-ci-qualification.json"
+  },
+  "diagnostic_receiving": {
+    "expected_cases": 94,
+    "test_blob": "8435a641fed17d04bb81007876584fc5da57d5e8",
+    "test_sha256": "2817c0c774dc27b2256e1f50b7870006c61283e81afa7e358297fa5027ae1fcc",
+    "historical_verified_junit_sha256": "19e33a21d17dc440940136bb7903b68b19a53637e8e0173507bac203f047b14d",
+    "historical_executed_cases": 94,
+    "new_diarization_execution_claimed": false,
+    "all_nine_pin_bindings_verified": true
+  },
+  "static_review": {
+    "canonical_concurrency_only_workflows": 10,
+    "canonical_pushes_do_not_cancel_active_runs": true,
+    "all_previous_controls_and_exact_own_branch_push_retained": true,
+    "owner_workflow_exact_canonical": true,
+    "res12_four_new_permanent_test_selectors_retained": [
+      "tests/ingest/test_res12_catalog_acknowledgement.py",
+      "tests/ingest/test_res12_catalog_postcheck.py",
+      "tests/packaging/test_ci_check.py",
+      "tests/packaging/test_ci_check_spawn_origins.py"
+    ],
+    "finite_plan_pins": 109,
+    "finite_plan_changed": false,
+    "bulk_workflow_pins": 6,
+    "diagnostic_pins": 9,
+    "yaml_workflows": 87,
+    "literal_or_resolved_ci_check_commands": 197,
+    "literal_ps_arrays": 10,
+    "inline_python_blocks": 95,
+    "issues": []
+  },
+  "evidence": {
+    "archive": "dace-ci-evidence.tar.gz",
+    "bytes": 200253,
+    "sha256": "cd7b0b0fc88e384c16f1ac6ce2c8a946e73dbb478d38b1e7a69798dcca510e51",
+    "entries": 21,
+    "index": "dace-ci-evidence-index.json",
+    "index_sha256": "f8ee1899b6aef6307880268392bfc19d24d0e2635dca94f8338e5d0b3a6870d0"
+  },
+  "limitations": [
+    "100 source controller/spawn cases executed in this receipt; no whole6783 installed Windows execution is claimed.",
+    "The unchanged diarization module's94PASS receipt is historical cardinality evidence, not a new execution on this merge.",
+    "Frozen owner298, its run, artifacts and delivery monitor were not modified; this source composition is separate."
+  ]
+}

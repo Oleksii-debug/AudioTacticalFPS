@@ -1,0 +1,146 @@
+{
+  "schema": "res07-postprocessing-trace-assessment/1",
+  "scope": "Read-only exact pinned source; no new run/build/model download/default change",
+  "diagnostic_public_head": "07d807fad20965958076eddedc4fa6321eb0ffc9",
+  "diagnostic_run": 47443975540,
+  "current_native_state": "QUEUED",
+  "sources": [
+    {
+      "repository": "NVIDIA/NeMo-Speech.cpp",
+      "ref": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8",
+      "path": "app/diarize.cpp",
+      "url": "https://github.com/NVIDIA/NeMo-Speech.cpp/blob/abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8/app/diarize.cpp",
+      "bytes": 16900,
+      "sha256": "e729813b5c9c803400568908714184b1db60569c8a37dd3e90d07014584d2081",
+      "git_blob": "a50596a09fbd64e8cbae16fd51ef34a8c87665cb"
+    },
+    {
+      "repository": "NVIDIA/NeMo-Speech.cpp",
+      "ref": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8",
+      "path": "src/asr/diar/diar_pipeline.h",
+      "url": "https://github.com/NVIDIA/NeMo-Speech.cpp/blob/abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8/src/asr/diar/diar_pipeline.h",
+      "bytes": 11012,
+      "sha256": "e5645b65a21fa16dc5962df706a363fc8d25141c8f4f4765c64268ea284fce05",
+      "git_blob": "70b24bcd254af145a1290c521ffe0b6894e3cf60"
+    },
+    {
+      "repository": "NVIDIA/NeMo-Speech.cpp",
+      "ref": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8",
+      "path": "src/asr/diar/diar_pipeline.cpp",
+      "url": "https://github.com/NVIDIA/NeMo-Speech.cpp/blob/abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8/src/asr/diar/diar_pipeline.cpp",
+      "bytes": 19000,
+      "sha256": "cde3935c3cee3293376b0ccc4ef76d7a96603b7204799a6136802c1755ecee75",
+      "git_blob": "4b3b11065b72f7396f9775ba31a48b596703c75c"
+    },
+    {
+      "repository": "NVIDIA/NeMo-Speech.cpp",
+      "ref": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8",
+      "path": "src/asr/diar/diarizer.h",
+      "url": "https://github.com/NVIDIA/NeMo-Speech.cpp/blob/abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8/src/asr/diar/diarizer.h",
+      "bytes": 2293,
+      "sha256": "c20e110335bb7fed2aaaf02f391c7b9861b0a37dd8cdbda33e1a363fabfa964b",
+      "git_blob": "fcac9621666a5c523403240e99677c3afa020dd0"
+    },
+    {
+      "repository": "NVIDIA/NeMo-Speech.cpp",
+      "ref": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8",
+      "path": "src/asr/diar/diarizer.cpp",
+      "url": "https://github.com/NVIDIA/NeMo-Speech.cpp/blob/abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8/src/asr/diar/diarizer.cpp",
+      "bytes": 6763,
+      "sha256": "1536bc044bc17fcc4c7913f983c5314ebef6fd2df14649cef4024832424f2b82",
+      "git_blob": "610812c872a507b847f609906e65b0a5cab6ec33"
+    },
+    {
+      "repository": "NVIDIA/NeMo-Speech.cpp",
+      "ref": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8",
+      "path": "src/asr/diar/sortformer_model.h",
+      "url": "https://github.com/NVIDIA/NeMo-Speech.cpp/blob/abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8/src/asr/diar/sortformer_model.h",
+      "bytes": 7325,
+      "sha256": "30a3daf3396d628294457ab9e2c8b1d8ab63829ab28f68dc1e8e96f11c635893",
+      "git_blob": "f59072f6e09dedeb9e2329581b89790de9631847"
+    },
+    {
+      "repository": "NVIDIA/NeMo-Speech.cpp",
+      "ref": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8",
+      "path": "src/asr/diar/sortformer_model.cpp",
+      "url": "https://github.com/NVIDIA/NeMo-Speech.cpp/blob/abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8/src/asr/diar/sortformer_model.cpp",
+      "bytes": 25857,
+      "sha256": "831d819e0a3986b7b6007987a67b4ccc5f2895d6d68247ca138ed4d9c3c3d2c9",
+      "git_blob": "cf5323ee89049cd987e5b7dceec23140a5ad30c3"
+    }
+  ],
+  "findings": [
+    {
+      "claim": "V3 high-resolution speaker head applies independent sigmoid; native frame probabilities are retained separately from the coarse probabilities used by streaming state.",
+      "source": "src/asr/diar/sortformer_model.cpp",
+      "lines": "232–247; 449–463"
+    },
+    {
+      "claim": "V3 streaming directly retains native emitted channels and bypasses the legacy V2 channel-birth gate. This is not a top-3 selection.",
+      "source": "src/asr/diar/diar_pipeline.cpp",
+      "lines": "223–258"
+    },
+    {
+      "claim": "Standalone segments are per-channel: activate p>onset, deactivate p<offset, add edge padding, merge padded gaps<min_duration_off, keep merged duration>=min_duration_on. Equality at onset does not open and equality at offset does not close.",
+      "source": "src/asr/diar/diar_pipeline.cpp",
+      "lines": "342–383"
+    },
+    {
+      "claim": "The separate mean-probability argmax helpers attribute words/spans; standalone diarization uses segments, not that argmax route.",
+      "source": "src/asr/diar/diar_pipeline.cpp; src/asr/diar/diarizer.cpp",
+      "lines": "307–338; 152–172"
+    },
+    {
+      "claim": "CLI preset v3-offline selects geometry while --offline alone chooses full-attention mode. Current product _inference_options and qualified inference_args use the same mapping.",
+      "source": "app/diarize.cpp; carr-library/src/carr_library/transcription_diarization.py; carr-library/scripts/qualification/res07/native_diarization_probe.py",
+      "lines": "151–168, 226–254; 229–237; 576–589"
+    },
+    {
+      "claim": "CLI renders segments only. DiarizationResult already contains the full frame matrix and its dimensions/timebase for a 30-second crop.",
+      "source": "app/diarize.cpp; src/asr/diar/diarizer.h; src/asr/diar/diarizer.cpp; src/asr/diar/diar_pipeline.cpp",
+      "lines": "32–62, 319–321; 17–24; 159–172; 97–98"
+    }
+  ],
+  "defaults": {
+    "onset": 0.641,
+    "offset": 0.561,
+    "pad_onset_seconds": 0.229,
+    "pad_offset_seconds": 0.079,
+    "min_duration_on_seconds": 0.511,
+    "min_duration_off_seconds": 0.296
+  },
+  "inferences": [
+    "A 360/370ms reference turn is not automatically rejected by the 511ms filter: filtering occurs after 308ms total padding and any gap merging. The relevant duration is the model's activated interval, not the reference span.",
+    "Unchanged raw RTTM for historical full/default and full/min_on0.1 rules out a retained-output change from that single filter change in that observed full-attention run. It does not identify a low-posterior cause or establish the same result for streaming.",
+    "A new channel count alone cannot identify FEO072. Existing globally optimal anonymous-channel mapping and per-reference recall remain necessary."
+  ],
+  "smallest_trace_extension": {
+    "status": "PROPOSAL_ONLY_NOT_IMPLEMENTED",
+    "target": "app/diarize.cpp, opt-in sidecar serialization from the existing DiarizationResult beside the normal render_result call",
+    "core_model_or_segmentation_change": false,
+    "required_metadata": [
+      "runtime/source/model/input SHA256",
+      "resolved mode/geometry and segmentation parameters",
+      "frame_probs_start",
+      "frame_count",
+      "num_speakers",
+      "seconds_per_frame",
+      "audio_duration",
+      "float representation/layout and trace SHA256"
+    ],
+    "data": "All channels and all frames of each fixed crop, frame-major float32 with exact round-trip values; unchanged RTTM emitted normally.",
+    "guards": "Use actual result timebase/dimensions; require frame_probs_start=0 for these short crops, finite probabilities, dimension equality and an explicit small cap within the existing 1MiB staging budget; do not dump only reference-selected windows or add oracle labels.",
+    "analysis": "Replay the exact pinned per-channel postprocessing on the trace, retain open/close events, padded spans, merged spans, kept/discarded spans. Require replayed final RTTM to match the original same-invocation output before interpreting stage attribution. Then inspect unchanged references and mapping only after inference.",
+    "interpretation": [
+      "No activation above the configured onset is evidence that the threshold boundary was not crossed, not proof of a model-training or calibration defect.",
+      "Activation that is absent only after the duration decision identifies filter discard.",
+      "Surviving activations assigned to other reference speakers identify a different separation/confusion problem, not fixed by relabeling to the expected fourth person."
+    ],
+    "capability_gap": "Existing qualified CLI does not expose the matrix. Exercising this proposal requires a separately built and hashed diagnostic executable, original-output equivalence and root review. No upstream fork publication or product default change is justified or performed."
+  },
+  "known_limits": [
+    "Two halves are correlated and previously inspected, not independent validation.",
+    "No actual matrix is available; no acoustic/model cause is established.",
+    "Current four-arm job is the only requested native execution; no extra inference or threshold search was launched."
+  ]
+}

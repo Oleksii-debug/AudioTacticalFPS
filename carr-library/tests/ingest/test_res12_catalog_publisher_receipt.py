@@ -78,11 +78,16 @@ def test_catalog_publisher_commit_receipt(tmp_path, monkeypatch, schema, route, 
             if boundary == 'before' and kind == 'stop' and route in ('streamed', 'file-pdf'):
                 assert ingest.run('A', job, tmp_path, source.name)['state'] == 'cancelled'
                 expected = 'cancelled'
+            elif boundary == 'after':
+                result = ingest.run('A', job, tmp_path, source.name)
+                assert result['state'] == 'complete' and result['publication_recovered'] is True
+                assert result['completed'] == result['total'] and result['error'] is None
+                expected = 'complete'
             else:
                 with pytest.raises(type(primary)) as caught:
                     ingest.run('A', job, tmp_path, source.name)
                 assert caught.value is primary
-                expected = 'complete' if boundary == 'after' else 'failed'
+                expected = 'failed'
             assert fired and not armed
             assert ingest.inspect('A', job)['state'] == expected
             if boundary == 'after':

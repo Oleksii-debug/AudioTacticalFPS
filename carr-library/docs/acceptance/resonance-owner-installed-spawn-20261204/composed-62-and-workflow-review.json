@@ -1,0 +1,59 @@
+{
+  "status": "PASS_AND_APPROVE",
+  "reviewer": "/root/packaging_finish",
+  "base_commit": "2979595cd38bca19c28275ce8990daf4bcb04048",
+  "command": "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 <existing-venv-python> -B scripts/ci_check.py --jobs 2 tests/packaging/test_ci_check.py tests/packaging/test_ci_check_spawn_origins.py",
+  "execution_mode": "source; existing strict offline runner with real nested subprocess/venv fixtures",
+  "whole_modules": 2,
+  "passed": 62,
+  "failed": 0,
+  "skipped": 0,
+  "exit_code": 0,
+  "successful_unittest_subtests_separate": 62,
+  "modules": [
+    {
+      "module": "tests/packaging/test_ci_check_spawn_origins.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "module": "tests/packaging/test_ci_check.py",
+      "passed": 59,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    }
+  ],
+  "source_tests_unchanged_during_execution": true,
+  "source_sha256": {
+    "carr-library/scripts/ci_check.py": "464946ccefa23b6ad991d7e7f8ccc585b35fdc5cf2267066317fc5ac01c99472",
+    "carr-library/tests/packaging/test_ci_check.py": "ea78f43d5304b314b662174178504593cfed196032a2a81e204c9588a0c08b01",
+    "carr-library/tests/packaging/test_ci_check_spawn_origins.py": "6c16f9dd5082dcd583868abc05e23676f09822a399d8ed5eb388b5760954164d"
+  },
+  "workflow_review": {
+    "status": "APPROVE",
+    "path": ".github/workflows/resonance-owner-install.yml",
+    "sha256": "63e0f95f0a3af587fa53d4c9a4b49bfd6e3f8e0dd75e597a29db876d5d826bd7",
+    "exact_added_source_selectors": [
+      "tests/packaging/test_ci_check.py",
+      "tests/packaging/test_ci_check_spawn_origins.py"
+    ],
+    "source_before": 65,
+    "source_after": 67,
+    "installed_before_and_after": 77,
+    "installed_command_byte_identical": true,
+    "all_other_workflow_bytes_identical": true,
+    "no_duplicate_selectors": true
+  },
+  "primary_log": {
+    "file": "source-composed-62.log",
+    "sha256": "1314f307eeb31e4b46ec6a91f096102634a5c748ae7a26a19089b6de4af6202d",
+    "bytes": 12201
+  },
+  "prior_evidence": "Original direct59, separate strict3, original baseline and rejected-hook failures retained separately; their case counts are not added to this composed62.",
+  "application_tests_repeated": false,
+  "native_build_triggered": false,
+  "native_windows": "NOT_RUN in this local composed gate"
+}

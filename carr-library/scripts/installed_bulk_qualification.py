@@ -5,7 +5,7 @@ Every other occurrence, including duplicates, stays in A. This script creates
 no new execution budget: the calling step supplies its existing UTC deadline.
 The two bibliography modules include four additional export regression cases.
 The accepted union retains the full original selection with its reviewed
-6,783 case occurrences and 481 declared installed Python files.
+6,783 case occurrences and 482 declared installed Python files.
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 CLEANUP_RESERVE_SECONDS = 60
-EXPECTED_PYTHON_FILES = 481
+EXPECTED_PYTHON_FILES = 482
 EXPECTED_CASES = {'A': 6665, 'B': 118}
 EXPECTED_TOTAL = 6783
 MAX_TEXT_BYTES = 16 * 1024 * 1024

@@ -802,7 +802,7 @@ class LibraryApp:
                                 raise ValueError('Completed import is missing its sealed source revision.')
                             if (current[3] == job) != (result['state'] == 'complete'):
                                 raise ValueError('Completed import active revision changed.')
-                            if not publisher.published_here:
+                            if not publisher.published_here and not result.get('publication_recovered'):
                                 if cancelled():
                                     raise InterruptedError('Import cancelled before catalog registration.')
                                 # A replay may add membership with exact current

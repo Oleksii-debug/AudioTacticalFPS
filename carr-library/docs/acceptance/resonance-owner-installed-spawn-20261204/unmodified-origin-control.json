@@ -1,0 +1,354 @@
+{
+  "observer_sha256": "b00aa95ba7a88a05da3f8165768e0bada5e9c36c31ec1ace8946e2a7ebf8f7f3",
+  "source_origins": {
+    "affected_spawned_children": 9,
+    "explanation": "The installed runner preimports roots in the pytest process, but pytest adds project root ahead of site-packages. multiprocessing spawn copies sys.path and reimports bootstrap from source.",
+    "observed_modules": {
+      "loaded-production-25.json": {
+        "bootstrap": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/__init__.py",
+          "sha256": "a90e8b1d37413ef4fbc54cdbea7f67a8c2a09ac01ed8cee54e5b9c47fe8fc930"
+        },
+        "bootstrap.vendor": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/__init__.py",
+          "sha256": "8f17e00a2c1af36780350b8fc4e599391d0f3b1d0b602526175a90fb303b7858"
+        },
+        "bootstrap.vendor.cairn_extractors": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/cairn_extractors/__init__.py",
+          "sha256": "5cfe4d235642e2dc5d0560660168817947750552a1a536f00aaefb9a356ec23f"
+        },
+        "bootstrap.vendor.cairn_extractors.hasher": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/cairn_extractors/hasher.py",
+          "sha256": "819a0f42a2d526734637316532aad16313156b970a3ee7590093e6031dbec46b"
+        }
+      },
+      "loaded-production-27.json": {
+        "bootstrap": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/__init__.py",
+          "sha256": "a90e8b1d37413ef4fbc54cdbea7f67a8c2a09ac01ed8cee54e5b9c47fe8fc930"
+        },
+        "bootstrap.vendor": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/__init__.py",
+          "sha256": "8f17e00a2c1af36780350b8fc4e599391d0f3b1d0b602526175a90fb303b7858"
+        },
+        "bootstrap.vendor.cairn_extractors": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/cairn_extractors/__init__.py",
+          "sha256": "5cfe4d235642e2dc5d0560660168817947750552a1a536f00aaefb9a356ec23f"
+        },
+        "bootstrap.vendor.cairn_extractors.hasher": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/cairn_extractors/hasher.py",
+          "sha256": "819a0f42a2d526734637316532aad16313156b970a3ee7590093e6031dbec46b"
+        }
+      },
+      "loaded-production-37.json": {
+        "bootstrap": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/__init__.py",
+          "sha256": "a90e8b1d37413ef4fbc54cdbea7f67a8c2a09ac01ed8cee54e5b9c47fe8fc930"
+        },
+        "bootstrap.vendor": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/__init__.py",
+          "sha256": "8f17e00a2c1af36780350b8fc4e599391d0f3b1d0b602526175a90fb303b7858"
+        },
+        "bootstrap.vendor.cairn_extractors": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/cairn_extractors/__init__.py",
+          "sha256": "5cfe4d235642e2dc5d0560660168817947750552a1a536f00aaefb9a356ec23f"
+        },
+        "bootstrap.vendor.cairn_extractors.hasher": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/cairn_extractors/hasher.py",
+          "sha256": "819a0f42a2d526734637316532aad16313156b970a3ee7590093e6031dbec46b"
+        }
+      },
+      "loaded-production-49.json": {
+        "bootstrap": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/__init__.py",
+          "sha256": "a90e8b1d37413ef4fbc54cdbea7f67a8c2a09ac01ed8cee54e5b9c47fe8fc930"
+        },
+        "bootstrap.vendor": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/__init__.py",
+          "sha256": "8f17e00a2c1af36780350b8fc4e599391d0f3b1d0b602526175a90fb303b7858"
+        },
+        "bootstrap.vendor.cairn_extractors": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/cairn_extractors/__init__.py",
+          "sha256": "5cfe4d235642e2dc5d0560660168817947750552a1a536f00aaefb9a356ec23f"
+        },
+        "bootstrap.vendor.cairn_extractors.hasher": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/cairn_extractors/hasher.py",
+          "sha256": "819a0f42a2d526734637316532aad16313156b970a3ee7590093e6031dbec46b"
+        }
+      },
+      "loaded-production-51.json": {
+        "bootstrap": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/__init__.py",
+          "sha256": "a90e8b1d37413ef4fbc54cdbea7f67a8c2a09ac01ed8cee54e5b9c47fe8fc930"
+        },
+        "bootstrap.vendor": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/__init__.py",
+          "sha256": "8f17e00a2c1af36780350b8fc4e599391d0f3b1d0b602526175a90fb303b7858"
+        },
+        "bootstrap.vendor.cairn_extractors": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/cairn_extractors/__init__.py",
+          "sha256": "5cfe4d235642e2dc5d0560660168817947750552a1a536f00aaefb9a356ec23f"
+        },
+        "bootstrap.vendor.cairn_extractors.hasher": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/cairn_extractors/hasher.py",
+          "sha256": "819a0f42a2d526734637316532aad16313156b970a3ee7590093e6031dbec46b"
+        }
+      },
+      "loaded-production-61.json": {
+        "bootstrap": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/__init__.py",
+          "sha256": "a90e8b1d37413ef4fbc54cdbea7f67a8c2a09ac01ed8cee54e5b9c47fe8fc930"
+        },
+        "bootstrap.vendor": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/__init__.py",
+          "sha256": "8f17e00a2c1af36780350b8fc4e599391d0f3b1d0b602526175a90fb303b7858"
+        },
+        "bootstrap.vendor.cairn_extractors": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/cairn_extractors/__init__.py",
+          "sha256": "5cfe4d235642e2dc5d0560660168817947750552a1a536f00aaefb9a356ec23f"
+        },
+        "bootstrap.vendor.cairn_extractors.hasher": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/cairn_extractors/hasher.py",
+          "sha256": "819a0f42a2d526734637316532aad16313156b970a3ee7590093e6031dbec46b"
+        }
+      },
+      "loaded-production-71.json": {
+        "bootstrap": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/__init__.py",
+          "sha256": "a90e8b1d37413ef4fbc54cdbea7f67a8c2a09ac01ed8cee54e5b9c47fe8fc930"
+        },
+        "bootstrap.vendor": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/__init__.py",
+          "sha256": "8f17e00a2c1af36780350b8fc4e599391d0f3b1d0b602526175a90fb303b7858"
+        },
+        "bootstrap.vendor.cairn_extractors": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/cairn_extractors/__init__.py",
+          "sha256": "5cfe4d235642e2dc5d0560660168817947750552a1a536f00aaefb9a356ec23f"
+        },
+        "bootstrap.vendor.cairn_extractors.hasher": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/cairn_extractors/hasher.py",
+          "sha256": "819a0f42a2d526734637316532aad16313156b970a3ee7590093e6031dbec46b"
+        }
+      },
+      "loaded-production-73.json": {
+        "bootstrap": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/__init__.py",
+          "sha256": "a90e8b1d37413ef4fbc54cdbea7f67a8c2a09ac01ed8cee54e5b9c47fe8fc930"
+        },
+        "bootstrap.vendor": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/__init__.py",
+          "sha256": "8f17e00a2c1af36780350b8fc4e599391d0f3b1d0b602526175a90fb303b7858"
+        },
+        "bootstrap.vendor.cairn_extractors": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/cairn_extractors/__init__.py",
+          "sha256": "5cfe4d235642e2dc5d0560660168817947750552a1a536f00aaefb9a356ec23f"
+        },
+        "bootstrap.vendor.cairn_extractors.hasher": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/cairn_extractors/hasher.py",
+          "sha256": "819a0f42a2d526734637316532aad16313156b970a3ee7590093e6031dbec46b"
+        }
+      },
+      "loaded-production-83.json": {
+        "bootstrap": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/__init__.py",
+          "sha256": "a90e8b1d37413ef4fbc54cdbea7f67a8c2a09ac01ed8cee54e5b9c47fe8fc930"
+        },
+        "bootstrap.vendor": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/__init__.py",
+          "sha256": "8f17e00a2c1af36780350b8fc4e599391d0f3b1d0b602526175a90fb303b7858"
+        },
+        "bootstrap.vendor.cairn_extractors": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/cairn_extractors/__init__.py",
+          "sha256": "5cfe4d235642e2dc5d0560660168817947750552a1a536f00aaefb9a356ec23f"
+        },
+        "bootstrap.vendor.cairn_extractors.hasher": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library/bootstrap/vendor/cairn_extractors/hasher.py",
+          "sha256": "819a0f42a2d526734637316532aad16313156b970a3ee7590093e6031dbec46b"
+        }
+      }
+    },
+    "original_log_sha256": "61b12fdb1793464ff1982a482e69035c79af14a6b1b60b0cd98acdc838dc8388",
+    "original_summary_sha256": "94a15f26ea0199596adf401dab7cc1b18a3f86fe01c34ecb28da98a013c7fa2a",
+    "parent_modules": {
+      "loaded-production-22.json": {
+        "bootstrap": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-installed-validation/installed-venv/lib/python3.12/site-packages/bootstrap/__init__.py",
+          "sha256": "a90e8b1d37413ef4fbc54cdbea7f67a8c2a09ac01ed8cee54e5b9c47fe8fc930"
+        },
+        "bootstrap.vendor": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-installed-validation/installed-venv/lib/python3.12/site-packages/bootstrap/vendor/__init__.py",
+          "sha256": "8f17e00a2c1af36780350b8fc4e599391d0f3b1d0b602526175a90fb303b7858"
+        },
+        "bootstrap.vendor.cairn_extractors": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-installed-validation/installed-venv/lib/python3.12/site-packages/bootstrap/vendor/cairn_extractors/__init__.py",
+          "sha256": "5cfe4d235642e2dc5d0560660168817947750552a1a536f00aaefb9a356ec23f"
+        },
+        "bootstrap.vendor.cairn_extractors.hasher": {
+          "origin": "/workspace/scratch/2b7d77fa8f82/owner-d38-installed-validation/installed-venv/lib/python3.12/site-packages/bootstrap/vendor/cairn_extractors/hasher.py",
+          "sha256": "819a0f42a2d526734637316532aad16313156b970a3ee7590093e6031dbec46b"
+        }
+      }
+    },
+    "read_only_observation": "Startup audit hook records SQLite-connect and exit origins without importing production, prebinding roots, or altering faults/exits",
+    "separate_correction_proposal": "In installed mode, the existing pytest policy hook can restore verified installed sites ahead of the test root after pytest pythonpath handling; validate with a focused child-origin control before adoption. No source correction was made in this task.",
+    "source_commit": "2979595cd38bca19c28275ce8990daf4bcb04048",
+    "source_tree": "ea34a1766aad3cfe41640eab468269ef81c8e6da",
+    "status": "FAIL_ORIGIN_QUALIFICATION",
+    "test_results": "15 PASS, zero failure/skip; not accepted as installed-only qualification"
+  },
+  "sqlite_test_sha256": "1f4dc13c84dd149bb879b0f32ae769216d25fc3c6849c6853dc0416e6df898c3",
+  "summary": {
+    "elapsed_seconds": 5.51802828000109,
+    "installed_gate_exit": 0,
+    "installed_python": "/workspace/scratch/2b7d77fa8f82/owner-d38-installed-validation/installed-venv/bin/python",
+    "loaded_origin_status": "FAIL",
+    "log_bytes": 3456,
+    "log_sha256": "61b12fdb1793464ff1982a482e69035c79af14a6b1b60b0cd98acdc838dc8388",
+    "native_windows": "NOT_RUN",
+    "origin_receipts": {
+      "loaded-production-22.json": {
+        "errors": [],
+        "loaded_count": 42,
+        "sha256": "aab8b59e28d7f65aec922d6fcb74f9740dc43eeb53599c69898def84dfba027c",
+        "spawn_child": false,
+        "status": "PASS"
+      },
+      "loaded-production-25.json": {
+        "errors": [
+          "Production source fallback: bootstrap",
+          "Production source fallback: bootstrap.vendor",
+          "Production source fallback: bootstrap.vendor.cairn_extractors",
+          "Production source fallback: bootstrap.vendor.cairn_extractors.hasher"
+        ],
+        "loaded_count": 42,
+        "sha256": "6bb77ca4062cbb169f6378b46384a6769b0ae1aab795102fd75c595dac1f7e1d",
+        "spawn_child": true,
+        "status": "FAIL"
+      },
+      "loaded-production-27.json": {
+        "errors": [
+          "Production source fallback: bootstrap",
+          "Production source fallback: bootstrap.vendor",
+          "Production source fallback: bootstrap.vendor.cairn_extractors",
+          "Production source fallback: bootstrap.vendor.cairn_extractors.hasher"
+        ],
+        "loaded_count": 42,
+        "sha256": "370e0469d61fd921e6dd795c939993e16ea11cadadcc5d19d3a12d4df8556ed6",
+        "spawn_child": true,
+        "status": "FAIL"
+      },
+      "loaded-production-37.json": {
+        "errors": [
+          "Production source fallback: bootstrap",
+          "Production source fallback: bootstrap.vendor",
+          "Production source fallback: bootstrap.vendor.cairn_extractors",
+          "Production source fallback: bootstrap.vendor.cairn_extractors.hasher"
+        ],
+        "loaded_count": 42,
+        "sha256": "c7db79ade9731ae45de637b1e0db3b3fd3dad96651627e7d2e0be3c4ca29d91a",
+        "spawn_child": true,
+        "status": "FAIL"
+      },
+      "loaded-production-49.json": {
+        "errors": [
+          "Production source fallback: bootstrap",
+          "Production source fallback: bootstrap.vendor",
+          "Production source fallback: bootstrap.vendor.cairn_extractors",
+          "Production source fallback: bootstrap.vendor.cairn_extractors.hasher"
+        ],
+        "loaded_count": 42,
+        "sha256": "1e834bec635bd5e7032c77b0d413f2ad7aaa7cedfe43ec7acff976404b533377",
+        "spawn_child": true,
+        "status": "FAIL"
+      },
+      "loaded-production-51.json": {
+        "errors": [
+          "Production source fallback: bootstrap",
+          "Production source fallback: bootstrap.vendor",
+          "Production source fallback: bootstrap.vendor.cairn_extractors",
+          "Production source fallback: bootstrap.vendor.cairn_extractors.hasher"
+        ],
+        "loaded_count": 42,
+        "sha256": "c0d3b8b3a356aaef93deb9d601fc33d2932df267fc8a6c453e91307eaddea93a",
+        "spawn_child": true,
+        "status": "FAIL"
+      },
+      "loaded-production-61.json": {
+        "errors": [
+          "Production source fallback: bootstrap",
+          "Production source fallback: bootstrap.vendor",
+          "Production source fallback: bootstrap.vendor.cairn_extractors",
+          "Production source fallback: bootstrap.vendor.cairn_extractors.hasher"
+        ],
+        "loaded_count": 42,
+        "sha256": "dc829fdb75b3bad812431a71ca285b03ff65db8171af87e7daae74fd30972faa",
+        "spawn_child": true,
+        "status": "FAIL"
+      },
+      "loaded-production-71.json": {
+        "errors": [
+          "Production source fallback: bootstrap",
+          "Production source fallback: bootstrap.vendor",
+          "Production source fallback: bootstrap.vendor.cairn_extractors",
+          "Production source fallback: bootstrap.vendor.cairn_extractors.hasher"
+        ],
+        "loaded_count": 42,
+        "sha256": "862c6ca0a03900e17b6c88b57fa439087ffab5750567c61115476af7d84978e2",
+        "spawn_child": true,
+        "status": "FAIL"
+      },
+      "loaded-production-73.json": {
+        "errors": [
+          "Production source fallback: bootstrap",
+          "Production source fallback: bootstrap.vendor",
+          "Production source fallback: bootstrap.vendor.cairn_extractors",
+          "Production source fallback: bootstrap.vendor.cairn_extractors.hasher"
+        ],
+        "loaded_count": 42,
+        "sha256": "451d628bbb74db51d9219e740f1b7e6e2a2eeaf978a4f4327ab992e462c288af",
+        "spawn_child": true,
+        "status": "FAIL"
+      },
+      "loaded-production-83.json": {
+        "errors": [
+          "Production source fallback: bootstrap",
+          "Production source fallback: bootstrap.vendor",
+          "Production source fallback: bootstrap.vendor.cairn_extractors",
+          "Production source fallback: bootstrap.vendor.cairn_extractors.hasher"
+        ],
+        "loaded_count": 42,
+        "sha256": "7da350a7991c6f46a23c1ba56543b2ca835c57337354cabc2a82920aba6307ac",
+        "spawn_child": true,
+        "status": "FAIL"
+      }
+    },
+    "passed": 15,
+    "real_spawned_children": 9,
+    "source_commit": "2979595cd38bca19c28275ce8990daf4bcb04048",
+    "source_files": 2499,
+    "source_inventory_sha256": "4b37b66127a0f43ab68cdc2de94374d941426023149be4ccd01ab9e473e6463b",
+    "source_tree": "ea34a1766aad3cfe41640eab468269ef81c8e6da",
+    "source_unchanged": true,
+    "status": "FAIL",
+    "suites": [
+      {
+        "failed": 0,
+        "passed": 15,
+        "path": "tests/ingest/test_res12_sqlite_commit_death.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      }
+    ],
+    "wheel": {
+      "payload_files": 546,
+      "project_name": "universal-research-library",
+      "project_version": "0.2.0.dev3",
+      "required_runtime_files": 475,
+      "source_commit": "2979595cd38bca19c28275ce8990daf4bcb04048",
+      "source_tree": "ea34a1766aad3cfe41640eab468269ef81c8e6da",
+      "wheel_sha256": "d237d92ce7c0fcea7a51cb444af838886418b24c367db0b9f06ceaf46f17960e"
+    },
+    "wheel_file": "/workspace/scratch/2b7d77fa8f82/owner-d38-installed-validation/wheel/universal_research_library-0.2.0.dev3-py3-none-any.whl"
+  },
+  "tested_ci_sha256": "a47b268f0cc08736a3ee98537f4b7f211b12a1bd31ade3d50083423e92dc82bd"
+}

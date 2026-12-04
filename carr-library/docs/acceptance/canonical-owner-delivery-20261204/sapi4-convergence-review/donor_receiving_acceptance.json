@@ -1,0 +1,82 @@
+{
+  "status": "DONE_SOURCE_COMPOSITION_AND_ADMISSION",
+  "reviewed_local_commit": "51d0191853b5e9be7cdf181d06bdd18ff0d7c493",
+  "reviewed_tree": "4ebeda669cc5bf128351adc0e2e34620ea6019ac",
+  "canonical_parent": "c7cc8b12d5bef5dcea38958646b07cdb648d3854",
+  "changed_receiver_paths": 13,
+  "unchanged_earlier_evidence": true,
+  "executed_complete_module": {
+    "module": "tests/packaging/test_installed_bulk_qualification.py",
+    "passed": 27,
+    "failed": 0,
+    "skipped": 0,
+    "subtest_reports": 40
+  },
+  "wheel_inventory": {
+    "payload_files": 550,
+    "python_files": 478
+  },
+  "bulk_declaration_not_execution": {
+    "A": 6521,
+    "B": 117,
+    "total": 6638,
+    "selector_occurrences": 239
+  },
+  "independent_review": {
+    "reviewer": "/root/runtime_audit",
+    "verdict": "ACCEPT",
+    "owner_calls": [
+      {
+        "mode": "source",
+        "selectors": 1,
+        "loopback": false
+      },
+      {
+        "mode": "source",
+        "selectors": 58,
+        "loopback": false
+      },
+      {
+        "mode": "source",
+        "selectors": 3,
+        "loopback": true
+      },
+      {
+        "mode": "source",
+        "selectors": 32,
+        "loopback": false
+      },
+      {
+        "mode": "installed",
+        "selectors": 81,
+        "loopback": false
+      },
+      {
+        "mode": "installed",
+        "selectors": 3,
+        "loopback": true
+      },
+      {
+        "mode": "installed",
+        "selectors": 16,
+        "loopback": false
+      }
+    ],
+    "mechanism": "Actual ci_check.main preflight with recording-only run_suite; no pytest cases executed by this review. All selections admitted once, exit0; both loopback calls preserve exact3 allowlisted paths, jobs2 and correct installed flag. Immediate nonzero-exit refusals retained.",
+    "finite_populations": [
+      105,
+      81,
+      19
+    ],
+    "finite_pins_matched": 109,
+    "dedicated_pins_matched": 6,
+    "preservation": "Reversing only SAPI4 branch/selectors/6 fields, guide selector and byte-exact existing backup blocks restores entire canonical c7 owner recipe. Canonical flags, limits, receipt fields, sync extra, openpyxl online/offline and peer trigger remain."
+  },
+  "owner_workflow_sha256": "b906f9764de091886f8bbae0a3e9081b327c95ac85019e7d37f129844cd7fab4",
+  "plan_sha256": "eb90342ee3a2aea92d235eb60b18a086cfcac55cc07d61103943599f6a1d2c3e",
+  "bulk_controller_blob": "7fd0a9a8aae062659b55cf14db7d4741da333fb9",
+  "ci_check_blob": "d7f3c2c2f7bd08b7d16d8c4196e532b95ab0e6fb",
+  "four_added_bibliography_cases": "One unparameterized protected-author roundtrip and three parameterized long-style-title export cases; all prior definitions unchanged; both complete modules selected once in workerA at indices162 and167. Adds4 cases to prior6634 requirement.",
+  "current_windows": "NOT_RUN at capture; b6dd cannot qualify this source",
+  "real_licensed_sapi4_voice": "NOT_RUN"
+}

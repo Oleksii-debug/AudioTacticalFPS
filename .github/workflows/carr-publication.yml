@@ -11,10 +11,11 @@ on:
 permissions:
   contents: read
 
-# New development heads do not cancel a different exact-SHA acceptance run.
+# Canonical pushes share one pending slot without cancelling the active run.
+# PRs, manual runs and other refs retain the exact-source concurrency policy.
 concurrency:
-  group: carr-publication-${{ github.event.pull_request.head.sha || github.sha }}
-  cancel-in-progress: true
+  group: carr-publication-${{ github.event_name == 'push' && github.ref == 'refs/heads/carr-library' && format('canonical-push-{0}', github.ref) || (github.event.pull_request.head.sha || github.sha) }}
+  cancel-in-progress: ${{ github.event_name != 'push' || github.ref != 'refs/heads/carr-library' }}
 
 jobs:
   installed-conformance:

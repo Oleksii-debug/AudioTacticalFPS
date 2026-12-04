@@ -1,5 +1,15 @@
 # Реєстр виконання «Резонансу»
 
+## 5 грудня 2026 — DONE: зведення канонічного імпорту та встановлених процесів
+
+**DONE_SOURCE_INTEGRATION — код `2ca3ba1422066b17f706104289f49e8c8ee55a36`, дерево `ddfe5e126bb57fb72405ec1614e38be0f99fe432`.** Cloud-композиція зведена з canonical `dace07e9`; прийняте відновлення COMMIT, закриття SQLite-читачів і звичайний installed spawn зберігають усі попередні сильніші guards. Відновлено три прийняті історичні абзаци RES15. [Незалежний огляд](acceptance/canonical-convergence-20261204/canonical-dace-runtime-peer.json).
+
+**DONE — 28/740 PASS у source і ті самі 28/740 у встановленому пакеті**, 0 FAIL/SKIP; усі node IDs і module counts рівні. Перевірено 101 процес, зокрема 28 pytest-батьків та дев’ять реальних SQLite death-дітей, без зовнішнього попереднього імпорту застосунку. 2599 inputs незмінні. Окремі 70+27+3 controller/spawn cases дали **100 PASS**. [Точні квитанції й первинні журнали](acceptance/canonical-convergence-20261204/canonical-dace-qualification.json).
+
+**DONE — новий wheel та його встановлення:** 554 payload/482 Python, 2 816 876 байтів, SHA256 `881ac942e1cee2ccc66a56cfb32233c9faa586ee57181a97f98a209a8cca5ad0`; звірка всіх байтів і дев’ять self-test операцій PASS. Усі 109/6/9 прив’язки приймання збігаються; Windows bulk6783 є незмінною вимогою, не виконаним результатом.
+
+**IN_PROGRESS — native Windows та весь продукт.** Зафіксований owner298/run47446912347 не змінювався й не є виконанням цього ширшого зведення. PR [#2162](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2162) має точні source/installed докази; його нове Windows-приймання й кінцеве приймання всіх напрямів залишаються окремими умовами. [Повний звіт і чесні межі](acceptance/canonical-convergence-20261204/README_UK.md). Початкові observer/parser відмови збережені; продукт і тести для їх усунення не змінювалися, повторних тестових запусків не було.
+
 ## 5 грудня 2026 — DONE: OpenVoice authority і незалежний старт точного CI
 
 **DONE_SOURCE_INTEGRATION — локальний code commit `1b9883c83fc13415c27c9db8ab6e0cd9d8262ec9`.** Прийнято canonical `4f08d75d` зі збереженням сильніших carrier guards. П’ять повних OpenVoice модулів дали **308 PASS**, контролер — **27 PASS**; первинні журнали збережені. Точна нова вибірка Windows bulk — **A6665+B118=6783**, 240 входжень/235 модулів і481 Python-файл; це обов’язковий склад, а не виконаний native результат.
