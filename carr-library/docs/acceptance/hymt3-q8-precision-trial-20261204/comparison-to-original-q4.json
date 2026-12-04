@@ -1,0 +1,83 @@
+{
+  "schema": "hymt3-q8-precision-comparison/1",
+  "original_carrier": "9b63e89d7e0ce6cbe79df4946a11355517d01143",
+  "candidate": "849a5a7b41eca0dca12ac5a7d94bb23b55c4a2d1",
+  "source_delta": "Exactly five helper literals and their dependent workflow source/tree/helper/receipt pins; original test, runtime and OS wrapper bytes unchanged.",
+  "prompt": "ORIGINAL_OFFICIAL",
+  "temperature": 0.7,
+  "model_quantization": {
+    "before": "Q4_K_M",
+    "after": "Q8_0"
+  },
+  "unchanged_outputs": 53,
+  "changed_outputs": 11,
+  "conclusion": "Higher precision did not resolve Q004; Q028 remains the same checklist-intent mismatch. No further model trial is justified by this precision hypothesis. Existing canonical Q8/b12774 machine-draft acceptance is separate and unchanged.",
+  "differences": [
+    {
+      "id": "Q004",
+      "direction": "en-uk",
+      "before": "Весна проламалася навесні, а не взимку.",
+      "after": "Весна зламалася навесні, а не взимку."
+    },
+    {
+      "id": "Q005",
+      "direction": "en-uk",
+      "before": "Будь ласка, запечатай конверт перед тим, як піти.",
+      "after": "Будь ласка, запечатайте конверт перед тим, як піти."
+    },
+    {
+      "id": "Q012",
+      "direction": "en-uk",
+      "before": "Ірина сказала Петру, що йому варто залишити собі свій примірник.",
+      "after": "Ірина сказала Петру, що йому слід залишити собі свій примірник."
+    },
+    {
+      "id": "Q013",
+      "direction": "en-uk",
+      "before": "Зустріч перенесли з понеділка на четвер о 09:30.",
+      "after": "Зустріч перенесено з понеділка на четвер о 09:30."
+    },
+    {
+      "id": "Q018",
+      "direction": "en-uk",
+      "before": "Резонанс посилює відгук; демпфування його зменшує.",
+      "after": "Резонанс посилює відгук; демпфування зменшує його."
+    },
+    {
+      "id": "Q030",
+      "direction": "en-uk",
+      "before": "Після перезапуску продовжте з наступного незавершеного розділу, а не з початку.",
+      "after": "Після перезапуску продовжуйте з наступного незавершеного розділу, а не з початку."
+    },
+    {
+      "id": "Q031",
+      "direction": "en-uk",
+      "before": "Дослідники зафіксували 8 спостережень до обіду та 6 після нього.\n\nВони порівняли дві групи, не об’єднуючи їх.",
+      "after": "Дослідники зафіксували 8 спостережень до обіду та 6 після нього.\n\nВони порівняли дві групи, не об'єднуючи їх."
+    },
+    {
+      "id": "Q006",
+      "direction": "uk-en",
+      "before": "The patient did not take the second dose.",
+      "after": "The patient did not receive the second dose."
+    },
+    {
+      "id": "Q019",
+      "direction": "uk-en",
+      "before": "Resonance is defined in the first paragraph. The same term is used in the following paragraph.",
+      "after": "In the first paragraph, resonance is defined. In the following paragraph, the same term is used."
+    },
+    {
+      "id": "Q026",
+      "direction": "uk-en",
+      "before": "The voice sounded clear, but background noise could be heard.",
+      "after": "The voice was clear, but background noise could be heard."
+    },
+    {
+      "id": "Q031",
+      "direction": "uk-en",
+      "before": "Researchers recorded 8 observations before lunch and 6 after it.\n\nThey compared two groups without combining them.",
+      "after": "Researchers recorded 8 observations before lunch and 6 after.\n\nThey compared two groups without combining them."
+    }
+  ]
+}

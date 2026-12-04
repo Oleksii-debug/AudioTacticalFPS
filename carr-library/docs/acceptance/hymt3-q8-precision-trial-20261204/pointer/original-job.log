@@ -1,0 +1,128 @@
+﻿2026-12-04T03:04:47.8624856Z Current runner version: '2.338.2'
+2026-12-04T03:04:47.8661936Z ##[group]Runner Image Provisioner
+2026-12-04T03:04:47.8663290Z Hosted Compute Agent
+2026-12-04T03:04:47.8664530Z Version: 20261111.635
+2026-12-04T03:04:47.8665778Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T03:04:47.8667121Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T03:04:47.8668822Z Worker ID: {90de5953-88dc-4e2a-aeb2-c1a34f67c4fd}
+2026-12-04T03:04:47.8670170Z Region: northcentralus
+2026-12-04T03:04:47.8671378Z Cloud: Azure
+2026-12-04T03:04:47.8672474Z ##[endgroup]
+2026-12-04T03:04:47.8674933Z ##[group]Operating System
+2026-12-04T03:04:47.8676188Z Ubuntu
+2026-12-04T03:04:47.8677140Z 24.04.5
+2026-12-04T03:04:47.8678149Z LTS
+2026-12-04T03:04:47.8679416Z ##[endgroup]
+2026-12-04T03:04:47.8680437Z ##[group]Runner Image
+2026-12-04T03:04:47.8681769Z Image: ubuntu-24.04
+2026-12-04T03:04:47.8682942Z Version: 20261129.29.1
+2026-12-04T03:04:47.8685346Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-04T03:04:47.8688183Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-04T03:04:47.8690455Z ##[endgroup]
+2026-12-04T03:04:47.8692574Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T03:04:47.8696239Z Contents: read
+2026-12-04T03:04:47.8697320Z Metadata: read
+2026-12-04T03:04:47.8699220Z ##[endgroup]
+2026-12-04T03:04:47.8702382Z Secret source: Actions
+2026-12-04T03:04:47.8704243Z Cache mode: write
+2026-12-04T03:04:47.8706050Z Prepare workflow directory
+2026-12-04T03:04:47.9109015Z Prepare all required actions
+2026-12-04T03:04:47.9276756Z Complete job name: pointer
+2026-12-04T03:04:48.0569807Z ##[group]Run python3 -I -S -B - <<'PY'
+2026-12-04T03:04:48.0570864Z [36;1mpython3 -I -S -B - <<'PY'[0m
+2026-12-04T03:04:48.0571718Z [36;1mimport hashlib[0m
+2026-12-04T03:04:48.0572471Z [36;1mimport json[0m
+2026-12-04T03:04:48.0573117Z [36;1mimport os[0m
+2026-12-04T03:04:48.0573756Z [36;1mimport re[0m
+2026-12-04T03:04:48.0574360Z [36;1mfrom pathlib import Path[0m
+2026-12-04T03:04:48.0575160Z [36;1mimport time[0m
+2026-12-04T03:04:48.0575762Z [36;1mimport urllib.error[0m
+2026-12-04T03:04:48.0576426Z [36;1mimport urllib.parse[0m
+2026-12-04T03:04:48.0577093Z [36;1mimport urllib.request[0m
+2026-12-04T03:04:48.0577718Z [36;1m[0m
+2026-12-04T03:04:48.0579217Z [36;1msource = "https://huggingface.co/tencent/Hy-MT3-7B-GGUF/raw/4447cb3fa166b0a9b7219fe942a7fa979ac46423/Hy-MT3-7B-Q8_0.gguf"[0m
+2026-12-04T03:04:48.0580764Z [36;1mhosts = frozenset(("huggingface.co", "cdn-lfs.huggingface.co", "cdn-lfs.hf.co",[0m
+2026-12-04T03:04:48.0582086Z [36;1m    "cdn-lfs-us-1.hf.co", "cdn-lfs-eu-1.hf.co", "cas-bridge.xethub.hf.co",[0m
+2026-12-04T03:04:48.0583080Z [36;1m    "us.aws.cdn.hf.co", "us.gcp.cdn.hf.co"))[0m
+2026-12-04T03:04:48.0583910Z [36;1mmaximum = 4096[0m
+2026-12-04T03:04:48.0584537Z [36;1mdeadline = time.monotonic() + 60[0m
+2026-12-04T03:04:48.0585440Z [36;1mclass NoRedirect(urllib.request.HTTPRedirectHandler):[0m
+2026-12-04T03:04:48.0586454Z [36;1m    def redirect_request(self, req, fp, code, msg, headers, newurl):[0m
+2026-12-04T03:04:48.0587298Z [36;1m        return None[0m
+2026-12-04T03:04:48.0588288Z [36;1mopener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())[0m
+2026-12-04T03:04:48.0589593Z [36;1mcurrent = source[0m
+2026-12-04T03:04:48.0590214Z [36;1mbody = None[0m
+2026-12-04T03:04:48.0591168Z [36;1mfor hop in range(5):[0m
+2026-12-04T03:04:48.0592087Z [36;1m    parts = urllib.parse.urlsplit(current)[0m
+2026-12-04T03:04:48.0593131Z [36;1m    if (len(current) > 16384 or parts.scheme != "https" or parts.hostname not in hosts[0m
+2026-12-04T03:04:48.0594282Z [36;1m            or parts.port not in (None, 443) or parts.username is not None[0m
+2026-12-04T03:04:48.0595237Z [36;1m            or parts.password is not None or parts.fragment):[0m
+2026-12-04T03:04:48.0596198Z [36;1m        raise ValueError("Unexpected fixed-pointer redirect origin.")[0m
+2026-12-04T03:04:48.0597496Z [36;1m    remaining = deadline - time.monotonic()[0m
+2026-12-04T03:04:48.0598308Z [36;1m    if remaining <= 0:[0m
+2026-12-04T03:04:48.0599474Z [36;1m        raise TimeoutError("Fixed pointer observation expired.")[0m
+2026-12-04T03:04:48.0600700Z [36;1m    request = urllib.request.Request(current, headers={"User-Agent": "Resonance-pointer-observation/1"})[0m
+2026-12-04T03:04:48.0601738Z [36;1m    try:[0m
+2026-12-04T03:04:48.0602571Z [36;1m        response = opener.open(request, timeout=min(15, remaining))[0m
+2026-12-04T03:04:48.0603874Z [36;1m    except urllib.error.HTTPError as error:[0m
+2026-12-04T03:04:48.0604822Z [36;1m        try:[0m
+2026-12-04T03:04:48.0605606Z [36;1m            if error.code not in (301, 302, 303, 307, 308):[0m
+2026-12-04T03:04:48.0606664Z [36;1m                raise RuntimeError("Original pointer HTTP status " + str(error.code)) from None[0m
+2026-12-04T03:04:48.0607724Z [36;1m            location = error.headers.get("Location", "")[0m
+2026-12-04T03:04:48.0608851Z [36;1m            if not 0 < len(location) <= 16384:[0m
+2026-12-04T03:04:48.0609755Z [36;1m                raise ValueError("Missing bounded pointer redirect.")[0m
+2026-12-04T03:04:48.0610730Z [36;1m            current = urllib.parse.urljoin(current, location)[0m
+2026-12-04T03:04:48.0611574Z [36;1m        finally:[0m
+2026-12-04T03:04:48.0612202Z [36;1m            error.close()[0m
+2026-12-04T03:04:48.0612901Z [36;1m        continue[0m
+2026-12-04T03:04:48.0613509Z [36;1m    with response:[0m
+2026-12-04T03:04:48.0614252Z [36;1m        length = response.headers.get("Content-Length")[0m
+2026-12-04T03:04:48.0615348Z [36;1m        if (response.status != 200 or length is not None[0m
+2026-12-04T03:04:48.0616315Z [36;1m                and (not length.isdecimal() or int(length) > maximum)):[0m
+2026-12-04T03:04:48.0617335Z [36;1m            raise ValueError("Unexpected pointer response or size.")[0m
+2026-12-04T03:04:48.0618199Z [36;1m        chunks, count = [], 0[0m
+2026-12-04T03:04:48.0619029Z [36;1m        while True:[0m
+2026-12-04T03:04:48.0619773Z [36;1m            if time.monotonic() >= deadline:[0m
+2026-12-04T03:04:48.0620641Z [36;1m                raise TimeoutError("Fixed pointer read expired.")[0m
+2026-12-04T03:04:48.0693825Z [36;1m            block = response.read(min(4096, maximum + 1 - count))[0m
+2026-12-04T03:04:48.0694594Z [36;1m            if not block:[0m
+2026-12-04T03:04:48.0695135Z [36;1m                break[0m
+2026-12-04T03:04:48.0695661Z [36;1m            count += len(block)[0m
+2026-12-04T03:04:48.0696240Z [36;1m            if count > maximum:[0m
+2026-12-04T03:04:48.0696976Z [36;1m                raise ValueError("Original pointer exceeds 4 KiB.")[0m
+2026-12-04T03:04:48.0697692Z [36;1m            chunks.append(block)[0m
+2026-12-04T03:04:48.0698259Z [36;1m        body = b"".join(chunks)[0m
+2026-12-04T03:04:48.0698965Z [36;1m    break[0m
+2026-12-04T03:04:48.0699507Z [36;1mif body is None or not 0 < len(body) <= maximum:[0m
+2026-12-04T03:04:48.0700326Z [36;1m    raise ValueError("No complete original pointer was observed.")[0m
+2026-12-04T03:04:48.0701194Z [36;1mtext = body.decode("utf-8", errors="strict")[0m
+2026-12-04T03:04:48.0702292Z [36;1mpointer = re.fullmatch(r"version https://git-lfs.github.com/spec/v1\noid sha256:([0-9a-f]{64})\nsize ([1-9][0-9]*)\n", text)[0m
+2026-12-04T03:04:48.0703528Z [36;1mif pointer is None or not 5 * 1024**3 < int(pointer.group(2)) <= 12 * 1024**3:[0m
+2026-12-04T03:04:48.0704610Z [36;1m    raise ValueError("Expected one bounded original Q8 Git LFS pointer, not model weights.")[0m
+2026-12-04T03:04:48.0705723Z [36;1mtarget = Path(os.environ["RUNNER_TEMP"]) / "hymt3-original-q8-pointer-4447.txt"[0m
+2026-12-04T03:04:48.0706603Z [36;1mwith target.open("xb", buffering=0) as stream:[0m
+2026-12-04T03:04:48.0707231Z [36;1m    stream.write(body)[0m
+2026-12-04T03:04:48.0707750Z [36;1m    stream.flush()[0m
+2026-12-04T03:04:48.0708259Z [36;1m    os.fsync(stream.fileno())[0m
+2026-12-04T03:04:48.0708992Z [36;1mwith target.open("rb", buffering=0) as stream:[0m
+2026-12-04T03:04:48.0709916Z [36;1m    readback = stream.read(maximum + 1)[0m
+2026-12-04T03:04:48.0710529Z [36;1mif readback != body:[0m
+2026-12-04T03:04:48.0711264Z [36;1m    raise ValueError("Original pointer bytes changed during retention.")[0m
+2026-12-04T03:04:48.0712031Z [36;1mrecord = {[0m
+2026-12-04T03:04:48.0712598Z [36;1m    "schema": "hymt3-fixed-pointer-observation/1",[0m
+2026-12-04T03:04:48.0713388Z [36;1m    "source": source, "repository": "tencent/Hy-MT3-7B-GGUF",[0m
+2026-12-04T03:04:48.0714206Z [36;1m    "revision": "4447cb3fa166b0a9b7219fe942a7fa979ac46423",[0m
+2026-12-04T03:04:48.0714961Z [36;1m    "path": "Hy-MT3-7B-Q8_0.gguf", "bytes": len(body),[0m
+2026-12-04T03:04:48.0715668Z [36;1m    "sha256": hashlib.sha256(body).hexdigest(),[0m
+2026-12-04T03:04:48.0716591Z [36;1m    "git_blob": hashlib.sha1(b"blob " + str(len(body)).encode("ascii") + b"\0" + body).hexdigest(),[0m
+2026-12-04T03:04:48.0717663Z [36;1m    "workflow_sha": os.environ["GITHUB_SHA"], "run_id": os.environ["GITHUB_RUN_ID"],[0m
+2026-12-04T03:04:48.0719105Z [36;1m    "run_attempt": os.environ["GITHUB_RUN_ATTEMPT"],[0m
+2026-12-04T03:04:48.0720290Z [36;1m    "scope": "ORIGINAL_MODEL_POINTER_BYTES_ONLY", "model_or_native_execution": "NOT_RUN",[0m
+2026-12-04T03:04:48.0721409Z [36;1m    "text": text, "model_bytes": int(pointer.group(2)), "model_sha256": pointer.group(1),[0m
+2026-12-04T03:04:48.0722220Z [36;1m}[0m
+2026-12-04T03:04:48.0723236Z [36;1mprint("MODEL_POINTER_RECEIPT_JSON=" + json.dumps(record, ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False), flush=True)[0m
+2026-12-04T03:04:48.0724542Z [36;1mPY[0m
+2026-12-04T03:04:48.1565959Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T03:04:48.1567074Z ##[endgroup]
+2026-12-04T03:04:48.3343796Z MODEL_POINTER_RECEIPT_JSON={"bytes":135,"git_blob":"1c139e2b2e90345aa9d71a78292ec1c1a5061a78","model_bytes":8725748608,"model_or_native_execution":"NOT_RUN","model_sha256":"f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849","path":"Hy-MT3-7B-Q8_0.gguf","repository":"tencent/Hy-MT3-7B-GGUF","revision":"4447cb3fa166b0a9b7219fe942a7fa979ac46423","run_attempt":"1","run_id":"47256433782","schema":"hymt3-fixed-pointer-observation/1","scope":"ORIGINAL_MODEL_POINTER_BYTES_ONLY","sha256":"42c683ed8f4e7d5fd26fc6ce7d73024b019a2232e3415b471da2a5b1e15303ce","source":"https://huggingface.co/tencent/Hy-MT3-7B-GGUF/raw/4447cb3fa166b0a9b7219fe942a7fa979ac46423/Hy-MT3-7B-Q8_0.gguf","text":"version https://git-lfs.github.com/spec/v1\noid sha256:f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849\nsize 8725748608\n","workflow_sha":"ed61d9c07eec93d377b5ae70b3857405f2b54f08"}
+2026-12-04T03:04:48.3561099Z Cleaning up orphan processes

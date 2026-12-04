@@ -1,0 +1,502 @@
+﻿2026-12-04T03:17:35.7263108Z Current runner version: '2.338.2'
+2026-12-04T03:17:35.7281069Z ##[group]Runner Image Provisioner
+2026-12-04T03:17:35.7282003Z Hosted Compute Agent
+2026-12-04T03:17:35.7282459Z Version: 20261111.635
+2026-12-04T03:17:35.7282932Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T03:17:35.7283469Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T03:17:35.7283971Z Worker ID: {dad17eab-d69a-40a7-9b0f-8e078780a078}
+2026-12-04T03:17:35.7284462Z Region: us-west-2
+2026-12-04T03:17:35.7284868Z Cloud: AWS
+2026-12-04T03:17:35.7285289Z ##[endgroup]
+2026-12-04T03:17:35.7286729Z ##[group]Operating System
+2026-12-04T03:17:35.7287198Z Ubuntu
+2026-12-04T03:17:35.7287561Z 24.04.5
+2026-12-04T03:17:35.7287930Z LTS
+2026-12-04T03:17:35.7288314Z ##[endgroup]
+2026-12-04T03:17:35.7288698Z ##[group]Runner Image
+2026-12-04T03:17:35.7289135Z Image: ubuntu-24.04
+2026-12-04T03:17:35.7289523Z Version: 20261129.29.1
+2026-12-04T03:17:35.7290436Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-04T03:17:35.7291529Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-04T03:17:35.7292232Z ##[endgroup]
+2026-12-04T03:17:35.7292988Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T03:17:35.7294623Z Contents: read
+2026-12-04T03:17:35.7295076Z Metadata: read
+2026-12-04T03:17:35.7295803Z ##[endgroup]
+2026-12-04T03:17:35.7297409Z Secret source: Actions
+2026-12-04T03:17:35.7298100Z Cache mode: write
+2026-12-04T03:17:35.7298588Z Prepare workflow directory
+2026-12-04T03:17:35.7667521Z Prepare all required actions
+2026-12-04T03:17:35.7719110Z Getting action download info
+2026-12-04T03:17:36.0966987Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T03:17:37.2222831Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-04T03:17:37.5090372Z Complete job name: source-contracts (ubuntu-24.04, 3.11.18)
+2026-12-04T03:17:37.5595773Z ##[group]Run git config --global core.autocrlf false
+2026-12-04T03:17:37.5596558Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-04T03:17:38.0061465Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T03:17:38.0062525Z env:
+2026-12-04T03:17:38.0063034Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T03:17:38.0063586Z   PYTHONUTF8: 1
+2026-12-04T03:17:38.0064296Z   TRIAL_PRODUCT: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-04T03:17:38.0065145Z   TRIAL_SOURCE: 0e0467ca0bfcbda19051165739ac115b09d2d3cc
+2026-12-04T03:17:38.0066135Z   TRIAL_TREE: d0685f7aedaacf92b8bc86b49842d537eb05be10
+2026-12-04T03:17:38.0066763Z ##[endgroup]
+2026-12-04T03:17:38.2677284Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T03:17:38.2678161Z with:
+2026-12-04T03:17:38.2678716Z   ref: 0e0467ca0bfcbda19051165739ac115b09d2d3cc
+2026-12-04T03:17:38.2679441Z   path: trial
+2026-12-04T03:17:38.2680010Z   persist-credentials: false
+2026-12-04T03:17:38.2680752Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T03:17:38.2684587Z   token: ***
+2026-12-04T03:17:38.2685089Z   ssh-strict: true
+2026-12-04T03:17:38.2686106Z   ssh-user: git
+2026-12-04T03:17:38.2686642Z   clean: true
+2026-12-04T03:17:38.2687184Z   sparse-checkout-cone-mode: true
+2026-12-04T03:17:38.2687834Z   fetch-depth: 1
+2026-12-04T03:17:38.2688369Z   fetch-tags: false
+2026-12-04T03:17:38.2688919Z   show-progress: true
+2026-12-04T03:17:38.2689460Z   lfs: false
+2026-12-04T03:17:38.2690006Z   submodules: false
+2026-12-04T03:17:38.2690583Z   set-safe-directory: true
+2026-12-04T03:17:38.2691195Z   allow-unsafe-pr-checkout: false
+2026-12-04T03:17:38.2691823Z env:
+2026-12-04T03:17:38.2692446Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T03:17:38.2693058Z   PYTHONUTF8: 1
+2026-12-04T03:17:38.2693849Z   TRIAL_PRODUCT: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-04T03:17:38.2694804Z   TRIAL_SOURCE: 0e0467ca0bfcbda19051165739ac115b09d2d3cc
+2026-12-04T03:17:38.2695940Z   TRIAL_TREE: d0685f7aedaacf92b8bc86b49842d537eb05be10
+2026-12-04T03:17:38.2696633Z ##[endgroup]
+2026-12-04T03:17:40.9489061Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T03:17:40.9490516Z ##[group]Getting Git version info
+2026-12-04T03:17:40.9490966Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/trial'
+2026-12-04T03:17:40.9491675Z [command]/usr/bin/git version
+2026-12-04T03:17:40.9491999Z git version 2.56.1
+2026-12-04T03:17:40.9502408Z ##[endgroup]
+2026-12-04T03:17:40.9507205Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/e3270422-98a7-4af9-90bd-09137b687822/.gitconfig'
+2026-12-04T03:17:40.9513447Z Temporarily overriding HOME='/home/runner/work/_temp/e3270422-98a7-4af9-90bd-09137b687822' before making global git config changes
+2026-12-04T03:17:40.9514174Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T03:17:40.9516845Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/trial
+2026-12-04T03:17:40.9546660Z ##[group]Determining repository object format
+2026-12-04T03:17:40.9548248Z ##[endgroup]
+2026-12-04T03:17:40.9549011Z ##[group]Initializing the repository
+2026-12-04T03:17:40.9562287Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/trial
+2026-12-04T03:17:41.0399908Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-04T03:17:41.0400569Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-04T03:17:41.0401040Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-04T03:17:41.0401506Z hint: call:
+2026-12-04T03:17:41.0401732Z hint:
+2026-12-04T03:17:41.0402047Z hint: 	git config --global init.defaultBranch <name>
+2026-12-04T03:17:41.0402388Z hint:
+2026-12-04T03:17:41.0402817Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-04T03:17:41.0403317Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-04T03:17:41.0403688Z hint:
+2026-12-04T03:17:41.0403930Z hint: 	git branch -m <name>
+2026-12-04T03:17:41.0404188Z hint:
+2026-12-04T03:17:41.0404556Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-04T03:17:41.0407828Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/trial/.git/
+2026-12-04T03:17:41.0415614Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T03:17:41.0474033Z ##[endgroup]
+2026-12-04T03:17:41.0474751Z ##[group]Disabling automatic garbage collection
+2026-12-04T03:17:41.0477252Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-04T03:17:41.0502820Z ##[endgroup]
+2026-12-04T03:17:41.0503424Z ##[group]Setting up auth
+2026-12-04T03:17:41.0503959Z Removing SSH command configuration
+2026-12-04T03:17:41.0507608Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T03:17:41.0534970Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T03:17:41.2525585Z Removing HTTP extra header
+2026-12-04T03:17:41.2530533Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T03:17:41.2556761Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T03:17:41.2704459Z Removing includeIf entries pointing to credentials config files
+2026-12-04T03:17:41.2714437Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T03:17:41.2732116Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T03:17:41.2880963Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-d772368a-a4c8-4400-b687-6c1b6ab52f0a.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T03:17:41.2911698Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/trial/.git.path /home/runner/work/_temp/git-credentials-d772368a-a4c8-4400-b687-6c1b6ab52f0a.config
+2026-12-04T03:17:41.2933965Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/trial/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-d772368a-a4c8-4400-b687-6c1b6ab52f0a.config
+2026-12-04T03:17:41.2957959Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/trial/.git.path /github/runner_temp/git-credentials-d772368a-a4c8-4400-b687-6c1b6ab52f0a.config
+2026-12-04T03:17:41.2980257Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/trial/.git/worktrees/*.path /github/runner_temp/git-credentials-d772368a-a4c8-4400-b687-6c1b6ab52f0a.config
+2026-12-04T03:17:41.3000907Z ##[endgroup]
+2026-12-04T03:17:41.3001497Z ##[group]Fetching the repository
+2026-12-04T03:17:41.3006183Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 0e0467ca0bfcbda19051165739ac115b09d2d3cc
+2026-12-04T03:17:43.2889034Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T03:17:43.2889539Z  * branch            0e0467ca0bfcbda19051165739ac115b09d2d3cc -> FETCH_HEAD
+2026-12-04T03:17:43.2897946Z [command]/usr/bin/git rev-parse --verify --quiet 0e0467ca0bfcbda19051165739ac115b09d2d3cc^{object}
+2026-12-04T03:17:43.2924503Z 0e0467ca0bfcbda19051165739ac115b09d2d3cc
+2026-12-04T03:17:43.2927163Z ##[endgroup]
+2026-12-04T03:17:43.2927825Z ##[group]Determining the checkout info
+2026-12-04T03:17:43.2928524Z ##[endgroup]
+2026-12-04T03:17:43.2931851Z [command]/usr/bin/git sparse-checkout disable
+2026-12-04T03:17:43.2992567Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-04T03:17:43.3014061Z ##[group]Checking out the ref
+2026-12-04T03:17:43.3017214Z [command]/usr/bin/git checkout --progress --force 0e0467ca0bfcbda19051165739ac115b09d2d3cc
+2026-12-04T03:17:43.4876134Z Note: switching to '0e0467ca0bfcbda19051165739ac115b09d2d3cc'.
+2026-12-04T03:17:43.4876433Z 
+2026-12-04T03:17:43.4876651Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T03:17:43.4877176Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T03:17:43.4877593Z state without impacting any branches by switching back to a branch.
+2026-12-04T03:17:43.4877911Z 
+2026-12-04T03:17:43.4878421Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T03:17:43.4879037Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T03:17:43.4879312Z 
+2026-12-04T03:17:43.4879490Z   git switch -c <new-branch-name>
+2026-12-04T03:17:43.4879850Z 
+2026-12-04T03:17:43.4880006Z Or undo this operation with:
+2026-12-04T03:17:43.4880206Z 
+2026-12-04T03:17:43.4880316Z   git switch -
+2026-12-04T03:17:43.4880494Z 
+2026-12-04T03:17:43.4880729Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T03:17:43.4881112Z 
+2026-12-04T03:17:43.4881432Z HEAD is now at 0e0467c Isolate Hy-MT3 Q8 precision with the original official translation recipe
+2026-12-04T03:17:43.4907320Z ##[endgroup]
+2026-12-04T03:17:43.4930901Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T03:17:43.4958016Z 0e0467ca0bfcbda19051165739ac115b09d2d3cc
+2026-12-04T03:17:43.4968730Z ##[group]Removing auth
+2026-12-04T03:17:43.4969156Z Removing SSH command configuration
+2026-12-04T03:17:43.4969757Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T03:17:43.4993394Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T03:17:43.5149786Z Removing HTTP extra header
+2026-12-04T03:17:43.5152539Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T03:17:43.5176685Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T03:17:43.5324283Z Removing includeIf entries pointing to credentials config files
+2026-12-04T03:17:43.5326816Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T03:17:43.5353971Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/trial/.git.path
+2026-12-04T03:17:43.5362078Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/trial/.git/worktrees/*.path
+2026-12-04T03:17:43.5362838Z includeif.gitdir:/github/workspace/trial/.git.path
+2026-12-04T03:17:43.5363439Z includeif.gitdir:/github/workspace/trial/.git/worktrees/*.path
+2026-12-04T03:17:43.5366849Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/trial/.git.path
+2026-12-04T03:17:43.5377164Z /home/runner/work/_temp/git-credentials-d772368a-a4c8-4400-b687-6c1b6ab52f0a.config
+2026-12-04T03:17:43.5384298Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/trial/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-d772368a\-a4c8\-4400\-b687\-6c1b6ab52f0a\.config
+2026-12-04T03:17:43.5424553Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/trial/.git/worktrees/*.path
+2026-12-04T03:17:43.5441928Z /home/runner/work/_temp/git-credentials-d772368a-a4c8-4400-b687-6c1b6ab52f0a.config
+2026-12-04T03:17:43.5449572Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/trial/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-d772368a\-a4c8\-4400\-b687\-6c1b6ab52f0a\.config
+2026-12-04T03:17:43.5474813Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/trial/.git.path
+2026-12-04T03:17:43.5496920Z /github/runner_temp/git-credentials-d772368a-a4c8-4400-b687-6c1b6ab52f0a.config
+2026-12-04T03:17:43.5498804Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/trial/.git.path \/github\/runner_temp\/git\-credentials\-d772368a\-a4c8\-4400\-b687\-6c1b6ab52f0a\.config
+2026-12-04T03:17:43.5522926Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/trial/.git/worktrees/*.path
+2026-12-04T03:17:43.5540824Z /github/runner_temp/git-credentials-d772368a-a4c8-4400-b687-6c1b6ab52f0a.config
+2026-12-04T03:17:43.5545797Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/trial/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-d772368a\-a4c8\-4400\-b687\-6c1b6ab52f0a\.config
+2026-12-04T03:17:43.5569753Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T03:17:43.5716378Z Removing credentials config '/home/runner/work/_temp/git-credentials-d772368a-a4c8-4400-b687-6c1b6ab52f0a.config'
+2026-12-04T03:17:43.5721512Z ##[endgroup]
+2026-12-04T03:17:43.5873196Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T03:17:43.5873537Z with:
+2026-12-04T03:17:43.5873806Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T03:17:43.5874134Z   ref: 8090f6d3b5edfff9bbc0870c8898456e9a6fe815
+2026-12-04T03:17:43.5874422Z   path: product
+2026-12-04T03:17:43.5874656Z   persist-credentials: false
+2026-12-04T03:17:43.5876878Z   token: ***
+2026-12-04T03:17:43.5877113Z   ssh-strict: true
+2026-12-04T03:17:43.5877352Z   ssh-user: git
+2026-12-04T03:17:43.5877567Z   clean: true
+2026-12-04T03:17:43.5877793Z   sparse-checkout-cone-mode: true
+2026-12-04T03:17:43.5878037Z   fetch-depth: 1
+2026-12-04T03:17:43.5878361Z   fetch-tags: false
+2026-12-04T03:17:43.5878584Z   show-progress: true
+2026-12-04T03:17:43.5878803Z   lfs: false
+2026-12-04T03:17:43.5879025Z   submodules: false
+2026-12-04T03:17:43.5879241Z   set-safe-directory: true
+2026-12-04T03:17:43.5879491Z   allow-unsafe-pr-checkout: false
+2026-12-04T03:17:43.5879783Z env:
+2026-12-04T03:17:43.5880058Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T03:17:43.5880307Z   PYTHONUTF8: 1
+2026-12-04T03:17:43.5880658Z   TRIAL_PRODUCT: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-04T03:17:43.5881084Z   TRIAL_SOURCE: 0e0467ca0bfcbda19051165739ac115b09d2d3cc
+2026-12-04T03:17:43.5881412Z   TRIAL_TREE: d0685f7aedaacf92b8bc86b49842d537eb05be10
+2026-12-04T03:17:43.5881682Z ##[endgroup]
+2026-12-04T03:17:43.6487795Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T03:17:43.6499556Z ##[group]Getting Git version info
+2026-12-04T03:17:43.6500169Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product'
+2026-12-04T03:17:43.6527371Z [command]/usr/bin/git version
+2026-12-04T03:17:43.6556593Z git version 2.56.1
+2026-12-04T03:17:43.6570052Z ##[endgroup]
+2026-12-04T03:17:43.6573413Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/31755926-1d25-4b25-ac87-fcde1595de8a/.gitconfig'
+2026-12-04T03:17:43.6580046Z Temporarily overriding HOME='/home/runner/work/_temp/31755926-1d25-4b25-ac87-fcde1595de8a' before making global git config changes
+2026-12-04T03:17:43.6581263Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T03:17:43.6584893Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-04T03:17:43.6609356Z ##[group]Determining repository object format
+2026-12-04T03:17:43.6610409Z ##[endgroup]
+2026-12-04T03:17:43.6614054Z ##[group]Initializing the repository
+2026-12-04T03:17:43.6614615Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-04T03:17:43.6640788Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-04T03:17:43.6641322Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-04T03:17:43.6641967Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-04T03:17:43.6642438Z hint: call:
+2026-12-04T03:17:43.6642785Z hint:
+2026-12-04T03:17:43.6643210Z hint: 	git config --global init.defaultBranch <name>
+2026-12-04T03:17:43.6643568Z hint:
+2026-12-04T03:17:43.6643931Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-04T03:17:43.6644479Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-04T03:17:43.6644885Z hint:
+2026-12-04T03:17:43.6645164Z hint: 	git branch -m <name>
+2026-12-04T03:17:43.6645640Z hint:
+2026-12-04T03:17:43.6645959Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-04T03:17:43.6646549Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/
+2026-12-04T03:17:43.6647630Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T03:17:43.6673057Z ##[endgroup]
+2026-12-04T03:17:43.6673603Z ##[group]Disabling automatic garbage collection
+2026-12-04T03:17:43.6676372Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-04T03:17:43.6697834Z ##[endgroup]
+2026-12-04T03:17:43.6698388Z ##[group]Setting up auth
+2026-12-04T03:17:43.6698854Z Removing SSH command configuration
+2026-12-04T03:17:43.6701893Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T03:17:43.6723367Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T03:17:43.6920081Z Removing HTTP extra header
+2026-12-04T03:17:43.6920943Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T03:17:43.6938022Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T03:17:43.7092489Z Removing includeIf entries pointing to credentials config files
+2026-12-04T03:17:43.7096855Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T03:17:43.7143572Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T03:17:43.7304527Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-cb793839-9414-4fe2-b9ae-e075ab27a3bf.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T03:17:43.7334458Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path /home/runner/work/_temp/git-credentials-cb793839-9414-4fe2-b9ae-e075ab27a3bf.config
+2026-12-04T03:17:43.7357046Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-cb793839-9414-4fe2-b9ae-e075ab27a3bf.config
+2026-12-04T03:17:43.7379536Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/product/.git.path /github/runner_temp/git-credentials-cb793839-9414-4fe2-b9ae-e075ab27a3bf.config
+2026-12-04T03:17:43.7401365Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/product/.git/worktrees/*.path /github/runner_temp/git-credentials-cb793839-9414-4fe2-b9ae-e075ab27a3bf.config
+2026-12-04T03:17:43.7423662Z ##[endgroup]
+2026-12-04T03:17:43.7424254Z ##[group]Fetching the repository
+2026-12-04T03:17:43.7429137Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 8090f6d3b5edfff9bbc0870c8898456e9a6fe815
+2026-12-04T03:17:45.5339131Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T03:17:45.5339727Z  * branch            8090f6d3b5edfff9bbc0870c8898456e9a6fe815 -> FETCH_HEAD
+2026-12-04T03:17:45.5347403Z [command]/usr/bin/git rev-parse --verify --quiet 8090f6d3b5edfff9bbc0870c8898456e9a6fe815^{object}
+2026-12-04T03:17:45.5372219Z 8090f6d3b5edfff9bbc0870c8898456e9a6fe815
+2026-12-04T03:17:45.5374562Z ##[endgroup]
+2026-12-04T03:17:45.5375047Z ##[group]Determining the checkout info
+2026-12-04T03:17:45.5375693Z ##[endgroup]
+2026-12-04T03:17:45.5378513Z [command]/usr/bin/git sparse-checkout disable
+2026-12-04T03:17:45.5408234Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-04T03:17:45.5431176Z ##[group]Checking out the ref
+2026-12-04T03:17:45.5434106Z [command]/usr/bin/git checkout --progress --force 8090f6d3b5edfff9bbc0870c8898456e9a6fe815
+2026-12-04T03:17:45.7266480Z Note: switching to '8090f6d3b5edfff9bbc0870c8898456e9a6fe815'.
+2026-12-04T03:17:45.7266761Z 
+2026-12-04T03:17:45.7266996Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T03:17:45.7267585Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T03:17:45.7267994Z state without impacting any branches by switching back to a branch.
+2026-12-04T03:17:45.7268326Z 
+2026-12-04T03:17:45.7268731Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T03:17:45.7269186Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T03:17:45.7269387Z 
+2026-12-04T03:17:45.7269550Z   git switch -c <new-branch-name>
+2026-12-04T03:17:45.7269698Z 
+2026-12-04T03:17:45.7269830Z Or undo this operation with:
+2026-12-04T03:17:45.7269990Z 
+2026-12-04T03:17:45.7270101Z   git switch -
+2026-12-04T03:17:45.7270239Z 
+2026-12-04T03:17:45.7270411Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T03:17:45.7270668Z 
+2026-12-04T03:17:45.7270935Z HEAD is now at 8090f6d Integrate qualified local-native setup refusal, wizard and repair coverage
+2026-12-04T03:17:45.7276393Z ##[endgroup]
+2026-12-04T03:17:45.7310081Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T03:17:45.7331205Z 8090f6d3b5edfff9bbc0870c8898456e9a6fe815
+2026-12-04T03:17:45.7338432Z ##[group]Removing auth
+2026-12-04T03:17:45.7338880Z Removing SSH command configuration
+2026-12-04T03:17:45.7341286Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T03:17:45.7366922Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T03:17:45.7520109Z Removing HTTP extra header
+2026-12-04T03:17:45.7522453Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T03:17:45.7546210Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T03:17:45.7693405Z Removing includeIf entries pointing to credentials config files
+2026-12-04T03:17:45.7696539Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T03:17:45.7714713Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-04T03:17:45.7715954Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-04T03:17:45.7716602Z includeif.gitdir:/github/workspace/product/.git.path
+2026-12-04T03:17:45.7717171Z includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-04T03:17:45.7721365Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-04T03:17:45.7739513Z /home/runner/work/_temp/git-credentials-cb793839-9414-4fe2-b9ae-e075ab27a3bf.config
+2026-12-04T03:17:45.7746757Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-cb793839\-9414\-4fe2\-b9ae\-e075ab27a3bf\.config
+2026-12-04T03:17:45.7772177Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-04T03:17:45.7789955Z /home/runner/work/_temp/git-credentials-cb793839-9414-4fe2-b9ae-e075ab27a3bf.config
+2026-12-04T03:17:45.7796170Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-cb793839\-9414\-4fe2\-b9ae\-e075ab27a3bf\.config
+2026-12-04T03:17:45.7819707Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/product/.git.path
+2026-12-04T03:17:45.7837151Z /github/runner_temp/git-credentials-cb793839-9414-4fe2-b9ae-e075ab27a3bf.config
+2026-12-04T03:17:45.7840973Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/product/.git.path \/github\/runner_temp\/git\-credentials\-cb793839\-9414\-4fe2\-b9ae\-e075ab27a3bf\.config
+2026-12-04T03:17:45.7865977Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-04T03:17:45.7883792Z /github/runner_temp/git-credentials-cb793839-9414-4fe2-b9ae-e075ab27a3bf.config
+2026-12-04T03:17:45.7888689Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/product/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-cb793839\-9414\-4fe2\-b9ae\-e075ab27a3bf\.config
+2026-12-04T03:17:45.7912811Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T03:17:45.8061124Z Removing credentials config '/home/runner/work/_temp/git-credentials-cb793839-9414-4fe2-b9ae-e075ab27a3bf.config'
+2026-12-04T03:17:45.8067478Z ##[endgroup]
+2026-12-04T03:17:45.8189251Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-04T03:17:45.8189591Z with:
+2026-12-04T03:17:45.8189843Z   python-version: 3.11.18
+2026-12-04T03:17:45.8190083Z   architecture: x64
+2026-12-04T03:17:45.8190341Z   check-latest: false
+2026-12-04T03:17:45.8192335Z   token: ***
+2026-12-04T03:17:45.8192621Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-04T03:17:45.8192985Z   update-environment: true
+2026-12-04T03:17:45.8193232Z   allow-prereleases: false
+2026-12-04T03:17:45.8193480Z   freethreaded: false
+2026-12-04T03:17:45.8193707Z env:
+2026-12-04T03:17:45.8193923Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T03:17:45.8194167Z   PYTHONUTF8: 1
+2026-12-04T03:17:45.8194500Z   TRIAL_PRODUCT: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-04T03:17:45.8194953Z   TRIAL_SOURCE: 0e0467ca0bfcbda19051165739ac115b09d2d3cc
+2026-12-04T03:17:45.8195595Z   TRIAL_TREE: d0685f7aedaacf92b8bc86b49842d537eb05be10
+2026-12-04T03:17:45.8195923Z ##[endgroup]
+2026-12-04T03:17:45.9056062Z ##[group]Installed versions
+2026-12-04T03:17:45.9655769Z Successfully set up CPython (3.11.18)
+2026-12-04T03:17:45.9656796Z ##[endgroup]
+2026-12-04T03:17:45.9767499Z ##[group]Run set -euo pipefail
+2026-12-04T03:17:45.9767979Z [36;1mset -euo pipefail[0m
+2026-12-04T03:17:45.9768420Z [36;1mpython -I -S -B -X utf8 - <<'PY'[0m
+2026-12-04T03:17:45.9768911Z [36;1mimport hashlib,json,os,pathlib,runpy,subprocess[0m
+2026-12-04T03:17:45.9769366Z [36;1mroot=pathlib.Path.cwd()[0m
+2026-12-04T03:17:45.9770032Z [36;1massert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==os.environ['TRIAL_SOURCE'][0m
+2026-12-04T03:17:45.9770943Z [36;1massert subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True).strip()==os.environ['TRIAL_TREE'][0m
+2026-12-04T03:17:45.9771610Z [36;1mpins={[0m
+2026-12-04T03:17:45.9772157Z [36;1m    '.github/scripts/hymt3_translation_trial.py':'03dfcd4d4ed909fb5cbfb80dc8c2f05a2720cd6c',[0m
+2026-12-04T03:17:45.9773079Z [36;1m    'carr-library/tests/packaging/test_hymt3_translation_trial.py':'992f91cd8180b615b8489465bf4e9ffd8333c69c',[0m
+2026-12-04T03:17:45.9774161Z [36;1m    '.github/scripts/invoke-hymt3-trial-offline.ps1':'25f74310ebfb2de6eb23a9f12833d458efe7d9de',[0m
+2026-12-04T03:17:45.9774995Z [36;1m    '.github/scripts/hymt3-runtime-inputs.json':'e9ff89171b0fff61ee18405c5f87587eb0c4119b',[0m
+2026-12-04T03:17:45.9776075Z [36;1m}[0m
+2026-12-04T03:17:45.9776401Z [36;1mfor name,expected in pins.items():[0m
+2026-12-04T03:17:45.9776815Z [36;1m    raw=(root/name).read_bytes()[0m
+2026-12-04T03:17:45.9777393Z [36;1m    assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==expected,name[0m
+2026-12-04T03:17:45.9778047Z [36;1m    if name.endswith('.py'): compile(raw,str(root/name),'exec')[0m
+2026-12-04T03:17:45.9778741Z [36;1mapi=runpy.run_path(str(root/'.github/scripts/hymt3_translation_trial.py'))[0m
+2026-12-04T03:17:45.9779461Z [36;1mapi['checked_sources'](pathlib.Path(os.environ['TRIAL_PRODUCT']).resolve(strict=True))[0m
+2026-12-04T03:17:45.9780115Z [36;1massert len(api['runtime_inputs']()['files'])==36[0m
+2026-12-04T03:17:45.9780572Z [36;1mout=root/'trial-results'[0m
+2026-12-04T03:17:45.9780944Z [36;1mout.mkdir()[0m
+2026-12-04T03:17:45.9781440Z [36;1m(out/'source.json').write_text(json.dumps({'source':os.environ['TRIAL_SOURCE'],[0m
+2026-12-04T03:17:45.9782139Z [36;1m    'tree':os.environ['TRIAL_TREE'],'fixed_blobs':pins,'model_acquisition':'NONE',[0m
+2026-12-04T03:17:45.9782940Z [36;1m    'native_inference':'NOT_RUN','product_admission':False},sort_keys=True)+'\n',encoding='utf-8')[0m
+2026-12-04T03:17:45.9783685Z [36;1mprint('PASS: exact source and syntax; no model or native execution.')[0m
+2026-12-04T03:17:45.9784200Z [36;1mPY[0m
+2026-12-04T03:17:46.1142927Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T03:17:46.1143369Z env:
+2026-12-04T03:17:46.1143623Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T03:17:46.1143906Z   PYTHONUTF8: 1
+2026-12-04T03:17:46.1144454Z   TRIAL_PRODUCT: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-04T03:17:46.1144905Z   TRIAL_SOURCE: 0e0467ca0bfcbda19051165739ac115b09d2d3cc
+2026-12-04T03:17:46.1145280Z   TRIAL_TREE: d0685f7aedaacf92b8bc86b49842d537eb05be10
+2026-12-04T03:17:46.1145769Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T03:17:46.1146178Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-04T03:17:46.1146564Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T03:17:46.1146905Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T03:17:46.1147273Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T03:17:46.1147641Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-04T03:17:46.1147932Z ##[endgroup]
+2026-12-04T03:17:48.2636838Z PASS: exact source and syntax; no model or native execution.
+2026-12-04T03:17:48.2772536Z ##[group]Run set -euo pipefail
+2026-12-04T03:17:48.2772892Z [36;1mset -euo pipefail[0m
+2026-12-04T03:17:48.2773357Z [36;1mpython -I -S -B -X utf8 carr-library/tests/packaging/test_hymt3_translation_trial.py 2>&1 | tee trial-results/contracts.txt[0m
+2026-12-04T03:17:48.2773849Z [36;1mpython -I -S -B -X utf8 - <<'PY'[0m
+2026-12-04T03:17:48.2774118Z [36;1mimport json,pathlib[0m
+2026-12-04T03:17:48.2774455Z [36;1mraw=pathlib.Path('trial-results/contracts.txt').read_bytes()[0m
+2026-12-04T03:17:48.2774790Z [36;1massert len(raw)<=128*1024[0m
+2026-12-04T03:17:48.2775053Z [36;1mrows=[][0m
+2026-12-04T03:17:48.2775319Z [36;1mfor line in raw.decode('utf-8').splitlines():[0m
+2026-12-04T03:17:48.2776097Z [36;1m    try: rows.append(json.loads(line))[0m
+2026-12-04T03:17:48.2776382Z [36;1m    except ValueError: pass[0m
+2026-12-04T03:17:48.2777015Z [36;1massert rows==[{'status':'PASS','cases':23,'failures':0,'errors':0,'skipped':0,'expected_failures':0,'unexpected_successes':0,[0m
+2026-12-04T03:17:48.2777565Z [36;1m    'model_acquisition':'NONE','native_inference':'NOT_RUN','product_admission':False}],rows[0m
+2026-12-04T03:17:48.2777970Z [36;1mPY[0m
+2026-12-04T03:17:48.2778223Z [36;1mgit diff --exit-code HEAD -- .[0m
+2026-12-04T03:17:48.2778522Z [36;1mgit -C ../product diff --exit-code HEAD -- .[0m
+2026-12-04T03:17:48.2808028Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T03:17:48.2808352Z env:
+2026-12-04T03:17:48.2808580Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T03:17:48.2808831Z   PYTHONUTF8: 1
+2026-12-04T03:17:48.2809186Z   TRIAL_PRODUCT: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-04T03:17:48.2809638Z   TRIAL_SOURCE: 0e0467ca0bfcbda19051165739ac115b09d2d3cc
+2026-12-04T03:17:48.2809972Z   TRIAL_TREE: d0685f7aedaacf92b8bc86b49842d537eb05be10
+2026-12-04T03:17:48.2810300Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T03:17:48.2810684Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-04T03:17:48.2811077Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T03:17:48.2811400Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T03:17:48.2811756Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T03:17:48.2812096Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-04T03:17:48.2812424Z ##[endgroup]
+2026-12-04T03:17:48.9358030Z test_acquisition_resolves_relative_redirects_and_refuses_foreign_hops (__main__.TrialContracts.test_acquisition_resolves_relative_redirects_and_refuses_foreign_hops) ... ok
+2026-12-04T03:17:48.9359296Z test_actual_loaded_special_ids_are_required_before_inference (__main__.TrialContracts.test_actual_loaded_special_ids_are_required_before_inference) ... ok
+2026-12-04T03:17:48.9599070Z test_all_native_file_reseals_are_rejected_by_independent_pinned_bytes (__main__.TrialContracts.test_all_native_file_reseals_are_rejected_by_independent_pinned_bytes) ... ok
+2026-12-04T03:17:48.9604713Z test_cleanup_receipt_requires_original_family_confirmation (__main__.TrialContracts.test_cleanup_receipt_requires_original_family_confirmation) ... ok
+2026-12-04T03:17:48.9609051Z test_complete_frozen_corpus_and_no_reference_or_checklist_in_payload (__main__.TrialContracts.test_complete_frozen_corpus_and_no_reference_or_checklist_in_payload) ... ok
+2026-12-04T03:17:48.9626687Z test_complete_preparation_rebinds_fixed_files_and_refuses_duplicate_authority (__main__.TrialContracts.test_complete_preparation_rebinds_fixed_files_and_refuses_duplicate_authority) ... ok
+2026-12-04T03:17:48.9628446Z test_complete_receipt_accepts_observed_float32_sampling_representation (__main__.TrialContracts.test_complete_receipt_accepts_observed_float32_sampling_representation) ... ok
+2026-12-04T03:17:48.9632781Z test_current_official_hf_cdn_hosts_remain_exact_https_authorities (__main__.TrialContracts.test_current_official_hf_cdn_hosts_remain_exact_https_authorities) ... ok
+2026-12-04T03:17:48.9635013Z test_different_held_file_cannot_attest_a_matching_path (__main__.TrialContracts.test_different_held_file_cannot_attest_a_matching_path) ... ok
+2026-12-04T03:17:48.9636106Z test_download_redirects_require_only_fixed_public_https_hosts (__main__.TrialContracts.test_download_redirects_require_only_fixed_public_https_hosts) ... ok
+2026-12-04T03:17:48.9639144Z test_duplicate_fields_invalid_utf8_and_modified_identifiers_are_refused (__main__.TrialContracts.test_duplicate_fields_invalid_utf8_and_modified_identifiers_are_refused) ... ok
+2026-12-04T03:17:48.9644505Z test_generation_setting_changes_and_boolean_numbers_are_refused (__main__.TrialContracts.test_generation_setting_changes_and_boolean_numbers_are_refused) ... ok
+2026-12-04T03:17:48.9711830Z test_hash_only_host_records_require_bounded_length_and_original_digest (__main__.TrialContracts.test_hash_only_host_records_require_bounded_length_and_original_digest) ... ok
+2026-12-04T03:17:48.9712711Z test_literal_json_and_unicode_retain_exact_selected_source (__main__.TrialContracts.test_literal_json_and_unicode_retain_exact_selected_source) ... ok
+2026-12-04T03:17:48.9721638Z test_mutated_original_source_refused_before_model_execution (__main__.TrialContracts.test_mutated_original_source_refused_before_model_execution) ... ok
+2026-12-04T03:17:48.9725987Z test_no_partial_or_other_model_receipt_is_accepted (__main__.TrialContracts.test_no_partial_or_other_model_receipt_is_accepted) ... ok
+2026-12-04T03:17:48.9729656Z test_only_official_second_stop_can_complete_a_non_eos_response (__main__.TrialContracts.test_only_official_second_stop_can_complete_a_non_eos_response) ... ok
+2026-12-04T03:17:48.9750495Z test_original_archive_requires_exact_inventory_before_any_execution (__main__.TrialContracts.test_original_archive_requires_exact_inventory_before_any_execution) ... ok
+2026-12-04T03:17:48.9781308Z test_prepared_inventory_refuses_omissions_extras_aliases_and_loose_records (__main__.TrialContracts.test_prepared_inventory_refuses_omissions_extras_aliases_and_loose_records) ... ok
+2026-12-04T03:17:48.9794084Z test_prepared_model_resealing_cannot_replace_official_model (__main__.TrialContracts.test_prepared_model_resealing_cannot_replace_official_model) ... ok
+2026-12-04T03:17:48.9799532Z test_prepared_record_cannot_reseal_changed_independent_runtime_source (__main__.TrialContracts.test_prepared_record_cannot_reseal_changed_independent_runtime_source) ... ok
+2026-12-04T03:17:48.9800459Z test_reserved_model_tokens_and_unbounded_input_are_refused (__main__.TrialContracts.test_reserved_model_tokens_and_unbounded_input_are_refused) ... ok
+2026-12-04T03:17:48.9805008Z test_same_length_real_file_write_is_detected_without_metadata_assumption (__main__.TrialContracts.test_same_length_real_file_write_is_detected_without_metadata_assumption) ... ok
+2026-12-04T03:17:48.9806300Z 
+2026-12-04T03:17:48.9806659Z ----------------------------------------------------------------------
+2026-12-04T03:17:48.9807025Z Ran 23 tests in 0.158s
+2026-12-04T03:17:48.9807163Z 
+2026-12-04T03:17:48.9807270Z OK
+2026-12-04T03:17:48.9807906Z {"cases": 23, "errors": 0, "expected_failures": 0, "failures": 0, "model_acquisition": "NONE", "native_inference": "NOT_RUN", "product_admission": false, "skipped": 0, "status": "PASS", "unexpected_successes": 0}
+2026-12-04T03:17:49.2254127Z ##[group]Run set -euo pipefail
+2026-12-04T03:17:49.2254475Z [36;1mset -euo pipefail[0m
+2026-12-04T03:17:49.2254738Z [36;1mpython -I -S -B -X utf8 - <<'PY'[0m
+2026-12-04T03:17:49.2255054Z [36;1mimport hashlib,json,pathlib,stat[0m
+2026-12-04T03:17:49.2255676Z [36;1mfor name in ('source.json','contracts.txt'):[0m
+2026-12-04T03:17:49.2256100Z [36;1m    path=pathlib.Path('trial-results')/name[0m
+2026-12-04T03:17:49.2256396Z [36;1m    if not path.exists():[0m
+2026-12-04T03:17:49.2256711Z [36;1m        print(json.dumps({'member':name,'status':'NOT_PRODUCED'}))[0m
+2026-12-04T03:17:49.2257092Z [36;1m        continue[0m
+2026-12-04T03:17:49.2257333Z [36;1m    value=path.lstat()[0m
+2026-12-04T03:17:49.2257698Z [36;1m    assert stat.S_ISREG(value.st_mode) and value.st_nlink==1 and value.st_size<=128*1024[0m
+2026-12-04T03:17:49.2258080Z [36;1m    raw=path.read_bytes()[0m
+2026-12-04T03:17:49.2258332Z [36;1m    assert len(raw)==value.st_size[0m
+2026-12-04T03:17:49.2258884Z [36;1m    print(json.dumps({'member':name,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),[0m
+2026-12-04T03:17:49.2259311Z [36;1m        'text':raw.decode('utf-8'),'complete':True},ensure_ascii=True))[0m
+2026-12-04T03:17:49.2259649Z [36;1mPY[0m
+2026-12-04T03:17:49.2286043Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T03:17:49.2286356Z env:
+2026-12-04T03:17:49.2286655Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T03:17:49.2286926Z   PYTHONUTF8: 1
+2026-12-04T03:17:49.2287265Z   TRIAL_PRODUCT: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-04T03:17:49.2287719Z   TRIAL_SOURCE: 0e0467ca0bfcbda19051165739ac115b09d2d3cc
+2026-12-04T03:17:49.2288042Z   TRIAL_TREE: d0685f7aedaacf92b8bc86b49842d537eb05be10
+2026-12-04T03:17:49.2288373Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T03:17:49.2288806Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-04T03:17:49.2289171Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T03:17:49.2289529Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T03:17:49.2289864Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T03:17:49.2290202Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-04T03:17:49.2290514Z ##[endgroup]
+2026-12-04T03:17:49.2495253Z {"member": "source.json", "bytes": 593, "sha256": "0e0bb5a5e1d662606d873d8d8170bec0d6079ca58d856762fc33df82fd504cd4", "text": "{\"fixed_blobs\": {\".github/scripts/hymt3-runtime-inputs.json\": \"e9ff89171b0fff61ee18405c5f87587eb0c4119b\", \".github/scripts/hymt3_translation_trial.py\": \"03dfcd4d4ed909fb5cbfb80dc8c2f05a2720cd6c\", \".github/scripts/invoke-hymt3-trial-offline.ps1\": \"25f74310ebfb2de6eb23a9f12833d458efe7d9de\", \"carr-library/tests/packaging/test_hymt3_translation_trial.py\": \"992f91cd8180b615b8489465bf4e9ffd8333c69c\"}, \"model_acquisition\": \"NONE\", \"native_inference\": \"NOT_RUN\", \"product_admission\": false, \"source\": \"0e0467ca0bfcbda19051165739ac115b09d2d3cc\", \"tree\": \"d0685f7aedaacf92b8bc86b49842d537eb05be10\"}\n", "complete": true}
+2026-12-04T03:17:49.2516155Z {"member": "contracts.txt", "bytes": 4083, "sha256": "53177ad4a1989587f129c220706b5acb87585705ea8fb1b7bd49a0063f291c95", "text": "test_acquisition_resolves_relative_redirects_and_refuses_foreign_hops (__main__.TrialContracts.test_acquisition_resolves_relative_redirects_and_refuses_foreign_hops) ... ok\ntest_actual_loaded_special_ids_are_required_before_inference (__main__.TrialContracts.test_actual_loaded_special_ids_are_required_before_inference) ... ok\ntest_all_native_file_reseals_are_rejected_by_independent_pinned_bytes (__main__.TrialContracts.test_all_native_file_reseals_are_rejected_by_independent_pinned_bytes) ... ok\ntest_cleanup_receipt_requires_original_family_confirmation (__main__.TrialContracts.test_cleanup_receipt_requires_original_family_confirmation) ... ok\ntest_complete_frozen_corpus_and_no_reference_or_checklist_in_payload (__main__.TrialContracts.test_complete_frozen_corpus_and_no_reference_or_checklist_in_payload) ... ok\ntest_complete_preparation_rebinds_fixed_files_and_refuses_duplicate_authority (__main__.TrialContracts.test_complete_preparation_rebinds_fixed_files_and_refuses_duplicate_authority) ... ok\ntest_complete_receipt_accepts_observed_float32_sampling_representation (__main__.TrialContracts.test_complete_receipt_accepts_observed_float32_sampling_representation) ... ok\ntest_current_official_hf_cdn_hosts_remain_exact_https_authorities (__main__.TrialContracts.test_current_official_hf_cdn_hosts_remain_exact_https_authorities) ... ok\ntest_different_held_file_cannot_attest_a_matching_path (__main__.TrialContracts.test_different_held_file_cannot_attest_a_matching_path) ... ok\ntest_download_redirects_require_only_fixed_public_https_hosts (__main__.TrialContracts.test_download_redirects_require_only_fixed_public_https_hosts) ... ok\ntest_duplicate_fields_invalid_utf8_and_modified_identifiers_are_refused (__main__.TrialContracts.test_duplicate_fields_invalid_utf8_and_modified_identifiers_are_refused) ... ok\ntest_generation_setting_changes_and_boolean_numbers_are_refused (__main__.TrialContracts.test_generation_setting_changes_and_boolean_numbers_are_refused) ... ok\ntest_hash_only_host_records_require_bounded_length_and_original_digest (__main__.TrialContracts.test_hash_only_host_records_require_bounded_length_and_original_digest) ... ok\ntest_literal_json_and_unicode_retain_exact_selected_source (__main__.TrialContracts.test_literal_json_and_unicode_retain_exact_selected_source) ... ok\ntest_mutated_original_source_refused_before_model_execution (__main__.TrialContracts.test_mutated_original_source_refused_before_model_execution) ... ok\ntest_no_partial_or_other_model_receipt_is_accepted (__main__.TrialContracts.test_no_partial_or_other_model_receipt_is_accepted) ... ok\ntest_only_official_second_stop_can_complete_a_non_eos_response (__main__.TrialContracts.test_only_official_second_stop_can_complete_a_non_eos_response) ... ok\ntest_original_archive_requires_exact_inventory_before_any_execution (__main__.TrialContracts.test_original_archive_requires_exact_inventory_before_any_execution) ... ok\ntest_prepared_inventory_refuses_omissions_extras_aliases_and_loose_records (__main__.TrialContracts.test_prepared_inventory_refuses_omissions_extras_aliases_and_loose_records) ... ok\ntest_prepared_model_resealing_cannot_replace_official_model (__main__.TrialContracts.test_prepared_model_resealing_cannot_replace_official_model) ... ok\ntest_prepared_record_cannot_reseal_changed_independent_runtime_source (__main__.TrialContracts.test_prepared_record_cannot_reseal_changed_independent_runtime_source) ... ok\ntest_reserved_model_tokens_and_unbounded_input_are_refused (__main__.TrialContracts.test_reserved_model_tokens_and_unbounded_input_are_refused) ... ok\ntest_same_length_real_file_write_is_detected_without_metadata_assumption (__main__.TrialContracts.test_same_length_real_file_write_is_detected_without_metadata_assumption) ... ok\n\n----------------------------------------------------------------------\nRan 23 tests in 0.158s\n\nOK\n{\"cases\": 23, \"errors\": 0, \"expected_failures\": 0, \"failures\": 0, \"model_acquisition\": \"NONE\", \"native_inference\": \"NOT_RUN\", \"product_admission\": false, \"skipped\": 0, \"status\": \"PASS\", \"unexpected_successes\": 0}\n", "complete": true}
+2026-12-04T03:17:49.2596117Z Post job cleanup.
+2026-12-04T03:17:49.3553463Z Post job cleanup.
+2026-12-04T03:17:49.4220499Z [command]/usr/bin/git version
+2026-12-04T03:17:49.4286629Z git version 2.56.1
+2026-12-04T03:17:49.4310617Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/f8f93dfd-7f4b-4aed-9ce0-b51bc855faf6/.gitconfig'
+2026-12-04T03:17:49.4326687Z Temporarily overriding HOME='/home/runner/work/_temp/f8f93dfd-7f4b-4aed-9ce0-b51bc855faf6' before making global git config changes
+2026-12-04T03:17:49.4356451Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T03:17:49.4386286Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-04T03:17:49.4446391Z Removing SSH command configuration
+2026-12-04T03:17:49.4476489Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T03:17:49.4517394Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T03:17:49.4592575Z Removing HTTP extra header
+2026-12-04T03:17:49.4596855Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T03:17:49.4619744Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T03:17:49.4851089Z Removing includeIf entries pointing to credentials config files
+2026-12-04T03:17:49.4855119Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T03:17:49.4876853Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T03:17:49.5236207Z Post job cleanup.
+2026-12-04T03:17:49.5896748Z [command]/usr/bin/git version
+2026-12-04T03:17:49.5932600Z git version 2.56.1
+2026-12-04T03:17:49.5957112Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/b3be55c8-c3f8-4cdb-9aa7-e4f81df9c066/.gitconfig'
+2026-12-04T03:17:49.5964119Z Temporarily overriding HOME='/home/runner/work/_temp/b3be55c8-c3f8-4cdb-9aa7-e4f81df9c066' before making global git config changes
+2026-12-04T03:17:49.5965511Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T03:17:49.5968696Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/trial
+2026-12-04T03:17:49.5993657Z Removing SSH command configuration
+2026-12-04T03:17:49.5999108Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T03:17:49.6024781Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T03:17:49.6191077Z Removing HTTP extra header
+2026-12-04T03:17:49.6195708Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T03:17:49.6227759Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T03:17:49.6381996Z Removing includeIf entries pointing to credentials config files
+2026-12-04T03:17:49.6387509Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T03:17:49.6418254Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T03:17:49.6689577Z Cleaning up orphan processes
