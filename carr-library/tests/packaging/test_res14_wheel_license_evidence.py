@@ -1299,3 +1299,80 @@ def test_absent_license_metadata_report(fixture):
     assert row["legacy_license"] is None
     assert row["legacy_license_sha256"] is None
     assert row["license_classifiers"] == []
+
+
+@pytest.mark.parametrize("damage", ["unknown", "version", "platform", "duplicate",
+                                   "extra", "missing", "malformed"])
+def test_invalid_wheel_inventory_never_copies(fixture, monkeypatch, damage):
+    lock, sbom, wheels, wheel = fixture
+    if damage == "unknown":
+        (wheels / "zzz-1.0-py3-none-any.whl").write_bytes(b"unexpected")
+    elif damage == "version":
+        wheel.rename(wheels / "example_fixture-2.0-py3-none-any.whl")
+    elif damage == "platform":
+        wheel.rename(wheels / "example_fixture-1.0-cp311-cp311-manylinux_2_17_x86_64.whl")
+    elif damage == "duplicate":
+        (wheels / "example_fixture-1.0-1-py3-none-any.whl").write_bytes(wheel.read_bytes())
+    elif damage == "extra":
+        (wheels / "zzz.txt").write_text("extra")
+    elif damage == "missing":
+        wheel.unlink()
+        # The admitted wheel sorts before the missing pin. Keep it as a valid
+        # input so this checks preflight of the complete set, not an empty folder.
+        wheel.write_bytes(b"placeholder")
+        digest = sha256(wheel.read_bytes()).hexdigest()
+        lock.write_text("example-fixture==1.0 --hash=sha256:" + digest + "\n"
+                        "second==1.0 --hash=sha256:" + "0" * 64 + "\n")
+        data = json.loads(sbom.read_text())
+        data["components"][0]["hashes"][0]["content"] = digest
+        data["components"].append(dict(name="second", version="1.0",
+                                       hashes=[dict(alg="SHA-256", content="0" * 64)]))
+        sbom.write_text(json.dumps(data))
+    else:
+        (wheels / "zzz.whl").write_bytes(b"malformed")
+    calls = []
+    original = audit._copy_wheel_snapshot
+
+    def spy(*args):
+        calls.append(args[0])
+        return original(*args)
+
+    monkeypatch.setattr(audit, "_copy_wheel_snapshot", spy)
+    with pytest.raises(ValueError):
+        audit.audit(lock, sbom, wheels)
+    assert calls == []
+
+
+def test_short_wheel_snapshot_write_refused(fixture, monkeypatch, tmp_path):
+    _, _, _, wheel = fixture
+    snapshot = tmp_path / "snapshot.whl"
+    original = Path.open
+
+    class ShortWriter:
+        def __enter__(self):
+            self.stream = original(snapshot, "xb")
+            return self
+
+        def __exit__(self, *args):
+            self.stream.close()
+
+        def write(self, data):
+            return self.stream.write(data[:-1])
+
+    def patched(path, *args, **kwargs):
+        if path == snapshot:
+            return ShortWriter()
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", patched)
+    with pytest.raises(OSError, match="short wheel snapshot write"):
+        audit._copy_wheel_snapshot(wheel, snapshot)
+
+
+def test_complete_wheel_snapshot_identity(fixture, tmp_path):
+    _, _, _, wheel = fixture
+    snapshot = tmp_path / "snapshot.whl"
+    digest, size = audit._copy_wheel_snapshot(wheel, snapshot)
+    assert snapshot.read_bytes() == wheel.read_bytes()
+    assert digest == sha256(snapshot.read_bytes()).hexdigest()
+    assert size == snapshot.stat().st_size
