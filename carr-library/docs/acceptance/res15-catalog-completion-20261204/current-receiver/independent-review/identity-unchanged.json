@@ -1,0 +1,65 @@
+{
+  "results": [
+    {
+      "catalog_edition": "edition",
+      "checkpoints_unchanged": true,
+      "error": null,
+      "false_completion": false,
+      "journal_edition": "changed-edition",
+      "journal_mutation_before_reconciliation": true,
+      "notes": [
+        "Catalog publication reconciliation did not finish (IngestError); reopen and inspect the import."
+      ],
+      "real_commit_then_EIO": true,
+      "route": "ordinary",
+      "same_primary": true,
+      "source_bytes_unchanged": true,
+      "state": "pending",
+      "transactions_settled": true
+    },
+    {
+      "catalog_edition": "edition",
+      "checkpoints_unchanged": true,
+      "error": null,
+      "false_completion": false,
+      "journal_edition": "changed-edition",
+      "journal_mutation_before_reconciliation": true,
+      "notes": [
+        "Catalog publication reconciliation did not finish (IngestError); reopen and inspect the import."
+      ],
+      "real_commit_then_EIO": true,
+      "route": "streamed",
+      "same_primary": true,
+      "source_bytes_unchanged": true,
+      "state": "pending",
+      "transactions_settled": true
+    },
+    {
+      "catalog_edition": "edition",
+      "checkpoints_unchanged": true,
+      "error": null,
+      "false_completion": false,
+      "journal_edition": "changed-edition",
+      "journal_mutation_before_reconciliation": true,
+      "notes": [
+        "Catalog publication reconciliation did not finish (IngestError); reopen and inspect the import."
+      ],
+      "real_commit_then_EIO": true,
+      "route": "file-pdf",
+      "same_primary": true,
+      "source_bytes_unchanged": true,
+      "state": "pending",
+      "transactions_settled": true
+    }
+  ],
+  "schema": "resonance.independent-journal-identity-probe/1",
+  "scope": "Three actual SQLite probes: exact durable catalog COMMIT, original EIO, journal edition corruption before reconciliation; no product modification.",
+  "source_blobs": {
+    "carr-library/src/carr_library/ingest/file_pdf_ingest.py": "2d8d29de20e91f2464788efd215600f7f1bc60d2",
+    "carr-library/src/carr_library/ingest/pipeline.py": "6e992082cef10fb2f37c0388169645c3d07d59ad",
+    "carr-library/src/carr_library/ingest/streamed_ingest.py": "30a728bc60cc883c8db532a68ebc2af4eefbd4d9",
+    "carr-library/tests/ingest/test_res12_catalog_commit.py": "ed14c0d6b7781169fbae24d4afc5aeee88339ad8"
+  },
+  "source_commit": "dc0ad6eaf8f81849d485eba613c515d468b48ba0",
+  "status": "FINDING_FALSE_COMPLETION"
+}

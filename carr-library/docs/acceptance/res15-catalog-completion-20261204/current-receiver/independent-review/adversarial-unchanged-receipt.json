@@ -1,0 +1,100 @@
+{
+  "head": "dc0ad6eaf8f81849d485eba613c515d468b48ba0",
+  "source_blobs": {
+    "carr-library/src/carr_library/ingest/pipeline.py": "6e992082cef10fb2f37c0388169645c3d07d59ad",
+    "carr-library/src/carr_library/ingest/streamed_ingest.py": "30a728bc60cc883c8db532a68ebc2af4eefbd4d9",
+    "carr-library/src/carr_library/ingest/file_pdf_ingest.py": "2d8d29de20e91f2464788efd215600f7f1bc60d2",
+    "carr-library/tests/ingest/test_res12_catalog_commit.py": "ed14c0d6b7781169fbae24d4afc5aeee88339ad8"
+  },
+  "probe_sha256": "53c0837dd4852c6a54bd79b3e0061b53d69b03718735506c3c3adaa3daf9ac39",
+  "unchanged_original": true,
+  "command": [
+    "/workspace/scratch/6e054e298937/test-env/bin/python",
+    "-B",
+    "-m",
+    "pytest",
+    "--noconftest",
+    "-p",
+    "no:cacheprovider",
+    "/workspace/scratch/6e054e298937/verification/audio/test_catalog_adversarial_review.py",
+    "-q",
+    "--junitxml=/tmp/resonance-integration-review-dc0/adversarial-unchanged.xml"
+  ],
+  "exit_code": 1,
+  "seconds": 2.865,
+  "source_unchanged": true,
+  "suites": [
+    {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "12",
+      "skipped": "0",
+      "tests": "18",
+      "time": "2.556",
+      "timestamp": "2026-12-04T21:53:12.721543+00:00",
+      "hostname": "f1a2af1ffb2d"
+    }
+  ],
+  "failures": [
+    {
+      "case": "test_catalog_error_adversarial_review[transient_read-io-ordinary]",
+      "message": "assert False\n +  where False = any(<generator object test_catalog_error_adversarial_review.<locals>.<genexpr> at 0x7feb16acf370>)",
+      "trace": "                 assert len(_graph(storage)['revision']) == 2\n                else:\n                    assert ingest.inspect('A', job)['state'] == 'pending'\n>                   assert any('could not be reconciled' in note for note in primary.__notes__)\nE                   assert False\nE                    +  where False = any(<generator object test_catalog_error_adversarial_review.<locals>.<genexpr> at 0x7feb16acf370>)\n\n../verification/audio/test_catalog_adversarial_review.py:85: AssertionError"
+    },
+    {
+      "case": "test_catalog_error_adversarial_review[transient_read-io-streamed]",
+      "message": "assert False\n +  where False = any(<generator object test_catalog_error_adversarial_review.<locals>.<genexpr> at 0x7feb16350c70>)",
+      "trace": "                 assert len(_graph(storage)['revision']) == 2\n                else:\n                    assert ingest.inspect('A', job)['state'] == 'pending'\n>                   assert any('could not be reconciled' in note for note in primary.__notes__)\nE                   assert False\nE                    +  where False = any(<generator object test_catalog_error_adversarial_review.<locals>.<genexpr> at 0x7feb16350c70>)\n\n../verification/audio/test_catalog_adversarial_review.py:85: AssertionError"
+    },
+    {
+      "case": "test_catalog_error_adversarial_review[transient_read-io-file-pdf]",
+      "message": "assert False\n +  where False = any(<generator object test_catalog_error_adversarial_review.<locals>.<genexpr> at 0x7feb163532a0>)",
+      "trace": "                 assert len(_graph(storage)['revision']) == 2\n                else:\n                    assert ingest.inspect('A', job)['state'] == 'pending'\n>                   assert any('could not be reconciled' in note for note in primary.__notes__)\nE                   assert False\nE                    +  where False = any(<generator object test_catalog_error_adversarial_review.<locals>.<genexpr> at 0x7feb163532a0>)\n\n../verification/audio/test_catalog_adversarial_review.py:85: AssertionError"
+    },
+    {
+      "case": "test_catalog_error_adversarial_review[transient_read-stop-ordinary]",
+      "message": "assert False\n +  where False = any(<generator object test_catalog_error_adversarial_review.<locals>.<genexpr> at 0x7feb16352dc0>)",
+      "trace": "                 assert len(_graph(storage)['revision']) == 2\n                else:\n                    assert ingest.inspect('A', job)['state'] == 'pending'\n>                   assert any('could not be reconciled' in note for note in primary.__notes__)\nE                   assert False\nE                    +  where False = any(<generator object test_catalog_error_adversarial_review.<locals>.<genexpr> at 0x7feb16352dc0>)\n\n../verification/audio/test_catalog_adversarial_review.py:85: AssertionError"
+    },
+    {
+      "case": "test_catalog_error_adversarial_review[transient_read-stop-streamed]",
+      "message": "assert False\n +  where False = any(<generator object test_catalog_error_adversarial_review.<locals>.<genexpr> at 0x7feb16353780>)",
+      "trace": "                 assert len(_graph(storage)['revision']) == 2\n                else:\n                    assert ingest.inspect('A', job)['state'] == 'pending'\n>                   assert any('could not be reconciled' in note for note in primary.__notes__)\nE                   assert False\nE                    +  where False = any(<generator object test_catalog_error_adversarial_review.<locals>.<genexpr> at 0x7feb16353780>)\n\n../verification/audio/test_catalog_adversarial_review.py:85: AssertionError"
+    },
+    {
+      "case": "test_catalog_error_adversarial_review[transient_read-stop-file-pdf]",
+      "message": "assert False\n +  where False = any(<generator object test_catalog_error_adversarial_review.<locals>.<genexpr> at 0x7feb161fe400>)",
+      "trace": "                 assert len(_graph(storage)['revision']) == 2\n                else:\n                    assert ingest.inspect('A', job)['state'] == 'pending'\n>                   assert any('could not be reconciled' in note for note in primary.__notes__)\nE                   assert False\nE                    +  where False = any(<generator object test_catalog_error_adversarial_review.<locals>.<genexpr> at 0x7feb161fe400>)\n\n../verification/audio/test_catalog_adversarial_review.py:85: AssertionError"
+    },
+    {
+      "case": "test_catalog_error_adversarial_review[corrupt_checkpoint-io-ordinary]",
+      "message": "assert False\n +  where False = any(<generator object test_catalog_error_adversarial_review.<locals>.<genexpr> at 0x7feb16352c20>)",
+      "trace": "                 assert len(_graph(storage)['revision']) == 2\n                else:\n                    assert ingest.inspect('A', job)['state'] == 'pending'\n>                   assert any('could not be reconciled' in note for note in primary.__notes__)\nE                   assert False\nE                    +  where False = any(<generator object test_catalog_error_adversarial_review.<locals>.<genexpr> at 0x7feb16352c20>)\n\n../verification/audio/test_catalog_adversarial_review.py:85: AssertionError"
+    },
+    {
+      "case": "test_catalog_error_adversarial_review[corrupt_checkpoint-io-streamed]",
+      "message": "assert False\n +  where False = any(<generator object test_catalog_error_adversarial_review.<locals>.<genexpr> at 0x7feb161ff6b0>)",
+      "trace": "                 assert len(_graph(storage)['revision']) == 2\n                else:\n                    assert ingest.inspect('A', job)['state'] == 'pending'\n>                   assert any('could not be reconciled' in note for note in primary.__notes__)\nE                   assert False\nE                    +  where False = any(<generator object test_catalog_error_adversarial_review.<locals>.<genexpr> at 0x7feb161ff6b0>)\n\n../verification/audio/test_catalog_adversarial_review.py:85: AssertionError"
+    },
+    {
+      "case": "test_catalog_error_adversarial_review[corrupt_checkpoint-io-file-pdf]",
+      "message": "assert False\n +  where False = any(<generator object test_catalog_error_adversarial_review.<locals>.<genexpr> at 0x7feb16352dc0>)",
+      "trace": "                 assert len(_graph(storage)['revision']) == 2\n                else:\n                    assert ingest.inspect('A', job)['state'] == 'pending'\n>                   assert any('could not be reconciled' in note for note in primary.__notes__)\nE                   assert False\nE                    +  where False = any(<generator object test_catalog_error_adversarial_review.<locals>.<genexpr> at 0x7feb16352dc0>)\n\n../verification/audio/test_catalog_adversarial_review.py:85: AssertionError"
+    },
+    {
+      "case": "test_catalog_error_adversarial_review[corrupt_checkpoint-stop-ordinary]",
+      "message": "assert False\n +  where False = any(<generator object test_catalog_error_adversarial_review.<locals>.<genexpr> at 0x7feb161f9d80>)",
+      "trace": "                 assert len(_graph(storage)['revision']) == 2\n                else:\n                    assert ingest.inspect('A', job)['state'] == 'pending'\n>                   assert any('could not be reconciled' in note for note in primary.__notes__)\nE                   assert False\nE                    +  where False = any(<generator object test_catalog_error_adversarial_review.<locals>.<genexpr> at 0x7feb161f9d80>)\n\n../verification/audio/test_catalog_adversarial_review.py:85: AssertionError"
+    },
+    {
+      "case": "test_catalog_error_adversarial_review[corrupt_checkpoint-stop-streamed]",
+      "message": "assert False\n +  where False = any(<generator object test_catalog_error_adversarial_review.<locals>.<genexpr> at 0x7feb161f9220>)",
+      "trace": "                 assert len(_graph(storage)['revision']) == 2\n                else:\n                    assert ingest.inspect('A', job)['state'] == 'pending'\n>                   assert any('could not be reconciled' in note for note in primary.__notes__)\nE                   assert False\nE                    +  where False = any(<generator object test_catalog_error_adversarial_review.<locals>.<genexpr> at 0x7feb161f9220>)\n\n../verification/audio/test_catalog_adversarial_review.py:85: AssertionError"
+    },
+    {
+      "case": "test_catalog_error_adversarial_review[corrupt_checkpoint-stop-file-pdf]",
+      "message": "assert False\n +  where False = any(<generator object test_catalog_error_adversarial_review.<locals>.<genexpr> at 0x7feb163505f0>)",
+      "trace": "                 assert len(_graph(storage)['revision']) == 2\n                else:\n                    assert ingest.inspect('A', job)['state'] == 'pending'\n>                   assert any('could not be reconciled' in note for note in primary.__notes__)\nE                   assert False\nE                    +  where False = any(<generator object test_catalog_error_adversarial_review.<locals>.<genexpr> at 0x7feb163505f0>)\n\n../verification/audio/test_catalog_adversarial_review.py:85: AssertionError"
+    }
+  ]
+}

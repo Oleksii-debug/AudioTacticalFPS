@@ -1,0 +1,92 @@
+{
+  "base": "dc0ad6eaf8f81849d485eba613c515d468b48ba0",
+  "changed_paths": [
+    "carr-library/tests/ingest/test_res12_catalog_publication_recovery.py",
+    "carr-library/tests/ingest/test_res12_catalog_publisher_receipt.py",
+    "carr-library/tests/ingest/test_res12_post_commit_validation.py",
+    "carr-library/tests/ingest/test_res12_retained_verifier_readers.py"
+  ],
+  "head": "f4086761ae9f5ec8dd8e1cc937249f3943385a65",
+  "prior_runtime_failure": "Root reported original dc0 installed19 modules/582 cases PASS plus4 module collection errors: bare sibling test fixture import. Missing4 modules comprise90 cases. Preserve original failures.",
+  "recommendation": "Accept exact fixture-only commit after actual source23/installed23 gates; no production rebuild or probe repetition needed because every production/independent-probe fixture blob is identical.",
+  "records": [
+    {
+      "after_blob": "4e683e59b64f01274d3e9e308566c89a0f7fd6f2",
+      "before_blob": "63519fce07754319fde5be62dfb6301893caba16",
+      "entire_non_import_body_AST_identical": true,
+      "imports_added": [
+        "from pathlib import Path",
+        "import importlib.util"
+      ],
+      "imports_removed": [
+        "from test_res12_terminal_receipt import _source, _engine, _checkpoints, _graph"
+      ],
+      "path": "carr-library/tests/ingest/test_res12_catalog_publication_recovery.py",
+      "trusted_sibling_path_only": true,
+      "unchanged_assertions": 57,
+      "unchanged_top_level_definitions": 7
+    },
+    {
+      "after_blob": "00e6b2935453799dda00bcaca366d8eeb8002963",
+      "before_blob": "aab5fbcbb9f59d0c9e229140ed33a713b47db512",
+      "entire_non_import_body_AST_identical": true,
+      "imports_added": [
+        "from pathlib import Path",
+        "import importlib.util"
+      ],
+      "imports_removed": [
+        "from test_res12_terminal_receipt import _source, _checkpoints, _graph"
+      ],
+      "path": "carr-library/tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "trusted_sibling_path_only": true,
+      "unchanged_assertions": 15,
+      "unchanged_top_level_definitions": 1
+    },
+    {
+      "after_blob": "70c2492b31ec6b0baab279b729c7c0295b2fbc6a",
+      "before_blob": "ee679b6b137d3c36fe3236154f45b3be2987100b",
+      "entire_non_import_body_AST_identical": true,
+      "imports_added": [
+        "from pathlib import Path",
+        "import importlib.util"
+      ],
+      "imports_removed": [
+        "from test_res12_terminal_receipt import _source, _engine, _checkpoints, _graph"
+      ],
+      "path": "carr-library/tests/ingest/test_res12_post_commit_validation.py",
+      "trusted_sibling_path_only": true,
+      "unchanged_assertions": 14,
+      "unchanged_top_level_definitions": 1
+    },
+    {
+      "after_blob": "9d9d1472e1070eadcc31e4621bc4f0d4b091a43c",
+      "before_blob": "30ef7be9bcad97c926e70b7ae47c683a431bccb1",
+      "entire_non_import_body_AST_identical": true,
+      "imports_added": [
+        "from pathlib import Path",
+        "import importlib.util"
+      ],
+      "imports_removed": [
+        "from test_res12_terminal_receipt import _source, _engine, _checkpoints, _graph"
+      ],
+      "path": "carr-library/tests/ingest/test_res12_retained_verifier_readers.py",
+      "trusted_sibling_path_only": true,
+      "unchanged_assertions": 7,
+      "unchanged_top_level_definitions": 1
+    }
+  ],
+  "reviewed_at": "2026-12-04T21:59:27.399932+00:00",
+  "runtime_scope": "Root rerunning installed23 on existing unchanged wheel; implementing agent rerunning source23. This review does not infer a runtime pass from AST equality.",
+  "schema": "resonance.isolated-fixture-import-review/1",
+  "total_unchanged_assertions": 93,
+  "total_unchanged_top_level_definitions": 10,
+  "tree": "6c16648bd573638de864092f0699884be058a214",
+  "unchanged_paths": {
+    ".github/workflows/res12-recovery-source.yml": "123ad85547d0264eed218cfbe243bc0e8e171ddd",
+    "carr-library/src": "4f027ee409d9f3eaa0a4ece5acc940772c7e4b31",
+    "carr-library/tests/ingest/test_res12_catalog_commit.py": "ed14c0d6b7781169fbae24d4afc5aeee88339ad8",
+    "carr-library/tests/ingest/test_res12_terminal_receipt.py": "2a9990a41bb907ebc52731534fe9ef2bbbac1a60",
+    "carr-library/tests/search/test_res11_gold_metadata_binding.py": "e55e72c46bf2eb471db3296bd42b3f31cc10ef66"
+  },
+  "verdict": "PASS_FIXTURE_ONLY_DELTA"
+}

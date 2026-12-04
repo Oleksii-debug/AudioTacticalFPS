@@ -1,0 +1,18 @@
+[
+  {
+    "original": "/workspace/scratch/6e054e298937/qualification/probe-2140-journal-identity.py",
+    "adapted": "/tmp/resonance-integration-review-dc0/probe_identity_receiver_note.py",
+    "original_sha256": "76cd4c8d1307b11322f843d37ed92c3e7c5b2982bff1c1864446b602d66c3194",
+    "adapted_sha256": "077597b923335cfa64aea469cc84347d1e4e111af66cb71cd30a7d2c842a2774",
+    "only_delta": "Match the already accepted receiver uncertainty-note literal. Every injection, state, source, graph, primary exception, replay and identity assertion remains byte-identical.",
+    "diff": "--- /workspace/scratch/6e054e298937/qualification/probe-2140-journal-identity.py\n+++ /tmp/resonance-integration-review-dc0/probe_identity_receiver_note.py\n@@ -118,7 +118,7 @@\n \n assert source_identity() == before\n passed = all(row[\"state\"] == \"pending\" and not row[\"false_completion\"]\n-             and any(\"could not be reconciled\" in note for note in row[\"notes\"])\n+             and any(\"publication reconciliation did not finish\" in note for note in row[\"notes\"])\n              for row in results)\n result = {\n     \"schema\": \"resonance.independent-journal-identity-probe/1\",\n"
+  },
+  {
+    "original": "/workspace/scratch/6e054e298937/verification/audio/test_catalog_adversarial_review.py",
+    "adapted": "/tmp/resonance-integration-review-dc0/test_adversarial_receiver_note.py",
+    "original_sha256": "53c0837dd4852c6a54bd79b3e0061b53d69b03718735506c3c3adaa3daf9ac39",
+    "adapted_sha256": "deb4ad925fb7f023d6f3da66ea5acc35c3b092f6b6333914117c45697bfbf4bc",
+    "only_delta": "Match the already accepted receiver uncertainty-note literal. Every injection, state, source, graph, primary exception, replay and identity assertion remains byte-identical.",
+    "diff": "--- /workspace/scratch/6e054e298937/verification/audio/test_catalog_adversarial_review.py\n+++ /tmp/resonance-integration-review-dc0/test_adversarial_receiver_note.py\n@@ -82,7 +82,7 @@\n                 assert len(_graph(storage)['revision']) == 2\n             else:\n                 assert ingest.inspect('A', job)['state'] == 'pending'\n-                assert any('could not be reconciled' in note for note in primary.__notes__)\n+                assert any('publication reconciliation did not finish' in note for note in primary.__notes__)\n                 assert storage.db.execute('SELECT revision FROM active').fetchone()[0] == job\n                 assert len(_graph(storage)['revision']) == 1\n                 if scenario == 'transient_read':\n"
+  }
+]

@@ -1,0 +1,122 @@
+{
+  "schema": "resonance.final-receiver-independent-recount/1",
+  "tested_source": "f4086761ae9f5ec8dd8e1cc937249f3943385a65",
+  "identical_published_source": "1363d429003e832955ade76a5bf0906cb044c1ef",
+  "tree": "6c16648bd573638de864092f0699884be058a214",
+  "production_source_tree": "4f027ee409d9f3eaa0a4ece5acc940772c7e4b31",
+  "runs": {
+    "dc0_source": {
+      "status": "PASS",
+      "exit_code": 0,
+      "selected_complete_module_receipts": 23,
+      "passing_complete_modules": 23,
+      "passed_testcase_ids": 672,
+      "duplicate_testcase_ids": 0,
+      "failed_testcases": 0,
+      "collection_errors": 0,
+      "skipped_testcases": 0,
+      "failure_modules": [],
+      "log_sha256": "f1a3fdee39df84179ce066dcadc2f2b43658653e6a39199ab3dd1375122024ca",
+      "sorted_passed_test_ids_sha256": "d42d5e29baad7aee46a501ae2770c8c9ba29045e0a01f99685bc6b832fe9f8e7",
+      "installed_identity_checks": 0,
+      "declared_python_files": null
+    },
+    "f408_source": {
+      "status": "PASS",
+      "exit_code": 0,
+      "selected_complete_module_receipts": 23,
+      "passing_complete_modules": 23,
+      "passed_testcase_ids": 672,
+      "duplicate_testcase_ids": 0,
+      "failed_testcases": 0,
+      "collection_errors": 0,
+      "skipped_testcases": 0,
+      "failure_modules": [],
+      "log_sha256": "51e914dc77323251cd90a2463a53b92015d56377156dfd8f8b39ac5c7e1106df",
+      "sorted_passed_test_ids_sha256": "d42d5e29baad7aee46a501ae2770c8c9ba29045e0a01f99685bc6b832fe9f8e7",
+      "installed_identity_checks": 0,
+      "declared_python_files": null
+    },
+    "dc0_installed": {
+      "status": "FAIL",
+      "exit_code": 1,
+      "selected_complete_module_receipts": 23,
+      "passing_complete_modules": 19,
+      "passed_testcase_ids": 582,
+      "duplicate_testcase_ids": 0,
+      "failed_testcases": 0,
+      "collection_errors": 4,
+      "skipped_testcases": 0,
+      "failure_modules": [
+        {
+          "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+          "passed": 0,
+          "failed_or_collection_errors": 1,
+          "pytest_exit": 2
+        },
+        {
+          "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+          "passed": 0,
+          "failed_or_collection_errors": 1,
+          "pytest_exit": 2
+        },
+        {
+          "module": "tests/ingest/test_res12_post_commit_validation.py",
+          "passed": 0,
+          "failed_or_collection_errors": 1,
+          "pytest_exit": 2
+        },
+        {
+          "module": "tests/ingest/test_res12_retained_verifier_readers.py",
+          "passed": 0,
+          "failed_or_collection_errors": 1,
+          "pytest_exit": 2
+        }
+      ],
+      "log_sha256": "6429c663636d7cd0c2213019ef8d87ad8dccd5a33deca3240de5a6691c3f3823",
+      "sorted_passed_test_ids_sha256": "edd0084d41242b4d21d235acd8a5bea48bb1215c90fa329b0f9599689d96a7f7",
+      "installed_identity_checks": 23,
+      "declared_python_files": 476
+    },
+    "f408_installed": {
+      "status": "PASS",
+      "exit_code": 0,
+      "selected_complete_module_receipts": 23,
+      "passing_complete_modules": 23,
+      "passed_testcase_ids": 672,
+      "duplicate_testcase_ids": 0,
+      "failed_testcases": 0,
+      "collection_errors": 0,
+      "skipped_testcases": 0,
+      "failure_modules": [],
+      "log_sha256": "fc540db71c66c18878f904508d76660192ce14f02c7dead53c1c3d230dac585f",
+      "sorted_passed_test_ids_sha256": "d42d5e29baad7aee46a501ae2770c8c9ba29045e0a01f99685bc6b832fe9f8e7",
+      "installed_identity_checks": 23,
+      "declared_python_files": 476
+    }
+  },
+  "successful_source_and_installed_case_sets_identical": true,
+  "case_count_policy": "Repeated modes/revisions/probes are not additive. Final source and installed are each complete 23-module runs with672 unique PASS; original dc0 installed FAIL remains unchanged.",
+  "independent_probes": {
+    "original_identity_exit": 1,
+    "original_identity_false_completions": 0,
+    "original_identity_note_mismatch_routes": 3,
+    "original_adversarial": {
+      "passed": 6,
+      "failed": 12,
+      "reason": "Old diagnostic-note assertion"
+    },
+    "diagnostic_adapted_identity_passed": 3,
+    "diagnostic_adapted_adversarial_passed": 18,
+    "adaptation": "Exactly one expected note literal per copied probe; all other source bytes identical."
+  },
+  "wheel": {
+    "built_source": "dc0ad6eaf8f81849d485eba613c515d468b48ba0",
+    "sha256": "e3b80a50d5a8a9fb95415bb5333ef9abfdcb2ffdbbd34b9ceb285efa076cf4ce",
+    "bytes": 2776924,
+    "build_exit": 0,
+    "install_exit": 0
+  },
+  "merge_scope": "Separate structural merge receipt; no new runtime count inferred for later receiver changes.",
+  "native_windows": "NOT_ESTABLISHED_BY_THIS_BUNDLE"
+}

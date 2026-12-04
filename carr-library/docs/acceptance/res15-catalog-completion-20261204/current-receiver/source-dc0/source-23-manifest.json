@@ -1,0 +1,329 @@
+{
+  "schema": "resonance.converged-receiver-source-union/1",
+  "status": "PASS_SOURCE_UNION",
+  "commit": "dc0ad6eaf8f81849d485eba613c515d468b48ba0",
+  "receiver": "2b8dc3765f99d8b4156d22a9362e855a4d5ede65",
+  "whole_tree": "6d9e0afc05a5cae24125f4b52874fcbe5c1376d3",
+  "product_src_tree": "4f027ee409d9f3eaa0a4ece5acc940772c7e4b31",
+  "production_byte_identical_to_receiver": true,
+  "changed_paths": [
+    ".github/workflows/res12-recovery-source.yml",
+    "carr-library/tests/ingest/test_res12_catalog_commit.py",
+    "carr-library/tests/search/test_res11_gold_metadata_binding.py"
+  ],
+  "worktree": "/workspace/scratch/6e054e298937/merge-work",
+  "cwd": "/workspace/scratch/6e054e298937/merge-work/carr-library",
+  "argv": [
+    "/workspace/scratch/6e054e298937/test-env/bin/python",
+    "-B",
+    "scripts/ci_check.py",
+    "--jobs",
+    "2",
+    "tests/ingest/test_res12_catalog_commit.py",
+    "tests/ingest/test_res12_catalog_commit_ack.py",
+    "tests/ingest/test_res12_catalog_commit_receipt.py",
+    "tests/ingest/test_res12_catalog_publication_recovery.py",
+    "tests/ingest/test_res12_catalog_publisher_receipt.py",
+    "tests/ingest/test_res12_post_commit_validation.py",
+    "tests/ingest/test_res12_retained_verifier_readers.py",
+    "tests/ingest/test_res12_terminal_receipt.py",
+    "tests/ingest/test_pipeline.py",
+    "tests/ingest/test_streamed_ingest.py",
+    "tests/ingest/test_large_source_profiles.py",
+    "tests/ingest/test_res12_ingest_journal_owners.py",
+    "tests/ingest/test_res12_sqlite_commit_death.py",
+    "tests/ingest/test_worker_publication_boundary.py",
+    "tests/ingest/test_canonical_publication_binding.py",
+    "tests/ingest/test_res10_txt_checkpoint_source.py",
+    "tests/ingest/test_res10_checkpoint_canonical.py",
+    "tests/ingest/test_terminal_replay_registration.py",
+    "tests/ingest/test_txt_replay_registration.py",
+    "tests/storage/test_res12_storage_transaction_owners.py",
+    "tests/storage/test_revisions.py",
+    "tests/storage/test_res12_revision_savepoint_owners.py",
+    "tests/search/test_res11_gold_metadata_binding.py"
+  ],
+  "environment": {
+    "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"
+  },
+  "selected_modules": [
+    "tests/ingest/test_res12_catalog_commit.py",
+    "tests/ingest/test_res12_catalog_commit_ack.py",
+    "tests/ingest/test_res12_catalog_commit_receipt.py",
+    "tests/ingest/test_res12_catalog_publication_recovery.py",
+    "tests/ingest/test_res12_catalog_publisher_receipt.py",
+    "tests/ingest/test_res12_post_commit_validation.py",
+    "tests/ingest/test_res12_retained_verifier_readers.py",
+    "tests/ingest/test_res12_terminal_receipt.py",
+    "tests/ingest/test_pipeline.py",
+    "tests/ingest/test_streamed_ingest.py",
+    "tests/ingest/test_large_source_profiles.py",
+    "tests/ingest/test_res12_ingest_journal_owners.py",
+    "tests/ingest/test_res12_sqlite_commit_death.py",
+    "tests/ingest/test_worker_publication_boundary.py",
+    "tests/ingest/test_canonical_publication_binding.py",
+    "tests/ingest/test_res10_txt_checkpoint_source.py",
+    "tests/ingest/test_res10_checkpoint_canonical.py",
+    "tests/ingest/test_terminal_replay_registration.py",
+    "tests/ingest/test_txt_replay_registration.py",
+    "tests/storage/test_res12_storage_transaction_owners.py",
+    "tests/storage/test_revisions.py",
+    "tests/storage/test_res12_revision_savepoint_owners.py",
+    "tests/search/test_res11_gold_metadata_binding.py"
+  ],
+  "started_utc": "2026-12-04T21:53:32.884956+00:00",
+  "temporary_root": "/tmp",
+  "actual_temporary_volume_capacity_before": {
+    "total": 5225701376,
+    "used": 600530944,
+    "free": 4625170432
+  },
+  "source_log": "/home/agent/resonance-release-gap-6e054e298937/latest-receiver/source-23-modules.log",
+  "baseline_original_donor72": {
+    "exit_code": 1,
+    "passed": 24,
+    "failed": 48,
+    "skipped": 0,
+    "cause": "Exactly two diagnostic-text assertions differ; unchanged fault/primary assertions preceding them pass. Full state/graph/reopen verification is pending the current run.",
+    "log": "/home/agent/resonance-release-gap-6e054e298937/latest-receiver/unchanged-donor-catalog72.log",
+    "sha256": "b8a2de6d0d9de08de90c24aeb56e492df061c4eff7c7635954e955f888ecc853",
+    "followup": "All72 cases now pass completely on unchanged2b8 production after the two literal diagnostic expectations were aligned."
+  },
+  "prior_launch_attempt": {
+    "status": "NOT_STARTED",
+    "reason": "Workspace volume ENOSPC while writing preflight manifest; subprocess was not reached. Original production remained unchanged.",
+    "failed_manifest": "/workspace/scratch/6e054e298937/verification/latest-receiver/source-23-manifest.json"
+  },
+  "finished_utc": "2026-12-04T21:54:16.952782+00:00",
+  "exit_code": 0,
+  "modules": [
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "outcome": "PASS",
+      "junit_passed": 42,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 6.13
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit.py",
+      "outcome": "PASS",
+      "junit_passed": 72,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 7.7
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_receipt.py",
+      "outcome": "PASS",
+      "junit_passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 5.86
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "outcome": "PASS",
+      "junit_passed": 51,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 7.68
+    },
+    {
+      "module": "tests/ingest/test_res12_post_commit_validation.py",
+      "outcome": "PASS",
+      "junit_passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.35
+    },
+    {
+      "module": "tests/ingest/test_res12_retained_verifier_readers.py",
+      "outcome": "PASS",
+      "junit_passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.2
+    },
+    {
+      "module": "tests/ingest/test_res12_terminal_receipt.py",
+      "outcome": "PASS",
+      "junit_passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 5.92
+    },
+    {
+      "module": "tests/ingest/test_pipeline.py",
+      "outcome": "PASS",
+      "junit_passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.69
+    },
+    {
+      "module": "tests/ingest/test_streamed_ingest.py",
+      "outcome": "PASS",
+      "junit_passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.32
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "outcome": "PASS",
+      "junit_passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 13.31
+    },
+    {
+      "module": "tests/ingest/test_res12_ingest_journal_owners.py",
+      "outcome": "PASS",
+      "junit_passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.63
+    },
+    {
+      "module": "tests/ingest/test_large_source_profiles.py",
+      "outcome": "PASS",
+      "junit_passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 3.75
+    },
+    {
+      "module": "tests/ingest/test_res12_sqlite_commit_death.py",
+      "outcome": "PASS",
+      "junit_passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 4.87
+    },
+    {
+      "module": "tests/ingest/test_canonical_publication_binding.py",
+      "outcome": "PASS",
+      "junit_passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.93
+    },
+    {
+      "module": "tests/ingest/test_res10_txt_checkpoint_source.py",
+      "outcome": "PASS",
+      "junit_passed": 100,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.72
+    },
+    {
+      "module": "tests/ingest/test_res10_checkpoint_canonical.py",
+      "outcome": "PASS",
+      "junit_passed": 78,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.0
+    },
+    {
+      "module": "tests/ingest/test_terminal_replay_registration.py",
+      "outcome": "PASS",
+      "junit_passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 4.44
+    },
+    {
+      "module": "tests/ingest/test_txt_replay_registration.py",
+      "outcome": "PASS",
+      "junit_passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.34
+    },
+    {
+      "module": "tests/storage/test_res12_storage_transaction_owners.py",
+      "outcome": "PASS",
+      "junit_passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.3
+    },
+    {
+      "module": "tests/storage/test_revisions.py",
+      "outcome": "PASS",
+      "junit_passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.25
+    },
+    {
+      "module": "tests/storage/test_res12_revision_savepoint_owners.py",
+      "outcome": "PASS",
+      "junit_passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.3
+    },
+    {
+      "module": "tests/search/test_res11_gold_metadata_binding.py",
+      "outcome": "PASS",
+      "junit_passed": 37,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.4
+    },
+    {
+      "module": "tests/ingest/test_worker_publication_boundary.py",
+      "outcome": "PASS",
+      "junit_passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 15.4
+    }
+  ],
+  "totals": {
+    "unique_modules": 23,
+    "junit_passed": 672,
+    "failed": 0,
+    "skipped": 0,
+    "unique_passed_test_ids": 672,
+    "duplicate_test_ids": 0
+  },
+  "source_log_sha256": "f1a3fdee39df84179ce066dcadc2f2b43658653e6a39199ab3dd1375122024ca",
+  "exit_receipt": "/home/agent/resonance-release-gap-6e054e298937/latest-receiver/source-23-exit.json",
+  "exit_receipt_sha256": "a4a22d9fcde6922f91a8021e258f87c96322fd83d9b570742fa793e6df7fbfdb",
+  "sorted_passed_test_ids_sha256": "d42d5e29baad7aee46a501ae2770c8c9ba29045e0a01f99685bc6b832fe9f8e7",
+  "source_unchanged_after": true,
+  "workflow_change_proof": "Removing exactly one added selector restores the receiver workflow byte-for-byte, including every existing selector and native check.",
+  "test_change_proof": "Compared against exact bcb donor regression: only the two expected uncertainty-note assertions differ. Every injection, primary exception, identity, state, graph, checkpoint, reopen and no-republish assertion is retained.",
+  "actual_temporary_volume_capacity_after": {
+    "total": 5225701376,
+    "used": 790495232,
+    "free": 4435206144
+  },
+  "installed_native_full_product": "NOT_CLAIMED_BY_THIS_SOURCE_GATE"
+}

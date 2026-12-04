@@ -1,0 +1,22 @@
+--- bcb28e50/carr-library/tests/ingest/test_res12_catalog_commit.py
++++ dc0ad6eaf8f81849d485eba613c515d468b48ba0/carr-library/tests/ingest/test_res12_catalog_commit.py
+@@ -197,7 +197,8 @@
+                 ingest.run('A', job, tmp_path, source.name, cancelled=lambda: catalog_fired and kind == 'stop')
+             assert caught.value is primary
+             assert catalog_fired and journal_fired
+-            assert any('could not be reconciled' in note for note in primary.__notes__)
++            assert any(f'failure status write also failed (errno={errno.ENOSPC})' in note
++                       for note in primary.__notes__)
+             expected = 'complete' if receipt_boundary == 'after' else 'pending'
+             assert ingest.inspect('A', job)['state'] == expected
+             assert _checkpoints(ingest, job) == checkpoints
+@@ -412,7 +413,8 @@
+             current = ingest.db.execute('SELECT * FROM job WHERE id=?', (job,)).fetchone()
+             assert current['state'] == 'pending' and current['error'] is None
+             assert current[field] == replacement
+-            assert any('could not be reconciled' in note for note in primary.__notes__)
++            assert any('publication reconciliation did not finish' in note
++                       for note in primary.__notes__)
+             assert not ingest.db.in_transaction and not storage.db.in_transaction
+             assert _checkpoints(ingest, job) == checkpoints
+             graph = _graph(storage)

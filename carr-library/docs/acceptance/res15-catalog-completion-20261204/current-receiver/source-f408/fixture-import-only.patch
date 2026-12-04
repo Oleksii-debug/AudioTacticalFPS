@@ -1,0 +1,112 @@
+diff --git a/carr-library/tests/ingest/test_res12_catalog_publication_recovery.py b/carr-library/tests/ingest/test_res12_catalog_publication_recovery.py
+index 63519fce0..4e683e59b 100644
+--- a/carr-library/tests/ingest/test_res12_catalog_publication_recovery.py
++++ b/carr-library/tests/ingest/test_res12_catalog_publication_recovery.py
+@@ -2,12 +2,22 @@
+ from contextlib import closing
+ import errno
+ from hashlib import sha256
++import importlib.util
++from pathlib import Path
+ import sqlite3
+ 
+ import pytest
+ 
+ from carr_library.storage.revisions import Storage
+-from test_res12_terminal_receipt import _source, _engine, _checkpoints, _graph
++
++fixture_spec = importlib.util.spec_from_file_location('_res12_terminal_receipt_fixture',
++    Path(__file__).resolve().with_name('test_res12_terminal_receipt.py'))
++terminal_fixture = importlib.util.module_from_spec(fixture_spec)
++fixture_spec.loader.exec_module(terminal_fixture)
++_source = terminal_fixture._source
++_engine = terminal_fixture._engine
++_checkpoints = terminal_fixture._checkpoints
++_graph = terminal_fixture._graph
+ 
+ 
+ ROUTES = ['ordinary', 'streamed', 'file-pdf']
+diff --git a/carr-library/tests/ingest/test_res12_catalog_publisher_receipt.py b/carr-library/tests/ingest/test_res12_catalog_publisher_receipt.py
+index aab5fbcbb..00e6b2935 100644
+--- a/carr-library/tests/ingest/test_res12_catalog_publisher_receipt.py
++++ b/carr-library/tests/ingest/test_res12_catalog_publisher_receipt.py
+@@ -1,6 +1,8 @@
+ """Catalog COMMIT receipts through the production publisher and current schemas."""
+ from contextlib import closing
+ import errno
++import importlib.util
++from pathlib import Path
+ import sqlite3
+ 
+ import pytest
+@@ -15,7 +17,14 @@ from carr_library.ingest.streamed_text import TextProfile
+ from carr_library.ingest.file_pdf_ingest import FilePdfIngest
+ from carr_library.ingest.source_profiles import PdfProfile
+ from carr_library.storage.revisions import Storage
+-from test_res12_terminal_receipt import _source, _checkpoints, _graph
++
++fixture_spec = importlib.util.spec_from_file_location('_res12_terminal_receipt_fixture',
++    Path(__file__).resolve().with_name('test_res12_terminal_receipt.py'))
++terminal_fixture = importlib.util.module_from_spec(fixture_spec)
++fixture_spec.loader.exec_module(terminal_fixture)
++_source = terminal_fixture._source
++_checkpoints = terminal_fixture._checkpoints
++_graph = terminal_fixture._graph
+ 
+ 
+ @pytest.mark.parametrize('schema', [5, 6])
+diff --git a/carr-library/tests/ingest/test_res12_post_commit_validation.py b/carr-library/tests/ingest/test_res12_post_commit_validation.py
+index ee679b6b1..70c2492b3 100644
+--- a/carr-library/tests/ingest/test_res12_post_commit_validation.py
++++ b/carr-library/tests/ingest/test_res12_post_commit_validation.py
+@@ -1,12 +1,22 @@
+ """A failed post-publication integrity-check COMMIT must retain durable pages."""
+ from contextlib import closing
+ import errno
++import importlib.util
++from pathlib import Path
+ import sqlite3
+ 
+ import pytest
+ 
+ from carr_library.storage.revisions import Storage
+-from test_res12_terminal_receipt import _source, _engine, _checkpoints, _graph
++
++fixture_spec = importlib.util.spec_from_file_location('_res12_terminal_receipt_fixture',
++    Path(__file__).resolve().with_name('test_res12_terminal_receipt.py'))
++terminal_fixture = importlib.util.module_from_spec(fixture_spec)
++fixture_spec.loader.exec_module(terminal_fixture)
++_source = terminal_fixture._source
++_engine = terminal_fixture._engine
++_checkpoints = terminal_fixture._checkpoints
++_graph = terminal_fixture._graph
+ 
+ 
+ @pytest.mark.parametrize('kind', ['io', 'stop'])
+diff --git a/carr-library/tests/ingest/test_res12_retained_verifier_readers.py b/carr-library/tests/ingest/test_res12_retained_verifier_readers.py
+index 30ef7be9b..9d9d1472e 100644
+--- a/carr-library/tests/ingest/test_res12_retained_verifier_readers.py
++++ b/carr-library/tests/ingest/test_res12_retained_verifier_readers.py
+@@ -1,11 +1,21 @@
+ """Independent retained-exception lock check against the accepted source."""
+ from contextlib import closing
++import importlib.util
++from pathlib import Path
+ import sqlite3
+ 
+ import pytest
+ 
+ from carr_library.storage.revisions import Storage
+-from test_res12_terminal_receipt import _source, _engine, _checkpoints, _graph
++
++fixture_spec = importlib.util.spec_from_file_location('_res12_terminal_receipt_fixture',
++    Path(__file__).resolve().with_name('test_res12_terminal_receipt.py'))
++terminal_fixture = importlib.util.module_from_spec(fixture_spec)
++fixture_spec.loader.exec_module(terminal_fixture)
++_source = terminal_fixture._source
++_engine = terminal_fixture._engine
++_checkpoints = terminal_fixture._checkpoints
++_graph = terminal_fixture._graph
+ 
+ 
+ @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])

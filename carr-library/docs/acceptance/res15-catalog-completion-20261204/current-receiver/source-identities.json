@@ -1,0 +1,38 @@
+{
+  "schema": "resonance.exact-git-source-map/1",
+  "git_object_cwd": "/workspace/scratch/6e054e298937/resonance",
+  "commands": [
+    "git show -s --format=%H%n%T%n%P <commit>",
+    "git rev-parse <commit>:carr-library/src"
+  ],
+  "objects": {
+    "2b8dc3765f99d8b4156d22a9362e855a4d5ede65": {
+      "whole_tree": "6f9170468053cf604992a8dea9e1457aa2736c9f",
+      "parents": [],
+      "production_source_tree": "4f027ee409d9f3eaa0a4ece5acc940772c7e4b31"
+    },
+    "dc0ad6eaf8f81849d485eba613c515d468b48ba0": {
+      "whole_tree": "6d9e0afc05a5cae24125f4b52874fcbe5c1376d3",
+      "parents": [
+        "2b8dc3765f99d8b4156d22a9362e855a4d5ede65"
+      ],
+      "production_source_tree": "4f027ee409d9f3eaa0a4ece5acc940772c7e4b31"
+    },
+    "f4086761ae9f5ec8dd8e1cc937249f3943385a65": {
+      "whole_tree": "6c16648bd573638de864092f0699884be058a214",
+      "parents": [
+        "dc0ad6eaf8f81849d485eba613c515d468b48ba0"
+      ],
+      "production_source_tree": "4f027ee409d9f3eaa0a4ece5acc940772c7e4b31"
+    },
+    "1363d429003e832955ade76a5bf0906cb044c1ef": {
+      "whole_tree": "6c16648bd573638de864092f0699884be058a214",
+      "parents": [
+        "2b8dc3765f99d8b4156d22a9362e855a4d5ede65",
+        "bcb28e50c0f4918a28481c9d70bb4fb60ac6fb5c"
+      ],
+      "production_source_tree": "4f027ee409d9f3eaa0a4ece5acc940772c7e4b31"
+    }
+  },
+  "conclusion": "All four production subtrees are byte-identical; f408 and published1363 also have identical full trees. Later merged integration is described separately in its original merge receipt."
+}

@@ -1,0 +1,349 @@
+{
+  "schema": "resonance.isolated-recovery-fixture-followup/1",
+  "status": "PASS_SOURCE_UNION",
+  "commit": "f4086761ae9f5ec8dd8e1cc937249f3943385a65",
+  "parent": "dc0ad6eaf8f81849d485eba613c515d468b48ba0",
+  "receiver": "2b8dc3765f99d8b4156d22a9362e855a4d5ede65",
+  "whole_tree": "6c16648bd573638de864092f0699884be058a214",
+  "product_src_tree": "4f027ee409d9f3eaa0a4ece5acc940772c7e4b31",
+  "production_unchanged": true,
+  "changed_paths": [
+    "carr-library/tests/ingest/test_res12_catalog_publication_recovery.py",
+    "carr-library/tests/ingest/test_res12_catalog_publisher_receipt.py",
+    "carr-library/tests/ingest/test_res12_post_commit_validation.py",
+    "carr-library/tests/ingest/test_res12_retained_verifier_readers.py"
+  ],
+  "function_ast_proofs": [
+    {
+      "path": "carr-library/tests/ingest/test_res12_catalog_publication_recovery.py",
+      "unchanged_function_or_class_count": 7,
+      "function_ast_sha256": "e29c8b0777c9d08619516b458f274fa89e9702ebe6e024bf17d74b9c2950893f",
+      "before_blob": "63519fce07754319fde5be62dfb6301893caba16",
+      "after_blob": "4e683e59b64f01274d3e9e308566c89a0f7fd6f2"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "unchanged_function_or_class_count": 1,
+      "function_ast_sha256": "17772f7e0cb051d2602463b57f8424f4f7c8c8fec797045aaac229d118bd79f6",
+      "before_blob": "aab5fbcbb9f59d0c9e229140ed33a713b47db512",
+      "after_blob": "00e6b2935453799dda00bcaca366d8eeb8002963"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_res12_post_commit_validation.py",
+      "unchanged_function_or_class_count": 1,
+      "function_ast_sha256": "0c94cc85d14c694f02ee677f3fefeaea6b35f54b4409c65e76d8a5e7814be4f5",
+      "before_blob": "ee679b6b137d3c36fe3236154f45b3be2987100b",
+      "after_blob": "70c2492b31ec6b0baab279b729c7c0295b2fbc6a"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_res12_retained_verifier_readers.py",
+      "unchanged_function_or_class_count": 1,
+      "function_ast_sha256": "c3e48f719f73b75856c6a0dac39cdb534fc16ff4552cba01d8acc9971bafd039",
+      "before_blob": "30ef7be9bcad97c926e70b7ae47c683a431bccb1",
+      "after_blob": "9d9d1472e1070eadcc31e4621bc4f0d4b091a43c"
+    }
+  ],
+  "terminal_fixture_blob_unchanged": "2a9990a41bb907ebc52731534fe9ef2bbbac1a60",
+  "worktree": "/workspace/scratch/6e054e298937/merge-work",
+  "cwd": "/workspace/scratch/6e054e298937/merge-work/carr-library",
+  "argv": [
+    "/workspace/scratch/6e054e298937/test-env/bin/python",
+    "-B",
+    "scripts/ci_check.py",
+    "--jobs",
+    "2",
+    "tests/ingest/test_res12_catalog_commit.py",
+    "tests/ingest/test_res12_catalog_commit_ack.py",
+    "tests/ingest/test_res12_catalog_commit_receipt.py",
+    "tests/ingest/test_res12_catalog_publication_recovery.py",
+    "tests/ingest/test_res12_catalog_publisher_receipt.py",
+    "tests/ingest/test_res12_post_commit_validation.py",
+    "tests/ingest/test_res12_retained_verifier_readers.py",
+    "tests/ingest/test_res12_terminal_receipt.py",
+    "tests/ingest/test_pipeline.py",
+    "tests/ingest/test_streamed_ingest.py",
+    "tests/ingest/test_large_source_profiles.py",
+    "tests/ingest/test_res12_ingest_journal_owners.py",
+    "tests/ingest/test_res12_sqlite_commit_death.py",
+    "tests/ingest/test_worker_publication_boundary.py",
+    "tests/ingest/test_canonical_publication_binding.py",
+    "tests/ingest/test_res10_txt_checkpoint_source.py",
+    "tests/ingest/test_res10_checkpoint_canonical.py",
+    "tests/ingest/test_terminal_replay_registration.py",
+    "tests/ingest/test_txt_replay_registration.py",
+    "tests/storage/test_res12_storage_transaction_owners.py",
+    "tests/storage/test_revisions.py",
+    "tests/storage/test_res12_revision_savepoint_owners.py",
+    "tests/search/test_res11_gold_metadata_binding.py"
+  ],
+  "environment": {
+    "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"
+  },
+  "selected_modules": [
+    "tests/ingest/test_res12_catalog_commit.py",
+    "tests/ingest/test_res12_catalog_commit_ack.py",
+    "tests/ingest/test_res12_catalog_commit_receipt.py",
+    "tests/ingest/test_res12_catalog_publication_recovery.py",
+    "tests/ingest/test_res12_catalog_publisher_receipt.py",
+    "tests/ingest/test_res12_post_commit_validation.py",
+    "tests/ingest/test_res12_retained_verifier_readers.py",
+    "tests/ingest/test_res12_terminal_receipt.py",
+    "tests/ingest/test_pipeline.py",
+    "tests/ingest/test_streamed_ingest.py",
+    "tests/ingest/test_large_source_profiles.py",
+    "tests/ingest/test_res12_ingest_journal_owners.py",
+    "tests/ingest/test_res12_sqlite_commit_death.py",
+    "tests/ingest/test_worker_publication_boundary.py",
+    "tests/ingest/test_canonical_publication_binding.py",
+    "tests/ingest/test_res10_txt_checkpoint_source.py",
+    "tests/ingest/test_res10_checkpoint_canonical.py",
+    "tests/ingest/test_terminal_replay_registration.py",
+    "tests/ingest/test_txt_replay_registration.py",
+    "tests/storage/test_res12_storage_transaction_owners.py",
+    "tests/storage/test_revisions.py",
+    "tests/storage/test_res12_revision_savepoint_owners.py",
+    "tests/search/test_res11_gold_metadata_binding.py"
+  ],
+  "started_utc": "2026-12-04T21:58:50.851939+00:00",
+  "temporary_root": "/tmp",
+  "actual_temporary_volume_capacity_before": {
+    "total": 5225701376,
+    "used": 779390976,
+    "free": 4446310400
+  },
+  "source_log": "/home/agent/resonance-release-gap-6e054e298937/installed-fixture-followup/source-23-modules.log",
+  "original_installed_failure_evidence": "/home/agent/resonance-final-evidence-6e054e298937/installed-receiver",
+  "installed_verification_owner": "/root",
+  "wheel_rebuild_required": false,
+  "exit_code": 0,
+  "finished_utc": "2026-12-04T21:59:34.625044+00:00",
+  "modules": [
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "outcome": "PASS",
+      "junit_passed": 42,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 7.92
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit.py",
+      "outcome": "PASS",
+      "junit_passed": 72,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 10.18
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_receipt.py",
+      "outcome": "PASS",
+      "junit_passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 6.51
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "outcome": "PASS",
+      "junit_passed": 51,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 6.22
+    },
+    {
+      "module": "tests/ingest/test_res12_post_commit_validation.py",
+      "outcome": "PASS",
+      "junit_passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.3
+    },
+    {
+      "module": "tests/ingest/test_res12_retained_verifier_readers.py",
+      "outcome": "PASS",
+      "junit_passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.75
+    },
+    {
+      "module": "tests/ingest/test_res12_terminal_receipt.py",
+      "outcome": "PASS",
+      "junit_passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 5.4
+    },
+    {
+      "module": "tests/ingest/test_pipeline.py",
+      "outcome": "PASS",
+      "junit_passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.77
+    },
+    {
+      "module": "tests/ingest/test_streamed_ingest.py",
+      "outcome": "PASS",
+      "junit_passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.36
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "outcome": "PASS",
+      "junit_passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 10.11
+    },
+    {
+      "module": "tests/ingest/test_res12_ingest_journal_owners.py",
+      "outcome": "PASS",
+      "junit_passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.34
+    },
+    {
+      "module": "tests/ingest/test_large_source_profiles.py",
+      "outcome": "PASS",
+      "junit_passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 3.37
+    },
+    {
+      "module": "tests/ingest/test_res12_sqlite_commit_death.py",
+      "outcome": "PASS",
+      "junit_passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 4.86
+    },
+    {
+      "module": "tests/ingest/test_canonical_publication_binding.py",
+      "outcome": "PASS",
+      "junit_passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.23
+    },
+    {
+      "module": "tests/ingest/test_res10_txt_checkpoint_source.py",
+      "outcome": "PASS",
+      "junit_passed": 100,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.83
+    },
+    {
+      "module": "tests/ingest/test_res10_checkpoint_canonical.py",
+      "outcome": "PASS",
+      "junit_passed": 78,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.01
+    },
+    {
+      "module": "tests/ingest/test_terminal_replay_registration.py",
+      "outcome": "PASS",
+      "junit_passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 4.62
+    },
+    {
+      "module": "tests/ingest/test_txt_replay_registration.py",
+      "outcome": "PASS",
+      "junit_passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.35
+    },
+    {
+      "module": "tests/storage/test_res12_storage_transaction_owners.py",
+      "outcome": "PASS",
+      "junit_passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.26
+    },
+    {
+      "module": "tests/storage/test_revisions.py",
+      "outcome": "PASS",
+      "junit_passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.23
+    },
+    {
+      "module": "tests/storage/test_res12_revision_savepoint_owners.py",
+      "outcome": "PASS",
+      "junit_passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.28
+    },
+    {
+      "module": "tests/search/test_res11_gold_metadata_binding.py",
+      "outcome": "PASS",
+      "junit_passed": 37,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.28
+    },
+    {
+      "module": "tests/ingest/test_worker_publication_boundary.py",
+      "outcome": "PASS",
+      "junit_passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 16.33
+    }
+  ],
+  "totals": {
+    "unique_modules": 23,
+    "junit_passed": 672,
+    "failed": 0,
+    "skipped": 0,
+    "unique_passed_test_ids": 672,
+    "duplicate_test_ids": 0
+  },
+  "source_log_sha256": "51e914dc77323251cd90a2463a53b92015d56377156dfd8f8b39ac5c7e1106df",
+  "exit_receipt": "/home/agent/resonance-release-gap-6e054e298937/installed-fixture-followup/source-23-exit.json",
+  "exit_receipt_sha256": "572f321c654ea21ea7ebe2e312b48d35ae25917fcea2f1adb3549ffe893e673c",
+  "sorted_passed_test_ids_sha256": "d42d5e29baad7aee46a501ae2770c8c9ba29045e0a01f99685bc6b832fe9f8e7",
+  "source_unchanged_after": true,
+  "independent_review": {
+    "path": "/home/agent/resonance-release-gap-6e054e298937/installed-fixture-followup/independent-fixture-review.json",
+    "sha256": "6bcddd214093bb38dedc903a4341026641c4c68771a29b6de9dc928930731fcd",
+    "verdict": "PASS; non-import AST unchanged,10 definitions/93 assertions preserved."
+  },
+  "installed_current_successor": "PARENT_OWNED_ACTUAL_RUN",
+  "full_product_readiness": "NOT_CLAIMED"
+}

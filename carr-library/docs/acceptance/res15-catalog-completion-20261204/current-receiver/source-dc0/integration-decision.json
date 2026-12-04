@@ -1,0 +1,50 @@
+{
+  "schema": "resonance.receiver-adoption-decision/1",
+  "recorded_utc": "2026-12-04T21:56:26.677740+00:00",
+  "status": "DONE_LOCAL_TEST_ONLY_CANDIDATE_VERIFIED",
+  "candidate": "dc0ad6eaf8f81849d485eba613c515d468b48ba0",
+  "receiver": "2b8dc3765f99d8b4156d22a9362e855a4d5ede65",
+  "decision": "Adopt independently converged receiver production byte-for-byte; retain only missing donor72 regression coverage, isolated gold fixture import and one existing RES12 workflow selector.",
+  "preserved_unpublished_history": {
+    "commit": "61b9a6e9cfd05549321c43e1642091edfd3d0de5",
+    "receiver": "6d1c7db0b5a6e22eaec89899c130a6e947f26552",
+    "donor": "bcb28e50c0f4918a28481c9d70bb4fb60ac6fb5c",
+    "merge_base": "5b0edf6c2469290cb2e286f8f5bc43ee2e1fbd6c",
+    "status": "SUPERSEDED_NOT_PUBLISHED_NOT_QUALIFIED",
+    "original_conflicts_and_decisions": "/workspace/scratch/6e054e298937/verification/receiver-composition",
+    "original_receiver_expectations": {
+      "exit_code": 1,
+      "passed": 27,
+      "failed": 18,
+      "reason": "Old receipt-state/diagnostic expectations during now-superseded composition; original log retained."
+    }
+  },
+  "source_qualification": {
+    "manifest": "/home/agent/resonance-release-gap-6e054e298937/latest-receiver/source-23-manifest.json",
+    "sha256": "ffe88eb60dc526d319e44cc31df0192bb4dd55b4ce16edb2260b4b2a7268bfe1",
+    "exit_code": 0,
+    "modules": 23,
+    "unique_passed_tests": 672,
+    "failed": 0,
+    "skipped": 0
+  },
+  "independent_review": {
+    "path": "/home/agent/resonance-release-gap-6e054e298937/latest-receiver/independent-receiver-review.json",
+    "sha256": "1ecb308487d57a448e99e3924ba497e50cea23b6a86b5991c9c9c9f33200f740",
+    "verdict": "PASS_TEST_ONLY_FOLLOWUP; ACCEPT_RECEIVER_PRODUCTION",
+    "diagnostic_compatible_identity": 3,
+    "diagnostic_compatible_adversarial": 18,
+    "original_literal_mismatch_results_preserved": true
+  },
+  "latest_receiver_advance": {
+    "commit": "36077ec9e93d0ddca1fcae751dc0a3dff493effc",
+    "reviewed_delta": "15 disjoint translation/export/RES09 paths; preserve when integrating test-only followup.",
+    "integration_owner": "/root"
+  },
+  "not_claimed": [
+    "Remote publication or merge by this agent",
+    "Current installed-wheel qualification",
+    "Whole product release readiness",
+    "Current Windows/native qualification"
+  ]
+}

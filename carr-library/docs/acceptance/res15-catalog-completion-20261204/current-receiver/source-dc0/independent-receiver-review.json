@@ -1,0 +1,129 @@
+{
+  "schema": "resonance.independent-converged-receiver-review/1",
+  "observed_at": "2026-12-04T21:55:11.622491+00:00",
+  "verdict": "PASS_TEST_ONLY_FOLLOWUP; ACCEPT_RECEIVER_PRODUCTION",
+  "tested_commit": "dc0ad6eaf8f81849d485eba613c515d468b48ba0",
+  "tested_tree": "6d9e0afc05a5cae24125f4b52874fcbe5c1376d3",
+  "parent_receiver": "2b8dc3765f99d8b4156d22a9362e855a4d5ede65",
+  "production_subtree": "4f027ee409d9f3eaa0a4ece5acc940772c7e4b31",
+  "production_paths": 531,
+  "production_unchanged_from_receiver": true,
+  "changed_paths": [
+    ".github/workflows/res12-recovery-source.yml",
+    "carr-library/tests/ingest/test_res12_catalog_commit.py",
+    "carr-library/tests/search/test_res11_gold_metadata_binding.py"
+  ],
+  "latest_observed_receiver": "36077ec9e93d0ddca1fcae751dc0a3dff493effc",
+  "latest_receiver_delta": "Exact GitHub compare2b8...36077:15 translation/export/RES09 paths; no ingest/storage/test-helper/RES12-workflow overlap. Preserve these accepted changes when integrating the test-only followup.",
+  "reviewed_invariants": [
+    "Current six-field journal identity is reread inside failure-status transaction before publication receipt.",
+    "Original exception retained; unavailable verification preserves last durable journal state (pending in probes).",
+    "Ordinary route compares captured accepted records with newly validated current checkpoints.",
+    "Ordinary post-publication Storage.check remains covered until completion; callback cleared after check.",
+    "Streamed/PDF verifier generator and SQLite cursors explicitly close even while exception tracebacks are retained.",
+    "Cancellation suppressed only for bounded post-COMMIT proof and restored afterward.",
+    "Existing receiver five new catalog regression modules plus post-check/reader tests remain untouched.",
+    "Three-path delta adds72 full cases, fixes isolated gold-metadata fixture import without changing37 test assertions, and adds one selector to existing RES12 source gate."
+  ],
+  "original_probe_results": {
+    "identity": {
+      "exit_code": 1,
+      "routes": 3,
+      "behavior_all_correct": true,
+      "all_pending": true,
+      "false_completions": 0,
+      "sole_failure": "Expected old literal could not be reconciled. Raw legacy status FINDING_FALSE_COMPLETION is a coarse label and contradicted by each false_completion:false datum; retained unchanged, not counted as current product defect."
+    },
+    "adversarial": {
+      "exit_code": 1,
+      "tests": 18,
+      "passed": 6,
+      "failed": 12,
+      "errors": 0,
+      "skipped": 0,
+      "sole_failure": "All12 fail only old-note assertion at original line85; complete original log and JUnit retained."
+    },
+    "environment_attempt": {
+      "path": "/workspace/scratch/6e054e298937/qualification/probe-2140-adversarial-dc0-unchanged.log",
+      "status": "First18-run result output aborted by /workspace ENOSPC; zero-byte JUnit/receipt remain. Valid unchanged rerun saved on free /tmp. No product classification from aborted output."
+    }
+  },
+  "diagnostic_compatible_probe_results": {
+    "identity": {
+      "exit_code": 0,
+      "passed": 3
+    },
+    "adversarial": {
+      "exit_code": 0,
+      "tests": 18,
+      "passed": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "only_delta": "Each copied probe changes exactly one expected uncertainty-note literal. No fault injection, invariant, graph/source/checkpoint, primary error, identity, replay or production source changed. Original probes and results are retained.",
+    "source_before_after_blobs": {
+      "carr-library/src/carr_library/ingest/file_pdf_ingest.py": "2d8d29de20e91f2464788efd215600f7f1bc60d2",
+      "carr-library/src/carr_library/ingest/pipeline.py": "6e992082cef10fb2f37c0388169645c3d07d59ad",
+      "carr-library/src/carr_library/ingest/streamed_ingest.py": "30a728bc60cc883c8db532a68ebc2af4eefbd4d9",
+      "carr-library/tests/ingest/test_res12_catalog_commit.py": "ed14c0d6b7781169fbae24d4afc5aeee88339ad8"
+    }
+  },
+  "current_ci_scope": "Six bcb/d9 Windows/Linux jobs still queued at21:54UTC, with no executable steps or original current logs. Historical f90 Windows26/791 is prior-candidate evidence only. No current whole-head/installed/native acceptance claimed by this review.",
+  "recommendation": "Keep latest accepted receiver source. Integrate only reviewed test/fixture/selector followup after preserving latest receiver history and exact scoped source qualification; do not merge obsolete bcb production tree.",
+  "artifacts": {
+    "adversarial-unchanged.xml.gz": {
+      "bytes": 2549,
+      "sha256": "8ce08111be4d2678302518e2967b36d81895fe9767b96028659ef1f05aa1d656"
+    },
+    "adversarial-unchanged.log.gz": {
+      "bytes": 2366,
+      "sha256": "256e23300afd95309abcdd2cfa3f99d32386abf63e656a0fcc3fec2e8f4d3925"
+    },
+    "identity-unchanged.json": {
+      "bytes": 2472,
+      "sha256": "f81dbf462934040dc68d6a5c7605f32310dd1de7b1385ad0dee397798402efef"
+    },
+    "adversarial-receiver-note-receipt.json": {
+      "bytes": 1373,
+      "sha256": "c48e9a4dbf12c50d4f260760e45ad4dccebc689374cf02f2fe8295954ed86e8b"
+    },
+    "adversarial-receiver-note.xml": {
+      "bytes": 2817,
+      "sha256": "3c1ed59b8297c5288afce9edcc0cdad56c1ca9a15d8dd59e09b1c79ba38a729a"
+    },
+    "identity-receiver-note.json": {
+      "bytes": 2469,
+      "sha256": "bd2c658d7e62a9110556313abb966ff7df3f99c44d6aff34dd9a921556bc2b0c"
+    },
+    "adversarial-receiver-note.log": {
+      "bytes": 99,
+      "sha256": "cee956aaac509d2cde1e23d269cbdcc1b1bc2a4f82c03471d0fadf8ff516f666"
+    },
+    "diagnostic-adaptation.json": {
+      "bytes": 2547,
+      "sha256": "6316663767682dc920b8a994a7f43a0330ede4a095e1a1746f0f93c93d5e4136"
+    },
+    "test_adversarial_receiver_note.py": {
+      "bytes": 5708,
+      "sha256": "deb4ad925fb7f023d6f3da66ea5acc35c3b092f6b6333914117c45697bfbf4bc"
+    },
+    "probe_identity_receiver_note.py": {
+      "bytes": 6256,
+      "sha256": "077597b923335cfa64aea469cc84347d1e4e111af66cb71cd30a7d2c842a2774"
+    },
+    "adversarial-unchanged-receipt.json": {
+      "bytes": 10608,
+      "sha256": "653574e25f686ebcfed4e6f0acfead62540fc33f851f3e39c4527ca939ad661c"
+    },
+    "adversarial-unchanged.xml": {
+      "bytes": 60450,
+      "sha256": "55036b2ef624442ecab7095678153e299fad98ae0eada319cc0f32bfa8bc9d66"
+    },
+    "adversarial-unchanged.log": {
+      "bytes": 57543,
+      "sha256": "653ab0dc09b097577df6c9b28f8cb2e40b28974bec2651870eff4fd651441a4e"
+    }
+  },
+  "mutation_record": "No production edits, publication, merge, dispatch, retry, paid/private run, or workflow mutation performed by reviewer."
+}
