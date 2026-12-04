@@ -1,0 +1,102 @@
+{
+  "schema": "resonance.qwen-source-selected-triage/1",
+  "status": "ACTUAL_SOURCE_FAIL",
+  "source_commit": "7659feca5a7e8aebc758b52ca486ab79fffe671d",
+  "source_tree": "73c7690496266b1f0d30fef37093361bb7342b71",
+  "workflow_commit": "e3c444cb03eb54752f75d06b8739d5e6cc620920",
+  "run_id": 47396267302,
+  "job_id": 145262481314,
+  "scopes": {
+    "installed480": "NOT_RUN",
+    "os_external_denial": "NOT_RUN",
+    "speech_or_audio_render": "NOT_RUN",
+    "separate_submit": "NOT_REACHED",
+    "source_and_stock_after_equal": true,
+    "original_owned_family_settled": true
+  },
+  "cases": [
+    {
+      "locale": "en",
+      "status": "FAIL",
+      "missing_keys": [
+        "language"
+      ],
+      "unexpected_keys": [],
+      "changed_keys": [],
+      "selected_fields": {
+        "format": "flac",
+        "input_kind": "narration",
+        "language": "en",
+        "stems": false,
+        "text": "A  fresh note.\nKeep its punctuation — 29!",
+        "title": "Archive draft — 29 Ω"
+      },
+      "actual_arguments": {
+        "text": "A  fresh note.\nKeep its punctuation — 29!",
+        "input_kind": "narration",
+        "title": "Archive draft — 29 Ω",
+        "format": "flac",
+        "stems": false
+      },
+      "request_count": 1,
+      "seconds": 268.18800000000005,
+      "response_bytes": 888,
+      "response_sha256": "48cb1989d3cdaec6549dd72d646e93ce2a104cad244a6d7050d8dd02306f8f70",
+      "ledger_state": "complete",
+      "jobs_after": 0,
+      "separate_submit": false,
+      "timings": {
+        "prompt_n": 2192,
+        "prompt_ms": 250872.723,
+        "prompt_per_token_ms": 114.44923494525547,
+        "prompt_per_second": 8.73749833695551,
+        "predicted_n": 78,
+        "predicted_ms": 17290.923,
+        "predicted_per_token_ms": 221.67849999999999,
+        "predicted_per_second": 4.511037380711255
+      }
+    },
+    {
+      "locale": "uk",
+      "status": "FAIL",
+      "missing_keys": [
+        "language"
+      ],
+      "unexpected_keys": [],
+      "changed_keys": [],
+      "selected_fields": {
+        "format": "flac",
+        "input_kind": "narration",
+        "language": "uk",
+        "stems": false,
+        "text": "Новий  уривок.\nЗбережіть розділові знаки — 43!",
+        "title": "Новий нарис — 43 Ж"
+      },
+      "actual_arguments": {
+        "text": "Новий  уривок.\nЗбережіть розділові знаки — 43!",
+        "input_kind": "narration",
+        "title": "Новий нарис — 43 Ж",
+        "format": "flac",
+        "stems": false
+      },
+      "request_count": 1,
+      "seconds": 26.953000000000088,
+      "response_bytes": 923,
+      "response_sha256": "2966aeb6f42db3344e1c6793c8a5d2c3b1ec3f391378c23bca56e25182a7a787",
+      "ledger_state": "complete",
+      "jobs_after": 0,
+      "separate_submit": false,
+      "timings": {
+        "prompt_n": 77,
+        "prompt_ms": 9129.701,
+        "prompt_per_token_ms": 118.56754545454544,
+        "prompt_per_second": 8.434011146695823,
+        "predicted_n": 86,
+        "predicted_ms": 17803.625,
+        "predicted_per_token_ms": 207.01889534883722,
+        "predicted_per_second": 4.830476939387344
+      }
+    }
+  ],
+  "conclusion": "Both original model responses omit only the explicitly supplied language. Generic prompt correction preserves the other five values but does not meet the unchanged selected-field check. No response was rewritten; no retry, warm-up, additional case or separate draft-job submission occurred."
+}
