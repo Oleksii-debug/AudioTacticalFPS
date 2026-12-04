@@ -1,0 +1,65 @@
+name: RES09 EuroLLM 9B public candidate qualification
+on:
+  push:
+    branches:
+      - 'res09/eurollm9b-echo-7625851'
+    paths:
+      - '.github/workflows/res09-eurollm9b-20261204.yml'
+      - 'carr-library/docs/acceptance/res09-eurollm9b-20261204/**'
+permissions:
+  contents: read
+jobs:
+  public-corpus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: diagnostic
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 55cb28f9ed068ccc04242c56330b5c43e90b2071
+          path: donor
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ef1539b9847b812a84c30269c926474c632182c7
+          path: helper
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Exact source and synthetic contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/eurollm9b-evidence"
+          test "$(git -C diagnostic rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C donor rev-parse HEAD)" = '55cb28f9ed068ccc04242c56330b5c43e90b2071'
+          export RES09_DONOR="$GITHUB_WORKSPACE/donor/carr-library/docs/acceptance/res09-eurollm-candidate-20261204/probe.py"
+          test "$(git hash-object "$RES09_DONOR")" = '9c891d0337ddc7d89db2a8009632c3448eb294cf'
+          printf '%s\n' "$GITHUB_SHA" > "$GITHUB_WORKSPACE/eurollm9b-evidence/tested-commit.txt"
+          cd diagnostic/carr-library/docs/acceptance/res09-eurollm9b-20261204
+          python -B -m unittest -v test_candidate 2>&1 | tee "$GITHUB_WORKSPACE/eurollm9b-evidence/tests.txt"
+      - name: Direct public-only CPU inference
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B diagnostic/carr-library/docs/acceptance/res09-eurollm9b-20261204/candidate.py \
+            --donor "$GITHUB_WORKSPACE/donor/carr-library/docs/acceptance/res09-eurollm-candidate-20261204/probe.py" \
+            --helper-checkout "$GITHUB_WORKSPACE/helper" \
+            --corpus "$GITHUB_WORKSPACE/diagnostic/carr-library/docs/acceptance/qwen-ef1539-actual64-20261203/public-pairs.jsonl" \
+            --assets "$RUNNER_TEMP/res09-eurollm9b-assets" \
+            --output "$GITHUB_WORKSPACE/eurollm9b-evidence/actual" \
+            --allow-public-download 2>&1 | tee "$GITHUB_WORKSPACE/eurollm9b-evidence/run.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res09-eurollm9b-corrected-echo-evidence
+          path: eurollm9b-evidence/
+          if-no-files-found: warn
+          retention-days: 7
