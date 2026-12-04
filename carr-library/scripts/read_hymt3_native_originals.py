@@ -21,13 +21,20 @@ import urllib.request
 import zipfile
 
 REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
-# Terminal run/job/artifact observations must be fixed in a separately reviewed
-# successor. The committed UNBOUND carrier refuses before Git or network access.
-RUN, ATTEMPT, JOB = "UNBOUND", 1, "UNBOUND"
-RUN_CONCLUSION = "UNBOUND"
-JOBS = {}
-ARTIFACT = {"id": "UNBOUND", "name": "UNBOUND",
-            "bytes": "UNBOUND", "sha256": "UNBOUND"}
+# Actual terminal API observations are fixed here; archive contents, native
+# protocol and quality remain separate observations and admission decisions.
+RUN, ATTEMPT, JOB = 47363159997, 1, 145145799370
+RUN_CONCLUSION = "success"
+JOBS = {
+    145145799370: ("source (windows, windows-2022, 3.11.9, 340)", "success"),
+    145145800050: ("source (linux, ubuntu-24.04, 3.11.18, 75)", "success"),
+}
+ARTIFACT = {
+    "id": 15858987627,
+    "name": "res09-hymt3-readme-dual-eos-windows-b884def79fb04474301e5ad85ba6aa60c48d4afe-1",
+    "bytes": 1778484,
+    "sha256": "49dcb8960025940eddbc6d21d931ad0a673b41a7a28dc79d76fabce12154c274",
+}
 CONTROL = "b884def79fb04474301e5ad85ba6aa60c48d4afe"
 CONTROL_TREE = "55878ea612a366c35e5d6d03c7aaac7632118960"
 BRANCH = "verification/res09-hymt3-qualification-fixture-native-20261204"
