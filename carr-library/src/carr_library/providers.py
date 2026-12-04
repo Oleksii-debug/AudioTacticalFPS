@@ -544,17 +544,20 @@ class ProviderRequest:
 
 @dataclass(frozen=True)
 class LocalPlanRequest(ProviderRequest):
-    """JSON-object decoding for the explicitly approved loopback planner only.
+    """JSON-object decoding with fixed sampling for the approved loopback planner.
 
     A separate request type binds the wire format to the approval fingerprint
     without changing fingerprints or payloads of any existing generic task.
     """
     response_format: str = 'json_object'
+    temperature: int = 0
 
     def __post_init__(self):
         super().__post_init__()
         if self.capability != 'llm' or self.response_format != 'json_object':
             raise ProviderError('Local planning requires the JSON-object response format.')
+        if type(self.temperature) is not int or self.temperature != 0:
+            raise ProviderError('Local planning requires fixed integer-zero temperature.')
 
 
 @dataclass(frozen=True)
@@ -1402,6 +1405,7 @@ class ProviderGateway:
             body = {'model': profile.model, 'messages': [{'role': 'user', 'content': request.text}], 'stream': False}
             if isinstance(request, LocalPlanRequest):
                 body['response_format'] = {'type': request.response_format}
+                body['temperature'] = request.temperature
         elif request.capability == 'tts':
             route = '/text-to-speech/' + quote(request.voice, safe='')
             body = {'text': request.text, 'model_id': profile.model}

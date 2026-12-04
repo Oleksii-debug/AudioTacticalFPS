@@ -158,6 +158,11 @@ Before returning literal narration, check input_kind is exactly "narration"
 (not "text"). Use text_source with the displayed first_line and last_line labels
 for supplied complete lines. Select only the actual passage's content lines.
 Exclude surrounding instructions and markers. Do not rewrite or retype the passage.
+Write summary, including clarification questions, in the language of the user's
+command in instruction_lines, unless the user explicitly requests another reply
+language. English summaries in examples illustrate the structure, not a language
+setting. Keep JSON keys, tool names, exact supplied names and literal narration
+unchanged. Apply this language rule only to the human-readable summary.
 Return only the JSON object with all three keys: schema, summary, steps.
 USER INSTRUCTION JSON:
 """

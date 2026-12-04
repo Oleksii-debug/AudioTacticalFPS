@@ -1,6 +1,6 @@
 """Constrained decoding is a local wire request, not execution authority."""
 import json
-from dataclasses import replace
+from dataclasses import asdict, FrozenInstanceError, replace
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -60,6 +60,10 @@ def test_local_plan_requests_json_and_remains_unapproved(context):
     assert route == '/chat/completions' and not headers
     assert payload['response_format'] == {'type':'json_object'}
     assert payload['stream'] is False
+    assert type(payload['temperature']) is int and payload['temperature'] == 0
+    assert payload == {'model': c.profile.model,
+        'messages': [{'role': 'user', 'content': request.text}], 'stream': False,
+        'response_format': {'type': 'json_object'}, 'temperature': 0}
     assert json.loads(payload['messages'][0]['content'][len(SYSTEM):]) == {
         'instruction_lines': [[1, goal]]}
     assert len(c.state.calls) == 1 and c.service.jobs() == ()
@@ -75,6 +79,8 @@ def test_generic_request_hash_and_payload_unchanged(context):
     c.gateway.perform(c.profile, generic, approval=grant,
                       operation_id=uuid4().hex, estimated_micros=0)
     assert 'response_format' not in c.state.calls[0][2]
+    assert c.state.calls[0][2] == {'model': c.profile.model,
+        'messages': [{'role': 'user', 'content': generic.text}], 'stream': False}
 
 
 def test_generic_approval_cannot_authorize_constrained_request(context):
@@ -258,3 +264,87 @@ def test_actual_unnecessary_voice_question_remains_non_executable(context):
         propose_local_plan(c.service, c.gateway, c.profile, goal, Scope(),
             approval=grant, operation_id=uuid4().hex)
     assert c.service.jobs() == () and len(c.state.calls) == 1
+
+
+class ZeroTemperature(int):
+    """An integer subclass must not silently widen the fixed wire contract."""
+
+
+@pytest.mark.parametrize('bad_temperature', [
+    pytest.param(False, id='bool-false'),
+    pytest.param(True, id='bool-true'),
+    pytest.param(0.0, id='float-zero'),
+    pytest.param(-0.0, id='float-negative-zero'),
+    pytest.param(0.5, id='fraction'),
+    pytest.param(-1, id='negative-integer'),
+    pytest.param(1, id='positive-integer'),
+    pytest.param(None, id='null'),
+    pytest.param('0', id='text'),
+    pytest.param(b'0', id='bytes'),
+    pytest.param([], id='list'),
+    pytest.param({}, id='mapping'),
+    pytest.param(float('nan'), id='nan'),
+    pytest.param(float('inf'), id='positive-infinity'),
+    pytest.param(float('-inf'), id='negative-infinity'),
+    pytest.param(ZeroTemperature(0), id='integer-subclass'),
+])
+def test_planning_temperature_is_fixed_without_type_coercion(bad_temperature):
+    with pytest.raises(ProviderError, match='fixed integer-zero temperature'):
+        replace(local_plan_request('List libraries'), temperature=bad_temperature)
+
+
+def test_temperature_is_bound_and_an_old_format_only_approval_is_refused(context):
+    c = context
+    request = local_plan_request('List libraries')
+    expected = {'capability': 'llm', 'text': request.text, 'voice': None,
+                'duration_seconds': None, 'response_format': 'json_object',
+                'temperature': 0}
+    assert type(request.temperature) is int and request.temperature == 0
+    assert asdict(request) == expected
+    assert request.fingerprint(c.profile) == _digest({
+        'profile': c.profile.fingerprint, 'request': expected})
+    old_request = {key: value for key, value in expected.items() if key != 'temperature'}
+    old_hash = _digest({'profile': c.profile.fingerprint, 'request': old_request})
+    assert old_hash != request.fingerprint(c.profile)
+    grant = JobApproval(uuid4().hex, c.profile.fingerprint, (old_hash,),
+                        allow_loopback=True)
+    with pytest.raises(ProviderError, match='outside the approved job'):
+        c.gateway.perform(c.profile, request, approval=grant,
+                          operation_id=uuid4().hex, estimated_micros=0)
+    assert c.state.calls == [] and c.ledger.report(grant.job_id) == []
+
+
+def test_temperature_mutation_cannot_reuse_an_approved_request(context):
+    c = context
+    request = local_plan_request('List libraries')
+    grant = approval(c.profile, request)
+    with pytest.raises(FrozenInstanceError):
+        request.temperature = 1
+    # Even a forced mutation of a frozen Python object changes the approval hash.
+    object.__setattr__(request, 'temperature', 1)
+    with pytest.raises(ProviderError, match='outside the approved job'):
+        c.gateway.perform(c.profile, request, approval=grant,
+                          operation_id=uuid4().hex, estimated_micros=0)
+    assert c.state.calls == [] and c.ledger.report(grant.job_id) == []
+
+
+def test_uncertain_fixed_sampling_request_has_one_post_and_no_replay(context):
+    c = context
+    request = local_plan_request('List libraries')
+    grant = approval(c.profile, request)
+    operation = uuid4().hex
+    c.state.failure = True
+    with pytest.raises(ProviderError):
+        c.gateway.perform(c.profile, request, approval=grant,
+                          operation_id=operation, estimated_micros=0)
+    row, = c.ledger.report(grant.job_id)
+    assert row['state'] == 'uncertain' and row['request_hash'] == request.fingerprint(c.profile)
+    assert row['estimate_micros'] == 0 and row['output_sha256'] is None
+    assert len(c.state.calls) == 1
+    wire = c.state.calls[0][2]
+    assert type(wire['temperature']) is int and wire['temperature'] == 0
+    assert wire['response_format'] == {'type': 'json_object'}
+    with pytest.raises(ProviderError, match='already recorded'):
+        c.gateway.perform(c.profile, request, approval=grant,
+                          operation_id=operation, estimated_micros=0)
+    assert len(c.state.calls) == 1 and c.service.jobs() == ()
