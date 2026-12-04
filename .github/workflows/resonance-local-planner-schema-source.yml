@@ -1,0 +1,171 @@
+name: Local planner argument schema source qualification
+on:
+  push:
+    branches: [resonance/local-planner-schema-source-6cede90-20261204]
+    paths:
+      - '.github/workflows/resonance-local-planner-schema-source.yml'
+      - 'carr-library/src/carr_library/assistant/llm.py'
+      - 'carr-library/tests/assistant/test_local_llm.py'
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.11.18'
+          - os: windows-2022
+            python: '3.11.9'
+    defaults:
+      run:
+        shell: bash
+        working-directory: product/carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      EXPECTED_PYTHON: ${{ matrix.python }}
+      PLANNER_PINS: '{"src/carr_library/assistant/llm.py":"3b1d3cfacf3e883311b21d7b89292cb8afc0dd1b","src/carr_library/assistant/models.py":"a7ca04dd22ed13df3776f7c5283443a36b36285d","src/carr_library/assistant/production.py":"8d9c769d2edd23b3bead4c976629d3ee224d6a5d","src/carr_library/assistant/validation.py":"2c6c9925fd3832212228462bfc447bc197448bdc","src/carr_library/assistant/studio_handoff.py":"703a79fa37b4d5475c71349780830f918cbee886","src/carr_library/assistant/service.py":"ff9203a0223b673d546b940462882ac9c4a59bdf","src/carr_library/ui/audio_studio.py":"dff85420242127731832836c0691b46caad0e2b9","src/carr_library/audio/models.py":"ac5ee95acb8ed49994e8b37e4c6d621354b7e0d3","scripts/ci_check.py":"23cb8be8e56e5500c5041ca88226249f08737878","pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","tests/assistant/test_local_llm.py":"eacd2912cc614fe4fa9d31db557ea210a97b551f","tests/assistant/test_res06_prompt_studio_contract.py":"55a0e2e1d08ab2fd69e35601f34864de591b9f02","tests/assistant/test_res06_typed_scene_handoff.py":"7852b91b14417c9678a176d8f01c95bf7603fe69","tests/assistant/test_res06_audio_plan_studio_defaults.py":"164c63493680429db8b795a7be859d72c5530b45"}'
+      PLANNER_SUITES: '["tests/assistant/test_local_llm.py","tests/assistant/test_res06_prompt_studio_contract.py","tests/assistant/test_res06_typed_scene_handoff.py","tests/assistant/test_res06_audio_plan_studio_defaults.py"]'
+    steps:
+      - name: Preserve exact reviewed checkout bytes
+        working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6cede90b56cca8d0c24cc14cff6de04fc40c6436
+          path: product
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+      - name: Bind the exact product, unchanged test policy and real fixture sources
+        run: |
+          set -euo pipefail
+          python -B -X utf8 - <<'PY'
+          import ast, hashlib, json, os, pathlib, struct, subprocess, sys
+          root = pathlib.Path.cwd()
+          commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          tree = subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip()
+          assert commit == '6cede90b56cca8d0c24cc14cff6de04fc40c6436'
+          assert tree == '151b30e61290df46ce30dc8c3f1740dafcc45fe3'
+          assert sys.version.split()[0] == os.environ['EXPECTED_PYTHON'] and struct.calcsize('P') == 8
+          pins = json.loads(os.environ['PLANNER_PINS'])
+          for name, expected in pins.items():
+              raw = (root / name).read_bytes()
+              actual = hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+              assert actual == expected, (name, actual, expected)
+              if name.endswith('.py'):
+                  compile(ast.parse(raw, filename=name), name, 'exec')
+          results = root / 'ci-results/local-planner-schema'
+          results.mkdir(parents=True, exist_ok=False)
+          record = dict(source_commit=commit, source_tree=tree, python=sys.version, source_blobs=pins,
+                        source_parse='PASS', model_generation='NOT_RUN', native_gui='NOT_RUN', audio_render='NOT_RUN')
+          (results / 'source.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(record, sort_keys=True))
+          PY
+      - name: Install the existing source-test dependencies
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          python -m pip install pytest==9.0.2 setuptools==84.2.1 wheel==0.48.0 packaging==26.4 installer==0.7.0
+          python - <<'PY'
+          import subprocess, sys, tomllib
+          with open('pyproject.toml', 'rb') as stream:
+              project = tomllib.load(stream)['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+                                 *project['dependencies'], *project['optional-dependencies']['test']])
+          PY
+          python -m pip check
+          python -m pip freeze --all > ci-results/local-planner-schema/dependencies.txt
+      - name: Require the fresh field handoff and complete original prompt and Studio contracts
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          python -B -X utf8 scripts/ci_check.py --jobs 2 \
+            tests/assistant/test_local_llm.py \
+            tests/assistant/test_res06_prompt_studio_contract.py \
+            tests/assistant/test_res06_typed_scene_handoff.py \
+            tests/assistant/test_res06_audio_plan_studio_defaults.py \
+            2>&1 | tee ci-results/local-planner-schema/required.txt
+          python -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, re, subprocess
+          directory = pathlib.Path('ci-results/local-planner-schema')
+          text = (directory / 'required.txt').read_text(encoding='utf-8')
+          rows = re.findall(r'^(PASS|FAIL): ([^:\r\n]+): junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+),', text, re.M)
+          suites = json.loads(os.environ['PLANNER_SUITES'])
+          assert len(rows) == len(suites) and sorted(row[1] for row in rows) == sorted(suites), rows
+          counts = {}
+          for status, name, passed, failed, skipped, code in rows:
+              assert status == 'PASS' and int(passed) > 0 and (int(failed), int(skipped), int(code)) == (0, 0, 0), rows
+              counts[name] = int(passed)
+          expected_counts = {"tests/assistant/test_local_llm.py":26,"tests/assistant/test_res06_prompt_studio_contract.py":222,"tests/assistant/test_res06_typed_scene_handoff.py":8,"tests/assistant/test_res06_audio_plan_studio_defaults.py":10}
+          assert counts == expected_counts, (counts, expected_counts)
+          assert sum(counts.values()) == 266
+          assert text.count('Required suites complete: 4; passed=4; failed=0') == 1
+          for name, expected in json.loads(os.environ['PLANNER_PINS']).items():
+              raw = pathlib.Path(name).read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected, name
+          subprocess.check_call(['git', 'diff', '--exit-code', '--', '.'])
+          record = dict(status='PASS', source_commit='6cede90b56cca8d0c24cc14cff6de04fc40c6436',
+                        suites=counts, passed=sum(counts.values()), model_generation='NOT_RUN',
+                        native_gui='NOT_RUN', audio_render='NOT_RUN',
+                        source_fixture_scope='REAL_TYPED_GATEWAY_LEDGER_STUDIO_SYNTHETIC_TRANSPORT')
+          (directory / 'summary.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(record, sort_keys=True))
+          PY
+      - name: Retain bounded exact source diagnostics in the job log
+        if: always()
+        timeout-minutes: 2
+        env:
+          SOURCE_JOB_STATUS: ${{ job.status }}
+        run: |
+          python -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, stat
+          root = pathlib.Path.cwd().absolute()
+          directory = root / 'ci-results/local-planner-schema'
+          total = 0
+          for name in ('source.json', 'dependencies.txt', 'required.txt', 'summary.json'):
+              path = directory / name
+              if not path.exists():
+                  print(json.dumps(dict(name=name, status='ABSENT', job_status=os.environ['SOURCE_JOB_STATUS'])))
+                  continue
+              current = root
+              for part in path.relative_to(root).parts:
+                  current = current / part
+                  item = current.lstat()
+                  if stat.S_ISLNK(item.st_mode) or getattr(item, 'st_file_attributes', 0) & 0x400:
+                      raise RuntimeError('Diagnostic path is not an ordinary owned path: ' + name)
+              before = path.stat()
+              if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or before.st_size > 4 * 1024**2:
+                  raise RuntimeError('Diagnostic file exceeds its ordinary bounded scope: ' + name)
+              with path.open('rb') as stream:
+                  held = os.fstat(stream.fileno())
+                  raw = stream.read(4 * 1024**2 + 1)
+                  after = os.fstat(stream.fileno())
+              stamp = lambda value: (value.st_dev, value.st_ino, value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+              if stamp(before) != stamp(held) or stamp(held) != stamp(after) or stamp(after) != stamp(path.stat()):
+                  raise RuntimeError('Diagnostic file changed while held: ' + name)
+              selected = raw if len(raw) <= 256 * 1024 else raw[-64 * 1024:]
+              total += len(selected)
+              if total > 1024**2:
+                  raise RuntimeError('Source diagnostic aggregate exceeded its bound.')
+              decoded = selected.decode('utf-8', errors='replace')
+              print(json.dumps(dict(name=name, bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest(),
+                  selection='COMPLETE' if selected is raw else 'TAIL_65536', selected_bytes=len(selected),
+                  invalid_utf8_replacements=decoded.count('\ufffd'), text=decoded,
+                  job_status=os.environ['SOURCE_JOB_STATUS']), ensure_ascii=True))
+          PY
