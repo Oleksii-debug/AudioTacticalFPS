@@ -482,8 +482,8 @@ def run_observation(evidence, driver, *, phase=observer.BEFORE, dll=None, exit_c
     return result
 
 
-def complete_baseline(evidence, driver):
-    result = run_observation(evidence, driver)
+def complete_baseline(evidence, driver, *, dll=None):
+    result = run_observation(evidence, driver, dll=dll)
     if result["status"] != "COMPLETE_READ_ONLY_OBSERVATION":
         raise AssertionError(result)
     settled = observer.require_before_settlement(*arguments(evidence, driver)[1:])
@@ -994,6 +994,174 @@ class ControllerDiagnosticWiringContracts(unittest.TestCase):
                 else:
                     self.assertEqual(value["devnode_family_settlement"]["status"],
                                      "READ_ONLY_QUERY_FAMILY_SETTLED")
+
+
+
+def differently_cased_dll(transform):
+    dll = Dll()
+    # Native return buffers differ; the original lookup operands stay exact.
+    dll.ids = {node: transform(value) for node, value in dll.ids.items()}
+    return dll
+
+
+class CaseInsensitiveDeviceIdentityContracts(unittest.TestCase):
+    def test_actual_cm_returned_case_variants_preserve_raw_identity_and_complete_baseline(self):
+        raw_relations = relations(device=DEVICE.lower()).replace(
+            b"HTREE\\ROOT\\0", b"htree\\root\\0")
+        self.assertEqual(observer.relation_targets(raw_relations, DEVICE, OEM), TARGETS)
+        for transform in (str.upper, str.lower, str.swapcase):
+            with self.subTest(transform=transform.__name__):
+                value, dll, api = native(dll=differently_cased_dll(transform))
+                self.assertEqual(value["status"], "BASELINE_OBSERVED")
+                self.assertEqual(value["targets"], TARGETS)
+                self.assertEqual([row["device_id"] for row in value["lookups"]], TARGETS)
+                self.assertEqual([row["identity"]["device_id"] for row in value["lookups"]],
+                                 [transform(target) for target in TARGETS])
+                self.assertEqual([row["identity"]["device_id"]
+                                  for row in value["enumeration"]["children"]],
+                                 [transform(target) for target in CHILDREN])
+                self.assertEqual([row["operands"]["device_id"] for row in api.calls
+                                  if row["function"] == "CM_Locate_DevNodeW"], TARGETS)
+                self.assertEqual(len(api.calls), 22)
+                decoded = json.loads(observer.packed(value))
+                self.assertEqual(decoded, value)
+                observer.require_native(decoded, observer.BEFORE, TARGETS, b"exact request",
+                                        baseline=True)
+
+    def test_actual_post_refusal_case_variants_preserve_parent_scope_and_forbid_enumeration(self):
+        dll = differently_cased_dll(str.swapcase)
+        dll.parents[201] = (0, 999)
+        value, _, api = native(observer.AFTER, dll)
+        self.assertEqual(value["status"], "READ_ONLY_RESULTS_RETAINED")
+        self.assertEqual([row["flags"] for row in value["lookups"]], [0, 1] * len(TARGETS))
+        self.assertEqual([row["identity"]["device_id"] for row in value["lookups"]],
+                         [target.swapcase() for target in TARGETS for _ in (0, 1)])
+        self.assertIs(value["lookups"][2]["parent"]["is_original_root"], False)
+        self.assertIs(value["lookups"][3]["parent"]["identity_followed"], False)
+        self.assertFalse(any(row["operands"].get("devinst") == 999 for row in api.calls))
+        self.assertFalse(any(row["function"] in ("CM_Get_Child", "CM_Get_Sibling")
+                             for row in api.calls))
+        self.assertIsNone(value["enumeration"])
+        baseline, _, _ = native(observer.BEFORE, dll)
+        self.assertEqual(baseline["status"], "UNOBSERVED")
+        with self.assertRaises(ValueError):
+            observer.require_native(baseline, observer.BEFORE, TARGETS, b"exact request",
+                                    baseline=True)
+
+    def test_non_case_native_identity_changes_and_non_ascii_never_reach_status_or_parent(self):
+        foreign = CHILDREN[0].replace("9644f25e", "8644f25e")
+        for identity in (foreign.upper(), CHILDREN[0] + " ", " " + CHILDREN[0],
+                         CHILDREN[0] + "-suffix", CHILDREN[0].replace("\\", "/"),
+                         CHILDREN[0].replace("SWD", "\u017fWD")):
+            with self.subTest(identity=identity):
+                dll = Dll()
+                dll.ids[201] = identity
+                value, _, api = native(dll=dll)
+                self.assertEqual(value["status"], "UNOBSERVED")
+                self.assertEqual(value["targets"], TARGETS)
+                self.assertIsNone(value["lookups"][-1]["status"])
+                self.assertIsNone(value["lookups"][-1]["parent"])
+                self.assertEqual(api.calls[-1]["function"], "CM_Get_Device_IDW")
+                touches = [row["function"] for row in api.calls
+                           if row["operands"].get("devinst") == 201]
+                self.assertEqual(touches, ["CM_Get_Device_IDW"])
+                with self.assertRaises(ValueError):
+                    observer.require_native(value, observer.BEFORE, TARGETS, b"exact request",
+                                            baseline=True)
+
+    def test_case_equivalent_original_or_enumerated_duplicates_and_changed_handles_are_refused(self):
+        with self.assertRaises(ValueError):
+            observer.relation_targets(relations(CHILDREN + [CHILDREN[0].upper()]), DEVICE, OEM)
+        dll = differently_cased_dll(str.upper)
+        dll.siblings[203], dll.ids[999] = (0, 999), CHILDREN[0].lower()
+        value, _, api = native(dll=dll)
+        self.assertEqual(value["status"], "UNOBSERVED")
+        self.assertFalse(value["enumeration"]["completed"])
+        self.assertEqual([row["function"] for row in api.calls
+                          if row["operands"].get("devinst") == 999], ["CM_Get_Device_IDW"])
+        original, _, _ = native(dll=differently_cased_dll(str.upper))
+        for kind in ("duplicate", "different_admitted_handle"):
+            with self.subTest(kind=kind):
+                changed = deepcopy(original)
+                children = changed["enumeration"]["children"]
+                tail = changed["lookups"][-1]["calls_end"]
+                if kind == "duplicate":
+                    children[1]["identity"]["device_id"] = children[0]["identity"]["device_id"].lower()
+                    children[1]["devinst"] = children[0]["devinst"]
+                    positions, node = (tail + 3, tail + 4), children[0]["devinst"]
+                else:
+                    children[0]["devinst"] = children[1]["devinst"]
+                    positions, node = (tail + 1, tail + 2), children[1]["devinst"]
+                # Keep the trace internally consistent, so exact ID/handle and
+                # duplicate checks must reject the altered enumeration.
+                for position in positions:
+                    changed["api_calls"][position]["operands"]["devinst"] = node
+                with self.assertRaises(ValueError):
+                    observer.require_native(changed, observer.BEFORE, TARGETS, b"exact request",
+                                            baseline=True)
+
+    def test_complete_case_variant_consumer_keeps_exact_request_and_non_case_identity_guards(self):
+        original, _, _ = native(dll=differently_cased_dll(str.upper))
+        mutations = [
+            lambda v: v["targets"].__setitem__(1, CHILDREN[0].upper()),
+            lambda v: v["lookups"][1].update(device_id=CHILDREN[0].upper()),
+            lambda v: v["api_calls"][3]["operands"].update(device_id=CHILDREN[0].upper()),
+            lambda v: v["lookups"][1]["identity"].update(return_code=False),
+            lambda v: v["enumeration"]["children"][0]["identity"].update(return_code=False),
+            lambda v: v["lookups"][1]["parent"].update(devinst=999, is_original_root=False),
+        ]
+        for mutation in mutations:
+            changed = deepcopy(original)
+            mutation(changed)
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                observer.require_native(changed, observer.BEFORE, TARGETS, b"exact request",
+                                        baseline=True)
+        for identity in (None, True, 1, "", "x" * observer.MAX_ID, CHILDREN[0] + "\0",
+                         CHILDREN[0].replace("SWD", "\u017fWD"), CHILDREN[0] + " ",
+                         CHILDREN[0].replace("9644f25e", "8644f25e").upper()):
+            with self.subTest(identity=identity):
+                changed = deepcopy(original)
+                changed["lookups"][1]["identity"]["device_id"] = identity
+                with self.assertRaises(ValueError):
+                    observer.require_native(changed, observer.BEFORE, TARGETS, b"exact request",
+                                            baseline=True)
+
+    def test_real_owned_case_variant_baseline_and_after_readmission_preserve_originals_and_cleanup_failure(self):
+        with TemporaryDirectory() as tmp, admitted_context():
+            evidence, driver = admitted_fixture(Path(tmp))
+            before, settled = complete_baseline(
+                evidence, driver, dll=differently_cased_dll(str.upper))
+            root = evidence / "readonly-endpoint"
+            original_before = (root / (observer.BEFORE + ".stdout.bin")).read_bytes()
+            raw_before = json.loads(original_before)
+            self.assertEqual(raw_before["lookups"][1]["identity"]["device_id"], CHILDREN[0].upper())
+            self.assertEqual(raw_before["targets"], TARGETS)
+            context = observer.admit(*arguments(evidence, driver, observer.AFTER))
+            self.assertEqual(context["targets"], TARGETS)
+            self.assertEqual(context["spec"]["binding"]["original_baseline"],
+                             observer.digest(original_before))
+            self.assertEqual(context["spec"]["binding"]["baseline_family_settlement"], settled)
+            after = run_observation(evidence, driver, phase=observer.AFTER,
+                                    dll=differently_cased_dll(str.lower))
+            self.assertEqual(before["status"], "COMPLETE_READ_ONLY_OBSERVATION")
+            self.assertEqual(after["status"], "COMPLETE_READ_ONLY_OBSERVATION")
+            self.assertEqual(after["family_settlement"], "SETTLED")
+            self.assertEqual(after["exit_code"], 0)
+            self.assertEqual(after["settled_exit_code"], 0)
+            self.assertTrue(after["original_receipts_rechecked"])
+            self.assertEqual(after["original_cleanup_status"], "FAIL")
+            self.assertFalse(after["original_cleanup_result_replaced"])
+            self.assertEqual((root / (observer.BEFORE + ".stdout.bin")).read_bytes(), original_before)
+            self.assertEqual((evidence / "nvda-audio.json").read_bytes(), driver.fixture_failed_audio)
+            raw_after = (root / (observer.AFTER + ".stdout.bin")).read_bytes()
+            after_native = json.loads(raw_after)
+            self.assertEqual(after_native["lookups"][2]["identity"]["device_id"], CHILDREN[0].lower())
+            self.assertEqual(after_native["targets"], TARGETS)
+            self.assertIsNone(after_native["enumeration"])
+            self.assertEqual(after["stdout_original"],
+                             dict(path=observer.AFTER + ".stdout.bin", **observer.digest(raw_after)))
+            observer.require_native(after_native, observer.AFTER, TARGETS,
+                (root / (observer.AFTER + ".request.json")).read_bytes())
 
 
 if __name__ == "__main__":

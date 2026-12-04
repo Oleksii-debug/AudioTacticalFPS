@@ -52,6 +52,14 @@ def same(left, right):
         right, sort_keys=True, allow_nan=False)
 
 
+def device_id_key(value):
+    """Compare one whole bounded ASCII ID while retaining every original spelling."""
+    require(type(value) is str and 0 < len(value) < MAX_ID
+            and all(32 <= ord(char) < 127 for char in value),
+            "A device identity comparison requires one complete bounded literal ASCII string.")
+    return value.casefold()
+
+
 def digest(raw):
     return dict(bytes=len(raw), sha256=sha256(raw).hexdigest())
 
@@ -76,7 +84,7 @@ def target_ids(value):
             and all(type(item) is str and len(item) < MAX_ID for item in value)
             and ROOT_ID.fullmatch(value[0]) is not None
             and all(CHILD_ID.fullmatch(item) is not None for item in value[1:])
-            and len({item.casefold() for item in value}) == len(value),
+            and len({device_id_key(item) for item in value}) == len(value),
             "Only the exact bounded root and distinct original immediate MMDEVAPI identities are admitted.")
     return list(value)
 
@@ -120,10 +128,11 @@ def relation_targets(raw, device, published_inf):
                     "A relations continuation is outside the one original child list.")
             children.append(line.strip())
         require(len(children) <= MAX_CHILDREN, "The immediate original child list exceeds its cap.")
-    require(set(fields) == set(labels) and fields["Instance ID"] == device
+    require(set(fields) == set(labels)
+            and device_id_key(fields["Instance ID"]) == device_id_key(device)
             and fields["Driver Name"] == published_inf and fields["Class Name"] == "MEDIA"
             and fields["Class GUID"].lower() == "{4d36e96c-e325-11ce-bfc1-08002be10318}"
-            and fields["Parent"] == r"HTREE\ROOT\0",
+            and device_id_key(fields["Parent"]) == device_id_key(r"HTREE\ROOT\0"),
             "The complete relations record differs from the admitted owned root/package.")
     return target_ids([device, *children])
 
@@ -248,7 +257,9 @@ def lookup(api, device, flags, roots, rows, *, is_root):
         node = row["locate"]["devinst"]
         if node is not None:
             row["identity"] = api.identify(node)
-            require(row["identity"] == dict(return_code=0, device_id=device),
+            require(type(row["identity"]) is dict
+                    and same(row["identity"], dict(return_code=0, device_id=row["identity"].get("device_id")))
+                    and device_id_key(row["identity"]["device_id"]) == device_id_key(device),
                     "The native lookup changed the selected device identity; no further query is admitted.")
             row["status"] = api.status(node)
             if not is_root:
@@ -291,6 +302,8 @@ def collect_native(phase, targets, request_sha256, api):
         if phase == BEFORE:
             enumeration = dict(children=[], completed=False, terminal_return_code=None)
             result["enumeration"] = enumeration
+            children_by_id = {device_id_key(row["device_id"]): row["locate"]["devinst"]
+                              for row in result["lookups"][1:]}
             seen = set()
             current = api.relation("CM_Get_Child", roots[0])
             while current["return_code"] == 0:
@@ -300,13 +313,15 @@ def collect_native(phase, targets, request_sha256, api):
                 seen.add(node)
                 identity = api.identify(node)
                 enumeration["children"].append(dict(devinst=node, identity=identity))
-                require(identity["return_code"] == 0 and identity["device_id"] in targets[1:],
-                        "A new child identity is outside the original relations; it is not adopted.")
+                require(identity["return_code"] == 0
+                        and device_id_key(identity["device_id"]) in children_by_id
+                        and node == children_by_id[device_id_key(identity["device_id"])],
+                        "A child identity or handle differs from its original lookup; it is not adopted.")
                 current = api.relation("CM_Get_Sibling", node)
             enumeration["terminal_return_code"] = current["return_code"]
-            actual = [item["identity"]["device_id"] for item in enumeration["children"]]
+            actual = [device_id_key(item["identity"]["device_id"]) for item in enumeration["children"]]
             require(current["return_code"] == CR_NO_SUCH_DEVNODE and len(actual) == len(set(actual))
-                    and set(actual) == set(targets[1:]),
+                    and set(actual) == set(children_by_id),
                     "The complete native immediate child set differs from the original relations.")
             enumeration["completed"] = True
         result["status"] = "BASELINE_OBSERVED" if phase == BEFORE else "READ_ONLY_RESULTS_RETAINED"
@@ -384,7 +399,9 @@ def require_native(value, phase, targets, request_raw, *, baseline=False):
                     "A failed lookup invented a device identity or state.")
             continue
         require(type(located["devinst"]) is int and 0 < located["devinst"] <= 0xFFFFFFFF
-                and same(row["identity"], dict(return_code=0, device_id=row["device_id"])),
+                and type(row["identity"]) is dict
+                and same(row["identity"], dict(return_code=0, device_id=row["identity"].get("device_id")))
+                and device_id_key(row["identity"]["device_id"]) == device_id_key(row["device_id"]),
                 "A native row adopted another devnode identity.")
         status = row["status"]
         require(type(status) is dict and set(status) == {"return_code", "flags", "has_problem", "problem_number"}
@@ -468,18 +485,18 @@ def require_native(value, phase, targets, request_raw, *, baseline=False):
                 and enumeration["terminal_return_code"] == CR_NO_SUCH_DEVNODE
                 and type(enumeration["children"]) is list and len(enumeration["children"]) == len(targets) - 1,
                 "The complete immediate-child baseline is absent.")
-        by_id = {row["device_id"]: row["locate"]["devinst"] for row in rows[1:]}
+        by_id = {device_id_key(row["device_id"]): row["locate"]["devinst"] for row in rows[1:]}
         seen = set()
         for child in enumeration["children"]:
             require(type(child) is dict and set(child) == {"devinst", "identity"}
                     and type(child["identity"]) is dict
                     and same(child["identity"], dict(return_code=0, device_id=child["identity"].get("device_id")))
-                    and child["identity"]["device_id"] in by_id
-                    and child["identity"]["device_id"] not in seen
+                    and device_id_key(child["identity"]["device_id"]) in by_id
+                    and device_id_key(child["identity"]["device_id"]) not in seen
                     and type(child["devinst"]) is int
-                    and child["devinst"] == by_id[child["identity"]["device_id"]],
+                    and child["devinst"] == by_id[device_id_key(child["identity"]["device_id"])],
                     "The native enumeration differs from the individually admitted original children.")
-            seen.add(child["identity"]["device_id"])
+            seen.add(device_id_key(child["identity"]["device_id"]))
         tail = calls[rows[-1]["calls_end"]:]
         expected = [("CM_Get_Child", root, 0 if enumeration["children"] else CR_NO_SUCH_DEVNODE)]
         for index, child in enumerate(enumeration["children"]):
