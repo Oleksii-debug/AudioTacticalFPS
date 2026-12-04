@@ -2,10 +2,84 @@
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .studio_dialog_language import accessible_caption, dialog_translator
+
 from ..reader.narration import NarrationProject
 from ..reader.speech_normalization import (
     SpeechOptions, SpeechPreview, prepare_speech, prepare_ukrainian_stress, validate_preview,
 )
+
+
+_SPEECH_LABELS = {
+    "Prepare reading copy for speech": "Підготувати копію для читання до озвучення",
+    "Prepare only this separate reading copy. Verbatim preserves exact text. Choose Ukrainian or English explicitly for finite speech rules; unknown or ambiguous forms stay literal. Read the proposed text before Apply. Foreign names use the existing reviewed pronunciation dictionary. No voice or recording is started.": "Готуйте лише цю окрему копію для читання. Дослівний режим зберігає точний текст. Явно виберіть українську або англійську для обмеженого набору правил озвучення; невідомі чи неоднозначні форми залишаться дослівними. Прочитайте запропонований текст перед застосуванням. Іноземні імена використовують наявний перевірений словник вимови. Голос або запис не запускається.",
+    "Preparation &mode": "Режим підготовки (&M)",
+    "Verbatim — exact source": "Дослівно — точне джерело",
+    "Explicit speech rules": "Явні правила озвучення",
+    "Speech &language": "Мова озвучення (&L)",
+    "Choose a locale": "Виберіть мову",
+    "Ukrainian — uk-UA": "Українська — uk-UA",
+    "English — en-US": "Англійська — en-US",
+    "Text &scope": "Обсяг тексту (&S)",
+    "Whole reading copy": "Уся копія для читання",
+    "Current selected passage": "Поточний виділений уривок",
+    "Read numbers as": "Читати числа як",
+    "Cardinal words": "Кількісні числівники",
+    "Individual digits": "Окремі цифри",
+    "Decimal marker": "Десятковий роздільник",
+    "Selected locale": "Відповідно до вибраної мови",
+    "Explicit dot": "Крапка",
+    "Explicit comma": "Кома",
+    "Exact date format": "Точний формат дати",
+    "Locale: DD.MM.YYYY / MM/DD/YYYY": "За мовою: DD.MM.YYYY / MM/DD/YYYY",
+    "Expand numbers": "Розгортати числа",
+    "Expand dates": "Розгортати дати",
+    "Expand listed units": "Розгортати зазначені одиниці вимірювання",
+    "Expand listed abbreviations": "Розгортати зазначені скорочення",
+    "Read numeric arithmetic operators": "Читати арифметичні операції між числами",
+    "Read listed symbols": "Читати зазначені символи",
+    "Markdown headings": "Заголовки Markdown",
+    "Simple pipe tables": "Прості таблиці з вертикальними роздільниками",
+    "Markdown footnotes": "Виноски Markdown",
+    "Fenced code blocks": "Огороджені блоки коду",
+    "Keep exact source": "Зберегти точне джерело",
+    "Read with explicit labels": "Читати з явними позначками",
+    "Skip recognized structure": "Пропустити розпізнану структуру",
+    "Exact selected source": "Точне виділене джерело",
+    "Proposed reading text": "Запропонований текст для читання",
+    "Speech preparation status": "Стан підготовки до озвучення",
+    "&Preview": "Переглянути (&P)",
+    "Suggest Ukrainian stress...": "Запропонувати українські наголоси…",
+    "&Apply reviewed text": "Застосувати перевірений текст (&A)",
+    "&Undo last preparation": "Скасувати останню підготовку (&U)",
+    "Cancel preview": "Скасувати перегляд",
+    "Close": "Закрити",
+    "Preview is limited to 200,000 characters and 5,000 edits. Choose a smaller selected passage for a large copy. Every Apply is undoable.": "Перегляд обмежено 200 000 символів і 5 000 змін. Для великої копії виберіть менший уривок. Кожне застосування можна скасувати.",
+    "Choose the existing local KX-47 installation": "Виберіть наявну локальну інсталяцію KX-47",
+    "Choose the explicit preparation mode, language, scope and formats.": "Явно виберіть режим підготовки, мову, обсяг і формати.",
+    "Choose Ukrainian or English explicitly; no fallback language is selected.": "Явно виберіть українську або англійську; резервна мова не вибирається.",
+    "Choose keep, read or skip for each supported structure.": "Для кожної підтримуваної структури виберіть зберегти, читати або пропустити.",
+    "Speech preview cancelled. The reading copy is unchanged.": "Перегляд озвучення скасовано. Копію для читання не змінено.",
+    "Finish or cancel the current reader operation first.": "Спочатку завершіть або скасуйте поточну операцію читалки.",
+    "Preparing an explicit text proposal. Nothing is applied yet.": "Готується явна пропозиція тексту. Зміни ще не застосовано.",
+    "The reading copy, selection or choices changed. Preview again.": "Копія для читання, виділення або параметри змінилися. Повторіть перегляд.",
+    "{count} source-bound changes. Apply changes only the reading copy; the original remains exact. ": "Змін, прив’язаних до джерела: {count}. Застосування змінює лише копію для читання; оригінал залишається точним. ",
+    "The proposed passage is unchanged. ": "Запропонований уривок не змінено. ",
+    "The proposed passage is unchanged.": "Запропонований уривок не змінено.",
+    "Reviewed speech text applied to this reading copy. Undo remains available. ": "Перевірений текст озвучення застосовано до цієї копії для читання. Скасування залишається доступним. ",
+    "Earlier reading text restored. ": "Попередній текст для читання відновлено. ",
+    "Cancelling preview; waiting for the existing worker to settle.": "Скасування перегляду; очікуємо завершення поточного процесу.",
+    "Waiting for the current text preview to finish cancellation.": "Очікуємо завершення скасування поточного перегляду тексту.",
+    "Choose a nonempty current reading-copy passage.": "Виберіть непорожній уривок поточної копії для читання.",
+    "The reading copy, revision or selection changed. Preview speech preparation again.": "Копія для читання, ревізія або виділення змінилися. Повторіть перегляд підготовки до озвучення.",
+    "The selected passage no longer matches this speech preview.": "Виділений уривок більше не відповідає цьому перегляду озвучення.",
+    "The selected library changed during speech preparation.": "Вибрана бібліотека змінилася під час підготовки до озвучення.",
+    "Open speech preparation from the current library reading window.": "Відкрийте підготовку до озвучення з поточного вікна читання бібліотеки.",
+    "The reading copy belongs to a different selected library.": "Копія для читання належить іншій вибраній бібліотеці.",
+    "Capture the exact current reading copy and selection.": "Зафіксуйте точну поточну копію для читання й виділення.",
+    "Preview the speech preparation before applying it.": "Перегляньте підготовку до озвучення перед застосуванням.",
+    "Use the existing reading-copy controller.": "Використовуйте наявний контролер копії для читання.",
+}
 
 
 @dataclass(frozen=True)
@@ -57,7 +131,8 @@ def prepare_selection(snapshot, bounds, options, *, cancelled=lambda: False, tim
 
 
 def choose_kx47_installation(parent, wx):
-    picker = wx.DirDialog(parent, 'Choose the existing local KX-47 installation', style=wx.DD_DIR_MUST_EXIST)
+    translate = dialog_translator(parent, _SPEECH_LABELS)
+    picker = wx.DirDialog(parent, translate('Choose the existing local KX-47 installation'), style=wx.DD_DIR_MUST_EXIST)
     try:
         return Path(picker.GetPath()) if picker.ShowModal() == wx.ID_OK else None
     finally:
@@ -101,7 +176,7 @@ def reading_frame(parent, root):
     try:
         return spelling_frame(parent, root)
     except ValueError as exc:
-        raise ValueError('Open speech preparation from the current library reading window.') from exc
+        raise ValueError(dialog_translator(parent, _SPEECH_LABELS)('Open speech preparation from the current library reading window.')) from exc
 
 
 def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cancel,
@@ -109,10 +184,11 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
     if wx_module is None:
         import wx as wx_module
     wx = wx_module
+    translate = dialog_translator(parent, _SPEECH_LABELS)
 
     class SpeechPreparationDialog(wx.Dialog):
         def __init__(self):
-            super().__init__(parent, title='Prepare reading copy for speech', size=(980, 850),
+            super().__init__(parent, title=translate('Prepare reading copy for speech'), size=(980, 850),
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
             self._native_id, self._destroy_requested = self.GetId(), False
             self.alive, self.busy, self.close_requested = True, False, False
@@ -124,18 +200,21 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                 panel = wx.ScrolledWindow(self, style=wx.VSCROLL)
                 panel.SetScrollRate(0, 12)
                 box = wx.BoxSizer(wx.VERTICAL)
-                notice = wx.StaticText(panel, label=
+                notice = wx.StaticText(panel, label=translate(
                     'Prepare only this separate reading copy. Verbatim preserves exact text. '
                     'Choose Ukrainian or English explicitly for finite speech rules; unknown or ambiguous forms '
                     'stay literal. Read the proposed text before Apply. Foreign names use the existing '
-                    'reviewed pronunciation dictionary. No voice or recording is started.')
+                    'reviewed pronunciation dictionary. No voice or recording is started.'))
                 notice.Wrap(900)
                 box.Add(notice, 0, wx.ALL | wx.EXPAND, 5)
 
                 def field(label, factory=wx.Choice, **kwargs):
+                    label = translate(label)
+                    if 'choices' in kwargs:
+                        kwargs['choices'] = [translate(value) for value in kwargs['choices']]
                     box.Add(wx.StaticText(panel, label=label), 0, wx.ALL, 3)
                     control = factory(panel, **kwargs)
-                    control.SetName(label.replace('&', ''))
+                    control.SetName(accessible_caption(label))
                     box.Add(control, 0, wx.ALL | wx.EXPAND, 3)
                     return control
 
@@ -155,6 +234,7 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                 for key, label in (('numbers', 'Expand numbers'), ('dates', 'Expand dates'),
                         ('units', 'Expand listed units'), ('abbreviations', 'Expand listed abbreviations'),
                         ('math', 'Read numeric arithmetic operators'), ('symbols', 'Read listed symbols')):
+                    label = translate(label)
                     control = wx.CheckBox(panel, label=label)
                     control.SetName(label)
                     self.expansions[key] = control
@@ -180,8 +260,9 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                         ('stress', 'Suggest Ukrainian stress...', self.on_stress),
                         ('apply', '&Apply reviewed text', self.on_apply), ('undo', '&Undo last preparation', self.on_undo),
                         ('cancel', 'Cancel preview', self.on_cancel), ('close', 'Close', self.on_close)):
+                    label = translate(label)
                     control = wx.Button(self, label=label)
-                    control.SetName(label.replace('&', ''))
+                    control.SetName(accessible_caption(label))
                     control.Bind(wx.EVT_BUTTON, callback)
                     self.buttons[key] = control
                     row.Add(control, 0, wx.ALL, 4)
@@ -215,7 +296,7 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
 
         def report(self, value):
             if self.alive:
-                self.status.ChangeValue(str(value))
+                self.status.ChangeValue(translate(str(value)))
 
         def controls(self):
             if not self.alive:
@@ -328,9 +409,9 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                         raise ValueError('The reading copy, selection or choices changed. Preview again.')
                     self.proposal, self.reviewed_form = proposal, form
                     self.after.ChangeValue(proposal.result.text)
-                    self.report((str(len(proposal.result.edits)) + ' source-bound changes. '
-                        'Apply changes only the reading copy; the original remains exact. '
-                        if proposal.result.changed else 'The proposed passage is unchanged. ') +
+                    self.report((translate('{count} source-bound changes. Apply changes only the reading copy; the original remains exact. ',
+                                           count=len(proposal.result.edits))
+                        if proposal.result.changed else translate('The proposed passage is unchanged. ')) +
                         '\n'.join(proposal.result.notices))
                 self.begin(work, accepted)
             except Exception as exc:
@@ -352,7 +433,7 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                     raise ValueError('The proposed passage is unchanged.')
                 self.applied, warning = apply(proposal)
                 self.invalidate()
-                self.report('Reviewed speech text applied to this reading copy. Undo remains available. ' + warning)
+                self.report(translate('Reviewed speech text applied to this reading copy. Undo remains available. ') + warning)
             except Exception as exc:
                 self.report(exc)
             self.controls()
@@ -365,7 +446,7 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                 warning = undo(self.applied)
                 self.applied = None
                 self.invalidate()
-                self.report('Earlier reading text restored. ' + warning)
+                self.report(translate('Earlier reading text restored. ') + warning)
             except Exception as exc:
                 self.report(exc)
             self.controls()
@@ -415,7 +496,7 @@ def show_speech_preparation(parent, *, frame, library_root, capture, apply, undo
     import threading
     root, holder = Path(library_root).absolute(), {}
     if Path(frame.library.root).absolute() != root:
-        raise ValueError('The reading copy belongs to a different selected library.')
+        raise ValueError(dialog_translator(parent, _SPEECH_LABELS)('The reading copy belongs to a different selected library.'))
 
     def check():
         guard()
