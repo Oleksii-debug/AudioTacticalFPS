@@ -28,7 +28,7 @@ PINS = {
     "carr-library/scripts/publish_owner_draft.py": "7abbd74f15771e593894add35c5b6873ea5d23b0",
     "carr-library/scripts/observe_owner_publisher.py": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
     "carr-library/scripts/wait_owner_publisher.py": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
-    "carr-library/packaging/successor-setup-nvda-owner-inputs.json": "@@SUCCESSOR_SETUP_INPUT_CONTRACT_BLOB@@",
+    "carr-library/packaging/successor-setup-nvda-owner-inputs.json": "3c9ec5d44b897ab9774038d5fb6f934e24a75c5a",
 }
 STAGE = "START"
 

@@ -71,8 +71,8 @@ REBUILT_WRAPPER = {
 TARGET_APP = "48f08eea2b57d42e83d45493fda24c9df9db3898"
 TARGET_TREE = "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb"
 SUCCESSOR_BUILD = {
-    "commit": "@@SUCCESSOR_SETUP_BUILD_COMMIT@@",
-    "tree": "@@SUCCESSOR_SETUP_BUILD_TREE@@",
+    "commit": "dff6ebaf23b7406f56289f3f6660dbefad13df4c",
+    "tree": "255171ae4600bd1ad547b9abbfd8b4068fb5e4bc",
     "helper": {
         "path": "carr-library/scripts/rebuild_application_successor_setup.py",
         "blob": "eaf208be01540bc4557b9fa898148dd7fbadb699",
