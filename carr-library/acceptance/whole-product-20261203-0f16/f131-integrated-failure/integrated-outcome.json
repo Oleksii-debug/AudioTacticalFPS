@@ -1,0 +1,208 @@
+{
+  "schema": "res-windows-integrated-outcome/1",
+  "status": "FAIL_REQUIRED_SOURCE_MODULE_TIMEOUT",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "f13128e8754a9cb1a1c73b7713a7eaa6c8cc8b95",
+  "source_tree": "7051ec7fa5c4d36943e29c2644a029f5a82bc09b",
+  "product_tree": "7d889a062609fe91e3d4b87a5da6544c21220b63",
+  "workflow_blob": "235ea34c2743ba82c621071859e090c342181f75",
+  "branch": "resonance/res02-complete-final-20261203-0f16",
+  "run_id": 47269351255,
+  "run_attempt": 1,
+  "job_id": 144827847037,
+  "job_name": "Windows x64 / CPython 3.11 / integrated desktop",
+  "terminal": {
+    "run_status": "completed",
+    "run_conclusion": "failure",
+    "job_status": "completed",
+    "job_conclusion": "failure",
+    "started_at": "2026-12-04T04:49:22Z",
+    "completed_at": "2026-12-04T05:54:05Z",
+    "step47": {
+      "name": "Run required integrated source workflows",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 47,
+      "started_at": "2026-12-04T05:23:51Z",
+      "completed_at": "2026-12-04T05:53:59Z"
+    },
+    "later_gates": [
+      {
+        "name": "Prepare the pinned local model through the existing upstream verifier",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 48,
+        "started_at": "2026-12-04T05:53:59Z",
+        "completed_at": "2026-12-04T05:53:59Z"
+      },
+      {
+        "name": "Build and execute the native launcher privately",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 49,
+        "started_at": "2026-12-04T05:53:59Z",
+        "completed_at": "2026-12-04T05:53:59Z"
+      },
+      {
+        "name": "Build, install and exercise the complete bundle with runtime egress blocked",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 50,
+        "started_at": "2026-12-04T05:53:59Z",
+        "completed_at": "2026-12-04T05:53:59Z"
+      },
+      {
+        "name": "Build pinned standard setup and execute actual install, repair and uninstall",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 51,
+        "started_at": "2026-12-04T05:53:59Z",
+        "completed_at": "2026-12-04T05:53:59Z"
+      }
+    ],
+    "evidence_preservation": {
+      "name": "Preserve exact-commit runtime and test evidence",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 52,
+      "started_at": "2026-12-04T05:53:59Z",
+      "completed_at": "2026-12-04T05:54:01Z"
+    },
+    "all_preceding_steps_1_to_46_success": true
+  },
+  "originals": {
+    "raw": {
+      "bytes": 4945588,
+      "sha256": "d3163abbe8c66fae0b15b77ac048cc0d000957fbea01d649afb39008ff9fe44a",
+      "git_blob": "b899c05face01b518682857adff05c06a0003e0a",
+      "characters": 4945246,
+      "bom": "preserved U+FEFF",
+      "line_endings": {
+        "crlf": 34089,
+        "lone_lf": 0
+      },
+      "format": "Exact UTF-8 re-encoding of connector-decoded complete terminal job log; original HTTP response bytes were not separately exposed.",
+      "fetched_once": true,
+      "normalized_before_storage": false
+    },
+    "workflow_run_api": {
+      "bytes": 13680,
+      "sha256": "47546a9b9ef717598530985fa128eeab69d87fdc711ff1887a77323f09a24925",
+      "git_blob": "95b1e020c6a48fa75cf80845b73ec6bab81bd63e"
+    },
+    "terminal_attempt_jobs_api": {
+      "bytes": 26277,
+      "sha256": "4e621cc5c7b570159e1eef563d1d7f12f937def1bd8bb45411476a7b33cb136a",
+      "git_blob": "2150a5dfb3a08b392f18e5e15d9eff85610d9ff0"
+    },
+    "artifacts_api": {
+      "bytes": 4792,
+      "sha256": "46244ecf0bb5a1ceab268264bf0a12282f24dcb50f1a13262c1aacfde8be2d1a",
+      "git_blob": "69f7a102be74f1921ff4570bfd93859563b11ff7"
+    },
+    "exact_affected_stdout_excerpt": {
+      "bytes": 26504,
+      "sha256": "33c35eaceccc9491f6d64717e2cf28ee5f36372383d5d9af555b7f10401123e8",
+      "git_blob": "e0720940f0beee0dd99838a39399fa8b9a23a1a8",
+      "raw_line_range_inclusive": [
+        28142,
+        28256
+      ],
+      "note": "The leading contextual RUN line belongs to another parallel suite. The affected academic-suite RUN is recorded separately at raw24274; no stdout timestamp is treated as an individual test duration."
+    },
+    "derived_receipts": {
+      "blob": "4138402cbc1912f37b442365b6a0807604f05212",
+      "bytes": 959853,
+      "sha256": "1b807b77b5dd572babb5c82439f51c3c3ff231dcc1c71827f9391893b4933b98",
+      "git_blob": "4138402cbc1912f37b442365b6a0807604f05212",
+      "complete_ci_check_rows": 490,
+      "observed_single_line_json_objects": 243
+    }
+  },
+  "source_cohort": {
+    "status": "FAIL_ONE_REQUIRED_MODULE_TIMEOUT",
+    "step_number": 47,
+    "required_modules": 303,
+    "complete_pass_modules": 302,
+    "distinct_complete_pass_modules": 302,
+    "complete_pass_cases": 7823,
+    "complete_module_failed_cases": 0,
+    "complete_module_skipped_cases": 0,
+    "all_complete_module_pytest_exits": 0,
+    "timed_out_modules": 1,
+    "raw_group_start_line": 20135,
+    "raw_end_line": 34025,
+    "reported_summary": "Required suites complete: 303; passed=302; failed=1",
+    "process_exit": 1,
+    "process_exit_raw_line": 34026,
+    "configured_step_minutes": 45,
+    "aggregate_step_cap_reached": false,
+    "limitation": "7823 completed JUnit passes belong to 302 fully completed modules only. The 105 printed passes in the timed-out module are kept separate and do not convert that module or source cohort to PASS."
+  },
+  "failure": {
+    "suite": "tests/research/test_academic_library.py",
+    "kind": "TimeoutExpired",
+    "module_budget_seconds": 600,
+    "original_start": {
+      "line": 24274,
+      "original_line": "2026-12-04T05:31:33.9414556Z RUN: required suite: tests/research/test_academic_library.py"
+    },
+    "original_failure_line": 28255,
+    "started_at": "2026-12-04T05:31:33.9414556Z",
+    "printed_failure_at": "2026-12-04T05:41:33.9800220Z",
+    "elapsed_from_original_markers_seconds": 600.0385664,
+    "collected": 107,
+    "printed_passed_nodes": 105,
+    "last_completed_printed_node": "test_duplicate_lookup_keeps_complete_stored_metadata_validation[authors-[\"Author\", \"Other\"]]",
+    "last_incomplete_printed_node": "test_duplicate_lookup_keeps_complete_stored_metadata_validation[search_text-forged]",
+    "remaining_collected_without_completed_printed_result": 2,
+    "complete_junit_receipt": null,
+    "actual_python_traceback_in_affected_output": false,
+    "actual_watchdog_begin_or_complete_in_affected_output": false,
+    "source_of_error": "ci_check reports its unchanged whole-module child deadline, then continues the remaining required suites and returns failure.",
+    "specific_cause": "UNDETERMINED_FROM_ORIGINAL_LOG",
+    "limits": "The stdout is buffered until the suite ends. No 600-second individual-node duration, assertion failure, or production corruption is inferred. Diagnostic source text quoted inside TimeoutExpired argv is not an executed diagnostic traceback.",
+    "prior_scope_for_comparison": {
+      "source_commit": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+      "raw_blob": "bc8cb91c493304b99a5bc1ba2ca8f2705e1c76c3",
+      "receipt_blob": "330901f155ab3f7b8c6fd50bd6ab2c30716deac8",
+      "raw_line": 26652,
+      "completed_passed": 107,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 293.45,
+      "note": "Historical source-cohort outcome only; no transfer of PASS to F131."
+    }
+  },
+  "not_reached": {
+    "pinned_model_preparation_step48": "SKIPPED",
+    "private_launcher_step49": "SKIPPED",
+    "installed_bundle_with_egress_blocked_step50": "SKIPPED",
+    "standard_install_repair_uninstall_step51": "SKIPPED",
+    "installed_bulk_count": null,
+    "post_test_runtime_seal": "NOT_RUN"
+  },
+  "evidence_artifact": {
+    "id": 15813153307,
+    "name": "carr-windows-f13128e8754a9cb1a1c73b7713a7eaa6c8cc8b95-1",
+    "bytes": 639360,
+    "sha256": "7e735e13ca2d417c417ac068028f3647c39b30ae280eed8ddb00071ef977d93c",
+    "reported_files": 330,
+    "upload": "SUCCESS",
+    "downloaded_for_this_analysis": false,
+    "api_matches": true
+  },
+  "scope_limits": {
+    "whole_CARR": "FAIL",
+    "current_integrated_acceptance": "FAIL",
+    "separate_current_native_delivery": "SUCCESS remains independently scoped; existing original native evidence is not changed by this source-suite failure.",
+    "separate_bounded_scopes": "Existing five-scope index9d579d480afc3d42effd18a0ca4526d2a76bdd9f remains scoped to those completed jobs.",
+    "final_public_receiver": "UNPUBLISHED_AND_NOT_RUN",
+    "qualified_CORE_manifest_sha256": null,
+    "private_installed_join": "NOT_RUN",
+    "owner_complete_delivery": "NOT_RUN",
+    "no_new_runs_or_refs": true,
+    "assertions_and_integrity_gates": "UNCHANGED"
+  }
+}

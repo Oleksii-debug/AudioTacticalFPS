@@ -1,0 +1,160 @@
+{
+  "schema": "res-academic-sqlite-fixture-transaction-mitigation/1",
+  "status": "SOURCE_ONLY_CANDIDATE_WINDOWS_COMPARISON_PENDING",
+  "author": "research_e2e",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "parent_source": "f13128e8754a9cb1a1c73b7713a7eaa6c8cc8b95",
+  "source_root": "7051ec7fa5c4d36943e29c2644a029f5a82bc09b",
+  "path": "carr-library/tests/research/test_academic_library.py",
+  "baseline": {
+    "blob": "0273c8a1f4ec9fe3b37bc32e27f5f952b4a49b9f",
+    "bytes": 39051,
+    "sha256": "d4e1af792fb5ba8caefbd22a9b90eb7fd0b9ac99f52d58fd78d81b645fd601f4"
+  },
+  "candidate": {
+    "blob": "c30d5439d5b13ba9cb69bea4c4d8facedc7750dc",
+    "bytes": 39088,
+    "sha256": "2ec8b64bf3ff110aba424f66c4fea7193085104e074ee256266946b986fe051e"
+  },
+  "exact_changes": [
+    {
+      "before": "    connection.executescript(SCHEMAS[CURRENT_SCHEMA_VERSION])",
+      "after": "    connection.executescript('BEGIN;\\n' + SCHEMAS[CURRENT_SCHEMA_VERSION])"
+    },
+    {
+      "before": "    connection.execute('BEGIN')\n    yield connection",
+      "after": "    connection.commit()\n    connection.execute('BEGIN')\n    yield connection"
+    }
+  ],
+  "unchanged": {
+    "reverse_recreates_entire_baseline_bytes": true,
+    "test_function_definitions": 52,
+    "all_test_function_bodies_decorators_and_assertions_byte_identical": true,
+    "actual_original_collected_cases": 107,
+    "expected_candidate_cases": 107,
+    "on_disk_path": "tmp_path / 'academic.sqlite'",
+    "function_fixture_scope": true,
+    "sqlite_isolation_level": null,
+    "foreign_keys": "ON before bootstrap",
+    "recursive_triggers": "ON before bootstrap",
+    "schema_constant": "SCHEMAS[CURRENT_SCHEMA_VERSION]",
+    "current_schema_version": 6,
+    "all_four_seed_inserts": true,
+    "existing_test_BEGIN": true,
+    "yield_and_connection_close": true,
+    "production_sources": true,
+    "ci_check_suite_deadline_seconds": 600
+  },
+  "observed_failure": {
+    "full_original_log_blob": "b899c05face01b518682857adff05c06a0003e0a",
+    "existing_excerpt_blob": "e0720940f0beee0dd99838a39399fa8b9a23a1a8",
+    "excerpt_identity": {
+      "bytes": 26504,
+      "sha256": "33c35eaceccc9491f6d64717e2cf28ee5f36372383d5d9af555b7f10401123e8"
+    },
+    "collected": 107,
+    "distinct_printed_passes": 105,
+    "last_printed_incomplete_node": "test_duplicate_lookup_keeps_complete_stored_metadata_validation[search_text-forged]",
+    "terminal_error": "Parent subprocess.TimeoutExpired after 600 seconds",
+    "stdout_times": "Buffered at suite termination; not individual test-start or duration measurements.",
+    "per_test_traceback": "NOT_PRESENT_IN_RETAINED_EXCERPT",
+    "causal_claim": "No evidence establishes that the final one-row corruption case itself hung. The patch mitigates a concrete source-supported repeated fixture I/O cost.",
+    "original_failure_preserved": true
+  },
+  "prior_actual_scope": {
+    "source_commit": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+    "run_id": 47244949850,
+    "job_id": 144745736842,
+    "receipt_blob": "330901f155ab3f7b8c6fd50bd6ab2c30716deac8",
+    "original_raw_blob": "bc8cb91c493304b99a5bc1ba2ca8f2705e1c76c3",
+    "suite_record": {
+      "line": 26652,
+      "group_line": 20135,
+      "group_command": "# These real-engine source tests must discover the exact prepared",
+      "status": "PASS",
+      "suite": "tests/research/test_academic_library.py",
+      "passed": 107,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 293.45,
+      "original_line": "2026-12-04T02:17:31.2394806Z PASS: tests/research/test_academic_library.py: junit_passed=107, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=293.45"
+    },
+    "F1_fixture_identity": {
+      "source_commit": "f1e111687028bcd4d818e818033a6c192b7713ad",
+      "exact_file_blob": "0273c8a1f4ec9fe3b37bc32e27f5f952b4a49b9f",
+      "verified_by": "Immutable path fetch returned matching whole-file SHA."
+    },
+    "F1_suite_duration": "NOT_ESTABLISHED_HERE",
+    "historical_PASS_not_reused_for_candidate": true
+  },
+  "source_analysis": {
+    "fixtures": "Only module-local db/library fixtures are used; no research-local conftest exists in the untruncated source tree. Root tests/conftest2251 only defines opt-in child environment fixtures unused by this module; no autouse fixture or hook is present there.",
+    "path_behavior": "Each db/library case receives a fresh real on-disk academic.sqlite under pytest tmp_path. One test opens a second real connection only after db.commit; another commits after a failed batch and begins again. No in-memory substitution, shared fixture, reduced record count or disabled SQLite integrity/durability setting is introduced.",
+    "bootstrap_before": "isolation_level=None; full schema executescript and four workspace/meta inserts run before any explicit fixture transaction.",
+    "bootstrap_after": "BEGIN is inside executescript, so it survives executescript's initial implicit commit. All schema SQL and the same four seed inserts run inside that transaction; commit then the unchanged BEGIN produces the original yielded transaction boundary.",
+    "reviewed_dependencies": {
+      "revisions": "768a3213baa01428a02e9b83929c8b7917fe6464",
+      "research_schema": "52d77986d00c81c498c9a86b4d01173fa34ae08b",
+      "academic_schema": "7332699fcb62950463fcb29e5112d2afa4a238c3",
+      "root_conftest": "2251b28b216497cf8a4b31a0bbef50d3c09ae58e",
+      "pyproject": "af9a5c2571cb9577740fdaacc2d67e560893ecf0"
+    },
+    "schema_static_scan": {
+      "explicit_create_or_alter_statements": 64,
+      "pragmas": [
+        "PRAGMA user_version=6;"
+      ],
+      "top_level_transaction_or_external_directives": []
+    },
+    "no_journal_or_synchronous_changes": true,
+    "timing_cause": "Actual filesystem/flush latency was not measured in the failed run. Repeated implicit transactions are established by source and SQLite/Python contracts; magnitude and improvement remain to be measured."
+  },
+  "primary_documentation": [
+    {
+      "url": "https://docs.python.org/3.11/library/sqlite3.html#transaction-control",
+      "fact": "isolation_level=None leaves SQLite in autocommit; executescript commits a pending transaction before processing the script."
+    },
+    {
+      "url": "https://docs.python.org/3.11/library/sqlite3.html#sqlite3.Cursor.executescript",
+      "fact": "executescript performs no other implicit transaction management; BEGIN/COMMIT must be part of the script or explicitly executed."
+    },
+    {
+      "url": "https://www.sqlite.org/lang_transaction.html",
+      "fact": "Without an explicit transaction, database-accessing statements start implicit transactions and commit after the statement finishes. An explicit BEGIN persists until COMMIT/ROLLBACK."
+    }
+  ],
+  "diagnostic_equivalence_design": {
+    "owner": "catalog_integration; root reviews and publishes",
+    "windows": true,
+    "same_host_baseline_and_candidate": true,
+    "unchanged_ci_check_blob": "c97435cdd5f2bd61cc8426016a8323c4efc69a89",
+    "unchanged_per_module_seconds": 600,
+    "complete_modules": "Old107 and candidate107, no selection reduction or allowed skips.",
+    "before_yield_state": [
+      "same canonical sqlite_master schema signature",
+      "user_version6",
+      "foreign_keys1",
+      "recursive_triggers1",
+      "same two workspace rows and two workspace_meta rows",
+      "isolation_levelNone",
+      "in_transactionTrue",
+      "schema and seed visibility from a second real connection",
+      "same file-backed location policy"
+    ],
+    "additional_durability_check": "Rollback the empty yielded transaction and confirm committed schema/seeds remain; do not change actual test bodies.",
+    "result": "NOT_RUN",
+    "note": "A baseline repeat may pass; original failure remains preserved. Compare actual elapsed and complete fixed PASS, do not require or fabricate a baseline failure."
+  },
+  "execution": {
+    "python_compile": "NOT_RUN",
+    "python_311_grammar": "NOT_RUN",
+    "sqlite_state_equivalence": "NOT_RUN",
+    "candidate_full_107": "NOT_RUN",
+    "windows": "NOT_RUN",
+    "new_CI": "NOT_STARTED",
+    "refs_changed": false,
+    "product_changes": false,
+    "private_final_M": null
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "schema": "resonance-f131-source-timeout-and-academic-fixture-checkpoint/1",
+  "source": {
+    "commit": "f13128e8754a9cb1a1c73b7713a7eaa6c8cc8b95",
+    "tree": "7051ec7fa5c4d36943e29c2644a029f5a82bc09b",
+    "product": "7d889a062609fe91e3d4b87a5da6544c21220b63"
+  },
+  "run": 47269351255,
+  "attempt": 1,
+  "job": 144827847037,
+  "status": "CURRENT_CARR_FAILURE",
+  "terminal": {
+    "run_status": "completed",
+    "run_conclusion": "failure",
+    "job_status": "completed",
+    "job_conclusion": "failure",
+    "started_at": "2026-12-04T04:49:22Z",
+    "completed_at": "2026-12-04T05:54:05Z",
+    "step47": {
+      "name": "Run required integrated source workflows",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 47,
+      "started_at": "2026-12-04T05:23:51Z",
+      "completed_at": "2026-12-04T05:53:59Z"
+    },
+    "later_gates": [
+      {
+        "name": "Prepare the pinned local model through the existing upstream verifier",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 48,
+        "started_at": "2026-12-04T05:53:59Z",
+        "completed_at": "2026-12-04T05:53:59Z"
+      },
+      {
+        "name": "Build and execute the native launcher privately",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 49,
+        "started_at": "2026-12-04T05:53:59Z",
+        "completed_at": "2026-12-04T05:53:59Z"
+      },
+      {
+        "name": "Build, install and exercise the complete bundle with runtime egress blocked",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 50,
+        "started_at": "2026-12-04T05:53:59Z",
+        "completed_at": "2026-12-04T05:53:59Z"
+      },
+      {
+        "name": "Build pinned standard setup and execute actual install, repair and uninstall",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 51,
+        "started_at": "2026-12-04T05:53:59Z",
+        "completed_at": "2026-12-04T05:53:59Z"
+      }
+    ],
+    "evidence_preservation": {
+      "name": "Preserve exact-commit runtime and test evidence",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 52,
+      "started_at": "2026-12-04T05:53:59Z",
+      "completed_at": "2026-12-04T05:54:01Z"
+    },
+    "all_preceding_steps_1_to_46_success": true
+  },
+  "source_cohort": {
+    "status": "FAIL_ONE_REQUIRED_MODULE_TIMEOUT",
+    "step_number": 47,
+    "required_modules": 303,
+    "complete_pass_modules": 302,
+    "distinct_complete_pass_modules": 302,
+    "complete_pass_cases": 7823,
+    "complete_module_failed_cases": 0,
+    "complete_module_skipped_cases": 0,
+    "all_complete_module_pytest_exits": 0,
+    "timed_out_modules": 1,
+    "raw_group_start_line": 20135,
+    "raw_end_line": 34025,
+    "reported_summary": "Required suites complete: 303; passed=302; failed=1",
+    "process_exit": 1,
+    "process_exit_raw_line": 34026,
+    "configured_step_minutes": 45,
+    "aggregate_step_cap_reached": false,
+    "limitation": "7823 completed JUnit passes belong to 302 fully completed modules only. The 105 printed passes in the timed-out module are kept separate and do not convert that module or source cohort to PASS."
+  },
+  "failure": {
+    "suite": "tests/research/test_academic_library.py",
+    "kind": "TimeoutExpired",
+    "module_budget_seconds": 600,
+    "original_start": {
+      "line": 24274,
+      "original_line": "2026-12-04T05:31:33.9414556Z RUN: required suite: tests/research/test_academic_library.py"
+    },
+    "original_failure_line": 28255,
+    "started_at": "2026-12-04T05:31:33.9414556Z",
+    "printed_failure_at": "2026-12-04T05:41:33.9800220Z",
+    "elapsed_from_original_markers_seconds": 600.0385664,
+    "collected": 107,
+    "printed_passed_nodes": 105,
+    "last_completed_printed_node": "test_duplicate_lookup_keeps_complete_stored_metadata_validation[authors-[\"Author\", \"Other\"]]",
+    "last_incomplete_printed_node": "test_duplicate_lookup_keeps_complete_stored_metadata_validation[search_text-forged]",
+    "remaining_collected_without_completed_printed_result": 2,
+    "complete_junit_receipt": null,
+    "actual_python_traceback_in_affected_output": false,
+    "actual_watchdog_begin_or_complete_in_affected_output": false,
+    "source_of_error": "ci_check reports its unchanged whole-module child deadline, then continues the remaining required suites and returns failure.",
+    "specific_cause": "UNDETERMINED_FROM_ORIGINAL_LOG",
+    "limits": "The stdout is buffered until the suite ends. No 600-second individual-node duration, assertion failure, or production corruption is inferred. Diagnostic source text quoted inside TimeoutExpired argv is not an executed diagnostic traceback.",
+    "prior_scope_for_comparison": {
+      "source_commit": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+      "raw_blob": "bc8cb91c493304b99a5bc1ba2ca8f2705e1c76c3",
+      "receipt_blob": "330901f155ab3f7b8c6fd50bd6ab2c30716deac8",
+      "raw_line": 26652,
+      "completed_passed": 107,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 293.45,
+      "note": "Historical source-cohort outcome only; no transfer of PASS to F131."
+    }
+  },
+  "files": [
+    {
+      "path": "carr-library/acceptance/whole-product-20261203-0f16/f131-integrated-failure/integrated-original.log",
+      "sha": "b899c05face01b518682857adff05c06a0003e0a",
+      "type": "blob",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/acceptance/whole-product-20261203-0f16/f131-integrated-failure/terminal-jobs-original.json",
+      "sha": "2150a5dfb3a08b392f18e5e15d9eff85610d9ff0",
+      "type": "blob",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/acceptance/whole-product-20261203-0f16/f131-integrated-failure/terminal-run-original.json",
+      "sha": "95b1e020c6a48fa75cf80845b73ec6bab81bd63e",
+      "type": "blob",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/acceptance/whole-product-20261203-0f16/f131-integrated-failure/terminal-artifacts-original.json",
+      "sha": "69f7a102be74f1921ff4570bfd93859563b11ff7",
+      "type": "blob",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/acceptance/whole-product-20261203-0f16/f131-integrated-failure/integrated-outcome.json",
+      "sha": "c2ae8ba3bc636af89e7814b47ed9074527101af7",
+      "type": "blob",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/acceptance/whole-product-20261203-0f16/f131-integrated-failure/cohorts-and-original-receipts.json",
+      "sha": "4138402cbc1912f37b442365b6a0807604f05212",
+      "type": "blob",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/acceptance/whole-product-20261203-0f16/f131-integrated-failure/academic-timeout-original.txt",
+      "sha": "e0720940f0beee0dd99838a39399fa8b9a23a1a8",
+      "type": "blob",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/acceptance/whole-product-20261203-0f16/f131-integrated-failure/academic-fixture-candidate.py",
+      "sha": "c30d5439d5b13ba9cb69bea4c4d8facedc7750dc",
+      "type": "blob",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/acceptance/whole-product-20261203-0f16/f131-integrated-failure/fixture-author-proof.json",
+      "sha": "71489d2aa5a925dbd529e71aadb9137e5ff4ab46",
+      "type": "blob",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/acceptance/whole-product-20261203-0f16/f131-integrated-failure/fixture-root-review.json",
+      "sha": "f25b6f413741afa5a74cb8d33c722edda3f914e8",
+      "type": "blob",
+      "mode": "100644"
+    }
+  ],
+  "native_done": {
+    "job": 144827847362,
+    "outcome": "ecb5a9b9acd97a9bb735736a618b3daf847f937b",
+    "steps_success": 20,
+    "status": "DONE_SCOPED_NATIVE_DELIVERY"
+  },
+  "fixture_candidate": {
+    "path": "carr-library/tests/research/test_academic_library.py",
+    "baseline": "0273c8a1f4ec9fe3b37bc32e27f5f952b4a49b9f",
+    "candidate": "c30d5439d5b13ba9cb69bea4c4d8facedc7750dc",
+    "source_review": "APPROVED",
+    "whole_byte_inverse": true,
+    "unchanged_test_functions": 52,
+    "known_cases": 107,
+    "actual_compile": "NOT_RUN",
+    "actual_state_equivalence": "NOT_RUN",
+    "actual_timing": "NOT_RUN",
+    "diagnostic": "IN_PREPARATION; unchanged600-second budget, same107original/fixedcases ononeWindowsrunner"
+  },
+  "receiver": {
+    "candidate": "9f22125943a360cce6d2a4849d7b8b81125cff15",
+    "status": "RETIRED_UNPUBLISHED_UNEXECUTED_CURRENT_SOURCE_GATE_FAILURE",
+    "artifact_id": 15812881253,
+    "producer_manifest_candidate": "54bbe7cb27ac16fa0f57d7f97b96f4823174823c922ae06538210d8293888349",
+    "final_M": null
+  },
+  "private_join": "UNBOUND_NOT_RUN",
+  "owner_zip": "NOT_RUN",
+  "historical_failures_preserved": true
+}

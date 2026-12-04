@@ -1,0 +1,68 @@
+{
+  "schema": "res02-academic-fixture-root-review/1",
+  "verdict": "APPROVED_MINIMAL_FIXTURE_CANDIDATE_PENDING_ACTUAL_COMPARATIVE_EXECUTION",
+  "source": "f13128e8754a9cb1a1c73b7713a7eaa6c8cc8b95",
+  "path": "carr-library/tests/research/test_academic_library.py",
+  "baseline": "0273c8a1f4ec9fe3b37bc32e27f5f952b4a49b9f",
+  "candidate": "c30d5439d5b13ba9cb69bea4c4d8facedc7750dc",
+  "exact_inverse": true,
+  "all_test_functions_and_decorators_after_fixture_byte_identical": true,
+  "function_definitions_unchanged": 52,
+  "known_original_collected_cases": 107,
+  "changes": [
+    "Prefix the complete unchanged schema executescript with BEGIN after the unchanged foreign_keys/recursive_triggers PRAGMAs.",
+    "Commit the unchanged schema and four workspace seed INSERTs together before the unchanged BEGIN used by every test."
+  ],
+  "production_changes": 0,
+  "workflow_changes": 0,
+  "ci_check_unchanged": "c97435cdd5f2bd61cc8426016a8323c4efc69a89",
+  "module_deadline_seconds": 600,
+  "original_failure": {
+    "outcome": "c2ae8ba3bc636af89e7814b47ed9074527101af7",
+    "raw": "b899c05face01b518682857adff05c06a0003e0a",
+    "excerpt": "e0720940f0beee0dd99838a39399fa8b9a23a1a8",
+    "specific_last_test_hang": "NOT_ESTABLISHED",
+    "completed_modules": 302,
+    "complete_junit_passed": 7823,
+    "partial_timed_out_module_printed_passed": 105,
+    "partial_count_not_added_to_complete": true
+  },
+  "bounded_followup_reason": "Observed whole-module600s timeout. Repeated autocommit schema/seed setup is a source-supported disk-I/O multiplier; actual cause/timing improvement is not inferred before same-host baseline/fixed107-case diagnostic.",
+  "other_complete_source_module_headroom": [
+    {
+      "suite": "tests/audio/test_production.py",
+      "elapsed_seconds": 187.81,
+      "deadline_seconds": 600
+    },
+    {
+      "suite": "tests/e2e/test_streamed_source_import.py",
+      "elapsed_seconds": 185.92,
+      "deadline_seconds": 600
+    },
+    {
+      "suite": "tests/storage/test_streamed_source_backup.py",
+      "elapsed_seconds": 175.66,
+      "deadline_seconds": 600
+    },
+    {
+      "suite": "tests/citations/test_bibliography_workbench.py",
+      "elapsed_seconds": 163.08,
+      "deadline_seconds": 600
+    },
+    {
+      "suite": "tests/reader/test_streamed_source_view.py",
+      "elapsed_seconds": 159.42,
+      "deadline_seconds": 600
+    }
+  ],
+  "required_actual_evidence": [
+    "same schema/PRAGMAs/seeds/isolation/yielded transaction/durable reopen/rollback state",
+    "all107 unique fixed cases PASS withunchangedwholemodule600sdeadline",
+    "baseline recordedseparately includinganyFAIL/timeout",
+    "originalfixturebytes restoredtofixed candidateafterbaseline"
+  ],
+  "compile": "NOT_RUN",
+  "actual_equivalence": "NOT_RUN",
+  "performance": "NOT_RUN",
+  "source_author_proof": "71489d2aa5a925dbd529e71aadb9137e5ff4ab46"
+}
