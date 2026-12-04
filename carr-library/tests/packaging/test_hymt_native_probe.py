@@ -320,3 +320,20 @@ def test_changed_native_tokens_do_not_become_candidate_readiness(status, value):
     api = SimpleNamespace(_post_json=lambda *args, **kwargs: (status, value))
     with pytest.raises(RuntimeError, match="native token identity"):
         probe.observe_special_tokens(api)
+
+
+def test_socket_observation_retains_the_exact_strict_received_record():
+    compile(probe.EXTERNAL_SOCKET_CODE, "<fixed-socket-source>", "exec")
+    observed = {"external_socket": "DENIED", "errno": 10013, "winerror": 10013}
+    assert probe.checked_socket_observation(observed) is observed
+
+
+@pytest.mark.parametrize("observed", [
+    {"external_socket": "DENIED", "errno": 10060, "winerror": 10060},
+    {"external_socket": "CONNECTED", "errno": 0, "winerror": 10013},
+    {"external_socket": "DENIED", "errno": 13, "winerror": None},
+    {"external_socket": "DENIED", "errno": 10013, "winerror": 10013, "copied_claim": True},
+])
+def test_timeout_success_missing_or_extended_socket_records_cannot_prove_native_denial(observed):
+    with pytest.raises(RuntimeError, match="actual Windows access-denied"):
+        probe.checked_socket_observation(observed)

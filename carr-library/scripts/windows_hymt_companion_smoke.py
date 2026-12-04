@@ -270,6 +270,59 @@ def observe_special_tokens(api):
     return {"http_status": status, "response": value}
 
 
+EXTERNAL_SOCKET_CODE = """import json, socket
+value = socket.socket()
+value.settimeout(3)
+try:
+    value.connect(("1.1.1.1", 443))
+except OSError as error:
+    result = {"external_socket": "DENIED", "errno": error.errno, "winerror": getattr(error, "winerror", None)}
+    print(json.dumps(result, ensure_ascii=True))
+    if result["winerror"] != 10013:
+        raise SystemExit("The socket did not fail with the required Windows access-denied result.")
+else:
+    raise SystemExit("An external socket succeeded despite the required firewall.")
+finally:
+    value.close()
+"""
+
+
+def checked_socket_observation(value):
+    require(type(value) is dict and set(value) == {"external_socket", "errno", "winerror"}
+            and value["external_socket"] == "DENIED"
+            and type(value["winerror"]) is int and value["winerror"] == 10013
+            and type(value["errno"]) is int,
+            "Only the actual Windows access-denied socket observation is accepted.")
+    return value
+
+
+def native_external_sockets(host, evidence):
+    from carr_library.audio.capture_process import run_process
+    from carr_library.audio.capture_types import AudioBudget
+    # The installed process is already the admitted running host. The only new
+    # interpreter starts after admitted_companion_host holds its original bytes.
+    namespace = {}
+    exec(compile(EXTERNAL_SOCKET_CODE, "<fixed-native-external-socket>", "exec"), namespace)
+    installed = checked_socket_observation(namespace["result"])
+    write(evidence / "external-installed.json", installed)
+    result = run_process([str(host["python"]), "-I", "-S", "-B", "-X", "utf8",
+                          "-c", EXTERNAL_SOCKET_CODE],
+        budget=AudioBudget(timeout=10, max_log_bytes=65536),
+        cwd=evidence, owned_tree=True, allow_failure=True)
+    write(evidence / "external-companion-process.json", {
+        "exit_code": result.returncode,
+        "stdout": result.stdout.decode("utf-8", "backslashreplace"),
+        "stderr": result.stderr.decode("utf-8", "backslashreplace")})
+    require(result.returncode == 0, "The actual held companion socket proof failed.")
+    companion = checked_socket_observation(json.loads(result.stdout.decode("utf-8")))
+    return [
+        {"role": "installed", "program": str(Path(sys.executable).resolve()),
+         "observation": installed},
+        {"role": "companion", "program": str(host["python"].resolve()),
+         "observation": companion},
+    ]
+
+
 def target_boundaries(companion, evidence, product, manifest_sha256):
     api = api_for(companion, bootstrap=True)
     api._host(companion)
@@ -486,6 +539,7 @@ def qualify(companion, evidence, product, manifest_sha256):
                         and host["controller"] == companion / "hymt_companion.py"
                         and host["installation_root"] == tools["installation_root"],
                         "The native run is not under the original installed full-f317 host.")
+                report["native_external_sockets"] = native_external_sockets(host, evidence)
                 command = [str(host["python"]), "-I", "-B", "-X", "utf8",
                            str(Path(__file__).resolve()), "--target-boundaries",
                            "--companion", str(companion), "--evidence", str(evidence),
