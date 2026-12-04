@@ -26,8 +26,8 @@ jobs:
       run:
         shell: pwsh
     env:
-      ACE_ROPE_SOURCE_REF: 7718744f3f1025e17c34fc53aa45414314301f2b
-      ACE_ROPE_SOURCE_TREE: 13838b353562c62fe120f86e65d73b6d6e324ff7
+      ACE_ROPE_SOURCE_REF: 26f7a9cf1f609527217370758c42111c9616be87
+      ACE_ROPE_SOURCE_TREE: 48f528596f9930b412d308294e1c601abe524047
       ACE_ROPE_PYTHON: ${{ matrix.python }}
       ACE_ROPE_PLATFORM: ${{ matrix.platform }}
       PYTHONDONTWRITEBYTECODE: '1'
@@ -37,7 +37,7 @@ jobs:
         run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 7718744f3f1025e17c34fc53aa45414314301f2b
+          ref: 26f7a9cf1f609527217370758c42111c9616be87
           path: source
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -64,8 +64,8 @@ jobs:
           root=pathlib.Path(sys.argv[1]); evidence=pathlib.Path(sys.argv[2])
           pins={
               '.github/scripts/verify_acestep_loaded_values.py':'eed0db4979cf0a265cd58a6bcc2b66a1c0eda5d4',
-              '.github/scripts/verify_acestep_derived_rope.py':'835cf1ed42a2552de31bb05f4bdb50d8db19a9b0',
-              '.github/scripts/test_acestep_derived_rope.py':'7771bfbdefe2bfa34222a9167f30ecee6a2ac93c',
+              '.github/scripts/verify_acestep_derived_rope.py':'f30dc141e0bba9b0da980fd36faa61ad62db055a',
+              '.github/scripts/test_acestep_derived_rope.py':'7014ad497bbaf2a5d3d1153bc02c02ef1279cf92',
           }
           observed={}
           for name,expected in pins.items():
