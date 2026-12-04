@@ -15,6 +15,7 @@ class Widget:
         self.selection, self.enabled, self.focused = -1, True, False
         self.handlers, self.children = {}, []
         self.result, self.destroyed, self.escape = None, False, None
+        self.modal = False
         if hasattr(parent, 'children'):
             parent.children.append(self)
 
@@ -35,7 +36,11 @@ class Widget:
     def GetParent(self): return self.parent
     def Bind(self, event, handler, id=None): self.handlers[event, id] = handler
     def Unbind(self, event, handler=None): self.handlers.pop((event, None), None)
-    def EndModal(self, value): self.result = value
+    def IsModal(self): return self.modal
+    def EndModal(self, value):
+        assert self.modal, 'EndModal requires a live modal dialog'
+        self.result = value
+        self.modal = False
     def Destroy(self): self.destroyed = True
     def FindWindow(self, identifier): return next((child for child in self.children if child.id == identifier), None)
     def CreateStdDialogButtonSizer(self, flags):
@@ -44,13 +49,18 @@ class Widget:
         return Sizer()
 
     def ShowModal(self):
-        callback = self.handlers.get((wx.EVT_SHOW, None))
-        if callback:
-            callback(SimpleNamespace(IsShown=lambda: True, Skip=lambda: None))
-        while wx.pending:
-            func, args = wx.pending.pop(0)
-            func(*args)
-        return wx.ID_CANCEL if self.result is None else self.result
+        assert not self.modal and not self.destroyed
+        self.modal = True
+        try:
+            callback = self.handlers.get((wx.EVT_SHOW, None))
+            if callback:
+                callback(SimpleNamespace(IsShown=lambda: True, Skip=lambda: None))
+            while wx.pending:
+                func, args = wx.pending.pop(0)
+                func(*args)
+            return wx.ID_CANCEL if self.result is None else self.result
+        finally:
+            self.modal = False
 
     def click(self, identifier=None):
         self.handlers[wx.EVT_BUTTON, identifier](None)
@@ -276,3 +286,37 @@ def test_res13_clip_fields_and_mnemonics_keep_canonical_edit(language):
     assert result['values']['track'] == 'sfx'
     assert plan.scenes[0].clips[0].title == 'Мікрофон {A}&'
     assert seen[0].destroyed
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('book_format', ['epub', 'daisy-2.02'])
+def test_publication_duplicate_confirm_cannot_replace_settled_result(language, book_format):
+    seen = []
+    def ready(dialog, fields, status):
+        assert dialog.IsModal()
+        seen.append(dialog)
+        fields['creator'].ChangeValue('Original author')
+        if book_format == 'daisy-2.02':
+            fields['publisher'].ChangeValue('Publisher')
+        dialog.click(wx.ID_OK)
+        assert not dialog.IsModal()
+        fields['creator'].ChangeValue('Late duplicate')
+        dialog.click(wx.ID_OK)
+    result = show_publication_options(owner(language), book_format, on_ready=ready)
+    assert result['creator'] == 'Original author'
+    assert seen[0].destroyed and not seen[0].IsModal()
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_publication_delayed_ready_after_cancel_is_inert(monkeypatch, language):
+    captured, seen = [], []
+    def cancel(dialog):
+        captured.append(dialog)
+        return wx.ID_CANCEL
+    monkeypatch.setattr(Widget, 'ShowModal', cancel)
+    assert show_publication_options(owner(language), 'epub', on_ready=lambda *args: seen.append(args)) is None
+    assert captured[0].destroyed and not captured[0].IsModal()
+    assert len(wx.pending) == 1
+    callback, args = wx.pending.pop()
+    callback(*args)
+    assert not seen
