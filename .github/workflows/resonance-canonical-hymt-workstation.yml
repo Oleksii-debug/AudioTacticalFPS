@@ -142,9 +142,14 @@ jobs:
               compile(getattr(controller, name), '<' + name + '>', 'exec', dont_inherit=True)
           project = tomllib.loads((product / 'carr-library/pyproject.toml').read_text(encoding='utf-8'))
           packages = project['tool']['setuptools']['packages']
-          shipped = {p.relative_to(product / 'carr-library/src').as_posix()
-                     for package in packages
-                     for p in (product / 'carr-library/src' / package.replace('.', '/')).glob('*.py')}
+          package_dirs = project['tool']['setuptools']['package-dir']
+          shipped = set()
+          for package in packages:
+              first, *remaining = package.split('.')
+              directory = product / 'carr-library' / package_dirs[first]
+              directory = directory.joinpath(*remaining)
+              shipped.update(p.relative_to(product / 'carr-library').as_posix()
+                             for p in directory.glob('*.py'))
           assert len(shipped) == controller.INSTALLED_PYTHON_FILES == 474
           modules = {'tests/ui/test_hymt3_workstation_probe.py': 19,
                      'tests/packaging/test_hymt3_workstation_retention.py': 4,
