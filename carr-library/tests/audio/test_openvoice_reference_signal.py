@@ -65,7 +65,7 @@ def test_new_admission_has_separate_cache_identity(monkeypatch, languages):
     monkeypatch.setattr(engine, '_verified_carrier', lambda row, language, cancelled: seen.append((row, language, cancelled)), raising=False)
     monkeypatch.setattr(named, 'openvoice_transfer_identity', lambda toolkit, *, cancelled: runtime)
     result = engine.cache_identity('local-fixture:voice', cancelled=cancel)
-    assert result == {'source': 'fixture', 'local_profile_id': 'fixture', 'adapter': 'kx47-registered-voice-4'}
+    assert result == {'source': 'fixture', 'local_profile_id': 'fixture', 'adapter': 'kx47-registered-voice-5'}
     assert seen == [(row, language, cancel) for language, row in carriers.items()]
 
 
