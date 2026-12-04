@@ -576,6 +576,27 @@ def _preflight_wheelhouse(wheelhouse, pins):
     return planned
 
 
+def _verify_selected_wheel(path, expected_size, expected_digest):
+    """Revalidate the selected file without reading beyond its admitted size."""
+    try:
+        with bundle.regular(path).open("rb") as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_size != expected_size:
+                raise ValueError("wheel bytes changed during the evidence audit")
+            remaining = expected_size
+            digest = sha256()
+            while remaining:
+                block = stream.read(min(1024 * 1024, remaining))
+                if not block:
+                    raise ValueError("wheel bytes changed during the evidence audit")
+                digest.update(block)
+                remaining -= len(block)
+            if stream.read(1) or digest.hexdigest() != expected_digest:
+                raise ValueError("wheel bytes changed during the evidence audit")
+    except FileNotFoundError as exc:
+        raise ValueError("wheel inputs changed during the evidence audit (selected wheel disappeared)") from exc
+
+
 def audit(lock, sbom, wheelhouse, notices=None):
     lock, sbom, wheelhouse = map(Path, (lock, sbom, wheelhouse))
     lock_raw = _bounded_bytes(lock, 1024 * 1024)
@@ -634,14 +655,8 @@ def audit(lock, sbom, wheelhouse, notices=None):
                                                  in _REVIEWED_NATIVE_SUPPLEMENTAL_NOTICES
                                                  and not extra_notices.get(name)))
         records.append(row)
-    for path, _version, _metadata in selected.values():
-        try:
-            digest = bundle.sha256(bundle.regular(path))
-        except FileNotFoundError as exc:
-            # Keep the admission error independent of OS-localized errno text.
-            raise ValueError("wheel inputs changed during the evidence audit (selected wheel disappeared)") from exc
-        if digest != inventory[path.name]:
-            raise ValueError("wheel bytes changed during the evidence audit")
+    for name, (path, _version, _metadata) in selected.items():
+        _verify_selected_wheel(path, license_details[name][0], inventory[path.name])
     if (_bounded_bytes(lock, 1024 * 1024) != lock_raw
             or _bounded_bytes(sbom, 4 * 1024 * 1024) != raw
             or {path.name for path in wheelhouse.iterdir()} != set(inventory)):
