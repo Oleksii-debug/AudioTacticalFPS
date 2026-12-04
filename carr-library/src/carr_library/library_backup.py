@@ -1449,15 +1449,19 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
             raise RestoreError('the source library restore is incomplete')
         source_identity = (_preserved_source_schema(app, selected_schema)
                            if source_schema_version is not None else None)
-        with TemporaryDirectory(prefix='.carr-library-backup-', dir=destination.parent) as tmp:
-            stage = Path(tmp)
+        with file_jobs._close_stage_resource(
+                TemporaryDirectory(prefix='.carr-library-backup-', dir=destination.parent),
+                label='Library backup staging directory', close=lambda directory: directory.cleanup()) as temporary:
+            stage = Path(temporary.name)
             inventory = _sidecar_inventory(app.root, max_sidecar_files, max_sidecar_bytes, cancelled)
             snapshot = stage / DATABASE
             if source_identity is not None:
                 # Inventory callbacks precede this final, callback-free check;
                 # no older schema may reach Storage's legitimate upgrade path.
                 _preserved_source_schema(app, selected_schema, source_identity)
-            with closing(Storage(app.database, schema_version=selected_schema, **storage_options)) as storage:
+            with file_jobs._close_stage_resource(
+                    Storage(app.database, schema_version=selected_schema, **storage_options),
+                    label='Live backup catalog', close_errors=(OSError, sqlite3.Error)) as storage:
                 if capacity_profile is not None:
                     import shutil
                     asset_total = storage.db.execute('SELECT coalesce(sum(size),0) FROM catalog_asset').fetchone()[0]
@@ -1471,7 +1475,9 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
             size = _plain(snapshot).st_size
             if not 0 < size <= limits['database']:
                 raise RestoreError('database exceeds backup size limit')
-            with closing(Storage(snapshot, schema_version=selected_schema, **storage_options)) as snapshot_storage:
+            with file_jobs._close_stage_resource(
+                    Storage(snapshot, schema_version=selected_schema, **storage_options),
+                    label='Backup snapshot catalog', close_errors=(OSError, sqlite3.Error)) as snapshot_storage:
                 entries = copy_catalog_assets(snapshot_storage.db, app.assets, stage / ORIGINALS,
                     include_all_workspaces=True, max_assets=limits['asset_count'], max_bytes=limits['assets'],
                     cancelled=cancelled)
@@ -1961,7 +1967,9 @@ def _verify_contents(source, stage, manifest, *, copy_files=False,
             raise RestoreError('sidecar size or digest mismatch')
     snapshot = stage / DATABASE
     _copy_database(source / DATABASE, snapshot, manifest, cancelled=cancelled)
-    with closing(Storage(snapshot, schema_version=manifest['schema_version'])) as storage:
+    with file_jobs._close_stage_resource(
+            Storage(snapshot, schema_version=manifest['schema_version']),
+            label='Restored catalog verifier', close_errors=(OSError, sqlite3.Error)) as storage:
         storage.db.set_progress_handler(lambda: int(bool(cancelled())), 10000)
         try:
             storage.check()
@@ -2032,8 +2040,10 @@ def verify_backup(source, expected_manifest_sha256, *, max_sidecar_files=MAX_SID
     _plain(source, directory=True)
     manifest = _read_manifest(source, expected_manifest_sha256,
         max_sidecar_files=max_sidecar_files, max_sidecar_bytes=max_sidecar_bytes, cancelled=cancelled)
-    with TemporaryDirectory(prefix='carr-backup-verify-') as tmp:
-        _verify_contents(source, Path(tmp), manifest,
+    with file_jobs._close_stage_resource(
+            TemporaryDirectory(prefix='carr-backup-verify-'),
+            label='Library verification staging directory', close=lambda directory: directory.cleanup()) as temporary:
+        _verify_contents(source, Path(temporary.name), manifest,
                          expected_manifest_sha256=expected_manifest_sha256, cancelled=cancelled)
     return manifest
 
@@ -2063,8 +2073,10 @@ def restore_backup(source, destination, expected_manifest_sha256, *,
             raise RestoreError('Pending import destination must be separate from private restore staging.')
     manifest = _read_manifest(source, expected_manifest_sha256,
         max_sidecar_files=max_sidecar_files, max_sidecar_bytes=max_sidecar_bytes, cancelled=cancelled)
-    with TemporaryDirectory(prefix='.carr-library-restore-', dir=destination.parent) as tmp:
-        stage = Path(tmp)
+    with file_jobs._close_stage_resource(
+            TemporaryDirectory(prefix='.carr-library-restore-', dir=destination.parent),
+            label='Library restore staging directory', close=lambda directory: directory.cleanup()) as temporary:
+        stage = Path(temporary.name)
         entries, sidecars, output_directories = _verify_contents(source, stage, manifest,
             copy_files=True, expected_manifest_sha256=expected_manifest_sha256, cancelled=cancelled)
         pending = {'assets': [], 'paths': [], 'publication_files': []}
