@@ -25,6 +25,7 @@ from carr_library.audio.capture_types import AudioBudget
 from carr_library.audio.jobs import publish_new
 from carr_library.operations import ResourceBroker, ResourceLimits
 import native_diarization_probe as admitted
+from compare_native_product import compare as compare_standalone
 
 SCHEMA = 'res07-native-product-diarization/1'
 MANIFEST = 'product-model-manifest.json'
@@ -311,6 +312,13 @@ def qualify(work, evidence, manifest_sha256, product_sha256, source_commit, fire
             work / 'product-library', evidence / 'product', inference_mode=inference_mode,
             fixture_name=fixture_name)
         report['public_pcm_score'] = score_product_case(work, evidence, report['cases'][0], fixture_name=fixture_name)
+        report['phase'] = 'standalone_comparison'
+        standalone = json.loads((evidence / 'report.json').read_text(encoding='utf-8'))
+        report['standalone_comparison'] = compare_standalone(
+            standalone, report['public_pcm_score'], report['cases'][0], fixture=fixture,
+            source_commit=source_commit, manifest_sha256=manifest_sha256, inference_mode=inference_mode)
+        if report['standalone_comparison']['status'] != 'PASS':
+            raise ValueError('Standalone and product observations differ; inspect comparison evidence.')
         reviewed.manifest.verify(require_complete=True, require_unlinked=True)
         if admitted.inventory(reviewed.manifest.root) != before or admitted.review_pack(work, manifest_sha256, source_commit, fixture_name=fixture_name) != meta:
             raise ValueError('The measured or product native input inventory changed.')
