@@ -219,6 +219,26 @@ def verify_direct_receipt(actual, scope, plan):
 
 
 
+def verify_direct_job_receipt(actual, scope, plan, job_id):
+    """Bind the receipt to this submitted one-step job, not another render."""
+    from uuid import NAMESPACE_URL, uuid5
+
+    require(isinstance(job_id, str) and re.fullmatch(r'[0-9a-f]{32}', job_id),
+            'Direct job has no valid submitted identity.')
+    operation = uuid5(NAMESPACE_URL, 'carr-assistant:' + job_id + ':0').hex
+    require(isinstance(actual, dict) and actual.get('operation_id') == operation,
+            'Direct job receipt belongs to a different operation.')
+    key = actual.get('run_key')
+    require(isinstance(key, str) and re.fullmatch(r'[0-9a-f]{64}', key),
+            'Direct job has no valid renderer run key.')
+    expected = (scope.output_root.resolve(strict=True) / ('audio-' + operation)
+                / 'renders' / key / 'master.mp3')
+    raw = actual.get('output')
+    require(isinstance(raw, str) and Path(raw) == expected,
+            'Direct job output is not in its exact operation and run directory.')
+    return verify_direct_receipt(actual, scope, plan)
+
+
 def verify_profile_identity(result, expected):
     """The renderer retains the registry cache identity, not a generic voice key."""
     require(isinstance(expected, dict) and bool(expected),
@@ -267,7 +287,7 @@ def render_checked(handoff, voice, languages):
     require(direct_report.status == 'complete' and direct_report.completed == direct_report.total == 1
             and len(direct_report.results) == 1, 'Direct production failed: ' + direct_report.message)
     actual = direct_report.results[0]
-    direct_result = verify_direct_receipt(actual, scope, plan)
+    direct_result = verify_direct_job_receipt(actual, scope, plan, direct_job)
     verify_render(direct_result, expected, stem_label=stem_label)
     verify_requested_timeline(direct_result, plan)
     persisted = service.get(direct_job)
