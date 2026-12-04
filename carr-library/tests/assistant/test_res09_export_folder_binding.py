@@ -40,7 +40,7 @@ def context(tmp_path, monkeypatch):
     translated = 'Name: Olena; 2026.\r\n# Quotation\n'
     original = root / 'source.txt'
     original.write_bytes(source.encode())
-    job = {'status': 'complete', 'source_text': source,
+    job = {'schema': 'carr-translation-job/4', 'status': 'complete', 'source_text': source,
            'source_sha256': sha256(source.encode()).hexdigest(),
            'source_language': 'uk', 'target_language': 'en',
            'profile': {'provider': 'libretranslate-local', 'endpoint': 'http://127.0.0.1:5000', 'model': 'fixture'},

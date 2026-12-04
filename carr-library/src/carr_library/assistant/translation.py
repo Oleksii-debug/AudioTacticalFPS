@@ -9,6 +9,7 @@ from decimal import Decimal, InvalidOperation, ROUND_UP
 from hashlib import sha256
 import json
 import re
+import stat
 from pathlib import Path
 from uuid import uuid4
 
@@ -28,7 +29,8 @@ from ..providers import (
     LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER,
     decode_translation_response, translation_request)
 from ..reader.narration_text import NarrationDraft
-from ..research.export_file import ExportDestination, _destination, _filename, write_export
+from ..audio.jobs import file_identity, regular_file, verified_reader
+from ..research.export_file import ExportDestination, _destination, _file_state, _filename, write_export
 
 ENDPOINT = GOOGLE_TRANSLATION_ENDPOINT
 
@@ -497,11 +499,13 @@ class TranslationService:
             if job.get('structure') is not None:
                 payloads.update(export_structure(job['structure'], job['receipts'], cancelled=cancelled,
                     splitter=profile_splitter(job['profile']['provider'], schema=job['schema'])))
-            hashes = {}
+            hashes, sizes = {}, {}
             for name, value in payloads.items():
                 if cancelled():
                     raise InterruptedError('Translation export cancelled.')
-                hashes[name] = sha256(value.encode('utf-8')).hexdigest()
+                encoded = value.encode('utf-8')
+                sizes[name] = len(encoded)
+                hashes[name] = sha256(encoded).hexdigest()
             report = {'schema': 'carr-translation-export/1', 'job_id': identity,
                 'source_sha256': job['source_sha256'], 'source_language': job['source_language'],
                 'target_language': job['target_language'], 'provider': job['profile']['provider'],
@@ -524,20 +528,80 @@ class TranslationService:
                         'LibreTranslate selected loopback origin; credentials forbidden'),
                     billed_cost='zero remote reservation; runtime operating costs not measured')
             # A provenance manifest is the final complete-export marker.
-            payloads['translation-provenance.json'] = canonical(report) + '\n'
+            marker = 'translation-provenance.json'
+            payloads[marker] = canonical(report) + '\n'
             if cancelled():
                 raise InterruptedError('Translation export cancelled.')
             _destination(target, self.root, reject_existing=conflict, expected=destination)
             target.mkdir(mode=0o700)  # Exclusive, never reuse an original/prior export folder.
             folder = target.stat()
             folder_identity = (folder.st_dev, folder.st_ino)
+            published = {}
+            changed = 'The translation export files changed before completion; choose a new folder.'
+
+            def check_folder():
+                current = local_path(target)
+                info = current.lstat()
+                if (current != target or not stat.S_ISDIR(info.st_mode)
+                        or (info.st_dev, info.st_ino) != folder_identity):
+                    raise ValueError(changed)
+
+            def marker_cancelled():
+                # The shared writer polls immediately before publication. A
+                # caller's cancellation callback can reenter application code:
+                # verify after each false result, with no further caller code
+                # during this admission. Never poll again after marker commit.
+                if cancelled():
+                    return True
+                try:
+                    check_folder()
+                    for name, expected in published.items():
+                        path = target / name
+                        info = regular_file(path)
+                        if _file_state(info) != expected or info.st_size != sizes[name]:
+                            raise ValueError(changed)
+                        digest, remaining = sha256(), sizes[name]
+                        # Reuse the native no-follow reader and exact path/handle
+                        # identity checks. Bound reads by this payload's prepared
+                        # size, without the unrelated overwrite-approval limits.
+                        with verified_reader(path, expected_identity=file_identity(info)) as stream:
+                            while remaining:
+                                block = stream.read(min(1024 * 1024, remaining))
+                                if not block:
+                                    raise ValueError(changed)
+                                digest.update(block)
+                                remaining -= len(block)
+                            if stream.read(1) or digest.hexdigest() != hashes[name]:
+                                raise ValueError(changed)
+                    check_folder()
+                    for name, expected in published.items():
+                        if _file_state(regular_file(target / name)) != expected:
+                            raise ValueError(changed)
+                except (OSError, RuntimeError) as error:
+                    raise ValueError(changed) from error
+                return False
+
             for name, value in payloads.items():
                 path = target / name
                 # Bind all create-only writes to the same newly created folder.
                 # The shared writer verifies this snapshot before reading or publishing.
                 approval = ExportDestination(path, self.root, path, folder_identity, None)
-                write_export(path, value, private_root=self.root,
-                             cancelled=cancelled, require_absent=True, approval=approval)
+                receipt = write_export(path, value, private_root=self.root,
+                    cancelled=marker_cancelled if name == marker else cancelled,
+                    require_absent=True, approval=approval)
+                if name != marker:
+                    try:
+                        check_folder()
+                        info = regular_file(path)
+                        # A reported POSIX staging cleanup failure may leave
+                        # its one known hard-link alias. Keep that completed
+                        # publication, but admit no other link-count changes.
+                        allowed_links = (1, 2) if getattr(receipt, 'cleanup_warning', None) else (1,)
+                        if info.st_size != sizes[name] or info.st_nlink not in allowed_links:
+                            raise ValueError(changed)
+                        published[name] = _file_state(info)
+                    except (OSError, RuntimeError) as error:
+                        raise ValueError(changed) from error
             return {'status': 'complete', 'path': str(target), 'files': hashes}
 
     def list(self):

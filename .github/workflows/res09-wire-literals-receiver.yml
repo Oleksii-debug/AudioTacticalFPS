@@ -4,6 +4,7 @@ on:
     branches: [resonance/cloud-handoff]
     paths:
       - '.github/workflows/res09-wire-literals-receiver.yml'
+      - 'carr-library/src/carr_library/assistant/translation.py'
       - 'carr-library/src/carr_library/assistant/translation_local.py'
       - 'carr-library/src/carr_library/assistant/translation_literals.py'
       - 'carr-library/src/carr_library/assistant/translation_state.py'
@@ -11,6 +12,9 @@ on:
       - 'carr-library/tests/assistant/test_res09_literal_reconciliation.py'
       - 'carr-library/tests/assistant/test_res09_autolink_literals.py'
       - 'carr-library/tests/assistant/test_res09_local_detection_receipts.py'
+      - 'carr-library/tests/assistant/test_res09_export_payload_integrity.py'
+      - 'carr-library/tests/assistant/test_res09_export_folder_binding.py'
+      - 'carr-library/tests/assistant/test_res09_structured_export_cancellation.py'
 permissions:
   contents: read
 jobs:
@@ -71,8 +75,11 @@ jobs:
       - name: Verify the received source modules and strict regression suites
         run: |
           set -euo pipefail
-          git ls-tree HEAD -- src/carr_library/assistant/translation_local.py src/carr_library/assistant/translation_literals.py src/carr_library/assistant/translation_state.py > res09-receiver-results/module-blobs.txt
+          git ls-tree HEAD -- src/carr_library/assistant/translation.py src/carr_library/assistant/translation_local.py src/carr_library/assistant/translation_literals.py src/carr_library/assistant/translation_state.py > res09-receiver-results/module-blobs.txt
           python scripts/ci_check.py --jobs 2 \
+            tests/assistant/test_res09_export_payload_integrity.py \
+            tests/assistant/test_res09_export_folder_binding.py \
+            tests/assistant/test_res09_structured_export_cancellation.py \
             tests/assistant/test_res09_inventory_case_boundaries.py \
             tests/assistant/test_res09_literal_reconciliation.py \
             tests/assistant/test_res09_local_detection_receipts.py \
