@@ -496,7 +496,7 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 12
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/ingest/test_res10_existing_asset_inventory_bound.py tests/reader/test_pronunciation_worker_contract.py tests/ui/test_transcription_diarization.py tests/storage/test_res12_pending_sqlite_close.py tests/audio/test_res06_working_directory_provenance.py tests/reader/test_res02_langid_startup.py tests/storage/test_res12_sqlite_snapshot_owners.py tests/storage/test_res12_graph_owner_close.py tests/storage/test_res12_library_stage_owners.py tests/assistant/test_res06_direct_operation_receipt.py 2>&1 | Tee-Object res15-source-results/current-import-pronunciation-speaker.txt
+          python -B scripts/ci_check.py --jobs 2 tests/ingest/test_res10_existing_asset_inventory_bound.py tests/reader/test_pronunciation_worker_contract.py tests/ui/test_transcription_diarization.py tests/storage/test_res12_pending_sqlite_close.py tests/audio/test_res06_working_directory_provenance.py tests/reader/test_res02_langid_startup.py tests/storage/test_res12_sqlite_snapshot_owners.py tests/storage/test_res12_graph_owner_close.py tests/storage/test_res12_library_stage_owners.py tests/assistant/test_res06_direct_operation_receipt.py tests/storage/test_res12_storage_transaction_owners.py tests/storage/test_res12_v2_migration_owners.py tests/extract/test_res10_docx_root_coverage.py tests/extract/test_res10_docx_text_paths.py 2>&1 | Tee-Object res15-source-results/current-import-pronunciation-speaker.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Current signed update TLS loopback only
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
@@ -650,7 +650,7 @@ jobs:
         timeout-minutes: 12
         run: |
           set -euo pipefail
-          python -B scripts/ci_check.py --jobs 2 tests/ingest/test_res10_existing_asset_inventory_bound.py tests/reader/test_pronunciation_worker_contract.py tests/ui/test_transcription_diarization.py tests/storage/test_res12_pending_sqlite_close.py tests/audio/test_res06_working_directory_provenance.py tests/reader/test_res02_langid_startup.py tests/storage/test_res12_sqlite_snapshot_owners.py tests/storage/test_res12_graph_owner_close.py tests/storage/test_res12_library_stage_owners.py tests/assistant/test_res06_direct_operation_receipt.py 2>&1 | tee res15-linux-results/current-import-pronunciation-speaker.txt
+          python -B scripts/ci_check.py --jobs 2 tests/ingest/test_res10_existing_asset_inventory_bound.py tests/reader/test_pronunciation_worker_contract.py tests/ui/test_transcription_diarization.py tests/storage/test_res12_pending_sqlite_close.py tests/audio/test_res06_working_directory_provenance.py tests/reader/test_res02_langid_startup.py tests/storage/test_res12_sqlite_snapshot_owners.py tests/storage/test_res12_graph_owner_close.py tests/storage/test_res12_library_stage_owners.py tests/assistant/test_res06_direct_operation_receipt.py tests/storage/test_res12_storage_transaction_owners.py tests/storage/test_res12_v2_migration_owners.py 2>&1 | tee res15-linux-results/current-import-pronunciation-speaker.txt
       - name: Current portable signed update TLS loopback only
         if: ${{ !cancelled() }}
         timeout-minutes: 12

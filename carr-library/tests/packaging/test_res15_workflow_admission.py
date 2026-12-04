@@ -32,7 +32,23 @@ def test_exact_source_pr_admission(job):
     assert match.group(1).strip() == required
     section = source.split('  ' + job + ':\n', 1)[1]
     section = re.split(r'(?m)^  [\w-]+:\s*$', section, maxsplit=1)[0]
-    assert "ref: ${{ github.event.pull_request.head.sha || github.sha }}" in section
+    _assert_exact_checkout(section)
+
+
+def _assert_exact_checkout(section):
+    steps = re.split(r'(?m)^      - ', section)[1:]
+    checkout = [step for step in steps
+                if re.match(r'uses: actions/checkout@[^\n]+\n', step)]
+    assert len(checkout) == 1, 'expected one checkout step'
+    inputs = checkout[0].split('\n        with:\n', 1)
+    assert len(inputs) == 2, 'missing checkout with block'
+    block = re.split(r'(?m)^        \S', inputs[1], maxsplit=1)[0]
+    for key, expected in (
+        ('ref', '${{ github.event.pull_request.head.sha || github.sha }}'),
+        ('persist-credentials', 'false'),
+    ):
+        values = re.findall(r'(?m)^          ' + re.escape(key) + r':[ \t]*([^\n]*)$', block)
+        assert values == [expected], key
 
 
 def test_qualification_branch_has_both_event_routes():
@@ -119,10 +135,14 @@ ROUTE_PORTABLE = (
     'tests/storage/test_res12_graph_owner_close.py',
     'tests/storage/test_res12_library_stage_owners.py',
     'tests/assistant/test_res06_direct_operation_receipt.py',
+    'tests/storage/test_res12_storage_transaction_owners.py',
+    'tests/storage/test_res12_v2_migration_owners.py',
 )
 ROUTE_WINDOWS_ONLY = (
     'tests/audio/test_recording.py',
     'tests/audio/test_res01_omnivoice_avx2_guard.py',
+    'tests/extract/test_res10_docx_root_coverage.py',
+    'tests/extract/test_res10_docx_text_paths.py',
 )
 
 
@@ -185,3 +205,44 @@ def test_existing_admission_rejects_commented_command(tmp_path, monkeypatch,
             checker()
         else:
             checker(job)
+
+
+@pytest.mark.parametrize('job', ['windows-source', 'linux-retention'])
+@pytest.mark.parametrize('case', [
+    'comment-ref', 'duplicate-ref', 'move-ref', 'wrong-ref',
+    'comment-credentials', 'persist-credentials', 'duplicate-credentials',
+    'duplicate-checkout',
+])
+def test_exact_checkout_rejects_mutated_input(tmp_path, monkeypatch, job, case):
+    source = WORKFLOW.read_text(encoding='utf-8')
+    start = source.index('  ' + job + ':\n')
+    section = source[start:].split('\n', 1)[1]
+    section = re.split(r'(?m)^  [\w-]+:\s*$', section, maxsplit=1)[0]
+    ref = '          ref: ${{ github.event.pull_request.head.sha || github.sha }}'
+    credentials = '          persist-credentials: false'
+    if case == 'comment-ref':
+        modified = section.replace(ref, '          # ' + ref.lstrip(), 1)
+    elif case == 'duplicate-ref':
+        modified = section.replace(ref, ref + '\n          ref: main', 1)
+    elif case == 'move-ref':
+        python_version = "          python-version: '3.11'"
+        modified = section.replace(ref + '\n', '', 1).replace(
+            python_version, ref + '\n' + python_version, 1)
+    elif case == 'wrong-ref':
+        modified = section.replace(ref, '          ref: main', 1)
+    elif case == 'comment-credentials':
+        modified = section.replace(credentials, '          # ' + credentials.lstrip(), 1)
+    elif case == 'persist-credentials':
+        modified = section.replace(credentials, '          persist-credentials: true', 1)
+    elif case == 'duplicate-credentials':
+        modified = section.replace(credentials, credentials + '\n          persist-credentials: true', 1)
+    else:
+        modified = section.replace('      - uses: actions/setup-python@',
+                                   '      - uses: actions/checkout@', 1)
+    assert modified != section, case
+    pos = start + len('  ' + job + ':\n')
+    path = tmp_path / 'workflow.yml'
+    path.write_text(source[:pos] + modified + source[pos + len(section):], encoding='utf-8')
+    monkeypatch.setitem(globals(), 'WORKFLOW', path)
+    with pytest.raises(AssertionError):
+        test_exact_source_pr_admission(job)
