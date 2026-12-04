@@ -1,0 +1,370 @@
+{
+  "schema": "resonance-current-product-owned-service-claim-source-actual-review/1",
+  "status": "LINUX_SOURCE423_ACCEPTED_WINDOWS_SOURCE423_REFUSED",
+  "run": {
+    "id": 47371491275,
+    "attempt": 1,
+    "head": "db94c87c8acd201b78c6fbb94f398a5c057bf153",
+    "branch": "verification/res02-current-75ff-owned-service-claim-source-20261204"
+  },
+  "originals": [
+    {
+      "path": "carr-library/docs/evidence/current-product-owned-service-claim-source-20261204/linux-originals.json",
+      "git_blob": "f338e983f52a9b46048ab8b687beea65a9ec97bf",
+      "bytes": 480570,
+      "sha256": "f266c107913a23f03edfd24c2e67c873d88d7e34e76b8b96859236926b9a64b4"
+    },
+    {
+      "path": "carr-library/docs/evidence/current-product-owned-service-claim-source-20261204/windows-originals.json",
+      "git_blob": "7f86db5f8f56bbb06e7cb779500878d7e9c6d347",
+      "bytes": 749462,
+      "sha256": "36096753566563548cc70b2afd678ee771f5d2a7f4b47a7c9fb68a833f4218e6"
+    }
+  ],
+  "validation": [
+    "Both complete primaries acquired once; all exact current260 originals and source163 original logs rehashed.",
+    "Every current260 literal selected test ID matches complete eight-module inventory; Linux all260 literal OK and all163 helper OK.",
+    "Windows current260 executed with9 failures and4 errors; all163 helper OK. Zero skips, expected failures or unexpected successes on either platform.",
+    "Both phase identity snapshots unchanged,31 current source files plus19 helper source files compiled and two interpreted PowerShell identities retained.",
+    "The single helper test printing a NOT_RUN portability fixture record still ends with an original literal OK; its emitted fixture is not a native claim."
+  ],
+  "platforms": [
+    {
+      "os": "linux",
+      "status": "PASS",
+      "tests": {
+        "run": 260,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected_failures": 0,
+        "unexpected_successes": 0
+      },
+      "total_methods": 423,
+      "current_literal_ids": 260,
+      "helper_literal_pass": 163,
+      "compiled_count": 31,
+      "interpreted_count": 2,
+      "identity_before_equals_after": true,
+      "primary": {
+        "bytes": 291400,
+        "sha256": "09d3f7cc4b3c82bfb56782ce517524cb3d6e906ff7db9d3279cd0260a114eb34",
+        "git_blob": "989adbd1e31faf063955b2e9000dbd930dc6c15a"
+      },
+      "current_originals": [
+        {
+          "path": "product-source/unittest-original.log",
+          "bytes": 59888,
+          "sha256": "f90f60b5a665aba109cc8faad6d7c5451e04fad2a23c97cc8df794628a59446c",
+          "git_blob": "418551972b8a9eea457ca8824cc1dff22c136233"
+        },
+        {
+          "path": "product-source/qualification.json",
+          "bytes": 54696,
+          "sha256": "b8ae4303490daf057e2e5a8ab8fa846694c1e5215e35474c3c322dbb4f6384e3",
+          "git_blob": "eb47aff73928a6f40cb664cbe2fd4680ce640101"
+        }
+      ],
+      "helper_log": {
+        "bytes": 35299,
+        "sha256": "9ea36379644029e1d513a41b452f7bd26691e6d457464fb4dd7c4e03fa1d3361",
+        "git_blob": "08b157ac38841718e676958d9df877bddced375d"
+      },
+      "failed_current_ids": []
+    },
+    {
+      "os": "windows",
+      "status": "FAIL",
+      "tests": {
+        "run": 260,
+        "failures": 9,
+        "errors": 4,
+        "skipped": 0,
+        "expected_failures": 0,
+        "unexpected_successes": 0
+      },
+      "total_methods": 423,
+      "current_literal_ids": 260,
+      "helper_literal_pass": 163,
+      "compiled_count": 31,
+      "interpreted_count": 2,
+      "identity_before_equals_after": true,
+      "primary": {
+        "bytes": 436901,
+        "sha256": "514ec1df31c50247eea77a0ebbbfd9ec65b8a6d4fbf30d6954b9a38384cfde58",
+        "git_blob": "2d051dfef573e91ae663f3901e063c4cac2692f4"
+      },
+      "current_originals": [
+        {
+          "path": "product-source/unittest-original.log",
+          "bytes": 165300,
+          "sha256": "031f7056fade2f5f25574e608ec68b0ad0e4064c1613ac72e0326d6c8692d6df",
+          "git_blob": "e69a5112ea64b8813e0549c529321aef89f43d7f"
+        },
+        {
+          "path": "product-source/qualification.json",
+          "bytes": 55619,
+          "sha256": "8ff8ab3eba947b2882428530efbf2c52b80054b1b9215994f4ea11fc7d5e0624",
+          "git_blob": "5de3a63a0fa8f75ed445d9ad33d8f00e800cbe0a"
+        }
+      ],
+      "helper_log": {
+        "bytes": 35299,
+        "sha256": "a7dfa05b6876ff2ddd4faf4ae9f653f45bd0d7cf30ffd45c8d8a094e28fae12d",
+        "git_blob": "99bc2f46c47c7ec1a470ae505421f4b9fd97704f"
+      },
+      "failed_current_ids": [
+        {
+          "id": "_current_product_nvda_source_6.ServiceAbsenceAndOuterContracts.test_absence_clock_before_family_at_deadline_wrong_frequency_or_extra_poll_is_refused",
+          "result": "FAIL"
+        },
+        {
+          "id": "_current_product_nvda_source_6.ServiceAbsenceAndOuterContracts.test_actual_outer_family_and_all_inner_originals_complete_before_parent_acceptance",
+          "result": "FAIL"
+        },
+        {
+          "id": "_current_product_nvda_source_6.ServiceAbsenceAndOuterContracts.test_all_service_dispositions_still_require_actual_package_and_both_exact_keys_absent",
+          "result": "FAIL"
+        },
+        {
+          "id": "_current_product_nvda_source_6.ServiceAbsenceAndOuterContracts.test_clock_expiry_during_actual_last_executable_read_retains_fail_after_positive_physical_absence",
+          "result": "ERROR"
+        },
+        {
+          "id": "_current_product_nvda_source_6.ServiceAbsenceAndOuterContracts.test_failed_baseline_outer_result_retains_original_failure_and_never_writes_ordinary_commands",
+          "result": "ERROR"
+        },
+        {
+          "id": "_current_product_nvda_source_6.ServiceAbsenceAndOuterContracts.test_late_outer_family_changed_final_audio_or_missing_parent_owner_cannot_be_readmitted",
+          "result": "ERROR"
+        },
+        {
+          "id": "_current_product_nvda_source_6.ServiceAbsenceAndOuterContracts.test_outer_exit_failure_remains_primary_when_its_final_owner_receipt_cannot_be_written",
+          "result": "FAIL"
+        },
+        {
+          "id": "_current_product_nvda_source_6.ServiceOriginalAdmissionContracts.test_actual_baseline_child_is_complete_and_exclusive_request_cannot_be_reused",
+          "result": "FAIL"
+        },
+        {
+          "id": "_current_product_nvda_source_6.ServiceOriginalAdmissionContracts.test_failed_actual_baseline_retains_native_originals_and_has_no_ordinary_authority",
+          "result": "ERROR"
+        },
+        {
+          "id": "_current_product_nvda_source_6.ServiceOriginalAdmissionContracts.test_original_operation_requires_claim_before_api_and_close_before_actual_family_settlement",
+          "result": "FAIL"
+        },
+        {
+          "id": "_current_product_nvda_source_6.ServiceOriginalAdmissionContracts.test_original_ordinary_command_flags_target_source_bytes_and_family_are_not_replaceable",
+          "result": "FAIL"
+        },
+        {
+          "id": "_current_product_nvda_source_6.ServiceOriginalAdmissionContracts.test_real_completed_ordinary_wires_and_finalizer_originals_replay_under_same_exact_handoff",
+          "result": "FAIL"
+        },
+        {
+          "id": "_current_product_nvda_source_6.ServiceOriginalAdmissionContracts.test_shifted_self_consistent_final_request_is_refused_against_the_unchanged_ps_handoff",
+          "result": "FAIL"
+        }
+      ]
+    }
+  ],
+  "observed_worker_claims": {
+    "count": 6,
+    "records": [
+      {
+        "owner_pid": 4732,
+        "claim": {
+          "schema": "resonance-owned-vbcable-service-claim/1",
+          "phase": "baseline",
+          "request": {
+            "bytes": 10276,
+            "sha256": "a6185d25359b249cdbaa62c087106148c87139cb9dc337d5f53bdc58ba327f2a"
+          },
+          "pid": 1976,
+          "deadline": {
+            "clock": "WINDOWS_QPC",
+            "frequency": 1000,
+            "started_ticks": 100000,
+            "deadline_ticks": 105000,
+            "maximum_seconds": 5
+          },
+          "qpc_ticks": 100000,
+          "native_calls_started": false
+        },
+        "claim_raw_base64": "eyJzY2hlbWEiOiJyZXNvbmFuY2Utb3duZWQtdmJjYWJsZS1zZXJ2aWNlLWNsYWltLzEiLCJwaGFzZSI6ImJhc2VsaW5lIiwicmVxdWVzdCI6eyJieXRlcyI6MTAyNzYsInNoYTI1NiI6ImE2MTg1ZDI1MzU5YjI0OWNkYmFhNjJjMDg3MTA2MTQ4Yzg3MTM5Y2I5ZGMzMzdkNWY1M2JkYzU4YmEzMjdmMmEifSwicGlkIjoxOTc2LCJkZWFkbGluZSI6eyJjbG9jayI6IldJTkRPV1NfUVBDIiwiZnJlcXVlbmN5IjoxMDAwLCJzdGFydGVkX3RpY2tzIjoxMDAwMDAsImRlYWRsaW5lX3RpY2tzIjoxMDUwMDAsIm1heGltdW1fc2Vjb25kcyI6NX0sInFwY190aWNrcyI6MTAwMDAwLCJuYXRpdmVfY2FsbHNfc3RhcnRlZCI6ZmFsc2V9Cg==",
+        "claim_bytes": 352,
+        "claim_sha256": "13caa5190f6b031829ca6c262aa2c558d4815a017a5124a3660577d75e150ef2",
+        "expected_request": {
+          "bytes": 10276,
+          "sha256": "a6185d25359b249cdbaa62c087106148c87139cb9dc337d5f53bdc58ba327f2a"
+        },
+        "actual_error": "ValueError: The exact worker creation claim belongs to another process, request or deadline."
+      },
+      {
+        "owner_pid": 2976,
+        "claim": {
+          "schema": "resonance-owned-vbcable-service-claim/1",
+          "phase": "baseline",
+          "request": {
+            "bytes": 10276,
+            "sha256": "e8459c733bb778fab3b6f440da995f24946010f503783ce66019a6f2ca48d4e9"
+          },
+          "pid": 1216,
+          "deadline": {
+            "clock": "WINDOWS_QPC",
+            "frequency": 1000,
+            "started_ticks": 100000,
+            "deadline_ticks": 105000,
+            "maximum_seconds": 5
+          },
+          "qpc_ticks": 100000,
+          "native_calls_started": false
+        },
+        "claim_raw_base64": "eyJzY2hlbWEiOiJyZXNvbmFuY2Utb3duZWQtdmJjYWJsZS1zZXJ2aWNlLWNsYWltLzEiLCJwaGFzZSI6ImJhc2VsaW5lIiwicmVxdWVzdCI6eyJieXRlcyI6MTAyNzYsInNoYTI1NiI6ImU4NDU5YzczM2JiNzc4ZmFiM2I2ZjQ0MGRhOTk1ZjI0OTQ2MDEwZjUwMzc4M2NlNjYwMTlhNmYyY2E0OGQ0ZTkifSwicGlkIjoxMjE2LCJkZWFkbGluZSI6eyJjbG9jayI6IldJTkRPV1NfUVBDIiwiZnJlcXVlbmN5IjoxMDAwLCJzdGFydGVkX3RpY2tzIjoxMDAwMDAsImRlYWRsaW5lX3RpY2tzIjoxMDUwMDAsIm1heGltdW1fc2Vjb25kcyI6NX0sInFwY190aWNrcyI6MTAwMDAwLCJuYXRpdmVfY2FsbHNfc3RhcnRlZCI6ZmFsc2V9Cg==",
+        "claim_bytes": 352,
+        "claim_sha256": "d8ff9d742e04388cdefc54c6a0573f9162499d327cd11e380c652430c7ceb0cd",
+        "expected_request": {
+          "bytes": 10276,
+          "sha256": "e8459c733bb778fab3b6f440da995f24946010f503783ce66019a6f2ca48d4e9"
+        },
+        "actual_error": "ValueError: The exact worker creation claim belongs to another process, request or deadline."
+      },
+      {
+        "owner_pid": 2412,
+        "claim": {
+          "schema": "resonance-owned-vbcable-service-claim/1",
+          "phase": "baseline",
+          "request": {
+            "bytes": 10276,
+            "sha256": "91e600eaff5f7c0c2461dacb25c4e6bce6a73694974c2f98f4e120da736d4dc7"
+          },
+          "pid": 3644,
+          "deadline": {
+            "clock": "WINDOWS_QPC",
+            "frequency": 1000,
+            "started_ticks": 100000,
+            "deadline_ticks": 105000,
+            "maximum_seconds": 5
+          },
+          "qpc_ticks": 100000,
+          "native_calls_started": false
+        },
+        "claim_raw_base64": "eyJzY2hlbWEiOiJyZXNvbmFuY2Utb3duZWQtdmJjYWJsZS1zZXJ2aWNlLWNsYWltLzEiLCJwaGFzZSI6ImJhc2VsaW5lIiwicmVxdWVzdCI6eyJieXRlcyI6MTAyNzYsInNoYTI1NiI6IjkxZTYwMGVhZmY1ZjdjMGMyNDYxZGFjYjI1YzRlNmJjZTZhNzM2OTQ5NzRjMmY5OGY0ZTEyMGRhNzM2ZDRkYzcifSwicGlkIjozNjQ0LCJkZWFkbGluZSI6eyJjbG9jayI6IldJTkRPV1NfUVBDIiwiZnJlcXVlbmN5IjoxMDAwLCJzdGFydGVkX3RpY2tzIjoxMDAwMDAsImRlYWRsaW5lX3RpY2tzIjoxMDUwMDAsIm1heGltdW1fc2Vjb25kcyI6NX0sInFwY190aWNrcyI6MTAwMDAwLCJuYXRpdmVfY2FsbHNfc3RhcnRlZCI6ZmFsc2V9Cg==",
+        "claim_bytes": 352,
+        "claim_sha256": "a5590c09774b5194d25ae85cae29d1b8cd1d91eb3c15e2e6e40028e47f398dcf",
+        "expected_request": {
+          "bytes": 10276,
+          "sha256": "91e600eaff5f7c0c2461dacb25c4e6bce6a73694974c2f98f4e120da736d4dc7"
+        },
+        "actual_error": "ValueError: The exact worker creation claim belongs to another process, request or deadline."
+      },
+      {
+        "owner_pid": 2552,
+        "claim": {
+          "schema": "resonance-owned-vbcable-service-claim/1",
+          "phase": "baseline",
+          "request": {
+            "bytes": 10276,
+            "sha256": "b500f5d7a32f1558cabd7af098f9c02771f0de9e3342a326e06df437368d5a3a"
+          },
+          "pid": 3984,
+          "deadline": {
+            "clock": "WINDOWS_QPC",
+            "frequency": 1000,
+            "started_ticks": 100000,
+            "deadline_ticks": 105000,
+            "maximum_seconds": 5
+          },
+          "qpc_ticks": 100000,
+          "native_calls_started": false
+        },
+        "claim_raw_base64": "eyJzY2hlbWEiOiJyZXNvbmFuY2Utb3duZWQtdmJjYWJsZS1zZXJ2aWNlLWNsYWltLzEiLCJwaGFzZSI6ImJhc2VsaW5lIiwicmVxdWVzdCI6eyJieXRlcyI6MTAyNzYsInNoYTI1NiI6ImI1MDBmNWQ3YTMyZjE1NThjYWJkN2FmMDk4ZjljMDI3NzFmMGRlOWUzMzQyYTMyNmUwNmRmNDM3MzY4ZDVhM2EifSwicGlkIjozOTg0LCJkZWFkbGluZSI6eyJjbG9jayI6IldJTkRPV1NfUVBDIiwiZnJlcXVlbmN5IjoxMDAwLCJzdGFydGVkX3RpY2tzIjoxMDAwMDAsImRlYWRsaW5lX3RpY2tzIjoxMDUwMDAsIm1heGltdW1fc2Vjb25kcyI6NX0sInFwY190aWNrcyI6MTAwMDAwLCJuYXRpdmVfY2FsbHNfc3RhcnRlZCI6ZmFsc2V9Cg==",
+        "claim_bytes": 352,
+        "claim_sha256": "d5324db527d40ad7bd752064feb433a2b407a969ea35a0066487dee65b49ba61",
+        "expected_request": {
+          "bytes": 10276,
+          "sha256": "b500f5d7a32f1558cabd7af098f9c02771f0de9e3342a326e06df437368d5a3a"
+        },
+        "actual_error": "ValueError: The exact worker creation claim belongs to another process, request or deadline."
+      },
+      {
+        "owner_pid": 7440,
+        "claim": {
+          "schema": "resonance-owned-vbcable-service-claim/1",
+          "phase": "baseline",
+          "request": {
+            "bytes": 10276,
+            "sha256": "e106cfc7ab0b2a3635fa6c2a872bf27ba972ad9d14bc1081b840001497d552d1"
+          },
+          "pid": 3008,
+          "deadline": {
+            "clock": "WINDOWS_QPC",
+            "frequency": 1000,
+            "started_ticks": 100000,
+            "deadline_ticks": 105000,
+            "maximum_seconds": 5
+          },
+          "qpc_ticks": 100000,
+          "native_calls_started": false
+        },
+        "claim_raw_base64": "eyJzY2hlbWEiOiJyZXNvbmFuY2Utb3duZWQtdmJjYWJsZS1zZXJ2aWNlLWNsYWltLzEiLCJwaGFzZSI6ImJhc2VsaW5lIiwicmVxdWVzdCI6eyJieXRlcyI6MTAyNzYsInNoYTI1NiI6ImUxMDZjZmM3YWIwYjJhMzYzNWZhNmMyYTg3MmJmMjdiYTk3MmFkOWQxNGJjMTA4MWI4NDAwMDE0OTdkNTUyZDEifSwicGlkIjozMDA4LCJkZWFkbGluZSI6eyJjbG9jayI6IldJTkRPV1NfUVBDIiwiZnJlcXVlbmN5IjoxMDAwLCJzdGFydGVkX3RpY2tzIjoxMDAwMDAsImRlYWRsaW5lX3RpY2tzIjoxMDUwMDAsIm1heGltdW1fc2Vjb25kcyI6NX0sInFwY190aWNrcyI6MTAwMDAwLCJuYXRpdmVfY2FsbHNfc3RhcnRlZCI6ZmFsc2V9Cg==",
+        "claim_bytes": 352,
+        "claim_sha256": "7977516bc4d9b2c6e3ec21fe9ffa8d26315f22009994a9df924b428f9484e8e5",
+        "expected_request": {
+          "bytes": 10276,
+          "sha256": "e106cfc7ab0b2a3635fa6c2a872bf27ba972ad9d14bc1081b840001497d552d1"
+        },
+        "actual_error": "ValueError: The exact worker creation claim belongs to another process, request or deadline."
+      },
+      {
+        "owner_pid": 3392,
+        "claim": {
+          "schema": "resonance-owned-vbcable-service-claim/1",
+          "phase": "baseline",
+          "request": {
+            "bytes": 10276,
+            "sha256": "42e1fc218ebeb470002df0641d9c05ce2b689f6e12c16029595e76dabd8a143a"
+          },
+          "pid": 4232,
+          "deadline": {
+            "clock": "WINDOWS_QPC",
+            "frequency": 1000,
+            "started_ticks": 100000,
+            "deadline_ticks": 105000,
+            "maximum_seconds": 5
+          },
+          "qpc_ticks": 100000,
+          "native_calls_started": false
+        },
+        "claim_raw_base64": "eyJzY2hlbWEiOiJyZXNvbmFuY2Utb3duZWQtdmJjYWJsZS1zZXJ2aWNlLWNsYWltLzEiLCJwaGFzZSI6ImJhc2VsaW5lIiwicmVxdWVzdCI6eyJieXRlcyI6MTAyNzYsInNoYTI1NiI6IjQyZTFmYzIxOGViZWI0NzAwMDJkZjA2NDFkOWMwNWNlMmI2ODlmNmUxMmMxNjAyOTU5NWU3NmRhYmQ4YTE0M2EifSwicGlkIjo0MjMyLCJkZWFkbGluZSI6eyJjbG9jayI6IldJTkRPV1NfUVBDIiwiZnJlcXVlbmN5IjoxMDAwLCJzdGFydGVkX3RpY2tzIjoxMDAwMDAsImRlYWRsaW5lX3RpY2tzIjoxMDUwMDAsIm1heGltdW1fc2Vjb25kcyI6NX0sInFwY190aWNrcyI6MTAwMDAwLCJuYXRpdmVfY2FsbHNfc3RhcnRlZCI6ZmFsc2V9Cg==",
+        "claim_bytes": 352,
+        "claim_sha256": "cd37496430406333b977bfd6fe3034aa4a537a7c707372c197839c21154736df",
+        "expected_request": {
+          "bytes": 10276,
+          "sha256": "42e1fc218ebeb470002df0641d9c05ce2b689f6e12c16029595e76dabd8a143a"
+        },
+        "actual_error": "ValueError: The exact worker creation claim belongs to another process, request or deadline."
+      }
+    ],
+    "observation": "All six352-byte original worker claims match retained SHA256/base64 and each claimed PID differs from the directly created owned PID. No descendant PID was adopted and each claim was refused.",
+    "interpretation": "Consistent with the Windows CPython venv launcher creating a second base-python process. Exact physical-entry correction must retain logical runtime identity and unchanged direct-owned PID equality, and pass the full source gate before native cleanup."
+  },
+  "unchanged_strict_claim_predicate": {
+    "bytes": 990,
+    "sha256": "70fcd16c563f6c239a983ba4133c9638ad221d40fe8b4007fad5e5ac3e720697"
+  },
+  "documentation_correction": {
+    "prior_documents": "361ecc3b3bfff68e1c47b2731fd8d3b2b4c0567b preparation note and trigger audit",
+    "correction": "Their generic per-original8MiB wording was incomplete: the pre-existing native/owned-process.wav cap is16,778,240 bytes. JSON/default8MiB and aggregate64MiB remain unchanged. No executable cap changed."
+  },
+  "scope": {
+    "source_only": true,
+    "windows_source_admission": "REFUSED",
+    "native_cleanup_admission": "NOT_ADMITTED",
+    "new_driver_operation": "NOT_RUN",
+    "application_build_install": "NOT_RUN",
+    "physical_hearing": "NOT_OBSERVED",
+    "complete_product_acceptance": "NOT_ACCEPTED"
+  }
+}
