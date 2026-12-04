@@ -92,6 +92,17 @@ def split_master(source, boundaries, directory, *, cancelled=lambda: False):
     The renderer calls this only in its private unpublished output directory.
     If any partition fails, the outer render transaction discards that tree.
     """
+    # Freeze caller-owned nested pairs before the first external callback.
+    # Bound the snapshot before copying; cancellation remains active before
+    # any source probe, output admission or PCM copy.
+    if not isinstance(boundaries, (list, tuple)) or not 1 <= len(boundaries) <= 100000:
+        raise ValueError('Choose a bounded, complete list of master chapter boundaries.')
+    requested = []
+    for pair in boundaries:
+        if (not isinstance(pair, (tuple, list)) or len(pair) != 2
+                or any(type(value) is not int for value in pair)):
+            raise ValueError('Chapter partitions must cover consecutive master frames exactly.')
+        requested.append((pair[0], pair[1]))
     check_cancelled(cancelled)
     source = Path(source).absolute()
     identity = file_identity(regular_file(source))
@@ -100,16 +111,11 @@ def split_master(source, boundaries, directory, *, cancelled=lambda: False):
     check_cancelled(cancelled)
     if info.channels != 2:
         raise ValueError('Chapter exports require the stereo master.')
-    if not isinstance(boundaries, (list, tuple)) or not 1 <= len(boundaries) <= 100000:
-        raise ValueError('Choose a bounded, complete list of master chapter boundaries.')
     cursor, outputs, partitions = 0, [], []
-    for index, pair in enumerate(boundaries, 1):
+    for index, (start, end) in enumerate(requested, 1):
         check_cancelled(cancelled)
-        if (not isinstance(pair, (tuple, list)) or len(pair) != 2
-                or any(type(value) is not int for value in pair)
-                or pair[0] != cursor or not cursor < pair[1] <= info.frames):
+        if start != cursor or not cursor < end <= info.frames:
             raise ValueError('Chapter partitions must cover consecutive master frames exactly.')
-        start, end = pair
         partitions.append((start, end))
         cursor = end
         outputs.append(audio._destination(Path(directory) / f'chapter-{index:06d}.wav'))
