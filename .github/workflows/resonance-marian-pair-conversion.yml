@@ -1,4 +1,4 @@
-name: Reconstruct exact Marian pair and observe private delivery
+name: Deliver the exact Marian pair with bounded server-directed GET waits
 
 on:
   push:
@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: qualification
-          fetch-depth: 4
+          fetch-depth: 5
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -65,11 +65,12 @@ jobs:
           tree = "6e1784170dfb0e4fb5fe466c847e44d818ec24fa"
           def git(folder,*args):
               return subprocess.check_output(["git","--no-replace-objects","-C",str(folder),*args],timeout=30).decode().strip()
-          parent = "844ca7a7bf1e4ceec4a97615baec420ffce62567"
+          parent = "f73d7df4d4edcf7298a43f5a41811f04e956148f"
           assert git(root,"rev-parse","HEAD^") == parent
-          assert git(root,"rev-parse","HEAD^^") == "f9dbab3b5dc9dfe6bd7e98aa88dde6a2bc875a77"
-          assert git(root,"rev-parse","HEAD^^^") == base
-          assert git(root,"rev-parse",parent+"^{tree}") == "c8a6fa799f450e8484e5e5a7e4520574fc1125a6"
+          assert git(root,"rev-parse","HEAD^^") == "844ca7a7bf1e4ceec4a97615baec420ffce62567"
+          assert git(root,"rev-parse","HEAD^^^") == "f9dbab3b5dc9dfe6bd7e98aa88dde6a2bc875a77"
+          assert git(root,"rev-parse","HEAD^^^^") == base
+          assert git(root,"rev-parse",parent+"^{tree}") == "a28b86efec15bdad5cd91c922572e2e009901982"
           assert git(root,"rev-parse",base+"^{tree}") == tree
           assert git(app,"rev-parse","HEAD") == base and git(app,"rev-parse","HEAD^{tree}") == tree
           expected = {
@@ -93,7 +94,9 @@ jobs:
               "carr-library/scripts/qualification/marian_pair/marian-runtime-wheels.lock": "9b250e6fd94d3032588007cce7458979cedfe6b5",
               "carr-library/scripts/qualification/marian_pair/APACHE-2.0.txt": "d645695673349e3947e8e5ae42332d0ac3164cd7",
               "carr-library/scripts/observe_owner_publisher.py": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
-              "carr-library/tests/packaging/test_owner_publisher_observation.py": "0eefac5232fcbb126aed709b217a21ee8805eb48"
+              "carr-library/tests/packaging/test_owner_publisher_observation.py": "0eefac5232fcbb126aed709b217a21ee8805eb48",
+              "carr-library/scripts/wait_owner_publisher.py": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+              "carr-library/tests/packaging/test_owner_publisher_rate_wait.py": "99c17c07dff4d869570e4b819f1df46e4ef725bd"
           }
           workflow = ".github/workflows/resonance-marian-pair-conversion.yml"
           def leaves(folder,ref):
@@ -105,14 +108,14 @@ jobs:
                   result[name]=(mode,kind,digest)
               return result
           original,current = leaves(root,base),leaves(root,"HEAD")
-          assert len(original)==3258 and len(current)==3280
+          assert len(original)==3258 and len(current)==3282
           assert all(current.get(name)==row for name,row in original.items())
           assert set(current)-set(original)==set(expected)|{workflow}
           assert set(git(root,"diff","--name-status",base,"HEAD","--").splitlines())=={"A\t"+p for p in (*expected,workflow)}
-          observer_additions = {"carr-library/scripts/observe_owner_publisher.py",
-                                "carr-library/tests/packaging/test_owner_publisher_observation.py"}
+          wait_additions = {"carr-library/scripts/wait_owner_publisher.py",
+                            "carr-library/tests/packaging/test_owner_publisher_rate_wait.py"}
           assert set(git(root,"diff","--name-status",parent,"HEAD","--").splitlines()) == (
-              {"M\t"+workflow} | {"A\t"+p for p in observer_additions})
+              {"M\t"+workflow} | {"A\t"+p for p in wait_additions})
           existing = {
               "carr-library/scripts/publish_owner_draft.py":"7abbd74f15771e593894add35c5b6873ea5d23b0",
               "carr-library/tests/packaging/test_owner_draft_delivery.py":"5200ea7f3539e827d108e8721896d9749a3ecf32",
@@ -151,10 +154,13 @@ jobs:
           assert pathlib.Path("/usr/bin/unshare").is_file() and pathlib.Path("/usr/sbin/ip").is_file()
           report={"status":"PASS" if good else "FAIL","tests":{label:count for label,(_,count) in tests.items()},
                   "test_count":result.testsRun,"failed":len(result.failures)+len(result.errors),"skipped":len(result.skipped),
-                  "source_before":before,"source_after":after,"original_leaves":3258,"qualified_leaves":3280,
-                  "reconstruction":{"original_run":47263886167,"original_qualification_commit":parent,
+                  "source_before":before,"source_after":after,"original_leaves":3258,"qualified_leaves":3282,
+                  "reconstruction":{"original_run":47263886167,
+                      "original_qualification_commit":"844ca7a7bf1e4ceec4a97615baec420ffce62567",
+                      "preceding_reconstruction_run":47266899827,"preceding_reconstruction_commit":parent,
+                      "observed_quota_failure":"80fc054ace52811a35a0e73f42854be32bc8ccf0",
                       "current_run":int(os.environ["GITHUB_RUN_ID"]),"current_qualification_commit":git(root,"rev-parse","HEAD"),
-                      "reason":"Original sealed assets were not retained after failed private publication; reconstruct the same accepted inputs and converter recipe."}}
+                      "reason":"Prior sealed assets were not retained after publication failures; use the same accepted inputs and recipe with separately disclosed server-directed anonymous GET waits."}}
           with (pathlib.Path(os.environ["MARIAN_EVIDENCE"])/"source-contracts.json").open("x",encoding="utf-8") as stream:
               json.dump(report,stream,ensure_ascii=True,sort_keys=True,indent=2);stream.write("\n")
           assert good
@@ -179,6 +185,27 @@ jobs:
           with (pathlib.Path(os.environ["MARIAN_EVIDENCE"])/"publisher-observer-contracts.json").open("x",encoding="utf-8") as stream:
               json.dump(observer_report,stream,ensure_ascii=True,sort_keys=True,indent=2);stream.write("\n")
           assert observer_good and not git(root,"diff","--name-only","HEAD","--")
+          # The original72 and observer6 remain separately reported unchanged gates.
+          wait_path = "carr-library/tests/packaging/test_owner_publisher_rate_wait.py"
+          wait_spec = importlib.util.spec_from_file_location("_marian_rate_wait_contracts", root/wait_path)
+          wait_module = importlib.util.module_from_spec(wait_spec)
+          sys.modules[wait_spec.name] = wait_module
+          wait_spec.loader.exec_module(wait_module)
+          wait_suite = unittest.defaultTestLoader.loadTestsFromModule(wait_module)
+          assert wait_suite.countTestCases() == 24
+          wait_result = unittest.TextTestRunner(verbosity=2).run(wait_suite)
+          wait_after = source_state()
+          wait_good = (wait_result.testsRun == 24 and wait_result.wasSuccessful()
+                       and not wait_result.skipped and wait_after == observer_after)
+          wait_report = {"schema":"resonance-owner-publisher-rate-wait-contracts/1",
+              "status":"PASS" if wait_good else "FAIL","test_count":wait_result.testsRun,
+              "failed":len(wait_result.failures)+len(wait_result.errors),
+              "skipped":len(wait_result.skipped),"source_before":observer_after,"source_after":wait_after,
+              "original72_source_gate_unchanged":True,"observer6_gate_unchanged":True,
+              "reconstruction":report["reconstruction"]}
+          with (pathlib.Path(os.environ["MARIAN_EVIDENCE"])/"publisher-rate-wait-contracts.json").open("x",encoding="utf-8") as stream:
+              json.dump(wait_report,stream,ensure_ascii=True,sort_keys=True,indent=2);stream.write("\n")
+          assert wait_good and not git(root,"diff","--name-only","HEAD","--")
           PY
       - name: Acquire and completely audit the fixed Linux30 wheel closure
         timeout-minutes: 27
@@ -292,12 +319,12 @@ jobs:
             --receipt "$MARIAN_EVIDENCE/private-input-binding.json"
           git diff --exit-code HEAD --
       - name: Retain the exact pair and runtime inputs in the proven private container
-        timeout-minutes: 18
+        timeout-minutes: 80
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python -I -B -X utf8 carr-library/scripts/observe_owner_publisher.py \
+          python -I -B -X utf8 carr-library/scripts/wait_owner_publisher.py \
             --qualification-root "$GITHUB_WORKSPACE/qualification" --qualification-commit "$GITHUB_SHA" \
             --observation "$MARIAN_EVIDENCE/publisher-request-observation.json" -- \
             --repository "$GITHUB_REPOSITORY" --application-repository Oleksii-debug/AudioTacticalFPS \
