@@ -75,11 +75,12 @@ class WaveInfo:
         return self.frames / self.rate
 
 
-def wav_info(path, *, expected_identity=None, allowed_sample_widths=(2,)):
+def wav_info(path, *, expected_identity=None, allowed_sample_widths=(2,), allow_float32=False):
     """Validate a complete integer PCM RIFF/RF64 container with bounded header reads.
 
     Studio operations retain the PCM16 default; reference admission can opt
     into other integer PCM widths without creating a second container parser.
+    Only an explicitly selected engine boundary may admit finite IEEE float32.
 
     Inspect trailing chunks too: FFmpeg can select a later data/fmt chunk,
     which must never disagree with the duration accepted during preflight.
@@ -132,27 +133,45 @@ def wav_info(path, *, expected_identity=None, allowed_sample_widths=(2,)):
                 if encoding == 65534 and size >= 40:
                     extended = stream.read(24)
                     extension_size, valid_bits = struct.unpack('<HH', extended[:4])
-                    if not 22 <= extension_size <= size - 18 or valid_bits not in (0, bits) or extended[8:] != bytes.fromhex('0100000000001000800000aa00389b71'):
+                    if not 22 <= extension_size <= size - 18 or valid_bits not in (0, bits):
                         raise ValueError('Expected uncompressed integer PCM.')
-                    encoding = 1
-                if (encoding != 1 or channels not in (1, 2) or bits not in (8, 16, 24, 32)
-                        or bits // 8 not in allowed_sample_widths or not 8000 <= rate <= 192000
+                    if extended[8:] == bytes.fromhex('0100000000001000800000aa00389b71'):
+                        encoding = 1
+                    elif allow_float32 and extended[8:] == bytes.fromhex('0300000000001000800000aa00389b71'):
+                        encoding = 3
+                    else:
+                        raise ValueError('Expected uncompressed integer PCM.')
+                floating = allow_float32 and encoding == 3 and bits == 32
+                integer = encoding == 1 and bits in (8, 16, 24, 32) and bits // 8 in allowed_sample_widths
+                if (not (integer or floating) or channels not in (1, 2) or not 8000 <= rate <= 192000
                         or align != channels * (bits // 8) or byte_rate != rate * align):
                     raise ValueError('Expected mono or stereo PCM16 WAV.' if allowed_sample_widths == (2,)
                                      else 'Expected mono or stereo integer PCM WAV.')
-                format_info = (rate, channels, align)
+                format_info = (rate, channels, align, floating)
             elif name == b'data':
                 if rf64 and declared_chunk_size != 0xffffffff:
                     raise ValueError('RF64 data requires its 64-bit size sentinel.')
                 if result is not None or format_info is None or size <= 0 or (rf64 and data64 is None):
                     raise ValueError('Duplicate, empty or invalid WAV audio data.')
-                rate, channels, align = format_info
+                rate, channels, align, floating = format_info
                 if size % align:
                     raise ValueError('Incomplete audio frame.')
                 if frames64 not in (None, 0, size // align):
                     raise ValueError('RF64 frame count does not match its PCM data.')
                 if rf64 and size != data64:
                     raise ValueError('RF64 data size does not match its size table.')
+                if floating:
+                    # Reject non-finite neural output before FFmpeg can silently
+                    # quantize it. Float32 is an opt-in, bounded worker format.
+                    if size > 128 * 1024**2:
+                        raise ValueError('IEEE float32 WAV exceeds the music worker byte budget.')
+                    remaining = size
+                    while remaining:
+                        count = min(remaining, 64 * 1024)
+                        block = stream.read(count)
+                        if len(block) != count or any(not math.isfinite(value) for (value,) in struct.iter_unpack('<f', block)):
+                            raise ValueError('Truncated or non-finite IEEE float32 WAV audio.')
+                        remaining -= count
                 result = WaveInfo(rate, channels, size // align, at, size)
             stream.seek(at + size + padding)
         if stream.tell() != total:

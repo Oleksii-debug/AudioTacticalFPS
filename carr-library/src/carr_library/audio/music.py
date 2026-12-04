@@ -628,9 +628,9 @@ print(json.dumps({'engine': 'fluidsynth', 'runtime_version': version}))
 
 
 def _convert_music_chunk(raw, output, *, frame_count, sample_rate, gain, ffmpeg, cancelled,
-                         skip_frames=0):
+                         skip_frames=0, allow_float32=False):
     from .ffmpeg import wav_info
-    info = wav_info(raw)
+    info = wav_info(raw, allow_float32=True) if allow_float32 else wav_info(raw)
     if info.seconds + .05 < (skip_frames + frame_count) / sample_rate:
         raise ValueError('The local music engine returned a truncated chunk.')
     filters = (f'aresample={sample_rate},atrim=start_sample={skip_frames},asetpts=PTS-STARTPTS,'
@@ -927,11 +927,27 @@ with contextlib.redirect_stdout(sys.stderr):
             raise RuntimeError('ACE-Step output uses a redirected path')
     if candidate.stat().st_size > 128 * 1024**2:
         raise RuntimeError('ACE-Step output exceeds the selected chunk budget')
-    with wave.open(str(candidate), 'rb') as source:
-        if source.getsampwidth() != 2 or source.getnchannels() not in (1, 2):
-            raise RuntimeError('ACE-Step WAV output must be PCM16 mono or stereo')
-        receipt = {'engine': 'ace-step', 'frames': source.getnframes(),
-                   'sample_rate': source.getframerate(), 'channels': source.getnchannels()}
+    try:
+        with wave.open(str(candidate), 'rb') as source:
+            if source.getsampwidth() != 2 or source.getnchannels() not in (1, 2):
+                raise RuntimeError('ACE-Step WAV output must be PCM16 mono or stereo')
+            receipt = {'engine': 'ace-step', 'frames': source.getnframes(),
+                       'sample_rate': source.getframerate(), 'channels': source.getnchannels()}
+    except wave.Error:
+        # The pinned upstream passes float tensors to TorchAudio 2.7.1's
+        # soundfile backend without specifying WAV encoding. That backend
+        # legitimately emits IEEE float32, which stdlib wave cannot decode.
+        # SoundFile is already a declared ACE-Step runtime dependency.
+        import soundfile
+        info = soundfile.info(str(candidate))
+        if (info.format not in ('WAV', 'WAVEX') or info.subtype != 'FLOAT'
+                or info.channels not in (1, 2) or not 8000 <= info.samplerate <= 192000
+                or info.frames <= 0):
+            raise RuntimeError('ACE-Step WAV output must be PCM16 or IEEE float32 mono or stereo')
+        receipt = {'engine': 'ace-step', 'frames': info.frames,
+                   'sample_rate': info.samplerate, 'channels': info.channels}
+    # Preserve the raw float samples until the parent applies source gain.
+    # The parent validates the entire container and rejects non-finite floats.
     shutil.copyfile(candidate, job['output'])
 print(json.dumps(receipt))
 '''
@@ -958,7 +974,10 @@ def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, 
             request['prompt'] += ' ' + description
         environment = offline_environment()
         # Caller environment cannot select another model, backend or remote cache.
-        environment = {k: v for k, v in environment.items() if not k.upper().startswith('ACESTEP_')}
+        # The pinned inference module treats even an empty SPACE_ID as a
+        # hosted Hugging Face Space and selects its optional GPU decorator.
+        environment = {k: v for k, v in environment.items()
+                       if not k.upper().startswith('ACESTEP_') and k.upper() != 'SPACE_ID'}
         environment.update(ACESTEP_CHECKPOINTS_DIR=str(manifest.root / 'checkpoints'),
             ACESTEP_DISABLE_TQDM='1', HF_HOME=str(stage / 'hf-cache'), TORCH_HOME=str(stage / 'torch-cache'),
             TRANSFORMERS_CACHE=str(stage / 'transformers-cache'), TMPDIR=str(stage), TEMP=str(stage), TMP=str(stage))
@@ -978,7 +997,7 @@ def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, 
         except (ValueError, RecursionError) as exc:
             raise ValueError(error) from exc
         from .ffmpeg import wav_info
-        info = wav_info(raw)
+        info = wav_info(raw, allow_float32=True)
         expected = {'engine': 'ace-step', 'frames': info.frames,
                     'sample_rate': info.rate, 'channels': info.channels}
         if (not isinstance(receipt, dict) or receipt != expected or
@@ -989,7 +1008,7 @@ def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, 
         if info.seconds + .05 < request['duration']:
             raise ValueError('ACE-Step worker returned less audio than its requested generation duration.')
         _convert_music_chunk(raw, path, frame_count=frame_count, sample_rate=sample_rate,
-                             gain=gain, ffmpeg=ffmpeg, cancelled=cancelled)
+                             gain=gain, ffmpeg=ffmpeg, cancelled=cancelled, allow_float32=True)
 
 
 def music_capabilities():

@@ -121,15 +121,24 @@ site hooks, and adds only the declared package directory.
 The adapter calls AceStepHandler.initialize_service and
 GenerationParams/GenerationConfig/generate_music from the pinned upstream.
 Instrumental mode, [Instrumental] lyrics, BPM, key, 4/4 meter, deterministic
-seed, disabled LM reasoning and PCM16 WAV output are explicit. The initializer's
+seed, disabled LM reasoning and WAV output are explicit. The initializer's
 two exact reviewed hooks are restricted to checking local files and rejecting
 model-code mismatches. This prevents its normal automatic download/code-sync
 paths and does not install an unused language model.
 
-Each result must be one successful local PCM16 WAV inside staging. A receipt
-is checked against the actual sample count/rate/channels before FFmpeg
-conversion. Generated files, file count, diagnostics and process lifetime are
-bounded. The native runtime and dependencies still require independent review.
+Each result must be one successful local WAV inside staging. PCM16 is accepted
+directly. The exact upstream AudioSaver passes float32 tensors to TorchAudio
+2.7.1's soundfile backend without specifying encoding; this can produce IEEE
+float32 WAV, rather than integer PCM. The worker uses its declared SoundFile
+dependency to obtain geometry if stdlib wave cannot read that format. The
+existing parent RIFF/RF64 validator admits finite float32 only at this ACE-Step
+boundary, rejects malformed containers and non-finite samples, and retains the
+PCM16 default elsewhere. Raw floats remain intact until the existing FFmpeg
+source gain and final PCM16 conversion; they are not clipped to integer PCM
+first. Receipts still bind actual sample count/rate/channels. Generated files,
+file count, diagnostics and process lifetime are bounded. This is a source and
+synthetic-audio compatibility correction, not proof of actual model inference.
+The native runtime and dependencies still require independent review.
 
 The scene duration has no ten-minute ceiling. ACE-Step operates in bounded
 independent chunks with one prompt and successive seeds; seamless neural

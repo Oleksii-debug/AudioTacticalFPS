@@ -281,3 +281,60 @@ def test_ace_step_worker_path_mutations(tmp_path, operation, allowed):
         # A failed baseline chmod test must not leave a read-only test file.
         if outside.exists():
             outside.chmod(stat.S_IMODE(before.st_mode))
+
+
+@pytest.mark.parametrize('name,value', [
+    ('SPACE_ID', 'owner/project'), ('SPACE_ID', ''),
+    ('space_id', 'owner/project'), ('SpAcE_Id', ''), (None, None),
+])
+def test_ace_step_parent_excludes_space_environment(tmp_path, monkeypatch, ffmpeg, name, value):
+    """Pinned upstream chooses the Spaces GPU decorator on SPACE_ID presence.
+
+    Run the normal parent dispatch and isolated Python worker with synthetic
+    modules, then convert actual PCM with FFmpeg. This is not model inference.
+    """
+    import os
+    from types import SimpleNamespace
+
+    for key in list(os.environ):
+        if key.upper() == 'SPACE_ID':
+            monkeypatch.delenv(key)
+    if name is not None:
+        monkeypatch.setenv(name, value)
+    monkeypatch.setenv('ACESTEP_PROJECT_ROOT', 'unreviewed')
+    monkeypatch.setenv('EXAMPLE_API_KEY', 'synthetic-only')
+    package = fake_ace_package(tmp_path)
+    module = package / 'acestep/inference.py'
+    module.write_text(
+        'import os\nassert os.environ.get("SPACE_ID") is None\n'
+        + module.read_text(encoding='utf-8'), encoding='utf-8')
+    manifest = SimpleNamespace(
+        root=tmp_path, settings={'package_dir': 'packages', 'python': 'python',
+            'model_name': 'acestep-v15-turbo', 'device': 'cpu'},
+        asset=lambda name: Path(sys.executable).resolve(), directory=lambda name: package)
+    original_run = music._run
+    environments = []
+
+    def checked_run(command, **kwargs):
+        env = kwargs['env']
+        if '-I' in command:
+            assert not any(key.upper() == 'SPACE_ID' for key in env)
+            assert env['HF_HUB_OFFLINE'] == env['TRANSFORMERS_OFFLINE'] == env['HF_DATASETS_OFFLINE'] == '1'
+            assert 'ACESTEP_PROJECT_ROOT' not in env and 'EXAMPLE_API_KEY' not in env
+            assert env['ACESTEP_CHECKPOINTS_DIR'] == str(tmp_path / 'checkpoints')
+            assert Path(env['HF_HOME']).parent == Path(kwargs['cwd'])
+            environments.append(env)
+        return original_run(command, **kwargs)
+
+    monkeypatch.setattr(music, '_run', checked_run)
+    target = tmp_path / 'result.wav'
+    music._render_acestep_chunk(target, frame_count=8000, sample_rate=8000, mood='calm',
+        tempo=90, seed=42, gain=.2, ffmpeg=ffmpeg, manifest=manifest, cancelled=lambda: False)
+    assert len(environments) == 1
+    with wave.open(str(target), 'rb') as result:
+        assert (result.getnframes(), result.getframerate(), result.getnchannels(),
+                result.getsampwidth()) == (8000, 8000, 1, 2)
+        assert any(result.readframes(8000))
+    if name is not None:
+        assert os.environ[name] == value
+    assert not list(tmp_path.glob('.ace-step-*'))
