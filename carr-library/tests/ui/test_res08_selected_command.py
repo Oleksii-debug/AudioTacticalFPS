@@ -513,3 +513,108 @@ def test_relative_navigation_preserves_boundary_feedback_and_dispatches_once(sce
     assert s.messages == ['No further recording or segment in that direction.']
     request.action()
     action.assert_called_once_with()
+
+
+_SESSION_SETTINGS = [
+    ('apply_loop', 'set_ab_loop', (.1, .6)),
+    ('clear_loop', 'clear_ab_loop', ()),
+    ('apply_sleep', 'set_sleep_timer', (120.0,)),
+]
+
+
+def _setting_controls(owner):
+    owner.loop_start = NS(GetValue=lambda: '0.1')
+    owner.loop_end = NS(GetValue=lambda: '0.6')
+    owner.sleep_minutes = NS(GetValue=lambda: '2')
+
+
+@pytest.mark.parametrize('command, method, expected', _SESSION_SETTINGS)
+@pytest.mark.parametrize('change', ['queue', 'recording', 'player', 'project', 'session', 'backend'])
+def test_deferred_settings_do_not_retarget(scenario, command, method, expected, change):
+    from unittest.mock import Mock
+
+    s = scenario
+    _setting_controls(s.owner)
+    player = s.owner.playback
+    player.play_index(0, device_id=42)
+    wait(player.native, lambda state: state.state == 'playing')
+    action = Mock(return_value=None)
+    setattr(player, method, action)
+    request = s.issue(command)
+    replacement_action = Mock(return_value=None)
+    if change == 'queue':
+        player.set_playlist(s.paths)
+    elif change == 'recording':
+        player.play_index(1)
+        wait(player.native, lambda state: state.state == 'playing')
+    elif change == 'player':
+        s.owner.playback = s.make_player()
+        setattr(s.owner.playback, method, replacement_action)
+    elif change == 'project':
+        s.owner.controller.project_id = 'replacement'
+    elif change == 'session':
+        player.play_index(0)
+        wait(player.native, lambda state: state.state == 'playing')
+    else:
+        player.native = s.make_native()
+    before = len(s.devices)
+    s.fire(request)
+    action.assert_not_called()
+    replacement_action.assert_not_called()
+    assert len(s.devices) == before
+    assert len(s.errors) == 1 and 'Playback changed' in str(s.errors[0])
+    request.action()
+    action.assert_not_called()
+    replacement_action.assert_not_called()
+
+
+@pytest.mark.parametrize('command, method, expected', _SESSION_SETTINGS)
+@pytest.mark.parametrize('move_controls', [False, True])
+def test_deferred_settings_keep_admitted_values_and_dispatch_once(
+        scenario, command, method, expected, move_controls):
+    from unittest.mock import Mock
+
+    s = scenario
+    s.prepare('selected_segment')
+    _setting_controls(s.owner)
+    action = Mock(return_value=None)
+    setattr(s.owner.playback, method, action)
+    request = s.issue(command)
+    if move_controls:
+        s.owner.loop_start.GetValue = lambda: '0.3'
+        s.owner.loop_end.GetValue = lambda: '0.9'
+        s.owner.sleep_minutes.GetValue = lambda: '4'
+    s.fire(request)
+    action.assert_called_once_with(*expected)
+    assert not s.errors
+    request.action()
+    action.assert_called_once_with(*expected)
+
+
+def test_deferred_sleep_off_remains_off_after_control_edit(scenario):
+    from unittest.mock import Mock
+
+    s = scenario
+    s.prepare('selected_segment')
+    _setting_controls(s.owner)
+    s.owner.sleep_minutes.GetValue = lambda: '0'
+    action = Mock(return_value=None)
+    s.owner.playback.set_sleep_timer = action
+    request = s.issue('apply_sleep')
+    s.owner.sleep_minutes.GetValue = lambda: '3'
+    s.fire(request)
+    action.assert_called_once_with(None)
+    assert not s.errors
+
+
+@pytest.mark.parametrize('command, control', [('apply_loop', 'loop_start'),
+                                             ('apply_loop', 'loop_end'),
+                                             ('apply_sleep', 'sleep_minutes')])
+def test_invalid_setting_never_queues_a_media_request(scenario, command, control):
+    s = scenario
+    _setting_controls(s.owner)
+    getattr(s.owner, control).GetValue = lambda: 'invalid'
+    getattr(s.owner, command)()
+    assert len(s.errors) == 1
+    assert s.owner._content_request is None
+    assert not s.progress._requests and not s.progress._holds and not s.devices
