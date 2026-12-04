@@ -1,0 +1,599 @@
+"""Finite native qualification of the separately pinned NVDA process observation.
+
+Only the exact source gate, ordinary prerequisite preparation and owned process
+caller may supply admission. This module does not install an application or
+change device/privacy/trust policy. Its full original evidence is printed even
+when optional Actions artifact storage is unavailable.
+"""
+from __future__ import annotations
+import argparse
+import base64
+from contextlib import redirect_stderr, redirect_stdout
+from hashlib import sha1, sha256
+import importlib.metadata
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import sys
+import traceback
+import unittest
+from uuid import uuid4
+
+SOURCE = {
+    "commit": "efbd142c416006a77b68c1d00272035d01b27442",
+    "tree": "0eac7b6f3e12835e24712041139e5dfd8f363e1d",
+    "source_tree": "9207fb96499aad93f979c244e86d41a4e3c56dd0",
+    "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+}
+GATE_BLOB = "5117330b68cef8936786db33170d245faf2b0529"
+MANIFEST_BLOB = "6dd04f29367f31bcdd4265125aacaa3f9e83c104"
+CALLER_BLOB = "363c138285f858ac8faa0a611bd8c2e01ec3238e"
+CONTROL = Path(__file__).resolve().parents[2]
+GATE = CONTROL / "carr-library/scripts/qualify_process_script_binding_source.py"
+MANIFEST = CONTROL / "carr-library/tests/res02_process_script_binding_source_cases.json"
+PREREQUISITES = (
+    "test_nvda_acceptance_evidence.py", "test_nvda_source_origin.py",
+    "test_nvda_owned_research.py", "test_nvda_wasapi_binding.py",
+    "test_windows_wasapi_capture.py", "test_windows_render_endpoints.py",
+    "test_nvda_vbcable_receipt.py", "test_windows_prerequisite_command.py",
+    "test_nvda_paired_audio.py",
+)
+CLAIMS = dict(application_build="NOT_RUN", application_install="NOT_RUN",
+    semantic_listening="NOT_RUN", acoustic_text_identity="NOT_ESTABLISHED",
+    physical_hearing="NOT_RUN", product_reader_acceptance="NOT_RUN",
+    prior_endpoint_and_capture_failures="UNCHANGED")
+MAX_JSON, MAX_WAV, CHUNK = 8 * 1024 * 1024, 16 * 1024 * 1024 + 1024, 48 * 1024
+COMMANDS = ("vbcable-kernel-0", "vbcable-kernel-1", "vbcable-kernel-2", "vbcable-kernel-3",
+            "vbcable-install", "vbcable-remove-device", "vbcable-delete-package")
+ORIGINALS = {
+    "native/report.json": MAX_JSON, "native/nvda-events.ndjson": MAX_JSON,
+    "native/observer-complete.json": 65536, "native/profile-before.ini": 65536,
+    "native/profile-after.ini": 65536, "native/nvda.log": MAX_JSON,
+    "native/owned-process.wav": MAX_WAV,
+    "native-attempt.json": 65536, "family-settlement.json": 65536,
+    "native.json": MAX_JSON, "prerequisites.json": MAX_JSON,
+    "prerequisites-original.log": MAX_JSON, "control-contracts.json": MAX_JSON,
+    "control-contracts-original.log": MAX_JSON, "cleanup-admission.json": MAX_JSON,
+    "nvda-runtime.json": MAX_JSON, "nvda-audio.json": MAX_JSON,
+    "nvda-render-endpoints.json": MAX_JSON, "nvda-portable-setup.log": MAX_JSON,
+    "preparation.txt": MAX_JSON, "cleanup.txt": MAX_JSON,
+    "vbcable-source-contracts.txt": MAX_JSON, "speaker-selection-source-contracts.txt": MAX_JSON,
+    "devcon-contracts.txt": MAX_JSON, "devcon-contract.json": MAX_JSON,
+    "dependencies.json": MAX_JSON, "pip-check.txt": MAX_JSON,
+    "source-runtime.json": MAX_JSON, "source-inventory-before-prepare.txt": MAX_JSON,
+    "source-inventory-final.txt": MAX_JSON,
+    "source140/qualification.json": MAX_JSON, "source140/unittest-original.log": MAX_JSON,
+    "vbcable-prerequisites/VBCABLE_Driver_Pack46.zip": 1324680,
+    "vbcable-prerequisites/vbcable-cleanup-pending.json": MAX_JSON,
+    **{"vbcable-prerequisites/" + command + suffix: MAX_JSON
+       for command in COMMANDS for suffix in (".log", ".log.stderr", ".log.request.json", ".log.process.json")},
+}
+PHASES = ("identity", "source140", "control_contracts", "dependencies", "prerequisites",
+          "driver_contracts", "wdk_contracts", "prepare", "native", "cleanup")
+
+def require(value, message):
+    if not value:
+        raise ValueError(message)
+
+def keep(first, error, label):
+    if first is None:
+        return error
+    if error is not first:
+        first.add_note(label + ": " + type(error).__name__ + ": " + str(error))
+    return first
+
+def blob(raw):
+    return sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+
+def signature(value):
+    return (value.st_dev, value.st_ino, value.st_size, value.st_mtime_ns)
+
+def original(path, maximum, *, allow_empty=False):
+    path = Path(path)
+    require(path.resolve(strict=True) == path and not path.is_symlink(),
+            "The original evidence path is indirect or not canonical.")
+    before = path.stat()
+    require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+            and (0 if allow_empty else 1) <= before.st_size <= maximum,
+            "An original file is absent, aliased, empty or oversized.")
+    stream, first, raw = None, None, None
+    try:
+        stream = path.open("rb")
+        require(signature(os.fstat(stream.fileno())) == signature(before),
+                "The original reader identity changed.")
+        raw = stream.read(maximum + 1)
+        require(len(raw) == before.st_size
+                and signature(path.stat()) == signature(before)
+                == signature(os.fstat(stream.fileno())),
+                "The original file changed while retained.")
+    except BaseException as error:
+        first = error
+    finally:
+        if stream is not None:
+            try:
+                stream.close()
+            except BaseException as error:
+                first = keep(first, error, "Original reader close")
+    if first is not None:
+        raise first
+    return raw
+
+def unique(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result, "Duplicate original JSON key.")
+        result[key] = value
+    return result
+
+def decode(raw):
+    return json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique,
+        parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))
+
+def same(left, right):
+    return json.dumps(left, sort_keys=True, ensure_ascii=True, allow_nan=False) == json.dumps(
+        right, sort_keys=True, ensure_ascii=True, allow_nan=False)
+
+def write_new(path, value):
+    raw = (json.dumps(value, ensure_ascii=True, allow_nan=False, indent=2) + "\n").encode("ascii")
+    stream, first = None, None
+    try:
+        stream = Path(path).open("xb")
+        require(stream.write(raw) == len(raw), "The current receipt write was short.")
+    except BaseException as error:
+        first = error
+    finally:
+        if stream is not None:
+            try:
+                stream.close()
+            except BaseException as error:
+                first = keep(first, error, "Current receipt close")
+    if first is not None:
+        raise first
+    return dict(bytes=len(raw), sha256=sha256(raw).hexdigest())
+
+def load_file(path, name, expected=None):
+    raw = original(path, 256 * 1024)
+    require(expected is None or blob(raw) == expected, "An immutable source helper changed.")
+    compile(raw, str(path), "exec", dont_inherit=True)
+    spec = importlib.util.spec_from_file_location(name, path)
+    require(spec is not None and spec.loader is not None, "The exact helper cannot load.")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    # Execute the admitted bytes, without a second pathname read.
+    exec(compile(raw, str(path), "exec", dont_inherit=True), module.__dict__)
+    return module
+
+def context(args):
+    source = args.source.resolve(strict=True)
+    evidence = args.evidence.resolve(strict=True)
+    temp = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+    require(sys.platform == "win32" and os.name == "nt"
+            and os.environ.get("GITHUB_ACTIONS") == "true"
+            and os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted"
+            and os.environ.get("RUNNER_OS") == "Windows"
+            and sys.version_info[:3] == (3, 11, 9) and sys.maxsize == 2**63 - 1
+            and sys.flags.isolated and sys.dont_write_bytecode and sys.flags.utf8_mode == 1,
+            "Use the fixed isolated Windows host interpreter.")
+    require(evidence.is_relative_to(temp) and evidence != temp
+            and source != CONTROL and not evidence.is_relative_to(source)
+            and not evidence.is_relative_to(CONTROL)
+            and re.fullmatch(r"[0-9a-f]{40}", args.control_commit) is not None,
+            "Use independent exact sources and current-run evidence.")
+    require(not list(importlib.metadata.distributions(name="universal-research-library")),
+            "An application distribution must not be installed.")
+    gate = load_file(GATE, "_native_process_binding_source_gate", GATE_BLOB)
+    identities = dict(control=gate.identity(CONTROL, {"commit": args.control_commit}),
+                      source=gate.identity(source, SOURCE))
+    return source, evidence, gate, identities
+
+def require_source_gate(record, raw_log, manifest, gate_raw, control_commit):
+    require(type(record) is dict and record.get("schema") == "carr-process-script-binding-portable-contracts/1"
+            and record.get("status") == "PASS" and record.get("required_methods") == 140
+            and same(record.get("tests"), dict(run=140, failures=0, errors=0, skipped=0,
+                                              expected_failures=0, unexpected_successes=0)),
+            "The complete actual source140 result did not pass.")
+    require(record.get("identity_before") == record.get("identity_after")
+            and record["identity_before"]["source"] == SOURCE
+            and record["identity_before"]["control"]["commit"] == control_commit
+            and record.get("driver_sha256") == sha256(gate_raw).hexdigest(),
+            "The source140 receipt belongs to another source or controller.")
+    require(record.get("original_log") == dict(bytes=len(raw_log), sha256=sha256(raw_log).hexdigest())
+            and blob(gate_raw) == GATE_BLOB and manifest["source"] == SOURCE
+            and manifest["required_methods"] == 140,
+            "The source gate's original log or immutable controller differs.")
+    expected = [dict(module=row["path"], required_methods=row["required_methods"],
+                     test_methods=["_process_script_binding_portable_contracts_" + str(i) + "." + name
+                                   for name in row["test_methods"]])
+                for i, row in enumerate(manifest["modules"])]
+    require(same(record.get("module_inventories"), expected)
+            and sum(row["required_methods"] for row in expected) == 140
+            and len(expected) == 6, "The source gate omitted or replaced a complete method inventory.")
+    require(set(record.get("compiled_source_files", {})) == set(manifest["compile_files"])
+            and len(manifest["compile_files"]) == 19,
+            "The source gate omitted a complete compiled source file.")
+    for row in manifest["modules"]:
+        require(record["compiled_source_files"][row["path"]]["git_blob_sha1"] == row["git_blob_sha1"],
+                "The source gate tested another module.")
+    return dict(status="PASS", methods=140, original_log=record["original_log"])
+
+def source_gate(evidence, gate, control_commit):
+    manifest_raw = original(MANIFEST, 65536)
+    require(blob(manifest_raw) == MANIFEST_BLOB, "The complete source manifest changed.")
+    result = decode(original(evidence / "source140/qualification.json", MAX_JSON))
+    log = original(evidence / "source140/unittest-original.log", MAX_JSON)
+    return require_source_gate(result, log, decode(manifest_raw), original(GATE, 256 * 1024), control_commit)
+
+def require_prerequisites(record, raw_log, control_commit):
+    require(type(record) is dict and record.get("status") == "PASS"
+            and record.get("source") == SOURCE and record.get("control") == control_commit
+            and record.get("identity_before") == record.get("identity_after")
+            and record["identity_before"]["source"] == SOURCE
+            and record["identity_before"]["control"]["commit"] == control_commit
+            and record.get("original_log") == dict(bytes=len(raw_log), sha256=sha256(raw_log).hexdigest())
+            and record.get("modules") == list(PREREQUISITES)
+            and same(record.get("tests"), dict(run=190, failures=0, errors=0, skipped=0,
+                                              expected_failures=0, unexpected_successes=0)),
+            "The complete current prerequisite source modules did not pass.")
+
+
+def require_receiver_contracts(record, raw_log, control_commit):
+    require(type(record) is dict and record.get("status") == "PASS"
+            and record.get("source") == SOURCE and record.get("control") == control_commit
+            and record.get("identity_before") == record.get("identity_after")
+            and record["identity_before"]["source"] == SOURCE
+            and record["identity_before"]["control"]["commit"] == control_commit
+            and record.get("modules") == ["test_process_script_binding_native_control.py"]
+            and same(record.get("tests"), dict(run=10, failures=0, errors=0, skipped=0,
+                                              expected_failures=0, unexpected_successes=0))
+            and record.get("original_log") == dict(bytes=len(raw_log), sha256=sha256(raw_log).hexdigest()),
+            "The complete current native-controller source contracts did not pass.")
+
+def family_receipt(report, attempt, report_raw):
+    shutdown = report.get("nvda_shutdown", {})
+    require(report.get("source_commit") == SOURCE["commit"]
+            and report.get("process_family_owner") == "FIRST_PARTY_JOB_LIST_AT_CREATE_PROCESS"
+            and type(report.get("owned_nvda_pid")) is int and report["owned_nvda_pid"] > 0
+            and shutdown.get("owned_pid") == report["owned_nvda_pid"]
+            and shutdown.get("owner") == "WINDOWS_JOB_PROCESS"
+            and all(shutdown.get(name) is True for name in
+                    ("retained_owner_settled", "whole_family_settled", "private_job_closed",
+                     "original_leader_handle_closed"))
+            and type(shutdown.get("pending_native_member_handles")) is int
+            and shutdown["pending_native_member_handles"] == 0,
+            "No positive current-source whole-family settlement witness exists.")
+    return dict(schema=1, status="CURRENT_OWNED_FAMILY_SETTLED", attempt=dict(attempt),
+                owned_nvda_pid=report["owned_nvda_pid"],
+                original_report=dict(bytes=len(report_raw), sha256=sha256(report_raw).hexdigest()),
+                shutdown=shutdown)
+
+def require_cleanup_boundary(attempt, settled, report_raw, control_commit, run_id, run_attempt):
+    require(type(attempt) is dict and set(attempt) == {"schema", "source", "control", "run_id",
+            "run_attempt", "nonce", "caller_pid"} and type(attempt["schema"]) is int
+            and attempt["schema"] == 1 and attempt["source"] == SOURCE
+            and attempt["control"] == control_commit and attempt["run_id"] == run_id
+            and attempt["run_attempt"] == run_attempt
+            and type(attempt["nonce"]) is str and re.fullmatch(r"[0-9a-f]{32}", attempt["nonce"])
+            and type(attempt["caller_pid"]) is int and attempt["caller_pid"] > 0,
+            "The native attempt does not belong to this exact source/control/run.")
+    require(type(settled) is dict and settled.get("status") == "CURRENT_OWNED_FAMILY_SETTLED"
+            and same(settled.get("attempt"), attempt)
+            and same(settled, family_receipt(decode(report_raw), attempt, report_raw)),
+            "The retained family witness is absent, stale, partial or changed.")
+
+def emit_original(name, raw):
+    require(name in ORIGINALS and type(raw) is bytes and len(raw) <= ORIGINALS[name],
+            "An original evidence leaf or byte count is unadmitted.")
+    count = (len(raw) + CHUNK - 1) // CHUNK
+    metadata = dict(path=name, bytes=len(raw), sha256=sha256(raw).hexdigest(), chunks=count)
+    print("PROCESS_SCRIPT_NATIVE_ORIGINAL " + json.dumps(metadata, ensure_ascii=True), flush=True)
+    for number in range(count):
+        block = raw[number * CHUNK:(number + 1) * CHUNK]
+        print("PROCESS_SCRIPT_NATIVE_CHUNK " + json.dumps(dict(path=name, number=number,
+              data_base64=base64.b64encode(block).decode("ascii")), ensure_ascii=True), flush=True)
+    return metadata
+
+def retain_originals(evidence):
+    inventory, total = [], 0
+    # Check the complete admitted inventory and bounds before emitting any payload.
+    for name, bound in ORIGINALS.items():
+        path = evidence / name
+        if not path.exists():
+            inventory.append(dict(path=name, status="ABSENT"))
+            continue
+        raw = original(path, bound, allow_empty=True)
+        total += len(raw)
+        require(total <= 64 * 1024 * 1024, "The complete original evidence exceeds its total bound.")
+        inventory.append(dict(path=name, status="PRESENT", bytes=len(raw),
+                              sha256=sha256(raw).hexdigest()))
+    print("PROCESS_SCRIPT_NATIVE_ORIGINAL_INVENTORY " + json.dumps(inventory, ensure_ascii=True), flush=True)
+    for row in inventory:
+        if row["status"] == "PRESENT":
+            raw = original(evidence / row["path"], ORIGINALS[row["path"]], allow_empty=True)
+            require(row["bytes"] == len(raw) and row["sha256"] == sha256(raw).hexdigest(),
+                    "An original leaf changed between inventory and emission.")
+            emit_original(row["path"], raw)
+    return inventory
+
+def suite_names(suite):
+    names = []
+    for item in suite:
+        if isinstance(item, unittest.TestSuite):
+            names.extend(suite_names(item))
+        else:
+            names.append(item.id())
+    return names
+
+def run_suite(source, evidence, modules, expected, name, record):
+    first, stream, result = None, None, None
+    record["modules"] = list(modules)
+    try:
+        stream = (evidence / (name + "-original.log")).open("x", encoding="utf-8", newline="\n")
+        with redirect_stdout(stream), redirect_stderr(stream):
+            paths = [source / "carr-library/tests/ui" / filename for filename in modules]
+            # Compile all complete selected files before importing any of them.
+            for path in paths:
+                compile(original(path, 256 * 1024), str(path), "exec", dont_inherit=True)
+            suite, inventories = unittest.TestSuite(), []
+            for index, path in enumerate(paths):
+                module = load_file(path, "_native_" + name.replace("-", "_") + "_" + str(index))
+                selected = unittest.defaultTestLoader.loadTestsFromModule(module)
+                names = suite_names(selected)
+                require(len(names) == len(set(names)) and names,
+                        "A complete source module is empty or duplicates test identities.")
+                inventories.append(dict(path=path.name, methods=names))
+                suite.addTests(selected)
+            record["module_inventories"] = inventories
+            require(suite.countTestCases() == expected
+                    and len(suite_names(suite)) == len(set(suite_names(suite))),
+                    "A complete source module inventory changed.")
+            result = unittest.TextTestRunner(stream=stream, verbosity=2).run(suite)
+            record["tests"] = dict(run=result.testsRun, failures=len(result.failures),
+                errors=len(result.errors), skipped=len(result.skipped),
+                expected_failures=len(result.expectedFailures),
+                unexpected_successes=len(result.unexpectedSuccesses))
+            require(record["tests"] == dict(run=expected, failures=0, errors=0, skipped=0,
+                                            expected_failures=0, unexpected_successes=0),
+                    "A required complete source suite failed or skipped a case.")
+    except BaseException as error:
+        first = error
+    finally:
+        if stream is not None:
+            try:
+                stream.close()
+            except BaseException as error:
+                first = keep(first, error, "Complete source log close")
+        try:
+            path = evidence / (name + "-original.log")
+            if path.exists():
+                raw = original(path, MAX_JSON, allow_empty=True)
+                record["original_log"] = dict(bytes=len(raw), sha256=sha256(raw).hexdigest())
+                sys.stdout.write(raw.decode("utf-8"))
+                sys.stdout.flush()
+        except BaseException as error:
+            first = keep(first, error, "Complete source log output")
+    if first is not None:
+        raise first
+
+def native(args, source, evidence, gate, record):
+    record["source140"] = source_gate(evidence, gate, args.control_commit)
+    require_receiver_contracts(decode(original(evidence / "control-contracts.json", MAX_JSON)),
+                               original(evidence / "control-contracts-original.log", MAX_JSON), args.control_commit)
+    require_prerequisites(decode(original(evidence / "prerequisites.json", MAX_JSON)),
+                          original(evidence / "prerequisites-original.log", MAX_JSON), args.control_commit)
+    caller = load_file(source / "carr-library/scripts/windows_nvda_process_loopback_smoke.py",
+                       "_process_binding_native_caller", CALLER_BLOB)
+    attempt = dict(schema=1, source=SOURCE, control=args.control_commit,
+                   run_id=os.environ["GITHUB_RUN_ID"], run_attempt=os.environ["GITHUB_RUN_ATTEMPT"],
+                   nonce=uuid4().hex, caller_pid=os.getpid())
+    write_new(evidence / "native-attempt.json", attempt)
+    first = None
+    try:
+        require(caller.main(["--nvda-receipt", str(evidence / "nvda-runtime.json"),
+            "--source-commit", SOURCE["commit"], "--report", str(evidence / "native/report.json")]) == 0,
+            "The exact native caller returned a failure.")
+    except BaseException as error:
+        first = error
+    finally:
+        # A killed caller cannot reach this path. A reported exit is insufficient:
+        # only the same current-source positive private-job/family closure permits cleanup.
+        try:
+            report_raw = original(evidence / "native/report.json", MAX_JSON)
+            report = decode(report_raw)
+            closed = family_receipt(report, attempt, report_raw)
+            write_new(evidence / "family-settlement.json", closed)
+            record["family_settlement"] = closed
+        except BaseException as error:
+            first = keep(first, error, "Positive whole-family closure readmission")
+    if first is not None:
+        raise first
+    record["native_observation"] = verify_native(source, evidence, caller, args.control_commit)
+
+def verify_native(source, evidence, caller, control_commit):
+    raw = original(evidence / "native/report.json", MAX_JSON)
+    report = decode(raw)
+    require(report.get("status") == "SCRIPT_SYNTH_PROCESS_PCM_OBSERVED"
+            and report.get("source_commit") == SOURCE["commit"]
+            and report.get("semantic_listening") == "NOT_RUN"
+            and report.get("acoustic_text_identity") == "NOT_ESTABLISHED"
+            and report.get("physical_hearing") == "NOT_RUN"
+            and report.get("product_reader_acceptance") == "NOT_RUN",
+            "The native caller did not establish the scoped machine observation.")
+    attempt = decode(original(evidence / "native-attempt.json", 65536))
+    closed = decode(original(evidence / "family-settlement.json", 65536))
+    require_cleanup_boundary(attempt, closed, raw, control_commit,
+                             os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"])
+    require(report.get("target_pid") == attempt["caller_pid"]
+            and report["nvda_shutdown"].get("status") == "PASS"
+            and report["nvda_shutdown"].get("forced_leader_termination") is False
+            and type(report["nvda_shutdown"].get("settled_exit_code")) is int
+            and report["nvda_shutdown"]["settled_exit_code"] == 0
+            and report.get("process_capture", {}).get("caller_family_owner") == "CREATION_TIME_PRIVATE_WINDOWS_JOB",
+            "The actual owner/caller/capture/normal shutdown differs.")
+    reader = caller.load_source("windows_nvda_reader_smoke")
+    prepared = decode(original(evidence / "nvda-runtime.json", MAX_JSON))
+    reader.validate_runtime_receipt(prepared)
+    require(same(report.get("nvda_runtime"), prepared)
+            and same(report.get("selected_existing_render_endpoint"), reader.selected_render_endpoint(prepared)),
+            "The native runtime or selected original route differs from its current preparation.")
+    contracts = caller.load_source("nvda_process_loopback_evidence")
+    events_raw = original(evidence / "native/nvda-events.ndjson", MAX_JSON)
+    events = caller.read_events(evidence / "native/nvda-events.ndjson", complete=True)
+    completion_raw = original(evidence / "native/observer-complete.json", 65536)
+    completion_row = decode(completion_raw)
+    completion = dict(record=completion_row, transcript=events_raw,
+        session_nonce=report["closed_observer"]["session_nonce"],
+        observer_path=str(evidence / "native/private/nvda-profile/scratchpad/globalPlugins/processLoopbackEvidence/observer.py"))
+    wav = original(evidence / "native/owned-process.wav", MAX_WAV)
+    value = contracts.bind_interval(report["process_capture"], events, wav,
+        nvda_pid=report["owned_nvda_pid"], target_pid=report["target_pid"], hwnd=report["edit_hwnd"],
+        source=report["source_text"], marker=report["spoken_marker"],
+        after_sequence=report["after_sequence"], expected_origins=report["selected_code_origins"],
+        gesture_window={key: report["keyboard"][key] for key in ("before_qpc", "after_qpc")},
+        completion=completion)
+    require(same(value, report.get("binding")), "The stored binding differs from the full original readmission.")
+    closed_observer = contracts.observer_completion(completion, events, report["owned_nvda_pid"], report["target_pid"])
+    require(same(closed_observer, report["closed_observer"]),
+            "The closed observer receipt differs from the complete original witness.")
+    for name, key in (("profile-before.ini", "profile_before"), ("profile-after.ini", "profile_after"),
+                      ("nvda-events.ndjson", "original_transcript"),
+                      ("observer-complete.json", "original_observer_completion")):
+        item = original(evidence / "native" / name, MAX_JSON)
+        require(report.get(key) == dict(bytes=len(item), sha256=sha256(item).hexdigest()),
+                "A complete original profile/transcript/witness changed.")
+    profile = evidence / "native/private/nvda-profile"
+    observer_path = profile / "scratchpad/globalPlugins/processLoopbackEvidence/observer.py"
+    endpoint = report["selected_existing_render_endpoint"]["endpoint_id"]
+    ready = next(row for row in events if row.get("kind") == "ready")
+    before = caller.check_configuration(ready, profile=profile, observer=observer_path, output_device=endpoint)
+    after = caller.check_configuration(events[-1], profile=profile, observer=observer_path, output_device=endpoint)
+    require(same(before, after) and same(before, report.get("configuration_before"))
+            and same(after, report.get("configuration_after")),
+            "Critical actual NVDA configuration changed.")
+    return dict(status=value["status"], report=dict(bytes=len(raw), sha256=sha256(raw).hexdigest()),
+                binding=value, profile_bytes_unchanged=report["profile_bytes_unchanged"],
+                family_settlement=closed, **CLAIMS)
+
+def cleanup_admission(args, evidence, record):
+    attempt_path = evidence / "native-attempt.json"
+    if not attempt_path.exists():
+        require(not (evidence / "family-settlement.json").exists(),
+                "A stale family receipt exists without this attempt.")
+        record["native_attempt"] = "NOT_ENTERED"
+        return
+    attempt = decode(original(attempt_path, 65536))
+    settled = decode(original(evidence / "family-settlement.json", 65536))
+    raw = original(evidence / "native/report.json", MAX_JSON)
+    require_cleanup_boundary(attempt, settled, raw, args.control_commit,
+                             os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"])
+    record["family_settlement"] = settled
+
+def final(args, source, evidence, gate, record):
+    record["outcomes"] = {name: os.environ.get("OUTCOME_" + name.upper(), "absent") for name in PHASES}
+    require(all(value == "success" for value in record["outcomes"].values()),
+            "A required source, preparation, native observation or owned cleanup phase failed.")
+    record["source140"] = source_gate(evidence, gate, args.control_commit)
+    require_receiver_contracts(decode(original(evidence / "control-contracts.json", MAX_JSON)),
+                               original(evidence / "control-contracts-original.log", MAX_JSON), args.control_commit)
+    require_prerequisites(decode(original(evidence / "prerequisites.json", MAX_JSON)),
+                          original(evidence / "prerequisites-original.log", MAX_JSON), args.control_commit)
+    caller = load_file(source / "carr-library/scripts/windows_nvda_process_loopback_smoke.py",
+                       "_process_binding_final_caller", CALLER_BLOB)
+    record["native_observation"] = verify_native(source, evidence, caller, args.control_commit)
+    reader = caller.load_source("windows_nvda_reader_smoke")
+    prepared = decode(original(evidence / "nvda-runtime.json", MAX_JSON))
+    reader.validate_runtime_receipt(prepared)
+    audio = decode(original(evidence / "nvda-audio.json", MAX_JSON))
+    reader.validate_audio_receipt(audio, prepared)
+    require(audio.get("source_commit") == SOURCE["commit"]
+            and audio.get("run_id") == os.environ["GITHUB_RUN_ID"]
+            and audio.get("run_attempt") == os.environ["GITHUB_RUN_ATTEMPT"]
+            and audio.get("status") == audio.get("cleanup") == audio.get("kernel_policy_status") == "PASS"
+            and audio.get("preparation") == "ordinary_signed_vbcable_pack46_x64_driver"
+            and audio.get("trust_store_changes") == audio.get("default_audio_route_changes") == "NOT_RUN",
+            "The current owned ordinary endpoint preparation/cleanup is incomplete.")
+    require(len(audio.get("kernel_verifications", ())) == 4,
+            "All four unchanged kernel/member checks are required.")
+    commands = [row["result"] for row in audio["kernel_verifications"]] + [
+        audio["installation"], audio["device_removal"], audio["package_removal"]]
+    for command in commands:
+        require(command["exit_code"] == 0
+                and command["owner"]["owned_family_cleanup"] == "SETTLED"
+                and command["owner"]["source_commit"] == SOURCE["commit"],
+                "A prerequisite command or its exact native owner failed.")
+        for item in (command["stdout"], command["stderr"], command["owner"]["request"], command["owner"]["receipt"]):
+            name = "vbcable-prerequisites/" + Path(item["path"]).name
+            require(name in ORIGINALS, "A prerequisite original is outside the fixed inventory.")
+            raw = original(evidence / name, ORIGINALS[name], allow_empty=True)
+            require(item["bytes"] == len(raw) and item["sha256"] == sha256(raw).hexdigest(),
+                    "A prerequisite command original changed.")
+    cable = reader.vbcable_support()
+    archive = original(evidence / "vbcable-prerequisites/VBCABLE_Driver_Pack46.zip", cable.ARCHIVE_BYTES)
+    require(len(archive) == cable.ARCHIVE_BYTES and sha256(archive).hexdigest() == cable.ARCHIVE_SHA256,
+            "The fixed original ordinary driver archive changed.")
+    record["owned_endpoint_cleanup"] = "PASS"
+    record["status"] = "SCRIPT_SYNTH_PROCESS_PCM_OBSERVED_WITH_OWNED_CLEANUP"
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--phase", required=True, choices=("control-contracts", "prerequisites", "native", "cleanup-admission", "final"))
+    parser.add_argument("--source", required=True, type=Path)
+    parser.add_argument("--evidence", required=True, type=Path)
+    parser.add_argument("--control-commit", required=True)
+    args = parser.parse_args(argv)
+    record = dict(schema=1, status="FAIL", phase=args.phase, source=SOURCE,
+                  control=args.control_commit, **CLAIMS)
+    first, source, evidence, gate = None, None, args.evidence.resolve(), None
+    try:
+        source, evidence, gate, before = context(args)
+        record["identity_before"] = before
+        if args.phase == "control-contracts":
+            run_suite(CONTROL, evidence, ("test_process_script_binding_native_control.py",), 10, "control-contracts", record)
+        elif args.phase == "prerequisites":
+            run_suite(source, evidence, PREREQUISITES, 190, "prerequisites", record)
+        elif args.phase == "native":
+            native(args, source, evidence, gate, record)
+        elif args.phase == "cleanup-admission":
+            cleanup_admission(args, evidence, record)
+        elif args.phase == "final":
+            final(args, source, evidence, gate, record)
+        if record["status"] == "FAIL":
+            record["status"] = "PASS"
+    except BaseException as error:
+        first = error
+        record["traceback"] = traceback.format_exc()
+    finally:
+        if gate is not None:
+            try:
+                record["identity_after"] = dict(control=gate.identity(CONTROL, {"commit": args.control_commit}),
+                                                source=gate.identity(source, SOURCE))
+                require(record["identity_before"] == record["identity_after"],
+                        "The exact source changed during the controlled phase.")
+            except BaseException as error:
+                first = keep(first, error, "Final source identity")
+        if args.phase == "final":
+            try:
+                record["original_evidence"] = retain_originals(evidence)
+            except BaseException as error:
+                first = keep(first, error, "Complete original primary retention")
+    if first is not None:
+        record.update(status="FAIL", error=type(first).__name__ + ": " + str(first),
+                      secondary_notes=list(getattr(first, "__notes__", ())))
+    try:
+        write_new(evidence / (args.phase + ".json"), record)
+    except BaseException as error:
+        first = keep(first, error, "Phase receipt retention")
+        record.update(status="FAIL", error=type(first).__name__ + ": " + str(first),
+                      secondary_notes=list(getattr(first, "__notes__", ())))
+    try:
+        print("PROCESS_SCRIPT_NATIVE_QUALIFICATION " + json.dumps(record, ensure_ascii=True, allow_nan=False), flush=True)
+    except BaseException as error:
+        first = keep(first, error, "Phase primary receipt output")
+    if first is not None:
+        raise first
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())

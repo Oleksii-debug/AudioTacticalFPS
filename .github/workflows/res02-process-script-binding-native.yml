@@ -1,0 +1,288 @@
+name: RES-02 owned NVDA script-synth-process PCM qualification
+
+on:
+  push:
+    branches:
+      - verification/res02-process-script-binding-native-20261203
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res02-process-script-binding-native-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PYTHONUTF8: '1'
+  PYTHONUNBUFFERED: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONNOUSERSITE: '1'
+  PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
+  HF_HUB_OFFLINE: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+  TRANSFORMERS_OFFLINE: '1'
+  DO_NOT_TRACK: '1'
+  CONTROL_COMMIT: ${{ github.sha }}
+  PRODUCT_SOURCE_COMMIT: efbd142c416006a77b68c1d00272035d01b27442
+
+jobs:
+  qualify:
+    name: Windows / complete140 + controller10 + prerequisite190 before owned native observation
+    runs-on: windows-2022
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: ${{ github.workspace }}/source/carr-library
+    steps:
+      - name: Preserve exact original source bytes
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - name: Check out the separate immutable controller
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: verification
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check out the exact source with reviewed fixture corrections
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: efbd142c416006a77b68c1d00272035d01b27442
+          path: source
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Admit exact Windows interpreter and fresh current-run directories
+        id: identity
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import os
+          from pathlib import Path
+          import platform
+          import sys
+          import venv
+          if (sys.platform != "win32" or os.name != "nt"
+                  or sys.version_info[:3] != (3, 11, 9)
+                  or platform.python_implementation() != "CPython"
+                  or sys.maxsize != 2**63 - 1 or platform.machine().lower() not in ("amd64", "x86_64")
+                  or not sys.flags.isolated or not sys.dont_write_bytecode or sys.flags.utf8_mode != 1
+                  or os.environ.get("GITHUB_ACTIONS") != "true"
+                  or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted"):
+              raise SystemExit("Use the fixed disposable isolated Windows interpreter.")
+          temp = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+          workspace = Path(os.environ["GITHUB_WORKSPACE"]).resolve(strict=True)
+          suffix = os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"]
+          paths = {name: temp / (prefix + suffix) for name, prefix in (
+              ("PROCESS_NATIVE_EVIDENCE", "process-script-native-evidence-"),
+              ("PROCESS_NATIVE_WORK", "process-script-native-work-"),
+              ("PROCESS_SOURCE_RUNTIME", "process-script-source-runtime-"),
+              ("PROCESS_NATIVE_RUNTIME", "process-script-native-runtime-"))}
+          if any(path.exists() for path in paths.values()):
+              raise SystemExit("Every current-run owned directory must be absent.")
+          paths["PROCESS_NATIVE_EVIDENCE"].mkdir()
+          venv.EnvBuilder(with_pip=False, system_site_packages=False).create(paths["PROCESS_SOURCE_RUNTIME"])
+          values = {key: str(value) for key, value in paths.items()}
+          values.update(PROCESS_SOURCE_ROOT=str(workspace / "source"),
+              PROCESS_CONTROL_ROOT=str(workspace / "verification"),
+              PROCESS_SOURCE_PYTHON=str(paths["PROCESS_SOURCE_RUNTIME"] / "Scripts/python.exe"),
+              PROCESS_NATIVE_PYTHON=str(paths["PROCESS_NATIVE_RUNTIME"] / "Scripts/python.exe"),
+              PROCESS_NATIVE_CONTROLLER=str(workspace / "verification/carr-library/scripts/qualify_process_script_binding_native.py"))
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8", newline="\n") as stream:
+              for key, value in values.items():
+                  stream.write(key + "=" + value + "\n")
+          '@ | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compile nineteen complete files and require all140 portable methods
+        id: source140
+        timeout-minutes: 6
+        run: |
+          & $env:PROCESS_SOURCE_PYTHON -I -B -X utf8 (Join-Path $env:PROCESS_CONTROL_ROOT 'carr-library/scripts/qualify_process_script_binding_source.py') --source $env:PROCESS_SOURCE_ROOT --evidence (Join-Path $env:PROCESS_NATIVE_EVIDENCE 'source140') --control-commit $env:CONTROL_COMMIT
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require complete ten native-controller source contracts before preparation
+        id: control_contracts
+        timeout-minutes: 2
+        run: |
+          & $env:PROCESS_SOURCE_PYTHON -I -B -X utf8 $env:PROCESS_NATIVE_CONTROLLER --phase control-contracts --source $env:PROCESS_SOURCE_ROOT --evidence $env:PROCESS_NATIVE_EVIDENCE --control-commit $env:CONTROL_COMMIT
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare exact third-party dependency closure without an application build or install
+        id: dependencies
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -X utf8 -m venv $env:PROCESS_NATIVE_RUNTIME
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:PROCESS_NATIVE_PYTHON -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:PROCESS_NATIVE_PYTHON -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:PROCESS_NATIVE_PYTHON -I -B -X utf8 -m pip install --only-binary=:all: --no-deps --require-hashes -r (Join-Path $env:PROCESS_CONTROL_ROOT 'carr-library/tests/res02-process-script-native-cp311.lock')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:PROCESS_NATIVE_PYTHON -I -B -X utf8 -m pip check | Tee-Object (Join-Path $env:PROCESS_NATIVE_EVIDENCE 'pip-check.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import importlib.metadata as metadata
+          import json
+          import os
+          from pathlib import Path
+          import platform
+          import sys
+          root = Path(os.environ["PROCESS_SOURCE_ROOT"]).resolve(strict=True) / "carr-library"
+          assert sys.flags.isolated and sys.dont_write_bytecode and sys.flags.utf8_mode == 1
+          assert sys.version_info[:3] == (3, 11, 9)
+          assert metadata.version("reportlab") == "4.4.9"
+          assert metadata.version("charset-normalizer") == "3.5.3"
+          assert not list(metadata.distributions(name="universal-research-library"))
+          from reportlab.pdfgen.canvas import Canvas
+          sys.path[:0] = [str(root / "src"), str(root)]
+          import carr_library
+          import bootstrap
+          import wx
+          assert Path(carr_library.__file__).resolve(strict=True) == root / "src/carr_library/__init__.py"
+          assert Path(bootstrap.__file__).resolve(strict=True) == root / "bootstrap/__init__.py"
+          print(json.dumps(dict(python=sys.version, windows=platform.platform(), wx=wx.version(),
+              source=str(root), application_build="NOT_RUN", application_install="NOT_RUN",
+              manual_or_physical_listening="NOT_RUN")))
+          '@ | & $env:PROCESS_NATIVE_PYTHON -I -B -X utf8 - | Tee-Object (Join-Path $env:PROCESS_NATIVE_EVIDENCE 'source-runtime.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:PROCESS_NATIVE_PYTHON -I -B -X utf8 -m pip list --format=json | Set-Content -Encoding utf8 (Join-Path $env:PROCESS_NATIVE_EVIDENCE 'dependencies.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "NVDA_SOURCE_PYTHON=$env:PROCESS_NATIVE_PYTHON" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Require all190 unchanged prerequisite source methods
+        id: prerequisites
+        timeout-minutes: 4
+        run: |
+          & $env:PROCESS_NATIVE_PYTHON -I -B -X utf8 $env:PROCESS_NATIVE_CONTROLLER --phase prerequisites --source $env:PROCESS_SOURCE_ROOT --evidence $env:PROCESS_NATIVE_EVIDENCE --control-commit $env:CONTROL_COMMIT
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require existing18 driver and six owned-speaker producer contracts
+        id: driver_contracts
+        timeout-minutes: 2
+        run: |
+          pwsh -NoProfile -NonInteractive -File tests/ui/test_vbcable_audio.ps1 2>&1 | Tee-Object (Join-Path $env:PROCESS_NATIVE_EVIDENCE 'vbcable-source-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pwsh -NoProfile -NonInteractive -File tests/ui/test_owned_render_selection.ps1 2>&1 | Tee-Object (Join-Path $env:PROCESS_NATIVE_EVIDENCE 'speaker-selection-source-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Qualify the actual installed signed WDK tool and held copy
+        id: wdk_contracts
+        timeout-minutes: 2
+        run: |
+          pwsh -NoProfile -NonInteractive -File tests/ui/test_wdk_devcon_contract.ps1 -EvidenceDirectory $env:PROCESS_NATIVE_EVIDENCE 2>&1 | Tee-Object (Join-Path $env:PROCESS_NATIVE_EVIDENCE 'devcon-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare the unchanged ordinary signed owned endpoint and official NVDA
+        id: prepare
+        if: ${{ success() && steps.source140.outcome == 'success' && steps.control_contracts.outcome == 'success' && steps.prerequisites.outcome == 'success' && steps.driver_contracts.outcome == 'success' && steps.wdk_contracts.outcome == 'success' }}
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $sourceInventory = @(git -c core.quotepath=false status --porcelain=v1 --untracked-files=all --ignored=matching -- src bootstrap scripts tests packaging pyproject.toml)
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          [IO.File]::WriteAllText((Join-Path $env:PROCESS_NATIVE_EVIDENCE 'source-inventory-before-prepare.txt'), ($sourceInventory -join [Environment]::NewLine), [Text.UTF8Encoding]::new($false))
+          if ($sourceInventory.Count -ne 0) { throw 'Executable source contains changed, untracked or ignored additions.' }
+          # The unchanged source producer binds its own checkout, separately from CONTROL_COMMIT.
+          $env:GITHUB_SHA = $env:PRODUCT_SOURCE_COMMIT
+          pwsh -NoProfile -NonInteractive -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:PROCESS_NATIVE_WORK -EvidenceDirectory $env:PROCESS_NATIVE_EVIDENCE -PythonExecutable $env:PROCESS_NATIVE_PYTHON -AudioDriver vbcable-pack46-x64 2>&1 | Tee-Object (Join-Path $env:PROCESS_NATIVE_EVIDENCE 'preparation.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Observe actual say-all script then synth and owned-process PCM
+        id: native
+        if: ${{ success() && steps.prepare.outcome == 'success' && steps.source140.outcome == 'success' && steps.control_contracts.outcome == 'success' && steps.prerequisites.outcome == 'success' }}
+        timeout-minutes: 4
+        run: |
+          $env:GITHUB_SHA = $env:PRODUCT_SOURCE_COMMIT
+          & $env:PROCESS_NATIVE_PYTHON -I -B -X utf8 $env:PROCESS_NATIVE_CONTROLLER --phase native --source $env:PROCESS_SOURCE_ROOT --evidence $env:PROCESS_NATIVE_EVIDENCE --control-commit $env:CONTROL_COMMIT
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require positive family settlement before existing owned endpoint cleanup
+        id: cleanup
+        if: ${{ always() && steps.identity.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $env:GITHUB_SHA = $env:PRODUCT_SOURCE_COMMIT
+          $code = 1
+          $firstFailure = $null
+          try {
+            & $env:PROCESS_SOURCE_PYTHON -I -B -X utf8 $env:PROCESS_NATIVE_CONTROLLER --phase cleanup-admission --source $env:PROCESS_SOURCE_ROOT --evidence $env:PROCESS_NATIVE_EVIDENCE --control-commit $env:CONTROL_COMMIT
+            if ($LASTEXITCODE -ne 0) { throw 'No positive same-attempt whole-family settlement authorizes endpoint cleanup.' }
+            if (Test-Path -LiteralPath $env:PROCESS_NATIVE_WORK) {
+              pwsh -NoProfile -NonInteractive -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:PROCESS_NATIVE_WORK -EvidenceDirectory $env:PROCESS_NATIVE_EVIDENCE -CleanupAudio 2>&1 | Tee-Object (Join-Path $env:PROCESS_NATIVE_EVIDENCE 'cleanup.txt')
+              $code = $LASTEXITCODE
+              if ($code -ne 0) { throw "The exact owned endpoint cleanup exited $code." }
+            } else {
+              'Native preparation did not create its owned directory.' | Set-Content -Encoding utf8 (Join-Path $env:PROCESS_NATIVE_EVIDENCE 'cleanup.txt')
+              $code = 0
+            }
+          } catch {
+            $firstFailure = $_
+          } finally {
+            try {
+              $retained = Join-Path $env:PROCESS_NATIVE_EVIDENCE 'vbcable-prerequisites'
+              New-Item -ItemType Directory -Force -Path $retained | Out-Null
+              $commands = @('vbcable-kernel-0', 'vbcable-kernel-1', 'vbcable-kernel-2', 'vbcable-kernel-3',
+                            'vbcable-install', 'vbcable-remove-device', 'vbcable-delete-package')
+              foreach ($command in $commands) {
+                foreach ($suffix in @('.log', '.log.stderr', '.log.request.json', '.log.process.json')) {
+                  $leaf = $command + $suffix
+                  $path = Join-Path $env:PROCESS_NATIVE_WORK $leaf
+                  if (Test-Path -LiteralPath $path -PathType Leaf) {
+                    Copy-Item -LiteralPath $path -Destination (Join-Path $retained $leaf)
+                  }
+                }
+              }
+              $original = Join-Path $env:PROCESS_NATIVE_WORK 'audio/VBCABLE_Driver_Pack46.zip'
+              if (Test-Path -LiteralPath $original -PathType Leaf) {
+                Copy-Item -LiteralPath $original -Destination (Join-Path $retained 'VBCABLE_Driver_Pack46.zip')
+              }
+              $pending = Join-Path $env:PROCESS_NATIVE_WORK 'vbcable-cleanup-pending.json'
+              if (Test-Path -LiteralPath $pending -PathType Leaf) {
+                Copy-Item -LiteralPath $pending -Destination (Join-Path $retained 'vbcable-cleanup-pending.json')
+              }
+            } catch {
+              if ($null -eq $firstFailure) { $firstFailure = $_ }
+              else { Write-Warning ('Retaining original cleanup files also failed: ' + $_.Exception.Message) }
+            }
+          }
+          if ($null -ne $firstFailure) { throw $firstFailure }
+          if ($code -ne 0) { exit $code }
+      - name: Re-admit complete original evidence and preserve every required outcome
+        id: final
+        if: ${{ always() && steps.identity.outcome == 'success' }}
+        timeout-minutes: 3
+        env:
+          OUTCOME_IDENTITY: ${{ steps.identity.outcome }}
+          OUTCOME_SOURCE140: ${{ steps.source140.outcome }}
+          OUTCOME_CONTROL_CONTRACTS: ${{ steps.control_contracts.outcome }}
+          OUTCOME_DEPENDENCIES: ${{ steps.dependencies.outcome }}
+          OUTCOME_PREREQUISITES: ${{ steps.prerequisites.outcome }}
+          OUTCOME_DRIVER_CONTRACTS: ${{ steps.driver_contracts.outcome }}
+          OUTCOME_WDK_CONTRACTS: ${{ steps.wdk_contracts.outcome }}
+          OUTCOME_PREPARE: ${{ steps.prepare.outcome }}
+          OUTCOME_NATIVE: ${{ steps.native.outcome }}
+          OUTCOME_CLEANUP: ${{ steps.cleanup.outcome }}
+        run: |
+          $sourceInventory = @(git -c core.quotepath=false status --porcelain=v1 --untracked-files=all --ignored=matching -- src bootstrap scripts tests packaging pyproject.toml)
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          [IO.File]::WriteAllText((Join-Path $env:PROCESS_NATIVE_EVIDENCE 'source-inventory-final.txt'), ($sourceInventory -join [Environment]::NewLine), [Text.UTF8Encoding]::new($false))
+          & $env:PROCESS_SOURCE_PYTHON -I -B -X utf8 $env:PROCESS_NATIVE_CONTROLLER --phase final --source $env:PROCESS_SOURCE_ROOT --evidence $env:PROCESS_NATIVE_EVIDENCE --control-commit $env:CONTROL_COMMIT
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Optionally retain originals already framed in the primary log
+        id: artifact
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: process-script-native-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.PROCESS_NATIVE_EVIDENCE }}
+          if-no-files-found: error
+          retention-days: 7
+      - name: Record optional artifact outcome separately
+        if: always()
+        env:
+          ARTIFACT_RETENTION_OUTCOME: ${{ steps.artifact.outcome }}
+        run: |
+          [ordered]@{ optional = $true; outcome = $env:ARTIFACT_RETENTION_OUTCOME; authority = 'Complete original PROCESS_SCRIPT_NATIVE frames in primary log'; native_acceptance = 'Only the final scoped qualification receipt' } | ConvertTo-Json -Compress | ForEach-Object { "PROCESS_SCRIPT_NATIVE_ARTIFACT_RETENTION $_" }
