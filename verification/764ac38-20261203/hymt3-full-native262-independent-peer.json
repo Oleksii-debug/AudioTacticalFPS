@@ -1,0 +1,161 @@
+{
+  "schema": "resonance-hymt3-native262-independent-source-caller-peer/1",
+  "status": "CLEAR_SOURCE_CALLER",
+  "reviewer": "runtime_completion",
+  "source_packet": "daa5d0839e7e6ba4e96fb234ba4cfb067d8f8aa6",
+  "closure_packet": "000563a5a18e1273461afc4d6370172f84ddabd8",
+  "application": {
+    "commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464"
+  },
+  "commit": "84990a8479bd2db6305965628288345db866a6f9",
+  "tree": "1bd768a5f8d5687e4c0a2cf98cd3970c68cccae7",
+  "parent": "6556e370c7b179161148c03ee74c375ccdf99be5",
+  "branch": "resonance/hymt3-owner-native-20261204-764ac38",
+  "inverse_checks": [
+    {
+      "path": "carr-library/packaging/build_hymt3_owner_kit.py",
+      "inverses": 11,
+      "bytes": 40674,
+      "sha256": "3ae850468b8d20fceee31c0d9201d09192d280141277de86538959793b6673be",
+      "expectedBytes": 40674,
+      "expectedSHA": "3ae850468b8d20fceee31c0d9201d09192d280141277de86538959793b6673be"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_hymt3_owner_builder.py",
+      "inverses": 1,
+      "bytes": 38176,
+      "sha256": "89be86ea17d791c317ebfe4e5091c7befa0f54c0c57055ed60d584b1fb370c46",
+      "expectedBytes": 38176,
+      "expectedSHA": "89be86ea17d791c317ebfe4e5091c7befa0f54c0c57055ed60d584b1fb370c46"
+    },
+    {
+      "path": "carr-library/scripts/qualification/hymt3/qualify_hymt3_owner.py",
+      "inverses": 1,
+      "bytes": 47117,
+      "sha256": "4ac9819e7d81d44c78168d19a09e510190b7059345c8c2796716d9478b047a89"
+    },
+    {
+      "path": "carr-library/scripts/qualification/hymt3/retain_hymt3_owner_delivery.py",
+      "inverses": 4,
+      "bytes": 24063,
+      "sha256": "12f22159036bbecb31544faad7d083f15827fa42fd32f70b5a87aace1dc12492"
+    },
+    {
+      "path": ".github/workflows/resonance-hymt3-owner-native.yml",
+      "inverses": 11,
+      "bytes": 24662,
+      "sha256": "3012cc686117e3734f948b9b023a85ac40707274956caeea301da05dd31d884e"
+    }
+  ],
+  "workflow_derivation": {
+    "before": "186d8edfc0294813abbeafd32aee9d852bf4df2a",
+    "after": "3cf47dac4478bbd2ddd40db8bc0b387d292af610",
+    "transforms": 12,
+    "full_forward_inverse": true
+  },
+  "full_tree": {
+    "commit": "84990a8479bd2db6305965628288345db866a6f9",
+    "tree": "1bd768a5f8d5687e4c0a2cf98cd3970c68cccae7",
+    "parent": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "before": 3258,
+    "after": 3297,
+    "adds": 39,
+    "changes": [],
+    "pins": 42,
+    "mode_type_sha_equal": true,
+    "untruncated": true
+  },
+  "source_pin_checks": [
+    {
+      "name": "builder",
+      "map": "SOURCE_PINS",
+      "matching": 13
+    },
+    {
+      "name": "builder",
+      "map": "APPLICATION_PINS",
+      "matching": 12
+    },
+    {
+      "name": "controller",
+      "map": "QUALIFICATION_PINS",
+      "matching": 1
+    },
+    {
+      "name": "controller",
+      "map": "APPLICATION_PINS",
+      "matching": 9
+    },
+    {
+      "originalMethods": 18,
+      "newMethods": 21,
+      "selectedTests": 262,
+      "modules": 15,
+      "actualSystemNames": 21
+    }
+  ],
+  "controller_all_symbolic_and_literal_pins_checked": [
+    {
+      "path": "carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1",
+      "sha": "cc60a76e83f37759a5b40d90ab71b1216421cb5b"
+    },
+    {
+      "path": "carr-library/scripts/qualification/hymt3/probe_installed_hymt3.py",
+      "sha": "b8cc0c14454096c3759ddefce1d35a02382fa629"
+    },
+    {
+      "path": "carr-library/scripts/qualify_musicgen_owner_kit.py",
+      "sha": "09f5183b17831999103db472617bca8ebb149a7d"
+    },
+    {
+      "path": "carr-library/packaging/build_hymt3_owner_kit.py",
+      "sha": "ff21788bd9d47ae51dc1712717222b02c49ee53e"
+    },
+    {
+      "path": "carr-library/scripts/qualification/hymt3/hymt3_session_evidence.py",
+      "sha": "b0ee2c67e56316929627b0955266bca278d6ca50"
+    },
+    {
+      "path": "carr-library/scripts/qualification/hymt3/hymt3_core.py",
+      "sha": "9ceeba44dd03dd69e2ba36230752e347b2f22bbc"
+    },
+    {
+      "path": "carr-library/scripts/qualification/hymt3/frozen-request-geometry.json",
+      "sha": "414fd6e8b38ce5725e1c9701ccd7603185d1a880"
+    },
+    {
+      "path": "carr-library/scripts/qualification/hymt3/input-inspection.json",
+      "sha": "c596d0d3f905c1efc3fb58873708899b737db466"
+    }
+  ],
+  "review": {
+    "builder_and_changed_functions_read_in_full": true,
+    "new_three_contracts_read_in_full": true,
+    "old_eighteen_method_bodies_byte_exact": true,
+    "old_empty_system_policy_contracts_explicitly_patch_own_set": true,
+    "actual_twenty_one_system_names_independently_derived_from_full_fd57_report": true,
+    "core_four_provider_import_export_forwarder_closure_is_still_required_before_model_download": true,
+    "unknown_names_refuse_without_host_path_or_prefix_fallback": true,
+    "complete_bounded_failure_pe_tables_and_active_requirement_saved_before_model": true,
+    "full_324_line_caller_read": true,
+    "all_262_source_cases_strict_zero_skip_in_15_fresh_children": true,
+    "cli_paths_match_builder_controller_binder": true,
+    "application_checkout_and_installed_core_are_distinct_and_bound": true,
+    "full_source_geometry_82_posts_83_wire_250_native_64_cases_14_exports_and_long_inputs_preserved": true,
+    "live_native_diagnostics_before_parent_stop_and_exact_job_native_handle_settlement_preserved": true,
+    "single_official_model_download_in_delivered_setup_after_fresh_capacity_and_crt_admission": true,
+    "private_three_small_assets_only_and_stock_publisher_server_wait_guards_preserved": true,
+    "source_host_python": "3.11.9",
+    "installed_core_python": "3.11.18"
+  },
+  "actual_boundaries": {
+    "native_pe_data_only_receipt": "90fa12d2f077a1048d8fa9f1ba74ea5382886298",
+    "source262": "NOT_RUN",
+    "core_transitive_symbol_closure": "PENDING_ACTUAL_PRE_MODEL",
+    "full_model_acquisition": "NOT_RUN",
+    "native_matrix": "NOT_RUN",
+    "linguistic_quality": "NOT_REVIEWED"
+  },
+  "blocking_findings": []
+}

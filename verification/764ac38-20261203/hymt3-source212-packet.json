@@ -1,0 +1,616 @@
+{
+  "schema": "resonance-hymt3-complete-windows-source-qualification/1",
+  "scope": "Source-only Windows212 before any large model acquisition or native translation. The builder deliberately still refuses unmeasured system DLL closure.",
+  "application": {
+    "commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464"
+  },
+  "candidate": {
+    "commit": "fa68cc98c206e4003c40d9fa07bbc3444aaf80e1",
+    "tree": "7231679f83d02ecfff57fae6f58541e51636c002",
+    "sole_parent_verified": true,
+    "branch": "resonance/hymt3-owner-source-20261204-764ac38",
+    "ref": "NOT_CREATED"
+  },
+  "workflow": {
+    "before": "961ccaed9ae2d44c25fb60ca56faf1203785e58e",
+    "after": "186d8edfc0294813abbeafd32aee9d852bf4df2a",
+    "bytes": 14884,
+    "sha256": "6add0bd8f581f76c552a3d150da756b71c59246a9fbd585ad4272be7c9b1f907",
+    "transforms": [
+      {
+        "before": "Marian complete Windows owner source contracts",
+        "after": "Hy-MT3 complete Windows owner source contracts",
+        "count": 1
+      },
+      {
+        "before": "resonance/marian-owner-source-20261204-764ac38",
+        "after": "resonance/hymt3-owner-source-20261204-764ac38",
+        "count": 1
+      },
+      {
+        "before": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+        "after": "6556e370c7b179161148c03ee74c375ccdf99be5",
+        "count": 3
+      },
+      {
+        "before": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa",
+        "after": "9e9e9ff2c419461e5584fe6059311dcd2d69f464",
+        "count": 2
+      },
+      {
+        "before": "resonance-marian-owner-",
+        "after": "resonance-hymt3-owner-",
+        "count": 2
+      },
+      {
+        "before": "MARIAN_OWNER",
+        "after": "HYMT_OWNER",
+        "count": 9
+      },
+      {
+        "before": "all109 isolated",
+        "after": "all212 isolated",
+        "count": 1
+      },
+      {
+        "before": "          expected={\n              \"carr-library/packaging/build_marian_owner_kit.py\": \"5dea07a2e122dc25466a6ef6f0408e298d307da1\",\n              \"carr-library/packaging/marian-pair-setup/setup_marian_translation.py.in\": \"ce3099a60cfb5b18df5d944d590bf15100562965\",\n              \"carr-library/packaging/marian-pair-setup/HYMT_OWNER_SETUP.txt\": \"48eb8337b8b74d290826ecc2ed9bfb36054eaf71\",\n              \"carr-library/packaging/marian-owner.ps1\": \"9b540143242b24def90c456ccc7c6b7a2ebc757d\",\n              \"carr-library/packaging/SetupMarianTranslation.cmd\": \"653c359a9dc623454bbeda00125a78fd176ec434\",\n              \"carr-library/packaging/StartMarianTranslation.cmd\": \"8e4135c7ddd3adf761fea59bde8a041488c9f6f6\",\n              \"carr-library/scripts/prepare_owner_engine_core.ps1\": \"103dcc68c6894d8947d108922d369f82c61a65eb\",\n              \"carr-library/scripts/qualify_musicgen_owner_kit.py\": \"504248217e601b2a4aea79e6515c1ef88adc44c4\",\n              \"carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1\": \"cc60a76e83f37759a5b40d90ab71b1216421cb5b\",\n              \"carr-library/scripts/qualification/marian_pair/probe_installed_marian_pair.py\": \"f4ccf855a7109eb781d7654669da629acc4c9cf6\",\n              \"carr-library/scripts/qualification/marian_pair/qualify_marian_owner.py\": \"dd974ace87d4317d7764662d6a4e5005f2f27b58\",\n              \"carr-library/scripts/qualification/marian_pair/extract_marian_conversion.py\": \"9d42e5d76f88037eaee6e6a86693ff31b4c6d0d3\",\n              \"carr-library/scripts/qualification/marian_pair/retain_marian_owner_delivery.py\": \"b1d6f46207999a1203df2a0c80df5f24523e2570\",\n              \"carr-library/scripts/materialize_marian_conversion_input.py\": \"7ec25bcaed8e166e6609fab0f21189645c231f3e\",\n              \"carr-library/tests/qualification/test_marian_owner_setup.py\": \"6be3e7cc7bb64046032a3f5b52fee2123045ca95\",\n              \"carr-library/tests/qualification/test_marian_owner_builder.py\": \"fc91294fbbf32937af55eed3350f38e0408538c3\",\n              \"carr-library/tests/qualification/test_marian_installed_probe.py\": \"5ffce2f793165a0c294702392e47051ede795f96\",\n              \"carr-library/tests/qualification/test_marian_owner.py\": \"b2de7874d10526ea32eccaaf67f67a46274e7834\",\n              \"carr-library/tests/qualification/test_marian_exports.py\": \"ea9b6993bb7b3a40fe00b6a302d52da7c3e98d52\",\n              \"carr-library/tests/qualification/test_marian_conversion_materializer.py\": \"8c0aae49e687adc6551d88c654f28419372379f2\",\n              \"carr-library/tests/qualification/test_marian_owner_delivery.py\": \"2d205a4b9399b0580bc91e442de6c44ff62de190\",\n              \"carr-library/tests/packaging/test_marian_conversion_inputs.py\": \"21602d545f85172d08c46a64ee67aed04dd688e3\",\n              \"carr-library/scripts/publish_owner_draft.py\": \"7abbd74f15771e593894add35c5b6873ea5d23b0\",\n              \"carr-library/tests/packaging/test_owner_draft_delivery.py\": \"5200ea7f3539e827d108e8721896d9749a3ecf32\",\n              \"carr-library/scripts/qualification/marian_pair/marian_pair_core.py\": \"3d10587b9feaa13724e6adb8b817332221fd36f2\",\n              \"carr-library/scripts/qualification/marian_pair/marian_pair_worker.py\": \"d70a851ebb270110cab19f68caa06295250336bd\",\n              \"carr-library/scripts/qualification/marian_pair/prepare_marian_inputs.py\": \"ac847a4319d2a62d86cfa328c3ef0ff1c9e25245\",\n              \"carr-library/scripts/qualification/marian_pair/marian-input-metadata.json\": \"6e642b8e1e379442f018ab28a9182f338eec9521\",\n              \"carr-library/scripts/qualification/marian_pair/marian-official-inputs.json\": \"cca48cf4f96c8715887cdfcde8b6ce4884db4a6c\",\n              \"carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock\": \"c181c3f92c0a264293258060dfbb254ac6674852\",\n              \"carr-library/scripts/qualification/marian_pair/marian-runtime-wheels.lock\": \"9b250e6fd94d3032588007cce7458979cedfe6b5\",\n              \"carr-library/scripts/qualification/marian_pair/APACHE-2.0.txt\": \"d645695673349e3947e8e5ae42332d0ac3164cd7\"\n\n          }\n",
+        "after": "          expected={\n              \"carr-library/packaging/hymt3-setup/setup_hymt3_translation.py.in\": \"8daa0f8c7973ca6fd30de9606265f3bcc262d21e\",\n              \"carr-library/packaging/hymt3-setup/START_UK.txt\": \"7fffcbd9c56bbb507958ce0e40290823332f4d60\",\n              \"carr-library/packaging/hymt3-owner.ps1\": \"69fcb6a48e8b6483714c5370ee631c3ab488b0c6\",\n              \"carr-library/packaging/SetupHyMT3Translation.cmd\": \"d3cfa4b9d5410a02d2715fabb8941ef4e7d30bb9\",\n              \"carr-library/packaging/StartHyMT3Translation.cmd\": \"bb0cd26fd4967a0e5424c3989c3bcba6a9cbd393\",\n              \"carr-library/scripts/qualification/hymt3/worker.py\": \"5c93766f09865d474a658e0a01130d6da88c2557\",\n              \"carr-library/scripts/qualification/hymt3/hymt3_core.py\": \"9ceeba44dd03dd69e2ba36230752e347b2f22bbc\",\n              \"carr-library/scripts/qualification/hymt3/hymt3_inputs.py\": \"0a335d377fc7b4b79f1c7d001e087e0a4f8b9702\",\n              \"carr-library/scripts/qualification/hymt3/inspect_native_pe.py\": \"4d9d3af04677e2bf8dc541f800ec5b9e06017935\",\n              \"carr-library/scripts/qualification/hymt3/input-inspection.json\": \"c596d0d3f905c1efc3fb58873708899b737db466\",\n              \"carr-library/packaging/hymt3-setup/MODEL-LICENSE.txt\": \"7a3099d9e85efe74232548b47874c3fafe71c96c\",\n              \"carr-library/packaging/hymt3-setup/MODEL-CARD.md\": \"33746de77454a596e66d4b60284697618c73297b\",\n              \"carr-library/packaging/hymt3-setup/RUNTIME-LICENSE.txt\": \"e7dca554bcb802f98408383a864404e3aa4eacca\",\n              \"carr-library/packaging/build_hymt3_owner_kit.py\": \"1250acce26e1f390959ca76bb290fd0a84faf379\",\n              \"carr-library/scripts/qualification/hymt3/qualify_hymt3_owner.py\": \"6168927316a3509366d41aaf8fc9757ac9d64307\",\n              \"carr-library/scripts/qualification/hymt3/probe_installed_hymt3.py\": \"b8cc0c14454096c3759ddefce1d35a02382fa629\",\n              \"carr-library/scripts/qualification/hymt3/hymt3_session_evidence.py\": \"b0ee2c67e56316929627b0955266bca278d6ca50\",\n              \"carr-library/scripts/qualification/hymt3/frozen-request-geometry.json\": \"414fd6e8b38ce5725e1c9701ccd7603185d1a880\",\n              \"carr-library/scripts/prepare_owner_engine_core.ps1\": \"d58fb1fd0c67a35640a3b1c416903f08dbbe426f\",\n              \"carr-library/scripts/qualify_musicgen_owner_kit.py\": \"09f5183b17831999103db472617bca8ebb149a7d\",\n              \"carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1\": \"cc60a76e83f37759a5b40d90ab71b1216421cb5b\",\n              \"carr-library/tests/qualification/test_hymt3_inputs.py\": \"be1580caf17ea13d1ad83ed07baf34f76949e18d\",\n              \"carr-library/tests/packaging/test_hymt3_owner_setup.py\": \"04ad88534e0ae95f35d71429ebcd993356d79d31\",\n              \"carr-library/tests/packaging/test_hymt3_owner_launcher.py\": \"efd17f0d54388df65e3179fa2e02d825d0de357c\",\n              \"carr-library/tests/qualification/test_hymt3_protocol.py\": \"473fe805629c80610aab386b58878e2700e6f4ab\",\n              \"carr-library/tests/qualification/test_hymt3_worker.py\": \"0c36568e4023400d840fa2af4e3f2ed14e2a5f75\",\n              \"carr-library/tests/qualification/test_hymt3_owner_builder.py\": \"2f8f914cad2366c794129e1a6fa75ea89d5e17c7\",\n              \"carr-library/tests/qualification/test_hymt3_probe_observation.py\": \"a8c330fd537315a86f05a68bc3aa3ad7986d079d\",\n              \"carr-library/tests/qualification/test_hymt3_owner_controller.py\": \"9c4e481fd706472d5147fed511b433be966df51a\",\n              \"carr-library/tests/qualification/test_hymt3_exports.py\": \"c893cc34fb6d24ef9e3dab8a229e6a1e452744a0\",\n              \"carr-library/tests/qualification/test_hymt3_session_evidence.py\": \"0fcc25dfe42dd0e08a088b44847760c55ffc223c\",\n              \"carr-library/tests/qualification/test_hymt3_native_pe.py\": \"dd01550dd014b6376091c02c98dcc4598505aca3\",\n              \"carr-library/src/carr_library/audio/windows_job.py\": \"64953a31f6949c9f85ff5a2c6426f6126715e473\",\n              \"carr-library/scripts/res09_quality_cases.py\": \"38e65befbed5872258cb8a0da12fa882f98d9a25\",\n          }\n",
+        "count": 1
+      },
+      {
+        "before": "          existing={\"carr-library/scripts/publish_owner_draft.py\",\"carr-library/tests/packaging/test_owner_draft_delivery.py\"}\n          additions=set(expected)-existing\n          assert set(git(\"diff\",\"--name-status\",base,\"HEAD\",\"--\").splitlines())=={\"A\\t\"+p for p in (*additions,workflow)}\n",
+        "after": "          existing={\"carr-library/src/carr_library/audio/windows_job.py\",\"carr-library/scripts/res09_quality_cases.py\"}\n          additions=set(expected)-existing\n          def leaves(ref):\n              raw=subprocess.check_output([\"git\",\"--no-replace-objects\",\"ls-tree\",\"-r\",\"-z\",\"--full-tree\",ref],timeout=30)\n              result={}\n              for row in raw.split(b\"\\0\"):\n                  if row:\n                      metadata,path=row.split(b\"\\t\",1)\n                      mode,kind,sha=metadata.decode(\"ascii\").split()\n                      path=path.decode(\"utf-8\")\n                      assert path not in result\n                      result[path]=(mode,kind,sha)\n              return result\n          old,new=leaves(base),leaves(\"HEAD\")\n          assert git(\"rev-parse\",\"HEAD\")==os.environ[\"GITHUB_SHA\"]\n          assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD\").split()[1:]==[base]\n          assert len(old)==3258 and len(new)==3291\n          assert set(new)-set(old)=={*additions,workflow}\n          assert all(new[path]==value for path,value in old.items())\n          assert all(new[path]==(\"100644\",\"blob\",value) for path,value in expected.items())\n",
+        "count": 1
+      },
+      {
+        "before": "                  if name.endswith(\".py\"):",
+        "after": "                  if name.endswith((\".py\",\".py.in\")):",
+        "count": 1
+      },
+      {
+        "before": "_isolated_marian_contract",
+        "after": "_isolated_hymt_contract",
+        "count": 1
+      },
+      {
+        "before": "          assert result.testsRun==count and result.wasSuccessful() and not result.skipped",
+        "after": "          assert result.testsRun==count and result.wasSuccessful() and not result.skipped\n          assert not result.expectedFailures and not result.unexpectedSuccesses",
+        "count": 1
+      },
+      {
+        "before": "          selected=(\n              (\"carr-library/tests/qualification/test_marian_owner_setup.py\",23),\n              (\"carr-library/tests/qualification/test_marian_owner_builder.py\",18),\n              (\"carr-library/tests/qualification/test_marian_installed_probe.py\",8),\n              (\"carr-library/tests/qualification/test_marian_owner.py\",8),\n              (\"carr-library/tests/qualification/test_marian_exports.py\",14),\n              (\"carr-library/tests/qualification/test_marian_conversion_materializer.py\",8),\n              (\"carr-library/tests/qualification/test_marian_owner_delivery.py\",4),\n              (\"carr-library/tests/packaging/test_marian_conversion_inputs.py\",13),\n              (\"carr-library/tests/packaging/test_owner_draft_delivery.py\",13),\n          )\n",
+        "after": "          selected=(\n              (\"carr-library/tests/qualification/test_hymt3_inputs.py\",20),\n              (\"carr-library/tests/packaging/test_hymt3_owner_setup.py\",34),\n              (\"carr-library/tests/packaging/test_hymt3_owner_launcher.py\",17),\n              (\"carr-library/tests/qualification/test_hymt3_protocol.py\",25),\n              (\"carr-library/tests/qualification/test_hymt3_worker.py\",32),\n              (\"carr-library/tests/qualification/test_hymt3_owner_builder.py\",18),\n              (\"carr-library/tests/qualification/test_hymt3_probe_observation.py\",8),\n              (\"carr-library/tests/qualification/test_hymt3_owner_controller.py\",8),\n              (\"carr-library/tests/qualification/test_hymt3_exports.py\",14),\n              (\"carr-library/tests/qualification/test_hymt3_session_evidence.py\",18),\n              (\"carr-library/tests/qualification/test_hymt3_native_pe.py\",18),\n          )\n          os.environ[\"HYMT_PREPARATION_ROOT\"]=str((root/\"carr-library/scripts/qualification/hymt3\").resolve(strict=True))\n",
+        "count": 1
+      },
+      {
+        "before": "                  \"native\":\"NOT_RUN\",\"model_acquisition\":\"NOT_RUN\",\"quality\":\"NOT_REVIEWED\"}",
+        "after": "                  \"model_native_execution\":\"NOT_RUN\",\"model_acquisition\":\"NOT_RUN\",\"quality\":\"NOT_REVIEWED\"}",
+        "count": 1
+      },
+      {
+        "before": "          assert report[\"tests\"]==109",
+        "after": "          assert report[\"tests\"]==212",
+        "count": 1
+      },
+      {
+        "before": "            'carr-library/packaging/marian-owner.ps1'",
+        "after": "            'carr-library/packaging/hymt3-owner.ps1'",
+        "count": 1
+      },
+      {
+        "before": "marian-owner-source-evidence-",
+        "after": "hymt3-owner-source-evidence-",
+        "count": 1
+      }
+    ],
+    "full_forward_inverse_verified": true
+  },
+  "dependent_pins": [
+    {
+      "path": "carr-library/packaging/build_hymt3_owner_kit.py",
+      "before": "94d0a127a0e0284897f1a3c3049259020fe2050d",
+      "after": "1250acce26e1f390959ca76bb290fd0a84faf379",
+      "transforms": [
+        [
+          "14b8675e0f11797ddd13297799f78e67eddaba7b",
+          "5c93766f09865d474a658e0a01130d6da88c2557"
+        ],
+        [
+          "621da9248e516946d7f91beff4fdc13919f3b1fd",
+          "4d9d3af04677e2bf8dc541f800ec5b9e06017935"
+        ]
+      ]
+    },
+    {
+      "path": "carr-library/scripts/qualification/hymt3/qualify_hymt3_owner.py",
+      "before": "457a71b9d9e7a8d3fa503f4a1d8c41fd624d1ad8",
+      "after": "6168927316a3509366d41aaf8fc9757ac9d64307",
+      "transforms": [
+        [
+          "94d0a127a0e0284897f1a3c3049259020fe2050d",
+          "1250acce26e1f390959ca76bb290fd0a84faf379"
+        ]
+      ]
+    }
+  ],
+  "shared_core_literal_packet": "4cc29b8190a595b3662422ee975dc38eb242be3a",
+  "sources": [
+    {
+      "path": "carr-library/packaging/hymt3-setup/setup_hymt3_translation.py.in",
+      "blob": "8daa0f8c7973ca6fd30de9606265f3bcc262d21e",
+      "bytes": 39121,
+      "sha256": "ae7e3db3d4ffcd7f152074942d975fb39198a94c6f0cd65482d947fad391d89f"
+    },
+    {
+      "path": "carr-library/packaging/hymt3-setup/START_UK.txt",
+      "blob": "7fffcbd9c56bbb507958ce0e40290823332f4d60",
+      "bytes": 12132,
+      "sha256": "97eaf3138b06e76c689b1a11d289d0ff62db97280a48247fbb3b0a52f0a24dd6"
+    },
+    {
+      "path": "carr-library/packaging/hymt3-owner.ps1",
+      "blob": "69fcb6a48e8b6483714c5370ee631c3ab488b0c6",
+      "bytes": 2078,
+      "sha256": "0dc351b26e5d55d7143913155642b0482ed8cbe0b0a9ccc335f135f819e0eee5"
+    },
+    {
+      "path": "carr-library/packaging/SetupHyMT3Translation.cmd",
+      "blob": "d3cfa4b9d5410a02d2715fabb8941ef4e7d30bb9",
+      "bytes": 206,
+      "sha256": "92b60785fc5fe297e307e107ccea43c83225a23a15cb6fe8295ae9eb56ab2841"
+    },
+    {
+      "path": "carr-library/packaging/StartHyMT3Translation.cmd",
+      "blob": "bb0cd26fd4967a0e5424c3989c3bcba6a9cbd393",
+      "bytes": 204,
+      "sha256": "26917378e2b9ce19caf68aa68384d5285f94935b0cf4fc3dbce33ab9ca95635c"
+    },
+    {
+      "path": "carr-library/scripts/qualification/hymt3/worker.py",
+      "blob": "5c93766f09865d474a658e0a01130d6da88c2557",
+      "bytes": 36378,
+      "sha256": "e7dd46034fa96e0ba64d544672da8fb4dbbf61f5b56bde917fb3695aa81c8eb8"
+    },
+    {
+      "path": "carr-library/scripts/qualification/hymt3/hymt3_core.py",
+      "blob": "9ceeba44dd03dd69e2ba36230752e347b2f22bbc",
+      "bytes": 16770,
+      "sha256": "2c880e13ce0db915d6e6a7955fb4908a5671c9b510132f3bc102eac9093ffd15"
+    },
+    {
+      "path": "carr-library/scripts/qualification/hymt3/hymt3_inputs.py",
+      "blob": "0a335d377fc7b4b79f1c7d001e087e0a4f8b9702",
+      "bytes": 26272,
+      "sha256": "ec4be2a733c64dd9bd6e70ab1c51847e27a8ea061e55072b512e8083392680a8"
+    },
+    {
+      "path": "carr-library/scripts/qualification/hymt3/inspect_native_pe.py",
+      "blob": "4d9d3af04677e2bf8dc541f800ec5b9e06017935",
+      "bytes": 15603,
+      "sha256": "d2b3521188abf6510df588e87d934050a346103fade1cc0c0661b986d2834811"
+    },
+    {
+      "path": "carr-library/scripts/qualification/hymt3/input-inspection.json",
+      "blob": "c596d0d3f905c1efc3fb58873708899b737db466",
+      "bytes": 12367,
+      "sha256": "380d5fa691f07d2898756bf527f971eb85f45a874ca1fc5e697e595d5b16653f"
+    },
+    {
+      "path": "carr-library/packaging/hymt3-setup/MODEL-LICENSE.txt",
+      "blob": "7a3099d9e85efe74232548b47874c3fafe71c96c",
+      "bytes": 9673,
+      "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc"
+    },
+    {
+      "path": "carr-library/packaging/hymt3-setup/MODEL-CARD.md",
+      "blob": "33746de77454a596e66d4b60284697618c73297b",
+      "bytes": 20710,
+      "sha256": "8700fd69b0e55b08787dddee8cad144c315a6ba88ffcbb4ac7354115f00abacf"
+    },
+    {
+      "path": "carr-library/packaging/hymt3-setup/RUNTIME-LICENSE.txt",
+      "blob": "e7dca554bcb802f98408383a864404e3aa4eacca",
+      "bytes": 1078,
+      "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+    },
+    {
+      "path": "carr-library/packaging/build_hymt3_owner_kit.py",
+      "blob": "1250acce26e1f390959ca76bb290fd0a84faf379",
+      "bytes": 37770,
+      "sha256": "d54c4fa8c41a99afdc3daad415e654c22b8f55af49a1466d764cd568a7ee8e20"
+    },
+    {
+      "path": "carr-library/scripts/qualification/hymt3/qualify_hymt3_owner.py",
+      "blob": "6168927316a3509366d41aaf8fc9757ac9d64307",
+      "bytes": 47117,
+      "sha256": "3e20e28b903b550aae7695efec2f95d50f7f3ff76bbd71e11180dd66dbff1a99"
+    },
+    {
+      "path": "carr-library/scripts/qualification/hymt3/probe_installed_hymt3.py",
+      "blob": "b8cc0c14454096c3759ddefce1d35a02382fa629",
+      "bytes": 33964,
+      "sha256": "47e4875c434e101f019d64f382376b4852d954069ced792195dfee37f2aa8a0d"
+    },
+    {
+      "path": "carr-library/scripts/qualification/hymt3/hymt3_session_evidence.py",
+      "blob": "b0ee2c67e56316929627b0955266bca278d6ca50",
+      "bytes": 19256,
+      "sha256": "266d6d865bf8b4b2003b60ca289cb9227ef40b3ee7c65c62774db1d39c03dfe3"
+    },
+    {
+      "path": "carr-library/scripts/qualification/hymt3/frozen-request-geometry.json",
+      "blob": "414fd6e8b38ce5725e1c9701ccd7603185d1a880",
+      "bytes": 54803,
+      "sha256": "aeea121d1564ade78eb9f29217d11a3e8f5e893e4f16cce125834ca855cbcf9f"
+    },
+    {
+      "path": "carr-library/scripts/prepare_owner_engine_core.ps1",
+      "blob": "d58fb1fd0c67a35640a3b1c416903f08dbbe426f",
+      "bytes": 10352,
+      "sha256": "3c274408a8135d8ffb0e965f292ab03218e7a426d37a998ba340a19ccc862700"
+    },
+    {
+      "path": "carr-library/scripts/qualify_musicgen_owner_kit.py",
+      "blob": "09f5183b17831999103db472617bca8ebb149a7d",
+      "bytes": 25426,
+      "sha256": "fb3c32284b67c739235b445363e99f1bb880712003599d9942c9d1a59d3baa20"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1",
+      "blob": "cc60a76e83f37759a5b40d90ab71b1216421cb5b",
+      "bytes": 7251,
+      "sha256": "ce5e8f99637bc746fc8d2d2bbbef3360c194c0f45825060ff843d3f3470c79be"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_hymt3_inputs.py",
+      "blob": "be1580caf17ea13d1ad83ed07baf34f76949e18d",
+      "bytes": 28819,
+      "sha256": "0597f86c3da2ceef0e3e428d53a0e71a7891ad5ccdcfeff0231d9bd948d0098d"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_hymt3_owner_setup.py",
+      "blob": "04ad88534e0ae95f35d71429ebcd993356d79d31",
+      "bytes": 31253,
+      "sha256": "0569e419315b2a6e22f0aada3741907696e1010ffdd1b47fd8ed9c057c86341b"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_hymt3_owner_launcher.py",
+      "blob": "efd17f0d54388df65e3179fa2e02d825d0de357c",
+      "bytes": 14874,
+      "sha256": "a7ae1cdaaea838928f91f31383408875572016e63dd3c22b6442529a2ba7cbce"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_hymt3_protocol.py",
+      "blob": "473fe805629c80610aab386b58878e2700e6f4ab",
+      "bytes": 21449,
+      "sha256": "714392b612e67918f2d9af32a25bf7182d2743bc5cf7c2c597ca659c598f4293"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_hymt3_worker.py",
+      "blob": "0c36568e4023400d840fa2af4e3f2ed14e2a5f75",
+      "bytes": 40811,
+      "sha256": "88dd043f73780641f8017adb97e5e4504df5d7ae71d582c4bd42dd49404769c6"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_hymt3_owner_builder.py",
+      "blob": "2f8f914cad2366c794129e1a6fa75ea89d5e17c7",
+      "bytes": 32884,
+      "sha256": "b82f8a5ca3b0d5062cbf5566bd997382e1a5b0423973b53a2131f2fa45bc6200"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_hymt3_probe_observation.py",
+      "blob": "a8c330fd537315a86f05a68bc3aa3ad7986d079d",
+      "bytes": 9797,
+      "sha256": "c705b83799373b45a11399df4bbc128580c062e605e693246584bab658374826"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_hymt3_owner_controller.py",
+      "blob": "9c4e481fd706472d5147fed511b433be966df51a",
+      "bytes": 19404,
+      "sha256": "0493ba965ef6d0d0afebab30145f41c80c8b7f1d66e5987b3c1108101308f9e3"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_hymt3_exports.py",
+      "blob": "c893cc34fb6d24ef9e3dab8a229e6a1e452744a0",
+      "bytes": 9369,
+      "sha256": "c738e871233de2950c28f9ea49a653f017a3c07bb43bc2626f241f7e62971cc1"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_hymt3_session_evidence.py",
+      "blob": "0fcc25dfe42dd0e08a088b44847760c55ffc223c",
+      "bytes": 32940,
+      "sha256": "b534e93ca0710f41ec53b995c4b1c510be5f66effe33d2ca71ad2231aac42d8e"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_hymt3_native_pe.py",
+      "blob": "dd01550dd014b6376091c02c98dcc4598505aca3",
+      "bytes": 21563,
+      "sha256": "520a311acb6065b6ee0ea4d08a4fd2595c041d626289a373d742887b6b754963"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/windows_job.py",
+      "blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "bytes": 22256,
+      "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"
+    },
+    {
+      "path": "carr-library/scripts/res09_quality_cases.py",
+      "blob": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+      "bytes": 13346,
+      "sha256": "701c2ff0d0eb6376acd4a3d79c873d80df9befe9bde024bce8ca977d93a858fd"
+    }
+  ],
+  "selected_modules": [
+    [
+      "carr-library/tests/qualification/test_hymt3_inputs.py",
+      20
+    ],
+    [
+      "carr-library/tests/packaging/test_hymt3_owner_setup.py",
+      34
+    ],
+    [
+      "carr-library/tests/packaging/test_hymt3_owner_launcher.py",
+      17
+    ],
+    [
+      "carr-library/tests/qualification/test_hymt3_protocol.py",
+      25
+    ],
+    [
+      "carr-library/tests/qualification/test_hymt3_worker.py",
+      32
+    ],
+    [
+      "carr-library/tests/qualification/test_hymt3_owner_builder.py",
+      18
+    ],
+    [
+      "carr-library/tests/qualification/test_hymt3_probe_observation.py",
+      8
+    ],
+    [
+      "carr-library/tests/qualification/test_hymt3_owner_controller.py",
+      8
+    ],
+    [
+      "carr-library/tests/qualification/test_hymt3_exports.py",
+      14
+    ],
+    [
+      "carr-library/tests/qualification/test_hymt3_session_evidence.py",
+      18
+    ],
+    [
+      "carr-library/tests/qualification/test_hymt3_native_pe.py",
+      18
+    ]
+  ],
+  "tests": 212,
+  "tree_proof": {
+    "base": 3258,
+    "total": 3291,
+    "additions": [
+      {
+        "path": "carr-library/packaging/hymt3-setup/setup_hymt3_translation.py.in",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "8daa0f8c7973ca6fd30de9606265f3bcc262d21e"
+      },
+      {
+        "path": "carr-library/packaging/hymt3-setup/START_UK.txt",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "7fffcbd9c56bbb507958ce0e40290823332f4d60"
+      },
+      {
+        "path": "carr-library/packaging/hymt3-owner.ps1",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "69fcb6a48e8b6483714c5370ee631c3ab488b0c6"
+      },
+      {
+        "path": "carr-library/packaging/SetupHyMT3Translation.cmd",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "d3cfa4b9d5410a02d2715fabb8941ef4e7d30bb9"
+      },
+      {
+        "path": "carr-library/packaging/StartHyMT3Translation.cmd",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "bb0cd26fd4967a0e5424c3989c3bcba6a9cbd393"
+      },
+      {
+        "path": "carr-library/scripts/qualification/hymt3/worker.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "5c93766f09865d474a658e0a01130d6da88c2557"
+      },
+      {
+        "path": "carr-library/scripts/qualification/hymt3/hymt3_core.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "9ceeba44dd03dd69e2ba36230752e347b2f22bbc"
+      },
+      {
+        "path": "carr-library/scripts/qualification/hymt3/hymt3_inputs.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "0a335d377fc7b4b79f1c7d001e087e0a4f8b9702"
+      },
+      {
+        "path": "carr-library/scripts/qualification/hymt3/inspect_native_pe.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "4d9d3af04677e2bf8dc541f800ec5b9e06017935"
+      },
+      {
+        "path": "carr-library/scripts/qualification/hymt3/input-inspection.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "c596d0d3f905c1efc3fb58873708899b737db466"
+      },
+      {
+        "path": "carr-library/packaging/hymt3-setup/MODEL-LICENSE.txt",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "7a3099d9e85efe74232548b47874c3fafe71c96c"
+      },
+      {
+        "path": "carr-library/packaging/hymt3-setup/MODEL-CARD.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "33746de77454a596e66d4b60284697618c73297b"
+      },
+      {
+        "path": "carr-library/packaging/hymt3-setup/RUNTIME-LICENSE.txt",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e7dca554bcb802f98408383a864404e3aa4eacca"
+      },
+      {
+        "path": "carr-library/packaging/build_hymt3_owner_kit.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "1250acce26e1f390959ca76bb290fd0a84faf379"
+      },
+      {
+        "path": "carr-library/scripts/qualification/hymt3/qualify_hymt3_owner.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "6168927316a3509366d41aaf8fc9757ac9d64307"
+      },
+      {
+        "path": "carr-library/scripts/qualification/hymt3/probe_installed_hymt3.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "b8cc0c14454096c3759ddefce1d35a02382fa629"
+      },
+      {
+        "path": "carr-library/scripts/qualification/hymt3/hymt3_session_evidence.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "b0ee2c67e56316929627b0955266bca278d6ca50"
+      },
+      {
+        "path": "carr-library/scripts/qualification/hymt3/frozen-request-geometry.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "414fd6e8b38ce5725e1c9701ccd7603185d1a880"
+      },
+      {
+        "path": "carr-library/scripts/prepare_owner_engine_core.ps1",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "d58fb1fd0c67a35640a3b1c416903f08dbbe426f"
+      },
+      {
+        "path": "carr-library/scripts/qualify_musicgen_owner_kit.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "09f5183b17831999103db472617bca8ebb149a7d"
+      },
+      {
+        "path": "carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "cc60a76e83f37759a5b40d90ab71b1216421cb5b"
+      },
+      {
+        "path": "carr-library/tests/qualification/test_hymt3_inputs.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "be1580caf17ea13d1ad83ed07baf34f76949e18d"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_hymt3_owner_setup.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "04ad88534e0ae95f35d71429ebcd993356d79d31"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_hymt3_owner_launcher.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "efd17f0d54388df65e3179fa2e02d825d0de357c"
+      },
+      {
+        "path": "carr-library/tests/qualification/test_hymt3_protocol.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "473fe805629c80610aab386b58878e2700e6f4ab"
+      },
+      {
+        "path": "carr-library/tests/qualification/test_hymt3_worker.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "0c36568e4023400d840fa2af4e3f2ed14e2a5f75"
+      },
+      {
+        "path": "carr-library/tests/qualification/test_hymt3_owner_builder.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "2f8f914cad2366c794129e1a6fa75ea89d5e17c7"
+      },
+      {
+        "path": "carr-library/tests/qualification/test_hymt3_probe_observation.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "a8c330fd537315a86f05a68bc3aa3ad7986d079d"
+      },
+      {
+        "path": "carr-library/tests/qualification/test_hymt3_owner_controller.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "9c4e481fd706472d5147fed511b433be966df51a"
+      },
+      {
+        "path": "carr-library/tests/qualification/test_hymt3_exports.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "c893cc34fb6d24ef9e3dab8a229e6a1e452744a0"
+      },
+      {
+        "path": "carr-library/tests/qualification/test_hymt3_session_evidence.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "0fcc25dfe42dd0e08a088b44847760c55ffc223c"
+      },
+      {
+        "path": "carr-library/tests/qualification/test_hymt3_native_pe.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "dd01550dd014b6376091c02c98dcc4598505aca3"
+      },
+      {
+        "path": ".github/workflows/resonance-hymt3-owner-source.yml",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "186d8edfc0294813abbeafd32aee9d852bf4df2a"
+      }
+    ],
+    "unchanged": 3258,
+    "all_modes_types_sha_exact": true,
+    "truncated": false
+  },
+  "source_peers": {
+    "owner34_launcher17": "09068fa3182eaf578e1ef5fc0387221b0117669b",
+    "inputs20": "0ff9aff185f6a5ffb6bb56b6dbad09d16dd31a7a",
+    "core25": "8d54d40b44880e36d048c3b6db0fdade70ba726a",
+    "worker32": "be436b28822022c816a3ba58bb9df88e616c84e3",
+    "builder18": "4a1a8068e7339e7a036a1be5c7077cf809dce905",
+    "probe8": "5db7b767eedb8eab345f9df6f4c2fd8b4b462166",
+    "controller8_exports14": "781cc5fe7fd2f7f5a3acaff4a59aadd92f805f41",
+    "session_source": "79689a5223c0578dd6f25efa1ea72d2c6851de9d",
+    "session18": "ad0bbf89d16ca63f93e7c1637ea4736331c39ca4",
+    "pe18": "b231bf1af86a0e3c9ddc844169cc0bac332db4f4"
+  },
+  "not_claimed": [
+    "Actual212 source result",
+    "Whole model bytes acquired or hashed",
+    "Actual loaded native DLL closure",
+    "Any model inference/linguistic acceptance/default promotion"
+  ]
+}

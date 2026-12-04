@@ -1,0 +1,42 @@
+{
+  "schema": "resonance-hymt3-session-evidence-contracts-independent-peer/1",
+  "status": "CLEAR_SOURCE_AND_18_CONTRACTS",
+  "reviewer": "release_state",
+  "input_packet": "4c1b1be9eda0699e17eef59a6b6bcf929165c2d5",
+  "helper": {
+    "blob": "b0ee2c67e56316929627b0955266bca278d6ca50",
+    "bytes": 19256,
+    "sha256": "266d6d865bf8b4b2003b60ca289cb9227ef40b3ee7c65c62774db1d39c03dfe3",
+    "prior_source_peer": "79689a5223c0578dd6f25efa1ea72d2c6851de9d"
+  },
+  "tests": {
+    "path": "carr-library/tests/qualification/test_hymt3_session_evidence.py",
+    "blob": "0fcc25dfe42dd0e08a088b44847760c55ffc223c",
+    "bytes": 32940,
+    "sha256": "b534e93ca0710f41ec53b995c4b1c510be5f66effe33d2ca71ad2231aac42d8e",
+    "methods": 18,
+    "complete_body_read": true
+  },
+  "independently_read": {
+    "core": "9ceeba44dd03dd69e2ba36230752e347b2f22bbc",
+    "geometry": "414fd6e8b38ce5725e1c9701ccd7603185d1a880",
+    "geometry_bytes": 54803,
+    "geometry_sha256": "aeea121d1564ade78eb9f29217d11a3e8f5e893e4f16cce125834ca855cbcf9f",
+    "probe": "b8cc0c14454096c3759ddefce1d35a02382fa629"
+  },
+  "findings": [
+    "Exact source loader paths and hashes agree with the real session/core/probe/frozen geometry. The selected probe FIXTURES assignment contains only frozen literal construction and executes without imports or builtins.",
+    "The complete finite replay has four admission records plus three calls for each of 82 source-derived requests: 250 native records and 83 generic records. The exact real core validates native template/token framing, float32 recipe receipts, complete prompt and EOS, then detokenized unmodified whitespace/CRLF/tab output.",
+    "Negative cases reseal changed generic file hashes or native body fields before checking semantic refusal, so source/direction/format/recipe/prompt/EOS/output mutations are not rejected merely by the old digest.",
+    "Bounded private live-reader fixtures exercise only the fixed numeric host/port/nonce path and require connection closure across status/encoding/type/empty/limit/duplicate/read-error cases. Invalid identities fail before opening a connection.",
+    "The finite pointer-shaped Windows API writes actual ctypes buffers and pointer result values. Runtime and System32 files are real finite ordinary files, not DLLs executed by the tests.",
+    "Native handle construction requires exact private Job membership and a live retained handle; constructor failures close only that opened handle. Host CRT substitution, foreign/missing/duplicate modules, changed real bytes, hardlinks and unlisted local modules refuse.",
+    "Every stock settlement field is independently mutated after the native handle is signaled; incomplete Job/process/thread/member closure refuses. Witness CloseHandle failure leaves the same handle for a bounded caller-managed retry and never terminates another process.",
+    "Cleanup order closes a retained witness before the temporary files disappear. Original model, native processes, DLL loading and network execution are not performed by these tests."
+  ],
+  "blockers": [],
+  "source_changes": "NONE",
+  "test_execution": "NOT_RUN_BY_REVIEWER",
+  "native_execution": "NOT_RUN_BY_REVIEWER",
+  "linguistic_quality": "NOT_CLAIMED"
+}

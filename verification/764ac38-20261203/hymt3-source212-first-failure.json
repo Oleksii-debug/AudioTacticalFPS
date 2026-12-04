@@ -1,0 +1,49 @@
+{
+  "schema": "resonance-hymt3-owner-source-observation/1",
+  "status": "FAIL",
+  "application": {
+    "commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464"
+  },
+  "qualification": {
+    "commit": "fa68cc98c206e4003c40d9fa07bbc3444aaf80e1",
+    "tree": "7231679f83d02ecfff57fae6f58541e51636c002",
+    "workflow": "186d8edfc0294813abbeafd32aee9d852bf4df2a",
+    "run": 47308123653,
+    "job": 144956247925
+  },
+  "original_log": {
+    "blob": "525bdfe1e6014fb065df82373bde82d7fa263f0e",
+    "bytes": 693285,
+    "sha256": "6db8969183fbf3f3dcffede1fdafcbaa5c35c7781b59c6f2d418661b56e14d00",
+    "complete_readback_equal": true
+  },
+  "source_gate": {
+    "expected": 212,
+    "completed_first_module": {
+      "path": "carr-library/tests/qualification/test_hymt3_inputs.py",
+      "blob": "be1580caf17ea13d1ad83ed07baf34f76949e18d",
+      "total": 20,
+      "passed": 19,
+      "failures": 1,
+      "skipped": 0
+    },
+    "later_192": "NOT_RUN",
+    "failure": {
+      "method": "test_native_paths_case_aliases_and_links_are_refused",
+      "subcase": "a\\b",
+      "message": "ValueError not raised",
+      "line": 461
+    }
+  },
+  "artifact": {
+    "id": 15828505664,
+    "bytes": 1379,
+    "sha256": "f563e234bab2a88134907bb33054a76c970ed9f4c60907978e8f0d9095c8f9fb",
+    "file_count": 2
+  },
+  "core": "NOT_RUN",
+  "model_acquisition": "NOT_RUN",
+  "inference": "NOT_RUN",
+  "cause_scope": "Original failure only; separate source diagnosis follows."
+}

@@ -1,0 +1,83 @@
+{
+  "schema": "resonance-original-setup58-chunk-transport-source/1",
+  "status": "SOURCE_READY_READ_ONLY",
+  "candidate": {
+    "commit": "523ffbaf82cebbf80534ea452346e0b874b43830",
+    "tree": "d940e2ca9ed5a8f5fd2c9324b0d6e1d58635476e",
+    "sole_parent": "0b4d03bf3fc0d1ed68f99e0aec874223e2509554",
+    "branch": "resonance/inspect-setup-progress-rebuild-20261204-764ac38",
+    "expected_ref": "0b4d03bf3fc0d1ed68f99e0aec874223e2509554"
+  },
+  "source": {
+    "path": ".github/workflows/resonance-inspect-setup-progress-rebuild.yml",
+    "base": "e0b2ccbdb043d72c63e542b07d1951f3703dabb5",
+    "blob": "ed7fef4710b6c8bdc108a2b77c1bf20ab492eec6",
+    "bytes": 14162,
+    "sha256": "428bb0928952af4148d74eb9202624b0ece32ab1d4f6fc1b8d77c12d3bb33c25",
+    "transforms": [
+      {
+        "before": "                  retained[entry.filename] = base64.b64encode(data).decode(\"ascii\")",
+        "after": "                  encoded_member = base64.b64encode(data).decode(\"ascii\")\n                  retained[entry.filename] = [encoded_member[start:start + 4096]\n                                              for start in range(0, len(encoded_member), 4096)]"
+      },
+      {
+        "before": "              require(sum(len(value) for value in retained.values()) <= 12 * 1024**2,",
+        "after": "              require(sum(len(chunk) for chunks in retained.values() for chunk in chunks) <= 12 * 1024**2,"
+      },
+      {
+        "before": "                  \"retained_original_base64\": retained},",
+        "after": "                  \"base64_chunk_characters\": 4096, \"retained_original_base64_chunks\": retained},"
+      }
+    ],
+    "complete_forward_inverse": "EXACT"
+  },
+  "tree": {
+    "base": "c5ec8f5cb0c03c7b03d817f3b77243be9df6366f",
+    "leaves_before": 3279,
+    "leaves_after": 3279,
+    "changes": [
+      ".github/workflows/resonance-inspect-setup-progress-rebuild.yml"
+    ],
+    "all_other3278_mode_type_sha_unchanged": true,
+    "untruncated": true
+  },
+  "previous_source_peer": "150d1e1d0dc5b941b11d88c91870505d53fd1526",
+  "attempts": {
+    "run": 47306555813,
+    "first": {
+      "job": 144950941903,
+      "receipt": "d92bdd627d07893fb894bfec07bed0ac3b6bbb35",
+      "status": "CANCELLED"
+    },
+    "one_exact_retry": {
+      "job": 144959705448,
+      "receipt": "09b658b20a34bb49b4cd23412e3bf827124654b5",
+      "status": "CANCELLED"
+    },
+    "cause": "UNOBSERVED: both full job log objects returned BlobNotFound404. Chunked serialization is a bounded transport improvement, not a proven diagnosis."
+  },
+  "guards_unchanged": {
+    "original_run": 47302228284,
+    "original_job": 144936358945,
+    "original_conclusion": "SUCCESS",
+    "original_commit": "030553b7baaf6b2f406d3257d034176e1e0a588a",
+    "artifact": 15826046619,
+    "artifact_bytes": 520877,
+    "artifact_sha256": "39d15cbeb80c55de68a08482cc055c00e8ec24c442cf1a73467efe6834f93230",
+    "complete_files": 58,
+    "authored_inventory_files": 57,
+    "authored_inventory_bytes": 5429462,
+    "source_tests": 118,
+    "max_entries": 64,
+    "max_expanded": 8388608,
+    "max_member": 4194304,
+    "max_base64": 12582912,
+    "max_log_ascii": 16777216
+  },
+  "transport": {
+    "encoding": "base64 in ordered arrays of4096-character chunks",
+    "lossless_reconstruction": "join each file array and strict-base64 decode; compare original file bytes and SHA256",
+    "empty_files": "empty array reconstructs empty bytes",
+    "output_change_only": true
+  },
+  "scope": "Actions read only, no checkout/extraction/native/model/Setup execution, no original artifact or release mutation. Original archive/JSON/CRC/path/run/step/inventory/full118/lifecycle checks and5minute job limit unchanged."
+}

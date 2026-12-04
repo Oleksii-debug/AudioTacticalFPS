@@ -1,0 +1,183 @@
+{
+  "schema": "resonance-hymt3-zip-admission-caller-correction/1",
+  "status": "SOURCE_REVIEW_PENDING",
+  "source_packet": "9a454c68173f92d9ed8f86485d4711dd1949d049",
+  "original_failure": "338bb43f510793e79fa4d852631b4459578c149e",
+  "base_application": {
+    "commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464"
+  },
+  "parent": "fa68cc98c206e4003c40d9fa07bbc3444aaf80e1",
+  "commit": "527be8e310e6655e5ef5aa2f21ebc7e7676ed4a3",
+  "tree": "314d976b996eca929bcbe6d41c6bf6b6087864c2",
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/hymt3/hymt3_inputs.py",
+      "before": "0a335d377fc7b4b79f1c7d001e087e0a4f8b9702",
+      "after": "142d856ba363476e7c1bfbb3135deae4aee71473",
+      "bytes": 26397,
+      "sha256": "e6d486dcb75b2d4c56de41d2c0633e2e0f17468b71b4cc75614493c3d8f57016",
+      "transforms": [
+        {
+          "before": "        for entry in entries:\n            name = relative(entry.filename[:-1] if entry.is_dir() else entry.filename)\n",
+          "after": "        for entry in entries:\n            require(entry.filename == entry.orig_filename,\n                    'The native ZIP member name was normalized.')\n            name = relative(entry.filename[:-1] if entry.is_dir() else entry.filename)\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/qualification/test_hymt3_inputs.py",
+      "before": "be1580caf17ea13d1ad83ed07baf34f76949e18d",
+      "after": "d9ec1a694f80c4ced39236b1bbe3047913f9a2a2",
+      "bytes": 29487,
+      "sha256": "c7a8bbcd720fc9b71755bd2d7b971d63c1c4c46bf341988587ad1d61104829a4",
+      "transforms": [
+        {
+          "before": "            info = zipfile.ZipInfo(name)\n            info.create_system = 3\n",
+          "after": "            info = zipfile.ZipInfo(name)\n            # Preserve the requested wire name on every host; ZipInfo otherwise\n            # rewrites Windows backslashes and truncates NUL before serializing.\n            info.filename = name\n            info.create_system = 3\n"
+        },
+        {
+          "before": "        for name in (\"../evil\", \"/absolute\", \"a\\\\b\", \"a:b\", \"a/./b\", \"CON.txt\",\n                     \"folder/LPT1\", \"trailing. \", \"double//name\"):\n            with self.subTest(name=name), self.assertRaises(ValueError):\n                q.inspect_native(io.BytesIO(native_zip([\n                    (\"llama-server.exe\", native_pe(), stat.S_IFREG | 0o644),\n                    (name, b\"x\", stat.S_IFREG | 0o644)])))\n",
+          "after": "        for name in (\"../evil\", \"/absolute\", \"a\\\\b\", \"a:b\", \"a/./b\", \"CON.txt\",\n                     \"folder/LPT1\", \"trailing. \", \"double//name\", \"a\\x00b\"):\n            with self.subTest(name=name):\n                raw = native_zip([\n                    (\"llama-server.exe\", native_pe(), stat.S_IFREG | 0o644),\n                    (name, b\"x\", stat.S_IFREG | 0o644)])\n                with zipfile.ZipFile(io.BytesIO(raw)) as archive:\n                    entry = archive.infolist()[1]\n                    self.assertEqual(entry.orig_filename, name)\n                    name_size = struct.unpack_from(\"<H\", raw, entry.header_offset + 26)[0]\n                    start = entry.header_offset + 30\n                    self.assertEqual(raw[start:start + name_size], name.encode(\"utf-8\"))\n                with self.assertRaises(ValueError):\n                    q.inspect_native(io.BytesIO(raw))\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/qualification/hymt3/inspect_native_pe.py",
+      "before": "4d9d3af04677e2bf8dc541f800ec5b9e06017935",
+      "after": "636856a2fa0ad878d1ca540f536d7f972336cf71",
+      "bytes": 15603,
+      "sha256": "9cf1372f13adbb48693aa71457844ecf895fc1ca997c91714f1f11c141ea5814",
+      "transforms": [
+        {
+          "before": "ec4be2a733c64dd9bd6e70ab1c51847e27a8ea061e55072b512e8083392680a8",
+          "after": "e6d486dcb75b2d4c56de41d2c0633e2e0f17468b71b4cc75614493c3d8f57016"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/packaging/build_hymt3_owner_kit.py",
+      "before": "1250acce26e1f390959ca76bb290fd0a84faf379",
+      "after": "b1146ff31a6ae8f4e2926931eb003695aedd5a68",
+      "bytes": 37770,
+      "sha256": "271bc139c78996f6a4b0cacce58c73ecaffdc4fbb09993dd1b59fcd05716d711",
+      "transforms": [
+        {
+          "before": "0a335d377fc7b4b79f1c7d001e087e0a4f8b9702",
+          "after": "142d856ba363476e7c1bfbb3135deae4aee71473"
+        },
+        {
+          "before": "4d9d3af04677e2bf8dc541f800ec5b9e06017935",
+          "after": "636856a2fa0ad878d1ca540f536d7f972336cf71"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/qualification/hymt3/qualify_hymt3_owner.py",
+      "before": "6168927316a3509366d41aaf8fc9757ac9d64307",
+      "after": "952de63b56a7ff69c31200df21787aaec9aad26f",
+      "bytes": 47117,
+      "sha256": "308ff062c33caffd2efb802f75eb0db2874acac472668e1580e585dea14c3264",
+      "transforms": [
+        {
+          "before": "1250acce26e1f390959ca76bb290fd0a84faf379",
+          "after": "b1146ff31a6ae8f4e2926931eb003695aedd5a68"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/resonance-hymt3-owner-source.yml",
+      "before": "186d8edfc0294813abbeafd32aee9d852bf4df2a",
+      "after": "a9cb871e81ef04ad4442368e978b08d4a96ab359",
+      "bytes": 14922,
+      "sha256": "c87469afce4c609e5396c186ccc5ee79a269fe8c6bc09a230cb31456d2a3cc6d",
+      "transforms": [
+        {
+          "before": "0a335d377fc7b4b79f1c7d001e087e0a4f8b9702",
+          "after": "142d856ba363476e7c1bfbb3135deae4aee71473"
+        },
+        {
+          "before": "be1580caf17ea13d1ad83ed07baf34f76949e18d",
+          "after": "d9ec1a694f80c4ced39236b1bbe3047913f9a2a2"
+        },
+        {
+          "before": "4d9d3af04677e2bf8dc541f800ec5b9e06017935",
+          "after": "636856a2fa0ad878d1ca540f536d7f972336cf71"
+        },
+        {
+          "before": "1250acce26e1f390959ca76bb290fd0a84faf379",
+          "after": "b1146ff31a6ae8f4e2926931eb003695aedd5a68"
+        },
+        {
+          "before": "6168927316a3509366d41aaf8fc9757ac9d64307",
+          "after": "952de63b56a7ff69c31200df21787aaec9aad26f"
+        },
+        {
+          "before": "assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD\").split()[1:]==[base]",
+          "after": "assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD\").split()[1:]==[\"fa68cc98c206e4003c40d9fa07bbc3444aaf80e1\"]"
+        }
+      ]
+    }
+  ],
+  "full_union": {
+    "base_application_leaves": 3258,
+    "before_leaves": 3291,
+    "after_leaves": 3291,
+    "replacements": [
+      {
+        "path": ".github/workflows/resonance-hymt3-owner-source.yml",
+        "before": "186d8edfc0294813abbeafd32aee9d852bf4df2a",
+        "after": "a9cb871e81ef04ad4442368e978b08d4a96ab359",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": "carr-library/packaging/build_hymt3_owner_kit.py",
+        "before": "1250acce26e1f390959ca76bb290fd0a84faf379",
+        "after": "b1146ff31a6ae8f4e2926931eb003695aedd5a68",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": "carr-library/scripts/qualification/hymt3/hymt3_inputs.py",
+        "before": "0a335d377fc7b4b79f1c7d001e087e0a4f8b9702",
+        "after": "142d856ba363476e7c1bfbb3135deae4aee71473",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": "carr-library/scripts/qualification/hymt3/inspect_native_pe.py",
+        "before": "4d9d3af04677e2bf8dc541f800ec5b9e06017935",
+        "after": "636856a2fa0ad878d1ca540f536d7f972336cf71",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": "carr-library/scripts/qualification/hymt3/qualify_hymt3_owner.py",
+        "before": "6168927316a3509366d41aaf8fc9757ac9d64307",
+        "after": "952de63b56a7ff69c31200df21787aaec9aad26f",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": "carr-library/tests/qualification/test_hymt3_inputs.py",
+        "before": "be1580caf17ea13d1ad83ed07baf34f76949e18d",
+        "after": "d9ec1a694f80c4ced39236b1bbe3047913f9a2a2",
+        "mode": "100644",
+        "type": "blob"
+      }
+    ],
+    "all_other_leaves_unchanged": true,
+    "all_application_leaves_unchanged": true,
+    "untruncated": true
+  },
+  "source_total": 212,
+  "modules": 11,
+  "methods_input": 20,
+  "no_deadline_or_selector_change": true,
+  "metadata_source_historical": "0a335d377fc7b4b79f1c7d001e087e0a4f8b9702",
+  "metadata_report_unchanged": "c596d0d3f905c1efc3fb58873708899b737db466",
+  "native_pe_actual_parser_historical": "4d9d3af04677e2bf8dc541f800ec5b9e06017935",
+  "native_pe_parser_body_unchanged": true,
+  "execution": "NOT_RUN",
+  "ref": "NOT_UPDATED"
+}

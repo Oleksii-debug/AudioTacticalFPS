@@ -1,0 +1,42 @@
+{
+  "schema": "resonance-hymt3-zip-raw-name-independent-peer/1",
+  "status": "CLEAR_NARROW_SOURCE_AND_FIXTURE",
+  "reviewer": "release_state",
+  "source_packet": "9a454c68173f92d9ed8f86485d4711dd1949d049",
+  "helper": {
+    "before": "0a335d377fc7b4b79f1c7d001e087e0a4f8b9702",
+    "after": "142d856ba363476e7c1bfbb3135deae4aee71473",
+    "bytes": 26397,
+    "sha256": "e6d486dcb75b2d4c56de41d2c0633e2e0f17468b71b4cc75614493c3d8f57016",
+    "transforms": 1,
+    "inverse": "EXACT"
+  },
+  "tests": {
+    "before": "be1580caf17ea13d1ad83ed07baf34f76949e18d",
+    "after": "d9ec1a694f80c4ced39236b1bbe3047913f9a2a2",
+    "bytes": 29487,
+    "sha256": "c7a8bbcd720fc9b71755bd2d7b971d63c1c4c46bf341988587ad1d61104829a4",
+    "transforms": 2,
+    "inverse": "EXACT",
+    "methods": 20
+  },
+  "primary": {
+    "repository": "python/cpython",
+    "version": "v3.11.9",
+    "blob": "86829abce4edaa41a168d0b2e841c0964f35e2ae",
+    "bytes": 93652,
+    "sha256": "8c9811fa6cffdd8af880a4db66e046ba9dd2a97a95676a4a053736f6ab4a1a66",
+    "full_official_blob_independently_read": true
+  },
+  "findings": [
+    "Exact CPython ZipInfo.__init__ preserves orig_filename, truncates at NUL, then replaces host separators before assigning filename. Its serialized filename comes from self.filename in _encodeFilenameFlags.",
+    "The corrected finite fixture assigns the intended filename after construction. Both local and central headers therefore receive that exact wire name; the test checks the central orig_filename and the actual local-header length/name bytes before expecting admission refusal.",
+    "The helper's one added equality guard rejects normalized raw names before the unchanged relative-path, duplicate-case, type/link, expansion, CRC/hash and PE checks. Safe forward-slash names remain admitted unchanged.",
+    "All20 original methods and unsafe cases remain; NUL is added inside the existing path-refusal case. Full source functions and asset/model identities outside this single guard are inverse-exact.",
+    "The observed original Windows failure remains a fixture serialization failure; this source review does not substitute for the pending actual20/fullsource execution."
+  ],
+  "blockers": [],
+  "execution": "NOT_RUN_BY_REVIEWER",
+  "original_failure": "338bb43f510793e79fa4d852631b4459578c149e",
+  "original_raw": "525bdfe1e6014fb065df82373bde82d7fa263f0e"
+}

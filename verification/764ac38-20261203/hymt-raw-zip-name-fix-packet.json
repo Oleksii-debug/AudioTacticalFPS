@@ -1,0 +1,61 @@
+{
+  "schema": "resonance-hymt3-zip-raw-name-correction/1",
+  "status": "SOURCE_REVIEW_PENDING",
+  "original_failure": "338bb43f510793e79fa4d852631b4459578c149e",
+  "original_raw": "525bdfe1e6014fb065df82373bde82d7fa263f0e",
+  "primary": {
+    "repository": "python/cpython",
+    "ref": "v3.11.9",
+    "path": "Lib/zipfile.py",
+    "git_blob": "86829abce4edaa41a168d0b2e841c0964f35e2ae",
+    "bytes": 93652,
+    "sha256": "8c9811fa6cffdd8af880a4db66e046ba9dd2a97a95676a4a053736f6ab4a1a66",
+    "official_blob_readback_equal": true
+  },
+  "cause": {
+    "fixture": "ZipInfo normalizes Windows backslashes and truncates NUL before writing; original Windows fixture emitted a/b, not the intended a-backslash-b.",
+    "input_admission": "ZipInfo also preserves orig_filename on read, but inspect_native checked only normalized filename; the strict raw-name policy therefore needs equality admission before existing relative-path checks."
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/hymt3/hymt3_inputs.py",
+      "before": "0a335d377fc7b4b79f1c7d001e087e0a4f8b9702",
+      "after": "142d856ba363476e7c1bfbb3135deae4aee71473",
+      "bytes": 26397,
+      "sha256": "e6d486dcb75b2d4c56de41d2c0633e2e0f17468b71b4cc75614493c3d8f57016",
+      "transforms": [
+        {
+          "before": "        for entry in entries:\n            name = relative(entry.filename[:-1] if entry.is_dir() else entry.filename)\n",
+          "after": "        for entry in entries:\n            require(entry.filename == entry.orig_filename,\n                    'The native ZIP member name was normalized.')\n            name = relative(entry.filename[:-1] if entry.is_dir() else entry.filename)\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/qualification/test_hymt3_inputs.py",
+      "before": "be1580caf17ea13d1ad83ed07baf34f76949e18d",
+      "after": "d9ec1a694f80c4ced39236b1bbe3047913f9a2a2",
+      "bytes": 29487,
+      "sha256": "c7a8bbcd720fc9b71755bd2d7b971d63c1c4c46bf341988587ad1d61104829a4",
+      "transforms": [
+        {
+          "before": "            info = zipfile.ZipInfo(name)\n            info.create_system = 3\n",
+          "after": "            info = zipfile.ZipInfo(name)\n            # Preserve the requested wire name on every host; ZipInfo otherwise\n            # rewrites Windows backslashes and truncates NUL before serializing.\n            info.filename = name\n            info.create_system = 3\n"
+        },
+        {
+          "before": "        for name in (\"../evil\", \"/absolute\", \"a\\\\b\", \"a:b\", \"a/./b\", \"CON.txt\",\n                     \"folder/LPT1\", \"trailing. \", \"double//name\"):\n            with self.subTest(name=name), self.assertRaises(ValueError):\n                q.inspect_native(io.BytesIO(native_zip([\n                    (\"llama-server.exe\", native_pe(), stat.S_IFREG | 0o644),\n                    (name, b\"x\", stat.S_IFREG | 0o644)])))\n",
+          "after": "        for name in (\"../evil\", \"/absolute\", \"a\\\\b\", \"a:b\", \"a/./b\", \"CON.txt\",\n                     \"folder/LPT1\", \"trailing. \", \"double//name\", \"a\\x00b\"):\n            with self.subTest(name=name):\n                raw = native_zip([\n                    (\"llama-server.exe\", native_pe(), stat.S_IFREG | 0o644),\n                    (name, b\"x\", stat.S_IFREG | 0o644)])\n                with zipfile.ZipFile(io.BytesIO(raw)) as archive:\n                    entry = archive.infolist()[1]\n                    self.assertEqual(entry.orig_filename, name)\n                    name_size = struct.unpack_from(\"<H\", raw, entry.header_offset + 26)[0]\n                    start = entry.header_offset + 30\n                    self.assertEqual(raw[start:start + name_size], name.encode(\"utf-8\"))\n                with self.assertRaises(ValueError):\n                    q.inspect_native(io.BytesIO(raw))\n"
+        }
+      ]
+    }
+  ],
+  "preserved": {
+    "methods": 20,
+    "original_cases": true,
+    "all_other_input_functions_byte_exact": true,
+    "model_native_pins": true,
+    "original_metadata_unchanged": true,
+    "original_failure_retained": true
+  },
+  "execution": "NOT_RUN",
+  "dependent_source_pins": "PENDING_SEPARATE_EXACT_BINDING"
+}

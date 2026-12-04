@@ -1,0 +1,144 @@
+{
+  "schema": "resonance-hymt3-controller-export-contracts/1",
+  "scope": "Source-only exact adaptation of retained actual owner lifetime and complete export contracts; no model execution or quality assertion.",
+  "controller": {
+    "blob": "457a71b9d9e7a8d3fa503f4a1d8c41fd624d1ad8",
+    "packet": "e1afc579e76c91557334811268391cbedb097adb",
+    "session": "b0ee2c67e56316929627b0955266bca278d6ca50"
+  },
+  "changes": [
+    {
+      "path": "carr-library/tests/qualification/test_hymt3_owner_controller.py",
+      "before": "ba3f9c9ef61d623714cf403d7793ffbb443265cc",
+      "after": "9c4e481fd706472d5147fed511b433be966df51a",
+      "transforms": [
+        {
+          "before": "installed Marian controller",
+          "after": "installed Hy-MT3 controller",
+          "count": 1
+        },
+        {
+          "before": "import importlib.util\n",
+          "after": "import importlib.util\nimport io\n",
+          "count": 1
+        },
+        {
+          "before": "scripts/qualification/marian_pair/qualify_marian_owner.py",
+          "after": "scripts/qualification/hymt3/qualify_hymt3_owner.py",
+          "count": 1
+        },
+        {
+          "before": "\"marian_owner_lifetime_contracts\"",
+          "after": "\"hymt3_owner_lifetime_contracts\"",
+          "count": 1
+        },
+        {
+          "before": "    def fixture(self, root, *, apply_failure=False, no_ready=False,\n                wrong_health=False, repeat_health=False, existing_input=False):\n        setup = ModuleType(\"synthetic_marian_setup\")\n        native = root / \"native\"\n        native.mkdir()\n        worker = native / \"worker.py\"\n        worker.write_bytes(b\"# synthetic ordinary worker; never executed\\n\")\n        worker_manifest = native / \"manifest.json\"\n        worker_manifest.write_bytes(b'{\"synthetic\":true}\\n')\n        manifest_sha = controller.digest(worker_manifest)\n        manifest = root / \"runtime/marian-translation-runtime.json\"\n        manifest.parent.mkdir()\n        manifest.write_bytes(b\"{}\")\n        evidence = root / \"evidence\"\n        (evidence / \"run\").mkdir(parents=True)\n        application = root / \"application\"\n        application.mkdir()\n        args = SimpleNamespace(application=application, evidence=evidence,\n                               qualification=root, qualification_commit=\"a\" * 40)\n        executable = root / \"interpreter/python.exe\"\n        executable.parent.mkdir()\n        executable.write_bytes(b\"ordinary synthetic executable; never launched\")\n        base_executable = root / \"base/python.exe\"\n        base_executable.parent.mkdir()\n        base_executable.write_bytes(b\"ordinary synthetic base; never launched\")\n        events, boundary_calls = [], []\n        setup.MODEL, setup.ENDPOINT, setup.LOCK_SHA256 = controller.ALIAS, controller.ENDPOINT, \"b\" * 64\n        setup.MODEL_PAIR = {\"en-uk\": {\"revision\": \"synthetic\"}, \"uk-en\": {\"revision\": \"synthetic\"}}\n        lock = {\"runtime\": {\"files\": {\"worker.py\": {\"bytes\": worker.stat().st_size,\n                                                   \"sha256\": controller.digest(worker)}}}}\n        setup.inputs = lambda: (lock, b\"lock\")\n        setup._command = lambda directory, identity: [\n            str(base_executable.resolve(strict=True)), \"-I\", \"-S\", \"-B\",\n            str(directory / \"worker.py\"), str(directory), identity]\n        expected_health = {\"nonce\": \"c\" * 32, \"pid\": 123,\n                           \"manifest_sha256\": manifest_sha, \"model_pair\": setup.MODEL_PAIR}\n        def health(expected):\n            self.assertEqual(expected_health, expected)\n            events.append(\"original-health\")\n        def owner(command, native, temporary, identity, cancelled, on_ready, diagnostics):\n            self.assertEqual(identity, manifest_sha)\n            events.append(\"owner-start\")\n            try:\n                if not no_ready:\n                    setup._health(expected_health)\n                    if repeat_health:\n                        setup._health(expected_health)\n                    on_ready({\"endpoint\": controller.ENDPOINT, \"model_label\": controller.ALIAS,\n                              \"source_lock_sha256\": setup.LOCK_SHA256,\n                              \"protocol\": \"opus-marian-pair-ct2/1\",\n                              \"model_pair\": setup.MODEL_PAIR,\n                              \"manifest_sha256\": manifest_sha,\n                              \"pid\": 124 if wrong_health else 123})\n            finally:\n                events.append(\"owner-settled\")\n                diagnostics(b\"synthetic native diagnostic\")\n        def announce(info):\n            events.append(\"original-announcement\")\n        def run(path, *, cancelled=lambda: False, on_ready=lambda info: None, diagnostics=None):\n            return setup._own_session(setup._command(native, manifest_sha),\n                                      native, root, manifest_sha, cancelled, on_ready, diagnostics)\n        def main(argv):\n            self.assertEqual([\"--start-interactive\", \"--manifest\", str(manifest)], argv)\n            self.assertEqual(\"YES\", setup.input(\"Запустити? / Start? Enter YES: \"))\n            try:\n                setup.run(manifest, on_ready=setup._announce)\n                return 0\n            except RuntimeError:\n                return 1\n        setup._own_session, setup._announce, setup._health = owner, announce, health\n        setup.run, setup.main = run, main\n        if existing_input:\n            setup.input = lambda prompt: \"existing original function\"\n        class Boundary:\n            def __init__(inner, *unused):\n                inner.calls = boundary_calls\n            def call(inner, action):\n                events.append(\"boundary-\" + action)\n                boundary_calls.append(action)\n                if apply_failure and action == \"Apply\":\n                    raise RuntimeError(\"synthetic partial Apply\")\n                return {\"status\": \"PASS\"}\n        class Probe:\n            def run(inner, origin, label, output, *, product, source_commit):\n                events.append(\"matrix\")\n                self.assertEqual(controller.ENDPOINT, origin)\n                self.assertEqual(controller.ALIAS, label)\n                self.assertEqual(evidence / \"run/matrix\", output)\n                self.assertEqual(application, product)\n                self.assertEqual(controller.APP, source_commit)\n                raise RuntimeError(\"synthetic matrix failure\")\n        return args, setup, Probe(), manifest, Boundary, events, boundary_calls, executable, base_executable\n\n",
+          "after": "    def fixture(self, root, *, apply_failure=False, no_ready=False,\n                wrong_health=False, repeat_health=False, existing_input=False):\n        setup = ModuleType(\"synthetic_hymt3_setup\")\n        temporary = root / \"owned-temporary\"\n        native = temporary / \"native\"\n        native.mkdir(parents=True)\n        worker = native / \"worker.py\"\n        worker.write_bytes(b\"# synthetic ordinary worker; never executed\\n\")\n        worker_manifest = native / \"manifest.json\"\n        worker_manifest.write_bytes(b'{\"synthetic\":true}\\n')\n        manifest_sha = controller.digest(worker_manifest)\n        manifest = root / \"runtime/hymt3-translation-runtime.json\"\n        manifest.parent.mkdir()\n        manifest.write_bytes(b\"{}\")\n        evidence = root / \"evidence\"\n        (evidence / \"run\").mkdir(parents=True)\n        application = root / \"application\"\n        application.mkdir()\n        args = SimpleNamespace(application=application, evidence=evidence,\n                               qualification=root, qualification_commit=\"a\" * 40)\n        executable = root / \"interpreter/python.exe\"\n        executable.parent.mkdir()\n        executable.write_bytes(b\"ordinary synthetic executable; never launched\")\n        base_executable = root / \"base/python.exe\"\n        base_executable.parent.mkdir()\n        base_executable.write_bytes(b\"ordinary synthetic base; never launched\")\n        events, boundary_calls, observations = [], [], []\n        setup.MODEL, setup.ENDPOINT, setup.LOCK_SHA256 = controller.ALIAS, controller.ENDPOINT, \"b\" * 64\n        setup.MODEL_INPUT = {\"file\": \"public-synthetic-model.gguf\"}\n        lock = {\"runtime\": {\"files\": {\"worker.py\": {\"bytes\": worker.stat().st_size,\n                                                   \"sha256\": controller.digest(worker)}}}}\n        setup.inputs = lambda: (lock, b\"lock\")\n        setup._command = lambda directory, identity, model: [\n            str(base_executable.resolve(strict=True)), \"-I\", \"-S\", \"-B\",\n            str(directory / \"worker.py\"), str(directory), identity, str(model)]\n        setup._optional_failure_diagnostics = lambda temporary: {\n            \"schema\": \"resonance-hymt3-optional-diagnostics/1\",\n            \"status\": \"NOT_AVAILABLE\", \"complete\": False}\n        expected_health = {\"nonce\": \"c\" * 32, \"pid\": 123, \"manifest_sha256\": manifest_sha}\n        class JobProcess:\n            def __init__(inner):\n                inner.pid, inner._job, inner.returncode = 123, object(), None\n                inner.stdin, inner.stdout, inner.stderr = io.BytesIO(), io.BytesIO(), io.BytesIO()\n                inner._members, inner._verified_members = {}, set()\n                inner._process = SimpleNamespace(hProcess=object(), hThread=None)\n                inner._carr_family_quiescent = False\n            def poll(inner):\n                return inner.returncode\n        def start(*arguments, **options):\n            observations.append(\"original-owned-launch\")\n            return JobProcess()\n        def stop(process):\n            process.returncode, process._job = 1, None\n            process._process.hProcess = None\n            process._carr_family_quiescent = True\n            observations.append(\"original-owned-settlement\")\n        setup.start_owned_process, setup.stop_owned_process = start, stop\n        def health(expected):\n            self.assertEqual(expected_health, expected)\n            events.append(\"original-health\")\n        def owner(command, native, temporary, identity, cancelled, on_ready, diagnostics):\n            self.assertEqual(identity, manifest_sha)\n            events.append(\"owner-start\")\n            process = setup.start_owned_process(command, cwd=native, stdin_pipe=True)\n            try:\n                if not no_ready:\n                    setup._health(expected_health)\n                    if repeat_health:\n                        setup._health(expected_health)\n                    on_ready({\"endpoint\": controller.ENDPOINT, \"model_label\": controller.ALIAS,\n                              \"source_lock_sha256\": setup.LOCK_SHA256,\n                              \"protocol\": \"hymt3-7b-translation/1\", \"nonce\": \"c\" * 32,\n                              \"manifest_sha256\": manifest_sha,\n                              \"pid\": 124 if wrong_health else 123})\n            finally:\n                setup.stop_owned_process(process)\n                for stream in (process.stdin, process.stdout, process.stderr):\n                    stream.close()\n                events.append(\"owner-settled\")\n                diagnostics(b\"synthetic native diagnostic\")\n        def announce(info):\n            events.append(\"original-announcement\")\n        def run(path, *, cancelled=lambda: False, on_ready=lambda info: None, diagnostics=None):\n            model = path.parent / \"models\" / setup.MODEL_INPUT[\"file\"]\n            return setup._own_session(setup._command(native, manifest_sha, model),\n                                      native, temporary, manifest_sha, cancelled, on_ready, diagnostics)\n        def main(argv):\n            self.assertEqual([\"--start-interactive\", \"--manifest\", str(manifest)], argv)\n            self.assertEqual(\"YES\", setup.input(\"Запустити? / Start? Enter YES: \"))\n            try:\n                setup.run(manifest, on_ready=setup._announce)\n                return 0\n            except RuntimeError:\n                return 1\n        setup._own_session, setup._announce, setup._health = owner, announce, health\n        setup.run, setup.main = run, main\n        if existing_input:\n            setup.input = lambda prompt: \"existing original function\"\n        class Boundary:\n            def __init__(inner, *unused):\n                inner.calls = boundary_calls\n            def call(inner, action):\n                events.append(\"boundary-\" + action)\n                boundary_calls.append(action)\n                if apply_failure and action == \"Apply\":\n                    raise RuntimeError(\"synthetic partial Apply\")\n                return {\"status\": \"PASS\"}\n        class Probe:\n            def run(inner, origin, label, output, *, product, source_commit):\n                events.append(\"matrix\")\n                self.assertEqual(controller.ENDPOINT, origin)\n                self.assertEqual(controller.ALIAS, label)\n                self.assertEqual(evidence / \"run/matrix\", output)\n                self.assertEqual(application, product)\n                self.assertEqual(controller.APP, source_commit)\n                raise RuntimeError(\"synthetic matrix failure\")\n        class Witness:\n            def __init__(inner, owner, pid, observed_native, files):\n                self.assertIsInstance(owner, JobProcess)\n                self.assertEqual(pid, 456)\n                self.assertEqual(observed_native, native)\n                self.assertEqual(files, lock[\"runtime\"][\"files\"])\n                inner.owner = owner\n                observations.append(\"witness-created\")\n            def modules(inner):\n                self.assertIsNone(inner.owner.poll())\n                observations.append(\"live-module-observation\")\n                return {\"scope\": \"finite test-only live module fixture\"}\n            def settlement(inner):\n                self.assertTrue(inner.owner._carr_family_quiescent)\n                observations.append(\"witness-after-original-settlement\")\n                return {\"exact_native_handle_signaled\": True}\n            def close(inner):\n                observations.append(\"witness-handle-closed\")\n        def read_live(info):\n            self.assertEqual(info[\"pid\"], 123)\n            observations.append(\"live-diagnostics\")\n            return b'{\"synthetic\":true}', {\"native_pid\": 456}\n        def check_live(*unused, completed):\n            self.assertFalse(completed)\n            observations.append(\"live-diagnostics-admission\")\n        session = SimpleNamespace(fixture_identity=lambda *args: {\"scope\": \"synthetic original inputs\"},\n                                  read_live=read_live, check_live=check_live, NativeWitness=Witness)\n        core = SimpleNamespace(PROTOCOL=\"hymt3-7b-translation/1\")\n        return (args, setup, Probe(), manifest, Boundary, events, boundary_calls, executable,\n                base_executable, session, core, JobProcess, observations)\n\n",
+          "count": 1
+        },
+        {
+          "before": "prefix=\"marian-owner-contract-\"",
+          "after": "prefix=\"hymt3-owner-contract-\"",
+          "count": 1
+        },
+        {
+          "before": "            args, setup, probe, manifest, boundary, events, calls, executable, base = self.fixture(root, **options)",
+          "after": "            (args, setup, probe, manifest, boundary, events, calls, executable,\n             base, session, core, job_type, observations) = self.fixture(root, **options)",
+          "count": 1
+        },
+        {
+          "before": "            names = (\"_own_session\", \"_announce\", \"_health\", \"run\", \"main\")",
+          "after": "            names = (\"_own_session\", \"_announce\", \"_health\", \"run\", \"main\", \"start_owned_process\")",
+          "count": 1
+        },
+        {
+          "before": "            with patch.object(controller, \"Boundary\", boundary), patch.object(controller, \"negative_control\", return_value=[]):\n                with patch.object(controller.sys, \"executable\", str(executable)), patch.object(controller.sys, \"_base_executable\", str(base)):\n                    with patch.object(controller, \"local\", lambda value, **kwargs: Path(value)):\n                        with self.assertRaisesRegex(AssertionError, message):\n                            controller.run_delivered_start(args, setup, probe, None, report, threading.Event(), manifest)",
+          "after": "            job_module = ModuleType(\"carr_library.audio.windows_job\")\n            job_module.JobProcess = job_type\n            modules = {\"carr_library\": ModuleType(\"carr_library\"),\n                       \"carr_library.audio\": ModuleType(\"carr_library.audio\"),\n                       job_module.__name__: job_module}\n            with patch.dict(sys.modules, modules), patch.object(controller, \"Boundary\", boundary), patch.object(controller, \"negative_control\", return_value=[]):\n                with patch.object(controller.sys, \"executable\", str(executable)), patch.object(controller.sys, \"_base_executable\", str(base)):\n                    with patch.object(controller, \"local\", lambda value, **kwargs: Path(value)):\n                        with self.assertRaisesRegex(AssertionError, message):\n                            controller.run_delivered_start(args, setup, probe, None, report, threading.Event(),\n                                                           manifest, session, core, {})\n            report[\"test_observation_order\"] = observations",
+          "count": 1
+        },
+        {
+          "before": "self.assertEqual([\"input\", \"_announce\", \"_own_session\", \"_health\"],",
+          "after": "self.assertEqual([\"input\", \"_announce\", \"_own_session\", \"_health\", \"start_owned_process\"],",
+          "count": 1
+        },
+        {
+          "before": "        self.assertFalse(report[\"session_observations\"][0][\"stock_owner_returned\"])\n\n    def test_return_without_readiness",
+          "after": "        self.assertFalse(report[\"session_observations\"][0][\"stock_owner_returned\"])\n        self.assertEqual([\"original-owned-launch\", \"live-diagnostics\", \"live-diagnostics-admission\",\n                          \"witness-created\", \"live-module-observation\", \"live-diagnostics\",\n                          \"original-owned-settlement\", \"witness-after-original-settlement\",\n                          \"witness-handle-closed\"], report[\"test_observation_order\"])\n        self.assertTrue(report[\"session_observations\"][0][\"parent_job_settlement\"][\"exact_native_handle_signaled\"])\n        self.assertEqual(\"NOT_AVAILABLE\", report[\"session_observations\"][0][\"optional_native_failure_evidence\"][\"status\"])\n\n    def test_return_without_readiness",
+          "count": 1
+        },
+        {
+          "before": "prefix=\"marian-move-contract-\"",
+          "after": "prefix=\"hymt3-move-contract-\"",
+          "count": 1
+        },
+        {
+          "before": "prefix=\"marian-evidence-contract-\"",
+          "after": "prefix=\"hymt3-evidence-contract-\"",
+          "count": 1
+        },
+        {
+          "before": "            setup = SimpleNamespace(__file__=str(helper), MANIFEST=\"marian-translation-runtime.json\",\n                                    inputs=lambda: ({}, b\"lock\"))",
+          "after": "            lock = {\"gguf_header\": {\"scope\": \"synthetic finite header\"}}\n            model = {\"bytes\": 5, \"sha256\": \"a\" * 64}\n            setup = SimpleNamespace(__file__=str(helper), MANIFEST=\"hymt3-translation-runtime.json\",\n                                    MODEL_INPUT=model, inputs=lambda: (lock, b\"lock\"))",
+          "count": 1
+        },
+        {
+          "before": "self.assertEqual(900, kwargs[\"budget\"].timeout)",
+          "after": "self.assertEqual(3720, kwargs[\"budget\"].timeout)",
+          "count": 1
+        },
+        {
+          "before": "marian-pair-runtime.zip",
+          "after": "hymt3-runtime.zip",
+          "count": 4
+        },
+        {
+          "before": "                return SimpleNamespace(returncode=0, stdout=b\"prepared\\n\", stderr=b\"\")",
+          "after": "                prepared = {\"status\": \"PREPARED\", \"model_label\": controller.ALIAS,\n                            \"endpoint\": controller.ENDPOINT, \"registered\": False,\n                            \"model_header\": lock[\"gguf_header\"],\n                            \"model_download\": {**model, \"scope\": \"complete_pinned_asset\",\n                                               \"complete_model_verified\": True}}\n                stdout = (json.dumps(prepared) + \"\\nДалі відкрийте StartHyMT3Translation.cmd / Next open StartHyMT3Translation.cmd.\\n\").encode(\"utf-8\")\n                return SimpleNamespace(returncode=0, stdout=stdout, stderr=b\"\")",
+          "count": 1
+        },
+        {
+          "before": "yield {}, {\"runtime/hymt3-runtime.zip\": stream}",
+          "after": "yield lock, {\"runtime/hymt3-runtime.zip\": stream}",
+          "count": 1
+        }
+      ],
+      "expected": 8,
+      "bytes": 19404,
+      "sha256": "0493ba965ef6d0d0afebab30145f41c80c8b7f1d66e5987b3c1108101308f9e3",
+      "forward_inverse_verified": true
+    },
+    {
+      "path": "carr-library/tests/qualification/test_hymt3_exports.py",
+      "before": "ea9b6993bb7b3a40fe00b6a302d52da7c3e98d52",
+      "after": "c893cc34fb6d24ef9e3dab8a229e6a1e452744a0",
+      "transforms": [
+        {
+          "before": "scripts/qualification/marian_pair/qualify_marian_owner.py",
+          "after": "scripts/qualification/hymt3/qualify_hymt3_owner.py",
+          "count": 1
+        },
+        {
+          "before": "marian_full_corpus_export_contracts",
+          "after": "hymt3_full_corpus_export_contracts",
+          "count": 1
+        },
+        {
+          "before": "marian-export-contract-",
+          "after": "hymt3-export-contract-",
+          "count": 1
+        }
+      ],
+      "expected": 14,
+      "bytes": 9369,
+      "sha256": "c738e871233de2950c28f9ea49a653f017a3c07bb43bc2626f241f7e62971cc1",
+      "forward_inverse_verified": true
+    }
+  ],
+  "total": 22,
+  "notes": [
+    "All original eight controller cases retained with truthful delivered Hy-MT3 download/readiness/Job/live-evidence seams; finite process/HTTP fixtures only.",
+    "All14 complete export test bodies and assertions unchanged; only module path, import name and temporary directory prefix adapted.",
+    "Actual source execution and complete native64 are pending."
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "schema": "resonance-setup-nvda-focus-fixture-source-review/1",
+  "status": "SOURCE_READY_NOT_EXECUTED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "original_failure": {
+    "receipt": "81bdf9e6147b67a417d1233f85b179c7f7ade049",
+    "raw": "5afa4ba154eaf549b543ffb882734117a81cfb13",
+    "run": 47311537340,
+    "job": 144967873596,
+    "head": "14600402fc52365f2521784ff75b3992866b167a",
+    "methods": 49,
+    "failure_rows": 11,
+    "all_failures_in_prior_focus_fixture": true,
+    "new_six_explicit_pass_rows": [
+      "test_disposable_observer_records_real_cached_foreground_without_altering_speech (test_standard_setup_nvda.ForegroundWindowQueryContracts.test_disposable_observer_records_real_cached_foreground_without_altering_speech) ... ok",
+      "test_foreground_matching_and_latest_metadata_require_exact_owned_window (test_standard_setup_nvda.ForegroundWindowQueryContracts.test_foreground_matching_and_latest_metadata_require_exact_owned_window) ... ok",
+      "test_foreign_foreground_metadata_or_owner_cannot_satisfy_readiness_or_speech (test_standard_setup_nvda.ForegroundWindowQueryContracts.test_foreign_foreground_metadata_or_owner_cannot_satisfy_readiness_or_speech) ... ok",
+      "test_retained_replay_preserves_focused_controls_and_rederives_exact_window_context (test_standard_setup_nvda.ForegroundWindowQueryContracts.test_retained_replay_preserves_focused_controls_and_rederives_exact_window_context) ... ok",
+      "test_window_dispatch_refuses_control_selectors_and_always_releases_its_modifier (test_standard_setup_nvda.ForegroundWindowQueryContracts.test_window_dispatch_refuses_control_selectors_and_always_releases_its_modifier) ... ok",
+      "test_window_query_reads_exact_foreground_without_calling_native_focus (test_standard_setup_nvda.ForegroundWindowQueryContracts.test_window_query_reads_exact_foreground_without_calling_native_focus) ... ok"
+    ],
+    "private_acquisition": "NOT_RUN",
+    "native16": "NOT_RUN"
+  },
+  "scope": "Retarget only the shared focused-child synchronization fixture to explicit hwnd200 and NVDA+Tab; preserve all six strict focus, ownership, spacing, timeout and refusal bodies. One test name truthfully says focused_control_query.",
+  "files": [
+    {
+      "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+      "base": "e9603775739cc35d2c04dcdb6f7a84323a44d605",
+      "sha": "94d9c3e7433c468e8101d12a214ba3387e5638fa",
+      "bytes": 78027,
+      "sha256": "f86a5fa0da35c33491f0b03c411b0f7c9fb69cd4f870667cb2fee817619279fa",
+      "methods": 49,
+      "transforms": [
+        {
+          "before": "            self.assertEqual(key, ord(\"B\"))\n            with log.open(\"ab\") as stream:\n                stream.write(b\"Input: kb(desktop):NVDA+b\\n\")",
+          "after": "            self.assertEqual(key, wx.WXK_TAB)\n            with log.open(\"ab\") as stream:\n                stream.write(b\"Input: kb(desktop):NVDA+tab\\n\")"
+        },
+        {
+          "before": "                observer.query(100, \"destination-page\", (\"Select Destination Location\", \"Resonance\"), window=True)",
+          "after": "                observer.query(100, \"destination-page\", (\"Select Destination Location\", \"Resonance\"), hwnd=200)"
+        },
+        {
+          "before": "    def test_dialog_to_edit_focus_settles_before_the_single_original_window_query(self):",
+          "after": "    def test_dialog_to_edit_focus_settles_before_the_single_focused_control_query(self):"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+      "base": "4bb362940cd5b5273dd41e0adb664bde5109a5bc",
+      "sha": "44d469677fecf39cc8f8be0b961be9af4f1c1b70",
+      "bytes": 22504,
+      "sha256": "f6a599b238b5799aad75ac5f1485f863f87fe7eacc7f8b11935434b839feba9e",
+      "transforms": [
+        {
+          "before": "e9603775739cc35d2c04dcdb6f7a84323a44d605",
+          "after": "94d9c3e7433c468e8101d12a214ba3387e5638fa"
+        },
+        {
+          "before": "1788e1d614eaa53c8e814ba9e61fba5bd0563e56",
+          "after": "14600402fc52365f2521784ff75b3992866b167a"
+        },
+        {
+          "before": "9a88dab068e74d53379fcb99d78d89c580c363a0",
+          "after": "ad60e24ee0dc0b077556e4dfae1e6381dd9337a5"
+        }
+      ]
+    }
+  ],
+  "helper": "4af4b868ada5315cc70bb87d927482f6c20132b5",
+  "observer": "cd21c8e2e9e6925d7bf78799fce1dd0f77a96d38",
+  "helper_observer_unchanged": true,
+  "source_gate": 124,
+  "native_observations": 16,
+  "all_bounds_unchanged": true,
+  "selected_private_assets_unchanged": true,
+  "full_union": {
+    "base": "ad60e24ee0dc0b077556e4dfae1e6381dd9337a5",
+    "tree": "1312026b4818578174695af188da091fd07fc5eb",
+    "base_leaves": 3274,
+    "leaves": 3274,
+    "changes": [
+      {
+        "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+        "mode": "100644",
+        "type": "blob",
+        "before": "4bb362940cd5b5273dd41e0adb664bde5109a5bc",
+        "after": "44d469677fecf39cc8f8be0b961be9af4f1c1b70"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+        "mode": "100644",
+        "type": "blob",
+        "before": "e9603775739cc35d2c04dcdb6f7a84323a44d605",
+        "after": "94d9c3e7433c468e8101d12a214ba3387e5638fa"
+      }
+    ],
+    "all_other3272_exact": true,
+    "all3258_APP_exact": true,
+    "pins": [
+      {
+        "path": "carr-library/scripts/prepare_setup_nvda_core.ps1",
+        "sha": "d58fb1fd0c67a35640a3b1c416903f08dbbe426f"
+      },
+      {
+        "path": "carr-library/scripts/qualify_setup_nvda_installed_identity.py",
+        "sha": "09f5183b17831999103db472617bca8ebb149a7d"
+      },
+      {
+        "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+        "sha": "4af4b868ada5315cc70bb87d927482f6c20132b5"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+        "sha": "94d9c3e7433c468e8101d12a214ba3387e5638fa"
+      },
+      {
+        "path": "carr-library/scripts/qualification/setup_nvda_window_capture.py",
+        "sha": "cd21c8e2e9e6925d7bf78799fce1dd0f77a96d38"
+      },
+      {
+        "path": "carr-library/scripts/read_standard_setup_owner_assets.py",
+        "sha": "5fda85837b2eeaf49dec049ee4e5760f78c2b1f3"
+      },
+      {
+        "path": "carr-library/scripts/read_setup_asset_bytes.py",
+        "sha": "267df4222b79fc6e9e975a62bb308dc1348e3445"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_standard_setup_private_assets.py",
+        "sha": "3530a6c7538c2e9a56b4b0af49c7ba689041b9d1"
+      },
+      {
+        "path": "carr-library/scripts/read_standard_setup_with_server_wait.py",
+        "sha": "bff707966c3667c5b241ae5df9343ec2e2bf2b36"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_standard_setup_waited_assets.py",
+        "sha": "780111756c27d52647f3fd845aba7c7470fb6d8d"
+      },
+      {
+        "path": "carr-library/scripts/observe_owner_publisher.py",
+        "sha": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_publisher_observation.py",
+        "sha": "0eefac5232fcbb126aed709b217a21ee8805eb48"
+      },
+      {
+        "path": "carr-library/scripts/wait_owner_publisher.py",
+        "sha": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_publisher_rate_wait.py",
+        "sha": "99c17c07dff4d869570e4b819f1df46e4ef725bd"
+      },
+      {
+        "path": "carr-library/packaging/setup-nvda-owner-inputs.json",
+        "sha": "8e5521582aa2eb87b1cdee2048d4f5d1a343d160"
+      },
+      {
+        "path": "carr-library/scripts/windows_installed_nvda_smoke.py",
+        "sha": "b522f8f3aead468577110d6cba392d27e1a5fc67"
+      },
+      {
+        "path": "carr-library/scripts/windows_standard_installer_smoke.py",
+        "sha": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023"
+      },
+      {
+        "path": "carr-library/scripts/retain_standard_setup.py",
+        "sha": "6b47aa300106252ddb693b04cd9560151d440c9e"
+      },
+      {
+        "path": "carr-library/tests/ui/test_windows_installed_nvda_smoke.py",
+        "sha": "9e5e76b296f4221f057519fb0f29909c33321e5d"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_setup_owner_retention.py",
+        "sha": "abd0f24e19d72d4f50bcf176e5b02e65d6f54846"
+      }
+    ]
+  },
+  "candidate": {
+    "commit": "7923548ad1e3ec4dfda500d34fe426af972d2c12",
+    "tree": "1312026b4818578174695af188da091fd07fc5eb",
+    "parent": "14600402fc52365f2521784ff75b3992866b167a",
+    "branch": "resonance/standard-setup-rebuilt-native-20261204-764ac38",
+    "expected_sha": "14600402fc52365f2521784ff75b3992866b167a",
+    "publication": "NOT_PUBLISHED"
+  }
+}

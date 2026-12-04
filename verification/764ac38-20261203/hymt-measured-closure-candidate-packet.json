@@ -1,0 +1,124 @@
+{
+  "schema": "resonance-hymt3-measured-native-closure-source/1",
+  "status": "SOURCE_REVIEW_PENDING",
+  "actual_native_pe": {
+    "receipt": "90fa12d2f077a1048d8fa9f1ba74ea5382886298",
+    "report": "fd57a036770babb9b94d7e65121fcd2a0593da58",
+    "bytes": 2068441,
+    "sha256": "4fecb3a7f635116eb9e7e05da47b9ef95c004b058ebc93bb9d9361482461e607",
+    "native_pe_images": 51,
+    "files": 52,
+    "system_names": [
+      "advapi32.dll",
+      "api-ms-win-core-synch-l1-2-0.dll",
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-time-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "bcrypt.dll",
+      "bcryptprimitives.dll",
+      "crypt32.dll",
+      "iphlpapi.dll",
+      "kernel32.dll",
+      "ntdll.dll",
+      "psapi.dll",
+      "ws2_32.dll"
+    ],
+    "core_provider_scope": "PENDING_ACTUAL_CURRENT_CORE_TABLES_AND_CLOSURE"
+  },
+  "files": [
+    {
+      "path": "carr-library/packaging/build_hymt3_owner_kit.py",
+      "before": "b1146ff31a6ae8f4e2926931eb003695aedd5a68",
+      "after": "ff21788bd9d47ae51dc1712717222b02c49ee53e",
+      "bytes": 40674,
+      "sha256": "3ae850468b8d20fceee31c0d9201d09192d280141277de86538959793b6673be",
+      "transforms": [
+        {
+          "before": "# This set is bound to the measured native/CORE closure before executable use.\n# An unbound empty set refuses every unresolved import.\nWINDOWS_SYSTEM_DLLS = frozenset()\n",
+          "after": "# Exact OS providers observed in official b12774 native PE tables fd57a036.\n# CORE providers are checked separately below; no prefix or host-path fallback.\nWINDOWS_SYSTEM_DLLS = frozenset({\n    \"advapi32.dll\",\n    \"api-ms-win-core-synch-l1-2-0.dll\",\n    \"api-ms-win-crt-convert-l1-1-0.dll\",\n    \"api-ms-win-crt-environment-l1-1-0.dll\",\n    \"api-ms-win-crt-filesystem-l1-1-0.dll\",\n    \"api-ms-win-crt-heap-l1-1-0.dll\",\n    \"api-ms-win-crt-locale-l1-1-0.dll\",\n    \"api-ms-win-crt-math-l1-1-0.dll\",\n    \"api-ms-win-crt-runtime-l1-1-0.dll\",\n    \"api-ms-win-crt-stdio-l1-1-0.dll\",\n    \"api-ms-win-crt-string-l1-1-0.dll\",\n    \"api-ms-win-crt-time-l1-1-0.dll\",\n    \"api-ms-win-crt-utility-l1-1-0.dll\",\n    \"bcrypt.dll\",\n    \"bcryptprimitives.dll\",\n    \"crypt32.dll\",\n    \"iphlpapi.dll\",\n    \"kernel32.dll\",\n    \"ntdll.dll\",\n    \"psapi.dll\",\n    \"ws2_32.dll\",\n})\n"
+        },
+        {
+          "before": "def native_closure(runtime, parser):\n    \"\"\"Check real imported names/ordinals against each shipped DLL export table.\"\"\"\n    images, by_name = {}, {}\n",
+          "after": "def native_closure(runtime, parser, *, observation=None):\n    \"\"\"Check real imported names/ordinals against each shipped DLL export table.\"\"\"\n    require(observation is None or (type(observation) is dict and not observation),\n            \"Native dependency observation must be a fresh mapping.\")\n    observation = {} if observation is None else observation\n    images, by_name = {}, {}\n    observation.update({\"schema\": \"resonance-hymt3-native-dependency-inspection/1\",\n        \"status\": \"INCOMPLETE\", \"images\": images, \"image_files\": by_name,\n        \"all_image_tables_complete\": False, \"requirements\": {},\n        \"allowed_system_dlls\": sorted(WINDOWS_SYSTEM_DLLS),\n        \"unshipped_dlls\": [], \"unadmitted_dlls\": [],\n        \"active_image\": None, \"active_requirement\": None,\n        \"host_visual_studio\": \"NOT_USED\", \"native_execution\": \"NOT_RUN\"})\n"
+        },
+        {
+          "before": "        raw = read(path, 128 * 1024**2)\n        images[name] = parser.PE(raw).report()\n",
+          "after": "        observation[\"active_image\"] = name\n        raw = read(path, 128 * 1024**2)\n        images[name] = parser.PE(raw).report()\n"
+        },
+        {
+          "before": "    require(\"llama-server.exe\" in images and len(images) <= 128, \"The native image inventory is incomplete.\")\n    exports = {}\n",
+          "after": "    require(\"llama-server.exe\" in images and len(images) <= 128, \"The native image inventory is incomplete.\")\n    requirements = parser.requirement_map(images)\n    unshipped = sorted(set(requirements) - set(images))\n    observation.update({\"all_image_tables_complete\": True, \"requirements\": requirements,\n        \"unshipped_dlls\": unshipped,\n        \"unadmitted_dlls\": sorted(set(unshipped) - WINDOWS_SYSTEM_DLLS),\n        \"active_image\": None})\n    exports = {}\n"
+        },
+        {
+          "before": "    for name, image in images.items():\n        named, ordinal = {}, {}\n",
+          "after": "    for name, image in images.items():\n        observation[\"active_image\"] = name\n        named, ordinal = {}, {}\n"
+        },
+        {
+          "before": "        exports[name] = (named, ordinal)\n    system = set()\n",
+          "after": "        exports[name] = (named, ordinal)\n    observation[\"active_image\"] = None\n    system = set()\n"
+        },
+        {
+          "before": "    def resolve(dll, symbol, ordinal=False, ancestry=()):\n        dll = dll.casefold()\n",
+          "after": "    def resolve(dll, symbol, ordinal=False, ancestry=()):\n        dll = dll.casefold()\n        observation[\"active_requirement\"] = {\"dll\": dll, \"symbol\": symbol,\n            \"ordinal\": ordinal, \"forwarder_depth\": len(ancestry)}\n"
+        },
+        {
+          "before": "    requirements = parser.requirement_map(images)\n    for dll, wanted in requirements.items():\n",
+          "after": "    for dll, wanted in requirements.items():\n"
+        },
+        {
+          "before": "            resolve(dll, number, True)\n    return {\"schema\": \"resonance-hymt3-native-dependency-closure/1\",\n",
+          "after": "            resolve(dll, number, True)\n    observation.update({\"status\": \"PASS_SHIPPED_SYMBOLS\", \"active_requirement\": None,\n        \"checked_shipped_symbols\": len(checked), \"windows_system_dlls\": sorted(system)})\n    return {\"schema\": \"resonance-hymt3-native-dependency-closure/1\",\n"
+        },
+        {
+          "before": "\ndef check_archive(archive, expected):\n",
+          "after": "\ndef retained_native_closure(runtime, parser, report_path):\n    \"\"\"Retain bounded PE tables and the exact active refusal before any model acquisition.\"\"\"\n    plain(report_path.parent, directory=True)\n    require(not os.path.lexists(report_path), \"Native dependency inspection must be new.\")\n    observation = {}\n    try:\n        return native_closure(runtime, parser, observation=observation)\n    except BaseException as error:\n        observation[\"status\"] = \"FAIL\"\n        observation[\"error_type\"] = type(error).__name__\n        raise\n    finally:\n        raw = encoded(observation)\n        require(0 < len(raw) <= MAX_JSON, \"Native dependency inspection exceeds its bound.\")\n        write(report_path, raw)\n\n\ndef check_archive(archive, expected):\n"
+        },
+        {
+          "before": "    dependency = native_closure(runtime, parser)\n    write(runtime / \"notices/native-dependency-closure.json\", encoded(dependency))\n",
+          "after": "    dependency = retained_native_closure(runtime, parser,\n        args.receipt.parent / \"native-dependency-inspection.json\")\n    write(runtime / \"notices/native-dependency-closure.json\", encoded(dependency))\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/qualification/test_hymt3_owner_builder.py",
+      "before": "2f8f914cad2366c794129e1a6fa75ea89d5e17c7",
+      "after": "6459d04c0f13c436dd31fcdf72be215448bfc999",
+      "bytes": 38176,
+      "sha256": "89be86ea17d791c317ebfe4e5091c7befa0f54c0c57055ed60d584b1fb370c46",
+      "transforms": [
+        {
+          "before": "\n\nif __name__ == \"__main__\":\n",
+          "after": "\n\n    def test_retained_tables_cover_all_four_core_providers_before_unknown_import_refusal(self):\n        reports = {\n            \"llama-server.exe\": image(imports=[imported(\"msvcp140.dll\", names=[\"Run\"])]),\n            \"msvcp140.dll\": image(imports=[imported(\"msvcp140_1.dll\", names=[\"Support\"])],\n                                  exports=[exported(1, \"Run\")]),\n            \"msvcp140_1.dll\": image(imports=[imported(\"vcruntime140.dll\", names=[\"Runtime\"])],\n                                    exports=[exported(1, \"Support\")]),\n            \"vcruntime140.dll\": image(imports=[imported(\"vcruntime140_1.dll\", names=[\"Frame\"])],\n                                      exports=[exported(1, \"Runtime\")]),\n            \"vcruntime140_1.dll\": image(\n                imports=[imported(\"not-admitted-system.dll\", names=[\"UnresolvedFunction\"])],\n                exports=[exported(1, \"Frame\")])}\n        root, parser, reads = self.closure(reports, folder=\"all-four-provider-refusal\")\n        path = self.root / \"native-inspection.json\"\n        write(root, \"host/not-admitted-system.dll\", b\"No host fallback\")\n        with self.assertRaisesRegex(RuntimeError, \"not shipped or admitted\"):\n            subject.retained_native_closure(root, parser, path)\n        report = json.loads(path.read_text(encoding=\"utf-8\"))\n        self.assertEqual(report[\"status\"], \"FAIL\")\n        self.assertEqual(report[\"error_type\"], \"RuntimeError\")\n        self.assertTrue(report[\"all_image_tables_complete\"])\n        self.assertEqual(report[\"images\"], reports)\n        self.assertEqual(report[\"requirements\"], pe.requirement_map(reports))\n        self.assertEqual(report[\"unshipped_dlls\"], [\"not-admitted-system.dll\"])\n        self.assertEqual(report[\"unadmitted_dlls\"], [\"not-admitted-system.dll\"])\n        self.assertEqual(report[\"active_requirement\"],\n            {\"dll\": \"not-admitted-system.dll\", \"symbol\": \"UnresolvedFunction\",\n             \"ordinal\": False, \"forwarder_depth\": 0})\n        self.assertEqual(report[\"native_execution\"], \"NOT_RUN\")\n        self.assertEqual(report[\"host_visual_studio\"], \"NOT_USED\")\n        self.assertEqual(len(reads), 5)\n        self.assertEqual(report[\"image_files\"],\n            {name: subject.row(root / \"native\" / name) for name in reports})\n\n    def test_retained_missing_name_ordinal_and_success_remain_distinct(self):\n        for index, kind in enumerate((\"name\", \"ordinal\", \"success\")):\n            reports = {\n                \"llama-server.exe\": image(imports=[imported(\"bridge.dll\", names=[\"Run\"])]),\n                \"bridge.dll\": image(exports=[exported(1, \"Other\")])}\n            if kind == \"ordinal\":\n                reports[\"llama-server.exe\"][\"imports\"] = [imported(\"bridge.dll\", ordinals=[7])]\n            elif kind == \"success\":\n                reports[\"bridge.dll\"][\"exports\"] = [exported(1, \"Run\")]\n            root, parser, reads = self.closure(reports, folder=\"retained-symbol-\" + str(index))\n            path = self.root / (\"retained-symbol-\" + str(index) + \".json\")\n            with self.subTest(kind=kind):\n                if kind == \"success\":\n                    result = subject.retained_native_closure(root, parser, path)\n                    self.assertEqual(result[\"status\"], \"PASS_SHIPPED_SYMBOLS\")\n                else:\n                    with self.assertRaisesRegex(RuntimeError, \"lacks a required exported\"):\n                        subject.retained_native_closure(root, parser, path)\n                report = json.loads(path.read_text(encoding=\"utf-8\"))\n                self.assertEqual(report[\"images\"], reports)\n                self.assertEqual(report[\"requirements\"], pe.requirement_map(reports))\n                self.assertEqual(report[\"unshipped_dlls\"], [])\n                self.assertEqual(report[\"unadmitted_dlls\"], [])\n                self.assertEqual(len(reads), 2)\n                if kind == \"success\":\n                    self.assertEqual(report[\"status\"], \"PASS_SHIPPED_SYMBOLS\")\n                    self.assertIsNone(report[\"active_requirement\"])\n                    self.assertEqual(report[\"checked_shipped_symbols\"], 1)\n                else:\n                    self.assertEqual(report[\"status\"], \"FAIL\")\n                    self.assertEqual(report[\"active_requirement\"],\n                        {\"dll\": \"bridge.dll\", \"symbol\": 7 if kind == \"ordinal\" else \"Run\",\n                         \"ordinal\": kind == \"ordinal\", \"forwarder_depth\": 0})\n\n    def test_retained_inspection_refuses_existing_output_and_oversized_json(self):\n        root, parser, reads = self.closure({\"llama-server.exe\": image()},\n                                          folder=\"bounded-retention\")\n        path = write(self.root, \"existing-inspection.json\", b\"Keep exact original bytes\")\n        with self.assertRaisesRegex(RuntimeError, \"must be new\"):\n            subject.retained_native_closure(root, parser, path)\n        self.assertEqual(path.read_bytes(), b\"Keep exact original bytes\")\n        self.assertEqual(reads, [])\n        large = self.root / \"bounded-inspection.json\"\n        with patch.object(subject, \"MAX_JSON\", 1), self.assertRaisesRegex(\n                RuntimeError, \"inspection exceeds its bound\"):\n            subject.retained_native_closure(root, parser, large)\n        self.assertFalse(large.exists())\n        self.assertEqual(len(reads), 1)\n\n\n\nif __name__ == \"__main__\":\n"
+        }
+      ]
+    }
+  ],
+  "contracts": {
+    "original18_byte_exact": true,
+    "added3": true,
+    "total21": true
+  },
+  "new_evidence": {
+    "path": "evidence/native-dependency-inspection.json",
+    "maximum_bytes": 16777216,
+    "new_file_only": true,
+    "full_tables_and_requirements_before_refusal": true,
+    "active_requirement_exact": true,
+    "model_execution": "NOT_RUN",
+    "host_fallback": "NONE"
+  },
+  "preserved": {
+    "closure_symbol_and_forwarder_predicates": true,
+    "model_native_pins": true,
+    "whole64_long_sources": true
+  },
+  "execution": "NOT_RUN"
+}

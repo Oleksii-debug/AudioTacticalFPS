@@ -1,0 +1,227 @@
+name: Read the complete accepted Setup progress rebuild evidence
+on:
+  push:
+    branches: [resonance/inspect-setup-progress-rebuild-20261204-764ac38]
+    paths: [.github/workflows/resonance-inspect-setup-progress-rebuild.yml]
+  workflow_dispatch:
+permissions:
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read all58 original accepted Setup evidence files as bounded data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python3 -I -B - <<'PY'
+          import base64
+          import hashlib
+          import io
+          import json
+          import os
+          from pathlib import PurePosixPath, PureWindowsPath
+          import stat
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlsplit
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+          import zipfile
+          
+          ARTIFACT_ID = 15826046619
+          EXPECTED_SIZE = 520877
+          EXPECTED_SHA = "39d15cbeb80c55de68a08482cc055c00e8ec24c442cf1a73467efe6834f93230"
+          SOURCE = "030553b7baaf6b2f406d3257d034176e1e0a588a"
+          RUN_ID = 47302228284
+          JOB_ID = 144936358945
+          ORIGINAL_CONCLUSION = "success"
+          
+          def require(value, message):
+              if not value:
+                  raise RuntimeError(message)
+          
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          
+          def unique(pairs):
+              result = {}
+              for key, value in pairs:
+                  require(key not in result, "Duplicate JSON field in the original receipt.")
+                  result[key] = value
+              return result
+          
+          def bad_constant(value):
+              raise ValueError("Nonfinite JSON value in the original receipt.")
+          
+          def api_json(path):
+              request = Request("https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS" + path,
+                  headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
+                           "X-GitHub-Api-Version": "2022-11-28",
+                           "User-Agent": "Resonance-original-Setup-observation"})
+              try:
+                  with opener.open(request, timeout=30) as response:
+                      require(response.status == 200, "Original public execution metadata was not returned.")
+                      raw_metadata = response.read(1024**2 + 1)
+              except HTTPError as error:
+                  error.close()
+                  raise RuntimeError("Original public execution metadata request failed.") from None
+              except (URLError, TimeoutError, OSError):
+                  raise RuntimeError("Original public execution metadata was not retrieved.") from None
+              require(len(raw_metadata) <= 1024**2, "Execution metadata exceeds the fixed bound.")
+              value = json.loads(raw_metadata.decode("utf-8"), object_pairs_hook=unique,
+                                 parse_constant=bad_constant)
+              require(type(value) is dict, "Execution metadata is not an object.")
+              return value
+
+          opener = build_opener(NoRedirect())
+          token = os.environ.pop("GH_TOKEN")
+          run = api_json("/actions/runs/" + str(RUN_ID))
+          jobs = api_json("/actions/runs/" + str(RUN_ID) + "/jobs?per_page=100")
+          artifact = api_json("/actions/artifacts/" + str(ARTIFACT_ID))
+          require(run["id"] == RUN_ID and run["head_sha"] == SOURCE and run["run_attempt"] == 1
+                  and run["status"] == "completed" and run["conclusion"] == ORIGINAL_CONCLUSION
+                  and run["path"] == ".github/workflows/resonance-setup-progress-rebuild.yml",
+                  "The original accepted run identity differs.")
+          require(jobs["total_count"] == 1 and len(jobs["jobs"]) == 1, "Original Setup qualification job is ambiguous.")
+          job = jobs["jobs"][0]
+          require(job["id"] == JOB_ID and job["run_id"] == RUN_ID and job["run_attempt"] == 1
+                  and job["head_sha"] == SOURCE and job["name"] == "rebuild-and-qualify-wrapper"
+                  and job["status"] == "completed" and job["conclusion"] == ORIGINAL_CONCLUSION,
+                  "The original accepted job identity differs.")
+          steps = {row["number"]: row for row in job["steps"]}
+          require(all(steps[number]["status"] == "completed" and steps[number]["conclusion"] == "success"
+                      for number in range(1, 17))
+                  and steps[12]["name"] == "Recover the exact sealed payload and compile the visible-progress Setup"
+                  and steps[13]["name"] == "Recheck the complete source wheel and separate driver after native execution"
+                  and steps[14]["name"] == "Retain the five actual successor assets in a fresh private owner draft",
+                  "The accepted source/input/CORE/compile/lifecycle/private-retention boundary differs.")
+          require(artifact["id"] == ARTIFACT_ID
+                  and artifact["name"] == "setup-progress-rebuild-" + str(RUN_ID) + "-1"
+                  and artifact["size_in_bytes"] == EXPECTED_SIZE
+                  and artifact["digest"] == "sha256:" + EXPECTED_SHA and artifact["expired"] is False
+                  and artifact["workflow_run"]["id"] == RUN_ID
+                  and artifact["workflow_run"]["head_sha"] == SOURCE,
+                  "The exact original evidence artifact metadata differs.")
+          request = Request(
+              "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/"
+              + str(ARTIFACT_ID) + "/zip",
+              headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
+                       "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Resonance-native-research-evidence-inspection"})
+          response = None
+          try:
+              response = opener.open(request, timeout=30)
+          except HTTPError as error:
+              if error.code != 302:
+                  error.close()
+                  raise RuntimeError("The GitHub artifact API did not return the expected download.") from None
+              location = error.headers.get("Location", "")
+              error.close()
+              parsed = urlsplit(location)
+              require(parsed.scheme == "https" and parsed.hostname and not parsed.username
+                      and not parsed.password and not parsed.fragment,
+                      "The artifact redirect is not an ordinary HTTPS download.")
+              request = Request(location, headers={"User-Agent": "Resonance-native-research-evidence-inspection"})
+              try:
+                  response = opener.open(request, timeout=30)
+              except (HTTPError, URLError, TimeoutError):
+                  raise RuntimeError("The original artifact object could not be retrieved.") from None
+          except (URLError, TimeoutError):
+              raise RuntimeError("The GitHub artifact API could not be reached.") from None
+          finally:
+              del token
+          try:
+              with response:
+                  raw = response.read(EXPECTED_SIZE + 1)
+          except (OSError, TimeoutError):
+              raise RuntimeError("The original artifact download did not complete.") from None
+          require(len(raw) == EXPECTED_SIZE and hashlib.sha256(raw).hexdigest() == EXPECTED_SHA,
+                  "The original artifact bytes differ from the accepted Setup rebuild run.")
+          
+          with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+              entries = archive.infolist()
+              names = [row.filename for row in entries]
+              require(0 < len(entries) <= 64 and len(set(names)) == len(names),
+                      "Unexpected original evidence inventory.")
+              require(sum(row.file_size for row in entries) <= 8 * 1024**2,
+                      "Original evidence exceeds the read-only bound.")
+              files, retained, decoded = {}, {}, {}
+              for entry in entries:
+                  name = PurePosixPath(entry.filename)
+                  require(not name.is_absolute() and not PureWindowsPath(entry.filename).drive
+                          and ".." not in name.parts and "\\" not in entry.filename
+                          and not entry.flag_bits & 1
+                          and stat.S_IFMT(entry.external_attr >> 16) in (0, stat.S_IFREG, stat.S_IFDIR)
+                          and 0 <= entry.file_size <= 4 * 1024**2,
+                          "Unexpected original archive member.")
+                  if entry.is_dir():
+                      continue
+                  data = archive.read(entry)
+                  require(len(data) == entry.file_size, "Truncated evidence member.")
+                  files[entry.filename] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
+                                          "crc32": format(entry.CRC, "08x"), "compressed_bytes": entry.compress_size}
+                  if name.suffix == ".json" and data:
+                      value = json.loads(data.decode("utf-8-sig"), object_pairs_hook=unique,
+                                         parse_constant=bad_constant)
+                      require(entry.filename not in decoded, "An original JSON path is duplicated.")
+                      decoded[entry.filename] = value
+                  require(name.suffix in (".json", ".txt", ".log", ".jsonl", ".iss", ".xml"),
+                          "The fixed original observation includes an unexpected payload.")
+                  encoded_member = base64.b64encode(data).decode("ascii")
+                  retained[entry.filename] = [encoded_member[start:start + 4096]
+                                              for start in range(0, len(encoded_member), 4096)]
+              require(sum(len(chunk) for chunks in retained.values() for chunk in chunks) <= 12 * 1024**2,
+                      "The complete original observation exceeds its output bound.")
+              require(len(files) == len(retained) == 58 and {
+                      "source/result.json", "source/contracts.log",
+                      "execution/rebuild.json", "execution/private-owner.json",
+                      "lifecycle/result.json", "rebuild/build/setup-build.json",
+                      "rebuild/owner/wrapper-source-authority.json",
+                      "rebuild/owner/core-recovery.json", "inventory.json"
+                  }.issubset(files),
+                  "The complete original58-file Setup evidence differs.")
+              source = decoded["source/result.json"]
+              rebuilt = decoded["execution/rebuild.json"]
+              native = decoded["lifecycle/result.json"]
+              inventory = decoded["inventory.json"]
+              require(source["status"] == "PASS"
+                      and source["application_commit"] == "6556e370c7b179161148c03ee74c375ccdf99be5"
+                      and source["qualification_commit"] == SOURCE
+                      and sum(row["passed"] for row in source["full_source_contracts"]) == 118
+                      and all(row["failed"] == row["skipped"] == 0 for row in source["full_source_contracts"]),
+                      "The exact complete118 original source contracts differ.")
+              require(rebuilt["status"] == native["status"] == "PASS"
+                      and rebuilt["application_commit"] == source["application_commit"]
+                      and rebuilt["wrapper_commit"] == SOURCE
+                      and rebuilt["wrapper_tree"] == "f996bff9cd0cd50d530cf0d78b0700e111b0c303"
+                      and rebuilt["payload_rebuilt"] is False
+                      and rebuilt["installer_nvda"] == "PENDING_SEPARATE_FULL16"
+                      and rebuilt["actual_lifecycle"] == native
+                      and rebuilt["bundle_manifest_sha256"] ==
+                          "c1a697090db3ec0171033c8f80de9cbeb71591ae44d2d093d3ff185826c15c69",
+                      "The exact original wrapper, payload or accepted lifecycle differs.")
+              require(inventory["wrapper_commit"] == SOURCE
+                      and set(inventory["files"]) == set(files) - {"inventory.json"}
+                      and len(inventory["files"]) == 57
+                      and sum(row["bytes"] for row in inventory["files"].values()) == 5429462
+                      and all(row == {key: files[name][key] for key in ("bytes", "sha256")}
+                              for name, row in inventory["files"].items()),
+                      "The complete retained57 inventory or original bytes changed.")
+              print("SETUP_PROGRESS_REBUILD_ORIGINAL58_JSON_BEGIN", flush=True)
+              output = json.dumps({"inspection": "COMPLETE", "artifact_id": ARTIFACT_ID,
+                  "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
+                  "original_qualification_commit": SOURCE, "original_run": RUN_ID, "original_job": JOB_ID,
+                  "original_attempt": 1, "original_status": ORIGINAL_CONCLUSION.upper(), "new_native_execution": "NOT_RUN",
+                  "original_full_job_log": "26ef4c61bfea181bc8e5cc2e3aead830d8d60fa7",
+                  "original_steps": job["steps"], "files": files,
+                  "base64_chunk_characters": 4096, "retained_original_base64_chunks": retained},
+                  ensure_ascii=True, sort_keys=True, indent=2)
+              encoded = output.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
+              require("##[" not in encoded and "::" not in encoded
+                      and json.loads(encoded) == json.loads(output),
+                      "Log transport changed the selected original evidence.")
+              require(len(encoded.encode("ascii")) <= 16 * 1024**2, "Complete evidence output exceeds its fixed bound.")
+              print(encoded, flush=True)
+              print("SETUP_PROGRESS_REBUILD_ORIGINAL58_JSON_END", flush=True)
+          PY

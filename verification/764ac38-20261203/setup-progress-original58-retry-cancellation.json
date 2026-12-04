@@ -1,0 +1,42 @@
+{
+  "schema": "resonance-accepted-setup58-read-only-retry-observation/1",
+  "status": "CANCELLED_NO_ORIGINAL_FILE_CLAIM",
+  "run": 47306555813,
+  "attempt": 2,
+  "job": 144959705448,
+  "reader_commit": "0b4d03bf3fc0d1ed68f99e0aec874223e2509554",
+  "reader_workflow": "e0b2ccbdb043d72c63e542b07d1951f3703dabb5",
+  "started_at": "2026-12-04T09:45:35Z",
+  "completed_at": "2026-12-04T09:55:35Z",
+  "actual_status": "completed",
+  "conclusion": "cancelled",
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1,
+      "started_at": "2026-12-04T09:45:35Z",
+      "completed_at": "2026-12-04T09:45:35Z"
+    },
+    {
+      "name": "Read all58 original accepted Setup evidence files as bounded data",
+      "status": "in_progress",
+      "conclusion": null,
+      "number": 2,
+      "started_at": "2026-12-04T09:45:35Z",
+      "completed_at": null
+    }
+  ],
+  "log_retrieval": {
+    "status": "UNAVAILABLE",
+    "kind": "Azure BlobNotFound404",
+    "cause": "UNOBSERVED"
+  },
+  "first_attempt": "d92bdd627d07893fb894bfec07bed0ac3b6bbb35",
+  "original_wrapper_run": 47302228284,
+  "original_wrapper_job": 144936358945,
+  "original_wrapper_status": "SUCCESS",
+  "scope": "This was only the authorized one exact cancelled read-only job retry; no native, model, Setup compile, original artifact or release mutation.",
+  "continuation": "Keep all fixed original archive/run/hash/inventory/limit guards. Change only base64 log serialization to bounded4096-character chunks. The cancellation cause is not established."
+}

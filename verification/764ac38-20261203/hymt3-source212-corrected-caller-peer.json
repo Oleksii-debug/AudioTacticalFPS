@@ -1,0 +1,86 @@
+{
+  "schema": "resonance-hymt3-source212-successor-invocation-peer/1",
+  "status": "CLEAR_CALLER_PINS_FULL_TREE",
+  "packet": "2fe52cdc791ee833ab67938f90b19807f78d17cb",
+  "source_packet": "9a454c68173f92d9ed8f86485d4711dd1949d049",
+  "original_failure": "338bb43f510793e79fa4d852631b4459578c149e",
+  "commit": "527be8e310e6655e5ef5aa2f21ebc7e7676ed4a3",
+  "tree": "314d976b996eca929bcbe6d41c6bf6b6087864c2",
+  "sole_parent": "fa68cc98c206e4003c40d9fa07bbc3444aaf80e1",
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/hymt3/hymt3_inputs.py",
+      "before": "0a335d377fc7b4b79f1c7d001e087e0a4f8b9702",
+      "after": "142d856ba363476e7c1bfbb3135deae4aee71473",
+      "transforms": 1,
+      "bytes": 26397,
+      "sha256": "e6d486dcb75b2d4c56de41d2c0633e2e0f17468b71b4cc75614493c3d8f57016"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_hymt3_inputs.py",
+      "before": "be1580caf17ea13d1ad83ed07baf34f76949e18d",
+      "after": "d9ec1a694f80c4ced39236b1bbe3047913f9a2a2",
+      "transforms": 2,
+      "bytes": 29487,
+      "sha256": "c7a8bbcd720fc9b71755bd2d7b971d63c1c4c46bf341988587ad1d61104829a4"
+    },
+    {
+      "path": "carr-library/scripts/qualification/hymt3/inspect_native_pe.py",
+      "before": "4d9d3af04677e2bf8dc541f800ec5b9e06017935",
+      "after": "636856a2fa0ad878d1ca540f536d7f972336cf71",
+      "transforms": 1,
+      "bytes": 15603,
+      "sha256": "9cf1372f13adbb48693aa71457844ecf895fc1ca997c91714f1f11c141ea5814"
+    },
+    {
+      "path": "carr-library/packaging/build_hymt3_owner_kit.py",
+      "before": "1250acce26e1f390959ca76bb290fd0a84faf379",
+      "after": "b1146ff31a6ae8f4e2926931eb003695aedd5a68",
+      "transforms": 2,
+      "bytes": 37770,
+      "sha256": "271bc139c78996f6a4b0cacce58c73ecaffdc4fbb09993dd1b59fcd05716d711"
+    },
+    {
+      "path": "carr-library/scripts/qualification/hymt3/qualify_hymt3_owner.py",
+      "before": "6168927316a3509366d41aaf8fc9757ac9d64307",
+      "after": "952de63b56a7ff69c31200df21787aaec9aad26f",
+      "transforms": 1,
+      "bytes": 47117,
+      "sha256": "308ff062c33caffd2efb802f75eb0db2874acac472668e1580e585dea14c3264"
+    },
+    {
+      "path": ".github/workflows/resonance-hymt3-owner-source.yml",
+      "before": "186d8edfc0294813abbeafd32aee9d852bf4df2a",
+      "after": "a9cb871e81ef04ad4442368e978b08d4a96ab359",
+      "transforms": 6,
+      "bytes": 14922,
+      "sha256": "c87469afce4c609e5396c186ccc5ee79a269fe8c6bc09a230cb31456d2a3cc6d"
+    }
+  ],
+  "full_union": {
+    "before": 3291,
+    "after": 3291,
+    "changed": 6,
+    "all3258_application_leaves_unchanged": true,
+    "all_other_leaves_unchanged": true
+  },
+  "caller": {
+    "all_workflow_source_pins": 34,
+    "tests": 212,
+    "modules": 11,
+    "unchanged_selectors": true,
+    "unchanged_deadlines": true,
+    "full_fetch_depth": 0,
+    "application_ref": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "actual_source_host": "Windows CPython3.11.9, distinct from installed CORE3.11.18"
+  },
+  "checks": [
+    "Complete14922-byte workflow read with exact six declared source/parent literal updates; every34 source pin independently matches final tree.",
+    "Full1+2+1+2+1+6 unique forward/inverse transformations and source hashes verified; parser body unchanged except input-source SHA; builder/controller only dependent pins.",
+    "Historical actual header/native metadata and full PE result retain their original helper identities; no prior result relabelled.",
+    "No model download, DLL execution or runtime qualification in this source-only continuation."
+  ],
+  "remaining": "Independent raw ZIP helper/test substantive peer is release_state-owned; this receipt covers exact caller/propagation/full union and does not replace it.",
+  "blockers": [],
+  "execution": "NOT_RUN_BY_PEER"
+}

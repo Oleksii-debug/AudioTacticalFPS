@@ -1,0 +1,42 @@
+{
+  "schema": "resonance-nvda-2026-foreground-query-primary/1",
+  "status": "PRIMARY_SOURCE_CONFIRMED",
+  "release": "2026.3.2",
+  "tag": "41a081d3b33c53ac4b3933d9a1ea36bd0ef799bb",
+  "commit": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42",
+  "sources": [
+    {
+      "path": "source/globalCommands.py",
+      "url": "https://raw.githubusercontent.com/nvaccess/nvda/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/source/globalCommands.py",
+      "bytes": 227362,
+      "sha256": "130cf24c36cc02b475e2e01a6901f6906b58aff366a1b62305e7da217827af29",
+      "selected_exact": "\t@script(\n\t\t# Translators: Input help mode message for read foreground object command (usually the foreground window).\n\t\tdescription=_(\"Reads all controls in the active window\"),\n\t\tcategory=SCRCAT_FOCUS,\n\t\tgesture=\"kb:NVDA+b\",\n\t\tspeakOnDemand=True,\n\t)\n\tdef script_speakForeground(self, gesture):\n\t\tobj = api.getForegroundObject()\n\t\tif obj:\n\t\t\tsayAll.SayAllHandler.readObjects(obj, startedFromScript=True)\n"
+    },
+    {
+      "path": "source/api.py",
+      "url": "https://raw.githubusercontent.com/nvaccess/nvda/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/source/api.py",
+      "bytes": 20344,
+      "sha256": "d477849f065da53843050ed1b34d0b81ee75ba47ab8b54a512474830981aa748",
+      "selected_exact": "def getForegroundObject() -> NVDAObjects.NVDAObject:\n\t\"\"\"Gets the current foreground object.\n\tThis (cached) object is the (effective) top-level \"window\" (hwnd).\n\tEG a Dialog rather than the focused control within the dialog.\n\tThe cache is updated as queued events are processed, as such there will be a delay between the winEvent\n\tand this function matching. However, within NVDA this should be used in order to be in sync with other\n\tfunctions such as \"getFocusAncestors\".\n\t@returns: the current foreground object\n\t\"\"\"\n\treturn globalVars.foregroundObject\n\n\n"
+    }
+  ],
+  "findings": [
+    "The native NVDA+B gesture invokes script_speakForeground, reads the cached effective foreground top-level object and starts object reading from it; its command does not query keyboard focus.",
+    "api.getForegroundObject returns cached globalVars.foregroundObject, updated with queued events; strict observation must bind the actual foreground object PID/root HWND rather than assuming the current focus object.",
+    "A disposable observation-only plugin can retain exact foreground object metadata on generated speech without changing NVDA reading behavior.",
+    "Original native focus assertion combines GetGUIThreadInfo success and hwndFocus nonnull; this actual raw failure alone does not distinguish API failure from missing focus because neither BOOL/error nor HWND was retained."
+  ],
+  "observed_failure": {
+    "run": 47306563459,
+    "job": 144950970301,
+    "raw": "a0d1bf05cf920d7377205c2e07006a27bb6a00d1",
+    "receipt": "57e942b2dd5a866c0362351d1f516290aa8bb96c",
+    "query": "install-progress / window=True / nvda+b",
+    "status": "COMBINED_NATIVE_FOCUS_ASSERTION_FAILED"
+  },
+  "microsoft_sources": [
+    "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getguithreadinfo",
+    "https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-guithreadinfo"
+  ],
+  "proposed_scope": "Separate exact-foreground window-query observation path; preserve existing focused-control query/selection behavior, all16 ordered observations, actual speech and native input evidence. Source not yet changed."
+}

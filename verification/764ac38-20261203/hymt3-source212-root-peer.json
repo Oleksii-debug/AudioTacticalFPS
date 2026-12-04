@@ -1,0 +1,72 @@
+{
+  "schema": "resonance-hymt3-windows212-caller-root-peer/1",
+  "status": "CLEAR_FOR_EXACT_SOURCE_ONLY_WINDOWS212",
+  "packet": "ccabf18522544b9e161499243063b1bc25ffd843",
+  "candidate": {
+    "commit": "fa68cc98c206e4003c40d9fa07bbc3444aaf80e1",
+    "tree": "7231679f83d02ecfff57fae6f58541e51636c002",
+    "sole_parent_verified": true,
+    "branch": "resonance/hymt3-owner-source-20261204-764ac38",
+    "ref": "NOT_CREATED"
+  },
+  "sole_parent": "6556e370c7b179161148c03ee74c375ccdf99be5",
+  "tree_checks": {
+    "workflow_changes": 17,
+    "workflow_forward": true,
+    "workflow_inverse": true,
+    "dependent_pins": [
+      {
+        "path": "carr-library/packaging/build_hymt3_owner_kit.py",
+        "changes": 2,
+        "forward": true,
+        "inverse": true
+      },
+      {
+        "path": "carr-library/scripts/qualification/hymt3/qualify_hymt3_owner.py",
+        "changes": 1,
+        "forward": true,
+        "inverse": true
+      }
+    ],
+    "bytes": 14884,
+    "sha256": "6add0bd8f581f76c552a3d150da756b71c59246a9fbd585ad4272be7c9b1f907",
+    "sole_parent": true,
+    "complete_tree_union": true,
+    "additions": 33,
+    "total_leaves": 3291,
+    "unchanged_application_leaves": 3258,
+    "matched_source_pins": 34,
+    "selected_modules": 11,
+    "required_cases": 212,
+    "source_only_no_network_model_acquisition": true
+  },
+  "source_peers": {
+    "owner34_launcher17": "09068fa3182eaf578e1ef5fc0387221b0117669b",
+    "inputs20": "0ff9aff185f6a5ffb6bb56b6dbad09d16dd31a7a",
+    "core25": "8d54d40b44880e36d048c3b6db0fdade70ba726a",
+    "worker32": "be436b28822022c816a3ba58bb9df88e616c84e3",
+    "builder18": "4a1a8068e7339e7a036a1be5c7077cf809dce905",
+    "probe8": "5db7b767eedb8eab345f9df6f4c2fd8b4b462166",
+    "controller8_exports14": "781cc5fe7fd2f7f5a3acaff4a59aadd92f805f41",
+    "session_source": "79689a5223c0578dd6f25efa1ea72d2c6851de9d",
+    "session18": "ad0bbf89d16ca63f93e7c1637ea4736331c39ca4",
+    "pe18": "b231bf1af86a0e3c9ddc844169cc0bac332db4f4"
+  },
+  "review": [
+    "Read the complete14884-byte caller, independently verified all17 full transforms/inverses over actually executed Marian109 source lane, exact byte/SHA identity.",
+    "Independently proved builder two updated source pins and controller one builder pin are the sole changes from their reviewed complete sources.",
+    "Complete3291 recursive tree has exactly33 additions over3258 original APP leaves with no mode/type/byte changes; actual commit has sole6556 parent; all34 source pins match.",
+    "All11 complete isolated stdlib modules require exact counts212 and no failures/skips/expected failures/unexpected successes; per-module150s finite bound, complete original stdout/stderr retained before outcome assertion.",
+    "Full source AST/compilation includes the shipped .py.in template, exact source identity checked before/after; parent source and installed application checkout remain distinct.",
+    "PowerShell files are parsed, original cmdlet availability is checked; no full model transfer, native model launch, builder admission or translation occurs.",
+    "Builder intentionally still has empty unmeasured system-DLL allowlist. Synthetic source-contract fixtures do not establish native CRT closure or model acceptance.",
+    "All corresponding full module peers present, including independent Win32 session18, controller8/export14, final worker32 and exact PE18. Their scope remains source-only until actual result."
+  ],
+  "limits": {
+    "actual_source212": "NOT_RUN_BY_PEER",
+    "measured_CRT_closure": "PENDING_ACTUAL_PE_AND_CORE_SYMBOL_PROOF",
+    "full_model": "NOT_ACQUIRED",
+    "translation_quality": "NOT_REVIEWED",
+    "publication": "EXACT_FRESH_BRANCH_AFTER404_AND_READBACK"
+  }
+}

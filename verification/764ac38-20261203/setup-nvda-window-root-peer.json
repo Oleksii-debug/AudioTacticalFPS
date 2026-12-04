@@ -1,0 +1,83 @@
+{
+  "schema": "resonance-setup-window-query-root-peer/1",
+  "status": "CLEAR_SOURCE_AND_CALLER_FOR_ACTUAL124_NATIVE16",
+  "packet": "75f55b553d1c311cca89de9196b0b3557be366e6",
+  "candidate": {
+    "commit": "14600402fc52365f2521784ff75b3992866b167a",
+    "tree": "ad60e24ee0dc0b077556e4dfae1e6381dd9337a5",
+    "parent": "1788e1d614eaa53c8e814ba9e61fba5bd0563e56",
+    "branch": "resonance/standard-setup-rebuilt-native-20261204-764ac38",
+    "expected_ref": "1788e1d614eaa53c8e814ba9e61fba5bd0563e56",
+    "publication": "NOT_PUBLISHED"
+  },
+  "checks": {
+    "transforms": [
+      {
+        "kind": "helper",
+        "transforms": 7,
+        "forward_inverse": "EXACT",
+        "bytes": 67573,
+        "sha256": "e3ee19f6aea05f8cf6590af4622f4a9234f131fa2ae0048ae15631295e204761"
+      },
+      {
+        "kind": "observer",
+        "transforms": 3,
+        "forward_inverse": "EXACT",
+        "bytes": 4469,
+        "sha256": "7a140afa0b77be3b77006153b98012cb82ad0c5e40465779598a7ec5898e540d"
+      },
+      {
+        "kind": "tests",
+        "transforms": 1,
+        "forward_inverse": "EXACT",
+        "bytes": 78026,
+        "sha256": "08450aff4cd4f2b4462a173aac10283b20d26cf45fad67018832a438b0d192ec"
+      },
+      {
+        "kind": "workflow",
+        "transforms": 8,
+        "forward_inverse": "EXACT",
+        "bytes": 22504,
+        "sha256": "0bd8c514c3b37e61f084cbd155f519d15569afcb5f917ba4ec9c69c0d3e5ef08"
+      }
+    ],
+    "tree": {
+      "base": "9a88dab068e74d53379fcb99d78d89c580c363a0",
+      "tree": "ad60e24ee0dc0b077556e4dfae1e6381dd9337a5",
+      "base_leaves": 3273,
+      "candidate_leaves": 3274,
+      "exact_changes": [
+        ".github/workflows/resonance-standard-setup-nvda.yml",
+        "carr-library/scripts/windows_setup_nvda_smoke.py",
+        "carr-library/tests/packaging/test_standard_setup_nvda.py",
+        "carr-library/scripts/qualification/setup_nvda_window_capture.py"
+      ],
+      "application_leaves_unchanged": 3258,
+      "caller_pins": 20,
+      "sole_parent": "1788e1d614eaa53c8e814ba9e61fba5bd0563e56"
+    },
+    "tests": {
+      "old": 43,
+      "current": 49,
+      "declared_total": 124
+    },
+    "source_only": true
+  },
+  "review": {
+    "primary": "d9289b815bb36549803909946e7880c3ab3524b2",
+    "original_failure": "57e942b2dd5a866c0362351d1f516290aa8bb96c",
+    "full_original23": "79bda3f3c3b9d0ff3dd70d91fbe27beeae70c0f1",
+    "complete_actual13_rehash": "23 original texts/538995B independently exact; no progress query emitted",
+    "window_scope": "Each window=True dispatch binds exact owned native foreground root/PID and exact NVDA cached foreground metadata, with same2s readiness and10s speech bound and one NVDA+B. No native focused child dependency.",
+    "focused_controls": "Original complete focused query body and matcher byte-exact after early window-only dispatch; hwnd/role/name cannot enter window branch.",
+    "observer": "Qualification-only copy of exact APP observer, three readonly foreground snapshots; speech unchanged and gainFocus nextHandler finally preserved. Actual cd21 identity correctly reported separately from original81461 base.",
+    "retained_replay": "Original complete16 order, nonoverlapping byte/event ranges, exact received native gesture and regenerated speech equality remain. Window target requires root/foreground PID/HWND; no arbitrary target accepted.",
+    "tests": "Original43 complete methods unchanged plus six positive/negative foreground/query/replay/actual observer callback cases, total49 and full124 source gate.",
+    "inputs": "Same accepted030553 private Setup and qualification, APP6556/c1 payload and native lifecycle; no recompile or private input mutation. Original wrapper admission and cleanup remain."
+  },
+  "actual": {
+    "new_source124": "NOT_RUN",
+    "new_native16": "NOT_RUN"
+  },
+  "decision": "Update only reviewed isolated branch from exact1788 to146004 and execute unchanged full native scope."
+}

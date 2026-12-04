@@ -1,0 +1,381 @@
+{
+  "schema": "resonance-setup-nvda-window-query-source-review/1",
+  "status": "SOURCE_READY_EXECUTION_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_application": {
+    "commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464",
+    "all3258_leaves_unchanged": true
+  },
+  "corrected_compiled_setup": {
+    "producer": "030553b7baaf6b2f406d3257d034176e1e0a588a",
+    "release": 468923566,
+    "selected_contract": "8e5521582aa2eb87b1cdee2048d4f5d1a343d160",
+    "setup_sha256": "70bd0064e1c1b137ba9ce3c6afbdbb0f1f11ffa2287ba597960fdc1b793b7296",
+    "no_recompile": true,
+    "no_input_mutation": true
+  },
+  "original_failure": {
+    "commit": "1788e1d614eaa53c8e814ba9e61fba5bd0563e56",
+    "run": 47306563459,
+    "job": 144950970301,
+    "raw": "a0d1bf05cf920d7377205c2e07006a27bb6a00d1",
+    "receipt": "57e942b2dd5a866c0362351d1f516290aa8bb96c",
+    "error": "The owned wizard has no native keyboard focus.",
+    "precision": "The combined GetGUIThreadInfo success and nonnull hwndFocus assertion failed; the original evidence does not distinguish API failure from null focus.",
+    "completed_native_observations": 13,
+    "required": 16
+  },
+  "original_recovery": {
+    "run": 47308094363,
+    "job": 144956147672,
+    "status": "SUCCESS",
+    "raw": "a32ddfbd252087ba3842eaa66154580a39f6d3e9",
+    "full_report": "79bda3f3c3b9d0ff3dd70d91fbe27beeae70c0f1",
+    "receipt": "f62ea9948102d1fdb79d2dbb894e65354cd23373",
+    "original_texts": 23,
+    "original_utf8_bytes": 538995,
+    "all_rehashed": true,
+    "all13_retained_ranges_and_speech_independently_rederived": true,
+    "no_progress_query_emitted": true
+  },
+  "primary_evidence": {
+    "receipt": "d9289b815bb36549803909946e7880c3ab3524b2",
+    "nvda": "2026.3.2",
+    "commit": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42",
+    "meaning": "NVDA+B script_speakForeground reads api.getForegroundObject() via SayAllHandler.readObjects without a focused-child dependency; cached foreground metadata must match the exact current owned window."
+  },
+  "files": [
+    {
+      "kind": "helper",
+      "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+      "sha": "4af4b868ada5315cc70bb87d927482f6c20132b5",
+      "base": "a497ff75e27b5aac73b88ff6170af6f3a855190d",
+      "bytes": 67573,
+      "sha256": "e3ee19f6aea05f8cf6590af4622f4a9234f131fa2ae0048ae15631295e204761",
+      "scope": "Explicit window-only NVDA+B branch bound to exact live owned foreground PID/HWND; all original focused-control query bytes remain unchanged. Report identifies actual qualification observer and separate original base.",
+      "transforms": [
+        {
+          "before": "MAX_EVIDENCE = 130 * 1024 * 1024",
+          "after": "WINDOW_OBSERVER = \"carr-library/scripts/qualification/setup_nvda_window_capture.py\"\nWINDOW_OBSERVER_BLOB = \"cd21c8e2e9e6925d7bf78799fce1dd0f77a96d38\"\nMAX_EVIDENCE = 130 * 1024 * 1024"
+        },
+        {
+          "before": "\n\nclass Native:",
+          "after": "\n\ndef window_speech_match(rows, *, nvda_pid, setup_pid, root, required):\n    \"\"\"Bind NVDA+B to its actual foreground object, independently of child focus.\"\"\"\n    selected = [row for row in rows if row.get(\"kind\") == \"generated_speech\"\n                and row.get(\"pid\") == nvda_pid and row.get(\"synth\") == \"silence\"\n                and type(row.get(\"foreground\")) is dict\n                and row[\"foreground\"].get(\"process_id\") == setup_pid\n                and row[\"foreground\"].get(\"window_handle\") == root]\n    text = \" \".join(row.get(\"text\", \"\") for row in selected)\n    return selected if all(part.casefold() in text.casefold() for part in required) else []\n\n\ndef window_metadata_ready(rows, *, nvda_pid, setup_pid, root):\n    selected = [row for row in rows if row.get(\"pid\") == nvda_pid\n                and type(row.get(\"foreground\")) is dict]\n    if not selected:\n        return False\n    latest = selected[-1][\"foreground\"]\n    return latest.get(\"process_id\") == setup_pid and latest.get(\"window_handle\") == root\n\n\nclass Native:"
+        },
+        {
+          "before": "    def query(self, root, key, required, *, hwnd=None, role=None, name=None, window=False):\n        import wx",
+          "after": "    def query(self, root, key, required, *, hwnd=None, role=None, name=None, window=False):\n        if window:\n            require(hwnd is None and role is None and name is None,\n                    \"A window query cannot substitute for a focused control query.\")\n            return self.window_query(root, key, required)\n        import wx"
+        },
+        {
+          "before": "    def root(self, *, wizard, seconds=30):",
+          "after": "\n    def window_query(self, root, key, required):\n        import wx\n        self.native.foreground(root)\n        pid = self.native.owned(root)\n        def ready():\n            self.native.foreground(root)\n            require(self.native.owned(root) == pid, \"The owned foreground window changed.\")\n            return (time.monotonic() - self.last_query >= .9\n                    and window_metadata_ready(event_rows(self.events),\n                        nvda_pid=self.nvda_child.pid, setup_pid=pid, root=root))\n        self.wait(ready, 2, \"The prior NVDA query or exact foreground metadata did not settle.\")\n        start_log = len(self.nvda_tools[\"read_log\"](self.log))\n        start_events = len(event_rows(self.events))\n        require(self.simulator.KeyDown(wx.WXK_INSERT), \"Insert key-down was refused.\")\n        try:\n            require(self.simulator.Char(ord(\"B\")), \"NVDA query was refused.\")\n        finally:\n            require(self.simulator.KeyUp(wx.WXK_INSERT), \"Insert key-up was refused.\")\n        self.last_query = time.monotonic()\n        def spoken():\n            self.native.foreground(root)\n            require(self.native.owned(root) == pid, \"The owned foreground window changed during its query.\")\n            names = input_names(self.nvda_tools[\"read_log\"](self.log)[start_log:])\n            require(not names or names == [\"nvda+b\"], \"NVDA received a different native query.\")\n            if names != [\"nvda+b\"]:\n                return False\n            return window_speech_match(event_rows(self.events)[start_events:],\n                nvda_pid=self.nvda_child.pid, setup_pid=pid, root=root, required=required)\n        rows = self.wait(spoken, QUERY_SECONDS, \"NVDA did not read the exact owned wizard state: \" + key)\n        self.report[\"observations\"].append({\"key\": key, \"root\": root, \"hwnd\": root,\n            \"target\": \"foreground_window\", \"setup_pid\": pid, \"nvda_pid\": self.nvda_child.pid,\n            \"gesture\": \"nvda+b\", \"required\": list(required), \"role\": None, \"name\": None,\n            \"native_foreground\": \"PASS\", \"owned_process\": \"PASS\", \"log_start\": start_log,\n            \"log_end\": len(self.nvda_tools[\"read_log\"](self.log)), \"events_start\": start_events,\n            \"events_end\": len(event_rows(self.events)), \"generated_speech\": rows})\n\n    def root(self, *, wizard, seconds=30):"
+        },
+        {
+          "before": "        actual = speech_match(rows[c:d], nvda_pid=item[\"nvda_pid\"], setup_pid=item[\"setup_pid\"],\n                              hwnd=item[\"hwnd\"], required=item[\"required\"], role=item[\"role\"], name=item[\"name\"])",
+          "after": "        if item.get(\"target\") == \"foreground_window\":\n            require(item[\"gesture\"] == \"nvda+b\" and item[\"hwnd\"] == item[\"root\"]\n                    and item[\"role\"] is None and item[\"name\"] is None,\n                    \"The retained window query target differs.\")\n            actual = window_speech_match(rows[c:d], nvda_pid=item[\"nvda_pid\"],\n                setup_pid=item[\"setup_pid\"], root=item[\"root\"], required=item[\"required\"])\n        else:\n            require(item.get(\"target\") is None, \"An unknown retained speech target was supplied.\")\n            actual = speech_match(rows[c:d], nvda_pid=item[\"nvda_pid\"], setup_pid=item[\"setup_pid\"],\n                                  hwnd=item[\"hwnd\"], required=item[\"required\"], role=item[\"role\"], name=item[\"name\"])"
+        },
+        {
+          "before": "    plugin.write_bytes((args.source_root / \"tests/ui/nvda_capture_plugin.py\").read_bytes())",
+          "after": "    observer = shared[\"committed\"](args.qualification_root, args.qualification_commit, WINDOW_OBSERVER)\n    require(blob(observer) == WINDOW_OBSERVER_BLOB, \"The exact window observation source changed.\")\n    plugin.write_bytes(observer)"
+        },
+        {
+          "before": "    report[\"observer\"] = {\"git_blob\": PINNED[\"tests/ui/nvda_capture_plugin.py\"],\n                          \"purpose\": \"Read-only pinned focus/generated-speech observer in an empty private scratchpad\"}",
+          "after": "    report[\"observer\"] = {\"git_blob\": WINDOW_OBSERVER_BLOB,\n                          \"base_git_blob\": PINNED[\"tests/ui/nvda_capture_plugin.py\"],\n                          \"purpose\": \"Read-only pinned focus/foreground/generated-speech observer in an empty private scratchpad\"}"
+        }
+      ]
+    },
+    {
+      "kind": "observer",
+      "path": "carr-library/scripts/qualification/setup_nvda_window_capture.py",
+      "sha": "cd21c8e2e9e6925d7bf78799fce1dd0f77a96d38",
+      "base": "81461ceb09294396ce7ccbc39954719a38c2ab31",
+      "bytes": 4469,
+      "sha256": "7a140afa0b77be3b77006153b98012cb82ad0c5e40465779598a7ec5898e540d",
+      "scope": "Qualification-only copy of the original observer adding cached foreground metadata to three existing records. No APP source modification or input/query/timer addition.",
+      "transforms": [
+        {
+          "before": "                    focus=self._object(api.getFocusObject()))\n\n    def _speech",
+          "after": "                    focus=self._object(api.getFocusObject()),\n                    foreground=self._object(api.getForegroundObject()))\n\n    def _speech"
+        },
+        {
+          "before": "                    focus=self._object(api.getFocusObject()))\n\n    def _done",
+          "after": "                    focus=self._object(api.getFocusObject()),\n                    foreground=self._object(api.getForegroundObject()))\n\n    def _done"
+        },
+        {
+          "before": "            self._write(\"focus\", **self._object(obj))",
+          "after": "            self._write(\"focus\", **self._object(obj),\n                        foreground=self._object(api.getForegroundObject()))"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+      "sha": "e9603775739cc35d2c04dcdb6f7a84323a44d605",
+      "base": "6dea210a4b2d7d39bf6021b1014da3589b103251",
+      "bytes": 78026,
+      "sha256": "08450aff4cd4f2b4462a173aac10283b20d26cf45fad67018832a438b0d192ec",
+      "original_methods": 43,
+      "added_methods": 6,
+      "methods": 49,
+      "scope": "All original43 methods byte-exact; six appended contracts exercise exact foreground admission, owned-window query with forbidden Native.focus, refusals/modifier cleanup, full16 retained replay and actual AST observer callbacks.",
+      "transforms": [
+        {
+          "before": "\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+          "after": "\n\nclass ForegroundWindowQueryContracts(unittest.TestCase):\n    \"\"\"Window reading is bound to exact observed foreground, never stale focus.\"\"\"\n    def setUp(self):\n        self.temporary = TemporaryDirectory()\n        self.addCleanup(self.temporary.cleanup)\n        self.root = Path(self.temporary.name)\n\n    @staticmethod\n    def event(*, foreground_pid=88, foreground_hwnd=101, **changes):\n        value = {\"sequence\": 1, \"kind\": \"generated_speech\", \"pid\": 77, \"synth\": \"silence\",\n                 \"text\": subject.PROGRESS,\n                 \"focus\": {\"process_id\": 999, \"window_handle\": 999,\n                           \"role\": \"BUTTON\", \"name\": \"Unrelated stale focus\"},\n                 \"foreground\": {\"process_id\": foreground_pid, \"window_handle\": foreground_hwnd}}\n        value.update(changes)\n        return value\n\n    def observer(self, *, initial=None, emitted=None, char_ok=True, change_owner=False):\n        import sys\n        log = self.root / \"nvda.log\"\n        events = self.root / \"resonance-speech.jsonl\"\n        log.write_bytes(b\"\")\n        first = self.event(kind=\"focus\") if initial is None else initial\n        events.write_text(json.dumps(first) + \"\\n\", encoding=\"utf-8\")\n        actions, waits, foreground = [], [], []\n        state = {\"pid\": 88}\n        def forbidden_focus(*args):\n            raise AssertionError(\"A window query must never require a native focused child.\")\n        def owned(root):\n            self.assertEqual(root, 101)\n            return state[\"pid\"]\n        native = SimpleNamespace(foreground=lambda root: foreground.append(root),\n                                 owned=owned, focus=forbidden_focus)\n        def char(key):\n            actions.append((\"char\", key))\n            if not char_ok:\n                return False\n            log.write_bytes(log.read_bytes() + b\"Input: kb(desktop):NVDA+b\\n\")\n            row = self.event() if emitted is None else copy.deepcopy(emitted)\n            row[\"sequence\"] = 2\n            with events.open(\"a\", encoding=\"utf-8\") as stream:\n                stream.write(json.dumps(row) + \"\\n\")\n            if change_owner:\n                state[\"pid\"] = 89\n            return True\n        simulator = SimpleNamespace(\n            KeyDown=lambda key: actions.append((\"down\", key)) or True,\n            Char=char, KeyUp=lambda key: actions.append((\"up\", key)) or True)\n        observer = subject.Observer(native, SimpleNamespace(pid=88),\n            SimpleNamespace(pid=77), {\"read_log\": lambda path: path.read_bytes()},\n            self.root, self.root, {\"observations\": []}, lambda: None, simulator, 1000)\n        def wait(predicate, seconds, message):\n            waits.append(seconds)\n            value = predicate()\n            if not value:\n                raise AssertionError(message)\n            return value\n        observer.wait = wait\n        wx = SimpleNamespace(WXK_INSERT=45, WXK_TAB=9)\n        return observer, actions, waits, foreground, patch.dict(sys.modules, {\"wx\": wx})\n\n    def test_foreground_matching_and_latest_metadata_require_exact_owned_window(self):\n        valid = self.event()\n        kwargs = dict(nvda_pid=77, setup_pid=88, root=101, required=(subject.PROGRESS,))\n        self.assertEqual(subject.window_speech_match([valid], **kwargs), [valid])\n        self.assertTrue(subject.window_metadata_ready([valid], nvda_pid=77, setup_pid=88, root=101))\n        variants = [\n            self.event(foreground_pid=89), self.event(foreground_hwnd=102),\n            self.event(pid=78), self.event(synth=\"espeak\"), self.event(kind=\"focus\"),\n            self.event(text=\"Some other progress\"), self.event(foreground=None),\n        ]\n        for row in variants:\n            with self.subTest(row=row):\n                self.assertEqual(subject.window_speech_match([row], **kwargs), [])\n        self.assertFalse(subject.window_metadata_ready([], nvda_pid=77, setup_pid=88, root=101))\n        self.assertFalse(subject.window_metadata_ready(\n            [valid, self.event(foreground_hwnd=102)], nvda_pid=77, setup_pid=88, root=101))\n        # A perfect focused-child context cannot replace wrong foreground identity.\n        bad = self.event(foreground_hwnd=102)\n        bad[\"focus\"] = {\"process_id\": 88, \"window_handle\": 101}\n        self.assertEqual(subject.window_speech_match([bad], **kwargs), [])\n\n    def test_window_query_reads_exact_foreground_without_calling_native_focus(self):\n        observer, actions, waits, foreground, wx = self.observer()\n        with wx:\n            observer.query(101, \"install-progress\", (subject.PROGRESS,), window=True)\n        self.assertEqual(actions, [(\"down\", 45), (\"char\", ord(\"B\")), (\"up\", 45)])\n        self.assertEqual(waits, [2, subject.QUERY_SECONDS])\n        self.assertGreaterEqual(len(foreground), 3)\n        self.assertEqual(set(foreground), {101})\n        row = observer.report[\"observations\"][0]\n        self.assertEqual((row[\"key\"], row[\"root\"], row[\"hwnd\"], row[\"target\"], row[\"gesture\"]),\n                         (\"install-progress\", 101, 101, \"foreground_window\", \"nvda+b\"))\n        self.assertEqual((row[\"setup_pid\"], row[\"nvda_pid\"], row[\"role\"], row[\"name\"]),\n                         (88, 77, None, None))\n        self.assertEqual(row[\"generated_speech\"], [self.event(sequence=2)])\n        self.assertEqual(observer.log.read_bytes(), b\"Input: kb(desktop):NVDA+b\\n\")\n        self.assertEqual(len(subject.event_rows(observer.events)), 2)\n\n    def test_foreign_foreground_metadata_or_owner_cannot_satisfy_readiness_or_speech(self):\n        variants = (\n            {\"initial\": self.event(foreground_pid=89)},\n            {\"emitted\": self.event(foreground_hwnd=102)},\n            {\"change_owner\": True},\n        )\n        for index, options in enumerate(variants):\n            with self.subTest(index=index):\n                observer, actions, waits, foreground, wx = self.observer(**options)\n                with wx, self.assertRaises(AssertionError):\n                    observer.query(101, \"install-progress\", (subject.PROGRESS,), window=True)\n                self.assertEqual(observer.report[\"observations\"], [])\n                self.assertEqual(actions, [] if index == 0 else\n                                 [(\"down\", 45), (\"char\", ord(\"B\")), (\"up\", 45)])\n                self.assertEqual(waits, [2] if index == 0 else [2, subject.QUERY_SECONDS])\n                self.assertEqual(set(foreground), {101})\n\n    def test_window_dispatch_refuses_control_selectors_and_always_releases_its_modifier(self):\n        for selector in ({\"hwnd\": 101}, {\"role\": \"BUTTON\"}, {\"name\": \"Install\"}):\n            with self.subTest(selector=selector):\n                observer, actions, waits, foreground, wx = self.observer()\n                with wx, self.assertRaisesRegex(AssertionError, \"focused control\"):\n                    observer.query(101, \"install\", (\"Install\",), window=True, **selector)\n                self.assertEqual((actions, waits, foreground), ([], [], []))\n        observer, actions, waits, foreground, wx = self.observer(char_ok=False)\n        with wx, self.assertRaisesRegex(AssertionError, \"NVDA query was refused\"):\n            observer.query(101, \"install-progress\", (subject.PROGRESS,), window=True)\n        self.assertEqual(actions, [(\"down\", 45), (\"char\", ord(\"B\")), (\"up\", 45)])\n        self.assertEqual(observer.report[\"observations\"], [])\n        self.assertEqual(waits, [2])\n\n    def test_retained_replay_preserves_focused_controls_and_rederives_exact_window_context(self):\n        raw, events, observations = b\"\", [], []\n        legacy = StandardSetupNvdaContracts()\n        for index, key in enumerate(subject.REQUIRED_OBSERVATIONS):\n            window = key == \"install-progress\"\n            gesture = \"nvda+b\" if window else \"nvda+tab\"\n            a, c = len(raw), len(events)\n            raw += (\"Input: kb(desktop):\" + gesture + \"\\n\").encode()\n            event = self.event() if window else legacy.speech()\n            event[\"sequence\"] = index + 1\n            events.append(event)\n            row = {\"key\": key, \"root\": 101, \"log_start\": a, \"log_end\": len(raw),\n                   \"events_start\": c, \"events_end\": len(events), \"gesture\": gesture,\n                   \"nvda_pid\": 77, \"setup_pid\": 88, \"hwnd\": 101 if window else 99,\n                   \"required\": [subject.PROGRESS] if window else [\"Install\"],\n                   \"role\": None if window else \"BUTTON\", \"name\": None if window else \"Install\",\n                   \"native_foreground\": \"PASS\", \"owned_process\": \"PASS\", \"generated_speech\": [event]}\n            if window:\n                row[\"target\"] = \"foreground_window\"\n            observations.append(row)\n        report = {\"observations\": observations}\n        subject.verify_observations(report, raw, events)\n        selected = subject.REQUIRED_OBSERVATIONS.index(\"install-progress\")\n        for variant in (\"wrong-root\", \"unknown-target\", \"wrong-gesture\", \"foreign-foreground\", \"no-foreground\"):\n            bad, rows = copy.deepcopy(report), copy.deepcopy(events)\n            row = bad[\"observations\"][selected]\n            if variant == \"wrong-root\":\n                row[\"root\"] = 102\n            elif variant == \"unknown-target\":\n                row[\"target\"] = \"any-window\"\n            elif variant == \"wrong-gesture\":\n                row[\"gesture\"] = \"nvda+tab\"\n            elif variant == \"foreign-foreground\":\n                rows[selected][\"foreground\"][\"window_handle\"] = 102\n                row[\"generated_speech\"] = [rows[selected]]\n            else:\n                del rows[selected][\"foreground\"]\n                row[\"generated_speech\"] = [rows[selected]]\n            with self.subTest(variant=variant), self.assertRaises(AssertionError):\n                subject.verify_observations(bad, raw, rows)\n\n    def test_disposable_observer_records_real_cached_foreground_without_altering_speech(self):\n        import ast\n        source = PROJECT.parent / subject.WINDOW_OBSERVER\n        raw = source.read_bytes()\n        self.assertEqual(subject.blob(raw), subject.WINDOW_OBSERVER_BLOB)\n        tree = ast.parse(raw)\n        classes = [node for node in tree.body if isinstance(node, ast.ClassDef)\n                   and node.name == \"GlobalPlugin\"]\n        self.assertEqual(len(classes), 1)\n        names = {\"_object\", \"_generated\", \"_speech\", \"event_gainFocus\"}\n        methods = [node for node in classes[0].body if isinstance(node, ast.FunctionDef)\n                   and node.name in names]\n        self.assertEqual({node.name for node in methods}, names)\n        focus = SimpleNamespace(name=\"Old focused button\", role=SimpleNamespace(name=\"BUTTON\"),\n            states=[SimpleNamespace(name=\"FOCUSED\")], processID=999, windowHandle=999,\n            appModule=SimpleNamespace(appName=\"old-context\"))\n        foreground = SimpleNamespace(name=\"Setup - Resonance\", role=SimpleNamespace(name=\"DIALOG\"),\n            states=[], processID=88, windowHandle=101, appModule=SimpleNamespace(appName=\"setup\"))\n        calls, records = [], []\n        def observed(name, obj):\n            calls.append(name)\n            return obj\n        env = {\"api\": SimpleNamespace(getFocusObject=lambda: observed(\"focus\", focus),\n               getForegroundObject=lambda: observed(\"foreground\", foreground)),\n               \"synthDriverHandler\": SimpleNamespace(getSynth=lambda: SimpleNamespace(name=\"silence\"))}\n        selected = ast.ClassDef(name=\"Observed\", bases=[], keywords=[], body=methods, decorator_list=[])\n        module = ast.fix_missing_locations(ast.Module(body=[selected], type_ignores=[]))\n        exec(compile(module, \"<exact-qualification-observer-methods>\", \"exec\"), env)\n        instance = env[\"Observed\"]()\n        instance._write = lambda kind, **values: records.append({\"kind\": kind, **values})\n        command = object()\n        sequence = [\"Native generated text\", command]\n        instance._generated(sequence, None, None)\n        instance._speech(sequence)\n        next_calls = []\n        instance.event_gainFocus(focus, lambda: next_calls.append(True))\n        self.assertEqual(sequence, [\"Native generated text\", command])\n        self.assertEqual(calls, [\"focus\", \"foreground\", \"focus\", \"foreground\", \"foreground\"])\n        self.assertEqual([row[\"kind\"] for row in records], [\"generated_speech\", \"synth_speech\", \"focus\"])\n        for row in records:\n            self.assertEqual((row[\"foreground\"][\"process_id\"], row[\"foreground\"][\"window_handle\"]), (88, 101))\n        self.assertEqual(records[0][\"focus\"][\"process_id\"], 999)\n        self.assertEqual(records[0][\"text\"], \"Native generated text\")\n        self.assertEqual(next_calls, [True])\n        def failed_write(*args, **kwargs):\n            raise OSError(\"finite observation failure\")\n        instance._write = failed_write\n        with self.assertRaises(OSError):\n            instance.event_gainFocus(focus, lambda: next_calls.append(True))\n        self.assertEqual(next_calls, [True, True])\n\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+        }
+      ]
+    },
+    {
+      "kind": "workflow",
+      "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+      "sha": "4bb362940cd5b5273dd41e0adb664bde5109a5bc",
+      "base": "078858149d9fc9a50fb4618618afb81edfe2399a",
+      "bytes": 22504,
+      "sha256": "0bd8c514c3b37e61f084cbd155f519d15569afcb5f917ba4ec9c69c0d3e5ef08",
+      "scope": "Only helper/test/observer pins, expected parent/tree, source49/124 counts and label changed. Same exact retained inputs, deadlines, native16 calls and cleanup.",
+      "transforms": [
+        {
+          "before": "Require all110 original contracts plus8 exact progress and wrapper authority controls",
+          "after": "Require all118 original contracts plus6 exact foreground-window observation controls"
+        },
+        {
+          "before": "\"carr-library/scripts/windows_setup_nvda_smoke.py\": \"a497ff75e27b5aac73b88ff6170af6f3a855190d\"",
+          "after": "\"carr-library/scripts/windows_setup_nvda_smoke.py\": \"4af4b868ada5315cc70bb87d927482f6c20132b5\""
+        },
+        {
+          "before": "\"carr-library/tests/packaging/test_standard_setup_nvda.py\": \"6dea210a4b2d7d39bf6021b1014da3589b103251\"",
+          "after": "\"carr-library/tests/packaging/test_standard_setup_nvda.py\": \"e9603775739cc35d2c04dcdb6f7a84323a44d605\""
+        },
+        {
+          "before": "              \"carr-library/scripts/read_standard_setup_owner_assets.py\": \"5fda85837b2eeaf49dec049ee4e5760f78c2b1f3\",",
+          "after": "              \"carr-library/scripts/qualification/setup_nvda_window_capture.py\": \"cd21c8e2e9e6925d7bf78799fce1dd0f77a96d38\",\n              \"carr-library/scripts/read_standard_setup_owner_assets.py\": \"5fda85837b2eeaf49dec049ee4e5760f78c2b1f3\","
+        },
+        {
+          "before": "assert git(\"rev-parse\", \"HEAD^\") == \"86ea7a00f2f1d8f923ff3fc0e7d965d6dc6dba6f\"",
+          "after": "assert git(\"rev-parse\", \"HEAD^\") == \"1788e1d614eaa53c8e814ba9e61fba5bd0563e56\""
+        },
+        {
+          "before": "assert git(\"rev-parse\", \"HEAD^^{tree}\") == \"7eb4b4d5e43e10180c6868da31986fdf1965ccba\"",
+          "after": "assert git(\"rev-parse\", \"HEAD^^{tree}\") == \"9a88dab068e74d53379fcb99d78d89c580c363a0\""
+        },
+        {
+          "before": "(\"carr-library/tests/packaging\", \"test_standard_setup_nvda.py\", 43)",
+          "after": "(\"carr-library/tests/packaging\", \"test_standard_setup_nvda.py\", 49)"
+        },
+        {
+          "before": "assert sum(row[\"passed\"] for row in records) == 118",
+          "after": "assert sum(row[\"passed\"] for row in records) == 124"
+        }
+      ]
+    }
+  ],
+  "inverse_verification": [
+    {
+      "kind": "helper",
+      "base": "a497ff75e27b5aac73b88ff6170af6f3a855190d",
+      "changes": 7,
+      "forward_inverse": "exact",
+      "metadata": {
+        "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+        "sha": "4af4b868ada5315cc70bb87d927482f6c20132b5",
+        "base": "a497ff75e27b5aac73b88ff6170af6f3a855190d",
+        "bytes": 67573,
+        "sha256": "e3ee19f6aea05f8cf6590af4622f4a9234f131fa2ae0048ae15631295e204761"
+      }
+    },
+    {
+      "kind": "observer",
+      "base": "81461ceb09294396ce7ccbc39954719a38c2ab31",
+      "changes": 3,
+      "forward_inverse": "exact",
+      "metadata": {
+        "path": "carr-library/scripts/qualification/setup_nvda_window_capture.py",
+        "sha": "cd21c8e2e9e6925d7bf78799fce1dd0f77a96d38",
+        "base": "81461ceb09294396ce7ccbc39954719a38c2ab31",
+        "bytes": 4469,
+        "sha256": "7a140afa0b77be3b77006153b98012cb82ad0c5e40465779598a7ec5898e540d"
+      }
+    },
+    {
+      "kind": "tests",
+      "base": "6dea210a4b2d7d39bf6021b1014da3589b103251",
+      "changes": 1,
+      "forward_inverse": "exact",
+      "metadata": {
+        "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+        "sha": "e9603775739cc35d2c04dcdb6f7a84323a44d605",
+        "base": "6dea210a4b2d7d39bf6021b1014da3589b103251",
+        "bytes": 78026,
+        "sha256": "08450aff4cd4f2b4462a173aac10283b20d26cf45fad67018832a438b0d192ec",
+        "original_methods": 43,
+        "added_methods": 6,
+        "methods": 49
+      }
+    },
+    {
+      "kind": "workflow",
+      "base": "078858149d9fc9a50fb4618618afb81edfe2399a",
+      "changes": 8,
+      "forward_inverse": "exact",
+      "metadata": {
+        "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+        "sha": "4bb362940cd5b5273dd41e0adb664bde5109a5bc",
+        "base": "078858149d9fc9a50fb4618618afb81edfe2399a",
+        "bytes": 22504,
+        "sha256": "0bd8c514c3b37e61f084cbd155f519d15569afcb5f917ba4ec9c69c0d3e5ef08"
+      }
+    }
+  ],
+  "native_scope": {
+    "source_tests_before": 118,
+    "source_tests_after": 124,
+    "wizard_methods_before": 43,
+    "wizard_methods_after": 49,
+    "required_observations": 16,
+    "original_focused_query_body_exact": true,
+    "single_window_query": "NVDA+B",
+    "readiness_seconds": 2,
+    "post_query_seconds": 10,
+    "no_native_focus_dependency_for_window_query": true,
+    "no_wildcard_or_foreign_window_acceptance": true,
+    "no_second_query": true
+  },
+  "full_tree": {
+    "base": "9a88dab068e74d53379fcb99d78d89c580c363a0",
+    "tree": "ad60e24ee0dc0b077556e4dfae1e6381dd9337a5",
+    "base_leaves": 3273,
+    "candidate_leaves": 3274,
+    "changes": [
+      {
+        "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+        "status": "M",
+        "before": "078858149d9fc9a50fb4618618afb81edfe2399a",
+        "after": "4bb362940cd5b5273dd41e0adb664bde5109a5bc",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": "carr-library/scripts/qualification/setup_nvda_window_capture.py",
+        "status": "A",
+        "before": null,
+        "after": "cd21c8e2e9e6925d7bf78799fce1dd0f77a96d38",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+        "status": "M",
+        "before": "a497ff75e27b5aac73b88ff6170af6f3a855190d",
+        "after": "4af4b868ada5315cc70bb87d927482f6c20132b5",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+        "status": "M",
+        "before": "6dea210a4b2d7d39bf6021b1014da3589b103251",
+        "after": "e9603775739cc35d2c04dcdb6f7a84323a44d605",
+        "mode": "100644",
+        "type": "blob"
+      }
+    ],
+    "all_other3270_mode_type_sha_unchanged": true,
+    "all3258_application_leaves_unchanged": true,
+    "caller_pins": [
+      {
+        "path": "carr-library/scripts/prepare_setup_nvda_core.ps1",
+        "sha": "d58fb1fd0c67a35640a3b1c416903f08dbbe426f"
+      },
+      {
+        "path": "carr-library/scripts/qualify_setup_nvda_installed_identity.py",
+        "sha": "09f5183b17831999103db472617bca8ebb149a7d"
+      },
+      {
+        "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+        "sha": "4af4b868ada5315cc70bb87d927482f6c20132b5"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+        "sha": "e9603775739cc35d2c04dcdb6f7a84323a44d605"
+      },
+      {
+        "path": "carr-library/scripts/qualification/setup_nvda_window_capture.py",
+        "sha": "cd21c8e2e9e6925d7bf78799fce1dd0f77a96d38"
+      },
+      {
+        "path": "carr-library/scripts/read_standard_setup_owner_assets.py",
+        "sha": "5fda85837b2eeaf49dec049ee4e5760f78c2b1f3"
+      },
+      {
+        "path": "carr-library/scripts/read_setup_asset_bytes.py",
+        "sha": "267df4222b79fc6e9e975a62bb308dc1348e3445"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_standard_setup_private_assets.py",
+        "sha": "3530a6c7538c2e9a56b4b0af49c7ba689041b9d1"
+      },
+      {
+        "path": "carr-library/scripts/read_standard_setup_with_server_wait.py",
+        "sha": "bff707966c3667c5b241ae5df9343ec2e2bf2b36"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_standard_setup_waited_assets.py",
+        "sha": "780111756c27d52647f3fd845aba7c7470fb6d8d"
+      },
+      {
+        "path": "carr-library/scripts/observe_owner_publisher.py",
+        "sha": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_publisher_observation.py",
+        "sha": "0eefac5232fcbb126aed709b217a21ee8805eb48"
+      },
+      {
+        "path": "carr-library/scripts/wait_owner_publisher.py",
+        "sha": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_publisher_rate_wait.py",
+        "sha": "99c17c07dff4d869570e4b819f1df46e4ef725bd"
+      },
+      {
+        "path": "carr-library/packaging/setup-nvda-owner-inputs.json",
+        "sha": "8e5521582aa2eb87b1cdee2048d4f5d1a343d160"
+      },
+      {
+        "path": "carr-library/scripts/windows_installed_nvda_smoke.py",
+        "sha": "b522f8f3aead468577110d6cba392d27e1a5fc67"
+      },
+      {
+        "path": "carr-library/scripts/windows_standard_installer_smoke.py",
+        "sha": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023"
+      },
+      {
+        "path": "carr-library/scripts/retain_standard_setup.py",
+        "sha": "6b47aa300106252ddb693b04cd9560151d440c9e"
+      },
+      {
+        "path": "carr-library/tests/ui/test_windows_installed_nvda_smoke.py",
+        "sha": "9e5e76b296f4221f057519fb0f29909c33321e5d"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_setup_owner_retention.py",
+        "sha": "abd0f24e19d72d4f50bcf176e5b02e65d6f54846"
+      }
+    ],
+    "untruncated": true
+  },
+  "candidate": {
+    "commit": "14600402fc52365f2521784ff75b3992866b167a",
+    "tree": "ad60e24ee0dc0b077556e4dfae1e6381dd9337a5",
+    "parent": "1788e1d614eaa53c8e814ba9e61fba5bd0563e56",
+    "branch": "resonance/standard-setup-rebuilt-native-20261204-764ac38",
+    "expected_ref": "1788e1d614eaa53c8e814ba9e61fba5bd0563e56",
+    "publication": "NOT_PUBLISHED"
+  },
+  "superseded_unpublished_candidate": {
+    "commit": "838dcc54cfe72c0ceaa2dc52da6779ca1a05eff0",
+    "reason": "Root correctly required report observer identity to name actual qualification observer; no ref or execution used the preliminary candidate."
+  }
+}

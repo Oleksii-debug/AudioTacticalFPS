@@ -1,0 +1,218 @@
+{
+  "schema": "resonance-hymt3-final-owner-binder-source/1",
+  "scope": "Data-only final native result binding and three small owner assets; no model acquisition/inference/default promotion.",
+  "binder": {
+    "path": "carr-library/scripts/qualification/hymt3/retain_hymt3_owner_delivery.py",
+    "before": "cc411ab06e24dc011072480770bdec50a56522f5",
+    "after": "37b7597e98ac7d893773c69ddb6229497c6abc47",
+    "bytes": 24063,
+    "sha256": "d03de979c3054ead1542cf5351f189995f52b438d54e45b5c0d705a95e7d5c9c",
+    "transforms": [
+      {
+        "before": "installed Marian owner",
+        "after": "installed Hy-MT3 owner",
+        "count": 1
+      },
+      {
+        "before": "APP = \"9bb3a812678d4b58001db98bd7d06fcdfa0ae983\"",
+        "after": "APP = \"6556e370c7b179161148c03ee74c375ccdf99be5\"",
+        "count": 1
+      },
+      {
+        "before": "TREE = \"6e1784170dfb0e4fb5fe466c847e44d818ec24fa\"\nDONOR = APP\nDONOR_TREE = TREE",
+        "after": "TREE = \"9e9e9ff2c419461e5584fe6059311dcd2d69f464\"",
+        "count": 1
+      },
+      {
+        "before": "ALIAS = \"opus-marian-pair-en-uk-634fdc4-uk-en-1b9a2a0-v1\"",
+        "after": "ALIAS = \"hy-mt3-7b-q8_0-f116ef73-b12774-v1\"",
+        "count": 1
+      },
+      {
+        "before": "BUILDER = \"8a3efcc02210dc5799715bd60c15f933afcc00bd\"",
+        "after": "BUILDER = \"1250acce26e1f390959ca76bb290fd0a84faf379\"",
+        "count": 1
+      },
+      {
+        "before": "CONTROLLER = \"f127e57c015c5e10583d23bc8965ba94ec62a236\"",
+        "after": "CONTROLLER = \"6168927316a3509366d41aaf8fc9757ac9d64307\"",
+        "count": 1
+      },
+      {
+        "before": "carr-library/packaging/build_marian_owner_kit.py",
+        "after": "carr-library/packaging/build_hymt3_owner_kit.py",
+        "count": 1
+      },
+      {
+        "before": "_marian_delivery_data_verifier",
+        "after": "_hymt3_delivery_data_verifier",
+        "count": 1
+      },
+      {
+        "before": "\"kit_receipt\", \"input_receipt\", \"materialization_receipt\", \"converted_inputs\", \"source_contracts\"",
+        "after": "\"kit_receipt\", \"native_archive\", \"source_contracts\"",
+        "count": 1
+      },
+      {
+        "before": "(\"qualification\", \"application\", \"core_evidence\", \"runtime_evidence\", \"converted_inputs\")",
+        "after": "(\"qualification\", \"application\", \"core_evidence\", \"runtime_evidence\")",
+        "count": 1
+      },
+      {
+        "before": "    require(not args.output.absolute().is_relative_to(args.converted_inputs)\n            and not args.converted_inputs.is_relative_to(args.output.absolute()),\n            \"Keep the final complete kit separate from original converted inputs.\")",
+        "after": "    require(not args.native_archive.is_relative_to(args.output.absolute()),\n            \"Keep the original native archive outside the final small delivery.\")",
+        "count": 1
+      },
+      {
+        "before": "    kit, kit_sha, _ = document(args.kit_receipt)\n    inputs, input_sha, _ = document(args.input_receipt)\n    materialized, materialized_sha, _ = document(args.materialization_receipt)\n    contracts, contracts_sha, _ = document(args.source_contracts)",
+        "after": "    kit, kit_sha, _ = document(args.kit_receipt)\n    contracts, contracts_sha, _ = document(args.source_contracts)",
+        "count": 1
+      },
+      {
+        "before": "    required_modules = {\n        \"carr-library/tests/qualification/test_marian_owner_setup.py\": 23,\n        \"carr-library/tests/qualification/test_marian_owner_builder.py\": 18,\n        \"carr-library/tests/qualification/test_marian_installed_probe.py\": 8,\n        \"carr-library/tests/qualification/test_marian_owner.py\": 8,\n        \"carr-library/tests/qualification/test_marian_exports.py\": 14,\n        \"carr-library/tests/qualification/test_marian_conversion_materializer.py\": 8,\n        \"carr-library/tests/qualification/test_marian_owner_delivery.py\": 4,\n        \"carr-library/tests/packaging/test_marian_conversion_inputs.py\": 13,\n        \"carr-library/tests/packaging/test_owner_draft_delivery.py\": 13,\n    }\n",
+        "after": "    required_modules = {\n        \"carr-library/tests/qualification/test_hymt3_inputs.py\": 20,\n        \"carr-library/tests/packaging/test_hymt3_owner_setup.py\": 34,\n        \"carr-library/tests/packaging/test_hymt3_owner_launcher.py\": 17,\n        \"carr-library/tests/qualification/test_hymt3_protocol.py\": 25,\n        \"carr-library/tests/qualification/test_hymt3_worker.py\": 32,\n        \"carr-library/tests/qualification/test_hymt3_owner_builder.py\": 18,\n        \"carr-library/tests/qualification/test_hymt3_probe_observation.py\": 8,\n        \"carr-library/tests/qualification/test_hymt3_owner_controller.py\": 8,\n        \"carr-library/tests/qualification/test_hymt3_exports.py\": 14,\n        \"carr-library/tests/qualification/test_hymt3_session_evidence.py\": 18,\n        \"carr-library/tests/qualification/test_hymt3_native_pe.py\": 18,\n        \"carr-library/tests/qualification/test_hymt3_owner_delivery.py\": 4,\n        \"carr-library/tests/packaging/test_owner_draft_delivery.py\": 13,\n        \"carr-library/tests/packaging/test_owner_publisher_observation.py\": 6,\n        \"carr-library/tests/packaging/test_owner_publisher_rate_wait.py\": 24,\n    }\n",
+        "count": 1
+      },
+      {
+        "before": "contracts[\"tests\"] == 109",
+        "after": "contracts[\"tests\"] == 259",
+        "count": 1
+      },
+      {
+        "before": "native[\"converted_inputs_before\"] == native[\"converted_inputs_after\"]",
+        "after": "native[\"acquisition_inputs_before\"] == native[\"acquisition_inputs_after\"]",
+        "count": 1
+      },
+      {
+        "before": "native[\"translation_posts\"] == len(native[\"raw_requests\"]) == 80\n            and len(native[\"application_probe\"][\"raw_wire\"]) == 81",
+        "after": "native[\"translation_posts\"] == len(native[\"raw_requests\"]) == 82\n            and len(native[\"application_probe\"][\"raw_wire\"]) == 83",
+        "count": 1
+      },
+      {
+        "before": "The frozen full80POST/64 workload is incomplete.",
+        "after": "The source-derived complete82POST/64 workload is incomplete.",
+        "count": 1
+      },
+      {
+        "before": "[\"input\", \"_announce\", \"_own_session\", \"_health\"]",
+        "after": "[\"input\", \"_announce\", \"_own_session\", \"_health\", \"start_owned_process\"]",
+        "count": 1
+      },
+      {
+        "before": "    require(inputs[\"schema\"] == 2 and inputs[\"status\"] == \"PASS\"\n            and inputs[\"engine\"] == \"marian-conversion\"\n            and inputs[\"input_provenance_application\"] == DONOR\n            and inputs[\"input_provenance_tree\"] == DONOR_TREE\n            and inputs[\"consuming_application\"] == APP and inputs[\"consuming_application_tree\"] == TREE\n            and inputs[\"qualification_commit\"] == args.qualification_commit\n            and inputs[\"anonymous_draft_asset_denial\"] == \"PASS\", \"The original private input provenance differs.\")\n    require(kit[\"status\"] == \"KIT_READY_FOR_INSTALLED_QUALIFICATION\"\n            and kit[\"application\"] == {\"commit\": APP, \"tree\": TREE}\n            and kit[\"qualification_commit\"] == args.qualification_commit\n            and kit[\"archive\"][\"member_count\"] == 13\n            and kit[\"archive\"][\"all_member_bytes_rechecked\"] is True\n            and kit[\"complete_model_runtime_included\"] is True\n            and kit[\"original_inputs_unchanged\"] is True, \"The original actual owner kit differs.\")\n    archive = Path(kit[\"archive\"][\"path\"])\n    builder.check_row(archive, kit[\"archive\"])\n    kit_root = Path(kit[\"extracted\"][\"root\"])\n    _, kit_files = builder.verify_kit(kit_root)\n    require(kit_files == kit[\"extracted\"][\"files\"] == kit[\"archive\"][\"members\"],\n            \"The ZIP-extracted owner kit inventory differs.\")\n    admitted = builder.admitted_conversion(args.converted_inputs, kit[\"conversion_provenance_sha256\"])\n    require(admitted == kit[\"conversion_inputs\"] == native[\"converted_inputs_before\"],\n            \"The exact complete two-direction conversion inputs differ.\")\n    require(set(inputs[\"inputs\"]) == {\"archive\", \"conversion\"},\n            \"The selected private conversion input set differs.\")\n    for row in inputs[\"inputs\"].values():\n        path = Path(row[\"path\"]).absolute()\n        builder.plain(path)\n        require(path.name == row[\"name\"], \"A private original input path differs.\")\n        builder.check_row(path, row, empty=False)\n    require(materialized[\"schema\"] == \"resonance-marian-conversion-materialization/1\"\n            and materialized[\"status\"] == \"PASS\"\n            and materialized[\"application_commit\"] == APP and materialized[\"application_tree\"] == TREE\n            and materialized[\"qualification_commit\"] == args.qualification_commit\n            and materialized[\"input_reader_sha256\"] == input_sha\n            and materialized[\"input_assets\"] == inputs[\"inputs\"]\n            and materialized[\"conversion_provenance_sha256\"] == kit[\"conversion_provenance_sha256\"]\n            and materialized[\"admitted_conversion\"] == admitted\n            and materialized[\"original_assets_unchanged\"] is True\n            and materialized[\"archive_full_crc_hash_before_after\"] is True\n            and materialized[\"payload_execution\"] == \"NOT_RUN\"\n            and materialized[\"sources_before\"] == materialized[\"sources_after\"]\n            and Path(materialized[\"output\"]).resolve(strict=True) == args.converted_inputs.resolve(strict=True)\n            and materialized[\"files\"] == builder.inventory(args.converted_inputs),\n            \"The exact original private archive was not safely materialized unchanged.\")\n    require(native[\"runtime_versions\"] == kit[\"site_after\"][\"versions\"]\n            and len(native[\"runtime_versions\"]) == 25 and \"torch\" not in native[\"runtime_versions\"]\n            and native[\"runtime_versions\"][\"ctranslate2\"] == \"4.9.1\"\n            and native[\"model_pair\"] == builder.MODEL_PAIR,\n            \"The actual separately owned Windows pair/runtime differs.\")\n",
+        "after": "    require(native[\"stock_owned_launch\"][\"launch_count\"] == 1\n            and native[\"stock_owned_launch\"][\"creation_time_private_job\"] is True\n            and native[\"stock_owned_launch\"][\"pid\"] == native[\"owned_server\"][\"pid\"]\n            and session[\"model_copied_into_temporary_runtime\"] is False,\n            \"The actual shipped Start did not retain its one direct owned worker.\")\n    settlement = session[\"parent_job_settlement\"]\n    require(settlement[\"exact_native_handle_signaled\"] is True\n            and settlement[\"stock_family_quiescent\"] is True\n            and settlement[\"job_handle_closed\"] is True\n            and settlement[\"captured_member_handles_empty\"] is True,\n            \"The exact native descendant and complete owned Job did not settle.\")\n    require(kit[\"status\"] == \"KIT_READY_FOR_INSTALLED_QUALIFICATION\"\n            and kit[\"application\"] == {\"commit\": APP, \"tree\": TREE}\n            and kit[\"qualification_commit\"] == args.qualification_commit\n            and kit[\"archive\"][\"member_count\"] == 13\n            and kit[\"archive\"][\"all_member_bytes_rechecked\"] is True\n            and kit[\"model_payload_included\"] is False\n            and kit[\"original_inputs_unchanged\"] is True, \"The original small owner kit differs.\")\n    archive = Path(kit[\"archive\"][\"path\"])\n    builder.check_row(archive, kit[\"archive\"])\n    kit_root = Path(kit[\"extracted\"][\"root\"])\n    kit_manifest, kit_files = builder.verify_kit(kit_root)\n    require(kit_files == kit[\"extracted\"][\"files\"] == kit[\"archive\"][\"members\"],\n            \"The ZIP-extracted owner kit inventory differs.\")\n    lock_path = kit_root / \"tools/hymt3-setup/source-lock.json\"\n    lock, lock_sha, _ = document(lock_path)\n    require(lock_sha == kit[\"source_lock_sha256\"] == kit_manifest[\"source_lock_sha256\"]\n            and native[\"model\"] == lock[\"model\"] == kit_manifest[\"model\"]\n            and native[\"native\"] == lock[\"native\"] == kit_manifest[\"native\"]\n            and native[\"recipe\"] == lock[\"recipe\"] == builder.RECIPE\n            and lock[\"protocol\"] == \"hymt3-7b-translation/1\" and lock[\"revision\"] == ALIAS,\n            \"The fixed full model, native build or source lock changed.\")\n    core_path = args.qualification / \"carr-library/scripts/qualification/hymt3/hymt3_core.py\"\n    core = builder.pinned_module(core_path,\n        builder.SOURCE_PINS[\"scripts/qualification/hymt3/hymt3_core.py\"], \"_hymt3_delivery_protocol\")\n    require(native[\"model\"] == core.MODEL and native[\"native\"] == core.NATIVE,\n            \"The held model or native binary does not match the fixed protocol.\")\n    acquisition = native[\"acquisition_inputs_before\"]\n    original_archive = {\"bytes\": core.NATIVE[\"archive_bytes\"], \"sha256\": core.NATIVE[\"archive_sha256\"]}\n    inspection = args.qualification / \"carr-library/scripts/qualification/hymt3/input-inspection.json\"\n    builder.check_row(args.native_archive, original_archive, empty=False)\n    require(acquisition == {\"original_native_archive\": original_archive, \"inspection\": builder.row(inspection)}\n            and kit[\"original_input_inspection\"] == acquisition[\"inspection\"],\n            \"The original complete native ZIP or data-only model header differs.\")\n    dependency = kit[\"native_dependency_closure\"]\n    require(dependency[\"status\"] == \"PASS_SHIPPED_SYMBOLS\"\n            and dependency[\"host_visual_studio\"] == \"NOT_USED\"\n            and dependency[\"native_execution\"] == \"NOT_RUN\"\n            and dependency[\"checked_shipped_symbols\"] > 0,\n            \"The actual shipped CRT/native symbol closure was not established.\")\n    wire = native[\"native_wire_binding\"]\n    require(wire[\"schema\"] == \"resonance-hymt3-native-wire-binding/1\" and wire[\"status\"] == \"PASS\"\n            and (wire[\"generic_wire_records\"], wire[\"translation_posts\"], wire[\"native_calls\"],\n                 wire[\"native_completions\"], wire[\"native_admission_calls\"]) == (83, 82, 250, 82, 4)\n            and wire[\"source_geometry_blob\"] == \"414fd6e8b38ce5725e1c9701ccd7603185d1a880\"\n            and wire[\"source_geometry_sha256\"] == \"aeea121d1564ade78eb9f29217d11a3e8f5e893e4f16cce125834ca855cbcf9f\"\n            and wire[\"sampling_recipe\"] == core.RECIPE\n            and wire[\"raw_output_rewriting\"] is False and wire[\"extra_inference_or_retry\"] is False\n            and len(wire[\"all_bindings\"]) == 82,\n            \"The exact original-source native transcript was not fully admitted.\")\n    for before_name in (\"native_modules_before\", \"native_modules_after\"):\n        modules = native[before_name]\n        require(modules[\"pid\"] == settlement[\"native_pid\"]\n                and modules[\"same_private_job\"] is True\n                and modules[\"host_visual_studio_dependency\"] is False\n                and modules[\"module_count\"] == len(modules[\"modules\"]) > 0\n                and all(row[\"scope\"] in {\"EXACT_SHIPPED_RUNTIME\", \"WINDOWS_SYSTEM32\"}\n                        for row in modules[\"modules\"]),\n                \"The actual loaded modules used an unadmitted native dependency.\")\n    require(native[\"native_live_after\"][\"native_pid\"] == settlement[\"native_pid\"],\n            \"Live native evidence belongs to a different process.\")\n    actual_setup = native[\"setup_cli\"][\"actual_preparation\"]\n    require(actual_setup[\"status\"] == \"PREPARED\"\n            and actual_setup[\"model_header\"] == lock[\"gguf_header\"]\n            and actual_setup[\"model_download\"][\"scope\"] == \"complete_pinned_asset\"\n            and actual_setup[\"model_download\"][\"complete_model_verified\"] is True\n            and actual_setup[\"model_download\"][\"bytes\"] == core.MODEL[\"bytes\"]\n            and actual_setup[\"model_download\"][\"sha256\"] == core.MODEL[\"sha256\"],\n            \"The actual delivered Setup did not verify the complete original model.\")\n",
+        "count": 1
+      },
+      {
+        "before": " / \"marian-translation-runtime.json\"",
+        "after": " / \"hymt3-translation-runtime.json\"",
+        "count": 1
+      },
+      {
+        "before": "carr-library/scripts/qualification/marian_pair/qualify_marian_owner.py",
+        "after": "carr-library/scripts/qualification/hymt3/qualify_hymt3_owner.py",
+        "count": 1
+      },
+      {
+        "before": "    require(builder.source_files(source_args(args))\n            == kit[\"source_after\"], \"Owner kit source changed after native qualification.\")",
+        "after": "    require(builder.source_files(source_args(args))\n            == kit[\"source_after\"], \"Owner kit source changed after native qualification.\")\n    require(not args.output.absolute().is_relative_to(manifest.parent)\n            and not manifest.parent.is_relative_to(args.output.absolute()),\n            \"Keep the small final delivery separate from the held model folder.\")\n    moved = builder.decode(builder.read(manifest))\n    require(moved[\"files\"] == native[\"unchanged_asset_inventory\"]\n            and moved[\"source_lock_sha256\"] == lock_sha,\n            \"The fully verified moved model/runtime manifest changed.\")\n    model_path = manifest.parent / \"models\" / core.MODEL[\"file\"]\n    builder.check_row(model_path, core.MODEL, empty=False)\n    require(kit_manifest[\"model_payload_included\"] is False\n            and kit_manifest[\"owner_setup_downloads_fixed_model\"] is True,\n            \"The small user kit must retain the same one-download Setup route.\")",
+        "count": 1
+      },
+      {
+        "before": "copied(archive, \"Resonance-Marian-Translation-Kit.zip\")",
+        "after": "copied(archive, \"Resonance-HyMT3-Translation-Kit.zip\")",
+        "count": 1
+      },
+      {
+        "before": "copied(kit_root / \"MARIAN_OWNER_SETUP.txt\", \"MARIAN_OWNER_SETUP.txt\")",
+        "after": "copied(kit_root / \"START_UK.txt\", \"HyMT3-Translation-START_UK.txt\")",
+        "count": 1
+      },
+      {
+        "before": "resonance-marian-owner-delivery/1",
+        "after": "resonance-hymt3-owner-delivery/1",
+        "count": 1
+      },
+      {
+        "before": "        \"model\": {\"label\": ALIAS, \"protocol\": \"opus-marian-pair-ct2/1\", \"model_pair\": native[\"model_pair\"]},\n        \"runtime\": {\"versions\": native[\"runtime_versions\"], \"python\": \"3.11.18\",\n                    \"source_lock_sha256\": kit[\"source_lock_sha256\"], \"no_torch\": True},\n        \"conversion_donor_application\": DONOR, \"conversion_donor_tree\": DONOR_TREE,\n        \"conversion_provenance_sha256\": kit[\"conversion_provenance_sha256\"],\n        \"source_contracts\": {\"sha256\": contracts_sha, \"tests\": contracts[\"tests\"], \"modules\": contracts[\"modules\"]},\n        \"private_input_receipt\": {\"sha256\": input_sha, \"record\": inputs},\n        \"private_materialization_receipt\": {\"sha256\": materialized_sha, \"record\": materialized},\n",
+        "after": "        \"model\": {\"label\": ALIAS, \"protocol\": core.PROTOCOL, \"original\": core.MODEL,\n                  \"actual_setup_complete_sha_verified\": True},\n        \"runtime\": {\"native\": core.NATIVE, \"python\": \"3.11.18\",\n                    \"source_lock_sha256\": kit[\"source_lock_sha256\"], \"no_torch\": True,\n                    \"native_dependency_closure\": dependency},\n        \"source_contracts\": {\"sha256\": contracts_sha, \"tests\": contracts[\"tests\"], \"modules\": contracts[\"modules\"]},\n        \"original_native_inputs\": acquisition,\n        \"actual_native_wire_binding\": wire,\n",
+        "count": 1
+      },
+      {
+        "before": "\"assets\": files, \"complete_model_runtime_included\": True, \"original_conversion_inputs_retained\": True,",
+        "after": "\"assets\": files, \"model_payload_included\": False, \"owner_setup_downloads_fixed_model\": True,\n        \"model_download_bytes\": core.MODEL[\"bytes\"], \"actual_model_after_audit\": \"PASS\",",
+        "count": 1
+      },
+      {
+        "before": "\"Marian-Translation-Qualification.json\"",
+        "after": "\"HyMT3-Translation-Qualification.json\"",
+        "count": 1
+      },
+      {
+        "before": "resonance-marian-owner-ready-assets/1",
+        "after": "resonance-hymt3-owner-ready-assets/1",
+        "count": 1
+      },
+      {
+        "before": "\"input-receipt\", \"materialization-receipt\", \"converted-inputs\", \"source-contracts\", \"output\", \"receipt\"",
+        "after": "\"native-archive\", \"source-contracts\", \"output\", \"receipt\"",
+        "count": 1
+      },
+      {
+        "before": "    builder.check_row(model_path, core.MODEL, empty=False)",
+        "after": "    require(builder.plain(model_path).st_size == core.MODEL[\"bytes\"]\n            and builder.digest(model_path) == core.MODEL[\"sha256\"],\n            \"The complete held external model changed after native qualification.\")",
+        "count": 1
+      }
+    ],
+    "full_inverse": true
+  },
+  "contracts": {
+    "path": "carr-library/tests/qualification/test_hymt3_owner_delivery.py",
+    "before": "2d205a4b9399b0580bc91e442de6c44ff62de190",
+    "after": "29f89dd91a09544ede4f5ae6dddc814747dfa5bb",
+    "bytes": 3330,
+    "sha256": "fa292832f9a6a8cf6753e3cf1e07306bef654170eb7f5fe657d518dc5eb64d7c",
+    "transforms": [
+      [
+        "_marian_delivery_builder_contract",
+        "_hymt3_delivery_builder_contract"
+      ],
+      [
+        "packaging/build_marian_owner_kit.py",
+        "packaging/build_hymt3_owner_kit.py"
+      ],
+      [
+        "_marian_delivery_evidence_contract",
+        "_hymt3_delivery_evidence_contract"
+      ],
+      [
+        "scripts/qualification/marian_pair/retain_marian_owner_delivery.py",
+        "scripts/qualification/hymt3/retain_hymt3_owner_delivery.py"
+      ],
+      [
+        "marian-ready-evidence-",
+        "hymt3-ready-evidence-"
+      ]
+    ],
+    "cases": 4,
+    "all_case_bodies_unchanged": true
+  },
+  "interfaces": {
+    "builder": "1250acce26e1f390959ca76bb290fd0a84faf379",
+    "controller": "6168927316a3509366d41aaf8fc9757ac9d64307",
+    "core": "9ceeba44dd03dd69e2ba36230752e347b2f22bbc",
+    "session": "b0ee2c67e56316929627b0955266bca278d6ca50",
+    "source_cases": 259,
+    "posts": 82,
+    "wire": 83,
+    "native_trace": 250,
+    "exports": 14,
+    "quality": 64,
+    "private_assets": [
+      "Resonance-HyMT3-Translation-Kit.zip",
+      "HyMT3-Translation-START_UK.txt",
+      "HyMT3-Translation-Qualification.json"
+    ]
+  },
+  "remaining": "Final measured native/CORE DLL system closure updates builder and dependent literal pins; actual full source/native/quality remain pending."
+}

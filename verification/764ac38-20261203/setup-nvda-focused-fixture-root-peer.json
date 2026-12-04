@@ -1,0 +1,48 @@
+{
+  "schema": "resonance-setup-focus-fixture-root-peer/1",
+  "status": "CLEAR_EXACT_FIXTURE_AND_CALLER_FOR_FULL124_NATIVE16",
+  "packet": "bebd2f752ee4cab4c383309898b49504b97d0aa3",
+  "candidate": {
+    "commit": "7923548ad1e3ec4dfda500d34fe426af972d2c12",
+    "tree": "1312026b4818578174695af188da091fd07fc5eb",
+    "parent": "14600402fc52365f2521784ff75b3992866b167a",
+    "branch": "resonance/standard-setup-rebuilt-native-20261204-764ac38",
+    "expected_sha": "14600402fc52365f2521784ff75b3992866b167a",
+    "publication": "NOT_PUBLISHED"
+  },
+  "original_failure": "81bdf9e6147b67a417d1233f85b179c7f7ade049",
+  "source_checks": [
+    {
+      "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+      "transforms": 3,
+      "forward_inverse": "EXACT",
+      "bytes": 78027,
+      "sha256": "f86a5fa0da35c33491f0b03c411b0f7c9fb69cd4f870667cb2fee817619279fa"
+    },
+    {
+      "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+      "transforms": 3,
+      "forward_inverse": "EXACT",
+      "bytes": 22504,
+      "sha256": "f6a599b238b5799aad75ac5f1485f863f87fe7eacc7f8b11935434b839feba9e"
+    }
+  ],
+  "full_tree": {
+    "sha": "1312026b4818578174695af188da091fd07fc5eb",
+    "leaves": 3274,
+    "changes": [
+      ".github/workflows/resonance-standard-setup-nvda.yml",
+      "carr-library/tests/packaging/test_standard_setup_nvda.py"
+    ],
+    "all_other3272_exact": true,
+    "application3258_exact": true,
+    "caller_pins": 20,
+    "sole_parent": "14600402fc52365f2521784ff75b3992866b167a"
+  },
+  "review": "Root read every old synchronization fixture/method. Shared simulator now validates actual NVDA+Tab and explicit focused hwnd200 while retaining all timing/native foreground/NVDA PID/setup PID/owner liveness/FOCUSED state/staleness/root-vs-child/ten-second reply refusal assertions. All six new window contracts and every other test/helper/observer byte unchanged. Only method name plus two shared seam replacements changed. Complete49/source124/native16 and original bounds remain.",
+  "actual": {
+    "new_source124": "NOT_RUN",
+    "new_native16": "NOT_RUN"
+  },
+  "decision": "Publish exact146004→7923548 by CAS; execute full124/native16 using identical retained030553 Setup. No recompile."
+}
