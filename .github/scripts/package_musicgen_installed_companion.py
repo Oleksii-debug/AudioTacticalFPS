@@ -27,13 +27,14 @@ CARRIER_BLOB = "786988a076c0cba9b8108beb3cf1cbeabac076dd"
 PACKAGER_BLOB = "7a0775c648386aeea682732023d63a4700b32346"
 PUBLISHER_BLOB = "a6b1dbe00e48d887924c8780531898431fb40138"
 GUIDE_BLOB = "595293b0b493a2583c77cec4d0333be04f9b4d28"
+LAUNCHER_BLOB = "8d3b3535a59d9b5fad5761854bbb0a197c33a173"
 SCHEMA = "resonance.musicgen-installed-companion/1"
 DELIVERY_SCHEMA = "resonance.musicgen-installed-companion-delivery/1"
 MIB = 1024**2
 MAX_ARCHIVE = 2 * 1024**3 - 1
 MAX_EVIDENCE = 64 * MIB
 MAX_SOURCE_EXPANDED = 192 * MIB
-SOURCE_CASES = 44
+SOURCE_CASES = 48
 DIAGNOSTICS = frozenset((
     ".github/scripts/musicgen_continuation_carrier.py",
     ".github/scripts/invoke-musicgen-continuation-offline.ps1",
@@ -48,6 +49,8 @@ DIAGNOSTICS = frozenset((
     "carr-library/tests/packaging/test_musicgen_continuation_installed.py",
     "carr-library/tests/packaging/test_musicgen_continuation_carrier.py",
     "carr-library/tests/packaging/test_musicgen_installed_companion.py",
+    "carr-library/packaging/SetupMusicGenOnThisPC.cmd",
+    "carr-library/tests/packaging/test_musicgen_owner_local_launcher_windows.py",
 ))
 BOUNDARIES = {
     "payload": "COMPILED_CODE_AND_CORRESPONDING_SOURCE",
@@ -58,6 +61,7 @@ BOUNDARIES = {
     "command_line_ffmpeg": "NOT_INCLUDED",
     "installed_continuation": "ORIGINAL_25_SECONDS_CANCEL_THEN_FRESH_5_SECONDS",
     "installed_gui": "NOT_ESTABLISHED_BY_THIS_QUALIFIER",
+    "owner_local_launcher": "REAL_WINDOWS_CMD_TEMPORARY_VENV_INERT_SETUP_ROUTE_ONLY",
     "manual_listening": "NOT_RUN",
     "rights_review": "SEPARATE_FROM_BYTE_AND_EXECUTION_QUALIFICATION",
 }
@@ -360,14 +364,19 @@ def guide(original):
         "Код Python, PyAV та AudioCraft у цьому комплекті вже зібраний для Windows x64 CPU. "
         "Компілятор MSVC, MSYS2 та самостійне збирання користувачу не потрібні.\n\n"
         "Використовуйте відповідний Application ZIP основної програми з джерела " + PRODUCT + ". "
-        "Розпакуйте його папку Universal-Research-Library і завершіть її звичайне налаштування через "
-        "SetupOnThisPC.cmd. Розпакуйте цей ZIP так, щоб MusicGen-CPU лежала поруч із "
-        "Universal-Research-Library, а не всередині неї. Потім відкрийте "
-        "MusicGen-CPU\\SetupMusicGenModels.cmd. Цей шлях використовує фактично встановлену "
-        ".venv основної програми. Довільний каталог установлення EXE не перевірений цим маршрутом.\n\n"
-        "Незмінений старий помічник та оригінальна інструкція нижче називають початкову команду "
-        "Setup.cmd. Для цього відповідного портативного комплекту починайте саме з "
-        "SetupOnThisPC.cmd; умови згоди, вибір нової папки й подальші кроки MusicGen залишаються тими самими.\n\n"
+        "У його вихідній папці Universal-Research-Library запустіть SetupOnThisPC.cmd і виберіть "
+        "нову папку результату встановлення. Майстер створить у ній окрему папку bundle "
+        "з установленою програмою та її .venv; вихідний комплект залишиться окремо.\n\n"
+        "Після завершення встановлення розпакуйте MusicGen-CPU у ту саму папку результату: "
+        "папки bundle і MusicGen-CPU мають лежати поруч. Наприклад, якщо вибрано D:\\Resonance, "
+        "встановлена програма лежить у D:\\Resonance\\bundle, а цей комплект — у "
+        "D:\\Resonance\\MusicGen-CPU. Не переміщуйте й не перейменовуйте встановлену .venv. "
+        "Відкрийте MusicGen-CPU\\SetupMusicGenOnThisPC.cmd. Він використовує тільки "
+        "завершене встановлення в сусідній bundle і делегує незмінений майстер MusicGen.\n\n"
+        "Незмінені SetupMusicGenModels.cmd та оригінальна інструкція нижче збережені для старого "
+        "розташування Universal-Research-Library і команди Setup.cmd. Для цього маршруту потрібні "
+        "описані вище bundle та SetupMusicGenOnThisPC.cmd. Умови згоди, вибір нової папки моделі "
+        "й подальші кроки MusicGen залишаються тими самими.\n\n"
         "Архів не містить ваг MusicGen/T5, аудіо цієї перевірки чи окремих команд FFmpeg. "
         "Після вашої явної згоди незмінений майстер завантажить шість точно визначених файлів моделей "
         "та три оригінальні набори нативних компонентів. Умови моделей, оригінальні ліцензії й картки "
@@ -534,6 +543,12 @@ def assemble(args):
                     "The actual core manifest changed.")
             retain("qualification/toolchain.json", work / "evidence/toolchain.json")
             selected.update(setup_files)
+            launcher_source = "carr-library/packaging/SetupMusicGenOnThisPC.cmd"
+            launcher_raw = held.read(tooling / launcher_source, 65536)
+            require(observer.blob(launcher_raw) == LAUNCHER_BLOB
+                    and control_listing[launcher_source]["git_blob"] == LAUNCHER_BLOB,
+                    "The exact owner-local launcher source changed.")
+            selected["SetupMusicGenOnThisPC.cmd"] = launcher_raw
             original_guide = git.blob(GUIDE_BLOB)
             require(listing.get("carr-library/docs/START_MUSICGEN_UK.md", {}).get("git_blob") == GUIDE_BLOB,
                     "The original product guide changed.")
@@ -569,6 +584,10 @@ def assemble(args):
                 "native_finalize": row(selected["qualification/carrier-finalize.json"]),
                 "source_archive": {"path": "source-build/" + archive_name, **source_record},
                 "native_acquisitions": acquisition["receipt"], "boundaries": dict(BOUNDARIES),
+                "owner_local_launcher": {"path": "SetupMusicGenOnThisPC.cmd",
+                    "git_blob": LAUNCHER_BLOB, **row(launcher_raw), "application_directory": "../bundle",
+                    "setup_helper": "tools/setup_musicgen_models.py",
+                    "source_path": "source-build/qualification/" + launcher_source},
                 "files": {name: expected for name, (_source, expected) in payload.items()}}
             package._rows(manifest["files"])
             manifest_raw = encode(manifest)
