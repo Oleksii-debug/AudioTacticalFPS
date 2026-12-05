@@ -1,0 +1,241 @@
+{
+  "schema": "resonance-final-setup-guide-menu-route-correction/1",
+  "status": "SOURCE_ONLY_DOCUMENTATION_AND_EXACT_PIN_ADMISSION_NO_EXECUTION",
+  "application": {
+    "commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "tree": "a3f2de3c828f153484be9fb28efb37d6c1051203"
+  },
+  "observed_defect": "The MADLAD first-translation step in finalUK126 directed API profile creation to Tools. The pinned application registers it in the Settings top-level menu, localized as Підключення.",
+  "menu_authority": {
+    "sources": [
+      {
+        "role": "api_ui",
+        "git_blob": "d9b7230e7d77c59e6e7f3a9fa6101bb0c69340ca",
+        "bytes": 21676,
+        "sha256": "e4ac7915ccc31ccf2512af8b1759eb73fc2f6c3e903c03c866b66323382986ad"
+      },
+      {
+        "role": "menu",
+        "git_blob": "81c8e95458dd39f3393f0e4626714f0eab21fea6",
+        "bytes": 15167,
+        "sha256": "a0ac0ef879380678c361516a5b0834c77b7ca9e2810ede25d78e00e4e07d623f"
+      },
+      {
+        "role": "desktop",
+        "git_blob": "fbd9ad6fd89619c39674e27bbe05fb7d4e350647",
+        "bytes": 92220,
+        "sha256": "be9acaf27c246cf610b4fdd95157d91901752f3b7762300c33bb573cf7d7a12f"
+      },
+      {
+        "role": "productivity",
+        "git_blob": "a1a72bb82c6008a540086dd486344bc641d0c80b",
+        "bytes": 14148,
+        "sha256": "54acc155afd45d18007c7bdabd9921b84b364cfc706023f73cdf916d252682ab"
+      },
+      {
+        "role": "keyboard",
+        "git_blob": "bbeb6ae651ed2c23c21b8121b5974e148951f57c",
+        "bytes": 34301,
+        "sha256": "730b7cfe6e7e97b13d0fccc63a75b1e62f52042d45e7c3da343d06e1b8b26e8d"
+      },
+      {
+        "role": "translation_ui",
+        "git_blob": "1d99a67e5f4bc9a2a8aca389ef4c3aa89afc3ed9",
+        "bytes": 31871,
+        "sha256": "5fd9ccbaece5acf66a8349f64e4948caf936fb2f459f304d9f7fb49409f9becd"
+      }
+    ],
+    "actual_registration_definition": "def install_api_connection_actions(frame):\n    import wx\n    menu = wx.Menu()\n    item = menu.Append(wx.ID_ANY, 'AI and API &connections...')\n    frame.Bind(wx.EVT_MENU, lambda event: show_api_connections(frame), item)\n    frame.menu_bar.Append(menu, 'S&ettings')",
+    "actual_localized_top_level_mappings": [
+      "    'Settings': 'Підключення (&E)',",
+      "    'Tools': 'Інструменти (&T)',",
+      "    'Options': 'Параметри (&O)',"
+    ],
+    "source_order": "DesktopFrame._menus installs API connections. Productivity adds File/reading actions and keyboard Options without reparenting Settings. Canonical menu labels are then captured and localized.",
+    "correct_route": "Підключення → Підключення ШІ та API… → Додати профіль",
+    "translation_route_unchanged": "Інструменти → Перекласти вибраний текст…",
+    "additional_keyboard_promises_added": false,
+    "actual_gui_execution": false
+  },
+  "files": {
+    "guide": {
+      "before": {
+        "git_blob": "126b0d92474aa41a2740fda070caee1cd86504f0",
+        "bytes": 28489,
+        "sha256": "c34f14e24b1f873a0314c3916f2f5a754f719d749f119e11a031acaf6f1c181c"
+      },
+      "after": {
+        "git_blob": "04ec0b95eef8011ac022b65c2caa9cd5d806721c",
+        "bytes": 28489,
+        "sha256": "eca82e275a35bcfe0d73b08b080f04a62bfde4e119364a119b446fee3e108c28"
+      },
+      "path": "carr-library/packaging/final-setup-evidence/START_SETUP_UK.base.txt",
+      "local_path": "/tmp/resonance-final-guide-route-764ac38/START_SETUP_UK.base.txt",
+      "transformations": [
+        {
+          "purpose": "Correct the top-level menu for API connections only.",
+          "before": "Інструменти → Підключення ШІ та API…",
+          "after": "Підключення → Підключення ШІ та API…"
+        }
+      ]
+    },
+    "helper": {
+      "before": {
+        "git_blob": "ac54f30038205728b511ef233516bc696bb09a20",
+        "bytes": 49699,
+        "sha256": "3a4ea1a100ab256e5fa613b81924de085b71051781eed5875227dd7cdbfa4bec"
+      },
+      "after": {
+        "git_blob": "eeb50fc038afc2453c7aa600321793c43a7fffe1",
+        "bytes": 49699,
+        "sha256": "063e366445cf03ff3dd49b0cfec509d0f92799d0d8bdd38f12dc296c3929107b"
+      },
+      "path": "carr-library/scripts/finalize_successor_setup.py",
+      "local_path": "/tmp/resonance-final-guide-route-764ac38/finalize_successor_setup.py",
+      "transformations": [
+        {
+          "purpose": "Bind only the corrected full-guide Git identity.",
+          "before": "GUIDE_BLOB = \"126b0d92474aa41a2740fda070caee1cd86504f0\"",
+          "after": "GUIDE_BLOB = \"04ec0b95eef8011ac022b65c2caa9cd5d806721c\""
+        }
+      ]
+    },
+    "caller": {
+      "before": {
+        "git_blob": "41932b3409b8bd5612852c09200634bcd26b6727",
+        "bytes": 23221,
+        "sha256": "66d1f78b42961d9b149ffb3d56ed45f96c64b9919a9ae79879241e922abec831"
+      },
+      "after": {
+        "git_blob": "66bec61dc6fd633ac9514115c47263ed728c9540",
+        "bytes": 25219,
+        "sha256": "35ad53d98c8806433bd92a27d794241f25f97693f8d6060cebd8aadbb6076ec4"
+      },
+      "path": ".github/workflows/resonance-final-owner-setup.yml",
+      "local_path": "/tmp/resonance-final-guide-route-764ac38/final-owner-setup.yml",
+      "transformations": [
+        {
+          "purpose": "Declare the exact original and reviewed guide identities and the sole operational route correction.",
+          "before": "          helper_path = \"carr-library/scripts/finalize_successor_setup.py\"\n",
+          "after": "          helper_path = \"carr-library/scripts/finalize_successor_setup.py\"\n          guide_path = \"carr-library/packaging/final-setup-evidence/START_SETUP_UK.base.txt\"\n          guide_original = {\"git_blob\":\"126b0d92474aa41a2740fda070caee1cd86504f0\",\"bytes\":28489,\"sha256\":\"c34f14e24b1f873a0314c3916f2f5a754f719d749f119e11a031acaf6f1c181c\"}\n          guide_reviewed = {\"git_blob\":\"04ec0b95eef8011ac022b65c2caa9cd5d806721c\",\"bytes\":28489,\"sha256\":\"eca82e275a35bcfe0d73b08b080f04a62bfde4e119364a119b446fee3e108c28\"}\n          guide_old_route = \"Інструменти → Підключення ШІ та API…\".encode(\"utf-8\")\n          guide_new_route = \"Підключення → Підключення ШІ та API…\".encode(\"utf-8\")\n"
+        },
+        {
+          "purpose": "Prove the exact two helper literal substitutions and sole full-guide route substitution back to the untouched source12 originals.",
+          "before": "          old_helper = git(\"show\", parent + \":\" + helper_path)\n          assert blob(old_helper) == \"ac54f30038205728b511ef233516bc696bb09a20\"\n          old_line = b'ACCEPTANCE_BLOB = \"@@ACCEPTED_MADLAD7_V2_AUTHORITY_BLOB@@\"'\n          new_line = ('ACCEPTANCE_BLOB = \"' + acceptance_blob + '\"').encode(\"ascii\")\n          current_helper = checked(helper_path)\n          assert old_helper.count(old_line) == 1 and current_helper.count(new_line) == 1\n          assert old_helper.replace(old_line, new_line) == current_helper\n          assert current_helper.replace(new_line, old_line) == old_helper\n",
+          "after": "          old_helper = git(\"show\", parent + \":\" + helper_path)\n          assert blob(old_helper) == \"ac54f30038205728b511ef233516bc696bb09a20\"\n          old_line = b'ACCEPTANCE_BLOB = \"@@ACCEPTED_MADLAD7_V2_AUTHORITY_BLOB@@\"'\n          new_line = ('ACCEPTANCE_BLOB = \"' + acceptance_blob + '\"').encode(\"ascii\")\n          old_guide_line = ('GUIDE_BLOB = \"' + guide_original[\"git_blob\"] + '\"').encode(\"ascii\")\n          new_guide_line = ('GUIDE_BLOB = \"' + guide_reviewed[\"git_blob\"] + '\"').encode(\"ascii\")\n          current_helper = checked(helper_path)\n          assert old_helper.count(old_line) == 1 and current_helper.count(new_line) == 1\n          assert old_helper.count(old_guide_line) == 1 and current_helper.count(new_guide_line) == 1\n          assert old_helper.replace(old_line, new_line).replace(old_guide_line, new_guide_line) == current_helper\n          assert current_helper.replace(new_line, old_line).replace(new_guide_line, old_guide_line) == old_helper\n          old_guide = git(\"show\", parent + \":\" + guide_path)\n          current_guide = checked(guide_path)\n          assert complete[\"source_before\"][guide_path] == guide_original\n          assert meta(old_guide) == guide_original and meta(current_guide) == guide_reviewed\n          assert old_guide.count(guide_old_route) == 1 and current_guide.count(guide_new_route) == 1\n          assert old_guide.replace(guide_old_route, guide_new_route) == current_guide\n          assert current_guide.replace(guide_new_route, guide_old_route) == old_guide\n"
+        },
+        {
+          "purpose": "Apply only the separately proven helper and guide exceptions; every other31 original source retains exact equality.",
+          "before": "              if relative != helper_path:\n                  assert meta(raw) == expected\n",
+          "after": "              if relative not in (helper_path, guide_path):\n                  assert meta(raw) == expected\n"
+        },
+        {
+          "purpose": "Require exactly2 modifications and the unchanged11 additions; keep the complete44-source snapshot.",
+          "before": "          expected_changes = {helper_path: \"M\", **{path: \"A\" for path in added}}\n          changes = git(\"diff\", \"--no-renames\", \"--name-status\", parent, head, \"--\").decode(\"utf-8\").splitlines()\n          assert len(changes) == 12 and len(added) == 11\n",
+          "after": "          expected_changes = {helper_path: \"M\", guide_path: \"M\", **{path: \"A\" for path in added}}\n          changes = git(\"diff\", \"--no-renames\", \"--name-status\", parent, head, \"--\").decode(\"utf-8\").splitlines()\n          assert len(changes) == 13 and len(added) == 11\n"
+        },
+        {
+          "purpose": "Report the new documentation review separately without relabelling source12 as having tested corrected guide bytes.",
+          "before": "              \"helper_change\": \"ONLY_ONE_ACCEPTANCE_BLOB_BINDING\",\n",
+          "after": "              \"helper_change\": \"ONLY_ACCEPTANCE_AND_REVIEWED_GUIDE_BLOB_BINDINGS\",\n              \"guide_change\": {\"scope\": \"ONE_REVIEWED_MENU_ROUTE_CORRECTION_NO_TEST_RERUN\",\n                               \"source12_tested_guide\": guide_original, \"current_reviewed_guide\": guide_reviewed,\n                               \"old_route\": guide_old_route.decode(\"utf-8\"),\n                               \"new_route\": guide_new_route.decode(\"utf-8\")},\n"
+        }
+      ]
+    }
+  },
+  "exact_original12": {
+    "receipt": {
+      "git_blob": "d2bdabd12d3087667be73e9b506e64fb991e8820",
+      "bytes": 18384,
+      "sha256": "c1aa73cb0f35ebb1aac92cb354c4895cd2c28a8a9e5b3462d440ec3663d35197"
+    },
+    "run_id": 47431101779,
+    "job_id": 145384298467,
+    "attempt": 1,
+    "status": "PASS_COMPLETE12_SOURCE_ONLY",
+    "qualification_commit": "c884db7fd30321b4f76b791ebff986b7bc110bb1",
+    "qualification_tree": "0a719099bc4a74ec0f0eff51dfde11fc4a619463",
+    "source_count": 33,
+    "guide": {
+      "bytes": 28489,
+      "git_blob": "126b0d92474aa41a2740fda070caee1cd86504f0",
+      "sha256": "c34f14e24b1f873a0314c3916f2f5a754f719d749f119e11a031acaf6f1c181c"
+    },
+    "helper": {
+      "bytes": 49699,
+      "git_blob": "ac54f30038205728b511ef233516bc696bb09a20",
+      "sha256": "3a4ea1a100ab256e5fa613b81924de085b71051781eed5875227dd7cdbfa4bec"
+    },
+    "full_report": {
+      "bytes": 185636,
+      "git_blob": "84258082fc176b030af0529878121522c334ce0b",
+      "sha256": "4ce71a7739da1b0b7f1a53f67706a222a64671993041631df373f897dbac68b2"
+    },
+    "contracts": [
+      {
+        "errors": 0,
+        "expected_failures": 0,
+        "failed": 0,
+        "log_sha256": "3fa401cba193a2b407deb823662318032cef9d3a684aef56e98cd06f6ff40976",
+        "module": "carr-library/tests/packaging/test_successor_setup_finalization.py",
+        "returncode": 0,
+        "run": 8,
+        "skipped": 0,
+        "unexpected_successes": 0
+      },
+      {
+        "errors": 0,
+        "expected_failures": 0,
+        "failed": 0,
+        "log_sha256": "164636873fa3185222b72dd5f6406c595fe0066652a2201934b885abb607d2af",
+        "module": "carr-library/tests/packaging/test_successor_setup_finalization_inputs.py",
+        "returncode": 0,
+        "run": 4,
+        "skipped": 0,
+        "unexpected_successes": 0
+      }
+    ]
+  },
+  "lineage": {
+    "original_source12_files_unchanged": true,
+    "original_source12_run_exercised_original_guide_not_corrected_guide": true,
+    "newly_reviewed_guide_is_data_only_and_not_relabelled_tested": true,
+    "helper_all_23_function_definitions_byte_exact": true,
+    "helper_static_delta": "Exactly one GUIDE_BLOB constant; ACCEPTANCE_BLOB remains unbound for the existing separately authorized final binding.",
+    "caller_normalization": "Proves fixed original/corrected whole guide bytes and exactly one concrete menu-route forward/inverse, plus the exact acceptance and guide-pin helper forward/inverses to original ac54.",
+    "other_31_source12_source_rows_require_exact_original_equality": true,
+    "source12_test_modules_and_method_bodies_unchanged": true,
+    "expected_future_parent": "c884db7fd30321b4f76b791ebff986b7bc110bb1",
+    "expected_future_diff": {
+      "modified": [
+        "carr-library/scripts/finalize_successor_setup.py",
+        "carr-library/packaging/final-setup-evidence/START_SETUP_UK.base.txt"
+      ],
+      "additions": 11,
+      "total_changes": 13,
+      "complete_snapshot": 44
+    },
+    "candidate_tree_or_ref_created": false
+  },
+  "preserved_owner_guide": {
+    "git_blob": "39758ef0dc2b0f8991f8347627a9add281e98a64",
+    "bytes": 16913,
+    "sha256": "248e4570f9879f9a2406d59b59c4ed398f2ff016650f59be67001f819a957607",
+    "changed": false
+  },
+  "preserved_current_native154_sources": true,
+  "remaining_bindings": {
+    "acceptance_blob": "UNBOUND_AS_BEFORE",
+    "guide_owner_url": "@@ACCEPTED_MADLAD7_V2_OWNER_URL@@"
+  },
+  "verification": {
+    "guide_unique_forward_inverse": true,
+    "helper_unique_forward_inverse": true,
+    "caller_five_unique_forward_inverses": true,
+    "caller_complete_read_before_edit": true,
+    "helper_function_definitions_compared": 23,
+    "caller_python_blocks_syntax_checked": 2,
+    "source_native_model_tests_run": false,
+    "refs_or_jobs_changed": false
+  },
+  "final_guides_not_published": true
+}

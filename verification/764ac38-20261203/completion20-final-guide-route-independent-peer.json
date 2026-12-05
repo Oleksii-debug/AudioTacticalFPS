@@ -1,0 +1,160 @@
+{
+  "schema": "resonance-final-delivery-profile-compatibility-and-guide-correction-independent-peer/1",
+  "status": "CLEAR_SOURCE_API_AND_DOCUMENTATION_ONLY",
+  "reviewer": "product_failures",
+  "reviewed_packet": {
+    "blob": "a538a1a5937ac8054a1a72160f2cf6f31860d840",
+    "bytes": 14512,
+    "sha256": "82c3c5fdf9d1b0331250ecbb8ae12ef5a52f0425f9dd8525e2b968a40151053b"
+  },
+  "transformations": [
+    {
+      "name": "guide",
+      "transformations": 1,
+      "whole_forward_exact": true,
+      "whole_reverse_exact": true,
+      "before": {
+        "git_blob": "126b0d92474aa41a2740fda070caee1cd86504f0",
+        "bytes": 28489,
+        "sha256": "c34f14e24b1f873a0314c3916f2f5a754f719d749f119e11a031acaf6f1c181c"
+      },
+      "after": {
+        "git_blob": "04ec0b95eef8011ac022b65c2caa9cd5d806721c",
+        "bytes": 28489,
+        "sha256": "eca82e275a35bcfe0d73b08b080f04a62bfde4e119364a119b446fee3e108c28"
+      }
+    },
+    {
+      "name": "helper",
+      "transformations": 1,
+      "whole_forward_exact": true,
+      "whole_reverse_exact": true,
+      "before": {
+        "git_blob": "ac54f30038205728b511ef233516bc696bb09a20",
+        "bytes": 49699,
+        "sha256": "3a4ea1a100ab256e5fa613b81924de085b71051781eed5875227dd7cdbfa4bec"
+      },
+      "after": {
+        "git_blob": "eeb50fc038afc2453c7aa600321793c43a7fffe1",
+        "bytes": 49699,
+        "sha256": "063e366445cf03ff3dd49b0cfec509d0f92799d0d8bdd38f12dc296c3929107b"
+      }
+    },
+    {
+      "name": "caller",
+      "transformations": 5,
+      "whole_forward_exact": true,
+      "whole_reverse_exact": true,
+      "before": {
+        "git_blob": "41932b3409b8bd5612852c09200634bcd26b6727",
+        "bytes": 23221,
+        "sha256": "66d1f78b42961d9b149ffb3d56ed45f96c64b9919a9ae79879241e922abec831"
+      },
+      "after": {
+        "git_blob": "66bec61dc6fd633ac9514115c47263ed728c9540",
+        "bytes": 25219,
+        "sha256": "35ad53d98c8806433bd92a27d794241f25f97693f8d6060cebd8aadbb6076ec4"
+      }
+    }
+  ],
+  "exact_changes": {
+    "guide": "Exactly one top-level menu label in the API profile creation route: Інструменти → Підключення ШІ та API… becomes Підключення → Підключення ШІ та API…. Every other byte is exact.",
+    "helper": "Exactly one GUIDE_BLOB constant. All23 function definitions, including nested definitions, are byte-identical by independent AST source-segment comparison.",
+    "caller": "Five exact source regions declare the two complete guide identities, prove both guide directions and both helper literal changes, retain all other31 historical source rows, require2M+11A and retain44-source before/after scope, and report the documentation review separately."
+  },
+  "primary_menu_evidence": {
+    "api_ui": {
+      "blob": "d9b7230e7d77c59e6e7f3a9fa6101bb0c69340ca",
+      "bytes": 21676,
+      "sha256": "e4ac7915ccc31ccf2512af8b1759eb73fc2f6c3e903c03c866b66323382986ad"
+    },
+    "menu": {
+      "blob": "81c8e95458dd39f3393f0e4626714f0eab21fea6",
+      "bytes": 15167,
+      "sha256": "a0ac0ef879380678c361516a5b0834c77b7ca9e2810ede25d78e00e4e07d623f"
+    },
+    "independently_read": "install_api_connection_actions appends AI and API connections to S&ettings. Exact localization maps Settings to Підключення (&E), Tools to Інструменти (&T), and AI and API connections to Підключення ШІ та API....",
+    "scope": "Source-backed route correction; no new GUI execution or broad guide review."
+  },
+  "original12_preservation": {
+    "receipt_blob": "d2bdabd12d3087667be73e9b506e64fb991e8820",
+    "full_result_blob": "84258082fc176b030af0529878121522c334ce0b",
+    "actual_run": 47431101779,
+    "actual_job": 145384298467,
+    "attempt": 1,
+    "source_parent": "c884db7fd30321b4f76b791ebff986b7bc110bb1",
+    "source_parent_tree": "0a719099bc4a74ec0f0eff51dfde11fc4a619463",
+    "source_count": 33,
+    "independently_rehashed_receipt_and_original_guide_helper_identities": true,
+    "original_tested_guide": {
+      "bytes": 28489,
+      "git_blob": "126b0d92474aa41a2740fda070caee1cd86504f0",
+      "sha256": "c34f14e24b1f873a0314c3916f2f5a754f719d749f119e11a031acaf6f1c181c"
+    },
+    "original_tested_helper": {
+      "bytes": 49699,
+      "git_blob": "ac54f30038205728b511ef233516bc696bb09a20",
+      "sha256": "3a4ea1a100ab256e5fa613b81924de085b71051781eed5875227dd7cdbfa4bec"
+    },
+    "preserved_test_modules": [
+      "c0239c5c55be96527416eef1e33744bdbcbd34ab",
+      "79c623092fb20db4b56b0678c62023f075e74cb7"
+    ],
+    "guide_contract_read": "Existing eight-case module derives expected guide output from the actual full base plus the sole owner-URL slot; it has no hardcoded menu route and retains byte/URL/name refusals.",
+    "current_guide_tested_by_old_run": false,
+    "original_test_result_relabelled": false,
+    "new_test_execution": false,
+    "no_additional_test_gate_needed_for_reviewed_scope": "The only helper delta is the exact data pin; all functional bodies and test bodies remain unchanged. The caller explicitly proves the narrow data and pin substitutions rather than crediting old source12 with testing new guide bytes."
+  },
+  "final_delivery_compatibility": {
+    "private_caller": {
+      "blob": "c2d0729f3badfdbae7c2a7a7aeb288f81b573190",
+      "bytes": 29748,
+      "sha256": "20657a8f0f76f8ec3c8ca5bbe01e3bf5d92ab7e12607bd00018fccc1d03bc6d2"
+    },
+    "installed_artifact_helper": "dc425f074e2464ae39052fd379eef575619d5b4f",
+    "input_reader": "c076c08ade8a123759138534e7339348abc760ec",
+    "existing_fullsetup_fresh154_peer": "3b56f4b53e77f6998b2d65770fd0586b513f41fa",
+    "findings": [
+      "Private c2d072 pins dc425 and requires all10 fresh modules154, source-admission/2, zero reused-current credit, and original complete154 reports/source equality.",
+      "No obsolete CORE18, source46/148 or old runtime/worker hash requirement was found in the private-to-final path.",
+      "The finalizer recipe NumPy2.4.6 is the unchanged isolated translator target-site dependency. It does not replace or constrain the full Setup's independently admitted NumPy2.3.5.",
+      "Final delivery retains exact APP016/tree/wheel24099299, unchanged core/backend/model/recipe, the current private Setup five original assets and complete actual NVDA36 replay.",
+      "Final Setup and corresponding Sources bytes are unchanged. The finalizer does not perform native or model execution.",
+      "The guide correction is distinct from the current native154 source and owner guide39758ef0dc2b0f8991f8347627a9add281e98a64, both unchanged."
+    ],
+    "remaining_actual_acceptance": {
+      "schema": "resonance-final-translation-acceptance/2",
+      "status": "ACCEPTED_FOR_OWNER_DELIVERY",
+      "required_actual": "Exact installed qualifier/tree/run/job/attempt1 with completed64 cases, bothnotes, bothlongs,464 parts,14 exports,93 POSTs,94 wire records,328 generation and2624 score calls plus independent complete review.",
+      "private_owner": "Actual guarded private3 release/tag/container/URL and full publication evidence; no prospective URL or old acceptance substitution.",
+      "evidence_roles": [
+        "full64_source_output",
+        "both_long_source_output",
+        "all14_exports",
+        "actual_wire_and_runtime",
+        "review_en_to_uk",
+        "review_uk_to_en",
+        "private_publication"
+      ],
+      "each_role": "Distinct committed path under carr-library/packaging/final-setup-evidence/translation/; exact bytes/SHA256/Git identity; nonempty and at most8MiB. Complete notes remain within the source/output and review coverage.",
+      "owner_publication_evidence_must_equal_private_publication_role": true,
+      "full_final_qualification_cap_bytes": 134217728
+    }
+  },
+  "guards_and_limits": {
+    "exact_source12_parent_and_current44_snapshot_preserved": true,
+    "future_tree_requirement": {
+      "modified": 2,
+      "added": 11,
+      "total_changed": 13,
+      "source_snapshot": 44
+    },
+    "acceptance_blob_still_unbound": true,
+    "owner_url_slot_still_unbound": true,
+    "current_native154_and_full93_untouched": true,
+    "no_refs_jobs_native_model_or_tests_executed": true,
+    "future_bound_tree_and_actual_installed_acceptance": "PENDING_SEPARATE_REVIEW",
+    "blocking_defects": []
+  }
+}

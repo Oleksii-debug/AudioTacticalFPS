@@ -1,0 +1,121 @@
+{
+  "schema": "resonance-madlad7-v2-owner-build-repository-root-correction-independent-peer/1",
+  "status": "CLEAR_CALLER_ONLY_CORRECTION",
+  "reviewer": "product_failures",
+  "source_before": {
+    "blob": "baebd0b53194fe2c2be56ec4e5495553c136f17b",
+    "bytes": 56216,
+    "sha256": "76f08b65658b2508aa614168da7d1e56c125c16f1e4f44f1a3c005f831543c1a"
+  },
+  "source_after": {
+    "name": "workflow",
+    "blob": "e41abd2c20d8c6dc46bb76bfad9b575fa715dadb",
+    "bytes": 56202,
+    "sha256": "27ef68f7dbc19568e7db01a596db091cff4782c342ea61a0b70e67969f1970e3"
+  },
+  "transformations": [
+    {
+      "purpose": "Fresh isolated branch only.",
+      "before": "branches: [\"resonance/madlad7-v2-installed-owner-fullsetup-20261205-764ac38\"]",
+      "after": "branches: [\"resonance/madlad7-v2-installed-owner-rootpath-20261205-764ac38\"]"
+    },
+    {
+      "purpose": "Pass the application repository root required by source_files.",
+      "before": "--application-checkout (Join-Path $env:GITHUB_WORKSPACE 'application/carr-library')",
+      "after": "--application-checkout (Join-Path $env:GITHUB_WORKSPACE 'application')"
+    }
+  ],
+  "inverse": {
+    "full_forward_exact": true,
+    "full_reverse_exact": true,
+    "complete_other_bytes_unchanged": true,
+    "originals_match_inventory": true
+  },
+  "original_failure": {
+    "run_id": 47509244867,
+    "scope": "The separate terminal-recovery lane owns full run/jobs/raw/archive admission; this peer independently read and hashed the complete extracted build log and build receipt against the original producer inventory.",
+    "originals": [
+      {
+        "name": "log",
+        "blob": "b09398851e53fa052506ffc60c1de04161972bac",
+        "bytes": 1711,
+        "sha256": "469c607fce09ecd91a636642cabc1189ca0e544a9a2442f8652ef3470fab679f"
+      },
+      {
+        "name": "receipt",
+        "blob": "cf143a0d6fb4e9e187ae44e2bae9f3d605341d35",
+        "bytes": 191,
+        "sha256": "764d35fe934cc0ac77a17421a74bc5e04dd02aa4e28c742fbe21e89a012fb533"
+      },
+      {
+        "name": "inventory",
+        "blob": "0e4f2df8c31a6ecf8cc99c68d082254eb88e12df",
+        "bytes": 12610,
+        "sha256": "1df396281e26bb90e486d6bb549d6d277a474bb985307e337a4de63e2a257a87"
+      }
+    ],
+    "exact_error": "FileNotFoundError [WinError 2] at build(args) line696 -> source_files line346 -> read -> plain -> lstat: D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\application\\carr-library\\carr-library",
+    "host_interpreter_from_complete_trace": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64",
+    "original_receipt": {
+      "elapsed_seconds": 1.203,
+      "error": "Finite owner-kit packaging failed.",
+      "error_type": "FileNotFoundError",
+      "schema": "resonance-madlad7-v2-owner-kit-build/2",
+      "status": "FAIL"
+    },
+    "native_inference": "NOT_REACHED_IN_THIS_FAILED_RUN",
+    "failure_not_relabelled": true
+  },
+  "builder_API": {
+    "source": {
+      "blob": "8894b6beb24b4b44c0a6b76ea1a054dfffffb22a",
+      "bytes": 48082,
+      "sha256": "9552eac80315b82a20f8915988dd6daa47eaed092194e68eee95d3a3962da08e"
+    },
+    "source_files": "qualification_source is the carr-library project directory, explicitly checked by name. application_checkout is the repository directory used for exact HEAD/tree checks, and source_files itself appends carr-library to select APPLICATION_PINS.",
+    "original_argument": "GITHUB_WORKSPACE/application/carr-library",
+    "corrected_argument": "GITHUB_WORKSPACE/application",
+    "resulting_application_source_root": "GITHUB_WORKSPACE/application/carr-library",
+    "qualification_source_unchanged": "qualification/carr-library",
+    "all_parameter_uses_reviewed": true,
+    "full_chain_read": [
+      "PowerShell host invocation and all five filesystem arguments plus qualification commit.",
+      "CLI main: argument types, exclusive external receipt, final failure recording.",
+      "build: ordinary absolute source/input paths and Windows guard.",
+      "source_files: exact application/qualification commits, whole committed source bytes and pinned self source.",
+      "pinned helper/core loading and original metadata, notices, model/recipe identities.",
+      "Four real wheel hashes, complete dependency/RECORD/notice admission, separate output/capacity.",
+      "Copying immutable runtime/wheels/notices; exact source lock and one-slot Setup rendering.",
+      "Complete45-member kit inventory, ZIP full-member verification, exclusive reextraction, post-source/input/kit equality.",
+      "Caller complete receipt gate, exclusive delivered-kit copy and whole size/SHA check.",
+      "Later installed controller already receives GITHUB_WORKSPACE/application as repository root."
+    ],
+    "additional_concrete_blockers": []
+  },
+  "preserved": {
+    "production_and_test_bytes": true,
+    "fixed_source_pins": 55,
+    "current_APP_leaves": 3260,
+    "candidate_leaf_requirement": 3309,
+    "fresh_current_contracts": 154,
+    "classes": 10,
+    "per_class_seconds": 150,
+    "source_gate_minutes": 30,
+    "builder_minutes": 12,
+    "native_minutes": 190,
+    "job_minutes": 360,
+    "kit_members": 45,
+    "core_host_distinction": "Build remains on the source host3.11.9; owner installed runtime remains separately admitted full Setup CPython3.11.18. No interpreter identity predicate changed.",
+    "full_setup55_and_owner_four_wheel_admission": true,
+    "model_revision_recipe_protocol_source_geometry_outputs": true,
+    "original_strict_source_archive_capacity_and_cleanup_criteria": true,
+    "every_workflow_byte_except_two_declared_regions": true
+  },
+  "execution": {
+    "new_tests": "NOT_RUN_BY_REVIEWER",
+    "native_or_model": "NOT_RUN_BY_REVIEWER",
+    "refs_jobs_cancellations": "NONE_BY_REVIEWER",
+    "future_candidate_tree": "Parent root owns exact full3309 union and soleAPP ancestry verification.",
+    "current_model_quality_or_delivered_product_success": "NOT_CLAIMED"
+  }
+}

@@ -1,0 +1,968 @@
+r()[0m
+2026-12-05T10:26:20.3104944Z [36;1mfor name in ("control", "source", "inputs", "core"):[0m
+2026-12-05T10:26:20.3105248Z [36;1m    (EVIDENCE / name).mkdir()[0m
+2026-12-05T10:26:20.3105631Z [36;1mwith open(os.environ["GITHUB_ENV"], "a", encoding="utf-8", newline="\n") as stream:[0m
+2026-12-05T10:26:20.3106095Z [36;1m    stream.write("MADLAD_OWNER_STAGE=" + str(STAGE) + "\n")[0m
+2026-12-05T10:26:20.3106497Z [36;1m    stream.write("MADLAD_OWNER_EVIDENCE=" + str(EVIDENCE) + "\n")[0m
+2026-12-05T10:26:20.3106827Z [36;1mdef git(*args):[0m
+2026-12-05T10:26:20.3107186Z [36;1m    value = subprocess.check_output(["git", "--no-replace-objects", *args], timeout=30)[0m
+2026-12-05T10:26:20.3107613Z [36;1m    assert len(value) <= 8 * 1024**2[0m
+2026-12-05T10:26:20.3107862Z [36;1m    return value[0m
+2026-12-05T10:26:20.3108059Z [36;1mdef leaves(ref):[0m
+2026-12-05T10:26:20.3108251Z [36;1m    result = {}[0m
+2026-12-05T10:26:20.3108541Z [36;1m    for row in git("ls-tree", "-r", "-z", "--full-tree", ref).split(b"\0"):[0m
+2026-12-05T10:26:20.3108878Z [36;1m        if row:[0m
+2026-12-05T10:26:20.3109104Z [36;1m            metadata, path = row.split(b"\t", 1)[0m
+2026-12-05T10:26:20.3109458Z [36;1m            mode, kind, identity = metadata.decode("ascii").split()[0m
+2026-12-05T10:26:20.3109809Z [36;1m            name = path.decode("utf-8")[0m
+2026-12-05T10:26:20.3110083Z [36;1m            assert name not in result[0m
+2026-12-05T10:26:20.3110375Z [36;1m            result[name] = (mode, kind, identity)[0m
+2026-12-05T10:26:20.3110645Z [36;1m    return result[0m
+2026-12-05T10:26:20.3110851Z [36;1mdef identity(path):[0m
+2026-12-05T10:26:20.3111066Z [36;1m    info = path.lstat()[0m
+2026-12-05T10:26:20.3111366Z [36;1m    assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1[0m
+2026-12-05T10:26:20.3111760Z [36;1m    assert not getattr(info, "st_file_attributes", 0) & 0x400[0m
+2026-12-05T10:26:20.3112193Z [36;1m    assert info.st_size <= 16 * 1024**2[0m
+2026-12-05T10:26:20.3112497Z [36;1m    raw = path.read_bytes()[0m
+2026-12-05T10:26:20.3112749Z [36;1m    assert len(raw) == info.st_size[0m
+2026-12-05T10:26:20.3113197Z [36;1m    return raw, dict(blob=hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest(),[0m
+2026-12-05T10:26:20.3113912Z [36;1m                     bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())[0m
+2026-12-05T10:26:20.3114382Z [36;1massert git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"][0m
+2026-12-05T10:26:20.3114897Z [36;1massert git("rev-list", "--parents", "-n", "1", "HEAD").decode().split()[1:] == [APP][0m
+2026-12-05T10:26:20.3115562Z [36;1massert git("rev-parse", APP + "^{tree}").decode().strip() == TREE[0m
+2026-12-05T10:26:20.3115943Z [36;1mbefore, after = leaves(APP), leaves("HEAD")[0m
+2026-12-05T10:26:20.3116402Z [36;1massert len(before) == 3260 and len(PINS) == 55 and len(after) == 3309[0m
+2026-12-05T10:26:20.3116882Z [36;1massert set(after) - set(before) == (set(PINS) - set(before)) | {WORKFLOW}[0m
+2026-12-05T10:26:20.3117338Z [36;1massert all(after[name] == row for name, row in before.items())[0m
+2026-12-05T10:26:20.3117671Z [36;1msources = {}[0m
+2026-12-05T10:26:20.3117890Z [36;1mfor name, expected in PINS.items():[0m
+2026-12-05T10:26:20.3118310Z [36;1m    assert re.fullmatch("[0-9a-f]{40}", expected), "An authority is deliberately unbound."[0m
+2026-12-05T10:26:20.3118747Z [36;1m    raw, observed = identity(ROOT / name)[0m
+2026-12-05T10:26:20.3119157Z [36;1m    assert observed["blob"] == expected and after[name] == ("100644", "blob", expected)[0m
+2026-12-05T10:26:20.3119572Z [36;1m    if name.endswith(".py"):[0m
+2026-12-05T10:26:20.3119928Z [36;1m        ast.parse(raw.decode("utf-8"), filename=name, feature_version=(3, 11))[0m
+2026-12-05T10:26:20.3120313Z [36;1m        compile(raw, name, "exec")[0m
+2026-12-05T10:26:20.3120564Z [36;1m    sources[name] = observed[0m
+2026-12-05T10:26:20.3120841Z [36;1m_, sources[WORKFLOW] = identity(ROOT / WORKFLOW)[0m
+2026-12-05T10:26:20.3121240Z [36;1massert after[WORKFLOW] == ("100644", "blob", sources[WORKFLOW]["blob"])[0m
+2026-12-05T10:26:20.3121692Z [36;1massert git("diff", "--exit-code", "HEAD", "--") == b""[0m
+2026-12-05T10:26:20.3122038Z [36;1massert not git("status", "--porcelain=v1", "-z")[0m
+2026-12-05T10:26:20.3122329Z [36;1mdef unique(pairs):[0m
+2026-12-05T10:26:20.3122533Z [36;1m    value = {}[0m
+2026-12-05T10:26:20.3122731Z [36;1m    for key, item in pairs:[0m
+2026-12-05T10:26:20.3122967Z [36;1m        assert key not in value[0m
+2026-12-05T10:26:20.3123203Z [36;1m        value[key] = item[0m
+2026-12-05T10:26:20.3123420Z [36;1m    return value[0m
+2026-12-05T10:26:20.3123613Z [36;1mGATES = [[0m
+2026-12-05T10:26:20.3123869Z [36;1m    ("source40", "resonance-madlad7-v2-owner-source40/1",[0m
+2026-12-05T10:26:20.3124321Z [36;1m     "3544871d40ee187c59c2582c854717d9894d2acb", 47428182980, 145374104680, 40,[0m
+2026-12-05T10:26:20.3124853Z [36;1m     [("worker", "OwnerContracts", 18), ("runtime", "OwnerRuntimeContracts", 22)]),[0m
+2026-12-05T10:26:20.3125342Z [36;1m    ("source62", "resonance-madlad7-v2-owner-boundary-source62/1",[0m
+2026-12-05T10:26:20.3125813Z [36;1m     "6ad11fbe943766044959add6443220902250f748", 47434144247, 145394850934, 62,[0m
+2026-12-05T10:26:20.3126332Z [36;1m     [("setup", "OwnerSetupContracts", 31), ("probe", "ProbeObservationContracts", 8),[0m
+2026-12-05T10:26:20.3126802Z [36;1m      ("builder", "MadladV2OwnerBuilderContracts", 23)]),[0m
+2026-12-05T10:26:20.3127090Z [36;1m][0m
+2026-12-05T10:26:20.3127258Z [36;1mGATE_SOURCE_NAMES = {[0m
+2026-12-05T10:26:20.3127515Z [36;1m    "source40": [[0m
+2026-12-05T10:26:20.3127842Z [36;1m        "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py",[0m
+2026-12-05T10:26:20.3128349Z [36;1m        "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py",[0m
+2026-12-05T10:26:20.3128981Z [36;1m        "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_owner_worker.py",[0m
+2026-12-05T10:26:20.3129569Z [36;1m        "carr-library/scripts/qualification/madlad7_v2/madlad7_owner_runtime.py",[0m
+2026-12-05T10:26:20.3130080Z [36;1m        "carr-library/scripts/qualification/madlad7_v2/wheel_admission.py",[0m
+2026-12-05T10:26:20.3130543Z [36;1m        "carr-library/tests/qualification/test_madlad7_v2_core.py",[0m
+2026-12-05T10:26:20.3131003Z [36;1m        "carr-library/tests/qualification/test_madlad7_v2_owner_worker.py",[0m
+2026-12-05T10:26:20.3131476Z [36;1m        "carr-library/tests/qualification/test_madlad7_owner_runtime.py",[0m
+2026-12-05T10:26:20.3131978Z [36;1m        "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py",[0m
+2026-12-05T10:26:20.3132488Z [36;1m        "carr-library/scripts/qualification/madlad7/wheel_admission.py",[0m
+2026-12-05T10:26:20.3132989Z [36;1m        "carr-library/tests/qualification/test_madlad7_runtime.py",[0m
+2026-12-05T10:26:20.3133475Z [36;1m        "carr-library/scripts/qualification/madlad7/model-input-metadata.json",[0m
+2026-12-05T10:26:20.3134171Z [36;1m        ".github/workflows/resonance-madlad7-v2-owner-source40.yml"[0m
+2026-12-05T10:26:20.3134517Z [36;1m    ],[0m
+2026-12-05T10:26:20.3134693Z [36;1m    "source62": [[0m
+2026-12-05T10:26:20.3135051Z [36;1m        "carr-library/packaging/madlad7-v2-setup/setup_madlad7_translation.py.in",[0m
+2026-12-05T10:26:20.3135748Z [36;1m        "carr-library/packaging/madlad7-v2-setup/MADLAD7_V2_OWNER_SETUP.txt",[0m
+2026-12-05T10:26:20.3136236Z [36;1m        "carr-library/packaging/madlad7-v2-setup/madlad7-v2-owner.ps1",[0m
+2026-12-05T10:26:20.3136697Z [36;1m        "carr-library/packaging/madlad7-v2-setup/SetupMadlad7V2.cmd",[0m
+2026-12-05T10:26:20.3137149Z [36;1m        "carr-library/packaging/madlad7-v2-setup/StartMadlad7V2.cmd",[0m
+2026-12-05T10:26:20.3137596Z [36;1m        "carr-library/packaging/madlad7-v2-setup/MODEL-CARD.md",[0m
+2026-12-05T10:26:20.3138031Z [36;1m        "carr-library/packaging/madlad7-v2-setup/MODEL-LICENSE.txt",[0m
+2026-12-05T10:26:20.3138517Z [36;1m        "carr-library/packaging/madlad7-v2-setup/CTRANSLATE2-LICENSE.txt",[0m
+2026-12-05T10:26:20.3139014Z [36;1m        "carr-library/packaging/madlad7-v2-setup/SENTENCEPIECE-LICENSE.txt",[0m
+2026-12-05T10:26:20.3139547Z [36;1m        "carr-library/packaging/madlad7-v2-setup/SENTENCEPIECE-DARTS-LICENSE.txt",[0m
+2026-12-05T10:26:20.3140113Z [36;1m        "carr-library/packaging/madlad7-v2-setup/SENTENCEPIECE-LIBSAIS-LICENSE.txt",[0m
+2026-12-05T10:26:20.3140681Z [36;1m        "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_owner_worker.py",[0m
+2026-12-05T10:26:20.3141194Z [36;1m        "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py",[0m
+2026-12-05T10:26:20.3141691Z [36;1m        "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py",[0m
+2026-12-05T10:26:20.3142216Z [36;1m        "carr-library/scripts/qualification/madlad7_v2/madlad7_owner_runtime.py",[0m
+2026-12-05T10:26:20.3142721Z [36;1m        "carr-library/scripts/qualification/madlad7_v2/wheel_admission.py",[0m
+2026-12-05T10:26:20.3143207Z [36;1m        "carr-library/scripts/qualification/madlad7_v2/runtime-inputs.json",[0m
+2026-12-05T10:26:20.3143735Z [36;1m        "carr-library/scripts/qualification/madlad7_v2/original-wheel-notices.json",[0m
+2026-12-05T10:26:20.3144299Z [36;1m        "carr-library/scripts/qualification/madlad7_v2/runtime-notice-origins.json",[0m
+2026-12-05T10:26:20.3144784Z [36;1m        "carr-library/packaging/build_madlad7_v2_owner_kit.py",[0m
+2026-12-05T10:26:20.3145224Z [36;1m        "carr-library/tests/qualification/test_madlad7_v2_owner_setup.py",[0m
+2026-12-05T10:26:20.3145752Z [36;1m        "carr-library/scripts/qualification/madlad7_v2/probe_installed_madlad7_v2.py",[0m
+2026-12-05T10:26:20.3146294Z [36;1m        "carr-library/tests/qualification/test_madlad7_v2_installed_probe.py",[0m
+2026-12-05T10:26:20.3147387Z [36;1m        "carr-library/tests/qualification/test_madlad7_v2_owner_builder.py",[0m
+2026-12-05T10:26:20.3148184Z [36;1m        ".github/workflows/resonance-madlad7-v2-owner-boundary62.yml"[0m
+2026-12-05T10:26:20.3148542Z [36;1m    ][0m
+2026-12-05T10:26:20.3148710Z [36;1m}[0m
+2026-12-05T10:26:20.3148883Z [36;1mGATE_MODULE_PATHS = {[0m
+2026-12-05T10:26:20.3149111Z [36;1m    "source40": {[0m
+2026-12-05T10:26:20.3149482Z [36;1m        "worker": "carr-library/tests/qualification/test_madlad7_v2_owner_worker.py",[0m
+2026-12-05T10:26:20.3150035Z [36;1m        "runtime": "carr-library/tests/qualification/test_madlad7_owner_runtime.py"[0m
+2026-12-05T10:26:20.3150419Z [36;1m    },[0m
+2026-12-05T10:26:20.3150591Z [36;1m    "source62": {[0m
+2026-12-05T10:26:20.3150945Z [36;1m        "setup": "carr-library/tests/qualification/test_madlad7_v2_owner_setup.py",[0m
+2026-12-05T10:26:20.3151555Z [36;1m        "probe": "carr-library/tests/qualification/test_madlad7_v2_installed_probe.py",[0m
+2026-12-05T10:26:20.3152118Z [36;1m        "builder": "carr-library/tests/qualification/test_madlad7_v2_owner_builder.py"[0m
+2026-12-05T10:26:20.3152508Z [36;1m    }[0m
+2026-12-05T10:26:20.3152666Z [36;1m}[0m
+2026-12-05T10:26:20.3152839Z [36;1mhistorical_proofs = [][0m
+2026-12-05T10:26:20.3153155Z [36;1mfor label, schema, commit, run, job, count, modules in GATES:[0m
+2026-12-05T10:26:20.3153665Z [36;1m    path = "carr-library/scripts/qualification/madlad7_v2/acceptance/" + label + ".json"[0m
+2026-12-05T10:26:20.3154340Z [36;1m    raw, row = identity(ROOT / path)[0m
+2026-12-05T10:26:20.3154659Z [36;1m    value = json.loads(raw, object_pairs_hook=unique)[0m
+2026-12-05T10:26:20.3155110Z [36;1m    assert type(value) is dict and value["schema"] == schema and value["status"] == "PASS"[0m
+2026-12-05T10:26:20.3155738Z [36;1m    assert value["qualification_commit"] == commit[0m
+2026-12-05T10:26:20.3156171Z [36;1m    assert value["application_commit"] == APP and value["application_tree"] == TREE[0m
+2026-12-05T10:26:20.3156729Z [36;1m    assert type(value["tests"]) is int and value["tests"] == value["expected_tests"] == count[0m
+2026-12-05T10:26:20.3157290Z [36;1m    assert value["source_worktree_unchanged"] is True and value["error_type"] is None[0m
+2026-12-05T10:26:20.3157767Z [36;1m    assert value["source_before"] == value["source_after"][0m
+2026-12-05T10:26:20.3158291Z [36;1m    assert value["installed_CORE"] == value["model_acquisition"] == value["model_inference"] == "NOT_RUN"[0m
+2026-12-05T10:26:20.3158920Z [36;1m    assert value["model_quality"] == "NOT_CLAIMED" and value["owner_publication"] == "NOT_RUN"[0m
+2026-12-05T10:26:20.3159473Z [36;1m    assert type(value["results"]) is list and len(value["results"]) == len(modules)[0m
+2026-12-05T10:26:20.3159986Z [36;1m    for result, (module, class_name, tests) in zip(value["results"], modules):[0m
+2026-12-05T10:26:20.3160514Z [36;1m        expected = dict(status="PASS", tests=tests, failures=0, errors=0, skipped=0,[0m
+2026-12-05T10:26:20.3160974Z [36;1m            expected_failures=0, unexpected_successes=0)[0m
+2026-12-05T10:26:20.3161399Z [36;1m        assert result["module"] == module and result["class_name"] == class_name[0m
+2026-12-05T10:26:20.3161938Z [36;1m        assert type(result["expected_tests"]) is int and result["expected_tests"] == tests[0m
+2026-12-05T10:26:20.3162466Z [36;1m        assert type(result["returncode"]) is int and result["returncode"] == 0[0m
+2026-12-05T10:26:20.3163032Z [36;1m        assert result["status"] == "PASS" and result["error_type"] is None and result["report"] == expected[0m
+2026-12-05T10:26:20.3163659Z [36;1m        assert all(type(result["report"][key]) is int for key in expected if key != "status")[0m
+2026-12-05T10:26:20.3164247Z [36;1m        assert result["path"] == GATE_MODULE_PATHS[label][module] and result["path"] in sources[0m
+2026-12-05T10:26:20.3164698Z [36;1m        for stream in ("stdout", "stderr"):[0m
+2026-12-05T10:26:20.3165286Z [36;1m            assert type(result["logs"][stream]["bytes"]) is int and 0 <= result["logs"][stream]["bytes"] <= 4 * 1024**2[0m
+2026-12-05T10:26:20.3166385Z [36;1m            assert re.fullmatch("[0-9a-f]{64}", result["logs"][stream]["sha256"])[0m
+2026-12-05T10:26:20.3167004Z [36;1m    assert type(value["source_before"]) is dict and set(value["source_before"]) == set(GATE_SOURCE_NAMES[label])[0m
+2026-12-05T10:26:20.3167664Z [36;1m    # Exact historical bytes are retained; their old subjects give no current PASS credit.[0m
+2026-12-05T10:26:20.3168116Z [36;1m    assert row["blob"] == PINS[path][0m
+2026-12-05T10:26:20.3168509Z [36;1m    with (EVIDENCE / "source" / (label + "-original.json")).open("xb") as stream:[0m
+2026-12-05T10:26:20.3168908Z [36;1m        stream.write(raw)[0m
+2026-12-05T10:26:20.3169331Z [36;1m    historical_proofs.append(dict(label=label, run=run, job=job, commit=commit, tests=count,[0m
+2026-12-05T10:26:20.3169943Z [36;1m                                  original=row, used_for_current_qualification=False))[0m
+2026-12-05T10:26:20.3170536Z [36;1msemantic_path = "carr-library/scripts/qualification/madlad7_v2/acceptance/diagnostic-semantic.json"[0m
+2026-12-05T10:26:20.3171110Z [36;1msemantic_raw, semantic_row = identity(ROOT / semantic_path)[0m
+2026-12-05T10:26:20.3171540Z [36;1msemantic = json.loads(semantic_raw, object_pairs_hook=unique)[0m
+2026-12-05T10:26:20.3172102Z [36;1massert semantic["schema"] == "resonance-madlad7-v2-complete-diagnostic-semantic-acceptance/1"[0m
+2026-12-05T10:26:20.3172613Z [36;1massert semantic["status"] == "ACCEPTED"[0m
+2026-12-05T10:26:20.3173116Z [36;1massert semantic["engine"] == "madlad7-ct2-cpu-v2" and semantic["protocol"] == "madlad7b-ct2-translation/2"[0m
+2026-12-05T10:26:20.3173721Z [36;1massert semantic["core_blob"] == "981f25b24890e91667d4529238a0a0dfc14e5276"[0m
+2026-12-05T10:26:20.3174416Z [36;1massert semantic["backend_blob"] == "49558d4678f3c14fbea9b944dd8f43453fed1e19"[0m
+2026-12-05T10:26:20.3175078Z [36;1massert semantic["recipe_sha256"] == "9b87f6a61af2d572090c4f58a5035e72f5c4b054aef8afbd7e39d8a216352efb"[0m
+2026-12-05T10:26:20.3175872Z [36;1massert semantic["model_revision"] == "3a41f00d28a9018ca7106a47c5bb789f1b237718"[0m
+2026-12-05T10:26:20.3176466Z [36;1massert semantic["model_sha256"] == "028675a47ec8a287161d24c01a62796595124d48e9972eacba4b08150ef09ba5"[0m
+2026-12-05T10:26:20.3177159Z [36;1massert semantic["geometry_sha256"] == "5c2ec4dc58b32badf31847969f356f09bd65febc6eb73ef38281db52b2e77e56"[0m
+2026-12-05T10:26:20.3177809Z [36;1massert semantic["original_run"] == 47421800008 and semantic["original_job"] == 145351955291[0m
+2026-12-05T10:26:20.3178427Z [36;1massert semantic["coverage"] == dict(application_requests=93, quality_cases=64, note_directions=2,[0m
+2026-12-05T10:26:20.3179085Z [36;1m    long_directions=2, reconstructed_parts=464, native_generation_calls=328, native_score_calls=2624)[0m
+2026-12-05T10:26:20.3179755Z [36;1massert semantic["output_repair"] is False and semantic["all_original_candidates_retained"] is True[0m
+2026-12-05T10:26:20.3180314Z [36;1massert set(semantic["reviews"]) == {"root", "product", "integrity"}[0m
+2026-12-05T10:26:20.3180771Z [36;1massert all(type(row) is dict and set(row) == {"blob", "bytes", "sha256"}[0m
+2026-12-05T10:26:20.3181250Z [36;1m           and re.fullmatch("[0-9a-f]{40}", row["blob"]) and type(row["bytes"]) is int[0m
+2026-12-05T10:26:20.3181764Z [36;1m           and 0 < row["bytes"] <= 16 * 1024**2 and re.fullmatch("[0-9a-f]{64}", row["sha256"])[0m
+2026-12-05T10:26:20.3182187Z [36;1m           for row in semantic["reviews"].values())[0m
+2026-12-05T10:26:20.3182637Z [36;1mwith (EVIDENCE / "source/diagnostic-semantic-original.json").open("xb") as stream:[0m
+2026-12-05T10:26:20.3183070Z [36;1m    stream.write(semantic_raw)[0m
+2026-12-05T10:26:20.3183324Z [36;1mfor name, commit, tree in ([0m
+2026-12-05T10:26:20.3183573Z [36;1m    ("application", APP, TREE),[0m
+2026-12-05T10:26:20.3184205Z [36;1m    ("original-application", "6556e370c7b179161148c03ee74c375ccdf99be5", "9e9e9ff2c419461e5584fe6059311dcd2d69f464"),[0m
+2026-12-05T10:26:20.3185044Z [36;1m    ("setup-qualification", "ba7d1f056e747907f6c1207ca61103910a2c75e0", "2d54abc499848ecd2b72f89c569453dead28dc7c")):[0m
+2026-12-05T10:26:20.3185659Z [36;1m    root = pathlib.Path(os.environ["GITHUB_WORKSPACE"]) / name[0m
+2026-12-05T10:26:20.3186113Z [36;1m    assert git("-C", str(root), "rev-parse", "HEAD").decode().strip() == commit[0m
+2026-12-05T10:26:20.3186604Z [36;1m    assert git("-C", str(root), "rev-parse", "HEAD^{tree}").decode().strip() == tree[0m
+2026-12-05T10:26:20.3187071Z [36;1m    assert git("-C", str(root), "diff", "--exit-code", "HEAD", "--") == b""[0m
+2026-12-05T10:26:20.3187522Z [36;1m    assert not git("-C", str(root), "status", "--porcelain=v1", "-z")[0m
+2026-12-05T10:26:20.3188160Z [36;1mrecord = dict(schema="resonance-madlad7-v2-installed-owner-source-admission/2", status="PASS",[0m
+2026-12-05T10:26:20.3188858Z [36;1m    qualification_commit=os.environ["GITHUB_SHA"], application_commit=APP, application_tree=TREE,[0m
+2026-12-05T10:26:20.3189499Z [36;1m    sources=sources, historical_gates=historical_proofs, semantic_acceptance=semantic_row,[0m
+2026-12-05T10:26:20.3190040Z [36;1m    qualification_basis="FRESH_COMPLETE_CURRENT_SOURCE_CONTRACTS",[0m
+2026-12-05T10:26:20.3190528Z [36;1m    historical_contracts=102, reused_current_contracts=0, fresh_contracts=154,[0m
+2026-12-05T10:26:20.3191028Z [36;1m    native_setup_owner_and_model="NOT_RUN", source_worktree_unchanged=True)[0m
+2026-12-05T10:26:20.3191623Z [36;1mwith (EVIDENCE / "source/source-admission.json").open("x", encoding="ascii", newline="\n") as stream:[0m
+2026-12-05T10:26:20.3192267Z [36;1m    json.dump(record, stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")[0m
+2026-12-05T10:26:20.3192859Z [36;1mprint("MADLAD7_V2_INSTALLED_SOURCE_ADMISSION " + json.dumps(dict(status="PASS",[0m
+2026-12-05T10:26:20.3193564Z [36;1m    source_files=len(sources), historical_tests=102, reused_tests=0, fresh_tests=154, native="NOT_RUN"), sort_keys=True), flush=True)[0m
+2026-12-05T10:26:20.3194107Z [36;1mPY[0m
+2026-12-05T10:26:20.3263394Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-05T10:26:20.3263771Z env:
+2026-12-05T10:26:20.3263955Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-05T10:26:20.3264178Z   PYTHONUTF8: 1
+2026-12-05T10:26:20.3264364Z   PYTHONUNBUFFERED: 1
+2026-12-05T10:26:20.3264576Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-05T10:26:20.3264885Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:26:20.3265344Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-05T10:26:20.3265782Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:26:20.3266173Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:26:20.3266554Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:26:20.3266860Z ##[endgroup]
+2026-12-05T10:26:23.9904547Z MADLAD7_V2_INSTALLED_SOURCE_ADMISSION {"fresh_tests": 154, "historical_tests": 102, "native": "NOT_RUN", "reused_tests": 0, "source_files": 56, "status": "PASS"}
+2026-12-05T10:26:24.0196968Z ##[group]Run set -euo pipefail
+2026-12-05T10:26:24.0197406Z [36;1mset -euo pipefail[0m
+2026-12-05T10:26:24.0197662Z [36;1mpython -I -S -B -X utf8 - <<'PY'[0m
+2026-12-05T10:26:24.0198008Z [36;1mimport hashlib, json, os, pathlib, subprocess, sys[0m
+2026-12-05T10:26:24.0198379Z [36;1mroot = pathlib.Path.cwd().resolve(strict=True)[0m
+2026-12-05T10:26:24.0198797Z [36;1mevidence = pathlib.Path(os.environ["MADLAD_OWNER_EVIDENCE"]) / "source"[0m
+2026-12-05T10:26:24.0199296Z [36;1madmission = json.loads((evidence / "source-admission.json").read_bytes())[0m
+2026-12-05T10:26:24.0199904Z [36;1massert admission["status"] == "PASS" and admission["qualification_commit"] == os.environ["GITHUB_SHA"][0m
+2026-12-05T10:26:24.0200734Z [36;1mnames = tuple(admission["sources"])[0m
+2026-12-05T10:26:24.0201189Z [36;1mdef snapshot():[0m
+2026-12-05T10:26:24.0201393Z [36;1m    result = {}[0m
+2026-12-05T10:26:24.0201594Z [36;1m    for name in names:[0m
+2026-12-05T10:26:24.0201874Z [36;1m        raw = (root / name).read_bytes()[0m
+2026-12-05T10:26:24.0202286Z [36;1m        blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()[0m
+2026-12-05T10:26:24.0202844Z [36;1m        result[name] = dict(blob=blob, bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())[0m
+2026-12-05T10:26:24.0203259Z [36;1m    return result[0m
+2026-12-05T10:26:24.0203472Z [36;1mbefore = snapshot()[0m
+2026-12-05T10:26:24.0203715Z [36;1massert before == admission["sources"][0m
+2026-12-05T10:26:24.0207761Z [36;1mcases = [('worker', 'carr-library/tests/qualification/test_madlad7_v2_owner_worker.py', 'OwnerContracts', 18), ('runtime', 'carr-library/tests/qualification/test_madlad7_owner_runtime.py', 'OwnerRuntimeContracts', 22), ('setup', 'carr-library/tests/qualification/test_madlad7_v2_owner_setup.py', 'OwnerSetupContracts', 31), ('probe', 'carr-library/tests/qualification/test_madlad7_v2_installed_probe.py', 'ProbeObservationContracts', 8), ('builder', 'carr-library/tests/qualification/test_madlad7_v2_owner_builder.py', 'MadladV2OwnerBuilderContracts', 23), ('session', 'carr-library/tests/qualification/test_madlad7_v2_session_evidence.py', 'MadladV2SessionEvidenceContracts', 15), ('witness', 'carr-library/tests/qualification/test_madlad7_v2_native_witness.py', 'MadladV2NativeWitnessContracts', 7), ('controller', 'carr-library/tests/qualification/test_madlad7_v2_owner_controller.py', 'OwnerLifetimeContracts', 10), ('exports', 'carr-library/tests/qualification/test_madlad7_v2_exports.py', 'CompleteExportContracts', 14), ('bundle_profiles', 'carr-library/tests/qualification/test_madlad7_v2_installed_bundle_profiles.py', 'InstalledBundleProfileContracts', 6)][0m
+2026-12-05T10:26:24.0212151Z [36;1massert sum(row[3] for row in cases) == 154 and len(cases) == 10[0m
+2026-12-05T10:26:24.0215563Z [36;1mcode = "import json,pathlib,runpy,sys,unittest\nvalues=runpy.run_path(sys.argv[1],run_name=\"madlad7_owner_contract_module\")\nsuite=unittest.TestLoader().loadTestsFromTestCase(values[sys.argv[3]])\nexpected=int(sys.argv[4])\nassert suite.countTestCases()==expected\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\npassed=(result.wasSuccessful() and result.testsRun==expected and not result.skipped and\n        not result.expectedFailures and not result.unexpectedSuccesses)\nvalue=dict(status=\"PASS\" if passed else \"FAIL\",tests=result.testsRun,\n    failures=len(result.failures),errors=len(result.errors),skipped=len(result.skipped),\n    expected_failures=len(result.expectedFailures),unexpected_successes=len(result.unexpectedSuccesses))\nwith pathlib.Path(sys.argv[2]).open(\"x\",encoding=\"ascii\",newline=\"\\n\") as stream:\n    json.dump(value,stream,sort_keys=True,indent=2);stream.write(\"\\n\")\nraise SystemExit(0 if passed else 1)\n"[0m
+2026-12-05T10:26:24.0218868Z [36;1mresults = [][0m
+2026-12-05T10:26:24.0219063Z [36;1mprimary = None[0m
+2026-12-05T10:26:24.0219252Z [36;1mtry:[0m
+2026-12-05T10:26:24.0221635Z [36;1m    for label, path, class_name, count in cases:[0m
+2026-12-05T10:26:24.0222128Z [36;1m        result_path = evidence / ("source-contracts-" + label + ".json")[0m
+2026-12-05T10:26:24.0222496Z [36;1m        timeout_error = None[0m
+2026-12-05T10:26:24.0222727Z [36;1m        try:[0m
+2026-12-05T10:26:24.0223100Z [36;1m            result = subprocess.run([sys.executable, "-I", "-S", "-B", "-X", "utf8", "-c", code,[0m
+2026-12-05T10:26:24.0223635Z [36;1m                str(root / path), str(result_path), class_name, str(count)],[0m
+2026-12-05T10:26:24.0224174Z [36;1m                cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=150, check=False)[0m
+2026-12-05T10:26:24.0224679Z [36;1m        except subprocess.TimeoutExpired as error:[0m
+2026-12-05T10:26:24.0224991Z [36;1m            timeout_error = error[0m
+2026-12-05T10:26:24.0225408Z [36;1m            result = subprocess.CompletedProcess(error.cmd, None,[0m
+2026-12-05T10:26:24.0225849Z [36;1m                stdout=error.stdout if error.stdout is not None else b"",[0m
+2026-12-05T10:26:24.0226281Z [36;1m                stderr=error.stderr if error.stderr is not None else b"")[0m
+2026-12-05T10:26:24.0226618Z [36;1m        streams = {}[0m
+2026-12-05T10:26:24.0226974Z [36;1m        for stream_name, raw in (("stdout", result.stdout), ("stderr", result.stderr)):[0m
+2026-12-05T10:26:24.0227387Z [36;1m            assert len(raw) <= 4 * 1024**2[0m
+2026-12-05T10:26:24.0227825Z [36;1m            (evidence / ("source-contracts-" + label + "." + stream_name + ".log")).write_bytes(raw)[0m
+2026-12-05T10:26:24.0228430Z [36;1m            streams[stream_name] = dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())[0m
+2026-12-05T10:26:24.0228948Z [36;1m            text = raw.decode("utf-8", errors="replace")[0m
+2026-12-05T10:26:24.0229277Z [36;1m            for offset in range(0, len(text), 4096):[0m
+2026-12-05T10:26:24.0229760Z [36;1m                item = dict(module=label, stream=stream_name, offset=offset, text=text[offset:offset+4096])[0m
+2026-12-05T10:26:24.0230471Z [36;1m                escaped = json.dumps(item, ensure_ascii=True, sort_keys=True).replace("#", "\\u0023").replace("::", "\\u003a\\u003a")[0m
+2026-12-05T10:26:24.0231028Z [36;1m                assert json.loads(escaped) == item[0m
+2026-12-05T10:26:24.0231403Z [36;1m                print("MADLAD7_V2_OWNER_SOURCE_CHILD " + escaped, flush=True)[0m
+2026-12-05T10:26:24.0231803Z [36;1m        value = (json.loads(result_path.read_bytes())[0m
+2026-12-05T10:26:24.0232196Z [36;1m                 if timeout_error is None and result_path.is_file() else None)[0m
+2026-12-05T10:26:24.0232686Z [36;1m        expected = dict(status="PASS", tests=count, failures=0, errors=0, skipped=0,[0m
+2026-12-05T10:26:24.0233149Z [36;1m                        expected_failures=0, unexpected_successes=0)[0m
+2026-12-05T10:26:24.0233559Z [36;1m        passed = (result.returncode == 0 and value == expected and[0m
+2026-12-05T10:26:24.0234017Z [36;1m                  all(type(value[key]) is int for key in expected if key != "status"))[0m
+2026-12-05T10:26:24.0234573Z [36;1m        results.append(dict(module=label, path=path, class_name=class_name, expected_tests=count,[0m
+2026-12-05T10:26:24.0235250Z [36;1m            returncode=result.returncode, status="PASS" if passed else "FAIL", report=value, logs=streams,[0m
+2026-12-05T10:26:24.0235860Z [36;1m            error_type="TimeoutExpired" if timeout_error is not None else None))[0m
+2026-12-05T10:26:24.0236260Z [36;1m        if timeout_error is not None:[0m
+2026-12-05T10:26:24.0236525Z [36;1m            raise timeout_error[0m
+2026-12-05T10:26:24.0236784Z [36;1mexcept BaseException as error:[0m
+2026-12-05T10:26:24.0237030Z [36;1m    primary = error[0m
+2026-12-05T10:26:24.0237236Z [36;1mfinally:[0m
+2026-12-05T10:26:24.0237421Z [36;1m    after = snapshot()[0m
+2026-12-05T10:26:24.0237831Z [36;1m    clean = subprocess.run(["git", "--no-replace-objects", "diff", "--exit-code", "HEAD", "--"],[0m
+2026-12-05T10:26:24.0238878Z [36;1m                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30, check=False)[0m
+2026-12-05T10:26:24.0239603Z [36;1m    untracked = subprocess.check_output(["git", "--no-replace-objects", "status", "--porcelain=v1", "-z"], timeout=30)[0m
+2026-12-05T10:26:24.0240403Z [36;1m    passed = (primary is None and len(results) == len(cases) and all(row["status"] == "PASS" for row in results)[0m
+2026-12-05T10:26:24.0241441Z [36;1m              and before == after and clean.returncode == 0 and not untracked)[0m
+2026-12-05T10:26:24.0241906Z [36;1m    actual_tests = sum(row["report"]["tests"] for row in results[0m
+2026-12-05T10:26:24.0242383Z [36;1m                       if type(row["report"]) is dict and type(row["report"].get("tests")) is int)[0m
+2026-12-05T10:26:24.0242948Z [36;1m    record = dict(schema="resonance-madlad7-v2-installed-owner-source-contracts/1",[0m
+2026-12-05T10:26:24.0243593Z [36;1m        status="PASS" if passed else "FAIL", tests=actual_tests, expected_tests=154,[0m
+2026-12-05T10:26:24.0244068Z [36;1m        results=results, source_before=before, source_after=after,[0m
+2026-12-05T10:26:24.0244462Z [36;1m        qualification_commit=os.environ["GITHUB_SHA"],[0m
+2026-12-05T10:26:24.0244868Z [36;1m        application_commit="016373a0dbb7270d5f2da8ba45112a91b4d784fa",[0m
+2026-12-05T10:26:24.0245328Z [36;1m        application_tree="a3f2de3c828f153484be9fb28efb37d6c1051203",[0m
+2026-12-05T10:26:24.0245733Z [36;1m        python=sys.version, executable=sys.executable,[0m
+2026-12-05T10:26:24.0246144Z [36;1m        error_type=type(primary).__name__ if primary is not None else None,[0m
+2026-12-05T10:26:24.0246693Z [36;1m        source_worktree_unchanged=(clean.returncode == 0 and not untracked),[0m
+2026-12-05T10:26:24.0247183Z [36;1m        historical_source_gates="RETAINED_ONLY_NOT_CURRENT_SOURCE_AUTHORITY",[0m
+2026-12-05T10:26:24.0247725Z [36;1m        installed_CORE="NOT_RUN", model_acquisition="NOT_RUN", model_inference="NOT_RUN",[0m
+2026-12-05T10:26:24.0248294Z [36;1m        UI_qualification="NOT_RUN", model_quality="NOT_CLAIMED", owner_publication="NOT_RUN")[0m
+2026-12-05T10:26:24.0248900Z [36;1m    with (evidence / "source-contracts.json").open("x", encoding="ascii", newline="\n") as stream:[0m
+2026-12-05T10:26:24.0249516Z [36;1m        json.dump(record, stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")[0m
+2026-12-05T10:26:24.0250033Z [36;1m    print("MADLAD7_V2_INSTALLED_SOURCE_CONTRACTS " + json.dumps([0m
+2026-12-05T10:26:24.0250477Z [36;1m        dict(status=record["status"], tests=actual_tests, expected_tests=154,[0m
+2026-12-05T10:26:24.0251070Z [36;1m             modules=[dict(name=row["module"], status=row["status"]) for row in results]), sort_keys=True), flush=True)[0m
+2026-12-05T10:26:24.0251545Z [36;1mif primary is not None:[0m
+2026-12-05T10:26:24.0251770Z [36;1m    raise primary[0m
+2026-12-05T10:26:24.0252229Z [36;1massert passed and actual_tests == 154, "The complete fresh installed owner source-contracts gate did not pass."[0m
+2026-12-05T10:26:24.0252711Z [36;1mPY[0m
+2026-12-05T10:26:24.0282458Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-05T10:26:24.0282842Z env:
+2026-12-05T10:26:24.0283023Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-05T10:26:24.0283248Z   PYTHONUTF8: 1
+2026-12-05T10:26:24.0283428Z   PYTHONUNBUFFERED: 1
+2026-12-05T10:26:24.0283635Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-05T10:26:24.0283949Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:26:24.0284686Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-05T10:26:24.0285133Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:26:24.0285518Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:26:24.0285906Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:26:24.0286436Z   MADLAD_OWNER_STAGE: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1
+2026-12-05T10:26:24.0286923Z   MADLAD_OWNER_EVIDENCE: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\evidence
+2026-12-05T10:26:24.0287305Z ##[endgroup]
+2026-12-05T10:26:25.9404436Z MADLAD7_V2_OWNER_SOURCE_CHILD {"module": "worker", "offset": 0, "stream": "stderr", "text": "test_actual_pid_and_complete_health_are_distinct_from_v1 (madlad7_owner_contract_module.OwnerContracts.test_actual_pid_and_complete_health_are_distinct_from_v1) ... ok\r\ntest_blocked_disconnect_or_parent_stop_requires_same_owned_process_exit (madlad7_owner_contract_module.OwnerContracts.test_blocked_disconnect_or_parent_stop_requires_same_owned_process_exit) ... ok\r\ntest_blocked_native_deadline_requires_process_exit_without_unload (madlad7_owner_contract_module.OwnerContracts.test_blocked_native_deadline_requires_process_exit_without_unload) ... ok\r\ntest_complete_private_sink_and_fixed_error_classes_do_not_claim_unload (madlad7_owner_contract_module.OwnerContracts.test_complete_private_sink_and_fixed_error_classes_do_not_claim_unload) ... ok\r\ntest_completed_result_after_deadline_is_rejected_after_join (madlad7_owner_contract_module.OwnerContracts.test_completed_result_after_deadline_is_rejected_after_join) ... ok\r\ntest_exact_installed_v2_identity_refuses_old_recipe_endpoint_and_model (madlad7_owner_contract_module.OwnerContracts.test_exact_installed_v2_identity_refuses_old_recipe_endpoint_and_model) ... ok\r\ntest_idle_main_imports_before_lease_and_exits_context_before_source_audit (madlad7_owner_contract_module.OwnerContracts.test_idle_main_imports_before_lease_and_exits_context_before_source_audit) ... ok\r\ntest_native_error_is_original_once_and_no_result_is_accepted (madlad7_owner_contract_module.OwnerContracts.test_native_error_is_original_once_and_no_result_is_accepted) ... ok\r\ntest_real_child_process_exits_on_blocked_native_deadline_without_finalizing_work (madlad7_owner_contract_module.OwnerContracts.test_real_child_process_exits_on_blocked_native_deadline_without_finalizing_work) ... ok\r\ntest_real_core_complete_candidate_and_score_journal_returns_untouched_text (madlad7_owner_contract_module.OwnerContracts.test_real_core_complete_candidate_and_score_journal_returns_untouched_text) ... ok\r\ntest_real_http_catalog_nonce_health_diagnostics_and_exact_four_key_translation (madlad7_owner_contract_module.OwnerContracts.test_real_http_catalog_nonce_health_diagnostics_and_exact_four_key_translation) ... ok\r\ntest_real_http_refuses_old_oversized_wire_and_format_or_framing_changes (madlad7_owner_contract_module.OwnerContracts.test_real_http_refuses_old_oversized_wire_and_format_or_framing_changes) ... ok\r\ntest_real_stdin_pipe_eof_requests_idle_stop_and_reader_finishes (madlad7_owner_contract_module.OwnerContracts.test_real_stdin_pipe_eof_requests_idle_stop_and_reader_finishes) ... ok\r\ntest_startup_lease_is_bounded_exact_and_has_no_command_protocol (madlad7_owner_contract_module.OwnerContracts.test_startup_lease_is_bounded_exact_and_has_no_command_protocol) ... ok\r\ntest_thread_start_failure_does_not_claim_active_native_work (madlad7_owner_contract_module.OwnerContracts.test_thread_start_failure_does_not_claim_active_native_work) ... ok\r\ntest_trace_keeps_complete_unicode_and_reports_eviction_without_truncation (madlad7_owner_contract_module.OwnerContracts.test_trace_keeps_complete_unicode_and_reports_eviction_without_truncation) ... ok\r\ntest_trace_refuses_oversized_or_nonfinite_events_before_sequence_commit (madlad7_owner_contract_module.OwnerContracts.test_trace_refuses_oversized_or_nonfinite_events_before_sequence_commit) ... ok\r\ntest_unbound_or_tampered_source_cannot_be_loaded (madlad7_owner_contract_module.OwnerContracts.test_unbound_or_tampered_source_cannot_be_loaded) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 18 tests in 1.059s\r\n\r\nOK\r\n"}
+2026-12-05T10:26:31.0971723Z MADLAD7_V2_OWNER_SOURCE_CHILD {"module": "runtime", "offset": 0, "stream": "stderr", "text": "test_context_admits_exact_owner_and_audits_real_files_after_idle_unload (madlad7_owner_contract_module.OwnerRuntimeContracts.test_context_admits_exact_owner_and_audits_real_files_after_idle_unload) ... ok\r\ntest_context_preserves_original_cancellation_after_held_file_audit (madlad7_owner_contract_module.OwnerRuntimeContracts.test_context_preserves_original_cancellation_after_held_file_audit) ... ok\r\ntest_context_refuses_venv_threads_and_nested_evidence_before_import (madlad7_owner_contract_module.OwnerRuntimeContracts.test_context_refuses_venv_threads_and_nested_evidence_before_import) ... ok\r\ntest_context_unload_failure_never_publishes_pass_or_replaces_primary_error (madlad7_owner_contract_module.OwnerRuntimeContracts.test_context_unload_failure_never_publishes_pass_or_replaces_primary_error) ... ok\r\ntest_copy_cancel_after_close_preserves_foreign_replacement (madlad7_owner_contract_module.OwnerRuntimeContracts.test_copy_cancel_after_close_preserves_foreign_replacement) ... ok\r\ntest_copy_real_wheel_roundtrip_keeps_original_and_releases_handles (madlad7_owner_contract_module.OwnerRuntimeContracts.test_copy_real_wheel_roundtrip_keeps_original_and_releases_handles) ... ok\r\ntest_copy_refuses_existing_destination_and_hardlinked_original (madlad7_owner_contract_module.OwnerRuntimeContracts.test_copy_refuses_existing_destination_and_hardlinked_original) ... ok\r\ntest_copy_tamper_cancellation_and_disk_failure_remove_only_owned_output (madlad7_owner_contract_module.OwnerRuntimeContracts.test_copy_tamper_cancellation_and_disk_failure_remove_only_owned_output) ... ok\r\ntest_core_dll_handles_deny_write_and_close_directory_scope (madlad7_owner_contract_module.OwnerRuntimeContracts.test_core_dll_handles_deny_write_and_close_directory_scope) ... ok\r\ntest_core_dll_refusals_close_previously_admitted_handles (madlad7_owner_contract_module.OwnerRuntimeContracts.test_core_dll_refusals_close_previously_admitted_handles) ... ok\r\ntest_execution_distinguishes_direct_base_from_installed_venv (madlad7_owner_contract_module.OwnerRuntimeContracts.test_execution_distinguishes_direct_base_from_installed_venv) ... ok\r\ntest_execution_refuses_foreign_versions_flags_and_paths (madlad7_owner_contract_module.OwnerRuntimeContracts.test_execution_refuses_foreign_versions_flags_and_paths) ... ok\r\ntest_host_refuses_old_app_flags_marker_and_wheel_authority (madlad7_owner_contract_module.OwnerRuntimeContracts.test_host_refuses_old_app_flags_marker_and_wheel_authority) ... ok\r\ntest_host_refuses_source_proof_and_unpinned_or_mutating_verifier (madlad7_owner_contract_module.OwnerRuntimeContracts.test_host_refuses_source_proof_and_unpinned_or_mutating_verifier) ... ok\r\ntest_host_verifies_complete_finite_bundle_and_has_stable_identity (madlad7_owner_contract_module.OwnerRuntimeContracts.test_host_verifies_complete_finite_bundle_and_has_stable_identity) ... ok\r\ntest_manifest_refuses_legacy_identity_edited_recipe_and_payload_changes (madlad7_owner_contract_module.OwnerRuntimeContracts.test_manifest_refuses_legacy_identity_edited_recipe_and_payload_changes) ... ok\r\ntest_manifest_requires_distinct_v2_owner_and_real_wheel_closure (madlad7_owner_contract_module.OwnerRuntimeContracts.test_manifest_requires_distinct_v2_owner_and_real_wheel_closure) ... ok\r\ntest_native_inventory_binds_real_site_core_and_unrelated_system_bytes (madlad7_owner_contract_module.OwnerRuntimeContracts.test_native_inventory_binds_real_site_core_and_unrelated_system_bytes) ... ok\r\ntest_native_inventory_refuses_foreign_images_changed_hashes_and_missing_native_members (madlad7_owner_contract_module.OwnerRuntimeContracts.test_native_inventory_refuses_foreign_images_changed_hashes_and_missing_native_members) ... ok\r\ntest_native_inventory_refuses_system32_shadow_of_every_shipped_image_kind (madlad7_owner_contract_module.OwnerRuntimeContracts.test_native_inventory_refuses_system32_shadow_of_every_shipped_image_kind) ... ok\r\ntest_prepare_copies_exact_four_wheels_and_fetches_only_five_model_inputs (madlad7_owner_contract_module.OwnerRuntimeContracts.test_prepare_copies_exact_four_wheels_and_fetches_only_five_mode"}
+2026-12-05T10:26:31.0992178Z MADLAD7_V2_OWNER_SOURCE_CHILD {"module": "runtime", "offset": 4096, "stream": "stderr", "text": "l_inputs) ... ok\r\ntest_prepare_refuses_cancellation_wrong_metadata_and_incomplete_wheels_before_capacity (madlad7_owner_contract_module.OwnerRuntimeContracts.test_prepare_refuses_cancellation_wrong_metadata_and_incomplete_wheels_before_capacity) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 22 tests in 4.914s\r\n\r\nOK\r\n"}
+2026-12-05T10:26:42.0968255Z MADLAD7_V2_OWNER_SOURCE_CHILD {"module": "setup", "offset": 0, "stream": "stderr", "text": "test_actual_exclusive_endpoint_refuses_unknown_server_before_runtime_hashing (madlad7_owner_contract_module.OwnerSetupContracts.test_actual_exclusive_endpoint_refuses_unknown_server_before_runtime_hashing) ... ok\r\ntest_callback_failure_still_grants_idle_unload_and_preserves_original_error (madlad7_owner_contract_module.OwnerSetupContracts.test_callback_failure_still_grants_idle_unload_and_preserves_original_error) ... ok\r\ntest_cancel_or_partial_preparation_never_publishes_or_leaves_stage (madlad7_owner_contract_module.OwnerSetupContracts.test_cancel_or_partial_preparation_never_publishes_or_leaves_stage) ... ok\r\ntest_changed_compiled_lock_refuses_before_payload_access (madlad7_owner_contract_module.OwnerSetupContracts.test_changed_compiled_lock_refuses_before_payload_access) ... ok\r\ntest_changed_outer_manifest_refuses_before_holding_payload (madlad7_owner_contract_module.OwnerSetupContracts.test_changed_outer_manifest_refuses_before_holding_payload) ... ok\r\ntest_changed_runtime_helper_is_refused_before_execution (madlad7_owner_contract_module.OwnerSetupContracts.test_changed_runtime_helper_is_refused_before_execution) ... ok\r\ntest_context_and_optional_sink_keep_exact_bytes_and_refuse_unlisted_or_partial_context (madlad7_owner_contract_module.OwnerSetupContracts.test_context_and_optional_sink_keep_exact_bytes_and_refuse_unlisted_or_partial_context) ... ok\r\ntest_direct_base_command_and_minimal_offline_environment_keep_model_out_of_temp (madlad7_owner_contract_module.OwnerSetupContracts.test_direct_base_command_and_minimal_offline_environment_keep_model_out_of_temp) ... ok\r\ntest_exact_nonce_health_closes_connection_for_success_and_every_refusal (madlad7_owner_contract_module.OwnerSetupContracts.test_exact_nonce_health_closes_connection_for_success_and_every_refusal) ... ok\r\ntest_fixed_v2_profile_plan_and_persistent_source_inventory (madlad7_owner_contract_module.OwnerSetupContracts.test_fixed_v2_profile_plan_and_persistent_source_inventory) ... ok\r\ntest_grace_limit_forces_only_after_thirty_seconds_and_never_claims_normal_exit (madlad7_owner_contract_module.OwnerSetupContracts.test_grace_limit_forces_only_after_thirty_seconds_and_never_claims_normal_exit) ... ok\r\ntest_held_static_after_audit_runs_and_preserves_original_session_failure (madlad7_owner_contract_module.OwnerSetupContracts.test_held_static_after_audit_runs_and_preserves_original_session_failure) ... ok\r\ntest_idle_lease_close_precedes_normal_exit_then_stock_job_and_output_settlement (madlad7_owner_contract_module.OwnerSetupContracts.test_idle_lease_close_precedes_normal_exit_then_stock_job_and_output_settlement) ... ok\r\ntest_installed_recipe_capability_precedes_every_support_or_model_access (madlad7_owner_contract_module.OwnerSetupContracts.test_installed_recipe_capability_precedes_every_support_or_model_access) ... ok\r\ntest_missing_changed_or_unlisted_persistent_members_refuse (madlad7_owner_contract_module.OwnerSetupContracts.test_missing_changed_or_unlisted_persistent_members_refuse) ... ok\r\ntest_normal_stop_requires_complete_original_after_audit_and_exact_settlement (madlad7_owner_contract_module.OwnerSetupContracts.test_normal_stop_requires_complete_original_after_audit_and_exact_settlement) ... ok\r\ntest_original_four_preparation_receipts_and_manifest_agreement_are_required (madlad7_owner_contract_module.OwnerSetupContracts.test_original_four_preparation_receipts_and_manifest_agreement_are_required) ... ok\r\ntest_original_notices_and_metadata_are_checked_without_execution (madlad7_owner_contract_module.OwnerSetupContracts.test_original_notices_and_metadata_are_checked_without_execution) ... ok\r\ntest_original_owner_error_and_partial_sink_are_retained_before_temp_cleanup (madlad7_owner_contract_module.OwnerSetupContracts.test_original_owner_error_and_partial_sink_are_retained_before_temp_cleanup) ... ok\r\ntest_path_and_file_identity_controls (madlad7_owner_contract_module.OwnerSetupContracts.test_path_and_file_identity_controls) ... ok\r\ntest_payload_manifest_paths_and_owner_identity_refuse_unsafe_variants (madlad7_owner_contract_module.OwnerSetupContracts.test_pa"}
+2026-12-05T10:26:42.1001739Z MADLAD7_V2_OWNER_SOURCE_CHILD {"module": "setup", "offset": 4096, "stream": "stderr", "text": "yload_manifest_paths_and_owner_identity_refuse_unsafe_variants) ... ok\r\ntest_real_output_readiness_bound_and_reader_settlement (madlad7_owner_contract_module.OwnerSetupContracts.test_real_output_readiness_bound_and_reader_settlement) ... ok\r\ntest_resealed_helper_with_old_application_or_recipe_still_refuses (madlad7_owner_contract_module.OwnerSetupContracts.test_resealed_helper_with_old_application_or_recipe_still_refuses) ... ok\r\ntest_runtime_sources_require_the_complete_five_nonempty_flat_files (madlad7_owner_contract_module.OwnerSetupContracts.test_runtime_sources_require_the_complete_five_nonempty_flat_files) ... ok\r\ntest_setup_publishes_one_persistent_payload_and_relocation_is_valid (madlad7_owner_contract_module.OwnerSetupContracts.test_setup_publishes_one_persistent_payload_and_relocation_is_valid) ... ok\r\ntest_setup_refuses_app_and_kit_overlap (madlad7_owner_contract_module.OwnerSetupContracts.test_setup_refuses_app_and_kit_overlap) ... ok\r\ntest_setup_refuses_existing_output_and_retains_its_bytes (madlad7_owner_contract_module.OwnerSetupContracts.test_setup_refuses_existing_output_and_retains_its_bytes) ... ok\r\ntest_start_holds_persistent_sources_and_never_copies_or_reads_model_in_parent (madlad7_owner_contract_module.OwnerSetupContracts.test_start_holds_persistent_sources_and_never_copies_or_reads_model_in_parent) ... ok\r\ntest_stock_stop_failure_still_settles_output_readers_without_publishing_success (madlad7_owner_contract_module.OwnerSetupContracts.test_stock_stop_failure_still_settles_output_readers_without_publishing_success) ... ok\r\ntest_weight_recipe_application_and_profile_authorities_are_not_interchangeable (madlad7_owner_contract_module.OwnerSetupContracts.test_weight_recipe_application_and_profile_authorities_are_not_interchangeable) ... ok\r\ntest_wrong_owned_readiness_and_pre_ready_cancel_never_call_client (madlad7_owner_contract_module.OwnerSetupContracts.test_wrong_owned_readiness_and_pre_ready_cancel_never_call_client) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 31 tests in 10.812s\r\n\r\nOK\r\n"}
+2026-12-05T10:26:42.3635682Z MADLAD7_V2_OWNER_SOURCE_CHILD {"module": "probe", "offset": 0, "stream": "stderr", "text": "test_bad_response_is_preserved_without_successful_text_hash (madlad7_owner_contract_module.ProbeObservationContracts.test_bad_response_is_preserved_without_successful_text_hash) ... ok\r\ntest_changed_profile_is_refused_before_transport_or_evidence (madlad7_owner_contract_module.ProbeObservationContracts.test_changed_profile_is_refused_before_transport_or_evidence) ... ok\r\ntest_discovery_preserves_bom_bytes_and_does_not_translate (madlad7_owner_contract_module.ProbeObservationContracts.test_discovery_preserves_bom_bytes_and_does_not_translate) ... ok\r\ntest_existing_evidence_directory_is_not_reused (madlad7_owner_contract_module.ProbeObservationContracts.test_existing_evidence_directory_is_not_reused) ... ok\r\ntest_failed_post_keeps_original_request_without_invented_response (madlad7_owner_contract_module.ProbeObservationContracts.test_failed_post_keeps_original_request_without_invented_response) ... ok\r\ntest_mixed_calls_keep_exact_monotonic_file_and_hash_binding (madlad7_owner_contract_module.ProbeObservationContracts.test_mixed_calls_keep_exact_monotonic_file_and_hash_binding) ... ok\r\ntest_post_is_retained_before_exactly_one_unchanged_delegation (madlad7_owner_contract_module.ProbeObservationContracts.test_post_is_retained_before_exactly_one_unchanged_delegation) ... ok\r\ntest_wrong_route_headers_or_body_are_not_delegated (madlad7_owner_contract_module.ProbeObservationContracts.test_wrong_route_headers_or_body_are_not_delegated) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 8 tests in 0.093s\r\n\r\nOK\r\n"}
+2026-12-05T10:27:27.8138936Z MADLAD7_V2_OWNER_SOURCE_CHILD {"module": "builder", "offset": 0, "stream": "stderr", "text": "test_actual_persistent_setup_compiles_only_with_one_exact_measured_lock_slot (madlad7_owner_contract_module.MadladV2OwnerBuilderContracts.test_actual_persistent_setup_compiles_only_with_one_exact_measured_lock_slot) ... ok\r\ntest_all_twenty_one_readable_wheel_notices_keep_their_original_bytes_and_wheels (madlad7_owner_contract_module.MadladV2OwnerBuilderContracts.test_all_twenty_one_readable_wheel_notices_keep_their_original_bytes_and_wheels) ... ok\r\ntest_build_requires_new_separate_capacity_and_rechecks_sources_after_complete_archive (madlad7_owner_contract_module.MadladV2OwnerBuilderContracts.test_build_requires_new_separate_capacity_and_rechecks_sources_after_complete_archive) ... ok\r\ntest_coherently_rehashed_runtime_sources_notices_and_launchers_keep_exact_git_identity (madlad7_owner_contract_module.MadladV2OwnerBuilderContracts.test_coherently_rehashed_runtime_sources_notices_and_launchers_keep_exact_git_identity) ... ok\r\ntest_complete_forty_five_member_build_roundtrips_all_bytes_without_model_or_site (madlad7_owner_contract_module.MadladV2OwnerBuilderContracts.test_complete_forty_five_member_build_roundtrips_all_bytes_without_model_or_site) ... ok\r\ntest_complete_metadata_card_and_notice_origin_bytes_are_required (madlad7_owner_contract_module.MadladV2OwnerBuilderContracts.test_complete_metadata_card_and_notice_origin_bytes_are_required) ... ok\r\ntest_complete_wheels_metadata_generated_notice_scope_and_extra_members_cannot_drift (madlad7_owner_contract_module.MadladV2OwnerBuilderContracts.test_complete_wheels_metadata_generated_notice_scope_and_extra_members_cannot_drift) ... ok\r\ntest_exact_copy_and_inventory_refuse_hash_hardlink_overwrite_and_bounded_path_changes (madlad7_owner_contract_module.MadladV2OwnerBuilderContracts.test_exact_copy_and_inventory_refuse_hash_hardlink_overwrite_and_bounded_path_changes) ... ok\r\ntest_extraction_uses_complete_forty_five_members_and_refuses_existing_or_incomplete_destination (madlad7_owner_contract_module.MadladV2OwnerBuilderContracts.test_extraction_uses_complete_forty_five_members_and_refuses_existing_or_incomplete_destination) ... ok\r\ntest_fixed_candidate_and_actual_source_inputs_keep_data_only_scope (madlad7_owner_contract_module.MadladV2OwnerBuilderContracts.test_fixed_candidate_and_actual_source_inputs_keep_data_only_scope) ... ok\r\ntest_four_real_finite_wheels_rederive_crc_record_closure_and_all_notice_members (madlad7_owner_contract_module.MadladV2OwnerBuilderContracts.test_four_real_finite_wheels_rederive_crc_record_closure_and_all_notice_members) ... ok\r\ntest_mid_archive_input_change_and_archive_size_refuse_without_overwriting_existing_outputs (madlad7_owner_contract_module.MadladV2OwnerBuilderContracts.test_mid_archive_input_change_and_archive_size_refuse_without_overwriting_existing_outputs) ... ok\r\ntest_notice_audit_refuses_omission_relabelled_owner_or_resealed_member_identity (madlad7_owner_contract_module.MadladV2OwnerBuilderContracts.test_notice_audit_refuses_omission_relabelled_owner_or_resealed_member_identity) ... ok\r\ntest_notice_copy_refuses_existing_changed_or_mid_read_replaced_source_bytes (madlad7_owner_contract_module.MadladV2OwnerBuilderContracts.test_notice_copy_refuses_existing_changed_or_mid_read_replaced_source_bytes) ... ok\r\ntest_real_archives_admit_empty_bytes_but_refuse_raw_names_types_crc_and_incomplete_sets (madlad7_owner_contract_module.MadladV2OwnerBuilderContracts.test_real_archives_admit_empty_bytes_but_refuse_raw_names_types_crc_and_incomplete_sets) ... ok\r\ntest_resealed_lock_still_requires_complete_fixed_recipe_runtime_and_source_provenance (madlad7_owner_contract_module.MadladV2OwnerBuilderContracts.test_resealed_lock_still_requires_complete_fixed_recipe_runtime_and_source_provenance) ... ok\r\ntest_resealed_wheels_still_require_real_crc_owning_record_raw_names_and_active_closure (madlad7_owner_contract_module.MadladV2OwnerBuilderContracts.test_resealed_wheels_still_require_real_crc_owning_record_raw_names_and_active_closure) ... ok\r\ntest_runtime_and_core_recipe_identity_refuse_before_any_payload_or_install (madlad7_owner_contract_module.Madlad"}
+2026-12-05T10:27:27.8168547Z MADLAD7_V2_OWNER_SOURCE_CHILD {"module": "builder", "offset": 4096, "stream": "stderr", "text": "V2OwnerBuilderContracts.test_runtime_and_core_recipe_identity_refuse_before_any_payload_or_install) ... ok\r\ntest_self_consistent_manifest_cannot_relabel_model_profile_application_or_acceptance (madlad7_owner_contract_module.MadladV2OwnerBuilderContracts.test_self_consistent_manifest_cannot_relabel_model_profile_application_or_acceptance) ... ok\r\ntest_source_files_bind_both_complete_committed_namespaces_and_the_packager (madlad7_owner_contract_module.MadladV2OwnerBuilderContracts.test_source_files_bind_both_complete_committed_namespaces_and_the_packager) ... ok\r\ntest_source_revision_tree_worktree_blob_and_self_path_refuse_before_packaging (madlad7_owner_contract_module.MadladV2OwnerBuilderContracts.test_source_revision_tree_worktree_blob_and_self_path_refuse_before_packaging) ... ok\r\ntest_unadmitted_helper_refuses_before_execution_and_valid_module_stays_private (madlad7_owner_contract_module.MadladV2OwnerBuilderContracts.test_unadmitted_helper_refuses_before_execution_and_valid_module_stays_private) ... ok\r\ntest_wheel_directory_missing_foreign_and_whole_byte_tamper_refuse_before_auditor (madlad7_owner_contract_module.MadladV2OwnerBuilderContracts.test_wheel_directory_missing_foreign_and_whole_byte_tamper_refuse_before_auditor) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 23 tests in 45.248s\r\n\r\nOK\r\n"}
+2026-12-05T10:28:49.6435346Z MADLAD7_V2_OWNER_SOURCE_CHILD {"module": "session", "offset": 0, "stream": "stderr", "text": "test_actual_outer600_and_combined_native570_budgets_are_checked_without_widening (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_actual_outer600_and_combined_native570_budgets_are_checked_without_widening) ... ok\r\ntest_complete_wire_order_catalogue_directions_and_fresh_profile_are_not_optional (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_complete_wire_order_catalogue_directions_and_fresh_profile_are_not_optional) ... ok\r\ntest_exact_live_identity_zero_loss_and_empty_startup_remain_mandatory (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_exact_live_identity_zero_loss_and_empty_startup_remain_mandatory) ... ok\r\ntest_full93_original_wires_replay_actual_core_and_every_untouched_candidate_without_native_calls (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_full93_original_wires_replay_actual_core_and_every_untouched_candidate_without_native_calls) ... ok\r\ntest_generic_output_rewrite_refuses_even_with_matching_new_file_hash (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_generic_output_rewrite_refuses_even_with_matching_new_file_hash) ... ok\r\ntest_geometry_identity_is_not_resealed_from_observed_count_or_whitespace (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_geometry_identity_is_not_resealed_from_observed_count_or_whitespace) ... ok\r\ntest_live_reader_status_encoding_json_and_bound_failures_always_close (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_live_reader_status_encoding_json_and_bound_failures_always_close) ... ok\r\ntest_ordinary_evidence_empty_oversize_hardlink_and_json_ambiguity_refuse (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_ordinary_evidence_empty_oversize_hardlink_and_json_ambiguity_refuse) ... ok\r\ntest_original_normal_shutdown_binds_full_trace_idle_unload_and_separate_parent_settlement (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_original_normal_shutdown_binds_full_trace_idle_unload_and_separate_parent_settlement) ... ok\r\ntest_original_payload_manifest_and_whole_admitted_inventory_cannot_be_changed (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_original_payload_manifest_and_whole_admitted_inventory_cannot_be_changed) ... ok\r\ntest_private_live_reader_uses_only_fixed_numeric_route_and_closes_on_every_verdict (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_private_live_reader_uses_only_fixed_numeric_route_and_closes_on_every_verdict) ... ok\r\ntest_real_frozen_geometry_and_real_authored_fixture_bytes_are_unchanged (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_real_frozen_geometry_and_real_authored_fixture_bytes_are_unchanged) ... ok\r\ntest_rehashed_generic_request_cannot_change_source_direction_or_format (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_rehashed_generic_request_cannot_change_source_direction_or_format) ... ok\r\ntest_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse) ... ok\r\ntest_resealed_tokenizer_candidate_decode_and_operation_order_cannot_be_rebound (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_resealed_tokenizer_candidate_decode_and_operation_order_cannot_be_rebound) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 15 tests in 81.482s\r\n\r\nOK\r\n"}
+2026-12-05T10:28:51.7934519Z MADLAD7_V2_OWNER_SOURCE_CHILD {"module": "witness", "offset": 0, "stream": "stderr", "text": "test_foreign_dead_or_nonmember_pid_refuses_and_closes_only_its_own_opened_handle (madlad7_owner_contract_module.MadladV2NativeWitnessContracts.test_foreign_dead_or_nonmember_pid_refuses_and_closes_only_its_own_opened_handle) ... ok\r\ntest_loaded_host_crt_foreign_path_missing_primary_and_duplicate_modules_refuse (madlad7_owner_contract_module.MadladV2NativeWitnessContracts.test_loaded_host_crt_foreign_path_missing_primary_and_duplicate_modules_refuse) ... ok\r\ntest_module_buffer_bounds_and_every_stock_settlement_requirement_stay_strict (madlad7_owner_contract_module.MadladV2NativeWitnessContracts.test_module_buffer_bounds_and_every_stock_settlement_requirement_stay_strict) ... ok\r\ntest_named_native_handle_membership_and_real_shipped_modules_then_exact_settlement (madlad7_owner_contract_module.MadladV2NativeWitnessContracts.test_named_native_handle_membership_and_real_shipped_modules_then_exact_settlement) ... ok\r\ntest_real_loaded_module_byte_change_hardlink_and_unlisted_local_file_refuse (madlad7_owner_contract_module.MadladV2NativeWitnessContracts.test_real_loaded_module_byte_change_hardlink_and_unlisted_local_file_refuse) ... ok\r\ntest_real_windows_api_binding_assigns_pointer_safe_signatures_without_loading_a_dll (madlad7_owner_contract_module.MadladV2NativeWitnessContracts.test_real_windows_api_binding_assigns_pointer_safe_signatures_without_loading_a_dll) ... ok\r\ntest_witness_close_failure_retains_handle_for_retry_without_foreign_termination (madlad7_owner_contract_module.MadladV2NativeWitnessContracts.test_witness_close_failure_retains_handle_for_retry_without_foreign_termination) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 7 tests in 1.942s\r\n\r\nOK\r\n"}
+2026-12-05T10:28:52.4481796Z MADLAD7_V2_OWNER_SOURCE_CHILD {"module": "controller", "offset": 0, "stream": "stderr", "text": "test_existing_input_binding_is_restored_after_actual_callback_failure (madlad7_owner_contract_module.OwnerLifetimeContracts.test_existing_input_binding_is_restored_after_actual_callback_failure) ... ok\r\ntest_matrix_failure_settles_original_owner_before_boundary_cleanup (madlad7_owner_contract_module.OwnerLifetimeContracts.test_matrix_failure_settles_original_owner_before_boundary_cleanup) ... ok\r\ntest_partial_firewall_apply_checks_cleans_and_restores_without_start (madlad7_owner_contract_module.OwnerLifetimeContracts.test_partial_firewall_apply_checks_cleans_and_restores_without_start) ... ok\r\ntest_partial_original_context_survives_json_failure_without_masking_original_owner_error (madlad7_owner_contract_module.OwnerLifetimeContracts.test_partial_original_context_survives_json_failure_without_masking_original_owner_error) ... ok\r\ntest_repeated_health_refuses_and_restores_exact_original_functions (madlad7_owner_contract_module.OwnerLifetimeContracts.test_repeated_health_refuses_and_restores_exact_original_functions) ... ok\r\ntest_retention_is_exclusive_bounded_and_preserves_empty_sink_and_partial_bytes (madlad7_owner_contract_module.OwnerLifetimeContracts.test_retention_is_exclusive_bounded_and_preserves_empty_sink_and_partial_bytes) ... ok\r\ntest_return_without_readiness_never_becomes_native_pass (madlad7_owner_contract_module.OwnerLifetimeContracts.test_return_without_readiness_never_becomes_native_pass) ... ok\r\ntest_setup_closes_verification_readers_before_whole_runtime_move (madlad7_owner_contract_module.OwnerLifetimeContracts.test_setup_closes_verification_readers_before_whole_runtime_move) ... ok\r\ntest_wrong_native_health_pid_refuses_before_matrix_and_still_settles (madlad7_owner_contract_module.OwnerLifetimeContracts.test_wrong_native_health_pid_refuses_before_matrix_and_still_settles) ... ok\r\ntest_zero_byte_evidence_is_retained_but_real_hardlink_refuses (madlad7_owner_contract_module.OwnerLifetimeContracts.test_zero_byte_evidence_is_retained_but_real_hardlink_refuses) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 10 tests in 0.462s\r\n\r\nOK\r\n"}
+2026-12-05T10:28:52.9732264Z MADLAD7_V2_OWNER_SOURCE_CHILD {"module": "exports", "offset": 0, "stream": "stderr", "text": "test_changed_authored_reference_refused (madlad7_owner_contract_module.CompleteExportContracts.test_changed_authored_reference_refused) ... ok\r\ntest_changed_payload_refused_by_actual_digest (madlad7_owner_contract_module.CompleteExportContracts.test_changed_payload_refused_by_actual_digest) ... ok\r\ntest_complete_two_directions_keep_64_rows_12_payloads_and_two_markers (madlad7_owner_contract_module.CompleteExportContracts.test_complete_two_directions_keep_64_rows_12_payloads_and_two_markers) ... ok\r\ntest_directory_with_expected_payload_name_refused (madlad7_owner_contract_module.CompleteExportContracts.test_directory_with_expected_payload_name_refused) ... ok\r\ntest_hardlinked_payload_refused (madlad7_owner_contract_module.CompleteExportContracts.test_hardlinked_payload_refused) ... ok\r\ntest_missing_final_marker_refused (madlad7_owner_contract_module.CompleteExportContracts.test_missing_final_marker_refused) ... ok\r\ntest_missing_manifest_payload_refused (madlad7_owner_contract_module.CompleteExportContracts.test_missing_manifest_payload_refused) ... ok\r\ntest_missing_or_reordered_frozen_case_refused (madlad7_owner_contract_module.CompleteExportContracts.test_missing_or_reordered_frozen_case_refused) ... ok\r\ntest_missing_payload_refused (madlad7_owner_contract_module.CompleteExportContracts.test_missing_payload_refused) ... ok\r\ntest_provenance_direction_schema_and_authority_remain_strict (madlad7_owner_contract_module.CompleteExportContracts.test_provenance_direction_schema_and_authority_remain_strict) ... ok\r\ntest_resealed_changed_original_still_refused (madlad7_owner_contract_module.CompleteExportContracts.test_resealed_changed_original_still_refused) ... ok\r\ntest_review_byte_change_without_original_receipt_refuses (madlad7_owner_contract_module.CompleteExportContracts.test_review_byte_change_without_original_receipt_refuses) ... ok\r\ntest_unlisted_extra_export_refused (madlad7_owner_contract_module.CompleteExportContracts.test_unlisted_extra_export_refused) ... ok\r\ntest_wrong_marker_digest_refused (madlad7_owner_contract_module.CompleteExportContracts.test_wrong_marker_digest_refused) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 14 tests in 0.382s\r\n\r\nOK\r\n"}
+2026-12-05T10:28:53.4947293Z MADLAD7_V2_OWNER_SOURCE_CHILD {"module": "bundle_profiles", "offset": 0, "stream": "stderr", "text": "test_foreign_profile_and_incomplete_or_duplicate_committed_inventory_refuse (madlad7_owner_contract_module.InstalledBundleProfileContracts.test_foreign_profile_and_incomplete_or_duplicate_committed_inventory_refuse) ... ok\r\ntest_full_profile_real_hash_and_complete_length_boundary (madlad7_owner_contract_module.InstalledBundleProfileContracts.test_full_profile_real_hash_and_complete_length_boundary) ... ok\r\ntest_full_profile_wrong_or_missing_installed_distribution_refuses (madlad7_owner_contract_module.InstalledBundleProfileContracts.test_full_profile_wrong_or_missing_installed_distribution_refuses) ... ok\r\ntest_original_core_predicate_and_unbound_full_profile_refusal (madlad7_owner_contract_module.InstalledBundleProfileContracts.test_original_core_predicate_and_unbound_full_profile_refusal) ... ok\r\ntest_real_committed_core18_and_full55_select_every_installed_version (madlad7_owner_contract_module.InstalledBundleProfileContracts.test_real_committed_core18_and_full55_select_every_installed_version) ... ok\r\ntest_resealed_full_profile_flags_identity_inventory_and_wheel_refuse (madlad7_owner_contract_module.InstalledBundleProfileContracts.test_resealed_full_profile_flags_identity_inventory_and_wheel_refuse) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 6 tests in 0.311s\r\n\r\nOK\r\n"}
+2026-12-05T10:28:53.5825508Z MADLAD7_V2_INSTALLED_SOURCE_CONTRACTS {"expected_tests": 154, "modules": [{"name": "worker", "status": "PASS"}, {"name": "runtime", "status": "PASS"}, {"name": "setup", "status": "PASS"}, {"name": "probe", "status": "PASS"}, {"name": "builder", "status": "PASS"}, {"name": "session", "status": "PASS"}, {"name": "witness", "status": "PASS"}, {"name": "controller", "status": "PASS"}, {"name": "exports", "status": "PASS"}, {"name": "bundle_profiles", "status": "PASS"}], "status": "PASS", "tests": 154}
+2026-12-05T10:28:53.6127155Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-05T10:28:53.6127569Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-05T10:28:53.6128019Z [36;1m$setupQualification = Join-Path $env:GITHUB_WORKSPACE 'setup-qualification'[0m
+2026-12-05T10:28:53.6129933Z [36;1mpython -I -B -X utf8 (Join-Path $setupQualification 'carr-library/scripts/read_successor_setup_with_wait.py') --qualification-root $setupQualification --qualification-commit ba7d1f056e747907f6c1207ca61103910a2c75e0 --output (Join-Path $env:MADLAD_OWNER_STAGE 'setup-inputs') --receipt (Join-Path $env:MADLAD_OWNER_EVIDENCE 'inputs/current-setup-assets.json') --observation (Join-Path $env:MADLAD_OWNER_EVIDENCE 'inputs/current-setup-private-requests.json')[0m
+2026-12-05T10:28:53.6131833Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The exact current Setup materialization failed.' }[0m
+2026-12-05T10:28:53.6208698Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-05T10:28:53.6209040Z env:
+2026-12-05T10:28:53.6209262Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-05T10:28:53.6209487Z   PYTHONUTF8: 1
+2026-12-05T10:28:53.6209684Z   PYTHONUNBUFFERED: 1
+2026-12-05T10:28:53.6209902Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-05T10:28:53.6210214Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:28:53.6210658Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-05T10:28:53.6211117Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:28:53.6211518Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:28:53.6211908Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:28:53.6212334Z   MADLAD_OWNER_STAGE: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1
+2026-12-05T10:28:53.6212829Z   MADLAD_OWNER_EVIDENCE: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\evidence
+2026-12-05T10:28:53.6215986Z   GH_TOKEN: ***
+2026-12-05T10:28:53.6216184Z ##[endgroup]
+2026-12-05T10:29:08.7429094Z {"bounded_error_code": null, "requests": 23, "stage": "RECEIPT", "status": "PASS_EXACT_PRIVATE_SETUP_WITH_SERVER_WAIT", "waited_seconds": 0.0, "waits": 0}
+2026-12-05T10:29:08.7430861Z {"status":"EXACT_PRIVATE_SETUP_MATERIALIZED","assets":2,"setup_execution":"NOT_RUN"}
+2026-12-05T10:29:08.8007798Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-05T10:29:08.8008236Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-05T10:29:08.8008784Z [36;1mif ($env:GH_TOKEN -or $env:GITHUB_TOKEN) { throw 'Original CORE preparation must not inherit API credentials.' }[0m
+2026-12-05T10:29:08.8009462Z [36;1m$setupQualification = Join-Path $env:GITHUB_WORKSPACE 'setup-qualification'[0m
+2026-12-05T10:29:08.8011491Z [36;1m& (Join-Path $setupQualification 'carr-library/scripts/prepare_setup_nvda_core.ps1') -ApplicationCheckout (Join-Path $env:GITHUB_WORKSPACE 'original-application/carr-library') -Work (Join-Path $env:MADLAD_OWNER_STAGE 'original-driver') -Evidence (Join-Path $env:MADLAD_OWNER_EVIDENCE 'core/driver') -Stage Prepare[0m
+2026-12-05T10:29:08.8012887Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The original separate CORE driver failed.' }[0m
+2026-12-05T10:29:08.8013644Z [36;1mif ([string]::IsNullOrWhiteSpace($env:pythonLocation)) { throw 'The pinned setup-python installation directory is missing.' }[0m
+2026-12-05T10:29:08.8014298Z [36;1m$hostPython = Join-Path $env:pythonLocation 'python.exe'[0m
+2026-12-05T10:29:08.8014920Z [36;1mif (-not (Test-Path -LiteralPath $hostPython -PathType Leaf)) { throw 'The exact setup-python executable is missing.' }[0m
+2026-12-05T10:29:08.8017585Z [36;1m& $hostPython -I -S -B -X utf8 -c "import json,os,struct,sys; assert sys.platform == 'win32' and sys.implementation.name == 'cpython' and sys.version_info[:3] == (3,11,9) and struct.calcsize('P') == 8; assert sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode and sys.flags.utf8_mode; assert os.path.isabs(sys.argv[1]) and os.path.normcase(os.path.abspath(sys.executable)) == os.path.normcase(os.path.abspath(sys.argv[1])); print(json.dumps(dict(python=sys.executable, version=sys.version, version_info=list(sys.version_info[:3]), pointer_bytes=struct.calcsize('P'), selected_by='pinned_setup_python_pythonLocation'), sort_keys=True))" $hostPython[0m
+2026-12-05T10:29:08.8020091Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The selected build host is not the exact isolated Windows x64 CPython3.11.9.' }[0m
+2026-12-05T10:29:08.8021144Z [36;1m& $hostPython -I -B -m pip install --disable-pip-version-check --only-binary=:all: --no-deps packaging==26.4 2>&1 | Tee-Object (Join-Path $env:MADLAD_OWNER_EVIDENCE 'control/build-host-packaging.log')[0m
+2026-12-05T10:29:08.8022225Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The exact existing build-host verifier dependency could not be selected.' }[0m
+2026-12-05T10:29:08.8023087Z [36;1m& $hostPython -I -B -X utf8 -c "import importlib.metadata,sys; assert importlib.metadata.version('packaging') == '26.4'; print(sys.version)"[0m
+2026-12-05T10:29:08.8023887Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The existing build-host source verifier dependency changed.' }[0m
+2026-12-05T10:29:08.8024550Z [36;1m"MADLAD_BUILD_HOST_PYTHON=$hostPython" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8[0m
+2026-12-05T10:29:08.8097697Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-05T10:29:08.8098040Z env:
+2026-12-05T10:29:08.8098229Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-05T10:29:08.8098466Z   PYTHONUTF8: 1
+2026-12-05T10:29:08.8098668Z   PYTHONUNBUFFERED: 1
+2026-12-05T10:29:08.8098886Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-05T10:29:08.8099207Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:29:08.8099653Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-05T10:29:08.8100100Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:29:08.8100498Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:29:08.8100886Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:29:08.8101309Z   MADLAD_OWNER_STAGE: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1
+2026-12-05T10:29:08.8101798Z   MADLAD_OWNER_EVIDENCE: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\evidence
+2026-12-05T10:29:08.8103828Z ##[endgroup]
+2026-12-05T10:29:14.8252502Z Collecting setuptools==84.2.1
+2026-12-05T10:29:15.0683476Z   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+2026-12-05T10:29:15.1247370Z Collecting wheel==0.48.0
+2026-12-05T10:29:15.1316741Z   Downloading wheel-0.48.0-py3-none-any.whl.metadata (2.3 kB)
+2026-12-05T10:29:15.1828972Z Collecting packaging<27,>=25
+2026-12-05T10:29:15.1880105Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-05T10:29:15.2140417Z Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-05T10:29:15.3698362Z    ---------------------------------------- 876.3/876.3 kB 19.8 MB/s  0:00:00
+2026-12-05T10:29:15.3748427Z Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-05T10:29:15.3997402Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-05T10:29:15.6475641Z Installing collected packages: setuptools, packaging, wheel
+2026-12-05T10:29:15.6483265Z   Attempting uninstall: setuptools
+2026-12-05T10:29:15.6505615Z     Found existing installation: setuptools 65.5.0
+2026-12-05T10:29:16.0399412Z     Uninstalling setuptools-65.5.0:
+2026-12-05T10:29:16.1352219Z       Successfully uninstalled setuptools-65.5.0
+2026-12-05T10:29:21.5556369Z 
+2026-12-05T10:29:21.5569884Z Successfully installed packaging-26.4 setuptools-84.2.1 wheel-0.48.0
+2026-12-05T10:29:23.4151459Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 2))
+2026-12-05T10:29:23.7305648Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-05T10:29:24.8478305Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 5))
+2026-12-05T10:29:24.8565153Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-05T10:29:25.0471028Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 7))
+2026-12-05T10:29:25.0527759Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-05T10:29:25.4807398Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 10))
+2026-12-05T10:29:25.5284685Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-05T10:29:25.6770329Z      ---------------------------------------- 4.0/4.0 MB 26.9 MB/s  0:00:00
+2026-12-05T10:29:25.9644979Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 187))
+2026-12-05T10:29:25.9739959Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-05T10:29:26.2019945Z      ---------------------------------------- 12.6/12.6 MB 56.4 MB/s  0:00:00
+2026-12-05T10:29:26.4582340Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 260))
+2026-12-05T10:29:26.4648222Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-05T10:29:26.5715133Z      ---------------------------------------- 7.3/7.3 MB 74.6 MB/s  0:00:00
+2026-12-05T10:29:26.6842726Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 344))
+2026-12-05T10:29:26.7167099Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-05T10:29:26.8332550Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 347))
+2026-12-05T10:29:26.8402831Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-05T10:29:27.0027758Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 350))
+2026-12-05T10:29:27.0110563Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-05T10:29:27.0629840Z      ---------------------------------------- 3.9/3.9 MB 57.5 MB/s  0:00:00
+2026-12-05T10:29:27.1031498Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 373))
+2026-12-05T10:29:27.1093033Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-05T10:29:27.1661261Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 376))
+2026-12-05T10:29:27.1713282Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-05T10:29:27.2402131Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 379))
+2026-12-05T10:29:27.2473564Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-05T10:29:27.7470006Z      ---------------------------------------- 16.5/16.5 MB 33.6 MB/s  0:00:00
+2026-12-05T10:29:27.7936581Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 409))
+2026-12-05T10:29:27.7989328Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-05T10:29:27.8685637Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 411))
+2026-12-05T10:29:27.8744093Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-05T10:29:27.9374163Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-12-05T10:29:27.9440051Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-05T10:29:28.2161825Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 417))
+2026-12-05T10:29:28.2227888Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-05T10:29:28.2724327Z      ---------------------------------------- 3.8/3.8 MB 75.8 MB/s  0:00:00
+2026-12-05T10:29:28.4203446Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 419))
+2026-12-05T10:29:28.4297325Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-05T10:29:28.4805355Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 421))
+2026-12-05T10:29:28.4869979Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-05T10:29:28.5186589Z Saved d:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\wheelhouse\comtypes-1.5.0-py3-none-any.whl
+2026-12-05T10:29:28.5194583Z Saved d:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\wheelhouse\defusedxml-0.7.1-py2.py3-none-any.whl
+2026-12-05T10:29:28.5203739Z Saved d:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\wheelhouse\filelock-3.29.0-py3-none-any.whl
+2026-12-05T10:29:28.5232875Z Saved d:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\wheelhouse\lxml-6.1.3-cp311-cp311-win_amd64.whl
+2026-12-05T10:29:28.5301987Z Saved d:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\wheelhouse\numpy-2.4.6-cp311-cp311-win_amd64.whl
+2026-12-05T10:29:28.5345761Z Saved d:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\wheelhouse\pillow-13.0.0-cp311-cp311-win_amd64.whl
+2026-12-05T10:29:28.5354770Z Saved d:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\wheelhouse\platformdirs-4.10.0-py3-none-any.whl
+2026-12-05T10:29:28.5365263Z Saved d:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\wheelhouse\pypdf-7.1.1-py3-none-any.whl
+2026-12-05T10:29:28.5393548Z Saved d:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\wheelhouse\pypdfium2-5.13.0-py3-none-win_amd64.whl
+2026-12-05T10:29:28.5404769Z Saved d:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\wheelhouse\python_docx-1.2.0-py3-none-any.whl
+2026-12-05T10:29:28.5413218Z Saved d:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\wheelhouse\typing_extensions-4.16.0-py3-none-any.whl
+2026-12-05T10:29:28.5491161Z Saved d:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\wheelhouse\wxpython-4.2.4-cp311-cp311-win_amd64.whl
+2026-12-05T10:29:28.5500712Z Saved d:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\wheelhouse\bibtexparser-2.1.0-py3-none-any.whl
+2026-12-05T10:29:28.5509255Z Saved d:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\wheelhouse\pylatexenc-2.11-py2.py3-none-any.whl
+2026-12-05T10:29:28.5519343Z Saved d:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\wheelhouse\quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl
+2026-12-05T10:29:28.5552933Z Saved d:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\wheelhouse\cryptography-50.0.2-cp311-abi3-win_amd64.whl
+2026-12-05T10:29:28.5563113Z Saved d:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\wheelhouse\cffi-2.1.1-cp311-cp311-win_amd64.whl
+2026-12-05T10:29:28.5574139Z Saved d:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\wheelhouse\pycparser-3.12-py3-none-any.whl
+2026-12-05T10:29:28.5576230Z Successfully downloaded comtypes defusedxml filelock lxml numpy pillow platformdirs pypdf pypdfium2 python-docx typing-extensions wxpython bibtexparser pylatexenc quickjs-ng cryptography cffi pycparser
+2026-12-05T10:29:29.8327541Z Processing .\.
+2026-12-05T10:29:29.8362632Z   Preparing metadata (pyproject.toml): started
+2026-12-05T10:29:30.7895704Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-12-05T10:29:30.7970770Z Building wheels for collected packages: universal-research-library
+2026-12-05T10:29:30.7996111Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-12-05T10:29:33.0029588Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-12-05T10:29:33.0095058Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2735962 sha256=793aecc481b5e54c4778201a3548482de59401d966bd43036a90dbe4534aa93c
+2026-12-05T10:29:33.0097335Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-bhcmuxk2\wheels\0c\bb\9e\fa806032b6beee704b935168f9711526a4578e886dc606b4e4
+2026-12-05T10:29:33.0220849Z Successfully built universal-research-library
+2026-12-05T10:30:01.8356794Z {"target": "Windows x64 / CPython 3.11", "wheels": 19, "output": "D:\\a\\_temp\\madlad7-v2-installed-owner-47509244867-1\\original-driver\\core", "manifest_sha256": "3cac0c0deb288241ef83b99f8fcc688cf00e526ebe3d47acc0b15a9bf3f4d9ac"}
+2026-12-05T10:30:02.2821037Z Резонанс: локальна підготовка Windows
+2026-12-05T10:30:02.2822152Z Початкова папка: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\core
+2026-12-05T10:30:02.2825685Z Нова папка: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared
+2026-12-05T10:30:02.2828133Z Буде завантажено: https://conda.anaconda.org/conda-forge/win-64/vc14_runtime-14.52.37029-hfcedb63_45.conda (836810 bytes)
+2026-12-05T10:30:02.2830773Z Буде завантажено: https://files.pythonhosted.org/packages/43/a3/c6155f5c1cce691cb80dfd38627046e50af3ee9ddc5d0b45b9b063bfb8c9/zstandard-0.25.0-cp311-cp311-win_amd64.whl (506183 bytes)
+2026-12-05T10:30:02.2846996Z Програму ще не буде встановлено. Початкова папка залишиться без змін.
+2026-12-05T10:30:02.2848045Z Лише план: без завантажень і запису файлів. Для запуску додайте --interactive.
+2026-12-05T10:30:32.0884214Z Резонанс: локальна підготовка Windows
+2026-12-05T10:30:32.0886310Z Початкова папка: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\core
+2026-12-05T10:30:32.0888502Z Нова папка: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared
+2026-12-05T10:30:32.0890764Z Буде завантажено: https://conda.anaconda.org/conda-forge/win-64/vc14_runtime-14.52.37029-hfcedb63_45.conda (836810 bytes)
+2026-12-05T10:30:32.0893416Z Буде завантажено: https://files.pythonhosted.org/packages/43/a3/c6155f5c1cce691cb80dfd38627046e50af3ee9ddc5d0b45b9b063bfb8c9/zstandard-0.25.0-cp311-cp311-win_amd64.whl (506183 bytes)
+2026-12-05T10:30:32.0897881Z Програму ще не буде встановлено. Початкова папка залишиться без змін.
+2026-12-05T10:30:32.0899374Z Підготовлено. Для встановлення відкрийте:
+2026-12-05T10:30:32.0901557Z D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\Install.cmd
+2026-12-05T10:30:32.0903587Z Ця підготовлена папка призначена для вашого локального використання.
+2026-12-05T10:30:38.1452288Z Verifying complete. Creating the application environment.
+2026-12-05T10:30:40.6217946Z Looking in links: c:\Users\RUNNER~1\AppData\Local\Temp\tmpba2yi0ak
+2026-12-05T10:30:40.6528398Z Processing C:\Users\RUNNER~1\AppData\Local\Temp\tmpba2yi0ak\setuptools-79.0.1-py3-none-any.whl
+2026-12-05T10:30:40.6650279Z Processing C:\Users\RUNNER~1\AppData\Local\Temp\tmpba2yi0ak\pip-26.3-py3-none-any.whl
+2026-12-05T10:30:40.8399689Z Installing collected packages: setuptools, pip
+2026-12-05T10:30:43.0880853Z 
+2026-12-05T10:30:43.0891399Z Successfully installed pip-26.3 setuptools-79.0.1
+2026-12-05T10:30:44.6381692Z Looking in links: file:///D:/a/_temp/madlad7-v2-installed-owner-47509244867-1/original-driver/prepared/wheelhouse/bibtexparser-2.1.0-py3-none-any.whl, file:///D:/a/_temp/madlad7-v2-installed-owner-47509244867-1/original-driver/prepared/wheelhouse/cffi-2.1.1-cp311-cp311-win_amd64.whl, file:///D:/a/_temp/madlad7-v2-installed-owner-47509244867-1/original-driver/prepared/wheelhouse/comtypes-1.5.0-py3-none-any.whl, file:///D:/a/_temp/madlad7-v2-installed-owner-47509244867-1/original-driver/prepared/wheelhouse/cryptography-50.0.2-cp311-abi3-win_amd64.whl, file:///D:/a/_temp/madlad7-v2-installed-owner-47509244867-1/original-driver/prepared/wheelhouse/defusedxml-0.7.1-py2.py3-none-any.whl, file:///D:/a/_temp/madlad7-v2-installed-owner-47509244867-1/original-driver/prepared/wheelhouse/filelock-3.29.0-py3-none-any.whl, file:///D:/a/_temp/madlad7-v2-installed-owner-47509244867-1/original-driver/prepared/wheelhouse/lxml-6.1.3-cp311-cp311-win_amd64.whl, file:///D:/a/_temp/madlad7-v2-installed-owner-47509244867-1/original-driver/prepared/wheelhouse/numpy-2.4.6-cp311-cp311-win_amd64.whl, file:///D:/a/_temp/madlad7-v2-installed-owner-47509244867-1/original-driver/prepared/wheelhouse/pillow-13.0.0-cp311-cp311-win_amd64.whl, file:///D:/a/_temp/madlad7-v2-installed-owner-47509244867-1/original-driver/prepared/wheelhouse/platformdirs-4.10.0-py3-none-any.whl, file:///D:/a/_temp/madlad7-v2-installed-owner-47509244867-1/original-driver/prepared/wheelhouse/pycparser-3.12-py3-none-any.whl, file:///D:/a/_temp/madlad7-v2-installed-owner-47509244867-1/original-driver/prepared/wheelhouse/pylatexenc-2.11-py2.py3-none-any.whl, file:///D:/a/_temp/madlad7-v2-installed-owner-47509244867-1/original-driver/prepared/wheelhouse/pypdf-7.1.1-py3-none-any.whl, file:///D:/a/_temp/madlad7-v2-installed-owner-47509244867-1/original-driver/prepared/wheelhouse/pypdfium2-5.13.0-py3-none-win_amd64.whl, file:///D:/a/_temp/madlad7-v2-installed-owner-47509244867-1/original-driver/prepared/wheelhouse/python_docx-1.2.0-py3-none-any.whl, file:///D:/a/_temp/madlad7-v2-installed-owner-47509244867-1/original-driver/prepared/wheelhouse/quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl, file:///D:/a/_temp/madlad7-v2-installed-owner-47509244867-1/original-driver/prepared/wheelhouse/typing_extensions-4.16.0-py3-none-any.whl, file:///D:/a/_temp/madlad7-v2-installed-owner-47509244867-1/original-driver/prepared/wheelhouse/universal_research_library-0.2.0.dev3-py3-none-any.whl, file:///D:/a/_temp/madlad7-v2-installed-owner-47509244867-1/original-driver/prepared/wheelhouse/wxpython-4.2.4-cp311-cp311-win_amd64.whl
+2026-12-05T10:30:44.6635786Z Processing D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\wheelhouse\bibtexparser-2.1.0-py3-none-any.whl (from -r D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\.venv\carr-install-4womqegf\install.lock (line 20))
+2026-12-05T10:30:44.6723267Z Processing D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\wheelhouse\cffi-2.1.1-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\.venv\carr-install-4womqegf\install.lock (line 21))
+2026-12-05T10:30:44.6791169Z Processing D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\wheelhouse\comtypes-1.5.0-py3-none-any.whl (from -r D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\.venv\carr-install-4womqegf\install.lock (line 22))
+2026-12-05T10:30:44.6858941Z Processing D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\wheelhouse\cryptography-50.0.2-cp311-abi3-win_amd64.whl (from -r D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\.venv\carr-install-4womqegf\install.lock (line 23))
+2026-12-05T10:30:44.6992877Z Processing D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\wheelhouse\defusedxml-0.7.1-py2.py3-none-any.whl (from -r D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\.venv\carr-install-4womqegf\install.lock (line 24))
+2026-12-05T10:30:44.7059474Z Processing D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\wheelhouse\filelock-3.29.0-py3-none-any.whl (from -r D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\.venv\carr-install-4womqegf\install.lock (line 25))
+2026-12-05T10:30:44.7113457Z Processing D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\wheelhouse\lxml-6.1.3-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\.venv\carr-install-4womqegf\install.lock (line 26))
+2026-12-05T10:30:44.7251382Z Processing D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\wheelhouse\numpy-2.4.6-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\.venv\carr-install-4womqegf\install.lock (line 27))
+2026-12-05T10:30:44.7614472Z Processing D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\wheelhouse\pillow-13.0.0-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\.venv\carr-install-4womqegf\install.lock (line 28))
+2026-12-05T10:30:44.7833935Z Processing D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\wheelhouse\platformdirs-4.10.0-py3-none-any.whl (from -r D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\.venv\carr-install-4womqegf\install.lock (line 29))
+2026-12-05T10:30:44.7886355Z Processing D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\wheelhouse\pycparser-3.12-py3-none-any.whl (from -r D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\.venv\carr-install-4womqegf\install.lock (line 30))
+2026-12-05T10:30:44.7942399Z Processing D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\wheelhouse\pylatexenc-2.11-py2.py3-none-any.whl (from -r D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\.venv\carr-install-4womqegf\install.lock (line 31))
+2026-12-05T10:30:44.7997652Z Processing D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\wheelhouse\pypdf-7.1.1-py3-none-any.whl (from -r D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\.venv\carr-install-4womqegf\install.lock (line 32))
+2026-12-05T10:30:44.8077580Z Processing D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\wheelhouse\pypdfium2-5.13.0-py3-none-win_amd64.whl (from -r D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\.venv\carr-install-4womqegf\install.lock (line 33))
+2026-12-05T10:30:44.8253060Z Processing D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\wheelhouse\python_docx-1.2.0-py3-none-any.whl (from -r D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\.venv\carr-install-4womqegf\install.lock (line 34))
+2026-12-05T10:30:44.8314386Z Processing D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\wheelhouse\quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (from -r D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\.venv\carr-install-4womqegf\install.lock (line 35))
+2026-12-05T10:30:44.8375901Z Processing D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\wheelhouse\typing_extensions-4.16.0-py3-none-any.whl (from -r D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\.venv\carr-install-4womqegf\install.lock (line 36))
+2026-12-05T10:30:44.8432294Z Processing D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\wheelhouse\universal_research_library-0.2.0.dev3-py3-none-any.whl (from -r D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\.venv\carr-install-4womqegf\install.lock (line 37))
+2026-12-05T10:30:44.8605138Z Processing D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\wheelhouse\wxpython-4.2.4-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\original-driver\prepared\.venv\carr-install-4womqegf\install.lock (line 38))
+2026-12-05T10:30:44.9767646Z Installing collected packages: pylatexenc, wxpython, universal-research-library, typing-extensions, quickjs-ng, python-docx, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, cryptography, comtypes, cffi, bibtexparser
+2026-12-05T10:30:53.1554189Z 
+2026-12-05T10:30:53.1574292Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 universal-research-library-0.2.0.dev3 wxpython-4.2.4
+2026-12-05T10:30:53.9380821Z No broken requirements found.
+2026-12-05T10:30:54.6218428Z {"status": "PASS", "platform": "win32", "machine": "AMD64", "python": "3.11.18", "windows_execution": "PASS", "native_gui": "NOT_RUN", "windows_nvda": "NOT_RUN", "checks": ["wx desktop extension", "PDFium renderer", "lxml document parser", "Pillow image extension"], "semantic": {"status": "NOT_INCLUDED"}, "ocr": {"status": "NOT_INCLUDED"}, "bundle_target": "Windows x64 / CPython 3.11"}
+2026-12-05T10:30:56.9652635Z {"status": "PASS", "checks": ["original import", "scoped search", "exact quotation", "workspace isolation", "saved research", "reopen persistence", "academic reading list", "bibliography export", "backup and restore"], "native_gui": "NOT_RUN", "windows_nvda": "NOT_RUN"}
+2026-12-05T10:30:56.9982833Z Installation complete. Open ResearchLibrary.cmd. Research data has not been changed.
+2026-12-05T10:30:57.7035459Z No broken requirements found.
+2026-12-05T10:30:58.3812932Z {"status": "PASS", "platform": "win32", "machine": "AMD64", "python": "3.11.18", "windows_execution": "PASS", "native_gui": "NOT_RUN", "windows_nvda": "NOT_RUN", "checks": ["wx desktop extension", "PDFium renderer", "lxml document parser", "Pillow image extension"], "semantic": {"status": "NOT_INCLUDED"}, "ocr": {"status": "NOT_INCLUDED"}, "bundle_target": "Windows x64 / CPython 3.11"}
+2026-12-05T10:31:00.6816993Z {"status": "PASS", "checks": ["original import", "scoped search", "exact quotation", "workspace isolation", "saved research", "reopen persistence", "academic reading list", "bibliography export", "backup and restore"], "native_gui": "NOT_RUN", "windows_nvda": "NOT_RUN"}
+2026-12-05T10:31:25.4814419Z {"manifest_sha256": "a5dff8f14cdd937dfe6a8edc0ad96bea966ad6cfde91a13579c42c25a59d435a", "payload_files": 547, "project_name": "universal-research-library", "project_version": "0.2.0.dev3", "required_runtime_files": 475, "source_commit": "6556e370c7b179161148c03ee74c375ccdf99be5", "source_tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464", "status": "PASS", "verifier_sha256": "cb970e3ab12efe612dfc12e4afa168211f6a3b32a341129428108e60150e7b1c", "wheel_relative": "wheelhouse/universal_research_library-0.2.0.dev3-py3-none-any.whl", "wheel_sha256": "793aecc481b5e54c4778201a3548482de59401d966bd43036a90dbe4534aa93c"}
+2026-12-05T10:31:25.5433116Z {"pointer_bytes": 8, "python": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe", "selected_by": "pinned_setup_python_pythonLocation", "version": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]", "version_info": [3, 11, 9]}
+2026-12-05T10:31:26.6923318Z Requirement already satisfied: packaging==26.4 in C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages (26.4)
+2026-12-05T10:31:26.8540247Z 3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]
+2026-12-05T10:31:26.9147760Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-05T10:31:26.9148306Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-05T10:31:26.9149086Z [36;1mif ($env:GH_TOKEN -or $env:GITHUB_TOKEN -or $env:HF_TOKEN -or $env:HUGGING_FACE_HUB_TOKEN) { throw 'The current CORE phase must not inherit acquisition credentials.' }[0m
+2026-12-05T10:31:26.9149994Z [36;1m$driverStatePath = Join-Path $env:MADLAD_OWNER_EVIDENCE 'core/driver/core-state.json'[0m
+2026-12-05T10:31:26.9150669Z [36;1m$driverState = Get-Content -LiteralPath $driverStatePath -Raw | ConvertFrom-Json[0m
+2026-12-05T10:31:26.9151857Z [36;1mif ($driverState.status -cne 'READY' -or $driverState.application_commit -cne '6556e370c7b179161148c03ee74c375ccdf99be5') { throw 'The original driver state is incomplete.' }[0m
+2026-12-05T10:31:26.9152679Z [36;1m$coreArguments = @([0m
+2026-12-05T10:31:26.9152972Z [36;1m    '--stage', 'Prepare',[0m
+2026-12-05T10:31:26.9153374Z [36;1m    '--driver-state', $driverStatePath,[0m
+2026-12-05T10:31:26.9153897Z [36;1m    '--source-root', (Join-Path $env:GITHUB_WORKSPACE 'original-application/carr-library'),[0m
+2026-12-05T10:31:26.9154501Z [36;1m    '--application', (Join-Path $env:GITHUB_WORKSPACE 'application'),[0m
+2026-12-05T10:31:26.9155087Z [36;1m    '--setup-qualification', (Join-Path $env:GITHUB_WORKSPACE 'setup-qualification'),[0m
+2026-12-05T10:31:26.9155687Z [36;1m    '--qualification', (Get-Location).Path,[0m
+2026-12-05T10:31:26.9156076Z [36;1m    '--qualification-commit', $env:GITHUB_SHA,[0m
+2026-12-05T10:31:26.9157121Z [36;1m    '--inputs', (Join-Path $env:MADLAD_OWNER_STAGE 'setup-inputs'),[0m
+2026-12-05T10:31:26.9157659Z [36;1m    '--work', (Join-Path $env:MADLAD_OWNER_STAGE 'current-core'),[0m
+2026-12-05T10:31:26.9158180Z [36;1m    '--evidence', (Join-Path $env:MADLAD_OWNER_EVIDENCE 'core/current'),[0m
+2026-12-05T10:31:26.9158657Z [36;1m    '--host-python', $env:MADLAD_BUILD_HOST_PYTHON[0m
+2026-12-05T10:31:26.9158997Z [36;1m)[0m
+2026-12-05T10:31:26.9159863Z [36;1m& $driverState.installed_python -I -B -X utf8 carr-library/scripts/qualification/application/prepare_retained_setup_core.py @coreArguments 2>&1 | Tee-Object (Join-Path $env:MADLAD_OWNER_EVIDENCE 'control/current-core-prepare.log')[0m
+2026-12-05T10:31:26.9160949Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The actual current Setup CORE Prepare failed.' }[0m
+2026-12-05T10:31:26.9234422Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-05T10:31:26.9234830Z env:
+2026-12-05T10:31:26.9235085Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-05T10:31:26.9235384Z   PYTHONUTF8: 1
+2026-12-05T10:31:26.9235640Z   PYTHONUNBUFFERED: 1
+2026-12-05T10:31:26.9235917Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-05T10:31:26.9249616Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:31:26.9250151Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-05T10:31:26.9250692Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:31:26.9251383Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:31:26.9252047Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:31:26.9252771Z   MADLAD_OWNER_STAGE: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1
+2026-12-05T10:31:26.9253594Z   MADLAD_OWNER_EVIDENCE: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\evidence
+2026-12-05T10:31:26.9254529Z   MADLAD_BUILD_HOST_PYTHON: C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T10:31:26.9255165Z ##[endgroup]
+2026-12-05T10:35:32.0781825Z {"application_commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa", "historical_driver_commit": "6556e370c7b179161148c03ee74c375ccdf99be5", "model_operation": "NOT_RUN", "stage": "Prepare", "status": "READY"}
+2026-12-05T10:35:32.1296703Z ##[group]Run set -euo pipefail
+2026-12-05T10:35:32.1297495Z [36;1mset -euo pipefail[0m
+2026-12-05T10:35:32.1297892Z [36;1mpython -I -S -B -X utf8 - <<'PY'[0m
+2026-12-05T10:35:32.1298287Z [36;1mimport hashlib, json, os, pathlib, runpy, time[0m
+2026-12-05T10:35:32.1298726Z [36;1mroot = pathlib.Path.cwd().resolve(strict=True)[0m
+2026-12-05T10:35:32.1299184Z [36;1mstage = pathlib.Path(os.environ["MADLAD_OWNER_STAGE"])[0m
+2026-12-05T10:35:32.1299684Z [36;1mevidence = pathlib.Path(os.environ["MADLAD_OWNER_EVIDENCE"])[0m
+2026-12-05T10:35:32.1300384Z [36;1massert not any(os.environ.get(key) for key in ("GH_TOKEN", "GITHUB_TOKEN", "HF_TOKEN", "HUGGING_FACE_HUB_TOKEN"))[0m
+2026-12-05T10:35:32.1301132Z [36;1msource = root / "carr-library/scripts/qualification/madlad7_v2/madlad7_owner_runtime.py"[0m
+2026-12-05T10:35:32.1301806Z [36;1mraw = source.read_bytes()[0m
+2026-12-05T10:35:32.1302457Z [36;1massert hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() == "eb5528cd94983d82c5143b076d7640231f61e96a"[0m
+2026-12-05T10:35:32.1303250Z [36;1mmodule = runpy.run_path(str(source), run_name="madlad7_owner_public_wheel_acquisition")[0m
+2026-12-05T10:35:32.1303755Z [36;1mrows = module["WHEELS"][0m
+2026-12-05T10:35:32.1304161Z [36;1massert len(rows) == 4 and sum(row["bytes"] for row in rows) == 37527990[0m
+2026-12-05T10:35:32.1304601Z [36;1moutput = stage / "wheel-sources"[0m
+2026-12-05T10:35:32.1304956Z [36;1massert not os.path.lexists(output)[0m
+2026-12-05T10:35:32.1305333Z [36;1moutput.mkdir()[0m
+2026-12-05T10:35:32.1305911Z [36;1mreport = dict(schema="resonance-madlad7-v2-original-wheel-acquisition/1", status="FAIL",[0m
+2026-12-05T10:35:32.1306544Z [36;1m    helper_blob="eb5528cd94983d82c5143b076d7640231f61e96a", files={},[0m
+2026-12-05T10:35:32.1307152Z [36;1m    model_acquisition="NOT_RUN", target_site_installation="NOT_RUN", native_import="NOT_RUN")[0m
+2026-12-05T10:35:32.1307666Z [36;1mstarted = time.monotonic()[0m
+2026-12-05T10:35:32.1307986Z [36;1mdeadline = started + 180[0m
+2026-12-05T10:35:32.1308282Z [36;1mprimary = None[0m
+2026-12-05T10:35:32.1308537Z [36;1mtry:[0m
+2026-12-05T10:35:32.1308802Z [36;1m    for row in rows:[0m
+2026-12-05T10:35:32.1309186Z [36;1m        result = module["fetch"](row, output / row["filename"], deadline)[0m
+2026-12-05T10:35:32.1309826Z [36;1m        assert result["status"] == "PASS" and result["bytes"] == row["bytes"] and result["sha256"] == row["sha256"][0m
+2026-12-05T10:35:32.1310403Z [36;1m        report["files"][row["filename"]] = result[0m
+2026-12-05T10:35:32.1310863Z [36;1m    assert time.monotonic() <= deadline and source.read_bytes() == raw[0m
+2026-12-05T10:35:32.1311455Z [36;1m    assert set(path.name for path in output.iterdir()) == {row["filename"] for row in rows}[0m
+2026-12-05T10:35:32.1311955Z [36;1m    report["status"] = "PASS"[0m
+2026-12-05T10:35:32.1312307Z [36;1mexcept BaseException as error:[0m
+2026-12-05T10:35:32.1312638Z [36;1m    primary = error[0m
+2026-12-05T10:35:32.1312958Z [36;1m    report["error_type"] = type(error).__name__[0m
+2026-12-05T10:35:32.1313301Z [36;1m    raise[0m
+2026-12-05T10:35:32.1313542Z [36;1mfinally:[0m
+2026-12-05T10:35:32.1313871Z [36;1m    report["seconds"] = round(time.monotonic() - started, 3)[0m
+2026-12-05T10:35:32.1314240Z [36;1m    try:[0m
+2026-12-05T10:35:32.1315008Z [36;1m        with (evidence / "inputs/original-four-wheels.json").open("x", encoding="ascii", newline="\n") as stream:[0m
+2026-12-05T10:35:32.1315931Z [36;1m            json.dump(report, stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")[0m
+2026-12-05T10:35:32.1316491Z [36;1m    except BaseException as error:[0m
+2026-12-05T10:35:32.1316822Z [36;1m        if primary is not None:[0m
+2026-12-05T10:35:32.1317313Z [36;1m            primary.add_note("Wheel acquisition evidence also failed: " + type(error).__name__)[0m
+2026-12-05T10:35:32.1317797Z [36;1m        else:[0m
+2026-12-05T10:35:32.1319814Z [36;1m            raise[0m
+2026-12-05T10:35:32.1320381Z [36;1mprint("MADLAD7_V2_ORIGINAL_FOUR_WHEELS " + json.dumps(dict(status="PASS", bytes=37527990,[0m
+2026-12-05T10:35:32.1321006Z [36;1m    files=4, model_acquisition="NOT_RUN"), sort_keys=True), flush=True)[0m
+2026-12-05T10:35:32.1321450Z [36;1mPY[0m
+2026-12-05T10:35:32.1339333Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-05T10:35:32.1339795Z env:
+2026-12-05T10:35:32.1340050Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-05T10:35:32.1340340Z   PYTHONUTF8: 1
+2026-12-05T10:35:32.1340591Z   PYTHONUNBUFFERED: 1
+2026-12-05T10:35:32.1340871Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-05T10:35:32.1341253Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:35:32.1341754Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-05T10:35:32.1342364Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:35:32.1342866Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:35:32.1343327Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:35:32.1343818Z   MADLAD_OWNER_STAGE: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1
+2026-12-05T10:35:32.1344397Z   MADLAD_OWNER_EVIDENCE: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\evidence
+2026-12-05T10:35:32.1344982Z   MADLAD_BUILD_HOST_PYTHON: C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T10:35:32.1345420Z ##[endgroup]
+2026-12-05T10:35:33.4224195Z MADLAD7_V2_ORIGINAL_FOUR_WHEELS {"bytes": 37527990, "files": 4, "model_acquisition": "NOT_RUN", "status": "PASS"}
+2026-12-05T10:35:33.4588446Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-05T10:35:33.4588985Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-05T10:35:33.4589601Z [36;1mif ($env:GH_TOKEN -or $env:GITHUB_TOKEN -or $env:HF_TOKEN) { throw 'Kit construction must not inherit credentials.' }[0m
+2026-12-05T10:35:33.4591856Z [36;1mpython -I -S -B -X utf8 carr-library/packaging/build_madlad7_v2_owner_kit.py --qualification-source (Join-Path (Get-Location) 'carr-library') --qualification-commit $env:GITHUB_SHA --application-checkout (Join-Path $env:GITHUB_WORKSPACE 'application/carr-library') --wheel-sources (Join-Path $env:MADLAD_OWNER_STAGE 'wheel-sources') --output (Join-Path $env:MADLAD_OWNER_STAGE 'kit') --receipt (Join-Path $env:MADLAD_OWNER_EVIDENCE 'kit-build.json') 2>&1 | Tee-Object (Join-Path $env:MADLAD_OWNER_EVIDENCE 'control/kit-build.log')[0m
+2026-12-05T10:35:33.4594046Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The complete owner kit build or extraction failed.' }[0m
+2026-12-05T10:35:33.4594906Z [36;1m$kitReceipt = Get-Content -LiteralPath (Join-Path $env:MADLAD_OWNER_EVIDENCE 'kit-build.json') -Raw | ConvertFrom-Json[0m
+2026-12-05T10:35:33.4596121Z [36;1mif ($kitReceipt.status -cne 'KIT_READY_FOR_INSTALLED_QUALIFICATION' -or $kitReceipt.archive.member_count -ne 45 -or $kitReceipt.model_payload_included -ne $false) { throw 'The complete small kit receipt changed.' }[0m
+2026-12-05T10:35:33.4597132Z [36;1m$delivered = Join-Path $env:MADLAD_OWNER_EVIDENCE 'delivered-kit'[0m
+2026-12-05T10:35:33.4597631Z [36;1mNew-Item -ItemType Directory -Path $delivered | Out-Null[0m
+2026-12-05T10:35:33.4598220Z [36;1m$archive = Join-Path $env:MADLAD_OWNER_STAGE 'kit/Resonance-MADLAD7-V2-Owner-Kit.zip'[0m
+2026-12-05T10:35:33.4598818Z [36;1m$copy = Join-Path $delivered 'Resonance-MADLAD7-V2-Owner-Kit.zip'[0m
+2026-12-05T10:35:33.4599282Z [36;1m[System.IO.File]::Copy($archive, $copy, $false)[0m
+2026-12-05T10:35:33.4600755Z [36;1mif ((Get-Item -LiteralPath $copy).Length -ne $kitReceipt.archive.bytes -or (Get-FileHash -LiteralPath $copy -Algorithm SHA256).Hash.ToLowerInvariant() -cne $kitReceipt.archive.sha256) { throw 'The retained exact kit bytes changed.' }[0m
+2026-12-05T10:35:33.4682629Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-05T10:35:33.4683051Z env:
+2026-12-05T10:35:33.4683310Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-05T10:35:33.4683605Z   PYTHONUTF8: 1
+2026-12-05T10:35:33.4683860Z   PYTHONUNBUFFERED: 1
+2026-12-05T10:35:33.4684145Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-05T10:35:33.4684553Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:35:33.4685038Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-05T10:35:33.4685557Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:35:33.4685994Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:35:33.4686451Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:35:33.4686933Z   MADLAD_OWNER_STAGE: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1
+2026-12-05T10:35:33.4687488Z   MADLAD_OWNER_EVIDENCE: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\evidence
+2026-12-05T10:35:33.4688226Z   MADLAD_BUILD_HOST_PYTHON: C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T10:35:33.4688621Z ##[endgroup]
+2026-12-05T10:35:35.2379230Z [31;1mTraceback (most recent call last):[0m
+2026-12-05T10:35:35.2388743Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\packaging\build_madlad7_v2_owner_kit.py", line 838, in <module>[0m
+2026-12-05T10:35:35.2414324Z [31;1m    main()[0m
+2026-12-05T10:35:35.2422727Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\packaging\build_madlad7_v2_owner_kit.py", line 826, in main[0m
+2026-12-05T10:35:35.2430145Z [31;1m    result.update(build(args))[0m
+2026-12-05T10:35:35.2438384Z [31;1m                  ^^^^^^^^^^^[0m
+2026-12-05T10:35:35.2449491Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\packaging\build_madlad7_v2_owner_kit.py", line 696, in build[0m
+2026-12-05T10:35:35.2455253Z [31;1m    before_source = source_files(args)[0m
+2026-12-05T10:35:35.2462495Z [31;1m                    ^^^^^^^^^^^^^^^^^^[0m
+2026-12-05T10:35:35.2473815Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\packaging\build_madlad7_v2_owner_kit.py", line 346, in source_files[0m
+2026-12-05T10:35:35.2480694Z [31;1m    raw = read(path)[0m
+2026-12-05T10:35:35.2487781Z [31;1m          ^^^^^^^^^^[0m
+2026-12-05T10:35:35.2496497Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\packaging\build_madlad7_v2_owner_kit.py", line 231, in read[0m
+2026-12-05T10:35:35.2503146Z [31;1m    before = plain(path)[0m
+2026-12-05T10:35:35.2510937Z [31;1m             ^^^^^^^^^^^[0m
+2026-12-05T10:35:35.2518668Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\packaging\build_madlad7_v2_owner_kit.py", line 203, in plain[0m
+2026-12-05T10:35:35.2525174Z [31;1m    info = item.lstat()[0m
+2026-12-05T10:35:35.2532592Z [31;1m           ^^^^^^^^^^^^[0m
+2026-12-05T10:35:35.2539692Z [31;1m  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\pathlib.py", line 1163, in lstat[0m
+2026-12-05T10:35:35.2546471Z [31;1m    return self.stat(follow_symlinks=False)[0m
+2026-12-05T10:35:35.2553940Z [31;1m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+2026-12-05T10:35:35.2561104Z [31;1m  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\pathlib.py", line 1013, in stat[0m
+2026-12-05T10:35:35.2568187Z [31;1m    return os.stat(self, follow_symlinks=follow_symlinks)[0m
+2026-12-05T10:35:35.2575958Z [31;1m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+2026-12-05T10:35:35.2583450Z [31;1mFileNotFoundError: [WinError 2] The system cannot find the file specified: 'D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\application\\carr-library\\carr-library'[0m
+2026-12-05T10:35:35.3690676Z [31;1mException: [0mD:\a\_temp\811a8342-d850-4c93-838e-0c6216502d7a.ps1:5[0m
+2026-12-05T10:35:35.3691539Z [31;1m[0m[36;1mLine |[0m
+2026-12-05T10:35:35.3692614Z [31;1m[0m[36;1m[36;1m   5 | [0m … DE -ne 0) { [36;1mthrow 'The complete owner kit build or extraction failed.[0m …[0m
+2026-12-05T10:35:35.3693896Z [31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m     | [31;1m               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+2026-12-05T10:35:35.3694995Z [31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m     | [31;1mThe complete owner kit build or extraction failed.[0m
+2026-12-05T10:35:35.4279467Z ##[error]Process completed with exit code 1.
+2026-12-05T10:35:35.4465456Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-05T10:35:35.4465986Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-05T10:35:35.4466818Z [36;1mif ($env:GH_TOKEN -or $env:GITHUB_TOKEN -or $env:HF_TOKEN -or $env:HUGGING_FACE_HUB_TOKEN) { throw 'The current CORE phase must not inherit acquisition credentials.' }[0m
+2026-12-05T10:35:35.4467745Z [36;1m$driverStatePath = Join-Path $env:MADLAD_OWNER_EVIDENCE 'core/driver/core-state.json'[0m
+2026-12-05T10:35:35.4468592Z [36;1m$driverState = Get-Content -LiteralPath $driverStatePath -Raw | ConvertFrom-Json[0m
+2026-12-05T10:35:35.4469608Z [36;1mif ($driverState.status -cne 'READY' -or $driverState.application_commit -cne '6556e370c7b179161148c03ee74c375ccdf99be5') { throw 'The original driver state is incomplete.' }[0m
+2026-12-05T10:35:35.4470415Z [36;1m$coreArguments = @([0m
+2026-12-05T10:35:35.4470692Z [36;1m    '--stage', 'Verify',[0m
+2026-12-05T10:35:35.4471090Z [36;1m    '--driver-state', $driverStatePath,[0m
+2026-12-05T10:35:35.4471612Z [36;1m    '--source-root', (Join-Path $env:GITHUB_WORKSPACE 'original-application/carr-library'),[0m
+2026-12-05T10:35:35.4472206Z [36;1m    '--application', (Join-Path $env:GITHUB_WORKSPACE 'application'),[0m
+2026-12-05T10:35:35.4472884Z [36;1m    '--setup-qualification', (Join-Path $env:GITHUB_WORKSPACE 'setup-qualification'),[0m
+2026-12-05T10:35:35.4473393Z [36;1m    '--qualification', (Get-Location).Path,[0m
+2026-12-05T10:35:35.4473774Z [36;1m    '--qualification-commit', $env:GITHUB_SHA,[0m
+2026-12-05T10:35:35.4474209Z [36;1m    '--inputs', (Join-Path $env:MADLAD_OWNER_STAGE 'setup-inputs'),[0m
+2026-12-05T10:35:35.4474684Z [36;1m    '--work', (Join-Path $env:MADLAD_OWNER_STAGE 'current-core'),[0m
+2026-12-05T10:35:35.4475169Z [36;1m    '--evidence', (Join-Path $env:MADLAD_OWNER_EVIDENCE 'core/current'),[0m
+2026-12-05T10:35:35.4475640Z [36;1m    '--host-python', $env:MADLAD_BUILD_HOST_PYTHON[0m
+2026-12-05T10:35:35.4475986Z [36;1m)[0m
+2026-12-05T10:35:35.4476909Z [36;1m& $driverState.installed_python -I -B -X utf8 carr-library/scripts/qualification/application/prepare_retained_setup_core.py @coreArguments 2>&1 | Tee-Object (Join-Path $env:MADLAD_OWNER_EVIDENCE 'control/current-core-verify.log')[0m
+2026-12-05T10:35:35.4478035Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The actual current Setup CORE Verify failed.' }[0m
+2026-12-05T10:35:35.4551880Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-05T10:35:35.4552317Z env:
+2026-12-05T10:35:35.4552600Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-05T10:35:35.4552894Z   PYTHONUTF8: 1
+2026-12-05T10:35:35.4553140Z   PYTHONUNBUFFERED: 1
+2026-12-05T10:35:35.4553419Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-05T10:35:35.4553817Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:35:35.4554324Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-05T10:35:35.4554829Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:35:35.4555278Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:35:35.4555749Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:35:35.4556227Z   MADLAD_OWNER_STAGE: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1
+2026-12-05T10:35:35.4556776Z   MADLAD_OWNER_EVIDENCE: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\evidence
+2026-12-05T10:35:35.4557971Z   MADLAD_BUILD_HOST_PYTHON: C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T10:35:35.4558565Z ##[endgroup]
+2026-12-05T10:36:16.1754839Z {"application_commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa", "historical_driver_commit": "6556e370c7b179161148c03ee74c375ccdf99be5", "model_operation": "NOT_RUN", "stage": "Verify", "status": "PASS"}
+2026-12-05T10:36:16.2343389Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-05T10:36:16.2343952Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-05T10:36:16.2344686Z [36;1mif ($env:GH_TOKEN -or $env:GITHUB_TOKEN -or $env:HF_TOKEN -or $env:HUGGING_FACE_HUB_TOKEN) { throw 'The current CORE phase must not inherit acquisition credentials.' }[0m
+2026-12-05T10:36:16.2345593Z [36;1m$intent = Join-Path $env:MADLAD_OWNER_EVIDENCE 'core/current/prepare-intent.json'[0m
+2026-12-05T10:36:16.2346193Z [36;1mif (-not (Test-Path -LiteralPath $intent -PathType Leaf)) {[0m
+2026-12-05T10:36:16.2346791Z [36;1m    Write-Output 'No current Setup owned intent was created; native Cleanup is not invoked.'[0m
+2026-12-05T10:36:16.2347437Z [36;1m    return[0m
+2026-12-05T10:36:16.2347691Z [36;1m}[0m
+2026-12-05T10:36:16.2348142Z [36;1m$driverStatePath = Join-Path $env:MADLAD_OWNER_EVIDENCE 'core/driver/core-state.json'[0m
+2026-12-05T10:36:16.2348847Z [36;1m$driverState = Get-Content -LiteralPath $driverStatePath -Raw | ConvertFrom-Json[0m
+2026-12-05T10:36:16.2349830Z [36;1mif ($driverState.status -cne 'READY' -or $driverState.application_commit -cne '6556e370c7b179161148c03ee74c375ccdf99be5') { throw 'The original driver state is incomplete.' }[0m
+2026-12-05T10:36:16.2350634Z [36;1m$coreArguments = @([0m
+2026-12-05T10:36:16.2350927Z [36;1m    '--stage', 'Cleanup',[0m
+2026-12-05T10:36:16.2351260Z [36;1m    '--driver-state', $driverStatePath,[0m
+2026-12-05T10:36:16.2351876Z [36;1m    '--source-root', (Join-Path $env:GITHUB_WORKSPACE 'original-application/carr-library'),[0m
+2026-12-05T10:36:16.2352545Z [36;1m    '--application', (Join-Path $env:GITHUB_WORKSPACE 'application'),[0m
+2026-12-05T10:36:16.2353137Z [36;1m    '--setup-qualification', (Join-Path $env:GITHUB_WORKSPACE 'setup-qualification'),[0m
+2026-12-05T10:36:16.2353675Z [36;1m    '--qualification', (Get-Location).Path,[0m
+2026-12-05T10:36:16.2354034Z [36;1m    '--qualification-commit', $env:GITHUB_SHA,[0m
+2026-12-05T10:36:16.2354487Z [36;1m    '--inputs', (Join-Path $env:MADLAD_OWNER_STAGE 'setup-inputs'),[0m
+2026-12-05T10:36:16.2354977Z [36;1m    '--work', (Join-Path $env:MADLAD_OWNER_STAGE 'current-core'),[0m
+2026-12-05T10:36:16.2355474Z [36;1m    '--evidence', (Join-Path $env:MADLAD_OWNER_EVIDENCE 'core/current'),[0m
+2026-12-05T10:36:16.2355945Z [36;1m    '--host-python', $env:MADLAD_BUILD_HOST_PYTHON[0m
+2026-12-05T10:36:16.2356278Z [36;1m)[0m
+2026-12-05T10:36:16.2357221Z [36;1m& $driverState.installed_python -I -B -X utf8 carr-library/scripts/qualification/application/prepare_retained_setup_core.py @coreArguments 2>&1 | Tee-Object (Join-Path $env:MADLAD_OWNER_EVIDENCE 'control/current-core-cleanup.log')[0m
+2026-12-05T10:36:16.2358359Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The actual current Setup CORE Cleanup failed.' }[0m
+2026-12-05T10:36:16.2431924Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-05T10:36:16.2432281Z env:
+2026-12-05T10:36:16.2432495Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-05T10:36:16.2432731Z   PYTHONUTF8: 1
+2026-12-05T10:36:16.2432919Z   PYTHONUNBUFFERED: 1
+2026-12-05T10:36:16.2433143Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-05T10:36:16.2433461Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:36:16.2433897Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-05T10:36:16.2434348Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:36:16.2434757Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:36:16.2435155Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:36:16.2435589Z   MADLAD_OWNER_STAGE: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1
+2026-12-05T10:36:16.2436087Z   MADLAD_OWNER_EVIDENCE: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\evidence
+2026-12-05T10:36:16.2436615Z   MADLAD_BUILD_HOST_PYTHON: C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T10:36:16.2438685Z ##[endgroup]
+2026-12-05T10:37:32.0075168Z {"application_commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa", "historical_driver_commit": "6556e370c7b179161148c03ee74c375ccdf99be5", "model_operation": "NOT_RUN", "stage": "Cleanup", "status": "PASS"}
+2026-12-05T10:37:32.0612085Z ##[group]Run set -euo pipefail
+2026-12-05T10:37:32.0612485Z [36;1mset -euo pipefail[0m
+2026-12-05T10:37:32.0612776Z [36;1mpython -I -S -B -X utf8 - <<'PY'[0m
+2026-12-05T10:37:32.0613331Z [36;1mimport hashlib, json, os, pathlib, subprocess[0m
+2026-12-05T10:37:32.0613703Z [36;1mroot = pathlib.Path.cwd().resolve(strict=True)[0m
+2026-12-05T10:37:32.0614265Z [36;1mevidence = pathlib.Path(os.environ["MADLAD_OWNER_EVIDENCE"])[0m
+2026-12-05T10:37:32.0614764Z [36;1mbefore = json.loads((evidence / "source/source-admission.json").read_bytes())[0m
+2026-12-05T10:37:32.0615156Z [36;1mafter = {}[0m
+2026-12-05T10:37:32.0615408Z [36;1mfor name, expected in before["sources"].items():[0m
+2026-12-05T10:37:32.0615727Z [36;1m    raw = (root / name).read_bytes()[0m
+2026-12-05T10:37:32.0616183Z [36;1m    after[name] = dict(blob=hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest(),[0m
+2026-12-05T10:37:32.0616750Z [36;1m                      bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())[0m
+2026-12-05T10:37:32.0617118Z [36;1massert after == before["sources"][0m
+2026-12-05T10:37:32.0617374Z [36;1mcheckouts = {}[0m
+2026-12-05T10:37:32.0617871Z [36;1mfor name in ("qualification", "application", "original-application", "setup-qualification"):[0m
+2026-12-05T10:37:32.0618647Z [36;1m    path = pathlib.Path(os.environ["GITHUB_WORKSPACE"]) / name[0m
+2026-12-05T10:37:32.0618994Z [36;1m    def git(*args):[0m
+2026-12-05T10:37:32.0619497Z [36;1m        return subprocess.check_output(["git", "--no-replace-objects", "-C", str(path), *args], timeout=30)[0m
+2026-12-05T10:37:32.0620043Z [36;1m    assert git("diff", "--exit-code", "HEAD", "--") == b""[0m
+2026-12-05T10:37:32.0620415Z [36;1m    assert not git("status", "--porcelain=v1", "-z")[0m
+2026-12-05T10:37:32.0620838Z [36;1m    checkouts[name] = dict(commit=git("rev-parse", "HEAD").decode().strip(),[0m
+2026-12-05T10:37:32.0621313Z [36;1m                          tree=git("rev-parse", "HEAD^{tree}").decode().strip())[0m
+2026-12-05T10:37:32.0621795Z [36;1massert checkouts["qualification"]["commit"] == os.environ["GITHUB_SHA"][0m
+2026-12-05T10:37:32.0622353Z [36;1massert checkouts["application"] == dict(commit="016373a0dbb7270d5f2da8ba45112a91b4d784fa",[0m
+2026-12-05T10:37:32.0622863Z [36;1m    tree="a3f2de3c828f153484be9fb28efb37d6c1051203")[0m
+2026-12-05T10:37:32.0623402Z [36;1massert checkouts["original-application"] == dict(commit="6556e370c7b179161148c03ee74c375ccdf99be5",[0m
+2026-12-05T10:37:32.0623936Z [36;1m    tree="9e9e9ff2c419461e5584fe6059311dcd2d69f464")[0m
+2026-12-05T10:37:32.0624457Z [36;1massert checkouts["setup-qualification"] == dict(commit="ba7d1f056e747907f6c1207ca61103910a2c75e0",[0m
+2026-12-05T10:37:32.0624981Z [36;1m    tree="2d54abc499848ecd2b72f89c569453dead28dc7c")[0m
+2026-12-05T10:37:32.0625499Z [36;1mrecord = dict(schema="resonance-madlad7-v2-installed-owner-source-after/2", status="PASS",[0m
+2026-12-05T10:37:32.0626138Z [36;1m    source_before=before["sources"], source_after=after, checkouts=checkouts,[0m
+2026-12-05T10:37:32.0626830Z [36;1m    historical_gate_receipts_reexecuted=False, current_source_basis="source-contracts.json", model_or_output_repair=False)[0m
+2026-12-05T10:37:32.0627594Z [36;1mwith (evidence / "source/source-after.json").open("x", encoding="ascii", newline="\n") as stream:[0m
+2026-12-05T10:37:32.0628232Z [36;1m    json.dump(record, stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")[0m
+2026-12-05T10:37:32.0628920Z [36;1mprint("MADLAD7_V2_INSTALLED_SOURCE_AFTER " + json.dumps(dict(status="PASS", files=len(after)), sort_keys=True))[0m
+2026-12-05T10:37:32.0629416Z [36;1mPY[0m
+2026-12-05T10:37:32.0647577Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-05T10:37:32.0647978Z env:
+2026-12-05T10:37:32.0648172Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-05T10:37:32.0648411Z   PYTHONUTF8: 1
+2026-12-05T10:37:32.0648599Z   PYTHONUNBUFFERED: 1
+2026-12-05T10:37:32.0650985Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-05T10:37:32.0651408Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:37:32.0651873Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-05T10:37:32.0652327Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:37:32.0652719Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:37:32.0653232Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:37:32.0653880Z   MADLAD_OWNER_STAGE: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1
+2026-12-05T10:37:32.0654407Z   MADLAD_OWNER_EVIDENCE: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\evidence
+2026-12-05T10:37:32.0654935Z   MADLAD_BUILD_HOST_PYTHON: C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T10:37:32.0655314Z ##[endgroup]
+2026-12-05T10:37:32.7309104Z MADLAD7_V2_INSTALLED_SOURCE_AFTER {"files": 56, "status": "PASS"}
+2026-12-05T10:37:32.7646973Z ##[group]Run set -euo pipefail
+2026-12-05T10:37:32.7647380Z [36;1mset -euo pipefail[0m
+2026-12-05T10:37:32.7647646Z [36;1mpython -I -S -B -X utf8 - <<'PY'[0m
+2026-12-05T10:37:32.7648115Z [36;1mimport hashlib, json, os, pathlib, stat[0m
+2026-12-05T10:37:32.7648495Z [36;1mroot = pathlib.Path(os.environ["MADLAD_OWNER_EVIDENCE"])[0m
+2026-12-05T10:37:32.7648833Z [36;1mfiles, total = {}, 0[0m
+2026-12-05T10:37:32.7649372Z [36;1mfor path in sorted(root.rglob("*")):[0m
+2026-12-05T10:37:32.7649653Z [36;1m    info = path.lstat()[0m
+2026-12-05T10:37:32.7650085Z [36;1m    assert not stat.S_ISLNK(info.st_mode) and not getattr(info, "st_file_attributes", 0) & 0x400[0m
+2026-12-05T10:37:32.7650543Z [36;1m    if path.is_dir():[0m
+2026-12-05T10:37:32.7650771Z [36;1m        continue[0m
+2026-12-05T10:37:32.7651063Z [36;1m    assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1[0m
+2026-12-05T10:37:32.7651512Z [36;1m    assert info.st_size <= 64 * 1024**2 and len(files) < 2000[0m
+2026-12-05T10:37:32.7651872Z [36;1m    name = path.relative_to(root).as_posix()[0m
+2026-12-05T10:37:32.7652201Z [36;1m    assert name not in files and len(name) <= 512[0m
+2026-12-05T10:37:32.7652522Z [36;1m    with path.open("rb") as stream:[0m
+2026-12-05T10:37:32.7652904Z [36;1m        checksum = hashlib.file_digest(stream, "sha256").hexdigest()[0m
+2026-12-05T10:37:32.7653509Z [36;1m    after = path.stat()[0m
+2026-12-05T10:37:32.7653874Z [36;1m    assert (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns) == ([0m
+2026-12-05T10:37:32.7654346Z [36;1m        after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns)[0m
+2026-12-05T10:37:32.7654762Z [36;1m    files[name] = dict(bytes=info.st_size, sha256=checksum)[0m
+2026-12-05T10:37:32.7655087Z [36;1m    total += info.st_size[0m
+2026-12-05T10:37:32.7655336Z [36;1m    assert total <= 256 * 1024**2[0m
+2026-12-05T10:37:32.7655773Z [36;1mvalue = dict(schema="resonance-madlad7-v2-installed-owner-evidence-inventory/1",[0m
+2026-12-05T10:37:32.7656334Z [36;1m    files=files, count=len(files), bytes=total, complete_original_bytes=True,[0m
+2026-12-05T10:37:32.7656879Z [36;1m    maximum_files=2000, maximum_member_bytes=64*1024**2, maximum_total_bytes=256*1024**2,[0m
+2026-12-05T10:37:32.7657364Z [36;1m    controller_native_aggregate_bound=160*1024**2,[0m
+2026-12-05T10:37:32.7657764Z [36;1m    worker_sink_bound=36*1024**2, runtime_context_member_bound=16*1024**2,[0m
+2026-12-05T10:37:32.7658347Z [36;1m    model_payload_included=False, current_setup_binary="SEPARATE_IMMUTABLE_PRIVATE_ASSET_NOT_COPIED",[0m
+2026-12-05T10:37:32.7658989Z [36;1m    private_owner_publication="NOT_RUN", linguistic_quality="SEPARATE_REVIEW_REQUIRED")[0m
+2026-12-05T10:37:32.7659601Z [36;1mwith (root / "evidence-inventory.json").open("x", encoding="ascii", newline="\n") as stream:[0m
+2026-12-05T10:37:32.7660215Z [36;1m    json.dump(value, stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")[0m
+2026-12-05T10:37:32.7660856Z [36;1mprint("MADLAD7_V2_INSTALLED_OWNER_INVENTORY " + json.dumps(dict(files=len(files), bytes=total,[0m
+2026-12-05T10:37:32.7661511Z [36;1m    model_payload_included=False, private_owner_publication="NOT_RUN"), sort_keys=True), flush=True)[0m
+2026-12-05T10:37:32.7661968Z [36;1mPY[0m
+2026-12-05T10:37:32.7680091Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-05T10:37:32.7680600Z env:
+2026-12-05T10:37:32.7680793Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-05T10:37:32.7681028Z   PYTHONUTF8: 1
+2026-12-05T10:37:32.7681210Z   PYTHONUNBUFFERED: 1
+2026-12-05T10:37:32.7681421Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-05T10:37:32.7681738Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:37:32.7682185Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-05T10:37:32.7682629Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:37:32.7685281Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:37:32.7685798Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:37:32.7686257Z   MADLAD_OWNER_STAGE: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1
+2026-12-05T10:37:32.7686884Z   MADLAD_OWNER_EVIDENCE: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\evidence
+2026-12-05T10:37:32.7687427Z   MADLAD_BUILD_HOST_PYTHON: C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T10:37:32.7687816Z ##[endgroup]
+2026-12-05T10:37:32.8897366Z MADLAD7_V2_INSTALLED_OWNER_INVENTORY {"bytes": 1323493, "files": 77, "model_payload_included": false, "private_owner_publication": "NOT_RUN"}
+2026-12-05T10:37:32.9218747Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-05T10:37:32.9219208Z with:
+2026-12-05T10:37:32.9219470Z   name: madlad7-v2-installed-owner-evidence-47509244867
+2026-12-05T10:37:32.9219886Z   path: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\evidence/
+2026-12-05T10:37:32.9220244Z   if-no-files-found: warn
+2026-12-05T10:37:32.9220461Z   retention-days: 14
+2026-12-05T10:37:32.9220659Z   compression-level: 6
+2026-12-05T10:37:32.9220858Z   overwrite: false
+2026-12-05T10:37:32.9221070Z   include-hidden-files: false
+2026-12-05T10:37:32.9221329Z env:
+2026-12-05T10:37:32.9221506Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-05T10:37:32.9221719Z   PYTHONUTF8: 1
+2026-12-05T10:37:32.9221910Z   PYTHONUNBUFFERED: 1
+2026-12-05T10:37:32.9222116Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-05T10:37:32.9222430Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:37:32.9222887Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-05T10:37:32.9223332Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:37:32.9223710Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:37:32.9224091Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T10:37:32.9224506Z   MADLAD_OWNER_STAGE: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1
+2026-12-05T10:37:32.9224990Z   MADLAD_OWNER_EVIDENCE: D:\a\_temp\madlad7-v2-installed-owner-47509244867-1\evidence
+2026-12-05T10:37:32.9225510Z   MADLAD_BUILD_HOST_PYTHON: C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T10:37:32.9225879Z ##[endgroup]
+2026-12-05T10:37:33.1287188Z (node:3024) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T10:37:33.1288537Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T10:37:33.1600914Z With the provided path, there will be 78 files uploaded
+2026-12-05T10:37:33.1607255Z Artifact name is valid!
+2026-12-05T10:37:33.1608904Z Root directory input is valid!
+2026-12-05T10:37:33.3707156Z Beginning upload of artifact content to blob storage
+2026-12-05T10:37:33.4919375Z (node:3024) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-05T10:37:33.5605333Z Uploaded bytes 220260
+2026-12-05T10:37:33.5790869Z Finished uploading artifact content to blob storage!
+2026-12-05T10:37:33.5792273Z SHA256 digest of uploaded artifact zip is 6d99e21080cb0c2fc20aea0cf87b9493df18dcceebe812af9f2bf0b4dc84aa14
+2026-12-05T10:37:33.5794808Z Finalizing artifact upload
+2026-12-05T10:37:33.9011435Z Artifact madlad7-v2-installed-owner-evidence-47509244867.zip successfully finalized. Artifact ID 15928730893
+2026-12-05T10:37:33.9013019Z Artifact madlad7-v2-installed-owner-evidence-47509244867 has been successfully uploaded! Final size is 220260 bytes. Artifact ID is 15928730893
+2026-12-05T10:37:33.9023089Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47509244867/artifacts/15928730893
+2026-12-05T10:37:33.9417396Z Post job cleanup.
+2026-12-05T10:37:34.1513619Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-05T10:37:34.1881101Z git version 2.56.1.windows.1
+2026-12-05T10:37:34.1951126Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\e8928db2-59a9-4adc-a5c9-ba1649ece3aa\.gitconfig'
+2026-12-05T10:37:34.1975333Z Temporarily overriding HOME='D:\a\_temp\e8928db2-59a9-4adc-a5c9-ba1649ece3aa' before making global git config changes
+2026-12-05T10:37:34.1976530Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T10:37:34.1987648Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\setup-qualification
+2026-12-05T10:37:34.2387596Z Removing SSH command configuration
+2026-12-05T10:37:34.2399732Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T10:37:34.2812212Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-05T10:37:34.9019234Z Removing HTTP extra header
+2026-12-05T10:37:34.9029832Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T10:37:34.9408605Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-05T10:37:35.4977787Z Removing includeIf entries pointing to credentials config files
+2026-12-05T10:37:35.4989243Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T10:37:35.5376168Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-05T10:37:36.1176227Z Post job cleanup.
+2026-12-05T10:37:36.3155392Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-05T10:37:36.3512324Z git version 2.56.1.windows.1
+2026-12-05T10:37:36.3579543Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\c36521bf-0ffa-449d-ad2e-9420e110bf1f\.gitconfig'
+2026-12-05T10:37:36.3604834Z Temporarily overriding HOME='D:\a\_temp\c36521bf-0ffa-449d-ad2e-9420e110bf1f' before making global git config changes
+2026-12-05T10:37:36.3606424Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T10:37:36.3617583Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\original-application
+2026-12-05T10:37:36.4052391Z Removing SSH command configuration
+2026-12-05T10:37:36.4065442Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T10:37:36.4487292Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-05T10:37:37.0322901Z Removing HTTP extra header
+2026-12-05T10:37:37.0334191Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T10:37:37.0732509Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-05T10:37:37.6358965Z Removing includeIf entries pointing to credentials config files
+2026-12-05T10:37:37.6369972Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T10:37:37.6746197Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-05T10:37:38.2776186Z Post job cleanup.
+2026-12-05T10:37:38.4771361Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-05T10:37:38.5137028Z git version 2.56.1.windows.1
+2026-12-05T10:37:38.5208870Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\a6e06a64-6b79-477d-8ba3-85bab48cb1f0\.gitconfig'
+2026-12-05T10:37:38.5230940Z Temporarily overriding HOME='D:\a\_temp\a6e06a64-6b79-477d-8ba3-85bab48cb1f0' before making global git config changes
+2026-12-05T10:37:38.5232176Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T10:37:38.5242087Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\application
+2026-12-05T10:37:38.5636534Z Removing SSH command configuration
+2026-12-05T10:37:38.5648062Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T10:37:38.6048767Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-05T10:37:39.1826487Z Removing HTTP extra header
+2026-12-05T10:37:39.1837848Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T10:37:39.2242157Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-05T10:37:39.7789881Z Removing includeIf entries pointing to credentials config files
+2026-12-05T10:37:39.7791256Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T10:37:39.8202625Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-05T10:37:40.4205025Z Post job cleanup.
+2026-12-05T10:37:40.6295936Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-05T10:37:40.6665798Z git version 2.56.1.windows.1
+2026-12-05T10:37:40.6735050Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\e3177b99-4e56-48f9-90ae-311720be2d30\.gitconfig'
+2026-12-05T10:37:40.6757758Z Temporarily overriding HOME='D:\a\_temp\e3177b99-4e56-48f9-90ae-311720be2d30' before making global git config changes
+2026-12-05T10:37:40.6759044Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T10:37:40.6769241Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification
+2026-12-05T10:37:40.7173890Z Removing SSH command configuration
+2026-12-05T10:37:40.7185652Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T10:37:40.7592441Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-05T10:37:41.3531548Z Removing HTTP extra header
+2026-12-05T10:37:41.3542472Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T10:37:41.3932886Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-05T10:37:41.9800421Z Removing includeIf entries pointing to credentials config files
+2026-12-05T10:37:41.9811874Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T10:37:42.0209167Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-05T10:37:42.6126674Z Cleaning up orphan processes
+2026-12-05T10:37:42.6654844Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
