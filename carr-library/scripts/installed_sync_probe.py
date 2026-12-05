@@ -33,10 +33,14 @@ def main():
         target = Path(temporary)
         shutil.copytree(root / 'tests' / 'sync', target / 'tests' / 'sync',
                         ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
-        # Preserve common fixtures and the composed graph's exact sibling paths
+        # Preserve shared fixtures, their package markers and exact sibling paths
         # without staging application source or collecting helper suites.
-        for relative in ('conftest.py', 'audio/test_res12_media_graph.py',
-                         'storage/test_voice_backup_native_graph.py'):
+        for relative in ('__init__.py', 'conftest.py',
+                         'audio/test_res12_media_graph.py',
+                         'storage/__init__.py',
+                         'storage/test_incremental_media_cancellation.py',
+                         'storage/test_voice_backup_native_graph.py',
+                         'ui/test_portable_sync.py'):
             helper = target / 'tests' / relative
             helper.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(root / 'tests' / relative, helper)
