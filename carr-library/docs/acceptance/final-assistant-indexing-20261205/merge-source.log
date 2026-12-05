@@ -1,0 +1,563 @@
+RUN: required suite: tests/assistant/test_library_search_pages.py
+RUN: required suite: tests/assistant/test_local_assistant.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/638a3b4903a2/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/resonance-owner-search-indexing/carr-library
+configfile: pyproject.toml
+collecting ... collected 26 items
+
+tests/assistant/test_local_assistant.py::test_real_ukrainian_create_nested_import_search_reopen_no_duplicates PASSED [  3%]
+tests/assistant/test_local_assistant.py::test_approved_plan_is_not_mutable_after_submit PASSED [  7%]
+tests/assistant/test_local_assistant.py::test_unavailable_saved_scope_stays_visible_without_authorizing_execution[queued-missing-input] PASSED [ 11%]
+tests/assistant/test_local_assistant.py::test_unavailable_saved_scope_stays_visible_without_authorizing_execution[queued-missing-output] PASSED [ 15%]
+tests/assistant/test_local_assistant.py::test_unavailable_saved_scope_stays_visible_without_authorizing_execution[queued-output-file] PASSED [ 19%]
+tests/assistant/test_local_assistant.py::test_unavailable_saved_scope_stays_visible_without_authorizing_execution[completed-missing-input] PASSED [ 23%]
+tests/assistant/test_local_assistant.py::test_unavailable_saved_scope_stays_visible_without_authorizing_execution[completed-missing-output] PASSED [ 26%]
+tests/assistant/test_local_assistant.py::test_unavailable_saved_scope_stays_visible_without_authorizing_execution[completed-output-file] PASSED [ 30%]
+tests/assistant/test_local_assistant.py::test_job_listing_still_rejects_structural_corruption PASSED [ 34%]
+tests/assistant/test_local_assistant.py::test_unlisted_tools_are_rejected[shell] PASSED [ 38%]
+tests/assistant/test_local_assistant.py::test_unlisted_tools_are_rejected[exec] PASSED [ 42%]
+tests/assistant/test_local_assistant.py::test_unlisted_tools_are_rejected[network.fetch] PASSED [ 46%]
+tests/assistant/test_local_assistant.py::test_unlisted_tools_are_rejected[library.delete] PASSED [ 50%]
+tests/assistant/test_local_assistant.py::test_unlisted_tools_are_rejected[credential.get] PASSED [ 53%]
+tests/assistant/test_local_assistant.py::test_unlisted_tools_are_rejected[python] PASSED [ 57%]
+tests/assistant/test_local_assistant.py::test_plan_cannot_inject_scope_or_expand_input_permissions PASSED [ 61%]
+tests/assistant/test_local_assistant.py::test_output_traversal_and_whole_library_backup_require_explicit_scope PASSED [ 65%]
+tests/assistant/test_local_assistant.py::test_actual_extract_preserves_unicode_and_authentication PASSED [ 69%]
+tests/assistant/test_local_assistant.py::test_revoked_workspace_blocks_resume PASSED [ 73%]
+tests/assistant/test_local_assistant.py::test_pause_before_execution_then_resume_real_import PASSED [ 76%]
+tests/assistant/test_local_assistant.py::test_create_crash_window_reconciles_without_duplicate PASSED [ 80%]
+tests/assistant/test_local_assistant.py::test_production_callback_is_executed_and_actual_artifacts_verified PASSED [ 84%]
+tests/assistant/test_local_assistant.py::test_production_cannot_report_success_without_real_artifact PASSED [ 88%]
+tests/assistant/test_local_assistant.py::test_parallel_runner_is_locked_and_cancel_survives_reopen PASSED [ 92%]
+tests/assistant/test_local_assistant.py::test_scope_revalidates_symlinks_at_action PASSED [ 96%]
+tests/assistant/test_local_assistant.py::test_resume_cannot_substitute_another_import_queue PASSED [100%]
+
+- generated xml file: /home/agent/resonance-owner-search-indexing-tmp/carr-ci-1pdthnay/junit.xml -
+============================= slowest 5 durations ==============================
+0.45s call     tests/assistant/test_local_assistant.py::test_real_ukrainian_create_nested_import_search_reopen_no_duplicates
+0.33s call     tests/assistant/test_local_assistant.py::test_pause_before_execution_then_resume_real_import
+0.10s call     tests/assistant/test_local_assistant.py::test_production_callback_is_executed_and_actual_artifacts_verified
+0.08s call     tests/assistant/test_local_assistant.py::test_create_crash_window_reconciles_without_duplicate
+0.07s call     tests/assistant/test_local_assistant.py::test_actual_extract_preserves_unicode_and_authentication
+============================== 26 passed in 1.63s ==============================
+PASS: tests/assistant/test_local_assistant.py: junit_passed=26, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.87
+RUN: required suite: tests/assistant/test_workflow_templates.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/638a3b4903a2/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/resonance-owner-search-indexing/carr-library
+configfile: pyproject.toml
+collecting ... collected 21 items
+
+tests/assistant/test_library_search_pages.py::test_assistant_reaches_all_501_editions_with_exact_scope_and_durable_pages PASSED [  4%]
+tests/assistant/test_library_search_pages.py::test_empty_first_page_remains_resumable_after_reopen PASSED [  9%]
+tests/assistant/test_library_search_pages.py::test_continuation_rejects_changed_authority_or_source_scope[workspace] PASSED [ 14%]
+tests/assistant/test_library_search_pages.py::test_continuation_rejects_changed_authority_or_source_scope[query] PASSED [ 19%]
+tests/assistant/test_library_search_pages.py::test_continuation_rejects_changed_authority_or_source_scope[mode] PASSED [ 23%]
+tests/assistant/test_library_search_pages.py::test_continuation_rejects_changed_authority_or_source_scope[title] PASSED [ 28%]
+tests/assistant/test_library_search_pages.py::test_continuation_rejects_changed_authority_or_source_scope[catalog] PASSED [ 33%]
+tests/assistant/test_library_search_pages.py::test_search_cancellation_publishes_neither_page_nor_new_selections[cancel] PASSED [ 38%]
+tests/assistant/test_library_search_pages.py::test_search_cancellation_publishes_neither_page_nor_new_selections[external_pause] PASSED [ 42%]
+tests/assistant/test_library_search_pages.py::test_genuine_search_deadline_is_not_mislabeled_as_user_cancellation PASSED [ 47%]
+tests/assistant/test_library_search_pages.py::test_historical_completed_search_result_is_retained_without_reexecution PASSED [ 52%]
+tests/assistant/test_library_search_pages.py::test_cursor_is_bounded_structural_metadata_before_approval[none] PASSED [ 57%]
+tests/assistant/test_library_search_pages.py::test_cursor_is_bounded_structural_metadata_before_approval[empty] PASSED [ 61%]
+tests/assistant/test_library_search_pages.py::test_cursor_is_bounded_structural_metadata_before_approval[boolean] PASSED [ 66%]
+tests/assistant/test_library_search_pages.py::test_cursor_is_bounded_structural_metadata_before_approval[integer] PASSED [ 71%]
+tests/assistant/test_library_search_pages.py::test_cursor_is_bounded_structural_metadata_before_approval[mapping] PASSED [ 76%]
+tests/assistant/test_library_search_pages.py::test_cursor_is_bounded_structural_metadata_before_approval[sequence] PASSED [ 80%]
+tests/assistant/test_library_search_pages.py::test_cursor_is_bounded_structural_metadata_before_approval[malformed] PASSED [ 85%]
+tests/assistant/test_library_search_pages.py::test_cursor_is_bounded_structural_metadata_before_approval[oversized] PASSED [ 90%]
+tests/assistant/test_library_search_pages.py::test_ranked_search_reports_local_window_order_without_global_claim[thematic] PASSED [ 95%]
+tests/assistant/test_library_search_pages.py::test_ranked_search_reports_local_window_order_without_global_claim[semantic] PASSED [100%]
+
+- generated xml file: /home/agent/resonance-owner-search-indexing-tmp/carr-ci-p9lrutl8/junit.xml -
+============================= slowest 5 durations ==============================
+2.34s call     tests/assistant/test_library_search_pages.py::test_assistant_reaches_all_501_editions_with_exact_scope_and_durable_pages
+0.10s call     tests/assistant/test_library_search_pages.py::test_empty_first_page_remains_resumable_after_reopen
+0.07s call     tests/assistant/test_library_search_pages.py::test_continuation_rejects_changed_authority_or_source_scope[workspace]
+0.06s call     tests/assistant/test_library_search_pages.py::test_continuation_rejects_changed_authority_or_source_scope[catalog]
+0.05s call     tests/assistant/test_library_search_pages.py::test_continuation_rejects_changed_authority_or_source_scope[mode]
+============================== 21 passed in 3.16s ==============================
+PASS: tests/assistant/test_library_search_pages.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.38
+RUN: required suite: tests/assistant/test_canonical_backup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/638a3b4903a2/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/resonance-owner-search-indexing/carr-library
+configfile: pyproject.toml
+collecting ... collected 43 items
+
+tests/assistant/test_workflow_templates.py::test_reading_empty_templates_never_creates_a_store_or_job PASSED [  2%]
+tests/assistant/test_workflow_templates.py::test_loaded_workflow_requires_fresh_preview_and_separate_actual_run PASSED [  4%]
+tests/assistant/test_workflow_templates.py::test_saved_and_returned_arguments_do_not_alias_the_input_plan PASSED [  6%]
+tests/assistant/test_workflow_templates.py::test_two_instances_require_exact_revision_for_save_remove_and_export PASSED [  9%]
+tests/assistant/test_workflow_templates.py::test_name_collision_cannot_overwrite_another_template PASSED [ 11%]
+tests/assistant/test_workflow_templates.py::test_export_import_creates_new_identity_without_saved_scope PASSED [ 13%]
+tests/assistant/test_workflow_templates.py::test_import_rejects_authority_or_invalid_shape_before_saving[scope] PASSED [ 16%]
+tests/assistant/test_workflow_templates.py::test_import_rejects_authority_or_invalid_shape_before_saving[approval] PASSED [ 18%]
+tests/assistant/test_workflow_templates.py::test_import_rejects_authority_or_invalid_shape_before_saving[unknown_record] PASSED [ 20%]
+tests/assistant/test_workflow_templates.py::test_import_rejects_authority_or_invalid_shape_before_saving[shell] PASSED [ 23%]
+tests/assistant/test_workflow_templates.py::test_import_rejects_authority_or_invalid_shape_before_saving[unknown_argument] PASSED [ 25%]
+tests/assistant/test_workflow_templates.py::test_import_rejects_authority_or_invalid_shape_before_saving[boolean_revision] PASSED [ 27%]
+tests/assistant/test_workflow_templates.py::test_import_rejects_authority_or_invalid_shape_before_saving[control_name] PASSED [ 30%]
+tests/assistant/test_workflow_templates.py::test_import_rejects_authority_or_invalid_shape_before_saving[wrong_id] PASSED [ 32%]
+tests/assistant/test_workflow_templates.py::test_import_rejects_authority_or_invalid_shape_before_saving[empty_steps] PASSED [ 34%]
+tests/assistant/test_workflow_templates.py::test_import_rejects_authority_or_invalid_shape_before_saving[wrong_schema] PASSED [ 37%]
+tests/assistant/test_workflow_templates.py::test_import_uses_shared_strict_json_parser[{"schema":"one","schema":"two"}] PASSED [ 39%]
+tests/assistant/test_workflow_templates.py::test_import_uses_shared_strict_json_parser[{"schema":NaN}] PASSED [ 41%]
+tests/assistant/test_workflow_templates.py::test_import_uses_shared_strict_json_parser[{"schema":Infinity}] PASSED [ 44%]
+tests/assistant/test_workflow_templates.py::test_import_uses_shared_strict_json_parser[{"schema":-Infinity}] PASSED [ 46%]
+tests/assistant/test_workflow_templates.py::test_batch_expands_only_selected_typed_steps_in_reviewed_order PASSED [ 48%]
+tests/assistant/test_workflow_templates.py::test_cancellation_after_inventory_refuses_a_real_state_write PASSED [ 51%]
+tests/assistant/test_workflow_templates.py::test_collection_budget_counts_real_file_bytes_and_record_count PASSED [ 53%]
+tests/assistant/test_workflow_templates.py::test_real_hard_link_is_refused_before_template_import PASSED [ 55%]
+tests/assistant/test_workflow_templates.py::test_post_commit_directory_sync_failure_preserves_exact_change_receipt[save] PASSED [ 58%]
+tests/assistant/test_workflow_templates.py::test_post_commit_directory_sync_failure_preserves_exact_change_receipt[remove] PASSED [ 60%]
+tests/assistant/test_workflow_templates.py::test_saved_job_reuse_discards_old_approval_without_opening_old_paths PASSED [ 62%]
+tests/assistant/test_workflow_templates.py::test_complete_backup_restores_inert_templates_without_inspecting_literal_paths PASSED [ 65%]
+tests/assistant/test_workflow_templates.py::test_rehashed_backup_cannot_import_template_scope PASSED [ 67%]
+tests/assistant/test_workflow_templates.py::test_complete_backup_preserves_exact_canonical_template_bytes_and_omits_locks PASSED [ 69%]
+tests/assistant/test_workflow_templates.py::test_create_only_racing_same_bytes_remain_another_publishers_change PASSED [ 72%]
+tests/assistant/test_workflow_templates.py::test_exact_legacy_template_native_lock_prevents_concurrent_publication_or_snapshot[save] PASSED [ 74%]
+tests/assistant/test_workflow_templates.py::test_exact_legacy_template_native_lock_prevents_concurrent_publication_or_snapshot[backup] PASSED [ 76%]
+tests/assistant/test_workflow_templates.py::test_template_inventory_never_ignores_unrecognized_or_aliased_state[unknown-file] PASSED [ 79%]
+tests/assistant/test_workflow_templates.py::test_template_inventory_never_ignores_unrecognized_or_aliased_state[unknown-directory] PASSED [ 81%]
+tests/assistant/test_workflow_templates.py::test_template_inventory_never_ignores_unrecognized_or_aliased_state[oversized-lock] PASSED [ 83%]
+tests/assistant/test_workflow_templates.py::test_template_inventory_never_ignores_unrecognized_or_aliased_state[aliased-stage] PASSED [ 86%]
+tests/assistant/test_workflow_templates.py::test_denied_optional_template_root_is_not_treated_as_absent PASSED [ 88%]
+tests/assistant/test_workflow_templates.py::test_schedule_review_does_not_interpret_template_ids_as_jobs PASSED [ 90%]
+tests/assistant/test_workflow_templates.py::test_draft_budget_is_checked_before_building_the_complete_expansion PASSED [ 93%]
+tests/assistant/test_workflow_templates.py::test_cancelled_template_snapshot_does_not_publish_completion PASSED [ 95%]
+tests/assistant/test_workflow_templates.py::test_native_guard_release_failure_keeps_exact_committed_receipt[save] PASSED [ 97%]
+tests/assistant/test_workflow_templates.py::test_native_guard_release_failure_keeps_exact_committed_receipt[remove] PASSED [100%]
+
+- generated xml file: /home/agent/resonance-owner-search-indexing-tmp/carr-ci-oneoajms/junit.xml -
+============================= slowest 5 durations ==============================
+0.33s call     tests/assistant/test_workflow_templates.py::test_saved_job_reuse_discards_old_approval_without_opening_old_paths
+0.21s call     tests/assistant/test_workflow_templates.py::test_complete_backup_preserves_exact_canonical_template_bytes_and_omits_locks
+0.13s call     tests/assistant/test_workflow_templates.py::test_complete_backup_restores_inert_templates_without_inspecting_literal_paths
+0.08s call     tests/assistant/test_workflow_templates.py::test_rehashed_backup_cannot_import_template_scope
+0.05s setup    tests/assistant/test_workflow_templates.py::test_reading_empty_templates_never_creates_a_store_or_job
+============================== 43 passed in 2.59s ==============================
+PASS: tests/assistant/test_workflow_templates.py: junit_passed=43, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.82
+RUN: required suite: tests/assistant/test_typed_local_tools.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/638a3b4903a2/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/resonance-owner-search-indexing/carr-library
+configfile: pyproject.toml
+collecting ... collected 20 items
+
+tests/assistant/test_canonical_backup.py::test_actual_self_backup_restore_rebackup_preserves_scope_and_checkpoint PASSED [  5%]
+tests/assistant/test_canonical_backup.py::test_self_backup_pauses_during_streaming_copy_and_resumes_without_overwrite PASSED [ 10%]
+tests/assistant/test_canonical_backup.py::test_control_json_roundtrip_and_stale_scope_cannot_resume[pause] PASSED [ 15%]
+tests/assistant/test_canonical_backup.py::test_control_json_roundtrip_and_stale_scope_cannot_resume[cancel] PASSED [ 20%]
+tests/assistant/test_canonical_backup.py::test_busy_native_job_or_publication_lock_refuses_before_database[job] PASSED [ 25%]
+tests/assistant/test_canonical_backup.py::test_busy_native_job_or_publication_lock_refuses_before_database[state] PASSED [ 30%]
+tests/assistant/test_canonical_backup.py::test_concurrent_control_cannot_change_checkpoint_during_real_copy[pause] PASSED [ 35%]
+tests/assistant/test_canonical_backup.py::test_concurrent_control_cannot_change_checkpoint_during_real_copy[cancel] PASSED [ 40%]
+tests/assistant/test_canonical_backup.py::test_snapshot_borrows_only_actual_guard_and_execution_remains_nonreentrant PASSED [ 45%]
+tests/assistant/test_canonical_backup.py::test_copied_thread_released_context_and_different_pid_cannot_borrow PASSED [ 50%]
+tests/assistant/test_canonical_backup.py::test_native_snapshot_lock_survives_fork_or_spawn_boundary PASSED [ 55%]
+tests/assistant/test_canonical_backup.py::test_verification_streams_assistant_bytes_without_source_write_or_lock PASSED [ 60%]
+tests/assistant/test_canonical_backup.py::test_resigned_assistant_workspace_must_exist_in_snapshot PASSED [ 65%]
+tests/assistant/test_canonical_backup.py::test_orphan_controls_and_byte_or_count_limits_fail_before_publication PASSED [ 70%]
+tests/assistant/test_canonical_backup.py::test_live_checkpoint_reader_matches_strict_backup_json[duplicate] PASSED [ 75%]
+tests/assistant/test_canonical_backup.py::test_live_checkpoint_reader_matches_strict_backup_json[nonfinite] PASSED [ 80%]
+tests/assistant/test_canonical_backup.py::test_assistant_namespace_excludes_only_known_transients_and_external_folders PASSED [ 85%]
+tests/assistant/test_canonical_backup.py::test_self_backup_stop_reaches_actual_final_media_read[event] PASSED [ 90%]
+tests/assistant/test_canonical_backup.py::test_self_backup_stop_reaches_actual_final_media_read[explicit] PASSED [ 95%]
+tests/assistant/test_canonical_backup.py::test_self_backup_stop_reaches_actual_final_media_read[deadline] PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/assistant/test_canonical_backup.py::test_native_snapshot_lock_survives_fork_or_spawn_boundary
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=142) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /home/agent/resonance-owner-search-indexing-tmp/carr-ci-575elitm/junit.xml -
+============================= slowest 5 durations ==============================
+0.39s call     tests/assistant/test_canonical_backup.py::test_self_backup_pauses_during_streaming_copy_and_resumes_without_overwrite
+0.29s call     tests/assistant/test_canonical_backup.py::test_actual_self_backup_restore_rebackup_preserves_scope_and_checkpoint
+0.15s call     tests/assistant/test_canonical_backup.py::test_self_backup_stop_reaches_actual_final_media_read[event]
+0.12s call     tests/assistant/test_canonical_backup.py::test_self_backup_stop_reaches_actual_final_media_read[deadline]
+0.12s call     tests/assistant/test_canonical_backup.py::test_control_json_roundtrip_and_stale_scope_cannot_resume[pause]
+======================== 20 passed, 1 warning in 2.63s =========================
+PASS: tests/assistant/test_canonical_backup.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.85
+RUN: required suite: tests/assistant/test_local_llm.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/638a3b4903a2/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/resonance-owner-search-indexing/carr-library
+configfile: pyproject.toml
+collecting ... collected 35 items
+
+tests/assistant/test_typed_local_tools.py::test_reader_uses_exact_current_scope_and_never_creates_a_search_selection PASSED [  2%]
+tests/assistant/test_typed_local_tools.py::test_reader_does_not_retarget_a_changed_revision PASSED [  5%]
+tests/assistant/test_typed_local_tools.py::test_reader_never_reads_another_workspaces_original PASSED [  8%]
+tests/assistant/test_typed_local_tools.py::test_new_reading_checkpoint_roundtrip_retains_historical_bytes_without_run_authority PASSED [ 11%]
+tests/assistant/test_typed_local_tools.py::test_resealed_wrong_reader_text_is_refused_by_existing_complete_backup PASSED [ 14%]
+tests/assistant/test_typed_local_tools.py::test_evidence_discovery_uses_current_authenticated_notebook_without_copying_quotes PASSED [ 17%]
+tests/assistant/test_typed_local_tools.py::test_actual_conversion_uses_owned_worker_broker_and_retained_provenance PASSED [ 20%]
+tests/assistant/test_typed_local_tools.py::test_conversion_never_adopts_an_existing_unrelated_output PASSED [ 22%]
+tests/assistant/test_typed_local_tools.py::test_external_source_is_rejected_before_any_adapter[document.convert] PASSED [ 25%]
+tests/assistant/test_typed_local_tools.py::test_external_source_is_rejected_before_any_adapter[player.inspect] PASSED [ 28%]
+tests/assistant/test_typed_local_tools.py::test_effect_chain_is_a_source_preserving_proposal_not_an_edit_or_render PASSED [ 31%]
+tests/assistant/test_typed_local_tools.py::test_master_restriction_reuses_studio_validation PASSED [ 34%]
+tests/assistant/test_typed_local_tools.py::test_voice_inventory_and_audio_plan_do_not_synthesize_or_load_a_player PASSED [ 37%]
+tests/assistant/test_typed_local_tools.py::test_pcm_inspection_holds_exact_bytes_without_starting_output PASSED [ 40%]
+tests/assistant/test_typed_local_tools.py::test_new_tools_reject_extra_authority_and_coercions[bool-page] PASSED [ 42%]
+tests/assistant/test_typed_local_tools.py::test_new_tools_reject_extra_authority_and_coercions[foreign-scope] PASSED [ 45%]
+tests/assistant/test_typed_local_tools.py::test_new_tools_reject_extra_authority_and_coercions[archive-bool] PASSED [ 48%]
+tests/assistant/test_typed_local_tools.py::test_new_tools_reject_extra_authority_and_coercions[limit] PASSED [ 51%]
+tests/assistant/test_typed_local_tools.py::test_new_tools_reject_extra_authority_and_coercions[voice-limit] PASSED [ 54%]
+tests/assistant/test_typed_local_tools.py::test_new_tools_reject_extra_authority_and_coercions[credentials] PASSED [ 57%]
+tests/assistant/test_typed_local_tools.py::test_new_tools_reject_extra_authority_and_coercions[executable] PASSED [ 60%]
+tests/assistant/test_typed_local_tools.py::test_new_tools_reject_extra_authority_and_coercions[device-authority] PASSED [ 62%]
+tests/assistant/test_typed_local_tools.py::test_new_tools_reject_extra_authority_and_coercions[role-mix] PASSED [ 65%]
+tests/assistant/test_typed_local_tools.py::test_result_budget_and_cancel_leave_no_claimed_completed_step PASSED [ 68%]
+tests/assistant/test_typed_local_tools.py::test_backup_binds_discovered_evidence_to_the_actual_saved_notebook_entry[different-notebook-entry] PASSED [ 71%]
+tests/assistant/test_typed_local_tools.py::test_backup_binds_discovered_evidence_to_the_actual_saved_notebook_entry[different-authenticated-payload] PASSED [ 74%]
+tests/assistant/test_typed_local_tools.py::test_effect_review_and_legacy_dispatch_refuse_unopenable_fields[changes0-valid local voice] PASSED [ 77%]
+tests/assistant/test_typed_local_tools.py::test_effect_review_and_legacy_dispatch_refuse_unopenable_fields[changes1-valid local voice] PASSED [ 80%]
+tests/assistant/test_typed_local_tools.py::test_effect_review_and_legacy_dispatch_refuse_unopenable_fields[changes2-valid local voice] PASSED [ 82%]
+tests/assistant/test_typed_local_tools.py::test_effect_review_and_legacy_dispatch_refuse_unopenable_fields[changes3-language code] PASSED [ 85%]
+tests/assistant/test_typed_local_tools.py::test_effect_review_and_legacy_dispatch_refuse_unopenable_fields[changes4-language code] PASSED [ 88%]
+tests/assistant/test_typed_local_tools.py::test_effect_review_and_legacy_dispatch_refuse_unopenable_fields[changes5-language code] PASSED [ 91%]
+tests/assistant/test_typed_local_tools.py::test_effect_result_reconstructs_exact_manual_edit_without_runtime[fixture:one-uk] PASSED [ 94%]
+tests/assistant/test_typed_local_tools.py::test_effect_result_reconstructs_exact_manual_edit_without_runtime[fixture:two-sk-SK] PASSED [ 97%]
+tests/assistant/test_typed_local_tools.py::test_effect_stop_during_shared_reconstruction_does_not_publish PASSED [100%]
+
+- generated xml file: /home/agent/resonance-owner-search-indexing-tmp/carr-ci-9jrjlt3c/junit.xml -
+============================= slowest 5 durations ==============================
+0.30s call     tests/assistant/test_typed_local_tools.py::test_actual_conversion_uses_owned_worker_broker_and_retained_provenance
+0.27s call     tests/assistant/test_typed_local_tools.py::test_new_reading_checkpoint_roundtrip_retains_historical_bytes_without_run_authority
+0.06s call     tests/assistant/test_typed_local_tools.py::test_backup_binds_discovered_evidence_to_the_actual_saved_notebook_entry[different-notebook-entry]
+0.06s call     tests/assistant/test_typed_local_tools.py::test_backup_binds_discovered_evidence_to_the_actual_saved_notebook_entry[different-authenticated-payload]
+0.05s setup    tests/assistant/test_typed_local_tools.py::test_reader_uses_exact_current_scope_and_never_creates_a_search_selection
+============================== 35 passed in 2.08s ==============================
+PASS: tests/assistant/test_typed_local_tools.py: junit_passed=35, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.33
+RUN: required suite: tests/assistant/test_execution_deadline.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/638a3b4903a2/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/resonance-owner-search-indexing/carr-library
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/assistant/test_execution_deadline.py::test_subnanosecond_budget_cannot_authorize_a_same_tick_mutation PASSED [ 11%]
+tests/assistant/test_execution_deadline.py::test_exact_deadline_before_dispatch_expires_inclusively PASSED [ 22%]
+tests/assistant/test_execution_deadline.py::test_positive_available_budget_still_completes_a_real_operation[1] PASSED [ 33%]
+tests/assistant/test_execution_deadline.py::test_positive_available_budget_still_completes_a_real_operation[1.0] PASSED [ 44%]
+tests/assistant/test_execution_deadline.py::test_positive_available_budget_still_completes_a_real_operation[1e+300] PASSED [ 55%]
+tests/assistant/test_execution_deadline.py::test_progress_cannot_spend_the_deadline_then_admit_a_new_mutation PASSED [ 66%]
+tests/assistant/test_execution_deadline.py::test_completed_step_is_retained_and_resumed_without_duplicate_mutation PASSED [ 77%]
+tests/assistant/test_execution_deadline.py::test_control_after_committed_mutation_retains_result_before_next_step[pause] PASSED [ 88%]
+tests/assistant/test_execution_deadline.py::test_control_after_committed_mutation_retains_result_before_next_step[cancel] PASSED [100%]
+
+- generated xml file: /home/agent/resonance-owner-search-indexing-tmp/carr-ci-idahtd3o/junit.xml -
+============================= slowest 5 durations ==============================
+0.07s call     tests/assistant/test_execution_deadline.py::test_subnanosecond_budget_cannot_authorize_a_same_tick_mutation
+0.04s call     tests/assistant/test_execution_deadline.py::test_control_after_committed_mutation_retains_result_before_next_step[cancel]
+0.04s call     tests/assistant/test_execution_deadline.py::test_control_after_committed_mutation_retains_result_before_next_step[pause]
+0.03s call     tests/assistant/test_execution_deadline.py::test_completed_step_is_retained_and_resumed_without_duplicate_mutation
+0.02s setup    tests/assistant/test_execution_deadline.py::test_subnanosecond_budget_cannot_authorize_a_same_tick_mutation
+============================== 9 passed in 0.51s ===============================
+PASS: tests/assistant/test_execution_deadline.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.71
+RUN: required suite: tests/search/test_source_pagination.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/638a3b4903a2/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/resonance-owner-search-indexing/carr-library
+configfile: pyproject.toml
+collecting ... collected 124 items
+
+tests/assistant/test_local_llm.py::test_proposal_uses_current_gateway_but_never_submits_or_executes PASSED [  0%]
+tests/assistant/test_local_llm.py::test_response_cannot_supply_scope_or_unknown_fields[change0] PASSED [  1%]
+tests/assistant/test_local_llm.py::test_response_cannot_supply_scope_or_unknown_fields[change1] PASSED [  2%]
+tests/assistant/test_local_llm.py::test_response_cannot_supply_scope_or_unknown_fields[change2] PASSED [  3%]
+tests/assistant/test_local_llm.py::test_duplicate_keys_nonfinite_and_empty_steps_are_not_approved PASSED [  4%]
+tests/assistant/test_local_llm.py::test_current_argument_validator_rejects_hidden_authority PASSED [  4%]
+tests/assistant/test_local_llm.py::test_unknown_tool_and_out_of_scope_input_rejected PASSED [  5%]
+tests/assistant/test_local_llm.py::test_remote_or_unapproved_service_never_receives_instruction PASSED [  6%]
+tests/assistant/test_local_llm.py::test_cancellation_and_repeated_operation_do_not_resend PASSED [  7%]
+tests/assistant/test_local_llm.py::test_saved_profile_changes_discard_proposal_without_submitting[removed-before] PASSED [  8%]
+tests/assistant/test_local_llm.py::test_saved_profile_changes_discard_proposal_without_submitting[removed-during] PASSED [  8%]
+tests/assistant/test_local_llm.py::test_saved_profile_changes_discard_proposal_without_submitting[model-before] PASSED [  9%]
+tests/assistant/test_local_llm.py::test_saved_profile_changes_discard_proposal_without_submitting[model-during] PASSED [ 10%]
+tests/assistant/test_local_llm.py::test_live_profile_cannot_borrow_another_library_ledger PASSED [ 11%]
+tests/assistant/test_local_llm.py::test_replaced_ledger_during_response_cannot_expose_a_proposal PASSED [ 12%]
+tests/assistant/test_local_llm.py::test_profile_changed_by_validation_cannot_escape_as_a_reviewable_plan PASSED [ 12%]
+tests/assistant/test_local_llm.py::test_audio_prompt_argument_inventory_matches_the_unchanged_validator PASSED [ 13%]
+tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[narration-en-Archive draft \u2014 29 \u03a9-A  fresh note.\nKeep its punctuation \u2014 29!] PASSED [ 14%]
+tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[narration-uk-\u041d\u043e\u0432\u0438\u0439 \u043d\u0430\u0440\u0438\u0441 \u2014 43 \u0416-\u041d\u043e\u0432\u0438\u0439  \u0443\u0440\u0438\u0432\u043e\u043a.\n\u0417\u0431\u0435\u0440\u0435\u0436\u0456\u0442\u044c \u0440\u043e\u0437\u0434\u0456\u043b\u043e\u0432\u0456 \u0437\u043d\u0430\u043a\u0438 \u2014 43!] PASSED [ 15%]
+tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[script-en-Archive draft \u2014 29 \u03a9-A  fresh note.\nKeep its punctuation \u2014 29!] PASSED [ 16%]
+tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[script-uk-\u041d\u043e\u0432\u0438\u0439 \u043d\u0430\u0440\u0438\u0441 \u2014 43 \u0416-\u041d\u043e\u0432\u0438\u0439  \u0443\u0440\u0438\u0432\u043e\u043a.\n\u0417\u0431\u0435\u0440\u0435\u0436\u0456\u0442\u044c \u0440\u043e\u0437\u0434\u0456\u043b\u043e\u0432\u0456 \u0437\u043d\u0430\u043a\u0438 \u2014 43!] PASSED [ 16%]
+tests/assistant/test_local_llm.py::test_optional_title_and_language_omission_keeps_existing_inert_draft_defaults PASSED [ 17%]
+tests/assistant/test_local_llm.py::test_documented_audio_fields_cannot_admit_extra_authority_or_unknown_keys[scope] PASSED [ 18%]
+tests/assistant/test_local_llm.py::test_documented_audio_fields_cannot_admit_extra_authority_or_unknown_keys[output_dir] PASSED [ 19%]
+tests/assistant/test_local_llm.py::test_documented_audio_fields_cannot_admit_extra_authority_or_unknown_keys[sample_rate] PASSED [ 20%]
+tests/assistant/test_local_llm.py::test_changed_prompt_contract_cannot_borrow_a_prior_request_approval PASSED [ 20%]
+tests/assistant/test_local_llm.py::test_audio_selection_is_frozen_detached_and_distinguishes_false_from_unset PASSED [ 21%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[empty-title] PASSED [ 22%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[studio-title-bound] PASSED [ 23%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[title-control] PASSED [ 24%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[title-c1] PASSED [ 25%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[title-surrogate] PASSED [ 25%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[title-type] PASSED [ 26%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[empty-language] PASSED [ 27%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[language-syntax] PASSED [ 28%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[language-name] PASSED [ 29%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[language-bound] PASSED [ 29%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[language-type] PASSED [ 30%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[unknown-format] PASSED [ 31%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[format-case] PASSED [ 32%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[empty-format] PASSED [ 33%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[format-type] PASSED [ 33%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[stems-zero] PASSED [ 34%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[stems-one] PASSED [ 35%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[stems-string] PASSED [ 36%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[stems-list] PASSED [ 37%]
+tests/assistant/test_local_llm.py::test_empty_audio_selection_preserves_exact_legacy_wire_fingerprint_and_general_plan PASSED [ 37%]
+tests/assistant/test_local_llm.py::test_changed_audio_selection_cannot_borrow_the_approved_request[title] PASSED [ 38%]
+tests/assistant/test_local_llm.py::test_changed_audio_selection_cannot_borrow_the_approved_request[language] PASSED [ 39%]
+tests/assistant/test_local_llm.py::test_changed_audio_selection_cannot_borrow_the_approved_request[format] PASSED [ 40%]
+tests/assistant/test_local_llm.py::test_changed_audio_selection_cannot_borrow_the_approved_request[stems-true] PASSED [ 41%]
+tests/assistant/test_local_llm.py::test_changed_audio_selection_cannot_borrow_the_approved_request[stems-unset] PASSED [ 41%]
+tests/assistant/test_local_llm.py::test_changed_audio_selection_cannot_borrow_the_approved_request[whole-selection-unset] PASSED [ 42%]
+tests/assistant/test_local_llm.py::test_untyped_audio_selection_is_refused_before_any_transmission[dictionary] PASSED [ 43%]
+tests/assistant/test_local_llm.py::test_untyped_audio_selection_is_refused_before_any_transmission[lookalike] PASSED [ 44%]
+tests/assistant/test_local_llm.py::test_untyped_audio_selection_is_refused_before_any_transmission[boolean] PASSED [ 45%]
+tests/assistant/test_local_llm.py::test_explicit_user_draft_selection_preserves_raw_ledger_and_real_studio[omitted-en-User archive \u2014 91 \u03a9-An  exact passage.\nKeep \u2014 91!] PASSED [ 45%]
+tests/assistant/test_local_llm.py::test_explicit_user_draft_selection_preserves_raw_ledger_and_real_studio[omitted-uk-\u0412\u0438\u0431\u0440\u0430\u043d\u0438\u0439 \u043d\u0430\u0440\u0438\u0441 \u2014 83 \u0416-\u0422\u043e\u0447\u043d\u0438\u0439  \u0443\u0440\u0438\u0432\u043e\u043a.\n\u0417\u0431\u0435\u0440\u0435\u0436\u0456\u0442\u044c \u2014 83!] PASSED [ 46%]
+tests/assistant/test_local_llm.py::test_explicit_user_draft_selection_preserves_raw_ledger_and_real_studio[conflicting-en-User archive \u2014 91 \u03a9-An  exact passage.\nKeep \u2014 91!] PASSED [ 47%]
+tests/assistant/test_local_llm.py::test_explicit_user_draft_selection_preserves_raw_ledger_and_real_studio[conflicting-uk-\u0412\u0438\u0431\u0440\u0430\u043d\u0438\u0439 \u043d\u0430\u0440\u0438\u0441 \u2014 83 \u0416-\u0422\u043e\u0447\u043d\u0438\u0439  \u0443\u0440\u0438\u0432\u043e\u043a.\n\u0417\u0431\u0435\u0440\u0435\u0436\u0456\u0442\u044c \u2014 83!] PASSED [ 48%]
+tests/assistant/test_local_llm.py::test_partial_selection_preserves_explicit_roles_voice_and_other_model_fields PASSED [ 49%]
+tests/assistant/test_local_llm.py::test_selection_cannot_target_other_tools_or_ambiguous_plans[non-audio] PASSED [ 50%]
+tests/assistant/test_local_llm.py::test_selection_cannot_target_other_tools_or_ambiguous_plans[render] PASSED [ 50%]
+tests/assistant/test_local_llm.py::test_selection_cannot_target_other_tools_or_ambiguous_plans[typed-project] PASSED [ 51%]
+tests/assistant/test_local_llm.py::test_selection_cannot_target_other_tools_or_ambiguous_plans[missing-text] PASSED [ 52%]
+tests/assistant/test_local_llm.py::test_selection_cannot_target_other_tools_or_ambiguous_plans[ambiguous-input] PASSED [ 53%]
+tests/assistant/test_local_llm.py::test_selection_cannot_target_other_tools_or_ambiguous_plans[two-drafts] PASSED [ 54%]
+tests/assistant/test_local_llm.py::test_selection_cannot_target_other_tools_or_ambiguous_plans[mixed-tools] PASSED [ 54%]
+tests/assistant/test_local_llm.py::test_selection_preserves_unknown_arguments_for_original_validator_refusal[scope] PASSED [ 55%]
+tests/assistant/test_local_llm.py::test_selection_preserves_unknown_arguments_for_original_validator_refusal[output_dir] PASSED [ 56%]
+tests/assistant/test_local_llm.py::test_selection_preserves_unknown_arguments_for_original_validator_refusal[sample_rate] PASSED [ 57%]
+tests/assistant/test_local_llm.py::test_selection_snapshot_cannot_change_during_the_approved_response PASSED [ 58%]
+tests/assistant/test_local_llm.py::test_selected_draft_cancellation_never_submits_or_exposes_a_plan[before] PASSED [ 58%]
+tests/assistant/test_local_llm.py::test_selected_draft_cancellation_never_submits_or_exposes_a_plan[after-response] PASSED [ 59%]
+tests/assistant/test_local_llm.py::test_instruction_text_does_not_create_a_typed_selection PASSED [ 60%]
+tests/assistant/test_local_llm.py::test_selected_narration_is_validated_again_before_any_transmission[empty] PASSED [ 61%]
+tests/assistant/test_local_llm.py::test_selected_narration_is_validated_again_before_any_transmission[blank] PASSED [ 62%]
+tests/assistant/test_local_llm.py::test_selected_narration_is_validated_again_before_any_transmission[character-bound] PASSED [ 62%]
+tests/assistant/test_local_llm.py::test_selected_narration_is_validated_again_before_any_transmission[nul] PASSED [ 63%]
+tests/assistant/test_local_llm.py::test_selected_narration_is_validated_again_before_any_transmission[bell] PASSED [ 64%]
+tests/assistant/test_local_llm.py::test_selected_narration_is_validated_again_before_any_transmission[vertical-tab] PASSED [ 65%]
+tests/assistant/test_local_llm.py::test_selected_narration_is_validated_again_before_any_transmission[high-surrogate] PASSED [ 66%]
+tests/assistant/test_local_llm.py::test_selected_narration_is_validated_again_before_any_transmission[low-surrogate] PASSED [ 66%]
+tests/assistant/test_local_llm.py::test_selected_narration_is_validated_again_before_any_transmission[integer] PASSED [ 67%]
+tests/assistant/test_local_llm.py::test_selected_narration_is_validated_again_before_any_transmission[boolean] PASSED [ 68%]
+tests/assistant/test_local_llm.py::test_selected_narration_is_validated_again_before_any_transmission[bytes] PASSED [ 69%]
+tests/assistant/test_local_llm.py::test_selected_narration_is_validated_again_before_any_transmission[list] PASSED [ 70%]
+tests/assistant/test_local_llm.py::test_selected_narration_is_validated_again_before_any_transmission[dictionary] PASSED [ 70%]
+tests/assistant/test_local_llm.py::test_selected_narration_is_validated_again_before_any_transmission[string-subclass] PASSED [ 71%]
+tests/assistant/test_local_llm.py::test_selected_narration_accepts_the_exact_character_bound_without_clipping[ascii] PASSED [ 72%]
+tests/assistant/test_local_llm.py::test_selected_narration_accepts_the_exact_character_bound_without_clipping[multibyte-unicode] PASSED [ 73%]
+tests/assistant/test_local_llm.py::test_selected_narration_does_not_expand_the_existing_request_byte_budget PASSED [ 74%]
+tests/assistant/test_local_llm.py::test_unset_narration_preserves_the_existing_four_field_wire_and_script_mode PASSED [ 75%]
+tests/assistant/test_local_llm.py::test_each_exact_narration_change_requires_a_new_request_approval[different-text] PASSED [ 75%]
+tests/assistant/test_local_llm.py::test_each_exact_narration_change_requires_a_new_request_approval[unset] PASSED [ 76%]
+tests/assistant/test_local_llm.py::test_each_exact_narration_change_requires_a_new_request_approval[literal-backslash] PASSED [ 77%]
+tests/assistant/test_local_llm.py::test_each_exact_narration_change_requires_a_new_request_approval[trailing-lf] PASSED [ 78%]
+tests/assistant/test_local_llm.py::test_each_exact_narration_change_requires_a_new_request_approval[crlf] PASSED [ 79%]
+tests/assistant/test_local_llm.py::test_each_exact_narration_change_requires_a_new_request_approval[double-space] PASSED [ 79%]
+tests/assistant/test_local_llm.py::test_each_exact_narration_change_requires_a_new_request_approval[tab] PASSED [ 80%]
+tests/assistant/test_local_llm.py::test_narration_changed_after_request_capture_cannot_borrow_later_approval PASSED [ 81%]
+tests/assistant/test_local_llm.py::test_narration_snapshot_stays_exact_when_the_caller_changes_during_response PASSED [ 82%]
+tests/assistant/test_local_llm.py::test_explicit_narration_preserves_raw_response_and_exact_real_studio_source[lf-tab-and-model-escaping] PASSED [ 83%]
+tests/assistant/test_local_llm.py::test_explicit_narration_preserves_raw_response_and_exact_real_studio_source[crlf-leading-and-trailing-spaces] PASSED [ 83%]
+tests/assistant/test_local_llm.py::test_explicit_narration_preserves_raw_response_and_exact_real_studio_source[unicode-code-points-and-missing-text] PASSED [ 84%]
+tests/assistant/test_local_llm.py::test_explicit_narration_preserves_raw_response_and_exact_real_studio_source[backslashes-and-real-lf] PASSED [ 85%]
+tests/assistant/test_local_llm.py::test_explicit_narration_preserves_raw_response_and_exact_real_studio_source[bracket-directives-remain-literal] PASSED [ 86%]
+tests/assistant/test_local_llm.py::test_explicit_narration_preserves_raw_response_and_exact_real_studio_source[form-feed-and-lone-cr] PASSED [ 87%]
+tests/assistant/test_local_llm.py::test_missing_model_text_is_supplied_only_by_explicit_narration[unset] PASSED [ 87%]
+tests/assistant/test_local_llm.py::test_missing_model_text_is_supplied_only_by_explicit_narration[selected] PASSED [ 88%]
+tests/assistant/test_local_llm.py::test_explicit_narration_does_not_mask_a_present_nontext_model_field[null] PASSED [ 89%]
+tests/assistant/test_local_llm.py::test_explicit_narration_does_not_mask_a_present_nontext_model_field[boolean] PASSED [ 90%]
+tests/assistant/test_local_llm.py::test_explicit_narration_does_not_mask_a_present_nontext_model_field[integer] PASSED [ 91%]
+tests/assistant/test_local_llm.py::test_explicit_narration_does_not_mask_a_present_nontext_model_field[list] PASSED [ 91%]
+tests/assistant/test_local_llm.py::test_explicit_narration_does_not_mask_a_present_nontext_model_field[object] PASSED [ 92%]
+tests/assistant/test_local_llm.py::test_explicit_narration_does_not_expand_the_permitted_plan_target[typed-project] PASSED [ 93%]
+tests/assistant/test_local_llm.py::test_explicit_narration_does_not_expand_the_permitted_plan_target[mixed-input] PASSED [ 94%]
+tests/assistant/test_local_llm.py::test_explicit_narration_does_not_expand_the_permitted_plan_target[multiple-drafts] PASSED [ 95%]
+tests/assistant/test_local_llm.py::test_explicit_narration_does_not_expand_the_permitted_plan_target[render] PASSED [ 95%]
+tests/assistant/test_local_llm.py::test_explicit_narration_does_not_expand_the_permitted_plan_target[other-tool] PASSED [ 96%]
+tests/assistant/test_local_llm.py::test_narration_selection_preserves_unknown_model_arguments_for_review_refusal[narration_text] PASSED [ 97%]
+tests/assistant/test_local_llm.py::test_narration_selection_preserves_unknown_model_arguments_for_review_refusal[scope] PASSED [ 98%]
+tests/assistant/test_local_llm.py::test_narration_selection_preserves_unknown_model_arguments_for_review_refusal[output_dir] PASSED [ 99%]
+tests/assistant/test_local_llm.py::test_narration_selection_preserves_unknown_model_arguments_for_review_refusal[sample_rate] PASSED [100%]
+
+- generated xml file: /home/agent/resonance-owner-search-indexing-tmp/carr-ci-hs8tw34z/junit.xml -
+============================= slowest 5 durations ==============================
+0.17s call     tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[narration-en-Archive draft \u2014 29 \u03a9-A  fresh note.\nKeep its punctuation \u2014 29!]
+0.04s call     tests/assistant/test_local_llm.py::test_explicit_narration_preserves_raw_response_and_exact_real_studio_source[crlf-leading-and-trailing-spaces]
+0.04s call     tests/assistant/test_local_llm.py::test_proposal_uses_current_gateway_but_never_submits_or_executes
+0.03s call     tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[narration-uk-\u041d\u043e\u0432\u0438\u0439 \u043d\u0430\u0440\u0438\u0441 \u2014 43 \u0416-\u041d\u043e\u0432\u0438\u0439  \u0443\u0440\u0438\u0432\u043e\u043a.\n\u0417\u0431\u0435\u0440\u0435\u0436\u0456\u0442\u044c \u0440\u043e\u0437\u0434\u0456\u043b\u043e\u0432\u0456 \u0437\u043d\u0430\u043a\u0438 \u2014 43!]
+0.03s call     tests/assistant/test_local_llm.py::test_explicit_narration_preserves_raw_response_and_exact_real_studio_source[lf-tab-and-model-escaping]
+============================= 124 passed in 1.80s ==============================
+PASS: tests/assistant/test_local_llm.py: junit_passed=124, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.01
+RUN: required suite: tests/language_qualification/test_catalog.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/638a3b4903a2/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/resonance-owner-search-indexing/carr-library
+configfile: pyproject.toml
+collecting ... collected 32 items
+
+tests/language_qualification/test_catalog.py::test_exact_pinned_source_bytes_and_135_stable_unique_entries PASSED [  3%]
+tests/language_qualification/test_catalog.py::test_geographic_order_and_overlaps_are_preserved_without_double_counting PASSED [  6%]
+tests/language_qualification/test_catalog.py::test_source_lines_reconstruct_every_selected_geographic_row PASSED [  9%]
+tests/language_qualification/test_catalog.py::test_ambiguous_groups_named_standards_and_ndebele_remain_distinct PASSED [ 12%]
+tests/language_qualification/test_catalog.py::test_upstream_inventory_is_never_claimed_as_installed_or_acoustically_verified PASSED [ 15%]
+tests/language_qualification/test_catalog.py::test_canonical_catalog_is_immutable_and_generated_snapshots_are_independent PASSED [ 18%]
+tests/language_qualification/test_catalog.py::test_search_uses_unicode_names_countries_and_fixed_region PASSED [ 21%]
+tests/language_qualification/test_catalog.py::test_tampered_selection_or_audit_is_rejected PASSED [ 25%]
+tests/language_qualification/test_catalog.py::test_structural_tags_preserve_script_region_variants_and_extensions[EN-us-en-US] PASSED [ 28%]
+tests/language_qualification/test_catalog.py::test_structural_tags_preserve_script_region_variants_and_extensions[zh-hans-cn-zh-Hans-CN] PASSED [ 31%]
+tests/language_qualification/test_catalog.py::test_structural_tags_preserve_script_region_variants_and_extensions[cmn-Hant-TW-cmn-Hant-TW] PASSED [ 34%]
+tests/language_qualification/test_catalog.py::test_structural_tags_preserve_script_region_variants_and_extensions[sr-Latn-sr-Latn] PASSED [ 37%]
+tests/language_qualification/test_catalog.py::test_structural_tags_preserve_script_region_variants_and_extensions[fil-PH-fil-PH] PASSED [ 40%]
+tests/language_qualification/test_catalog.py::test_structural_tags_preserve_script_region_variants_and_extensions[nb-nb] PASSED [ 43%]
+tests/language_qualification/test_catalog.py::test_structural_tags_preserve_script_region_variants_and_extensions[sl-rozaj-biske-sl-rozaj-biske] PASSED [ 46%]
+tests/language_qualification/test_catalog.py::test_structural_tags_preserve_script_region_variants_and_extensions[de-u-co-phonebk-de-u-co-phonebk] PASSED [ 50%]
+tests/language_qualification/test_catalog.py::test_structural_tags_preserve_script_region_variants_and_extensions[en-US-x-local-en-US-x-local] PASSED [ 53%]
+tests/language_qualification/test_catalog.py::test_unsafe_or_malformed_tags_are_rejected[] PASSED [ 56%]
+tests/language_qualification/test_catalog.py::test_unsafe_or_malformed_tags_are_rejected[e] PASSED [ 59%]
+tests/language_qualification/test_catalog.py::test_unsafe_or_malformed_tags_are_rejected[en_US] PASSED [ 62%]
+tests/language_qualification/test_catalog.py::test_unsafe_or_malformed_tags_are_rejected[en--US] PASSED [ 65%]
+tests/language_qualification/test_catalog.py::test_unsafe_or_malformed_tags_are_rejected[en-../../file] PASSED [ 68%]
+tests/language_qualification/test_catalog.py::test_unsafe_or_malformed_tags_are_rejected[en-a] PASSED [ 71%]
+tests/language_qualification/test_catalog.py::test_unsafe_or_malformed_tags_are_rejected[en-a-abc-a-def] PASSED [ 75%]
+tests/language_qualification/test_catalog.py::test_unsafe_or_malformed_tags_are_rejected[sl-rozaj-rozaj] PASSED [ 78%]
+tests/language_qualification/test_catalog.py::test_unsafe_or_malformed_tags_are_rejected[en-\U0001f1fa\U0001f1f8] PASSED [ 81%]
+tests/language_qualification/test_catalog.py::test_unsafe_or_malformed_tags_are_rejected[en-US\n] PASSED [ 84%]
+tests/language_qualification/test_catalog.py::test_explicit_exact_tag_match_never_falls_back_to_parent_locale_or_voice_name PASSED [ 87%]
+tests/language_qualification/test_catalog.py::test_partial_group_resource_does_not_qualify_every_variety PASSED [ 90%]
+tests/language_qualification/test_catalog.py::test_binding_is_explicit_and_cannot_be_a_verification_certificate PASSED [ 93%]
+tests/language_qualification/test_catalog.py::test_catalog_and_matrix_do_not_launch_processes_or_discover_resources PASSED [ 96%]
+tests/language_qualification/test_catalog.py::test_current_multilingual_registry_preserves_exact_tags_and_unavailable_voices PASSED [100%]
+
+- generated xml file: /home/agent/resonance-owner-search-indexing-tmp/carr-ci-q3khlxzv/junit.xml -
+============================= slowest 5 durations ==============================
+0.02s call     tests/language_qualification/test_catalog.py::test_catalog_and_matrix_do_not_launch_processes_or_discover_resources
+0.02s call     tests/language_qualification/test_catalog.py::test_current_multilingual_registry_preserves_exact_tags_and_unavailable_voices
+0.01s call     tests/language_qualification/test_catalog.py::test_upstream_inventory_is_never_claimed_as_installed_or_acoustically_verified
+0.01s call     tests/language_qualification/test_catalog.py::test_partial_group_resource_does_not_qualify_every_variety
+0.01s call     tests/language_qualification/test_catalog.py::test_explicit_exact_tag_match_never_falls_back_to_parent_locale_or_voice_name
+============================== 32 passed in 0.20s ==============================
+PASS: tests/language_qualification/test_catalog.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.38
+RUN: required suite: tests/language_qualification/test_ui.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/638a3b4903a2/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/resonance-owner-search-indexing/carr-library
+configfile: pyproject.toml
+collecting ... collected 14 items
+
+tests/language_qualification/test_ui.py::test_initial_view_and_filters_never_discover_voices PASSED [  7%]
+tests/language_qualification/test_ui.py::test_all_25_capabilities_full_source_labels_and_geography_are_readable PASSED [ 14%]
+tests/language_qualification/test_ui.py::test_execution_records_keep_asr_and_cloning_separate_without_qualifying_the_language PASSED [ 21%]
+tests/language_qualification/test_ui.py::test_filter_preserves_canonical_order_and_preferred_selection_when_hidden PASSED [ 28%]
+tests/language_qualification/test_ui.py::test_inventory_counts_stay_separate_and_never_infer_language_bindings PASSED [ 35%]
+tests/language_qualification/test_ui.py::test_explicit_refresh_schedules_configured_registry_on_existing_frame_worker PASSED [ 42%]
+tests/language_qualification/test_ui.py::test_cancelled_enumeration_retains_previous_inventory PASSED [ 50%]
+tests/language_qualification/test_ui.py::test_changed_library_or_busy_frame_cannot_apply_an_old_inventory PASSED [ 57%]
+tests/language_qualification/test_ui.py::test_existing_registry_notice_records_are_readable_without_language_inference PASSED [ 64%]
+tests/language_qualification/test_ui.py::test_res13_language_matrix_localized_presentation_keeps_catalog_source[en-Canonical selected entries: 135-Capability evidence: 25 categories-Installed voices have not been enumerated] PASSED [ 71%]
+tests/language_qualification/test_ui.py::test_res13_language_matrix_localized_presentation_keeps_catalog_source[uk-\u041a\u0430\u043d\u043e\u043d\u0456\u0447\u043d\u0456 \u0432\u0438\u0431\u0440\u0430\u043d\u0456 \u0437\u0430\u043f\u0438\u0441\u0438: 135-\u0414\u043e\u043a\u0430\u0437\u0438 \u043c\u043e\u0436\u043b\u0438\u0432\u043e\u0441\u0442\u0435\u0439: \u043a\u0430\u0442\u0435\u0433\u043e\u0440\u0456\u0439 \u2014 25-\u0423\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u0456 \u0433\u043e\u043b\u043e\u0441\u0438 \u0449\u0435 \u043d\u0435 \u043f\u0435\u0440\u0435\u043b\u0456\u0447\u0435\u043d\u043e] PASSED [ 78%]
+tests/language_qualification/test_ui.py::test_res13_language_matrix_uk_inventory_retains_raw_adapter_identity_and_unmatched_voices PASSED [ 85%]
+tests/language_qualification/test_ui.py::test_res13_language_matrix_uk_execution_details_preserve_proof_and_raw_diagnostics PASSED [ 92%]
+tests/language_qualification/test_ui.py::test_res13_language_matrix_dictionary_and_mnemonics_are_complete PASSED [100%]
+
+- generated xml file: /home/agent/resonance-owner-search-indexing-tmp/carr-ci-nqcmk05m/junit.xml -
+============================= slowest 5 durations ==============================
+0.04s call     tests/language_qualification/test_ui.py::test_execution_records_keep_asr_and_cloning_separate_without_qualifying_the_language
+0.03s call     tests/language_qualification/test_ui.py::test_existing_registry_notice_records_are_readable_without_language_inference
+0.03s call     tests/language_qualification/test_ui.py::test_cancelled_enumeration_retains_previous_inventory
+0.02s call     tests/language_qualification/test_ui.py::test_explicit_refresh_schedules_configured_registry_on_existing_frame_worker
+0.02s call     tests/language_qualification/test_ui.py::test_res13_language_matrix_uk_execution_details_preserve_proof_and_raw_diagnostics
+============================== 14 passed in 0.39s ==============================
+PASS: tests/language_qualification/test_ui.py: junit_passed=14, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.57
+RUN: required suite: tests/language_qualification/test_res15_language_boundary.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/638a3b4903a2/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/resonance-owner-search-indexing/carr-library
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+tests/language_qualification/test_res15_language_boundary.py::test_registry_inventory_boundary_preserves_exact_binding[256] PASSED [  9%]
+tests/language_qualification/test_res15_language_boundary.py::test_registry_inventory_boundary_preserves_exact_binding[257] PASSED [ 18%]
+tests/language_qualification/test_res15_language_boundary.py::test_registry_inventory_boundary_preserves_exact_binding[512] PASSED [ 27%]
+tests/language_qualification/test_res15_language_boundary.py::test_registry_inventory_boundary_preserves_exact_binding[646] PASSED [ 36%]
+tests/language_qualification/test_res15_language_boundary.py::test_registry_inventory_boundary_preserves_exact_binding[1024] PASSED [ 45%]
+tests/language_qualification/test_res15_language_boundary.py::test_reject_inventory_over_existing_profile_bound PASSED [ 54%]
+tests/language_qualification/test_res15_language_boundary.py::test_recorded_execution_retains_exact_declared_voice_and_status PASSED [ 63%]
+tests/language_qualification/test_res15_language_boundary.py::test_controller_shows_declaration_and_execution_without_auto_binding PASSED [ 72%]
+tests/language_qualification/test_res15_language_boundary.py::test_indexing_and_retrieval_observations_do_not_qualify_each_other[indexing] PASSED [ 81%]
+tests/language_qualification/test_res15_language_boundary.py::test_indexing_and_retrieval_observations_do_not_qualify_each_other[lexical_retrieval] PASSED [ 90%]
+tests/language_qualification/test_res15_language_boundary.py::test_indexing_and_retrieval_observations_do_not_qualify_each_other[semantic_retrieval] PASSED [100%]
+
+- generated xml file: /home/agent/resonance-owner-search-indexing-tmp/carr-ci-06yuzsa3/junit.xml -
+============================= slowest 5 durations ==============================
+0.03s call     tests/language_qualification/test_res15_language_boundary.py::test_indexing_and_retrieval_observations_do_not_qualify_each_other[indexing]
+0.03s call     tests/language_qualification/test_res15_language_boundary.py::test_indexing_and_retrieval_observations_do_not_qualify_each_other[lexical_retrieval]
+0.03s call     tests/language_qualification/test_res15_language_boundary.py::test_controller_shows_declaration_and_execution_without_auto_binding
+0.03s call     tests/language_qualification/test_res15_language_boundary.py::test_recorded_execution_retains_exact_declared_voice_and_status
+0.03s call     tests/language_qualification/test_res15_language_boundary.py::test_indexing_and_retrieval_observations_do_not_qualify_each_other[semantic_retrieval]
+============================== 11 passed in 0.32s ==============================
+PASS: tests/language_qualification/test_res15_language_boundary.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.50
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/638a3b4903a2/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/resonance-owner-search-indexing/carr-library
+configfile: pyproject.toml
+collecting ... collected 23 items
+
+tests/search/test_source_pagination.py::test_real_601_edition_catalog_all_results_reachable_and_exact PASSED [  4%]
+tests/search/test_source_pagination.py::test_one_source_more_than_one_hundred_matches_and_reopen PASSED [  8%]
+tests/search/test_source_pagination.py::test_empty_candidate_windows_are_not_reported_as_exhaustion[phrase] PASSED [ 13%]
+tests/search/test_source_pagination.py::test_empty_candidate_windows_are_not_reported_as_exhaustion[word] PASSED [ 17%]
+tests/search/test_source_pagination.py::test_empty_candidate_windows_are_not_reported_as_exhaustion[terms] PASSED [ 21%]
+tests/search/test_source_pagination.py::test_empty_candidate_windows_are_not_reported_as_exhaustion[advanced] PASSED [ 26%]
+tests/search/test_source_pagination.py::test_empty_candidate_windows_are_not_reported_as_exhaustion[thematic] PASSED [ 30%]
+tests/search/test_source_pagination.py::test_empty_candidate_windows_are_not_reported_as_exhaustion[semantic] PASSED [ 34%]
+tests/search/test_source_pagination.py::test_cursor_cannot_rebind_scope_or_silently_mix_catalog_versions[query] PASSED [ 39%]
+tests/search/test_source_pagination.py::test_cursor_cannot_rebind_scope_or_silently_mix_catalog_versions[scope] PASSED [ 43%]
+tests/search/test_source_pagination.py::test_cursor_cannot_rebind_scope_or_silently_mix_catalog_versions[filter] PASSED [ 47%]
+tests/search/test_source_pagination.py::test_cursor_cannot_rebind_scope_or_silently_mix_catalog_versions[presentation] PASSED [ 52%]
+tests/search/test_source_pagination.py::test_cursor_cannot_rebind_scope_or_silently_mix_catalog_versions[catalog] PASSED [ 56%]
+tests/search/test_source_pagination.py::test_cancelled_page_preserves_previous_selection_and_cursor_retry PASSED [ 60%]
+tests/search/test_source_pagination.py::test_changed_original_is_a_hard_integrity_error PASSED [ 65%]
+tests/search/test_source_pagination.py::test_character_budget_does_not_load_next_oversized_source PASSED [ 69%]
+tests/search/test_source_pagination.py::test_strict_cursor_shape_and_current_authorization PASSED [ 73%]
+tests/search/test_source_pagination.py::test_native_incompatible_cursor_preserves_verified_previous_selection[ordinal] PASSED [ 78%]
+tests/search/test_source_pagination.py::test_native_incompatible_cursor_preserves_verified_previous_selection[page-id] PASSED [ 82%]
+tests/search/test_source_pagination.py::test_native_incompatible_cursor_preserves_verified_previous_selection[edition-surrogate] PASSED [ 86%]
+tests/search/test_source_pagination.py::test_presentation_deduplicates_adjacent_page_boundary PASSED [ 91%]
+tests/search/test_source_pagination.py::test_mismatched_active_asset_is_not_silently_filtered_from_complete_search PASSED [ 95%]
+tests/search/test_source_pagination.py::test_catalog_only_edition_is_allowed_without_an_active_source_revision PASSED [100%]
+
+- generated xml file: /home/agent/resonance-owner-search-indexing-tmp/carr-ci-psszgbad/junit.xml -
+============================= slowest 5 durations ==============================
+2.34s call     tests/search/test_source_pagination.py::test_real_601_edition_catalog_all_results_reachable_and_exact
+0.94s call     tests/search/test_source_pagination.py::test_one_source_more_than_one_hundred_matches_and_reopen
+0.04s setup    tests/search/test_source_pagination.py::test_real_601_edition_catalog_all_results_reachable_and_exact
+0.04s call     tests/search/test_source_pagination.py::test_empty_candidate_windows_are_not_reported_as_exhaustion[advanced]
+0.02s call     tests/search/test_source_pagination.py::test_cancelled_page_preserves_previous_selection_and_cursor_retry
+============================== 23 passed in 3.94s ==============================
+PASS: tests/search/test_source_pagination.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.24
+Required suites complete: 11; passed=11; failed=0
