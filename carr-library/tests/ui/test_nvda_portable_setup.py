@@ -511,6 +511,36 @@ class DataOnlyPreparationTests(unittest.TestCase):
         self.assertTrue(self.started[0].private.exists())
         self.assertFalse(self.log.exists())
 
+    def test_unconfirmed_family_inside_caller_except_stops_before_second_archive_command(self):
+        self.confirmed = False
+        try:
+            raise ValueError('Previously handled caller error')
+        except ValueError:
+            with self.assertRaisesRegex(RuntimeError, 'has not confirmed shutdown'):
+                self.prepare()
+        self.assertEqual([process.arguments[1] for process in self.started], ['l'])
+        self.owner.stop_owned_process.assert_called_once_with(self.started[0])
+        self.assertTrue(self.started[0].private.exists())
+        self.assertFalse(self.portable.exists())
+        self.assertFalse(self.log.exists())
+
+    def test_operation_error_inside_caller_except_survives_family_cleanup_failure(self):
+        primary = KeyboardInterrupt('Original archive interruption')
+        self.wait_error = primary
+        self.stop_error = OSError('Owned archive family still live')
+        try:
+            raise ValueError('Previously handled caller error')
+        except ValueError:
+            with self.assertRaises(KeyboardInterrupt) as caught:
+                self.prepare()
+        self.assertIs(caught.exception, primary)
+        self.assertIn('Owned archive family still live', ' '.join(primary.__notes__))
+        self.assertEqual([process.arguments[1] for process in self.started], ['l'])
+        self.owner.stop_owned_process.assert_called_once_with(self.started[0])
+        self.assertTrue(self.started[0].private.exists())
+        self.assertFalse(self.portable.exists())
+        self.assertFalse(self.log.exists())
+
     def test_cleanup_failure_after_copy_is_not_hidden_by_preparation_success(self):
         primary = OSError('Private cleanup denied')
         with patch.object(setup.shutil, 'rmtree', side_effect=primary):

@@ -393,7 +393,7 @@ def admit_extractor(selected=None):
 def _archive_command(arguments, *, private, owner, state, deadline, label):
     output = (private / (label + '.stdout')).open('xb+')
     errors = None
-    process, primary = None, None
+    process, primary, operation_error = None, None, None
     try:
         errors = (private / (label + '.stderr')).open('xb+')
         environment = dict(os.environ)
@@ -412,7 +412,7 @@ def _archive_command(arguments, *, private, owner, state, deadline, label):
             require(type(code) is int and code == 0, 'Data-only archive extraction failed: ' + str(code))
             break
     except BaseException as exc:
-        primary = exc
+        primary = operation_error = exc
         raise
     finally:
         if process is not None:
@@ -434,7 +434,9 @@ def _archive_command(arguments, *, private, owner, state, deadline, label):
                         primary = cleanup
                     else:
                         primary.add_note('Archive log close also failed: ' + str(cleanup))
-        if primary is not None and sys.exc_info()[0] is None:
+        # A handled exception in the caller is unrelated to this operation.
+        # Only our own operation error is already propagating through finally.
+        if primary is not None and operation_error is None:
             raise primary
     require((private / (label + '.stdout')).stat().st_size <= MAX_LOG_BYTES
             and (private / (label + '.stderr')).stat().st_size <= MAX_LOG_BYTES,
