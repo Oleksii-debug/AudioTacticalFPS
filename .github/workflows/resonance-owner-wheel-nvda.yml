@@ -682,7 +682,32 @@ jobs:
 
         def require_cleanup_receipt(runtime, cleanup, work):
             cleaned = dict(cleanup)
-            assert cleaned.pop('cleanup') == 'PASS' and cleaned == runtime['audio_endpoint'] and cleaned['status'] == 'PASS'
+            assert cleaned.pop('cleanup') == 'PASS' and cleaned['status'] == 'PASS'
+            prepared = runtime['audio_endpoint']['loopback_registry']
+            journal = dict(cleaned['loopback_registry'])
+            parent, preferred = r'SOFTWARE\VB-Audio', r'SOFTWARE\VB-Audio\Cable'
+            assert type(prepared['schema']) is int and prepared['schema'] == 1
+            assert prepared['hive'] == 'LocalMachine' and prepared['view'] == 'Registry64'
+            assert prepared['preferred_key'] == preferred and prepared['fallback_key'] == r'SYSTEM\CurrentControlSet\Services\VB-Cable'
+            assert prepared['value_name'] == 'VBAudioCableWDM_LoopBack' and prepared['value_kind'] == 'DWord'
+            assert type(prepared['value']) is int and prepared['value'] == 1
+            assert prepared['preferred_before'] == prepared['fallback_before'] == 'ABSENT'
+            assert type(prepared['parent_existed']) is bool
+            keys = ([parent] if not prepared['parent_existed'] else []) + [preferred]
+            assert prepared['created_keys'] == keys and prepared['pending_key'] is None
+            assert prepared['value_intent'] is True and prepared['value_written'] is True and prepared['status'] == 'PREPARED'
+            readback = prepared['readback']
+            assert type(readback['value']) is int and readback['before_first_device_install'] is True
+            # RegistryKey.FromHandle leaves Name empty; the exact hive/path is bound above.
+            assert readback == {'key': '', 'view': 'Registry64',
+                                'value_kind': 'DWord', 'value': 1, 'before_first_device_install': True}
+            assert prepared['cleanup'] == 'NOT_RUN' and prepared['cleanup_error'] is None and prepared['cleanup_verified_absent'] == []
+            assert journal['cleanup'] == 'PASS' and journal['cleanup_error'] is None
+            assert journal['cleanup_verified_absent'] == list(reversed(keys))
+            journal['cleanup'], journal['cleanup_verified_absent'] = 'NOT_RUN', []
+            assert json.dumps(journal, sort_keys=True) == json.dumps(prepared, sort_keys=True)
+            cleaned['loopback_registry'] = journal
+            assert cleaned == runtime['audio_endpoint']
             assert cleaned['run_id'] == os.environ['GITHUB_RUN_ID'] and cleaned['run_attempt'] == os.environ['GITHUB_RUN_ATTEMPT']
             assert Path(cleaned['work_directory']).resolve(strict=True) == work.resolve(strict=True)
             assert Path(runtime['executable']).resolve(strict=True) == (work / 'portable/nvda.exe').resolve(strict=True)
