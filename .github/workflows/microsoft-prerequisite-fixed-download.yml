@@ -3,7 +3,7 @@ name: Fixed official Microsoft prerequisite download
 on:
   push:
     branches:
-      - verification/microsoft-prerequisite-fixed-download-20261205
+      - verification/microsoft-prerequisite-source-bound-20261205
 
 permissions:
   contents: read
@@ -81,11 +81,11 @@ jobs:
                   raise SystemExit('The executable checkout contains changed or extra source files.')
           script = control / 'carr-library/scripts/qualify_microsoft_prerequisite_download.py'
           with script.open('rb') as stream:
-              source = stream.read(34812)
-          if (len(source) != 35012
-              or hashlib.sha256(source).hexdigest() != '6114d00ef49b6eba26f11552de3b7411e6fdbfd82e296e674f68c39a543e3365'
+              source = stream.read(35011)
+          if (len(source) != 35010
+              or hashlib.sha256(source).hexdigest() != 'a835fb5cd4278e4e2f3aa6ab9d833b01baacad9861acfca423e90897f71e25c0'
               or hashlib.sha1(b'blob ' + str(len(source)).encode('ascii') + b'\0' + source).hexdigest()
-                  != '38d43cf59b0d6b591173e77130fbc037dedf536d'):
+                  != 'acd5d19ea9f6d3d0dac722ca4d50ca68570416cd'):
               raise SystemExit('The exact reviewed diagnostic source changed.')
           raw = (product / 'carr-library/packaging/windows-python.json').read_bytes()
           if hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() != '3945fc762a831fcf59c66a5f8afe88f7fef6c97a':

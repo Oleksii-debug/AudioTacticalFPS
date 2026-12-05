@@ -25,7 +25,7 @@ from uuid import uuid4
 
 PRODUCT = "4fbf6ead8c7d9d531e9a4fb5b91c88fef5732525"
 PRODUCT_TREE = "a35cc0a0b54092396bd28f4dd2815b5a8451c625"
-BRANCH = "verification/microsoft-prerequisite-fixed-download-20261205"
+BRANCH = "verification/microsoft-prerequisite-source-bound-20261205"
 SCOPE = "FIXED_MICROSOFT_DOWNLOAD_HASH_DELETE_ONLY"
 TOTAL_SECONDS = 600
 RETENTION_SECONDS = 60
