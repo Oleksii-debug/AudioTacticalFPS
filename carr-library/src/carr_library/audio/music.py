@@ -430,6 +430,28 @@ def _musicgen_profile(manifest, cancelled=lambda: False):
     return executable, device, cache
 
 
+def _neural_cache_environment(environment, cache, *, transformers_cache=None):
+    """Bind new and legacy Hugging Face model cache selectors to this job."""
+    hub = cache / 'hub'
+    transformers_cache = hub if transformers_cache is None else transformers_cache
+    selected = {
+        'HF_HOME': str(cache),
+        'HF_HUB_CACHE': str(hub),
+        'HUGGINGFACE_HUB_CACHE': str(hub),
+        'TRANSFORMERS_CACHE': str(transformers_cache),
+        'PYTORCH_TRANSFORMERS_CACHE': str(transformers_cache),
+        'PYTORCH_PRETRAINED_BERT_CACHE': str(transformers_cache),
+        'HF_MODULES_CACHE': str(cache / 'modules'),
+        'HF_ASSETS_CACHE': str(cache / 'assets'),
+        'HUGGINGFACE_ASSETS_CACHE': str(cache / 'assets'),
+        'HF_XET_CACHE': str(cache / 'xet'),
+    }
+    # Case-insensitive removal also avoids ambiguous Windows process variables.
+    result = {key: value for key, value in environment.items() if key.upper() not in selected}
+    result.update(selected)
+    return result
+
+
 def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, gain, ffmpeg,
                           manifest, previous, cancelled, description='', direction=None, previous_sha256=None):
     options = manifest.settings
@@ -443,9 +465,8 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
             raise ModelManifestError('Every text-encoder cache asset must be listed in the verified manifest.')
     if cancelled():
         raise InterruptedError('Music generation cancelled before worker preparation.')
-    environment = offline_environment()
-    environment.update(HF_HOME=str(cache), HUGGINGFACE_HUB_CACHE=str(cache / 'hub'),
-                       AUDIOCRAFT_CACHE_DIR=str(manifest.root), TORCH_HOME=str(manifest.root / 'torch-cache'))
+    environment = _neural_cache_environment(offline_environment(), cache)
+    environment.update(AUDIOCRAFT_CACHE_DIR=str(manifest.root), TORCH_HOME=str(manifest.root / 'torch-cache'))
     prompt = _prompt(mood, tempo, direction)
     if description:
         prompt += ' ' + description
@@ -1003,9 +1024,11 @@ def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, 
         # hosted Hugging Face Space and selects its optional GPU decorator.
         environment = {k: v for k, v in environment.items()
                        if not k.upper().startswith('ACESTEP_') and k.upper() != 'SPACE_ID'}
+        environment = _neural_cache_environment(environment, stage / 'hf-cache',
+                                               transformers_cache=stage / 'transformers-cache')
         environment.update(ACESTEP_CHECKPOINTS_DIR=str(manifest.root / 'checkpoints'),
-            ACESTEP_DISABLE_TQDM='1', HF_HOME=str(stage / 'hf-cache'), TORCH_HOME=str(stage / 'torch-cache'),
-            TRANSFORMERS_CACHE=str(stage / 'transformers-cache'), TMPDIR=str(stage), TEMP=str(stage), TMP=str(stage))
+            ACESTEP_DISABLE_TQDM='1', TORCH_HOME=str(stage / 'torch-cache'),
+            TMPDIR=str(stage), TEMP=str(stage), TMP=str(stage))
         check = lambda: _stage_budget(stage, cancelled)
         result = _run([_binary(manifest.asset(options['python'])), '-I', '-S', '-B', '-u', '-c', _ACESTEP_WORKER],
                       data=json.dumps(request, ensure_ascii=True).encode('utf-8'),
@@ -1177,6 +1200,10 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                                                model.settings.get('backend', 'cli'))
         if revision is not None:
             settings['fluidsynth_preroll_revision'] = revision
+    # Earlier neural chunks could have used an inherited model cache outside
+    # the verified installation. Preserve them, but do not resume them.
+    if engine in ('musicgen', 'ace-step'):
+        settings['neural_cache_environment_revision'] = 1
     # MusicGen checkpoints admitted before bounded, unambiguous receipts
     # were not qualified under the current worker contract.
     if engine == 'musicgen':
