@@ -243,19 +243,32 @@ class RefreshWorker:
             with self._guard:
                 self._last = 'Renewal was not sent because its safety state could not be saved.'
             return
+        acceptance_started = False
         try:
             guard()
             raw = self.transport.renew(request, cancelled)
             guard()
+            acceptance_started = True
             grant = self.store.accept(raw, expected_nonce=request.nonce, guard=guard)
         except ReviewRequired:
             value = {'version': 1, 'failures': min(32, previous['failures'] + 1),
                      'next_attempt': 0, 'review': True}
             message = 'The authority response needs explicit review. The last verified entitlement is retained.'
         except Exception:
-            # Orderly cancellation retains the prior schedule. A review result
-            # above is never discarded just because cancellation arrived late.
-            if self._stop.is_set() or cancelled.is_set():
+            # A failed accept can have advanced the protected anchor already.
+            # Do not retry (or restore a cancelled schedule) unless the prior
+            # sequence is still readable. Recovery may publish a pending grant.
+            uncertain = False
+            if acceptance_started:
+                try:
+                    current = self.store.current()
+                    uncertain = current is None or current.sequence != request.after_sequence
+                except Exception:
+                    uncertain = True
+            if uncertain:
+                value = pending
+                message = 'Renewal publication requires explicit review. Check the protected entitlement before retrying.'
+            elif self._stop.is_set() or cancelled.is_set():
                 value = previous
                 message = 'Renewal was cancelled. The last verified entitlement is retained.'
             else:
