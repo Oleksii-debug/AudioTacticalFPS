@@ -103,12 +103,15 @@ def _inventory(library, *, check=lambda: None):
     for index in range(total):
         check()
         value = _Caps()
+        # Do not let zero-initialized memory supply a missing driver terminator.
+        ctypes.memset(ctypes.addressof(value) + _Caps.name.offset, 0xff, 64)
         status = caps(index, ctypes.byref(value), ctypes.sizeof(value))
         check()
         if status != 0:
             raise RuntimeError('A playback device changed or could not be inspected. Reload devices.')
         name = _text(bytes(value.name), 'playback device name')
-        size = ctypes.c_uint32()
+        # Zero is a valid explicit size, not evidence that the driver wrote it.
+        size = ctypes.c_uint32(0xffffffff)
         check()
         status = message(ctypes.c_void_p(index), DRV_QUERYDEVICEINTERFACESIZE, ctypes.addressof(size), 0)
         check()
@@ -119,6 +122,7 @@ def _inventory(library, *, check=lambda: None):
             if size.value < 2 or size.value > MAX_INTERFACE_BYTES or size.value % 2:
                 raise RuntimeError('Windows returned an invalid playback interface size.')
             buffer = ctypes.create_string_buffer(size.value)
+            ctypes.memset(ctypes.addressof(buffer), 0xff, size.value)
             check()
             status = message(ctypes.c_void_p(index), DRV_QUERYDEVICEINTERFACE,
                              ctypes.addressof(buffer), size.value)
@@ -169,6 +173,8 @@ def resolve_output(device, *, cancelled=lambda: False):
     if not isinstance(device, PlaybackDevice) or not device.selectable:
         raise ValueError('Choose an enumerated output with a stable device identity.')
     found = [row for row in output_devices(cancelled=cancelled) if row.identity == device.identity]
+    if cancelled():
+        raise InterruptedError('Playback output discovery was cancelled.')
     if len(found) != 1:
         raise RuntimeError('The selected playback output is unavailable or changed. Choose an output explicitly; no fallback was used.')
     return found[0]

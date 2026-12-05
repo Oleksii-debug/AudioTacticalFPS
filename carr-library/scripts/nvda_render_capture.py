@@ -38,9 +38,12 @@ def receipt_endpoint(receipt):
             and selected["backend"] == "wasapi-loopback",
             "A present render-capture selection must be the complete WASAPI contract.")
     row = selected["endpoint"]
-    require(type(row) is dict and set(row) == {"endpoint_id", "adapter_device_id",
-            "adapter_instance_id", "state", "data_flow", "connector_count"},
+    fields = {"endpoint_id", "adapter_device_id", "adapter_instance_id", "state", "data_flow", "connector_count"}
+    require(type(row) is dict and set(row) in (fields, fields | {"form_factor"}),
             "The render endpoint must retain the complete native topology row.")
+    if "form_factor" in row:
+        require(type(row["form_factor"]) is int and row["form_factor"] == 1,
+                "The explicit owned endpoint selection must retain native Speakers form factor.")
     for name in ("endpoint_id", "adapter_device_id", "adapter_instance_id"):
         _identifier(row[name])
     require(row["endpoint_id"] != "default" and type(row["state"]) is int
@@ -121,10 +124,16 @@ class OwnedWasapiCapture:
 
     def _observe(self):
         rows = self._endpoints.observe_endpoints(timeout=10.0)
-        selected = self._endpoints.select_endpoint(rows, self.endpoint["adapter_instance_id"])
+        selector = {"form_factor": self.endpoint["form_factor"]} if "form_factor" in self.endpoint else {}
+        selected = self._endpoints.select_endpoint(rows, self.endpoint["adapter_instance_id"], **selector)
         require(selected == self.endpoint["endpoint_id"],
                 "The owned adapter now selects a different native render endpoint.")
         matches = [row for row in rows if row.get("endpoint_id") == selected]
+        # A historical receipt still requires one unambiguous adapter endpoint.
+        # Its six-field topology predates the new explicit Speakers selection.
+        if "form_factor" not in self.endpoint:
+            matches = [{key: value for key, value in row.items() if key != "form_factor"}
+                       for row in matches]
         require(len(matches) == 1 and matches[0] == self.endpoint,
                 "The complete owned endpoint/adapter topology changed.")
         return dict(matches[0])

@@ -290,5 +290,7 @@ def test_local_mixed_heading_reopens_without_replay_and_refuses_changed_inventor
         derivative = ''.join('T: ' + part if remote else part for part, remote in zip(parts, mask))
         assert (destination / 'translated.txt').read_bytes() == derivative.encode('utf-8')
         page = (destination / 'structured-bilingual.html').read_text(encoding='utf-8')
-        assert page.count('<section><h2>') == 1
+        assert page.count('<h2>') == 1
+        assert page.count(f'<section lang="{target}"><h2>') == 1
+        assert f'<pre lang="{source}">' in page
         assert code in page and 'https://a.invalid/a(b)' in page

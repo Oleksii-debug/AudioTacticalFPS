@@ -482,6 +482,9 @@ class UpdateTransaction:
                 self._verify_candidate(self.installed, record)
                 if not self.adapter.health(self.installed, release):
                     raise TrustError('A committed update failed recovery health checks. Preserve data and use owner recovery.')
+                self._verify_candidate(self.installed, record)
+                if not self._anchor_committed(before, release, self.anchor.load()):
+                    raise TrustError('Protected update state changed during recovery. Preserve data and use owner recovery.')
                 self._write(record, 'complete')
                 return 'complete'
             if current != before:
@@ -593,7 +596,12 @@ class UpdateTransaction:
                     if current == before:
                         self._rollback(record)
                     raise
-            self._write(record, 'complete')
+                # After the protected commit, never enter the rollback handler
+                # again. Keep the pending receipt if final authority changed.
+                self._verify_candidate(self.installed, record)
+                if self.anchor.load() != replacement:
+                    raise TrustError('Protected update state changed after portable commit. Preserve data and use owner recovery.')
+                self._write(record, 'complete')
             return {'status': 'complete', 'version': release.version, 'build': release.build,
                     'backup': str(self.work / record['backup']), 'backup_sha256': record['backup_sha256'],
                     'previous': str(previous), 'source_commit': release.source_commit}

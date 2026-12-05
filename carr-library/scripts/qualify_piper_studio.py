@@ -36,8 +36,20 @@ class ObservedRegistry:
         return getattr(self.registry, name)
 
     def synthesize(self, text, output, **settings):
+        return self._observe_synthesis(self.registry.synthesize, text, output, **settings)
+
+    def synthesize_admitted(self, text, output, *, resource_lease, **settings):
+        from carr_library.audio.engines import synthesize_with_resources
+
+        def admitted(content, destination, **options):
+            return synthesize_with_resources(self.registry, content, destination,
+                                             resource_lease=resource_lease, **options)
+
+        return self._observe_synthesis(admitted, text, output, **settings)
+
+    def _observe_synthesis(self, method, text, output, **settings):
         started = time.monotonic()
-        result = self.registry.synthesize(text, output, **settings)
+        result = method(text, output, **settings)
         self.calls.append({'text_sha256': hashlib.sha256(text.encode()).hexdigest(),
                            'voice': settings['voice'], 'language': settings['language'],
                            'pcm_sha256': sha(output), 'elapsed_seconds': time.monotonic() - started})

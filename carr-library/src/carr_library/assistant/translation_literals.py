@@ -16,7 +16,7 @@ MAX_INLINE_LINK_SPANS = 10_000
 MAX_INLINE_LINK_PAREN_DEPTH = 32
 # Only simple labels and explicit destinations, not a general Markdown parser.
 _INLINE_LINK_START = re.compile(
-    r"(?<![!\[])(?P<image>!)?\[(?P<label>[^\[\]\\`\r\n\v\f\x1c-\x1e\x85\u2028\u2029]{0,256})\]\((?P<angle><)?(?:(?ai:https?://|mailto:)|(?P<local>[/#]|(?(angle)[\w.%~+-][\w.%~+ -]{0,255}|[\w.%~+-]{1,256})(?:/|\.[A-Za-z][A-Za-z0-9]{0,15}(?=>?\)))))"
+    r"(?<![!\[])(?P<image>!)?\[(?P<label>[^\[\]\\`\r\n\v\f\x1c-\x1e\x85\u2028\u2029]{0,256})\]\((?P<angle><)?(?:(?ai:https?://|mailto:)|(?P<local>[/#]|(?(angle)[\w.%~+-][\w.%~+ -]{0,255}|[\w.%~+-]{1,256})(?:/|\.[A-Za-z][A-Za-z0-9]{0,15}(?=[?#]|>?\)))))"
 )
 _AUTOLINK_START = re.compile(r"<(?ai:https?://|mailto:)?")
 # Conservative ASCII email autolinks: existing backtick precedence is retained.
@@ -109,21 +109,25 @@ def backtick_run_links(value, *, check, run_limit, single_line=False,
         next_start = start
     return runs, following
 
-def inline_parts(value, *, cancelled=lambda: False):
+def inline_parts(value, *, cancelled=lambda: False, markdown=True):
     """Return ordered (literal, text) slices, retaining all original characters.
 
     Outside a code span an odd backslash prefix escapes only the first tick;
     inside a span closing runs use their raw width. Retain the entire escape
     prefix with a matched span. Unmatched runs remain ordinary text. No
-    placeholder is transmitted to the translation engine.
+    placeholder is transmitted to the translation engine. With markdown=False
+    only the existing narrow identifier grammar is active.
     """
     def check():
         if cancelled():
             raise InterruptedError('Translation literal capture cancelled.')
 
     check()
-    runs, following = backtick_run_links(
-        value, check=check, run_limit=MAX_BACKTICK_RUNS, escaped_openings=True)
+    if markdown:
+        runs, following = backtick_run_links(
+            value, check=check, run_limit=MAX_BACKTICK_RUNS, escaped_openings=True)
+    else:
+        runs, following = [], []
     ranges = []
     index = 0
     while index < len(runs):
@@ -162,7 +166,7 @@ def inline_parts(value, *, cancelled=lambda: False):
     # Existing code spans win; do not spend the URI allowance inside them.
     covered = 0
     autolinks = 0
-    for match in _AUTOLINK_START.finditer(value):
+    for match in (_AUTOLINK_START.finditer(value) if markdown else ()):
         check()
         start = match.start()
         while covered < len(ranges) and ranges[covered][1] <= start:
@@ -194,13 +198,14 @@ def inline_parts(value, *, cancelled=lambda: False):
     # Preserve the brackets and destination of simple explicit Markdown links;
     # only the label or image alt text is translatable. Local destinations use
     # explicit slash-bearing path prefixes, fragment markers or simple filenames
-    # with a bounded extension. Titles, nested labels and escaped delimiters
+    # with a bounded extension, optionally followed by a query or fragment.
+    # Titles, nested labels and escaped delimiters
     # are out of scope. Bare destinations
     # support bounded balanced parentheses; angle-wrapped explicit local paths
     # also allow ASCII spaces (not line breaks or control characters).
     covered = 0
     links = 0
-    for match in _INLINE_LINK_START.finditer(value):
+    for match in (_INLINE_LINK_START.finditer(value) if markdown else ()):
         check()
         if not match.group('image') and not match.group('label'):
             continue

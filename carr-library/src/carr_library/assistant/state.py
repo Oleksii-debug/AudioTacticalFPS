@@ -14,7 +14,10 @@ from filelock import FileLock, Timeout
 from .models import canonical, local_path
 from .validation import decode_state_json, validate_job, validate_control
 from ..ingest.writer_guard import WriterBusy, exclusive_writer
-from ..audio.jobs import _open_json_file, _sync_directory, read_json_bytes, replace_json_file
+from ..audio.jobs import (
+    _admit_json_stage, _close_stage_resource, _finish_owned_stage, _open_json_file,
+    _replacement_identity, _sync_directory, read_json_bytes, replace_json_file,
+)
 from ..native_file_metadata import identity_timestamp_ns, stream_change_time
 
 MAX_JOBS = 1000
@@ -109,27 +112,37 @@ def regular(path, *, missing=False):
 def atomic_json(path, value):
     path = Path(path)
     local_path(path.parent)
-    regular(path, missing=True)
+    parent = path.parent.stat()
+    parent_identity = (parent.st_dev, parent.st_ino)
+    previous = regular(path, missing=True)
+    target_identity = _replacement_identity(previous) if previous is not None else None
     payload = (canonical(value) + '\n').encode('utf-8')
     if len(payload) > MAX_JOB_BYTES:
         raise ValueError('Assistant checkpoint exceeds the storage budget.')
     temporary = path.with_name('.' + path.name + '.' + uuid4().hex + '.tmp')
+    owner = None
+    primary = None
     try:
         fd = os.open(temporary, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-        with os.fdopen(fd, 'wb') as stream:
-            stream.write(payload)
-            stream.flush()
-            os.fsync(stream.fileno())
-        regular(path, missing=True)
-        replace_json_file(temporary, path)
-        if os.name != 'nt':
-            fd = os.open(path.parent, os.O_RDONLY)
-            try:
-                os.fsync(fd)
-            finally:
-                os.close(fd)
+        # Retain descriptor ownership even when the stream cannot be allocated.
+        with _close_stage_resource(fd, label='Assistant checkpoint descriptor', close=os.close):
+            created = os.fstat(fd)
+            owner = (created.st_dev, created.st_ino)
+            with _close_stage_resource(os.fdopen(fd, 'wb', closefd=False),
+                                       label='Assistant checkpoint stream') as stream:
+                stream.write(payload)
+                stream.flush()
+                os.fsync(stream.fileno())
+        admitted = _admit_json_stage(temporary, owner, payload)
+        replace_json_file(temporary, path, expected_stage_identity=admitted,
+                          expected_parent_identity=parent_identity,
+                          expected_target_identity=target_identity)
+        _sync_directory(path.parent)
+    except BaseException as error:
+        primary = error
+        raise
     finally:
-        temporary.unlink(missing_ok=True)
+        _finish_owned_stage(temporary, owner, parent_identity, primary)
 
 
 def _identity(info):

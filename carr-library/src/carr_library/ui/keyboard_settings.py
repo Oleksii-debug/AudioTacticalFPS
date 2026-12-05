@@ -16,11 +16,26 @@ from ..research.export_file import write_export
 from .export_destination import approve_export_destination
 from .builtin_keyboard_commands import (MAIN_COMMANDS, LEGACY_MAIN_COMMAND_PATHS,
                                         builtin_commands, plain_caption)
-from .command_registry import CommandRegistry, normalize_shortcut
+from .command_registry import MAX_COMMANDS, CommandRegistry, ShortcutError, normalize_shortcut
 from .keyboard_labels import command_label, dialog_text, interface_language, matches_command
 
 
 CONTEXT_NAMES = {'main': 'Main window', 'reader': 'Reading Desk'}
+_RENAMED_COMMAND_IDS = {'engines.audio_setup': 'engines.local_audio_setup'}
+
+
+def _canonical_bindings(bindings):
+    """Read shipped IDs in memory; explicit Save writes the canonical form."""
+    if not isinstance(bindings, dict) or len(bindings) > MAX_COMMANDS:
+        return bindings  # Keep the registry's bounded-map validation.
+    canonical = {}
+    for command_id, shortcut in bindings.items():
+        identity = _RENAMED_COMMAND_IDS.get(command_id, command_id)
+        normalized = normalize_shortcut(shortcut)
+        if identity in canonical and canonical[identity] != normalized:
+            raise ShortcutError(f'The keymap contains conflicting bindings for {identity}.')
+        canonical[identity] = normalized
+    return canonical
 
 
 @dataclass
@@ -69,7 +84,7 @@ class KeyboardManager:
         self._pending_saved = None
         if self.store is not None:
             try:
-                loaded = self.store.load()
+                loaded = _canonical_bindings(self.store.load())
                 self._pending_saved = loaded
                 self.overrides = self.registry.validate(loaded)
                 self._pending_saved = None
@@ -192,7 +207,7 @@ class KeyboardManager:
                     self._unmanaged[shortcut] = label.split('\t', 1)[0].replace('&', '')
 
     def validate(self, overrides):
-        normalized = self.registry.validate(overrides)
+        normalized = self.registry.validate(_canonical_bindings(overrides))
         effective = self.registry.effective(normalized)
         for command in self.registry.commands('main'):
             shortcut = effective[command.command_id]
