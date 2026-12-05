@@ -1,6 +1,5 @@
 """Real file, crash and storage regressions; no speech-quality claims."""
 import errno
-from contextlib import contextmanager
 import os
 from pathlib import Path
 import stat
@@ -280,19 +279,26 @@ def test_json_read_stays_bounded_when_file_grows_after_stat(tmp_path, monkeypatc
     original = jobs._open_json_file
     observed = []
 
-    @contextmanager
-    def growing_reader(path, **kwargs):
-        with original(path, **kwargs) as stream:
-            class Reader:
-                def fileno(self):
-                    return stream.fileno()
+    streams = []
 
-                def read(self, count):
-                    observed.append(count)
-                    with Path(path).open('ab') as writer:
-                        writer.write(b' ' * (1024 ** 2))
-                    return stream.read(count)
-            yield Reader()
+    def growing_reader(path, **kwargs):
+        stream = original(path, **kwargs)
+        streams.append(stream)
+
+        class Reader:
+            def fileno(self):
+                return stream.fileno()
+
+            def read(self, count):
+                observed.append(count)
+                with Path(path).open('ab') as writer:
+                    writer.write(b' ' * (1024 ** 2))
+                return stream.read(count)
+
+            def close(self):
+                stream.close()
+
+        return Reader()
 
     monkeypatch.setattr(jobs, '_open_json_file', growing_reader)
     with pytest.raises(ValueError, match='changed in place'):
@@ -301,6 +307,7 @@ def test_json_read_stays_bounded_when_file_grows_after_stat(tmp_path, monkeypatc
     # the caller's 128-byte ceiling; do not read a growing file to EOF.
     assert observed == [3]
     assert path.stat().st_size == 2 + 1024 ** 2
+    assert len(streams) == 1 and streams[0].closed
 
 
 def test_stable_file_with_different_creation_and_write_times_is_readable(tmp_path):
