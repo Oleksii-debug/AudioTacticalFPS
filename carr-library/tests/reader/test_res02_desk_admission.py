@@ -144,7 +144,8 @@ def test_inventory_streams_rows_instead_of_fetchall(context):
     assert not context.lib.bulk_inventory
 
 
-@pytest.mark.parametrize('value', [b'a' * 64, 'a' * 65, 'я' * 64, 'a' * 1000000])
+@pytest.mark.parametrize('value', [b'a' * 64, 'a' * 65, 'я' * 64, 'a' * 1000000],
+                         ids=(None, None, None, 'oversized-digest'))
 def test_invalid_digest_is_not_transferred_to_python(context, value):
     seen = []
     def capture(cursor, row):
