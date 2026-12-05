@@ -1,0 +1,20 @@
+name: Retire exact superseded producer qualification
+# Original run 47448624967; source 2adac96b248a8069cb4827fdd2613ec084357b9d.
+# Prepared after the reviewed replacement owner source; no builder or job executes.
+# Re-read target and protected replacement states before the one approved push.
+'on':
+  push:
+    branches: ['docs/resonance-retire-replaced-producers-20261205']
+    paths: ['.github/workflows/resonance-retire-replaced-producer-20261205.yml']
+permissions: {}
+concurrency:
+  group: resonance-canonical-focused-product-98d096f63d1592aec3f2d305c4c1f623a292ff56
+  cancel-in-progress: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/docs/resonance-retire-replaced-producers-20261205' && github.event.before == '16f7bcbb512a7355bf555a53433530ca0d19dba3' }}
+jobs:
+  no-execution:
+    name: Skip-only retirement control
+    if: ${{ false }}
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - run: exit 0
