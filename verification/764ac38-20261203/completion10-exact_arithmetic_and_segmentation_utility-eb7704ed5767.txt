@@ -1,0 +1,46 @@
+
+const H=new Function(load("hash"))(),sh=s=>H.sha256text(s),byteLength=s=>H.utf8bytes(s).length;
+const sorted=x=>Array.isArray(x)?x.map(sorted):(x&&typeof x==="object"?Object.fromEntries(Object.keys(x).sort().map(k=>[k,sorted(x[k])])):x);
+const canonical=x=>JSON.stringify(sorted(x)).replace(/[\u007f-\uffff]/g,c=>"\\u"+c.charCodeAt(0).toString(16).padStart(4,"0"));
+const equal=(a,b)=>JSON.stringify(sorted(a))===JSON.stringify(sorted(b));
+function check(ok,label,detail){if(!ok)throw new Error(label+(detail===undefined?"":": "+JSON.stringify(detail).slice(0,1000)));}
+function eq(a,b,label){check(equal(a,b),label,{actual:a,expected:b});}
+function keys(a,expected,label){eq(Object.keys(a).sort(),expected.slice().sort(),label);}
+const cpLen=s=>Array.from(s).length,EOS="</s>",dv=new DataView(new ArrayBuffer(8));
+function exactFsum(a){
+ let sum=0n;
+ for(const v of a){check(typeof v==="number"&&Number.isFinite(v),"finite summand");dv.setFloat64(0,v,false);const b=dv.getBigUint64(0,false),e=Number((b>>52n)&2047n),f=b&((1n<<52n)-1n);let n=e===0?f:((1n<<52n)+f)<<BigInt(e-1);sum+=(b>>63n)?-n:n;}
+ if(sum===0n)return 0;
+ const sign=sum<0n?-1:1,mag=sum<0n?-sum:sum,shift=Math.max(0,mag.toString(2).length-53);
+ let q=mag>>BigInt(shift);
+ if(shift){const r=mag-(q<<BigInt(shift)),h=1n<<BigInt(shift-1);if(r>h||(r===h&&(q&1n)))q++;}
+ return sign*Number(q)*Math.pow(2,shift-1074);
+}
+const WS="[\\t\\n\\v\\f\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]";
+const leadingWS=new RegExp("^"+WS+"+"),trailingWS=new RegExp(WS+"+$");
+const abbr=new Set("mr mrs ms dr prof sr jr st etc vs no fig vol pp inc ltd ім вул буд кв ст рр тис млн млрд грн коп див напр обл рай пл пров просп акад проф доц".split(" "));
+function sentenceEnd(v,start,end){
+ while(end>start&&"\"'”’»)]}".includes(v[end-1]))end--;
+ if(end<=start||!".!?…".includes(v[end-1]))return false;
+ if(v[end-1]!=="."||v.slice(Math.max(start,end-3),end)==="...")return true;
+ const m=v.slice(Math.max(start,end-40),end).match(/([\p{L}\p{N}_.]+)\.$/u);if(!m)return true;
+ const token=m[1].toLowerCase();
+ return !(abbr.has(token)||token.split(".").every(x=>cpLen(x)===1&&/^\p{L}$/u.test(x)));
+}
+function splitSource(q){
+ check(cpLen(q)===q.length,"fixed source BMP");
+ const out=[];let cur=0;
+ while(cur<q.length){
+  const gap=q.slice(cur).match(leadingWS);
+  if(gap){out.push({literal:true,source:gap[0]});cur+=gap[0].length;continue;}
+  const rem=q.slice(cur),choices=[...rem.slice(0,201).matchAll(new RegExp(WS+"+","g"))];let bound=null;
+  for(const g of choices){const w=g[0].replace(/\r\n/g,"\n").replace(/\r/g,"\n");if((w.match(/\n/g)||[]).length>=2||w.includes("\u2029")||sentenceEnd(rem,0,g.index)){bound=g.index;break;}}
+  if(bound===null)bound=rem.length<=200?rem.replace(trailingWS,"").length:(choices.length?choices.at(-1).index:null);
+  check(bound!==null&&bound>0&&bound<=200,"sentence boundary");out.push({literal:false,source:rem.slice(0,bound)});cur+=bound;
+ }
+ eq(out.map(x=>x.source).join(""),q,"lossless source");return out;
+}
+function validPieces(a,max,label){check(Array.isArray(a)&&a.length>0&&a.length<=max&&a.every(x=>typeof x==="string"&&x.length>0),label);}
+function framed(p,target,max,label){validPieces(p,max-1,label);const marker="<2"+target+">";check(p.slice(0,2).includes(marker),label+" marker");eq(p.filter(x=>/^<2[A-Za-z0-9_-]+>$/.test(x)),[marker],label+" one marker");check(!p.includes(EOS),label+" no EOS");return [...p,EOS];}
+function validProbabilities(a,n,label){check(Array.isArray(a)&&a.length===n&&a.every(x=>typeof x==="number"&&Number.isFinite(x)&&x<=0),label);}
+return {H,sh,byteLength,sorted,canonical,equal,check,eq,keys,cpLen,EOS,exactFsum,splitSource,validPieces,framed,validProbabilities};

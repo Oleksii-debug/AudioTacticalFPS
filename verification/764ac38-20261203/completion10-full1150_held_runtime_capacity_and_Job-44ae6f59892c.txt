@@ -1,0 +1,972 @@
+{
+  "schema": "resonance-madlad7-v2-independent-runtime-integrity/1",
+  "status": "PASS",
+  "scope": "Actual standalone Windows CPython3.11.9 diagnostic only. Installed CORE3.11.18, UI/HTTP and installed owner execution remain NOT_RUN.",
+  "actual": {
+    "run": 47421800008,
+    "job": 145351955291,
+    "attempt": 1,
+    "qualifier": "63fd61a721a66465662c8d9ec3abb8948b9eb236",
+    "application_source": "48f08eea2b57d42e83d45493fda24c9df9db3898"
+  },
+  "model": {
+    "bytes": 8312279065,
+    "repository": "Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32",
+    "revision": "3a41f00d28a9018ca7106a47c5bb789f1b237718",
+    "sha256": "028675a47ec8a287161d24c01a62796595124d48e9972eacba4b08150ef09ba5"
+  },
+  "runtime": {
+    "ctranslate2": "4.9.1",
+    "sentencepiece": "0.2.3",
+    "device": "cpu",
+    "compute_type": "int8_float32",
+    "intra_threads": 2,
+    "inter_threads": 1
+  },
+  "python": {
+    "executable": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+    "executable_sha256": "5f7b89a612c9b8af1d6456cdfcd1dbe5ca630849e79aebced9bee9a6694952ec",
+    "machine": "AMD64",
+    "native_architecture": {
+      "api": "IsWow64Process2",
+      "machine": "AMD64",
+      "native_machine": 34404,
+      "process_machine": 0
+    },
+    "platform": "win32",
+    "scope": "Standalone setup-python host; not installed CORE",
+    "version": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "version_info": [
+      3,
+      11,
+      9
+    ]
+  },
+  "manifest": {
+    "bytes": 190264,
+    "sha256": "d2ba390767159413477882a0b9e794f117d43f0cfc655f8360a37f1b503fdb7b",
+    "derivation": "Reconstructed complete measured manifest fields exactly rehash to the actual held manifest; no weight reacquisition."
+  },
+  "held_inputs": 1150,
+  "prepared_files": 1149,
+  "audited_site_files": 1140,
+  "imported_package_origins": 111,
+  "complete_native_rows": 60,
+  "native_scope_counts": {
+    "RECORDED_SOURCE_HOST_PYTHON": 18,
+    "WINDOWS_SYSTEM32": 31,
+    "AUDITED_TARGET_SITE": 11
+  },
+  "native_modules": [
+    {
+      "bytes": 103192,
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+      "scope": "RECORDED_SOURCE_HOST_PYTHON",
+      "sha256": "5f7b89a612c9b8af1d6456cdfcd1dbe5ca630849e79aebced9bee9a6694952ec"
+    },
+    {
+      "bytes": 2141680,
+      "path": "C:\\Windows\\SYSTEM32\\ntdll.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "a0e40b2c09fc47964f7802bebfcd0b2136bfb80b9f833a62b68651b44b003380"
+    },
+    {
+      "bytes": 807832,
+      "path": "C:\\Windows\\System32\\KERNEL32.DLL",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "0e4ee4797cf4cf19999be4ee4dd89c1fc928c8641c76db37a3340be57ebede00"
+    },
+    {
+      "bytes": 3679592,
+      "path": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "45fed3fc0b4073c037e80ff26757138ffd249a6df2000867e234e3bf860d4e8b"
+    },
+    {
+      "bytes": 1149616,
+      "path": "C:\\Windows\\System32\\ucrtbase.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "d06d0a421398fb663c6c49586e09774143460fdb1dce489aa9844846b9398555"
+    },
+    {
+      "bytes": 5800216,
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python311.dll",
+      "scope": "RECORDED_SOURCE_HOST_PYTHON",
+      "sha256": "0817a2a657a24c0d5fbb60df56960f42fc66b3039d522ec952dab83e2d869364"
+    },
+    {
+      "bytes": 119192,
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\VCRUNTIME140.dll",
+      "scope": "RECORDED_SOURCE_HOST_PYTHON",
+      "sha256": "4d292623516f65c80482081e62d5dadb759dc16e851de5db24c3cbb57b87db83"
+    },
+    {
+      "bytes": 524416,
+      "path": "C:\\Windows\\System32\\WS2_32.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "51b6bf808e617f9532459305bc958da43e5b4ce3c1b32ce3cabf7c37fb307ea4"
+    },
+    {
+      "bytes": 1216304,
+      "path": "C:\\Windows\\System32\\RPCRT4.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "d5a1939f68a42eb012e4e08f71afcb48d76ccee6228eab6b2efb345849eb4ca8"
+    },
+    {
+      "bytes": 51152,
+      "path": "C:\\Windows\\SYSTEM32\\VERSION.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "554de4c9c64cba19bb3437ede1d3688f3d020285a182161658779b8b34614306"
+    },
+    {
+      "bytes": 691128,
+      "path": "C:\\Windows\\System32\\msvcrt.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "dde047f12a6b954773284e058631d9939ed1ef1d0f853d4343c320774129ab6e"
+    },
+    {
+      "bytes": 182640,
+      "path": "C:\\Windows\\System32\\bcrypt.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "0e326cfcb99600eedaa8ce4282f76b6b4c239b17726a8e55a821b0e875142e5b"
+    },
+    {
+      "bytes": 757768,
+      "path": "C:\\Windows\\System32\\ADVAPI32.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "cb059b6986e8bb6dea28c189c24be1f52435636e36d2616155b775d914e1a9b8"
+    },
+    {
+      "bytes": 711968,
+      "path": "C:\\Windows\\System32\\sechost.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "6758dbbde6b79d55e76943764dc051302f1effcd56bef158bcbc55cd2dcd2978"
+    },
+    {
+      "bytes": 549424,
+      "path": "C:\\Windows\\System32\\bcryptprimitives.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "d1367e86521a6688172bc12776c5a404d0f2e9b11e0f97f3c98240970e0a2b8e"
+    },
+    {
+      "bytes": 67352,
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python3.DLL",
+      "scope": "RECORDED_SOURCE_HOST_PYTHON",
+      "sha256": "db84bc052cfb121fe4db36242ba5f1d2c031b600ef5d8d752cf25b7c02b6bac6"
+    },
+    {
+      "bytes": 65304,
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\DLLs\\_hashlib.pyd",
+      "scope": "RECORDED_SOURCE_HOST_PYTHON",
+      "sha256": "87dd0c858620287454fd6d31d52b6a48eddbb2a08e09e8b2d9fdb0b92200d766"
+    },
+    {
+      "bytes": 5191960,
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\DLLs\\libcrypto-3.dll",
+      "scope": "RECORDED_SOURCE_HOST_PYTHON",
+      "sha256": "05fe080eab7fc535c51e10c1bd76a2f3e6217f9c91a25034774588881c3f99de"
+    },
+    {
+      "bytes": 1774840,
+      "path": "C:\\Windows\\System32\\USER32.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "355ab86c3ce68a093a2d85fbdd40e13dd2813dd63c6b278e543ac0f450aaf968"
+    },
+    {
+      "bytes": 178472,
+      "path": "C:\\Windows\\System32\\win32u.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "b7bcece7fd2cf1509b9144a682684cff16beac4d8bd629f3597577c91627290a"
+    },
+    {
+      "bytes": 191616,
+      "path": "C:\\Windows\\System32\\GDI32.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "7df03a110b456cacf2bd0365f758ae2ef9b7d532dcd64682d5e79ff5c223f987"
+    },
+    {
+      "bytes": 1199584,
+      "path": "C:\\Windows\\System32\\gdi32full.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "76e76cae276eb9960a9d952fc7846426095f1c945edf5140758d091d54cabfc1"
+    },
+    {
+      "bytes": 678704,
+      "path": "C:\\Windows\\System32\\msvcp_win.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "fe301645d9dfa975793a3f9fdb7494accb912e6325adf72dc0caee354957b8cb"
+    },
+    {
+      "bytes": 212208,
+      "path": "C:\\Windows\\System32\\IMM32.DLL",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "32600c90650a6ddfe6f8cb6b81db37e592ecf35410ecbc62bd1bd40c04c1ed96"
+    },
+    {
+      "bytes": 124696,
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\DLLs\\_ctypes.pyd",
+      "scope": "RECORDED_SOURCE_HOST_PYTHON",
+      "sha256": "c148292328f0aab7863af82f54f613961e7cb95b7215f7a81cafaf45bd4c42b7"
+    },
+    {
+      "bytes": 1308032,
+      "path": "C:\\Windows\\System32\\ole32.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "4ba33351f679c8c9147b543b0eefac2a31b59bb9e4603f7c88ad0307c696017c"
+    },
+    {
+      "bytes": 39696,
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\DLLs\\libffi-8.dll",
+      "scope": "RECORDED_SOURCE_HOST_PYTHON",
+      "sha256": "eff52743773eb550fcc6ce3efc37c85724502233b6b002a35496d828bd7b280a"
+    },
+    {
+      "bytes": 3679544,
+      "path": "C:\\Windows\\System32\\combase.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "fa9ac17e41a9cb780caf4dc97525f6dd0b1065aeeba737fd7186a4b45502fdc8"
+    },
+    {
+      "bytes": 920400,
+      "path": "C:\\Windows\\System32\\OLEAUT32.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "47517ddb02758cd18d3fc37762203c1099426409251d89809b8129a65d65b949"
+    },
+    {
+      "bytes": 79640,
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\DLLs\\_socket.pyd",
+      "scope": "RECORDED_SOURCE_HOST_PYTHON",
+      "sha256": "a19e3c7c03ef1b5625790b1c9c42594909311ab6df540fbf43c6aa93300ab166"
+    },
+    {
+      "bytes": 195752,
+      "path": "C:\\Windows\\SYSTEM32\\IPHLPAPI.DLL",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "9899ef581e313c241ec93a10e9b50ceeed682d4f7f7b72aebb03f9b3443b7fbe"
+    },
+    {
+      "bytes": 30488,
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\DLLs\\select.pyd",
+      "scope": "RECORDED_SOURCE_HOST_PYTHON",
+      "sha256": "bae0974390945520eb99ab32486c6a964691f8f4a028ac408d98fa8fb0db7d90"
+    },
+    {
+      "bytes": 178456,
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\DLLs\\_ssl.pyd",
+      "scope": "RECORDED_SOURCE_HOST_PYTHON",
+      "sha256": "ba5388d6a6557d431e086734a3323621dc447f63ba299b0a815e5837cf869678"
+    },
+    {
+      "bytes": 1462168,
+      "path": "C:\\Windows\\System32\\CRYPT32.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "50cb56ab9e7f03714861beb45e5f1d18e61e115928d5c34158f1ad312a20f8f6"
+    },
+    {
+      "bytes": 787224,
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\DLLs\\libssl-3.dll",
+      "scope": "RECORDED_SOURCE_HOST_PYTHON",
+      "sha256": "2e9fbcd8f7fdc13a5179533239811456554f2b3aa2fb10e1b17be0df81c79006"
+    },
+    {
+      "bytes": 84760,
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\DLLs\\_bz2.pyd",
+      "scope": "RECORDED_SOURCE_HOST_PYTHON",
+      "sha256": "00b8ca9a338d2b47285c9e56d6d893db2a999b47216756f18439997fb80a56e3"
+    },
+    {
+      "bytes": 159512,
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\DLLs\\_lzma.pyd",
+      "scope": "RECORDED_SOURCE_HOST_PYTHON",
+      "sha256": "f5e01b516c2c23035f7703e23569dec26c5616c05a929b2580ae474a5c6722c5"
+    },
+    {
+      "bytes": 42888,
+      "path": "C:\\Windows\\System32\\psapi.DLL",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "498c0e47fbdf4aaea28b327974b9a481d6186cde83c11b487d7cda8c7482890e"
+    },
+    {
+      "bytes": 3703296,
+      "path": "D:\\a\\_temp\\madlad7-v2-frozen93-47421800008-1\\runtime\\site\\numpy\\_core\\_multiarray_umath.cp311-win_amd64.pyd",
+      "scope": "AUDITED_TARGET_SITE",
+      "sha256": "4fb4c5d62a6bd766eea716350eaf5396580e33cf7dc159e305488d1b7d72dad2"
+    },
+    {
+      "bytes": 575056,
+      "path": "D:\\a\\_temp\\madlad7-v2-frozen93-47421800008-1\\runtime\\site\\numpy.libs\\msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll",
+      "scope": "AUDITED_TARGET_SITE",
+      "sha256": "a4c2229bdc2a2a630acdc095b4d86008e5c3e3bc7773174354f3da4f5beb9cde"
+    },
+    {
+      "bytes": 20415488,
+      "path": "D:\\a\\_temp\\madlad7-v2-frozen93-47421800008-1\\runtime\\site\\numpy.libs\\libscipy_openblas64_-63c857e738469261263c764a36be9436.dll",
+      "scope": "AUDITED_TARGET_SITE",
+      "sha256": "63c857e738469261263c764a36be9436ebdeaa272e340a828f42047a97131080"
+    },
+    {
+      "bytes": 49528,
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\VCRUNTIME140_1.dll",
+      "scope": "RECORDED_SOURCE_HOST_PYTHON",
+      "sha256": "a113f192195f245f17389e6ecbed8005990bcb2476ddad33f7c4c6c86327afe5"
+    },
+    {
+      "bytes": 112128,
+      "path": "D:\\a\\_temp\\madlad7-v2-frozen93-47421800008-1\\runtime\\site\\numpy\\linalg\\_umath_linalg.cp311-win_amd64.pyd",
+      "scope": "AUDITED_TARGET_SITE",
+      "sha256": "8742391ee3d6dfb4a6e41418626bb45048b102e05229d424279ddefb877d9cd6"
+    },
+    {
+      "bytes": 263680,
+      "path": "D:\\a\\_temp\\madlad7-v2-frozen93-47421800008-1\\runtime\\site\\yaml\\_yaml.cp311-win_amd64.pyd",
+      "scope": "AUDITED_TARGET_SITE",
+      "sha256": "d01ff509b275a4ca7bae680b7e3688225ff11c2d0da1895d02c9c50da1848e62"
+    },
+    {
+      "bytes": 1712640,
+      "path": "D:\\a\\_temp\\madlad7-v2-frozen93-47421800008-1\\runtime\\site\\sentencepiece\\_sentencepiece.cp311-win_amd64.pyd",
+      "scope": "AUDITED_TARGET_SITE",
+      "sha256": "9da19ba6d0f7f76a2b8be3f5c08f6ab2cecfc473999c6cb919ac97e593c86fb6"
+    },
+    {
+      "bytes": 2170880,
+      "path": "C:\\Windows\\SYSTEM32\\dbghelp.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "ee437eaccfe4543ce2ba1dbc4e9b8225c88b48a6b359a4ea4b3553228902874e"
+    },
+    {
+      "bytes": 213072,
+      "path": "D:\\a\\_temp\\madlad7-v2-frozen93-47421800008-1\\runtime\\site\\sentencepiece.libs\\vcomp140-f96f3a14d88d8846f31f3ab38a490304.dll",
+      "scope": "AUDITED_TARGET_SITE",
+      "sha256": "f96f3a14d88d8846f31f3ab38a490304ce7d6e4f70fae4304c63e59c7aea2d30"
+    },
+    {
+      "bytes": 65495552,
+      "path": "D:\\a\\_temp\\madlad7-v2-frozen93-47421800008-1\\runtime\\site\\ctranslate2\\ctranslate2.dll",
+      "scope": "AUDITED_TARGET_SITE",
+      "sha256": "00d677b8eec690ee20fb9415c148f97f13398ca80d29a73ee3f18fa7b7bf04e0"
+    },
+    {
+      "bytes": 652136,
+      "path": "C:\\Windows\\SYSTEM32\\MSVCP140.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "59d325227321d52b9a523ea401ce6787a5d59f78229a0ff3a6f124e5d3445685"
+    },
+    {
+      "bytes": 1614192,
+      "path": "D:\\a\\_temp\\madlad7-v2-frozen93-47421800008-1\\runtime\\site\\ctranslate2\\libiomp5md.dll",
+      "scope": "AUDITED_TARGET_SITE",
+      "sha256": "982233366b0afcda1e0f55a0b134097e35b779613f54ddb69e685e6cd06b755f"
+    },
+    {
+      "bytes": 507696,
+      "path": "C:\\Windows\\System32\\WINTRUST.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "aa63aed162e37513f64ede83f5bda778ee7a32db6007f0fd40e60859cff1af5a"
+    },
+    {
+      "bytes": 132568,
+      "path": "C:\\Windows\\System32\\imagehlp.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "eda373a9c1ab0068ed1ea1df83c357d0d966a44d70ce6564ced4b3323b85100e"
+    },
+    {
+      "bytes": 95104,
+      "path": "C:\\Windows\\System32\\MSASN1.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "278d01f1eedc12420b5d2483ba379e568bd9b96d1456f802e43837fd6b10b9af"
+    },
+    {
+      "bytes": 266288,
+      "path": "D:\\a\\_temp\\madlad7-v2-frozen93-47421800008-1\\runtime\\site\\ctranslate2\\cudnn64_9.dll",
+      "scope": "AUDITED_TARGET_SITE",
+      "sha256": "9edbcdff73b0af070eb160b2ce66e59feca04aa017351d8eedcc5e8e149967d2"
+    },
+    {
+      "bytes": 797184,
+      "path": "D:\\a\\_temp\\madlad7-v2-frozen93-47421800008-1\\runtime\\site\\ctranslate2\\_ext.cp311-win_amd64.pyd",
+      "scope": "AUDITED_TARGET_SITE",
+      "sha256": "a0fbc7217dc4ec0c5462d031e37a8651d141ec44b97c8fa2de833a207ab8d91d"
+    },
+    {
+      "bytes": 65304,
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\DLLs\\_asyncio.pyd",
+      "scope": "RECORDED_SOURCE_HOST_PYTHON",
+      "sha256": "746bc8fa88282afe19dc60e426cc0a75bea3bd137cca06a0b57a30bd31459403"
+    },
+    {
+      "bytes": 51480,
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\DLLs\\_overlapped.pyd",
+      "scope": "RECORDED_SOURCE_HOST_PYTHON",
+      "sha256": "ca106e4dfdeafeabf9e98956d3d8d0cb73e109f1a96f1a7e35bc47dbd7c7e164"
+    },
+    {
+      "bytes": 435328,
+      "path": "C:\\Windows\\system32\\mswsock.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "54ace887d3adc9f0a6492fcc1eb80be892999a1a4ef11030d436bbac38d2e5ba"
+    },
+    {
+      "bytes": 32024,
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\DLLs\\_queue.pyd",
+      "scope": "RECORDED_SOURCE_HOST_PYTHON",
+      "sha256": "3f8e7e6aa13b417acc78b63434fb1144e6319a010a9fc376c54d6e69b638fe4c"
+    },
+    {
+      "bytes": 104784,
+      "path": "C:\\Windows\\SYSTEM32\\kernel.appcore.dll",
+      "scope": "WINDOWS_SYSTEM32",
+      "sha256": "2dc22b4427bd7d73ebbe8f065c6be888c2b4c8557bb4e28f557232058803c6bf"
+    }
+  ],
+  "native_before_after_identical": true,
+  "all_original_model_wheel_site_input_identities_before_after_identical": true,
+  "dependency_closure": {
+    "active_dependencies": [
+      {
+        "distribution": "ctranslate2",
+        "requirement": "numpy",
+        "selected": "numpy",
+        "version": "2.4.6"
+      },
+      {
+        "distribution": "ctranslate2",
+        "requirement": "pyyaml<7,>=5.3",
+        "selected": "pyyaml",
+        "version": "6.0.4"
+      }
+    ],
+    "inactive_optional_requirements": [
+      {
+        "active": false,
+        "distribution": "sentencepiece",
+        "extra": "numpy",
+        "name": "numpy",
+        "requirement": "numpy; extra == \"numpy\""
+      },
+      {
+        "active": false,
+        "distribution": "sentencepiece",
+        "extra": "protobuf",
+        "name": "protobuf",
+        "requirement": "protobuf; extra == \"protobuf\""
+      },
+      {
+        "active": false,
+        "distribution": "sentencepiece",
+        "extra": "test",
+        "name": "pytest",
+        "requirement": "pytest; extra == \"test\""
+      },
+      {
+        "active": false,
+        "distribution": "sentencepiece",
+        "extra": "test",
+        "name": "numpy",
+        "requirement": "numpy; extra == \"test\""
+      },
+      {
+        "active": false,
+        "distribution": "sentencepiece",
+        "extra": "test",
+        "name": "protobuf",
+        "requirement": "protobuf; extra == \"test\""
+      }
+    ],
+    "optional_or_host_dependencies_used": false,
+    "parser": "finite release-only constraints; only five exact unselected SentencePiece extra markers admitted",
+    "python_version": "3.11.9",
+    "selected_extras": [],
+    "status": "PASS"
+  },
+  "acquired": {
+    "model/README.md": {
+      "bytes": 10733,
+      "final_host": "huggingface.co",
+      "sha256": "18c6b0586b759b10129e93bed4e4f7f8099aa983082d4b5875d5063b5c3aef62",
+      "status": "PASS"
+    },
+    "model/config.json": {
+      "bytes": 224,
+      "final_host": "huggingface.co",
+      "sha256": "90fb54962455a4e0a0bc7235c0f063d7e46d9c1a1ae003af8059809abd6aeece",
+      "status": "PASS"
+    },
+    "model/model.bin": {
+      "bytes": 8312279065,
+      "final_host": "us.aws.cdn.hf.co",
+      "sha256": "028675a47ec8a287161d24c01a62796595124d48e9972eacba4b08150ef09ba5",
+      "status": "PASS"
+    },
+    "model/shared_vocabulary.json": {
+      "bytes": 5477099,
+      "final_host": "huggingface.co",
+      "sha256": "c327551ce3ca6efc7b437e11a267f79979893332dda8a1d146e2c950815193f8",
+      "status": "PASS"
+    },
+    "model/spiece.model": {
+      "bytes": 4427844,
+      "final_host": "us.aws.cdn.hf.co",
+      "sha256": "ef11ac9a22c7503492f56d48dce53be20e339b63605983e9f27d2cd0e0f3922c",
+      "status": "PASS"
+    },
+    "wheels/ctranslate2-4.9.1-cp311-cp311-win_amd64.whl": {
+      "bytes": 23103840,
+      "final_host": "files.pythonhosted.org",
+      "sha256": "29b882c2b3e30e1a93b06b551263d8e469770ae9d6b1d02d9d5c2a998b304873",
+      "status": "PASS"
+    },
+    "wheels/numpy-2.4.6-cp311-cp311-win_amd64.whl": {
+      "bytes": 12608406,
+      "final_host": "files.pythonhosted.org",
+      "sha256": "1e254a00cdf42b1e4d5b3d68d33af63268d41340d8885df2ab6470f2e1500147",
+      "status": "PASS"
+    },
+    "wheels/pyyaml-6.0.4-cp311-cp311-win_amd64.whl": {
+      "bytes": 161819,
+      "final_host": "files.pythonhosted.org",
+      "sha256": "0db75f402e99c25239003a499c214a61947b4ef5312af34711d4c63e5c179318",
+      "status": "PASS"
+    },
+    "wheels/sentencepiece-0.2.3-cp311-cp311-win_amd64.whl": {
+      "bytes": 1653925,
+      "final_host": "files.pythonhosted.org",
+      "sha256": "a01e76cf49a0c1abc527c4e5fd6d3a87a3139a1d3ad2d5761567179a70805cce",
+      "status": "PASS"
+    }
+  },
+  "tokenizer_metadata": {
+    "count": 256000,
+    "en_token_id": 38,
+    "uk_token_id": 148
+  },
+  "ct2_config": {
+    "add_source_bos": false,
+    "add_source_eos": false,
+    "bos_token": "<s>",
+    "decoder_start_token": "<unk>",
+    "eos_token": "</s>",
+    "layer_norm_epsilon": null,
+    "multi_query_attention": false,
+    "unk_token": "<unk>"
+  },
+  "normal_after": {
+    "status": "PASS_INPUTS_AND_NATIVE_IDLE",
+    "pending_before_unload": {
+      "active": 0,
+      "queued": 0
+    },
+    "model_unloaded": true,
+    "held_input_after_audit": true,
+    "process_memory": {
+      "peak_pagefile_bytes": 30146027520,
+      "peak_working_set_bytes": 8612335616,
+      "private_commit_bytes": 160493568,
+      "working_set_bytes": 30879744
+    },
+    "global_memory": {
+      "available_commit_bytes": 17690456064,
+      "available_physical_bytes": 14992371712,
+      "logical_processors": 4,
+      "total_commit_bytes": 20261367808,
+      "total_physical_bytes": 17174360064
+    },
+    "parent_job_settlement": "Independently matched complete successful native-child.json"
+  },
+  "capacity": [
+    {
+      "path": "preparation/capacity-before.json",
+      "original": {
+        "bytes": 5902,
+        "sha256": "60614abd01466e386744ea330c1890bd9d737c0a1ac379f9c3b8f694e3903100"
+      },
+      "allocation_bytes": 30064771072,
+      "before": {
+        "global": {
+          "available_commit_bytes": 17667985408,
+          "available_physical_bytes": 14487547904,
+          "logical_processors": 4,
+          "total_commit_bytes": 20261367808,
+          "total_physical_bytes": 17174360064
+        },
+        "process": {
+          "peak_pagefile_bytes": 17248256,
+          "peak_working_set_bytes": 23932928,
+          "private_commit_bytes": 16044032,
+          "working_set_bytes": 22859776
+        }
+      },
+      "held": {
+        "global": {
+          "available_commit_bytes": 1095761920,
+          "available_physical_bytes": 14487474176,
+          "logical_processors": 4,
+          "total_commit_bytes": 33812750336,
+          "total_physical_bytes": 17174360064
+        },
+        "process": {
+          "peak_pagefile_bytes": 30139707392,
+          "peak_working_set_bytes": 23932928,
+          "private_commit_bytes": 30139707392,
+          "working_set_bytes": 22925312
+        }
+      },
+      "released": {
+        "global": {
+          "available_commit_bytes": 31219367936,
+          "available_physical_bytes": 14487457792,
+          "logical_processors": 4,
+          "total_commit_bytes": 33812750336,
+          "total_physical_bytes": 17174360064
+        },
+        "process": {
+          "peak_pagefile_bytes": 30139707392,
+          "peak_working_set_bytes": 23932928,
+          "private_commit_bytes": 16101376,
+          "working_set_bytes": 22929408
+        }
+      },
+      "elapsed_seconds": 0,
+      "pages_touched": false,
+      "system_settings_changed": false
+    },
+    {
+      "path": "preparation/capacity-before-model.json",
+      "original": {
+        "bytes": 5902,
+        "sha256": "8cd7c8ae68a3d5e6629dd307e9360f5c34bc569c2ad35fca8084b47ba34cf1be"
+      },
+      "allocation_bytes": 30064771072,
+      "before": {
+        "global": {
+          "available_commit_bytes": 17644654592,
+          "available_physical_bytes": 14359322624,
+          "logical_processors": 4,
+          "total_commit_bytes": 20261367808,
+          "total_physical_bytes": 17174360064
+        },
+        "process": {
+          "peak_pagefile_bytes": 30139707392,
+          "peak_working_set_bytes": 41914368,
+          "private_commit_bytes": 24883200,
+          "working_set_bytes": 35381248
+        }
+      },
+      "held": {
+        "global": {
+          "available_commit_bytes": 5242880,
+          "available_physical_bytes": 14358749184,
+          "logical_processors": 4,
+          "total_commit_bytes": 32745566208,
+          "total_physical_bytes": 17174360064
+        },
+        "process": {
+          "peak_pagefile_bytes": 30148493312,
+          "peak_working_set_bytes": 41914368,
+          "private_commit_bytes": 30148493312,
+          "working_set_bytes": 35381248
+        }
+      },
+      "released": {
+        "global": {
+          "available_commit_bytes": 31219372032,
+          "available_physical_bytes": 14358749184,
+          "logical_processors": 4,
+          "total_commit_bytes": 33836085248,
+          "total_physical_bytes": 17174360064
+        },
+        "process": {
+          "peak_pagefile_bytes": 30148493312,
+          "peak_working_set_bytes": 41914368,
+          "private_commit_bytes": 24883200,
+          "working_set_bytes": 35381248
+        }
+      },
+      "elapsed_seconds": 0,
+      "pages_touched": false,
+      "system_settings_changed": false
+    },
+    {
+      "path": "runtime-context/capacity-before.json",
+      "original": {
+        "bytes": 5901,
+        "sha256": "66f00f91ff528822d82bfc40b08cc7dec9cfc753d6eafbc991238950cacab5d7"
+      },
+      "allocation_bytes": 30064771072,
+      "before": {
+        "global": {
+          "available_commit_bytes": 17648287744,
+          "available_physical_bytes": 14459752448,
+          "logical_processors": 4,
+          "total_commit_bytes": 20261367808,
+          "total_physical_bytes": 17174360064
+        },
+        "process": {
+          "peak_pagefile_bytes": 27131904,
+          "peak_working_set_bytes": 33456128,
+          "private_commit_bytes": 22364160,
+          "working_set_bytes": 29298688
+        }
+      },
+      "held": {
+        "global": {
+          "available_commit_bytes": 1095761920,
+          "available_physical_bytes": 14459924480,
+          "logical_processors": 4,
+          "total_commit_bytes": 33832448000,
+          "total_physical_bytes": 17174360064
+        },
+        "process": {
+          "peak_pagefile_bytes": 30146027520,
+          "peak_working_set_bytes": 33456128,
+          "private_commit_bytes": 30146027520,
+          "working_set_bytes": 29356032
+        }
+      },
+      "released": {
+        "global": {
+          "available_commit_bytes": 31219367936,
+          "available_physical_bytes": 14459924480,
+          "logical_processors": 4,
+          "total_commit_bytes": 33832448000,
+          "total_physical_bytes": 17174360064
+        },
+        "process": {
+          "peak_pagefile_bytes": 30146027520,
+          "peak_working_set_bytes": 33456128,
+          "private_commit_bytes": 22421504,
+          "working_set_bytes": 29356032
+        }
+      },
+      "elapsed_seconds": 0,
+      "pages_touched": false,
+      "system_settings_changed": false
+    }
+  ],
+  "memory_before_generation_and_scoring": {
+    "global": {
+      "available_commit_bytes": 9199108096,
+      "available_physical_bytes": 6168240128,
+      "logical_processors": 4,
+      "total_commit_bytes": 20261367808,
+      "total_physical_bytes": 17174360064
+    },
+    "phase": "BEFORE_GENERATION_AND_SCORING",
+    "process": {
+      "peak_pagefile_bytes": 30146027520,
+      "peak_working_set_bytes": 8472080384,
+      "private_commit_bytes": 8506703872,
+      "working_set_bytes": 8451596288
+    },
+    "process_peak_includes_capacity_probe": true
+  },
+  "memory_after_generation_and_scoring_before_unload": {
+    "global": {
+      "available_commit_bytes": 9311903744,
+      "available_physical_bytes": 7183138816,
+      "logical_processors": 4,
+      "total_commit_bytes": 20261367808,
+      "total_physical_bytes": 17174360064
+    },
+    "phase": "AFTER_GENERATION_AND_SCORING_BEFORE_UNLOAD",
+    "process": {
+      "peak_pagefile_bytes": 30146027520,
+      "peak_working_set_bytes": 8612335616,
+      "private_commit_bytes": 8549322752,
+      "working_set_bytes": 7846572032
+    },
+    "process_peak_includes_capacity_probe": true
+  },
+  "memory_limit": "PeakPagefileUsage30146027520 includes the same-process28GiB reserve/commit/free probe; it is not an isolated model peak. Actual after-score working-set peak8612335616; snapshot private commit8549322752; normal unload snapshot160493568.",
+  "preparation_child": {
+    "argv": [
+      "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+      "-I",
+      "-S",
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\qualification\\madlad7\\prepare_madlad7_runtime.py",
+      "--root",
+      "D:\\a\\_temp\\madlad7-v2-frozen93-47421800008-1\\runtime",
+      "--metadata",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\qualification\\madlad7\\model-input-metadata.json",
+      "--evidence",
+      "D:\\a\\_temp\\madlad7-v2-frozen93-47421800008-1\\evidence\\preparation"
+    ],
+    "cleanup_error_type": null,
+    "elapsed_seconds": 70.047,
+    "error_type": null,
+    "initial_job_process_ids": [
+      6820
+    ],
+    "job_settlement": "PASS_ALL_OWNED_HANDLES_AND_JOB_CLOSED",
+    "ownership_sources": {
+      "capture_process": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+      "capture_types": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "cleanup": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "windows_job": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+    },
+    "parent_pid": 5316,
+    "pid": 6820,
+    "private_creation_time_job": true,
+    "quality": "NOT_REVIEWED",
+    "returncode": 0,
+    "schema": "resonance-owned-translation-diagnostic-child/1",
+    "settled_returncode": 0,
+    "source_host": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "status": "PASS",
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdin": "DEVNULL_NO_LEASE_READER",
+    "stdout": {
+      "bytes": 149,
+      "sha256": "b2e1f93d7fd4239c42eb9551804c5f11767777a70f888ef74d5f1dcb62ba8f35"
+    },
+    "timeout_seconds": 3900
+  },
+  "native_child": {
+    "argv": [
+      "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+      "-I",
+      "-S",
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\a\\_temp\\madlad7-v2-frozen93-47421800008-1\\diagnostic-child.py",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS",
+      "D:\\a\\_temp\\madlad7-v2-frozen93-47421800008-1\\runtime",
+      "d2ba390767159413477882a0b9e794f117d43f0cfc655f8360a37f1b503fdb7b",
+      "D:\\a\\_temp\\madlad7-v2-frozen93-47421800008-1\\evidence\\diagnostic",
+      "D:\\a\\_temp\\madlad7-v2-frozen93-47421800008-1\\evidence\\runtime-context"
+    ],
+    "cleanup_error_type": null,
+    "elapsed_seconds": 4578.563,
+    "error_type": null,
+    "initial_job_process_ids": [
+      2728
+    ],
+    "job_settlement": "PASS_ALL_OWNED_HANDLES_AND_JOB_CLOSED",
+    "ownership_sources": {
+      "capture_process": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+      "capture_types": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "cleanup": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "windows_job": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+    },
+    "parent_pid": 5316,
+    "pid": 2728,
+    "private_creation_time_job": true,
+    "quality": "NOT_REVIEWED",
+    "returncode": 0,
+    "schema": "resonance-owned-translation-diagnostic-child/1",
+    "settled_returncode": 0,
+    "source_host": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "status": "PASS",
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdin": "DEVNULL_NO_LEASE_READER",
+    "stdout": {
+      "bytes": 61,
+      "sha256": "871e0fe513c3afdbc610105723d6913b212e8d8c0f535c26d825f81e6dd287af"
+    },
+    "timeout_seconds": 7200
+  },
+  "source69": [
+    {
+      "module": "driver",
+      "tests": 15,
+      "report": {
+        "bytes": 86,
+        "sha256": "a3662f233ad4a07825e8b8c24922dc239a5d06ca219b42f61452a76334c12eed"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 2837,
+        "sha256": "d5251cd5ea8979667b3b9e75db0a7b1cc43c216767cb30f61af7da3133d0df74"
+      }
+    },
+    {
+      "module": "core",
+      "tests": 14,
+      "report": {
+        "bytes": 86,
+        "sha256": "b7cffcfef3be7f56461dfaa4daf1afd2e2ed5502cfdcf382b88c3712a9d96447"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 2798,
+        "sha256": "51859fbab8c793797a6ba1169f7ab76700b0b7530c92b62aa93299bca5d25f4d"
+      }
+    },
+    {
+      "module": "backend",
+      "tests": 16,
+      "report": {
+        "bytes": 86,
+        "sha256": "0590b56e264d334fa300a6e37edd773e6a80a54fc8899114a0af32f3b3ac5be3"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 3162,
+        "sha256": "11f39a5e14ecd10e78df39cb99e73b2c22bd41bb0ae148f45b7346141aa2ef70"
+      }
+    },
+    {
+      "module": "runtime",
+      "tests": 24,
+      "report": {
+        "bytes": 86,
+        "sha256": "13fa24924b633d5876f730d31643556842f377e937456ffc067ea28dfddac4f3"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 4400,
+        "sha256": "3966d336c1cd28df2f1a2d17f48f4dd088d9c87bfa941c434be1819a9ff17245"
+      }
+    }
+  ],
+  "original_runtime_reports": [
+    {
+      "path": "preparation/preparation.json",
+      "bytes": 193854,
+      "sha256": "87f80e2620065d0252f342c2bfd5c84c5d72352f25ea6cb301004b6b704cab47"
+    },
+    {
+      "path": "preparation/wheel-audit.json",
+      "bytes": 200081,
+      "sha256": "16f099a2b9ee332131f717038503095c9d13cc66fa43e6f751c85e21f18744d8"
+    },
+    {
+      "path": "runtime-context/runtime-admission.json",
+      "bytes": 211313,
+      "sha256": "8975181bfb6b8f026169cd9250b8cbadf6b70986bcab3d14d8f42d64f9371f0f"
+    },
+    {
+      "path": "runtime-context/runtime-after.json",
+      "bytes": 207494,
+      "sha256": "e042f6f65f07b647fb3810c77addd0403762a1b4b0730114ff3f97f4ef502c70"
+    },
+    {
+      "path": "diagnostic-qualification.json",
+      "bytes": 15321,
+      "sha256": "458bab0a9b73befae3ccfcae71eaba19458b92a565ba6f115e1068c5b300acb5"
+    }
+  ],
+  "whole142_authored_inventory": "PASS"
+}

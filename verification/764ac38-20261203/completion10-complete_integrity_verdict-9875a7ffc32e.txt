@@ -1,0 +1,631 @@
+{
+  "schema": "resonance-madlad7-v2-independent-integrity-review/1",
+  "verdict": "PASS_STANDALONE_DIAGNOSTIC_INTEGRITY",
+  "scope": {
+    "actual": "Full standalone Windows CPU quality-screen originals, direct diagnostic backend calls under CPython3.11.9.",
+    "installed_core_3_11_18": "NOT_RUN_IN_THIS_DIAGNOSTIC",
+    "installed_owner": "NOT_RUN",
+    "UI_and_HTTP_qualification": "NOT_RUN",
+    "POST_and_wire_acceptance": "NOT_RUN",
+    "export14_acceptance": "NOT_RUN",
+    "linguistic_acceptance": "Separate root/product full reviews; this receipt only proves technical integrity and preserves the residual context ambiguity.",
+    "new_native_execution": false,
+    "recipe_source_or_output_changes": false
+  },
+  "actual": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "run_id": 47421800008,
+    "job_id": 145351955291,
+    "attempt": 1,
+    "qualifier": "63fd61a721a66465662c8d9ec3abb8948b9eb236",
+    "tree": "cf3904afbed956546e8149276b660c9fed122c7a",
+    "application_source": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+    "application_tree": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+    "original_status": "SUCCESS",
+    "original_qualification_status": "EXECUTION_COMPLETE_QUALITY_NOT_REVIEWED",
+    "artifact": {
+      "id": 15896015757,
+      "bytes": 1337709,
+      "sha256": "9491a2e180f90a3788c0a3bf2c5ca2f03bdde8242327320988414fbdc3327409"
+    }
+  },
+  "original_recovery": {
+    "reader_run": 47435879356,
+    "reader_job": 145400770060,
+    "reader_qualifier": "88a0dcef1a4d30312e06595a0644217646e82011",
+    "index": {
+      "blob": "a5124d1567f95cf95c34a2eb798e37d4717099ef",
+      "bytes": 39649,
+      "sha256": "b5dddfbeab6ec3ea71d1c667004c8819fe35654238f618c3c431b7076b9d0e2e"
+    },
+    "whole_wrapper": {
+      "bytes": 14212886,
+      "sha256": "5c87240290af9d3be4f4be60ea5bf560184a63bdbf9433064e669282c7d7d7cc",
+      "git_identity": "0c51c4f73f931465925a7619871f5cc46fd60c52"
+    },
+    "chunks": 75,
+    "files": 142,
+    "original_bytes": 12229407,
+    "authored_files": 141,
+    "authored_bytes": 12208251,
+    "projections": 0,
+    "all_parts_and_original_files_independently_rehashed": true,
+    "raw_reader_log": "53fc07525a24088dff878c14ba284470973a7f33"
+  },
+  "model": {
+    "bytes": 8312279065,
+    "repository": "Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32",
+    "revision": "3a41f00d28a9018ca7106a47c5bb789f1b237718",
+    "sha256": "028675a47ec8a287161d24c01a62796595124d48e9972eacba4b08150ef09ba5"
+  },
+  "runtime": {
+    "ctranslate2": "4.9.1",
+    "sentencepiece": "0.2.3",
+    "device": "cpu",
+    "compute_type": "int8_float32",
+    "intra_threads": 2,
+    "inter_threads": 1
+  },
+  "actual_python": {
+    "executable": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+    "executable_sha256": "5f7b89a612c9b8af1d6456cdfcd1dbe5ca630849e79aebced9bee9a6694952ec",
+    "machine": "AMD64",
+    "native_architecture": {
+      "api": "IsWow64Process2",
+      "machine": "AMD64",
+      "native_machine": 34404,
+      "process_machine": 0
+    },
+    "platform": "win32",
+    "scope": "Standalone setup-python host; not installed CORE",
+    "version": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "version_info": [
+      3,
+      11,
+      9
+    ]
+  },
+  "recipe": {
+    "core_blob": "981f25b24890e91667d4529238a0a0dfc14e5276",
+    "core_sha256": "ced48052532214f63c62468261cd9dd0ebd64b62038fecb74ead1feb094fb508",
+    "engine": "madlad7-ct2-cpu-v2",
+    "input_protocol": "explicit q/source/target/format=text",
+    "native_defaults": "Remaining exact CTranslate2 4.9.1 defaults",
+    "outer_native_deadline_seconds": 570,
+    "outer_source_limit_characters": 1000,
+    "output_repair": false,
+    "policy": {
+      "aggregate_selected_output_tokens": 4096,
+      "beam_size": 4,
+      "forward_weight": 0.5,
+      "id": "madlad7b-bt-sentence-beam4-dual-score-v2",
+      "max_decoding_length": "min(768,max(64,3*segment_input_tokens))",
+      "max_input_length": 0,
+      "normalization": "mean native per-token log-probabilities including one EOS",
+      "num_hypotheses": 4,
+      "output_repair": false,
+      "return_end_token": true,
+      "return_scores": true,
+      "reverse_input_tokens": 1024,
+      "reverse_weight": 0.5,
+      "sampling": false,
+      "scoring_batch_size": 1,
+      "segment_characters": 200,
+      "segment_input_tokens": 256,
+      "segmentation": "sentence-first-existing-generic-boundaries-v2",
+      "tie_break": "first original native candidate index"
+    },
+    "policy_sha256": "9b87f6a61af2d572090c4f58a5035e72f5c4b054aef8afbd7e39d8a216352efb",
+    "profile": {
+      "id": "madlad7-local-v2",
+      "model": "madlad7b-mt-bt-int8_float32-3a41f00-translation-v1",
+      "name": "Local MADLAD7 translation v2"
+    },
+    "protocol": "madlad7b-ct2-translation/2",
+    "source_geometry_changed": false
+  },
+  "counts": {
+    "source_tests69": {
+      "driver": 15,
+      "core": 14,
+      "backend": 16,
+      "runtime": 24,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "committed_before_after_sources": 20,
+    "direct_outer_requests": 93,
+    "generation_calls": 328,
+    "untouched_candidates": 1312,
+    "scoring_calls": 2624,
+    "scored_token_log_probabilities": 43607,
+    "exact_recomputed_means": 2624,
+    "exact_recomputed_selections": 328,
+    "complete_journal_rows": 9978,
+    "preflight_no_inference_rows": 93,
+    "source_parts": 464,
+    "remote_parts": 93,
+    "literal_parts": 371,
+    "source_sections": 434,
+    "literal_sections": 354,
+    "formal_review_rows": 64,
+    "note_heading_and_introduction_rows": 6,
+    "full_notes": 2,
+    "full_longs": 2,
+    "held_inputs": 1150,
+    "site_files": 1140,
+    "imported_package_origins": 111,
+    "native_images_before_and_after": 60
+  },
+  "independent_checks": [
+    "Every original journal row consumed once in exact phase and outer/segment/scoring order, with no missing or extra generation/scoring/error event.",
+    "All93 fixed four-key bodies and independently derived sentence-first boundaries match original87c51 geometry byte-for-byte; whole-source preflight precedes inference.",
+    "All1312 native hypotheses are preserved, decoded unchanged and complete with one terminal EOS before max decoding length; all four are framed before any scoring.",
+    "All2624 exact forward/reverse source and target arrays, native kwargs, returned tokens and oneEOS match the source policy; all43607 probabilities are finite and nonpositive.",
+    "Exact binary64 BigInt accumulation/nearest-even recomputes every mean includingEOS; equal-weight scores and first-index ties reproduce every choice.",
+    "Every response equals selected native text plus unchanged original literal whitespace; all464parts,434sections,64reviews and both complete notes/longs reassemble exactly.",
+    "All20 declared source files were independently fetched at actual63fd commit and their bytes/SHA match source-admission/source69/native before/after maps.",
+    "Complete original four-wheel CRC/RECORD/dependency report yields1140 exact target files; five model inputs plus four wheel inputs and manifest account for1150 held files.",
+    "The complete measured manifest independently reconstructs to exact190264-byte/d2ba hash; all1150 before/after file identities match, with all111 imported package origins and60 native image rows retained.",
+    "Actual pending queued/active0/0 precedes unload; model unload and held-file/native after-audit pass; both exact original child receipts show return0 and all owned handles/Job closed."
+  ],
+  "native_selection": {
+    "histogram": [
+      237,
+      16,
+      72,
+      3
+    ],
+    "source_token_sum": 6084,
+    "selected_output_token_sum": 5091,
+    "normalization": "Exact binary64 signed integers at2^-1074 accumulated using BigInt, rounded nearest/even once and divided by actual count including one EOS. All2624 equal recorded math.fsum means exactly.",
+    "all_unit_map": {
+      "blob": "ef468ea8d51249e5ff897e598b2a2c66de2204ab",
+      "bytes": 1948,
+      "sha256": "7a80d88434fed73d3d2e28ddb716d8ee78082360a14cdd8ea95d1318dcb92727"
+    }
+  },
+  "observed_bounds": {
+    "max_outer_characters": 998,
+    "max_unit_characters": 81,
+    "max_forward_unit_tokens": 30,
+    "max_reverse_target_tokens": 27,
+    "max_output_hypothesis_tokens_including_EOS": 28,
+    "max_units_per_outer": 18,
+    "max_selected_outer_tokens": 308,
+    "longest_outer_seconds": 249.65600000000006,
+    "outer_latency_limit_seconds": 570,
+    "all_outer_elapsed_sum_seconds": 4488.169,
+    "all_native_subcall_elapsed_sum_seconds": 4487.357999999998,
+    "native_owned_child_seconds": 4578.563,
+    "native_owned_child_limit_seconds": 7200,
+    "preparation_owned_child_seconds": 70.047,
+    "preparation_owned_child_limit_seconds": 3900
+  },
+  "capacity_and_memory": {
+    "physical_total_bytes": 17174360064,
+    "logical_processors": 4,
+    "configured_intra_threads": 2,
+    "configured_inter_threads": 1,
+    "commit_preflight_bytes": 30064771072,
+    "actual_probe_count": 3,
+    "all_probes_no_page_touches_and_released": true,
+    "system_settings_changed": false,
+    "reported_process_peak_commit_bytes": 30146027520,
+    "process_peak_includes_capacity_probe": true,
+    "reported_peak_is_not_model_only": true,
+    "working_set_peak_after_scoring_bytes": 8612335616,
+    "private_commit_snapshot_before_unload_bytes": 8549322752,
+    "private_commit_snapshot_after_unload_bytes": 160493568,
+    "after_scoring_and_after_unload_full_observations": [
+      {
+        "path": "runtime-context/scoring-memory-before.json",
+        "bytes": 486,
+        "sha256": "d7ab4204e88f764bf8a15cbb3a828aa4e8f76e92a4c1e60ca906c2c14f3babbc"
+      },
+      {
+        "path": "runtime-context/scoring-memory-after.json",
+        "bytes": 499,
+        "sha256": "363c99b7072891924ec5559542060d19aafbe96d980e6efdd903daa958dbde34"
+      },
+      {
+        "path": "runtime-context/runtime-after.json",
+        "bytes": 207494,
+        "sha256": "e042f6f65f07b647fb3810c77addd0403762a1b4b0730114ff3f97f4ef502c70"
+      }
+    ],
+    "limitation": "Actual snapshots and process peaks describe this one standalone host/run. The28GiB commit probe contributes to process peak and does not establish a model-only peak or capacity guarantee for another host."
+  },
+  "lifetime": {
+    "preparation_pid": 6820,
+    "native_pid": 2728,
+    "parent_pid": 5316,
+    "creation_time_private_job": true,
+    "initial_native_job_pids": [
+      2728
+    ],
+    "stdin": "DEVNULL_NO_LEASE_READER",
+    "native_returncode": 0,
+    "settled_returncode": 0,
+    "active_before_unload": 0,
+    "queued_before_unload": 0,
+    "model_unloaded": true,
+    "held_after_audit": true,
+    "native_job_settlement": "PASS_ALL_OWNED_HANDLES_AND_JOB_CLOSED",
+    "preparation_job_settlement": "PASS_ALL_OWNED_HANDLES_AND_JOB_CLOSED",
+    "scope": "Actual standalone Job ownership, not the future installed-owner parent lease/shutdown protocol."
+  },
+  "residual_context_evidence": {
+    "original_raw_packet": {
+      "blob": "02ea9afb190348e9c8ebba26667322574b2a6732",
+      "bytes": 133679,
+      "sha256": "a5eaa14599b32c15205ac17be6348d6825b7b4604e7318f60014f33b7c197990"
+    },
+    "finding": "Outer51 first unit sees only the homographic quoted sentence; later door context is a separate unit. Native candidate0 uses castle/castle, while unchanged candidate2 offers lock/castle; both actual normalized means favor0. Formal outer53 retains door context in the same unit and selects lock. This trace establishes the actual context/selection boundary; source ambiguity and linguistic severity belong to the separate full semantic review.",
+    "decisions": [
+      {
+        "outer_index": 51,
+        "segment": 1,
+        "source": "«У замку є замок», — сказала вона.",
+        "selection": {
+          "sequence": 5165,
+          "bytes": 7692,
+          "sha256": "9db40d91604b75f82610dc4c2cbcccc6951bfdf216b028b203fef12f76e1c4f8"
+        },
+        "selected_index": 0,
+        "candidates": [
+          {
+            "index": 0,
+            "text": "\"There is a castle in the castle,\" she said.",
+            "hypothesis_tokens": 17,
+            "native_beam_score": -0.3129827380180359,
+            "forward_mean": -0.31549762277042165,
+            "reverse_mean": -0.4929985318865095,
+            "selection_score": -0.40424807732846557
+          },
+          {
+            "index": 1,
+            "text": "\"There's a castle in the castle,\" she said.",
+            "hypothesis_tokens": 18,
+            "native_beam_score": -0.3258746862411499,
+            "forward_mean": -0.3229396608140733,
+            "reverse_mean": -0.528919015611921,
+            "selection_score": -0.42592933821299717
+          },
+          {
+            "index": 2,
+            "text": "\"There is a lock in the castle,\" she said.",
+            "hypothesis_tokens": 16,
+            "native_beam_score": -0.33596140146255493,
+            "forward_mean": -0.33705902099609375,
+            "reverse_mean": -0.5022892951965332,
+            "selection_score": -0.4196741580963135
+          },
+          {
+            "index": 3,
+            "text": "“There is a castle in the castle,” she said.",
+            "hypothesis_tokens": 16,
+            "native_beam_score": -0.3469531536102295,
+            "forward_mean": -0.34806275367736816,
+            "reverse_mean": -0.5201755932399205,
+            "selection_score": -0.4341191734586443
+          }
+        ]
+      },
+      {
+        "outer_index": 51,
+        "segment": 2,
+        "source": "Термін — резонанс.",
+        "selection": {
+          "sequence": 5193,
+          "bytes": 4630,
+          "sha256": "986e72caf0c27d6dca68e8cc51a493fa72dc7ac592db66c563f7f0d73ce57d7a"
+        },
+        "selected_index": 0,
+        "candidates": [
+          {
+            "index": 0,
+            "text": "The term is resonance.",
+            "hypothesis_tokens": 7,
+            "native_beam_score": -0.1677747517824173,
+            "forward_mean": -0.1707510266985212,
+            "reverse_mean": -0.43752527236938477,
+            "selection_score": -0.304138149533953
+          },
+          {
+            "index": 1,
+            "text": "The word is resonance.",
+            "hypothesis_tokens": 7,
+            "native_beam_score": -0.7162688374519348,
+            "forward_mean": -0.7083962304251534,
+            "reverse_mean": -1.2440818548202515,
+            "selection_score": -0.9762390426227024
+          },
+          {
+            "index": 2,
+            "text": "The term was resonance.",
+            "hypothesis_tokens": 7,
+            "native_beam_score": -0.7237221598625183,
+            "forward_mean": -0.7233161926269531,
+            "reverse_mean": -0.6476882696151733,
+            "selection_score": -0.6855022311210632
+          },
+          {
+            "index": 3,
+            "text": "The term is resonant.",
+            "hypothesis_tokens": 7,
+            "native_beam_score": -0.810384213924408,
+            "forward_mean": -0.8088355745588031,
+            "reverse_mean": -1.2881853580474854,
+            "selection_score": -1.0485104663031442
+          }
+        ]
+      },
+      {
+        "outer_index": 51,
+        "segment": 3,
+        "source": "Двері не були замкнені.",
+        "selection": {
+          "sequence": 5221,
+          "bytes": 5116,
+          "sha256": "2a89baef1a3af8217f84ad46708616976a7656beddc2e7db0e7fb79180d73687"
+        },
+        "selected_index": 0,
+        "candidates": [
+          {
+            "index": 0,
+            "text": "The door was not locked.",
+            "hypothesis_tokens": 8,
+            "native_beam_score": -0.2716614007949829,
+            "forward_mean": -0.27675652503967285,
+            "reverse_mean": -0.3269240379333496,
+            "selection_score": -0.3018402814865112
+          },
+          {
+            "index": 1,
+            "text": "The door was unlocked.",
+            "hypothesis_tokens": 8,
+            "native_beam_score": -0.3741105794906616,
+            "forward_mean": -0.36766719818115234,
+            "reverse_mean": -0.480788516998291,
+            "selection_score": -0.4242278575897217
+          },
+          {
+            "index": 2,
+            "text": "The door was open.",
+            "hypothesis_tokens": 6,
+            "native_beam_score": -0.7168299555778503,
+            "forward_mean": -0.7158851623535156,
+            "reverse_mean": -1.0511894226074219,
+            "selection_score": -0.8835372924804688
+          },
+          {
+            "index": 3,
+            "text": "The door wasn't closed.",
+            "hypothesis_tokens": 9,
+            "native_beam_score": -0.7740455269813538,
+            "forward_mean": -0.7646879620022244,
+            "reverse_mean": -0.47877206802368166,
+            "selection_score": -0.621730015012953
+          }
+        ]
+      },
+      {
+        "outer_index": 53,
+        "segment": 1,
+        "source": "У замку є замок, але двері не були замкнені.",
+        "selection": {
+          "sequence": 5287,
+          "bytes": 8405,
+          "sha256": "225a9e280a06f4d1205cb44fdf3662d1ccbe545daf5c1b7961611dcb7e56f93e"
+        },
+        "selected_index": 0,
+        "candidates": [
+          {
+            "index": 0,
+            "text": "The castle has a lock, but the door was not locked.",
+            "hypothesis_tokens": 16,
+            "native_beam_score": -0.2769402861595154,
+            "forward_mean": -0.2785804867744446,
+            "reverse_mean": -0.2601356506347656,
+            "selection_score": -0.2693580687046051
+          },
+          {
+            "index": 1,
+            "text": "The castle has a lock, but the doors were not locked.",
+            "hypothesis_tokens": 16,
+            "native_beam_score": -0.3373357057571411,
+            "forward_mean": -0.3372880220413208,
+            "reverse_mean": -0.2633013444788316,
+            "selection_score": -0.3002946832600762
+          },
+          {
+            "index": 2,
+            "text": "The castle has a lock but the door was not locked.",
+            "hypothesis_tokens": 15,
+            "native_beam_score": -0.35994377732276917,
+            "forward_mean": -0.3613629659016927,
+            "reverse_mean": -0.35567272410673256,
+            "selection_score": -0.35851784500421263
+          },
+          {
+            "index": 3,
+            "text": "The castle has a lock, but the door wasn't.",
+            "hypothesis_tokens": 16,
+            "native_beam_score": -0.5810369253158569,
+            "forward_mean": -0.5828375220298767,
+            "reverse_mean": -0.6575117672190947,
+            "selection_score": -0.6201746446244857
+          }
+        ]
+      }
+    ],
+    "output_unchanged": true
+  },
+  "component_receipts": {
+    "original142_closure": {
+      "blob": "f144951ffb906db7e6e2ca48b7575ce80a506cca",
+      "bytes": 23779,
+      "sha256": "7e6bdbb01a8f81eae0bb0ff78dd3a52687d8441d07874116cfbeacf25a3d25df"
+    },
+    "native_journal_all93_all_candidates_all_scores": {
+      "blob": "1795250b3af4c3fb87b4588dd030fa28d9361fb3",
+      "bytes": 88553,
+      "sha256": "9c08e1da5dfcded84dd764060b8288b7baac6d734ce60e9d7f3ed816da2b7ce5"
+    },
+    "complete_documents_and_review_reconstruction": {
+      "blob": "6fd1d9b67f3c7dcf8995b33770c0717db526b00a",
+      "bytes": 155962,
+      "sha256": "72e521ada3e5bc809560bddb4a3029b7364286c9ad9c9572d457ed95bae76f02"
+    },
+    "full_runtime_and_owned_lifetime": {
+      "blob": "44ae6f59892c6939046f377f7b2df3b190f775a8",
+      "bytes": 34105,
+      "sha256": "d3e5de3100295c5b9eb2211a17139bf802e1a6d08584fbc5eb52d7f014ea9c53"
+    },
+    "current20_commit_source_closure": {
+      "blob": "be87d28a6a8df340301babc751704ab1c358bd4b",
+      "bytes": 8218,
+      "sha256": "c28ff73f1b492b50b96cf8d04bae564db780062fc1d82e827e9f017b0ecce863"
+    },
+    "all328_unit_decisions_and2624_native_score_row_hashes": {
+      "blob": "ef468ea8d51249e5ff897e598b2a2c66de2204ab",
+      "bytes": 1948,
+      "sha256": "7a80d88434fed73d3d2e28ddb716d8ee78082360a14cdd8ea95d1318dcb92727"
+    },
+    "data_only_audit_programs": {
+      "blob": "71c0234ce4ccd31f4125e783eca9150b7998c993",
+      "bytes": 52409,
+      "sha256": "2f8ba55d13f614eb51695ff70e6eab55691a6db4743845b57eebcd05dd1c0cd3"
+    },
+    "arithmetic_and_segmentation_audit_utility": {
+      "blob": "eb7704ed5767c0c3e14e161f9c3b823308e49d05",
+      "bytes": 3800,
+      "sha256": "9376db5f3215140e91709f4224096304603d5ee4dea96345d6f81521f8e31fc1"
+    }
+  },
+  "source_map": [
+    {
+      "path": "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py",
+      "git_blob": "bbff0dc51a28074f5fa495c593c18b0d549749a9",
+      "bytes": 18661,
+      "sha256": "13dd339f42f55d752351eb68065f396f802fa1199c5115c01ae9da166df6e221"
+    },
+    {
+      "path": "carr-library/scripts/qualification/madlad7/madlad7_backend.py",
+      "git_blob": "cbc1e72831f76ad12306224618d4061a4ece0b34",
+      "bytes": 10881,
+      "sha256": "b3c166c71f2235bb473f3aef6800dc8852d76cf559d8357c6d88f41f030bbb87"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_translation_diagnostic.py",
+      "git_blob": "7b298d1c68639f0f7118ad14ac5dcf5bfb547e28",
+      "bytes": 13564,
+      "sha256": "93ddccdd4579c5faf7f6e3890de86f29667b66785421f302ba0304a9ca9ac4fb"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_madlad7_backend.py",
+      "git_blob": "23c4004ccd70801f44ebb67392452304c10a174d",
+      "bytes": 11905,
+      "sha256": "6b407a024f6b97917951075e6d44fccc8c4c19f80c836e2750aabb486cfdad1a"
+    },
+    {
+      "path": "carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json",
+      "git_blob": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
+      "bytes": 226434,
+      "sha256": "5c2ec4dc58b32badf31847969f356f09bd65febc6eb73ef38281db52b2e77e56"
+    },
+    {
+      "path": "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py",
+      "git_blob": "734122dae8ab9d8566c6fd5456836f330b4dae5a",
+      "bytes": 52574,
+      "sha256": "90d46e5b6a85b89df3750effb9b149d7fc3831f2a7615493bf76485fbcf5f63c"
+    },
+    {
+      "path": "carr-library/scripts/qualification/madlad7/wheel_admission.py",
+      "git_blob": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
+      "bytes": 39005,
+      "sha256": "22a8e878c9f43423d812a4a69b0a3812c3632a3b75ae5d69e4a76bb7fbeccb62"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_madlad7_runtime.py",
+      "git_blob": "07f055dd84355ea584217e8b184bf30c771a8847",
+      "bytes": 43891,
+      "sha256": "4832cad9a98cea94b458b1cd0d8fa5e48a4c9209e261c13a21685682a2f131e5"
+    },
+    {
+      "path": "carr-library/scripts/qualification/madlad7/model-input-metadata.json",
+      "git_blob": "f3e3c2d96c4c6c13d5795e34ec3a83dbbdc55835",
+      "bytes": 20572,
+      "sha256": "bb805950200114d3c03d3ad2d9bd08c176ba60e1b52298becfbb92eafd33b25a"
+    },
+    {
+      "path": "carr-library/scripts/qualification/translation_diagnostic/source27-actual.json",
+      "git_blob": "5de3106a13356e3aea22a86306c0ba5bdcf719b6",
+      "bytes": 4431,
+      "sha256": "e4eaf333543474d3f1fdda670994beed0f7e5ce551063e129bb4793c57d82f62"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/madlad_core.py",
+      "git_blob": "7858ef53320287bd767b1f146a7f1ab4fd1ce036",
+      "bytes": 6636,
+      "sha256": "164599c561659c12f2acb8edf1317bc41a82a321683ced5b23b97d7f9cf48d36"
+    },
+    {
+      "path": "carr-library/scripts/res09_quality_cases.py",
+      "git_blob": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+      "bytes": 13346,
+      "sha256": "701c2ff0d0eb6376acd4a3d79c873d80df9befe9bde024bce8ca977d93a858fd"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_types.py",
+      "git_blob": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "bytes": 3069,
+      "sha256": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/cleanup.py",
+      "git_blob": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "bytes": 4261,
+      "sha256": "35f76d0157bf5c67756314fd28d95fbfc88b677d419daaec3374245fa3a6768e"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/windows_job.py",
+      "git_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "bytes": 22256,
+      "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "git_blob": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+      "bytes": 18252,
+      "sha256": "98caa1c84714f8699fd33fcb4226a00f95d0339b7428dd99f3cf2dd49f6b3bd6"
+    },
+    {
+      "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py",
+      "git_blob": "981f25b24890e91667d4529238a0a0dfc14e5276",
+      "bytes": 14097,
+      "sha256": "ced48052532214f63c62468261cd9dd0ebd64b62038fecb74ead1feb094fb508"
+    },
+    {
+      "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py",
+      "git_blob": "49558d4678f3c14fbea9b944dd8f43453fed1e19",
+      "bytes": 14674,
+      "sha256": "6ac0342e341e5fd006eeb4f72ad53cb3997ef7ddb52376ce6b8eacd7e3e8b1c6"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_madlad7_v2_core.py",
+      "git_blob": "b48b4d4734e063e6edcb7be2c0212e438db8e2b2",
+      "bytes": 15848,
+      "sha256": "aacde08e6c59a63609b340997d3011ec917957da9b3c2cb032b7ad66fe044339"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_madlad7_v2_backend.py",
+      "git_blob": "a7f44b814dae75974248653b3a81baad328eeb57",
+      "bytes": 18148,
+      "sha256": "2da806ea27e5c9fcae98f1cc049d243bd7de0350bea8358edd53a80b4a0c056d"
+    }
+  ],
+  "closure": "No integrity blocker found in this exact standalone diagnostic. This is eligible evidence for the next installed-owner gate after separate linguistic acceptance and remaining source prerequisites; it is not itself installed-owner acceptance."
+}
