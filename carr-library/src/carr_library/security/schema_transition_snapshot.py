@@ -80,7 +80,9 @@ def file_snapshot(path, maximum, check):
             remaining -= len(block)
         if stream.read(1):
             raise TrustError('A staged file grew while hashing.')
-    check()
+        # The final cooperative checkpoint must precede snapshot_reader's
+        # exit-time descriptor and path seal, including for an empty file.
+        check()
     return {'bytes': before.st_size, 'sha256': checksum.hexdigest()}
 
 
