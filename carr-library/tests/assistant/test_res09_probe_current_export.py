@@ -11,7 +11,7 @@ from carr_library.assistant.translation import translation_approval
 from carr_library.assistant.translation_state import job_parts
 from carr_library.assistant.translation_structure import capture_text, section_parts, source_text
 from tests.assistant.test_res09_chunk_separators import LocalTransport, local_ready
-from tests.assistant.test_res09_probe_export_binding import probe, render_html
+from tests.assistant.test_res09_probe_export_binding import probe, render_legacy_html
 
 
 def exported(local_ready, tmp_path, source, *, markdown=False, direction=('en', 'uk')):
@@ -131,7 +131,7 @@ def test_html_cannot_merge_explicit_source_boundaries(local_ready, tmp_path, sou
 def test_legacy_html_requires_explicit_historical_profile(local_ready, tmp_path):
     value = exported(local_ready, tmp_path, 'First text.')
     payload = json.loads((value.folder / 'structured-translation.json').read_bytes())
-    rewrite_html(value, re.sub(r' lang="[^"]*"', '', render_html(payload['documents'])))
+    rewrite_html(value, render_legacy_html(payload['documents']))
     with pytest.raises(RuntimeError, match='Current structured HTML'):
         verify(value)
     verify(value, html_profile='legacy')

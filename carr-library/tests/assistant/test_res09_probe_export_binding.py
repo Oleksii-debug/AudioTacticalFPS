@@ -7,6 +7,8 @@ from pathlib import Path
 from types import SimpleNamespace
 import pytest
 
+from carr_library.assistant.translation_structure import capture_text
+
 SPEC = importlib.util.spec_from_file_location('res09_probe', Path(__file__).resolve().parents[2] / 'scripts/res09_local_runtime_probe.py')
 probe = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(probe)
@@ -39,21 +41,37 @@ def render_html(documents):
     return result + '\n</body></html>'
 
 
+def render_legacy_html(documents):
+    """Keep synthetic historical fixtures explicitly untagged."""
+    value = render_html(documents)
+    for attribute in (' lang="en"', ' lang="uk"', ' lang=""'):
+        value = value.replace(attribute, '')
+    return value
+
+
 @pytest.fixture
 def exported(tmp_path):
-    documents = [dict(title='Note <&>', sections=[dict(kind='heading', level=2, text='Heading 42'),
-                  dict(kind='paragraph', text='Olena'), dict(kind='literal', text='\n```<x>\n```')]),
-                 dict(title='Second', sections=[dict(kind='paragraph', text='bank')])]
-    parts = ['Heading ', '42', 'Olena', '\n```<x>\n```', '\n\n', 'bank']
-    outputs = ['Заголовок ', '42', 'Олена', parts[3], parts[4], 'банк']
+    structure = capture_text('## Heading 42\nOlena\n\n```<x>\n```',
+                             title='Note <&>', markdown=True)
+    structure['documents'].extend(capture_text('bank', title='Second')['documents'])
+    documents = structure['documents']
+    parts = []
+    for index, document in enumerate(documents):
+        if index:
+            parts.append('\n\n')
+        parts.extend(part for section in document['sections'] for part in section_parts(section))
+    translated = {'Heading ': 'Заголовок ', '42': '42', 'Olena': 'Олена', 'bank': 'банк'}
+    outputs = [translated.get(part, part) for part in parts]
     source, translation = ''.join(parts), ''.join(outputs)
+    assert source == '## Heading 42\nOlena\n\n```<x>\n```\n\nbank'
     receipts = [dict(index=i, text=output, source_sha256=probe.digest(part.encode()),
                      translation_sha256=probe.digest(output.encode())) for i, (part, output) in enumerate(zip(parts, outputs))]
     job = dict(id='job', source_text=source, source_language='en', target_language='uk', receipts=receipts,
-               structure={'documents': documents}, profile=dict(provider='libretranslate-local', endpoint='http://127.0.0.1:5000', model='fixture'))
+               structure=structure, profile=dict(provider='libretranslate-local', endpoint='http://127.0.0.1:5000', model='fixture'))
     structured = deepcopy(documents)
-    for row, output in zip(structured[0]['sections'] + structured[1]['sections'], [outputs[0]+outputs[1], outputs[2], outputs[3], outputs[5]]):
-        row['translated'] = output
+    for document in structured:
+        for row in document['sections']:
+            row['translated'] = ''.join(translated.get(part, part) for part in section_parts(row))
     (tmp_path/'original.txt').write_bytes(source.encode())
     (tmp_path/'translated.txt').write_bytes(translation.encode())
     (tmp_path/'bilingual.txt').write_bytes(('MACHINE TRANSLATION DERIVATIVE; NOT SOURCE QUOTATION AUTHORITY\n\n' + '\n\n'.join('ORIGINAL\n'+p+'\nTRANSLATION\n'+o for p,o in zip(parts,outputs))).encode())
@@ -77,7 +95,7 @@ def exported(tmp_path):
 
 def verify(folder, job, parts):
     probe.verify_export(folder, job)
-    probe.verify_export_details(folder, job, parts, section_parts, html_profile='legacy')
+    probe.verify_export_details(folder, job, parts, section_parts)
 
 
 def test_exact_all_exports(exported):
@@ -101,7 +119,8 @@ def mutate_export(exported, case):
     elif case == 'section_shift':
         name = 'structured-translation.json'
         value = read_json(folder/name)
-        first, second = value['documents'][0]['sections'][:2]
+        first, second = [row for row in value['documents'][0]['sections']
+                         if row['kind'] in ('heading', 'paragraph')]
         second['translated'] = first['translated'][-1:] + second['translated']
         first['translated'] = first['translated'][:-1]
         write_json(folder/name, value)
@@ -156,6 +175,6 @@ def test_rehashed_html_language_change_is_rejected(exported, before, after):
     path.write_text(original.replace(before, after, 1), encoding='utf-8')
     report['files'][path.name] = probe.digest(path.read_bytes())
     write_json(folder / 'translation-provenance.json', report)
-    with pytest.raises(RuntimeError, match='Structured HTML derivative changed'):
+    with pytest.raises(RuntimeError, match='Current structured HTML'):
         verify(folder, job, parts)
 

@@ -372,8 +372,7 @@ def join_translation_chunks(parts, translated, *, boundaries=(), cancelled=lambd
         _structure_stop(cancelled)
         separator = ''
         if index and index not in boundaries:
-            separator = missing_chunk_separator(parts[index - 1], part,
-                                                translated[index - 1], result)
+            separator = missing_chunk_separator(parts[index - 1], part, translated[index - 1], result)
         size += len(separator) + len(result)
         if size > MAX_OUTPUT_CHARACTERS:
             raise ValueError('Translation output exceeds its storage budget.')
@@ -467,6 +466,54 @@ def _heading_body(value, *, cancelled):
     return value[:body_end], value[body_end:]
 
 
+def _html_edge_paragraph(sections, start, *, cancelled):
+    """Recover a single physical paragraph only when capture reproduces its spans.
+
+    Retained sections have no capture-mode field. Test both supported modes,
+    without modifying saved structure or interpreting an unproven literal as prose.
+    A standalone line-ending slice (or document edge) is required on each side.
+    """
+    from .translation_literals import LINE_BREAK_CHARACTERS, inline_parts
+
+    breaks = tuple(LINE_BREAK_CHARACTERS)
+    if start and (sections[start - 1]['kind'] != 'literal'
+                  or not sections[start - 1]['text'].endswith(breaks)):
+        return None
+    end = start
+    while end < len(sections):
+        _structure_stop(cancelled)
+        item = sections[end]
+        if (item['kind'] not in ('paragraph', 'literal')
+                or any(char in item['text'] for char in breaks)):
+            break
+        end += 1
+    if end <= start + 1:
+        return None
+    if end < len(sections):
+        boundary = sections[end]
+        if (boundary['kind'] != 'literal'
+                or boundary['text'].strip(LINE_BREAK_CHARACTERS)):
+            return None
+    pieces = sections[start:end]
+    if (pieces[0]['kind'] != 'literal' and pieces[-1]['kind'] != 'literal'
+            or not any(item['kind'] == 'paragraph' for item in pieces)):
+        return None
+    expected = tuple((item['kind'] == 'literal', item['text']) for item in pieces)
+    source = ''.join(item['text'] for item in pieces)
+    for markdown in (False, True):
+        try:
+            actual = inline_parts(source, cancelled=cancelled, markdown=markdown)
+        except ValueError:
+            # Historical receipts can exceed a newer scanner allowance.
+            # Keep their original export layout rather than reject the export.
+            continue
+        if actual == expected:
+            _structure_stop(cancelled)
+            return end, {'kind': 'paragraph', 'level': 0, 'text': source,
+                         'translated': ''.join(item['translated'] for item in pieces)}
+    return None
+
+
 def _html_paragraph_ranges(sections, *, cancelled):
     """Prove paragraph spans by replaying the complete capture in each mode.
 
@@ -545,9 +592,8 @@ def _html_paragraph_ranges(sections, *, cancelled):
     return dict(set.intersection(*proven))
 
 
-
 def _html_sections(sections, *, cancelled):
-    """Rejoin proven paragraphs and ATX headings for HTML only; receipts/JSON stay exact."""
+    """Rejoin proven inline prose and ATX heading slices for HTML only."""
     paragraphs = _html_paragraph_ranges(sections, cancelled=cancelled)
     cursor = 0
     while cursor < len(sections):
@@ -561,6 +607,37 @@ def _html_sections(sections, *, cancelled):
                    'translated': ''.join(item['translated'] for item in pieces)}
             cursor = end
             continue
+        edge = _html_edge_paragraph(sections, cursor, cancelled=cancelled)
+        if edge is not None:
+            cursor, combined = edge
+            yield combined
+            continue
+        # An exact literal protected inside one paragraph is not a block.
+        # Rejoin internal literal runs bracketed by prose on the same
+        # physical line; do not cross fences, headings, or page separators.
+        if row['kind'] == 'paragraph':
+            breaks = tuple('\r\n\v\f\x1c\x1d\x1e\x85\u2028\u2029')
+            end = cursor + 1
+            while end < len(sections) and not sections[end - 1]['text'].endswith(breaks):
+                scan = end
+                while scan < len(sections) and sections[scan]['kind'] == 'literal':
+                    _structure_stop(cancelled)
+                    if any(char in sections[scan]['text'] for char in breaks):
+                        break
+                    scan += 1
+                if (scan == end or scan >= len(sections)
+                        or sections[scan]['kind'] != 'paragraph'
+                        or sections[scan]['text'].startswith(breaks)):
+                    break
+                end = scan + 1
+            if end > cursor + 1:
+                _structure_stop(cancelled)
+                pieces = sections[cursor:end]
+                yield {'kind': 'paragraph', 'level': 0,
+                       'text': ''.join(item['text'] for item in pieces),
+                       'translated': ''.join(item['translated'] for item in pieces)}
+                cursor = end
+                continue
         yield row
         match = (re.fullmatch(r'[ ]{0,3}(#{1,6})[ \t]+', row['text'])
                  if row['kind'] == 'literal' and (not cursor or

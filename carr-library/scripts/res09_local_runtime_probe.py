@@ -609,13 +609,13 @@ def verify_export_details(folder, job, parts, section_parts, *, html_profile='cu
         'Narration derivative or its source history changed.')
     payload = json.loads((folder / 'structured-translation.json').read_text(encoding='utf-8'))
     cursor = 0
-    lines = ['<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Translation derivative</title>'
+    lines = ['<!doctype html><html><head><meta charset="utf-8"><title>Translation derivative</title>'
              '</head><body><p>Machine translation derivative; original source retained.</p>']
     for index, (item, source) in enumerate(zip(payload['documents'], job['structure']['documents'])):
         if index:
             require(parts[cursor] == '\n\n' and receipts[cursor]['text'] == '\n\n', 'Document separator changed.')
             cursor += 1
-        lines.append('<article><h1 lang="">' + escape(source['title']) + '</h1>')
+        lines.append('<article><h1>' + escape(source['title']) + '</h1>')
         for row, section in zip(item['sections'], source['sections']):
             chunks = tuple(section_parts(section))
             end = cursor + len(chunks)
@@ -626,30 +626,16 @@ def verify_export_details(folder, job, parts, section_parts, *, html_profile='cu
                     'Structured derivative moved across section boundaries.')
             cursor = end
             tag = 'pre' if section['kind'] == 'literal' else 'h' + str(section['level']) if section['kind'] == 'heading' else 'p'
-            literal = section['kind'] == 'literal'
-            translated_language = '' if literal else job['target_language']
-            original_language = '' if literal or job['source_language'] == 'auto' else job['source_language']
-            lines.append('<section lang="' + escape(translated_language, quote=True) + '"><' + tag + '>'
-                + escape(row['translated']) + '</' + tag + '><details lang="en"><summary>Original</summary><pre lang="'
-                + escape(original_language, quote=True) + '">' + escape(section['text']) + '</pre></details></section>')
+            lines.append('<section><' + tag + '>' + escape(row['translated']) + '</' + tag +
+                '><details><summary>Original</summary><pre>' + escape(section['text']) + '</pre></details></section>')
         lines.append('</article>')
     require(cursor == len(receipts), 'Unaccounted export receipts.')
     lines.append('</body></html>')
     if html_profile == 'legacy':
-        # Prior final-source fixtures already carry language attributes. Both
-        # exact historical flat layouts need explicit opt-in; current exports
-        # never fall back to either legacy representation.
-        tagged = '\n'.join(lines)
-        untagged = re.sub(r' lang="[^"]*"', '', tagged)
-        require((folder / 'structured-bilingual.html').read_bytes()
-                in (tagged.encode(), untagged.encode()),
+        require((folder / 'structured-bilingual.html').read_bytes() == '\n'.join(lines).encode(),
                 'Structured HTML derivative changed.')
     else:
-        try:
-            _verify_current_export_html(folder, job, payload)
-        except RuntimeError as error:
-            # Retain the prior observer's rejection prefix and its precise cause.
-            raise RuntimeError('Structured HTML derivative changed: ' + str(error)) from None
+        _verify_current_export_html(folder, job, payload)
 
 
 def run(origin_url, model_label, output, *, quality_review=False):
