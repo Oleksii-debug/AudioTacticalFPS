@@ -65,6 +65,28 @@ def _normalize_text_leaves(root, qn):
         element.text = value
 
 
+def _require_element_only_character_data(root, qn):
+    """Reject non-whitespace XML character data outside text-bearing leaves."""
+    from lxml import etree
+    containers = {qn(name) for name in (
+        'w:document', 'w:body', 'w:p', 'w:r', 'w:hyperlink',
+        'w:tbl', 'w:tr', 'w:tc',
+    )}
+    controls = {qn(name) for name in (
+        'w:tab', 'w:ptab', 'w:br', 'w:cr', 'w:noBreakHyphen',
+    )}
+    # XML whitespace may be indentation; Unicode spaces are character data.
+    for element in root.iter():
+        if element.tag not in containers and element.tag not in controls:
+            continue
+        if ((etree._Element.text.__get__(element) or '').strip(' \t\r\n')
+                or any((child.tail or '').strip(' \t\r\n') for child in element)
+                or (element.tag in controls and any(
+                    child.tag not in (etree.Comment, etree.ProcessingInstruction)
+                    for child in element))):
+            raise ValueError('unsupported body structural character data requires review')
+
+
 def extract_docx(data: bytes):
     """Return separate logical paragraphs, never invented page numbers.
 
@@ -126,6 +148,7 @@ def extract_docx(data: bytes):
         if any(element.tag in hidden for element in parse_xml(rel.target_part.blob).iter()):
             raise ValueError('unsupported hidden text style requires review')
     # Normalize only the parsed in-memory DOM; original bytes remain authoritative.
+    _require_element_only_character_data(doc.element, qn)
     _normalize_text_leaves(doc.element, qn)
     _require_visible_text_paths(doc.element, qn)
     records = []
