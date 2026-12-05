@@ -1,0 +1,244 @@
+{
+  "schema": "resonance-madlad7-v2-observer-source22-actual-run/1",
+  "status": "FAIL_SOURCE22_COMPLETE_ORIGINAL9_RECOVERY_PENDING",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "actual": {
+    "platform": "windows-2022",
+    "run": 47435376585,
+    "job": 145399071588,
+    "attempt": 1,
+    "qualifier": "e04323a5a5ee24d896747c15494a6873ca2d85dd",
+    "tree": "fa760a7b7610eeb818226f667e80f93b29737620",
+    "workflow": "7372d0c903aed2adc08a8455fc2171c2e1a3b73b",
+    "workflow_path": ".github/workflows/resonance-madlad7-v2-observer-source22.yml",
+    "conclusion": "failure",
+    "started_at": "2026-12-05T01:40:30Z",
+    "completed_at": "2026-12-05T01:41:42Z"
+  },
+  "original_observations": {
+    "raw": {
+      "blob": "59df535de7b02e6372c4938572b26579451306ab",
+      "bytes": 75406,
+      "sha256": "4dc43d81d37abf626f8fc36616903967b97e632dcc76c97ef01498a65fe3dc0b"
+    },
+    "run": {
+      "blob": "c70635a5878c9d984aee4cea7aa347ecd4e47915",
+      "bytes": 13579,
+      "sha256": "0828d2953b294ac62fc987662d9b13ec30455b10748941543804d160c3940868"
+    },
+    "jobs": {
+      "blob": "06a6970b6803c2f222b9782f103512940822386c",
+      "bytes": 3109,
+      "sha256": "c27a775e8ee2d1b21bdfd8e01feb1f9e399d607dd86e8832149897dbd053b6a7"
+    },
+    "artifacts": {
+      "blob": "b93ee0baddb4c12749b024e55b4b397fdf5ac3b4",
+      "bytes": 812,
+      "sha256": "461f2204fd666e5aac9567f0be7ca2bc1210ff52368287776c9a07b8d9bed7c9"
+    }
+  },
+  "exact_original_observations_created_and_readback": true,
+  "source_admission_display": {
+    "application_leaves": 3260,
+    "expected_tests": 22,
+    "pins": 14,
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]"
+  },
+  "step_outcomes": [
+    {
+      "number": 1,
+      "name": "Set up job",
+      "conclusion": "success"
+    },
+    {
+      "number": 2,
+      "name": "Preserve committed source bytes",
+      "conclusion": "success"
+    },
+    {
+      "number": 3,
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "conclusion": "success"
+    },
+    {
+      "number": 4,
+      "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "conclusion": "success"
+    },
+    {
+      "number": 5,
+      "name": "Admit exact APP016 child and all observer source bytes",
+      "conclusion": "success"
+    },
+    {
+      "number": 6,
+      "name": "Execute exactly session15 and native-witness7",
+      "conclusion": "failure"
+    },
+    {
+      "number": 7,
+      "name": "Retain complete original source evidence inventory",
+      "conclusion": "success"
+    },
+    {
+      "number": 8,
+      "name": "Preserve all source22 reports and original logs",
+      "conclusion": "success"
+    },
+    {
+      "number": 15,
+      "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "conclusion": "skipped"
+    },
+    {
+      "number": 16,
+      "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "conclusion": "success"
+    },
+    {
+      "number": 17,
+      "name": "Complete job",
+      "conclusion": "success"
+    }
+  ],
+  "result_display": {
+    "summary": {
+      "expected_tests": 22,
+      "modules": [
+        {
+          "name": "session",
+          "status": "FAIL"
+        },
+        {
+          "name": "witness",
+          "status": "PASS"
+        }
+      ],
+      "status": "FAIL",
+      "tests": 22
+    },
+    "session": {
+      "tests": 15,
+      "ordinary_methods_ok": 14,
+      "method_with_errors": "test_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse",
+      "subcase_errors": 7,
+      "indices": [
+        2,
+        3,
+        4,
+        5,
+        8,
+        9,
+        10
+      ],
+      "duration_seconds": 54.057,
+      "raw_trace_messages": [
+        "ERROR: test_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse) (index=2, phase='translate_batch_returned')",
+        "RuntimeError: translation did not return all four candidates",
+        "ERROR: test_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse) (index=3, phase='translate_batch_returned')",
+        "RuntimeError: candidate did not finish at a valid EOS boundary",
+        "ERROR: test_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse) (index=4, phase='translate_batch_returned')",
+        "RuntimeError: candidate did not finish at a valid EOS boundary",
+        "ERROR: test_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse) (index=5, phase='translate_batch_returned')",
+        "RuntimeError: native beam log-probabilities differ",
+        "ERROR: test_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse) (index=8, phase='score_batch_returned')",
+        "RuntimeError: scorer did not return exact target and one EOS",
+        "ERROR: test_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse) (index=9, phase='score_batch_returned')",
+        "RuntimeError: scored target log-probabilities differ",
+        "ERROR: test_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse) (index=10, phase='score_batch_returned')",
+        "RuntimeError: scored target log-probabilities differ",
+        "Ran 15 tests in 54.057s",
+        "FAILED (errors=7)"
+      ]
+    },
+    "witness": {
+      "tests": 7,
+      "status": "PASS",
+      "duration_seconds": 1.764
+    },
+    "all22_method_displays": {
+      "session.stderr": [
+        "test_actual_outer600_and_combined_native570_budgets_are_checked_without_widening (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_actual_outer600_and_combined_native570_budgets_are_checked_without_widening) ... ok",
+        "test_complete_wire_order_catalogue_directions_and_fresh_profile_are_not_optional (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_complete_wire_order_catalogue_directions_and_fresh_profile_are_not_optional) ... ok",
+        "test_exact_live_identity_zero_loss_and_empty_startup_remain_mandatory (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_exact_live_identity_zero_loss_and_empty_startup_remain_mandatory) ... ok",
+        "test_full93_original_wires_replay_actual_core_and_every_untouched_candidate_without_native_calls (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_full93_original_wires_replay_actual_core_and_every_untouched_candidate_without_native_calls) ... ok",
+        "test_generic_output_rewrite_refuses_even_with_matching_new_file_hash (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_generic_output_rewrite_refuses_even_with_matching_new_file_hash) ... ok",
+        "test_geometry_identity_is_not_resealed_from_observed_count_or_whitespace (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_geometry_identity_is_not_resealed_from_observed_count_or_whitespace) ... ok",
+        "test_live_reader_status_encoding_json_and_bound_failures_always_close (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_live_reader_status_encoding_json_and_bound_failures_always_close) ... ok",
+        "test_ordinary_evidence_empty_oversize_hardlink_and_json_ambiguity_refuse (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_ordinary_evidence_empty_oversize_hardlink_and_json_ambiguity_refuse) ... ok",
+        "test_original_normal_shutdown_binds_full_trace_idle_unload_and_separate_parent_settlement (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_original_normal_shutdown_binds_full_trace_idle_unload_and_separate_parent_settlement) ... ok",
+        "test_original_payload_manifest_and_whole_admitted_inventory_cannot_be_changed (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_original_payload_manifest_and_whole_admitted_inventory_cannot_be_changed) ... ok",
+        "test_private_live_reader_uses_only_fixed_numeric_route_and_closes_on_every_verdict (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_private_live_reader_uses_only_fixed_numeric_route_and_closes_on_every_verdict) ... ok",
+        "test_real_frozen_geometry_and_real_authored_fixture_bytes_are_unchanged (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_real_frozen_geometry_and_real_authored_fixture_bytes_are_unchanged) ... ok",
+        "test_rehashed_generic_request_cannot_change_source_direction_or_format (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_rehashed_generic_request_cannot_change_source_direction_or_format) ... ok",
+        "test_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse) ... ",
+        "test_resealed_tokenizer_candidate_decode_and_operation_order_cannot_be_rebound (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_resealed_tokenizer_candidate_decode_and_operation_order_cannot_be_rebound) ... ok"
+      ],
+      "witness.stderr": [
+        "test_foreign_dead_or_nonmember_pid_refuses_and_closes_only_its_own_opened_handle (madlad7_owner_contract_module.MadladV2NativeWitnessContracts.test_foreign_dead_or_nonmember_pid_refuses_and_closes_only_its_own_opened_handle) ... ok",
+        "test_loaded_host_crt_foreign_path_missing_primary_and_duplicate_modules_refuse (madlad7_owner_contract_module.MadladV2NativeWitnessContracts.test_loaded_host_crt_foreign_path_missing_primary_and_duplicate_modules_refuse) ... ok",
+        "test_module_buffer_bounds_and_every_stock_settlement_requirement_stay_strict (madlad7_owner_contract_module.MadladV2NativeWitnessContracts.test_module_buffer_bounds_and_every_stock_settlement_requirement_stay_strict) ... ok",
+        "test_named_native_handle_membership_and_real_shipped_modules_then_exact_settlement (madlad7_owner_contract_module.MadladV2NativeWitnessContracts.test_named_native_handle_membership_and_real_shipped_modules_then_exact_settlement) ... ok",
+        "test_real_loaded_module_byte_change_hardlink_and_unlisted_local_file_refuse (madlad7_owner_contract_module.MadladV2NativeWitnessContracts.test_real_loaded_module_byte_change_hardlink_and_unlisted_local_file_refuse) ... ok",
+        "test_real_windows_api_binding_assigns_pointer_safe_signatures_without_loading_a_dll (madlad7_owner_contract_module.MadladV2NativeWitnessContracts.test_real_windows_api_binding_assigns_pointer_safe_signatures_without_loading_a_dll) ... ok",
+        "test_witness_close_failure_retains_handle_for_retry_without_foreign_termination (madlad7_owner_contract_module.MadladV2NativeWitnessContracts.test_witness_close_failure_retains_handle_for_retry_without_foreign_termination) ... ok"
+      ]
+    },
+    "display_scope": "Complete decoded child text frames from the untouched full raw log, offset-admitted in their original order. These are a log view, not claimed as independently recovered original stderr/stdout files or source22.json.",
+    "aggregate_source22_json_reconstructed": false,
+    "concrete_observation": "Seven tampered generation/scoring subcases propagated strict core RuntimeError exceptions through session replay. The expected-exception contract and any correction remain a separate source review; no model or native execution occurred."
+  },
+  "retention": {
+    "original_inventory_display": {
+      "bytes": 39411,
+      "files": 8,
+      "model_payload_included": false
+    },
+    "upload_file_count": 9,
+    "zip_member_names_observed": false,
+    "expected_names_provenance": "Exact producer7372 output paths for admission, both module report/stdout/stderr triplets, aggregate and inventory; uploader independently confirms9. Original ZIP member names/bytes remain pending lossless reader."
+  },
+  "reader_binding": {
+    "artifact_id": 15908660232,
+    "artifact_bytes": 8416,
+    "artifact_sha256": "2a504b6061df92d24df761a38c29443bcf65b13cbaa0ecafa790e56ac64fee1e",
+    "conclusion": "failure",
+    "original_file_count": 9,
+    "original_file_names": [
+      "evidence-inventory.json",
+      "source-admission.json",
+      "source22-session.json",
+      "source22-session.stderr.log",
+      "source22-session.stdout.log",
+      "source22-witness.json",
+      "source22-witness.stderr.log",
+      "source22-witness.stdout.log",
+      "source22.json"
+    ],
+    "original_full_job_log": {
+      "blob": "59df535de7b02e6372c4938572b26579451306ab",
+      "bytes": 75406,
+      "sha256": "4dc43d81d37abf626f8fc36616903967b97e632dcc76c97ef01498a65fe3dc0b"
+    }
+  },
+  "authority": {
+    "source22_pass": false,
+    "eligible_as_successful_installed_owner_source_gate": false,
+    "current_source12_and_source62_results": "UNCHANGED",
+    "other_linux_source22": {
+      "run": 47462039659,
+      "job": 145489674398,
+      "head": "d4e092eddb58993526abc255cc28e442c598744f",
+      "latest_observed_at": "2026-12-05 01:42:52 UTC",
+      "status": "queued",
+      "scope": "Separate run; no output or authority borrowed from original Windows failure."
+    }
+  },
+  "mutations": {
+    "source_or_test_edit": false,
+    "workflow_or_ref_change": false,
+    "job_retry_or_cancellation": false,
+    "immutable_evidence_blobs_only": true
+  },
+  "scope": "Preserve the complete failed original Windows source22 run truthfully. No failure is relabelled PASS and no original artifact aggregate is synthesized from logs."
+}

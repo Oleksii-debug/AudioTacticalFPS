@@ -1,0 +1,105 @@
+{
+  "schema": "resonance-madlad7-v2-source22-exception-contract-independent-peer/1",
+  "status": "CLEAR_ONE_METHOD_TEST_EXPECTATION_CORRECTION_ONLY",
+  "reviewer": "product_failures",
+  "reviewed_at_utc": "2026-12-05 01:48:18 UTC",
+  "packet": {
+    "blob": "8c334c8bcf2b46bd0a68d9f89565a924449a02ab",
+    "bytes": 9341,
+    "sha256": "de73b57ea3a1f0c346306b14ac26f18e9011c15ca9ecdee3f970804b680f0023"
+  },
+  "baseline": {
+    "blob": "dd52b5ed9693f9fd7b4fc44fd68439ac90e4d1eb",
+    "bytes": 39320,
+    "sha256": "5bab03dca3cf7ba0ce55bb9eadbf3ffc35295650fbfa0d03bee1f74b5a9258bc"
+  },
+  "successor": {
+    "blob": "29a0f14a443e90da4aaff49b0546583060bf8b6e",
+    "bytes": 39979,
+    "sha256": "15c0d4fef74f8166d7e2be8b07f56416bf18898135c33eed1be24c3b008a2445"
+  },
+  "subject_path": "carr-library/tests/qualification/test_madlad7_v2_session_evidence.py",
+  "method": "test_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse",
+  "actual_failure": {
+    "run": 47435376585,
+    "job": 145399071588,
+    "attempt": 1,
+    "qualifier": "e04323a5a5ee24d896747c15494a6873ca2d85dd",
+    "conclusion": "failure",
+    "receipt": {
+      "blob": "61af24f96d9812fa600b448bbe032d1718628f98",
+      "bytes": 14506,
+      "sha256": "26ef504ff5c192b5ac031fcb315fd6784b0a18735245427068480c091824261c"
+    },
+    "scope": "The complete retained failure receipt was independently fetched/rehashed/read, including all seven observed subcase indices/messages. The original whole raw remains bound by that receipt; no aggregate was synthesized or relabelled."
+  },
+  "source_API": {
+    "core": {
+      "blob": "981f25b24890e91667d4529238a0a0dfc14e5276",
+      "bytes": 14097,
+      "sha256": "ced48052532214f63c62468261cd9dd0ebd64b62038fecb74ead1feb094fb508"
+    },
+    "examined": "Unchanged infer_segment, _score and _probabilities explicitly raise the exact RuntimeError messages for missing fourth candidate, invalid terminalEOS, positive beam probability, missing scoredEOS, shortened scored probabilities and positive scored probability.",
+    "observation": "The corrupted inputs already refuse correctly. The old test allowed only AssertionError/ValueError and therefore recorded those seven intended RuntimeError rejections as errors."
+  },
+  "checks": {
+    "full_module_bytes_and_SHA_and_Git_verified": true,
+    "packet_full_before_after_method_exact": true,
+    "unique_whole_forward_inverse": true,
+    "prefix": {
+      "bytes": 29262,
+      "sha256": "e3456d016eef62cd007190062d9d1dc8bb0ca8683f8da76fadf5310721a5e09a"
+    },
+    "suffix": {
+      "bytes": 8217,
+      "sha256": "66b2138a72a264553de1d7206e6439d9a96c7402b5b3d4a3d86c99e824d2d8d5"
+    },
+    "prefix_and_suffix_byte_exact": true,
+    "all_fourteen_other_methods_byte_exact": true,
+    "all_fifteen_method_names_and_order_unchanged": true,
+    "all_twelve_mutation_lines_byte_exact": true,
+    "same_deep_copy_and_mutation_and_reseal": true,
+    "single_verify_invocation_per_case": true,
+    "final_original_selected_index_assertion_unchanged": true,
+    "existing_re_import_present": true
+  },
+  "exact_expected_RuntimeError_messages": {
+    "2": "translation did not return all four candidates",
+    "3": "candidate did not finish at a valid EOS boundary",
+    "4": "candidate did not finish at a valid EOS boundary",
+    "5": "native beam log-probabilities differ",
+    "8": "scorer did not return exact target and one EOS",
+    "9": "scored target log-probabilities differ",
+    "10": "scored target log-probabilities differ"
+  },
+  "other_five_cases": {
+    "indices": [
+      0,
+      1,
+      6,
+      7,
+      11
+    ],
+    "expectation": "Original (AssertionError, ValueError) tuple unchanged"
+  },
+  "message_boundary": "For only the seven explicit indices, assertRaisesRegex(RuntimeError, r'\\A' + re.escape(message) + r'\\Z') requires the original entire message, including a strict end boundary. Different exception classes or unrelated RuntimeError messages remain failures; there is no catch-all exception acceptance.",
+  "preservation": {
+    "session_methods": 15,
+    "witness_methods": 7,
+    "total": 22,
+    "production_or_core_edit": false,
+    "source_recipe_or_model_or_corpus_or_output_criterion_edit": false,
+    "no_case_removed": true,
+    "no_new_method": true,
+    "no_full_caller_or_tree_claim": true
+  },
+  "execution": {
+    "corrected_source_tests": "NOT_RUN",
+    "model_or_native": "NOT_RUN",
+    "workflow_polling": false,
+    "workflow_trigger": false,
+    "branch_tag_or_release_mutation": false
+  },
+  "original_failure_status": "PRESERVED_FAILURE; never eligible as a successful source22 aggregate",
+  "conclusion": "No weakening or unrelated change found in this exact test-only correction. The correction matches the existing strict core API and the measured seven failures while preserving all twelve adversarial cases. Actual corrected source22 and full caller/tree binding remain subsequent gates."
+}

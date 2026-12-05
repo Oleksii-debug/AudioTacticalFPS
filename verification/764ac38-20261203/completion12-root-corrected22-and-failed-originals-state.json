@@ -1,0 +1,221 @@
+{
+  "schema": "resonance-madlad7-v2-corrected-source22-and-original-retention-readiness/1",
+  "recorded_at": "2026-12-05 01:58:09 UTC",
+  "status": "CORRECTED22_PUBLISHED_ACTUAL_PASS_PENDING",
+  "failure": {
+    "record": {
+      "blob": "61af24f96d9812fa600b448bbe032d1718628f98",
+      "bytes": 14506,
+      "sha256": "26ef504ff5c192b5ac031fcb315fd6784b0a18735245427068480c091824261c"
+    },
+    "raw": {
+      "blob": "59df535de7b02e6372c4938572b26579451306ab",
+      "bytes": 75406,
+      "sha256": "4dc43d81d37abf626f8fc36616903967b97e632dcc76c97ef01498a65fe3dc0b"
+    },
+    "actual": {
+      "platform": "windows-2022",
+      "run": 47435376585,
+      "job": 145399071588,
+      "attempt": 1,
+      "qualifier": "e04323a5a5ee24d896747c15494a6873ca2d85dd",
+      "tree": "fa760a7b7610eeb818226f667e80f93b29737620",
+      "workflow": "7372d0c903aed2adc08a8455fc2171c2e1a3b73b",
+      "workflow_path": ".github/workflows/resonance-madlad7-v2-observer-source22.yml",
+      "conclusion": "failure",
+      "started_at": "2026-12-05T01:40:30Z",
+      "completed_at": "2026-12-05T01:41:42Z"
+    },
+    "root_run_job_artifact_hashes_verified": true,
+    "source22_pass": false,
+    "aggregate_synthesized": false,
+    "unchanged_source12_source62_passes": true
+  },
+  "correction": {
+    "test_baseline": "dd52b5ed9693f9fd7b4fc44fd68439ac90e4d1eb",
+    "test": {
+      "blob": "29a0f14a443e90da4aaff49b0546583060bf8b6e",
+      "bytes": 39979,
+      "sha256": "15c0d4fef74f8166d7e2be8b07f56416bf18898135c33eed1be24c3b008a2445"
+    },
+    "cause_and_inverse": {
+      "blob": "8c334c8bcf2b46bd0a68d9f89565a924449a02ab",
+      "bytes": 9341,
+      "sha256": "de73b57ea3a1f0c346306b14ac26f18e9011c15ca9ecdee3f970804b680f0023"
+    },
+    "independent_peer": {
+      "blob": "432bba8811b3df5f4cdb6b844615904cd8a95875",
+      "bytes": 4932,
+      "sha256": "6f359eeb3ea0985363a108ee63d46181e190a291d5678cebe5c9832094e9ad69"
+    },
+    "scope": "One negative test method; exactly seven pre-existing corruptions now require RuntimeError and the whole exact existing core refusal message. Other five retain AssertionError/ValueError. All12 mutations/resealing/oneverify/finalselection/all15methods and every other byte remain unchanged.",
+    "source_test_exception_expectations_corrected": true,
+    "negative_refusal_requirement_unchanged": true,
+    "semantic_quality_criteria_changed": false,
+    "production_observer_core_worker_backend_runtime_changed": false,
+    "frozen_source_geometry_recipe_or_outputs_changed": false,
+    "root_complete_method_boundary_and_existing_re_import_verified": true
+  },
+  "corrected_gate": {
+    "commit": "8d54c344372984e6f3d062c055008d5c0d3d2f35",
+    "tree": "27a884ac5d76c3ff79f64ebe7ff83921d1df2e54",
+    "parent": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "branch": "resonance/madlad7-v2-observer-source22-fixed-20261205-764ac38",
+    "workflow": {
+      "blob": "75d87ecaffa65c447577b5811328af8e3e80a0b2",
+      "bytes": 20153,
+      "sha256": "c946985b7c063c3a34743ec02ac6e9b69f2dfa5a28cc6be9cd5d587183993c2f"
+    },
+    "workflow_bytes": 20153,
+    "workflow_sha256": "c946985b7c063c3a34743ec02ac6e9b69f2dfa5a28cc6be9cd5d587183993c2f",
+    "path": ".github/workflows/resonance-madlad7-v2-observer-source22.yml",
+    "leaves": 3270,
+    "corrected_test": "29a0f14a443e90da4aaff49b0546583060bf8b6e",
+    "corrected_test_peer": "432bba8811b3df5f4cdb6b844615904cd8a95875",
+    "status": "PUBLISHED_ACTUAL_CORRECTED22_PENDING",
+    "platform": "ubuntu-24.04",
+    "source22_pass": false,
+    "registered": {
+      "run": 47464084164,
+      "job": 145496420864,
+      "attempt": 1,
+      "commit": "8d54c344372984e6f3d062c055008d5c0d3d2f35",
+      "tree": "27a884ac5d76c3ff79f64ebe7ff83921d1df2e54",
+      "workflow_blob": "75d87ecaffa65c447577b5811328af8e3e80a0b2",
+      "artifact_name": "madlad7-v2-observer-source22-47464084164",
+      "platform": "ubuntu-24.04",
+      "observed_status": "QUEUED",
+      "observed_at": "2026-12-05 01:53:05 UTC",
+      "session_test": "29a0f14a443e90da4aaff49b0546583060bf8b6e"
+    },
+    "workflow_exact_changes_from_0eb22": "Branch1, testpin2 and current observer15 causepacket1 only.",
+    "workflow_peer": {
+      "reviewer": "runtime_completion",
+      "status": "CLEAR",
+      "exact_substitutions": 4,
+      "whole_forward_and_inverse": true,
+      "all_other_bytes_unchanged": true
+    },
+    "root_all3260_app_leaves_preserved": true,
+    "root_exact10_additions_and3270_tree": true,
+    "root_tree_commit_branch_full_readbacks": true
+  },
+  "failed_original_retention": {
+    "commit": "f6a27b4044d7695658a427b627362e666bc8bad6",
+    "tree": "6cebdf97611c40704b92fa78f50f4bec190ed4f7",
+    "parent": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "branch": "resonance/retain-complete-source12-62-22-20261204-764ac38",
+    "workflow": {
+      "blob": "5df8fe23a1318728c608d14d554cf142ef16aa9e",
+      "bytes": 42668,
+      "sha256": "5f315e04afed33a635f9e1d1ac9377f174654c783035ef2eef5a9f7f0bdab1fc"
+    },
+    "workflow_bytes": 42668,
+    "workflow_sha256": "5f315e04afed33a635f9e1d1ac9377f174654c783035ef2eef5a9f7f0bdab1fc",
+    "path": ".github/workflows/resonance-retain-complete-source-gates.yml",
+    "leaves": 3261,
+    "scope": "DATA_ONLY_RETENTION_SOURCE12_SUCCESS_SOURCE62_SUCCESS_SOURCE22_FAILURE",
+    "expected_originals": 26,
+    "status": "PUBLISHED_ACTUAL_READER_PENDING",
+    "registered": {
+      "run": 47463869920,
+      "job": 145495712900,
+      "attempt": 1,
+      "status": "QUEUED_AT_OBSERVATION",
+      "observed_at": "2026-12-05 01:50:35 UTC"
+    },
+    "binding_peer": {
+      "reviewer": "release_state",
+      "status": "CLEAR",
+      "whole21ForwardInverse": true,
+      "allActualFieldsMatch": true,
+      "source22": "failure",
+      "retentionNotSourcePass": true
+    },
+    "original_outcomes": [
+      "source12:success",
+      "source62:success",
+      "source22:failure"
+    ],
+    "original_counts": [
+      5,
+      12,
+      9
+    ],
+    "retention_pass_never_promotes_source22": true,
+    "monitor_and_recovery_owner": "product_failures",
+    "priority_originals": [
+      "result.json",
+      "source62.json"
+    ],
+    "source_or_model_reexecution": false
+  },
+  "current_consumers": {
+    "native_caller": {
+      "blob": "454c2bdfd4e900ae9e8d1bc6b255ad21d8242ebd",
+      "bytes": 55617,
+      "sha256": "d47e6cae2e3d75dcde01407fbdf1608a5d014d1a1efd59df1934e7c5bc5a486c",
+      "base": "6d3f84fadd6b6529cbe8a2f5bf31a85ca5c73314",
+      "exact_literal_changes": 5,
+      "source40": "f6408d1f198240acb30ec2c6852ffd58779fa54d",
+      "diagnostic_acceptance": "12e747b22ec618ece84a9c1517a18c21f92859a6",
+      "remaining_original_aggregates": [
+        "source62",
+        "corrected_source22"
+      ],
+      "native_source_pins": 53,
+      "installed_Windows_required": true,
+      "actual": "NOT_RUN"
+    },
+    "next_complete_source_original_reader": {
+      "blob": "3dcb150d8d7e822a6f8ab87ff2f9419542be6953",
+      "bytes": 42431,
+      "sha256": "85081c81598ebaf680b7ecd599454a3b7330bb22c985f3b2b4a7d719cb9ed182",
+      "base": "e7ac50953c4467d2eb89dbfe9e38a9c15092162b",
+      "retained_source12_source62_actual_fields": 14,
+      "new_source22_identity_and_branch_literals": 7,
+      "remaining_corrected_source22_artifact_fields": 7,
+      "branch": "resonance/retain-complete-source12-62-22-fixed-20261205-764ac38",
+      "tree_ref_job": "NOT_CREATED"
+    },
+    "artifact_helper": {
+      "blob": "f0880eec2d90da20cbf1fdd64bef3c4c66409711",
+      "bytes": 74645,
+      "sha256": "64a4484f138ef2fccd7485b36bd6862f8bbf2b5c8e7f327d2724f733660090a7"
+    },
+    "installed_original_reader": {
+      "blob": "c463411a390781041b385ae2cd5e0ff228a1ea2c",
+      "bytes": 31698,
+      "sha256": "cf1107c9330d9e2f59829067b3858c5ddb24811a93d04e5ee112dc5c08634cb9"
+    },
+    "private_owner_caller": {
+      "blob": "91c6bf349e73e35a1b1f257d52763dfa20f72bb6",
+      "bytes": 28798,
+      "sha256": "76b35687c2c18bbba537d87278f766707dfd97ee68eb93ff2a37689d73596a15"
+    },
+    "integrity_audit_pack": {
+      "blob": "125007fe6342bd1b68b4498097ea4843c4aefb14",
+      "bytes": 81626,
+      "sha256": "1b528daac5f17934fd1b40dbf1ffc7ed129cd6465fb0008f6be376caf9248386"
+    },
+    "consumer_binding": {
+      "blob": "a70948eddf5b8e887d11e99039e8fcf76871d6ef",
+      "bytes": 7127,
+      "sha256": "cd197ce835425f8ee493f0e58d1ad4506c898701e1a29abc2a6c5e7e958aa1f9"
+    },
+    "root_full_literal_inverse_and_audit_two_identity_deep_equality": true,
+    "all_five_audit_programs_unchanged": true
+  },
+  "prior_routes": {
+    "windows_original": "FAILED_PRESERVED_NEVER_RELABELLED",
+    "uncorrected_linux": {
+      "run": 47462039659,
+      "job": 145489674398,
+      "qualifier": "d4e092eddb58993526abc255cc28e442c598744f",
+      "status": "QUEUED_AT_LAST_OBSERVATION",
+      "eligible_for_corrected_source22": false
+    },
+    "all_original_and_intermediate_sources_retained": true
+  },
+  "next": "Recover complete original12/62 andfailed22. Require genuine corrected22 PASS and its untouched aggregate. Bind exact original62+corrected22; run fresh24 andinstalledWindows93/all14exports. Review complete installed originals; private3; final sameSetup/Sources pluscompleteguides/private5. No standalone diagnostic success substitutes for installed acceptance."
+}

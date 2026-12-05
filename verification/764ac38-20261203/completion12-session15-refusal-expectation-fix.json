@@ -1,0 +1,123 @@
+{
+  "schema": "resonance-madlad7-v2-source22-runtimeerror-expectation-correction/1",
+  "status": "SOURCE_ONLY_CORRECTION_NOT_EXECUTED",
+  "path": "carr-library/tests/qualification/test_madlad7_v2_session_evidence.py",
+  "baseline": {
+    "blob": "dd52b5ed9693f9fd7b4fc44fd68439ac90e4d1eb",
+    "bytes": 39320,
+    "sha256": "5bab03dca3cf7ba0ce55bb9eadbf3ffc35295650fbfa0d03bee1f74b5a9258bc"
+  },
+  "successor": {
+    "blob": "29a0f14a443e90da4aaff49b0546583060bf8b6e",
+    "bytes": 39979,
+    "sha256": "15c0d4fef74f8166d7e2be8b07f56416bf18898135c33eed1be24c3b008a2445"
+  },
+  "actual_failure": {
+    "qualifier": "e04323a5a5ee24d896747c15494a6873ca2d85dd",
+    "workflow_blob": "7372d0c903aed2adc08a8455fc2171c2e1a3b73b",
+    "run_id": 47435376585,
+    "job_id": 145399071588,
+    "attempt": 1,
+    "platform": "windows-2022",
+    "result": "FAILURE",
+    "raw": {
+      "blob": "59df535de7b02e6372c4938572b26579451306ab",
+      "bytes": 75406,
+      "sha256": "4dc43d81d37abf626f8fc36616903967b97e632dcc76c97ef01498a65fe3dc0b"
+    },
+    "failure_receipt": "61af24f96d9812fa600b448bbe032d1718628f98",
+    "complete_session_stderr": {
+      "bytes": 22625,
+      "sha256": "09abea3984d8e487b5d6f71d7e3fd447247c724402832e9c99deaf26e2617825"
+    },
+    "complete_witness_stderr": {
+      "bytes": 1720,
+      "sha256": "245e5e612a8f7aa50f818152c544192726765b71a0c3151455cfd260a8a1bd7f"
+    },
+    "observed": {
+      "session_methods": 15,
+      "session_other_methods_pass": 14,
+      "session_error_subcases": 7,
+      "session_seconds": 54.057,
+      "witness_methods": 7,
+      "witness_status": "PASS",
+      "witness_seconds": 1.764
+    },
+    "cause": "The one negative test permitted only AssertionError/ValueError, whereas unchanged replay directly calls unchanged pure core whose intended corrupt-native-result contract raises RuntimeError for exactly these seven mutations. All seven actual rejections are correct; the test expectation was narrower than the existing core API."
+  },
+  "unchanged_production": {
+    "observer": "d17e33eb42cad140701446bcf1482c1f08f10c84",
+    "core": "981f25b24890e91667d4529238a0a0dfc14e5276",
+    "worker": "49c55ac30ecb49b1d3cae4215251fea8613ad24b",
+    "backend": "49558d4678f3c14fbea9b944dd8f43453fed1e19",
+    "witness_tests": "2f95928ba00c5b1a57d2048894b2aab7630b0010",
+    "geometry": "87c51b0af5e7844f04bd6a0d5db1714125b2b763"
+  },
+  "correction": {
+    "method": "test_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse",
+    "runtime_error_cases": {
+      "2": "translation did not return all four candidates",
+      "3": "candidate did not finish at a valid EOS boundary",
+      "4": "candidate did not finish at a valid EOS boundary",
+      "5": "native beam log-probabilities differ",
+      "8": "scorer did not return exact target and one EOS",
+      "9": "scored target log-probabilities differ",
+      "10": "scored target log-probabilities differ"
+    },
+    "message_match": "Only the seven indexed cases use RuntimeError with re.escape(message) bounded by strict Python regex anchors \\\\A and \\\\Z.",
+    "other_five_indices": [
+      0,
+      1,
+      6,
+      7,
+      11
+    ],
+    "other_five_expectation": "Original (AssertionError, ValueError) tuple unchanged",
+    "new_methods": 0
+  },
+  "full_inverse": {
+    "count": 1,
+    "before": "    def test_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse(self):\n        fixture = self.transcript()\n        def native(live, phase):\n            return next(row[\"event\"][\"backend_event\"] for row in live[\"trace\"][\"records\"]\n                        if row[\"event\"].get(\"backend_event\", {}).get(\"phase\") == phase)\n        changes = [\n            (\"translate_batch_begin\", lambda e: e[\"kwargs\"].__setitem__(\"beam_size\", 2)),\n            (\"translate_batch_begin\", lambda e: e[\"kwargs\"].__setitem__(\"num_hypotheses\", 3)),\n            (\"translate_batch_returned\", lambda e: e[\"hypotheses\"][0].pop()),\n            (\"translate_batch_returned\", lambda e: e[\"hypotheses\"][0][0].pop()),\n            (\"translate_batch_returned\", lambda e: e[\"hypotheses\"][0][0].append(core.EOS)),\n            (\"translate_batch_returned\", lambda e: e[\"scores\"][0].__setitem__(0, 0.1)),\n            (\"score_batch_begin\", lambda e: e[\"kwargs\"].__setitem__(\"max_input_length\", 1)),\n            (\"score_batch_begin\", lambda e: e[\"sources\"][0].__setitem__(0, \"<2wrong>\")),\n            (\"score_batch_returned\", lambda e: e[\"results\"][0][\"tokens\"].pop()),\n            (\"score_batch_returned\", lambda e: e[\"results\"][0][\"log_probs\"].pop()),\n            (\"score_batch_returned\", lambda e: e[\"results\"][0][\"log_probs\"].__setitem__(0, 0.25)),\n            (\"candidate_selection\", lambda e: e.__setitem__(\"selected_index\", 0)),\n        ]\n        for index, (phase, change) in enumerate(changes):\n            bad = copy.deepcopy(fixture[0])\n            change(native(bad, phase))\n            reseal_trace(bad)\n            with self.subTest(index=index, phase=phase), self.assertRaises((AssertionError, ValueError)):\n                self.verify(fixture, live=bad)\n        self.assertEqual(native(fixture[0], \"candidate_selection\")[\"selected_index\"], 1)\n\n",
+    "after": "    def test_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse(self):\n        fixture = self.transcript()\n        def native(live, phase):\n            return next(row[\"event\"][\"backend_event\"] for row in live[\"trace\"][\"records\"]\n                        if row[\"event\"].get(\"backend_event\", {}).get(\"phase\") == phase)\n        changes = [\n            (\"translate_batch_begin\", lambda e: e[\"kwargs\"].__setitem__(\"beam_size\", 2)),\n            (\"translate_batch_begin\", lambda e: e[\"kwargs\"].__setitem__(\"num_hypotheses\", 3)),\n            (\"translate_batch_returned\", lambda e: e[\"hypotheses\"][0].pop()),\n            (\"translate_batch_returned\", lambda e: e[\"hypotheses\"][0][0].pop()),\n            (\"translate_batch_returned\", lambda e: e[\"hypotheses\"][0][0].append(core.EOS)),\n            (\"translate_batch_returned\", lambda e: e[\"scores\"][0].__setitem__(0, 0.1)),\n            (\"score_batch_begin\", lambda e: e[\"kwargs\"].__setitem__(\"max_input_length\", 1)),\n            (\"score_batch_begin\", lambda e: e[\"sources\"][0].__setitem__(0, \"<2wrong>\")),\n            (\"score_batch_returned\", lambda e: e[\"results\"][0][\"tokens\"].pop()),\n            (\"score_batch_returned\", lambda e: e[\"results\"][0][\"log_probs\"].pop()),\n            (\"score_batch_returned\", lambda e: e[\"results\"][0][\"log_probs\"].__setitem__(0, 0.25)),\n            (\"candidate_selection\", lambda e: e.__setitem__(\"selected_index\", 0)),\n        ]\n        runtime_errors = {\n            2: \"translation did not return all four candidates\",\n            3: \"candidate did not finish at a valid EOS boundary\",\n            4: \"candidate did not finish at a valid EOS boundary\",\n            5: \"native beam log-probabilities differ\",\n            8: \"scorer did not return exact target and one EOS\",\n            9: \"scored target log-probabilities differ\",\n            10: \"scored target log-probabilities differ\",\n        }\n        for index, (phase, change) in enumerate(changes):\n            bad = copy.deepcopy(fixture[0])\n            change(native(bad, phase))\n            reseal_trace(bad)\n            rejection = (\n                self.assertRaisesRegex(RuntimeError, r\"\\A\" + re.escape(runtime_errors[index]) + r\"\\Z\")\n                if index in runtime_errors else self.assertRaises((AssertionError, ValueError)))\n            with self.subTest(index=index, phase=phase), rejection:\n                self.verify(fixture, live=bad)\n        self.assertEqual(native(fixture[0], \"candidate_selection\")[\"selected_index\"], 1)\n\n",
+    "unique_before": 1,
+    "unique_after": 1,
+    "before_identity": {
+      "bytes": 1841,
+      "sha256": "c03ca004e43137fe7df5505b4f4d4429bc9016dd81b2435b38a55922c9d84eb5"
+    },
+    "after_identity": {
+      "bytes": 2500,
+      "sha256": "e6e7389407c0240637476aac54a40a6212665f92b9f58f6eca8a089bfa86206d"
+    }
+  },
+  "preservation": {
+    "prefix": {
+      "bytes": 29262,
+      "sha256": "e3456d016eef62cd007190062d9d1dc8bb0ca8683f8da76fadf5310721a5e09a"
+    },
+    "suffix": {
+      "bytes": 8217,
+      "sha256": "66b2138a72a264553de1d7206e6439d9a96c7402b5b3d4a3d86c99e824d2d8d5"
+    },
+    "full_forward_equality": true,
+    "full_inverse_equality": true,
+    "prefix_and_suffix_byte_exact": true,
+    "all_twelve_mutation_lines_byte_exact": true,
+    "deep_copy_mutate_reseal_and_single_verify_call_unchanged": true,
+    "final_selected_index_assertion_unchanged": true,
+    "all_fifteen_method_names_and_order_unchanged": true,
+    "all_fourteen_other_methods_byte_exact": true,
+    "git_sha256_bytes_verified": true,
+    "created_successor_readback_exact": true
+  },
+  "scope": {
+    "source_workflow_changed": false,
+    "production_changed": false,
+    "corpus_recipe_or_output_criteria_changed": false,
+    "tests_executed": false,
+    "model_or_native_executed": false,
+    "workflow_polled": false,
+    "tree_or_ref_changed": false,
+    "actual_corrected_pass_claim": false
+  }
+}
