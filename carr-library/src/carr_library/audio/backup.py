@@ -676,6 +676,16 @@ def _verify_restore_tree(root, expected, *, cancelled):
         _safe(directory, directory=True)
         _sync_directory(directory)
     observed, pending = {}, [root]
+    native_stamps = {}
+
+    def native_stamp(path, identity):
+        # Ordinary Windows stat uses creation time, not native change time.
+        # Capture before hashing, then retain it through the final callbacks.
+        if os.name == 'nt':
+            with verified_reader(path, expected_identity=identity) as stream:
+                return stream_change_time(stream)
+        return None
+
     while pending:
         check_cancelled(cancelled)
         directory = pending.pop()
@@ -692,6 +702,7 @@ def _verify_restore_tree(root, expected, *, cancelled):
                 elif name in remaining:
                     size, digest = remaining.pop(name)
                     info = _safe(path)
+                    native_stamps[path] = native_stamp(path, file_identity(info))
                     if (info.st_size != size or sha256_file(path, cancelled=cancelled,
                             expected_identity=file_identity(info)) != digest):
                         raise ValueError('Restored snapshot file differs from its expected checksum.')
@@ -705,11 +716,30 @@ def _verify_restore_tree(root, expected, *, cancelled):
         check_cancelled(cancelled)
         if _replacement_identity(_safe(path, directory=directory)) != admitted:
             raise ValueError('Restored snapshot tree changed during verification.')
+    children = {path: set() for path, (directory, _) in observed.items() if directory}
+    for path in observed:
+        if path != root:
+            children[path.parent].add(path.name)
+
     def require_admitted_tree():
         # A later Stop callback can edit a file whose identity was already
         # checked. Do not dispatch callbacks inside this final metadata pass.
         for path, (directory, admitted) in observed.items():
-            if _replacement_identity(_safe(path, directory=directory)) != admitted:
+            info = _safe(path, directory=directory)
+            if _replacement_identity(info) != admitted:
+                raise ValueError('Restored snapshot tree changed during verification.')
+            if directory:
+                # Directory timestamps can be restored by a late writer.
+                # Compare exact immediate names, bounded by the admitted set.
+                unseen = children[path].copy()
+                with os.scandir(path) as entries:
+                    for entry in entries:
+                        if entry.name not in unseen:
+                            raise ValueError('Restored snapshot tree changed during verification.')
+                        unseen.remove(entry.name)
+                if unseen:
+                    raise ValueError('Restored snapshot tree changed during verification.')
+            elif native_stamp(path, file_identity(info)) != native_stamps[path]:
                 raise ValueError('Restored snapshot tree changed during verification.')
 
     require_admitted_tree()
