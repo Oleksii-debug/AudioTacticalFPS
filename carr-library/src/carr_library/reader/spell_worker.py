@@ -32,7 +32,9 @@ def _tokens(text, extras, maximum):
                 index += 1
             else:
                 break
-        if not any(letter(char) for char in text[start:index]):
+        # Detached combining marks (including emoji variation selectors) are
+        # not words. Keep every mark in real words and preserve source offsets.
+        if not any(unicodedata.category(char).startswith('L') for char in text[start:index]):
             continue
         if index - start > 96:
             raise ValueError('A review token exceeds 96 characters. Select a smaller ordinary-language passage.')

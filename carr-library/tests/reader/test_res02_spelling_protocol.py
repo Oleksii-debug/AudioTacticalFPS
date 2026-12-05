@@ -121,3 +121,38 @@ def test_actual_synthetic_dictionary_pair(tmp_path):
     (tmp_path/'dictionary.dic').write_bytes(dic)
     worker._pair(tmp_path, {'aff_sha256': sha256(aff).hexdigest(),
                             'dic_sha256': sha256(dic).hexdigest()})
+
+
+@pytest.mark.parametrize('marks', ['\u0301', '\u0308\u0306', '\ufe0f', '\u20dd', '\u0301' * 97])
+@pytest.mark.parametrize('extras', ['', '0123456789'])
+def test_orphan_marks_do_not_consume_spelling_budget(marks, extras):
+    assert worker._tokens(marks, extras, 1) == []
+    text = marks + ' 42 ' + 'за́мок'
+    start = text.index('за')
+    assert worker._tokens(text, extras, 1) == [(start, len(text), 'за́мок')]
+
+
+@pytest.mark.parametrize('word', ['за́мок', 'замо́к', 'і\u0308жак', 'и\u0306од',
+                                  'e\u0301', 'п’ять', 'New-York', 'word'])
+def test_marked_word_preserves_original_offsets(word):
+    text = '😀\r\n' + word + ' !'
+    assert worker._tokens(text, '', 1) == [(3, 3 + len(word), word)]
+
+
+@pytest.mark.parametrize('text', ['a' * 97, 'one two'])
+def test_actual_spelling_words_still_obey_limits(text):
+    with pytest.raises(ValueError):
+        worker._tokens(text, '', 1)
+
+
+@pytest.mark.parametrize('word', ['\u0301', '\u0308\u0306', '\ufe0f', '\u20dd', '42\u0301'])
+def test_parent_rejects_issue_without_real_letter(word):
+    with pytest.raises(ValueError, match='invalid reading positions'):
+        decode(word, reply(word, issues=[[0, len(word), word, []]]))
+
+
+@pytest.mark.parametrize('word', ['за́мок', 'і\u0308жак', 'e\u0301', 'п’ять', 'New-York'])
+def test_parent_preserves_real_marked_issue(word):
+    result = decode(word, reply(word, issues=[[0, len(word), word, []]]))
+    assert result.issues[0].word == word
+    assert (result.issues[0].start, result.issues[0].end) == (0, len(word))
