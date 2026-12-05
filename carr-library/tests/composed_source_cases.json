@@ -2,18 +2,18 @@
   "schema": 1,
   "kind": "resonance-composed-source-qualification",
   "product": {
-    "commit": "4406cd27de1f3542a93e8ea3d3c23589d66494cb",
-    "tree": "3f554041da0af82824e59a1a69699e2e9f347fcc",
-    "source_tree": "72540a1a97228a15372ede1b8fe297c129b7d318",
+    "commit": "c3df7ef157cc132f607ffe2fec68a2432aa13457",
+    "tree": "87e9c778072aaed72f059cf93aa20d9ac0d64310",
+    "source_tree": "9e2d381fa8d26d5a1a050a0b8c24f6d48c848c12",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
     "ci_check_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39"
   },
   "counts": {
-    "unique_offline": 367,
-    "strict_unique_offline": 363,
-    "common": 323,
-    "linux_offline": 330,
-    "windows_offline": 364,
+    "unique_offline": 372,
+    "strict_unique_offline": 368,
+    "common": 328,
+    "linux_offline": 335,
+    "windows_offline": 369,
     "loopback": 8,
     "mixed": 4
   },
@@ -341,7 +341,12 @@
       "tests/ui/test_ebook_reader.py",
       "tests/ui/test_reading_import.py",
       "tests/ui/test_book_batch_locale.py",
-      "tests/ui/test_desktop_library_locale.py"
+      "tests/ui/test_desktop_library_locale.py",
+      "tests/assistant/test_planning_handlers.py",
+      "tests/ui/test_named_voice_dialog_language.py",
+      "tests/ui/test_assistant_subdialog_locale.py",
+      "tests/assistant/test_scheduling_handlers.py",
+      "tests/assistant/test_workflow_template_handlers.py"
     ],
     "linux": [
       "tests/storage/test_res12_descriptor_close.py",
@@ -519,7 +524,7 @@
     "prior_full320_source_control": "b8e604298f47af384e2352a958a7f6557e36c13a",
     "prior_full320_original_proof": "1d117a1f2ee06f5ec8960a9a82aa723a545a25c0",
     "prior_full320_root_acceptance": "0d17c8ef436d11de5d47fef010c49fc5227abe9a",
-    "current_hymt3_composition": "4406cd27de1f3542a93e8ea3d3c23589d66494cb",
+    "current_hymt3_composition": "c3df7ef157cc132f607ffe2fec68a2432aa13457",
     "prior_hymt3_composition": "405a9a2cfec06783f4d682ea9fce21802fdc5017",
     "prior_hymt3_source332_control": "dcef72f6a9d7f8a5ba723c321f3228c5754bc065",
     "hymt3_pair_schema_product": "5d0377af260636a2e6ab9580d6d26c1a7a4d056c",
@@ -531,7 +536,11 @@
     "measured_setup_source_correction": "8ca0e249d3f73a9241f056801cad2cc3142f2505",
     "book_confirmed_signal_receipt_correction": "f73fe82461ce0228ce6c14ab30405b67acc9c95a",
     "book_raw_diagnostic_locale_correction": "e5322fb7f77401dcced9114e914ba53a0f0bc6af",
-    "desktop_library_locale_donor": "b1295571ea59f529be62b91aac2c4083c98461c4"
+    "desktop_library_locale_donor": "b1295571ea59f529be62b91aac2c4083c98461c4",
+    "prior_final375_product": "4406cd27de1f3542a93e8ea3d3c23589d66494cb",
+    "prior_final375_source_control": "721d787dfeaff60b7b9cb1189b295f44672e1bcd",
+    "assistant_subdialog_locale_donor": "796d77f4fa2c1de2a680386ce9042daa6a58cb5a",
+    "local_model_first_error_successor": "01e2d9df5533df843a80027427b5268184e88b11"
   },
   "claims": {
     "application_build": "NOT_RUN",
@@ -543,10 +552,10 @@
     "managed_windows_update": "NOT_RUN"
   },
   "strict_counts": {
-    "unique_offline": 363,
-    "common": 323,
-    "linux_offline": 326,
-    "windows_offline": 360,
+    "unique_offline": 368,
+    "common": 328,
+    "linux_offline": 331,
+    "windows_offline": 365,
     "loopback": 8
   },
   "mixed_platform": {
@@ -893,6 +902,1444 @@
     "scope": "The same three complete modules are newly scheduled in the 320-module replay; no focused PASS transfers to that replay or to build/install/native acceptance."
   },
   "integration_scope": {
+    "status": "SOURCE_ONLY_NOT_RUN",
+    "complete_prior_modules": 375,
+    "complete_new_gate_modules": 5,
+    "total_complete_modules": 380,
+    "prior_control": "721d787dfeaff60b7b9cb1189b295f44672e1bcd",
+    "prior_control_tree": "95dbe75ac4c8de84dda0ca4e892c2d6c20cf10dd",
+    "prior_manifest_blob": "ded98b1fb3557852c510557d45fad54bd375851d",
+    "prior_driver_blob": "f4941df2fd1399c67ec399354ecf8b04ffe53de7",
+    "common_prefix_preserved": 323,
+    "windows_media_prefix_preserved": 35,
+    "loopback_prefix_preserved": 8,
+    "all_prior_group_ordered_prefixes_preserved": true,
+    "mixed_node_ids_preserved": 56,
+    "strict_groups_zero_skips": true,
+    "new_common_modules": [
+      "tests/assistant/test_planning_handlers.py",
+      "tests/ui/test_named_voice_dialog_language.py",
+      "tests/ui/test_assistant_subdialog_locale.py",
+      "tests/assistant/test_scheduling_handlers.py",
+      "tests/assistant/test_workflow_template_handlers.py"
+    ],
+    "new_windows_media_modules": [],
+    "new_loopback_modules": [],
+    "product_commit": "c3df7ef157cc132f607ffe2fec68a2432aa13457",
+    "product_composition": {
+      "parent_commit": "4406cd27de1f3542a93e8ea3d3c23589d66494cb",
+      "tree": "87e9c778072aaed72f059cf93aa20d9ac0d64310",
+      "source_tree": "9e2d381fa8d26d5a1a050a0b8c24f6d48c848c12",
+      "changed_leaves": 12,
+      "modified_leaves": 8,
+      "added_leaves": 4,
+      "unchanged_leaves": 3682,
+      "total_leaves": 3694,
+      "workflow_blobs_unchanged": 64,
+      "changes": [
+        {
+          "path": "carr-library/packaging/setup_local_model.py",
+          "previous_blob": "4368425132eb7ac37d9b7e6fd3889ea1f71b1982",
+          "git_blob": "51326f6bb3b6d008ce8d4711a16bb35b127f6dfc",
+          "bytes": 27377
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+          "previous_blob": "a826458639c4832281c8859f906224c4e1c3cf50",
+          "git_blob": "7585e4a43fe70dbd977c313619aca0a14d90b696",
+          "bytes": 47125
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/assistant_dialog_labels.py",
+          "previous_blob": null,
+          "git_blob": "e528f9932938c99e0ae83b4da93dd003266a0f12",
+          "bytes": 21780
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/assistant_schedule.py",
+          "previous_blob": "d22f4bd2112dfab9070e38edc625910c1d26b5a9",
+          "git_blob": "5df05dff0bb82be1092ec68277174e7b197347e7",
+          "bytes": 7424
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/assistant_subdialog_labels.py",
+          "previous_blob": null,
+          "git_blob": "082ebd73b528fa9b0ca2213a89bb51c4297aad9e",
+          "bytes": 11545
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/assistant_templates.py",
+          "previous_blob": "2c7c6197ad641cd42b398e57461bac3adc727749",
+          "git_blob": "bbbcc5c63ca0a2a43499d653d1c6798b8af826cf",
+          "bytes": 13177
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/kx47_named_voice_dialog.py",
+          "previous_blob": "b89d10ce2fff141daa321d03bcd2cd231390c94c",
+          "git_blob": "1cfbd151552f89031fe65b141955072c4abd7e86",
+          "bytes": 8441
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/research_actions.py",
+          "previous_blob": "42030920d26b02485851317f0ca315a5de53f085",
+          "git_blob": "05b5ff53ef55d0c613e5f8f1a0bf900faecf2ea7",
+          "bytes": 32034
+        },
+        {
+          "path": "carr-library/tests/assistant/test_planning_handlers.py",
+          "previous_blob": "6959200d508b31fea3aac1fd17706627f693a2d7",
+          "git_blob": "856b47a46f1b0598afb33ace342341c8311e4693",
+          "bytes": 20864
+        },
+        {
+          "path": "carr-library/tests/packaging/test_local_model_setup.py",
+          "previous_blob": "9545eb4e94160ad83ca00bcc597aed4f50c7b277",
+          "git_blob": "0fba44352372084d47887a3178862148cacd2963",
+          "bytes": 30002
+        },
+        {
+          "path": "carr-library/tests/ui/test_assistant_subdialog_locale.py",
+          "previous_blob": null,
+          "git_blob": "061c5c6f3ee7ce338cebf541d483c1a5d58cc196",
+          "bytes": 24715
+        },
+        {
+          "path": "carr-library/tests/ui/test_named_voice_dialog_language.py",
+          "previous_blob": null,
+          "git_blob": "9aa3e3434a6b1cf0e7358931abaefaebd673ab01",
+          "bytes": 6813
+        }
+      ]
+    },
+    "complete_changed_test_blob_inventory": [
+      {
+        "path": "tests/assistant/test_translation_review.py",
+        "git_blob": "14137684715ab7bbdafe95a0e860d9b536ab807a",
+        "bytes": 14736,
+        "group": "common",
+        "previous_product_blob": "14137684715ab7bbdafe95a0e860d9b536ab807a",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 15,
+        "declared_cases": 24
+      },
+      {
+        "path": "tests/assistant/test_translation_hymt3_protocol.py",
+        "git_blob": "7b704074283a184d7699874809f2d5843f4677e6",
+        "bytes": 17295,
+        "group": "common",
+        "previous_product_blob": "7b704074283a184d7699874809f2d5843f4677e6",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 20,
+        "declared_cases": 20
+      },
+      {
+        "path": "tests/assistant/test_translation_hymt3_gateway.py",
+        "git_blob": "07b73c9f8db7f6ae91d6db265ef97302f70ceba4",
+        "bytes": 20010,
+        "group": "common",
+        "previous_product_blob": "07b73c9f8db7f6ae91d6db265ef97302f70ceba4",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 16,
+        "declared_cases": 23
+      },
+      {
+        "path": "tests/assistant/test_translation_hymt3_model.py",
+        "git_blob": "524c028d9950fb6462588ac935e83c35357d32b4",
+        "bytes": 22884,
+        "group": "common",
+        "previous_product_blob": "524c028d9950fb6462588ac935e83c35357d32b4",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 24,
+        "declared_cases": 24
+      },
+      {
+        "path": "tests/assistant/test_translation_hymt3_evidence.py",
+        "git_blob": "58e7d6605009049fe7ac9fc7c39bb87ce0ca3f8c",
+        "bytes": 7901,
+        "group": "common",
+        "previous_product_blob": "58e7d6605009049fe7ac9fc7c39bb87ce0ca3f8c",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 12,
+        "declared_cases": 29
+      },
+      {
+        "path": "tests/assistant/test_translation_hymt3_runtime.py",
+        "git_blob": "62c1257baf3e1a58a7e5bc871cc067d269f19d61",
+        "bytes": 23688,
+        "group": "loopback",
+        "previous_product_blob": "62c1257baf3e1a58a7e5bc871cc067d269f19d61",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 15,
+        "declared_cases": 25
+      },
+      {
+        "path": "tests/assistant/test_translation_hymt3_job.py",
+        "git_blob": "627434cab98d782c1fd7992de7ac69b8b60e8aeb",
+        "bytes": 34918,
+        "group": "common",
+        "previous_product_blob": "627434cab98d782c1fd7992de7ac69b8b60e8aeb",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 17,
+        "declared_cases": 28
+      },
+      {
+        "path": "tests/assistant/test_translation_hymt3_setup.py",
+        "git_blob": "a86ae6af9d9e44a6296e8e4aff93545983f08691",
+        "bytes": 42276,
+        "group": "common",
+        "previous_product_blob": "a86ae6af9d9e44a6296e8e4aff93545983f08691",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 31,
+        "declared_cases": 69
+      },
+      {
+        "path": "tests/test_hymt3_engine_registration.py",
+        "git_blob": "abad5d2c43d01dd6ccad1515c1ae62dcbfefe7fd",
+        "bytes": 8556,
+        "group": "common",
+        "previous_product_blob": "abad5d2c43d01dd6ccad1515c1ae62dcbfefe7fd",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 11,
+        "declared_cases": 17
+      },
+      {
+        "path": "tests/e2e/test_hymt3_transport_boundaries.py",
+        "git_blob": "62d28748fb4635fdbdc4842c3890ed492512ee60",
+        "bytes": 21171,
+        "group": "loopback",
+        "previous_product_blob": "62d28748fb4635fdbdc4842c3890ed492512ee60",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 16,
+        "declared_cases": 39
+      },
+      {
+        "path": "tests/ui/test_engine_settings.py",
+        "git_blob": "02a1814bf80cfb1340f513697139e7f6cd7c0bb5",
+        "bytes": 22745,
+        "group": "common",
+        "previous_product_blob": "02a1814bf80cfb1340f513697139e7f6cd7c0bb5",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 19,
+        "declared_cases": 30
+      },
+      {
+        "path": "tests/ui/test_hymt3_setup_dialog.py",
+        "git_blob": "0abab9c42bd719f010f44b8c7f6f2d56c226d69e",
+        "bytes": 29960,
+        "group": "common",
+        "previous_product_blob": "0abab9c42bd719f010f44b8c7f6f2d56c226d69e",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 26,
+        "declared_cases": 47
+      },
+      {
+        "path": "tests/ui/test_translation_locale.py",
+        "git_blob": "173477841097c5ca45d6b88e4f8e7ea569ee48ae",
+        "bytes": 39772,
+        "group": "common",
+        "previous_product_blob": "173477841097c5ca45d6b88e4f8e7ea569ee48ae",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 18,
+        "declared_cases": 39
+      },
+      {
+        "path": "tests/ui/test_narration_editor.py",
+        "git_blob": "3f89c0f5729c7fa375887398db1d6381868920e0",
+        "bytes": 35830,
+        "group": "common",
+        "previous_product_blob": "3f89c0f5729c7fa375887398db1d6381868920e0",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 24,
+        "declared_cases": 32
+      },
+      {
+        "path": "tests/audio/test_owned_audio_processes.py",
+        "git_blob": "836253de7e27b7ed74f79b5fbc18cef9fd2a51cf",
+        "bytes": 28715,
+        "group": "common",
+        "previous_product_blob": "836253de7e27b7ed74f79b5fbc18cef9fd2a51cf",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 17,
+        "declared_cases": 43
+      },
+      {
+        "path": "tests/audio/test_capture_startup_ownership.py",
+        "git_blob": "b0e652a0e153c731202bcaff12abf8a8d1f5af27",
+        "bytes": 11844,
+        "group": "common",
+        "previous_product_blob": "b0e652a0e153c731202bcaff12abf8a8d1f5af27",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 4,
+        "declared_cases": 10
+      },
+      {
+        "path": "tests/audio/test_book_cli.py",
+        "git_blob": "8e0c787fc9975a7b5132ce1443ab35a83af83b01",
+        "bytes": 10022,
+        "group": "windows_media",
+        "previous_product_blob": "8e0c787fc9975a7b5132ce1443ab35a83af83b01",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 8,
+        "declared_cases": 13
+      },
+      {
+        "path": "tests/audio/test_res03_book_error_receipts.py",
+        "git_blob": "9bb5cf4c0189c836927dd9b8e30c94d4d7069cc8",
+        "bytes": 19848,
+        "group": "windows_media",
+        "previous_product_blob": "9bb5cf4c0189c836927dd9b8e30c94d4d7069cc8",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 11,
+        "declared_cases": 34
+      },
+      {
+        "path": "tests/operations/test_resources.py",
+        "git_blob": "4f8d0388e51e834f6ce4bbd8a78b15a47a0c485c",
+        "bytes": 45914,
+        "group": "common",
+        "previous_product_blob": "4f8d0388e51e834f6ce4bbd8a78b15a47a0c485c",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 38,
+        "declared_cases": 79
+      },
+      {
+        "path": "tests/ui/test_api_connections_locale.py",
+        "git_blob": "c1e225d70228f8af0eaf7240f5e84bc6c554f285",
+        "bytes": 18397,
+        "group": "common",
+        "previous_product_blob": "c1e225d70228f8af0eaf7240f5e84bc6c554f285",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 8,
+        "declared_cases": 25
+      },
+      {
+        "path": "tests/ui/test_book_batch_dialog.py",
+        "git_blob": "bdbf6c0b4464ce316afc6633acfbd1016ae094a7",
+        "bytes": 8980,
+        "group": "common",
+        "previous_product_blob": "bdbf6c0b4464ce316afc6633acfbd1016ae094a7",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 9,
+        "declared_cases": 10
+      },
+      {
+        "path": "tests/ui/test_book_batch_locale.py",
+        "git_blob": "d2e07f34b7ee6a3e3244fbbba2a0ecb6d558937e",
+        "bytes": 34458,
+        "group": "common",
+        "previous_product_blob": "d2e07f34b7ee6a3e3244fbbba2a0ecb6d558937e",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 13,
+        "declared_cases": 29
+      },
+      {
+        "path": "tests/ui/test_desktop_handlers.py",
+        "git_blob": "245a06ff55ab378019cc75854714402f82901c93",
+        "bytes": 55791,
+        "group": "common",
+        "previous_product_blob": "245a06ff55ab378019cc75854714402f82901c93",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 46,
+        "declared_cases": 73
+      },
+      {
+        "path": "tests/ui/test_desktop_library_locale.py",
+        "git_blob": "bf0a1853c43252be790689ea172e953630ac8f8c",
+        "bytes": 40563,
+        "group": "common",
+        "previous_product_blob": "bf0a1853c43252be790689ea172e953630ac8f8c",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 22,
+        "declared_cases": 94
+      },
+      {
+        "path": "tests/ui/test_reader_keymap_context.py",
+        "git_blob": "67fbe50157722fb02b28518256bc7e2fba1d5627",
+        "bytes": 10904,
+        "group": "common",
+        "previous_product_blob": "67fbe50157722fb02b28518256bc7e2fba1d5627",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/ui/test_reader_localization.py",
+        "git_blob": "cff03bfa19eecd75783ae18c5b045e895eed836a",
+        "bytes": 6818,
+        "group": "common",
+        "previous_product_blob": "cff03bfa19eecd75783ae18c5b045e895eed836a",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 8,
+        "declared_cases": 9
+      },
+      {
+        "path": "tests/ui/test_res13_job_status_locale.py",
+        "git_blob": "826155f82ebe28c0acc5195f102b110996492229",
+        "bytes": 4633,
+        "group": "common",
+        "previous_product_blob": "826155f82ebe28c0acc5195f102b110996492229",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 2,
+        "declared_cases": 40
+      },
+      {
+        "path": "tests/ui/test_res15_translation_lifecycle.py",
+        "git_blob": "de2474ae44aa90720956a97fb135c9d0f4d1dcfc",
+        "bytes": 6917,
+        "group": "common",
+        "previous_product_blob": "de2474ae44aa90720956a97fb135c9d0f4d1dcfc",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 5,
+        "declared_cases": 16
+      },
+      {
+        "path": "tests/ui/test_translation_advanced.py",
+        "git_blob": "810a503d8f04b7c5b394723510142a2a92d26730",
+        "bytes": 9142,
+        "group": "common",
+        "previous_product_blob": "810a503d8f04b7c5b394723510142a2a92d26730",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 3,
+        "declared_cases": 10
+      },
+      {
+        "path": "tests/ui/test_translation_structure.py",
+        "git_blob": "00067368ce3dd10a1efe59f39e89e919d800339f",
+        "bytes": 23236,
+        "group": "common",
+        "previous_product_blob": "00067368ce3dd10a1efe59f39e89e919d800339f",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 12,
+        "declared_cases": 23
+      },
+      {
+        "path": "tests/audio/test_job_integrity.py",
+        "git_blob": "423c7c0e48126d6c5f718a2208071c5309f7ed04",
+        "bytes": 13199,
+        "group": "common",
+        "previous_product_blob": "423c7c0e48126d6c5f718a2208071c5309f7ed04",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 22,
+        "declared_cases": 26
+      },
+      {
+        "path": "tests/audio/test_audio_boundaries.py",
+        "git_blob": "f61bdd9d3f2409d784db0caee3ceeb52ee7e3f06",
+        "bytes": 2493,
+        "group": "common",
+        "previous_product_blob": "f61bdd9d3f2409d784db0caee3ceeb52ee7e3f06",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 5,
+        "declared_cases": 18
+      },
+      {
+        "path": "tests/ui/test_live_reading.py",
+        "git_blob": "6796e16100dd2f8c8c36bdae0ce212032b5fb0b8",
+        "bytes": 21281,
+        "group": "common",
+        "previous_product_blob": "6796e16100dd2f8c8c36bdae0ce212032b5fb0b8",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/ui/test_reader_command_dispatch.py",
+        "git_blob": "7134904d6133ae9838c9491a34dee9911da2c0fe",
+        "bytes": 9632,
+        "group": "common",
+        "previous_product_blob": "7134904d6133ae9838c9491a34dee9911da2c0fe",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/ui/test_reading_desk_accessibility.py",
+        "git_blob": "0ddca6de5e0e241ba7e76d5144b82dcad642260c",
+        "bytes": 7757,
+        "group": "common",
+        "previous_product_blob": "0ddca6de5e0e241ba7e76d5144b82dcad642260c",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/ui/test_reading_desk_actions.py",
+        "git_blob": "b29508f098bbfff250372ed2d0763f64d61d9e02",
+        "bytes": 16440,
+        "group": "common",
+        "previous_product_blob": "b29508f098bbfff250372ed2d0763f64d61d9e02",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/ui/test_res13_keyboard_live_selection.py",
+        "git_blob": "efb376930867482f141779e08f2b9dbcc21be499",
+        "bytes": 6287,
+        "group": "common",
+        "previous_product_blob": "efb376930867482f141779e08f2b9dbcc21be499",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/ui/test_res13_keyboard_refresh_guide.py",
+        "git_blob": "8ab410c99d9cd0167a5cb8b19cf716cb2edabd7c",
+        "bytes": 9886,
+        "group": "common",
+        "previous_product_blob": "8ab410c99d9cd0167a5cb8b19cf716cb2edabd7c",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/ui/test_paced_reader_hooks.py",
+        "git_blob": "05db5b1aa04d9e429b1f2d170cfff46f11339183",
+        "bytes": 4979,
+        "group": "common",
+        "previous_product_blob": "05db5b1aa04d9e429b1f2d170cfff46f11339183",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/ui/test_paced_reading.py",
+        "git_blob": "28fbc857e9305baf9ba5cd1688dc267fa0197ea0",
+        "bytes": 8474,
+        "group": "common",
+        "previous_product_blob": "28fbc857e9305baf9ba5cd1688dc267fa0197ea0",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/ui/test_api_connections.py",
+        "git_blob": "0b0872fd5871c0a671be2a8652d880ac3c5d6325",
+        "bytes": 7113,
+        "group": "common",
+        "previous_product_blob": "0b0872fd5871c0a671be2a8652d880ac3c5d6325",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 5,
+        "declared_cases": 5
+      },
+      {
+        "path": "tests/ui/test_translation_dialog.py",
+        "git_blob": "4a32b02d4234b2959c19013770f5b37e8f3b50a8",
+        "bytes": 9402,
+        "group": "common",
+        "previous_product_blob": "4a32b02d4234b2959c19013770f5b37e8f3b50a8",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 8,
+        "declared_cases": 16
+      },
+      {
+        "path": "tests/ui/test_measured_book_dialog.py",
+        "git_blob": "796abff0219887578aadae2064f1d0e75041baab",
+        "bytes": 5407,
+        "group": "common",
+        "previous_product_blob": "796abff0219887578aadae2064f1d0e75041baab",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 5,
+        "declared_cases": 7
+      },
+      {
+        "path": "tests/audio/test_book_plans.py",
+        "git_blob": "9dd9d4b64197a7969b746552ba73a70b8a8a2680",
+        "bytes": 5443,
+        "group": "common",
+        "previous_product_blob": "9dd9d4b64197a7969b746552ba73a70b8a8a2680",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/audio/test_res03_book_admission.py",
+        "git_blob": "1f2651236b8c57a545c7dde5897f9aaa7fc4ea72",
+        "bytes": 7930,
+        "group": "common",
+        "previous_product_blob": "1f2651236b8c57a545c7dde5897f9aaa7fc4ea72",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/audio/test_res03_book_store_cancel.py",
+        "git_blob": "8af80e1db8b1819247d504b762ba2bd128288f13",
+        "bytes": 7069,
+        "group": "common",
+        "previous_product_blob": "8af80e1db8b1819247d504b762ba2bd128288f13",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/audio/test_res03_native_book_receipts.py",
+        "git_blob": "7d35983595e69c16276470659ca7385937c841d1",
+        "bytes": 3523,
+        "group": "common",
+        "previous_product_blob": "7d35983595e69c16276470659ca7385937c841d1",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/audio/test_res03_book_export_unicode.py",
+        "git_blob": "370b204416c3ec7096ce57cd78fff87570d7be4b",
+        "bytes": 2293,
+        "group": "common",
+        "previous_product_blob": "370b204416c3ec7096ce57cd78fff87570d7be4b",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/audio/test_res03_book_names.py",
+        "git_blob": "f6d3ffb65702c3ee9a89261d76b0e15c37195f40",
+        "bytes": 1688,
+        "group": "common",
+        "previous_product_blob": "f6d3ffb65702c3ee9a89261d76b0e15c37195f40",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/audio/test_res04_book_export_unicode.py",
+        "git_blob": "7e97b78628cbcfc40f9c2ff78ca6efe0adfb8524",
+        "bytes": 1363,
+        "group": "common",
+        "previous_product_blob": "7e97b78628cbcfc40f9c2ff78ca6efe0adfb8524",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/audio/test_res04_book_provenance_inventory.py",
+        "git_blob": "325b29c2ad60a44d761bf1d03286047b63bb036c",
+        "bytes": 7409,
+        "group": "common",
+        "previous_product_blob": "325b29c2ad60a44d761bf1d03286047b63bb036c",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 6,
+        "declared_cases": 63
+      },
+      {
+        "path": "tests/storage/test_book_audio_backup.py",
+        "git_blob": "b0fb0c782c7bf27c6a505fd09e191d0464bca410",
+        "bytes": 6123,
+        "group": "common",
+        "previous_product_blob": "b0fb0c782c7bf27c6a505fd09e191d0464bca410",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/ui/test_res13_job_control_state.py",
+        "git_blob": "4a43af702ae25aa83a3d9e917c953a3757a34560",
+        "bytes": 6135,
+        "group": "common",
+        "previous_product_blob": "4a43af702ae25aa83a3d9e917c953a3757a34560",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 4,
+        "declared_cases": 515
+      },
+      {
+        "path": "tests/extract/test_document_formats_text.py",
+        "git_blob": "9996293df2432b1cc81eb3bc29de668e5830caa4",
+        "bytes": 16773,
+        "group": "common",
+        "previous_product_blob": "9996293df2432b1cc81eb3bc29de668e5830caa4",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/extract/test_document_formats_xml.py",
+        "git_blob": "2469066e07e3d435a0d25f298b91c4f3885e5f86",
+        "bytes": 30345,
+        "group": "common",
+        "previous_product_blob": "2469066e07e3d435a0d25f298b91c4f3885e5f86",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/ui/test_ebook_dialog.py",
+        "git_blob": "19468fe25562dc7ac06e740def7534367cdba04f",
+        "bytes": 36266,
+        "group": "common",
+        "previous_product_blob": "19468fe25562dc7ac06e740def7534367cdba04f",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/ui/test_ebook_reader.py",
+        "git_blob": "b901f849e8a88d0272ddba7cf4c5b6a53d538e59",
+        "bytes": 6468,
+        "group": "common",
+        "previous_product_blob": "b901f849e8a88d0272ddba7cf4c5b6a53d538e59",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/ui/test_reading_import.py",
+        "git_blob": "32b726b41f90368422eb1ba234e8392a97a3f08b",
+        "bytes": 9815,
+        "group": "common",
+        "previous_product_blob": "32b726b41f90368422eb1ba234e8392a97a3f08b",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/ui/test_reader_playback_controls.py",
+        "git_blob": "26149a66174aa3159f713d0a6ccacac6be9ba36a",
+        "bytes": 5149,
+        "group": "windows_media",
+        "previous_product_blob": "26149a66174aa3159f713d0a6ccacac6be9ba36a",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/audio/test_book_batch.py",
+        "git_blob": "be753d2e0c9069e27298cf4dfbb3e726608b3c82",
+        "bytes": 12925,
+        "group": "windows_media",
+        "previous_product_blob": "be753d2e0c9069e27298cf4dfbb3e726608b3c82",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/audio/test_book_duration_cli.py",
+        "git_blob": "0f7583d194af701beb3dfeb76baa23027e4fa1f3",
+        "bytes": 2535,
+        "group": "windows_media",
+        "previous_product_blob": "0f7583d194af701beb3dfeb76baa23027e4fa1f3",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/assistant/test_planning_handlers.py",
+        "git_blob": "856b47a46f1b0598afb33ace342341c8311e4693",
+        "bytes": 20864,
+        "group": "common",
+        "previous_product_blob": "6959200d508b31fea3aac1fd17706627f693a2d7",
+        "already_scheduled_in_prior375": false,
+        "changed_from_previous_product": true,
+        "execution": "NOT_RUN",
+        "methods": 16,
+        "declared_cases": 37,
+        "prior_whole_methods": 12,
+        "prior_whole_declared_cases": 23,
+        "added_methods": 4,
+        "added_declared_cases": 14
+      },
+      {
+        "path": "tests/ui/test_named_voice_dialog_language.py",
+        "git_blob": "9aa3e3434a6b1cf0e7358931abaefaebd673ab01",
+        "bytes": 6813,
+        "group": "common",
+        "previous_product_blob": null,
+        "already_scheduled_in_prior375": false,
+        "changed_from_previous_product": true,
+        "execution": "NOT_RUN",
+        "methods": 1,
+        "declared_cases": 8
+      },
+      {
+        "path": "tests/ui/test_assistant_subdialog_locale.py",
+        "git_blob": "061c5c6f3ee7ce338cebf541d483c1a5d58cc196",
+        "bytes": 24715,
+        "group": "common",
+        "previous_product_blob": null,
+        "already_scheduled_in_prior375": false,
+        "changed_from_previous_product": true,
+        "execution": "NOT_RUN",
+        "methods": 10,
+        "declared_cases": 38
+      },
+      {
+        "path": "tests/assistant/test_scheduling_handlers.py",
+        "git_blob": "00420469ef90487fc3faa8922d10cab00e11e6d8",
+        "bytes": 10007,
+        "group": "common",
+        "previous_product_blob": "00420469ef90487fc3faa8922d10cab00e11e6d8",
+        "already_scheduled_in_prior375": false,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 9,
+        "declared_cases": 10
+      },
+      {
+        "path": "tests/assistant/test_workflow_template_handlers.py",
+        "git_blob": "32a8b3286dd28a07fcb6ff2f7f652a45188fa934",
+        "bytes": 17321,
+        "group": "common",
+        "previous_product_blob": "32a8b3286dd28a07fcb6ff2f7f652a45188fa934",
+        "already_scheduled_in_prior375": false,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 15,
+        "declared_cases": 21
+      },
+      {
+        "path": "tests/packaging/test_local_model_setup.py",
+        "git_blob": "0fba44352372084d47887a3178862148cacd2963",
+        "bytes": 30002,
+        "group": "loopback",
+        "previous_product_blob": "9545eb4e94160ad83ca00bcc597aed4f50c7b277",
+        "already_scheduled_in_prior375": true,
+        "changed_from_previous_product": true,
+        "execution": "NOT_RUN",
+        "methods": 28,
+        "declared_cases": 51
+      }
+    ],
+    "complete_changed_test_blob_inventory_scope": "Current exact Git identities for 67 complete modules: all prior61 reviewed component/affected modules, the five newly scheduled complete modules, and the existing loopback local-model setup module whose complete body changed. Membership does not claim that every body changed. Declared counts are source observations only; actual collection/results remain authoritative.",
+    "focused_totals": {
+      "whole_modules": 67,
+      "reviewed_declared_counts_available_for": 42,
+      "aggregate_methods": "NOT_RECOUNTED",
+      "aggregate_declared_cases": "NOT_RECOUNTED",
+      "actual_collected_nodes": "NOT_RUN",
+      "actual_execution": "NOT_RUN"
+    },
+    "actual_count_authority": "The actual complete-module collection, literal method results and JUnit receipts from this exact product/controller are authoritative. Prior declared counts and earlier source/native PASS results do not substitute for current execution.",
+    "prior_suite_byte_preservation": {
+      "baseline_product": "4406cd27de1f3542a93e8ea3d3c23589d66494cb",
+      "baseline_control": "721d787dfeaff60b7b9cb1189b295f44672e1bcd",
+      "unchanged": 374,
+      "changed": [
+        "tests/packaging/test_local_model_setup.py"
+      ],
+      "added": [
+        "tests/assistant/test_planning_handlers.py",
+        "tests/ui/test_named_voice_dialog_language.py",
+        "tests/ui/test_assistant_subdialog_locale.py",
+        "tests/assistant/test_scheduling_handlers.py",
+        "tests/assistant/test_workflow_template_handlers.py"
+      ],
+      "group_membership_and_order_preserved": true
+    },
+    "ci_allowlist": {
+      "git_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39",
+      "bytes": 30847,
+      "sha256": "c39e8a0f4c74f0c3c12a01a9f75d9557c19417f8785dfe1a0443832f877eb50b",
+      "explicit_loopback_modules": [
+        "tests/packaging/test_local_model_setup.py",
+        "tests/loopback/test_translation_qwen_adapter.py",
+        "tests/security/test_update_https.py",
+        "tests/loopback/test_translation_qwen3_adapter.py",
+        "tests/packaging/test_local_qwen3_setup.py",
+        "tests/loopback/test_provider_absolute_deadline.py",
+        "tests/e2e/test_hymt3_transport_boundaries.py",
+        "tests/assistant/test_translation_hymt3_runtime.py"
+      ],
+      "offline_policy_and_owned_runner_unchanged": true,
+      "changed_since_prior375": false
+    },
+    "platform_modules": {
+      "linux": 343,
+      "windows": 377
+    },
+    "no_new_dependencies": true,
+    "timers_and_policies_unchanged": {
+      "per_module_seconds": 600,
+      "per_item_stack_observer_seconds": 120,
+      "driver_owned_runner": "UNCHANGED",
+      "mixed56_platform_obligations": "UNCHANGED",
+      "workflow_timeouts": "UNCHANGED"
+    },
+    "new_module_fixture_scope": {
+      "group": "common",
+      "admission": "All five appended whole modules use the real current assistant/store/handler behavior with explicit finite wx/executor/provider seams. They open no socket or model/native runtime, require no new package, and admit zero skips. The unchanged scheduling and template modules are necessary existing caller/behavior coverage, not imported test substitutes.",
+      "paths": [
+        "tests/assistant/test_planning_handlers.py",
+        "tests/ui/test_named_voice_dialog_language.py",
+        "tests/ui/test_assistant_subdialog_locale.py",
+        "tests/assistant/test_scheduling_handlers.py",
+        "tests/assistant/test_workflow_template_handlers.py"
+      ]
+    },
+    "local_model_setup": {
+      "path": "tests/packaging/test_local_model_setup.py",
+      "git_blob": "0fba44352372084d47887a3178862148cacd2963",
+      "methods": 28,
+      "declared_cases": 51,
+      "group": "loopback",
+      "helper_path": "packaging/setup_local_model.py",
+      "helper_blob": "51326f6bb3b6d008ce8d4711a16bb35b127f6dfc",
+      "scope": "Preserves the entire previous module and its real numeric-loopback cases. Added finite ordinary-child/reader-start/close regressions retain the first failure and owned-family settlement; no model inference or larger resource/deadline claim."
+    },
+    "book_provenance": {
+      "path": "tests/audio/test_res04_book_provenance_inventory.py",
+      "git_blob": "325b29c2ad60a44d761bf1d03286047b63bb036c",
+      "methods": 6,
+      "declared_cases": 63,
+      "group": "common",
+      "fixture_blob": "a89e1218c8f7c7cb0c71bebe4e8c9078fe57f6a3",
+      "fixture_scope": "Pure generated PCM and metadata; no external codec or native model.",
+      "symlink_cases": 3,
+      "skip_policy": "Any conditional skip, including unsupported real symlink creation, fails this strict group. No privilege change or new accepted skip."
+    },
+    "separate_native_scope": {
+      "path": "tests/ui/native_reading_desk_smoke.py",
+      "git_blob": "560cbc972f8e0fa18479aa3663064ab7e7c91bcd",
+      "status": "NOT_SCHEDULED_NOT_RUN",
+      "reason": "The changed native smoke helper is not one of these380 source modules. Source UI contracts do not qualify actual installed/native Reader behavior."
+    },
+    "historical_focus_note": "focused_source_evidence, historical_prior332_integration_scope and historical_prior375_integration_scope retain exact earlier provenance. Their then-current module counts, holds and prospective results describe those historical controls only. No earlier failed, queued, partial or successful execution transfers to this380-module product/controller.",
+    "actual_application_or_model_execution": "NOT_RUN",
+    "hold": {
+      "publication": "HOLD_FOR_ROOT_EXACT_SOURCE_REVIEW_AND_PUBLICATION",
+      "full380": {
+        "run_id": "UNBOUND",
+        "attempt": "UNBOUND",
+        "jobs": "UNBOUND",
+        "original_proof": "UNBOUND",
+        "source_acceptance": "NOT_RUN"
+      },
+      "required_before_publication": "Root must review the exact c3df product, current380 control and reachable workflow closure. Root alone publishes the fresh branch and obtains actual originals. This preparation creates no ref and provides no execution acceptance."
+    }
+  },
+  "historical_prior332_integration_scope": {
+    "status": "SOURCE_ONLY_NOT_RUN",
+    "complete_prior_modules": 320,
+    "complete_new_gate_modules": 12,
+    "total_complete_modules": 332,
+    "common_prefix_preserved": 275,
+    "loopback_prefix_preserved": 6,
+    "mixed_node_ids_preserved": 56,
+    "strict_groups_zero_skips": true,
+    "new_common_modules": [
+      "tests/assistant/test_translation_review.py",
+      "tests/assistant/test_translation_hymt3_protocol.py",
+      "tests/assistant/test_translation_hymt3_gateway.py",
+      "tests/assistant/test_translation_hymt3_model.py",
+      "tests/assistant/test_translation_hymt3_evidence.py",
+      "tests/assistant/test_translation_hymt3_job.py",
+      "tests/assistant/test_translation_hymt3_setup.py",
+      "tests/test_hymt3_engine_registration.py",
+      "tests/ui/test_hymt3_setup_dialog.py",
+      "tests/ui/test_narration_editor.py"
+    ],
+    "new_loopback_modules": [
+      "tests/e2e/test_hymt3_transport_boundaries.py",
+      "tests/assistant/test_translation_hymt3_runtime.py"
+    ],
+    "product_commit": "63670d182602b483459502374ef18d1ed9462008",
+    "complete_changed_test_blob_inventory": [
+      {
+        "path": "tests/assistant/test_translation_review.py",
+        "git_blob": "14137684715ab7bbdafe95a0e860d9b536ab807a",
+        "bytes": 14736,
+        "sha256": "b144b4e8e466de99072c23fcb670d68595448d07e0b6deb1c03d7fefb8f44e63",
+        "methods": 15,
+        "declared_cases": 24,
+        "group": "common",
+        "previous_product_blob": null,
+        "already_scheduled_in_prior320": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/assistant/test_translation_hymt3_protocol.py",
+        "git_blob": "7b704074283a184d7699874809f2d5843f4677e6",
+        "bytes": 17295,
+        "sha256": "9cfc10e25729aa33876c77b37301bc8e038b0f193951249a1e05634e786d1845",
+        "methods": 20,
+        "declared_cases": 20,
+        "group": "common",
+        "previous_product_blob": null,
+        "already_scheduled_in_prior320": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/assistant/test_translation_hymt3_gateway.py",
+        "git_blob": "07b73c9f8db7f6ae91d6db265ef97302f70ceba4",
+        "bytes": 20010,
+        "sha256": "af6fb4e2b4f42956f96d3b9e8c785e97448df7a6b0097076c4141cddd8df8eb1",
+        "methods": 16,
+        "declared_cases": 23,
+        "group": "common",
+        "previous_product_blob": null,
+        "already_scheduled_in_prior320": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/assistant/test_translation_hymt3_model.py",
+        "git_blob": "524c028d9950fb6462588ac935e83c35357d32b4",
+        "bytes": 22884,
+        "sha256": "452bd0a25b68c1e319367a095d993235ea346bf305db10b76057165a13b8c0ae",
+        "methods": 24,
+        "declared_cases": 24,
+        "group": "common",
+        "previous_product_blob": null,
+        "already_scheduled_in_prior320": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/assistant/test_translation_hymt3_evidence.py",
+        "git_blob": "58e7d6605009049fe7ac9fc7c39bb87ce0ca3f8c",
+        "bytes": 7901,
+        "sha256": "b4bf0d5edddcdd9c9ed8b6001619a30214d8dab2747e5044333ad98519f602d6",
+        "methods": 12,
+        "declared_cases": 29,
+        "group": "common",
+        "previous_product_blob": null,
+        "already_scheduled_in_prior320": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/assistant/test_translation_hymt3_runtime.py",
+        "git_blob": "62c1257baf3e1a58a7e5bc871cc067d269f19d61",
+        "bytes": 23688,
+        "sha256": "baf6520fd6d076444f1bc63d3a7824213729fd6f76412a555edc54aec0be33ca",
+        "methods": 15,
+        "declared_cases": 25,
+        "group": "loopback",
+        "previous_product_blob": null,
+        "already_scheduled_in_prior320": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/assistant/test_translation_hymt3_job.py",
+        "git_blob": "627434cab98d782c1fd7992de7ac69b8b60e8aeb",
+        "bytes": 34918,
+        "sha256": "c49f5ba0284d6269fe63d8222baeb7e88ed92e1a4940b1070b87d962569cd6a0",
+        "methods": 17,
+        "declared_cases": 28,
+        "group": "common",
+        "previous_product_blob": null,
+        "already_scheduled_in_prior320": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/assistant/test_translation_hymt3_setup.py",
+        "git_blob": "1c67a652b59dc92ca55f3d32b7788ffa22c39202",
+        "bytes": 35118,
+        "sha256": "1b40c50b5fd1338d14542a1da7881c4dfedeae2c8788596bcbbbb68f0dd3ce92",
+        "methods": 26,
+        "declared_cases": 61,
+        "group": "common",
+        "previous_product_blob": null,
+        "already_scheduled_in_prior320": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/test_hymt3_engine_registration.py",
+        "git_blob": "abad5d2c43d01dd6ccad1515c1ae62dcbfefe7fd",
+        "bytes": 8556,
+        "sha256": "f254a7f8f46ed7a15d33b8edf63c7e568208e209d1ca9b37605d847312b11bf6",
+        "methods": 11,
+        "declared_cases": 17,
+        "group": "common",
+        "previous_product_blob": null,
+        "already_scheduled_in_prior320": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/e2e/test_hymt3_transport_boundaries.py",
+        "git_blob": "62d28748fb4635fdbdc4842c3890ed492512ee60",
+        "bytes": 21171,
+        "sha256": "156fa57664358f0e2ce890e7c6e9f8311d4d9d37d79e082425b4d7b5e16ab6f5",
+        "methods": 16,
+        "declared_cases": 39,
+        "group": "loopback",
+        "previous_product_blob": null,
+        "already_scheduled_in_prior320": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/ui/test_engine_settings.py",
+        "git_blob": "02a1814bf80cfb1340f513697139e7f6cd7c0bb5",
+        "bytes": 22745,
+        "sha256": "be8adca2163daf58944d82451f06200cbcc9fe9cc17a7f1e4e35dfd62981306d",
+        "methods": 19,
+        "declared_cases": 30,
+        "group": "common",
+        "previous_product_blob": "33d082d2a4095a692fc579ffbe85d7feb6b009e9",
+        "already_scheduled_in_prior320": true,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/ui/test_hymt3_setup_dialog.py",
+        "git_blob": "0abab9c42bd719f010f44b8c7f6f2d56c226d69e",
+        "bytes": 29960,
+        "sha256": "8978fe7c6ab9c2cae5453f4c412d196553922bd93895cd510561267704088495",
+        "methods": 26,
+        "declared_cases": 47,
+        "group": "common",
+        "previous_product_blob": null,
+        "already_scheduled_in_prior320": false,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/ui/test_translation_locale.py",
+        "git_blob": "f0b84f5edf7474939eeeff28a6cb19e3e45ff635",
+        "bytes": 31196,
+        "sha256": "b485df7a9241d76dbdb2fc6bd602599abb14c3e8a5e94abd48958dfdd86278d6",
+        "methods": 14,
+        "declared_cases": 25,
+        "group": "common",
+        "previous_product_blob": "a9b6ae0f16801cc19b918b9a4f9b1487c2cbbeef",
+        "already_scheduled_in_prior320": true,
+        "execution": "NOT_RUN"
+      },
+      {
+        "path": "tests/ui/test_narration_editor.py",
+        "git_blob": "3f89c0f5729c7fa375887398db1d6381868920e0",
+        "bytes": 35830,
+        "sha256": "ee9a51e7c661e87df29ea387c21342a25fb43d0fcedc6d53c16d57b6adc97f4f",
+        "methods": 24,
+        "declared_cases": 32,
+        "group": "common",
+        "previous_product_blob": "2c2b8aadcf2af4874588d092882c2275e895776b",
+        "already_scheduled_in_prior320": false,
+        "execution": "NOT_RUN"
+      }
+    ],
+    "historical_focus_note": "The retained focused_source_evidence object is the unchanged historical input to the prior320 source controller. Its then-prospective320 wording is historical; that exact75ff replay was subsequently accepted in prior_full320_root_acceptance. No earlier result transfers to this composed Hy3 product.",
+    "actual_application_or_model_execution": "NOT_RUN",
+    "focused_totals": {
+      "whole_modules": 14,
+      "methods": 255,
+      "declared_cases": 424,
+      "actual_execution": "NOT_RUN"
+    },
+    "product_composition_catalog": {
+      "path": "docs/acceptance/HY3_MACHINE_DRAFT_PRODUCT_COMPOSITION_20261204.json",
+      "bytes": 24223,
+      "sha256": "adb73dcec543ef58ae64c8faae967cef11752489a8565209872b6abfa422241d",
+      "blob": "8bb4ac1bde65d9477e742b5f459d033036e8dfc5",
+      "scope": "Historical405 composition inventory, retained exactly; the current narrow correction is pinned separately below."
+    },
+    "prior_suite_byte_preservation": {
+      "unchanged": 316,
+      "changed": [
+        "tests/ui/test_engine_settings.py",
+        "tests/ui/test_translation_locale.py",
+        "tests/audio/test_owned_audio_processes.py",
+        "tests/audio/test_capture_startup_ownership.py"
+      ],
+      "added": [
+        "tests/assistant/test_translation_hymt3_evidence.py",
+        "tests/assistant/test_translation_hymt3_gateway.py",
+        "tests/assistant/test_translation_hymt3_job.py",
+        "tests/assistant/test_translation_hymt3_model.py",
+        "tests/assistant/test_translation_hymt3_protocol.py",
+        "tests/assistant/test_translation_hymt3_runtime.py",
+        "tests/assistant/test_translation_hymt3_setup.py",
+        "tests/assistant/test_translation_review.py",
+        "tests/e2e/test_hymt3_transport_boundaries.py",
+        "tests/test_hymt3_engine_registration.py",
+        "tests/ui/test_hymt3_setup_dialog.py",
+        "tests/ui/test_narration_editor.py"
+      ]
+    },
+    "ci_allowlist": {
+      "old_git_blob": "426cb9191f1a84710b2c0a5d4ddcad3766617e61",
+      "previous_current_git_blob": "c35efa0da92279e4290785c28065f3a182c4ebe3",
+      "new_git_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39",
+      "sha256": "c39e8a0f4c74f0c3c12a01a9f75d9557c19417f8785dfe1a0443832f877eb50b",
+      "bytes": 30847,
+      "added_literals": [
+        "tests/e2e/test_hymt3_transport_boundaries.py",
+        "tests/assistant/test_translation_hymt3_runtime.py"
+      ],
+      "only_new_literal_since_previous_current": "tests/assistant/test_translation_hymt3_runtime.py",
+      "all_other_bytes_unchanged": true
+    },
+    "platform_modules": {
+      "linux": 300,
+      "windows": 329
+    },
+    "no_new_dependencies": true,
+    "correction": {
+      "status": "SOURCE_CORRECTION_NOT_EXECUTED",
+      "previous_product": "405a9a2cfec06783f4d682ea9fce21802fdc5017",
+      "failed_control": "dcef72f6a9d7f8a5ba723c321f3228c5754bc065",
+      "failed_run": 47418936971,
+      "attempt": 1,
+      "linux_job": 145342025681,
+      "linux_job_conclusion": "failure",
+      "windows_old_run": "TERMINAL_FAILURE_RETAINED_BY_ROOT; the additional unchanged setup61 whole-module 600-second timeout remains unresolved and is an explicit publication hold below.",
+      "product_failure_note": {
+        "path": "docs/acceptance/HYMT3_SOURCE_332_FAILURE_REPAIR_20261204.json",
+        "git_blob": "e8735a357ecc3f7f01efbc50777b2ddbd653eef3",
+        "bytes": 8695,
+        "sha256": "26fc3cb538703e4ba3c93b1d01d81a42644a9639cdedf2dd3ea00230af1e1ede"
+      },
+      "gateway": "Only the two shipped rows now use the actual shared language/name/targets schema. Existing directional routes and strict require_pair are unchanged.",
+      "gateway_regression": "The existing language method passes the decoded reply to actual require_pair for both directions and refuses three undeclared pairs;16methods/23cases retained.",
+      "runtime_scheduling": "The complete unchanged25-case runtime module moves from common to the explicit numeric-loopback child because four actual ordinary-child lifecycle cases bind the fixed loopback port. No case, owner, runtime or network-policy substitution.",
+      "whole_suite_replay": "All332 complete modules and56 mixed obligations are required again; prior PASS groups do not transfer."
+    },
+    "complete_changed_test_blob_inventory_scope": "The retained fourteen whole Hy3 component modules are byte-identical to the prior pair-schema control inventory. The two additionally changed, already scheduled common startup modules are pinned separately in startup_ownership_rebind.",
+    "startup_ownership_rebind": {
+      "status": "SOURCE_PREPARATION_HOLD_NOT_EXECUTED",
+      "previous_product": "5d0377af260636a2e6ab9580d6d26c1a7a4d056c",
+      "previous_control": "f9e7289fc8f85020e5d326662874a95e20c98ce8",
+      "product": {
+        "commit": "63670d182602b483459502374ef18d1ed9462008",
+        "tree": "8f6a99c4b903b9069273444b305eaac7862d9073",
+        "source_tree": "307796fc149854b62762fb712e56494d1f5c4b4e",
+        "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+        "ci_check_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39"
+      },
+      "exact_changed_files": [
+        {
+          "path": "src/carr_library/audio/cleanup.py",
+          "git_blob": "6fff2a942e87792341d556002a0837ceaeba3f8d",
+          "bytes": 4605,
+          "sha256": "3d8a98fad6992f6f46abc4f1e4c32825623e5c920320a73c67ceea2ac3931528",
+          "previous_git_blob": "f73a023a1078cce32138bfe0d8ba88076f40da4c"
+        },
+        {
+          "path": "src/carr_library/audio/capture_process.py",
+          "git_blob": "08e8d3dcb4bcbaabbd29edae96ba1940fdc1c0b3",
+          "bytes": 20954,
+          "sha256": "3ab700004bcbfe1745a1a63783fa31a45740f2e8f84a22257a2f2f32796014c1",
+          "previous_git_blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8"
+        },
+        {
+          "path": "tests/audio/test_owned_audio_processes.py",
+          "git_blob": "836253de7e27b7ed74f79b5fbc18cef9fd2a51cf",
+          "bytes": 28715,
+          "sha256": "e367a4ad1a4dc82676252e2db42f72f2527f1e0a5f260b254ac29cfc0e924a36",
+          "previous_git_blob": "7933c55f8e7240766e18ec2c5b803411648055d0"
+        },
+        {
+          "path": "tests/audio/test_capture_startup_ownership.py",
+          "git_blob": "b0e652a0e153c731202bcaff12abf8a8d1f5af27",
+          "bytes": 11844,
+          "sha256": "9352d31f0f9dacf32312f94d8fb1c3e2daedbd17dcad39b5a8a33f9c63b8ed79",
+          "previous_git_blob": "18c6fa2e0b12b21360f74e11c7ee4c662a48772b"
+        }
+      ],
+      "whole_modules": [
+        {
+          "name": "owned",
+          "path": "tests/audio/test_owned_audio_processes.py",
+          "network": "offline",
+          "seconds": 600,
+          "methods": [
+            {
+              "name": "test_process_liveness_probe_does_not_resurrect_a_reaped_child",
+              "cases": 2
+            },
+            {
+              "name": "test_adapter_reaps_actual_descendant_after_its_leader_exits",
+              "cases": 8
+            },
+            {
+              "name": "test_engine_stdin_is_explicit_readonly_and_echo_remains_compatible",
+              "cases": 1
+            },
+            {
+              "name": "test_synchronous_cleanup_keeps_streams_and_cross_thread_file_lock",
+              "cases": 1
+            },
+            {
+              "name": "test_wait_defers_interrupt_until_the_retained_owner_is_quiescent",
+              "cases": 2
+            },
+            {
+              "name": "test_stop_defers_its_initial_interrupt_before_unwinding_native_resources",
+              "cases": 2
+            },
+            {
+              "name": "test_startup_pending_cleanup_does_not_close_explicit_caller_streams_early",
+              "cases": 1
+            },
+            {
+              "name": "test_stream_thread_admission_failure_reaps_actual_owned_child",
+              "cases": 2
+            },
+            {
+              "name": "test_fast_codec_diagnostic_overflow_is_checked_after_actual_exit",
+              "cases": 2
+            },
+            {
+              "name": "test_version_identity_keeps_combined_output_hash_and_failure_diagnostics",
+              "cases": 1
+            },
+            {
+              "name": "test_ffmpeg_retains_error_tail_while_speech_errors_remain_redacted",
+              "cases": 1
+            },
+            {
+              "name": "test_ffmpeg_duration_remains_owned_by_caller_cancellation",
+              "cases": 1
+            },
+            {
+              "name": "test_first_cleanup_status_interrupt_still_settles_an_event_only_owner",
+              "cases": 2
+            },
+            {
+              "name": "test_confirmed_family_cleanup_is_idempotent_without_resignalling_pid",
+              "cases": 1
+            },
+            {
+              "name": "test_retry_worker_admission_keeps_exact_owner_and_unmodified_interruption",
+              "cases": 6
+            },
+            {
+              "name": "test_started_retry_worker_stays_serialized_after_admission_interrupt",
+              "cases": 2
+            },
+            {
+              "name": "test_real_stop_admission_interrupt_preserves_first_cause_and_held_resources",
+              "cases": 8
+            }
+          ],
+          "cases": 43,
+          "group": "common",
+          "already_scheduled_in_prior332": true,
+          "git_blob": "836253de7e27b7ed74f79b5fbc18cef9fd2a51cf",
+          "bytes": 28715,
+          "execution": "NOT_RUN"
+        },
+        {
+          "name": "startup",
+          "path": "tests/audio/test_capture_startup_ownership.py",
+          "network": "offline",
+          "seconds": 600,
+          "methods": [
+            {
+              "name": "test_first_post_launch_failure_reaps_child_and_closes_pipes",
+              "cases": 4
+            },
+            {
+              "name": "test_post_launch_pending_cleanup_retains_first_error_streams_and_native_lock",
+              "cases": 1
+            },
+            {
+              "name": "test_post_launch_stream_cleanup_failure_keeps_first_error_and_closes_other_pipe",
+              "cases": 1
+            },
+            {
+              "name": "test_real_windows_constructor_retains_created_job_through_retry_admission_interrupt",
+              "cases": 4
+            }
+          ],
+          "cases": 10,
+          "group": "common",
+          "already_scheduled_in_prior332": true,
+          "git_blob": "b0e652a0e153c731202bcaff12abf8a8d1f5af27",
+          "bytes": 11844,
+          "execution": "NOT_RUN"
+        }
+      ],
+      "complete_module_count": 2,
+      "complete_method_count": 21,
+      "complete_case_count": 53,
+      "new_method_count": 4,
+      "new_case_count": 20,
+      "module_memberships_unchanged": true,
+      "ci_policy_and_deadlines_unchanged": true,
+      "mixed_node_or_skip_changes": [],
+      "windows_constructor_scope": "The complete existing module executes its real unchanged Windows constructor branch on Windows and explicit unsupported-platform refusal on other systems. No new skipped node is introduced.",
+      "focused_fourteen_module_inventory": "UNCHANGED_14_MODULES_255_METHODS_424_DECLARED_CASES",
+      "original_full332_results": "NO_RESULT_TRANSFER",
+      "hold": {
+        "publication": "HOLD",
+        "source53": {
+          "control": "80ec25a88753ca3cf5134e635efe5748e7f182d3",
+          "run_id": 47438528528,
+          "attempt": 1,
+          "job_id": 145409867093,
+          "scope": "STARTUP_OWNERSHIP53_ONLY_NOT_FULL332",
+          "accepted_originals": "UNBOUND"
+        },
+        "windows_setup_measurement": {
+          "control": "9e176960e66c6677ca488f00c63e8a0d1ead115d",
+          "run_id": 47431194425,
+          "attempt": 1,
+          "job_id": 145384615562,
+          "accepted_originals": "UNBOUND",
+          "measured_repair": "UNBOUND"
+        },
+        "required_before_publication": "Root review of actual source53 originals and the measured Windows setup failure/repair; any later measured product correction requires a further exact rebind. No queued or earlier result is accepted as a full332 pass."
+      }
+    }
+  },
+  "historical_prior375_integration_scope": {
     "status": "SOURCE_ONLY_NOT_RUN",
     "complete_prior_modules": 332,
     "complete_new_gate_modules": 43,
@@ -1739,467 +3186,6 @@
         "source_acceptance": "NOT_RUN"
       },
       "required_before_publication": "Root must review the pending actual source53 originals and this exact final product/controller. No earlier failed, queued or partial source result is a pass for the375-module replay."
-    }
-  },
-  "historical_prior332_integration_scope": {
-    "status": "SOURCE_ONLY_NOT_RUN",
-    "complete_prior_modules": 320,
-    "complete_new_gate_modules": 12,
-    "total_complete_modules": 332,
-    "common_prefix_preserved": 275,
-    "loopback_prefix_preserved": 6,
-    "mixed_node_ids_preserved": 56,
-    "strict_groups_zero_skips": true,
-    "new_common_modules": [
-      "tests/assistant/test_translation_review.py",
-      "tests/assistant/test_translation_hymt3_protocol.py",
-      "tests/assistant/test_translation_hymt3_gateway.py",
-      "tests/assistant/test_translation_hymt3_model.py",
-      "tests/assistant/test_translation_hymt3_evidence.py",
-      "tests/assistant/test_translation_hymt3_job.py",
-      "tests/assistant/test_translation_hymt3_setup.py",
-      "tests/test_hymt3_engine_registration.py",
-      "tests/ui/test_hymt3_setup_dialog.py",
-      "tests/ui/test_narration_editor.py"
-    ],
-    "new_loopback_modules": [
-      "tests/e2e/test_hymt3_transport_boundaries.py",
-      "tests/assistant/test_translation_hymt3_runtime.py"
-    ],
-    "product_commit": "63670d182602b483459502374ef18d1ed9462008",
-    "complete_changed_test_blob_inventory": [
-      {
-        "path": "tests/assistant/test_translation_review.py",
-        "git_blob": "14137684715ab7bbdafe95a0e860d9b536ab807a",
-        "bytes": 14736,
-        "sha256": "b144b4e8e466de99072c23fcb670d68595448d07e0b6deb1c03d7fefb8f44e63",
-        "methods": 15,
-        "declared_cases": 24,
-        "group": "common",
-        "previous_product_blob": null,
-        "already_scheduled_in_prior320": false,
-        "execution": "NOT_RUN"
-      },
-      {
-        "path": "tests/assistant/test_translation_hymt3_protocol.py",
-        "git_blob": "7b704074283a184d7699874809f2d5843f4677e6",
-        "bytes": 17295,
-        "sha256": "9cfc10e25729aa33876c77b37301bc8e038b0f193951249a1e05634e786d1845",
-        "methods": 20,
-        "declared_cases": 20,
-        "group": "common",
-        "previous_product_blob": null,
-        "already_scheduled_in_prior320": false,
-        "execution": "NOT_RUN"
-      },
-      {
-        "path": "tests/assistant/test_translation_hymt3_gateway.py",
-        "git_blob": "07b73c9f8db7f6ae91d6db265ef97302f70ceba4",
-        "bytes": 20010,
-        "sha256": "af6fb4e2b4f42956f96d3b9e8c785e97448df7a6b0097076c4141cddd8df8eb1",
-        "methods": 16,
-        "declared_cases": 23,
-        "group": "common",
-        "previous_product_blob": null,
-        "already_scheduled_in_prior320": false,
-        "execution": "NOT_RUN"
-      },
-      {
-        "path": "tests/assistant/test_translation_hymt3_model.py",
-        "git_blob": "524c028d9950fb6462588ac935e83c35357d32b4",
-        "bytes": 22884,
-        "sha256": "452bd0a25b68c1e319367a095d993235ea346bf305db10b76057165a13b8c0ae",
-        "methods": 24,
-        "declared_cases": 24,
-        "group": "common",
-        "previous_product_blob": null,
-        "already_scheduled_in_prior320": false,
-        "execution": "NOT_RUN"
-      },
-      {
-        "path": "tests/assistant/test_translation_hymt3_evidence.py",
-        "git_blob": "58e7d6605009049fe7ac9fc7c39bb87ce0ca3f8c",
-        "bytes": 7901,
-        "sha256": "b4bf0d5edddcdd9c9ed8b6001619a30214d8dab2747e5044333ad98519f602d6",
-        "methods": 12,
-        "declared_cases": 29,
-        "group": "common",
-        "previous_product_blob": null,
-        "already_scheduled_in_prior320": false,
-        "execution": "NOT_RUN"
-      },
-      {
-        "path": "tests/assistant/test_translation_hymt3_runtime.py",
-        "git_blob": "62c1257baf3e1a58a7e5bc871cc067d269f19d61",
-        "bytes": 23688,
-        "sha256": "baf6520fd6d076444f1bc63d3a7824213729fd6f76412a555edc54aec0be33ca",
-        "methods": 15,
-        "declared_cases": 25,
-        "group": "loopback",
-        "previous_product_blob": null,
-        "already_scheduled_in_prior320": false,
-        "execution": "NOT_RUN"
-      },
-      {
-        "path": "tests/assistant/test_translation_hymt3_job.py",
-        "git_blob": "627434cab98d782c1fd7992de7ac69b8b60e8aeb",
-        "bytes": 34918,
-        "sha256": "c49f5ba0284d6269fe63d8222baeb7e88ed92e1a4940b1070b87d962569cd6a0",
-        "methods": 17,
-        "declared_cases": 28,
-        "group": "common",
-        "previous_product_blob": null,
-        "already_scheduled_in_prior320": false,
-        "execution": "NOT_RUN"
-      },
-      {
-        "path": "tests/assistant/test_translation_hymt3_setup.py",
-        "git_blob": "1c67a652b59dc92ca55f3d32b7788ffa22c39202",
-        "bytes": 35118,
-        "sha256": "1b40c50b5fd1338d14542a1da7881c4dfedeae2c8788596bcbbbb68f0dd3ce92",
-        "methods": 26,
-        "declared_cases": 61,
-        "group": "common",
-        "previous_product_blob": null,
-        "already_scheduled_in_prior320": false,
-        "execution": "NOT_RUN"
-      },
-      {
-        "path": "tests/test_hymt3_engine_registration.py",
-        "git_blob": "abad5d2c43d01dd6ccad1515c1ae62dcbfefe7fd",
-        "bytes": 8556,
-        "sha256": "f254a7f8f46ed7a15d33b8edf63c7e568208e209d1ca9b37605d847312b11bf6",
-        "methods": 11,
-        "declared_cases": 17,
-        "group": "common",
-        "previous_product_blob": null,
-        "already_scheduled_in_prior320": false,
-        "execution": "NOT_RUN"
-      },
-      {
-        "path": "tests/e2e/test_hymt3_transport_boundaries.py",
-        "git_blob": "62d28748fb4635fdbdc4842c3890ed492512ee60",
-        "bytes": 21171,
-        "sha256": "156fa57664358f0e2ce890e7c6e9f8311d4d9d37d79e082425b4d7b5e16ab6f5",
-        "methods": 16,
-        "declared_cases": 39,
-        "group": "loopback",
-        "previous_product_blob": null,
-        "already_scheduled_in_prior320": false,
-        "execution": "NOT_RUN"
-      },
-      {
-        "path": "tests/ui/test_engine_settings.py",
-        "git_blob": "02a1814bf80cfb1340f513697139e7f6cd7c0bb5",
-        "bytes": 22745,
-        "sha256": "be8adca2163daf58944d82451f06200cbcc9fe9cc17a7f1e4e35dfd62981306d",
-        "methods": 19,
-        "declared_cases": 30,
-        "group": "common",
-        "previous_product_blob": "33d082d2a4095a692fc579ffbe85d7feb6b009e9",
-        "already_scheduled_in_prior320": true,
-        "execution": "NOT_RUN"
-      },
-      {
-        "path": "tests/ui/test_hymt3_setup_dialog.py",
-        "git_blob": "0abab9c42bd719f010f44b8c7f6f2d56c226d69e",
-        "bytes": 29960,
-        "sha256": "8978fe7c6ab9c2cae5453f4c412d196553922bd93895cd510561267704088495",
-        "methods": 26,
-        "declared_cases": 47,
-        "group": "common",
-        "previous_product_blob": null,
-        "already_scheduled_in_prior320": false,
-        "execution": "NOT_RUN"
-      },
-      {
-        "path": "tests/ui/test_translation_locale.py",
-        "git_blob": "f0b84f5edf7474939eeeff28a6cb19e3e45ff635",
-        "bytes": 31196,
-        "sha256": "b485df7a9241d76dbdb2fc6bd602599abb14c3e8a5e94abd48958dfdd86278d6",
-        "methods": 14,
-        "declared_cases": 25,
-        "group": "common",
-        "previous_product_blob": "a9b6ae0f16801cc19b918b9a4f9b1487c2cbbeef",
-        "already_scheduled_in_prior320": true,
-        "execution": "NOT_RUN"
-      },
-      {
-        "path": "tests/ui/test_narration_editor.py",
-        "git_blob": "3f89c0f5729c7fa375887398db1d6381868920e0",
-        "bytes": 35830,
-        "sha256": "ee9a51e7c661e87df29ea387c21342a25fb43d0fcedc6d53c16d57b6adc97f4f",
-        "methods": 24,
-        "declared_cases": 32,
-        "group": "common",
-        "previous_product_blob": "2c2b8aadcf2af4874588d092882c2275e895776b",
-        "already_scheduled_in_prior320": false,
-        "execution": "NOT_RUN"
-      }
-    ],
-    "historical_focus_note": "The retained focused_source_evidence object is the unchanged historical input to the prior320 source controller. Its then-prospective320 wording is historical; that exact75ff replay was subsequently accepted in prior_full320_root_acceptance. No earlier result transfers to this composed Hy3 product.",
-    "actual_application_or_model_execution": "NOT_RUN",
-    "focused_totals": {
-      "whole_modules": 14,
-      "methods": 255,
-      "declared_cases": 424,
-      "actual_execution": "NOT_RUN"
-    },
-    "product_composition_catalog": {
-      "path": "docs/acceptance/HY3_MACHINE_DRAFT_PRODUCT_COMPOSITION_20261204.json",
-      "bytes": 24223,
-      "sha256": "adb73dcec543ef58ae64c8faae967cef11752489a8565209872b6abfa422241d",
-      "blob": "8bb4ac1bde65d9477e742b5f459d033036e8dfc5",
-      "scope": "Historical405 composition inventory, retained exactly; the current narrow correction is pinned separately below."
-    },
-    "prior_suite_byte_preservation": {
-      "unchanged": 316,
-      "changed": [
-        "tests/ui/test_engine_settings.py",
-        "tests/ui/test_translation_locale.py",
-        "tests/audio/test_owned_audio_processes.py",
-        "tests/audio/test_capture_startup_ownership.py"
-      ],
-      "added": [
-        "tests/assistant/test_translation_hymt3_evidence.py",
-        "tests/assistant/test_translation_hymt3_gateway.py",
-        "tests/assistant/test_translation_hymt3_job.py",
-        "tests/assistant/test_translation_hymt3_model.py",
-        "tests/assistant/test_translation_hymt3_protocol.py",
-        "tests/assistant/test_translation_hymt3_runtime.py",
-        "tests/assistant/test_translation_hymt3_setup.py",
-        "tests/assistant/test_translation_review.py",
-        "tests/e2e/test_hymt3_transport_boundaries.py",
-        "tests/test_hymt3_engine_registration.py",
-        "tests/ui/test_hymt3_setup_dialog.py",
-        "tests/ui/test_narration_editor.py"
-      ]
-    },
-    "ci_allowlist": {
-      "old_git_blob": "426cb9191f1a84710b2c0a5d4ddcad3766617e61",
-      "previous_current_git_blob": "c35efa0da92279e4290785c28065f3a182c4ebe3",
-      "new_git_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39",
-      "sha256": "c39e8a0f4c74f0c3c12a01a9f75d9557c19417f8785dfe1a0443832f877eb50b",
-      "bytes": 30847,
-      "added_literals": [
-        "tests/e2e/test_hymt3_transport_boundaries.py",
-        "tests/assistant/test_translation_hymt3_runtime.py"
-      ],
-      "only_new_literal_since_previous_current": "tests/assistant/test_translation_hymt3_runtime.py",
-      "all_other_bytes_unchanged": true
-    },
-    "platform_modules": {
-      "linux": 300,
-      "windows": 329
-    },
-    "no_new_dependencies": true,
-    "correction": {
-      "status": "SOURCE_CORRECTION_NOT_EXECUTED",
-      "previous_product": "405a9a2cfec06783f4d682ea9fce21802fdc5017",
-      "failed_control": "dcef72f6a9d7f8a5ba723c321f3228c5754bc065",
-      "failed_run": 47418936971,
-      "attempt": 1,
-      "linux_job": 145342025681,
-      "linux_job_conclusion": "failure",
-      "windows_old_run": "TERMINAL_FAILURE_RETAINED_BY_ROOT; the additional unchanged setup61 whole-module 600-second timeout remains unresolved and is an explicit publication hold below.",
-      "product_failure_note": {
-        "path": "docs/acceptance/HYMT3_SOURCE_332_FAILURE_REPAIR_20261204.json",
-        "git_blob": "e8735a357ecc3f7f01efbc50777b2ddbd653eef3",
-        "bytes": 8695,
-        "sha256": "26fc3cb538703e4ba3c93b1d01d81a42644a9639cdedf2dd3ea00230af1e1ede"
-      },
-      "gateway": "Only the two shipped rows now use the actual shared language/name/targets schema. Existing directional routes and strict require_pair are unchanged.",
-      "gateway_regression": "The existing language method passes the decoded reply to actual require_pair for both directions and refuses three undeclared pairs;16methods/23cases retained.",
-      "runtime_scheduling": "The complete unchanged25-case runtime module moves from common to the explicit numeric-loopback child because four actual ordinary-child lifecycle cases bind the fixed loopback port. No case, owner, runtime or network-policy substitution.",
-      "whole_suite_replay": "All332 complete modules and56 mixed obligations are required again; prior PASS groups do not transfer."
-    },
-    "complete_changed_test_blob_inventory_scope": "The retained fourteen whole Hy3 component modules are byte-identical to the prior pair-schema control inventory. The two additionally changed, already scheduled common startup modules are pinned separately in startup_ownership_rebind.",
-    "startup_ownership_rebind": {
-      "status": "SOURCE_PREPARATION_HOLD_NOT_EXECUTED",
-      "previous_product": "5d0377af260636a2e6ab9580d6d26c1a7a4d056c",
-      "previous_control": "f9e7289fc8f85020e5d326662874a95e20c98ce8",
-      "product": {
-        "commit": "63670d182602b483459502374ef18d1ed9462008",
-        "tree": "8f6a99c4b903b9069273444b305eaac7862d9073",
-        "source_tree": "307796fc149854b62762fb712e56494d1f5c4b4e",
-        "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
-        "ci_check_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39"
-      },
-      "exact_changed_files": [
-        {
-          "path": "src/carr_library/audio/cleanup.py",
-          "git_blob": "6fff2a942e87792341d556002a0837ceaeba3f8d",
-          "bytes": 4605,
-          "sha256": "3d8a98fad6992f6f46abc4f1e4c32825623e5c920320a73c67ceea2ac3931528",
-          "previous_git_blob": "f73a023a1078cce32138bfe0d8ba88076f40da4c"
-        },
-        {
-          "path": "src/carr_library/audio/capture_process.py",
-          "git_blob": "08e8d3dcb4bcbaabbd29edae96ba1940fdc1c0b3",
-          "bytes": 20954,
-          "sha256": "3ab700004bcbfe1745a1a63783fa31a45740f2e8f84a22257a2f2f32796014c1",
-          "previous_git_blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8"
-        },
-        {
-          "path": "tests/audio/test_owned_audio_processes.py",
-          "git_blob": "836253de7e27b7ed74f79b5fbc18cef9fd2a51cf",
-          "bytes": 28715,
-          "sha256": "e367a4ad1a4dc82676252e2db42f72f2527f1e0a5f260b254ac29cfc0e924a36",
-          "previous_git_blob": "7933c55f8e7240766e18ec2c5b803411648055d0"
-        },
-        {
-          "path": "tests/audio/test_capture_startup_ownership.py",
-          "git_blob": "b0e652a0e153c731202bcaff12abf8a8d1f5af27",
-          "bytes": 11844,
-          "sha256": "9352d31f0f9dacf32312f94d8fb1c3e2daedbd17dcad39b5a8a33f9c63b8ed79",
-          "previous_git_blob": "18c6fa2e0b12b21360f74e11c7ee4c662a48772b"
-        }
-      ],
-      "whole_modules": [
-        {
-          "name": "owned",
-          "path": "tests/audio/test_owned_audio_processes.py",
-          "network": "offline",
-          "seconds": 600,
-          "methods": [
-            {
-              "name": "test_process_liveness_probe_does_not_resurrect_a_reaped_child",
-              "cases": 2
-            },
-            {
-              "name": "test_adapter_reaps_actual_descendant_after_its_leader_exits",
-              "cases": 8
-            },
-            {
-              "name": "test_engine_stdin_is_explicit_readonly_and_echo_remains_compatible",
-              "cases": 1
-            },
-            {
-              "name": "test_synchronous_cleanup_keeps_streams_and_cross_thread_file_lock",
-              "cases": 1
-            },
-            {
-              "name": "test_wait_defers_interrupt_until_the_retained_owner_is_quiescent",
-              "cases": 2
-            },
-            {
-              "name": "test_stop_defers_its_initial_interrupt_before_unwinding_native_resources",
-              "cases": 2
-            },
-            {
-              "name": "test_startup_pending_cleanup_does_not_close_explicit_caller_streams_early",
-              "cases": 1
-            },
-            {
-              "name": "test_stream_thread_admission_failure_reaps_actual_owned_child",
-              "cases": 2
-            },
-            {
-              "name": "test_fast_codec_diagnostic_overflow_is_checked_after_actual_exit",
-              "cases": 2
-            },
-            {
-              "name": "test_version_identity_keeps_combined_output_hash_and_failure_diagnostics",
-              "cases": 1
-            },
-            {
-              "name": "test_ffmpeg_retains_error_tail_while_speech_errors_remain_redacted",
-              "cases": 1
-            },
-            {
-              "name": "test_ffmpeg_duration_remains_owned_by_caller_cancellation",
-              "cases": 1
-            },
-            {
-              "name": "test_first_cleanup_status_interrupt_still_settles_an_event_only_owner",
-              "cases": 2
-            },
-            {
-              "name": "test_confirmed_family_cleanup_is_idempotent_without_resignalling_pid",
-              "cases": 1
-            },
-            {
-              "name": "test_retry_worker_admission_keeps_exact_owner_and_unmodified_interruption",
-              "cases": 6
-            },
-            {
-              "name": "test_started_retry_worker_stays_serialized_after_admission_interrupt",
-              "cases": 2
-            },
-            {
-              "name": "test_real_stop_admission_interrupt_preserves_first_cause_and_held_resources",
-              "cases": 8
-            }
-          ],
-          "cases": 43,
-          "group": "common",
-          "already_scheduled_in_prior332": true,
-          "git_blob": "836253de7e27b7ed74f79b5fbc18cef9fd2a51cf",
-          "bytes": 28715,
-          "execution": "NOT_RUN"
-        },
-        {
-          "name": "startup",
-          "path": "tests/audio/test_capture_startup_ownership.py",
-          "network": "offline",
-          "seconds": 600,
-          "methods": [
-            {
-              "name": "test_first_post_launch_failure_reaps_child_and_closes_pipes",
-              "cases": 4
-            },
-            {
-              "name": "test_post_launch_pending_cleanup_retains_first_error_streams_and_native_lock",
-              "cases": 1
-            },
-            {
-              "name": "test_post_launch_stream_cleanup_failure_keeps_first_error_and_closes_other_pipe",
-              "cases": 1
-            },
-            {
-              "name": "test_real_windows_constructor_retains_created_job_through_retry_admission_interrupt",
-              "cases": 4
-            }
-          ],
-          "cases": 10,
-          "group": "common",
-          "already_scheduled_in_prior332": true,
-          "git_blob": "b0e652a0e153c731202bcaff12abf8a8d1f5af27",
-          "bytes": 11844,
-          "execution": "NOT_RUN"
-        }
-      ],
-      "complete_module_count": 2,
-      "complete_method_count": 21,
-      "complete_case_count": 53,
-      "new_method_count": 4,
-      "new_case_count": 20,
-      "module_memberships_unchanged": true,
-      "ci_policy_and_deadlines_unchanged": true,
-      "mixed_node_or_skip_changes": [],
-      "windows_constructor_scope": "The complete existing module executes its real unchanged Windows constructor branch on Windows and explicit unsupported-platform refusal on other systems. No new skipped node is introduced.",
-      "focused_fourteen_module_inventory": "UNCHANGED_14_MODULES_255_METHODS_424_DECLARED_CASES",
-      "original_full332_results": "NO_RESULT_TRANSFER",
-      "hold": {
-        "publication": "HOLD",
-        "source53": {
-          "control": "80ec25a88753ca3cf5134e635efe5748e7f182d3",
-          "run_id": 47438528528,
-          "attempt": 1,
-          "job_id": 145409867093,
-          "scope": "STARTUP_OWNERSHIP53_ONLY_NOT_FULL332",
-          "accepted_originals": "UNBOUND"
-        },
-        "windows_setup_measurement": {
-          "control": "9e176960e66c6677ca488f00c63e8a0d1ead115d",
-          "run_id": 47431194425,
-          "attempt": 1,
-          "job_id": 145384615562,
-          "accepted_originals": "UNBOUND",
-          "measured_repair": "UNBOUND"
-        },
-        "required_before_publication": "Root review of actual source53 originals and the measured Windows setup failure/repair; any later measured product correction requires a further exact rebind. No queued or earlier result is accepted as a full332 pass."
-      }
     }
   }
 }

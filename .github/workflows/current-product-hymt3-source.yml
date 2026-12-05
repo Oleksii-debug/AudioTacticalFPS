@@ -1,10 +1,10 @@
-name: Complete final product source375
+name: Complete final product source380
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - verification/current-product-final-source375-20261204
+      - verification/current-product-final-source380-20261205
 
 permissions:
   contents: read
@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PRODUCT_SHA: '4406cd27de1f3542a93e8ea3d3c23589d66494cb'
+  PRODUCT_SHA: 'c3df7ef157cc132f607ffe2fec68a2432aa13457'
   PYTHONDONTWRITEBYTECODE: '1'
   PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
   PYTHONUNBUFFERED: '1'
@@ -63,7 +63,7 @@ jobs:
       - name: Check out the immutable composed product
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: '4406cd27de1f3542a93e8ea3d3c23589d66494cb'
+          ref: 'c3df7ef157cc132f607ffe2fec68a2432aa13457'
           path: product
           fetch-depth: 1
           persist-credentials: false
