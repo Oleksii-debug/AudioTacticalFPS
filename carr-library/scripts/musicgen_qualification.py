@@ -457,6 +457,7 @@ def make_manifest(args):
         if files.get(relative) != expected:
             raise ValueError("An exact reviewed model asset is missing from the inventory.")
     manifest = manifest_payload(files)
+    manifest["settings"]["timeout_seconds"] = getattr(args, "worker_timeout_seconds", 600)
     target = args.root / "local-model.json"
     with target.open("x", encoding="utf-8") as output:
         json.dump(manifest, output, sort_keys=True, separators=(",", ":"))
@@ -553,13 +554,118 @@ def render(args):
           "multi_hour_neural_generation": "NOT_RUN", "asset_uploads": "NONE"})
 
 
+def render_continuation(args):
+    """Minimum two-window real CPU continuation, interrupted at the durable boundary."""
+    model_manifest, music = source_modules(args)
+    from carr_library.audio.ffmpeg import measure_loudness, measure_peak
+    duration = 26
+    rate = 48000
+    first_frames = 25 * rate
+    target = args.output
+    if target is None or target.is_relative_to(args.root) or target.suffix.lower() != ".wav":
+        raise ValueError("Select a new continuation WAV outside the immutable installation.")
+    work = target.with_name(target.stem + ".music-work")
+    receipt = target.with_suffix(".music.json")
+    if target.exists() or work.exists() or receipt.exists():
+        raise ValueError("The continuation qualification requires an unused destination.")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        raise ValueError("The runner has no actual FFmpeg executable.")
+    ffmpeg = Path(ffmpeg).resolve()
+    manifest = model_manifest.LocalModelManifest.load(args.root / "local-model.json", engine="musicgen")
+    if manifest.settings.get("timeout_seconds") != 3600:
+        raise ValueError("The reviewed bounded continuation profile requires the 3600-second worker limit.")
+    common = dict(engine="musicgen", duration=duration, mood="bright", tempo=100,
+                  seed=107, sample_rate=rate, ffmpeg=ffmpeg, manifest=manifest,
+                  max_output_bytes=4 * 1024**2)
+    stopped = False
+    def progress(message):
+        nonlocal stopped
+        emit({"progress": message})
+        if message.startswith("Music chunk 1 of 2 verified;"):
+            stopped = True
+    started = time.monotonic()
+    try:
+        music.render_music(target, cancelled=lambda: stopped, on_status=progress, **common)
+    except InterruptedError:
+        if not stopped:
+            raise
+    else:
+        raise ValueError("The first invocation was not cancelled at the accepted chunk boundary.")
+    first_elapsed = time.monotonic() - started
+    if target.exists() or receipt.exists():
+        raise ValueError("A cancelled composition published a final output.")
+    state_path = work / "state.json"
+    first_path = work / "part-00000000.wav"
+    second_path = work / "part-00000001.wav"
+    state = model_manifest.read_json(state_path, max_bytes=16 * 1024**2)
+    if set(state["chunks"]) != {"0"} or second_path.exists():
+        raise ValueError("The cancelled run did not retain exactly one accepted chunk.")
+    first = state["chunks"]["0"]
+    first_hash = digest(first_path)
+    first_stat = first_path.stat()
+    if first != {"frames": first_frames, "sha256": first_hash, "parent_sha256": None}:
+        raise ValueError("The accepted first chunk does not match its provenance.")
+    with wave.open(str(first_path), "rb") as audio:
+        if (audio.getnframes(), audio.getframerate(), audio.getnchannels(),
+                audio.getsampwidth()) != (first_frames, rate, 1, 2):
+            raise ValueError("The accepted first chunk does not have exact PCM geometry.")
+    emit({"stage": "cancelled_after_first_real_chunk", "first_sha256": first_hash,
+          "first_frames": first_frames, "elapsed_seconds": round(first_elapsed, 3)})
+    resumed = time.monotonic()
+    result = music.render_music(target, on_status=lambda message: emit({"progress": message}), **common)
+    resume_elapsed = time.monotonic() - resumed
+    provenance = result["provenance"]
+    state = model_manifest.read_json(state_path, max_bytes=16 * 1024**2)
+    if set(state["chunks"]) != {"0", "1"} or state["chunks"]["0"] != first:
+        raise ValueError("The resumed composition did not preserve the first accepted receipt.")
+    after = first_path.stat()
+    if (digest(first_path) != first_hash
+            or (after.st_ino, after.st_mtime_ns, after.st_size)
+            != (first_stat.st_ino, first_stat.st_mtime_ns, first_stat.st_size)):
+        raise ValueError("The resumed run rewrote its first accepted chunk.")
+    second = state["chunks"]["1"]
+    if second != {"frames": rate, "sha256": digest(second_path), "parent_sha256": first_hash}:
+        raise ValueError("The second chunk is not bound to the exact first accepted checkpoint.")
+    if (provenance["engine"], provenance["chunks"], provenance["reused_chunks"],
+            provenance["frames"], result["midi"]) != ("musicgen", 2, 1, duration * rate, None):
+        raise ValueError("The resumed output does not report exactly one reused neural chunk.")
+    peak = measure_peak(target)
+    if (peak["frames"], peak["sample_rate"], peak["channels"]) != (duration * rate, rate, 1):
+        raise ValueError("The assembled output has incorrect PCM geometry.")
+    if not 0 < peak["peak"] < 1 or peak["clipped"]:
+        raise ValueError("The assembled output is silent or sample-clipped.")
+    loudness = measure_loudness(target, ffmpeg=ffmpeg)
+    if any(type(loudness[key]) not in (int, float) or not math.isfinite(loudness[key])
+           for key in ("integrated_lufs", "true_peak_dbfs", "loudness_range_lu")):
+        raise ValueError("The assembled output has a nonfinite loudness measurement.")
+    if loudness["true_peak_dbfs"] >= 0 or digest(target) != provenance["sha256"]:
+        raise ValueError("The assembled output exceeds the peak ceiling or differs from its receipt.")
+    inventory = manifest.verify(require_complete=True)
+    emit({"status": "PASS", "actual_musicgen_inference": "PASS",
+          "actual_two_window_continuation": "PASS", "cancel_resume": "PASS",
+          "duration_seconds": duration, "frames": duration * rate, "sample_rate": rate,
+          "first_sha256": first_hash, "second_sha256": second["sha256"],
+          "second_parent_sha256": second["parent_sha256"], "audio_sha256": digest(target),
+          "reused_chunks": 1, "first_elapsed_seconds": round(first_elapsed, 3),
+          "resume_elapsed_seconds": round(resume_elapsed, 3),
+          "peak_pcm16": round(peak["peak"] * 32768), **loudness,
+          **child_memory_measurement(), "inventory": inventory,
+          "device": "cpu", "source_revision": AUDIOCRAFT_REVISION,
+          "model_revision": MODEL_REVISION, "text_encoder_revision": T5_REVISION,
+          "listening": "NOT_RUN", "multi_hour_neural_generation": "NOT_RUN",
+          "windows_inference": "NOT_RUN", "asset_uploads": "NONE"})
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("describe", "prepare-runtime", "audit-import", "prepare-assets", "manifest", "render"))
+    parser.add_argument("command", choices=("describe", "prepare-runtime", "audit-import", "prepare-assets", "manifest", "render", "render-continuation"))
     parser.add_argument("--source-root", type=Path, required=True, help="Reviewed checkout's carr-library directory.")
     parser.add_argument("--root", type=Path, required=True, help="Dedicated disposable model/runtime directory.")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--accept-personal-noncommercial", action="store_true")
+    parser.add_argument("--worker-timeout-seconds", type=int, choices=(600, 3600), default=600)
     args = parser.parse_args()
     args.source_root, args.root = args.source_root.absolute(), args.root.absolute()
     if args.output is not None:
@@ -575,7 +681,8 @@ def main():
               "text_encoder_revision": T5_REVISION, "candidate_runtime_constraints": CONSTRAINTS.splitlines()})
     else:
         {"prepare-runtime": prepare_runtime, "audit-import": audit_import, "prepare-assets": prepare_assets,
-         "manifest": make_manifest, "render": render}[args.command](args)
+         "manifest": make_manifest, "render": render,
+         "render-continuation": render_continuation}[args.command](args)
 
 
 if __name__ == "__main__":
