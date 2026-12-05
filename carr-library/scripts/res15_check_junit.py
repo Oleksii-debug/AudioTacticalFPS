@@ -86,6 +86,12 @@ def run_required_pytest(args: list[str]) -> int:
             elif report.failed:
                 self.reasons.add('failed collection')
 
+        def pytest_keyboard_interrupt(self, excinfo):
+            self.reasons.add('interrupted pytest session')
+
+        def pytest_internalerror(self, excrepr, excinfo):
+            self.reasons.add('internal pytest error')
+
         def pytest_deselected(self, items):
             if items:
                 self.reasons.add('deselected test')
