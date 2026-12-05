@@ -103,13 +103,15 @@ def test_dialog_registration_binds_prepared_bytes(tmp_path, inputs, monkeypatch,
               'languages': ', '.join(languages), 'device': 'CPU'}
     monkeypatch.setattr(dialog, 'NativeDialogs', lambda: SimpleNamespace(fields=lambda *args: fields))
     original_publish = omni.publish_noreplace
-    def publish(stage, destination, *, cancelled, expected_parent_identity):
+    def publish(stage, destination, *, cancelled, expected_parent_identity, expected_stage_identity):
         parent = tmp_path.stat()
         assert expected_parent_identity == (parent.st_dev, parent.st_ino)
+        assert expected_stage_identity == omni._replacement_identity(stage.lstat())
         if fault and timing == 'before-publication':
             substitute(stage / 'manifest.json', fault)
         original_publish(stage, destination, cancelled=cancelled,
-                         expected_parent_identity=expected_parent_identity)
+                         expected_parent_identity=expected_parent_identity,
+                         expected_stage_identity=expected_stage_identity)
         if fault and timing == 'after-publication':
             substitute(destination / 'manifest.json', fault)
     monkeypatch.setattr(omni, 'publish_noreplace', publish)
@@ -119,6 +121,8 @@ def test_dialog_registration_binds_prepared_bytes(tmp_path, inputs, monkeypatch,
             dialog.show_omnivoice(studio, root, source)
         assert not EngineProfileStore(library).snapshot().profiles
         assert not messages
+        if timing == 'before-publication':
+            assert not (tmp_path / 'profile').exists()
     else:
         dialog.show_omnivoice(studio, root, source)
         profile, = EngineProfileStore(library).snapshot().profiles
