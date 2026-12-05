@@ -240,6 +240,34 @@ def open_typed_plan(service, reviewed, scope, script, voice, root, registry, ffm
     return reopened, saved, job, snapshot, row
 
 
+def verify_fixture_subtitles(srt, timeline, plan, expected_text, info):
+    """Bind the two measured cues and explicit pause to the reviewed dry scene."""
+    from carr_library.audio.production import _srt_document
+
+    require(isinstance(timeline, dict)
+            and timeline.get('source_sha256') == plan.source_sha256
+            and type(timeline.get('sample_rate')) is int
+            and timeline['sample_rate'] == info.rate,
+            'The timeline changed the source or sample rate.')
+    lines = timeline.get('lines')
+    require(isinstance(lines, list) and len(lines) == len(expected_text) == 2,
+            'The timeline changed the cue count.')
+    for line, expected in zip(lines, expected_text, strict=True):
+        require(isinstance(line, dict) and line.get('role') == 'Narrator'
+                and line.get('text') == expected,
+                'The timeline changed the ordered role or source text.')
+        start, end = line.get('start_frame'), line.get('end_frame')
+        require(type(start) is int and type(end) is int
+                and 0 <= start < end <= info.frames,
+                'The timeline has an invalid measured cue interval.')
+    first, second = lines
+    require(first['start_frame'] == 0
+            and second['start_frame'] - first['end_frame'] == round(info.rate * 0.1),
+            'The measured timeline lost the explicit 100 ms pause.')
+    require(srt == _srt_document(lines, info.rate),
+            'Subtitles differ from the ordered measured timeline.')
+
+
 def verify_render(result, plan, expected_text, audio_root):
     from carr_library.audio.ffmpeg import wav_info
 
@@ -295,10 +323,8 @@ def verify_render(result, plan, expected_text, audio_root):
     require(tuple(result['stem_labels'].values()) == (expected_label,),
             'The stem lost its typed role identity.')
     srt = (master.parent / 'subtitles.srt').read_text(encoding='utf-8')
-    require(all(text in srt for text in expected_text), 'Subtitles lost the exact source text.')
     timeline = json.loads((master.parent / 'timeline.json').read_text(encoding='utf-8'))
-    require([line['role'] for line in timeline['lines']] == ['Narrator', 'Narrator'],
-            'The timeline changed the two selected-role lines.')
+    verify_fixture_subtitles(srt, timeline, plan, expected_text, info)
     return {'run_key': result['run_key'], 'source_sha256': result['source_sha256'],
             'frames': info.frames, 'rate': info.rate, 'channels': info.channels,
             'pcm_sha256': sha(master), 'peak_pcm16': peak, 'files': result['files'],
