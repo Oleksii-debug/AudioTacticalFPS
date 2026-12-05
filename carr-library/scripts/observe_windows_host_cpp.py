@@ -17,8 +17,6 @@ import subprocess
 import sys
 import time
 import types
-import urllib.error
-import urllib.request
 
 REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
 BRANCH = "verification/current-windows-host-cpp-20261205"
@@ -75,50 +73,6 @@ def git(root, *arguments):
     if len(result.stdout) > MAX_TEXT or len(result.stderr) > MAX_TEXT:
         raise ValueError("Git identity output exceeded its bound.")
     return result.stdout.decode("utf-8").strip()
-
-
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def http_error_302(self, request, response, code, message, headers):
-        return response
-    http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302
-
-
-def api(relative, token):
-    url = "https://api.github.com/repos/" + REPOSITORY + relative
-    request = urllib.request.Request(url, headers={"Authorization": "Bearer " + token,
-        "Accept": "application/vnd.github+json", "Accept-Encoding": "identity",
-        "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Resonance-read-only-host-prerequisite"})
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
-    response, first, raw = None, None, None
-    try:
-        try:
-            response = opener.open(request, timeout=check())
-        except urllib.error.HTTPError as error:
-            response = error
-            raise
-        if response.status != 200 or response.geturl() != url:
-            raise ValueError("Unexpected read-only metadata response.")
-        raw = response.read(MAX_TEXT + 1)
-        check()
-        if len(raw) > MAX_TEXT:
-            raise ValueError("Metadata exceeded its fixed text bound.")
-    except BaseException as error:
-        first = error
-    finally:
-        if response is not None:
-            try:
-                response.close()
-            except BaseException as error:
-                if first is None:
-                    first = error
-        try:
-            check()
-        except BaseException as error:
-            if first is None:
-                first = error
-    if first is not None:
-        raise first
-    return json.loads(raw), fingerprint(raw)
 
 
 def observe(call):
@@ -208,23 +162,10 @@ def main():
     run_id, attempt = os.environ.get("GITHUB_RUN_ID", ""), os.environ.get("GITHUB_RUN_ATTEMPT", "")
     if not re.fullmatch(r"[1-9][0-9]*", run_id) or not re.fullmatch(r"[1-9][0-9]*", attempt):
         raise ValueError("Missing actual run identity.")
-    token = os.environ.pop("HOST_OBSERVATION_GITHUB_TOKEN", "")
-    if not token:
-        raise ValueError("Read-only metadata token was not supplied.")
-    route = "/actions/runs/" + run_id + "/attempts/" + attempt
-    run, run_fp = api(route, token)
-    jobs, jobs_fp = api(route + "/jobs?per_page=100", token)
-    del token
-    rows = jobs.get("jobs", [])
-    if (run.get("id") != int(run_id) or run.get("run_attempt") != int(attempt)
-            or run.get("head_sha") != head or run.get("head_branch") != BRANCH or run.get("event") != "push"
-            or run.get("path") != WORKFLOW or jobs.get("total_count") != 1 or len(rows) != 1):
-        raise ValueError("Actual run/job metadata does not match the observation.")
-    job = rows[0]
-    if (job.get("name") != JOB or job.get("head_sha") != head or job.get("run_id") != int(run_id)
-            or job.get("run_attempt") != int(attempt) or type(job.get("runner_id")) is not int or job["runner_id"] <= 0
-            or job.get("runner_name") != os.environ.get("RUNNER_NAME") or "windows-2022" not in job.get("labels", [])):
-        raise ValueError("The assigned runner differs from this actual process.")
+    if (os.environ.get("GITHUB_JOB") != "observe"
+            or os.environ.get("GITHUB_WORKFLOW_SHA") != head
+            or os.environ.get("GITHUB_WORKFLOW_REF") != REPOSITORY + "/" + WORKFLOW + "@refs/heads/" + BRANCH):
+        raise ValueError("The workflow environment differs from this exact observation.")
     helper = types.ModuleType("reviewed_read_only_cpp_helper")
     helper.__file__ = str(root / HELPER)
     exec(compile(helper_raw, helper.__file__, "exec"), helper.__dict__)
@@ -247,9 +188,14 @@ def main():
         "installation": "NOT_REQUESTED", "download": "NOT_REQUESTED", "required_version": list(helper.VERSION),
         "observed_at": datetime.now(timezone.utc).isoformat(), "python": sys.version, "machine": platform.machine(),
         "control": {"commit": head, "tree": tree, "workflow": WORKFLOW},
-        "actual_run": {key: run.get(key) for key in ("id", "run_attempt", "head_sha", "head_branch", "event", "path", "status", "conclusion")},
-        "actual_job": {key: job.get(key) for key in ("id", "run_id", "run_attempt", "head_sha", "name", "runner_id", "runner_name", "labels", "status", "conclusion", "started_at")},
-        "api_original_fingerprints": {"run": run_fp, "jobs": jobs_fp}, "helper_calls": calls,
+        "execution_environment": {key: os.environ.get(key) for key in (
+            "GITHUB_REPOSITORY", "GITHUB_EVENT_NAME", "GITHUB_REF", "GITHUB_SHA",
+            "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "GITHUB_JOB", "GITHUB_WORKFLOW_REF", "GITHUB_WORKFLOW_SHA")},
+        "runner_environment": {key: os.environ.get(key) for key in (
+            "RUNNER_NAME", "RUNNER_OS", "RUNNER_ARCH", "RUNNER_ENVIRONMENT")},
+        "job_api_binding": {"status": "NOT_FETCHED_ROOT_BINDING_REQUIRED", "job_id": None,
+                            "expected_job_name": JOB},
+        "helper_calls": calls,
         "independent_read_only_registry": registry, "independent_read_only_system_directory": system,
         "independent_read_only_system_libraries": dlls, "source_before": before, "source_after": after}
     check()

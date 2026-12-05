@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: read
-  actions: read
 
 concurrency:
   group: current-windows-host-cpp-${{ github.ref }}
@@ -45,12 +44,10 @@ jobs:
           architecture: x64
       - name: Observe the existing registry and System32 prerequisite
         timeout-minutes: 3
-        env:
-          HOST_OBSERVATION_GITHUB_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
           $driver = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/observe_windows_host_cpp.py'
-          if ((Get-FileHash -LiteralPath $driver -Algorithm SHA256).Hash.ToLowerInvariant() -cne '51fb0d7935a1ea1f4334811884af7e158f2b8f75535edec7137bd6baf35b6bff') {
+          if ((Get-FileHash -LiteralPath $driver -Algorithm SHA256).Hash.ToLowerInvariant() -cne '50a0e0cf5a854ae59de5484ade04562fdd84899bf790c226a6aecc889082ce69') {
             throw 'The exact observation source changed.'
           }
           $output = Join-Path $env:RUNNER_TEMP 'host-cpp-observation.json'
