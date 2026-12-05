@@ -601,3 +601,71 @@ def test_media_session_preserves_generic_stop_message_and_owned_settlement(
     assert view.status.value == ('Зупинено. Підготовлені файли й завершені результати залишаються доступними для перегляду.'
                                  if language == 'uk' else
                                  'Stopped. Prepared inputs and completed files remain available for review.')
+
+
+@pytest.mark.parametrize('action', ['start', 'verify'])
+@pytest.mark.parametrize('refusal', ['busy', 'frame-working', 'declined', 'closed',
+                                    'stale-library', 'dispatch-error'])
+def test_res08_refused_output_operation_keeps_previous_verification(tmp_path, action, refusal):
+    view, finish = view_fixture(tmp_path)
+    prepare_view(view, finish, tmp_path / 'Україна Ω.wav')
+    view.verify()
+    finish()
+    previous = view.summary
+    labels = list(view.outputs.items)
+    calls = list(view.service.calls)
+    assert previous is not None and labels and view.buttons['export'].enabled
+
+    if refusal == 'busy':
+        view.session.busy = True
+    elif refusal == 'frame-working':
+        view.frame.working = True
+    elif refusal == 'declined':
+        view.frame.run_job = Mock(return_value=False)
+    elif refusal == 'closed':
+        view.session.closed = True
+    elif refusal == 'stale-library':
+        view.frame.library = SimpleNamespace(root=tmp_path / 'other')
+    elif refusal == 'dispatch-error':
+        view.frame.run_job = Mock(side_effect=RuntimeError('dispatch refused'))
+
+    getattr(view, action)()
+    assert view.summary is previous
+    assert view.outputs.items == labels
+    assert view.service.calls == calls
+
+
+@pytest.mark.parametrize('action', ['start', 'verify'])
+@pytest.mark.parametrize('failure', [False, True])
+@pytest.mark.parametrize('synchronous', [False, True])
+def test_res08_admitted_output_operation_replaces_or_invalidates_evidence(
+        tmp_path, action, failure, synchronous):
+    view, finish = view_fixture(tmp_path)
+    prepare_view(view, finish, tmp_path / 'Україна Ω.wav')
+    view.verify()
+    finish()
+    previous = view.summary
+    assert previous is not None and view.buttons['export'].enabled
+    if failure:
+        view.service.verify = Mock(side_effect=ValueError('bad bytes'))
+    if synchronous:
+        original = view.frame.run_job
+
+        def immediate(*args, **kwargs):
+            original(*args, **kwargs)
+            view.frame.finish()
+
+        view.frame.run_job = immediate
+
+    getattr(view, action)()
+    if not synchronous:
+        assert view.summary is None and not view.outputs.items
+        assert not view.buttons['export'].enabled
+        finish()
+    if failure:
+        assert view.summary is None and not view.outputs.items
+        assert not view.buttons['export'].enabled
+        assert 'bad bytes' in view.status.value
+    else:
+        assert view.summary is not previous and view.summary['completed'] == 1
+        assert view.outputs.items and view.buttons['export'].enabled
