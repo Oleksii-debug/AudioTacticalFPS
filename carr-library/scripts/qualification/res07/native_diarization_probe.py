@@ -357,7 +357,9 @@ def derive_fixture(pack, *, fixture_name="baseline"):
     rows = crop_reference(original["speakers"], start_ms=start_ms, end_ms=end_ms)
     if len({r["speaker"] for r in rows}) != fixture["reference_speakers"]:
         raise ValueError("The fixed crop speaker count differs from the reviewed reference.")
-    _, raw = read_bound(source, 2 * 1024**2, lambda: False, retain=True)
+    retained_sha, raw = read_bound(source, 2 * 1024**2, lambda: False, retain=True)
+    if retained_sha != media_sha:
+        raise ValueError("Published fixture PCM changed before cropping.")
     with wave.open(io.BytesIO(raw), "rb") as incoming:
         incoming.setpos(start_ms * 16)
         frames = (end_ms - start_ms) * 16
@@ -404,6 +406,15 @@ def prepare(work, evidence, source_commit, *, fixture_name="baseline"):
         raise
 
 
+def _publish_inventory_member(source, target, entry):
+    """Publish the same bounded byte snapshot that matches preparation inventory."""
+    _ordinary(source)
+    digest, data = read_bound(source, MAX_FILE, lambda: False, retain=True)
+    if digest != entry["sha256"] or len(data) != entry["bytes"]:
+        raise ValueError("Prepared evidence member differs from inventory.")
+    _publish(target, data)
+
+
 def _prepare_private(work, evidence, source_commit, *, fixture_name="baseline"):
     fixture = fixture_for(fixture_name)
     pack = work / "pack"
@@ -427,9 +438,9 @@ def _prepare_private(work, evidence, source_commit, *, fixture_name="baseline"):
     manifest_sha = _digest(work / "pack-manifest.json", 1024**2)
     for name in sorted(p for p in files if p.startswith("licenses/")):
         target = evidence / Path(name).name
-        _publish(target, (pack / name).read_bytes())
-    _publish(evidence / "public-input.wav", (pack / fixture["pcm"]).read_bytes())
-    _publish(evidence / "reference.rttm", (pack / fixture["reference"]).read_bytes())
+        _publish_inventory_member(pack / name, target, files[name])
+    _publish_inventory_member(pack / fixture["pcm"], evidence / "public-input.wav", files[fixture["pcm"]])
+    _publish_inventory_member(pack / fixture["reference"], evidence / "reference.rttm", files[fixture["reference"]])
     result = dict(schema="res07-native-diarization-prepare-v1", source_commit=source_commit,
         manifest_sha256=manifest_sha, runtime=RUNTIME, model=MODEL, fixture=fixture,
         derived=derived, inventory=files, status="PREPARED", inference="NOT_RUN",
