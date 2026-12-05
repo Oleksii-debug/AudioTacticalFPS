@@ -1,0 +1,15 @@
+name: Retire obsolete PR 2227 run 47573076070
+on:
+  push:
+    branches:
+      - ops/resonance-final-queued-b7-20261205
+permissions: {}
+concurrency:
+  group: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/ops/resonance-final-queued-b7-20261205' && github.event.before == '0000000000000000000000000000000000000000' && github.run_attempt == 1 && github.run_number == 1 && 'carr-managed-update-Oleksii-debug/AudioTacticalFPS-1f1dc0784e04361150787cefb8edab34b096024f' || format('inactive-b7-finalqueued-47573076070-{0}-{1}', github.run_id, github.run_attempt) }}
+  cancel-in-progress: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/ops/resonance-final-queued-b7-20261205' && github.event.before == '0000000000000000000000000000000000000000' && github.run_attempt == 1 && github.run_number == 1 }}
+jobs:
+  receipt_only:
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: 'true'
