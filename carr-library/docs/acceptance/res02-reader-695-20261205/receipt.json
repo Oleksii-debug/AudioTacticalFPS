@@ -1,0 +1,98 @@
+{
+  "source": "5caa529ec3ad2c544bc255289ef8409f49b8913e",
+  "tree": "98ba1f36e25438fedc4e963d80e75204c02eb1ec",
+  "product_tree": "b29c5568a22e3badf014909d1f771818fd645f44",
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "mode": "source-only",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp=/home/agent/res02-5df1e17f-temp",
+    "--junitxml=/home/agent/res02-5df1e17f-evidence/reader695.xml",
+    "tests/reader/test_pronunciation_worker_contract.py",
+    "tests/reader/test_res02_spelling_protocol.py",
+    "tests/reader/test_speech_normalization.py",
+    "tests/reader/test_ukrainian_stress_integrity.py",
+    "tests/reader/test_utterance_boundaries.py",
+    "tests/reader/test_res02_fragment_admission.py",
+    "tests/ui/test_res08_overlay_intent.py",
+    "tests/reader/test_res02_braille_logical_lines.py"
+  ],
+  "modules": [
+    "tests/reader/test_pronunciation_worker_contract.py",
+    "tests/reader/test_res02_spelling_protocol.py",
+    "tests/reader/test_speech_normalization.py",
+    "tests/reader/test_ukrainian_stress_integrity.py",
+    "tests/reader/test_utterance_boundaries.py",
+    "tests/reader/test_res02_fragment_admission.py",
+    "tests/ui/test_res08_overlay_intent.py",
+    "tests/reader/test_res02_braille_logical_lines.py"
+  ],
+  "started_utc": "2026-12-05T20:40:57Z",
+  "runtime": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "pytest": "9.0.2",
+    "defusedxml": "0.7.1",
+    "pytest_origin": "/home/agent/res12-python-deps/pytest/__init__.py",
+    "defusedxml_origin": "/home/agent/res02-5df1e17f-deps/defusedxml/__init__.py"
+  },
+  "exit_code": 0,
+  "finished_utc": "2026-12-05T20:41:00Z",
+  "status_after": "",
+  "outcomes": {
+    "cases": 695,
+    "unique": 695,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0
+  },
+  "modules_passed": {
+    "tests.reader.test_pronunciation_worker_contract": 65,
+    "tests.reader.test_res02_spelling_protocol": 55,
+    "tests.reader.test_speech_normalization": 302,
+    "tests.reader.test_ukrainian_stress_integrity": 50,
+    "tests.reader.test_utterance_boundaries": 128,
+    "tests.reader.test_res02_fragment_admission": 41,
+    "tests.ui.test_res08_overlay_intent": 28,
+    "tests.reader.test_res02_braille_logical_lines": 26
+  },
+  "evidence_files": {
+    "reader695.log": {
+      "bytes": 820,
+      "sha256": "f4de2e5133f197444ca63551b1f7b8492c994469a48670832bbfe0319c96fbba"
+    },
+    "reader695.xml": {
+      "bytes": 118787,
+      "sha256": "100d301ce555110231894b5307a38f03994322e4087f436241c44f277fcdc43d"
+    },
+    "reader695-input.json": {
+      "bytes": 1754,
+      "sha256": "e1d1b2740be94ce9e30be73fb33be1e512f3223a23095c0cce56931a309213c2"
+    },
+    "reader695-result.json": {
+      "bytes": 1836,
+      "sha256": "e8de81000275141a02a95825660a5a63d8e11c5b72abc7b72d71ac74c93c52f8"
+    },
+    "reader695-missing-dependency.log": {
+      "bytes": 1272,
+      "sha256": "a2360035b495831410662ae81ac786c2fd75796d28854c0ba2457cf0e8e746fc"
+    },
+    "reader695-missing-dependency.xml": {
+      "bytes": 1284,
+      "sha256": "b381c00cf1fa683cb6aa29ef3b7f5a9781fbe9520410b2fdfa6eda1e6913ee97"
+    },
+    "reader695-missing-dependency-input.json": {
+      "bytes": 1458,
+      "sha256": "490ae6718b913a45d1b830e196b287e01d6058318ef8af05fcaf4c1599e6d1ab"
+    },
+    "reader695-missing-dependency-result.json": {
+      "bytes": 1540,
+      "sha256": "404bd823051c0a281f21c6382b11ca32c0337bfa962fa9e0dfeb50dd5939df2e"
+    }
+  }
+}
