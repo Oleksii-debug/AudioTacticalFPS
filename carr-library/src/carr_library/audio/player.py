@@ -217,6 +217,10 @@ class WavePlayer:
         end = None
         if self._ab is not None:
             start, end = self._ab
+            from .playback import PCMPlayer
+            info = wav_info(self.path)
+            # Navigation and native endpoints use the same rounded PCM frames.
+            seconds = PCMPlayer._frame(seconds, info.rate, info.frames) / info.rate
             if not start <= seconds <= end:
                 raise ValueError('Choose a position within A–B, or clear the repeat range first.')
         elif not self._selection_cleared and self._end_seconds < self.duration_seconds:
@@ -328,11 +332,16 @@ class WavePlayer:
                     or not 0 <= saved.index < len(checked) or checked[saved.index] != current)):
             raise ValueError('Invalid saved playback selection.')
         duration = current[0].duration if current is not None else 0
-        if saved.loop is not None and (not isinstance(saved.loop, tuple) or len(saved.loop) != 2
-                or any(not _finite_number(v) for v in saved.loop)
-                or not 0 <= saved.loop[0] < saved.loop[1] <= duration
-                or saved.loop[1] - saved.loop[0] < .05):
-            raise ValueError('Invalid saved A–B range.')
+        info = wav_info(current[0].path) if current is not None else None
+        if saved.loop is not None:
+            if info is None or not isinstance(saved.loop, tuple) or len(saved.loop) != 2:
+                raise ValueError('Invalid saved A–B range.')
+            try:
+                loop = self._checked_ab_loop(*saved.loop, info)
+            except ValueError as exc:
+                raise ValueError('Invalid saved A–B range.') from exc
+            if loop != saved.loop:
+                raise ValueError('Invalid saved A–B frame mapping.')
         if (type(saved.segments) is not tuple or len(saved.segments) > self.MAX_SEGMENTS
                 or saved.sleep_deadline is not None and (
                     not _finite_number(saved.sleep_deadline))):
@@ -342,7 +351,7 @@ class WavePlayer:
                 raise ValueError('Invalid saved playback segment.')
             segments = ()
         else:
-            segments = self._checked_segments(saved.segments, wav_info(current[0].path))
+            segments = self._checked_segments(saved.segments, info)
             if segments != saved.segments:
                 raise ValueError('Invalid saved playback segment frame mapping.')
         if saved.device is not None and (type(saved.device) is not int or not 0 <= saved.device <= 4095):
@@ -406,11 +415,26 @@ class WavePlayer:
         index = 0 if self.playlist_index is None else self.playlist_index - 1
         return self.play_index(index) if self._queue and index >= 0 else False
 
+    @staticmethod
+    def _checked_ab_loop(start, end, info):
+        from .playback import PCMPlayer
+        if (any(not _finite_number(v) for v in (start, end))
+                or not 0 <= start < end <= info.seconds):
+            raise ValueError('Choose A and B inside the opened recording, at least 0.05 seconds apart.')
+        first = PCMPlayer._frame(start, info.rate, info.frames)
+        last = PCMPlayer._frame(end, info.rate, info.frames)
+        # Compare integer frames, not a subtraction of binary floats. The
+        # effective range must last at least 50 ms, even at odd sample rates.
+        if last - first < (info.rate + 19) // 20:
+            raise ValueError('Choose A and B inside the opened recording, at least 0.05 seconds apart.')
+        return first / info.rate, last / info.rate
+
     def set_ab_loop(self, start, end):
-        if (self.path is None or any(type(v) not in (int, float) for v in (start, end))
-                or not 0 <= start < end <= self.duration_seconds or end - start < .05):
+        if (self.path is None or any(not _finite_number(v) for v in (start, end))
+                or not 0 <= start < end <= self.duration_seconds):
             raise ValueError('Choose A and B inside the opened recording, at least 0.05 seconds apart.')
         self._check_current_recording()
+        start, end = self._checked_ab_loop(start, end, wav_info(self.path))
         state, position = self.state, self.position_seconds
         if state in ('starting', 'playing', 'paused'):
             self._start(self.path, start_seconds=position if start <= position < end else start, end_seconds=end,

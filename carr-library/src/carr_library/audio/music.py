@@ -428,11 +428,18 @@ def _musicgen_small_text_encoder(manifest, cancelled):
             raise ModelManifestError('The reviewed MusicGen text-encoder cache asset is empty or invalid: ' + name)
         return asset
 
-    ref = required(prefix + 'refs/main')
+    # Bind the actual selector bytes used below to the reviewed inventory,
+    # even if a different installed snapshot would also pass structural checks.
+    ref_name = prefix + 'refs/main'
+    ref = required(ref_name)
     with ref.open('rb') as stream:
         revision = stream.read(64)
+    if cancelled():
+        raise InterruptedError('Music generation cancelled during text-encoder preflight.')
     if not re.fullmatch(rb'[0-9a-f]{40}', revision):
         raise ModelManifestError('The reviewed MusicGen text-encoder cache reference is invalid.')
+    if hashlib.sha256(revision).hexdigest() != inventory[ref_name]:
+        raise ModelManifestError('The reviewed MusicGen text-encoder cache reference changed after verification.')
     snapshot = prefix + 'snapshots/' + revision.decode('ascii') + '/'
     required(snapshot + 'config.json')
     for choices in (('model.safetensors', 'pytorch_model.bin'), ('tokenizer.json', 'spiece.model')):

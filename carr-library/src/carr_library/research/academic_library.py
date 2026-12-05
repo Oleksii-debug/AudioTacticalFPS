@@ -934,6 +934,11 @@ def _export_ris(rows, include_notes):
 
     result = []
     for row in rows:
+        # The RIS importer interprets slash-delimited dates as year/month/day
+        # and strips surrounding whitespace. Refuse a lossy interchange rather
+        # than silently narrowing a literal date stored in the bibliography.
+        if row.year != row.year.split('/', 1)[0].strip():
+            raise ValueError('RIS cannot preserve this publication date exactly; choose CSL JSON instead.')
         record = dict(type_of_reference=_TO_RIS[row.item_type], id=row.id,
                       title=row.title, authors=list(row.authors))
         for key, field in (('year', 'year'), ('secondary_title', 'container_title'),
