@@ -1,0 +1,472 @@
+........................................................................ [  0%]
+........................................................................ [  0%]
+........................................................................ [  1%]
+.........................FFFFFFFFFFFFF.................................. [  1%]
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  2%]
+........................................................................ [  2%]
+.....s.................................................................. [  3%]
+........................................................................ [  3%]
+...........................................................sssssssssss.. [  3%]
+.......................................sssssssssssssssFF
+=================================== FAILURES ===================================
+_ test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-first-header-first] _
+src/carr_library/audio/jobs.py:427: in _close_stage_resource
+    yield resource
+src/carr_library/audio/jobs.py:82: in verified_reader
+    if file_identity(os.fstat(stream.fileno())) != before:
+                              ^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+During handling of the above exception, another exception occurred:
+tests/audio/test_clip_crossfade.py:203: in test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit
+    editor.apply(request(first, second), cancelled=cancelled)
+src/carr_library/audio/clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src/carr_library/audio/clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+src/carr_library/audio/jobs.py:434: in _close_stage_resource
+    resource.close()
+    ^^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+_ test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-second-header-first] _
+src/carr_library/audio/jobs.py:427: in _close_stage_resource
+    yield resource
+src/carr_library/audio/jobs.py:82: in verified_reader
+    if file_identity(os.fstat(stream.fileno())) != before:
+                              ^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+During handling of the above exception, another exception occurred:
+tests/audio/test_clip_crossfade.py:203: in test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit
+    editor.apply(request(first, second), cancelled=cancelled)
+src/carr_library/audio/clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src/carr_library/audio/clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+src/carr_library/audio/jobs.py:434: in _close_stage_resource
+    resource.close()
+    ^^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+_ test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-second-header-second] _
+src/carr_library/audio/jobs.py:427: in _close_stage_resource
+    yield resource
+src/carr_library/audio/jobs.py:82: in verified_reader
+    if file_identity(os.fstat(stream.fileno())) != before:
+                              ^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+During handling of the above exception, another exception occurred:
+tests/audio/test_clip_crossfade.py:203: in test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit
+    editor.apply(request(first, second), cancelled=cancelled)
+src/carr_library/audio/clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src/carr_library/audio/clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+src/carr_library/audio/jobs.py:434: in _close_stage_resource
+    resource.close()
+    ^^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+_ test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-last-callback-first] _
+src/carr_library/audio/jobs.py:427: in _close_stage_resource
+    yield resource
+src/carr_library/audio/jobs.py:82: in verified_reader
+    if file_identity(os.fstat(stream.fileno())) != before:
+                              ^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+During handling of the above exception, another exception occurred:
+tests/audio/test_clip_crossfade.py:203: in test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit
+    editor.apply(request(first, second), cancelled=cancelled)
+src/carr_library/audio/clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src/carr_library/audio/clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+src/carr_library/audio/jobs.py:434: in _close_stage_resource
+    resource.close()
+    ^^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+_ test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-last-callback-second] _
+src/carr_library/audio/jobs.py:427: in _close_stage_resource
+    yield resource
+src/carr_library/audio/jobs.py:82: in verified_reader
+    if file_identity(os.fstat(stream.fileno())) != before:
+                              ^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+During handling of the above exception, another exception occurred:
+tests/audio/test_clip_crossfade.py:203: in test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit
+    editor.apply(request(first, second), cancelled=cancelled)
+src/carr_library/audio/clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src/carr_library/audio/clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+src/carr_library/audio/jobs.py:434: in _close_stage_resource
+    resource.close()
+    ^^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+_ test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[replace-first-header-first] _
+src/carr_library/audio/jobs.py:427: in _close_stage_resource
+    yield resource
+src/carr_library/audio/jobs.py:82: in verified_reader
+    if file_identity(os.fstat(stream.fileno())) != before:
+                              ^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+During handling of the above exception, another exception occurred:
+tests/audio/test_clip_crossfade.py:203: in test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit
+    editor.apply(request(first, second), cancelled=cancelled)
+src/carr_library/audio/clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src/carr_library/audio/clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+src/carr_library/audio/jobs.py:434: in _close_stage_resource
+    resource.close()
+    ^^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+_ test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[replace-second-header-first] _
+src/carr_library/audio/jobs.py:427: in _close_stage_resource
+    yield resource
+src/carr_library/audio/jobs.py:82: in verified_reader
+    if file_identity(os.fstat(stream.fileno())) != before:
+                              ^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+During handling of the above exception, another exception occurred:
+tests/audio/test_clip_crossfade.py:203: in test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit
+    editor.apply(request(first, second), cancelled=cancelled)
+src/carr_library/audio/clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src/carr_library/audio/clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+src/carr_library/audio/jobs.py:434: in _close_stage_resource
+    resource.close()
+    ^^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+_ test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[replace-second-header-second] _
+src/carr_library/audio/jobs.py:427: in _close_stage_resource
+    yield resource
+src/carr_library/audio/jobs.py:82: in verified_reader
+    if file_identity(os.fstat(stream.fileno())) != before:
+                              ^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+During handling of the above exception, another exception occurred:
+tests/audio/test_clip_crossfade.py:203: in test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit
+    editor.apply(request(first, second), cancelled=cancelled)
+src/carr_library/audio/clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src/carr_library/audio/clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+src/carr_library/audio/jobs.py:434: in _close_stage_resource
+    resource.close()
+    ^^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+_ test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[replace-last-callback-first] _
+src/carr_library/audio/jobs.py:427: in _close_stage_resource
+    yield resource
+src/carr_library/audio/jobs.py:82: in verified_reader
+    if file_identity(os.fstat(stream.fileno())) != before:
+                              ^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+During handling of the above exception, another exception occurred:
+tests/audio/test_clip_crossfade.py:203: in test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit
+    editor.apply(request(first, second), cancelled=cancelled)
+src/carr_library/audio/clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src/carr_library/audio/clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+src/carr_library/audio/jobs.py:434: in _close_stage_resource
+    resource.close()
+    ^^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+_ test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[replace-last-callback-second] _
+src/carr_library/audio/jobs.py:427: in _close_stage_resource
+    yield resource
+src/carr_library/audio/jobs.py:82: in verified_reader
+    if file_identity(os.fstat(stream.fileno())) != before:
+                              ^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+During handling of the above exception, another exception occurred:
+tests/audio/test_clip_crossfade.py:203: in test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit
+    editor.apply(request(first, second), cancelled=cancelled)
+src/carr_library/audio/clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src/carr_library/audio/clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+src/carr_library/audio/jobs.py:434: in _close_stage_resource
+    resource.close()
+    ^^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+_ test_final_callback_preserves_original_control_exception_and_closes_real_readers[ordinary-error] _
+src/carr_library/audio/jobs.py:427: in _close_stage_resource
+    yield resource
+src/carr_library/audio/jobs.py:82: in verified_reader
+    if file_identity(os.fstat(stream.fileno())) != before:
+                              ^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+During handling of the above exception, another exception occurred:
+tests/audio/test_clip_crossfade.py:257: in test_final_callback_preserves_original_control_exception_and_closes_real_readers
+    editor.apply(request(first, second), cancelled=cancelled)
+src/carr_library/audio/clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src/carr_library/audio/clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+src/carr_library/audio/jobs.py:434: in _close_stage_resource
+    resource.close()
+    ^^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+_ test_final_callback_preserves_original_control_exception_and_closes_real_readers[keyboard-interrupt] _
+src/carr_library/audio/jobs.py:427: in _close_stage_resource
+    yield resource
+src/carr_library/audio/jobs.py:82: in verified_reader
+    if file_identity(os.fstat(stream.fileno())) != before:
+                              ^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+During handling of the above exception, another exception occurred:
+tests/audio/test_clip_crossfade.py:257: in test_final_callback_preserves_original_control_exception_and_closes_real_readers
+    editor.apply(request(first, second), cancelled=cancelled)
+src/carr_library/audio/clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src/carr_library/audio/clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+src/carr_library/audio/jobs.py:434: in _close_stage_resource
+    resource.close()
+    ^^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+_ test_final_callback_preserves_original_control_exception_and_closes_real_readers[system-exit] _
+src/carr_library/audio/jobs.py:427: in _close_stage_resource
+    yield resource
+src/carr_library/audio/jobs.py:82: in verified_reader
+    if file_identity(os.fstat(stream.fileno())) != before:
+                              ^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+During handling of the above exception, another exception occurred:
+tests/audio/test_clip_crossfade.py:257: in test_final_callback_preserves_original_control_exception_and_closes_real_readers
+    editor.apply(request(first, second), cancelled=cancelled)
+src/carr_library/audio/clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src/carr_library/audio/clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+src/carr_library/audio/jobs.py:434: in _close_stage_resource
+    resource.close()
+    ^^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+___________ test_local_child_enrolls_and_applies_exact_saved_profile ___________
+tests/audio/test_kx47_voice_profile.py:98: in test_local_child_enrolls_and_applies_exact_saved_profile
+    transferred = module.transfer_voice_profile(root, recording, profile, output, python=_reviewed_python())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/kx47_voice_profile.py:406: in transfer_voice_profile
+    return _run(root, (recording, profile), output, action='transfer', python=python,
+src/carr_library/audio/kx47_voice_profile.py:347: in _run
+    run_engine([executable, '-I', '-B', '-c', _WORKER, script, SCRIPT_SHA256,
+src/carr_library/audio/engines.py:273: in _run
+    raise EngineUnavailable(f'Local engine failed with exit code {process.returncode}.')
+E   carr_library.audio.engines.EngineUnavailable: Local engine failed with exit code 1.
+_ test_named_voice_uses_existing_registry_and_refuses_a_disabled_profile[extra_languages0] _
+tests/audio/test_kx47_voice_profile.py:178: in test_named_voice_uses_existing_registry_and_refuses_a_disabled_profile
+    selected.synthesize('Words for the named profile.', output, voice=actual.id, language='en')
+src/carr_library/audio/engines.py:1197: in synthesize
+    return self._engine(voice).synthesize(text, output, voice=voice, language=language, rate=rate,
+src/carr_library/audio/kx47_named_voice.py:272: in synthesize
+    transfer_voice_profile(toolkit, carrier_audio, embedding, ready, cancelled=cancelled,
+src/carr_library/audio/kx47_voice_profile.py:406: in transfer_voice_profile
+    return _run(root, (recording, profile), output, action='transfer', python=python,
+src/carr_library/audio/kx47_voice_profile.py:347: in _run
+    run_engine([executable, '-I', '-B', '-c', _WORKER, script, SCRIPT_SHA256,
+src/carr_library/audio/engines.py:273: in _run
+    raise EngineUnavailable(f'Local engine failed with exit code {process.returncode}.')
+E   carr_library.audio.engines.EngineUnavailable: Local engine failed with exit code 1.
+=========================== short test summary info ============================
+FAILED tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-first-header-first]
+FAILED tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-second-header-first]
+FAILED tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-second-header-second]
+FAILED tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-last-callback-first]
+FAILED tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-last-callback-second]
+FAILED tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[replace-first-header-first]
+FAILED tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[replace-second-header-first]
+FAILED tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[replace-second-header-second]
+FAILED tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[replace-last-callback-first]
+FAILED tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[replace-last-callback-second]
+FAILED tests/audio/test_clip_crossfade.py::test_final_callback_preserves_original_control_exception_and_closes_real_readers[ordinary-error]
+FAILED tests/audio/test_clip_crossfade.py::test_final_callback_preserves_original_control_exception_and_closes_real_readers[keyboard-interrupt]
+FAILED tests/audio/test_clip_crossfade.py::test_final_callback_preserves_original_control_exception_and_closes_real_readers[system-exit]
+FAILED tests/audio/test_kx47_voice_profile.py::test_local_child_enrolls_and_applies_exact_saved_profile
+FAILED tests/audio/test_kx47_voice_profile.py::test_named_voice_uses_existing_registry_and_refuses_a_disabled_profile[extra_languages0]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 15 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+15 failed, 806 passed, 28 skipped in 128.76s (0:02:08)

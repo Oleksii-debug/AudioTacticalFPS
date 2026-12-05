@@ -59,27 +59,24 @@ def test_reads_only_admitted_bytes_plus_one(tmp_path, monkeypatch, reader):
     path = tmp_path / 'state.json'; raw = b'{"ready":true}'; path.write_bytes(raw)
     calls, opened = [], []
     class Wrapper:
-        def __init__(self, stream):
-            self.stream = stream
-            opened.append(stream)
+        def __init__(self, stream): self.stream = stream
         def __getattr__(self, name): return getattr(self.stream, name)
         def read(self, size):
             calls.append(size); return self.stream.read(size)
+    opener = '_open_json_file' if reader == 'json' else '_open_payload_file'
+    original = getattr(jobs, opener)
+    def observe(p):
+        # Return the same resource contract as the native opener. The
+        # production owner must perform close; this observer only records reads.
+        stream = original(p)
+        opened.append(stream)
+        return Wrapper(stream)
+    monkeypatch.setattr(jobs, opener, observe)
     if reader == 'json':
-        original = jobs._open_json_file
-        def observe(p):
-            return Wrapper(original(p))
-        monkeypatch.setattr(jobs, '_open_json_file', observe)
         assert jobs.read_json_bytes(path, limit=1024 * 1024) == raw
     else:
-        # Both original low-level openers return the actual owned file object;
-        # preserve that protocol while observing only its bounded reads.
-        original_payload = jobs._open_payload_file
-        def observe_payload(p):
-            return Wrapper(original_payload(p))
-        monkeypatch.setattr(jobs, '_open_payload_file', observe_payload)
         assert backup._read_json(path, budget=1024 * 1024) == {'ready': True}
-    assert opened and all(stream.closed for stream in opened)
+    assert len(opened) == 1 and opened[0].closed
     if reader == 'json':
         assert calls == [len(raw) + 1]
     else:

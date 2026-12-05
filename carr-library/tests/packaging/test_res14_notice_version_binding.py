@@ -146,3 +146,29 @@ def test_full_audit_rejects_stale_supplemental_notice(tmp_path, version):
     (source / "SOURCES.json").write_text(json.dumps([item]), encoding="utf-8")
     with pytest.raises(ValueError, match="version"):
         audit.audit(*audit_fixture(tmp_path, version), notices=source)
+
+
+@pytest.mark.parametrize("damage", ["empty", "wrong-record", "malformed"])
+def test_audit_uses_admitted_supplemental_records(tmp_path, monkeypatch, damage):
+    source, _ = setup(tmp_path)
+    item = record(source)
+    (source / "SOURCES.json").write_text(json.dumps([item]), encoding="utf-8")
+    original = bundle.copy_wheel_notices
+
+    def change_temporary_manifest(*args):
+        approved = original(*args)
+        temporary = args[2] / "notices/wheels/SOURCES.json"
+        if damage == "empty":
+            temporary.write_text("[]", encoding="utf-8")
+        elif damage == "wrong-record":
+            temporary.write_text(json.dumps([dict(item, sha256="0" * 64)]), encoding="utf-8")
+        else:
+            temporary.write_text("{", encoding="utf-8")
+        return approved
+
+    monkeypatch.setattr(bundle, "copy_wheel_notices", change_temporary_manifest)
+    report = audit.audit(*audit_fixture(tmp_path, "1.0"), notices=source)
+    row = report["components"][0]
+    assert row["reviewed_supplemental_notices"] == [item]
+    assert row["notice_review_required"] is False
+    assert report["redistribution_clearance"] == "NOT_ESTABLISHED"

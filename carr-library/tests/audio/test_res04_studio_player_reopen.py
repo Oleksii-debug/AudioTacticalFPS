@@ -33,7 +33,9 @@ def test_rendered_master_and_stem_reopen(tmp_path, monkeypatch, format):
     studio = SimpleNamespace(controller=SimpleNamespace(result={'output':str(selected),
         'chapters':[{'start_frame':0,'title':'Scene one'}],
         'playback_markers':[{'frame':1023,'label':'Reaction'}]}), editing_dirty=False,
-        playback_device=SimpleNamespace(GetSelection=lambda: -1), playback_device_ids=[],
+        # Match the Studio's explicit default-output selection. An absent
+        # selection deliberately cannot authorize a deferred playback request.
+        playback_device=SimpleNamespace(GetSelection=lambda: 0), playback_device_ids=[None],
         playback=player, _refresh_playback_choices=lambda: None, refresh_playback=lambda: None,
         _message=lambda message, **kwargs: announcements.append(message), _error=errors.append)
     try:

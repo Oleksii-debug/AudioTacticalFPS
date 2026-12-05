@@ -1,0 +1,49 @@
+{
+  "schema": "resonance-sbom-accepted-hash-pin-review/1",
+  "status": "DONE_SOURCE_REVIEW",
+  "change": "Refresh only two stale reviewed-blob test pins to exact already-accepted native wheel hash inventory. No SBOM, runtime, license, dependency graph or lock change.",
+  "files": [
+    {
+      "path": "carr-library/packaging/windows-sbom.cdx.json",
+      "old_reviewed_blob": "9999ae35146cc13ffc070e9407829e795eb4df5f",
+      "accepted_cloud_commit": "d7fecbbf68d4857ca2956ec44414e25935139dd6",
+      "current_blob": "03aa5cd9b98e8c0e45c885d33d59bb6e7e6447bd",
+      "sha256": "c204f11ce4bbdfd08fe5f70675f01ba10e5a2ce1a4f23dc328783dfea939dda7",
+      "only_delta": [
+        {
+          "component": "pypdfium2",
+          "version": "5.13.0",
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "47dcca2a8d507b5fd24f94c3c9d48fb379430f097bc20f01beff6c963ffbcedb"
+            }
+          ]
+        }
+      ],
+      "components_unchanged": 18,
+      "all_other_inventory_license_dependency_fields_identical": true
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-sbom.cdx.json",
+      "old_reviewed_blob": "a48f8fc90f7b2a42cac79c7ac88b9f59a7a91415",
+      "accepted_cloud_commit": "d7fecbbf68d4857ca2956ec44414e25935139dd6",
+      "current_blob": "5ff64eb6788fc059cad5b2b23559f2582414423b",
+      "sha256": "8e7ac96e4f7d10428b1343ae3f3f9ee5786c12f90803154929ce658aacf5e3a2",
+      "only_delta": [
+        {
+          "component": "pypdfium2",
+          "version": "5.13.0",
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "47dcca2a8d507b5fd24f94c3c9d48fb379430f097bc20f01beff6c963ffbcedb"
+            }
+          ]
+        }
+      ],
+      "components_unchanged": 55,
+      "all_other_inventory_license_dependency_fields_identical": true
+    }
+  ]
+}

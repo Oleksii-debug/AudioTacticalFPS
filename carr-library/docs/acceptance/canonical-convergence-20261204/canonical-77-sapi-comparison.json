@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "ours_reference": "d68f83675e08ba7797c14303601d8925039727ab",
+  "incoming_reference": "77cdaa0fdc2ddb73f96f42a0d2a77c32454a1778",
+  "provenance": "Root verified these eight runtime paths remain identical from d68 through the qualified941 and current6c70 integration before77c merge.",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "d68_blob": "4b98da80eb43d703bd3babc38ff8fe3aea28ccd9",
+      "incoming_blob": "4b05d70cece9cfb34e40173f693dcf6dc47d6332",
+      "byte_identical": false
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/model_manifest.py",
+      "d68_blob": "10d28f37b043b046c941ad1c9f0abb625010856a",
+      "incoming_blob": "10d28f37b043b046c941ad1c9f0abb625010856a",
+      "byte_identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/sapi4.py",
+      "d68_blob": "fab3b2a21244c687812b49cc03c34fe1408b1b2a",
+      "incoming_blob": "fab3b2a21244c687812b49cc03c34fe1408b1b2a",
+      "byte_identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/sapi4_worker.py",
+      "d68_blob": "008c081fb26b1dc5f04bbfca1c720a47f2def54f",
+      "incoming_blob": "008c081fb26b1dc5f04bbfca1c720a47f2def54f",
+      "byte_identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "d68_blob": "77b20b6007fc5ed263a515cb2ffb987f88409353",
+      "incoming_blob": "8619ef7233ee5923cd6aefb697c43dba4045cab5",
+      "byte_identical": false
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings.py",
+      "d68_blob": "14fea2b1335bc02cfe4a8a3fa76e273c59a1c688",
+      "incoming_blob": "14fea2b1335bc02cfe4a8a3fa76e273c59a1c688",
+      "byte_identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings_labels.py",
+      "d68_blob": "25252e335a38e77da77e8b9b8a54853ce0a58b6a",
+      "incoming_blob": "5363a6fc6cba2177896d7dc7645ffefab0d19cee",
+      "byte_identical": false
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/sapi4_setup.py",
+      "d68_blob": "7dd848b4349903409f9fb4918ca66d63688dd681",
+      "incoming_blob": "7dd848b4349903409f9fb4918ca66d63688dd681",
+      "byte_identical": true
+    }
+  ],
+  "label_dictionary_equal": true,
+  "findings": [
+    "Five runtime files are byte-identical; labels differ only by dictionary entry order.",
+    "Incoming engines.py lacks our existing4096 voice ceiling, metadata immutability and UTF-8 validation, and usable-voice capability accounting. Preserve those protections.",
+    "Incoming runtime_settings.py lacks our existing device/runtime identity arguments. Preserve those checks.",
+    "Nine of twelve incoming testpaths were already identical; the new audio marker test and SAPI4 guide packaging assertions need composition with existing notice defenses.",
+    "Incoming bulk counts478/6638 do not establish counts for our combined payload. Keep explicit verified union counts."
+  ],
+  "native_acceptance_claimed": false
+}

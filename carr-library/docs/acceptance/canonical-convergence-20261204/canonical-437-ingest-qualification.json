@@ -1,0 +1,1021 @@
+{
+  "schema": "resonance-canonical437-ingest-qualification/1",
+  "created_utc": "2026-12-04T22:37:18.615552+00:00",
+  "status": "DONE_SOURCE_QUALIFICATION",
+  "source_checkpoint": "941d9c94ed56c93c86e5e29b40fac47c9ddbce0f",
+  "parent_checkpoints": [
+    "06cdde63fd927380132ab26803d5676a7076e86d",
+    "437c77688bc846c06df78410fe44a3a201805bb1"
+  ],
+  "selected_modules": 19,
+  "counts": {
+    "tests": 531,
+    "passed": 531,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "source_input_sha256": "c4b29a36e2d0dbcace46d7bcdbb84da49be77968f2b25b7e6e48fc7387a48660",
+  "source_changes_during_run": {},
+  "production_sha256": {
+    "carr-library/src/carr_library/ingest/pipeline.py": "aaf981d196fa58ec6bcc808903130d6c9a071bf01232494cee9d61f86d944cd5",
+    "carr-library/src/carr_library/ingest/file_pdf_ingest.py": "859e463d1bd4d047429730cb2580305f10d509b068e1e15fc03047c6952e13bf",
+    "carr-library/src/carr_library/ingest/streamed_ingest.py": "d3071d5f069dfd39faf1b2549adcbc415993ca7ecf1f3a491bda51e90fd7e824"
+  },
+  "summary": {
+    "path": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/summary.json",
+    "sha256": "059347a00f77b3830e7f1f7a63d6bf3530df4f732ae94a0e86d8ddae7a60121e"
+  },
+  "composition_review": {
+    "path": "/workspace/scratch/2f628550db2f/integration-437-ingest-merge-review.json",
+    "sha256": "fbca7c5036a2c7f92465f6511a9fa8b0b30805650dd8474cabd11cabe309bfa4"
+  },
+  "previously_inventoried_cases": 406,
+  "new_case_identities": [
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_ack_cannot_accept_different_committed_source[io-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_ack_cannot_accept_different_committed_source[io-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_ack_cannot_accept_different_committed_source[io-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_ack_cannot_accept_different_committed_source[stop-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_ack_cannot_accept_different_committed_source[stop-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_ack_cannot_accept_different_committed_source[stop-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_ack_late_cancel_or_unavailable_handle[closed-catalog-io-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_ack_late_cancel_or_unavailable_handle[closed-catalog-io-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_ack_late_cancel_or_unavailable_handle[closed-catalog-io-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_ack_late_cancel_or_unavailable_handle[closed-catalog-stop-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_ack_late_cancel_or_unavailable_handle[closed-catalog-stop-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_ack_late_cancel_or_unavailable_handle[closed-catalog-stop-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_ack_late_cancel_or_unavailable_handle[late-cancel-io-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_ack_late_cancel_or_unavailable_handle[late-cancel-io-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_ack_late_cancel_or_unavailable_handle[late-cancel-io-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_ack_late_cancel_or_unavailable_handle[late-cancel-stop-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_ack_late_cancel_or_unavailable_handle[late-cancel-stop-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_ack_late_cancel_or_unavailable_handle[late-cancel-stop-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_commit_ack_preserves_durable_outcome[after-io-catalog-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_commit_ack_preserves_durable_outcome[after-io-catalog-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_commit_ack_preserves_durable_outcome[after-io-catalog-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_commit_ack_preserves_durable_outcome[after-io-storage-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_commit_ack_preserves_durable_outcome[after-io-storage-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_commit_ack_preserves_durable_outcome[after-io-storage-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_commit_ack_preserves_durable_outcome[after-stop-catalog-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_commit_ack_preserves_durable_outcome[after-stop-catalog-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_commit_ack_preserves_durable_outcome[after-stop-catalog-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_commit_ack_preserves_durable_outcome[after-stop-storage-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_commit_ack_preserves_durable_outcome[after-stop-storage-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_commit_ack_preserves_durable_outcome[after-stop-storage-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_commit_ack_preserves_durable_outcome[before-io-catalog-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_commit_ack_preserves_durable_outcome[before-io-catalog-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_commit_ack_preserves_durable_outcome[before-io-catalog-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_commit_ack_preserves_durable_outcome[before-io-storage-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_commit_ack_preserves_durable_outcome[before-io-storage-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_commit_ack_preserves_durable_outcome[before-io-storage-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_commit_ack_preserves_durable_outcome[before-stop-catalog-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_commit_ack_preserves_durable_outcome[before-stop-catalog-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_commit_ack_preserves_durable_outcome[before-stop-catalog-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_commit_ack_preserves_durable_outcome[before-stop-storage-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_commit_ack_preserves_durable_outcome[before-stop-storage-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "class": "tests.ingest.test_res12_catalog_commit_ack",
+      "name": "test_catalog_commit_ack_preserves_durable_outcome[before-stop-storage-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_catalog_commit_acknowledgement_is_classified_immediately[after-io-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_catalog_commit_acknowledgement_is_classified_immediately[after-io-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_catalog_commit_acknowledgement_is_classified_immediately[after-io-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_catalog_commit_acknowledgement_is_classified_immediately[after-stop-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_catalog_commit_acknowledgement_is_classified_immediately[after-stop-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_catalog_commit_acknowledgement_is_classified_immediately[after-stop-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_catalog_commit_acknowledgement_is_classified_immediately[before-io-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_catalog_commit_acknowledgement_is_classified_immediately[before-io-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_catalog_commit_acknowledgement_is_classified_immediately[before-io-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_catalog_commit_acknowledgement_is_classified_immediately[before-stop-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_catalog_commit_acknowledgement_is_classified_immediately[before-stop-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_catalog_commit_acknowledgement_is_classified_immediately[before-stop-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_failed_acknowledgement_retains_newer_active_revision[io-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_failed_acknowledgement_retains_newer_active_revision[io-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_failed_acknowledgement_retains_newer_active_revision[io-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_failed_acknowledgement_retains_newer_active_revision[stop-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_failed_acknowledgement_retains_newer_active_revision[stop-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_failed_acknowledgement_retains_newer_active_revision[stop-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_persistent_catalog_acknowledgement_failure_requires_reopen[io-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_persistent_catalog_acknowledgement_failure_requires_reopen[io-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_persistent_catalog_acknowledgement_failure_requires_reopen[io-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_persistent_catalog_acknowledgement_failure_requires_reopen[stop-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_persistent_catalog_acknowledgement_failure_requires_reopen[stop-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_persistent_catalog_acknowledgement_failure_requires_reopen[stop-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_reconciliation_receipt_failure_keeps_original_catalog_error[after-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_reconciliation_receipt_failure_keeps_original_catalog_error[after-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_reconciliation_receipt_failure_keeps_original_catalog_error[after-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_reconciliation_receipt_failure_keeps_original_catalog_error[before-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_reconciliation_receipt_failure_keeps_original_catalog_error[before-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_reconciliation_receipt_failure_keeps_original_catalog_error[before-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_stop_arriving_after_catalog_commit_cannot_cancel_accepted_rows[file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_stop_arriving_after_catalog_commit_cannot_cancel_accepted_rows[ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_stop_arriving_after_catalog_commit_cannot_cancel_accepted_rows[streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_unverifiable_catalog_never_produces_a_success_receipt[checkpoint-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_unverifiable_catalog_never_produces_a_success_receipt[checkpoint-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_unverifiable_catalog_never_produces_a_success_receipt[checkpoint-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_unverifiable_catalog_never_produces_a_success_receipt[closed-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_unverifiable_catalog_never_produces_a_success_receipt[closed-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_unverifiable_catalog_never_produces_a_success_receipt[closed-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_unverifiable_catalog_never_produces_a_success_receipt[identity-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_unverifiable_catalog_never_produces_a_success_receipt[identity-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_unverifiable_catalog_never_produces_a_success_receipt[identity-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_unverifiable_catalog_never_produces_a_success_receipt[index-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_unverifiable_catalog_never_produces_a_success_receipt[index-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_unverifiable_catalog_never_produces_a_success_receipt[index-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_unverifiable_catalog_never_produces_a_success_receipt[invalidated-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_unverifiable_catalog_never_produces_a_success_receipt[invalidated-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_unverifiable_catalog_never_produces_a_success_receipt[invalidated-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_unverifiable_catalog_never_produces_a_success_receipt[open-file-pdf]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_unverifiable_catalog_never_produces_a_success_receipt[open-ordinary]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "class": "tests.ingest.test_res12_catalog_publication_recovery",
+      "name": "test_unverifiable_catalog_never_produces_a_success_receipt[open-streamed]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[after-io-file-pdf-5]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[after-io-file-pdf-6]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[after-io-ordinary-5]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[after-io-ordinary-6]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[after-io-runtime-pdf-5]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[after-io-runtime-pdf-6]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[after-io-streamed-5]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[after-io-streamed-6]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[after-stop-file-pdf-5]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[after-stop-file-pdf-6]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[after-stop-ordinary-5]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[after-stop-ordinary-6]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[after-stop-runtime-pdf-5]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[after-stop-runtime-pdf-6]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[after-stop-streamed-5]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[after-stop-streamed-6]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[before-io-file-pdf-5]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[before-io-file-pdf-6]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[before-io-ordinary-5]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[before-io-ordinary-6]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[before-io-runtime-pdf-5]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[before-io-runtime-pdf-6]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[before-io-streamed-5]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[before-io-streamed-6]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[before-stop-file-pdf-5]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[before-stop-file-pdf-6]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[before-stop-ordinary-5]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[before-stop-ordinary-6]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[before-stop-runtime-pdf-5]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[before-stop-runtime-pdf-6]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[before-stop-streamed-5]"
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "class": "tests.ingest.test_res12_catalog_publisher_receipt",
+      "name": "test_catalog_publisher_commit_receipt[before-stop-streamed-6]"
+    }
+  ],
+  "new_modules": [
+    "tests/ingest/test_res12_catalog_commit_ack.py",
+    "tests/ingest/test_res12_catalog_publication_recovery.py",
+    "tests/ingest/test_res12_catalog_publisher_receipt.py"
+  ],
+  "duplicate_selected_case_identities": 0,
+  "all_prior_case_identities_retained": true,
+  "scope_limit": "Supplementary19-module evidence on merged941d9c. The old06cd all1635 inventory remains a historical receipt and is not rewritten. Existing cases rerun here are not additive to that old inventory. No native Windows/NVDA/private-model acceptance is inferred.",
+  "coverage": [
+    "Both parents' catalog-COMMIT acknowledgement and malformed-checkpoint cases",
+    "Before/after COMMIT real process death and reopen without republishing",
+    "Pending journal preservation when independent publication proof is unavailable",
+    "Exact primary exception identity, rollback ownership and cancelled publication boundaries",
+    "Ordinary TXT, streamed text, file-backed PDF source/checkpoint validation",
+    "Actual worker publication/retained source and atomic import round trips"
+  ],
+  "modules": [
+    {
+      "module": "tests/e2e/test_import_worker_publication.py",
+      "counts": {
+        "tests": 37,
+        "passed": 37,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_sha256": "b58dcf0caca485ceb35b952f8c455a0917e1ed72172751e679aad1fb2f11ab29",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_e2e_test_import_worker_publication_py-3c792ae45f.xml",
+      "selected_junit_sha256": "bf885fdc594297504b6b71346064f53eb5c11787a4b82c86cc8d47a20563e7d0",
+      "selected_log": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_e2e_test_import_worker_publication_py-3c792ae45f.log",
+      "selected_log_sha256": "b69a8943b5574e53d55a3db1b3b774e48b8b82b1c09d7c524f8141f9e27ccbcc",
+      "previously_inventoried_cases": 37,
+      "new_cases": 0,
+      "all_prior_case_identities_retained": true
+    },
+    {
+      "module": "tests/ingest/test_application_atomic_docx_gate.py",
+      "counts": {
+        "tests": 1,
+        "passed": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_sha256": "5e672dfa40fd26abc4963d62d01b80e9fcfca6b83ad0ae3bd8281d60ab4da849",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_application_atomic_docx_gate_py-6a26300dc6.xml",
+      "selected_junit_sha256": "a2fca86d1b21d668d8a6c567144fb6a9915108bfcb4941c7da5674cc2c16ba5b",
+      "selected_log": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_application_atomic_docx_gate_py-6a26300dc6.log",
+      "selected_log_sha256": "3a6504404ab639ac8fe2940ac1654603c072a999c0ae65ca7ef9701ab97a0954",
+      "previously_inventoried_cases": 1,
+      "new_cases": 0,
+      "all_prior_case_identities_retained": true
+    },
+    {
+      "module": "tests/ingest/test_application_atomic_gate.py",
+      "counts": {
+        "tests": 1,
+        "passed": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_sha256": "169f26ef102d0c1d9a3be3f5982ea056ea908637b1eb8492bfd869b2f3ca610b",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_application_atomic_gate_py-6f4cc4603c.xml",
+      "selected_junit_sha256": "a4c30d558529000612cd6f2f39169dd9a85a22cd90389f054caef5cc125a3f85",
+      "selected_log": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_application_atomic_gate_py-6f4cc4603c.log",
+      "selected_log_sha256": "fc4efa05ec8ff7ed11c8f5fb2578bb82b5de5a8d34ed02c3e116981f5db95c2e",
+      "previously_inventoried_cases": 1,
+      "new_cases": 0,
+      "all_prior_case_identities_retained": true
+    },
+    {
+      "module": "tests/ingest/test_canonical_publication_binding.py",
+      "counts": {
+        "tests": 6,
+        "passed": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_sha256": "6437e53a2f2e70177433f01e29abff099232174d2ab64088df84591ae1646d0c",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_canonical_publication_binding_py-5b0e6353ce.xml",
+      "selected_junit_sha256": "194e6219dff5af7f21d373f0340e17299ccbf0fd579d849c133cb509428b7c0d",
+      "selected_log": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_canonical_publication_binding_py-5b0e6353ce.log",
+      "selected_log_sha256": "ecacf709f1721639aa23a331427a914c5ada50d7e7b8ce3dfcb8ade4d769aa7b",
+      "previously_inventoried_cases": 6,
+      "new_cases": 0,
+      "all_prior_case_identities_retained": true
+    },
+    {
+      "module": "tests/ingest/test_guarded_roundtrip.py",
+      "counts": {
+        "tests": 3,
+        "passed": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_sha256": "a7de4b05dd4fbdb90b7f920f8e179af95ff8d0ab9bce58edcd6c79e1d40e7c01",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_guarded_roundtrip_py-8c4a5822fe.xml",
+      "selected_junit_sha256": "a484918d851dcdb8f28ba6ee40a94d045044dadaae34001874635396924f82d9",
+      "selected_log": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_guarded_roundtrip_py-8c4a5822fe.log",
+      "selected_log_sha256": "e28348f298153fd9bb66c0b476b6bb90e6f3d02f437d279acc268a89bc5c73e3",
+      "previously_inventoried_cases": 3,
+      "new_cases": 0,
+      "all_prior_case_identities_retained": true
+    },
+    {
+      "module": "tests/ingest/test_import_roundtrip.py",
+      "counts": {
+        "tests": 4,
+        "passed": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_sha256": "b94f401a2265098338890951f3bd6f3060d54796ca494305f51d44101b43c669",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_import_roundtrip_py-bf36913bf9.xml",
+      "selected_junit_sha256": "36abea85d7617b37fa12f8c2cc14ab1ddfb25459b6fb55c083254105ba3555f2",
+      "selected_log": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_import_roundtrip_py-bf36913bf9.log",
+      "selected_log_sha256": "43a36e062be95387a02fc672c2fac66982bc81772d78a1ef5851f7874b809966",
+      "previously_inventoried_cases": 4,
+      "new_cases": 0,
+      "all_prior_case_identities_retained": true
+    },
+    {
+      "module": "tests/ingest/test_large_source_profiles.py",
+      "counts": {
+        "tests": 29,
+        "passed": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_sha256": "236fbc23762fb376d416c692f5b99cfbc3b399517a71c17e4ff2cb6f866601f2",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_large_source_profiles_py-00ef5a8e6c.xml",
+      "selected_junit_sha256": "6b9f1aa2f1894c23022202069ce92e9c86e3e22fbb40c24f957bdc8bd789a2ce",
+      "selected_log": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_large_source_profiles_py-00ef5a8e6c.log",
+      "selected_log_sha256": "cb9c4f27bf6366ca70d43e92c496c42f92b640d1dd904ac62865490a80a52630",
+      "previously_inventoried_cases": 29,
+      "new_cases": 0,
+      "all_prior_case_identities_retained": true
+    },
+    {
+      "module": "tests/ingest/test_pdf_reader_byte_bounds.py",
+      "counts": {
+        "tests": 21,
+        "passed": 21,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_sha256": "c131d72ab71902fb4f5207dde557e1816a3115a3f1b84aeadb6cc934f1ee9811",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_pdf_reader_byte_bounds_py-83ebccfbc0.xml",
+      "selected_junit_sha256": "be64d1a9fc4bc29d28e8ab7a1e7abbff9c1fe503a62391cba34e931100123daf",
+      "selected_log": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_pdf_reader_byte_bounds_py-83ebccfbc0.log",
+      "selected_log_sha256": "05d90f1b42234a898bc8c3511fd81afe39e578d31635335fadf9a77181c9110e",
+      "previously_inventoried_cases": 21,
+      "new_cases": 0,
+      "all_prior_case_identities_retained": true
+    },
+    {
+      "module": "tests/ingest/test_pipeline.py",
+      "counts": {
+        "tests": 9,
+        "passed": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_sha256": "a239541d5850c579a022043ace5b4a365ed623ebf87a8323efe1f60a22a8f769",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_pipeline_py-471d87ec9d.xml",
+      "selected_junit_sha256": "e8e1cb312607af1b6bd86358430a8d994c53e3b3acccaed459158505c37a78ed",
+      "selected_log": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_pipeline_py-471d87ec9d.log",
+      "selected_log_sha256": "4605579a6817f0e04ac42cbfc95954c6188b9fdb1836958657d804117ac06483",
+      "previously_inventoried_cases": 9,
+      "new_cases": 0,
+      "all_prior_case_identities_retained": true
+    },
+    {
+      "module": "tests/ingest/test_res10_checkpoint_canonical.py",
+      "counts": {
+        "tests": 78,
+        "passed": 78,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_sha256": "f175761e495db79f92ad6a8abb611322d68ba3b6197be823b7574eaae008af9c",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_res10_checkpoint_canonical_py-fcdba9079f.xml",
+      "selected_junit_sha256": "fb1b015abe8609fd997b842e178c45e329ab48989b2aaa60d2477ea8be890fa6",
+      "selected_log": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_res10_checkpoint_canonical_py-fcdba9079f.log",
+      "selected_log_sha256": "1ed5d40c5e9504b35fbbe7f4a6ca5dcf7134499daad9cd01b02ebb261019ca45",
+      "previously_inventoried_cases": 78,
+      "new_cases": 0,
+      "all_prior_case_identities_retained": true
+    },
+    {
+      "module": "tests/ingest/test_res10_txt_checkpoint_source.py",
+      "counts": {
+        "tests": 100,
+        "passed": 100,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_sha256": "1c9259085af8a375b8f113f1c10c45b57cef525fb8c861d385dcdd198feb47e3",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_res10_txt_checkpoint_source_py-dd8a9504c6.xml",
+      "selected_junit_sha256": "7b8946836d148b00c1d4922aef11e572964405ff59eb15ed5d2b8675e692a51b",
+      "selected_log": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_res10_txt_checkpoint_source_py-dd8a9504c6.log",
+      "selected_log_sha256": "d490d25efe7311d1c6cd110f07a4832206719947b43df4a1aadb16c967fb9dec",
+      "previously_inventoried_cases": 100,
+      "new_cases": 0,
+      "all_prior_case_identities_retained": true
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "counts": {
+        "tests": 42,
+        "passed": 42,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_sha256": "ba21a1010dc8ff7bc5aa190d13e45f9a7b1da78f2addddfe23021f129e47c0ba",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_res12_catalog_commit_ack_py-24bfae8fd9.xml",
+      "selected_junit_sha256": "37ab379e6826dfb67922b26426bd360a725f33bb8c145bed5f69f99e4edb7d03",
+      "selected_log": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_res12_catalog_commit_ack_py-24bfae8fd9.log",
+      "selected_log_sha256": "48717ad754643f7acde5a2889b4c58f9a0c228b4858d298f4af566671e2a6ea7",
+      "previously_inventoried_cases": 0,
+      "new_cases": 42,
+      "all_prior_case_identities_retained": true
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_commit_receipt.py",
+      "counts": {
+        "tests": 45,
+        "passed": 45,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_sha256": "273aab49ac1b6fa54c26c98f7b6319e57e07b354254e7eb0504d6be17938d08f",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_res12_catalog_commit_receipt_py-693ce0ed21.xml",
+      "selected_junit_sha256": "04929d89c348d120cae52b962d09a028adb5edcf8046166a735005fa3a1ff544",
+      "selected_log": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_res12_catalog_commit_receipt_py-693ce0ed21.log",
+      "selected_log_sha256": "7e20d794037749de223fd0cec631e9b2ccc207f8770da8be280f56f3485e9b35",
+      "previously_inventoried_cases": 45,
+      "new_cases": 0,
+      "all_prior_case_identities_retained": true
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "counts": {
+        "tests": 51,
+        "passed": 51,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_sha256": "4a089e81c2f0667b680e5668f8eb2510eb081c7cf7b73be6d6b012b0550abd3c",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_res12_catalog_publication_recovery_py-d403c8e88a.xml",
+      "selected_junit_sha256": "6b6a759dd848af0f45b7f36fe6c6d124143711edad14804e692735bdc1c5068a",
+      "selected_log": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_res12_catalog_publication_recovery_py-d403c8e88a.log",
+      "selected_log_sha256": "23d2a08682bdc3717b01b4f06a2ad2de2548a0cac66f180b98b1f0705aa18219",
+      "previously_inventoried_cases": 0,
+      "new_cases": 51,
+      "all_prior_case_identities_retained": true
+    },
+    {
+      "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "counts": {
+        "tests": 32,
+        "passed": 32,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_sha256": "9633957154960cfa754e01cf75752c799b13a693f9e2729d71c0675ce8acdd77",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_res12_catalog_publisher_receipt_py-37999951ba.xml",
+      "selected_junit_sha256": "cb125f85898d593100f51e3448371ffc623c0c049a71b69a5c33e7dd1e264269",
+      "selected_log": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_res12_catalog_publisher_receipt_py-37999951ba.log",
+      "selected_log_sha256": "464990918baa5f735446650edb99c16b951997bf08ff6df131f55b97fdf12896",
+      "previously_inventoried_cases": 0,
+      "new_cases": 32,
+      "all_prior_case_identities_retained": true
+    },
+    {
+      "module": "tests/ingest/test_res12_ingest_journal_owners.py",
+      "counts": {
+        "tests": 23,
+        "passed": 23,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_sha256": "56d9af38995898ab8ea0c42352a9c603eb0123d57027cbaa1129895ccbc185be",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_res12_ingest_journal_owners_py-4545f44782.xml",
+      "selected_junit_sha256": "d7c16dbc8120abf0eeeab454ea4702a2bc5d3cafc0d5003673b386da66e17de5",
+      "selected_log": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_res12_ingest_journal_owners_py-4545f44782.log",
+      "selected_log_sha256": "000157e5dfe569bf3664c712195eeb1d4a9ed4bed7030ee7fa013c1240fa8b63",
+      "previously_inventoried_cases": 23,
+      "new_cases": 0,
+      "all_prior_case_identities_retained": true
+    },
+    {
+      "module": "tests/ingest/test_res12_sqlite_commit_death.py",
+      "counts": {
+        "tests": 15,
+        "passed": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_sha256": "92320835824f0f71d928d823ef1eb8aa1f03f10de2e862b3b21b24ac08cc43d0",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_res12_sqlite_commit_death_py-ab62152042.xml",
+      "selected_junit_sha256": "330cf42a65a598df2589828d28bad4b277301c82d6473ab1ec9ad99c95ebca05",
+      "selected_log": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_res12_sqlite_commit_death_py-ab62152042.log",
+      "selected_log_sha256": "bfa92b38117802e98628e954cd02ed879084618ce8b840bb9bdd035601a9e00f",
+      "previously_inventoried_cases": 15,
+      "new_cases": 0,
+      "all_prior_case_identities_retained": true
+    },
+    {
+      "module": "tests/ingest/test_res12_terminal_receipt.py",
+      "counts": {
+        "tests": 24,
+        "passed": 24,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_sha256": "e5c4ebd603c757b42c66c9d282523331c557928e81221d86be9f75d2b7f6d434",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_res12_terminal_receipt_py-01f77da541.xml",
+      "selected_junit_sha256": "d5d47b829f1a6f374787cf04f842f44006202a1da1c074e2da827ee1975755c2",
+      "selected_log": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_res12_terminal_receipt_py-01f77da541.log",
+      "selected_log_sha256": "3664e384c5770561ca3b8d0bd3b222c5f5d125454e3003be69578a0f3b7b228a",
+      "previously_inventoried_cases": 24,
+      "new_cases": 0,
+      "all_prior_case_identities_retained": true
+    },
+    {
+      "module": "tests/ingest/test_streamed_ingest.py",
+      "counts": {
+        "tests": 10,
+        "passed": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_sha256": "0bc797ec9431958b86b91270fd2ec65d3cb6b3e833697ced941ba1a0200d39c2",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_streamed_ingest_py-1ee45cfc3a.xml",
+      "selected_junit_sha256": "c31d4bf987fbb65669fe2e76d82883d477bd83f4540f36642e2d9be3d21c913b",
+      "selected_log": "/workspace/scratch/2f628550db2f/integration-437-ingest-qualified/runs/20261204T223210Z-fc50bde6/tests_ingest_test_streamed_ingest_py-1ee45cfc3a.log",
+      "selected_log_sha256": "43be76faac9efd4be375832f561a486305184383c6b630dc6c8c894fcba83aa1",
+      "previously_inventoried_cases": 10,
+      "new_cases": 0,
+      "all_prior_case_identities_retained": true
+    }
+  ]
+}

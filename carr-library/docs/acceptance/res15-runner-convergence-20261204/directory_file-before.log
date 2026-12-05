@@ -1,0 +1,35 @@
+RUN: required suite: fixtures
+RUN: required suite: fixtures/test_sample.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2f628550db2f/voice-union-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/Research Ž n2it1eii/Дослідження
+collecting ... collected 1 item
+
+fixtures/test_sample.py::test_ok PASSED                                  [100%]
+
+------------- generated xml file: /tmp/carr-ci-pd9_htpm/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    fixtures/test_sample.py::test_ok
+0.00s teardown fixtures/test_sample.py::test_ok
+0.00s call     fixtures/test_sample.py::test_ok
+============================== 1 passed in 0.01s ===============================
+PASS: fixtures/test_sample.py: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.23
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2f628550db2f/voice-union-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/Research Ž n2it1eii/Дослідження
+collecting ... collected 1 item
+
+fixtures/test_sample.py::test_ok PASSED                                  [100%]
+
+------------- generated xml file: /tmp/carr-ci-8zngm27t/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s teardown fixtures/test_sample.py::test_ok
+0.00s setup    fixtures/test_sample.py::test_ok
+0.00s call     fixtures/test_sample.py::test_ok
+============================== 1 passed in 0.01s ===============================
+PASS: fixtures: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.24
+Required suites complete: 2; passed=2; failed=0
+
+STDERR

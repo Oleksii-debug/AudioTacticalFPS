@@ -38,10 +38,10 @@ STRUCTURED_SCHEMA = 'carr-translation-job/3'
 LOCAL_SCHEMA = 'carr-translation-job/4'
 QWEN_LEGACY_SCHEMA = 'carr-translation-job/5'
 QWEN_SCHEMA = 'carr-translation-job/6'
-QWEN_SCHEMAS = (QWEN_LEGACY_SCHEMA, QWEN_SCHEMA)
-# Separate development lines used version 6 for Qwen and Hy-MT3. Preserve
-# both historical formats through their exact provider/model binding; new
-# Hy-MT3 checkpoints use a distinct version and never rewrite old receipts.
+QWEN_SCHEMAS = (QWEN_LEGACY_SCHEMA, QWEN_SCHEMA, 'carr-translation-job/7')
+# Deployed writers used both /6 and /7 for Qwen and Hy-MT3. Preserve each
+# checkpoint's exact provider/model and request partition. Keep the qualified
+# writer versions; never renumber saved jobs or rewrite accepted receipts.
 HYMT_LEGACY_SCHEMA = 'carr-translation-job/6'
 HYMT_SCHEMA = 'carr-translation-job/7'
 HYMT_SCHEMAS = (HYMT_LEGACY_SCHEMA, HYMT_SCHEMA)
@@ -181,7 +181,7 @@ def profile_splitter(provider, model=None, *, schema=None):
         from .translation_qwen import split_text as qwen_split_text, legacy_split_text
         if schema == QWEN_LEGACY_SCHEMA:
             return legacy_split_text
-        if schema not in (None, QWEN_SCHEMA):
+        if schema not in (None, *QWEN_SCHEMAS):
             raise ValueError('The selected Qwen checkpoint version is not supported.')
         return qwen_split_text
     return None
@@ -189,8 +189,7 @@ def profile_splitter(provider, model=None, *, schema=None):
 
 def is_hymt_job(value):
     profile = value.get('profile')
-    return (value.get('schema') == HYMT_SCHEMA
-            or value.get('schema') == HYMT_LEGACY_SCHEMA
+    return (value.get('schema') in HYMT_SCHEMAS
             and type(profile) is dict
             and profile.get('provider') == LOCAL_TRANSLATION_PROVIDER
             and profile.get('model') == HYMT_MODEL)
@@ -202,6 +201,12 @@ def job_splitter(value):
     if is_hymt_job(value):
         return _hymt_split_text
     profile = value.get('profile')
+    if value.get('schema') in HYMT_SCHEMAS:
+        from .translation_qwen import MODEL
+        if (type(profile) is not dict
+                or profile.get('provider') != QWEN_TRANSLATION_PROVIDER
+                or profile.get('model') != MODEL):
+            raise ValueError('The selected checkpoint must bind its exact local provider and model.')
     return profile_splitter(profile.get('provider') if type(profile) is dict else None,
                             schema=value.get('schema'))
 

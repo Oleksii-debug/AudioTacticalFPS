@@ -707,6 +707,8 @@ def test_local_only():
                      'tests/loopback/test_local_planning.py',
                      'tests/loopback/test_translation_local_adapter.py',
                      'tests/loopback/test_translation_qwen_adapter.py',
+                     'tests/loopback/test_translation_schema_convergence.py',
+                     'tests/loopback/test_res12_qwen_versioned_backup.py',
                      'tests/packaging/test_local_model_setup.py',
                      'tests/packaging/test_local_translation_setup.py'):
             with self.subTest(path=path):

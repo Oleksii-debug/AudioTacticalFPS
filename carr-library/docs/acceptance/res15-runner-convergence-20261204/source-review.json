@@ -1,0 +1,112 @@
+{
+  "scope": "Required-suite geometry and canonical/cloud CI runner convergence",
+  "status": "DONE: reviewed and tested local source integration; remote merge not performed",
+  "reviewed_candidate": "821f6c411a4ef0b2f0e4c5501bdba2d590da4d3b",
+  "reviewed_candidate_base": "5b0edf6c2469290cb2e286f8f5bc43ee2e1fbd6c",
+  "candidate_remote_state": {
+    "head_unchanged": true,
+    "draft": true,
+    "merged": false,
+    "res15_run": 47425565476,
+    "res15_status": "pending",
+    "res07_run": 47425565466,
+    "res07_status": "queued"
+  },
+  "actual_baseline": [
+    {
+      "case": "directory_file",
+      "exit": 0,
+      "suite_passes": 2,
+      "launched": 2
+    },
+    {
+      "case": "file_function",
+      "exit": 0,
+      "suite_passes": 2,
+      "launched": 2
+    },
+    {
+      "case": "function_file",
+      "exit": 0,
+      "suite_passes": 2,
+      "launched": 2
+    }
+  ],
+  "integration_additions": [
+    "Retain canonical explicit function selection while rejecting module/function overlap in either order",
+    "Compare resolved file and function independently so aliases cannot repeat a selected function",
+    "Retain disjoint selected functions and all of their parameter variants",
+    "Keep strict JUnit counter validation; update canonical synthetic fixtures to its current format",
+    "Retain exact schema-convergence numeric-loopback allowlist entry",
+    "Remove two duplicate selector lines without removing any unique required module"
+  ],
+  "results": {
+    "exact_candidate_actual_workflow_runner": {
+      "passed": 54,
+      "subtests_passed": 37,
+      "failed": 0,
+      "skipped": 0,
+      "junit_admission": "PASS",
+      "xml": "exact-candidate-runner.xml"
+    },
+    "integrated_actual_workflow_runner": {
+      "passed": 65,
+      "subtests_passed": 75,
+      "failed": 0,
+      "skipped": 0,
+      "junit_admission": "PASS",
+      "xml": "workflow-runner.xml"
+    },
+    "integrated_installed_packaging_security_source": {
+      "passed": 369,
+      "subtests_passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "xml": "integration-installed-security.xml",
+      "module_cases": {
+        "tests.security.test_installation": 21,
+        "tests.security.test_managed_installation": 37,
+        "tests.security.test_offline_update_boundaries": 24,
+        "tests.security.test_res14_update_path_identity": 55,
+        "tests.security.test_res14_update_commit_authority": 52,
+        "tests.security.test_res14_populated_update_recovery": 7,
+        "tests.packaging.test_res14_final_bundle_admission": 10,
+        "tests.packaging.test_res14_installer_authority": 52,
+        "tests.packaging.test_install_bytecode.InstallBytecodeTests": 5,
+        "tests.packaging.test_install_bytecode": 8,
+        "tests.packaging.test_standard_installer": 98
+      }
+    }
+  },
+  "source_sha256": {
+    "carr-library/scripts/ci_check.py": "121794378c855094ed71949ab77fca3c53add14d4e1661484a99232616cfd572",
+    "carr-library/tests/packaging/test_ci_check.py": "7ac0b449fbbd23f89565c55e05814b2b24c2dcf990657278bdaa2fe3cb2126cf",
+    ".github/workflows/res15-integrated-source.yml": "ede0f69ee2777a8c1e952a40c40cb401e345f97a49a184207892009f943eb451",
+    ".github/workflows/carr-windows.yml": "07e218871359ccd30d9491621ecdca804560b60c4417803a0c26e148cf3f6012"
+  },
+  "literal_workflow_audit": {
+    "literal_ci_check_commands": 175,
+    "literal_powershell_suite_arrays": 8,
+    "overlapping_selections": []
+  },
+  "independent_review": {
+    "root_RES01_RES02_selectors": "PASS",
+    "root_RES01_ci_scope_additions": "PASS",
+    "RES01_all_bash_blocks": "bash -n PASS"
+  },
+  "execution": {
+    "os": "Linux",
+    "python": "CPython 3.11.18",
+    "pytest": "9.0.2",
+    "numpy": "2.3.5",
+    "securesystemslib": "1.6.0",
+    "tuf": "7.0.1",
+    "urllib3": "2.8.0"
+  },
+  "limits": [
+    "These runner checks launch actual isolated pytest/native-owned child processes; they are not a projection of main().",
+    "Packaging and signed update tests use temporary fixture installations and signed local repositories, not a released Windows installer.",
+    "Native Windows and whole-product remote candidate qualification remain pending.",
+    "Repeated runs and donor/union cases are not summed as unique coverage."
+  ]
+}

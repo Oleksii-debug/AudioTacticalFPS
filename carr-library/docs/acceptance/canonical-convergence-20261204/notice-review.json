@@ -1,0 +1,73 @@
+{
+  "scope": "RES-14 admitted supplemental notice authority in canonical packaging union",
+  "status": "DONE_SOURCE",
+  "reviewed_head": "e4ec066d1a10173409bdf8ad62cfd088083d121a",
+  "merged_commit": "d7fecbbf68d4857ca2956ec44414e25935139dd6",
+  "merge_readback": {
+    "state": "closed",
+    "merged": true,
+    "draft": false
+  },
+  "source_blobs": {
+    "carr-library/packaging/audit_wheel_license_evidence.py": "d94be57da0f7ffa249779f0392242bb5cc1d20e8",
+    "carr-library/packaging/build_windows_bundle.py": "5f5f32437d5af14c6430b2e500b0eccb67961b74",
+    "carr-library/tests/packaging/test_res14_final_bundle_admission.py": "5364001022fd78158f2aa9f5e4d8fba714c2fa91",
+    "carr-library/tests/packaging/test_res14_notice_admission.py": "857b10f146f0f17b5fd011c980ec9058850ef550",
+    "carr-library/tests/packaging/test_res14_notice_version_binding.py": "f681c3d6795fc3d79693ebc113e7e8b20d473345",
+    "carr-library/tests/packaging/test_windows_bundle.py": "2ef96914aef795ad9c53947fe3e70dc03de7938a"
+  },
+  "qualification": {
+    "modules": 22,
+    "passed": 1714,
+    "subtests_passed": 66,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 17.4,
+    "xml_file": "integration-res14-notice-union.xml",
+    "xml_sha256": "3dd0962f53c05c3fe335a84eec0c9ed2095c39e1c761fa0006d9747d3d623f91"
+  },
+  "exact_head_ci": {
+    "notice_source": {
+      "run": 47424196973,
+      "jobs": [
+        145360330950,
+        145360331733
+      ],
+      "each_platform_suites": 16,
+      "each_platform_passed": 1486,
+      "each_platform_failed": 0,
+      "each_platform_skipped": 0
+    },
+    "native_runtime_source": {
+      "run": 47424197230,
+      "jobs": [
+        145360331591,
+        145360331793
+      ],
+      "each_platform_passed": 295
+    },
+    "update_publication_source": {
+      "run": 47424196983,
+      "jobs": [
+        145360331425,
+        145360331633
+      ],
+      "linux_passed": 864,
+      "windows_passed": 774,
+      "windows_synthetic_bundle_step": "not selected by existing workflow; Linux executed its90 cases"
+    }
+  },
+  "canonical_helpers_preserved": [
+    "tools/hymt3-setup",
+    "tools/omnivoice-cpu-setup",
+    "tools/install-setup",
+    "tools/piper-setup",
+    "tools/qwen-setup"
+  ],
+  "not_claimed": [
+    "Final installer/build acceptance",
+    "Redistribution clearance",
+    "Physical Windows installation"
+  ]
+}

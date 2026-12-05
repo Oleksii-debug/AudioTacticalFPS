@@ -1,0 +1,91 @@
+{
+  "status": "DONE_INDEPENDENT_CANONICAL_PR_ADMISSION_REVIEW_ACCEPTED",
+  "reviewer": "readiness_audit",
+  "baseline_commit": "941d9c94ed56c93c86e5e29b40fac47c9ddbce0f",
+  "files": [
+    {
+      "path": ".github/workflows/res03-source-audio.yml",
+      "baseline_sha256": "474e39e283f3f33e2f42af5eb50ddefe58045e5a4159f4859971dbf394355ca1",
+      "reviewed_sha256": "32f491c86a5a2360d2e6a785f67a6a2fbfef1288d299c214b56cc556d0f3f1ea"
+    },
+    {
+      "path": ".github/workflows/res11-convergence-source.yml",
+      "baseline_sha256": "6678c20a0d89fc64f270ab6a3a94621729bf32d3cda3c9753ae40ba4a9e6d885",
+      "reviewed_sha256": "8ae73ec84fa704613d794bc8e3bc45a16598e2f771812ca0da68647fe2be17bd"
+    }
+  ],
+  "yaml_parse": "Both workflows parsed with a loader that rejects duplicate mapping keys.",
+  "res03": {
+    "canonical_pr_target_added": true,
+    "additional_paths": [
+      "carr-library/src/carr_library/audio/**",
+      "carr-library/src/carr_library/ui/audio_studio*.py",
+      "carr-library/src/carr_library/ui/book_batch_dialog.py",
+      "carr-library/src/carr_library/reader/speech_normalization.py",
+      "carr-library/pyproject.toml"
+    ],
+    "all_old_paths_in_order_retained": true,
+    "old_push_and_dispatch_admission_retained": true,
+    "legacy_cloud_pr_head_allowlist_retained": true,
+    "canonical_pr_same_repository_required_even_for_legacy_allowlisted_head": true,
+    "all_other_yaml_fields_structurally_identical_after_reversing_only_reviewed_admission_changes": true
+  },
+  "res11": {
+    "canonical_pr_target_added": true,
+    "paths_match_existing_product_scoped_push_paths": true,
+    "same_repository_required_for_pr": true,
+    "expected_sha_checkout_assertion_and_artifact_consistent": true,
+    "pr_qualifies_head_sha_not_synthetic_merge_sha": true,
+    "push_and_dispatch_continue_to_use_github_sha": true,
+    "all_other_yaml_fields_structurally_identical_after_reversing_only_reviewed_admission_identity_changes": true
+  },
+  "shared_guards": {
+    "github_permissions_contents_read_unchanged": true,
+    "pinned_action_references_unchanged": true,
+    "checkout_persist_credentials_false_retained": true,
+    "runner_os_and_matrix_unchanged": true,
+    "timeouts_parallelism_and_concurrency_unchanged": true,
+    "test_selectors_and_dependency_install_steps_unchanged": true,
+    "no_continue_on_error_or_pull_request_target_added": true,
+    "no_runtime_or_test_source_changes": true
+  },
+  "static_condition_verification": {
+    "context_count": 144,
+    "canonical_pr_contexts": 24,
+    "canonical_same_repository_admitted": 12,
+    "canonical_foreign_repository_rejected": 12,
+    "all_120_other_res03_contexts_match_old_expression": true,
+    "event_values": [
+      "push",
+      "workflow_dispatch",
+      "pull_request"
+    ],
+    "base_values": [
+      "resonance/cloud-handoff",
+      "carr-library"
+    ],
+    "head_values": [
+      "resonance/res03-event-identity-example",
+      "resonance/res03-event-identity",
+      "resonance/res03-reconcile-example",
+      "resonance/res03-reconcile",
+      "resonance/res03-professional-pcm-all-example",
+      "resonance/res03-professional-pcm-all",
+      "resonance/res03-snapshot-stop-b875ad3",
+      "resonance/res03-source-receipt-types-04b234a",
+      "resonance/res03-daisy-linear-b744348",
+      "resonance/canonical-convergence-20261204",
+      "",
+      "unrelated-feature"
+    ],
+    "same_repository_values": [
+      true,
+      false
+    ],
+    "result_table_archive": "canonical-pr-trigger-independent-evidence.zip"
+  },
+  "limits": [
+    "This is a static YAML, identity and admission-expression review; no hosted workflow execution or pytest run is claimed.",
+    "The new head-specific CI results must be observed separately after publishing the workflow change."
+  ]
+}

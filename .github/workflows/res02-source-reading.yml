@@ -9,6 +9,7 @@ on:
   pull_request:
     branches:
       - resonance/res15-topic-projection-36f7022
+      - carr-library
     paths:
       - carr-library/src/**
       - carr-library/tests/**
@@ -113,11 +114,11 @@ jobs:
                        'carr_library.ui.paced_reading', 'carr_library.ui.speech_preparation',
                        'carr_library.audio.sapi_native_worker', 'carr_library.audio.piper_module_worker',
                        'carr_library.reader.language_routing', 'carr_library.ui.reader_appearance',
+                       'carr_library.reader.narration', 'carr_library.reader.pronunciation_worker',
+                       'carr_library.reader.spellcheck', 'carr_library.reader.spell_worker',
                        'carr_library.audio.media_worker', 'carr_library.citations.text_attestation',
                        'carr_library.reader._capture_original', 'carr_library.reader.book_source',
-                       'carr_library.reader.reading_desk', 'carr_library.conversion.service',
-                       'carr_library.reader.narration', 'carr_library.reader.pronunciation_worker',
-                       'carr_library.reader.spellcheck', 'carr_library.reader.spell_worker'):
+                       'carr_library.reader.reading_desk', 'carr_library.conversion.service'):
               path = Path(importlib.import_module(name).__file__).resolve(strict=True)
               expected = source.joinpath(*name.split('.'))
               expected = expected / '__init__.py' if name == 'carr_library' else expected.with_suffix('.py')
@@ -213,6 +214,7 @@ jobs:
             'tests/reader/test_res02_live_source_boundaries.py',
             'tests/reader/test_res02_native_newlines.py',
             'tests/reader/test_live_speech.py',
+            'tests/reader/test_res02_long_language_route.py',
             'tests/reader/test_utterance_boundaries.py',
             'tests/ui/test_live_reading.py',
             'tests/ui/test_reader_command_dispatch.py',

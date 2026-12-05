@@ -1,0 +1,163 @@
+{
+  "schema": 1,
+  "status": "DONE",
+  "decision": "ACCEPT",
+  "reviewer": "readiness_audit",
+  "reviewed_utc": "2026-12-04T22:18:28.600251+00:00",
+  "scope": "Independent review of RES10 cancellation fault-injection fixtures; no runtime source edit in this reviewed scope.",
+  "git_head": "95e79c1b07ed613d4d3390d1b0148bdd9bb1414f",
+  "findings": [],
+  "parent_source_lineage": {
+    "canonical": {
+      "commit": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+      "office_archive_sha256": "46858ca6721ac0bc650e00dddbde47a1f0d05451c636e59603f3bea5c0a59593",
+      "compressed_payload_read": "raw.read(min(block, remaining))"
+    },
+    "cloud": {
+      "commit": "633e96b0d0269d31b3a5a79f763395d5af850df7",
+      "office_archive_sha256": "bec65582161ee463f2472f1216d98c8241b3e38660ae5f2c0078d5f30f36ad6b",
+      "compressed_payload_read": "raw.read(min(block, remaining))"
+    }
+  },
+  "real_boundary_review": [
+    "Selected compressed payload start is computed from actual ZipInfo.header_offset plus local header filename/extra lengths before observer installation.",
+    "Only office_archive.BytesIO is wrapped; ordinary parsing and archive checking stay in production. Zero-size reads do not trigger the fault.",
+    "InterruptedError/TimeoutError are raised at the actual compressed-extent raw read and must propagate as the identical exception exactly once.",
+    "Ordinary OSError remains normalized to invalid/corrupt archive; closure is asserted for control signals and ordinary read errors.",
+    "Paged and legacy scan retry, original/neighbor hashes, queued state, healthy-neighbor retention and exact expected rows remain asserted."
+  ],
+  "fixture_source": {
+    "tests/archive_read_faults.py": "44bc7eda87650d6cb019d580adab55fb8bf0327504016e876cd98cacdeb50d30",
+    "tests/test_res10_metadata_cancel.py": "da3e7f536c71e7a1257339d6aae201a3b000f5d3d099565e25d81072f661dffd",
+    "tests/test_res10_scan_control_signal.py": "326ea97afc87a12a806d438b49f8ee46c784a8db2f85b1950165c5ca44fd8f05"
+  },
+  "original_assertion_ast_review": [
+    {
+      "module": "tests/test_res10_metadata_cancel.py",
+      "original_assertions": 9,
+      "current_assertions": 11,
+      "removed_original_assertions": [],
+      "removed_pytest_raises_contexts": [],
+      "test_names_and_parameterization_preserved": true,
+      "current_sha256": "da3e7f536c71e7a1257339d6aae201a3b000f5d3d099565e25d81072f661dffd",
+      "original_base_commit": "63d4444aabce87e94bb1b7db08cb830600c2515f",
+      "original_source_sha256": "96d6b34f31f3b25323d9a8270af4f935aa442238fb5e97128afd50bcf1bbb402"
+    },
+    {
+      "module": "tests/test_res10_scan_control_signal.py",
+      "original_assertions": 9,
+      "current_assertions": 10,
+      "removed_original_assertions": [],
+      "removed_pytest_raises_contexts": [],
+      "test_names_and_parameterization_preserved": true,
+      "current_sha256": "326ea97afc87a12a806d438b49f8ee46c784a8db2f85b1950165c5ca44fd8f05",
+      "original_base_commit": "63d4444aabce87e94bb1b7db08cb830600c2515f",
+      "original_source_sha256": "bc8b657f4832ff9ee90d578d762068eafd0a51a1d20b52299c786300df38624c"
+    }
+  ],
+  "unchanged_runtime_sources": {
+    "src/carr_library/catalog/office_archive.py": "bec65582161ee463f2472f1216d98c8241b3e38660ae5f2c0078d5f30f36ad6b",
+    "src/carr_library/catalog/epub_metadata.py": "50e25d7101ddd1f235015e430f6506a901590273316600c598c22a55444c3ea7",
+    "src/carr_library/catalog/metadata_preview.py": "44f9399dbbaf7f7c6e027a6cf8ad143a424c39881e9de0300210db00fcac2f9d",
+    "src/carr_library/ingest/batch_scan.py": "f017c66d1668faf96cabca43da649e3aa779fea40cd8e8bed8f950cde318e961",
+    "src/carr_library/ingest/scan_pages.py": "fc4292b04847aee8ad0b17905b3cc786032906ae951310acf0cba1fd6558e5c8"
+  },
+  "execution_evidence": [
+    {
+      "summary": "/workspace/scratch/2f628550db2f/integration-res10-read-fault-qualified/summary.json",
+      "summary_sha256": "736e67941ac79236753cef9b184624f18f1db2cf1b452fa7d50c797962ccb6f0",
+      "counts": {
+        "tests": 703,
+        "passed": 703,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "modules": 4,
+      "source_snapshot_stable": true
+    },
+    {
+      "summary": "/workspace/scratch/2f628550db2f/integration-res10-read-fault-final/summary.json",
+      "summary_sha256": "3719db0ee4d08ff39965a1ef765cb6b4a3a84f719024abcf9a2476802b6e1451",
+      "counts": {
+        "tests": 297,
+        "passed": 297,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "modules": 2,
+      "source_snapshot_stable": true
+    }
+  ],
+  "selected_distinct_four_module_counts": {
+    "tests": 703,
+    "passed": 703,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "selection_policy": "The final two full modules replace their earlier executions. Four-module703 and final-two297 are overlapping evidence, not1000 distinct cases.",
+  "selected_modules": [
+    {
+      "module": "tests/catalog/test_archive_portability.py",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-res10-read-fault-qualified/runs/20261204T221602Z-ea042632/tests_catalog_test_archive_portability_py-700aa7f420.xml",
+      "selected_junit_sha256": "61f19a87bce13876377870c16a716a69294394030974d067c23c19496c806d6b",
+      "selected_result": "/workspace/scratch/2f628550db2f/integration-res10-read-fault-qualified/results/tests_catalog_test_archive_portability_py-700aa7f420.json",
+      "counts": {
+        "tests": 54,
+        "passed": 54,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_sha256": "bcd70685697773b8fa47ee21f971023e714d60006390a6acd895119d100b3684"
+    },
+    {
+      "module": "tests/catalog/test_res10_archive_streaming_matrix.py",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-res10-read-fault-qualified/runs/20261204T221602Z-ea042632/tests_catalog_test_res10_archive_streaming_matrix_py-9b8f246824.xml",
+      "selected_junit_sha256": "fa5636b6b320bea674912dfc1d3c23648a3fb3cb0cb5ef9fc168943d60c0fae4",
+      "selected_result": "/workspace/scratch/2f628550db2f/integration-res10-read-fault-qualified/results/tests_catalog_test_res10_archive_streaming_matrix_py-9b8f246824.json",
+      "counts": {
+        "tests": 352,
+        "passed": 352,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_sha256": "e0348bb238529157acb4e15d16a205b36c850c25cdea143bce912c8a513c57aa"
+    },
+    {
+      "module": "tests/test_res10_metadata_cancel.py",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-res10-read-fault-final/runs/20261204T221702Z-f613d29f/tests_test_res10_metadata_cancel_py-fbd98e4bad.xml",
+      "selected_junit_sha256": "30a4042e9a3adc0e3589aa344b3ee613afe5a22c60a5d3a156dd2427b535229d",
+      "selected_result": "/workspace/scratch/2f628550db2f/integration-res10-read-fault-final/results/tests_test_res10_metadata_cancel_py-fbd98e4bad.json",
+      "counts": {
+        "tests": 217,
+        "passed": 217,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_sha256": "da3e7f536c71e7a1257339d6aae201a3b000f5d3d099565e25d81072f661dffd"
+    },
+    {
+      "module": "tests/test_res10_scan_control_signal.py",
+      "selected_junit": "/workspace/scratch/2f628550db2f/integration-res10-read-fault-final/runs/20261204T221702Z-f613d29f/tests_test_res10_scan_control_signal_py-16bcced44a.xml",
+      "selected_junit_sha256": "36534ecdfdf1077d3b66b644d168aea9559e1400c9b4afb2e3ffa8f4da6128a5",
+      "selected_result": "/workspace/scratch/2f628550db2f/integration-res10-read-fault-final/results/tests_test_res10_scan_control_signal_py-16bcced44a.json",
+      "counts": {
+        "tests": 80,
+        "passed": 80,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_sha256": "326ea97afc87a12a806d438b49f8ee46c784a8db2f85b1950165c5ca44fd8f05"
+    }
+  ],
+  "new_test_execution_by_reviewer": false,
+  "review_limit": "Source/read-fault contract and actual existing pytest evidence reviewed. No additional native, installed build, manual accessibility or model-inference acceptance is claimed.",
+  "original_assertion_base_commit": "63d4444aabce87e94bb1b7db08cb830600c2515f",
+  "metadata_correction": "Original assertion comparison is explicitly pinned to the pre-fix integration revision63d4444. The earlier unpinned HEAD moved to95e79 during report assembly, causing the first report to list already-fixed assertion counts. Recomputed against63d4444: metadata9→11, scan9→10; all original assertions and pytest.raises contexts still preserved. No source or test result changed."
+}

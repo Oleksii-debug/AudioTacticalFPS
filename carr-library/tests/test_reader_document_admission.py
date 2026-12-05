@@ -1,5 +1,4 @@
 """Reader document admission: real local files and deterministic replacement boundaries."""
-from contextlib import contextmanager
 import os
 from pathlib import Path
 
@@ -46,9 +45,11 @@ def test_changed_document_rejected(tmp_path, monkeypatch, operation, boundary):
     path.write_bytes(b'original')
     replacement = tmp_path / 'replacement.txt'
     replacement.write_bytes(b'changed!')
-    original_open = Path.open
+    original_open, original_fdopen = os.open, os.fdopen
+    descriptors, streams, mutations = [], [], []
 
     def mutate():
+        mutations.append(operation)
         if operation == 'replace':
             os.replace(replacement, path)
         elif operation == 'truncate':
@@ -64,6 +65,13 @@ def test_changed_document_rejected(tmp_path, monkeypatch, operation, boundary):
         def __init__(self, stream):
             self.stream = stream
 
+        def __enter__(self):
+            self.stream.__enter__()
+            return self
+
+        def __exit__(self, *exc):
+            return self.stream.__exit__(*exc)
+
         def fileno(self):
             return self.stream.fileno()
 
@@ -73,17 +81,25 @@ def test_changed_document_rejected(tmp_path, monkeypatch, operation, boundary):
                 mutate()
             return data
 
-    @contextmanager
-    def changed_open(self, *args, **kwargs):
-        if self == path and args == ('rb',):
+    def changed_open(selected, flags, *args, **kwargs):
+        if Path(selected) == path:
             if boundary == 'before_open':
                 mutate()
-            with original_open(self, *args, **kwargs) as stream:
-                yield Reader(stream)
-        else:
-            with original_open(self, *args, **kwargs) as stream:
-                yield stream
+            descriptor = original_open(selected, flags, *args, **kwargs)
+            descriptors.append(descriptor)
+            return descriptor
+        return original_open(selected, flags, *args, **kwargs)
 
-    monkeypatch.setattr(Path, 'open', changed_open)
+    def changed_fdopen(descriptor, *args, **kwargs):
+        stream = original_fdopen(descriptor, *args, **kwargs)
+        if descriptor in descriptors:
+            streams.append(stream)
+            return Reader(stream)
+        return stream
+
+    monkeypatch.setattr(os, 'open', changed_open)
+    monkeypatch.setattr(os, 'fdopen', changed_fdopen)
     with pytest.raises((ValueError, OSError)):
         read_document(path, byte_budget=64)
+    assert mutations == [operation]
+    assert len(streams) == 1 and streams[0].closed
