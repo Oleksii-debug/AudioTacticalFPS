@@ -464,11 +464,38 @@ def _heading_body(value, *, cancelled):
 
 
 def _html_sections(sections, *, cancelled):
-    """Rejoin split ATX heading bodies for HTML only; receipts/JSON stay exact."""
+    """Rejoin proven inline prose and ATX heading slices for HTML only."""
     cursor = 0
     while cursor < len(sections):
         _structure_stop(cancelled)
         row = sections[cursor]
+        # An exact literal protected inside one paragraph is not a block.
+        # Rejoin only literal runs bracketed by prose on the same physical
+        # line boundary; do not infer layout for leading/trailing literals,
+        # fences, headings, or retained page separators.
+        if row['kind'] == 'paragraph':
+            breaks = tuple('\r\n\v\f\x1c\x1d\x1e\x85\u2028\u2029')
+            end = cursor + 1
+            while end < len(sections) and not sections[end - 1]['text'].endswith(breaks):
+                scan = end
+                while scan < len(sections) and sections[scan]['kind'] == 'literal':
+                    _structure_stop(cancelled)
+                    if any(char in sections[scan]['text'] for char in breaks):
+                        break
+                    scan += 1
+                if (scan == end or scan >= len(sections)
+                        or sections[scan]['kind'] != 'paragraph'
+                        or sections[scan]['text'].startswith(breaks)):
+                    break
+                end = scan + 1
+            if end > cursor + 1:
+                _structure_stop(cancelled)
+                pieces = sections[cursor:end]
+                yield {'kind': 'paragraph', 'level': 0,
+                       'text': ''.join(item['text'] for item in pieces),
+                       'translated': ''.join(item['translated'] for item in pieces)}
+                cursor = end
+                continue
         yield row
         match = (re.fullmatch(r'[ ]{0,3}(#{1,6})[ \t]+', row['text'])
                  if row['kind'] == 'literal' and (not cursor or
