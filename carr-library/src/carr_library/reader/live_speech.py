@@ -36,6 +36,9 @@ MAX_POSITIONS = 10000
 MAX_TEXT_CHARACTERS = 2_000_000
 MAX_UTTERANCE_CHARACTERS = 1200
 MODES = ('selection', 'cursor', 'word', 'line', 'sentence', 'paragraph', 'page')
+# Match the retained text splitlines() contract used by speech preparation.
+_LINE_BREAK_CHARS = r'\r\n\v\f\x1c\x1d\x1e\x85\u2028\u2029'
+_LINE_BREAK_PATTERN = r'\r\n|[' + _LINE_BREAK_CHARS + ']'
 _UTTERANCE_CLOSERS = frozenset("»”’\"')]】」』）")
 
 
@@ -68,8 +71,8 @@ class SpeechSelection:
 def _paragraph_ranges(text):
     # Keep complete separators in the following source slice. CRLF is one
     # line break; U+2029 starts a paragraph even without a second break.
-    newline = re.compile(r'\r\n|[\r\n\x85\u2028\u2029]')
-    horizontal = re.compile(r'[ \t]*')
+    newline = re.compile(_LINE_BREAK_PATTERN)
+    horizontal = re.compile(r'[^\S' + _LINE_BREAK_CHARS + ']*')
     nonblank = re.compile(r'\S')
     start, previous, separator = 0, None, None
     readable = nonblank.search(text)
@@ -131,7 +134,7 @@ def select_range(text, mode, *, cursor=0, selection=None):
         # Sentence boundaries are an explicit punctuation-based navigation aid,
         # not a linguistic claim for abbreviations or every supported language.
         # Retain Unicode line boundaries and closing quotation marks.
-        line_chars = r'\r\n\x85\u2028\u2029'
+        line_chars = _LINE_BREAK_CHARS
         closers = r"[»”’\"')\]】」』）]*"
         patterns = {
             'word': r'\S+',
@@ -176,7 +179,7 @@ def _utterance_bounds(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
         raise ValueError('Invalid bounded speech range.')
     crossed_newline = False
     while start < end and text[start].isspace():
-        crossed_newline = crossed_newline or text[start] in '\r\n\x85\u2028\u2029'
+        crossed_newline = crossed_newline or text[start] in '\r\n\v\f\x1c\x1d\x1e\x85\u2028\u2029'
         start += 1
     if start == end:
         return None
@@ -185,7 +188,7 @@ def _utterance_bounds(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
     # do not require a following space, and retained source lines may use
     # CR, NEL or Unicode line/paragraph separators instead of LF.
     closers = r"[»”’\"')\]】」』）]*"
-    boundary = r'[.!?。！？]+' + closers + r'|\r\n|[\r\n\x85\u2028\u2029]'
+    boundary = r'[.!?。！？]+' + closers + '|' + _LINE_BREAK_PATTERN
     # Inspect one following character within the selected range so a period
     # at the artificial size limit is not mistaken for a sentence end.
     matches = list(re.finditer(boundary, text[start:min(end, stop + 1)]))
@@ -193,7 +196,7 @@ def _utterance_bounds(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
     # still require whitespace or the true selected-range end (not the
     # artificial lookahead end); CJK marks and line breaks do not.
     candidates = [match for match in matches if match.end() <= stop - start and (
-                      match.group()[0] in '\r\n\x85\u2028\u2029'
+                      match.group().isspace()
                       or any(char in '。！？' for char in match.group())
                       or start + match.end() == end
                       or text[start + match.end()].isspace())]
