@@ -1,0 +1,192 @@
+name: Prune superseded final-source CI runs
+
+on:
+  push:
+    branches:
+      - 'resonance/maintenance-superseded-final-ci-20261205'
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: resonance-finite-final-queue-maintenance
+  cancel-in-progress: false
+
+jobs:
+  prune:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Preserve current checks and cancel proven obsolete duplicates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import time
+          from datetime import datetime, timezone
+          from urllib.error import HTTPError
+          from urllib.parse import urlencode
+          from urllib.request import Request, urlopen
+          
+          REPO = "Oleksii-debug/AudioTacticalFPS"
+          REPO_ID = 1341777614
+          BRANCH = "resonance/unified-product-final-20261205"
+          ALLOWED = {"431790676":{"name":"CARR Windows integrated desktop","path":".github/workflows/carr-windows.yml"},"432135074":{"name":"CARR local audio studio","path":".github/workflows/carr-audio.yml"},"432147816":{"name":"CARR bibliography and import acceptance","path":".github/workflows/carr-bibliography.yml"},"432209783":{"name":"CARR portable encrypted snapshots","path":".github/workflows/carr-sync.yml"},"432398822":{"name":"CARR signed client and maintenance boundaries","path":".github/workflows/carr-trusted-client.yml"},"432451164":{"name":"CARR independent audiobook conformance","path":".github/workflows/carr-publication.yml"},"432528043":{"name":"CARR actual managed A-to-B update","path":".github/workflows/carr-managed-update.yml"},"436842486":{"name":"RES-07 source qualification","path":".github/workflows/res07-source-qualification.yml"},"437675877":{"name":"RES-02 source-only Windows reading qualification","path":".github/workflows/res02-source-reading.yml"},"437857633":{"name":"RES-03 source-only chapter qualification","path":".github/workflows/res03-source-audio.yml"},"437860177":{"name":"RES-01 OmniVoice receiver source qualification","path":".github/workflows/res01-omnivoice-receiver-source.yml"},"437943682":{"name":"RES-09 local wire and literal receiver source qualification","path":".github/workflows/res09-wire-literals-receiver.yml"},"437948318":{"name":"RES-14 provider profile and response framing source qualification","path":".github/workflows/res14-provider-receiver-source.yml"},"437991087":{"name":"RES-11 exact source convergence","path":".github/workflows/res11-convergence-source.yml"},"439423875":{"name":"RES-09 Qwen source admission qualification","path":".github/workflows/res09-qwen-admission.yml"},"441403665":{"name":"RES-12 durable import and Save All source acceptance","path":".github/workflows/res12-recovery-source.yml"}}
+          PROTECTED = set([47506757848,47506759878,47506759901,47506759916,47508211384,47524579786,47526141949,47528112794,47528112880,47535188244,47537719825,47538138866,47538139024,47538139029,47546822244,47547446789,47553515057,47556235098,47557165886,47557173446,47566440968,47566516183,47567663239,47568126595,47568239069,47568401469,47568852451])
+          LIVE = {"queued", "in_progress"}
+          MAX_CANCEL = 200
+          REPORT = Path("queue-maintenance.json")
+          assert os.environ["GITHUB_REPOSITORY"] == REPO
+          assert os.environ["GITHUB_REF_NAME"] == "resonance/maintenance-superseded-final-ci-20261205"
+          assert datetime.now(timezone.utc) < datetime(2026, 12, 6, 6, tzinfo=timezone.utc), "One-off maintenance window expired"
+          SELF = int(os.environ["GITHUB_RUN_ID"])
+          PROTECTED.add(SELF)
+          receipt = {"repository": REPO, "branch": BRANCH, "started_utc": datetime.now(timezone.utc).isoformat(),
+                     "maintenance_run": SELF, "allowlist": ALLOWED, "protected": sorted(PROTECTED),
+                     "preserved": [], "decisions": [], "policy": "ordinary cancellation only; no result is a PASS"}
+          token = os.environ["GH_TOKEN"]
+          base = "https://api.github.com/repos/" + REPO
+          
+          def save():
+              temporary = REPORT.with_suffix(".tmp")
+              temporary.write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding="utf-8")
+              temporary.replace(REPORT)
+          
+          def request(path, method="GET"):
+              req = Request(base + path, data=b"" if method == "POST" else None, method=method,
+                            headers={"Accept": "application/vnd.github+json",
+                                     "Authorization": "Bearer " + token,
+                                     "X-GitHub-Api-Version": "2026-03-10",
+                                     "User-Agent": "resonance-finite-queue-maintenance"})
+              with urlopen(req, timeout=20) as response:
+                  body = response.read()
+                  return response.status, json.loads(body) if body else None
+          
+          def get(path):
+              status, data = request(path)
+              assert status == 200 and isinstance(data, dict)
+              return data
+          
+          def scoped(run):
+              entry = ALLOWED.get(str(run.get("workflow_id")))
+              head = run.get("head_repository") or {}
+              return (entry is not None and run.get("name") == entry["name"]
+                      and str(run.get("path", "")).split("@", 1)[0] == entry["path"]
+                      and run.get("head_branch") == BRANCH
+                      and head.get("id") == REPO_ID and head.get("full_name") == REPO
+                      and re.fullmatch(r"[0-9a-f]{40}", str(run.get("head_sha", ""))) is not None
+                      and run.get("event") in {"push", "pull_request"}
+                      and run.get("id") not in PROTECTED)
+          
+          def identity(run):
+              return {key: run.get(key) for key in
+                      ("id", "workflow_id", "name", "path", "head_sha", "head_branch",
+                       "run_number", "run_attempt", "created_at", "status", "conclusion", "html_url")}
+          
+          def stable(current, original):
+              return scoped(current) and all(current.get(key) == original.get(key) for key in
+                  ("id", "workflow_id", "head_sha", "head_branch", "run_number", "run_attempt", "created_at"))
+          
+          try:
+              snapshot = {}
+              for status in sorted(LIVE):
+                  for page in range(1, 11):
+                      data = get("/actions/runs?" + urlencode({"branch": BRANCH, "status": status, "per_page": 100, "page": page}))
+                      rows = data.get("workflow_runs")
+                      assert isinstance(rows, list)
+                      for run in rows:
+                          if scoped(run) and run.get("status") in LIVE:
+                              snapshot[run["id"]] = run
+                      if len(rows) < 100:
+                          break
+                  else:
+                      raise RuntimeError("The bounded snapshot is incomplete; no runs were cancelled.")
+              groups = {}
+              for run in snapshot.values():
+                  groups.setdefault(run["workflow_id"], []).append(run)
+              selected = {}
+              for workflow, runs in groups.items():
+                  selected[workflow] = max(runs, key=lambda run: (run["run_number"], run["created_at"], run["id"]))
+              receipt["preserved"] = [identity(run) for run in selected.values()]
+              receipt["snapshot_count"] = len(snapshot)
+              save()
+              print(json.dumps({"snapshot_count": len(snapshot), "preserved": receipt["preserved"]}), flush=True)
+          
+              ancestry = {}
+              requested = 0
+              candidates = sorted(snapshot.values(), key=lambda run: (run["status"] != "in_progress", run["created_at"], run["id"]))
+              for original in candidates:
+                  kept = selected[original["workflow_id"]]
+                  if original["id"] == kept["id"] or original["head_sha"] == kept["head_sha"]:
+                      continue
+                  row = {"candidate": identity(original), "preserved": identity(kept), "cancel_attempted": False}
+                  receipt["decisions"].append(row)
+                  if requested >= MAX_CANCEL:
+                      row["decision"] = "bounded_batch_limit"
+                      continue
+                  try:
+                      assert original["run_number"] < kept["run_number"], "Run ordering is not strictly older."
+                      pair = (original["head_sha"], kept["head_sha"])
+                      if pair not in ancestry:
+                          compared = get("/compare/" + pair[0] + "..." + pair[1] + "?per_page=1")
+                          ancestry[pair] = {"status": compared.get("status"),
+                                            "merge_base": (compared.get("merge_base_commit") or {}).get("sha"),
+                                            "ahead_by": compared.get("ahead_by")}
+                      row["ancestry"] = ancestry[pair]
+                      if ancestry[pair]["status"] != "ahead" or ancestry[pair]["merge_base"] != pair[0]:
+                          row["decision"] = "skip_unproven_ancestry"
+                          continue
+                      current = get("/actions/runs/" + str(original["id"]))
+                      live_kept = get("/actions/runs/" + str(kept["id"]))
+                      if not stable(current, original) or current.get("status") not in LIVE:
+                          row["decision"] = "skip_changed_or_terminal_candidate"
+                          continue
+                      preserved_ok = live_kept.get("status") in LIVE or (
+                          live_kept.get("status") == "completed" and live_kept.get("conclusion") == "success")
+                      if not stable(live_kept, kept) or not preserved_ok:
+                          row["decision"] = "skip_unavailable_or_unsuccessful_successor"
+                          continue
+                      row.update(decision="requesting_cancellation", cancel_attempted=True)
+                      save()
+                      status, _ = request("/actions/runs/" + str(original["id"]) + "/cancel", "POST")
+                      assert status == 202
+                      requested += 1
+                      row.update(decision="cancellation_requested", http_status=status)
+                      print(json.dumps({"run": original["id"], "superseded_by": kept["id"],
+                                        "decision": "cancellation_requested"}), flush=True)
+                  except HTTPError as exc:
+                      row.update(decision="cancellation_rejected" if row["cancel_attempted"] else "skip_api_error", http_status=exc.code)
+                  except Exception as exc:
+                      row.update(decision="cancellation_outcome_unconfirmed" if row["cancel_attempted"] else "skip_validation_or_transport_error", error=type(exc).__name__ + ": " + str(exc))
+                  finally:
+                      save()
+          
+              for row in receipt["decisions"]:
+                  if row.get("cancel_attempted"):
+                      try:
+                          final = get("/actions/runs/" + str(row["candidate"]["id"]))
+                          row["observed_after_request"] = {"status": final.get("status"), "conclusion": final.get("conclusion")}
+                      except Exception as exc:
+                          row["readback_error"] = type(exc).__name__
+              receipt["requested_count"] = requested
+              receipt["completed_utc"] = datetime.now(timezone.utc).isoformat()
+              print(json.dumps({"requested_count": requested, "preserved_count": len(selected),
+                                "receipt": str(REPORT), "qualification_claim": "none"}), flush=True)
+          finally:
+              save()
+          PY
+      - name: Retain every cancellation decision
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: finite-final-queue-maintenance-${{ github.run_id }}-${{ github.run_attempt }}
+          path: queue-maintenance.json
+          if-no-files-found: error
+          retention-days: 30
