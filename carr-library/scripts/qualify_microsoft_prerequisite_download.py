@@ -25,7 +25,7 @@ from uuid import uuid4
 
 PRODUCT = "4fbf6ead8c7d9d531e9a4fb5b91c88fef5732525"
 PRODUCT_TREE = "a35cc0a0b54092396bd28f4dd2815b5a8451c625"
-BRANCH = "verification/microsoft-prerequisite-source-bound-20261205"
+BRANCH = "verification/microsoft-prerequisite-file-identity-20261205"
 SCOPE = "FIXED_MICROSOFT_DOWNLOAD_HASH_DELETE_ONLY"
 TOTAL_SECONDS = 600
 RETENTION_SECONDS = 60
@@ -435,13 +435,23 @@ def git_snapshot(ci, label, root, public, env, window, records):
     return dict(commit=values[0], tree=values[1])
 
 
-def binary_identity(path, window):
+def binary_identity(path, window, observations):
     before = ordinary(path)
+    path_before = stamp(before)
+    observations.update(fields=["dev", "ino", "mode", "size", "mtime_ns"],
+        path_before=list(path_before), descriptor_before=None, descriptor_after=None, path_after=None)
     require(0 < before.st_size <= MAX_BINARY, "The fixed binary exceeds its admitted bound.")
     stream, first, digest, total = None, None, sha256(), 0
     try:
         stream = Path(path).open("rb")
-        require(stamp(os.fstat(stream.fileno())) == stamp(before), "Binary changed during open.")
+        descriptor_before = stamp(os.fstat(stream.fileno()))
+        observations["descriptor_before"] = list(descriptor_before)
+        # CPython Windows path stat synthesizes 0111 for .exe; fstat does not.
+        # Mask only those bits across APIs; each same-API lifetime stays exact.
+        require(stat.S_ISREG(descriptor_before[2])
+                and (descriptor_before[:2] + (descriptor_before[2] & ~0o111,) + descriptor_before[3:])
+                == (path_before[:2] + (path_before[2] & ~0o111,) + path_before[3:]),
+                "Binary changed during open.")
         while True:
             window.check()
             block = stream.read(min(1024**2, MAX_BINARY + 1 - total))
@@ -451,7 +461,9 @@ def binary_identity(path, window):
             total += len(block)
             require(total <= MAX_BINARY, "The binary grew past the fixed64MiB bound.")
             digest.update(block)
-        require(total == before.st_size and stamp(os.fstat(stream.fileno())) == stamp(before),
+        descriptor_after = stamp(os.fstat(stream.fileno()))
+        observations["descriptor_after"] = list(descriptor_after)
+        require(total == before.st_size and descriptor_after == descriptor_before,
                 "The complete binary descriptor changed.")
     except BaseException as error:
         first = error
@@ -462,7 +474,9 @@ def binary_identity(path, window):
             except BaseException as error:
                 first = keep(first, error, "Binary reader close")
         try:
-            require(stamp(ordinary(path)) == stamp(before), "Binary changed after reader close.")
+            path_after = stamp(ordinary(path))
+            observations["path_after"] = list(path_after)
+            require(path_after == path_before, "Binary changed after reader close.")
             window.check()
         except BaseException as error:
             first = keep(first, error, "Binary after-close identity")
@@ -537,7 +551,7 @@ def worker(request_path):
             == request["entry"], "The exact worker source changed.")
     before = source_snapshot(product, window)
     require(before == request["sources"], "The child product source set changed.")
-    result, first = None, None
+    result, first, binary_observations = None, None, {}
     try:
         with module(product / "packaging/setup_local_native.py",
                     INPUTS["packaging/setup_local_native.py"]["git_blob"], window) as helper:
@@ -547,7 +561,7 @@ def worker(request_path):
             target = helper._download(Path(request["binary_directory"]))
             window.check()
             require(target == root / "binary-download/VC_redist.x64.exe", "Unexpected download target.")
-            result = binary_identity(target, window)
+            result = binary_identity(target, window, binary_observations)
     except BaseException as error:
         first = error
     try:
@@ -559,6 +573,7 @@ def worker(request_path):
     receipt = dict(schema="resonance-fixed-native-download-worker/1",
         status="DOWNLOAD_HASHED_PENDING_PARENT" if first is None else "FAIL",
         scope=SCOPE, request=fingerprint(raw), target=result, error=error_record(first),
+        binary_stat_observations=binary_observations,
         sources=before, window=window.receipt(), actual_helper="packaging/setup_local_native.py:_download",
         executable_invocation="NOT_RUN", prerequisite_install="NOT_RUN",
         application_install="NOT_RUN", prerequisite_signature_or_dll_load="NOT_RUN",
@@ -665,6 +680,7 @@ def qualify(product, output):
             "The existing disk must cover the fixed stage, result and reserve.")
     env = environment(work)
     before = after = actual = None
+    binary_observations = {}
     first, records, deleted = None, {}, False
     entry_raw = read(Path(__file__).resolve(strict=True), window, 128 * 1024)
     try:
@@ -691,7 +707,7 @@ def qualify(product, output):
                 require(result["status"] == "DOWNLOAD_HASHED_PENDING_PARENT"
                         and result["scope"] == SCOPE and result["request"] == fingerprint(request_raw)
                         and result["sources"] == sources, "The exact closed worker receipt is incomplete.")
-                actual = binary_identity(work / "VC_redist.x64.exe", window)
+                actual = binary_identity(work / "VC_redist.x64.exe", window, binary_observations)
                 require(actual == result["target"], "The worker and parent binary originals differ.")
                 window.check()
                 target = work / "VC_redist.x64.exe"
@@ -727,6 +743,7 @@ def qualify(product, output):
         product=dict(commit=PRODUCT, tree=PRODUCT_TREE), control=os.environ["GITHUB_SHA"],
         run_id=os.environ["GITHUB_RUN_ID"], run_attempt=os.environ["GITHUB_RUN_ATTEMPT"],
         runtime=runtime, before=before, after=after, commands=records, actual=actual,
+        binary_stat_observations=binary_observations,
         owned_binary_deleted=deleted, original_window=window.receipt(), error=error_record(first),
         fixed_url=URL, expected_sha256=EXPECTED_SHA256, maximum_binary_bytes=MAX_BINARY,
         application_install="NOT_RUN", prerequisite_install="NOT_RUN", prerequisite_signature_or_dll_load="NOT_RUN",
