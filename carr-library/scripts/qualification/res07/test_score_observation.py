@@ -102,3 +102,70 @@ def test_symlink_rejected(case, tmp_path):
     link.symlink_to(paths[2])
     with pytest.raises(ValueError):
         score(paths[0], paths[1], link)
+
+
+def test_cer_opt_in_preserves_existing_metrics_and_identity(case):
+    paths, ref, hyp, save = case
+    hyp['text'] = 'Привіт word'
+    save()
+    baseline = score(*paths, speaker_diagnostics=True)
+    assert 'cer' not in baseline['metrics']
+    result = score(*paths, speaker_diagnostics=True, include_cer=True)
+    cer = result['metrics'].pop('cer')
+    assert cer['status'] == 'MEASURED'
+    assert cer['result']['character_error_rate'] == pytest.approx(1/11)
+    assert cer['result']['deletions'] == 1
+    assert result['metrics']['wer']['result']['word_error_rate'] == .5
+    assert result == baseline
+
+
+@pytest.mark.parametrize('reference,hypothesis,expected_status,insertions', [
+    ('', 'hello', 'MEASURED', 5), ('', '', 'MEASURED', 0),
+    (None, None, 'NOT_RUN', None),
+])
+def test_cer_silence_and_missing(case, reference, hypothesis, expected_status, insertions):
+    paths, ref, hyp, save = case
+    ref['text'], hyp['text'] = reference, hypothesis
+    save()
+    cer = score(*paths, include_cer=True)['metrics']['cer']
+    assert cer['status'] == expected_status
+    if expected_status == 'MEASURED':
+        assert cer['result']['character_error_rate'] is None
+        assert cer['result']['insertions'] == insertions
+    else:
+        assert 'result' not in cer
+
+
+def test_cer_opt_in_keeps_existing_word_only_length_contract(case):
+    paths, ref, hyp, save = case
+    ref['text'] = hyp['text'] = 'a' * 2001
+    save()
+    assert score(*paths)['metrics']['wer']['result']['word_error_rate'] == 0
+    with pytest.raises(ValueError, match='2,000 characters'):
+        score(*paths, include_cer=True)
+
+
+def test_cer_rechecks_bound_annotations(case, monkeypatch):
+    import score_observation as scoring
+    paths, ref, hyp, save = case
+    original = scoring.review_recognized_characters
+    def mutate(*args, **kwargs):
+        result = original(*args, **kwargs)
+        hyp['text'] = 'changed after CER'
+        save()
+        return result
+    monkeypatch.setattr(scoring, 'review_recognized_characters', mutate)
+    with pytest.raises(ValueError, match='changed during qualification'):
+        score(*paths, include_cer=True)
+
+
+def test_cer_cli(case, monkeypatch, capsys):
+    import score_observation as scoring
+    paths, ref, hyp, save = case
+    hyp['text'] = 'Привіт word'
+    save()
+    monkeypatch.setattr('sys.argv', ['score_observation.py', *map(str, paths), '--cer'])
+    scoring.main()
+    result = json.loads(capsys.readouterr().out)
+    assert result['metrics']['cer']['result']['character_errors'] == 1
+    assert result['inference'] == 'NOT_RUN'

@@ -192,3 +192,114 @@ def test_interrupt_rechecks_prior_success(tmp_path, monkeypatch):
     assert [summary['cases'][mode]['status'] for mode in matrix.MODES] == [
         'FAIL', 'INTERRUPTED', 'NOT_RUN', 'NOT_RUN']
     assert json.loads((root / 'matrix.json').read_text(encoding='utf-8')) == summary
+
+
+@pytest.mark.parametrize('bad', ['receipt-inventory', 'receipt-duplicate-key', 'duplicate-pair',
+                                'wrong-format', 'wrong-index', 'bool-index', 'float-index',
+                                'grouped-index', 'float-bytes'])
+def test_rejects_consistently_pinned_but_invalid_inventory(tmp_path, monkeypatch, bad):
+    root, calls = fixture_run(tmp_path, monkeypatch)
+    run = matrix.smoke.run
+
+    def corrupt(runtime, corpus, destination, mode, **kwargs):
+        report = run(runtime, corpus, destination, mode, **kwargs)
+        if mode == 'auto':
+            # The previous malformed case must already be FAIL, not pending recheck.
+            saved = json.loads((root / 'matrix.json').read_text(encoding='utf-8'))
+            assert saved['cases']['uk']['status'] == 'FAIL'
+        if mode != 'uk':
+            return report
+        outputs = report['published_outputs']
+        if bad == 'duplicate-pair':
+            outputs[1]['format'] = outputs[0]['format']
+        elif bad == 'wrong-format':
+            outputs[0]['format'] = 'wav'
+        elif bad == 'wrong-index':
+            outputs[0]['source_indexes'] = [len(matrix.smoke.SELECTIONS[mode])]
+        elif bad == 'bool-index':
+            outputs[0]['source_indexes'] = [False]
+        elif bad == 'float-index':
+            outputs[0]['source_indexes'] = [0.0]
+        elif bad == 'grouped-index':
+            outputs[0]['source_indexes'] = [0, 1]
+        elif bad == 'float-bytes':
+            outputs[0]['bytes'] = float(outputs[0]['bytes'])
+        receipt = json.dumps({'outputs': outputs[:-1] if bad == 'receipt-inventory' else outputs}).encode()
+        if bad == 'receipt-duplicate-key':
+            receipt = b'{"outputs":[],' + receipt[1:]
+        (destination / 'exports' / 'transcription-export.json').write_bytes(receipt)
+        report['export_receipt_sha256'] = hashlib.sha256(receipt).hexdigest()
+        (destination / 'report.json').write_text(json.dumps(report), encoding='utf-8')
+        return report
+
+    monkeypatch.setattr(matrix.smoke, 'run', corrupt)
+    summary = invoke(root)
+    assert calls == list(matrix.MODES)
+    assert summary['status'] == 'FAIL' and summary['cases']['uk']['status'] == 'FAIL'
+    assert all(summary['cases'][mode]['status'] == 'PASS' for mode in ('en', 'auto', 'multilingual'))
+
+
+@pytest.mark.parametrize('bad', ['extra-file', 'extra-dir', 'extra-nested-file', 'extra-before-pass',
+                                'extra-before-interrupt'])
+def test_rejects_unlisted_export_namespace(tmp_path, monkeypatch, bad):
+    root, calls = fixture_run(tmp_path, monkeypatch)
+    run = matrix.smoke.run
+
+    def corrupt(runtime, corpus, destination, mode, **kwargs):
+        if mode == 'uk' and bad == 'extra-before-interrupt':
+            (root / 'en' / 'exports' / 'files' / 'unexpected.txt').write_bytes(b'extra')
+            raise KeyboardInterrupt
+        report = run(runtime, corpus, destination, mode, **kwargs)
+        if mode == 'en' and bad == 'extra-nested-file':
+            files = destination / 'exports' / 'files'
+            (files / 'nested').mkdir()
+            (files / '0.txt').rename(files / 'nested' / '0.txt')
+            report['published_outputs'][0]['path'] = 'nested/0.txt'
+            receipt = json.dumps({'outputs': report['published_outputs']}).encode()
+            (files.parent / 'transcription-export.json').write_bytes(receipt)
+            report['export_receipt_sha256'] = hashlib.sha256(receipt).hexdigest()
+            (destination / 'report.json').write_text(json.dumps(report), encoding='utf-8')
+        if mode == 'en' and bad == 'extra-before-pass':
+            (destination / 'exports' / 'files' / 'unexpected.txt').write_bytes(b'extra')
+        if mode == 'multilingual':
+            files = root / 'en' / 'exports' / 'files'
+            if bad == 'extra-file':
+                (files / 'unexpected.txt').write_bytes(b'extra')
+            elif bad == 'extra-dir':
+                (files / 'unexpected').mkdir()
+            elif bad == 'extra-nested-file':
+                (files / 'nested' / 'unexpected.txt').write_bytes(b'extra')
+        return report
+
+    monkeypatch.setattr(matrix.smoke, 'run', corrupt)
+    summary = invoke(root)
+    assert summary['cases']['en']['status'] == 'FAIL'
+    if bad == 'extra-before-interrupt':
+        assert calls == ['en'] and summary['status'] == 'INTERRUPTED'
+        assert summary['cases']['auto']['status'] == 'NOT_RUN'
+    else:
+        assert calls == list(matrix.MODES) and summary['status'] == 'FAIL'
+        assert all(summary['cases'][mode]['status'] == 'PASS' for mode in ('uk', 'auto', 'multilingual'))
+
+
+def test_accepts_exact_nested_namespace(tmp_path, monkeypatch):
+    root, calls = fixture_run(tmp_path, monkeypatch)
+    run = matrix.smoke.run
+
+    def nest(runtime, corpus, destination, mode, **kwargs):
+        report = run(runtime, corpus, destination, mode, **kwargs)
+        files = destination / 'exports' / 'files'
+        (files / 'nested').mkdir()
+        for output in report['published_outputs']:
+            old = output['path']
+            (files / old).rename(files / 'nested' / old)
+            output['path'] = 'nested/' + old
+        receipt = json.dumps({'outputs': report['published_outputs']}).encode()
+        (files.parent / 'transcription-export.json').write_bytes(receipt)
+        report['export_receipt_sha256'] = hashlib.sha256(receipt).hexdigest()
+        (destination / 'report.json').write_text(json.dumps(report), encoding='utf-8')
+        return report
+
+    monkeypatch.setattr(matrix.smoke, 'run', nest)
+    assert invoke(root)['status'] == 'PASS'
+    assert calls == list(matrix.MODES)
