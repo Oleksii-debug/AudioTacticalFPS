@@ -1,0 +1,15 @@
+name: Retire held owner 8da
+on:
+  push:
+    branches: ['ops/retire-held-owner-8da-20261205-9e5c']
+permissions: {}
+concurrency:
+  # Exact held source only; corrected owner revisions use distinct SHA groups.
+  group: resonance-owner-install-8da96214219e1639fd8917bb4fbf5cd3923322aa
+  cancel-in-progress: true
+jobs:
+  retired:
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'Held owner retirement records no product qualification.'
