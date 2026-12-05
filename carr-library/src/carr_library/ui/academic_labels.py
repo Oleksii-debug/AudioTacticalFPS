@@ -204,6 +204,7 @@ UK = {
     "Bibliography import not completed: {error}": "Імпорт бібліографії не завершено: {error}",
     "Citation styles could not be opened: {error}": "Не вдалося відкрити стилі цитування: {error}",
     "Bibliography not exported: {error}": "Бібліографію не експортовано: {error}",
+    "RIS cannot preserve this publication date exactly; choose CSL JSON instead.": "RIS не може точно зберегти цю дату публікації; виберіть натомість CSL JSON.",
     "Choose a value for {field}.": "Виберіть значення: {field}.",
     "edition id": "ідентифікатор видання",
     "rating": "оцінка",
