@@ -1,0 +1,151 @@
+{
+  "status": "DONE",
+  "scope": "One authorized obsolete ec05 workflow retirement through job-level concurrency; operational evidence only.",
+  "source": {
+    "commit": "6faae16de56fc91124ff7a96fc8386730251a41a",
+    "tree": "5bb987447e2cedce460ffb2106af2837f38b3124",
+    "parent": "0c791d50dd29718a95dfa18038d18a91175c7609",
+    "branch": "evidence/bootstrap-retire-obsolete-audio-ec05-job-20261205",
+    "workflow_path": ".github/workflows/resonance-retire-obsolete-audio-ec05-job.yml",
+    "workflow_blob": "f363adb4e686db147305a13a59d694cf199fbd1e",
+    "workflow_sha256": "5e07304519caf85120a59fd6a58e950e073674e88c114d6f7217c407a844c1f5"
+  },
+  "target": {
+    "run_id": 47568151074,
+    "head_sha": "ec05db0718057a9f8702cbbccef4d3b895ee9d93",
+    "outcome": "completed/cancelled",
+    "updated_at": "2026-12-05T22:17:09Z"
+  },
+  "activation": {
+    "count": 1,
+    "created_at": "2026-12-05T22:17:01Z",
+    "run_id": 47575988395,
+    "job_id": 145849302465
+  },
+  "before_runner_proof": {
+    "group_observed_at": "2026-12-05T22:18:09.599033+00:00",
+    "group": "carr-audio-ec05db0718057a9f8702cbbccef4d3b895ee9d93",
+    "sole_member": {
+      "run_id": 47575988395,
+      "job_id": 145849302465,
+      "status": "in_progress"
+    },
+    "raw_job": {
+      "id": 145849302465,
+      "status": "pending",
+      "runner_id": null,
+      "runner_name": null,
+      "steps": []
+    },
+    "record_step": "NOT_RUN at retained observations",
+    "late_observation": {
+      "observed_at": "2026-12-05T22:19:27Z",
+      "status": "queued",
+      "runner_id": 0,
+      "runner_name": "",
+      "steps": []
+    },
+    "started_at_limit": "The non-null started_at was present while pending and unassigned; it is not proof of runner allocation."
+  },
+  "preserved_at_final_observation": [
+    {
+      "run_id": 47565347018,
+      "head_sha": "3045a5d3964583ed96994a163cced76e5dca2d38",
+      "status": "in_progress"
+    },
+    {
+      "run_id": 47574731057,
+      "head_sha": "41287d861d2d4c62085d4d04096d5d8a7d818eef",
+      "status": "pending"
+    }
+  ],
+  "artifact": {
+    "file": "ec05-job-concurrency-retirement.zip",
+    "bytes": 352109,
+    "sha256": "c1901bda4b7bf5fbd1ae5ea8317a5f8c230d1ddc67d938c131bfaf35e0e677e6",
+    "git_blob": "f1e7c810a11ed09de9645d400eee88bf211782d9",
+    "original_bytes_unchanged": true,
+    "contained_file_hashes": [
+      {
+        "file": "README.md",
+        "bytes": 3838,
+        "sha256": "c3b226e5b29faf1a6b3fd8271e2748702da2fd67dbd68b842216103ab60fd083"
+      },
+      {
+        "file": "activation.json",
+        "bytes": 624,
+        "sha256": "aafeb18268e6d4ceb5cae3c81782e74352c91a76d63361c4720220582e76c30c"
+      },
+      {
+        "file": "after1-api.json",
+        "bytes": 65989,
+        "sha256": "32d671575f774fb9e451598a13644c411b754e1fff80df3f5179586a26d0278d"
+      },
+      {
+        "file": "after1-public-group.json",
+        "bytes": 922,
+        "sha256": "99d1da96b92b7f617a20f1b148cc0ec0500a61599b51fb4d1beeb73d7793ff2a"
+      },
+      {
+        "file": "after2-api.json",
+        "bytes": 32274,
+        "sha256": "83f0a4621e60d029ced6cb0fb781bab8723ee8babbc1f8d85e4af731c39d58a7"
+      },
+      {
+        "file": "after2-public-group-fresh-query.json",
+        "bytes": 1449,
+        "sha256": "e897b645e7e606bc4a723ab76a0536d3b121b4ae8c8bd02e267e1d917b1276dc"
+      },
+      {
+        "file": "final-readback.json",
+        "bytes": 139759,
+        "sha256": "bffcadb0a62cc39a0bae592dcb8badb1a1459fddee784026d68d92024783c0d5"
+      },
+      {
+        "file": "preflight-primary.json",
+        "bytes": 1792973,
+        "sha256": "ec6573df4dbd3bdd1f8ef2482474eff58dde1c8742553c7b6cf8ac582277e562"
+      },
+      {
+        "file": "preflight-public-group.json",
+        "bytes": 1073,
+        "sha256": "58e80a3805577f20e8200a0af2ceef726c288ab57ebbde3d81c5a8c50760258e"
+      },
+      {
+        "file": "resonance-retire-obsolete-audio-ec05-job.yml",
+        "bytes": 2606,
+        "sha256": "5e07304519caf85120a59fd6a58e950e073674e88c114d6f7217c407a844c1f5"
+      },
+      {
+        "file": "verification.json",
+        "bytes": 1973,
+        "sha256": "e89568ad1a05ed76b4a18665394b1f49b6921d4491676db287f0c5b0c9e27d28"
+      }
+    ]
+  },
+  "checks": {
+    "sole_old_workflow_member": true,
+    "target_terminal_cancelled": true,
+    "sole_new_job_member": true,
+    "new_job_unassigned_at_group_read": true,
+    "protected_3045_live": true,
+    "current_41287_live": true,
+    "current_owner_head_preserved": true,
+    "new_job_still_unassigned_later": true,
+    "workflow_identity": true,
+    "other_api_maintenance_not_started": true
+  },
+  "cache_observation": "after1-public-group.json is explicitly stale and is not current membership proof. The distinct read-only review_observation URL returned fresh group membership with a current HTTP Date.",
+  "public_quota_last_observation": {
+    "Date": "Sat, 05 Dec 2026 22:18:09 GMT",
+    "X-RateLimit-Limit": "60",
+    "X-RateLimit-Remaining": "56",
+    "X-RateLimit-Reset": "1796511888",
+    "X-RateLimit-Resource": "core"
+  },
+  "limits": [
+    "This docs-only child preserves historical observations and performs no additional retirement or product/final-source change.",
+    "The recording job had no runner/steps at the recorded times; later execution is not asserted.",
+    "No full-product, native Windows, installed, manual NVDA, model-quality or release acceptance follows."
+  ]
+}
