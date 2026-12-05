@@ -11,6 +11,7 @@ on:
       - 'carr-library/docs/reference/kx47/studio-fixture/verify_selective_render.py'
       - 'carr-library/docs/reference/kx47/studio-fixture/test_delivery_contract.py'
       - 'carr-library/docs/reference/kx47/studio-fixture/verify_long_queue.py'
+      - 'carr-library/docs/reference/kx47/studio-fixture/verify_repeated_queue.py'
       - 'carr-library/tests/audio/test_res03_global_event_identity.py'
       - 'carr-library/tests/audio/test_res03_role_effect_boundaries.py'
       - 'carr-library/tests/audio/test_res03_stem_inventory.py'
@@ -29,6 +30,7 @@ on:
       - 'carr-library/tests/audio/test_book_cli.py'
       - 'carr-library/tests/ui/test_book_batch_dialog.py'
       - 'carr-library/tests/audio/test_res03_publication_verify_boundary.py'
+      - 'carr-library/tests/audio/test_res03_retained_asset_review.py'
       - 'carr-library/tests/audio/test_res03_publication_source_types.py'
       - 'carr-library/tests/audio/test_res03_chapter_metadata.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt.py'
@@ -36,6 +38,8 @@ on:
       - 'carr-library/tests/audio/test_res03_receipt_provenance.py'
       - 'carr-library/tests/ui/test_res03_dialogue_cursor_boundaries.py'
       - 'carr-library/tests/audio/test_res03_dialogue_range_cancel.py'
+      - 'carr-library/tests/audio/test_res03_dialogue_playback_settlement.py'
+      - 'carr-library/tests/audio/test_res03_landmark_cancel.py'
       - 'carr-library/tests/audio/test_res03_dialogue_admission.py'
       - 'carr-library/tests/audio/test_res03_publication_admission.py'
       - 'carr-library/tests/audio/test_measured_book_audio.py'
@@ -66,6 +70,7 @@ on:
       - 'carr-library/tests/audio/test_book_cli.py'
       - 'carr-library/tests/ui/test_book_batch_dialog.py'
       - 'carr-library/tests/audio/test_res03_publication_verify_boundary.py'
+      - 'carr-library/tests/audio/test_res03_retained_asset_review.py'
       - 'carr-library/tests/audio/test_res03_publication_source_types.py'
       - 'carr-library/tests/audio/test_res03_chapter_metadata.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt.py'
@@ -73,6 +78,8 @@ on:
       - 'carr-library/tests/audio/test_res03_receipt_provenance.py'
       - 'carr-library/tests/ui/test_res03_dialogue_cursor_boundaries.py'
       - 'carr-library/tests/audio/test_res03_dialogue_range_cancel.py'
+      - 'carr-library/tests/audio/test_res03_dialogue_playback_settlement.py'
+      - 'carr-library/tests/audio/test_res03_landmark_cancel.py'
       - 'carr-library/tests/audio/test_res03_dialogue_admission.py'
       - 'carr-library/tests/audio/test_res03_publication_admission.py'
       - 'carr-library/tests/audio/test_measured_book_audio.py'
@@ -80,6 +87,7 @@ on:
       - 'carr-library/tests/audio/test_res03_dialogue_pcm_binding.py'
       - 'carr-library/tests/audio/test_res03_publication_timeline.py'
       - 'carr-library/docs/reference/kx47/studio-fixture/verify_long_queue.py'
+      - 'carr-library/docs/reference/kx47/studio-fixture/verify_repeated_queue.py'
       - 'carr-library/docs/reference/kx47/studio-fixture/verify_selective_render.py'
       - 'carr-library/docs/reference/kx47/studio-fixture/test_delivery_contract.py'
       - '.github/workflows/res03-source-audio.yml'
@@ -90,7 +98,7 @@ permissions:
 
 jobs:
   source-audio:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (startsWith(github.head_ref, 'resonance/res03-event-identity-') || startsWith(github.head_ref, 'resonance/res03-reconcile-')) || startsWith(github.head_ref, 'resonance/res03-professional-pcm-all-') || github.head_ref == 'resonance/res03-snapshot-stop-b875ad3' || github.head_ref == 'resonance/res03-source-receipt-types-04b234a' || github.head_ref == 'resonance/res03-daisy-linear-b744348'
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (startsWith(github.head_ref, 'resonance/res03-event-identity-') || startsWith(github.head_ref, 'resonance/res03-reconcile-')) || startsWith(github.head_ref, 'resonance/res03-professional-pcm-all-') || github.head_ref == 'resonance/res03-snapshot-stop-b875ad3' || github.head_ref == 'resonance/res03-source-receipt-types-04b234a' || github.head_ref == 'resonance/res03-daisy-linear-b744348' || github.head_ref == 'res03/final-asset-binding-098aabc' || github.head_ref == 'res03/publication-sync-rehash-098aabc'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
@@ -171,6 +179,28 @@ jobs:
           suites = list(ET.parse('res03-source-results/dialogue-range.xml').getroot().iter('testsuite'))
           assert sum(int(x.get('tests', '0')) for x in suites) == 18, suites
           assert all(int(x.get('skipped', '0')) == 0 for x in suites), suites
+          PY
+      - name: Stop after dialogue playback lock settlement
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_dialogue_playback_settlement.py --junitxml=res03-source-results/dialogue-playback-settlement.xml 2>&1 | tee res03-source-results/dialogue-playback-settlement.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/dialogue-playback-settlement.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) >= 6, suites
+          assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
+          PY
+      - name: Stop retained book landmark review
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_landmark_cancel.py --junitxml=res03-source-results/book-landmark-stop.xml 2>&1 | tee res03-source-results/book-landmark-stop.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/book-landmark-stop.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) >= 12, suites
+          assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
           PY
       - name: Stop selected dialogue before destination and project lock
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
@@ -323,7 +353,18 @@ jobs:
           python - <<'PY'
           import xml.etree.ElementTree as ET
           suites = list(ET.parse('res03-source-results/publication-verify-boundary.xml').getroot().iter('testsuite'))
-          assert sum(int(x.get('tests', '0')) for x in suites) == 20, suites
+          assert sum(int(x.get('tests', '0')) for x in suites) == 28, suites
+          assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
+          PY
+      - name: Retained WAV freshness and late mutation at publication
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_retained_asset_review.py tests/audio/test_production.py::ProductionRenderTests::test_late_asset_change_does_not_publish_and_retry_reuses_speech tests/audio/test_production.py::ProductionRenderTests::test_late_asset_change_during_replay_preserves_old_completion tests/audio/test_production.py::ProductionRenderTests::test_asset_change_after_output_snapshot_verification_is_rejected --junitxml=res03-source-results/retained-asset-review.xml 2>&1 | tee res03-source-results/retained-asset-review.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/retained-asset-review.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) == 14, suites
           assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
           PY
       - name: Exact completed publication source receipt types
@@ -351,6 +392,26 @@ jobs:
           root="$RUNNER_TEMP/res03-long"
           python docs/reference/kx47/studio-fixture/verify_long_queue.py "$root" "$CARR_FFMPEG" "$EXPECTED_SOURCE_SHA" 2>&1 | tee res03-source-results/long-render.txt
           cp "$root/long-queue-receipt.json" res03-source-results/
+      - name: Mixed repeated and unique speech with mid-chapter Stop
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/res03-repeated"
+          python docs/reference/kx47/studio-fixture/verify_repeated_queue.py "$root" "$CARR_FFMPEG" "$EXPECTED_SOURCE_SHA" 2>&1 | tee res03-source-results/repeated-render.txt
+          cp "$root/repeated-queue-receipt.json" res03-source-results/
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          receipt = json.loads(Path('res03-source-results/repeated-queue-receipt.json').read_text(encoding='utf-8'))
+          assert receipt['source_commit_argument'] == os.environ['EXPECTED_SOURCE_SHA']
+          assert receipt['status'] == 'PASS' and receipt['speech'] == 'synthetic PCM only'
+          expected = {'chapters': 6, 'lines': 18, 'unique_initial_speech_recipes': 9,
+                      'stopped_inside_chapter': 4, 'first_attempt_calls': 7, 'resume_calls': 2,
+                      'initial_repeated_calls_avoided': 9, 'resume_calls_avoided': 7,
+                      'text_edit_calls': 1, 'take_edit_calls': 0, 'replay_calls': 0}
+          assert all(type(receipt.get(key)) is int and receipt[key] == value for key, value in expected.items()), receipt
+          assert receipt['take_duration_delta_frames'] > 0 and receipt['cache_bytes_after_stop'] > 0
+          PY
       - name: Upload source-only evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

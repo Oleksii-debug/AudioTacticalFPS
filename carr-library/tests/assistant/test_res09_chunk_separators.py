@@ -241,3 +241,56 @@ def test_saved_job_ui_uses_the_same_accepted_prefix(local_ready, ui_controls):
     ui_controls.result_view.ChangeValue.assert_called_once_with(state.rendered_translation(job))
     assert 'HelloHello' not in ui_controls.result_view.ChangeValue.call_args.args[0]
     assert service.jobs.path(identity).read_bytes() == checkpoint and len(text_calls(transport)) == 2
+
+
+@pytest.mark.parametrize('delta', [-1, 0], ids=['seam-overflow', 'exact-limit'])
+@pytest.mark.parametrize('pause', [False, True], ids=['continuous', 'reopened-prefix'])
+def test_service_counts_derivative_seam_before_accepting_receipt(trimmed, tmp_path, monkeypatch, delta, pause):
+    from carr_library.assistant import translation as service_module
+    from carr_library.providers import ProviderError
+
+    service, profile, transport = trimmed
+    limit = len(LONG_TEXT) + delta
+    monkeypatch.setattr(state, 'MAX_OUTPUT_CHARACTERS', limit)
+    monkeypatch.setattr(service_module, 'MAX_OUTPUT_CHARACTERS', limit)
+    identity = submit(service, profile, LONG_TEXT)
+    initial = service.jobs.load(identity)
+    parts, mask = state.job_parts(initial)
+    assert sum(mask) == len(parts) == 2
+    assert sum(len(part.strip()) for part in parts) == len(LONG_TEXT) - 1
+    prefix = None
+    if pause:
+        stop = Event()
+        assert service.resume(identity, cancelled=stop.is_set,
+            progress=lambda done, *args: stop.set() if done == 1 else None)['status'] == 'paused'
+        prefix = deepcopy(service.jobs.load(identity)['receipts'])
+        assert len(prefix) == len(text_calls(transport)) == 1
+        service = TranslationService(service.root, gateway=service.gateway, profiles=service.profiles)
+
+    if delta == 0:
+        assert service.resume(identity)['status'] == 'complete'
+        saved = assert_export(service, identity, tmp_path / 'exact-limit', LONG_TEXT)
+        assert len(state.rendered_translation(saved)) == limit
+        assert len(text_calls(transport)) == 2
+        if prefix is not None:
+            assert saved['receipts'][:1] == prefix
+        return
+
+    with pytest.raises(ValueError, match='storage budget'):
+        service.resume(identity)
+    saved = service.jobs.load(identity)
+    assert saved['status'] == 'attention'
+    assert saved['source_text'] == initial['source_text'] == LONG_TEXT
+    assert saved['source_sha256'] == initial['source_sha256']
+    assert len(saved['receipts']) == 1
+    assert saved['pending'] == {'index': 1, 'operation_id': identity + '_1'}
+    if prefix is not None:
+        assert saved['receipts'] == prefix
+    assert state.rendered_translation(saved) == parts[0].strip()
+    checkpoint = service.jobs.path(identity).read_bytes()
+    assert len(text_calls(transport)) == 2
+    reopened = TranslationService(service.root, gateway=service.gateway, profiles=service.profiles)
+    with pytest.raises(ProviderError, match='unresolved|missing'):
+        reopened.resume(identity)
+    assert len(text_calls(transport)) == 2
+    assert reopened.jobs.path(identity).read_bytes() == checkpoint
