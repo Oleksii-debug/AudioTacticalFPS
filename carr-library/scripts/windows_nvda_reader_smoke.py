@@ -39,6 +39,13 @@ ASSET_URL = ('https://github.com/nvaccess/nvda/releases/download/'
              'release-2026.3.2/nvda_2026.3.2.exe')
 ASSET_BYTES = 70215952
 ASSET_SHA256 = 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e'
+PORTABLE_COPY_PIN = dict(
+    files=1878, total_bytes=341143584,
+    manifest_sha256='036a3e4ad11513ee64f347d4d3e4bcd8f21ef7783838f4bec0dfd5130eb9130f',
+    executable_sha256='23cadc236ad260d237c3ae3e6f2f3a58fc669f8bde6d9529a680a5a921037871',
+    alias_source='nvda_noUIAccess.exe',
+    upstream_commit='4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42',
+)
 MAX_TRANSCRIPT_BYTES = 8 * 1024 * 1024
 TIMEOUT = 120
 
@@ -375,15 +382,86 @@ def validate_devcon_files(receipt, runner_temp, program_files_x86):
             'The recorded DevCon source is not an installed WDK candidate on this runner.')
 
 
+def validate_distribution_preparation(receipt):
+    """Admit only the reviewed data-only copy of the exact official payload."""
+    proof = receipt.get('portable_preparation')
+    require(type(proof) is dict, 'A complete data-only NVDA preparation receipt is required.')
+    expected = dict(schema=1, status='PREPARED', preparation='pinned_distribution_portable_copy',
+                    version=VERSION, installer_sha256=ASSET_SHA256, installer_bytes=ASSET_BYTES,
+                    owned_family='SETTLED', temporary_stage='REMOVED', nvda_started=False,
+                    runtime_acceptance='NOT_RUN', **PORTABLE_COPY_PIN)
+    require(set(proof) == set(expected) | {'source_commit', 'extractor', 'executable',
+                                         'receipt_sha256', 'receipt_bytes'},
+            'The data-only NVDA preparation evidence is incomplete or has unknown fields.')
+    require(all(type(proof.get(key)) is type(value) and proof.get(key) == value
+                for key, value in expected.items()),
+            'The portable copy differs from the exact reviewed NVDA distribution or cleanup contract.')
+    require(type(receipt.get('source_commit')) is str
+            and re.fullmatch(r'[0-9a-f]{40}', receipt['source_commit']) is not None
+            and proof.get('source_commit') == receipt['source_commit'],
+            'The portable-copy preparation belongs to another source.')
+    require(proof.get('executable') == receipt.get('executable')
+            and receipt.get('executable_sha256') == PORTABLE_COPY_PIN['executable_sha256'],
+            'The portable executable is not the exact reviewed no-UIAccess copy.')
+    require(type(proof.get('receipt_bytes')) is int and 0 < proof['receipt_bytes'] <= 4 * 1024**2
+            and type(proof.get('receipt_sha256')) is str
+            and re.fullmatch(r'[0-9a-f]{64}', proof['receipt_sha256']) is not None,
+            'The complete portable preparation receipt identity is absent or unbounded.')
+    extractor = proof.get('extractor')
+    require(type(extractor) is dict and len(extractor) == 2,
+            'The exact host 7-Zip executable and library identities are required.')
+    paths = [_local_windows_path(value) for value in extractor]
+    require({path.name.casefold() for path in paths} == {'7z.exe', '7z.dll'}
+            and paths[0].parent == paths[1].parent
+            and paths[0].parent.name == '7-Zip',
+            'The data-only extractor is not one complete 7-Zip installation.')
+    for record in extractor.values():
+        require(type(record) is dict and set(record) == {'bytes', 'sha256'}
+                and type(record['bytes']) is int and 0 < record['bytes'] <= 512 * 1024**2
+                and type(record['sha256']) is str
+                and re.fullmatch(r'[0-9a-f]{64}', record['sha256']) is not None,
+                'An extractor identity is incomplete or untyped.')
+
+
+def validate_distribution_files(receipt, executable, source_commit):
+    """Rehash every official payload file before starting actual NVDA."""
+    require(receipt.get('source_commit') == source_commit,
+            'The reviewed portable copy belongs to a different source commit.')
+    helper_path = CHECKOUT / 'scripts/prepare_nvda_portable.py'
+    spec = importlib.util.spec_from_file_location('_resonance_reviewed_nvda_distribution', helper_path)
+    require(spec is not None and spec.loader is not None, 'The reviewed portable verifier is absent.')
+    helper = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(helper)
+    require(Path(helper.__file__).resolve() == helper_path.resolve()
+            and helper.PORTABLE_PIN == PORTABLE_COPY_PIN,
+            'The portable verifier has another origin or distribution pin.')
+    manifest = helper.reviewed_tree_manifest(executable.parent)
+    require(helper._manifest_identity(manifest) == {key: PORTABLE_COPY_PIN[key]
+            for key in ('files', 'total_bytes', 'manifest_sha256')},
+            'The complete official portable payload changed before native acceptance.')
+    expected_root = PureWindowsPath(os.environ['ProgramFiles']) / '7-Zip'
+    require({_local_windows_path(path) for path in receipt['portable_preparation']['extractor']}
+            == {expected_root / '7z.exe', expected_root / '7z.dll'},
+            'The recorded archive extractor is outside the actual host ProgramFiles directory.')
+
+
 def validate_runtime_receipt(receipt):
     require(type(receipt) is dict and type(receipt.get('schema')) is int and receipt.get('schema') == 1,
             'Use a pinned NVDA runtime receipt with schema 1.')
     expected = dict(version=VERSION, download_url=ASSET_URL,
                     download_bytes=ASSET_BYTES, download_sha256=ASSET_SHA256,
-                    preparation='official_create_portable_silent', existing_nvda='ABSENT')
+                    existing_nvda='ABSENT')
     require(all(type(receipt.get(key)) is type(value) and receipt.get(key) == value
                 for key, value in expected.items()),
             'NVDA runtime receipt differs from the exact official release pin.')
+    preparation = receipt.get('preparation')
+    require(preparation in ('official_create_portable_silent', 'pinned_distribution_portable_copy'),
+            'NVDA runtime receipt has an unsupported preparation route.')
+    if preparation == 'pinned_distribution_portable_copy':
+        validate_distribution_preparation(receipt)
+    else:
+        require('portable_preparation' not in receipt,
+                'A data-only portable receipt cannot be relabelled as launcher preparation.')
     require(isinstance(receipt.get('executable'), str) and
             re.fullmatch(r'[0-9a-f]{64}', receipt.get('executable_sha256', '')) is not None,
             'NVDA runtime receipt must identify the extracted executable.')
@@ -900,6 +978,8 @@ def admit_owned_runtime(nvda_receipt, source_commit):
     require(executable.is_relative_to(runner_temp) and executable.name.lower() == 'nvda.exe'
             and sha256(executable.read_bytes()).hexdigest() == receipt['executable_sha256'],
             'The owned extracted NVDA executable changed or is outside RUNNER_TEMP.')
+    if receipt['preparation'] == 'pinned_distribution_portable_copy':
+        validate_distribution_files(receipt, executable, source_commit)
     validate_devcon_files(receipt, runner_temp, os.environ['ProgramFiles(x86)'])
     if receipt['audio_endpoint']['schema'] == 2:
         validate_vbcable_files(receipt['audio_endpoint'], runner_temp,

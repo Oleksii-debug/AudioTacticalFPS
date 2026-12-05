@@ -1,0 +1,113 @@
+{
+  "schema": "resonance.nvda-data-only-source-verification/1",
+  "date": "2026-12-05",
+  "status": "DONE_SCOPED_SOURCE",
+  "public_commit": "758d21867c18e7dfd16884862187ff042feb7bd7",
+  "local_equivalent": "08c4a206f7b2b2e8ca8bcec2e1dbceeaef7ccb1a",
+  "tree": "e03f737c62776cccd152a72b14e4039f499ba820",
+  "parent": "9f5cae30ddf932e63d12113d6e7d162ef62c4d4f",
+  "source_contracts": {
+    "modules": [
+      "test_nvda_acceptance_evidence.py",
+      "test_nvda_source_origin.py",
+      "test_nvda_owned_research.py",
+      "test_nvda_wasapi_binding.py",
+      "test_windows_wasapi_capture.py",
+      "test_windows_render_endpoints.py",
+      "test_nvda_process_ownership.py",
+      "test_nvda_portable_setup.py",
+      "test_nvda_distribution_admission.py"
+    ],
+    "tests": 204,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "expected_failures": 0,
+    "unexpected_successes": 0,
+    "native_nvda_acceptance": "NOT_RUN",
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "platform": "linux"
+  },
+  "portable_pin": {
+    "files": 1878,
+    "total_bytes": 341143584,
+    "manifest_sha256": "036a3e4ad11513ee64f347d4d3e4bcd8f21ef7783838f4bec0dfd5130eb9130f",
+    "executable_sha256": "23cadc236ad260d237c3ae3e6f2f3a58fc669f8bde6d9529a680a5a921037871",
+    "alias_source": "nvda_noUIAccess.exe",
+    "upstream_commit": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42"
+  },
+  "original_windows_failure": {
+    "source": "9f5cae30ddf932e63d12113d6e7d162ef62c4d4f",
+    "run_id": 47510177320,
+    "job_id": 145643401692,
+    "artifact_id": 15928752546,
+    "conclusion": "failure",
+    "failure": "official create-portable launcher exited zero but injected IAccessible2proxy.dll remained held by another process, so owned private stage could not be removed",
+    "endpoint_fix": "PASS",
+    "native_nvda_runtime": "NOT_RUN"
+  },
+  "new_windows_native_acceptance": "NOT_RUN",
+  "archive": {
+    "path": "raw-evidence.zip",
+    "bytes": 302375,
+    "sha256": "1bcddc614fe0ff1b94abdcba5e140870a68ff87e174c9428883e6c19fa6759fe",
+    "members": [
+      {
+        "path": "windows-9f5-original-job.log",
+        "bytes": 305240,
+        "sha256": "b6ccfe980a8d2b19a035df62128fa985d58414b0f4cb7341777bcf1a2d692e0c"
+      },
+      {
+        "path": "windows-9f5-original-artifact.zip",
+        "bytes": 64476,
+        "sha256": "1f1c163325dbe3b593ecae084621aa731953fa09ad79f6f7a16d93214b98addf"
+      },
+      {
+        "path": "source-contracts.log",
+        "bytes": 38111,
+        "sha256": "1dddb15b202274df8de01840d8dd16acd771c8ecf23cd9beeab84acf6c229d3c"
+      },
+      {
+        "path": "source-contracts.json",
+        "bytes": 610,
+        "sha256": "8f0ff3665dfeba6dba9c53bf32d29c8d6a9eb8dd81176e08aa1c44c1d08a9f96"
+      },
+      {
+        "path": "preparation-function-original.json",
+        "bytes": 253810,
+        "sha256": "9c5490aecaa5ce575b6c592c0167965ea7a4cebd6d71c82d5f17f747132f2d1f"
+      },
+      {
+        "path": "frozen-source-revalidation.json",
+        "bytes": 1720,
+        "sha256": "ef285f07f1f0ad1133cacc17bbea9334e0f0f07c15916795921ff5f53b8fd988"
+      },
+      {
+        "path": "frozen-source-files.json",
+        "bytes": 2923,
+        "sha256": "4d98c42a7570bf0e8fd4b4d18a4d5645ab8405d914cdf39189e650dd9e573c9c"
+      },
+      {
+        "path": "independent-complete-portable-manifest.json",
+        "bytes": 252884,
+        "sha256": "036a3e4ad11513ee64f347d4d3e4bcd8f21ef7783838f4bec0dfd5130eb9130f"
+      },
+      {
+        "path": "independent-portable-summary.json",
+        "bytes": 334,
+        "sha256": "421f3a287a02331ed71ab381d292f74be221069e7bef8df04f002e9612116686"
+      },
+      {
+        "path": "helper-whole-module.log",
+        "bytes": 8639,
+        "sha256": "6316b0a23d7f3c081b4073149b938f324930b91780fc96d7066e3abf594b5c77"
+      }
+    ]
+  },
+  "sources": [
+    "https://github.com/nvaccess/nvda/blob/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/source/installer.py",
+    "https://github.com/nvaccess/nvda/blob/4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/launcher/nvdaLauncher.nsi",
+    "https://github.com/nvaccess/nvda/issues/15884#issuecomment-4850319007",
+    "https://github.com/nvaccess/nvda/issues/15884#issuecomment-4871800602"
+  ]
+}

@@ -678,10 +678,34 @@ Assert-NoNvdaProcess
 $setupLog = Join-Path ([IO.Path]::GetFullPath($EvidenceDirectory)) 'nvda-portable-setup.log'
 & $PythonExecutable -I -B -X utf8 (Join-Path $PSScriptRoot 'prepare_nvda_portable.py') --source-commit $env:GITHUB_SHA --installer $archive --portable $portable --log $setupLog
 if ($LASTEXITCODE -ne 0) { throw 'Owned portable NVDA preparation failed.' }
+$setupInfo = Get-Item -LiteralPath $setupLog
+if ($setupInfo.Length -le 0 -or $setupInfo.Length -gt 4194304) {
+    throw 'The complete portable preparation receipt is missing or unbounded.'
+}
+$prepared = Get-Content -LiteralPath $setupLog -Raw | ConvertFrom-Json
+if ($prepared.schema -ne 1 -or $prepared.status -cne 'PREPARED' -or
+    $prepared.preparation -cne 'pinned_distribution_portable_copy' -or
+    $prepared.source_commit -cne $env:GITHUB_SHA -or $prepared.version -cne $version -or
+    $prepared.installer_bytes -ne $size -or $prepared.installer_sha256 -cne $digest -or
+    $prepared.owned_family -cne 'SETTLED' -or $prepared.temporary_stage -cne 'REMOVED' -or
+    $prepared.nvda_started -isnot [bool] -or $prepared.nvda_started -ne $false -or
+    $prepared.runtime_acceptance -cne 'NOT_RUN') {
+    throw 'The exact data-only portable preparation did not complete with owned cleanup.'
+}
+$portablePreparation = [ordered]@{}
+foreach ($property in $prepared.PSObject.Properties) {
+    if ($property.Name -cne 'manifest') { $portablePreparation[$property.Name] = $property.Value }
+}
+$portablePreparation['receipt_sha256'] = (Get-FileHash -LiteralPath $setupLog -Algorithm SHA256).Hash.ToLowerInvariant()
+$portablePreparation['receipt_bytes'] = [long]$setupInfo.Length
 Assert-NoNvdaProcess
 $executable = Join-Path $portable 'nvda.exe'
 if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) {
     throw 'The pinned official installer did not create portable nvda.exe.'
+}
+if ($prepared.executable -cne $executable -or
+    (Get-FileHash -LiteralPath $executable -Algorithm SHA256).Hash.ToLowerInvariant() -cne $prepared.executable_sha256) {
+    throw 'The prepared portable executable changed before its runtime receipt was written.'
 }
 [ordered]@{
     schema = 1
@@ -692,7 +716,9 @@ if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) {
     official_release = 'https://github.com/nvaccess/nvda/releases/tag/release-2026.3.2'
     executable = $executable
     executable_sha256 = (Get-FileHash -LiteralPath $executable -Algorithm SHA256).Hash.ToLowerInvariant()
-    preparation = 'official_create_portable_silent'
+    source_commit = $env:GITHUB_SHA
+    preparation = 'pinned_distribution_portable_copy'
+    portable_preparation = $portablePreparation
     audio_endpoint = (Get-Content -LiteralPath $audioReceipt -Raw | ConvertFrom-Json)
     render_capture = $renderCapture
     existing_nvda = 'ABSENT'
