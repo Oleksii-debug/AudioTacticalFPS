@@ -27,7 +27,7 @@ import sysconfig
 import threading
 import tomllib
 from tempfile import TemporaryDirectory
-from time import monotonic, sleep
+from time import monotonic, monotonic_ns, perf_counter_ns, sleep
 import traceback
 from uuid import uuid4
 import wave
@@ -650,6 +650,30 @@ def observe_owned_audio(endpoint_id, nvda):
         return dict(result, error=type(error).__name__ + ': ' + str(error))
 
 
+def start_audio_sampler(nvda, endpoint_id, private, report_directory, report):
+    path = CHECKOUT / 'scripts/nvda_audio_sidecar.py'
+    spec = importlib.util.spec_from_file_location('owned_nvda_audio_sampler', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.start_audio_sampler(nvda, endpoint_id, private, report_directory, report)
+
+
+def record_capture_boundary(report, phase):
+    """Retain separate clock domains around parent work inside live capture."""
+    require(phase in ('start', 'end'), 'Unknown capture diagnostic boundary.')
+    window = report.setdefault('capture_window', dict(
+        bounds='parent scope after capture entry and before capture exit',
+        feed_clock='time.perf_counter_ns',
+        monotonic_clock='separate; not compared with NVDA feed timestamps',
+        render_audio_acceptance='NOT_ESTABLISHED'))
+    for name, clock in (('perf_counter_ns', perf_counter_ns), ('monotonic_ns', monotonic_ns)):
+        try:
+            window[phase + '_' + name] = clock()
+        except Exception as error:
+            window[phase + '_' + name] = None
+            window[phase + '_' + name + '_error'] = type(error).__name__
+
+
 def validate_voice(row, ui_language):
     voice, language = espeak_voice(ui_language)
     require(row.get('voice') == voice and row.get('voice_language') == language,
@@ -753,6 +777,8 @@ def isolated_profile(private, events, *, output_device=None):
     plugin = profile / 'scratchpad/globalPlugins/resonanceAcceptanceObserver.py'
     plugin.parent.mkdir(parents=True)
     shutil.copyfile(CHECKOUT / 'scripts/nvda_acceptance_observer.py', plugin)
+    shutil.copyfile(CHECKOUT / 'scripts/nvda_pcm_observer.py',
+                    profile / 'scratchpad/nvda_pcm_observer.py')
     (profile / 'nvda.ini').write_text('''[general]
 language = en
 showWelcomeDialogAtStartup = False
@@ -1044,7 +1070,7 @@ def exercise_reader(private, events, nvda, native, report):
     source = first + '. Україна.\f' + second + '. Slovenská citácia.'
     source_name = 'Повна сторінка або фрагмент тексту джерела'
     location_name = 'Поточне місце в джерелі та стан перевірки'
-    previous_name = 'Попереднє місце в джерелі'
+    previous_name = 'Попередня позиція джерела'
     library = LibraryApp(private / 'library')
     workspace = library.create_workspace('Synthetic NVDA acceptance library')
     book = library.add_text(workspace, 'Synthetic screen reader source', source)
@@ -1085,7 +1111,7 @@ def exercise_reader(private, events, nvda, native, report):
                 before = mark()
                 press(wx.WXK_PAGEDOWN, wx.MOD_CONTROL)
                 require(pump(lambda: at_page(2)), 'Actual Ctrl+PageDown did not navigate the source.')
-                checkpoint('next exact source announced after native shortcut', before, second,
+                checkpoint('next exact source read after native navigation and reading command', before, second,
                            source_name, source.split('\f')[1],
                            NativeReadAll(wx, simulator, native.GetForegroundWindow,
                                          report.setdefault('keyboard_events', []), reader.text, second))
@@ -1106,7 +1132,7 @@ def exercise_reader(private, events, nvda, native, report):
                 before = mark()
                 press(wx.WXK_PAGEUP, wx.MOD_CONTROL)
                 require(pump(lambda: at_page(1)), 'Actual Ctrl+PageUp did not restore the first source.')
-                checkpoint('previous exact source announced after native shortcut', before, first,
+                checkpoint('previous exact source read after native navigation and reading command', before, first,
                            source_name, source.split('\f')[0],
                            NativeReadAll(wx, simulator, native.GetForegroundWindow,
                                          report.setdefault('keyboard_events', []), reader.text, first))
@@ -1179,10 +1205,19 @@ def admit_owned_runtime(nvda_receipt, source_commit):
     return receipt, runner_temp, executable
 
 
-def finish_owned_reader(nvda, native, events, report, report_directory, old_locations, primary=None):
+def finish_owned_reader(nvda, native, events, report, report_directory, old_locations, primary=None,
+                        sampler=None):
     """Retain the first failure while attempting every owned cleanup action."""
     from carr_library.audio.capture_process import stop_owned_process
     errors = []
+    sampler_interrupt = None
+    if sampler is not None:
+        try:
+            sampler.collect()
+        except BaseException as error:
+            errors.append(error)
+            if isinstance(error, (KeyboardInterrupt, SystemExit)):
+                sampler_interrupt = error
     if nvda is not None:
         try:
             endpoint = report.get('selected_render_endpoint')
@@ -1221,6 +1256,10 @@ def finish_owned_reader(nvda, native, events, report, report_directory, old_loca
         for error in errors:
             if error is not first:
                 first.add_note('Owned reader cleanup also failed: ' + str(error))
+        if sampler_interrupt is not None:
+            if primary is not None:
+                sampler_interrupt.add_note('The native scenario had already failed: ' + str(primary))
+            raise sampler_interrupt
         if primary is None:
             raise first
 
@@ -1252,6 +1291,7 @@ def run(args, report):
             os.environ[key] = str(path)
             environment[key] = str(path)
         nvda = None
+        sampler = None
         primary = None
         try:
             require_no_nvda(native)
@@ -1279,7 +1319,12 @@ def run(args, report):
             capture = create_render_capture(receipt, args.report.parent / 'synthetic-reader-output.wav')
             try:
                 with capture:
-                    exercise_reader(private, events, nvda, native, report)
+                    record_capture_boundary(report, 'start')
+                    try:
+                        sampler = start_audio_sampler(nvda, output_device, private, args.report.parent, report)
+                        exercise_reader(private, events, nvda, native, report)
+                    finally:
+                        record_capture_boundary(report, 'end')
             finally:
                 report['loopback_render_audio'] = capture.evidence()
             require(capture.error is None and capture.packet_count >= 10
@@ -1291,7 +1336,7 @@ def run(args, report):
             raise
         finally:
             finish_owned_reader(nvda, native, events, report, args.report.parent,
-                                old_locations, primary)
+                                old_locations, primary, sampler=sampler)
         transcript = read_events(events, complete=True)
         require(transcript and transcript[-1].get('kind') == 'stopped',
                 'The passive NVDA observer did not close its actual transcript.')

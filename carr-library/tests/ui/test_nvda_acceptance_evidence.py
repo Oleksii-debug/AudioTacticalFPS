@@ -11,7 +11,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 
 SCRIPT = Path(__file__).resolve().parents[2] / 'scripts/windows_nvda_reader_smoke.py'
@@ -676,6 +676,48 @@ class NativeReaderCheckpointTests(unittest.TestCase):
             f.run()
         self.assertIs(caught.exception, primary)
         f.action.close.assert_called_once_with(suppress_errors=False)
+
+
+class RefreshedReaderNavigationNameTests(unittest.TestCase):
+    def test_native_previous_oracle_matches_actual_keyboard_adapter_refresh(self):
+        from carr_library.ui.builtin_keyboard_commands import builtin_commands
+        from carr_library.ui.command_registry import CommandRegistry
+        from carr_library.ui.keyboard_labels import command_label, interface_language
+        from carr_library.ui.reader_labels import reader_text
+
+        frame = SimpleNamespace(ui_language='uk')
+        original = reader_text(frame, 'Previous source location')
+        button_state = SimpleNamespace(name=original, label=original)
+        button = SimpleNamespace(GetName=lambda: button_state.name,
+            SetName=lambda name: setattr(button_state, 'name', name),
+            SetLabel=lambda label: setattr(button_state, 'label', label))
+        reader = SimpleNamespace(closed=False, command_buttons={'reader.previous': (button, Mock())},
+                                 dialog=SimpleNamespace(SetAcceleratorTable=Mock()))
+        adapter = SimpleNamespace(reader=reader, _disposed=False, _button_captions={}, _ids={})
+        adapter.manager = SimpleNamespace(frame=frame, registry=CommandRegistry(builtin_commands()),
+                                          shortcut=lambda identity: '')
+        # Execute the exact production refresh body and real label functions;
+        # the unrelated persisted-keymap/FileLock dependency is not needed to
+        # exercise this native caption transformation.
+        shortcut_source = SCRIPT.parents[1] / 'src/carr_library/ui/reading_shortcuts.py'
+        shortcut_tree = ast.parse(shortcut_source.read_text(encoding='utf-8'))
+        cls, = [node for node in shortcut_tree.body if isinstance(node, ast.ClassDef)
+                and node.name == 'ReaderKeyboardAdapter']
+        refresh, = [node for node in cls.body if isinstance(node, ast.FunctionDef) and node.name == 'refresh']
+        namespace = dict(command_label=command_label, interface_language=interface_language,
+                         accelerator_tuple=Mock(side_effect=AssertionError('No shortcut is assigned.')))
+        exec(compile(ast.Module(body=[refresh], type_ignores=[]), str(shortcut_source), 'exec'), namespace)
+        with patch.dict('sys.modules', wx=SimpleNamespace(AcceleratorTable=tuple)):
+            namespace['refresh'](adapter)
+        tree = ast.parse(SCRIPT.read_text(encoding='utf-8'))
+        assignment, = [node for node in ast.walk(tree) if isinstance(node, ast.Assign)
+                       and any(isinstance(target, ast.Name) and target.id == 'previous_name'
+                               for target in node.targets)]
+        self.assertNotEqual(button_state.name, original)
+        self.assertEqual(button_state.name, 'Попередня позиція джерела')
+        self.assertEqual(ast.literal_eval(assignment.value), button_state.name)
+        self.assertEqual(button_state.label, button_state.name)
+        reader.dialog.SetAcceleratorTable.assert_called_once_with(())
 
 
 if __name__ == '__main__':

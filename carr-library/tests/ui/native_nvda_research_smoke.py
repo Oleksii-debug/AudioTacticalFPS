@@ -82,6 +82,9 @@ def start_nvda(root, profile, log, requested_synth, *, event_reader=read_events,
     plugin_dir.mkdir(parents=True)
     shutil.copyfile(Path(__file__).with_name("nvda_capture_plugin.py"),
                     plugin_dir / "resonanceAcceptance.py")
+    if requested_synth == 'espeak':
+        shutil.copyfile(Path(__file__).resolve().parents[2] / 'scripts/nvda_pcm_observer.py',
+                       profile / 'scratchpad/nvda_pcm_observer.py')
     (profile / "nvda.ini").write_text(
         "[general]\n"
         "language = en\n"
@@ -241,7 +244,7 @@ def main():
               "checks": [], "failures": []}
     process = None
     gui = frame = None
-    support = native = capture = events_path = None
+    support = native = capture = events_path = sampler = None
     endpoint = None
     capture_started = False
     resources = ExitStack()
@@ -315,6 +318,9 @@ def main():
             capture = support.create_render_capture(receipt, output / "synthetic-research-output.wav")
             capture.__enter__()
             capture_started = True
+            support.record_capture_boundary(report, 'start')
+            sampler = support.start_audio_sampler(process, endpoint["endpoint_id"] if endpoint else None,
+                                                  private, output, report)
         failures = report["failures"]
         timers = []
         marks = {}
@@ -671,6 +677,7 @@ def main():
         if capture is not None:
             try:
                 if capture_started:
+                    support.record_capture_boundary(report, 'end')
                     capture.__exit__(None, None, None)
             except BaseException:
                 report["failures"].append(traceback.format_exc())
@@ -680,6 +687,11 @@ def main():
                                 and capture.packet_count >= 10 and capture.nonzero_packets >= 10
                                 and capture.path.is_file(),
                                 "The actual research/NVDA flow did not produce non-silent loopback PCM.")
+            except BaseException:
+                report["failures"].append(traceback.format_exc())
+        if sampler is not None:
+            try:
+                sampler.collect()
             except BaseException:
                 report["failures"].append(traceback.format_exc())
         if process is not None:

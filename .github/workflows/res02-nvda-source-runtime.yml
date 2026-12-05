@@ -114,6 +114,8 @@ jobs:
         run: |
           @'
           import importlib.metadata as metadata
+          import importlib.util
+          from hashlib import sha256
           import json
           from pathlib import Path
           import sys
@@ -133,11 +135,26 @@ jobs:
                      "test_windows_wasapi_capture.py", "test_windows_render_endpoints.py",
                      "test_nvda_process_ownership.py", "test_nvda_portable_setup.py",
                      "test_nvda_distribution_admission.py", "test_windows_audio_session_observer.py",
-                     "test_nvda_installed_research.py")
+                     "test_nvda_installed_research.py", "test_nvda_audio_sidecar.py",
+                     "test_nvda_pcm_observer.py", "test_nvda_feed_integration.py")
           for pattern in modules:
               suite.addTests(loader.discover("tests/ui", pattern=pattern))
+          external_modules = (".github/scripts/test_windows_nvda_audio_sessions.py",)
+          for relative in external_modules:
+              spec = importlib.util.spec_from_file_location("nvda_session_sampler_cli_contract", root.parent / relative)
+              module = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(module)
+              suite.addTests(loader.loadTestsFromModule(module))
+          diagnostic_inputs = (".github/scripts/windows_nvda_audio_sessions.py",
+                               "carr-library/scripts/windows_render_endpoints.py",
+                               "carr-library/scripts/nvda_audio_sidecar.py",
+                               "carr-library/scripts/nvda_pcm_observer.py",
+                               "carr-library/scripts/nvda_acceptance_observer.py",
+                               "carr-library/tests/ui/nvda_capture_plugin.py")
           result = unittest.TextTestRunner(verbosity=2).run(suite)
-          verdict = dict(modules=list(modules), tests=result.testsRun,
+          verdict = dict(modules=list(modules), external_modules=list(external_modules),
+                         diagnostic_inputs_sha256={name: sha256((root.parent / name).read_bytes()).hexdigest()
+                                                   for name in diagnostic_inputs}, tests=result.testsRun,
                          failures=len(result.failures), errors=len(result.errors),
                          skipped=len(result.skipped), expected_failures=len(result.expectedFailures),
                          unexpected_successes=len(result.unexpectedSuccesses),
@@ -145,7 +162,7 @@ jobs:
           Path("nvda-source-results/source-contracts.json").write_text(
               json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(verdict), flush=True)
-          assert result.testsRun == 307 and result.wasSuccessful()
+          assert result.testsRun == 421 and result.wasSuccessful()
           assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-source-results/source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -390,7 +407,7 @@ jobs:
           print("PASS: both actual owned research NVDA reports, source bytes, render/transcript evidence and native providers match.")
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          git diff --exit-code HEAD -- src bootstrap scripts tests packaging pyproject.toml
+          git diff --exit-code HEAD -- src bootstrap scripts tests packaging pyproject.toml ../.github/scripts/windows_nvda_audio_sessions.py ../.github/scripts/test_windows_nvda_audio_sessions.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Expose bounded diagnostics from the owned synthetic scenario
         if: always()
