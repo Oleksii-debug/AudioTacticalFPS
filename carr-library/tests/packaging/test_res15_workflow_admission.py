@@ -53,6 +53,7 @@ TRIGGER_PATHS = (
     '.github/workflows/res15-integrated-source.yml',
     'carr-library/scripts/ci_check.py',
     'carr-library/scripts/res15_check_junit.py',
+    'carr-library/tests/packaging/test_ci_check.py',
     'carr-library/tests/packaging/test_res15_*.py',
 )
 
@@ -60,7 +61,9 @@ TRIGGER_PATHS = (
 def test_qualification_branch_has_both_event_routes():
     source = WORKFLOW.read_text(encoding='utf-8')
     triggers = source.split('\npermissions:', 1)[0]
-    assert "      - 'resonance/res15-qualification-*'" in triggers
+    push = re.search(r'(?m)^  push:\n    branches:\n((?:      - [^\n]+\n)+)', triggers)
+    assert push is not None
+    assert "      - 'resonance/res15-qualification-*'" in push.group(1).splitlines()
     paths = re.search(r'(?m)^  pull_request:\n    branches:\n'
                       r'      - resonance/cloud-handoff\n    paths:\n'
                       r"((?:      - '[^\n]+'\n)+)", triggers)
@@ -83,11 +86,48 @@ def test_required_gate_changes_trigger_pr(tmp_path, monkeypatch, path):
 def test_admission_regression_is_selected_on_both_platforms():
     source = WORKFLOW.read_text(encoding='utf-8')
     selector = 'tests/packaging/test_res15_workflow_admission.py'
-    commands = [line for line in _active_source_lines(source)
-                if selector in line.split()]
-    assert len(commands) == 2
-    assert sum('Tee-Object' in line for line in commands) == 1
-    assert sum('| tee ' in line for line in commands) == 1
+    for job, marker in (('windows-source', 'Tee-Object'), ('linux-retention', '| tee ')):
+        section = source.split('  ' + job + ':\n', 1)[1]
+        section = re.split(r'(?m)^  [\w-]+:\s*$', section, maxsplit=1)[0]
+        commands = [line for line in _active_source_lines(section)
+                    if selector in line.split()]
+        assert len(commands) == 1, job
+        assert marker in commands[0], job
+
+
+def test_qualification_glob_must_be_a_push_branch(tmp_path, monkeypatch):
+    source = WORKFLOW.read_text(encoding='utf-8')
+    branch = "      - 'resonance/res15-qualification-*'"
+    modified = source.replace(branch + '\n', '', 1).replace(
+        '\n  pull_request:', '\n    paths:\n' + branch + '\n\n  pull_request:', 1)
+    assert modified != source and branch in modified
+    target = tmp_path / 'workflow.yml'
+    target.write_text(modified, encoding='utf-8')
+    monkeypatch.setitem(globals(), 'WORKFLOW', target)
+    with pytest.raises(AssertionError):
+        test_qualification_branch_has_both_event_routes()
+
+
+@pytest.mark.parametrize('job', ['windows-source', 'linux-retention'])
+def test_admission_regression_cannot_move_to_other_job(tmp_path, monkeypatch, job):
+    source = WORKFLOW.read_text(encoding='utf-8')
+    selector = 'tests/packaging/test_res15_workflow_admission.py'
+    commands = {}
+    for name in ('windows-source', 'linux-retention'):
+        section = source.split('  ' + name + ':\n', 1)[1]
+        section = re.split(r'(?m)^  [\w-]+:\s*$', section, maxsplit=1)[0]
+        commands[name], = [line for line in _active_source_lines(section)
+                           if selector in line.split()]
+    other = 'linux-retention' if job == 'windows-source' else 'windows-source'
+    moving, remaining = commands[job], commands[other]
+    modified = source.replace(moving, '          echo omitted', 1).replace(
+        remaining, remaining + '\n' + moving, 1)
+    assert modified != source
+    target = tmp_path / 'workflow.yml'
+    target.write_text(modified, encoding='utf-8')
+    monkeypatch.setitem(globals(), 'WORKFLOW', target)
+    with pytest.raises(AssertionError):
+        test_admission_regression_is_selected_on_both_platforms()
 
 
 # Current merged-lane regressions must remain in both exact-source jobs.
