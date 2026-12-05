@@ -544,24 +544,27 @@ class ClipEditor:
                 'sample_rate': self.plan.sample_rate, 'processor': audio.ffmpeg_identity(ffmpeg, cancelled=cancelled),
                 'clip_revision': CLIP_MIX_REVISION}
             def render(stopping):
-                if sha256_file(source, cancelled=stopping, expected_identity=stamp) != source_hash:
-                    raise ValueError('The retained clip changed while waiting for resources.')
-                cache = ChunkCache(self.root / 'cache', cancelled=stopping,
-                    budget_root=self.root, disk_budget_bytes=self.plan.disk_budget_bytes)
-                cache.reserve(0)
-                ready = cache.get(digest(settings))
-                if ready is None:
-                    cache.reserve(window.frames * 8 + 65536)
-                    with tempfile.TemporaryDirectory(prefix='.clip-preview-', dir=self.root) as temporary:
-                        target = Path(temporary) / 'clip.wav'
-                        process_clip(source, target, clip, ffmpeg=ffmpeg, sample_rate=self.plan.sample_rate,
-                                     cancelled=stopping, expected_identity=stamp)
-                        if sha256_file(source, cancelled=stopping, expected_identity=stamp) != source_hash:
-                            raise ValueError('The retained input changed during clip preview.')
-                        ready = cache.seal(digest(settings), target, provenance={'kind': 'clip_preview',
-                                                                              'source_sha256': source_hash})
-                check_cancelled(stopping)
-                return ready[0]
+                # A warm cache hit is also an admission boundary. Keep the
+                # source immutable until the checked preview is returned.
+                with verified_reader(source, expected_identity=stamp):
+                    if sha256_file(source, cancelled=stopping, expected_identity=stamp) != source_hash:
+                        raise ValueError('The retained clip changed while waiting for resources.')
+                    cache = ChunkCache(self.root / 'cache', cancelled=stopping,
+                        budget_root=self.root, disk_budget_bytes=self.plan.disk_budget_bytes)
+                    cache.reserve(0)
+                    ready = cache.get(digest(settings))
+                    if ready is None:
+                        cache.reserve(window.frames * 8 + 65536)
+                        with tempfile.TemporaryDirectory(prefix='.clip-preview-', dir=self.root) as temporary:
+                            target = Path(temporary) / 'clip.wav'
+                            process_clip(source, target, clip, ffmpeg=ffmpeg, sample_rate=self.plan.sample_rate,
+                                         cancelled=stopping, expected_identity=stamp)
+                            if sha256_file(source, cancelled=stopping, expected_identity=stamp) != source_hash:
+                                raise ValueError('The retained input changed during clip preview.')
+                            ready = cache.seal(digest(settings), target, provenance={'kind': 'clip_preview',
+                                                                                  'source_sha256': source_hash})
+                    check_cancelled(stopping)
+                    return ready[0]
 
             if broker is None:
                 return render(cancelled)
