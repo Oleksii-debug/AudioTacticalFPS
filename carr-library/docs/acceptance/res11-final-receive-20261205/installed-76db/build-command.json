@@ -1,0 +1,41 @@
+{
+  "source": {
+    "commit": "76dbcaabf02f09468768cf197fe298972d0158b9",
+    "tree": "c67f1f6be2d6ddcec8690605c95985e33e3d41dc",
+    "src_tree": "b8fcacda1ae9a90d6d178e55a0b07195a2bccdd1"
+  },
+  "preparation_attempt_1": {
+    "exit": 137,
+    "stage": "Full carr-library archive preparation killed before build/install; host subsequently reset",
+    "result": "NOT_RUN: no wheel or tests from that attempt"
+  },
+  "archive_paths": [
+    "carr-library/src",
+    "carr-library/bootstrap",
+    "carr-library/pyproject.toml",
+    "carr-library/docs/RUNNING.md"
+  ],
+  "archive_bytes": 10987520,
+  "command": [
+    "/home/agent/resonance-b0db/test-env/bin/python",
+    "-I",
+    "-B",
+    "-c",
+    "from setuptools import build_meta; print(build_meta.build_wheel('/home/agent/resonance-b0db/res11-installed-qualification/wheels'))"
+  ],
+  "cwd": "/home/agent/resonance-b0db/res11-installed-qualification/build-source/carr-library",
+  "environment": {
+    "TMPDIR": "/home/agent/resonance-b0db/tmp",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "start_utc": "2026-12-05T20:58:34.061534+00:00",
+  "exit": 0,
+  "finish_utc": "2026-12-05T20:58:34.697107+00:00",
+  "wheels": [
+    {
+      "name": "universal_research_library-0.2.0.dev3-py3-none-any.whl",
+      "bytes": 2880516,
+      "sha256": "3ca983c98547eaea1b1862e266f1b7f2664f7ae66df946b365f188f85b51715d"
+    }
+  ]
+}

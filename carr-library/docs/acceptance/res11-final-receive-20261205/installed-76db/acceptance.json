@@ -1,0 +1,256 @@
+{
+  "status": "DONE",
+  "scope": "Exact published RES11 receiving wheel and isolated installed regression qualification",
+  "source_commit": "76dbcaabf02f09468768cf197fe298972d0158b9",
+  "source_tree": "c67f1f6be2d6ddcec8690605c95985e33e3d41dc",
+  "runtime_source_tree": "b8fcacda1ae9a90d6d178e55a0b07195a2bccdd1",
+  "pull_request": 2456,
+  "build": {
+    "exit": 0,
+    "command_record": "build-command.json",
+    "build_tools": {
+      "setuptools": "80.9.0",
+      "wheel": "0.45.1"
+    },
+    "wheel_name": "universal_research_library-0.2.0.dev3-py3-none-any.whl",
+    "wheel_bytes": 2880516,
+    "wheel_sha256": "3ca983c98547eaea1b1862e266f1b7f2664f7ae66df946b365f188f85b51715d"
+  },
+  "wheel_verification": {
+    "source_commit": "76dbcaabf02f09468768cf197fe298972d0158b9",
+    "source_tree": "c67f1f6be2d6ddcec8690605c95985e33e3d41dc",
+    "wheel_sha256": "3ca983c98547eaea1b1862e266f1b7f2664f7ae66df946b365f188f85b51715d",
+    "project_name": "universal-research-library",
+    "project_version": "0.2.0.dev3",
+    "payload_files": 561,
+    "required_runtime_files": 489,
+    "verified_utc": "2026-12-05T20:59:00.703135+00:00",
+    "verifier_git_blob": "8e74ae23a7f299824dcee67c326580738be98651"
+  },
+  "installation": {
+    "exit": 0,
+    "command_record": "install-command.json",
+    "app_path": "/home/agent/resonance-b0db/test-env/lib/python3.12/site-packages/carr_library",
+    "bootstrap_path": "/home/agent/resonance-b0db/test-env/lib/python3.12/site-packages/bootstrap",
+    "all_payload_files_match_before_and_after": 561,
+    "pip_check_exit": 0
+  },
+  "qualification": {
+    "status": "PASS",
+    "command_record": "installed-command.json",
+    "raw_log": "installed.log",
+    "start_utc": "2026-12-05T20:59:51.066000+00:00",
+    "finish_utc": "2026-12-05T21:00:16.992480+00:00",
+    "runtime": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "module_count": 16,
+    "passed": 539,
+    "failed": 0,
+    "skipped": 0,
+    "exit": 0,
+    "unique_logged_case_ids": 539,
+    "installed_identity_checks": 16,
+    "python_files_checked_each_child": 489,
+    "modules": [
+      {
+        "status": "PASS",
+        "suite": "tests/citations/test_res11_span_preflight.py",
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.32
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/research/test_res11_csl_metadata_roundtrip.py",
+        "passed": 44,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.55
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_res11_search_locator.py",
+        "passed": 52,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.33
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/research/test_res11_ris_date_interchange.py",
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.55
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_res11_literal_control_signals.py",
+        "passed": 41,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.35
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/research/test_academic_library.py",
+        "passed": 107,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.49
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/research/test_academic_editions.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.6
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_academic_export_handler.py",
+        "passed": 42,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.3
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_academic_library_dialog.py",
+        "passed": 51,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.55
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_academic_actions.py",
+        "passed": 63,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.85
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_source_pagination.py",
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 4.58
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_federated_pagination.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.19
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_federated_independent.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.21
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_search_pages_cli.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 7.46
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_academic_workflow.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.39
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_academic_workflows.py",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.14
+      }
+    ]
+  },
+  "after_run": {
+    "source_head_unchanged": true,
+    "source_worktree_clean": true,
+    "wheel_hash_unchanged": true,
+    "all_installed_payload_hashes_unchanged": true,
+    "verified_utc": "2026-12-05T21:01:27.146774+00:00"
+  },
+  "limits": [
+    "This is Linux CPython3.12.16 installed-wheel acceptance, not Windows/native/owner installer or NVDA acceptance.",
+    "This execution occurred after publication and is bound to76dbcaab; earlier539 source results are separate and are not counted again.",
+    "Later receiving or merge source changes need their own identity review; this receipt does not claim a later untested commit.",
+    "The first full-archive preparation was killed137 before any build or installed tests; hostreset lost that attempt local files. The successful attempt streams only required10.5MB build inputs."
+  ],
+  "evidence": {
+    "build-command.json": {
+      "bytes": 1363,
+      "sha256": "27b5be57053935cff00ed2a40f440f217f090633691a405704cfc673308c930c"
+    },
+    "build.log": {
+      "bytes": 142768,
+      "sha256": "ae214bf521ddb06d05ca57b67073d7bb178eeef44f7fd7d7e84a8b4a2ee3a78f"
+    },
+    "wheel-verification.json": {
+      "bytes": 474,
+      "sha256": "31f9eed8e7461ec4a21b62622abf1104257726b9c089fbd740ac8b25dc04272a"
+    },
+    "install-command.json": {
+      "bytes": 498,
+      "sha256": "d508362a4e025dbd7f2e7ae7c70c6ec384fcfd54bf8d9f2652c2995300ac8159"
+    },
+    "install.log": {
+      "bytes": 355,
+      "sha256": "4f50ae49c59766077e7297160051d48b97f23e33eeb0e7e9e41a40ab2e9e8b03"
+    },
+    "installed-command.json": {
+      "bytes": 5748,
+      "sha256": "eb35205744371ce9c88cbf115eaefbb80a4e04f819e4913c3418aa8fb1212952"
+    },
+    "installed-identity.json": {
+      "bytes": 98331,
+      "sha256": "8f2ba9f096b7ccedb587ccdd8f2acb8ee87cd45b4058af619ab275ed30d05f30"
+    },
+    "installed.log": {
+      "bytes": 94789,
+      "sha256": "a0462d11a0322806a0496cbaea215ab6b12179297833673f4dc95c9ad6413918"
+    },
+    "installed-case-ids.json": {
+      "bytes": 65557,
+      "sha256": "0a33f73ca97787e3a921db64ce2325f781eec31dd88eccdb65fd7d71a0f9fea2"
+    },
+    "pip-check.log": {
+      "bytes": 30,
+      "sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
+    }
+  }
+}
