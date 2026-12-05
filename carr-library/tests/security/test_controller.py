@@ -84,7 +84,7 @@ def test_cli_verifies_without_installing_or_claiming_authority(tmp_path, signer,
 def test_desktop_installs_help_hook():
     import ast
     from pathlib import Path
-    source = (Path(__file__).resolve().parents[2] / 'src/carr_library/ui/desktop_app.py').read_text()
+    source = (Path(__file__).resolve().parents[2] / 'src/carr_library/ui/desktop_app.py').read_text(encoding='utf-8')
     tree = ast.parse(source)
     frame = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == 'DesktopFrame')
     menus = next(node for node in frame.body if isinstance(node, ast.FunctionDef) and node.name == '_menus')

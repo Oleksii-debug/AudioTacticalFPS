@@ -1,0 +1,169 @@
+name: Resonance controller source encoding
+
+on:
+  push:
+    branches: ['verification/resonance-controller-source-encoding-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-controller-source-encoding-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  controller:
+    name: Windows controller source and installed encoding
+    runs-on: windows-2022
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Bind exact source and install declared dependencies
+        id: prepare
+        run: |
+          set -euo pipefail
+          mkdir -p controller-encoding-results
+          git rev-parse HEAD > controller-encoding-results/tested-commit.txt
+          git rev-parse 'HEAD^{tree}' > controller-encoding-results/tested-tree.txt
+          python -X utf8 - <<'PY'
+          import hashlib, importlib.metadata as metadata, json, os, platform, subprocess, sys, tomllib
+          from pathlib import Path
+          assert sys.platform == 'win32' and sys.version_info[:3] == (3, 11, 9)
+          assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == os.environ['GITHUB_SHA']
+          subprocess.check_call(['git', 'diff', '--exit-code', 'HEAD'])
+          paths = subprocess.check_output(['git', 'ls-files', '-z', '--', 'src', 'bootstrap', 'tests', 'scripts', 'pyproject.toml']).decode('utf-8').split('\0')
+          source = {path: hashlib.sha256(Path(path).read_bytes()).hexdigest() for path in paths if path}
+          Path('controller-encoding-results/source-before.json').write_text(json.dumps(source, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          requirements = list(project['dependencies'])
+          for group in ('test', 'sync', 'trusted-client'):
+              requirements.extend(project['optional-dependencies'][group])
+          requirements.extend(('setuptools==84.2.1', 'wheel==0.48.0'))
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *requirements])
+          try:
+              metadata.distribution(project['name'])
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('The source gate requires an uninstalled application.')
+          child = 'import json, locale, sys; print(json.dumps(dict(python=sys.version, isolated=sys.flags.isolated, utf8_mode=sys.flags.utf8_mode, encoding=locale.getpreferredencoding(False))))'
+          isolated = json.loads(subprocess.check_output([sys.executable, '-I', '-B', '-c', child], text=True))
+          assert isolated['isolated'] == 1 and isolated['utf8_mode'] == 0
+          Path('controller-encoding-results/runtime.json').write_text(json.dumps(
+              {'python': sys.version, 'platform': platform.platform(), 'isolated_child': isolated,
+               'scope': 'Complete ten-case controller module; UTF-8 source fixture correction only.'}, indent=2) + '\n', encoding='utf-8')
+          PY
+          python -m pip check
+          python -m pip list --format=json > controller-encoding-results/dependencies.json
+      - name: Require the complete source controller module
+        id: source
+        run: |
+          set -euo pipefail
+          python -X utf8 scripts/ci_check.py --jobs 2 tests/security/test_controller.py \
+            2>&1 | tee controller-encoding-results/source-contracts.txt
+      - name: Install the exact source wheel
+        if: ${{ !cancelled() && steps.source.outcome == 'success' }}
+        id: installed
+        run: |
+          set -euo pipefail
+          mkdir controller-encoding-results/wheel
+          python -m pip wheel --no-build-isolation --no-deps --wheel-dir controller-encoding-results/wheel .
+          python -X utf8 - <<'PY'
+          import hashlib, json, subprocess, sys
+          from pathlib import Path
+          wheels = list(Path('controller-encoding-results/wheel').glob('*.whl'))
+          assert len(wheels) == 1
+          wheel = wheels[0]
+          raw = wheel.read_bytes()
+          Path('controller-encoding-results/installed-wheel.json').write_text(json.dumps(
+              {'name': wheel.name, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}, indent=2) + '\n', encoding='utf-8')
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--no-deps', str(wheel)])
+          PY
+          python -m pip check
+      - name: Require isolated installed controller tests and unchanged package bytes
+        if: ${{ !cancelled() && steps.installed.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY' 2>&1 | tee controller-encoding-results/installed-contracts.txt
+          import hashlib, importlib, json, locale, runpy, subprocess, sys, sysconfig
+          from pathlib import Path
+          project = Path.cwd().resolve(strict=True)
+          site = Path(sysconfig.get_path('purelib')).resolve(strict=True)
+          assert sys.flags.isolated == 1 and sys.flags.utf8_mode == 0
+          namespace = {}
+          exec(runpy.run_path(str(project / 'scripts/ci_check.py'))['INSTALLED_IDENTITY'], namespace)
+          def snapshot(label):
+              selected = {}
+              for name in ('carr_library', 'bootstrap'):
+                  package = importlib.import_module(name)
+                  directory = Path(package.__file__).resolve(strict=True).parent
+                  assert directory == site / name
+                  assert [Path(path).resolve(strict=True) for path in package.__path__] == [directory]
+                  selected[name] = directory
+              checked = namespace['verify_packaged_python'](project, selected)
+              files = {path.relative_to(site).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+                       for directory in selected.values() for path in directory.rglob('*')
+                       if path.is_file() and '__pycache__' not in path.parts}
+              receipt = {'declared_python_files': checked, 'files': files,
+                         'origins': {name: str(path) for name, path in selected.items()},
+                         'isolated': sys.flags.isolated, 'utf8_mode': sys.flags.utf8_mode,
+                         'encoding': locale.getpreferredencoding(False)}
+              (project / ('controller-encoding-results/package-' + label + '.json')).write_text(
+                  json.dumps(receipt, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+              return receipt
+          before = snapshot('before')
+          # ci_check retains its original -I -B pytest child and native locale.
+          status = subprocess.call([sys.executable, '-I', '-B', '-X', 'utf8',
+              'scripts/ci_check.py', '--installed', '--jobs', '2', 'tests/security/test_controller.py'])
+          after = snapshot('after')
+          assert before == after, 'Installed package bytes or origins changed during the controller suite.'
+          print('PASS: installed package bytes and origins unchanged before and after the complete controller suite.')
+          raise SystemExit(status)
+          PY
+      - name: Preserve and verify unchanged source bytes
+        if: ${{ always() && steps.prepare.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -X utf8 - <<'PY'
+          import hashlib, json, subprocess
+          from pathlib import Path
+          paths = subprocess.check_output(['git', 'ls-files', '-z', '--', 'src', 'bootstrap', 'tests', 'scripts', 'pyproject.toml']).decode('utf-8').split('\0')
+          source = {path: hashlib.sha256(Path(path).read_bytes()).hexdigest() for path in paths if path}
+          before = json.loads(Path('controller-encoding-results/source-before.json').read_text(encoding='utf-8'))
+          Path('controller-encoding-results/source-after.json').write_text(json.dumps(source, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+          assert before == source, 'Source bytes changed during controller qualification.'
+          subprocess.check_call(['git', 'diff', '--exit-code', 'HEAD'])
+          print('PASS: original source bytes unchanged before and after controller qualification.')
+          PY
+      - name: Preserve original qualification evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: controller-source-encoding-windows-${{ github.sha }}
+          path: |
+            carr-library/controller-encoding-results/*.txt
+            carr-library/controller-encoding-results/*.json
+          if-no-files-found: error
+          retention-days: 7
