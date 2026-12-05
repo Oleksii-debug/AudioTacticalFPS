@@ -27,6 +27,7 @@ _UK = {
     '&Undo': 'Скасувати зміну (&U)',
     '&Redo': 'Повторити зміну (&R)',
     '&Find next': 'Знайти далі (&F)',
+    'Find &backward': 'Знайти попередній збіг (&B)',
     '&Previous cues': 'Попередні сегменти (&P)',
     '&Next cues': 'Наступні сегменти (&N)',
     '&Save project...': 'Зберегти проєкт... (&S)',
@@ -203,7 +204,8 @@ class SubtitleDialog:
         row = wx.WrapSizer(wx.HORIZONTAL)
         for key, label in (('apply', '&Apply cue'), ('split', 'Split cue &here...'),
                 ('merge', 'Mer&ge next cue'), ('undo', '&Undo'), ('redo', '&Redo'),
-                ('find', '&Find next'), ('previous', '&Previous cues'), ('next', '&Next cues'),
+                ('find', '&Find next'), ('find_previous', 'Find &backward'),
+                ('previous', '&Previous cues'), ('next', '&Next cues'),
                 ('save', '&Save project...'), ('copy', 'Save a &copy...'),
                 ('open', '&Open project...'), ('import', '&Import speaker intervals...'),
                 ('detect', '&Detect speakers...'),
@@ -220,6 +222,7 @@ class SubtitleDialog:
         wx = self.wx
         handlers = dict(apply=self.apply, split=self.split, merge=self.merge,
             undo=self.undo, redo=self.redo, find=self.find,
+            find_previous=lambda event: self.find(backwards=True),
             previous=lambda event: self.page(-1), next=lambda event: self.page(1),
             save=self.save, copy=lambda event: self.save(copy=True), open=self.open,
             import_=self.import_speakers, detect=self.detect_speakers, export=self.export,
@@ -352,6 +355,11 @@ class SubtitleDialog:
             self.report(_error_text(exc))
 
     def select(self, event=None):
+        # A queued native selection must not apply a draft while an operation
+        # owns the current snapshot. Restore the authoritative selection.
+        if self.session.busy:
+            self.cues.SetSelection(self.index - self.page_start if self.index >= 0 else -1)
+            return
         selected = self.cues.GetSelection()
         if selected >= 0:
             selected += self.page_start
@@ -360,6 +368,9 @@ class SubtitleDialog:
             self.index = selected
             if selected >= 0:
                 self._load_fields()
+            # ChangeValue does not dispatch EVT_TEXT; refresh availability
+            # using the new selection, not the previously applied cue.
+            self.controls()
         except Exception as exc:
             self.cues.SetSelection(self.index - self.page_start)
             self.report(_error_text(exc))
@@ -404,10 +415,13 @@ class SubtitleDialog:
         except Exception as exc:
             self.report(_error_text(exc))
 
-    def find(self, event=None):
+    def find(self, event=None, *, backwards=False):
+        if self.session.busy:
+            return
         try:
             self._apply()
-            index = subtitles.find_cue(self.controller.project, self.fields['find'].GetValue(), after=self.index)
+            index = subtitles.find_cue(self.controller.project, self.fields['find'].GetValue(),
+                                       after=self.index, backwards=backwards)
             if index is None:
                 self.report(self.t('No matching cue.'))
             else:
@@ -428,7 +442,7 @@ class SubtitleDialog:
                 self.fields['find'].SetFocus()
                 return
         if not self.session.busy and event.GetKeyCode() == wx.WXK_F3:
-            self.find()
+            self.find(backwards=event.ShiftDown())
             return
         event.Skip()
 
