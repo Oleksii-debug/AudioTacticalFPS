@@ -16,6 +16,11 @@ on:
       - 'carr-library/tests/loopback/test_translation_schema_convergence.py'
 permissions:
   contents: read
+# Keep running PR2227 proofs and one pending run; other runs stay independent.
+concurrency:
+  group: res09-qwen-admission-${{ github.event_name == 'pull_request' && github.event.pull_request.number == 2227 && 'pr-2227' || format('run-{0}', github.run_id) }}
+  cancel-in-progress: false
+
 jobs:
   source:
     runs-on: ${{ matrix.os }}
