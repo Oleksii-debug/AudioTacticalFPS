@@ -1,0 +1,1082 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="25" skipped="0" tests="56" time="1.161" timestamp="2026-12-05T20:37:16.801491+00:00" hostname="b362299f40f0"><testcase classname="tests.ui.test_res08_overlay_intent" name="test_queued_recorded_play_is_bound_to_original_intent[player]" time="0.001" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_queued_recorded_play_is_bound_to_original_intent[session-player]" time="0.002" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_queued_recorded_play_is_bound_to_original_intent[native]" time="0.001" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_queued_recorded_play_is_bound_to_original_intent[document]" time="0.001" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_queued_recorded_play_is_bound_to_original_intent[device-selection]" time="0.001" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_queued_recorded_play_is_bound_to_original_intent[device-list]" time="0.001" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_queued_recorded_play_is_bound_to_original_intent[pause]" time="0.001" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_recorded_play_callback_is_consumed_once" time="0.001" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_recorded_play_rejects_bad_device_before_preparing" time="0.000" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_closed_recorded_reader_does_not_prepare" time="0.000" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_recorded_play_still_accepts_current_device" time="0.001" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_new_play_supersedes_old_without_affecting_new" time="0.001" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_immediate_play_without_progress_is_supported" time="0.001" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_cancelled_callback_never_starts" time="0.000" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_changed_playback_settings_invalidate_pending_request[playback_speed-2]" time="0.001" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_changed_playback_settings_invalidate_pending_request[playback_pitch-3]" time="0.001" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_changed_playback_settings_invalidate_pending_request[playback_volume-0.5]" time="0.001" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_changed_playback_settings_invalidate_pending_request[playback_pan--0.5]" time="0.001" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_changed_playback_settings_invalidate_pending_request[max_mib-16]" time="0.001" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_changed_playback_settings_invalidate_pending_request[minutes-10]" time="0.001" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_changed_playback_settings_invalidate_pending_request[playback_speed-not a number]" time="0.001" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_changed_playback_settings_invalidate_pending_request[playback_volume-nan]" time="0.001" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_changed_playback_settings_invalidate_pending_request[max_mib-0]" time="0.001" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_restoring_observed_stale_settings_does_not_revive_request" time="0.002" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_equivalent_numeric_settings_remain_current" time="0.001" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_settings_changed_before_preparation_completion" time="0.001" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_new_play_after_settings_change_uses_new_controls" time="0.001" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_stale_settings_message_is_localized_without_losing_instruction" time="0.000" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_cannot_revoke_intent_then_start_audio[closed]" time="0.001"><failure message="AssertionError: Expected 'mock' to not have been called. Called 1 times.&#10;Calls: [call(device_id=None)].">replacement = 'closed'
+
+    @pytest.mark.parametrize('replacement', [
+        'closed', 'close-pending', 'stop-pending', 'work-in-flight', 'session',
+        'player', 'session-player', 'native', 'document', 'device-selection',
+        'device-list', 'serial', 'cancelled',
+    ])
+    def test_final_guard_cannot_revoke_intent_then_start_audio(replacement):
+        view, callbacks = dialog()
+        session = view.session
+        view.play()
+        begin, kwargs = callbacks[0]
+        mutations = {
+            'closed': lambda: setattr(view, 'closed', True),
+            'close-pending': lambda: setattr(view, 'close_pending', True),
+            'stop-pending': lambda: setattr(view, 'stop_pending', True),
+            'work-in-flight': lambda: setattr(view, 'future', object()),
+            'session': lambda: setattr(view, 'session', SimpleNamespace(play=Mock())),
+            'player': lambda: setattr(view, 'player', SimpleNamespace(native=object())),
+            'session-player': lambda: setattr(session, 'player', SimpleNamespace(native=object())),
+            'native': lambda: setattr(view.player, 'native', object()),
+            'document': lambda: setattr(session, 'document', object()),
+            'device-selection': lambda: setattr(view.device, 'index', 1),
+            'device-list': lambda: view.device_ids.__setitem__(0, 9),
+            'serial': lambda: setattr(view, 'serial', view.serial + 1),
+            'cancelled': view.cancelled.set,
+        }
+        view.guard.reset_mock()
+        view.guard.side_effect = mutations[replacement]
+        begin()
+        assert not kwargs['alive']()
+        begin()
+&gt;       session.play.assert_not_called()
+
+tests/ui/test_res08_overlay_intent.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Mock id='140083506666800'&gt;
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+&gt;           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(device_id=None)].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:910: AssertionError</failure></testcase><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_cannot_revoke_intent_then_start_audio[close-pending]" time="0.001"><failure message="AssertionError: Expected 'mock' to not have been called. Called 1 times.&#10;Calls: [call(device_id=None)].">replacement = 'close-pending'
+
+    @pytest.mark.parametrize('replacement', [
+        'closed', 'close-pending', 'stop-pending', 'work-in-flight', 'session',
+        'player', 'session-player', 'native', 'document', 'device-selection',
+        'device-list', 'serial', 'cancelled',
+    ])
+    def test_final_guard_cannot_revoke_intent_then_start_audio(replacement):
+        view, callbacks = dialog()
+        session = view.session
+        view.play()
+        begin, kwargs = callbacks[0]
+        mutations = {
+            'closed': lambda: setattr(view, 'closed', True),
+            'close-pending': lambda: setattr(view, 'close_pending', True),
+            'stop-pending': lambda: setattr(view, 'stop_pending', True),
+            'work-in-flight': lambda: setattr(view, 'future', object()),
+            'session': lambda: setattr(view, 'session', SimpleNamespace(play=Mock())),
+            'player': lambda: setattr(view, 'player', SimpleNamespace(native=object())),
+            'session-player': lambda: setattr(session, 'player', SimpleNamespace(native=object())),
+            'native': lambda: setattr(view.player, 'native', object()),
+            'document': lambda: setattr(session, 'document', object()),
+            'device-selection': lambda: setattr(view.device, 'index', 1),
+            'device-list': lambda: view.device_ids.__setitem__(0, 9),
+            'serial': lambda: setattr(view, 'serial', view.serial + 1),
+            'cancelled': view.cancelled.set,
+        }
+        view.guard.reset_mock()
+        view.guard.side_effect = mutations[replacement]
+        begin()
+        assert not kwargs['alive']()
+        begin()
+&gt;       session.play.assert_not_called()
+
+tests/ui/test_res08_overlay_intent.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Mock id='140083506664688'&gt;
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+&gt;           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(device_id=None)].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:910: AssertionError</failure></testcase><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_cannot_revoke_intent_then_start_audio[stop-pending]" time="0.001"><failure message="AssertionError: Expected 'mock' to not have been called. Called 1 times.&#10;Calls: [call(device_id=None)].">replacement = 'stop-pending'
+
+    @pytest.mark.parametrize('replacement', [
+        'closed', 'close-pending', 'stop-pending', 'work-in-flight', 'session',
+        'player', 'session-player', 'native', 'document', 'device-selection',
+        'device-list', 'serial', 'cancelled',
+    ])
+    def test_final_guard_cannot_revoke_intent_then_start_audio(replacement):
+        view, callbacks = dialog()
+        session = view.session
+        view.play()
+        begin, kwargs = callbacks[0]
+        mutations = {
+            'closed': lambda: setattr(view, 'closed', True),
+            'close-pending': lambda: setattr(view, 'close_pending', True),
+            'stop-pending': lambda: setattr(view, 'stop_pending', True),
+            'work-in-flight': lambda: setattr(view, 'future', object()),
+            'session': lambda: setattr(view, 'session', SimpleNamespace(play=Mock())),
+            'player': lambda: setattr(view, 'player', SimpleNamespace(native=object())),
+            'session-player': lambda: setattr(session, 'player', SimpleNamespace(native=object())),
+            'native': lambda: setattr(view.player, 'native', object()),
+            'document': lambda: setattr(session, 'document', object()),
+            'device-selection': lambda: setattr(view.device, 'index', 1),
+            'device-list': lambda: view.device_ids.__setitem__(0, 9),
+            'serial': lambda: setattr(view, 'serial', view.serial + 1),
+            'cancelled': view.cancelled.set,
+        }
+        view.guard.reset_mock()
+        view.guard.side_effect = mutations[replacement]
+        begin()
+        assert not kwargs['alive']()
+        begin()
+&gt;       session.play.assert_not_called()
+
+tests/ui/test_res08_overlay_intent.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Mock id='140083509211072'&gt;
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+&gt;           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(device_id=None)].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:910: AssertionError</failure></testcase><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_cannot_revoke_intent_then_start_audio[work-in-flight]" time="0.001"><failure message="AssertionError: Expected 'mock' to not have been called. Called 1 times.&#10;Calls: [call(device_id=None)].">replacement = 'work-in-flight'
+
+    @pytest.mark.parametrize('replacement', [
+        'closed', 'close-pending', 'stop-pending', 'work-in-flight', 'session',
+        'player', 'session-player', 'native', 'document', 'device-selection',
+        'device-list', 'serial', 'cancelled',
+    ])
+    def test_final_guard_cannot_revoke_intent_then_start_audio(replacement):
+        view, callbacks = dialog()
+        session = view.session
+        view.play()
+        begin, kwargs = callbacks[0]
+        mutations = {
+            'closed': lambda: setattr(view, 'closed', True),
+            'close-pending': lambda: setattr(view, 'close_pending', True),
+            'stop-pending': lambda: setattr(view, 'stop_pending', True),
+            'work-in-flight': lambda: setattr(view, 'future', object()),
+            'session': lambda: setattr(view, 'session', SimpleNamespace(play=Mock())),
+            'player': lambda: setattr(view, 'player', SimpleNamespace(native=object())),
+            'session-player': lambda: setattr(session, 'player', SimpleNamespace(native=object())),
+            'native': lambda: setattr(view.player, 'native', object()),
+            'document': lambda: setattr(session, 'document', object()),
+            'device-selection': lambda: setattr(view.device, 'index', 1),
+            'device-list': lambda: view.device_ids.__setitem__(0, 9),
+            'serial': lambda: setattr(view, 'serial', view.serial + 1),
+            'cancelled': view.cancelled.set,
+        }
+        view.guard.reset_mock()
+        view.guard.side_effect = mutations[replacement]
+        begin()
+        assert not kwargs['alive']()
+        begin()
+&gt;       session.play.assert_not_called()
+
+tests/ui/test_res08_overlay_intent.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Mock id='140083508305296'&gt;
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+&gt;           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(device_id=None)].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:910: AssertionError</failure></testcase><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_cannot_revoke_intent_then_start_audio[session]" time="0.001"><failure message="AssertionError: Expected 'mock' to not have been called. Called 1 times.&#10;Calls: [call(device_id=None)].">replacement = 'session'
+
+    @pytest.mark.parametrize('replacement', [
+        'closed', 'close-pending', 'stop-pending', 'work-in-flight', 'session',
+        'player', 'session-player', 'native', 'document', 'device-selection',
+        'device-list', 'serial', 'cancelled',
+    ])
+    def test_final_guard_cannot_revoke_intent_then_start_audio(replacement):
+        view, callbacks = dialog()
+        session = view.session
+        view.play()
+        begin, kwargs = callbacks[0]
+        mutations = {
+            'closed': lambda: setattr(view, 'closed', True),
+            'close-pending': lambda: setattr(view, 'close_pending', True),
+            'stop-pending': lambda: setattr(view, 'stop_pending', True),
+            'work-in-flight': lambda: setattr(view, 'future', object()),
+            'session': lambda: setattr(view, 'session', SimpleNamespace(play=Mock())),
+            'player': lambda: setattr(view, 'player', SimpleNamespace(native=object())),
+            'session-player': lambda: setattr(session, 'player', SimpleNamespace(native=object())),
+            'native': lambda: setattr(view.player, 'native', object()),
+            'document': lambda: setattr(session, 'document', object()),
+            'device-selection': lambda: setattr(view.device, 'index', 1),
+            'device-list': lambda: view.device_ids.__setitem__(0, 9),
+            'serial': lambda: setattr(view, 'serial', view.serial + 1),
+            'cancelled': view.cancelled.set,
+        }
+        view.guard.reset_mock()
+        view.guard.side_effect = mutations[replacement]
+        begin()
+        assert not kwargs['alive']()
+        begin()
+&gt;       session.play.assert_not_called()
+
+tests/ui/test_res08_overlay_intent.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Mock id='140083508293328'&gt;
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+&gt;           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(device_id=None)].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:910: AssertionError</failure></testcase><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_cannot_revoke_intent_then_start_audio[player]" time="0.001"><failure message="AssertionError: Expected 'mock' to not have been called. Called 1 times.&#10;Calls: [call(device_id=None)].">replacement = 'player'
+
+    @pytest.mark.parametrize('replacement', [
+        'closed', 'close-pending', 'stop-pending', 'work-in-flight', 'session',
+        'player', 'session-player', 'native', 'document', 'device-selection',
+        'device-list', 'serial', 'cancelled',
+    ])
+    def test_final_guard_cannot_revoke_intent_then_start_audio(replacement):
+        view, callbacks = dialog()
+        session = view.session
+        view.play()
+        begin, kwargs = callbacks[0]
+        mutations = {
+            'closed': lambda: setattr(view, 'closed', True),
+            'close-pending': lambda: setattr(view, 'close_pending', True),
+            'stop-pending': lambda: setattr(view, 'stop_pending', True),
+            'work-in-flight': lambda: setattr(view, 'future', object()),
+            'session': lambda: setattr(view, 'session', SimpleNamespace(play=Mock())),
+            'player': lambda: setattr(view, 'player', SimpleNamespace(native=object())),
+            'session-player': lambda: setattr(session, 'player', SimpleNamespace(native=object())),
+            'native': lambda: setattr(view.player, 'native', object()),
+            'document': lambda: setattr(session, 'document', object()),
+            'device-selection': lambda: setattr(view.device, 'index', 1),
+            'device-list': lambda: view.device_ids.__setitem__(0, 9),
+            'serial': lambda: setattr(view, 'serial', view.serial + 1),
+            'cancelled': view.cancelled.set,
+        }
+        view.guard.reset_mock()
+        view.guard.side_effect = mutations[replacement]
+        begin()
+        assert not kwargs['alive']()
+        begin()
+&gt;       session.play.assert_not_called()
+
+tests/ui/test_res08_overlay_intent.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Mock id='140083508291168'&gt;
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+&gt;           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(device_id=None)].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:910: AssertionError</failure></testcase><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_cannot_revoke_intent_then_start_audio[session-player]" time="0.001"><failure message="AssertionError: Expected 'mock' to not have been called. Called 1 times.&#10;Calls: [call(device_id=None)].">replacement = 'session-player'
+
+    @pytest.mark.parametrize('replacement', [
+        'closed', 'close-pending', 'stop-pending', 'work-in-flight', 'session',
+        'player', 'session-player', 'native', 'document', 'device-selection',
+        'device-list', 'serial', 'cancelled',
+    ])
+    def test_final_guard_cannot_revoke_intent_then_start_audio(replacement):
+        view, callbacks = dialog()
+        session = view.session
+        view.play()
+        begin, kwargs = callbacks[0]
+        mutations = {
+            'closed': lambda: setattr(view, 'closed', True),
+            'close-pending': lambda: setattr(view, 'close_pending', True),
+            'stop-pending': lambda: setattr(view, 'stop_pending', True),
+            'work-in-flight': lambda: setattr(view, 'future', object()),
+            'session': lambda: setattr(view, 'session', SimpleNamespace(play=Mock())),
+            'player': lambda: setattr(view, 'player', SimpleNamespace(native=object())),
+            'session-player': lambda: setattr(session, 'player', SimpleNamespace(native=object())),
+            'native': lambda: setattr(view.player, 'native', object()),
+            'document': lambda: setattr(session, 'document', object()),
+            'device-selection': lambda: setattr(view.device, 'index', 1),
+            'device-list': lambda: view.device_ids.__setitem__(0, 9),
+            'serial': lambda: setattr(view, 'serial', view.serial + 1),
+            'cancelled': view.cancelled.set,
+        }
+        view.guard.reset_mock()
+        view.guard.side_effect = mutations[replacement]
+        begin()
+        assert not kwargs['alive']()
+        begin()
+&gt;       session.play.assert_not_called()
+
+tests/ui/test_res08_overlay_intent.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Mock id='140083508295536'&gt;
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+&gt;           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(device_id=None)].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:910: AssertionError</failure></testcase><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_cannot_revoke_intent_then_start_audio[native]" time="0.001"><failure message="AssertionError: Expected 'mock' to not have been called. Called 1 times.&#10;Calls: [call(device_id=None)].">replacement = 'native'
+
+    @pytest.mark.parametrize('replacement', [
+        'closed', 'close-pending', 'stop-pending', 'work-in-flight', 'session',
+        'player', 'session-player', 'native', 'document', 'device-selection',
+        'device-list', 'serial', 'cancelled',
+    ])
+    def test_final_guard_cannot_revoke_intent_then_start_audio(replacement):
+        view, callbacks = dialog()
+        session = view.session
+        view.play()
+        begin, kwargs = callbacks[0]
+        mutations = {
+            'closed': lambda: setattr(view, 'closed', True),
+            'close-pending': lambda: setattr(view, 'close_pending', True),
+            'stop-pending': lambda: setattr(view, 'stop_pending', True),
+            'work-in-flight': lambda: setattr(view, 'future', object()),
+            'session': lambda: setattr(view, 'session', SimpleNamespace(play=Mock())),
+            'player': lambda: setattr(view, 'player', SimpleNamespace(native=object())),
+            'session-player': lambda: setattr(session, 'player', SimpleNamespace(native=object())),
+            'native': lambda: setattr(view.player, 'native', object()),
+            'document': lambda: setattr(session, 'document', object()),
+            'device-selection': lambda: setattr(view.device, 'index', 1),
+            'device-list': lambda: view.device_ids.__setitem__(0, 9),
+            'serial': lambda: setattr(view, 'serial', view.serial + 1),
+            'cancelled': view.cancelled.set,
+        }
+        view.guard.reset_mock()
+        view.guard.side_effect = mutations[replacement]
+        begin()
+        assert not kwargs['alive']()
+        begin()
+&gt;       session.play.assert_not_called()
+
+tests/ui/test_res08_overlay_intent.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Mock id='140083511125168'&gt;
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+&gt;           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(device_id=None)].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:910: AssertionError</failure></testcase><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_cannot_revoke_intent_then_start_audio[document]" time="0.001"><failure message="AssertionError: Expected 'mock' to not have been called. Called 1 times.&#10;Calls: [call(device_id=None)].">replacement = 'document'
+
+    @pytest.mark.parametrize('replacement', [
+        'closed', 'close-pending', 'stop-pending', 'work-in-flight', 'session',
+        'player', 'session-player', 'native', 'document', 'device-selection',
+        'device-list', 'serial', 'cancelled',
+    ])
+    def test_final_guard_cannot_revoke_intent_then_start_audio(replacement):
+        view, callbacks = dialog()
+        session = view.session
+        view.play()
+        begin, kwargs = callbacks[0]
+        mutations = {
+            'closed': lambda: setattr(view, 'closed', True),
+            'close-pending': lambda: setattr(view, 'close_pending', True),
+            'stop-pending': lambda: setattr(view, 'stop_pending', True),
+            'work-in-flight': lambda: setattr(view, 'future', object()),
+            'session': lambda: setattr(view, 'session', SimpleNamespace(play=Mock())),
+            'player': lambda: setattr(view, 'player', SimpleNamespace(native=object())),
+            'session-player': lambda: setattr(session, 'player', SimpleNamespace(native=object())),
+            'native': lambda: setattr(view.player, 'native', object()),
+            'document': lambda: setattr(session, 'document', object()),
+            'device-selection': lambda: setattr(view.device, 'index', 1),
+            'device-list': lambda: view.device_ids.__setitem__(0, 9),
+            'serial': lambda: setattr(view, 'serial', view.serial + 1),
+            'cancelled': view.cancelled.set,
+        }
+        view.guard.reset_mock()
+        view.guard.side_effect = mutations[replacement]
+        begin()
+        assert not kwargs['alive']()
+        begin()
+&gt;       session.play.assert_not_called()
+
+tests/ui/test_res08_overlay_intent.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Mock id='140083511115408'&gt;
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+&gt;           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(device_id=None)].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:910: AssertionError</failure></testcase><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_cannot_revoke_intent_then_start_audio[device-selection]" time="0.001"><failure message="AssertionError: Expected 'mock' to not have been called. Called 1 times.&#10;Calls: [call(device_id=None)].">replacement = 'device-selection'
+
+    @pytest.mark.parametrize('replacement', [
+        'closed', 'close-pending', 'stop-pending', 'work-in-flight', 'session',
+        'player', 'session-player', 'native', 'document', 'device-selection',
+        'device-list', 'serial', 'cancelled',
+    ])
+    def test_final_guard_cannot_revoke_intent_then_start_audio(replacement):
+        view, callbacks = dialog()
+        session = view.session
+        view.play()
+        begin, kwargs = callbacks[0]
+        mutations = {
+            'closed': lambda: setattr(view, 'closed', True),
+            'close-pending': lambda: setattr(view, 'close_pending', True),
+            'stop-pending': lambda: setattr(view, 'stop_pending', True),
+            'work-in-flight': lambda: setattr(view, 'future', object()),
+            'session': lambda: setattr(view, 'session', SimpleNamespace(play=Mock())),
+            'player': lambda: setattr(view, 'player', SimpleNamespace(native=object())),
+            'session-player': lambda: setattr(session, 'player', SimpleNamespace(native=object())),
+            'native': lambda: setattr(view.player, 'native', object()),
+            'document': lambda: setattr(session, 'document', object()),
+            'device-selection': lambda: setattr(view.device, 'index', 1),
+            'device-list': lambda: view.device_ids.__setitem__(0, 9),
+            'serial': lambda: setattr(view, 'serial', view.serial + 1),
+            'cancelled': view.cancelled.set,
+        }
+        view.guard.reset_mock()
+        view.guard.side_effect = mutations[replacement]
+        begin()
+        assert not kwargs['alive']()
+        begin()
+&gt;       session.play.assert_not_called()
+
+tests/ui/test_res08_overlay_intent.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Mock id='140083510950848'&gt;
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+&gt;           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(device_id=None)].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:910: AssertionError</failure></testcase><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_cannot_revoke_intent_then_start_audio[device-list]" time="0.001"><failure message="AssertionError: Expected 'mock' to not have been called. Called 1 times.&#10;Calls: [call(device_id=None)].">replacement = 'device-list'
+
+    @pytest.mark.parametrize('replacement', [
+        'closed', 'close-pending', 'stop-pending', 'work-in-flight', 'session',
+        'player', 'session-player', 'native', 'document', 'device-selection',
+        'device-list', 'serial', 'cancelled',
+    ])
+    def test_final_guard_cannot_revoke_intent_then_start_audio(replacement):
+        view, callbacks = dialog()
+        session = view.session
+        view.play()
+        begin, kwargs = callbacks[0]
+        mutations = {
+            'closed': lambda: setattr(view, 'closed', True),
+            'close-pending': lambda: setattr(view, 'close_pending', True),
+            'stop-pending': lambda: setattr(view, 'stop_pending', True),
+            'work-in-flight': lambda: setattr(view, 'future', object()),
+            'session': lambda: setattr(view, 'session', SimpleNamespace(play=Mock())),
+            'player': lambda: setattr(view, 'player', SimpleNamespace(native=object())),
+            'session-player': lambda: setattr(session, 'player', SimpleNamespace(native=object())),
+            'native': lambda: setattr(view.player, 'native', object()),
+            'document': lambda: setattr(session, 'document', object()),
+            'device-selection': lambda: setattr(view.device, 'index', 1),
+            'device-list': lambda: view.device_ids.__setitem__(0, 9),
+            'serial': lambda: setattr(view, 'serial', view.serial + 1),
+            'cancelled': view.cancelled.set,
+        }
+        view.guard.reset_mock()
+        view.guard.side_effect = mutations[replacement]
+        begin()
+        assert not kwargs['alive']()
+        begin()
+&gt;       session.play.assert_not_called()
+
+tests/ui/test_res08_overlay_intent.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Mock id='140083510916640'&gt;
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+&gt;           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(device_id=None)].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:910: AssertionError</failure></testcase><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_cannot_revoke_intent_then_start_audio[serial]" time="0.001"><failure message="AssertionError: Expected 'mock' to not have been called. Called 1 times.&#10;Calls: [call(device_id=None)].">replacement = 'serial'
+
+    @pytest.mark.parametrize('replacement', [
+        'closed', 'close-pending', 'stop-pending', 'work-in-flight', 'session',
+        'player', 'session-player', 'native', 'document', 'device-selection',
+        'device-list', 'serial', 'cancelled',
+    ])
+    def test_final_guard_cannot_revoke_intent_then_start_audio(replacement):
+        view, callbacks = dialog()
+        session = view.session
+        view.play()
+        begin, kwargs = callbacks[0]
+        mutations = {
+            'closed': lambda: setattr(view, 'closed', True),
+            'close-pending': lambda: setattr(view, 'close_pending', True),
+            'stop-pending': lambda: setattr(view, 'stop_pending', True),
+            'work-in-flight': lambda: setattr(view, 'future', object()),
+            'session': lambda: setattr(view, 'session', SimpleNamespace(play=Mock())),
+            'player': lambda: setattr(view, 'player', SimpleNamespace(native=object())),
+            'session-player': lambda: setattr(session, 'player', SimpleNamespace(native=object())),
+            'native': lambda: setattr(view.player, 'native', object()),
+            'document': lambda: setattr(session, 'document', object()),
+            'device-selection': lambda: setattr(view.device, 'index', 1),
+            'device-list': lambda: view.device_ids.__setitem__(0, 9),
+            'serial': lambda: setattr(view, 'serial', view.serial + 1),
+            'cancelled': view.cancelled.set,
+        }
+        view.guard.reset_mock()
+        view.guard.side_effect = mutations[replacement]
+        begin()
+        assert not kwargs['alive']()
+        begin()
+&gt;       session.play.assert_not_called()
+
+tests/ui/test_res08_overlay_intent.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Mock id='140083510802768'&gt;
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+&gt;           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(device_id=None)].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:910: AssertionError</failure></testcase><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_cannot_revoke_intent_then_start_audio[cancelled]" time="0.001"><failure message="AssertionError: Expected 'mock' to not have been called. Called 1 times.&#10;Calls: [call(device_id=None)].">replacement = 'cancelled'
+
+    @pytest.mark.parametrize('replacement', [
+        'closed', 'close-pending', 'stop-pending', 'work-in-flight', 'session',
+        'player', 'session-player', 'native', 'document', 'device-selection',
+        'device-list', 'serial', 'cancelled',
+    ])
+    def test_final_guard_cannot_revoke_intent_then_start_audio(replacement):
+        view, callbacks = dialog()
+        session = view.session
+        view.play()
+        begin, kwargs = callbacks[0]
+        mutations = {
+            'closed': lambda: setattr(view, 'closed', True),
+            'close-pending': lambda: setattr(view, 'close_pending', True),
+            'stop-pending': lambda: setattr(view, 'stop_pending', True),
+            'work-in-flight': lambda: setattr(view, 'future', object()),
+            'session': lambda: setattr(view, 'session', SimpleNamespace(play=Mock())),
+            'player': lambda: setattr(view, 'player', SimpleNamespace(native=object())),
+            'session-player': lambda: setattr(session, 'player', SimpleNamespace(native=object())),
+            'native': lambda: setattr(view.player, 'native', object()),
+            'document': lambda: setattr(session, 'document', object()),
+            'device-selection': lambda: setattr(view.device, 'index', 1),
+            'device-list': lambda: view.device_ids.__setitem__(0, 9),
+            'serial': lambda: setattr(view, 'serial', view.serial + 1),
+            'cancelled': view.cancelled.set,
+        }
+        view.guard.reset_mock()
+        view.guard.side_effect = mutations[replacement]
+        begin()
+        assert not kwargs['alive']()
+        begin()
+&gt;       session.play.assert_not_called()
+
+tests/ui/test_res08_overlay_intent.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Mock id='140083510915488'&gt;
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+&gt;           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(device_id=None)].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:910: AssertionError</failure></testcase><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_cannot_change_reviewed_playback_settings[playback_speed-2]" time="0.001"><failure message="AssertionError: Expected 'mock' to not have been called. Called 1 times.&#10;Calls: [call(device_id=None)].">field = 'playback_speed', value = '2'
+
+    @pytest.mark.parametrize('field,value', [
+        ('playback_speed', '2'), ('playback_pitch', '3'),
+        ('playback_volume', '0.5'), ('playback_pan', '-0.5'),
+        ('max_mib', '16'), ('minutes', '10'),
+        ('playback_speed', 'not a number'), ('playback_volume', 'nan'),
+        ('max_mib', '0'),
+    ])
+    def test_final_guard_cannot_change_reviewed_playback_settings(field, value):
+        view, callbacks = dialog()
+        session = view.session
+        view.play()
+        begin, kwargs = callbacks[0]
+        view.guard.side_effect = lambda: setattr(getattr(view, field).GetValue, 'return_value', value)
+        begin()
+&gt;       session.play.assert_not_called()
+
+tests/ui/test_res08_overlay_intent.py:267: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Mock id='140083510942544'&gt;
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+&gt;           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(device_id=None)].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:910: AssertionError</failure></testcase><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_cannot_change_reviewed_playback_settings[playback_pitch-3]" time="0.001"><failure message="AssertionError: Expected 'mock' to not have been called. Called 1 times.&#10;Calls: [call(device_id=None)].">field = 'playback_pitch', value = '3'
+
+    @pytest.mark.parametrize('field,value', [
+        ('playback_speed', '2'), ('playback_pitch', '3'),
+        ('playback_volume', '0.5'), ('playback_pan', '-0.5'),
+        ('max_mib', '16'), ('minutes', '10'),
+        ('playback_speed', 'not a number'), ('playback_volume', 'nan'),
+        ('max_mib', '0'),
+    ])
+    def test_final_guard_cannot_change_reviewed_playback_settings(field, value):
+        view, callbacks = dialog()
+        session = view.session
+        view.play()
+        begin, kwargs = callbacks[0]
+        view.guard.side_effect = lambda: setattr(getattr(view, field).GetValue, 'return_value', value)
+        begin()
+&gt;       session.play.assert_not_called()
+
+tests/ui/test_res08_overlay_intent.py:267: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Mock id='140083511100144'&gt;
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+&gt;           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(device_id=None)].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:910: AssertionError</failure></testcase><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_cannot_change_reviewed_playback_settings[playback_volume-0.5]" time="0.001"><failure message="AssertionError: Expected 'mock' to not have been called. Called 1 times.&#10;Calls: [call(device_id=None)].">field = 'playback_volume', value = '0.5'
+
+    @pytest.mark.parametrize('field,value', [
+        ('playback_speed', '2'), ('playback_pitch', '3'),
+        ('playback_volume', '0.5'), ('playback_pan', '-0.5'),
+        ('max_mib', '16'), ('minutes', '10'),
+        ('playback_speed', 'not a number'), ('playback_volume', 'nan'),
+        ('max_mib', '0'),
+    ])
+    def test_final_guard_cannot_change_reviewed_playback_settings(field, value):
+        view, callbacks = dialog()
+        session = view.session
+        view.play()
+        begin, kwargs = callbacks[0]
+        view.guard.side_effect = lambda: setattr(getattr(view, field).GetValue, 'return_value', value)
+        begin()
+&gt;       session.play.assert_not_called()
+
+tests/ui/test_res08_overlay_intent.py:267: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Mock id='140083511122768'&gt;
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+&gt;           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(device_id=None)].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:910: AssertionError</failure></testcase><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_cannot_change_reviewed_playback_settings[playback_pan--0.5]" time="0.001"><failure message="AssertionError: Expected 'mock' to not have been called. Called 1 times.&#10;Calls: [call(device_id=None)].">field = 'playback_pan', value = '-0.5'
+
+    @pytest.mark.parametrize('field,value', [
+        ('playback_speed', '2'), ('playback_pitch', '3'),
+        ('playback_volume', '0.5'), ('playback_pan', '-0.5'),
+        ('max_mib', '16'), ('minutes', '10'),
+        ('playback_speed', 'not a number'), ('playback_volume', 'nan'),
+        ('max_mib', '0'),
+    ])
+    def test_final_guard_cannot_change_reviewed_playback_settings(field, value):
+        view, callbacks = dialog()
+        session = view.session
+        view.play()
+        begin, kwargs = callbacks[0]
+        view.guard.side_effect = lambda: setattr(getattr(view, field).GetValue, 'return_value', value)
+        begin()
+&gt;       session.play.assert_not_called()
+
+tests/ui/test_res08_overlay_intent.py:267: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Mock id='140083508298096'&gt;
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+&gt;           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(device_id=None)].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:910: AssertionError</failure></testcase><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_cannot_change_reviewed_playback_settings[max_mib-16]" time="0.001"><failure message="AssertionError: Expected 'mock' to not have been called. Called 1 times.&#10;Calls: [call(device_id=None)].">field = 'max_mib', value = '16'
+
+    @pytest.mark.parametrize('field,value', [
+        ('playback_speed', '2'), ('playback_pitch', '3'),
+        ('playback_volume', '0.5'), ('playback_pan', '-0.5'),
+        ('max_mib', '16'), ('minutes', '10'),
+        ('playback_speed', 'not a number'), ('playback_volume', 'nan'),
+        ('max_mib', '0'),
+    ])
+    def test_final_guard_cannot_change_reviewed_playback_settings(field, value):
+        view, callbacks = dialog()
+        session = view.session
+        view.play()
+        begin, kwargs = callbacks[0]
+        view.guard.side_effect = lambda: setattr(getattr(view, field).GetValue, 'return_value', value)
+        begin()
+&gt;       session.play.assert_not_called()
+
+tests/ui/test_res08_overlay_intent.py:267: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Mock id='140083510162976'&gt;
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+&gt;           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(device_id=None)].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:910: AssertionError</failure></testcase><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_cannot_change_reviewed_playback_settings[minutes-10]" time="0.001"><failure message="AssertionError: Expected 'mock' to not have been called. Called 1 times.&#10;Calls: [call(device_id=None)].">field = 'minutes', value = '10'
+
+    @pytest.mark.parametrize('field,value', [
+        ('playback_speed', '2'), ('playback_pitch', '3'),
+        ('playback_volume', '0.5'), ('playback_pan', '-0.5'),
+        ('max_mib', '16'), ('minutes', '10'),
+        ('playback_speed', 'not a number'), ('playback_volume', 'nan'),
+        ('max_mib', '0'),
+    ])
+    def test_final_guard_cannot_change_reviewed_playback_settings(field, value):
+        view, callbacks = dialog()
+        session = view.session
+        view.play()
+        begin, kwargs = callbacks[0]
+        view.guard.side_effect = lambda: setattr(getattr(view, field).GetValue, 'return_value', value)
+        begin()
+&gt;       session.play.assert_not_called()
+
+tests/ui/test_res08_overlay_intent.py:267: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Mock id='140083508298144'&gt;
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+&gt;           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(device_id=None)].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:910: AssertionError</failure></testcase><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_cannot_change_reviewed_playback_settings[playback_speed-not a number]" time="0.001"><failure message="AssertionError: Expected 'mock' to not have been called. Called 1 times.&#10;Calls: [call(device_id=None)].">field = 'playback_speed', value = 'not a number'
+
+    @pytest.mark.parametrize('field,value', [
+        ('playback_speed', '2'), ('playback_pitch', '3'),
+        ('playback_volume', '0.5'), ('playback_pan', '-0.5'),
+        ('max_mib', '16'), ('minutes', '10'),
+        ('playback_speed', 'not a number'), ('playback_volume', 'nan'),
+        ('max_mib', '0'),
+    ])
+    def test_final_guard_cannot_change_reviewed_playback_settings(field, value):
+        view, callbacks = dialog()
+        session = view.session
+        view.play()
+        begin, kwargs = callbacks[0]
+        view.guard.side_effect = lambda: setattr(getattr(view, field).GetValue, 'return_value', value)
+        begin()
+&gt;       session.play.assert_not_called()
+
+tests/ui/test_res08_overlay_intent.py:267: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Mock id='140083511124688'&gt;
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+&gt;           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(device_id=None)].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:910: AssertionError</failure></testcase><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_cannot_change_reviewed_playback_settings[playback_volume-nan]" time="0.001"><failure message="AssertionError: Expected 'mock' to not have been called. Called 1 times.&#10;Calls: [call(device_id=None)].">field = 'playback_volume', value = 'nan'
+
+    @pytest.mark.parametrize('field,value', [
+        ('playback_speed', '2'), ('playback_pitch', '3'),
+        ('playback_volume', '0.5'), ('playback_pan', '-0.5'),
+        ('max_mib', '16'), ('minutes', '10'),
+        ('playback_speed', 'not a number'), ('playback_volume', 'nan'),
+        ('max_mib', '0'),
+    ])
+    def test_final_guard_cannot_change_reviewed_playback_settings(field, value):
+        view, callbacks = dialog()
+        session = view.session
+        view.play()
+        begin, kwargs = callbacks[0]
+        view.guard.side_effect = lambda: setattr(getattr(view, field).GetValue, 'return_value', value)
+        begin()
+&gt;       session.play.assert_not_called()
+
+tests/ui/test_res08_overlay_intent.py:267: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Mock id='140083511102640'&gt;
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+&gt;           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(device_id=None)].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:910: AssertionError</failure></testcase><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_cannot_change_reviewed_playback_settings[max_mib-0]" time="0.001"><failure message="AssertionError: Expected 'mock' to not have been called. Called 1 times.&#10;Calls: [call(device_id=None)].">field = 'max_mib', value = '0'
+
+    @pytest.mark.parametrize('field,value', [
+        ('playback_speed', '2'), ('playback_pitch', '3'),
+        ('playback_volume', '0.5'), ('playback_pan', '-0.5'),
+        ('max_mib', '16'), ('minutes', '10'),
+        ('playback_speed', 'not a number'), ('playback_volume', 'nan'),
+        ('max_mib', '0'),
+    ])
+    def test_final_guard_cannot_change_reviewed_playback_settings(field, value):
+        view, callbacks = dialog()
+        session = view.session
+        view.play()
+        begin, kwargs = callbacks[0]
+        view.guard.side_effect = lambda: setattr(getattr(view, field).GetValue, 'return_value', value)
+        begin()
+&gt;       session.play.assert_not_called()
+
+tests/ui/test_res08_overlay_intent.py:267: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Mock id='140083510915344'&gt;
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+&gt;           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(device_id=None)].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:910: AssertionError</failure></testcase><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_honors_real_stop_and_close_handlers[stop]" time="0.001"><failure message="AssertionError: Expected 'mock' to not have been called. Called 1 times.&#10;Calls: [call(device_id=None)].">action = 'stop'
+
+    @pytest.mark.parametrize('action', ['stop', 'close'])
+    def test_final_guard_honors_real_stop_and_close_handlers(action):
+        view, callbacks = dialog()
+        session = view.session
+        session.halt = Mock()
+        view.settling = False
+        view._settle = Mock()
+        view.play()
+        begin, kwargs = callbacks[0]
+        view.guard.side_effect = getattr(view, action)
+        begin()
+        session.halt.assert_called_once_with()
+        view._settle.assert_called_once_with()
+        assert view.cancelled.is_set() and view.stop_pending
+        assert view.close_pending is (action == 'close')
+        assert not kwargs['alive']()
+&gt;       session.play.assert_not_called()
+
+tests/ui/test_res08_overlay_intent.py:288: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Mock id='140083506665360'&gt;
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+&gt;           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(device_id=None)].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:910: AssertionError</failure></testcase><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_honors_real_stop_and_close_handlers[close]" time="0.001"><failure message="AssertionError: Expected 'mock' to not have been called. Called 1 times.&#10;Calls: [call(device_id=None)].">action = 'close'
+
+    @pytest.mark.parametrize('action', ['stop', 'close'])
+    def test_final_guard_honors_real_stop_and_close_handlers(action):
+        view, callbacks = dialog()
+        session = view.session
+        session.halt = Mock()
+        view.settling = False
+        view._settle = Mock()
+        view.play()
+        begin, kwargs = callbacks[0]
+        view.guard.side_effect = getattr(view, action)
+        begin()
+        session.halt.assert_called_once_with()
+        view._settle.assert_called_once_with()
+        assert view.cancelled.is_set() and view.stop_pending
+        assert view.close_pending is (action == 'close')
+        assert not kwargs['alive']()
+&gt;       session.play.assert_not_called()
+
+tests/ui/test_res08_overlay_intent.py:288: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Mock id='140083507198816'&gt;
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+&gt;           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(device_id=None)].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:910: AssertionError</failure></testcase><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_reentry_cannot_consume_the_same_admission_twice" time="0.001" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_new_play_from_final_guard_supersedes_consumed_admission" time="0.001"><failure message="AssertionError: Expected 'mock' to not have been called. Called 1 times.&#10;Calls: [call(device_id=None)].">def test_new_play_from_final_guard_supersedes_consumed_admission():
+        view, callbacks = dialog()
+        session = view.session
+        view.play()
+        begin, kwargs = callbacks[0]
+        def replace_request():
+            view.guard.side_effect = None
+            view.play()
+        view.guard.side_effect = replace_request
+        begin()
+&gt;       session.play.assert_not_called()
+
+tests/ui/test_res08_overlay_intent.py:318: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Mock id='140083510951184'&gt;
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+&gt;           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E           Calls: [call(device_id=None)].
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:910: AssertionError</failure></testcase><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_preserves_equivalent_numeric_settings" time="0.001" /><testcase classname="tests.ui.test_res08_overlay_intent" name="test_final_guard_failure_consumes_admission_without_output" time="0.001" /></testsuite></testsuites>
