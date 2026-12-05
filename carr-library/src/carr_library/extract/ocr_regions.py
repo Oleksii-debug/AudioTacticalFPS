@@ -102,13 +102,16 @@ def _conflicting_line(words, language, detector, remaining, allowance):
     return None, reviewed, False, unverified
 
 
-def language_candidates(image, raw, tsv, config, remaining, recognize):
+def language_candidates(image, raw, tsv, config, remaining, recognize, *,
+                        coordinate_frame='source_render_pixels_top_left'):
     """Return (observations, optional whole-page raw/TSV candidate).
 
     recognize remains the caller's one verified Tesseract runtime; this helper
     cannot launch a process, choose another executable, or discover new models.
     """
     from .page_ocr import _matching_ocr_blocks
+    if coordinate_frame not in ('source_render_pixels_top_left', 'manual_rotation_pixels_top_left'):
+        raise ValueError('Unknown baseline OCR coordinate frame.')
     selected = model_ids(config.languages)
     result = {'policy': POLICY, 'package_version': VERSION,
               'model_sha256': MODEL_SHA256, 'status': 'not_run',
@@ -157,7 +160,7 @@ def language_candidates(image, raw, tsv, config, remaining, recognize):
             words, box = group['words'], group['bbox']
             text = ' '.join(word['text'] for word in words)
             observation = {'source_paragraph': group['source_paragraph'],
-                           'bbox': [box[0], box[1], box[2] - box[0], box[3] - box[1]], 'coordinate_frame': 'source_render_pixels_top_left',
+                           'bbox': [box[0], box[1], box[2] - box[0], box[3] - box[1]], 'coordinate_frame': coordinate_frame,
                            'first_pass_text': text, 'first_pass_text_sha256': sha256(text.encode('utf-8')).hexdigest(),
                            'status': 'not_run', 'word_inventory_truncated': group['word_limit']}
             decision = detector.identify(text)
@@ -207,7 +210,9 @@ def language_candidates(image, raw, tsv, config, remaining, recognize):
             with image.crop((left, top, right, bottom)) as crop:
                 observation.update(crop_bbox=[left, top, right - left, bottom - top],
                     crop_rgb_sha256=sha256(crop.tobytes()).hexdigest(),
-                    crop_coordinate_frame='crop_pixels_top_left; add crop_bbox left/top for source pixels')
+                    crop_coordinate_frame=('crop_pixels_top_left; add crop_bbox left/top for source pixels'
+                        if coordinate_frame == 'source_render_pixels_top_left' else
+                        'crop_pixels_top_left; add crop_bbox left/top for manual_rotation_pixels_top_left'))
                 candidate_raw, candidate_tsv = recognize(crop, f'language-region-{index}',
                     languages=model, psm=6, maximum=MAX_SECOND_PASS_BYTES, budget=extra_remaining)
                 # Validate all boxes before presenting any regional coordinates.
