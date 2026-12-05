@@ -21,3 +21,5 @@ The independent original source collection is durably published at `31dc6b750a09
 ## 5. Subsequent PR-only activation
 
 After the complete remote byte and graph review, the coordinator advanced only PR2227 to the correction child with an expected-head lease. Independent readback confirms canonical owner still ec5903 and PR head now 0ccfb475. All 16 expected PR sibling workflows and 30 checks were created on the new child; their actual verdicts remained pending at this snapshot. The activation receipt is included separately.
+
+The final archive additionally preserves the coordinator’s original before/after API data, expected-head lease update response and independent full workflow inverse review in `root-pr-activation.json`. The earlier 17-member archive remains immutable in parent evidence commit 168750a3f52fb31e93df2156d4a9bac51cd9a63b; original failed-run bytes and results are unchanged.
