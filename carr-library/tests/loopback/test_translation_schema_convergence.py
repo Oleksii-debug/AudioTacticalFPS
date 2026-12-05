@@ -1,4 +1,4 @@
-"""Historical Qwen and Hy receipts share /6, but never a provider or partition."""
+"""Parallel Qwen and Hy receipts share /6 and /7, never provider or partition."""
 from copy import deepcopy
 from hashlib import sha256
 import json
@@ -89,7 +89,8 @@ def restore_without_authority(local, complete, queued, target):
 @pytest.mark.parametrize('schema,parts', [
     ('carr-translation-job/5', QWEN_OLD_PARTS),
     ('carr-translation-job/6', QWEN_NEW_PARTS),
-], ids=['qwen-original-v5', 'qwen-shared-v6'])
+    ('carr-translation-job/7', QWEN_NEW_PARTS),
+], ids=['qwen-original-v5', 'qwen-shared-v6', 'qwen-current-v7'])
 @pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
 def test_historical_qwen_partition_survives_resume_export_and_backup(
         qwen_local, tmp_path, schema, parts, source, target):
@@ -145,10 +146,11 @@ def test_new_qwen_jobs_use_unshared_schema_and_intact_identifier(qwen_local, sou
     assert sum('QX-17' in part for part in qwen_posts(local)) == 1
 
 
+@pytest.mark.parametrize('schema', ['carr-translation-job/6', 'carr-translation-job/7'])
 @pytest.mark.parametrize('damage', ['local-provider', 'hymt-profile', 'model', 'old-partition'])
-def test_shared_schema_does_not_rebind_historical_qwen_approval(qwen_local, damage):
+def test_shared_schema_does_not_rebind_historical_qwen_approval(qwen_local, damage, schema):
     local = qwen_local
-    identity = historical_job(local, QWEN_SOURCE, 'carr-translation-job/6', QWEN_NEW_PARTS)
+    identity = historical_job(local, QWEN_SOURCE, schema, QWEN_NEW_PARTS)
     original = local.service.jobs.path(identity).read_bytes()
     job = local.service.jobs.load(identity)
     if damage == 'local-provider':
@@ -192,7 +194,7 @@ def test_historical_hymt_v4_keeps_wide_requests_and_restore_bytes(libre_local, t
     assert posts() == list(parts)
 
 
-@pytest.mark.parametrize('schema', ['carr-translation-job/5', 'carr-translation-job/6'])
+@pytest.mark.parametrize('schema', ['carr-translation-job/5', 'carr-translation-job/6', 'carr-translation-job/7'])
 def test_historical_qwen_backup_still_checks_database_lineage(qwen_local, tmp_path, schema):
     from tests.storage.test_translation_structure_backup import selection
     local = qwen_local

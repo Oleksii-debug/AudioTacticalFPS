@@ -89,16 +89,22 @@ def test_evidence_has_a_bounded_byte_budget(probe, tmp_path):
 
 
 def new_library_handler(dialog):
+    from types import MethodType
     source = ROOT / 'src/carr_library/ui/desktop_app.py'
     module = ast.parse(source.read_text(encoding='utf-8'))
     frame = next(row for row in module.body if isinstance(row, ast.ClassDef)
                  and row.name == 'DesktopFrame')
-    handler = next(row for row in frame.body if isinstance(row, ast.FunctionDef)
-                   and row.name == 'new_library')
+    helper_names = {'_library_text', '_library_context', '_require_library_context', '_return_library_focus'}
+    handlers = [row for row in frame.body if isinstance(row, ast.FunctionDef)
+                and row.name in helper_names | {'new_library'}]
     namespace = {'__name__': 'carr_library.ui._nvda_handler_contract',
                  '__package__': 'carr_library.ui', 'text_dialog': dialog}
-    exec(compile(ast.Module(body=[handler], type_ignores=[]), str(source), 'exec'), namespace)
-    return namespace['new_library']
+    exec(compile(ast.Module(body=handlers, type_ignores=[]), str(source), 'exec'), namespace)
+    def invoke(value, event):
+        for name in helper_names:
+            setattr(value, name, MethodType(namespace[name], value))
+        return namespace['new_library'](value, event)
+    return invoke
 
 
 @pytest.mark.parametrize('language,title,name,description', [

@@ -1,0 +1,145 @@
+name: Retrieve the existing qualified Resonance CORE
+
+on:
+  push:
+    branches: ['resonance/product-completion-*']
+    paths: ['.github/workflows/resonance-core-download.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: resonance-core-download-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  retrieve-existing-installer:
+    name: Verify the original installer and retain bounded download parts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Admit the unchanged previously executed receiver
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, os
+          from pathlib import Path
+          import urllib.request
+          commit = '80f4cda9822688d2f4f30a9ed7cd0c12f1f571a3'
+          blob = '542f7113675019fecb83ae4ac03dd3c02dd12efe'
+          url = ('https://raw.githubusercontent.com/Oleksii-debug/AudioTacticalFPS/'
+                 + commit + '/.github/scripts/res02_receive_final_artifact.py')
+          with urllib.request.urlopen(url, timeout=30) as response:
+              raw = response.read(128 * 1024 + 1)
+          if len(raw) > 128 * 1024:
+              raise SystemExit('Receiver source exceeds its fixed allowance.')
+          observed = hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+          if observed != blob:
+              raise SystemExit('The receiver source differs from its reviewed Git blob.')
+          compile(raw, 'resonance-core-receiver.py', 'exec')
+          target = Path(os.environ['RUNNER_TEMP']) / 'resonance-core-receiver.py'
+          with target.open('xb') as stream:
+              stream.write(raw)
+          print('Unchanged exact receiver admitted:', commit, blob)
+          PY
+      - name: Reverify the original artifact, all public gates and exact CORE identity
+        shell: bash
+        timeout-minutes: 27
+        env:
+          RES02_RECEIVER_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 "$RUNNER_TEMP/resonance-core-receiver.py" \
+            --work "$RUNNER_TEMP/res02-final-receiver-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - name: Split the admitted original bytes for the download transport
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          root = Path(os.environ['RUNNER_TEMP']) / ('res02-final-receiver-'
+                 + os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT'])
+          report = json.loads((root / 'evidence/execution.json').read_text('utf-8'))
+          expected = {'artifact_id': 15816743243, 'bytes': 664927201,
+              'sha256': '16b3247bb7a79fb5bd4476231b99c0029646487f6cae95388351aa90c9f2ab74'}
+          if (report.get('status') != 'PUBLIC_CORE_ARTIFACT_VERIFIED'
+                  or report.get('process_exit') != 0 or report.get('receiver_exit_code') != 0
+                  or report.get('download') != expected
+                  or report.get('observed_core_manifest_sha256') !=
+                  '20e7dac20991460fef5ac52c173ca0896c3bc48fee107b3551c91c588c0e21dc'):
+              raise SystemExit('The original CORE has not been admitted by its existing receiver.')
+          output = Path(os.environ['RUNNER_TEMP']) / 'resonance-core-download'
+          output.mkdir()
+          part_limit = 400 * 1024 * 1024
+          parts, whole, total = [], hashlib.sha256(), 0
+          with (root / 'standard-installer-artifact.zip').open('rb') as source:
+              for index in (1, 2):
+                  target = output / ('Resonance-Windows-3645.zip.part' + str(index))
+                  digest, count = hashlib.sha256(), 0
+                  with target.open('xb') as destination:
+                      while count < part_limit:
+                          block = source.read(min(1024 * 1024, part_limit - count))
+                          if not block:
+                              break
+                          destination.write(block)
+                          digest.update(block)
+                          whole.update(block)
+                          count += len(block)
+                          total += len(block)
+                      destination.flush()
+                      os.fsync(destination.fileno())
+                  if count == 0:
+                      raise SystemExit('The fixed original archive must produce two nonempty parts.')
+                  parts.append({'name': target.name, 'bytes': count, 'sha256': digest.hexdigest()})
+              if source.read(1):
+                  raise SystemExit('The original archive exceeds the fixed two-part transport.')
+          if total != expected['bytes'] or whole.hexdigest() != expected['sha256']:
+              raise SystemExit('Original bytes changed while preparing the download parts.')
+          manifest = {'schema': 'resonance-original-core-download/1',
+              'status': 'EXACT_ORIGINAL_BYTES', 'source_commit': report['source_commit'],
+              'source_tree': report['source_tree'], 'core_manifest_sha256':
+              report['observed_core_manifest_sha256'], 'original': expected, 'parts': parts,
+              'reassembly': 'Concatenate part1 then part2 and verify the original size and SHA256.',
+              'new_build': False, 'installer_executed': False,
+              'whole_product_readiness': 'NOT_ESTABLISHED_BY_CORE_ARTIFACT_VERIFICATION'}
+          (output / 'download-parts.json').write_text(
+              json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(manifest, sort_keys=True))
+          PY
+      - name: Retain the first bounded original segment
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-CORE-3645-part1
+          path: ${{ runner.temp }}/resonance-core-download/Resonance-Windows-3645.zip.part1
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+      - name: Retain the second bounded original segment
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-CORE-3645-part2
+          path: ${{ runner.temp }}/resonance-core-download/Resonance-Windows-3645.zip.part2
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+      - name: Retain exact transport and source evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-CORE-3645-download-evidence
+          path: |
+            ${{ runner.temp }}/res02-final-receiver-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
+            ${{ runner.temp }}/resonance-core-download/download-parts.json
+          if-no-files-found: error
+          retention-days: 14

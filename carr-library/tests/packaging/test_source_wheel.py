@@ -1,6 +1,7 @@
 """Real local Git commits and wheel archives for source/artifact identity."""
 import base64
 import csv
+from fnmatch import fnmatch
 from hashlib import sha1, sha256
 import importlib.util
 import io
@@ -295,6 +296,16 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
             'docs/acceptance/synthetic-review.txt',
             'docs/evidence/synthetic-review.txt',
         }
+        transcript_patterns = ('*-tests.txt', '*.stdout.txt', 'strict-*.txt',
+                               '*-contracts.txt', '*-job-log.txt')
+        transcript_names = ('synthetic-tests.txt', 'synthetic.stdout.txt',
+                            'strict-synthetic.txt', 'synthetic-contracts.txt',
+                            'synthetic-job-log.txt')
+        # Exercise every historical-transcript pattern in both roots and
+        # retain those same filenames outside the historical evidence trees.
+        excluded.update(history + name for history in history_roots
+                        for name in transcript_names)
+        retained_documents.update('docs/' + name for name in transcript_names)
         for name in excluded | retained_documents:
             destination = project / name
             destination.parent.mkdir(parents=True, exist_ok=True)
@@ -324,6 +335,10 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
                            for name in names)
             assert not any(name.startswith(history_roots)
                            and name.endswith(('-job.txt', '.base64.txt')) for name in names)
+            assert not any(name.startswith(history_roots)
+                           and any(fnmatch(Path(name).name, pattern)
+                                   for pattern in transcript_patterns)
+                           for name in names)
             assert retained_documents <= names
             for member in members:
                 name = member.name.partition('/')[2]

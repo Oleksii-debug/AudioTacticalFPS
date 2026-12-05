@@ -1,0 +1,205 @@
+{
+  "schema": "resonance-independent-pr-review/1",
+  "verdict": "ACCEPT",
+  "scope": "Seven-file source correction only; no Windows execution, installed-artifact or complete-product acceptance is inferred.",
+  "pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2170",
+  "candidate_commit": "4a9b5751d67abca18ea03b2f24712e6b0611ff07",
+  "candidate_tree": "910214206b8de042d094e9b431b9851148d719c6",
+  "base_commit": "1e353b5ac876f1984fca710a506f0a246c3457b1",
+  "latest_handoff_reviewed": {
+    "commit": "3c3ffaf0fa45ad034b9dcb534d6ef4c0c982bf78",
+    "tree": "035102345bc9e2feff0c23ad13c84f6676319875",
+    "all_seven_preimages_match": true
+  },
+  "canonical_reviewed": "3881044b629d2367dc186933890f97a2330ae539",
+  "canonical_port": {
+    "six_preimages_identical": true,
+    "divergent_path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+    "preserve": "Canonical runtime-setup import, button, binding, enable condition and setup_runtime handler; PR comparison hunks are disjoint."
+  },
+  "findings": [],
+  "review_points": [
+    "Existing word-review API and minimum-edit alignment are unchanged; character review selects its mode from expected text, retains attached marks and applies existing 24000-input/2000-unit bounds and cancellation.",
+    "Verified JSON review reuses from_verified under existing locks, completed receipt verification, bounded parsing, exact bytes/hash and ordered-segment consistency; only cue text reaches the comparison.",
+    "All five new Ukrainian character-review messages use the established translation path; existing background session and result-dialog paths remain.",
+    "Windows launch changes only cwd when the absolute job path has at least259 UTF-16 code units; the supplied interpreter, worker and --job-dir remain absolute and unchanged, as do output receipt verification and process-family cleanup.",
+    "Existing CARR Windows workflow explicitly selects the whole service and transcription-dialog modules, including their added regressions. RES07 focused workflow retains the existing minimum-edit trace gate.",
+    "Seven fetched file contents independently matched Git blob hashes; staging over exact base reproduced the complete remote candidate tree before and after the test run."
+  ],
+  "windows_primary_reference": "https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-setcurrentdirectory",
+  "native_evidence": {
+    "status": "AUTHOR_REPORTED_NOT_INDEPENDENTLY_RETRIEVED",
+    "reported_seven_module_pass": 192,
+    "reported_overlapping_targeted_pass": 3,
+    "reported_source_ui_smoke_pass": 9,
+    "reported_log_sha256": {
+      "seven_modules": "f0ef8247267c438f37062331ba918943b3fb806edfcb7d59744f0e4893f111ba",
+      "overlapping_targeted": "0940490038871d1015e9ce3ab86ee46665ea8aad1c14af4a6c8d7059994a1f92",
+      "source_ui_smoke": "20e78b8dd6e565795b5678bb6d31130401207540cf16b20b77ab1d58b02c97bc"
+    },
+    "no_ci_check_runs_for_exact_head_observed": true
+  },
+  "limitations": [
+    "The new deep Unicode CreateProcessW regression cannot execute on this Linux reviewer host and is the sole intentional skip.",
+    "Synthetic protocol child tests do not establish acoustic model quality or native NVDA acceptance.",
+    "No author branch, current owner pin, workflow producer or remote ref was modified."
+  ],
+  "remote_handoff_files": [
+    {
+      "path": "carr-library/src/carr_library/transcription_quality.py",
+      "sha": "4f89889ace1fd8556d4bd71ae1a2f8a467febcb3"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "sha": "3660bf75ac484301672fc6ec3a76250a3b981750"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "sha": "0f3cecbd9b5317bfd9b2e2ac8ed8270bf1e56fa8"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_labels.py",
+      "sha": "065aceee5a33d290ab9106df50f3b00a14658ad5"
+    },
+    {
+      "path": "carr-library/tests/test_transcription_quality.py",
+      "sha": "4f9a0d53a0e0acefffa8d8f6575eb878dc6f7a09"
+    },
+    {
+      "path": "carr-library/tests/test_transcription_service.py",
+      "sha": "cf68daa2327eccc2621671df914735f885548f69"
+    },
+    {
+      "path": "carr-library/tests/ui/test_transcription_dialog.py",
+      "sha": "ed8bafbd3ebd22d9218f2df1f62dc1c66e86f0db"
+    }
+  ],
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/transcription_quality.py",
+      "candidate_blob": "1cf3f38f55613059d552006f4154a297e91399db",
+      "base_blob": "4f89889ace1fd8556d4bd71ae1a2f8a467febcb3",
+      "canonical_blob": "4f89889ace1fd8556d4bd71ae1a2f8a467febcb3"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "candidate_blob": "8174058c19c903339e42a1ef30ecc5fac434e879",
+      "base_blob": "3660bf75ac484301672fc6ec3a76250a3b981750",
+      "canonical_blob": "3660bf75ac484301672fc6ec3a76250a3b981750"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "candidate_blob": "65ca7560a499abd1885c0177d3a1a7aa5e9421bd",
+      "base_blob": "0f3cecbd9b5317bfd9b2e2ac8ed8270bf1e56fa8",
+      "canonical_blob": "39d0b4ef5b3139523373a289536638131f45fafc"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_labels.py",
+      "candidate_blob": "527a73dc89c84d42c21837d877ce98e737868d71",
+      "base_blob": "065aceee5a33d290ab9106df50f3b00a14658ad5",
+      "canonical_blob": "065aceee5a33d290ab9106df50f3b00a14658ad5"
+    },
+    {
+      "path": "carr-library/tests/test_transcription_quality.py",
+      "candidate_blob": "3c09bab9daf6dbc4ba5e3b0ef8b65a1be42b8cbb",
+      "base_blob": "4f9a0d53a0e0acefffa8d8f6575eb878dc6f7a09",
+      "canonical_blob": "4f9a0d53a0e0acefffa8d8f6575eb878dc6f7a09"
+    },
+    {
+      "path": "carr-library/tests/test_transcription_service.py",
+      "candidate_blob": "8e3444f2b0c42e52c5771023612e86c57e9cacde",
+      "base_blob": "cf68daa2327eccc2621671df914735f885548f69",
+      "canonical_blob": "cf68daa2327eccc2621671df914735f885548f69"
+    },
+    {
+      "path": "carr-library/tests/ui/test_transcription_dialog.py",
+      "candidate_blob": "3d64ec72136d3adc39cc36034904dba0dfd97ffa",
+      "base_blob": "ed8bafbd3ebd22d9218f2df1f62dc1c66e86f0db",
+      "canonical_blob": "ed8bafbd3ebd22d9218f2df1f62dc1c66e86f0db"
+    }
+  ],
+  "local_execution": {
+    "python": "Python 3.12.16",
+    "mode": "source Linux, whole modules, explicit candidate PYTHONPATH, bytecode disabled",
+    "exit_code": 0,
+    "modules": {
+      "tests.test_transcription_quality": {
+        "cases": 25,
+        "pass": 25,
+        "failure": 0,
+        "error": 0,
+        "skipped": 0
+      },
+      "tests.test_res07_minimum_edit_trace": {
+        "cases": 29,
+        "pass": 29,
+        "failure": 0,
+        "error": 0,
+        "skipped": 0
+      },
+      "tests.ui.test_transcription_dialog": {
+        "cases": 33,
+        "pass": 33,
+        "failure": 0,
+        "error": 0,
+        "skipped": 0
+      },
+      "tests.test_transcription_subtitles": {
+        "cases": 37,
+        "pass": 37,
+        "failure": 0,
+        "error": 0,
+        "skipped": 0
+      },
+      "tests.test_transcription_subtitle_safety": {
+        "cases": 26,
+        "pass": 26,
+        "failure": 0,
+        "error": 0,
+        "skipped": 0
+      },
+      "tests.test_res07_word_review_control": {
+        "cases": 15,
+        "pass": 15,
+        "failure": 0,
+        "error": 0,
+        "skipped": 0
+      },
+      "tests.test_res07_unicode_word_review": {
+        "cases": 27,
+        "pass": 27,
+        "failure": 0,
+        "error": 0,
+        "skipped": 0
+      },
+      "tests.test_transcription_service": {
+        "cases": 52,
+        "pass": 51,
+        "failure": 0,
+        "error": 0,
+        "skipped": 1
+      }
+    },
+    "cases": 244,
+    "passed": 243,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 1,
+    "duration_seconds": 7.846,
+    "author_seven_module_subset_pass": 192,
+    "additional_whole_service_pass": 51,
+    "skip": "tests/test_transcription_service.py::test_owned_worker_completes_and_reopens_a_deep_unicode_job: Native Windows current-directory constraint"
+  },
+  "artifacts": [
+    {
+      "path": "pr2170-review-linux.xml",
+      "bytes": 112870,
+      "sha256": "e589c7db7f233ac41cd0061add0fd9c9699473572d70ebc2cf1bdd02a94ab7ec"
+    },
+    {
+      "path": "pr2170-review-linux.log",
+      "bytes": 351,
+      "sha256": "67b4426c645c4d2755a9eaded168e7a747e4309ceac4e3cc8e98a13dacba0ec4"
+    }
+  ]
+}

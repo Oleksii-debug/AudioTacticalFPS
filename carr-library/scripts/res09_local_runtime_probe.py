@@ -524,9 +524,9 @@ def run(origin_url, model_label, output, *, quality_review=False):
             folder = output / (source + '-' + target)
             service.export(identity, folder)
             require(verify_retained_sources(workspace, sources, job['structure']) == retained, 'Retained source identity changed.')
-            split_section = lambda section: section_parts(section, splitter=job_splitter(job))
-            files = verify_export(folder, job, parts=parts, section_parts=split_section)
-            verify_export_details(folder, job, parts, split_section)
+            split_sections = lambda section: section_parts(section, splitter=job_splitter(job))
+            files = verify_export(folder, job, parts=parts, section_parts=split_sections)
+            verify_export_details(folder, job, parts, split_sections)
             quality_file = None
             if quality_review:
                 payload = json.loads((folder / 'structured-translation.json').read_text(encoding='utf-8'))

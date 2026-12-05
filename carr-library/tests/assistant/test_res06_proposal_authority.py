@@ -161,8 +161,9 @@ def test_cancelled_before_profile_read(endpoint):
 def test_profile_changed_during_request_construction(endpoint, monkeypatch):
     e = endpoint
     original = llm.local_plan_request
-    def change(instruction):
-        request = original(instruction)
+    def change(instruction, *, audio_selection=None):
+        assert audio_selection is None
+        request = original(instruction, audio_selection=audio_selection)
         e.store.profile = replace(e.profile, model='changed-model')
         return request
     monkeypatch.setattr(llm, 'local_plan_request', change)
@@ -175,8 +176,9 @@ def test_profile_changed_during_request_construction(endpoint, monkeypatch):
 def test_stop_after_request_construction_before_profile_read(endpoint, monkeypatch):
     e = endpoint
     original = llm.local_plan_request
-    def stop(instruction):
-        request = original(instruction)
+    def stop(instruction, *, audio_selection=None):
+        assert audio_selection is None
+        request = original(instruction, audio_selection=audio_selection)
         e.stopped = True
         return request
     monkeypatch.setattr(llm, 'local_plan_request', stop)

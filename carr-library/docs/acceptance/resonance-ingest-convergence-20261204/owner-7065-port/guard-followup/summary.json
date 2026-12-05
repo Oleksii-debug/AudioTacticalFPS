@@ -1,0 +1,58 @@
+{
+  "schema": "resonance-owner-guard-port/1",
+  "base": "7065e4ac474e0ba95703395b7d198b9d3f6fa30d",
+  "prerequisite": "Historical owner-source.patch and owner-test.patch in parent directory. Apply this guard delta after that source patch.",
+  "before_helper_sha256": "a355eaab8fd08f63aa3560c2522196b51965b296751f47b892c1dc40b7b5f56c",
+  "after_helper_sha256": "46ee504fd24302997cfe73601f9bb74c3f74a19c522032e48ef805d8571b1618",
+  "unchanged_other_six_product_files": true,
+  "other_six_product_sha256": {
+    "carr-library/src/carr_library/application.py": "619c3aeffc49d5dbbd0b783d8db1dce3e03b7d659f780a46242640df08d9eb21",
+    "carr-library/src/carr_library/ingest/pipeline.py": "92baefff808a6f155bf6ba7cdd2affa11539b60bdf7cf7151f1a4d0a5710c0e9",
+    "carr-library/src/carr_library/ingest/streamed_ingest.py": "acf565e6a234c015a8cad0a4048ec76ad89b595e5242adc0e2cec4bd09110833",
+    "carr-library/src/carr_library/ingest/file_pdf_ingest.py": "37a4bf7461b975b1e9d01550f9b8fb93ab497654255ae0cf7c3637a753295e46",
+    "carr-library/src/carr_library/storage/revisions.py": "48f16ab2ee8b4adee3053f3dbed8c9e1ea38d5acec6efa09f2e74548907fa497",
+    "carr-library/src/carr_library/audio/jobs.py": "11595ffc3ea7df5b90c14322c1500aa1b01153c9b4fda43e6ea586078be4e51c"
+  },
+  "baseline": {
+    "passed": 0,
+    "failed": 3,
+    "skipped": 0,
+    "status": "FAIL",
+    "observation": "All three routes marked durable imports failed while an unowned catalog transaction was active."
+  },
+  "candidate": {
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "exit_code": 0,
+    "status": "PASS_TARGETED_SOURCE_ONLY"
+  },
+  "selectors": [
+    "test_unverifiable_catalog_never_produces_a_success_receipt[open-ordinary]",
+    "test_unverifiable_catalog_never_produces_a_success_receipt[open-streamed]",
+    "test_unverifiable_catalog_never_produces_a_success_receipt[open-file-pdf]"
+  ],
+  "test_file": "pre-guard-recovery.py",
+  "test_execution": "Exact three node IDs; the containing 51-case module was not fully run on this owner projection.",
+  "evidence_files": {
+    "owner-settlement-guard.patch": {
+      "sha256": "d482d36dc249644f7532a6e59c42da9f6d7950ee4db8f48473ce6a0af98eeaf1",
+      "bytes": 816
+    },
+    "baseline.log": {
+      "sha256": "9747ecc38f99a0d9088d3a83138040d86a53611d14469daa2d571fc29c1ba76d",
+      "bytes": 1661
+    },
+    "final.log": {
+      "sha256": "75f5f59b79835a6236802e60fa6d1e6bc93dbe292a4bae059c6ac072e8194b87",
+      "bytes": 98
+    },
+    "pre-guard-recovery.py": {
+      "sha256": "ef96e58c6183e30af0288e5aa09f585d15426992e18c3f0af161ebd55de0aafc",
+      "bytes": 17575
+    }
+  },
+  "historical_52_case_gate": "Historical preceding helper bytes; not added to this three-case result.",
+  "installed_or_native_build": "NOT_RUN",
+  "active_owner_branch_changed": false
+}

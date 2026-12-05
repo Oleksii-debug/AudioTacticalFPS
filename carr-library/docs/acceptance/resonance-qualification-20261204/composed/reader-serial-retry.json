@@ -1,0 +1,1128 @@
+{
+  "head": "1a719d2018bb1dfac517b75b6d08f6f897cdfb78",
+  "tree": "673fd6ad5c041ace209c8a19919a0ce0307fe522",
+  "command": [
+    "/workspace/scratch/65d05310cdc5/test-env/bin/python",
+    "-B",
+    "scripts/ci_check.py",
+    "--jobs",
+    "1",
+    "tests/reader/test_res02_capture_original.py",
+    "tests/reader/test_reading_desk.py"
+  ],
+  "returncode": 0,
+  "elapsed_seconds": 64.09372281200012,
+  "source_sha256_before_and_after": {
+    ".github/workflows/res02-source-reading.yml": "2fd5723118f19b10a72838dd12a55f3949e3f56d06b82c4c4d6eebabdc09846e",
+    "carr-library/scripts/ci_check.py": "fa2f9a99870611f0c9fc20a67558ca044c8fbbdc34f0e163048e50d90251b694",
+    "carr-library/src/carr_library/application.py": "18510856d57d1a50b7de07ac292885271a840a5304f7480377d2c4630524bac7",
+    "carr-library/src/carr_library/audio/jobs.py": "6c4a4401912a018507c2ca15e5e785bd0cdf5e7fe12a1590f21a623d1e412e41",
+    "carr-library/src/carr_library/citations/text_attestation.py": "875c9adba171156ebd8c6c8ef6a06425c3f75febac420c3ae51998d9aa1d2192",
+    "carr-library/src/carr_library/ingest/file_pdf_ingest.py": "e037e40879133c2cce3c0da1653c35d833638b657d3a770b92429f79117c4c0e",
+    "carr-library/src/carr_library/ingest/pipeline.py": "fd08abfa8ee626efd4e783818fefbc289cf09bb86993bc66fb4c2ea8f91d4cf9",
+    "carr-library/src/carr_library/ingest/streamed_ingest.py": "53f6c3e524d289b3ad38fd06b6e7a2b8760ba538ace0a9412b43b00aa53cdaa9",
+    "carr-library/src/carr_library/native_file_metadata.py": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e",
+    "carr-library/src/carr_library/reader/_capture_original.py": "28ed744d71ff8fe4eaa9a2e12a6056ceda16364c78603c5ff232244192dc1d19",
+    "carr-library/src/carr_library/reader/book_source.py": "6002b7dd6bd188ca0e858e7f6e08ccad74c4bf0f9860ae0f80ebe654435c7c1b",
+    "carr-library/src/carr_library/reader/reading_desk.py": "43f96cce389a371cb2d7af694ad4c46525e2847335e0a79208391bb7e85ae15b",
+    "carr-library/tests/citations/test_res10_attestation_cancellation.py": "44a0611a83baa4b8f586a3f73055fcdbb02901a28dafadfdd9a9eeb5e4a9e6b7",
+    "carr-library/tests/citations/test_text_attestation.py": "42d2bd41da5b865f9b455d9f9569d1beb5611458ba0448508ab7cb5deeae6c87",
+    "carr-library/tests/reader/test_book_source.py": "561445b25154b903d08b6bf8e77d5dc9a0e0dbba9a2dbdcef95aa00b8954985c",
+    "carr-library/tests/reader/test_reading_desk.py": "91cb13071665af64f737e2b071d330d8caa40c6f1a39d6674f1ff5534cdbe2ff",
+    "carr-library/tests/reader/test_res02_capture_original.py": "f0a5b22ec39c5059587744c74f80aaa1d0c661b9ca8928935c8a9be20967437c",
+    "carr-library/tests/reader/test_res02_desk_admission.py": "64b26f10d3f0fce81b9f2c1c75a046cb6d902ad07d023bf9bad87b52f3fccd22",
+    "carr-library/tests/reader/test_res02_ordered_selection_snapshot.py": "440b3a68d43f5db585e062161438a16f6ae677b68cdd36e58d313bde2d0e8495"
+  },
+  "log_sha256": "1689ea4d94a6960600b1ef5babfc25dbfbce705788ebd078f8addeb68645186e",
+  "reason": "Repeat only two failed full modules sequentially after actual free-disk ResourceBroker admission timeouts; no limits, source or test changed.",
+  "resource_samples": [
+    {
+      "elapsed_seconds": 0.0015582699998049065,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 514859008,
+          "free_bytes": 4710842368
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17268146176,
+          "free_bytes": 2598780928
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 1.001709283999844,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 514027520,
+          "free_bytes": 4711673856
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17268482048,
+          "free_bytes": 2598445056
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 2.0190380379999624,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 523313152,
+          "free_bytes": 4702388224
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17268707328,
+          "free_bytes": 2598219776
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 3.0750307049993353,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 518619136,
+          "free_bytes": 4707082240
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17268736000,
+          "free_bytes": 2598191104
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 4.075201769999694,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 524062720,
+          "free_bytes": 4701638656
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17268895744,
+          "free_bytes": 2598031360
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 5.07766834099948,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 516608000,
+          "free_bytes": 4709093376
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17268924416,
+          "free_bytes": 2598002688
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 6.077863548000096,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 524943360,
+          "free_bytes": 4700758016
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17269166080,
+          "free_bytes": 2597761024
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 7.078020822999861,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 532193280,
+          "free_bytes": 4693508096
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17269436416,
+          "free_bytes": 2597490688
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 8.078253513999698,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 541736960,
+          "free_bytes": 4683964416
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17269456896,
+          "free_bytes": 2597470208
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 9.078476990999661,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 551415808,
+          "free_bytes": 4674285568
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17269518336,
+          "free_bytes": 2597408768
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 10.082446302999415,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 557318144,
+          "free_bytes": 4668383232
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17269526528,
+          "free_bytes": 2597400576
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 11.08264701600001,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 567394304,
+          "free_bytes": 4658307072
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17269534720,
+          "free_bytes": 2597392384
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 12.082848790999378,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 570703872,
+          "free_bytes": 4654997504
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17269587968,
+          "free_bytes": 2597339136
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 13.08667557499939,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 576208896,
+          "free_bytes": 4649492480
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17269608448,
+          "free_bytes": 2597318656
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 14.08681146699928,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 584167424,
+          "free_bytes": 4641533952
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17269637120,
+          "free_bytes": 2597289984
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 15.0906627939994,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 596148224,
+          "free_bytes": 4629553152
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17269616640,
+          "free_bytes": 2597310464
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 16.096801537999454,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 548327424,
+          "free_bytes": 4677373952
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17269633024,
+          "free_bytes": 2597294080
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 17.09720597999967,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 558325760,
+          "free_bytes": 4667375616
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17269657600,
+          "free_bytes": 2597269504
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 18.097933635000118,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 567566336,
+          "free_bytes": 4658135040
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17269678080,
+          "free_bytes": 2597249024
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 19.09868312599974,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 576049152,
+          "free_bytes": 4649652224
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17269895168,
+          "free_bytes": 2597031936
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 20.101109252999777,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 587235328,
+          "free_bytes": 4638466048
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17269858304,
+          "free_bytes": 2597068800
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 21.101282713999353,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 531038208,
+          "free_bytes": 4694663168
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17269915648,
+          "free_bytes": 2597011456
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 22.10185601899957,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 538157056,
+          "free_bytes": 4687544320
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17269956608,
+          "free_bytes": 2596970496
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 23.101998622999417,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 544542720,
+          "free_bytes": 4681158656
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17269964800,
+          "free_bytes": 2596962304
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 24.102190648000033,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 553099264,
+          "free_bytes": 4672602112
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17269972992,
+          "free_bytes": 2596954112
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 25.103045647999352,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 496914432,
+          "free_bytes": 4728786944
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17270001664,
+          "free_bytes": 2596925440
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 26.10324007899999,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 504389632,
+          "free_bytes": 4721311744
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17270079488,
+          "free_bytes": 2596847616
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 27.10340683599952,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 509214720,
+          "free_bytes": 4716486656
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17270083584,
+          "free_bytes": 2596843520
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 28.106659718999254,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 515260416,
+          "free_bytes": 4710440960
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17270104064,
+          "free_bytes": 2596823040
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 29.11066113600009,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 517713920,
+          "free_bytes": 4707987456
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17270128640,
+          "free_bytes": 2596798464
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 30.110870832999353,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 517615616,
+          "free_bytes": 4708085760
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17270140928,
+          "free_bytes": 2596786176
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 31.111065862000032,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 520871936,
+          "free_bytes": 4704829440
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17270489088,
+          "free_bytes": 2596438016
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 32.20496100799937,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 534568960,
+          "free_bytes": 4691132416
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17270517760,
+          "free_bytes": 2596409344
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 33.31877194199933,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 546664448,
+          "free_bytes": 4679036928
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17270853632,
+          "free_bytes": 2596073472
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 34.32028424300006,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 549072896,
+          "free_bytes": 4676628480
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17271218176,
+          "free_bytes": 2595708928
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 35.320442642999296,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 551350272,
+          "free_bytes": 4674351104
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17271218176,
+          "free_bytes": 2595708928
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 36.32073205699999,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 558698496,
+          "free_bytes": 4667002880
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17271549952,
+          "free_bytes": 2595377152
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 37.32094706599946,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 533454848,
+          "free_bytes": 4692246528
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17271894016,
+          "free_bytes": 2595033088
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 38.32109403100003,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 535769088,
+          "free_bytes": 4689932288
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17272340480,
+          "free_bytes": 2594586624
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 39.32130363399938,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 542720000,
+          "free_bytes": 4682981376
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17272635392,
+          "free_bytes": 2594291712
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 40.321445952999966,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 543903744,
+          "free_bytes": 4681797632
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17272979456,
+          "free_bytes": 2593947648
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 41.323994787999254,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 551723008,
+          "free_bytes": 4673978368
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17273647104,
+          "free_bytes": 2593280000
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 42.32414665399938,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 558993408,
+          "free_bytes": 4666707968
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17273671680,
+          "free_bytes": 2593255424
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 43.32430176199978,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 559611904,
+          "free_bytes": 4666089472
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17274126336,
+          "free_bytes": 2592800768
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 44.366665036000086,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 565768192,
+          "free_bytes": 4659933184
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17274454016,
+          "free_bytes": 2592473088
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 45.369872708,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 552157184,
+          "free_bytes": 4673544192
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17274920960,
+          "free_bytes": 2592006144
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 46.412332480999794,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 558501888,
+          "free_bytes": 4667199488
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17275035648,
+          "free_bytes": 2591891456
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 47.41252407799948,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 568528896,
+          "free_bytes": 4657172480
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17275838464,
+          "free_bytes": 2591088640
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 48.41273202299999,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 575619072,
+          "free_bytes": 4650082304
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17276248064,
+          "free_bytes": 2590679040
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 49.412887000999945,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 586964992,
+          "free_bytes": 4638736384
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17276268544,
+          "free_bytes": 2590658560
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 50.41335534399968,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 605634560,
+          "free_bytes": 4620066816
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17272115200,
+          "free_bytes": 2594811904
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 51.413515399999596,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 576307200,
+          "free_bytes": 4649394176
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17272348672,
+          "free_bytes": 2594578432
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 52.41716136899959,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 559484928,
+          "free_bytes": 4666216448
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17272397824,
+          "free_bytes": 2594529280
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 53.4173119269999,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 543567872,
+          "free_bytes": 4682133504
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17272438784,
+          "free_bytes": 2594488320
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 54.4177033649994,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 549322752,
+          "free_bytes": 4676378624
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17272508416,
+          "free_bytes": 2594418688
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 55.41786987699925,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 551473152,
+          "free_bytes": 4674228224
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17272537088,
+          "free_bytes": 2594390016
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 56.41824590399938,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 555511808,
+          "free_bytes": 4670189568
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17272545280,
+          "free_bytes": 2594381824
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 57.42105179999999,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 554917888,
+          "free_bytes": 4670783488
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17272623104,
+          "free_bytes": 2594304000
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 58.42120705599973,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 557490176,
+          "free_bytes": 4668211200
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17272643584,
+          "free_bytes": 2594283520
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 59.421372955999686,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 567730176,
+          "free_bytes": 4657971200
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17272655872,
+          "free_bytes": 2594271232
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 60.42160706699997,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 588111872,
+          "free_bytes": 4637589504
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17272684544,
+          "free_bytes": 2594242560
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 61.42177039799935,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 597463040,
+          "free_bytes": 4628238336
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17272696832,
+          "free_bytes": 2594230272
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 62.421978136999314,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 603131904,
+          "free_bytes": 4622569472
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17272877056,
+          "free_bytes": 2594050048
+        }
+      }
+    },
+    {
+      "elapsed_seconds": 63.42214890200012,
+      "disks": {
+        "/tmp": {
+          "device": 39,
+          "total_bytes": 5225701376,
+          "used_bytes": 610615296,
+          "free_bytes": 4615086080
+        },
+        "/workspace/scratch/65d05310cdc5/resonance-composed": {
+          "device": 65040,
+          "total_bytes": 20957446144,
+          "used_bytes": 17272885248,
+          "free_bytes": 2594041856
+        }
+      }
+    }
+  ]
+}

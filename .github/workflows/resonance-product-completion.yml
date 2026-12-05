@@ -1,0 +1,305 @@
+name: Resonance product completion qualification
+
+on:
+  push:
+    branches: ['resonance/product-completion-*']
+    paths:
+      - '.github/workflows/resonance-product-completion.yml'
+      - 'carr-library/src/**'
+      - 'carr-library/tests/**'
+      - 'carr-library/scripts/**'
+      - 'carr-library/packaging/**'
+      - 'carr-library/pyproject.toml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-product-completion-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PRODUCT_SOURCE_SHA: ${{ github.sha }}
+  PYTHONUTF8: '1'
+  PYTHONUNBUFFERED: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
+  HF_HUB_OFFLINE: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  TRANSFORMERS_OFFLINE: '1'
+  ORT_DISABLE_TELEMETRY: '1'
+  DO_NOT_TRACK: '1'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  PRODUCT_REQUIRED_SUITES: |
+    tests/audio/test_res12_production_journal_failure.py
+    tests/audio/test_res12_production_stage_failure.py
+    tests/audio/test_production.py
+    tests/audio/test_production_integrity.py
+    tests/audio/test_res12_chunk_recovery.py
+    tests/audio/test_res12_media_recovery.py
+    tests/audio/test_music_directions.py
+    tests/ui/test_library_lifecycle.py
+    tests/ui/test_desktop_handlers.py
+    tests/ui/test_nvda_probe_contracts.py
+    tests/ui/test_res13_desktop_status_locale.py
+    tests/packaging/test_local_private_qualification.py
+
+jobs:
+  source-and-installed:
+    if: startsWith(github.ref, 'refs/heads/resonance/product-completion-')
+    name: ${{ matrix.os }} / source and installed wheel
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: python
+        working-directory: carr-library
+    steps:
+      - name: Preserve checkout bytes
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.PRODUCT_SOURCE_SHA }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ runner.os == 'Windows' && '3.11' || '3.11.18' }}
+          architecture: x64
+
+      - name: Prepare a fresh dependency environment and bind the source
+        id: dependencies
+        timeout-minutes: 10
+        run: |
+          import hashlib, json, os, subprocess, sys, tarfile, tomllib, urllib.request
+          from pathlib import Path
+          evidence = Path(os.environ['RUNNER_TEMP']) / 'product-completion-evidence'
+          evidence.mkdir()
+          environment = Path(os.environ['RUNNER_TEMP']) / 'product-completion-python'
+          interpreter = Path(sys.executable)
+          if os.name == 'nt':
+              # setup-python has no Windows 3.11.18 build. Use the same exact
+              # pinned CPython archive as the delivered application instead.
+              pin = json.loads(Path('packaging/windows-python.json').read_bytes())['download']
+              archive_path = evidence.parent / 'product-completion-cpython.tar.gz'
+              with urllib.request.urlopen(pin['url'], timeout=60) as response, archive_path.open('xb') as output:
+                  size = 0
+                  while block := response.read(1024 * 1024):
+                      size += len(block)
+                      assert size <= 128 * 1024 * 1024, 'Pinned interpreter download exceeds its limit'
+                      output.write(block)
+              with archive_path.open('rb') as stream:
+                  checksum = hashlib.file_digest(stream, 'sha256').hexdigest()
+              assert checksum == pin['sha256'], 'Pinned interpreter archive differs'
+              unpacked = evidence.parent / 'product-completion-cpython'
+              unpacked.mkdir()
+              with tarfile.open(archive_path, 'r:gz') as archive:
+                  members = archive.getmembers()
+                  assert len(members) <= 50000 and sum(item.size for item in members) <= 512 * 1024 * 1024
+                  for item in members:
+                      parts = Path(item.name).parts
+                      assert parts and parts[0] == 'python' and '..' not in parts
+                      assert item.isfile() or item.isdir(), 'Unexpected interpreter archive entry'
+                  archive.extractall(unpacked, filter='data')
+              interpreter = unpacked / 'python/python.exe'
+              (evidence / 'python-archive.json').write_text(json.dumps({
+                  'bytes': size, 'sha256': checksum, 'source': 'packaging/windows-python.json',
+              }, indent=2) + '\n', encoding='utf-8')
+          subprocess.run([str(interpreter), '-I', '-B', '-m', 'venv', str(environment)], check=True)
+          python = environment / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+          runtime_identity = json.loads(subprocess.check_output([str(python), '-I', '-B', '-c',
+              'import json, struct, sys; assert sys.version_info[:3] == (3, 11, 18); '
+              'assert struct.calcsize("P") == 8; '
+              'print(json.dumps({"version": sys.version, "executable": sys.executable, "prefix": sys.prefix}))']))
+          (evidence / 'python-identity.json').write_text(json.dumps(runtime_identity, indent=2) + '\n', encoding='utf-8')
+          head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert head == os.environ['PRODUCT_SOURCE_SHA'], 'Unexpected checkout revision'
+          subprocess.run(['git', 'diff', '--exit-code', 'HEAD', '--', '.'], check=True)
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          if os.name == 'nt':
+              requirements = ['--only-binary=:all:', '--require-hashes',
+                  '-r', 'packaging/windows-cp311.lock', '-r', 'packaging/windows-sync-test-cp311.lock']
+          else:
+              requirements = list(dict.fromkeys(project['dependencies'] + project['optional-dependencies']['test']))
+              requirements += ['setuptools==84.2.1', 'wheel==0.48.0']
+          subprocess.run([str(python), '-I', '-m', 'pip', 'install', *requirements], check=True)
+          subprocess.run([str(python), '-I', '-m', 'pip', 'check'], check=True)
+          subprocess.run([str(python), '-I', '-c',
+              'import importlib.metadata as m; assert not list(m.distributions(name="universal-research-library"))'], check=True)
+          with (evidence / 'dependencies.json').open('wb') as output:
+              subprocess.run([str(python), '-I', '-m', 'pip', 'list', '--format=json'], stdout=output, check=True)
+          (evidence / 'source.json').write_text(json.dumps({
+              'source_commit': head, 'source_tree': subprocess.check_output(
+                  ['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip(),
+              'python': runtime_identity['version'], 'bootstrap_python': sys.version, 'platform': sys.platform,
+              'scope': 'source and fresh installed wheel recovery and desktop lifecycle; no final product acceptance',
+          }, indent=2) + '\n', encoding='utf-8')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as output:
+              output.write('CARR_PYTHON=' + str(python) + '\n')
+
+      - name: Prepare and verify actual FFmpeg
+        id: runtime
+        timeout-minutes: 7
+        run: |
+          import hashlib, json, os, runpy, shutil, subprocess, urllib.request
+          from pathlib import Path
+          evidence = Path(os.environ['RUNNER_TEMP']) / 'product-completion-evidence'
+          if os.name == 'nt':
+              pins = runpy.run_path('src/carr_library/audio/runtime.py')
+              runtime = Path(os.environ['RUNNER_TEMP']) / 'product-completion-ffmpeg'
+              runtime.mkdir()
+              archive = runtime / 'pinned.zip'
+              with urllib.request.urlopen(pins['FFMPEG_ARCHIVE_URL'], timeout=60) as response, archive.open('xb') as output:
+                  size = 0
+                  while block := response.read(1024 * 1024):
+                      size += len(block)
+                      if size > pins['FFMPEG_ARCHIVE_BYTES']:
+                          raise ValueError('Pinned FFmpeg download exceeded its exact size')
+                      output.write(block)
+              with archive.open('rb') as stream:
+                  checksum = hashlib.file_digest(stream, 'sha256').hexdigest()
+              assert size == pins['FFMPEG_ARCHIVE_BYTES'] and checksum == pins['FFMPEG_ARCHIVE_SHA256']
+              destination = runtime / 'audio-runtime'
+              with (evidence / 'ffmpeg-preparation.json').open('wb') as output:
+                  subprocess.run([os.environ['CARR_PYTHON'], '-I', '-B', 'packaging/prepare_ffmpeg_runtime.py',
+                      '--archive', str(archive), '--destination', str(destination), '--verify-native'],
+                      stdout=output, check=True)
+              shutil.copyfile(destination / 'ffmpeg-runtime.json', evidence / 'ffmpeg-runtime.json')
+              binary = destination / 'ffmpeg.exe'
+          else:
+              if shutil.which('ffmpeg') is None:
+                  subprocess.run(['sudo', 'apt-get', 'update', '-q'], check=True)
+                  subprocess.run(['sudo', 'apt-get', 'install', '-y', '--no-install-recommends', 'ffmpeg'], check=True)
+              binary = Path(shutil.which('ffmpeg')).resolve(strict=True)
+          assert binary.is_file(), 'Actual FFmpeg is required; no skipped media tests'
+          with (evidence / 'ffmpeg-version.txt').open('wb') as output:
+              subprocess.run([str(binary), '-version'], stdout=output, stderr=subprocess.STDOUT, check=True, timeout=30)
+          with binary.open('rb') as stream:
+              checksum = hashlib.file_digest(stream, 'sha256').hexdigest()
+          (evidence / 'ffmpeg-identity.json').write_text(json.dumps({
+              'path': str(binary), 'sha256': checksum, 'bytes': binary.stat().st_size,
+          }, indent=2) + '\n', encoding='utf-8')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as output:
+              output.write('CARR_FFMPEG=' + str(binary) + '\n')
+
+      - name: Run every required source suite under the existing offline policy
+        id: source
+        timeout-minutes: 8
+        run: |
+          import json, os, subprocess
+          from pathlib import Path
+          evidence = Path(os.environ['RUNNER_TEMP']) / 'product-completion-evidence'
+          command = [os.environ['CARR_PYTHON'], '-I', '-B', '-X', 'utf8', 'scripts/ci_check.py',
+              '--jobs', '2', *os.environ['PRODUCT_REQUIRED_SUITES'].split()]
+          log = evidence / 'source-tests.txt'
+          with log.open('wb') as output:
+              result = subprocess.run(command, stdout=output, stderr=subprocess.STDOUT, timeout=450)
+          print(log.read_text(encoding='utf-8', errors='replace'), flush=True)
+          (evidence / 'source-tests-process.json').write_text(json.dumps({
+              'source_commit': os.environ['PRODUCT_SOURCE_SHA'], 'command': command, 'exit_code': result.returncode,
+          }, indent=2) + '\n', encoding='utf-8')
+          raise SystemExit(result.returncode)
+
+      - name: Build, verify against the exact Git tree, and install the new wheel
+        id: install
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 4
+        run: |
+          import hashlib, json, os, subprocess
+          from pathlib import Path
+          evidence = Path(os.environ['RUNNER_TEMP']) / 'product-completion-evidence'
+          wheels = evidence / 'wheels'
+          wheels.mkdir()
+          python = os.environ['CARR_PYTHON']
+          subprocess.run([python, '-I', '-m', 'pip', 'wheel', '--no-index', '--no-deps', '--no-build-isolation',
+              '--wheel-dir', str(wheels), '.'], check=True)
+          selected = list(wheels.glob('*.whl'))
+          assert len(selected) == 1, 'Exactly one first-party application wheel is required'
+          wheel = selected[0]
+          verify = ('import json, runpy, sys; from pathlib import Path; '
+              'check = runpy.run_path("packaging/source_wheel.py")["verify_application_wheel"]; '
+              'print(json.dumps(check(Path(sys.argv[1]), Path.cwd().parent, sys.argv[2]), sort_keys=True))')
+          raw = subprocess.check_output([python, '-I', '-B', '-c', verify, str(wheel), os.environ['PRODUCT_SOURCE_SHA']])
+          proof = json.loads(raw)
+          (evidence / 'wheel-source-proof.json').write_bytes(raw)
+          assert hashlib.sha256(wheel.read_bytes()).hexdigest() == proof['wheel_sha256']
+          subprocess.run([python, '-I', '-m', 'pip', 'install', '--no-index', '--no-deps', str(wheel)], check=True)
+          assert hashlib.sha256(wheel.read_bytes()).hexdigest() == proof['wheel_sha256']
+          subprocess.run([python, '-I', '-m', 'pip', 'check'], check=True)
+          with (evidence / 'installed-packages.json').open('wb') as output:
+              subprocess.run([python, '-I', '-m', 'pip', 'list', '--format=json'], stdout=output, check=True)
+
+      - name: Run every installed suite with full exact Python inventory verification
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        timeout-minutes: 8
+        run: |
+          import json, os, subprocess
+          from pathlib import Path
+          evidence = Path(os.environ['RUNNER_TEMP']) / 'product-completion-evidence'
+          command = [os.environ['CARR_PYTHON'], '-I', '-B', '-X', 'utf8', 'scripts/ci_check.py',
+              '--installed', '--jobs', '2', *os.environ['PRODUCT_REQUIRED_SUITES'].split()]
+          log = evidence / 'installed-tests.txt'
+          with log.open('wb') as output:
+              result = subprocess.run(command, stdout=output, stderr=subprocess.STDOUT, timeout=450)
+          print(log.read_text(encoding='utf-8', errors='replace'), flush=True)
+          (evidence / 'installed-tests-process.json').write_text(json.dumps({
+              'source_commit': os.environ['PRODUCT_SOURCE_SHA'], 'command': command, 'exit_code': result.returncode,
+          }, indent=2) + '\n', encoding='utf-8')
+          raise SystemExit(result.returncode)
+
+      - name: Exercise installed Windows lifecycle controls in English and Ukrainian
+        if: ${{ !cancelled() && runner.os == 'Windows' && steps.install.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          import json, os, subprocess
+          from pathlib import Path
+          evidence = Path(os.environ['RUNNER_TEMP']) / 'product-completion-evidence'
+          # Reuse the same offline policy before importing native product UI.
+          # -I and the smoke's own origin gate keep source packages out.
+          run_native = ('import runpy, sys; '
+              'checker = runpy.run_path("scripts/ci_check.py"); '
+              'sys.argv.insert(1, "offline"); exec(checker["NETWORK_POLICY"]); '
+              'sys.argv = sys.argv[1:]; runpy.run_path(sys.argv[0], run_name="__main__")')
+          outcomes = []
+          for language in ('en', 'uk'):
+              command = [os.environ['CARR_PYTHON'], '-I', '-B', '-X', 'utf8', '-c', run_native,
+                  'tests/ui/native_library_lifecycle_smoke.py', '--native', '--expect-installed', '--language', language]
+              log = evidence / ('native-lifecycle-' + language + '.txt')
+              with log.open('wb') as output:
+                  result = subprocess.run(command, stdout=output, stderr=subprocess.STDOUT, timeout=120)
+              print(log.read_text(encoding='utf-8', errors='replace'), flush=True)
+              outcomes.append({'language': language, 'exit_code': result.returncode})
+          (evidence / 'native-lifecycle-processes.json').write_text(json.dumps({
+              'source_commit': os.environ['PRODUCT_SOURCE_SHA'], 'outcomes': outcomes,
+              'nvda_speech': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN',
+          }, indent=2) + '\n', encoding='utf-8')
+          assert len(outcomes) == 2 and all(item['exit_code'] == 0 for item in outcomes), 'Every native locale must pass; exit 77 is not acceptance'
+
+      - name: Require unchanged committed source after qualification
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: |
+          import os, subprocess
+          assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == os.environ['PRODUCT_SOURCE_SHA']
+          subprocess.run(['git', 'diff', '--exit-code', 'HEAD', '--', '.'], check=True)
+
+      - name: Preserve first-party wheel and text evidence only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: product-completion-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/product-completion-evidence/*.json
+            ${{ runner.temp }}/product-completion-evidence/*.txt
+            ${{ runner.temp }}/product-completion-evidence/wheels/*.whl
+          if-no-files-found: warn
+          retention-days: 7

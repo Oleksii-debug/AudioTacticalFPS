@@ -61,14 +61,20 @@ class SelectionAndResults(unittest.TestCase):
         original = [*M.BASE_SELECTORS, *M.CONTENTS_SUITES]
         plans = M.partition([*M.ORIGINAL_OPTIONS, *M.BASE_SELECTORS])
         self.assertEqual([selector for _, selector in sorted(plans['A'] + plans['B'])], original)
-        self.assertEqual(len(original), 240)
-        self.assertEqual(hashlib.sha256(('\n'.join(original[:-2]) + '\n').encode()).hexdigest(),
+        self.assertEqual(len(original), 242)
+        self.assertEqual(hashlib.sha256(('\n'.join(original[:-4]) + '\n').encode()).hexdigest(),
                          'adceb62034b2963df654e543a9bd0304a59770000d985edef00dedad3269c9f4')
-        self.assertEqual(hashlib.sha256(('\n'.join(original[:-1]) + '\n').encode()).hexdigest(),
+        self.assertEqual(hashlib.sha256(('\n'.join(original[:-3]) + '\n').encode()).hexdigest(),
                          '6b7dceaae6bff20f4cd624276185526b8fa663381bfab282977617f6a47d6ea8')
-        self.assertEqual(original[-2], 'tests/audio/test_res03_book_error_receipts.py')
-        self.assertEqual(original[-1], 'tests/audio/test_res01_named_openvoice_output_authority.py')
-        self.assertEqual(len(plans['A']), 234)
+        self.assertEqual(original[-4], 'tests/audio/test_res03_book_error_receipts.py')
+        self.assertEqual(original[-3], 'tests/audio/test_res01_named_openvoice_output_authority.py')
+        self.assertEqual(hashlib.sha256(('\n'.join(original[:-2]) + '\n').encode()).hexdigest(),
+                         '0d1b69c208381937f0724f7ff4c3e3b9213b0356e0b50762d44d7e4fe91ff6df')
+        self.assertEqual(original[-2:], ['tests/audio/test_media_verification_coherence.py',
+                                       'tests/assistant/test_resume_control_ownership.py'])
+        self.assertEqual(hashlib.sha256(('\n'.join(original) + '\n').encode()).hexdigest(),
+                         'a240c779d4db3f3b6d6c66090d94f25338f181a17e0ee5b40214819c2de2073d')
+        self.assertEqual(len(plans['A']), 236)
         self.assertEqual(len(plans['B']), 6)
         self.assertEqual([selector for _, selector in plans['B']], list(M.WORKER_B))
         repeated = {key: count for key, count in Counter(original).items() if count > 1}
@@ -84,11 +90,21 @@ class SelectionAndResults(unittest.TestCase):
                 M.partition(args)
         # Both full receipt and named-output modules are mandatory and cannot
         # move an old occurrence or hide a missing selector behind the same count.
-        contents = M.CONTENTS_SUITES
+        composition = M.CONTENTS_SUITES[-2:]
+        contents = M.CONTENTS_SUITES[:-2]
         for selected in (contents[:-1], [*contents, contents[-1]],
                          [contents[-1], *contents[:-1]],
                          [*contents[:-2], contents[-1], contents[-2]],
                          [*contents[:-2], 'tests/audio/test_not_book_receipts.py', contents[-1]]):
+            with self.subTest(contents=selected[-3:]), mock.patch.object(M, 'CONTENTS_SUITES', [*selected, *composition]):
+                with self.assertRaises(RuntimeError):
+                    M.partition(original)
+
+        # The added whole composition modules are mandatory as well.
+        contents = M.CONTENTS_SUITES
+        for selected in (contents[:-1], contents[:-2],
+                         [*contents[:-2], contents[-1], contents[-2]],
+                         [*contents[:-1], 'tests/assistant/test_unrelated.py']):
             with self.subTest(contents=selected[-3:]), mock.patch.object(M, 'CONTENTS_SUITES', selected):
                 with self.assertRaises(RuntimeError):
                     M.partition(original)

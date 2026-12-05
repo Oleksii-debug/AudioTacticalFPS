@@ -66,8 +66,8 @@ def runtimes(tmp_path, monkeypatch):
     raw = json.dumps(manifest, sort_keys=True).encode()
     (sealed / cpu.MANIFEST_NAME).write_bytes(raw)
     monkeypatch.setattr(cpu, 'MANIFEST_SHA256', sha256(raw).hexdigest())
-    # Keep the actual runtime ID embedded in the exact worker source. Only
-    # the fixture manifest pin changes; the process route is not rewritten.
+    # Keep the actual runtime IDs and both exact worker sources unchanged.
+    # Only the fixture manifest pin changes; dispatch is not rewritten.
     _, baseline = omni._runtime_spec('CPU', root=toolkit)
     optimized = {name: pin for name, pin in baseline.items()
                  if not name.startswith(omni._CPU_NATIVE + '/')}
@@ -83,10 +83,18 @@ def runtimes(tmp_path, monkeypatch):
 
 def _worker_route(command, env):
     """Execute the exact profile branch and observer call, without native APIs."""
-    tree = ast.parse(omni._WORKER)
-    start = next(index for index, node in enumerate(tree.body)
-                 if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
-                 and node.targets[0].id == 'sealed_cpu')
+    source = command[command.index('-c') + 1]
+    assert source in (omni._WORKER, omni._PORTABLE_CPU_WORKER)
+    sealed = source == omni._PORTABLE_CPU_WORKER
+    tree = ast.parse(source)
+    if sealed:
+        start = next(index for index, node in enumerate(tree.body)
+                     if isinstance(node, ast.Expr)
+                     and ast.unparse(node.value) == 'sys.addaudithook(offline)')
+    else:
+        start = next(index for index, node in enumerate(tree.body)
+                     if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
+                     and node.targets[0].id == 'optimized')
     end = next(index for index, node in enumerate(tree.body)
                if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
                and node.targets[0].id == 'raw')
@@ -106,7 +114,9 @@ def _worker_route(command, env):
         'process': object(), 'mask': 3}
     exec(compile(ast.Module(body=nodes, type_ignores=[]), '<actual-worker-route>', 'exec'), namespace)
     assert len(audit) == 1
-    return namespace['sealed_cpu'], observed
+    if sealed:
+        assert 'optimized' not in namespace and not observed
+    return sealed, observed
 
 
 @pytest.mark.parametrize('route', ['sealed', 'baseline', 'optimized', 'vulkan'])
@@ -118,6 +128,9 @@ def test_real_registration_and_reservation_keep_runtime_routes_separate(
     actual_runtime = omni._runtime
     active = maximum = 0
     calls = []
+    # Dispatch now binds the actual worker source; an inherited old marker
+    # cannot redirect a saved profile to another native inventory.
+    monkeypatch.setenv('RESONANCE_OMNIVOICE_RUNTIME', 'unrelated-old-environment-marker')
 
     @contextmanager
     def retained(*args, **kwargs):
@@ -139,8 +152,9 @@ def test_real_registration_and_reservation_keep_runtime_routes_separate(
             assert route == 'sealed'
             return json.dumps({'python': [3, 11, 18], 'numpy': '1.26.4',
                 'features': dict.fromkeys(cpu.MINIMUM_CPU, True)}).encode()
-        assert source == omni._WORKER
-        assert kwargs['env']['RESONANCE_OMNIVOICE_RUNTIME'] == runtime
+        assert source == (omni._PORTABLE_CPU_WORKER if route == 'sealed' else omni._WORKER)
+        assert kwargs['env']['RESONANCE_OMNIVOICE_RUNTIME'] == 'unrelated-old-environment-marker'
+        assert 'RESONANCE_OMNIVOICE_RUNTIME' not in source
         assert kwargs['env']['HF_HUB_OFFLINE'] == '1'
         assert current_cpu_allowance() == slots
         sealed, observations = _worker_route(command, kwargs['env'])
@@ -190,7 +204,7 @@ def test_real_registration_and_reservation_keep_runtime_routes_separate(
 def test_sealed_marker_never_accepts_a_toolkit_identity(runtimes, tmp_path, monkeypatch, route):
     root, _, _, _ = runtimes['sealed']
     monkeypatch.setattr(omni, '_run', lambda *a, **k: pytest.fail('A mismatched runtime must not execute.'))
-    with pytest.raises(ModelManifestError, match='does not match the sealed'):
+    with pytest.raises(ModelManifestError, match='differs from the selected runtime identity'):
         omni.prepare_profile(tmp_path / 'unused.wav', 'Exact text.', root, tmp_path / 'voice',
             name='Voice', languages=('uk',), device='CPU', authorized=True,
             runtime_sha=runtimes[route][1])
@@ -199,7 +213,7 @@ def test_sealed_marker_never_accepts_a_toolkit_identity(runtimes, tmp_path, monk
 
 def test_two_runtime_argument_aliases_cannot_select_different_inventories(runtimes):
     root, sealed, _, _ = runtimes['sealed']
-    with pytest.raises(ModelManifestError, match='identities differ'):
+    with pytest.raises(ModelManifestError, match='identities disagree'):
         with omni._runtime(root, lambda: False, runtime=sealed,
                            runtime_sha=runtimes['optimized'][1], device='CPU'):
             pytest.fail('Conflicting runtime pins must not select either inventory.')

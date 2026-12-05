@@ -38,9 +38,13 @@ STRUCTURED_SCHEMA = 'carr-translation-job/3'
 LOCAL_SCHEMA = 'carr-translation-job/4'
 QWEN_LEGACY_SCHEMA = 'carr-translation-job/5'
 HYMT_SCHEMA = 'carr-translation-job/6'
+HYMT_PARALLEL_SCHEMA = 'carr-translation-job/7'
+HYMT_SCHEMAS = (HYMT_SCHEMA, HYMT_PARALLEL_SCHEMA)
 # Parallel historical writers assigned /6 to different providers. Preserve
 # both exact checkpoint formats, with the bound provider/model as discriminator.
-# New Qwen checkpoints use an unshared version; old jobs are never renumbered.
+# Keep canonical writers stable; a parallel Hy writer also used /7.
+# Both shared versions require their exact bound provider/model; old receipts
+# and request partitions are never renumbered or reinterpreted.
 QWEN_SHARED_SCHEMA = 'carr-translation-job/6'
 QWEN_SCHEMA = 'carr-translation-job/7'
 QWEN_SCHEMAS = (QWEN_LEGACY_SCHEMA, QWEN_SHARED_SCHEMA, QWEN_SCHEMA)
@@ -142,7 +146,7 @@ def rendered_translation(value, *, cancelled=lambda: False):
 
 
 def _hymt_split_text(value):
-    """Schema6 fixes UTF-8 boundaries and keeps boundary whitespace literal."""
+    """Retain historical Hy UTF-8 boundaries and literal boundary whitespace."""
     text(value, 'selected translation text', maximum=MAX_SOURCE_CHARACTERS, empty=True)
     if not value:
         raise ValueError('Choose nonempty translation text.')
@@ -173,6 +177,8 @@ def _hymt_split_text(value):
 
 def profile_splitter(provider, model=None, *, schema=None):
     if provider == LOCAL_TRANSLATION_PROVIDER and model == HYMT_MODEL:
+        if schema not in (None, *HYMT_SCHEMAS):
+            raise ValueError('The selected Hy checkpoint version is not supported.')
         return _hymt_split_text
     if provider == QWEN_TRANSLATION_PROVIDER:
         from .translation_qwen import split_text as qwen_split_text, legacy_split_text
@@ -184,13 +190,21 @@ def profile_splitter(provider, model=None, *, schema=None):
     return None
 
 
+def is_hymt_job(value):
+    profile = value.get('profile')
+    return (value.get('schema') in HYMT_SCHEMAS
+            and type(profile) is dict
+            and profile.get('provider') == LOCAL_TRANSLATION_PROVIDER
+            and profile.get('model') == HYMT_MODEL)
+
+
 def job_splitter(value):
     # The persisted version owns request boundaries. A historical schema4 Hy
     # label must never reinterpret approvals, accepted receipts or exports.
     profile = value.get('profile')
     provider = profile.get('provider') if type(profile) is dict else None
-    if value.get('schema') == HYMT_SCHEMA and provider != QWEN_TRANSLATION_PROVIDER:
-        if provider != LOCAL_TRANSLATION_PROVIDER or profile.get('model') != HYMT_MODEL:
+    if value.get('schema') in HYMT_SCHEMAS and provider != QWEN_TRANSLATION_PROVIDER:
+        if not is_hymt_job(value):
             raise ValueError('The selected Hy checkpoint must bind its exact local model.')
         return _hymt_split_text
     # Do not pass a historical local model to profile_splitter: a /4 Hy job
@@ -267,13 +281,14 @@ def validate_translation_job(value, *, identity=None):
         profile = ProviderProfile.from_dict(value['profile'])
     except (TypeError, ValueError):
         raise ValueError('Invalid translation profile binding.') from None
-    qwen = (value['schema'] in (QWEN_LEGACY_SCHEMA, QWEN_SCHEMA)
-            or value['schema'] == QWEN_SHARED_SCHEMA and profile.provider == QWEN_TRANSLATION_PROVIDER)
+    qwen = (value['schema'] == QWEN_LEGACY_SCHEMA
+            or value['schema'] in (QWEN_SHARED_SCHEMA, QWEN_SCHEMA)
+            and profile.provider == QWEN_TRANSLATION_PROVIDER)
     expected_provider = (QWEN_TRANSLATION_PROVIDER if qwen else
                          LOCAL_TRANSLATION_PROVIDER if local else
                          'google-translation-v3' if advanced else 'google-translation-v2')
     if (profile.provider != expected_provider or (not local and not profile.credential_ref)
-            or value['schema'] == HYMT_SCHEMA and not qwen and profile.model != HYMT_MODEL):
+            or value['schema'] in HYMT_SCHEMAS and not qwen and profile.model != HYMT_MODEL):
         raise ValueError('Translation must bind the connected provider declared by its checkpoint version.')
     glossary = value['glossary'] if advanced else ''
     if structured and not advanced and value['glossary'] != '':
