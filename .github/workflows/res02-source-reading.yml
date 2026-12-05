@@ -115,7 +115,9 @@ jobs:
                        'carr_library.audio.sapi_native_worker', 'carr_library.audio.piper_module_worker',
                        'carr_library.reader.language_routing', 'carr_library.ui.reader_appearance',
                        'carr_library.reader.narration', 'carr_library.reader.pronunciation_worker',
-                       'carr_library.reader.spellcheck', 'carr_library.reader.spell_worker'):
+                       'carr_library.reader.spellcheck', 'carr_library.reader.spell_worker',
+                       'carr_library.reader.ukrainian_stress', 'carr_library.reader.braille_export',
+                       'carr_library.ui.media_overlay_dialog', 'carr_library.ui.publication_labels'):
               path = Path(importlib.import_module(name).__file__).resolve(strict=True)
               expected = source.joinpath(*name.split('.'))
               expected = expected / '__init__.py' if name == 'carr_library' else expected.with_suffix('.py')
@@ -137,6 +139,53 @@ jobs:
           print(json.dumps(result, ensure_ascii=False, indent=2))
           '@ | python - 2>&1 | Tee-Object res02-source-results/source-identity.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Require all reconciled reader regression modules before audio preparation
+        id: delta_contracts
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 8
+        run: |
+          $suites = @(
+            'tests/reader/test_pronunciation_worker_contract.py',
+            'tests/reader/test_res02_spelling_protocol.py',
+            'tests/reader/test_speech_normalization.py',
+            'tests/reader/test_ukrainian_stress_integrity.py',
+            'tests/reader/test_utterance_boundaries.py',
+            'tests/reader/test_res02_fragment_admission.py',
+            'tests/ui/test_res08_overlay_intent.py',
+            'tests/reader/test_res02_braille_logical_lines.py',
+            'tests/reader/test_res02_braille_admission.py',
+            'tests/reader/test_res13_braille_abi.py'
+          )
+          python -B scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object res02-source-results/delta-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Preserve early regression verdict before audio preparation
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        env:
+          DELTA_OUTCOME: ${{ steps.delta_contracts.outcome }}
+        run: |
+          [ordered]@{
+            commit = $env:RES02_QUALIFIED_SHA
+            source_delta_contracts = $env:DELTA_OUTCOME
+            actual_sapi = 'NOT_RUN'
+            actual_liblouis = 'NOT_RUN'
+            nvda = 'NOT_RUN'
+            full_source_regression = 'NOT_RUN'
+          } | ConvertTo-Json | Tee-Object res02-source-results/delta-outcomes.json
+
+      - name: Upload early source evidence before audio preparation
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-source-delta-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          path: |
+            carr-library/res02-source-results/tested-commit.txt
+            carr-library/res02-source-results/source-identity.json
+            carr-library/res02-source-results/delta-contracts.txt
+            carr-library/res02-source-results/delta-outcomes.json
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Prepare the existing hash-pinned FFmpeg test runtime
         id: runtime
@@ -316,6 +365,7 @@ jobs:
         if: always()
         env:
           DEPENDENCIES_OUTCOME: ${{ steps.dependencies.outcome }}
+          DELTA_OUTCOME: ${{ steps.delta_contracts.outcome }}
           FFMPEG_OUTCOME: ${{ steps.runtime.outcome }}
           READER_OUTCOME: ${{ steps.reader_contracts.outcome }}
           PACED_OUTCOME: ${{ steps.paced_contracts.outcome }}
@@ -329,6 +379,7 @@ jobs:
           $outcomes = [ordered]@{
             commit = $env:RES02_QUALIFIED_SHA
             dependencies = $env:DEPENDENCIES_OUTCOME
+            source_delta_contracts = $env:DELTA_OUTCOME
             pinned_ffmpeg = $env:FFMPEG_OUTCOME
             source_reader_contracts = $env:READER_OUTCOME
             source_paced_contracts = $env:PACED_OUTCOME
