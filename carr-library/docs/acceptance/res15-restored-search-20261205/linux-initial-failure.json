@@ -1,0 +1,37 @@
+{
+  "actual_product_scenario": "NOT_RUN: pytest tmp_path setup failed before test body",
+  "artifact": {
+    "bytes": 112113,
+    "id": 15953010082,
+    "sha256": "4db20798f6d33d7f9db332fbefaf9459f7d41e825d24943cf21cdab8bf3895e5"
+  },
+  "base_source": "5e7d57179bb034206fc2fef14c4e3b676940ac79",
+  "cause": "The workflow supplied a nested --basetemp whose parents did not exist; pytest creates the final basetemp directory without parents=True.",
+  "control_sha": "0f9b0577f3b40cf94b05e1299253365d1d94b653",
+  "corrected_run": {
+    "job_id": 145821281499,
+    "result": "PASS: 1 strict case, 0 failures/errors/skips; historical setup error unchanged",
+    "run_id": 47567114808
+  },
+  "correction": "Commit dffcc8428a9ca0f04776151e1556f967b0ee1d46 creates only the private run-specific temporary parent before launching pytest; exact probe, every assertion and time limit retained.",
+  "job_id": 145819735674,
+  "original_error": "FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/_temp/res15-restore/47566624921/1'",
+  "original_log": {
+    "bytes": 57874,
+    "path": "linux-initial-job.log",
+    "sha256": "13d85bebb5e7ae95e570f9c6bd4530995ed244694908b43a2e635b9825e079f2"
+  },
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39 / CPython 3.11.18",
+  "result": {
+    "elapsed_seconds": 0.97,
+    "errors": 1,
+    "failed": 0,
+    "passed": 0,
+    "skipped": 0
+  },
+  "run_id": 47566624921,
+  "runtime_tree": "aa247375aecd924b05d2cb8ca38501012ba710f1",
+  "schema": "res15-large-restored-search-ci-failure/1",
+  "source_and_probe_changed": false,
+  "status": "FAIL"
+}
