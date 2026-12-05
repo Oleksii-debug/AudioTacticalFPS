@@ -138,6 +138,31 @@ jobs:
           '@ | python - 2>&1 | Tee-Object res02-source-results/source-identity.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Require Braille line and native boundary source contracts before audio preparation
+        id: braille_contracts
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          python -B scripts/ci_check.py --jobs 1 tests/reader/test_res02_braille_logical_lines.py tests/reader/test_res02_braille_admission.py tests/reader/test_res13_braille_abi.py 2>&1 | Tee-Object res02-source-results/braille-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Require all received reader correction suites before audio preparation
+        id: reader_delta_contracts
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          $suites = @(
+            'tests/reader/test_pronunciation_worker_contract.py',
+            'tests/reader/test_res02_spelling_protocol.py',
+            'tests/reader/test_speech_normalization.py',
+            'tests/reader/test_ukrainian_stress_integrity.py',
+            'tests/reader/test_utterance_boundaries.py',
+            'tests/reader/test_res02_fragment_admission.py',
+            'tests/ui/test_res08_overlay_intent.py'
+          )
+          python -B scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object res02-source-results/reader-delta-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Prepare the existing hash-pinned FFmpeg test runtime
         id: runtime
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
@@ -317,6 +342,8 @@ jobs:
         env:
           DEPENDENCIES_OUTCOME: ${{ steps.dependencies.outcome }}
           FFMPEG_OUTCOME: ${{ steps.runtime.outcome }}
+          BRAILLE_OUTCOME: ${{ steps.braille_contracts.outcome }}
+          READER_DELTA_OUTCOME: ${{ steps.reader_delta_contracts.outcome }}
           READER_OUTCOME: ${{ steps.reader_contracts.outcome }}
           PACED_OUTCOME: ${{ steps.paced_contracts.outcome }}
           PLAYBACK_OUTCOME: ${{ steps.playback_contracts.outcome }}
@@ -330,6 +357,8 @@ jobs:
             commit = $env:RES02_QUALIFIED_SHA
             dependencies = $env:DEPENDENCIES_OUTCOME
             pinned_ffmpeg = $env:FFMPEG_OUTCOME
+            source_braille_contracts = $env:BRAILLE_OUTCOME
+            source_reader_delta_contracts = $env:READER_DELTA_OUTCOME
             source_reader_contracts = $env:READER_OUTCOME
             source_paced_contracts = $env:PACED_OUTCOME
             source_playback_contracts = $env:PLAYBACK_OUTCOME

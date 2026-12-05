@@ -1,5 +1,11 @@
 """Protect explicit author stress in the offline lexical preview contract."""
+import json
+import subprocess
+import sys
+
 import pytest
+
+from carr_library.reader import ukrainian_stress as mod
 
 from carr_library.reader.ukrainian_stress import validate_stress_result
 
@@ -36,3 +42,67 @@ def test_existing_author_stress_cannot_be_modified(original, proposed):
         'mixed-script', 'compound-without-stress', 'non-ukrainian-accent', 'empty'])
 def test_unmarked_words_remain_eligible_and_source_is_unchanged(original, proposed):
     assert validate_stress_result(original, proposed) == proposed
+
+
+@pytest.mark.parametrize('original,proposed',[
+    ('і\u0308жак','і\u0308́жак'), ('І\u0308жак','І\u0308́жак'),
+    ('краи\u0306на','кра́и\u0306на'), ('заи\u0306чик','заи\u0306чи́к'),
+    ('пів-і\u0308жака','пі́в-і\u0308жака'), ('Hello 42: і\u0308жак','Hello 42: і\u0308́жак'),
+    ('за́мок','за́мок'), ('пів-яблука','пі́в-я́блука'),
+])
+def test_valid(original,proposed):
+    assert mod.validate_stress_result(original,proposed)==proposed
+
+@pytest.mark.parametrize('original,proposed',[
+    ('і\u0308жак','і́\u0308жак'), ('и\u0306од','и́\u0306од'),
+    ('и\u0306од','и\u0306́од'), ('і\u0308жа́к','і\u0308́жа́к'),
+    ('за́и\u0306чик','за́и\u0306чи́к'), ('і\u0308́жак','і\u0308́жа́к'),
+    ('а\u0308бов','а\u0308бо́в'), ('а\u0300бов','а\u0300бо́в'),
+    ('і\u0308жак','ї́жак'), ('замо́к','за́мо́к'),
+])
+def test_invalid(original,proposed):
+    with pytest.raises(ValueError): mod.validate_stress_result(original,proposed)
+
+@pytest.fixture
+def dictionary(tmp_path):
+    # The stub deliberately marks fragments to expose splitting and distinguishes
+    # full canonical words. This tests routing, not dictionary accuracy.
+    (tmp_path/'ukrainian_word_stress.py').write_text('''class Disambiguation: Dictionary=0
+class OnAmbiguity: Skip=0
+class StressSymbol: CombiningAcuteAccent=0
+class Stressifier:
+    def __init__(self, **kw): pass
+    def __call__(self, word):
+        exact={'їжак':'ї́жак','Їжак':'Ї́жак','заїзд':'заї́зд','зайчик':'за́йчик','пів-їжака':'пів-їжа́ка','слово':'сло́во','заїхав':'заї́хав','пії':'пії́','їжа':'їжа́','їж':'їжX'}
+        if word in exact: return exact[word]
+        if word == 'замок': return word
+        for i,c in enumerate(word):
+            if c in 'аеєиіїоуюяАЕЄИІЇОУЮЯ': return word[:i+1]+'́'+word[i+1:]
+        return word
+''',encoding='utf-8')
+    return tmp_path
+
+@pytest.mark.parametrize('text,expected',[
+    ('і\u0308жак','і\u0308́жак'), ('І\u0308жак','І\u0308́жак'),
+    ('заі\u0308зд','заі\u0308́зд'), ('заи\u0306чик','за́и\u0306чик'),
+    ('пів-і\u0308жака','пів-і\u0308жа́ка'), ('заі\u0308хав, слово','заі\u0308́хав, сло́во'),
+    ('пі́в-і\u0308жака','пі́в-і\u0308жака'), ('і\u0308жа́к','і\u0308жа́к'),
+    ('а\u0308бов','а\u0308бов'), ('а\u0300бов','а\u0300бов'),
+    ('Hello 42: і\u0308жак, замок 😀','Hello 42: і\u0308́жак, замок 😀'),
+    ('їжак слово замок','ї́жак сло́во замок'),
+])
+def test_real_worker(dictionary,text,expected):
+    p=subprocess.run([sys.executable,'-I','-S','-B','-X','utf8','-c',mod._WORKER,str(dictionary),mod.WORD.pattern],input=json.dumps(text,ensure_ascii=False).encode(),capture_output=True,timeout=5)
+    assert p.returncode==0,p.stderr
+    actual=json.loads(p.stdout)
+    assert actual==expected
+    assert mod.validate_stress_result(text,actual)==expected
+
+def test_worker_rejects_nonstress_change_in_decomposed_word(dictionary):
+    p=subprocess.run([sys.executable,'-I','-S','-B','-X','utf8','-c',mod._WORKER,str(dictionary),mod.WORD.pattern],input=json.dumps('і\u0308ж',ensure_ascii=False).encode(),capture_output=True,timeout=5)
+    assert p.returncode != 0
+
+
+def test_orphan_combining_marks_are_not_ukrainian_words():
+    assert mod.WORD.search("cafe\u0300\u0308") is None
+    assert mod.WORD.search("\u0308" * 24000) is None
