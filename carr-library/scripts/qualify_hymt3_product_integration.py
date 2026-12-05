@@ -883,7 +883,7 @@ def hash_held(stream, row, check):
 @contextmanager
 def held_inputs(rows, reader, check):
     """Keep every admitted descriptor until the real owned work has settled."""
-    require(type(rows) is list and 0 < len(rows) <= 600
+    require(type(rows) is list and 0 < len(rows) <= 602
             and len({row["path"] for row in rows}) == len(rows),
             "The installed held-input inventory is incomplete or duplicated.")
     held, first = [], None

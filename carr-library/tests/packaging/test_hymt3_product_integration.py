@@ -709,6 +709,50 @@ def test_actual_held_source_inputs_include_empty_file_and_preserve_first_body_er
     for row in rows:
         Path(row["path"]).write_bytes(b"actual readers are now closed")
 
+    # Hold the complete final product boundary using real ordinary files and
+    # the unchanged verified_reader, including simultaneous live descriptors.
+    complete_root = root / "complete-inputs"
+    complete_root.mkdir()
+    complete_rows = []
+    for index in range(602):
+        path = complete_root / ("input-" + str(index) + ".bin")
+        raw = b"" if index % 2 == 0 else b"held\n"
+        path.write_bytes(raw)
+        complete_rows.append(dict(path=str(path), **probe.identity(raw)))
+    complete_opened, complete_closed = [], []
+
+    @contextmanager
+    def complete_reader(path):
+        with verified_reader(path) as stream:
+            complete_opened.append((str(path), stream))
+            yield stream
+        complete_closed.append(str(path))
+
+    with probe.held_inputs(complete_rows, complete_reader, lambda: False) as held:
+        assert held["files"] == 602
+        assert held["bytes"] == 301 * len(b"held\n")
+        assert len(complete_opened) == 602 and complete_closed == []
+        assert all(not stream.closed for _, stream in complete_opened)
+    assert complete_closed == [row["path"] for row in reversed(complete_rows)]
+    assert all(stream.closed for _, stream in complete_opened)
+
+    # One additional unique row is refused before any check or reader starts.
+    extra = dict(path=str(complete_root / "extra.bin"), **probe.identity(b""))
+    unexpected = []
+
+    def forbidden_reader(path):
+        unexpected.append(("reader", str(path)))
+        raise AssertionError("The over-limit inventory must not open a file.")
+
+    def forbidden_check():
+        unexpected.append(("check", None))
+        raise AssertionError("The over-limit inventory must stop before work.")
+
+    with pytest.raises(ValueError, match="held-input inventory"):
+        with probe.held_inputs(complete_rows + [extra], forbidden_reader, forbidden_check):
+            raise AssertionError("The 603-row inventory was accepted.")
+    assert unexpected == [] and not Path(extra["path"]).exists()
+
 
 def test_inherited_worker_request_refuses_changed_source_paths_or_clock_before_any_admission(tmp_path):
     root = tmp_path.resolve(strict=True)
