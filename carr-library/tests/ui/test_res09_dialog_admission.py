@@ -50,6 +50,9 @@ def harness(frame, service, current_job):
         return busy, current_job, controller.reviewed
     def languages_state():
         return source_codes, target_codes
+    def change_job():
+        nonlocal current_job
+        current_job = 'different-job'
     def stopped():
         return cancel.is_set()
     def close():
@@ -57,7 +60,7 @@ def harness(frame, service, current_job):
         alive = False
         cancel.set()
     return SimpleNamespace(begin=begin, jobs=jobs, charges=charges, export=export, state=state, close=close, cancel=cancel,
-        report=report, controls=controls, chooser=chooser, selected=selected, rate=rate,
+        report=report, controls=controls, chooser=chooser, selected=selected, rate=rate, change_job=change_job,
         rendered=rendered_translation, languages_state=languages_state, load_languages=load_languages,
         source=source, target=target, provider=provider, job_title=job_title, glossary=glossary,
         result_view=result_view, budget=budget)
@@ -320,3 +323,16 @@ def test_current_scope_can_read_charge_and_export(scenario):
     assert captured[0][0]() == {'path': 'new'}
     assert service.export.call_args.args[0] == 'previous-job'
     assert service.export.call_args.args[1].parent == service.root.parent
+
+
+def test_changed_job_during_export_modal_is_not_admitted(scenario):
+    frame, service, captured = scenario
+    h = callbacks(frame, service, current_job='previous-job')
+    h.chooser.GetPath.return_value = str(service.root.parent)
+    def changed():
+        h.change_job()
+        return 1
+    h.chooser.ShowModal.side_effect = changed
+    h.export(None)
+    frame.run_job.assert_not_called()
+    service.export.assert_not_called()
