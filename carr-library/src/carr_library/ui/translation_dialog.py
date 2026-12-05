@@ -22,6 +22,7 @@ class TranslationController:
         if self.service.root != Path(root).absolute():
             raise ValueError('Translation belongs to the selected library root.')
         self.reviewed = None
+        self._reviewed_catalog = None
 
     @staticmethod
     def selection(profile, value, source, target, budget, title, rate, glossary='', structure=None):
@@ -30,6 +31,7 @@ class TranslationController:
 
     def preview(self, profile, value, source, target, budget, *, title='Translation', rate='', glossary='', structure=None):
         self.reviewed = None
+        self._reviewed_catalog = None
         chosen = self.selection(profile, value, source, target, budget, title, rate, glossary, structure)
         options = {'glossary': glossary} if glossary or profile.provider == 'google-translation-v3' else {}
         if structure is not None:
@@ -37,6 +39,7 @@ class TranslationController:
         result = self.service.preview(profile, value, source, target, rate_per_million=rate or None, **options)
         if result['estimated_cost'] is not None and Decimal(result['estimated_cost']) * 1000000 > chosen[4]:
             raise ValueError('The entered price estimate exceeds the chosen reservation budget.')
+        self._reviewed_catalog = result['language_catalog_sha256']
         self.reviewed = chosen
         return {**result, 'budget_micros': chosen[4], 'currency': 'USD',
                 'provider_name': profile.name, 'endpoint': profile.endpoint, 'model': profile.model}
@@ -44,7 +47,7 @@ class TranslationController:
     def submit(self, profile, value, source, target, budget, *, approved=False, title='Translation', rate='',
                glossary='', structure=None, cancelled=None):
         chosen = self.selection(profile, value, source, target, budget, title, rate, glossary, structure)
-        if approved is not True or chosen != self.reviewed:
+        if approved is not True or chosen != self.reviewed or self._reviewed_catalog is None:
             raise PermissionError('Preview and explicitly approve this exact account, text, pair and budget.')
         approval = translation_approval(profile, value, source, target, chosen[4], glossary=glossary, structure=structure)
         options = {'glossary': glossary} if glossary or profile.provider == 'google-translation-v3' else {}
@@ -52,9 +55,11 @@ class TranslationController:
             options['structure'] = structure
         if cancelled is not None:
             options['cancelled'] = cancelled
-        identity = self.service.submit(profile, value, source, target, approval=approval, title=title, **options)
-        self.reviewed = None
-        return identity
+        # Consume this reviewed admission before invoking the service. A
+        # failed commit or changed inventory requires another explicit preview.
+        options['expected_language_catalog_sha256'] = self._reviewed_catalog
+        self.reviewed = self._reviewed_catalog = None
+        return self.service.submit(profile, value, source, target, approval=approval, title=title, **options)
 
 
 def show_translation(frame, *, initial_text='', title='Translation', service=None):
