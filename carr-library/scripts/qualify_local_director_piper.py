@@ -517,7 +517,8 @@ def main():
                 'An edit mutated the original proposal, retained source or first render.')
         phase('selective_real_speech_rerender', synthesis_calls=1, **changed_proof)
         archive = root / 'project-backup.zip'
-        backup_project(saved, archive, project_dir=studio.output_dir, cancelled=cancelled)
+        backup_project(saved, archive, project_dir=studio.output_dir, cancelled=cancelled,
+                       content_cancelled=cancelled)
         audio = studio.output_dir
         audio.rename(root / 'detached-original-audio')
         require(not audio.exists(), 'The original audio path is still available.')
