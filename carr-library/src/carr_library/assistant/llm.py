@@ -242,7 +242,12 @@ def parse_local_proposal(value, scope):
         raise ValueError('A local model proposal cannot supply permissions or unknown fields.')
     if document['steps'] == []:
         summary = text(document['summary'], 'clarification', maximum=16384)
-        raise PlanNeedsInput('Review the local model clarification: ' + summary)
+        # Reconcile #205's clarification display boundary. A model's inert
+        # question is untrusted text, not a way to inject display controls.
+        if any(not char.isprintable() and char != '\n' for char in summary):
+            raise ValueError('Invalid local model clarification.')
+        raise PlanNeedsInput('Review the local model clarification: (untrusted text)\n'
+                             + summary + '\nNo plan was submitted. Revise the instruction and preview again.')
     # The wire prompt requires an explicit arguments object even for zero-argument
     # tools. Do not silently use the generic/manual plan parser's legacy default.
     # Let that parser enforce shape and count before iterating an oversized array.
