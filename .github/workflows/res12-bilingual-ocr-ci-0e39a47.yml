@@ -1,0 +1,139 @@
+name: RES12 bilingual OCR recovery 0e39a47
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-bilingual-ocr-ci-0e39a47.yml']
+permissions:
+  contents: read
+jobs:
+  pending:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0e39a4731852df908dbfebd81314b3ceee2f5c4f
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Admit exact source, dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p res12-native-results
+          test "$(git rev-parse HEAD)" = 0e39a4731852df908dbfebd81314b3ceee2f5c4f
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/library_backup.py)" = 1e6d4a64278807c1b863cd9e86099ca78d3ac025
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_combined_final_settlement.py)" = 297c6a30dfb7e76a1dba0298e7315562bc4f2eb0
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_library_digest_settlement.py)" = d301da3bb47ebe9f30cdb514b37432167301ece3
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_real_ocr_replay.py)" = 6840a749ac755b1a28806633f59c706a99fb5380
+          git rev-parse HEAD > res12-native-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > res12-native-results/source-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+            python -m pip install --only-binary=:all: reportlab==4.4.9 openpyxl==3.1.5 et-xmlfile==2.0.0 zstandard==0.25.0 pytesseract==0.3.13
+          else
+            python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+          fi
+          python - <<'PY'
+          import importlib.metadata as m
+          import os
+          from pathlib import Path
+          import tomllib
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          try:
+              m.distribution(p['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application installation is prohibited in this source gate.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res12-native-results/dependencies.json
+      - name: Prepare the existing pinned Windows OCR runtime (no app install)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'res12-ocr'
+          $cache = Join-Path $root 'cache'
+          $ocr = Join-Path $root 'runtime'
+          New-Item -ItemType Directory -Force $cache | Out-Null
+          python packaging/prepare_windows_ocr.py --cache $cache --output $ocr --source-archive (Join-Path $root 'ocr-corresponding-source.tar') --download
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $ocr 'ocr-manifest.json') -Destination res12-native-results/ocr-manifest.json
+          "TESSDATA_PREFIX=$(Join-Path $ocr 'tessdata')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_OCR_DIR=$ocr" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $ocr | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & (Join-Path $ocr 'tesseract.exe') --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $languages = & (Join-Path $ocr 'tesseract.exe') --list-langs --tessdata-dir (Join-Path $ocr 'tessdata')
+          if ($LASTEXITCODE -ne 0 -or 'eng' -notin $languages -or 'ukr' -notin $languages) { throw 'Required pinned OCR languages unavailable.' }
+          $languages
+
+      - name: Require Linux local English and Ukrainian OCR
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          if ! command -v tesseract >/dev/null || ! tesseract --list-langs | grep -Fx eng || ! tesseract --list-langs | grep -Fx ukr || ! test -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr fonts-dejavu-core
+          fi
+          tesseract --list-langs | grep -Fx eng
+          tesseract --list-langs | grep -Fx ukr
+          test -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+      - name: Actual OCR attestation and recovery, no skip allowed
+        run: |
+          set -euo pipefail
+          tesseract --version > res12-native-results/tesseract-version.txt
+          tesseract --list-langs > res12-native-results/tesseract-languages.txt
+          python - <<'PY'
+          import hashlib, shutil
+          from pathlib import Path
+          executable = Path(shutil.which('tesseract')).resolve()
+          with executable.open('rb') as stream:
+              digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+          Path('res12-native-results/tesseract-sha256.txt').write_text(digest + '\n', encoding='utf-8')
+          PY
+          python -m pytest -ra -q tests/storage/test_pending_backup_ocr.py tests/storage/test_automatic_ocr_backup.py tests/storage/test_res12_real_ocr_replay.py --junitxml=res12-native-results/ocr-recovery.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/ocr-recovery.xml').getroot().findall('.//testcase')
+          assert len(cases) == 20, len(cases)
+          assert sum(c.attrib['name'].startswith('test_real_ocr_review_and_completed_replay_survive_two_restores[') for c in cases) == 4
+          assert sum(c.attrib['name'] == 'test_actual_reviewed_ocr_checkpoint_retains_attestation_and_resumes' for c in cases) == 1
+          assert not any(c.find('failure') is not None or c.find('error') is not None or c.find('skipped') is not None for c in cases)
+          PY
+      - name: Integrated library settlement and translation recovery
+        if: success() || failure()
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/storage/test_res12_library_digest_settlement.py tests/storage/test_res12_combined_final_settlement.py tests/storage/test_res12_pending_digest_settlement.py tests/storage/test_res12_real_complete_graph.py tests/assistant/test_translation_structure.py --junitxml=res12-native-results/settlement.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/settlement.xml').getroot().findall('.//testcase')
+          assert cases and not any(c.find('failure') is not None or c.find('error') is not None or c.find('skipped') is not None for c in cases)
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-bilingual-ocr-0e39a47-${{ matrix.os }}
+          path: carr-library/res12-native-results/
