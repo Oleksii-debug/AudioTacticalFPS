@@ -2,6 +2,12 @@
 import json
 
 
+def _escape_invisible_json(value):
+    return ''.join(char if char == '\n' or char.isprintable()
+                   else json.dumps(char, ensure_ascii=True)[1:-1]
+                   for char in value)
+
+
 def format_model_proposal_review(goal, draft, *, language='en', reviewed=False):
     """Return editable JSON and review text without changing or approving a plan.
 
@@ -17,9 +23,14 @@ def format_model_proposal_review(goal, draft, *, language='en', reviewed=False):
     # controls explicit in both the editable JSON and the review. Only the
     # pretty-printer's structural LF remains raw. JSON escapes preserve even
     # supplementary-plane characters without changing the decoded plan.
-    encoded = ''.join(char if char == '\n' or char.isprintable()
-                      else json.dumps(char, ensure_ascii=True)[1:-1]
-                      for char in encoded)
+    encoded = _escape_invisible_json(encoded)
+    # The original goal can also be pasted from an untrusted source. Keep its
+    # exact value for comparison, but never let invisible controls reorder or
+    # overwrite the permission review. A JSON string is unambiguous even when
+    # the goal itself contains literal backslash escape sequences.
+    escaped_goal = any(char != '\n' and not char.isprintable() for char in goal)
+    goal_display = (_escape_invisible_json(json.dumps(goal, ensure_ascii=False))
+                    if escaped_goal else goal)
     unmatched = []
     for number, step in enumerate(draft['steps'], 1):
         if step['tool'] not in ('audio.plan', 'audio.produce'):
@@ -39,7 +50,8 @@ def format_model_proposal_review(goal, draft, *, language='en', reviewed=False):
                           + ', '.join(unmatched) + ' відсутня в початковій меті в незмінному вигляді. '
                             'Для новоствореного тексту це може бути очікувано; якщо потрібна дослівна '
                             'озвучка, виправте чернетку перед попереднім переглядом.')
-        review.extend(('Початкова мета (без змін):\n' + goal,
+        review.extend((('Початкова мета (точний рядок JSON):\n' if escaped_goal else
+                        'Початкова мета (без змін):\n') + goal_display,
                        ('Поточний перевірений план і дозволи:\n' if reviewed else
                         'Редагована чернетка моделі:\n') + encoded,
                        ('Порівняйте поточний план, який міг бути відредагований, із початковою метою. '
@@ -54,7 +66,8 @@ def format_model_proposal_review(goal, draft, *, language='en', reviewed=False):
         review.append('Text-fidelity warning: literal narration in step(s) ' + ', '.join(unmatched)
                       + ' does not occur verbatim in the original goal. This may be expected for newly '
                         'generated text; if exact narration was requested, correct the draft before previewing it.')
-    review.extend(('Original goal (unchanged):\n' + goal,
+    review.extend((('Original goal (exact JSON string):\n' if escaped_goal else
+                    'Original goal (unchanged):\n') + goal_display,
                    ('Current reviewed plan and permissions:\n' if reviewed else
                     'Editable model draft:\n') + encoded,
                    ('Compare the current, possibly edited plan with the original goal. '
