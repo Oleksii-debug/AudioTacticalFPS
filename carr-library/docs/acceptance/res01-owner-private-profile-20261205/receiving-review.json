@@ -1,0 +1,100 @@
+{
+  "schema": "resonance.omnivoice-private-profile-receiving/1",
+  "base": "d4b0ce997be7401e8e9bbc2990034f7d02950ec4",
+  "accepted_donor": "c85ea6cc9c03104ec6f0bb0686c697a7b543a27e",
+  "files": {
+    "carr-library/src/carr_library/audio/kx47_omnivoice.py": {
+      "before": "96876364d5d5453497b3c8dbb67ec94f96816dc8",
+      "after": "a16b3631086e118e8370e0ac3f5c7dac8802a23e",
+      "sha256": "76ce36a7be07d6fdd22b320b91d541c886e13e3a3b495a125867f0d2bee96455"
+    },
+    "carr-library/tests/audio/test_kx47_omnivoice.py": {
+      "before": "605a5574c622ed548eb865d76a9c2d2278044b96",
+      "after": "ec35a1cf8cdce693da4e42387913bc42054417cd",
+      "sha256": "e103aecbac0f95f77d6914349258fd26dd058a2df73b89b7b5684fccc77e143e"
+    },
+    "carr-library/tests/audio/test_res01_dialog_manifest_authority.py": {
+      "before": "c0fac69e0aaaaa12283dad57ca462f63e32758b6",
+      "after": "db1f5f6517f7542f2bed4dfb692e84ff53cfa4c0",
+      "sha256": "3e399dbb75e2968bb74f5dd782d803cf2eda98b8aac66b5128e366c1ef6b4a02"
+    }
+  },
+  "scope": "3 existing files only; original owner runtime preserved except prepare_profile final private-stage admission; all newer dialog cases retained byte-for-byte",
+  "baseline": {
+    "test_kx47_omnivoice": {
+      "passed": 42,
+      "failed": 20,
+      "skipped": 0
+    },
+    "test_res01_dialog_manifest_authority": {
+      "passed": 135,
+      "failed": 0,
+      "skipped": 0
+    },
+    "exit": 1,
+    "note": "Exact owner runtime/dialog plus the 22 unchanged accepted donor regression cases; original failure log retained."
+  },
+  "corrected": {
+    "interpreter": "Python 3.12.16",
+    "platform": "Linux",
+    "driver_blob": "daae210d5b34f516da18a874d323db65fcafeb25",
+    "modules": {
+      "tests/audio/test_kx47_omnivoice.py": 62,
+      "tests/audio/test_omnivoice_cpu_runtime.py": 44,
+      "tests/audio/test_omnivoice_profile_cancel.py": 4,
+      "tests/audio/test_res01_dialog_manifest_authority.py": 135,
+      "tests/audio/test_res01_omnivoice_final_admission.py": 31
+    },
+    "passed": 276,
+    "failed": 0,
+    "skipped": 0,
+    "exit": 0,
+    "nodes_sha256": "ea64d704a4554b36de56e068c91c235296f84d90064f9d37ed4267a47dd2dfd6"
+  },
+  "old_module_cases": 40,
+  "new_module_cases": 62,
+  "dialog_cases": 135,
+  "added_ids": [
+    "tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_bounds_final_asset_verification[sample.txt]",
+    "tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_bounds_final_asset_verification[sample.wav]",
+    "tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_passes_original_parent_identity_to_publication",
+    "tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[extra-1]",
+    "tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[extra-2]",
+    "tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[hardlink-1]",
+    "tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[hardlink-2]",
+    "tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[manifest.json-1]",
+    "tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[manifest.json-2]",
+    "tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[none-1]",
+    "tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[none-2]",
+    "tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[oversize-1]",
+    "tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[oversize-2]",
+    "tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[sample.txt-1]",
+    "tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[sample.txt-2]",
+    "tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[sample.wav-1]",
+    "tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[sample.wav-2]",
+    "tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[stop-1]",
+    "tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[stop-2]",
+    "tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rejects_external_hardlink[manifest.json]",
+    "tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rejects_external_hardlink[sample.txt]",
+    "tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rejects_external_hardlink[sample.wav]"
+  ],
+  "added_ids_sha256": "f1c13cc3b5304e46733a60a109e845c88dabce5d53280c9491992175a71aea6e",
+  "focused": {
+    "before_receiving": 3544,
+    "after_receiving": 3566,
+    "nodes_sha256": "197ec6363bf3a1fd87ec8973af71f0ed434a4722297f9579a3044e26376c98fa",
+    "expected_windows_passes": 3560,
+    "unchanged_explicit_windows_skips": 6,
+    "unchanged_module_count": 69,
+    "note": "Derived actual original collection + already reviewed reader additions + actual passing received OmniVoice module IDs. This is not a full focused execution."
+  },
+  "native_installed": "NOT_RUN for this receiving composition; final successor retains its own existing native/install gates",
+  "log_sha256": {
+    "owner-before.log": "9c49a416a0291398b4c246dd14814182fb6d365848e64b80c7aa340d42b8111c",
+    "received-after.log": "d61aa59875388e0b0091b378b8f61b41a1c01bbb5188fb97e699d26c26652396"
+  },
+  "receiving_commit": "43ac2c9b3a79415b8c32d6e5bc1b7e2068bd8b60",
+  "receiving_tree": "04491aa5420b8afe6cc0b44548135166f885228a",
+  "receiving_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2468",
+  "remote_postimages_verified": true
+}

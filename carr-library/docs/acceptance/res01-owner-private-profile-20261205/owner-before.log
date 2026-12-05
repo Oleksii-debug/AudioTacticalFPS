@@ -1,0 +1,1920 @@
+RUN: required suite: tests/audio/test_kx47_omnivoice.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/638a3b4903a2/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-9e5c-omni-receive/carr-library
+configfile: pyproject.toml
+collecting ... collected 62 items
+
+tests/audio/test_kx47_omnivoice.py::test_omnivoice_registers_a_single_voice_and_routes_both_explicit_languages PASSED [  1%]
+tests/audio/test_kx47_omnivoice.py::test_omnivoice_rejects_runtime_mutation_and_does_not_publish_a_cancelled_take PASSED [  3%]
+tests/audio/test_kx47_omnivoice.py::test_omnivoice_retains_scene_voice_across_runtime_and_device_move PASSED [  4%]
+tests/audio/test_kx47_omnivoice.py::test_omnivoice_reads_previous_manifest_and_preserves_its_voice_id PASSED [  6%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_rejects_late_receipt_drift[wav-same-size] PASSED [  8%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_rejects_late_receipt_drift[wav-truncated] PASSED [  9%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_rejects_late_receipt_drift[wav-missing] PASSED [ 11%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_rejects_late_receipt_drift[text-same-size] PASSED [ 12%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_rejects_late_receipt_drift[text-truncated] PASSED [ 14%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_rejects_late_receipt_drift[text-missing] PASSED [ 16%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_rejects_late_receipt_drift[manifest-name] PASSED [ 17%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_rejects_late_receipt_drift[manifest-license] PASSED [ 19%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_rejects_late_receipt_drift[manifest-missing] PASSED [ 20%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_rejects_late_receipt_drift[manifest-invalid] PASSED [ 22%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_rejects_late_receipt_drift[coherent-reseal] PASSED [ 24%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_rejects_late_receipt_drift[extra-file] PASSED [ 25%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_rejects_late_receipt_drift[extra-nested] PASSED [ 27%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_retains_intended_receipt[True-CPU] PASSED [ 29%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_retains_intended_receipt[True-Vulkan0] PASSED [ 30%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_retains_intended_receipt[False-CPU] PASSED [ 32%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_retains_intended_receipt[False-Vulkan0] PASSED [ 33%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_rejects_staged_reference_substitution[after-copy-sample.wav] PASSED [ 35%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_rejects_staged_reference_substitution[after-copy-sample.txt] PASSED [ 37%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_rejects_staged_reference_substitution[worker-sample.wav] PASSED [ 38%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_rejects_staged_reference_substitution[worker-sample.txt] PASSED [ 40%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_rejects_staged_reference_substitution[worker-restore-sample.wav] PASSED [ 41%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_rejects_staged_reference_substitution[worker-restore-sample.txt] PASSED [ 43%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_rejects_substituted_admitted_output[registry-readmission-0] PASSED [ 45%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_rejects_substituted_admitted_output[registry-readmission-0.5] PASSED [ 46%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_rejects_substituted_admitted_output[registry-readmission-1] PASSED [ 48%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_rejects_substituted_admitted_output[publication-0] PASSED [ 50%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_rejects_substituted_admitted_output[publication-0.5] PASSED [ 51%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_rejects_substituted_admitted_output[publication-1] PASSED [ 53%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_keeps_exact_unchanged_output[0] PASSED [ 54%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_keeps_exact_unchanged_output[0.5] PASSED [ 56%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_keeps_exact_unchanged_output[1] PASSED [ 58%]
+tests/audio/test_kx47_omnivoice.py::test_cpu_pack_registration_routes_exact_native_folder_and_keeps_legacy PASSED [ 59%]
+tests/audio/test_kx47_omnivoice.py::test_new_cpu_pack_respects_live_resource_lease PASSED [ 61%]
+tests/audio/test_kx47_omnivoice.py::test_cpu_lease_scope_restores_outer_and_refuses_cross_thread PASSED [ 62%]
+tests/audio/test_kx47_omnivoice.py::test_cpu_lease_scope_rejects_released_copied_context PASSED [ 64%]
+tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rejects_external_hardlink[manifest.json] FAILED [ 66%]
+tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rejects_external_hardlink[sample.wav] FAILED [ 67%]
+tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rejects_external_hardlink[sample.txt] FAILED [ 69%]
+tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_bounds_final_asset_verification[sample.wav] FAILED [ 70%]
+tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_bounds_final_asset_verification[sample.txt] FAILED [ 72%]
+tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_passes_original_parent_identity_to_publication FAILED [ 74%]
+tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[manifest.json-1] FAILED [ 75%]
+tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[manifest.json-2] FAILED [ 77%]
+tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[sample.wav-1] FAILED [ 79%]
+tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[sample.wav-2] FAILED [ 80%]
+tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[sample.txt-1] FAILED [ 82%]
+tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[sample.txt-2] FAILED [ 83%]
+tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[extra-1] FAILED [ 85%]
+tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[extra-2] FAILED [ 87%]
+tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[hardlink-1] FAILED [ 88%]
+tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[hardlink-2] FAILED [ 90%]
+tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[oversize-1] FAILED [ 91%]
+tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[oversize-2] FAILED [ 93%]
+tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[stop-1] FAILED [ 95%]
+tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[stop-2] FAILED [ 96%]
+tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[none-1] PASSED [ 98%]
+tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[none-2] PASSED [100%]
+
+=================================== FAILURES ===================================
+___ test_private_omnivoice_profile_rejects_external_hardlink[manifest.json] ____
+
+enrolled = (<carr_library.audio.engines.VoiceRegistry object at 0x7f4e8582e8a0>, 'local-41e21c3070f7e96f96a75d19f592109b:voice', PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile0/toolkit'))
+tmp_path = PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4e85a35f10>
+name = 'manifest.json'
+
+    @pytest.mark.parametrize('name', ['manifest.json', 'sample.wav', 'sample.txt'])
+    def test_private_omnivoice_profile_rejects_external_hardlink(enrolled, tmp_path, monkeypatch, name):
+        import os
+    
+        _, _, toolkit = enrolled
+        source = tmp_path / 'reference.wav'
+        target = tmp_path / 'linked-profile'
+        external = tmp_path / 'external-asset'
+        original_write = omni.atomic_json
+    
+        def link_after_manifest(path, value):
+            original_write(path, value)
+            asset = path.parent / name
+            external.write_bytes(asset.read_bytes())
+            asset.unlink()
+            os.link(external, asset)
+            assert asset.stat().st_nlink == 2
+    
+        monkeypatch.setattr(omni, 'atomic_json', link_after_manifest)
+>       with pytest.raises(ModelManifestError, match='without hard links'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+
+tests/audio/test_kx47_omnivoice.py:464: Failed
+_____ test_private_omnivoice_profile_rejects_external_hardlink[sample.wav] _____
+
+enrolled = (<carr_library.audio.engines.VoiceRegistry object at 0x7f4e85a326f0>, 'local-41e21c3070f7e96f96a75d19f592109b:voice', PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile1/toolkit'))
+tmp_path = PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4e8582e5d0>
+name = 'sample.wav'
+
+    @pytest.mark.parametrize('name', ['manifest.json', 'sample.wav', 'sample.txt'])
+    def test_private_omnivoice_profile_rejects_external_hardlink(enrolled, tmp_path, monkeypatch, name):
+        import os
+    
+        _, _, toolkit = enrolled
+        source = tmp_path / 'reference.wav'
+        target = tmp_path / 'linked-profile'
+        external = tmp_path / 'external-asset'
+        original_write = omni.atomic_json
+    
+        def link_after_manifest(path, value):
+            original_write(path, value)
+            asset = path.parent / name
+            external.write_bytes(asset.read_bytes())
+            asset.unlink()
+            os.link(external, asset)
+            assert asset.stat().st_nlink == 2
+    
+        monkeypatch.setattr(omni, 'atomic_json', link_after_manifest)
+>       with pytest.raises(ModelManifestError, match='without hard links'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+
+tests/audio/test_kx47_omnivoice.py:464: Failed
+_____ test_private_omnivoice_profile_rejects_external_hardlink[sample.txt] _____
+
+enrolled = (<carr_library.audio.engines.VoiceRegistry object at 0x7f4e85a323f0>, 'local-41e21c3070f7e96f96a75d19f592109b:voice', PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile2/toolkit'))
+tmp_path = PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4e85a7e9f0>
+name = 'sample.txt'
+
+    @pytest.mark.parametrize('name', ['manifest.json', 'sample.wav', 'sample.txt'])
+    def test_private_omnivoice_profile_rejects_external_hardlink(enrolled, tmp_path, monkeypatch, name):
+        import os
+    
+        _, _, toolkit = enrolled
+        source = tmp_path / 'reference.wav'
+        target = tmp_path / 'linked-profile'
+        external = tmp_path / 'external-asset'
+        original_write = omni.atomic_json
+    
+        def link_after_manifest(path, value):
+            original_write(path, value)
+            asset = path.parent / name
+            external.write_bytes(asset.read_bytes())
+            asset.unlink()
+            os.link(external, asset)
+            assert asset.stat().st_nlink == 2
+    
+        monkeypatch.setattr(omni, 'atomic_json', link_after_manifest)
+>       with pytest.raises(ModelManifestError, match='without hard links'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+
+tests/audio/test_kx47_omnivoice.py:464: Failed
+__ test_private_omnivoice_profile_bounds_final_asset_verification[sample.wav] __
+
+enrolled = (<carr_library.audio.engines.VoiceRegistry object at 0x7f4e85a30c20>, 'local-41e21c3070f7e96f96a75d19f592109b:voice', PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile3/toolkit'))
+tmp_path = PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4e85a81280>
+name = 'sample.wav'
+
+    @pytest.mark.parametrize('name', ['sample.wav', 'sample.txt'])
+    def test_private_omnivoice_profile_bounds_final_asset_verification(enrolled, tmp_path, monkeypatch, name):
+        _, _, toolkit = enrolled
+        target = tmp_path / 'oversized-profile'
+        original_write = omni.atomic_json
+    
+        def inflate_after_manifest(path, value):
+            original_write(path, value)
+            with (path.parent / name).open('r+b') as stream:
+                stream.truncate(omni._REF_BYTES + 16001)
+    
+        monkeypatch.setattr(omni, 'atomic_json', inflate_after_manifest)
+        with pytest.raises(ModelManifestError, match='verification budget'):
+>           omni.prepare_profile(tmp_path / 'reference.wav', 'Private exact transcript.', toolkit,
+                target, name='Private profile name', languages=('ja', 'pl'), device='CPU', authorized=True)
+
+tests/audio/test_kx47_omnivoice.py:486: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/kx47_omnivoice.py:608: in prepare_profile
+    prepared.verify(require_complete=True, cancelled=cancelled)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = LocalModelManifest(path=PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile3/.omnivoice-profile-1fm...=True, personal_noncommercial=True, manifest_sha256='39fbbf67247d902b93e7981c0215fc0b21f0f38539377a1936dc427e82b03ba5')
+
+    def verify(self, *, cancelled=lambda: False, max_asset_bytes=64 * 1024**3,
+               require_complete=False, require_unlinked=False):
+        if not self.license_accepted:
+            raise ModelManifestError('Review and accept this local model license before use.')
+        if self.engine == 'ace-step' and not self.trusted_weights:
+            raise ModelManifestError('Review the exact ACE-Step checkpoints and installed code before execution.')
+        if self.engine == 'supplied-whisper' and not self.trusted_weights:
+            raise ModelManifestError('Review the supplied transcription worker, interpreter and exact local model before execution.')
+        if self.engine == 'sapi4' and not self.trusted_weights:
+            raise ModelManifestError('Review and locally verify the exact installed SAPI 4 voice before execution.')
+        if self.engine == 'nemo-diarization' and not self.trusted_weights:
+            raise ModelManifestError('Review the exact local diarization executable, libraries and model before execution.')
+        if self.engine == 'musicgen':
+            if self.license != 'CC-BY-NC-4.0' or not self.personal_noncommercial:
+                raise ModelManifestError('MusicGen weights require the personal noncommercial profile.')
+            if not self.trusted_weights:
+                raise ModelManifestError('Review the exact trusted MusicGen checkpoint before execution.')
+            for name in ('state_dict.bin', 'compression_state_dict.bin'):
+                if name not in dict(self.files):
+                    raise ModelManifestError('Both MusicGen checkpoints must be installed and pinned.')
+        if type(max_asset_bytes) is not int or max_asset_bytes < 1:
+            raise ModelManifestError('Invalid local asset verification budget.')
+        if type(require_unlinked) is not bool:
+            raise ModelManifestError('The local asset link policy must be a boolean.')
+        manifest_sha256, _ = _digest_snapshot(self.path, cancelled=cancelled,
+            max_bytes=MAX_MODEL_MANIFEST_BYTES, require_unlinked=require_unlinked)
+        if manifest_sha256 != self.manifest_sha256:
+            raise ModelManifestError('The model manifest changed after it was loaded.')
+        listed = dict(self.files)
+        if require_complete:
+            actual = _complete_inventory(self.root, self.path, cancelled=cancelled)
+            if actual - set(listed):
+                raise ModelManifestError('The local runtime contains a file missing from its reviewed manifest.')
+            if actual != set(listed):
+                raise ModelManifestError('The reviewed runtime file inventory differs from its complete installation.')
+        total = 0
+        from ..progress import report_progress
+        for index, (name, expected) in enumerate(self.files, 1):
+            if index == 1 or index % 128 == 0:
+                report_progress(phase=f'Checking local runtime file {index} of {len(self.files)}')
+            path = self.root.joinpath(*_relative(name).parts)
+            actual, size = _digest_snapshot(path, cancelled=cancelled,
+                max_bytes=max_asset_bytes - total, expected_root=self.root, require_unlinked=require_unlinked)
+            total += size
+            if actual != expected:
+>               raise ModelManifestError(f'Checksum mismatch for local asset: {name}')
+E               carr_library.audio.model_manifest.ModelManifestError: Checksum mismatch for local asset: sample.wav
+
+src/carr_library/audio/model_manifest.py:346: ModelManifestError
+
+During handling of the above exception, another exception occurred:
+
+enrolled = (<carr_library.audio.engines.VoiceRegistry object at 0x7f4e85a30c20>, 'local-41e21c3070f7e96f96a75d19f592109b:voice', PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile3/toolkit'))
+tmp_path = PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4e85a81280>
+name = 'sample.wav'
+
+    @pytest.mark.parametrize('name', ['sample.wav', 'sample.txt'])
+    def test_private_omnivoice_profile_bounds_final_asset_verification(enrolled, tmp_path, monkeypatch, name):
+        _, _, toolkit = enrolled
+        target = tmp_path / 'oversized-profile'
+        original_write = omni.atomic_json
+    
+        def inflate_after_manifest(path, value):
+            original_write(path, value)
+            with (path.parent / name).open('r+b') as stream:
+                stream.truncate(omni._REF_BYTES + 16001)
+    
+        monkeypatch.setattr(omni, 'atomic_json', inflate_after_manifest)
+>       with pytest.raises(ModelManifestError, match='verification budget'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'verification budget'
+E         Actual message: 'Checksum mismatch for local asset: sample.wav'
+
+tests/audio/test_kx47_omnivoice.py:485: AssertionError
+__ test_private_omnivoice_profile_bounds_final_asset_verification[sample.txt] __
+
+enrolled = (<carr_library.audio.engines.VoiceRegistry object at 0x7f4e85a2e990>, 'local-41e21c3070f7e96f96a75d19f592109b:voice', PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile4/toolkit'))
+tmp_path = PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4e85a31550>
+name = 'sample.txt'
+
+    @pytest.mark.parametrize('name', ['sample.wav', 'sample.txt'])
+    def test_private_omnivoice_profile_bounds_final_asset_verification(enrolled, tmp_path, monkeypatch, name):
+        _, _, toolkit = enrolled
+        target = tmp_path / 'oversized-profile'
+        original_write = omni.atomic_json
+    
+        def inflate_after_manifest(path, value):
+            original_write(path, value)
+            with (path.parent / name).open('r+b') as stream:
+                stream.truncate(omni._REF_BYTES + 16001)
+    
+        monkeypatch.setattr(omni, 'atomic_json', inflate_after_manifest)
+        with pytest.raises(ModelManifestError, match='verification budget'):
+>           omni.prepare_profile(tmp_path / 'reference.wav', 'Private exact transcript.', toolkit,
+                target, name='Private profile name', languages=('ja', 'pl'), device='CPU', authorized=True)
+
+tests/audio/test_kx47_omnivoice.py:486: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/kx47_omnivoice.py:608: in prepare_profile
+    prepared.verify(require_complete=True, cancelled=cancelled)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = LocalModelManifest(path=PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile4/.omnivoice-profile-2f0...=True, personal_noncommercial=True, manifest_sha256='44c57f942855f54e7bd65e911d8bf3b4945feb4c883aa4b9519f276f96ce1c87')
+
+    def verify(self, *, cancelled=lambda: False, max_asset_bytes=64 * 1024**3,
+               require_complete=False, require_unlinked=False):
+        if not self.license_accepted:
+            raise ModelManifestError('Review and accept this local model license before use.')
+        if self.engine == 'ace-step' and not self.trusted_weights:
+            raise ModelManifestError('Review the exact ACE-Step checkpoints and installed code before execution.')
+        if self.engine == 'supplied-whisper' and not self.trusted_weights:
+            raise ModelManifestError('Review the supplied transcription worker, interpreter and exact local model before execution.')
+        if self.engine == 'sapi4' and not self.trusted_weights:
+            raise ModelManifestError('Review and locally verify the exact installed SAPI 4 voice before execution.')
+        if self.engine == 'nemo-diarization' and not self.trusted_weights:
+            raise ModelManifestError('Review the exact local diarization executable, libraries and model before execution.')
+        if self.engine == 'musicgen':
+            if self.license != 'CC-BY-NC-4.0' or not self.personal_noncommercial:
+                raise ModelManifestError('MusicGen weights require the personal noncommercial profile.')
+            if not self.trusted_weights:
+                raise ModelManifestError('Review the exact trusted MusicGen checkpoint before execution.')
+            for name in ('state_dict.bin', 'compression_state_dict.bin'):
+                if name not in dict(self.files):
+                    raise ModelManifestError('Both MusicGen checkpoints must be installed and pinned.')
+        if type(max_asset_bytes) is not int or max_asset_bytes < 1:
+            raise ModelManifestError('Invalid local asset verification budget.')
+        if type(require_unlinked) is not bool:
+            raise ModelManifestError('The local asset link policy must be a boolean.')
+        manifest_sha256, _ = _digest_snapshot(self.path, cancelled=cancelled,
+            max_bytes=MAX_MODEL_MANIFEST_BYTES, require_unlinked=require_unlinked)
+        if manifest_sha256 != self.manifest_sha256:
+            raise ModelManifestError('The model manifest changed after it was loaded.')
+        listed = dict(self.files)
+        if require_complete:
+            actual = _complete_inventory(self.root, self.path, cancelled=cancelled)
+            if actual - set(listed):
+                raise ModelManifestError('The local runtime contains a file missing from its reviewed manifest.')
+            if actual != set(listed):
+                raise ModelManifestError('The reviewed runtime file inventory differs from its complete installation.')
+        total = 0
+        from ..progress import report_progress
+        for index, (name, expected) in enumerate(self.files, 1):
+            if index == 1 or index % 128 == 0:
+                report_progress(phase=f'Checking local runtime file {index} of {len(self.files)}')
+            path = self.root.joinpath(*_relative(name).parts)
+            actual, size = _digest_snapshot(path, cancelled=cancelled,
+                max_bytes=max_asset_bytes - total, expected_root=self.root, require_unlinked=require_unlinked)
+            total += size
+            if actual != expected:
+>               raise ModelManifestError(f'Checksum mismatch for local asset: {name}')
+E               carr_library.audio.model_manifest.ModelManifestError: Checksum mismatch for local asset: sample.txt
+
+src/carr_library/audio/model_manifest.py:346: ModelManifestError
+
+During handling of the above exception, another exception occurred:
+
+enrolled = (<carr_library.audio.engines.VoiceRegistry object at 0x7f4e85a2e990>, 'local-41e21c3070f7e96f96a75d19f592109b:voice', PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile4/toolkit'))
+tmp_path = PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4e85a31550>
+name = 'sample.txt'
+
+    @pytest.mark.parametrize('name', ['sample.wav', 'sample.txt'])
+    def test_private_omnivoice_profile_bounds_final_asset_verification(enrolled, tmp_path, monkeypatch, name):
+        _, _, toolkit = enrolled
+        target = tmp_path / 'oversized-profile'
+        original_write = omni.atomic_json
+    
+        def inflate_after_manifest(path, value):
+            original_write(path, value)
+            with (path.parent / name).open('r+b') as stream:
+                stream.truncate(omni._REF_BYTES + 16001)
+    
+        monkeypatch.setattr(omni, 'atomic_json', inflate_after_manifest)
+>       with pytest.raises(ModelManifestError, match='verification budget'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'verification budget'
+E         Actual message: 'Checksum mismatch for local asset: sample.txt'
+
+tests/audio/test_kx47_omnivoice.py:485: AssertionError
+_ test_private_omnivoice_profile_passes_original_parent_identity_to_publication _
+
+enrolled = (<carr_library.audio.engines.VoiceRegistry object at 0x7f4e85a32cc0>, 'local-41e21c3070f7e96f96a75d19f592109b:voice', PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile5/toolkit'))
+tmp_path = PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4e85a80ec0>
+
+    def test_private_omnivoice_profile_passes_original_parent_identity_to_publication(
+            enrolled, tmp_path, monkeypatch):
+        _, _, toolkit = enrolled
+        target = tmp_path / 'parent-bound-profile'
+        original_parent = tmp_path.stat()
+        original_publish = omni.publish_noreplace
+        calls = []
+    
+        def publish(source, destination, **kwargs):
+            calls.append(kwargs.get('expected_parent_identity'))
+            return original_publish(source, destination, **kwargs)
+    
+        monkeypatch.setattr(omni, 'publish_noreplace', publish)
+        path, checksum = omni.prepare_profile(tmp_path / 'reference.wav', 'Private exact transcript.',
+            toolkit, target, name='Private profile name', languages=('ja', 'pl'), device='CPU',
+            authorized=True, return_manifest_sha=True)
+>       assert calls == [(original_parent.st_dev, original_parent.st_ino)]
+E       assert [None] == [(39, 116489)]
+E         
+E         At index 0 diff: None != (39, 116489)
+E         
+E         Full diff:
+E           [
+E         +     None,
+E         -     (
+E         -         39,
+E         -         116489,
+E         -     ),
+E           ]
+
+tests/audio/test_kx47_omnivoice.py:508: AssertionError
+_ test_private_omnivoice_profile_rechecks_after_publication_observer[manifest.json-1] _
+
+enrolled = (<carr_library.audio.engines.VoiceRegistry object at 0x7f4e85a33f20>, 'local-41e21c3070f7e96f96a75d19f592109b:voice', PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile6/toolkit'))
+tmp_path = PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile6')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4e85a7c260>
+probe = 1, mutation = 'manifest.json'
+
+    @pytest.mark.parametrize('probe', [1, 2])
+    @pytest.mark.parametrize('mutation', [
+        'manifest.json', 'sample.wav', 'sample.txt', 'extra', 'hardlink', 'oversize', 'stop', 'none',
+    ])
+    def test_private_omnivoice_profile_rechecks_after_publication_observer(
+            enrolled, tmp_path, monkeypatch, probe, mutation):
+        import os
+    
+        _, _, toolkit = enrolled
+        source = tmp_path / 'reference.wav'
+        source_bytes = source.read_bytes()
+        target = tmp_path / 'late-profile'
+        external = tmp_path / 'external-late'
+        original_publish = omni.publish_noreplace
+        stage = None
+        calls = 0
+    
+        def stop():
+            nonlocal calls
+            if stage is None:
+                return False
+            calls += 1
+            if calls != probe:
+                return False
+            if mutation == 'stop':
+                return True
+            if mutation == 'none':
+                return False
+            if mutation == 'extra':
+                (stage / 'unreviewed.txt').write_bytes(b'extra')
+            elif mutation == 'hardlink':
+                asset = stage / 'sample.txt'
+                external.write_bytes(asset.read_bytes())
+                asset.unlink()
+                os.link(external, asset)
+            elif mutation == 'oversize':
+                with (stage / 'sample.txt').open('r+b') as stream:
+                    stream.truncate(omni._REF_BYTES + 16001)
+            else:
+                # Same-size in-place modification; directory identity is unchanged.
+                asset = stage / mutation
+                with asset.open('r+b') as stream:
+                    byte = stream.read(1)
+                    stream.seek(0)
+                    stream.write(bytes([byte[0] ^ 1]))
+            return False
+    
+        def publish(source_dir, destination, **kwargs):
+            nonlocal stage
+            stage = source_dir
+            return original_publish(source_dir, destination, **kwargs)
+    
+        monkeypatch.setattr(omni, 'publish_noreplace', publish)
+    
+        def prepare():
+            return omni.prepare_profile(source, 'Private exact transcript.', toolkit, target,
+                name='Private profile name', languages=('ja', 'pl'), device='CPU',
+                authorized=True, cancelled=stop, return_manifest_sha=True)
+    
+        if mutation == 'none':
+            path, checksum = prepare()
+            assert path == target / 'manifest.json'
+            assert sha256(path.read_bytes()).hexdigest() == checksum
+            assert (target / 'sample.wav').read_bytes() == source_bytes
+            assert (target / 'sample.txt').read_text() == 'Private exact transcript.'
+            assert calls == 2
+        else:
+            expected = InterruptedError if mutation == 'stop' else ModelManifestError
+>           with pytest.raises(expected):
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+
+tests/audio/test_kx47_omnivoice.py:581: Failed
+_ test_private_omnivoice_profile_rechecks_after_publication_observer[manifest.json-2] _
+
+enrolled = (<carr_library.audio.engines.VoiceRegistry object at 0x7f4e85a2dd90>, 'local-41e21c3070f7e96f96a75d19f592109b:voice', PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile7/toolkit'))
+tmp_path = PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile7')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4e85a33680>
+probe = 2, mutation = 'manifest.json'
+
+    @pytest.mark.parametrize('probe', [1, 2])
+    @pytest.mark.parametrize('mutation', [
+        'manifest.json', 'sample.wav', 'sample.txt', 'extra', 'hardlink', 'oversize', 'stop', 'none',
+    ])
+    def test_private_omnivoice_profile_rechecks_after_publication_observer(
+            enrolled, tmp_path, monkeypatch, probe, mutation):
+        import os
+    
+        _, _, toolkit = enrolled
+        source = tmp_path / 'reference.wav'
+        source_bytes = source.read_bytes()
+        target = tmp_path / 'late-profile'
+        external = tmp_path / 'external-late'
+        original_publish = omni.publish_noreplace
+        stage = None
+        calls = 0
+    
+        def stop():
+            nonlocal calls
+            if stage is None:
+                return False
+            calls += 1
+            if calls != probe:
+                return False
+            if mutation == 'stop':
+                return True
+            if mutation == 'none':
+                return False
+            if mutation == 'extra':
+                (stage / 'unreviewed.txt').write_bytes(b'extra')
+            elif mutation == 'hardlink':
+                asset = stage / 'sample.txt'
+                external.write_bytes(asset.read_bytes())
+                asset.unlink()
+                os.link(external, asset)
+            elif mutation == 'oversize':
+                with (stage / 'sample.txt').open('r+b') as stream:
+                    stream.truncate(omni._REF_BYTES + 16001)
+            else:
+                # Same-size in-place modification; directory identity is unchanged.
+                asset = stage / mutation
+                with asset.open('r+b') as stream:
+                    byte = stream.read(1)
+                    stream.seek(0)
+                    stream.write(bytes([byte[0] ^ 1]))
+            return False
+    
+        def publish(source_dir, destination, **kwargs):
+            nonlocal stage
+            stage = source_dir
+            return original_publish(source_dir, destination, **kwargs)
+    
+        monkeypatch.setattr(omni, 'publish_noreplace', publish)
+    
+        def prepare():
+            return omni.prepare_profile(source, 'Private exact transcript.', toolkit, target,
+                name='Private profile name', languages=('ja', 'pl'), device='CPU',
+                authorized=True, cancelled=stop, return_manifest_sha=True)
+    
+        if mutation == 'none':
+            path, checksum = prepare()
+            assert path == target / 'manifest.json'
+            assert sha256(path.read_bytes()).hexdigest() == checksum
+            assert (target / 'sample.wav').read_bytes() == source_bytes
+            assert (target / 'sample.txt').read_text() == 'Private exact transcript.'
+            assert calls == 2
+        else:
+            expected = InterruptedError if mutation == 'stop' else ModelManifestError
+>           with pytest.raises(expected):
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+
+tests/audio/test_kx47_omnivoice.py:581: Failed
+_ test_private_omnivoice_profile_rechecks_after_publication_observer[sample.wav-1] _
+
+enrolled = (<carr_library.audio.engines.VoiceRegistry object at 0x7f4e85a08200>, 'local-41e21c3070f7e96f96a75d19f592109b:voice', PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile8/toolkit'))
+tmp_path = PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile8')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4e8582fbc0>
+probe = 1, mutation = 'sample.wav'
+
+    @pytest.mark.parametrize('probe', [1, 2])
+    @pytest.mark.parametrize('mutation', [
+        'manifest.json', 'sample.wav', 'sample.txt', 'extra', 'hardlink', 'oversize', 'stop', 'none',
+    ])
+    def test_private_omnivoice_profile_rechecks_after_publication_observer(
+            enrolled, tmp_path, monkeypatch, probe, mutation):
+        import os
+    
+        _, _, toolkit = enrolled
+        source = tmp_path / 'reference.wav'
+        source_bytes = source.read_bytes()
+        target = tmp_path / 'late-profile'
+        external = tmp_path / 'external-late'
+        original_publish = omni.publish_noreplace
+        stage = None
+        calls = 0
+    
+        def stop():
+            nonlocal calls
+            if stage is None:
+                return False
+            calls += 1
+            if calls != probe:
+                return False
+            if mutation == 'stop':
+                return True
+            if mutation == 'none':
+                return False
+            if mutation == 'extra':
+                (stage / 'unreviewed.txt').write_bytes(b'extra')
+            elif mutation == 'hardlink':
+                asset = stage / 'sample.txt'
+                external.write_bytes(asset.read_bytes())
+                asset.unlink()
+                os.link(external, asset)
+            elif mutation == 'oversize':
+                with (stage / 'sample.txt').open('r+b') as stream:
+                    stream.truncate(omni._REF_BYTES + 16001)
+            else:
+                # Same-size in-place modification; directory identity is unchanged.
+                asset = stage / mutation
+                with asset.open('r+b') as stream:
+                    byte = stream.read(1)
+                    stream.seek(0)
+                    stream.write(bytes([byte[0] ^ 1]))
+            return False
+    
+        def publish(source_dir, destination, **kwargs):
+            nonlocal stage
+            stage = source_dir
+            return original_publish(source_dir, destination, **kwargs)
+    
+        monkeypatch.setattr(omni, 'publish_noreplace', publish)
+    
+        def prepare():
+            return omni.prepare_profile(source, 'Private exact transcript.', toolkit, target,
+                name='Private profile name', languages=('ja', 'pl'), device='CPU',
+                authorized=True, cancelled=stop, return_manifest_sha=True)
+    
+        if mutation == 'none':
+            path, checksum = prepare()
+            assert path == target / 'manifest.json'
+            assert sha256(path.read_bytes()).hexdigest() == checksum
+            assert (target / 'sample.wav').read_bytes() == source_bytes
+            assert (target / 'sample.txt').read_text() == 'Private exact transcript.'
+            assert calls == 2
+        else:
+            expected = InterruptedError if mutation == 'stop' else ModelManifestError
+>           with pytest.raises(expected):
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+
+tests/audio/test_kx47_omnivoice.py:581: Failed
+_ test_private_omnivoice_profile_rechecks_after_publication_observer[sample.wav-2] _
+
+enrolled = (<carr_library.audio.engines.VoiceRegistry object at 0x7f4e85a0afc0>, 'local-41e21c3070f7e96f96a75d19f592109b:voice', PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile9/toolkit'))
+tmp_path = PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile9')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4e85a2f770>
+probe = 2, mutation = 'sample.wav'
+
+    @pytest.mark.parametrize('probe', [1, 2])
+    @pytest.mark.parametrize('mutation', [
+        'manifest.json', 'sample.wav', 'sample.txt', 'extra', 'hardlink', 'oversize', 'stop', 'none',
+    ])
+    def test_private_omnivoice_profile_rechecks_after_publication_observer(
+            enrolled, tmp_path, monkeypatch, probe, mutation):
+        import os
+    
+        _, _, toolkit = enrolled
+        source = tmp_path / 'reference.wav'
+        source_bytes = source.read_bytes()
+        target = tmp_path / 'late-profile'
+        external = tmp_path / 'external-late'
+        original_publish = omni.publish_noreplace
+        stage = None
+        calls = 0
+    
+        def stop():
+            nonlocal calls
+            if stage is None:
+                return False
+            calls += 1
+            if calls != probe:
+                return False
+            if mutation == 'stop':
+                return True
+            if mutation == 'none':
+                return False
+            if mutation == 'extra':
+                (stage / 'unreviewed.txt').write_bytes(b'extra')
+            elif mutation == 'hardlink':
+                asset = stage / 'sample.txt'
+                external.write_bytes(asset.read_bytes())
+                asset.unlink()
+                os.link(external, asset)
+            elif mutation == 'oversize':
+                with (stage / 'sample.txt').open('r+b') as stream:
+                    stream.truncate(omni._REF_BYTES + 16001)
+            else:
+                # Same-size in-place modification; directory identity is unchanged.
+                asset = stage / mutation
+                with asset.open('r+b') as stream:
+                    byte = stream.read(1)
+                    stream.seek(0)
+                    stream.write(bytes([byte[0] ^ 1]))
+            return False
+    
+        def publish(source_dir, destination, **kwargs):
+            nonlocal stage
+            stage = source_dir
+            return original_publish(source_dir, destination, **kwargs)
+    
+        monkeypatch.setattr(omni, 'publish_noreplace', publish)
+    
+        def prepare():
+            return omni.prepare_profile(source, 'Private exact transcript.', toolkit, target,
+                name='Private profile name', languages=('ja', 'pl'), device='CPU',
+                authorized=True, cancelled=stop, return_manifest_sha=True)
+    
+        if mutation == 'none':
+            path, checksum = prepare()
+            assert path == target / 'manifest.json'
+            assert sha256(path.read_bytes()).hexdigest() == checksum
+            assert (target / 'sample.wav').read_bytes() == source_bytes
+            assert (target / 'sample.txt').read_text() == 'Private exact transcript.'
+            assert calls == 2
+        else:
+            expected = InterruptedError if mutation == 'stop' else ModelManifestError
+>           with pytest.raises(expected):
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+
+tests/audio/test_kx47_omnivoice.py:581: Failed
+_ test_private_omnivoice_profile_rechecks_after_publication_observer[sample.txt-1] _
+
+enrolled = (<carr_library.audio.engines.VoiceRegistry object at 0x7f4e859edaf0>, 'local-41e21c3070f7e96f96a75d19f592109b:voice', PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile10/toolkit'))
+tmp_path = PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile10')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4e85a08320>
+probe = 1, mutation = 'sample.txt'
+
+    @pytest.mark.parametrize('probe', [1, 2])
+    @pytest.mark.parametrize('mutation', [
+        'manifest.json', 'sample.wav', 'sample.txt', 'extra', 'hardlink', 'oversize', 'stop', 'none',
+    ])
+    def test_private_omnivoice_profile_rechecks_after_publication_observer(
+            enrolled, tmp_path, monkeypatch, probe, mutation):
+        import os
+    
+        _, _, toolkit = enrolled
+        source = tmp_path / 'reference.wav'
+        source_bytes = source.read_bytes()
+        target = tmp_path / 'late-profile'
+        external = tmp_path / 'external-late'
+        original_publish = omni.publish_noreplace
+        stage = None
+        calls = 0
+    
+        def stop():
+            nonlocal calls
+            if stage is None:
+                return False
+            calls += 1
+            if calls != probe:
+                return False
+            if mutation == 'stop':
+                return True
+            if mutation == 'none':
+                return False
+            if mutation == 'extra':
+                (stage / 'unreviewed.txt').write_bytes(b'extra')
+            elif mutation == 'hardlink':
+                asset = stage / 'sample.txt'
+                external.write_bytes(asset.read_bytes())
+                asset.unlink()
+                os.link(external, asset)
+            elif mutation == 'oversize':
+                with (stage / 'sample.txt').open('r+b') as stream:
+                    stream.truncate(omni._REF_BYTES + 16001)
+            else:
+                # Same-size in-place modification; directory identity is unchanged.
+                asset = stage / mutation
+                with asset.open('r+b') as stream:
+                    byte = stream.read(1)
+                    stream.seek(0)
+                    stream.write(bytes([byte[0] ^ 1]))
+            return False
+    
+        def publish(source_dir, destination, **kwargs):
+            nonlocal stage
+            stage = source_dir
+            return original_publish(source_dir, destination, **kwargs)
+    
+        monkeypatch.setattr(omni, 'publish_noreplace', publish)
+    
+        def prepare():
+            return omni.prepare_profile(source, 'Private exact transcript.', toolkit, target,
+                name='Private profile name', languages=('ja', 'pl'), device='CPU',
+                authorized=True, cancelled=stop, return_manifest_sha=True)
+    
+        if mutation == 'none':
+            path, checksum = prepare()
+            assert path == target / 'manifest.json'
+            assert sha256(path.read_bytes()).hexdigest() == checksum
+            assert (target / 'sample.wav').read_bytes() == source_bytes
+            assert (target / 'sample.txt').read_text() == 'Private exact transcript.'
+            assert calls == 2
+        else:
+            expected = InterruptedError if mutation == 'stop' else ModelManifestError
+>           with pytest.raises(expected):
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+
+tests/audio/test_kx47_omnivoice.py:581: Failed
+_ test_private_omnivoice_profile_rechecks_after_publication_observer[sample.txt-2] _
+
+enrolled = (<carr_library.audio.engines.VoiceRegistry object at 0x7f4e859eeba0>, 'local-41e21c3070f7e96f96a75d19f592109b:voice', PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile11/toolkit'))
+tmp_path = PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile11')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4e85a09970>
+probe = 2, mutation = 'sample.txt'
+
+    @pytest.mark.parametrize('probe', [1, 2])
+    @pytest.mark.parametrize('mutation', [
+        'manifest.json', 'sample.wav', 'sample.txt', 'extra', 'hardlink', 'oversize', 'stop', 'none',
+    ])
+    def test_private_omnivoice_profile_rechecks_after_publication_observer(
+            enrolled, tmp_path, monkeypatch, probe, mutation):
+        import os
+    
+        _, _, toolkit = enrolled
+        source = tmp_path / 'reference.wav'
+        source_bytes = source.read_bytes()
+        target = tmp_path / 'late-profile'
+        external = tmp_path / 'external-late'
+        original_publish = omni.publish_noreplace
+        stage = None
+        calls = 0
+    
+        def stop():
+            nonlocal calls
+            if stage is None:
+                return False
+            calls += 1
+            if calls != probe:
+                return False
+            if mutation == 'stop':
+                return True
+            if mutation == 'none':
+                return False
+            if mutation == 'extra':
+                (stage / 'unreviewed.txt').write_bytes(b'extra')
+            elif mutation == 'hardlink':
+                asset = stage / 'sample.txt'
+                external.write_bytes(asset.read_bytes())
+                asset.unlink()
+                os.link(external, asset)
+            elif mutation == 'oversize':
+                with (stage / 'sample.txt').open('r+b') as stream:
+                    stream.truncate(omni._REF_BYTES + 16001)
+            else:
+                # Same-size in-place modification; directory identity is unchanged.
+                asset = stage / mutation
+                with asset.open('r+b') as stream:
+                    byte = stream.read(1)
+                    stream.seek(0)
+                    stream.write(bytes([byte[0] ^ 1]))
+            return False
+    
+        def publish(source_dir, destination, **kwargs):
+            nonlocal stage
+            stage = source_dir
+            return original_publish(source_dir, destination, **kwargs)
+    
+        monkeypatch.setattr(omni, 'publish_noreplace', publish)
+    
+        def prepare():
+            return omni.prepare_profile(source, 'Private exact transcript.', toolkit, target,
+                name='Private profile name', languages=('ja', 'pl'), device='CPU',
+                authorized=True, cancelled=stop, return_manifest_sha=True)
+    
+        if mutation == 'none':
+            path, checksum = prepare()
+            assert path == target / 'manifest.json'
+            assert sha256(path.read_bytes()).hexdigest() == checksum
+            assert (target / 'sample.wav').read_bytes() == source_bytes
+            assert (target / 'sample.txt').read_text() == 'Private exact transcript.'
+            assert calls == 2
+        else:
+            expected = InterruptedError if mutation == 'stop' else ModelManifestError
+>           with pytest.raises(expected):
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+
+tests/audio/test_kx47_omnivoice.py:581: Failed
+_ test_private_omnivoice_profile_rechecks_after_publication_observer[extra-1] __
+
+enrolled = (<carr_library.audio.engines.VoiceRegistry object at 0x7f4e8584f1a0>, 'local-41e21c3070f7e96f96a75d19f592109b:voice', PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile12/toolkit'))
+tmp_path = PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile12')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4e859ee030>
+probe = 1, mutation = 'extra'
+
+    @pytest.mark.parametrize('probe', [1, 2])
+    @pytest.mark.parametrize('mutation', [
+        'manifest.json', 'sample.wav', 'sample.txt', 'extra', 'hardlink', 'oversize', 'stop', 'none',
+    ])
+    def test_private_omnivoice_profile_rechecks_after_publication_observer(
+            enrolled, tmp_path, monkeypatch, probe, mutation):
+        import os
+    
+        _, _, toolkit = enrolled
+        source = tmp_path / 'reference.wav'
+        source_bytes = source.read_bytes()
+        target = tmp_path / 'late-profile'
+        external = tmp_path / 'external-late'
+        original_publish = omni.publish_noreplace
+        stage = None
+        calls = 0
+    
+        def stop():
+            nonlocal calls
+            if stage is None:
+                return False
+            calls += 1
+            if calls != probe:
+                return False
+            if mutation == 'stop':
+                return True
+            if mutation == 'none':
+                return False
+            if mutation == 'extra':
+                (stage / 'unreviewed.txt').write_bytes(b'extra')
+            elif mutation == 'hardlink':
+                asset = stage / 'sample.txt'
+                external.write_bytes(asset.read_bytes())
+                asset.unlink()
+                os.link(external, asset)
+            elif mutation == 'oversize':
+                with (stage / 'sample.txt').open('r+b') as stream:
+                    stream.truncate(omni._REF_BYTES + 16001)
+            else:
+                # Same-size in-place modification; directory identity is unchanged.
+                asset = stage / mutation
+                with asset.open('r+b') as stream:
+                    byte = stream.read(1)
+                    stream.seek(0)
+                    stream.write(bytes([byte[0] ^ 1]))
+            return False
+    
+        def publish(source_dir, destination, **kwargs):
+            nonlocal stage
+            stage = source_dir
+            return original_publish(source_dir, destination, **kwargs)
+    
+        monkeypatch.setattr(omni, 'publish_noreplace', publish)
+    
+        def prepare():
+            return omni.prepare_profile(source, 'Private exact transcript.', toolkit, target,
+                name='Private profile name', languages=('ja', 'pl'), device='CPU',
+                authorized=True, cancelled=stop, return_manifest_sha=True)
+    
+        if mutation == 'none':
+            path, checksum = prepare()
+            assert path == target / 'manifest.json'
+            assert sha256(path.read_bytes()).hexdigest() == checksum
+            assert (target / 'sample.wav').read_bytes() == source_bytes
+            assert (target / 'sample.txt').read_text() == 'Private exact transcript.'
+            assert calls == 2
+        else:
+            expected = InterruptedError if mutation == 'stop' else ModelManifestError
+>           with pytest.raises(expected):
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+
+tests/audio/test_kx47_omnivoice.py:581: Failed
+_ test_private_omnivoice_profile_rechecks_after_publication_observer[extra-2] __
+
+enrolled = (<carr_library.audio.engines.VoiceRegistry object at 0x7f4e8584d640>, 'local-41e21c3070f7e96f96a75d19f592109b:voice', PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile13/toolkit'))
+tmp_path = PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile13')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4e859ef500>
+probe = 2, mutation = 'extra'
+
+    @pytest.mark.parametrize('probe', [1, 2])
+    @pytest.mark.parametrize('mutation', [
+        'manifest.json', 'sample.wav', 'sample.txt', 'extra', 'hardlink', 'oversize', 'stop', 'none',
+    ])
+    def test_private_omnivoice_profile_rechecks_after_publication_observer(
+            enrolled, tmp_path, monkeypatch, probe, mutation):
+        import os
+    
+        _, _, toolkit = enrolled
+        source = tmp_path / 'reference.wav'
+        source_bytes = source.read_bytes()
+        target = tmp_path / 'late-profile'
+        external = tmp_path / 'external-late'
+        original_publish = omni.publish_noreplace
+        stage = None
+        calls = 0
+    
+        def stop():
+            nonlocal calls
+            if stage is None:
+                return False
+            calls += 1
+            if calls != probe:
+                return False
+            if mutation == 'stop':
+                return True
+            if mutation == 'none':
+                return False
+            if mutation == 'extra':
+                (stage / 'unreviewed.txt').write_bytes(b'extra')
+            elif mutation == 'hardlink':
+                asset = stage / 'sample.txt'
+                external.write_bytes(asset.read_bytes())
+                asset.unlink()
+                os.link(external, asset)
+            elif mutation == 'oversize':
+                with (stage / 'sample.txt').open('r+b') as stream:
+                    stream.truncate(omni._REF_BYTES + 16001)
+            else:
+                # Same-size in-place modification; directory identity is unchanged.
+                asset = stage / mutation
+                with asset.open('r+b') as stream:
+                    byte = stream.read(1)
+                    stream.seek(0)
+                    stream.write(bytes([byte[0] ^ 1]))
+            return False
+    
+        def publish(source_dir, destination, **kwargs):
+            nonlocal stage
+            stage = source_dir
+            return original_publish(source_dir, destination, **kwargs)
+    
+        monkeypatch.setattr(omni, 'publish_noreplace', publish)
+    
+        def prepare():
+            return omni.prepare_profile(source, 'Private exact transcript.', toolkit, target,
+                name='Private profile name', languages=('ja', 'pl'), device='CPU',
+                authorized=True, cancelled=stop, return_manifest_sha=True)
+    
+        if mutation == 'none':
+            path, checksum = prepare()
+            assert path == target / 'manifest.json'
+            assert sha256(path.read_bytes()).hexdigest() == checksum
+            assert (target / 'sample.wav').read_bytes() == source_bytes
+            assert (target / 'sample.txt').read_text() == 'Private exact transcript.'
+            assert calls == 2
+        else:
+            expected = InterruptedError if mutation == 'stop' else ModelManifestError
+            with pytest.raises(expected):
+>               prepare()
+
+tests/audio/test_kx47_omnivoice.py:582: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/audio/test_kx47_omnivoice.py:568: in prepare
+    return omni.prepare_profile(source, 'Private exact transcript.', toolkit, target,
+src/carr_library/audio/kx47_omnivoice.py:612: in prepare_profile
+    publish_noreplace(stage, destination, cancelled=cancelled)
+tests/audio/test_kx47_omnivoice.py:563: in publish
+    return original_publish(source_dir, destination, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile13/.omnivoice-profile-0hf1san0/profile')
+destination = PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile13/late-profile')
+
+    def publish_noreplace(source, destination, *, cancelled=lambda: False,
+                          expected_stage_identity=None, expected_parent_identity=None):
+        """Move a complete local stage atomically without replacing any destination.
+    
+        Windows rename refuses distinct existing targets, but same-file aliases
+        need explicit admission. Linux needs RENAME_NOREPLACE, including for empty
+        destination directories. A directory-sync error can occur after the move.
+        """
+        if not callable(cancelled):
+            raise ValueError('An audio publication cancellation callback is required.')
+        check_cancelled(cancelled)
+        source, destination = Path(source), Path(destination)
+    
+        def require_absent_destination():
+            try:
+                destination.lstat()
+            except FileNotFoundError:
+                return
+            raise FileExistsError(f'Audio output already exists: {destination}')
+    
+        def parent_identity(path):
+            info = checked_directory(path).lstat()
+            return info.st_dev, info.st_ino
+    
+        source_parent = parent_identity(source.parent)
+        destination_parent = parent_identity(destination.parent)
+        if expected_parent_identity is not None and destination_parent != expected_parent_identity:
+            raise ValueError('Publication parent changed before admission.')
+        require_absent_destination()
+        directory = source.is_dir()
+    
+        def stage_identity():
+            info = checked_directory(source).lstat() if directory else regular_file(source)
+            return _replacement_identity(info)
+    
+        admitted = stage_identity()
+        if expected_stage_identity is not None and admitted != expected_stage_identity:
+            raise ValueError('Publication stage changed before admission.')
+        if directory:
+            _sync_directory(source)
+        else:
+            # Windows CRT rejects fsync on read-only file descriptors. Stages are
+            # writable; immutable/read-only inputs use publish_new's private copy.
+            with _close_stage_resource(source.open('r+b'), label='Publication stage flush') as stream:
+                if _replacement_identity(os.fstat(stream.fileno())) != admitted:
+                    raise ValueError('Publication stage changed while opening.')
+                os.fsync(stream.fileno())
+                if _replacement_identity(os.fstat(stream.fileno())) != admitted:
+                    raise ValueError('Publication stage changed during flush.')
+        # Stop can run a callback after the flush. Re-admit the selected stage and
+        # both parent directories afterwards, before exposing anything at the target.
+        check_cancelled(cancelled)
+        if (parent_identity(source.parent) != source_parent
+                or parent_identity(destination.parent) != destination_parent):
+            raise ValueError('Publication paths changed before commit.')
+        require_absent_destination()
+        if stage_identity() != admitted:
+>           raise ValueError('Publication paths changed before commit.')
+E           ValueError: Publication paths changed before commit.
+
+src/carr_library/audio/jobs.py:598: ValueError
+_ test_private_omnivoice_profile_rechecks_after_publication_observer[hardlink-1] _
+
+enrolled = (<carr_library.audio.engines.VoiceRegistry object at 0x7f4e85a08590>, 'local-41e21c3070f7e96f96a75d19f592109b:voice', PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile14/toolkit'))
+tmp_path = PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile14')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4e859eda00>
+probe = 1, mutation = 'hardlink'
+
+    @pytest.mark.parametrize('probe', [1, 2])
+    @pytest.mark.parametrize('mutation', [
+        'manifest.json', 'sample.wav', 'sample.txt', 'extra', 'hardlink', 'oversize', 'stop', 'none',
+    ])
+    def test_private_omnivoice_profile_rechecks_after_publication_observer(
+            enrolled, tmp_path, monkeypatch, probe, mutation):
+        import os
+    
+        _, _, toolkit = enrolled
+        source = tmp_path / 'reference.wav'
+        source_bytes = source.read_bytes()
+        target = tmp_path / 'late-profile'
+        external = tmp_path / 'external-late'
+        original_publish = omni.publish_noreplace
+        stage = None
+        calls = 0
+    
+        def stop():
+            nonlocal calls
+            if stage is None:
+                return False
+            calls += 1
+            if calls != probe:
+                return False
+            if mutation == 'stop':
+                return True
+            if mutation == 'none':
+                return False
+            if mutation == 'extra':
+                (stage / 'unreviewed.txt').write_bytes(b'extra')
+            elif mutation == 'hardlink':
+                asset = stage / 'sample.txt'
+                external.write_bytes(asset.read_bytes())
+                asset.unlink()
+                os.link(external, asset)
+            elif mutation == 'oversize':
+                with (stage / 'sample.txt').open('r+b') as stream:
+                    stream.truncate(omni._REF_BYTES + 16001)
+            else:
+                # Same-size in-place modification; directory identity is unchanged.
+                asset = stage / mutation
+                with asset.open('r+b') as stream:
+                    byte = stream.read(1)
+                    stream.seek(0)
+                    stream.write(bytes([byte[0] ^ 1]))
+            return False
+    
+        def publish(source_dir, destination, **kwargs):
+            nonlocal stage
+            stage = source_dir
+            return original_publish(source_dir, destination, **kwargs)
+    
+        monkeypatch.setattr(omni, 'publish_noreplace', publish)
+    
+        def prepare():
+            return omni.prepare_profile(source, 'Private exact transcript.', toolkit, target,
+                name='Private profile name', languages=('ja', 'pl'), device='CPU',
+                authorized=True, cancelled=stop, return_manifest_sha=True)
+    
+        if mutation == 'none':
+            path, checksum = prepare()
+            assert path == target / 'manifest.json'
+            assert sha256(path.read_bytes()).hexdigest() == checksum
+            assert (target / 'sample.wav').read_bytes() == source_bytes
+            assert (target / 'sample.txt').read_text() == 'Private exact transcript.'
+            assert calls == 2
+        else:
+            expected = InterruptedError if mutation == 'stop' else ModelManifestError
+>           with pytest.raises(expected):
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+
+tests/audio/test_kx47_omnivoice.py:581: Failed
+_ test_private_omnivoice_profile_rechecks_after_publication_observer[hardlink-2] _
+
+enrolled = (<carr_library.audio.engines.VoiceRegistry object at 0x7f4e85a2d0d0>, 'local-41e21c3070f7e96f96a75d19f592109b:voice', PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile15/toolkit'))
+tmp_path = PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile15')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4e85a08920>
+probe = 2, mutation = 'hardlink'
+
+    @pytest.mark.parametrize('probe', [1, 2])
+    @pytest.mark.parametrize('mutation', [
+        'manifest.json', 'sample.wav', 'sample.txt', 'extra', 'hardlink', 'oversize', 'stop', 'none',
+    ])
+    def test_private_omnivoice_profile_rechecks_after_publication_observer(
+            enrolled, tmp_path, monkeypatch, probe, mutation):
+        import os
+    
+        _, _, toolkit = enrolled
+        source = tmp_path / 'reference.wav'
+        source_bytes = source.read_bytes()
+        target = tmp_path / 'late-profile'
+        external = tmp_path / 'external-late'
+        original_publish = omni.publish_noreplace
+        stage = None
+        calls = 0
+    
+        def stop():
+            nonlocal calls
+            if stage is None:
+                return False
+            calls += 1
+            if calls != probe:
+                return False
+            if mutation == 'stop':
+                return True
+            if mutation == 'none':
+                return False
+            if mutation == 'extra':
+                (stage / 'unreviewed.txt').write_bytes(b'extra')
+            elif mutation == 'hardlink':
+                asset = stage / 'sample.txt'
+                external.write_bytes(asset.read_bytes())
+                asset.unlink()
+                os.link(external, asset)
+            elif mutation == 'oversize':
+                with (stage / 'sample.txt').open('r+b') as stream:
+                    stream.truncate(omni._REF_BYTES + 16001)
+            else:
+                # Same-size in-place modification; directory identity is unchanged.
+                asset = stage / mutation
+                with asset.open('r+b') as stream:
+                    byte = stream.read(1)
+                    stream.seek(0)
+                    stream.write(bytes([byte[0] ^ 1]))
+            return False
+    
+        def publish(source_dir, destination, **kwargs):
+            nonlocal stage
+            stage = source_dir
+            return original_publish(source_dir, destination, **kwargs)
+    
+        monkeypatch.setattr(omni, 'publish_noreplace', publish)
+    
+        def prepare():
+            return omni.prepare_profile(source, 'Private exact transcript.', toolkit, target,
+                name='Private profile name', languages=('ja', 'pl'), device='CPU',
+                authorized=True, cancelled=stop, return_manifest_sha=True)
+    
+        if mutation == 'none':
+            path, checksum = prepare()
+            assert path == target / 'manifest.json'
+            assert sha256(path.read_bytes()).hexdigest() == checksum
+            assert (target / 'sample.wav').read_bytes() == source_bytes
+            assert (target / 'sample.txt').read_text() == 'Private exact transcript.'
+            assert calls == 2
+        else:
+            expected = InterruptedError if mutation == 'stop' else ModelManifestError
+            with pytest.raises(expected):
+>               prepare()
+
+tests/audio/test_kx47_omnivoice.py:582: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/audio/test_kx47_omnivoice.py:568: in prepare
+    return omni.prepare_profile(source, 'Private exact transcript.', toolkit, target,
+src/carr_library/audio/kx47_omnivoice.py:612: in prepare_profile
+    publish_noreplace(stage, destination, cancelled=cancelled)
+tests/audio/test_kx47_omnivoice.py:563: in publish
+    return original_publish(source_dir, destination, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile15/.omnivoice-profile-n2b5oyl6/profile')
+destination = PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile15/late-profile')
+
+    def publish_noreplace(source, destination, *, cancelled=lambda: False,
+                          expected_stage_identity=None, expected_parent_identity=None):
+        """Move a complete local stage atomically without replacing any destination.
+    
+        Windows rename refuses distinct existing targets, but same-file aliases
+        need explicit admission. Linux needs RENAME_NOREPLACE, including for empty
+        destination directories. A directory-sync error can occur after the move.
+        """
+        if not callable(cancelled):
+            raise ValueError('An audio publication cancellation callback is required.')
+        check_cancelled(cancelled)
+        source, destination = Path(source), Path(destination)
+    
+        def require_absent_destination():
+            try:
+                destination.lstat()
+            except FileNotFoundError:
+                return
+            raise FileExistsError(f'Audio output already exists: {destination}')
+    
+        def parent_identity(path):
+            info = checked_directory(path).lstat()
+            return info.st_dev, info.st_ino
+    
+        source_parent = parent_identity(source.parent)
+        destination_parent = parent_identity(destination.parent)
+        if expected_parent_identity is not None and destination_parent != expected_parent_identity:
+            raise ValueError('Publication parent changed before admission.')
+        require_absent_destination()
+        directory = source.is_dir()
+    
+        def stage_identity():
+            info = checked_directory(source).lstat() if directory else regular_file(source)
+            return _replacement_identity(info)
+    
+        admitted = stage_identity()
+        if expected_stage_identity is not None and admitted != expected_stage_identity:
+            raise ValueError('Publication stage changed before admission.')
+        if directory:
+            _sync_directory(source)
+        else:
+            # Windows CRT rejects fsync on read-only file descriptors. Stages are
+            # writable; immutable/read-only inputs use publish_new's private copy.
+            with _close_stage_resource(source.open('r+b'), label='Publication stage flush') as stream:
+                if _replacement_identity(os.fstat(stream.fileno())) != admitted:
+                    raise ValueError('Publication stage changed while opening.')
+                os.fsync(stream.fileno())
+                if _replacement_identity(os.fstat(stream.fileno())) != admitted:
+                    raise ValueError('Publication stage changed during flush.')
+        # Stop can run a callback after the flush. Re-admit the selected stage and
+        # both parent directories afterwards, before exposing anything at the target.
+        check_cancelled(cancelled)
+        if (parent_identity(source.parent) != source_parent
+                or parent_identity(destination.parent) != destination_parent):
+            raise ValueError('Publication paths changed before commit.')
+        require_absent_destination()
+        if stage_identity() != admitted:
+>           raise ValueError('Publication paths changed before commit.')
+E           ValueError: Publication paths changed before commit.
+
+src/carr_library/audio/jobs.py:598: ValueError
+_ test_private_omnivoice_profile_rechecks_after_publication_observer[oversize-1] _
+
+enrolled = (<carr_library.audio.engines.VoiceRegistry object at 0x7f4e85a32ed0>, 'local-41e21c3070f7e96f96a75d19f592109b:voice', PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile16/toolkit'))
+tmp_path = PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile16')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4e85a2f6b0>
+probe = 1, mutation = 'oversize'
+
+    @pytest.mark.parametrize('probe', [1, 2])
+    @pytest.mark.parametrize('mutation', [
+        'manifest.json', 'sample.wav', 'sample.txt', 'extra', 'hardlink', 'oversize', 'stop', 'none',
+    ])
+    def test_private_omnivoice_profile_rechecks_after_publication_observer(
+            enrolled, tmp_path, monkeypatch, probe, mutation):
+        import os
+    
+        _, _, toolkit = enrolled
+        source = tmp_path / 'reference.wav'
+        source_bytes = source.read_bytes()
+        target = tmp_path / 'late-profile'
+        external = tmp_path / 'external-late'
+        original_publish = omni.publish_noreplace
+        stage = None
+        calls = 0
+    
+        def stop():
+            nonlocal calls
+            if stage is None:
+                return False
+            calls += 1
+            if calls != probe:
+                return False
+            if mutation == 'stop':
+                return True
+            if mutation == 'none':
+                return False
+            if mutation == 'extra':
+                (stage / 'unreviewed.txt').write_bytes(b'extra')
+            elif mutation == 'hardlink':
+                asset = stage / 'sample.txt'
+                external.write_bytes(asset.read_bytes())
+                asset.unlink()
+                os.link(external, asset)
+            elif mutation == 'oversize':
+                with (stage / 'sample.txt').open('r+b') as stream:
+                    stream.truncate(omni._REF_BYTES + 16001)
+            else:
+                # Same-size in-place modification; directory identity is unchanged.
+                asset = stage / mutation
+                with asset.open('r+b') as stream:
+                    byte = stream.read(1)
+                    stream.seek(0)
+                    stream.write(bytes([byte[0] ^ 1]))
+            return False
+    
+        def publish(source_dir, destination, **kwargs):
+            nonlocal stage
+            stage = source_dir
+            return original_publish(source_dir, destination, **kwargs)
+    
+        monkeypatch.setattr(omni, 'publish_noreplace', publish)
+    
+        def prepare():
+            return omni.prepare_profile(source, 'Private exact transcript.', toolkit, target,
+                name='Private profile name', languages=('ja', 'pl'), device='CPU',
+                authorized=True, cancelled=stop, return_manifest_sha=True)
+    
+        if mutation == 'none':
+            path, checksum = prepare()
+            assert path == target / 'manifest.json'
+            assert sha256(path.read_bytes()).hexdigest() == checksum
+            assert (target / 'sample.wav').read_bytes() == source_bytes
+            assert (target / 'sample.txt').read_text() == 'Private exact transcript.'
+            assert calls == 2
+        else:
+            expected = InterruptedError if mutation == 'stop' else ModelManifestError
+>           with pytest.raises(expected):
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+
+tests/audio/test_kx47_omnivoice.py:581: Failed
+_ test_private_omnivoice_profile_rechecks_after_publication_observer[oversize-2] _
+
+enrolled = (<carr_library.audio.engines.VoiceRegistry object at 0x7f4e8584ea80>, 'local-41e21c3070f7e96f96a75d19f592109b:voice', PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile17/toolkit'))
+tmp_path = PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile17')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4e85a7e840>
+probe = 2, mutation = 'oversize'
+
+    @pytest.mark.parametrize('probe', [1, 2])
+    @pytest.mark.parametrize('mutation', [
+        'manifest.json', 'sample.wav', 'sample.txt', 'extra', 'hardlink', 'oversize', 'stop', 'none',
+    ])
+    def test_private_omnivoice_profile_rechecks_after_publication_observer(
+            enrolled, tmp_path, monkeypatch, probe, mutation):
+        import os
+    
+        _, _, toolkit = enrolled
+        source = tmp_path / 'reference.wav'
+        source_bytes = source.read_bytes()
+        target = tmp_path / 'late-profile'
+        external = tmp_path / 'external-late'
+        original_publish = omni.publish_noreplace
+        stage = None
+        calls = 0
+    
+        def stop():
+            nonlocal calls
+            if stage is None:
+                return False
+            calls += 1
+            if calls != probe:
+                return False
+            if mutation == 'stop':
+                return True
+            if mutation == 'none':
+                return False
+            if mutation == 'extra':
+                (stage / 'unreviewed.txt').write_bytes(b'extra')
+            elif mutation == 'hardlink':
+                asset = stage / 'sample.txt'
+                external.write_bytes(asset.read_bytes())
+                asset.unlink()
+                os.link(external, asset)
+            elif mutation == 'oversize':
+                with (stage / 'sample.txt').open('r+b') as stream:
+                    stream.truncate(omni._REF_BYTES + 16001)
+            else:
+                # Same-size in-place modification; directory identity is unchanged.
+                asset = stage / mutation
+                with asset.open('r+b') as stream:
+                    byte = stream.read(1)
+                    stream.seek(0)
+                    stream.write(bytes([byte[0] ^ 1]))
+            return False
+    
+        def publish(source_dir, destination, **kwargs):
+            nonlocal stage
+            stage = source_dir
+            return original_publish(source_dir, destination, **kwargs)
+    
+        monkeypatch.setattr(omni, 'publish_noreplace', publish)
+    
+        def prepare():
+            return omni.prepare_profile(source, 'Private exact transcript.', toolkit, target,
+                name='Private profile name', languages=('ja', 'pl'), device='CPU',
+                authorized=True, cancelled=stop, return_manifest_sha=True)
+    
+        if mutation == 'none':
+            path, checksum = prepare()
+            assert path == target / 'manifest.json'
+            assert sha256(path.read_bytes()).hexdigest() == checksum
+            assert (target / 'sample.wav').read_bytes() == source_bytes
+            assert (target / 'sample.txt').read_text() == 'Private exact transcript.'
+            assert calls == 2
+        else:
+            expected = InterruptedError if mutation == 'stop' else ModelManifestError
+>           with pytest.raises(expected):
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+
+tests/audio/test_kx47_omnivoice.py:581: Failed
+__ test_private_omnivoice_profile_rechecks_after_publication_observer[stop-1] __
+
+enrolled = (<carr_library.audio.engines.VoiceRegistry object at 0x7f4e8584fe00>, 'local-41e21c3070f7e96f96a75d19f592109b:voice', PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile18/toolkit'))
+tmp_path = PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile18')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4e85a83230>
+probe = 1, mutation = 'stop'
+
+    @pytest.mark.parametrize('probe', [1, 2])
+    @pytest.mark.parametrize('mutation', [
+        'manifest.json', 'sample.wav', 'sample.txt', 'extra', 'hardlink', 'oversize', 'stop', 'none',
+    ])
+    def test_private_omnivoice_profile_rechecks_after_publication_observer(
+            enrolled, tmp_path, monkeypatch, probe, mutation):
+        import os
+    
+        _, _, toolkit = enrolled
+        source = tmp_path / 'reference.wav'
+        source_bytes = source.read_bytes()
+        target = tmp_path / 'late-profile'
+        external = tmp_path / 'external-late'
+        original_publish = omni.publish_noreplace
+        stage = None
+        calls = 0
+    
+        def stop():
+            nonlocal calls
+            if stage is None:
+                return False
+            calls += 1
+            if calls != probe:
+                return False
+            if mutation == 'stop':
+                return True
+            if mutation == 'none':
+                return False
+            if mutation == 'extra':
+                (stage / 'unreviewed.txt').write_bytes(b'extra')
+            elif mutation == 'hardlink':
+                asset = stage / 'sample.txt'
+                external.write_bytes(asset.read_bytes())
+                asset.unlink()
+                os.link(external, asset)
+            elif mutation == 'oversize':
+                with (stage / 'sample.txt').open('r+b') as stream:
+                    stream.truncate(omni._REF_BYTES + 16001)
+            else:
+                # Same-size in-place modification; directory identity is unchanged.
+                asset = stage / mutation
+                with asset.open('r+b') as stream:
+                    byte = stream.read(1)
+                    stream.seek(0)
+                    stream.write(bytes([byte[0] ^ 1]))
+            return False
+    
+        def publish(source_dir, destination, **kwargs):
+            nonlocal stage
+            stage = source_dir
+            return original_publish(source_dir, destination, **kwargs)
+    
+        monkeypatch.setattr(omni, 'publish_noreplace', publish)
+    
+        def prepare():
+            return omni.prepare_profile(source, 'Private exact transcript.', toolkit, target,
+                name='Private profile name', languages=('ja', 'pl'), device='CPU',
+                authorized=True, cancelled=stop, return_manifest_sha=True)
+    
+        if mutation == 'none':
+            path, checksum = prepare()
+            assert path == target / 'manifest.json'
+            assert sha256(path.read_bytes()).hexdigest() == checksum
+            assert (target / 'sample.wav').read_bytes() == source_bytes
+            assert (target / 'sample.txt').read_text() == 'Private exact transcript.'
+            assert calls == 2
+        else:
+            expected = InterruptedError if mutation == 'stop' else ModelManifestError
+            with pytest.raises(expected):
+>               prepare()
+
+tests/audio/test_kx47_omnivoice.py:582: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/audio/test_kx47_omnivoice.py:568: in prepare
+    return omni.prepare_profile(source, 'Private exact transcript.', toolkit, target,
+src/carr_library/audio/kx47_omnivoice.py:612: in prepare_profile
+    publish_noreplace(stage, destination, cancelled=cancelled)
+tests/audio/test_kx47_omnivoice.py:563: in publish
+    return original_publish(source_dir, destination, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:551: in publish_noreplace
+    check_cancelled(cancelled)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cancelled = <function test_private_omnivoice_profile_rechecks_after_publication_observer.<locals>.stop at 0x7f4e84b15080>
+
+    def check_cancelled(cancelled):
+        if cancelled():
+>           raise RenderCancelled('Audio production cancelled. Completed chunks are retained for resume.')
+E           carr_library.audio.jobs.RenderCancelled: Audio production cancelled. Completed chunks are retained for resume.
+
+src/carr_library/audio/jobs.py:27: RenderCancelled
+__ test_private_omnivoice_profile_rechecks_after_publication_observer[stop-2] __
+
+enrolled = (<carr_library.audio.engines.VoiceRegistry object at 0x7f4e8584cd70>, 'local-41e21c3070f7e96f96a75d19f592109b:voice', PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile19/toolkit'))
+tmp_path = PosixPath('/tmp/carr-ci-4r5jajgc/pytest/test_private_omnivoice_profile19')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4e8584c530>
+probe = 2, mutation = 'stop'
+
+    @pytest.mark.parametrize('probe', [1, 2])
+    @pytest.mark.parametrize('mutation', [
+        'manifest.json', 'sample.wav', 'sample.txt', 'extra', 'hardlink', 'oversize', 'stop', 'none',
+    ])
+    def test_private_omnivoice_profile_rechecks_after_publication_observer(
+            enrolled, tmp_path, monkeypatch, probe, mutation):
+        import os
+    
+        _, _, toolkit = enrolled
+        source = tmp_path / 'reference.wav'
+        source_bytes = source.read_bytes()
+        target = tmp_path / 'late-profile'
+        external = tmp_path / 'external-late'
+        original_publish = omni.publish_noreplace
+        stage = None
+        calls = 0
+    
+        def stop():
+            nonlocal calls
+            if stage is None:
+                return False
+            calls += 1
+            if calls != probe:
+                return False
+            if mutation == 'stop':
+                return True
+            if mutation == 'none':
+                return False
+            if mutation == 'extra':
+                (stage / 'unreviewed.txt').write_bytes(b'extra')
+            elif mutation == 'hardlink':
+                asset = stage / 'sample.txt'
+                external.write_bytes(asset.read_bytes())
+                asset.unlink()
+                os.link(external, asset)
+            elif mutation == 'oversize':
+                with (stage / 'sample.txt').open('r+b') as stream:
+                    stream.truncate(omni._REF_BYTES + 16001)
+            else:
+                # Same-size in-place modification; directory identity is unchanged.
+                asset = stage / mutation
+                with asset.open('r+b') as stream:
+                    byte = stream.read(1)
+                    stream.seek(0)
+                    stream.write(bytes([byte[0] ^ 1]))
+            return False
+    
+        def publish(source_dir, destination, **kwargs):
+            nonlocal stage
+            stage = source_dir
+            return original_publish(source_dir, destination, **kwargs)
+    
+        monkeypatch.setattr(omni, 'publish_noreplace', publish)
+    
+        def prepare():
+            return omni.prepare_profile(source, 'Private exact transcript.', toolkit, target,
+                name='Private profile name', languages=('ja', 'pl'), device='CPU',
+                authorized=True, cancelled=stop, return_manifest_sha=True)
+    
+        if mutation == 'none':
+            path, checksum = prepare()
+            assert path == target / 'manifest.json'
+            assert sha256(path.read_bytes()).hexdigest() == checksum
+            assert (target / 'sample.wav').read_bytes() == source_bytes
+            assert (target / 'sample.txt').read_text() == 'Private exact transcript.'
+            assert calls == 2
+        else:
+            expected = InterruptedError if mutation == 'stop' else ModelManifestError
+            with pytest.raises(expected):
+>               prepare()
+
+tests/audio/test_kx47_omnivoice.py:582: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/audio/test_kx47_omnivoice.py:568: in prepare
+    return omni.prepare_profile(source, 'Private exact transcript.', toolkit, target,
+src/carr_library/audio/kx47_omnivoice.py:612: in prepare_profile
+    publish_noreplace(stage, destination, cancelled=cancelled)
+tests/audio/test_kx47_omnivoice.py:563: in publish
+    return original_publish(source_dir, destination, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:592: in publish_noreplace
+    check_cancelled(cancelled)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cancelled = <function test_private_omnivoice_profile_rechecks_after_publication_observer.<locals>.stop at 0x7f4e84b14d60>
+
+    def check_cancelled(cancelled):
+        if cancelled():
+>           raise RenderCancelled('Audio production cancelled. Completed chunks are retained for resume.')
+E           carr_library.audio.jobs.RenderCancelled: Audio production cancelled. Completed chunks are retained for resume.
+
+src/carr_library/audio/jobs.py:27: RenderCancelled
+------------- generated xml file: /tmp/carr-ci-4r5jajgc/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.70s call     tests/audio/test_kx47_omnivoice.py::test_cpu_pack_registration_routes_exact_native_folder_and_keeps_legacy
+0.66s call     tests/audio/test_kx47_omnivoice.py::test_new_cpu_pack_respects_live_resource_lease
+0.50s call     tests/audio/test_kx47_omnivoice.py::test_omnivoice_registers_a_single_voice_and_routes_both_explicit_languages
+0.43s call     tests/audio/test_kx47_omnivoice.py::test_omnivoice_retains_scene_voice_across_runtime_and_device_move
+0.15s call     tests/audio/test_kx47_omnivoice.py::test_omnivoice_rejects_runtime_mutation_and_does_not_publish_a_cancelled_take
+=========================== short test summary info ============================
+FAILED tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rejects_external_hardlink[manifest.json] - Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+FAILED tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rejects_external_hardlink[sample.wav] - Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+FAILED tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rejects_external_hardlink[sample.txt] - Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+FAILED tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_bounds_final_asset_verification[sample.wav] - AssertionError: Regex pattern did not match.
+  Expected regex: 'verification budget'
+  Actual message: 'Checksum mismatch for local asset: sample.wav'
+FAILED tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_bounds_final_asset_verification[sample.txt] - AssertionError: Regex pattern did not match.
+  Expected regex: 'verification budget'
+  Actual message: 'Checksum mismatch for local asset: sample.txt'
+FAILED tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_passes_original_parent_identity_to_publication - assert [None] == [(39, 116489)]
+  
+  At index 0 diff: None != (39, 116489)
+  
+  Full diff:
+    [
+  +     None,
+  -     (
+  -         39,
+  -         116489,
+  -     ),
+    ]
+FAILED tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[manifest.json-1] - Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+FAILED tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[manifest.json-2] - Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+FAILED tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[sample.wav-1] - Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+FAILED tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[sample.wav-2] - Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+FAILED tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[sample.txt-1] - Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+FAILED tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[sample.txt-2] - Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+FAILED tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[extra-1] - Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+FAILED tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[extra-2] - ValueError: Publication paths changed before commit.
+FAILED tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[hardlink-1] - Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+FAILED tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[hardlink-2] - ValueError: Publication paths changed before commit.
+FAILED tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[oversize-1] - Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+FAILED tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[oversize-2] - Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+FAILED tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[stop-1] - carr_library.audio.jobs.RenderCancelled: Audio production cancelled. Completed chunks are retained for resume.
+FAILED tests/audio/test_kx47_omnivoice.py::test_private_omnivoice_profile_rechecks_after_publication_observer[stop-2] - carr_library.audio.jobs.RenderCancelled: Audio production cancelled. Completed chunks are retained for resume.
+======================== 20 failed, 42 passed in 10.07s ========================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/audio/test_kx47_omnivoice.py: junit_passed=42, failed=20, skipped=0, pytest_exit=1, elapsed_seconds=10.32
+RUN: required suite: tests/audio/test_res01_dialog_manifest_authority.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/638a3b4903a2/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-9e5c-omni-receive/carr-library
+configfile: pyproject.toml
+collecting ... collected 135 items
+
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-None-languages0] PASSED [  0%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-None-languages1] PASSED [  1%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-None-languages2] PASSED [  2%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-None-languages3] PASSED [  2%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-name-languages0] PASSED [  3%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-name-languages1] PASSED [  4%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-name-languages2] PASSED [  5%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-name-languages3] PASSED [  5%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-license-languages0] PASSED [  6%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-license-languages1] PASSED [  7%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-license-languages2] PASSED [  8%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-license-languages3] PASSED [  8%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-reference-languages0] PASSED [  9%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-reference-languages1] PASSED [ 10%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-reference-languages2] PASSED [ 11%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-reference-languages3] PASSED [ 11%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-transcript-languages0] PASSED [ 12%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-transcript-languages1] PASSED [ 13%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-transcript-languages2] PASSED [ 14%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-transcript-languages3] PASSED [ 14%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-languages-languages0] PASSED [ 15%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-languages-languages1] PASSED [ 16%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-languages-languages2] PASSED [ 17%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-languages-languages3] PASSED [ 17%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-device-languages0] PASSED [ 18%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-device-languages1] PASSED [ 19%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-device-languages2] PASSED [ 20%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-device-languages3] PASSED [ 20%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-whitespace-languages0] PASSED [ 21%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-whitespace-languages1] PASSED [ 22%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-whitespace-languages2] PASSED [ 22%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-whitespace-languages3] PASSED [ 23%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-None-languages0] PASSED [ 24%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-None-languages1] PASSED [ 25%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-None-languages2] PASSED [ 25%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-None-languages3] PASSED [ 26%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-name-languages0] PASSED [ 27%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-name-languages1] PASSED [ 28%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-name-languages2] PASSED [ 28%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-name-languages3] PASSED [ 29%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-license-languages0] PASSED [ 30%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-license-languages1] PASSED [ 31%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-license-languages2] PASSED [ 31%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-license-languages3] PASSED [ 32%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-reference-languages0] PASSED [ 33%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-reference-languages1] PASSED [ 34%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-reference-languages2] PASSED [ 34%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-reference-languages3] PASSED [ 35%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-transcript-languages0] PASSED [ 36%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-transcript-languages1] PASSED [ 37%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-transcript-languages2] PASSED [ 37%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-transcript-languages3] PASSED [ 38%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-languages-languages0] PASSED [ 39%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-languages-languages1] PASSED [ 40%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-languages-languages2] PASSED [ 40%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-languages-languages3] PASSED [ 41%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-device-languages0] PASSED [ 42%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-device-languages1] PASSED [ 42%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-device-languages2] PASSED [ 43%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-device-languages3] PASSED [ 44%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-whitespace-languages0] PASSED [ 45%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-whitespace-languages1] PASSED [ 45%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-whitespace-languages2] PASSED [ 46%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-whitespace-languages3] PASSED [ 47%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_legacy_path_and_opt_in_receipt[languages0-False] PASSED [ 48%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_legacy_path_and_opt_in_receipt[languages0-True] PASSED [ 48%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_legacy_path_and_opt_in_receipt[languages1-False] PASSED [ 49%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_legacy_path_and_opt_in_receipt[languages1-True] PASSED [ 50%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_dialog_registers_actual_profile_with_all_or_explicit_languages_under_real_lease[0-en] PASSED [ 51%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_dialog_registers_actual_profile_with_all_or_explicit_languages_under_real_lease[0-uk] PASSED [ 51%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_dialog_registers_actual_profile_with_all_or_explicit_languages_under_real_lease[1-en] PASSED [ 52%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_dialog_registers_actual_profile_with_all_or_explicit_languages_under_real_lease[1-uk] PASSED [ 53%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_dialog_modal_cancel_never_dispatches_preparation_or_registration[mode] PASSED [ 54%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_dialog_modal_cancel_never_dispatches_preparation_or_registration[fields] PASSED [ 54%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_dialog_modal_cancel_never_dispatches_preparation_or_registration[parent] PASSED [ 55%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_dialog_modal_cancel_never_dispatches_preparation_or_registration[consent] PASSED [ 56%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_language_picker_keeps_the_captured_studio_owner[cancelled-mode] PASSED [ 57%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_language_picker_keeps_the_captured_studio_owner[cancelled-mode-destroy] PASSED [ 57%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_language_picker_keeps_the_captured_studio_owner[close_pending-mode] PASSED [ 58%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_language_picker_keeps_the_captured_studio_owner[close_pending-mode-destroy] PASSED [ 59%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_language_picker_keeps_the_captured_studio_owner[closed-mode] PASSED [ 60%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_language_picker_keeps_the_captured_studio_owner[closed-mode-destroy] PASSED [ 60%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_language_picker_keeps_the_captured_studio_owner[busy-mode] PASSED [ 61%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_language_picker_keeps_the_captured_studio_owner[busy-mode-destroy] PASSED [ 62%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_language_picker_keeps_the_captured_studio_owner[job-mode] PASSED [ 62%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_language_picker_keeps_the_captured_studio_owner[job-mode-destroy] PASSED [ 63%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_language_picker_keeps_the_captured_studio_owner[window-mode] PASSED [ 64%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_language_picker_keeps_the_captured_studio_owner[window-mode-destroy] PASSED [ 65%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_language_picker_keeps_the_captured_studio_owner[controller-mode] PASSED [ 65%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_language_picker_keeps_the_captured_studio_owner[controller-mode-destroy] PASSED [ 66%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_language_picker_keeps_the_captured_studio_owner[library-mode] PASSED [ 67%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_language_picker_keeps_the_captured_studio_owner[library-mode-destroy] PASSED [ 68%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_enrollment_busy_or_closed_returns_before_toolkit_read_or_native_dialogs[busy] PASSED [ 68%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_enrollment_busy_or_closed_returns_before_toolkit_read_or_native_dialogs[closed] PASSED [ 69%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_legacy_enrollment_keeps_cpu_and_small_explicit_subset_defaults[en] PASSED [ 70%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_legacy_enrollment_keeps_cpu_and_small_explicit_subset_defaults[uk] PASSED [ 71%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_enrollment_rechecks_captured_library_before_queued_background_work[selection] PASSED [ 71%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_enrollment_rechecks_captured_library_before_queued_background_work[directory] PASSED [ 72%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_library_selection_change_during_actual_reference_copy_cannot_publish_or_register PASSED [ 73%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_stop_during_actual_reference_copy_cleans_stage_and_releases_real_lease PASSED [ 74%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_toolkit_header_refuses_an_invalid_fixed_family_before_language_dialog[family] PASSED [ 74%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_toolkit_header_refuses_an_invalid_fixed_family_before_language_dialog[asset-pin] PASSED [ 75%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_toolkit_header_refuses_an_invalid_fixed_family_before_language_dialog[oversized] PASSED [ 76%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_toolkit_header_refuses_an_invalid_fixed_family_before_language_dialog[trust] PASSED [ 77%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_toolkit_header_identity_is_rechecked_before_real_background_preparation PASSED [ 77%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_language_choice_requires_a_real_in_range_native_selection[True] PASSED [ 78%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_language_choice_requires_a_real_in_range_native_selection[-1] PASSED [ 79%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_language_choice_requires_a_real_in_range_native_selection[2] PASSED [ 80%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_explicit_subset_rejects_unknown_duplicate_empty_or_unmapped_regional_codes[uk, zzz] PASSED [ 80%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_explicit_subset_rejects_unknown_duplicate_empty_or_unmapped_regional_codes[en, en] PASSED [ 81%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_explicit_subset_rejects_unknown_duplicate_empty_or_unmapped_regional_codes[] PASSED [ 82%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_explicit_subset_rejects_unknown_duplicate_empty_or_unmapped_regional_codes[uk-UA] PASSED [ 82%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_explicit_subset_registration_preserves_only_the_selected_native_codes[en-expected0] PASSED [ 83%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_explicit_subset_registration_preserves_only_the_selected_native_codes[kbt, aom-expected1] PASSED [ 84%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_private_profile_folder_name_is_validated_before_parent_or_consent_dialog[../escape] PASSED [ 85%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_private_profile_folder_name_is_validated_before_parent_or_consent_dialog[bad:name] PASSED [ 85%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_private_profile_destination_rejects_a_network_share_before_background_work PASSED [ 86%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_private_profile_destination_cannot_overlap_the_selected_library[same] PASSED [ 87%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_private_profile_destination_cannot_overlap_the_selected_library[inside] PASSED [ 88%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_private_profile_destination_cannot_overlap_the_selected_library[ancestor] PASSED [ 88%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_private_profile_destination_does_not_replace_an_existing_folder PASSED [ 89%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_existing_four_mib_enrollment_reservation_covers_the_actual_maximum_reference_geometry PASSED [ 90%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_completed_registration_is_not_presented_as_current_after_library_selection_changes PASSED [ 91%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_foreground_manifest_snapshot_keeps_64k_bound_after_real_file_change[grow] PASSED [ 91%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_foreground_manifest_snapshot_keeps_64k_bound_after_real_file_change[replace] PASSED [ 92%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_manifest_caller_limit_requires_a_positive_supported_integer_before_snapshot[true] PASSED [ 93%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_manifest_caller_limit_requires_a_positive_supported_integer_before_snapshot[false] PASSED [ 94%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_manifest_caller_limit_requires_a_positive_supported_integer_before_snapshot[none] PASSED [ 94%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_manifest_caller_limit_requires_a_positive_supported_integer_before_snapshot[zero] PASSED [ 95%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_manifest_caller_limit_requires_a_positive_supported_integer_before_snapshot[negative] PASSED [ 96%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_manifest_caller_limit_requires_a_positive_supported_integer_before_snapshot[fraction] PASSED [ 97%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_manifest_caller_limit_requires_a_positive_supported_integer_before_snapshot[string] PASSED [ 97%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_manifest_caller_limit_requires_a_positive_supported_integer_before_snapshot[above-supported-maximum] PASSED [ 98%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_manifest_snapshot_admits_exact_caller_limit_and_refuses_one_byte_less PASSED [ 99%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_shared_manifest_loader_preserves_the_existing_larger_default_for_other_callers PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-grddqx5c/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.24s call     tests/audio/test_res01_dialog_manifest_authority.py::test_existing_four_mib_enrollment_reservation_covers_the_actual_maximum_reference_geometry
+0.22s call     tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_dialog_registers_actual_profile_with_all_or_explicit_languages_under_real_lease[0-uk]
+0.12s call     tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-device-languages3]
+0.12s call     tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_dialog_registers_actual_profile_with_all_or_explicit_languages_under_real_lease[1-en]
+0.11s call     tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_dialog_registers_actual_profile_with_all_or_explicit_languages_under_real_lease[1-uk]
+============================= 135 passed in 5.40s ==============================
+PASS: tests/audio/test_res01_dialog_manifest_authority.py: junit_passed=135, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.65
+Required suites complete: 2; passed=1; failed=1
