@@ -38,12 +38,12 @@ def test_initial_view_and_filters_never_discover_voices(monkeypatch):
     assert "Not enumerated" in summary
 
 
-def test_all_24_capabilities_full_source_labels_and_geography_are_readable():
+def test_all_25_capabilities_full_source_labels_and_geography_are_readable():
     controller = LanguageMatrixController()
     selected, = controller.filter("Китайська — стандартна мандаринська")
     detail = controller.details(selected)
     assert selected.language.label_uk in detail
-    assert len(selected.capabilities) == len(CAPABILITY_LABELS) == 24
+    assert len(selected.capabilities) == len(CAPABILITY_LABELS) == 25
     assert all(label in detail for label in CAPABILITY_LABELS.values())
     assert "Canonical locale: not supplied" in detail
     assert "Canonical voice ID: not supplied" in detail
@@ -210,9 +210,9 @@ def _matrix_translator(language):
 
 
 @pytest.mark.parametrize('language,summary,detail,inventory', [
-    ('en', 'Canonical selected entries: 135', 'Capability evidence: 24 categories',
+    ('en', 'Canonical selected entries: 135', 'Capability evidence: 25 categories',
      'Installed voices have not been enumerated'),
-    ('uk', 'Канонічні вибрані записи: 135', 'Докази можливостей: категорій — 24',
+    ('uk', 'Канонічні вибрані записи: 135', 'Докази можливостей: категорій — 25',
      'Установлені голоси ще не перелічено'),
 ])
 def test_res13_language_matrix_localized_presentation_keeps_catalog_source(language, summary, detail, inventory, monkeypatch):
@@ -224,6 +224,7 @@ def test_res13_language_matrix_localized_presentation_keeps_catalog_source(langu
     row, = controller.filter('Українська')
     assert summary in controller.summary(tr)
     assert detail in controller.details(row, tr)
+    assert ('Indexing: Untested' if language == 'en' else 'Індексація: Не перевірено') in controller.details(row, tr)
     assert inventory in controller.inventory_text(tr)
     assert row.language.label_uk in controller.details(row, tr)
     assert controller.catalog.source.url in controller.details(row, tr)
