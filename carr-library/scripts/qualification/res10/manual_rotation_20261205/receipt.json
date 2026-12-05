@@ -1,0 +1,403 @@
+{
+  "actual_test_environment": {
+    "note": "Private --system-site-packages test venv with local site-path entries for existing pinned packages. No model download and no production environment or resource-limit change. Sufficient /tmp disk used for real resource admission.",
+    "pytest_disable_plugin_autoload": "1",
+    "python": "/workspace/scratch/9f892dd08f7e/ocr-test-env/bin/python",
+    "tessdata_prefix": "/workspace/scratch/060ec3625a11/receiver-tessdata"
+  },
+  "artifact_sha256": {
+    "README.md": "2919bfbfb301801e89dea4d7e97e3f384927e890d3058669f78e0a8b80237c1f",
+    "independent-probe.json": "97ac5cce8c6030bd6fc82dfcfb94ad2d78e66bdb04f7087fbd12c4dc2a0f7059",
+    "independent_probe.py": "4de3232689551222c8139c34770f174016db325dac8d5feee26333e80f79fe37",
+    "logs/acceptance.log": "656362fab7149b791b9940333bce3c500437d55bfa584cc1f50b747288c722b0",
+    "logs/automatic-final.log": "3098f14fc410bfbce78d305eb4fffcfb8854a92f94a64303a2d1055b55d3cdc6",
+    "logs/automatic-final.xml": "69428d53cd8921ce3946d428879ed40fa900cd723e23292cf1ac5b4cb955d6d9",
+    "logs/baseline95.log": "0c3b9e6ea8b42077eabc13840727df8cedaf070af96dc1ee2cdf70f65c5d5ac5",
+    "logs/baseline95.xml": "af776ef56f76225f6958e36a857c6ca9975f82bc750dc30ab1c00ffc81198761",
+    "logs/commit-8e088d4b.log": "0c9d29d0173eaa8dc2738d4e50b1076a8906ded3becb5b17ffe46472e09a04db",
+    "logs/commit-8e088d4b.xml": "4483dd90de23deca44051301f1616feb8d38a4b38d63fa0e9d2523a2b1e17149",
+    "logs/contract.log": "8de69c46cb14185b6041512a0ca5e019a211d8293348773e7c873da5dc4fb961",
+    "logs/contract.xml": "814494f4e81a4eef0474eb7cb6e54eb093259b6c1cdabf0beeba02058a447044",
+    "logs/fixture-final.log": "e4c1a53f9df2142bf87f93ace781dc1f5d6b1601fed81732cdf2855408d4918f",
+    "logs/fixture-final.xml": "3d620e0e994619b468c34068bbc975d693c47fcf28600a918598185a637abd9b",
+    "logs/native.log": "7adbd2170bf9141d6ae8d41f1364d13e84e8e83ff2846259b6c081ea0229ccbb",
+    "logs/native.xml": "460dbdb0d353ba324da5a4be302097c96753c3350133a6cadffabfcde51bfb3b",
+    "logs/recovery-final.log": "1993eab69b40b1f59a4c82fb6a2ebe15ebca74e53848b4f1d8be008c909b9288",
+    "logs/recovery-final.xml": "9288052c177aafcddd744ffe8992a2baf7bf7a8ba3e9101272e433183a90da66",
+    "logs/recovery.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/regions.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/regressions.log": "fb0778fff7e63cc6db10a3b8ecb09765e3f27f48bbb2e1fafdade47d18c61f4e",
+    "logs/regressions.xml": "4967f6100ecbd1bc2ec370484ee3fb8559d060a4d5997211a8746f78a771bf3d",
+    "native-cases.json": "8b2945308c8a19ed60c26c968efe93ae99184d8ffdf0b63a60668c174e350b9a",
+    "prior-failed-observations.json": "2c02472435f30ddee3f788795111fb94172af6ac218b4dac70e23bc608b286a0"
+  },
+  "attempts": [
+    {
+      "artifacts": [
+        "logs/native.log",
+        "logs/native.xml"
+      ],
+      "completed_pytest_report": true,
+      "failed": 1,
+      "id": "native",
+      "note": "Initial generated multiline fixture contained short lines; the unchanged 48-letter guard correctly abstained. The fixture was corrected before the production checkpoint.",
+      "passed": 15,
+      "status": "FAIL"
+    },
+    {
+      "artifacts": [
+        "logs/acceptance.log"
+      ],
+      "completed_pytest_report": false,
+      "exit_code": 137,
+      "failed": null,
+      "id": "acceptance",
+      "note": "Runner reported exit 137 after fourteen progress dots; no completed pytest verdict. Exit code comes from the exec result, not a fabricated pytest report.",
+      "observed_progress_dots": 14,
+      "passed": null,
+      "status": "TERMINATED"
+    },
+    {
+      "artifacts": [
+        "logs/regions.log"
+      ],
+      "completed_pytest_report": false,
+      "exit_code": 137,
+      "failed": null,
+      "id": "regions",
+      "note": "Single automatic-language retry received runner exit 137 with no completed pytest verdict. Memory pressure was observed; the precise cause of termination is not established.",
+      "observed_progress_dots": 0,
+      "passed": null,
+      "status": "TERMINATED"
+    },
+    {
+      "artifacts": [
+        "logs/recovery.log"
+      ],
+      "completed_pytest_report": false,
+      "failed": null,
+      "id": "recovery",
+      "note": "The host disconnected before a completed result could be collected; empty retained log, no PASS claim.",
+      "observed_progress_dots": 0,
+      "passed": null,
+      "status": "INTERRUPTED"
+    },
+    {
+      "artifacts": [
+        "logs/contract.log",
+        "logs/contract.xml"
+      ],
+      "completed_pytest_report": true,
+      "failed": 0,
+      "id": "contract",
+      "note": "Exact checkpoint contract, preset, selector and legacy serialization suite.",
+      "passed": 485,
+      "status": "PASS"
+    },
+    {
+      "artifacts": [
+        "logs/commit-8e088d4b.log",
+        "logs/commit-8e088d4b.xml"
+      ],
+      "completed_pytest_report": true,
+      "failed": 2,
+      "id": "commit-8e088d4b",
+      "note": "Both recovery cases stopped at real disk admission: workspace had about 130 MiB free, below the existing reservation. Eighteen extraction/conversion cases passed.",
+      "passed": 18,
+      "status": "FAIL"
+    },
+    {
+      "artifacts": [
+        "logs/automatic-final.log",
+        "logs/automatic-final.xml"
+      ],
+      "completed_pytest_report": true,
+      "failed": 1,
+      "id": "automatic-final",
+      "note": "PDF automatic+manual case passed. The supervised raster worker correctly reported detector_unavailable because isolated Python ignores PYTHONPATH-only dependencies.",
+      "passed": 1,
+      "status": "FAIL"
+    },
+    {
+      "artifacts": [
+        "logs/recovery-final.log",
+        "logs/recovery-final.xml"
+      ],
+      "completed_pytest_report": true,
+      "failed": 0,
+      "id": "recovery-final",
+      "note": "Both recovery cases plus raster automatic+manual passed with the same code, sufficient /tmp disk, and a private test interpreter whose site paths expose installed local dependencies to -I workers.",
+      "passed": 3,
+      "status": "PASS"
+    },
+    {
+      "artifacts": [
+        "logs/regressions.log",
+        "logs/regressions.xml"
+      ],
+      "completed_pytest_report": true,
+      "failed": 3,
+      "id": "regressions",
+      "note": "Three existing automatic raster fixture cases did not enter regional OCR: the old wrapped text had a short final line. No production guard was lowered.",
+      "passed": 330,
+      "status": "FAIL"
+    },
+    {
+      "artifacts": [
+        "logs/baseline95.log",
+        "logs/baseline95.xml"
+      ],
+      "completed_pytest_report": true,
+      "failed": 3,
+      "id": "baseline95",
+      "note": "The same three cases failed identically on unmodified base 95e57b61d9202651b5b661fe6b970b5bb0bda816 in the same interpreter/model environment.",
+      "passed": 0,
+      "status": "FAIL"
+    },
+    {
+      "artifacts": [
+        "logs/fixture-final.log",
+        "logs/fixture-final.xml"
+      ],
+      "completed_pytest_report": true,
+      "failed": 0,
+      "id": "fixture-final",
+      "note": "All cases in the corrected existing raster module passed, including actual crop cancellation. Only fixture text layout changed; test-function AST and production were unchanged.",
+      "passed": 6,
+      "status": "PASS"
+    }
+  ],
+  "baseline_commit": "95e57b61d9202651b5b661fe6b970b5bb0bda816",
+  "early_console_only_observation": {
+    "note": "Initial unit/UI run was observed in tool output before final selector cases; no saved raw log and not counted as the final contract result.",
+    "passed": 469
+  },
+  "fixture_blob": "cd02cb5247f5fe67c37aaa9f49c849cbbc479154",
+  "fixture_only_commit": "7a4da10e05c81f215da08de39bab30815913f1d5",
+  "native_latest_results": {
+    "tests.conversion.test_manual_rotation_conversion::test_actual_conversion_retains_explicit_transform_without_verifying_quotation[.pdf-1-90]": {
+      "run": "commit-8e088d4b",
+      "status": "PASS"
+    },
+    "tests.conversion.test_manual_rotation_conversion::test_actual_conversion_retains_explicit_transform_without_verifying_quotation[.png-1-180]": {
+      "run": "commit-8e088d4b",
+      "status": "PASS"
+    },
+    "tests.conversion.test_manual_rotation_conversion::test_actual_conversion_retains_explicit_transform_without_verifying_quotation[.tiff-2-270]": {
+      "run": "commit-8e088d4b",
+      "status": "PASS"
+    },
+    "tests.conversion.test_manual_rotation_conversion::test_rotated_raster_automatic_region_receipt_keeps_parent_frame": {
+      "run": "recovery-final",
+      "status": "PASS"
+    },
+    "tests.extract.test_manual_ocr_rotation_native::test_actual_rotated_automatic_language_regions_use_the_transformed_frame": {
+      "run": "automatic-final",
+      "status": "PASS"
+    },
+    "tests.extract.test_manual_ocr_rotation_native::test_actual_short_scan_uses_only_selected_clockwise_correction[180-eng]": {
+      "run": "commit-8e088d4b",
+      "status": "PASS"
+    },
+    "tests.extract.test_manual_ocr_rotation_native::test_actual_short_scan_uses_only_selected_clockwise_correction[180-ukr]": {
+      "run": "commit-8e088d4b",
+      "status": "PASS"
+    },
+    "tests.extract.test_manual_ocr_rotation_native::test_actual_short_scan_uses_only_selected_clockwise_correction[270-eng]": {
+      "run": "commit-8e088d4b",
+      "status": "PASS"
+    },
+    "tests.extract.test_manual_ocr_rotation_native::test_actual_short_scan_uses_only_selected_clockwise_correction[270-ukr]": {
+      "run": "commit-8e088d4b",
+      "status": "PASS"
+    },
+    "tests.extract.test_manual_ocr_rotation_native::test_actual_short_scan_uses_only_selected_clockwise_correction[90-eng]": {
+      "run": "commit-8e088d4b",
+      "status": "PASS"
+    },
+    "tests.extract.test_manual_ocr_rotation_native::test_actual_short_scan_uses_only_selected_clockwise_correction[90-ukr]": {
+      "run": "commit-8e088d4b",
+      "status": "PASS"
+    },
+    "tests.extract.test_manual_ocr_rotation_native::test_independent_negative_set_keeps_default_bytes_and_never_guesses_rotation[ambiguous-numbers]": {
+      "run": "commit-8e088d4b",
+      "status": "PASS"
+    },
+    "tests.extract.test_manual_ocr_rotation_native::test_independent_negative_set_keeps_default_bytes_and_never_guesses_rotation[blank]": {
+      "run": "commit-8e088d4b",
+      "status": "PASS"
+    },
+    "tests.extract.test_manual_ocr_rotation_native::test_independent_negative_set_keeps_default_bytes_and_never_guesses_rotation[mixed-0-180]": {
+      "run": "commit-8e088d4b",
+      "status": "PASS"
+    },
+    "tests.extract.test_manual_ocr_rotation_native::test_independent_negative_set_keeps_default_bytes_and_never_guesses_rotation[mixed-90-270]": {
+      "run": "commit-8e088d4b",
+      "status": "PASS"
+    },
+    "tests.extract.test_manual_ocr_rotation_native::test_independent_negative_set_keeps_default_bytes_and_never_guesses_rotation[nontext]": {
+      "run": "commit-8e088d4b",
+      "status": "PASS"
+    },
+    "tests.extract.test_manual_ocr_rotation_native::test_independent_negative_set_keeps_default_bytes_and_never_guesses_rotation[upright-en]": {
+      "run": "commit-8e088d4b",
+      "status": "PASS"
+    },
+    "tests.extract.test_manual_ocr_rotation_native::test_independent_negative_set_keeps_default_bytes_and_never_guesses_rotation[upright-uk]": {
+      "run": "commit-8e088d4b",
+      "status": "PASS"
+    },
+    "tests.extract.test_manual_ocr_rotation_native::test_rotation_does_not_bypass_the_existing_render_pixel_limit": {
+      "run": "commit-8e088d4b",
+      "status": "PASS"
+    },
+    "tests.extract.test_manual_ocr_rotation_native::test_selected_wrong_rotation_is_not_silently_overridden_by_osd": {
+      "run": "commit-8e088d4b",
+      "status": "PASS"
+    },
+    "tests.storage.test_manual_ocr_rotation_replay::test_manual_rotation_request_review_and_publication_survive_two_restores[full]": {
+      "run": "recovery-final",
+      "status": "PASS"
+    },
+    "tests.storage.test_manual_ocr_rotation_replay::test_manual_rotation_request_review_and_publication_survive_two_restores[pending]": {
+      "run": "recovery-final",
+      "status": "PASS"
+    }
+  },
+  "production_commit": "8e088d4bc5a4656824a47ac843fe23cd70ef0718",
+  "production_tree": "a06ab0eaf8097c70f65b971ea332cbab99f124e0",
+  "public_identical_tree_commit": "aeefc7d2ed64e956b28c1a35f004ad77a9b21345",
+  "recorded_on": "2026-12-05",
+  "runtime": {
+    "executable_sha256": "74b76a5b994adcc18be362bf64ed5118082b2401d5d9a35242e92fc4c62e2b4b",
+    "model_sha256": {
+      "eng": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+      "osd": "9cf5d576fcc47564f11265841e5ca839001e7e6f38ff7f7aacf46d15a96b00ff",
+      "slk": "fbcc400a9c74c6a13d922fcb1211b655d1b165387b675ed75cd2dbd756b974a5",
+      "ukr": "d59e53e2bded32f4445f124b4b00240fcac7e8044c003ab822ccb94f0b3db59b"
+    },
+    "packages": {
+      "Pillow": "13.0.0",
+      "filelock": "3.29.0",
+      "numpy": "2.3.5",
+      "py3langid": "0.4.0",
+      "pypdf": "7.1.1",
+      "pypdfium2": "5.13.0",
+      "pytesseract": "0.3.13",
+      "pytest": "9.0.2",
+      "rapidfuzz": "3.14.6"
+    },
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "tesseract": "tesseract 5.5.0"
+  },
+  "schema": "res10-explicit-manual-rotation-evidence/1",
+  "scope": "Explicit clockwise OCR choice, persistence, original/source binding and review safety; no automatic recovery or representative OCR-quality claim.",
+  "scope_status": {
+    "automatic_short_page_recovery": "NOT_IMPLEMENTED by this manual choice",
+    "contract": "PASS: 485 cases",
+    "corrected_existing_module": "PASS: all 6 cases after test-only correction; same 3 baseline failures recorded",
+    "independent_pdf": "PASS: 2 actual regional OCR candidates with manual/PDF rotation and OSD frame checks",
+    "new_native": "PASS: latest result for each of 22 unique cases",
+    "prior_regression_cohort": "330 PASS / 3 FAIL before existing fixture correction; full raw result retained",
+    "representative_ocr_quality": "NOT_MEASURED",
+    "windows_nvda": "NOT_RUN in this Linux receipt"
+  },
+  "source_files": [
+    {
+      "git_blob": "0a845549bf5289dfdd0aaa6b17aac1395e6045e4",
+      "path": "carr-library/docs/OCR_MANUAL_ROTATION_UK.md",
+      "sha256": "8bfc0478c915b601a54ad74a6d13f69f11a330e0deee9d65fc3122ce7319a46b"
+    },
+    {
+      "git_blob": "273edc18c73fcf0f2729bba31d391787ef49ff8d",
+      "path": "carr-library/src/carr_library/conversion/adapters.py",
+      "sha256": "48247a267f0c88fc442393503fea16429120ffc152b21860631bc91fc29276f3"
+    },
+    {
+      "git_blob": "b6a0368d166cbed592cc498d3c75824b549764ad",
+      "path": "carr-library/src/carr_library/conversion/worker.py",
+      "sha256": "98c71145ecf01af66395a081a89cbf7f6c25695da22b78abe9ac690bbb24f69b"
+    },
+    {
+      "git_blob": "2611544bfb169c6a1fd04292ac491212bb82f970",
+      "path": "carr-library/src/carr_library/extract/ocr_languages.py",
+      "sha256": "8b967c15d0c69fa2ce7221e05ca7000095d6cba2febd82fdb4ae615277df28b3"
+    },
+    {
+      "git_blob": "0f9d9e33ffd98a7198f37baf6fe9d6b5c352ed66",
+      "path": "carr-library/src/carr_library/extract/ocr_orientation_bridge.py",
+      "sha256": "0cd84e55ea4f2f99f67d772a39a2f964f44b47745a8b80e330a6359cf44b108e"
+    },
+    {
+      "git_blob": "173a1c2d84c81337b5d5517673c7362e90e51c9b",
+      "path": "carr-library/src/carr_library/extract/ocr_regions.py",
+      "sha256": "29936b3c893ed235be76296af265f6b92fe1626a6d57b71774908fd096d8a640"
+    },
+    {
+      "git_blob": "2b17e88261849f6efe44bc07293b48e1cd31dc07",
+      "path": "carr-library/src/carr_library/extract/page_ocr.py",
+      "sha256": "498416df8bc1690b01bfea9af0717bfdc483d5618424cb49ad9c11beb17694d6"
+    },
+    {
+      "git_blob": "965079180d80e4356d80c8acecd4d596c275fea2",
+      "path": "carr-library/src/carr_library/ingest/publication_identity.py",
+      "sha256": "abac52e71cec86caf74850a02d9505c7eedc495a3401ecee978e8b0aea2e1416"
+    },
+    {
+      "git_blob": "dff751ea6a007858bf1ab3d1a2e03c05f534dcb7",
+      "path": "carr-library/src/carr_library/ui/ocr_language_dialog.py",
+      "sha256": "9daaa36817f03d748700dd32911bd282190ea8c8baac75f6ad83b1c3f0bfef38"
+    },
+    {
+      "git_blob": "d1053dad2567e2934b3c7af9995b56c7de8892ca",
+      "path": "carr-library/src/carr_library/ui/ocr_options.py",
+      "sha256": "75d141cb32b42ef497599b33385cf07afae6b36b81c4c10c65b917043750ab03"
+    },
+    {
+      "git_blob": "1d4d3dff0593ed7f95382df63069ff64142c1e18",
+      "path": "carr-library/src/carr_library/ui/ocr_selector_labels.py",
+      "sha256": "01498a7ff8906de6779f03d38d0f266837d029a5356caeb491c09b0e8dbe72c5"
+    },
+    {
+      "git_blob": "9932cdc268843adbd90667ba369dae35dcc56947",
+      "path": "carr-library/tests/conversion/test_manual_rotation_conversion.py",
+      "sha256": "641d6ae929999a5beb827cb3440e01c6683132a6140439d6c470e4d60d1b23dd"
+    },
+    {
+      "git_blob": "75ddca94751964ad990e9b3b9c4d6313e61179e6",
+      "path": "carr-library/tests/extract/test_manual_ocr_rotation.py",
+      "sha256": "c054f0f8f803d8ce99a2588a1172d4e7a2e036bf972a6cc9fbdf12b30bd6067d"
+    },
+    {
+      "git_blob": "58003be86027f0af8c5ed27309336903ff444289",
+      "path": "carr-library/tests/extract/test_manual_ocr_rotation_native.py",
+      "sha256": "98c6bd2c30dfc585dbc3261161bdb34b0ba258034ecb749cbd6b9696b6f250df"
+    },
+    {
+      "git_blob": "69500b56d14a0160304d6ec186d057e498490a09",
+      "path": "carr-library/tests/extract/test_ocr_language_detection.py",
+      "sha256": "a0f572387968ec19b4e0678a172619a81a1d02f87a0f19bfd8923d55f8c6231b"
+    },
+    {
+      "git_blob": "a376cfd163f1e309209353da866574f65e4902b6",
+      "path": "carr-library/tests/manual_ocr_corpus.py",
+      "sha256": "a3c4c225aa0a6b595d132edcae13116611aa0e9048c7380cb32e2182af72d0ce"
+    },
+    {
+      "git_blob": "cc7e1e958b6d746f08772eb20e5786bcf2d8d531",
+      "path": "carr-library/tests/storage/test_manual_ocr_rotation_replay.py",
+      "sha256": "5b8ef9209c27f9cf3f1a5990a5c97e9d3213e04ea500e43aea1d094deae1518e"
+    },
+    {
+      "git_blob": "31ac72dd449bcf1bf8f1f6507e6bb53c6c66606d",
+      "path": "carr-library/tests/ui/test_ocr_language_dialog.py",
+      "sha256": "a6c99091e5cc2f8ef06c044a3d2928b09c61e562b7d0f2bf699c45ce9c5d175d"
+    },
+    {
+      "git_blob": "6906dd67180e9eb8c890ea6deaf43fd580b180b7",
+      "path": "carr-library/tests/ui/test_res13_ocr_selector_locale.py",
+      "sha256": "cfb31f9050eb8198967fda6e2556da9b616f5f2e12de76771c81fef953bc2318"
+    }
+  ]
+}
