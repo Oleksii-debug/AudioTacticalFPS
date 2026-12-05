@@ -225,7 +225,10 @@ class Plan:
     @classmethod
     def from_json(cls, value, *, scope=None):
         text(value, 'plan JSON', maximum=8 * 1024 * 1024)
-        return cls.from_dict(json.loads(value), scope=scope)
+        # Reconcile the strict direct-plan admission from #205 with the
+        # existing decoder already used for manual preview and saved jobs.
+        from .validation import decode_state_json
+        return cls.from_dict(decode_state_json(value), scope=scope)
 
 
 @dataclass(frozen=True)
