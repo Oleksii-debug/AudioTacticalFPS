@@ -1,0 +1,15 @@
+name: Retire obsolete PR 2227 run 47571167001
+on:
+  push:
+    branches:
+      - ops/resonance-pr2227-superseded-groups-a206-20261205
+permissions: {}
+concurrency:
+  group: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/ops/resonance-pr2227-superseded-groups-a206-20261205' && github.event.before == '0000000000000000000000000000000000000000' && github.run_attempt == 1 && github.run_number == 1 && 'carr-sync-df7591b4bd3b3b554fc59b6c91542fbac2031f88' || format('inactive-a206-pr2227-47571167001-{0}-{1}', github.run_id, github.run_attempt) }}
+  cancel-in-progress: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/ops/resonance-pr2227-superseded-groups-a206-20261205' && github.event.before == '0000000000000000000000000000000000000000' && github.run_attempt == 1 && github.run_number == 1 }}
+jobs:
+  receipt_only:
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: 'true'
