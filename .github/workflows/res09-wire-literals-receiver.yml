@@ -21,6 +21,14 @@ on:
       - 'carr-library/tests/assistant/test_res09_structured_export_cancellation.py'
       - 'carr-library/tests/assistant/test_res09_chunk_separators.py'
       - 'carr-library/tests/assistant/test_res09_join_consumers.py'
+      - 'carr-library/src/carr_library/ui/translation_labels.py'
+      - 'carr-library/tests/assistant/test_translation.py'
+      - 'carr-library/tests/ui/test_translation_locale.py'
+      - 'carr-library/tests/ui/test_res15_translation_lifecycle.py'
+      - 'carr-library/tests/ui/test_res09_dialog_admission.py'
+      - 'carr-library/tests/ui/test_translation_dialog.py'
+      - 'carr-library/tests/ui/test_translation_advanced.py'
+      - 'carr-library/tests/loopback/test_translation_local_adapter.py'
 permissions:
   contents: read
 jobs:
@@ -110,7 +118,15 @@ jobs:
             tests/assistant/test_res09_resume_admission.py \
             tests/ui/test_translation_locale.py \
             tests/ui/test_res15_translation_lifecycle.py \
+            tests/ui/test_res09_dialog_admission.py \
+            tests/ui/test_translation_dialog.py \
+            tests/ui/test_translation_advanced.py \
             2>&1 | tee res09-receiver-results/strict-source.txt
+      - name: Verify reviewed catalog admission through synthetic numeric-loopback HTTP
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 1 --allow-loopback tests/loopback/test_translation_local_adapter.py \
+            2>&1 | tee res09-receiver-results/local-adapter-loopback.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
