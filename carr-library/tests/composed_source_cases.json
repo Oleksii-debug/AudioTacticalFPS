@@ -2,18 +2,18 @@
   "schema": 1,
   "kind": "resonance-composed-source-qualification",
   "product": {
-    "commit": "c3df7ef157cc132f607ffe2fec68a2432aa13457",
-    "tree": "87e9c778072aaed72f059cf93aa20d9ac0d64310",
+    "commit": "4fbf6ead8c7d9d531e9a4fb5b91c88fef5732525",
+    "tree": "a35cc0a0b54092396bd28f4dd2815b5a8451c625",
     "source_tree": "9e2d381fa8d26d5a1a050a0b8c24f6d48c848c12",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
     "ci_check_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39"
   },
   "counts": {
-    "unique_offline": 372,
-    "strict_unique_offline": 368,
-    "common": 328,
-    "linux_offline": 335,
-    "windows_offline": 369,
+    "unique_offline": 375,
+    "strict_unique_offline": 371,
+    "common": 330,
+    "linux_offline": 338,
+    "windows_offline": 371,
     "loopback": 8,
     "mixed": 4
   },
@@ -346,12 +346,15 @@
       "tests/ui/test_named_voice_dialog_language.py",
       "tests/ui/test_assistant_subdialog_locale.py",
       "tests/assistant/test_scheduling_handlers.py",
-      "tests/assistant/test_workflow_template_handlers.py"
+      "tests/assistant/test_workflow_template_handlers.py",
+      "tests/packaging/test_standard_installer.py",
+      "tests/packaging/test_local_native_setup.py"
     ],
     "linux": [
       "tests/storage/test_res12_descriptor_close.py",
       "tests/test_res12_native_lock_nontruncating.py",
-      "tests/extract/test_res10_osd_consistency.py"
+      "tests/extract/test_res10_osd_consistency.py",
+      "tests/packaging/test_res14_installer_authority.py"
     ],
     "windows": [
       "tests/ui/test_keyboard_labels.py",
@@ -416,9 +419,10 @@
       "modules": [
         "tests/storage/test_res12_descriptor_close.py",
         "tests/test_res12_native_lock_nontruncating.py",
-        "tests/extract/test_res10_osd_consistency.py"
+        "tests/extract/test_res10_osd_consistency.py",
+        "tests/packaging/test_res14_installer_authority.py"
       ],
-      "reason": "Complete modules exercise POSIX directory-fsync/native held-leaf replacement plus the reviewed real Tesseract OSD/font fixture. They are explicitly NOT_SCHEDULED on Windows. Four complete mixed modules retain their separate exact platform obligations; no missing native dependency is an accepted Linux skip."
+      "reason": "Complete modules exercise POSIX directory-fsync/native held-leaf replacement plus the reviewed real Tesseract OSD/font fixture. They are explicitly NOT_SCHEDULED on Windows. Four complete mixed modules retain their separate exact platform obligations; no missing native dependency is an accepted Linux skip. The complete installer-authority module additionally constructs actual reserved/case-conflicting names, symlinks, hardlinks and FIFO inputs. It is scheduled only on Linux with no accepted skip; these real filesystem cases are not portable to Windows."
     },
     "windows_only": {
       "modules": [
@@ -524,7 +528,7 @@
     "prior_full320_source_control": "b8e604298f47af384e2352a958a7f6557e36c13a",
     "prior_full320_original_proof": "1d117a1f2ee06f5ec8960a9a82aa723a545a25c0",
     "prior_full320_root_acceptance": "0d17c8ef436d11de5d47fef010c49fc5227abe9a",
-    "current_hymt3_composition": "c3df7ef157cc132f607ffe2fec68a2432aa13457",
+    "current_hymt3_composition": "4fbf6ead8c7d9d531e9a4fb5b91c88fef5732525",
     "prior_hymt3_composition": "405a9a2cfec06783f4d682ea9fce21802fdc5017",
     "prior_hymt3_source332_control": "dcef72f6a9d7f8a5ba723c321f3228c5754bc065",
     "hymt3_pair_schema_product": "5d0377af260636a2e6ab9580d6d26c1a7a4d056c",
@@ -541,7 +545,10 @@
     "prior_final375_source_control": "721d787dfeaff60b7b9cb1189b295f44672e1bcd",
     "assistant_subdialog_locale_donor": "796d77f4fa2c1de2a680386ce9042daa6a58cb5a",
     "local_model_first_error_successor": "01e2d9df5533df843a80027427b5268184e88b11",
-    "reviewed_three_fixture_revision": "8f4d950925c90a58308b482fb381f2845dc7a9e9"
+    "reviewed_three_fixture_revision": "03353f3cf595a8462077ae4ea65b971856719bc5",
+    "prior_final380_product": "c3df7ef157cc132f607ffe2fec68a2432aa13457",
+    "prior_final380_source_control": "48ad16d569e5378dd4fc6da8fd788e3268f9b042",
+    "prior_final380_fixture_revision": "8f4d950925c90a58308b482fb381f2845dc7a9e9"
   },
   "claims": {
     "application_build": "NOT_RUN",
@@ -553,10 +560,10 @@
     "managed_windows_update": "NOT_RUN"
   },
   "strict_counts": {
-    "unique_offline": 368,
-    "common": 328,
-    "linux_offline": 331,
-    "windows_offline": 365,
+    "unique_offline": 371,
+    "common": 330,
+    "linux_offline": 334,
+    "windows_offline": 367,
     "loopback": 8
   },
   "mixed_platform": {
@@ -904,111 +911,73 @@
   },
   "integration_scope": {
     "status": "SOURCE_ONLY_NOT_RUN",
-    "complete_prior_modules": 375,
-    "complete_new_gate_modules": 5,
-    "total_complete_modules": 380,
-    "prior_control": "721d787dfeaff60b7b9cb1189b295f44672e1bcd",
-    "prior_control_tree": "95dbe75ac4c8de84dda0ca4e892c2d6c20cf10dd",
-    "prior_manifest_blob": "ded98b1fb3557852c510557d45fad54bd375851d",
-    "prior_driver_blob": "f4941df2fd1399c67ec399354ecf8b04ffe53de7",
-    "common_prefix_preserved": 323,
+    "complete_prior_modules": 380,
+    "complete_new_gate_modules": 3,
+    "total_complete_modules": 383,
+    "prior_control": "48ad16d569e5378dd4fc6da8fd788e3268f9b042",
+    "prior_control_tree": "7dbbe43448d30f6d02efb7225710870d8bb80e62",
+    "prior_manifest_blob": "950455808916b2b418369bc92519b17737c70b2e",
+    "prior_driver_blob": "e20689009c516b16cc39e6e6fa2714b53d36a2f1",
+    "common_prefix_preserved": 328,
     "windows_media_prefix_preserved": 35,
     "loopback_prefix_preserved": 8,
     "all_prior_group_ordered_prefixes_preserved": true,
     "mixed_node_ids_preserved": 56,
     "strict_groups_zero_skips": true,
     "new_common_modules": [
-      "tests/assistant/test_planning_handlers.py",
-      "tests/ui/test_named_voice_dialog_language.py",
-      "tests/ui/test_assistant_subdialog_locale.py",
-      "tests/assistant/test_scheduling_handlers.py",
-      "tests/assistant/test_workflow_template_handlers.py"
+      "tests/packaging/test_standard_installer.py",
+      "tests/packaging/test_local_native_setup.py"
     ],
     "new_windows_media_modules": [],
     "new_loopback_modules": [],
-    "product_commit": "c3df7ef157cc132f607ffe2fec68a2432aa13457",
+    "product_commit": "4fbf6ead8c7d9d531e9a4fb5b91c88fef5732525",
     "product_composition": {
-      "parent_commit": "4406cd27de1f3542a93e8ea3d3c23589d66494cb",
-      "tree": "87e9c778072aaed72f059cf93aa20d9ac0d64310",
+      "parent_commit": "c3df7ef157cc132f607ffe2fec68a2432aa13457",
+      "tree": "a35cc0a0b54092396bd28f4dd2815b5a8451c625",
       "source_tree": "9e2d381fa8d26d5a1a050a0b8c24f6d48c848c12",
-      "changed_leaves": 12,
-      "modified_leaves": 8,
-      "added_leaves": 4,
-      "unchanged_leaves": 3682,
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "changed_leaves": 5,
+      "modified_leaves": 5,
+      "added_leaves": 0,
+      "unchanged_leaves": 3689,
       "total_leaves": 3694,
       "workflow_blobs_unchanged": 64,
+      "status": "SOURCE_ONLY_NOT_RUN",
       "changes": [
         {
-          "path": "carr-library/packaging/setup_local_model.py",
-          "previous_blob": "4368425132eb7ac37d9b7e6fd3889ea1f71b1982",
-          "git_blob": "51326f6bb3b6d008ce8d4711a16bb35b127f6dfc",
-          "bytes": 27377
+          "path": "carr-library/packaging/setup_local_native.py",
+          "previous_blob": "23e320e961667c60231eb340ca7185dce556eedf",
+          "git_blob": "3de555288b2b1f4e64d492fc12c8e43b9726035f",
+          "bytes": 36217,
+          "sha256": "d80eaec622b0f8c86a3cf8ea09319336785c941eb68082d556c8ba5a601e1ad3"
         },
         {
-          "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
-          "previous_blob": "a826458639c4832281c8859f906224c4e1c3cf50",
-          "git_blob": "7585e4a43fe70dbd977c313619aca0a14d90b696",
-          "bytes": 47125
+          "path": "carr-library/packaging/windows_installer/setup.iss.in",
+          "previous_blob": "4b8ad93718e4e04e088478648247552ca1969ac8",
+          "git_blob": "c83baa773fc457ba5c6f8bf6d9d53b1e84a143cf",
+          "bytes": 14571,
+          "sha256": "23d54e4f4da09d9caf02ef344e8987393e8ff1381c3eac73c89f536b969ea31a"
         },
         {
-          "path": "carr-library/src/carr_library/ui/assistant_dialog_labels.py",
-          "previous_blob": null,
-          "git_blob": "e528f9932938c99e0ae83b4da93dd003266a0f12",
-          "bytes": 21780
+          "path": "carr-library/packaging/windows_installer/build_setup.py",
+          "previous_blob": "7546c3c8b2601a5099143ab1d2231a3c02fd704b",
+          "git_blob": "bbeae9df9bbb052be08ff0ad97655d480980ee54",
+          "bytes": 9331,
+          "sha256": "dac7e92112705d0da281a95c123c7e3b14a66dabab2e852ee54249335f4062be"
         },
         {
-          "path": "carr-library/src/carr_library/ui/assistant_schedule.py",
-          "previous_blob": "d22f4bd2112dfab9070e38edc625910c1d26b5a9",
-          "git_blob": "5df05dff0bb82be1092ec68277174e7b197347e7",
-          "bytes": 7424
+          "path": "carr-library/tests/packaging/test_local_native_setup.py",
+          "previous_blob": "a01fc88eee36e2e55da64dbadd0d933828c83418",
+          "git_blob": "66fe036d2c4aecc8af6de4c37d87563021315931",
+          "bytes": 36825,
+          "sha256": "a919436e5bf7a22bbe28b5c3fd5eaed6523db3d67df23e108f9f0fb08071beba"
         },
         {
-          "path": "carr-library/src/carr_library/ui/assistant_subdialog_labels.py",
-          "previous_blob": null,
-          "git_blob": "082ebd73b528fa9b0ca2213a89bb51c4297aad9e",
-          "bytes": 11545
-        },
-        {
-          "path": "carr-library/src/carr_library/ui/assistant_templates.py",
-          "previous_blob": "2c7c6197ad641cd42b398e57461bac3adc727749",
-          "git_blob": "bbbcc5c63ca0a2a43499d653d1c6798b8af826cf",
-          "bytes": 13177
-        },
-        {
-          "path": "carr-library/src/carr_library/ui/kx47_named_voice_dialog.py",
-          "previous_blob": "b89d10ce2fff141daa321d03bcd2cd231390c94c",
-          "git_blob": "1cfbd151552f89031fe65b141955072c4abd7e86",
-          "bytes": 8441
-        },
-        {
-          "path": "carr-library/src/carr_library/ui/research_actions.py",
-          "previous_blob": "42030920d26b02485851317f0ca315a5de53f085",
-          "git_blob": "05b5ff53ef55d0c613e5f8f1a0bf900faecf2ea7",
-          "bytes": 32034
-        },
-        {
-          "path": "carr-library/tests/assistant/test_planning_handlers.py",
-          "previous_blob": "6959200d508b31fea3aac1fd17706627f693a2d7",
-          "git_blob": "856b47a46f1b0598afb33ace342341c8311e4693",
-          "bytes": 20864
-        },
-        {
-          "path": "carr-library/tests/packaging/test_local_model_setup.py",
-          "previous_blob": "9545eb4e94160ad83ca00bcc597aed4f50c7b277",
-          "git_blob": "0fba44352372084d47887a3178862148cacd2963",
-          "bytes": 30002
-        },
-        {
-          "path": "carr-library/tests/ui/test_assistant_subdialog_locale.py",
-          "previous_blob": null,
-          "git_blob": "061c5c6f3ee7ce338cebf541d483c1a5d58cc196",
-          "bytes": 24715
-        },
-        {
-          "path": "carr-library/tests/ui/test_named_voice_dialog_language.py",
-          "previous_blob": null,
-          "git_blob": "9aa3e3434a6b1cf0e7358931abaefaebd673ab01",
-          "bytes": 6813
+          "path": "carr-library/tests/packaging/test_standard_installer.py",
+          "previous_blob": "2d89adb0efec328f81c914d4e3f2ca3965ea0eb4",
+          "git_blob": "e29c0994a28a052a80699b395350c8776cf6fb43",
+          "bytes": 60484,
+          "sha256": "f434f3c755d97ad0bdd3f4f4e739ea18b1ead0d3b452afbbcd697b45ba9c0a2d"
         }
       ]
     },
@@ -1382,7 +1351,7 @@
         "execution": "NOT_RUN",
         "methods": 22,
         "declared_cases": 26,
-        "qualification_checkout": "8f4d950925c90a58308b482fb381f2845dc7a9e9"
+        "qualification_checkout": "03353f3cf595a8462077ae4ea65b971856719bc5"
       },
       {
         "path": "tests/audio/test_audio_boundaries.py",
@@ -1771,12 +1740,48 @@
         "execution": "NOT_RUN",
         "methods": 28,
         "declared_cases": 51
+      },
+      {
+        "path": "tests/packaging/test_standard_installer.py",
+        "git_blob": "e29c0994a28a052a80699b395350c8776cf6fb43",
+        "bytes": 60484,
+        "group": "common",
+        "previous_product_blob": "2d89adb0efec328f81c914d4e3f2ca3965ea0eb4",
+        "already_scheduled_in_prior380": false,
+        "changed_from_previous_product": true,
+        "execution": "NOT_RUN",
+        "methods": 52,
+        "declared_cases": 102
+      },
+      {
+        "path": "tests/packaging/test_local_native_setup.py",
+        "git_blob": "66fe036d2c4aecc8af6de4c37d87563021315931",
+        "bytes": 36825,
+        "group": "common",
+        "previous_product_blob": "a01fc88eee36e2e55da64dbadd0d933828c83418",
+        "already_scheduled_in_prior380": false,
+        "changed_from_previous_product": true,
+        "execution": "NOT_RUN",
+        "methods": 31,
+        "declared_cases": 79
+      },
+      {
+        "path": "tests/packaging/test_res14_installer_authority.py",
+        "git_blob": "2d84d76100bcaddd8c8db0354a7104b1c8608d6f",
+        "bytes": 11647,
+        "group": "linux",
+        "previous_product_blob": "2d84d76100bcaddd8c8db0354a7104b1c8608d6f",
+        "already_scheduled_in_prior380": false,
+        "changed_from_previous_product": false,
+        "execution": "NOT_RUN",
+        "methods": 17,
+        "declared_cases": 52
       }
     ],
-    "complete_changed_test_blob_inventory_scope": "Current exact Git identities for 67 complete modules: all prior61 reviewed component/affected modules, the five newly scheduled complete modules, and the existing loopback local-model setup module whose complete body changed. Membership does not claim that every body changed. Declared counts are source observations only; actual collection/results remain authoritative.",
+    "complete_changed_test_blob_inventory_scope": "Current exact Git identities for 70 complete modules: all 67 prior reviewed component/affected modules plus the three appended whole installer-related modules. Only the two appended installer modules changed; the complete authority module is unchanged. The actual release and separate qualification checkout are identified by each row; actual collection/results remain required.",
     "focused_totals": {
-      "whole_modules": 67,
-      "reviewed_declared_counts_available_for": 42,
+      "whole_modules": 70,
+      "reviewed_declared_counts_available_for": 45,
       "aggregate_methods": "NOT_RECOUNTED",
       "aggregate_declared_cases": "NOT_RECOUNTED",
       "actual_collected_nodes": "NOT_RUN",
@@ -1784,20 +1789,17 @@
     },
     "actual_count_authority": "The actual complete-module collection, literal method results and JUnit receipts from this exact product/controller are authoritative. Prior declared counts and earlier source/native PASS results do not substitute for current execution.",
     "prior_suite_byte_preservation": {
-      "baseline_product": "4406cd27de1f3542a93e8ea3d3c23589d66494cb",
-      "baseline_control": "721d787dfeaff60b7b9cb1189b295f44672e1bcd",
-      "unchanged": 374,
-      "changed": [
-        "tests/packaging/test_local_model_setup.py"
-      ],
+      "baseline_product": "c3df7ef157cc132f607ffe2fec68a2432aa13457",
+      "baseline_control": "48ad16d569e5378dd4fc6da8fd788e3268f9b042",
+      "unchanged": 380,
+      "changed": [],
       "added": [
-        "tests/assistant/test_planning_handlers.py",
-        "tests/ui/test_named_voice_dialog_language.py",
-        "tests/ui/test_assistant_subdialog_locale.py",
-        "tests/assistant/test_scheduling_handlers.py",
-        "tests/assistant/test_workflow_template_handlers.py"
+        "tests/packaging/test_standard_installer.py",
+        "tests/packaging/test_local_native_setup.py",
+        "tests/packaging/test_res14_installer_authority.py"
       ],
-      "group_membership_and_order_preserved": true
+      "group_membership_and_order_preserved": true,
+      "qualification_fixture_changes_preserved": true
     },
     "ci_allowlist": {
       "git_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39",
@@ -1829,15 +1831,19 @@
       "workflow_timeouts": "UNCHANGED"
     },
     "new_module_fixture_scope": {
-      "group": "common",
-      "admission": "All five appended whole modules use the real current assistant/store/handler behavior with explicit finite wx/executor/provider seams. They open no socket or model/native runtime, require no new package, and admit zero skips. The unchanged scheduling and template modules are necessary existing caller/behavior coverage, not imported test substitutes.",
-      "paths": [
-        "tests/assistant/test_planning_handlers.py",
-        "tests/ui/test_named_voice_dialog_language.py",
-        "tests/ui/test_assistant_subdialog_locale.py",
-        "tests/assistant/test_scheduling_handlers.py",
-        "tests/assistant/test_workflow_template_handlers.py"
-      ]
+      "common": {
+        "paths": [
+          "tests/packaging/test_standard_installer.py",
+          "tests/packaging/test_local_native_setup.py"
+        ],
+        "admission": "Complete portable modules use real sealed ordinary files, actual installer/setup APIs, leases, finite ordinary children and finite stdlib HTTPResponse wires. No actual Microsoft request, executable installation, Inno compiler, native dependency load, model or additional package is introduced by the offline tests; all skips fail."
+      },
+      "linux": {
+        "paths": [
+          "tests/packaging/test_res14_installer_authority.py"
+        ],
+        "admission": "The unchanged complete installer-authority module uses genuine POSIX names, links and FIFO inputs and requires zero skipped cases. It is explicitly NOT_SCHEDULED on Windows."
+      }
     },
     "local_model_setup": {
       "path": "tests/packaging/test_local_model_setup.py",
@@ -1870,16 +1876,19 @@
     "actual_application_or_model_execution": "NOT_RUN",
     "hold": {
       "publication": "HOLD_FOR_ROOT_EXACT_SOURCE_REVIEW_AND_PUBLICATION",
-      "full380": {
+      "full383": {
         "run_id": "UNBOUND",
         "attempt": "UNBOUND",
         "jobs": "UNBOUND",
         "original_proof": "UNBOUND",
         "source_acceptance": "NOT_RUN"
       },
-      "required_before_publication": "Root must review the exact c3df product, current380 control and reachable workflow closure. Root alone publishes the fresh branch and obtains actual originals. This preparation creates no ref and provides no execution acceptance."
+      "required_before_publication": "Root must review the exact 4fbf release, separate 03353 qualification checkout, current 383 control and reachable workflow closure. Root alone publishes the fresh branch and obtains actual originals. This preparation creates no ref and provides no execution acceptance."
     },
-    "fixture_revision_scope": "The three reviewed whole fixture changes are bound separately by qualification_checkout and fixture_changes. Release executable source and all other tracked files remain exact; earlier composition metadata is retained as provenance."
+    "fixture_revision_scope": "The exact three prior reviewed whole fixture patches are retained in qualification_checkout 03353f3cf595a8462077ae4ea65b971856719bc5 derived directly from release 4fbf6ead8c7d9d531e9a4fb5b91c88fef5732525. All other 3691 tracked release leaves remain byte-identical. Actual before/after checkout equivalence is checked by the unchanged driver.",
+    "new_linux_modules": [
+      "tests/packaging/test_res14_installer_authority.py"
+    ]
   },
   "historical_prior332_integration_scope": {
     "status": "SOURCE_ONLY_NOT_RUN",
@@ -3192,8 +3201,8 @@
     }
   },
   "qualification_checkout": {
-    "commit": "8f4d950925c90a58308b482fb381f2845dc7a9e9",
-    "tree": "c7cf3dbc1c12b88384f41758ed53b1946b4cc653",
+    "commit": "03353f3cf595a8462077ae4ea65b971856719bc5",
+    "tree": "08381a5f19525dff05df58886e1bbcad1ffe5557",
     "source_tree": "9e2d381fa8d26d5a1a050a0b8c24f6d48c848c12",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
     "ci_check_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39"

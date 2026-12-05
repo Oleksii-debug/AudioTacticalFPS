@@ -26,7 +26,7 @@ VERDICT = re.compile(
     r"^(PASS|FAIL): ((?:tests|scripts/qualification|docs/reference)/[^\s:]+\.py): "
     r"junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+), "
     r"elapsed_seconds=([0-9.]+)\r?$", re.MULTILINE)
-EXPECTED_GROUP_COUNTS = dict(common=328, linux=3, windows=2, windows_media=35, loopback=8, mixed=4)
+EXPECTED_GROUP_COUNTS = dict(common=330, linux=4, windows=2, windows_media=35, loopback=8, mixed=4)
 MUSIC_ADAPTER_SUITE = "tests/audio/test_music_adapters.py"
 
 # Strict modules continue to use the product PYTEST_CHILD unchanged. This
@@ -165,15 +165,15 @@ def inventory():
             raise ValueError("The explicit full-module inventory is malformed: " + key)
     offline = [item for key in ("common", "linux", "windows", "windows_media")
                for item in groups[key]]
-    if (len(offline) != 368 or len(set(offline)) != 368
+    if (len(offline) != 371 or len(set(offline)) != 371
             or set(offline).intersection(groups["loopback"])):
         raise ValueError("The finite suite union contains a duplicate or wrong count.")
-    if manifest["counts"] != dict(unique_offline=372, strict_unique_offline=368,
-                                  common=328, linux_offline=335,
-                                  windows_offline=369, loopback=8, mixed=4):
+    if manifest["counts"] != dict(unique_offline=375, strict_unique_offline=371,
+                                  common=330, linux_offline=338,
+                                  windows_offline=371, loopback=8, mixed=4):
         raise ValueError("The reviewed platform inventory counts changed.")
-    if manifest["strict_counts"] != dict(unique_offline=368, common=328, linux_offline=331,
-                                         windows_offline=365, loopback=8):
+    if manifest["strict_counts"] != dict(unique_offline=371, common=330, linux_offline=334,
+                                         windows_offline=367, loopback=8):
         raise ValueError("The strict zero-skip inventory counts changed.")
     if set(groups["mixed"]).intersection(offline + groups["loopback"]):
         raise ValueError("A mixed module duplicates a strict module.")
