@@ -1,6 +1,7 @@
 """Exact pinned ACE-Step weight-name preflight; synthetic files, never inference."""
 import hashlib
 import json
+import os
 
 import pytest
 
@@ -183,3 +184,51 @@ def test_shard_index_iteration_cancellation(tmp_path, monkeypatch):
     with pytest.raises(InterruptedError, match='checkpoint preflight'):
         music._acestep_index_shards(manifest, 'checkpoints/' + COMPONENTS[0], NAMES[1],
                                    dict(manifest.files), cancelled)
+
+
+@pytest.mark.parametrize('relative', [
+    'manifest.json', 'python', 'checkpoints/vae/model.safetensors',
+    'checkpoints/Qwen3-Embedding-0.6B/model.safetensors',
+    'checkpoints/acestep-v15-turbo/model.safetensors',
+])
+def test_ace_step_hardlink_refused_before_score_and_production_admission(tmp_path, monkeypatch, relative):
+    from carr_library.audio.production import _production_music_manifest
+
+    manifest = profile(tmp_path / 'model', monkeypatch)
+    original = manifest.root / relative
+    alias = tmp_path / 'outside-runtime'
+    before = original.read_bytes()
+    os.link(original, alias)
+    assert original.stat().st_nlink == 2
+    # A complete, byte-identical inventory is not proof of independent files.
+    manifest.verify(require_complete=True)
+    target = tmp_path / 'score.wav'
+    with pytest.raises(music.ModelManifestError, match='independent files without hard links'):
+        until_binary(target, manifest, monkeypatch)
+    assert not target.exists()
+    assert not (tmp_path / 'score.music-work').exists()
+    def resolve(reference, engine_name, *, cancelled):
+        return manifest
+    with pytest.raises(music.ModelManifestError, match='independent files without hard links'):
+        _production_music_manifest(tmp_path, 'manifest.json', 'ace-step',
+                                   resolver=resolve, cancelled=lambda: False)
+    assert alias.read_bytes() == original.read_bytes() == before
+    alias.unlink()
+    with pytest.raises(_ReachedBinary):
+        until_binary(target, manifest, monkeypatch)
+    assert _production_music_manifest(tmp_path, 'manifest.json', 'ace-step',
+        resolver=resolve, cancelled=lambda: False) is manifest
+
+
+def test_ace_step_late_hardlink_refused_after_clean_admission(tmp_path, monkeypatch):
+    manifest = indexed_profile(tmp_path / 'model', monkeypatch,
+        index_map({'x': 'part.safetensors'}), {'part.safetensors': b'synthetic shard'})
+    music._verify_music_manifest(manifest, lambda: False)
+    original = manifest.root / 'checkpoints/vae/part.safetensors'
+    alias = tmp_path / 'late-alias'
+    os.link(original, alias)
+    with pytest.raises(music.ModelManifestError, match='independent files without hard links'):
+        music._verify_music_manifest(manifest, lambda: False)
+    assert alias.read_bytes() == original.read_bytes() == b'synthetic shard'
+    alias.unlink()
+    music._verify_music_manifest(manifest, lambda: False)
