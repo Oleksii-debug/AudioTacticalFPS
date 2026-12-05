@@ -7,21 +7,29 @@ from carr_library.catalog.office_archive import validate_office
 
 
 def _require_visible_text_paths(root, qn):
-    """Reject literal body text omitted by python-docx's ordered iterators."""
+    """Reject text-bearing body content omitted by ordered iterators."""
     bodies = root.iter(qn('w:body'))
     body = next(bodies, None)
     if body is None or body.getparent() is not root or next(bodies, None) is not None:
         raise ValueError('unsupported body structure requires review')
     run, paragraph, hyperlink = (qn(name) for name in ('w:r', 'w:p', 'w:hyperlink'))
     cell, row, table = (qn(name) for name in ('w:tc', 'w:tr', 'w:tbl'))
-    text_tag = qn('w:t')
+    # python-docx 1.2.0 CT_R.text also emits these structural characters.
+    # A control-only run can otherwise disappear without any w:t to check.
+    text_tags = {qn(name) for name in ('w:t', 'w:tab', 'w:ptab',
+                                       'w:br', 'w:cr', 'w:noBreakHyphen')}
     unsupported = {qn(name) for name in ('w:instrText', 'w:delInstrText', 'w:delText')}
     for element in root.iter():
         if element.tag in unsupported:
             raise ValueError('unsupported body structure requires review')
-        if element.tag != text_tag:
+        if element.tag not in text_tags:
             continue
         owner = element.getparent()
+        # w:tab also names a paragraph tab-stop property, not run content.
+        if (element.tag == qn('w:tab') and owner is not None
+                and owner.tag == qn('w:tabs') and owner.getparent() is not None
+                and owner.getparent().tag == qn('w:pPr')):
+            continue
         if owner is None or owner.tag != run:
             raise ValueError('unsupported body text path requires review')
         owner = owner.getparent()
