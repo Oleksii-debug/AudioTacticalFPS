@@ -1284,6 +1284,9 @@ def _render_input_inventory(plan, root, *, cancelled, selected_music_model):
                 music_models[scene.music.model_manifest] = model
                 music_identities[scene.music.model_manifest] = model.cache_identity()
                 check_cancelled(cancelled)
+            elif (scene.music.model_manifest is not None
+                  and music_models[scene.music.model_manifest].engine != scene.music.engine):
+                raise ValueError('A music manifest cannot be shared by different music engines.')
         for events in (scene.events, scene.clips):
             for event in events:
                 check_cancelled(cancelled)
