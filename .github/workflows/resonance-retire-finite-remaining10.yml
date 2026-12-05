@@ -1,0 +1,57 @@
+name: Retire ten remaining superseded source checks
+
+on:
+  push:
+    branches:
+      - 'evidence/retire-finite-remaining10-20261205'
+
+permissions:
+  contents: read
+
+# This isolated operational control has no product qualification claim.
+# Only the ten reviewed remaining members of the original finite227 table appear.
+# Exact old-SHA groups exclude current-source, owner, consumer and native gates.
+# Terminal protected3045 and every original/current keeper remain outside this matrix.
+# Preparation is bound to Saacc; each target must retain at least one unfinished job.
+# Completed siblings are retained; terminal target runs must be excluded.
+# A later step cannot guard admission-time cancellation: primary group/run/job
+# checks are performed immediately before creating this branch, with receipts.
+concurrency:
+  group: resonance-finite-remaining10-retirement-${{ github.run_id }}-${{ github.run_attempt }}
+  cancel-in-progress: false
+
+jobs:
+  retire:
+    name: Retire obsolete source run ${{ matrix.run_id }}
+    if: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref_name == 'evidence/retire-finite-remaining10-20261205' && github.run_attempt == 1 && github.event.created == true }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"run_id":47569455270,"source":"82202bd716ecf143432906a4678e6fd21926a745","group":"res12-recovery-source-82202bd716ecf143432906a4678e6fd21926a745","keeper_run":47578124946},{"run_id":47571167021,"source":"df7591b4bd3b3b554fc59b6c91542fbac2031f88","group":"carr-trusted-client-Oleksii-debug/AudioTacticalFPS-df7591b4bd3b3b554fc59b6c91542fbac2031f88","keeper_run":47578124951}]
+    concurrency:
+      group: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref_name == 'evidence/retire-finite-remaining10-20261205' && github.run_attempt == 1 && github.event.created == true && matrix.group || format('resonance-remaining10-retirement-inert-{0}-{1}-{2}', github.run_id, github.run_attempt, matrix.run_id) }}
+      cancel-in-progress: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref_name == 'evidence/retire-finite-remaining10-20261205' && github.run_attempt == 1 && github.event.created == true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Record ordinary retirement request without a product PASS
+        shell: bash
+        env:
+          RETIRED_RUN: ${{ matrix.run_id }}
+          RETIRED_SOURCE: ${{ matrix.source }}
+          PRESERVED_RUN: ${{ matrix.keeper_run }}
+          PRESERVED_SOURCE: aaccdd5f63ea6331143737bdf7e7168035bfd9b9
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          print(json.dumps({
+              "operation": "ordinary same-group cancellation request",
+              "target_run": int(os.environ["RETIRED_RUN"]),
+              "target_source": os.environ["RETIRED_SOURCE"],
+              "preserved_run": int(os.environ["PRESERVED_RUN"]),
+              "preserved_source": os.environ["PRESERVED_SOURCE"],
+              "qualification_claim": "none",
+              "completion": "requires independent original-run status readback"
+          }), flush=True)
+          PY
