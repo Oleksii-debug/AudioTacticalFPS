@@ -46,6 +46,8 @@ def test_frozen_source_and_derivative_binding(language, case):
     assert row['source_sha256'] == sha256(case[field].encode()).hexdigest()
     assert row['derivative_sha256'] == sha256(case[3-field].encode()).hexdigest()
     assert row['output_present'] and all(row['exact_tokens'].values())
+    assert row['derivative_paragraphs'] == row['source_paragraphs']
+    assert row['paragraph_count_matches_source'] is True
     assert row['semantic_review'] == row['fluency_review'] == report['linguistic_quality'] == 'NOT_RUN'
 
 
@@ -223,3 +225,40 @@ def test_preamble_bound_to_trusted_fixture(language, mutation):
     else:
         with pytest.raises(ValueError, match='preamble'):
             quality.collect_review(rows, language, expected_prefix=expected)
+
+
+@pytest.mark.parametrize('language', ('en', 'uk'))
+@pytest.mark.parametrize('case_id', ('Q031', 'Q032'))
+@pytest.mark.parametrize('output,expected', (
+    ('First\n\nAdded\n', 3),
+    ('First\r\n\r\nAdded\r\n', 3),
+    ('First\r\n \t\r\nAdded\r\n', 3),
+    ('First\r\ncontinued\n', 2),
+    ('First\rcontinued\n', 2),
+    ('', 1),
+))
+def test_physical_paragraph_count_is_not_source_slot_coverage(language, case_id, output, expected):
+    rows = sections(language)
+    first_paragraph(rows, case_id)['translated'] = output
+    report = quality.collect_review(rows, language)
+    item = next(row for row in report['cases'] if row['id'] == case_id)
+    assert item['source_paragraphs'] == 2
+    assert item['derivative_paragraphs'] == expected
+    assert item['paragraph_count_matches_source'] is (expected == 2)
+    assert item['nonempty_derivative_paragraphs'] == (2 if output else 1)
+    assert item['derivative_sha256'] == sha256(item['derivative'].encode()).hexdigest()
+    assert item['semantic_review'] == report['linguistic_quality'] == 'NOT_RUN'
+
+
+@pytest.mark.parametrize('language', ('en', 'uk'))
+def test_equal_paragraph_count_does_not_hide_a_missing_source_slot(language):
+    rows = sections(language)
+    index = next(i for i, row in enumerate(rows) if row['text'] == 'RES09-Q031\n')
+    prose = [row for row in rows[index+2:] if row['kind'] == 'paragraph']
+    prose[0]['translated'] = 'First\n\nAdded\n'
+    prose[1]['translated'] = ''
+    item = next(row for row in quality.collect_review(rows, language)['cases'] if row['id'] == 'Q031')
+    assert item['derivative_paragraphs'] == 2
+    assert item['paragraph_count_matches_source'] is True
+    assert item['nonempty_derivative_paragraphs'] == 1
+    assert item['semantic_review'] == 'NOT_RUN'
