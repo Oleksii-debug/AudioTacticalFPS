@@ -467,3 +467,42 @@ def test_res12_settlement_failure_preserves_primary_error_and_inert_receipt(read
         with pytest.raises(ProviderError, match='not retried'):
             service.resume(identity)
         assert len(text_calls(transport)) == before
+
+
+@pytest.mark.parametrize('change', ['rename', 'reorder', 'add', 'remove', 'same'])
+def test_controller_binds_reviewed_language_catalog_to_new_checkpoint(ready, monkeypatch, change):
+    """The actual service may refresh a still-supported pair during consent."""
+    from carr_library.ui.translation_dialog import TranslationController
+    service, profile, vault, transport = ready
+    controller = TranslationController(service.root, service=service)
+    chosen = (profile, 'Олена, 17 — bank / берег.', 'en', 'uk', '1')
+    first = controller.preview(*chosen)
+    rows = list(service.languages(profile))
+    if change == 'rename':
+        rows[0] = {**rows[0], 'name': 'English revised'}
+    elif change == 'reorder':
+        rows.reverse()
+    elif change == 'add':
+        rows.append({'language': 'de', 'name': 'German'})
+    elif change == 'remove':
+        rows = [row for row in rows if row['language'] != 'sl']
+    # Discovery remains a separate explicit approved operation, no text POST.
+    monkeypatch.setattr(transport, 'get', lambda *args, **kwargs:
+        json.dumps({'data': {'languages': rows}}).encode())
+    service.refresh_languages(profile, approval=language_approval(profile))
+    current = service.preview(profile, chosen[1], 'en', 'uk')
+    if current['language_catalog_sha256'] != first['language_catalog_sha256']:
+        with pytest.raises(PermissionError, match='inventory changed'):
+            controller.submit(*chosen, approved=True)
+        assert controller.reviewed is None and service.list() == ()
+        with pytest.raises(PermissionError, match='Preview'):
+            controller.submit(*chosen, approved=True)
+        assert not text_calls(transport)
+        controller.preview(*chosen)
+    else:
+        # A fresh discovery with identical admitted rows does not invalidate
+        # consent merely because its operation ID and timestamp changed.
+        assert change == 'same' or change == 'reorder'
+    identity = controller.submit(*chosen, approved=True)
+    assert service.jobs.load(identity)['language_catalog_sha256'] == current['language_catalog_sha256']
+    assert not text_calls(transport)
