@@ -1,4 +1,4 @@
-name: Prune superseded final-source CI runs
+name: Retire thirteen reviewed superseded active final-source runs
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: resonance-finite-final-queue-maintenance
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   prune:
@@ -41,8 +41,12 @@ jobs:
           BRANCH = "resonance/unified-product-final-20261205"
           ALLOWED = {"431790676":{"name":"CARR Windows integrated desktop","path":".github/workflows/carr-windows.yml"},"432135074":{"name":"CARR local audio studio","path":".github/workflows/carr-audio.yml"},"432147816":{"name":"CARR bibliography and import acceptance","path":".github/workflows/carr-bibliography.yml"},"432209783":{"name":"CARR portable encrypted snapshots","path":".github/workflows/carr-sync.yml"},"432398822":{"name":"CARR signed client and maintenance boundaries","path":".github/workflows/carr-trusted-client.yml"},"432451164":{"name":"CARR independent audiobook conformance","path":".github/workflows/carr-publication.yml"},"432528043":{"name":"CARR actual managed A-to-B update","path":".github/workflows/carr-managed-update.yml"},"436842486":{"name":"RES-07 source qualification","path":".github/workflows/res07-source-qualification.yml"},"437675877":{"name":"RES-02 source-only Windows reading qualification","path":".github/workflows/res02-source-reading.yml"},"437857633":{"name":"RES-03 source-only chapter qualification","path":".github/workflows/res03-source-audio.yml"},"437860177":{"name":"RES-01 OmniVoice receiver source qualification","path":".github/workflows/res01-omnivoice-receiver-source.yml"},"437943682":{"name":"RES-09 local wire and literal receiver source qualification","path":".github/workflows/res09-wire-literals-receiver.yml"},"437948318":{"name":"RES-14 provider profile and response framing source qualification","path":".github/workflows/res14-provider-receiver-source.yml"},"437991087":{"name":"RES-11 exact source convergence","path":".github/workflows/res11-convergence-source.yml"},"439423875":{"name":"RES-09 Qwen source admission qualification","path":".github/workflows/res09-qwen-admission.yml"},"441403665":{"name":"RES-12 durable import and Save All source acceptance","path":".github/workflows/res12-recovery-source.yml"}}
           PROTECTED = set([47506757848,47506759878,47506759901,47506759916,47508211384,47524579786,47526141949,47528112794,47528112880,47535188244,47537719825,47538138866,47538139024,47538139029,47546822244,47547446789,47553515057,47556235098,47557165886,47557173446,47566440968,47566516183,47567663239,47568126595,47568239069,47568401469,47568852451])
-          LIVE = {"queued", "in_progress"}
-          MAX_CANCEL = 200
+          # Separate active-only exception reviewed in PR2227 comment7446205007.
+          # The other queue lane retains its227 queued/unstarted decisions.
+          ACTIVE_TARGETS = {"47568628162":{"head_sha":"8d1124216ecfb96573079af31c3c73238cb4a690","workflow_id":432209783,"workflow_path":".github/workflows/carr-sync.yml","event":"pull_request","run_attempt":1,"created_at":"2026-12-05T21:00:10Z"},"47568265623":{"head_sha":"f691576af97c697f2a89c815d002038939aeb4af","workflow_id":432135074,"workflow_path":".github/workflows/carr-audio.yml","event":"pull_request","run_attempt":1,"created_at":"2026-12-05T20:56:04Z"},"47568265660":{"head_sha":"f691576af97c697f2a89c815d002038939aeb4af","workflow_id":432528043,"workflow_path":".github/workflows/carr-managed-update.yml","event":"pull_request","run_attempt":1,"created_at":"2026-12-05T20:56:04Z"},"47568265677":{"head_sha":"f691576af97c697f2a89c815d002038939aeb4af","workflow_id":432209783,"workflow_path":".github/workflows/carr-sync.yml","event":"pull_request","run_attempt":1,"created_at":"2026-12-05T20:56:04Z"},"47568151061":{"head_sha":"ec05db0718057a9f8702cbbccef4d3b895ee9d93","workflow_id":432528043,"workflow_path":".github/workflows/carr-managed-update.yml","event":"pull_request","run_attempt":1,"created_at":"2026-12-05T20:54:54Z"},"47568151074":{"head_sha":"ec05db0718057a9f8702cbbccef4d3b895ee9d93","workflow_id":432135074,"workflow_path":".github/workflows/carr-audio.yml","event":"pull_request","run_attempt":1,"created_at":"2026-12-05T20:54:54Z"},"47567824878":{"head_sha":"5b694edf77917d76cbfe7197c14f68d1b6d42b54","workflow_id":432135074,"workflow_path":".github/workflows/carr-audio.yml","event":"pull_request","run_attempt":1,"created_at":"2026-12-05T20:51:23Z"},"47567824939":{"head_sha":"5b694edf77917d76cbfe7197c14f68d1b6d42b54","workflow_id":431790676,"workflow_path":".github/workflows/carr-windows.yml","event":"pull_request","run_attempt":1,"created_at":"2026-12-05T20:51:23Z"},"47567825022":{"head_sha":"5b694edf77917d76cbfe7197c14f68d1b6d42b54","workflow_id":437860177,"workflow_path":".github/workflows/res01-omnivoice-receiver-source.yml","event":"pull_request","run_attempt":1,"created_at":"2026-12-05T20:51:23Z"},"47567431127":{"head_sha":"b1b53e5dea15c187af8b23fb824831636fc3e794","workflow_id":432135074,"workflow_path":".github/workflows/carr-audio.yml","event":"pull_request","run_attempt":1,"created_at":"2026-12-05T20:47:13Z"},"47567431154":{"head_sha":"b1b53e5dea15c187af8b23fb824831636fc3e794","workflow_id":437860177,"workflow_path":".github/workflows/res01-omnivoice-receiver-source.yml","event":"pull_request","run_attempt":1,"created_at":"2026-12-05T20:47:13Z"},"47567170744":{"head_sha":"eb00542fa8d3a50cd0ede5122e61dd2680add995","workflow_id":432135074,"workflow_path":".github/workflows/carr-audio.yml","event":"pull_request","run_attempt":1,"created_at":"2026-12-05T20:44:31Z"},"47566925859":{"head_sha":"4cade720060037588274052236f29cb1360521ca","workflow_id":432135074,"workflow_path":".github/workflows/carr-audio.yml","event":"pull_request","run_attempt":1,"created_at":"2026-12-05T20:41:56Z"}}
+          PROTECTED.add(47565347018)
+          LIVE = {"queued", "pending", "in_progress"}
+          MAX_CANCEL = 13
           REPORT = Path("queue-maintenance.json")
           assert os.environ["GITHUB_REPOSITORY"] == REPO
           assert os.environ["GITHUB_REF_NAME"] == "resonance/maintenance-superseded-final-ci-20261205"
@@ -123,7 +127,7 @@ jobs:
               ancestry = {}
               requested = 0
               attempted = 0
-              candidates = sorted(snapshot.values(), key=lambda run: (run["status"] != "in_progress", run["created_at"], run["id"]))
+              candidates = sorted((run for run in snapshot.values() if str(run["id"]) in ACTIVE_TARGETS), key=lambda run: (run["created_at"], run["id"]))
               for original in candidates:
                   kept = selected[original["workflow_id"]]
                   if original["id"] == kept["id"] or original["head_sha"] == kept["head_sha"]:
@@ -134,6 +138,14 @@ jobs:
                       row["decision"] = "bounded_batch_limit"
                       continue
                   try:
+                      expected = ACTIVE_TARGETS[str(original["id"])]
+                      assert original["head_sha"] == expected["head_sha"]
+                      assert original["workflow_id"] == expected["workflow_id"]
+                      assert str(original["path"]).split("@", 1)[0] == expected["workflow_path"]
+                      assert original["created_at"] == expected["created_at"]
+                      assert original["event"] == expected["event"] == "pull_request"
+                      assert original["run_attempt"] == expected["run_attempt"] == 1
+                      assert 2227 in [pr["number"] for pr in original.get("pull_requests", [])]
                       assert original["run_number"] < kept["run_number"], "Run ordering is not strictly older."
                       pair = (original["head_sha"], kept["head_sha"])
                       if pair not in ancestry:
@@ -147,13 +159,39 @@ jobs:
                           continue
                       current = get("/actions/runs/" + str(original["id"]))
                       live_kept = get("/actions/runs/" + str(kept["id"]))
-                      if not stable(current, original) or current.get("status") not in LIVE:
+                      if (not stable(current, original) or current.get("status") != "in_progress"
+                              or current.get("conclusion") is not None
+                              or current.get("event") != "pull_request"
+                              or 2227 not in [pr["number"] for pr in current.get("pull_requests", [])]):
                           row["decision"] = "skip_changed_or_terminal_candidate"
                           continue
+                      current_source = get("/git/ref/heads/" + BRANCH)["object"]["sha"]
+                      if current["head_sha"] == current_source:
+                          row["decision"] = "skip_actual_current_final_head"
+                          continue
+                      jobs = get("/actions/runs/" + str(original["id"]) + "/jobs?filter=latest&per_page=100")
+                      active_jobs = [job for job in jobs.get("jobs", [])
+                                     if job.get("status") == "in_progress"
+                                     and job.get("conclusion") is None
+                                     and job.get("runner_id") and job.get("started_at")]
+                      if not active_jobs:
+                          row["decision"] = "skip_no_assigned_active_job"
+                          continue
+                      row["active_jobs"] = [{"id": job["id"], "name": job["name"],
+                                             "runner_id": job["runner_id"],
+                                             "started_at": job["started_at"]}
+                                            for job in active_jobs]
                       preserved_ok = live_kept.get("status") in LIVE or (
                           live_kept.get("status") == "completed" and live_kept.get("conclusion") == "success")
                       if not stable(live_kept, kept) or not preserved_ok:
                           row["decision"] = "skip_unavailable_or_unsuccessful_successor"
+                          continue
+                      # Last live identity check immediately before the ordinary POST.
+                      final_current = get("/actions/runs/" + str(original["id"]))
+                      if (not stable(final_current, original)
+                              or final_current.get("status") != "in_progress"
+                              or final_current.get("conclusion") is not None):
+                          row["decision"] = "skip_candidate_settled_before_request"
                           continue
                       attempted += 1
                       receipt["attempted_count"] = attempted
