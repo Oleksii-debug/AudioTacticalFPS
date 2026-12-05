@@ -1,0 +1,154 @@
+name: Public core artifact original recovery
+
+on:
+  push:
+    branches:
+      - verification/current-public-core-inno-originals-20261205
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONUNBUFFERED: '1'
+  PYTHONUTF8: '1'
+  PYTHONNOUSERSITE: '1'
+
+jobs:
+  inspect:
+    name: Inspect exact public core artifact and75 originals
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+    outputs:
+      shards: ${{ steps.inspect.outputs.shards }}
+      manifest_sha256: ${{ steps.inspect.outputs.manifest_sha256 }}
+      has_shards: ${{ steps.inspect.outputs.has_shards }}
+    steps:
+      - name: Check out the exact selected public collection source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Verify and compile the complete pinned public source closure
+        timeout-minutes: 1
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, os, pathlib, platform, stat, sys
+          if platform.python_implementation() != 'CPython' or sys.version_info[:3] != (3, 11, 9) or sys.platform != 'linux':
+              raise SystemExit('The fixed Linux CPython3.11.9 collector is required.')
+          root = pathlib.Path('control').resolve(strict=True)
+          PINS = [{"path":"carr-library/scripts/collect_public_core_inno_originals.py","bytes":37843,"sha256":"69d554616e606524926aee3a39c45afac65d1f211c7ddb0b7501ee72113bf19e","git_blob":"0cff3e68561dd0d79b707ea0ac87eb9b95d2b44d"},{"path":"carr-library/tests/packaging/test_public_core_inno_originals.py","bytes":35109,"sha256":"7dcb8e01c7eb1263170ba6af85cbdd4a36dab62fb2395d4c8c377894b533f870","git_blob":"aea0619ff208973e367689d19339b3973abce329"},{"path":"carr-library/packaging/setup_local_native.py","bytes":36217,"sha256":"d80eaec622b0f8c86a3cf8ea09319336785c941eb68082d556c8ba5a601e1ad3","git_blob":"3de555288b2b1f4e64d492fc12c8e43b9726035f"},{"path":"carr-library/scripts/qualify_public_core_inno.py","bytes":49922,"sha256":"3e5bdb7c03c30a04d892d1f5594a3951e79a1cdda8f34a55a147769463484705","git_blob":"772de8f3344a0e49217b41cfeb61a7db349877ca"},{"path":"carr-library/scripts/windows_standard_installer_smoke_trace.py","bytes":21942,"sha256":"32dd3922c2e2a7a9cbd1f6939ff31c9a9613a8ea9e8bbb8a48fb75631d42e151","git_blob":"4075580b6d13a41c371a73a41c1ec75c2febe51d"}]
+          for row in PINS:
+              path = root / row['path']
+              if path.resolve(strict=True) != path or any(p.is_symlink() for p in (path, *path.parents)):
+                  raise SystemExit('The collection source path is indirect.')
+              before = path.stat()
+              if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or before.st_size != row['bytes']:
+                  raise SystemExit('The complete collection source size/type changed.')
+              stamp = lambda value: (value.st_dev, value.st_ino, value.st_mode, value.st_size, value.st_mtime_ns)
+              with path.open('rb') as stream:
+                  if stamp(os.fstat(stream.fileno())) != stamp(before):
+                      raise SystemExit('A collection source changed during open.')
+                  raw = stream.read(row['bytes'] + 1)
+                  if stamp(os.fstat(stream.fileno())) != stamp(before):
+                      raise SystemExit('A collection source descriptor changed.')
+              if stamp(path.stat()) != stamp(before) or len(raw) != row['bytes']:
+                  raise SystemExit('A collection source changed after close.')
+              blob = hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+              if hashlib.sha256(raw).hexdigest() != row['sha256'] or blob != row['git_blob']:
+                  raise SystemExit('The exact collection source hash changed.')
+              compile(raw, str(path), 'exec')
+          print('Compiled all five exact public collector/support sources; no artifact or native operation ran.')
+          PY
+      - name: Run the complete29 offline collector contracts
+        timeout-minutes: 5
+        run: python -I -B -X utf8 control/carr-library/tests/packaging/test_public_core_inno_originals.py
+      - name: Inspect only the fixed authenticated completed native artifact
+        id: inspect
+        timeout-minutes: 5
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+        run: python -I -B -X utf8 control/carr-library/scripts/collect_public_core_inno_originals.py --phase inspect
+
+  originals:
+    name: Public core original shard ${{ matrix.shard }}
+    needs: inspect
+    if: ${{ needs.inspect.result == 'success' && needs.inspect.outputs.has_shards == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: ${{ fromJSON(needs.inspect.outputs.shards) }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the exact selected public collection source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Verify and compile the complete pinned public source closure
+        timeout-minutes: 1
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, os, pathlib, platform, stat, sys
+          if platform.python_implementation() != 'CPython' or sys.version_info[:3] != (3, 11, 9) or sys.platform != 'linux':
+              raise SystemExit('The fixed Linux CPython3.11.9 collector is required.')
+          root = pathlib.Path('control').resolve(strict=True)
+          PINS = [{"path":"carr-library/scripts/collect_public_core_inno_originals.py","bytes":37843,"sha256":"69d554616e606524926aee3a39c45afac65d1f211c7ddb0b7501ee72113bf19e","git_blob":"0cff3e68561dd0d79b707ea0ac87eb9b95d2b44d"},{"path":"carr-library/tests/packaging/test_public_core_inno_originals.py","bytes":35109,"sha256":"7dcb8e01c7eb1263170ba6af85cbdd4a36dab62fb2395d4c8c377894b533f870","git_blob":"aea0619ff208973e367689d19339b3973abce329"},{"path":"carr-library/packaging/setup_local_native.py","bytes":36217,"sha256":"d80eaec622b0f8c86a3cf8ea09319336785c941eb68082d556c8ba5a601e1ad3","git_blob":"3de555288b2b1f4e64d492fc12c8e43b9726035f"},{"path":"carr-library/scripts/qualify_public_core_inno.py","bytes":49922,"sha256":"3e5bdb7c03c30a04d892d1f5594a3951e79a1cdda8f34a55a147769463484705","git_blob":"772de8f3344a0e49217b41cfeb61a7db349877ca"},{"path":"carr-library/scripts/windows_standard_installer_smoke_trace.py","bytes":21942,"sha256":"32dd3922c2e2a7a9cbd1f6939ff31c9a9613a8ea9e8bbb8a48fb75631d42e151","git_blob":"4075580b6d13a41c371a73a41c1ec75c2febe51d"}]
+          for row in PINS:
+              path = root / row['path']
+              if path.resolve(strict=True) != path or any(p.is_symlink() for p in (path, *path.parents)):
+                  raise SystemExit('The collection source path is indirect.')
+              before = path.stat()
+              if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or before.st_size != row['bytes']:
+                  raise SystemExit('The complete collection source size/type changed.')
+              stamp = lambda value: (value.st_dev, value.st_ino, value.st_mode, value.st_size, value.st_mtime_ns)
+              with path.open('rb') as stream:
+                  if stamp(os.fstat(stream.fileno())) != stamp(before):
+                      raise SystemExit('A collection source changed during open.')
+                  raw = stream.read(row['bytes'] + 1)
+                  if stamp(os.fstat(stream.fileno())) != stamp(before):
+                      raise SystemExit('A collection source descriptor changed.')
+              if stamp(path.stat()) != stamp(before) or len(raw) != row['bytes']:
+                  raise SystemExit('A collection source changed after close.')
+              blob = hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+              if hashlib.sha256(raw).hexdigest() != row['sha256'] or blob != row['git_blob']:
+                  raise SystemExit('The exact collection source hash changed.')
+              compile(raw, str(path), 'exec')
+          print('Compiled all five exact public collector/support sources; no artifact or native operation ran.')
+          PY
+      - name: Recover only this exact nonempty original byte range
+        timeout-minutes: 5
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+          COLLECTOR_SHARD: ${{ matrix.shard }}
+          MANIFEST_SHA256: ${{ needs.inspect.outputs.manifest_sha256 }}
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 control/carr-library/scripts/collect_public_core_inno_originals.py --phase shard --shard "$COLLECTOR_SHARD" --manifest-sha256 "$MANIFEST_SHA256"
