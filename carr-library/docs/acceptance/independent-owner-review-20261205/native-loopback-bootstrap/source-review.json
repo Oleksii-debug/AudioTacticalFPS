@@ -10,9 +10,193 @@
     "sha256": "6dc8f253722eb9aba1ddf0893f40b4fb0287b8d3b75c5442d0b9b46c59ef38ec"
   },
   "native_execution": {
-    "result": "AWAITING_ORIGINAL_PROVIDER_RESULT",
+    "attempt": 1,
+    "independent_review_sha256": "9fc837f0958e9f1f2fea44dd54b5829b6e3496f162831ea27703eaf0abd5ffbc",
+    "job_id": 145688068608,
+    "limits": {
+      "application_build": "NOT_RUN",
+      "application_install": "NOT_RUN",
+      "final_installed_wheel_consumer": "PENDING_SEPARATE_OWNER_AND_CONSUMER_ACCEPTANCE",
+      "installed_application_nvda": "NOT_RUN",
+      "language_quality": "NOT_RUN",
+      "manual_nvda": "NOT_RUN",
+      "physical_hearing": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN",
+      "raw_inputs_publication": "NOT_INCLUDED"
+    },
+    "original_receipts": {
+      "nvda-audio.json": {
+        "bytes": 39194,
+        "sha256": "d62368565d991dd4e32ff92dfd24620666d17ca3f08e3c71695600deba112305"
+      },
+      "nvda-render-endpoints.json": {
+        "bytes": 1761,
+        "sha256": "56f659b6e465e525f5237d33d0e60e7700d1c278bc51a9cf22f44461cf554e7b"
+      },
+      "nvda-runtime.json": {
+        "bytes": 42574,
+        "sha256": "1a8e1c9af15b25f17e81528bb417208a15cf11cf5470d6f74ab952aa3f0eb11e"
+      },
+      "outcomes.json": {
+        "bytes": 751,
+        "sha256": "09a67b352475272c0722d1ab3569dd27f6a457f5e77d6ba42ae957ad9ce3b1d2"
+      },
+      "research-en/result.json": {
+        "bytes": 890243,
+        "sha256": "9f81977553daf516fe2f73ee9b3ca2b1dcd623f33746dd78580cb2146590fd73"
+      },
+      "research-uk/result.json": {
+        "bytes": 1054686,
+        "sha256": "58fc934917c0ffd71cb56ab5b71df93f0ea1dc0bd188a59df30592a60701cb9c"
+      },
+      "source-contracts.json": {
+        "bytes": 1591,
+        "sha256": "aac5afd4049e96192b7c708379b1d8f5840400775e0b6b2ea5ef0b4eaf5fca09"
+      },
+      "source/result.json": {
+        "bytes": 335830,
+        "sha256": "b66af42c52a22644419b8119e6e6b647815d8067fc12aa20c71a11b63d2ac45e"
+      }
+    },
+    "original_source_contracts": {
+      "adverse": 0,
+      "execution": "ORIGINAL_WINDOWS_RECEIPT_NOT_RERUN",
+      "external_modules": 1,
+      "modules": 14,
+      "tests": 433
+    },
+    "provider": {
+      "all_reported_steps_success": true,
+      "artifact_bytes": 8861165,
+      "artifact_expires_at": "2026-12-12T13:33:28Z",
+      "artifact_id": 15935345057,
+      "artifact_member_count": 65,
+      "artifact_sha256": "3d342fff86b7a856bb73f69dec1e71c9ecaaadb1852dc65c457ba6e36b582a67",
+      "attempt": 1,
+      "job_conclusion": "success",
+      "job_id": 145688068608,
+      "metadata_sha256": "30f142561b39a167e5e8e23d4dde32f3f6fcba5b9a64bb33b209a9e6be815d29",
+      "original_job_log_bytes": 789482,
+      "original_job_log_sha256": "f956e401784d8ace08ac4593063b194ea1bdc2d5a503b7660bcd8e01e0d5636c",
+      "reported_step_count": 21,
+      "run_id": 47524579786
+    },
+    "registry": {
+      "before_first_device_install": true,
+      "cleanup_verified_absent": [
+        "SOFTWARE\\VB-Audio\\Cable",
+        "SOFTWARE\\VB-Audio"
+      ],
+      "created_keys": [
+        "SOFTWARE\\VB-Audio",
+        "SOFTWARE\\VB-Audio\\Cable"
+      ],
+      "fallback_absence_guard": "SYSTEM\\CurrentControlSet\\Services\\VB-Cable",
+      "fallback_before": "ABSENT",
+      "final_cleanup": "PASS",
+      "final_cleanup_error": null,
+      "hive": "LocalMachine",
+      "parent_existed": false,
+      "pending_key": null,
+      "preferred_before": "ABSENT",
+      "preferred_key": "SOFTWARE\\VB-Audio\\Cable",
+      "preparation_snapshot_cleanup": "NOT_RUN",
+      "preparation_status": "PREPARED",
+      "raw_readback_key": "",
+      "readback_path_boundary": "The original readback.key is empty. Fixed preferred_key, created_keys and the reviewed source bind the exact path; a populated RegistryKey.Name is not claimed.",
+      "value": 1,
+      "value_intent": true,
+      "value_kind": "DWord",
+      "value_name": "VBAudioCableWDM_LoopBack",
+      "value_written": true,
+      "view": "Registry64"
+    },
+    "result": "SUCCESS_SOURCE_NATIVE_ONLY",
     "run_id": 47524579786,
+    "scenarios": {
+      "reader": {
+        "PCM_acceptance": "PASS",
+        "all_samples_finite": true,
+        "capture_cleanup": "OWNED_RESOURCES_CLOSED",
+        "checks": 15,
+        "data_bytes": 3083520,
+        "data_sha256": "ef56681e1da7d71c7a5c9774a974c7d99d3082a09e74cf5576cdfddc0e6b085c",
+        "frames": 385440,
+        "nonzero_packets": 316,
+        "nonzero_samples": 276450,
+        "owned_nvda_shutdown": "PASS",
+        "packet_count": 803,
+        "peak_normalized": 0.37300872802734375,
+        "result": "PASS",
+        "sample_values": 770880,
+        "sampler_audio_acceptance": "NOT_ESTABLISHED",
+        "sampler_family_quiescent": true,
+        "sampler_samples": 47,
+        "sampler_status": "OBSERVED",
+        "selected_endpoint_bound": true,
+        "signal_packets": 315,
+        "streamed_wav_and_every_packet_payload_verified": true,
+        "wav_bytes": 3083600,
+        "wav_member": "source/synthetic-reader-output.wav",
+        "wav_sha256": "c423982428a6c4b0e1f153f45953b6f15ebdf108aa2d774c704f6f50de7d86af"
+      },
+      "research_en": {
+        "PCM_acceptance": "PASS",
+        "all_samples_finite": true,
+        "capture_cleanup": "OWNED_RESOURCES_CLOSED",
+        "checks": 43,
+        "data_bytes": 9780480,
+        "data_sha256": "8c81c321859d5e9d105d5ffed703bff3ebc11f1d6879dde008ba59db73794e08",
+        "frames": 1222560,
+        "nonzero_packets": 2264,
+        "nonzero_samples": 2021020,
+        "owned_nvda_shutdown": "PASS",
+        "packet_count": 2547,
+        "peak_normalized": 0.7319869995117188,
+        "result": "PASS",
+        "sample_values": 2445120,
+        "sampler_audio_acceptance": "NOT_ESTABLISHED",
+        "sampler_family_quiescent": true,
+        "sampler_samples": 47,
+        "sampler_status": "OBSERVED",
+        "selected_endpoint_bound": true,
+        "signal_packets": 2248,
+        "streamed_wav_and_every_packet_payload_verified": true,
+        "wav_bytes": 9780560,
+        "wav_member": "research-en/synthetic-research-output.wav",
+        "wav_sha256": "6de203fdf9199f07df4e3224f7bc3fbc2201252662bfbe4dd7ade1b9d83abc57"
+      },
+      "research_uk": {
+        "PCM_acceptance": "PASS",
+        "all_samples_finite": true,
+        "capture_cleanup": "OWNED_RESOURCES_CLOSED",
+        "checks": 43,
+        "data_bytes": 11796480,
+        "data_sha256": "d7ed7060857b2c5082b9d712de76beb2f49b064bcc13476bad1a81ef68bf0739",
+        "frames": 1474560,
+        "nonzero_packets": 2787,
+        "nonzero_samples": 2498058,
+        "owned_nvda_shutdown": "PASS",
+        "packet_count": 3072,
+        "peak_normalized": 0.858673095703125,
+        "result": "PASS",
+        "sample_values": 2949120,
+        "sampler_audio_acceptance": "NOT_ESTABLISHED",
+        "sampler_family_quiescent": true,
+        "sampler_samples": 47,
+        "sampler_status": "OBSERVED",
+        "selected_endpoint_bound": true,
+        "signal_packets": 2773,
+        "streamed_wav_and_every_packet_payload_verified": true,
+        "wav_bytes": 11796560,
+        "wav_member": "research-uk/synthetic-research-output.wav",
+        "wav_sha256": "449394c83f34aa93b9f798c58dd5f3e57b9a34889d2feca523da28695f83b8ef"
+      }
+    },
     "source": "1d6a9190f1b7dcbbec0b37fec18b8b9c6046e6c8",
+    "source_root_tree": "bc60685f9b71b8ebfbc8fed29700a149e3101730",
+    "source_src_subtree": "94dd479b2b9064c2175479d99e755467c6573f7c",
+    "source_tree_txt_meaning": "HEAD:carr-library/src",
     "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47524579786"
   },
   "ownership_contract": [
@@ -42,15 +226,18 @@
   "review": {
     "all_other_tree_paths_unchanged": true,
     "diff_check": "PASS",
+    "independent_original_artifact_review": "PASS_REGISTRY_JOURNAL_FULL_WAV_AND_EVERY_PACKET_BYTES",
     "independent_peer": "ACCEPTED_FINAL_ONE_FILE_AND_BOUNDED_CIM_CHILD",
     "local_PowerShell_execution": "NOT_RUN",
-    "native_execution_original_result_received": false,
+    "native_execution_original_result_received": true,
     "python_contract_inventory": 433,
-    "python_contract_source": "UNCHANGED_NOT_RERUN_FOR_THIS_POWERSHELL_ONLY_CHANGE",
-    "root": "ACCEPTED"
+    "python_contract_source": "UNCHANGED_NOT_RERUN_LOCALLY_FOR_THIS_POWERSHELL_ONLY_CHANGE",
+    "root": "ACCEPTED",
+    "root_original_artifact_review": "ACCEPTED",
+    "root_terminal_summary_sha256": "bed012ee3ec0d6297172bfba4a37d093bf7fddd23cf86ac82a0bd7c8540434ac"
   },
-  "schema": "resonance.native-loopback-source-review/1",
+  "schema": "resonance.native-loopback-source-review/2",
   "sole_parent": "4394278f7b1788307b1bde385cbbc1eec63caccc",
   "source_review_receipt_sha256": "9dd6c765495e8fb3cf8fb04a76c2fe9632f00e5e51cf46b6d82170da6e702c24",
-  "status": "CODE_AND_INDEPENDENT_REVIEW_ACCEPTED_NATIVE_RESULT_PENDING"
+  "status": "CODE_REVIEW_AND_ORIGINAL_SOURCE_NATIVE_ACCEPTANCE_PASS_INSTALLED_CONSUMER_PENDING"
 }

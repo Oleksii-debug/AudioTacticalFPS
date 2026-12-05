@@ -33,10 +33,28 @@
   },
   "limits": [
     "No raw logs, disassembly, native packet dumps, vendor binaries or private absolute paths are included.",
-    "Static review and code acceptance do not establish native nonzero PCM.",
+    "Static review alone does not establish native PCM; the new original Windows artifact supplies separately verified nonzero PCM for all three scenarios.",
     "Earlier failed runs retain their exact identities and failure status.",
-    "Actual registry admission/readback, native PCM and owned cleanup must be supplied by the new original Windows result."
+    "Actual registry admission/readback and owned cleanup passed in the original 1d6 run; the raw readback.key name is empty, with the fixed preferred_key and created_keys retaining path identity.",
+    "Source-native success does not replace final producer, original tested wheel, installation or installed NVDA consumer acceptance."
   ],
+  "native_confirmation": {
+    "artifact_id": 15935345057,
+    "artifact_sha256": "3d342fff86b7a856bb73f69dec1e71c9ecaaadb1852dc65c457ba6e36b582a67",
+    "boundary": "Actual source-mode native acceptance. Application build, application installation and final installed-wheel NVDA consumer acceptance are not established by this run.",
+    "cleanup": "BOTH_CREATED_KEYS_VERIFIED_ABSENT",
+    "job_id": 145688068608,
+    "nonzero_samples": {
+      "reader": 276450,
+      "research_en": 2021020,
+      "research_uk": 2498058
+    },
+    "preinstall_readback": "NATIVE_REGISTRY64_DWORD_1",
+    "registry_absence": "BOTH_FIXED_CONFIGURATION_KEYS_OBSERVED_ABSENT",
+    "run_id": 47524579786,
+    "source": "1d6a9190f1b7dcbbec0b37fec18b8b9c6046e6c8",
+    "three_scenario_PCM": "NONZERO_ORIGINAL_WAV_AND_EVERY_PACKET_VERIFIED"
+  },
   "original_be437": {
     "all_three_original_PCM_payloads": "ALL_ZERO",
     "artifact_bytes": 2152339,
@@ -65,7 +83,7 @@
     "revision": "October 2024 revision 3",
     "url": "https://vb-audio.com/Cable/VBCABLE_ReferenceManual.pdf"
   },
-  "schema": "resonance.native-loopback-mechanism-boundaries/1",
+  "schema": "resonance.native-loopback-mechanism-boundaries/2",
   "static_findings": [
     "The x64 driver queries the native preferred Software Cable key, then the vendor fallback Services\\VB-Cable configuration key, during initialization.",
     "The absent-value driver default is 0; the official installer writes the loopback DWORD as 1.",
@@ -74,5 +92,5 @@
     "The panel command 99 writes persistent configuration and displays a modal message; a menu check alone does not establish a newly applied driver state."
   ],
   "static_review_receipt_sha256": "bcceff0975df1599829786f31e9c17ce6085ab45379489cac8beccf26912bf7c",
-  "status": "STATIC_MECHANISM_AND_ORIGINAL_FAILURE_BOUNDARIES"
+  "status": "STATIC_MECHANISM_AND_ORIGINAL_SOURCE_NATIVE_CONFIRMATION_WITH_HISTORICAL_FAILURES"
 }
