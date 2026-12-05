@@ -1,0 +1,192 @@
+{
+  "schema": "resonance-fullsetup154-data-consumer-exact-transform-proof/1",
+  "status": "SOURCE_ONLY_BOUND_NO_EXECUTION",
+  "helper": {
+    "blob": "dc425f074e2464ae39052fd379eef575619d5b4f",
+    "bytes": 78136,
+    "sha256": "d6b709e2d5ce5b7398a85015a4673ffd4bbef586af0f246175b09e7a132119b4"
+  },
+  "modules": [
+    {
+      "module": "worker",
+      "class_name": "OwnerContracts",
+      "tests": 18
+    },
+    {
+      "module": "runtime",
+      "class_name": "OwnerRuntimeContracts",
+      "tests": 22
+    },
+    {
+      "module": "setup",
+      "class_name": "OwnerSetupContracts",
+      "tests": 31
+    },
+    {
+      "module": "probe",
+      "class_name": "ProbeObservationContracts",
+      "tests": 8
+    },
+    {
+      "module": "builder",
+      "class_name": "MadladV2OwnerBuilderContracts",
+      "tests": 23
+    },
+    {
+      "module": "session",
+      "class_name": "MadladV2SessionEvidenceContracts",
+      "tests": 15
+    },
+    {
+      "module": "witness",
+      "class_name": "MadladV2NativeWitnessContracts",
+      "tests": 7
+    },
+    {
+      "module": "controller",
+      "class_name": "OwnerLifetimeContracts",
+      "tests": 10
+    },
+    {
+      "module": "exports",
+      "class_name": "CompleteExportContracts",
+      "tests": 14
+    },
+    {
+      "module": "bundle_profiles",
+      "class_name": "InstalledBundleProfileContracts",
+      "tests": 6
+    }
+  ],
+  "fresh_tests": 154,
+  "historical_tests_used_for_current_qualification": 0,
+  "files": {
+    "private": {
+      "path": "/tmp/resonance-fullsetup-consumers-764ac38/staged/private_owner.yml",
+      "blob": "c2d0729f3badfdbae7c2a7a7aeb288f81b573190",
+      "bytes": 29748,
+      "sha256": "20657a8f0f76f8ec3c8ca5bbe01e3bf5d92ab7e12607bd00018fccc1d03bc6d2",
+      "base_blob": "81e50de6b62bdf938ca67c9e7780033f15d18dae",
+      "transforms": 2
+    },
+    "fallback": {
+      "path": "/tmp/resonance-fullsetup-consumers-764ac38/staged/originals_reader.yml",
+      "blob": "e4887213a0710e389b91b1a36d91654258b3e858",
+      "bytes": 31698,
+      "sha256": "de0b6004a8b4b8e85e43db68d0d8947fb11aebfb6ad5bdd1e5718d73e0551764",
+      "base_blob": "e54f95629de4fbb94b827cbd6bdde1cf3c502f5e",
+      "transforms": 1
+    },
+    "adapter": {
+      "path": "/tmp/resonance-fullsetup-consumers-764ac38/staged/recover_installed_owner_zip.py",
+      "blob": "67de5aa71f17b104eb77710544e94c4f76691b92",
+      "bytes": 23094,
+      "sha256": "af4199d115fa3e7dbc0a80c28676c351b3dcbf1495768ca0e2598cb259e3efe8",
+      "base_blob": "e437426ec66ff349757d369135fca5e9a861aa09",
+      "transforms": 1
+    },
+    "bridge": {
+      "path": "/tmp/resonance-fullsetup-consumers-764ac38/staged/restore_installed_originals.js",
+      "blob": "b7dab12c5fc1c8021828fa84a78fada87af6b24d",
+      "bytes": 15165,
+      "sha256": "437f5664b9f9d16d193d515ef5166551b95d93f212fb9df300566de135675c54",
+      "base_blob": "86f00775a8980b2282d5029d44ff34fb0e6043d8",
+      "transforms": 3
+    },
+    "metadata": {
+      "path": "/tmp/resonance-fullsetup-consumers-764ac38/staged/execution_metadata_page1.py",
+      "blob": "1b97fc020acf4a85b942d4a17ac6e4e713cf41ed",
+      "bytes": 5031,
+      "sha256": "3f092582826059a1256b799e880f704ea2d4b7c5998aef33bf3cdb23da56d2bb",
+      "base_blob": "1b97fc020acf4a85b942d4a17ac6e4e713cf41ed",
+      "transforms": 0
+    },
+    "audit": {
+      "path": "/tmp/resonance-fullsetup-consumers-764ac38/staged/installed_data_audit.json",
+      "blob": "ff889a598c7b855afdd4891502a36802f7d2f8b1",
+      "bytes": 81824,
+      "sha256": "c81ca318d36f2ac93a3236ffea8baacc8c3883fa879b76ca412d9f58e1e9f9da",
+      "base_blob": "a6d94e96429f0cf09cf6825c1d9c3eda94b33cc2",
+      "transforms": 2
+    },
+    "invoker": {
+      "path": "/tmp/resonance-fullsetup-consumers-764ac38/staged/invoke_installed_integrity.js",
+      "blob": "8b8f84340a491c1ce411632352e8fa30d431942e",
+      "bytes": 11334,
+      "sha256": "1ac1aa5ae59226f7688dbb75074a15566f592f2fb6f9705467917c8b5a097548",
+      "base_blob": "e21d9e4aa027d37ce8c5fd349f81f5921c1104f0",
+      "transforms": 1
+    }
+  },
+  "transforms": {
+    "private": [
+      {
+        "purpose": "Bind the exact current artifact validator.",
+        "before": "0469d72d9de5927c15b60e0ff8ed14cda006fc2b",
+        "after": "dc425f074e2464ae39052fd379eef575619d5b4f"
+      },
+      {
+        "purpose": "Require the complete fresh154 source-contracts/1 result; historical102 have no current qualification credit.",
+        "before": "          source46 = receipts[\"source/source46.json\"]\n          assert source46[\"schema\"] == \"resonance-madlad7-v2-installed-owner-source46/1\"\n          assert source46[\"status\"] == \"PASS\" and source46[\"tests\"] == source46[\"expected_tests\"] == 46\n          assert type(source46[\"tests\"]) is type(source46[\"expected_tests\"]) is int\n          assert source46[\"qualification_commit\"] == accepted[\"actual\"][\"qualifier\"]\n          assert source46[\"source_before\"] == source46[\"source_after\"]\n          assert source46[\"source_worktree_unchanged\"] is True and source46[\"error_type\"] is None\n",
+        "after": "          contracts = receipts[\"source/source-contracts.json\"]\n          assert contracts[\"schema\"] == \"resonance-madlad7-v2-installed-owner-source-contracts/1\"\n          assert contracts[\"status\"] == \"PASS\" and contracts[\"tests\"] == contracts[\"expected_tests\"] == 154\n          assert type(contracts[\"tests\"]) is type(contracts[\"expected_tests\"]) is int\n          assert type(contracts[\"results\"]) is list and len(contracts[\"results\"]) == 10\n          assert [item[\"module\"] for item in contracts[\"results\"]] == [\n              \"worker\", \"runtime\", \"setup\", \"probe\", \"builder\", \"session\", \"witness\", \"controller\", \"exports\", \"bundle_profiles\"]\n          assert contracts[\"qualification_commit\"] == accepted[\"actual\"][\"qualifier\"]\n          gate_admission = receipts[\"source/source-admission.json\"]\n          assert gate_admission[\"schema\"] == \"resonance-madlad7-v2-installed-owner-source-admission/2\"\n          assert gate_admission[\"qualification_basis\"] == \"FRESH_COMPLETE_CURRENT_SOURCE_CONTRACTS\"\n          assert type(gate_admission[\"reused_current_contracts\"]) is int and gate_admission[\"reused_current_contracts\"] == 0\n          assert type(gate_admission[\"fresh_contracts\"]) is int and gate_admission[\"fresh_contracts\"] == 154\n          assert contracts[\"source_before\"] == contracts[\"source_after\"] == gate_admission[\"sources\"]\n          assert contracts[\"historical_source_gates\"] == \"RETAINED_ONLY_NOT_CURRENT_SOURCE_AUTHORITY\"\n          assert contracts[\"source_worktree_unchanged\"] is True and contracts[\"error_type\"] is None\n"
+      }
+    ],
+    "fallback": [
+      {
+        "purpose": "Bind the same current validator; transport and pure controls are unchanged.",
+        "before": "0469d72d9de5927c15b60e0ff8ed14cda006fc2b",
+        "after": "dc425f074e2464ae39052fd379eef575619d5b4f"
+      }
+    ],
+    "adapter": [
+      {
+        "purpose": "Bind current validator whole Git/byte/SHA identity only.",
+        "before": "HELPER = {\n    \"blob\": \"0469d72d9de5927c15b60e0ff8ed14cda006fc2b\",\n    \"bytes\": 73388,\n    \"sha256\": \"5a6b23f51540ac8b58df5f70aff9ebdafba86f5a55bcaa24425e9d4dc5d11a7d\",\n}\n",
+        "after": "HELPER = {\n    \"blob\": \"dc425f074e2464ae39052fd379eef575619d5b4f\",\n    \"bytes\": 78136,\n    \"sha256\": \"d6b709e2d5ce5b7398a85015a4673ffd4bbef586af0f246175b09e7a132119b4\"\n}\n"
+      }
+    ],
+    "bridge": [
+      {
+        "purpose": "Bind current validator whole identity.",
+        "before": "const HELPER={blob:\"0469d72d9de5927c15b60e0ff8ed14cda006fc2b\",bytes:73388,\n sha256:\"5a6b23f51540ac8b58df5f70aff9ebdafba86f5a55bcaa24425e9d4dc5d11a7d\"};\n",
+        "after": "const HELPER={\"blob\":\"dc425f074e2464ae39052fd379eef575619d5b4f\",\"bytes\":78136,\"sha256\":\"d6b709e2d5ce5b7398a85015a4673ffd4bbef586af0f246175b09e7a132119b4\"};\n"
+      },
+      {
+        "purpose": "Bind the exact updated local Python adapter.",
+        "before": "const ADAPTER={blob:\"e437426ec66ff349757d369135fca5e9a861aa09\",bytes:23095,\n sha256:\"26a80305311293961b4ebaf16f2e3daad0041784b12aeed3d440f7848ad8152f\"};\n",
+        "after": "const ADAPTER={\"blob\":\"67de5aa71f17b104eb77710544e94c4f76691b92\",\"bytes\":23094,\"sha256\":\"af4199d115fa3e7dbc0a80c28676c351b3dcbf1495768ca0e2598cb259e3efe8\"};\n"
+      },
+      {
+        "purpose": "Describe the generic current gate without a stale46 label.",
+        "before": "immutable source46 helper validators",
+        "after": "immutable current-source helper validators"
+      }
+    ],
+    "metadata": [],
+    "audit": [
+      {
+        "purpose": "Bind only outer current source identities; all analytical program bytes remain exact.",
+        "before": "  \"source_pins\": {\n    \"controller\": {\n      \"git_blob\": \"77aab9c7f11c81bd9b523123bbd2aa5ede44c2ee\",\n      \"bytes\": 60638,\n      \"sha256\": \"365b8fa0bdb15ceeceb644211051bc64e44a448305a961e8b4ffbd4c04523f5e\"\n    },\n    \"artifact_helper\": {\n      \"git_blob\": \"0469d72d9de5927c15b60e0ff8ed14cda006fc2b\",\n      \"bytes\": 73388,\n      \"sha256\": \"5a6b23f51540ac8b58df5f70aff9ebdafba86f5a55bcaa24425e9d4dc5d11a7d\"\n    },\n    \"reader\": {\n      \"git_blob\": \"e54f95629de4fbb94b827cbd6bdde1cf3c502f5e\",\n      \"bytes\": 31698,\n      \"sha256\": \"34c5525707f649fab89867c9092fd90a1fb69329e84b6cae444f2a40fe5222a8\"\n    },\n    \"session\": {\n      \"git_blob\": \"d17e33eb42cad140701446bcf1482c1f08f10c84\",\n      \"bytes\": 42150,\n      \"sha256\": \"0ad1d30b4b6a21be0ec77c8e04bfba915f12eec40840c7341fd57a6524aa7437\"\n    },\n    \"probe\": {\n      \"git_blob\": \"eba144fc9276e135af3e789bb960b0135299d9b9\",\n      \"bytes\": 34393,\n      \"sha256\": \"a97295993edc89f98dc414443f413cbffc84acfee2e8084a110829e258ea05d9\"\n    },\n    \"worker\": {\n      \"git_blob\": \"49c55ac30ecb49b1d3cae4215251fea8613ad24b\",\n      \"bytes\": 27181,\n      \"sha256\": \"ab80c3ec89a3aa490721a98f511ee12a83c01dd2669fa35c29c2ebb4c603e8be\"\n    },\n    \"runtime\": {\n      \"git_blob\": \"7a0c68559d8e95500475b44d8f812d83e041c2ac\",\n      \"bytes\": 65093,\n      \"sha256\": \"1607bc6feb5b2cc2cd6729710f2d170a996c2772324479e47f66e142a745a6af\"\n    },\n    \"translation_structure.py\": {\n      \"path\": \"carr-library/src/carr_library/assistant/translation_structure.py\",\n      \"git_blob\": \"14180814455addc6e47f9dbb0bf74fa62a291078\",\n      \"bytes\": 24240,\n      \"sha256\": \"c38afa86df9be433942cb9755cb0976a7fd14fa0a7d6753307d99ee123873de3\",\n      \"commit\": \"016373a0dbb7270d5f2da8ba45112a91b4d784fa\"\n    },\n    \"translation.py\": {\n      \"path\": \"carr-library/src/carr_library/assistant/translation.py\",\n      \"git_blob\": \"732563c8c34108cd33702894375cf8c27c5001a5\",\n      \"bytes\": 35925,\n      \"sha256\": \"0bb503545b8d740db54f74aec765517bd617da7b2e1f3bee316f87f6d903c8a6\",\n      \"commit\": \"016373a0dbb7270d5f2da8ba45112a91b4d784fa\"\n    }\n  },\n",
+        "after": "  \"source_pins\": {\n    \"controller\": {\n      \"git_blob\": \"f3d15817f3186931a23edaec3371407b4a3423a5\",\n      \"bytes\": 60638,\n      \"sha256\": \"3110cbf5cca235862122d486fbfd3e1a66637e5004fb5a1a9ce298c2f69ad166\"\n    },\n    \"artifact_helper\": {\n      \"git_blob\": \"dc425f074e2464ae39052fd379eef575619d5b4f\",\n      \"bytes\": 78136,\n      \"sha256\": \"d6b709e2d5ce5b7398a85015a4673ffd4bbef586af0f246175b09e7a132119b4\"\n    },\n    \"reader\": {\n      \"git_blob\": \"e4887213a0710e389b91b1a36d91654258b3e858\",\n      \"bytes\": 31698,\n      \"sha256\": \"de0b6004a8b4b8e85e43db68d0d8947fb11aebfb6ad5bdd1e5718d73e0551764\"\n    },\n    \"session\": {\n      \"git_blob\": \"79733d66a5ae8f9dcbc7aa1a97168a80bb720372\",\n      \"bytes\": 44284,\n      \"sha256\": \"4d76debdfe8d916de8b7f5a7c10dfaa899d7227d1edd3e8f7120d67f6cd54672\"\n    },\n    \"probe\": {\n      \"git_blob\": \"eba144fc9276e135af3e789bb960b0135299d9b9\",\n      \"bytes\": 34393,\n      \"sha256\": \"a97295993edc89f98dc414443f413cbffc84acfee2e8084a110829e258ea05d9\"\n    },\n    \"worker\": {\n      \"git_blob\": \"15dc55ddd3f5e8e262c64b415c5d6cc9e3ca8f72\",\n      \"bytes\": 27181,\n      \"sha256\": \"e409c9f978c8f6517e682f74efc6885e4d6c6716c210a1e5e9c25c777f857b18\"\n    },\n    \"runtime\": {\n      \"git_blob\": \"eb5528cd94983d82c5143b076d7640231f61e96a\",\n      \"bytes\": 67202,\n      \"sha256\": \"d89012a8582471cad729e9a5fea99f046ab1604a1e76366966b56ebfc09273e4\"\n    },\n    \"translation_structure.py\": {\n      \"path\": \"carr-library/src/carr_library/assistant/translation_structure.py\",\n      \"git_blob\": \"14180814455addc6e47f9dbb0bf74fa62a291078\",\n      \"bytes\": 24240,\n      \"sha256\": \"c38afa86df9be433942cb9755cb0976a7fd14fa0a7d6753307d99ee123873de3\",\n      \"commit\": \"016373a0dbb7270d5f2da8ba45112a91b4d784fa\"\n    },\n    \"translation.py\": {\n      \"path\": \"carr-library/src/carr_library/assistant/translation.py\",\n      \"git_blob\": \"732563c8c34108cd33702894375cf8c27c5001a5\",\n      \"bytes\": 35925,\n      \"sha256\": \"0bb503545b8d740db54f74aec765517bd617da7b2e1f3bee316f87f6d903c8a6\",\n      \"commit\": \"016373a0dbb7270d5f2da8ba45112a91b4d784fa\"\n    }\n  },\n"
+      },
+      {
+        "purpose": "Record the fresh154 qualification basis and historical-only source40/source62 scope.",
+        "before": "Keep complete original source40+62 reuse (102 contracts) and mandatory current-job fresh source46 (session15, witness7, controller10, exports14), current Setup CORE, delivered45-kit and all native source identity maps independently bound to actual original receipts.",
+        "after": "Keep the exact source40 and source62 originals as historical evidence with no current qualification credit. Require one complete mandatory current-job fresh154 gate (all existing148 cases plus the six installed bundle-profile regressions), current Setup CORE, delivered45-kit and all native source identity maps independently bound to actual original receipts."
+      }
+    ],
+    "invoker": [
+      {
+        "purpose": "Bind exact changed dependency identities and generic local filenames only.",
+        "before": "const PINS={\n  \"helper\": {\n    \"file\": \"source46_helper.py\",\n    \"blob\": \"0469d72d9de5927c15b60e0ff8ed14cda006fc2b\",\n    \"bytes\": 73388,\n    \"sha256\": \"5a6b23f51540ac8b58df5f70aff9ebdafba86f5a55bcaa24425e9d4dc5d11a7d\"\n  },\n  \"adapter\": {\n    \"file\": \"source46_direct_page1.py\",\n    \"blob\": \"e437426ec66ff349757d369135fca5e9a861aa09\",\n    \"bytes\": 23095,\n    \"sha256\": \"26a80305311293961b4ebaf16f2e3daad0041784b12aeed3d440f7848ad8152f\"\n  },\n  \"bridge\": {\n    \"file\": \"source46_direct_page1.js\",\n    \"blob\": \"86f00775a8980b2282d5029d44ff34fb0e6043d8\",\n    \"bytes\": 15151,\n    \"sha256\": \"86058a62b58a4781ae001b4c10f3555e37560ba71f895aa806cfdeef12b80584\"\n  },\n  \"metadata\": {\n    \"file\": \"execution_metadata_page1.py\",\n    \"blob\": \"1b97fc020acf4a85b942d4a17ac6e4e713cf41ed\",\n    \"bytes\": 5031,\n    \"sha256\": \"3f092582826059a1256b799e880f704ea2d4b7c5998aef33bf3cdb23da56d2bb\"\n  },\n  \"audit\": {\n    \"file\": \"source46_audit.json\",\n    \"blob\": \"a6d94e96429f0cf09cf6825c1d9c3eda94b33cc2\",\n    \"bytes\": 81730,\n    \"sha256\": \"4910af737d0e614dbd1d851424d0abe6cc2112ee8f5de0d636c6ed27636d582c\"\n  },\n  \"geometry\": {\n    \"file\": \"frozen-request-geometry.json\",\n    \"blob\": \"87c51b0af5e7844f04bd6a0d5db1714125b2b763\",\n    \"bytes\": 226434,\n    \"sha256\": \"5c2ec4dc58b32badf31847969f356f09bd65febc6eb73ef38281db52b2e77e56\"\n  },\n  \"corpus\": {\n    \"file\": \"res09_quality_cases.py\",\n    \"blob\": \"38e65befbed5872258cb8a0da12fa882f98d9a25\",\n    \"bytes\": 13346,\n    \"sha256\": \"701c2ff0d0eb6376acd4a3d79c873d80df9befe9bde024bce8ca977d93a858fd\"\n  },\n  \"hash\": {\n    \"file\": \"sha256_source.js\",\n    \"blob\": \"a46ce1eb621bf9b576ccf80b27737636bbe4a4b4\",\n    \"bytes\": 2165,\n    \"sha256\": \"062f98c937f6c663d1e8a9f4292be7f1bade9b3c920b2c8534bbc6cdbf084ba9\"\n  }\n};\n",
+        "after": "const PINS={\n  \"helper\": {\n    \"file\": \"installed_owner_artifact.py\",\n    \"blob\": \"dc425f074e2464ae39052fd379eef575619d5b4f\",\n    \"bytes\": 78136,\n    \"sha256\": \"d6b709e2d5ce5b7398a85015a4673ffd4bbef586af0f246175b09e7a132119b4\"\n  },\n  \"adapter\": {\n    \"file\": \"recover_installed_owner_zip.py\",\n    \"blob\": \"67de5aa71f17b104eb77710544e94c4f76691b92\",\n    \"bytes\": 23094,\n    \"sha256\": \"af4199d115fa3e7dbc0a80c28676c351b3dcbf1495768ca0e2598cb259e3efe8\"\n  },\n  \"bridge\": {\n    \"file\": \"restore_installed_originals.js\",\n    \"blob\": \"b7dab12c5fc1c8021828fa84a78fada87af6b24d\",\n    \"bytes\": 15165,\n    \"sha256\": \"437f5664b9f9d16d193d515ef5166551b95d93f212fb9df300566de135675c54\"\n  },\n  \"metadata\": {\n    \"file\": \"execution_metadata_page1.py\",\n    \"blob\": \"1b97fc020acf4a85b942d4a17ac6e4e713cf41ed\",\n    \"bytes\": 5031,\n    \"sha256\": \"3f092582826059a1256b799e880f704ea2d4b7c5998aef33bf3cdb23da56d2bb\"\n  },\n  \"audit\": {\n    \"file\": \"installed_data_audit.json\",\n    \"blob\": \"ff889a598c7b855afdd4891502a36802f7d2f8b1\",\n    \"bytes\": 81824,\n    \"sha256\": \"c81ca318d36f2ac93a3236ffea8baacc8c3883fa879b76ca412d9f58e1e9f9da\"\n  },\n  \"geometry\": {\n    \"file\": \"frozen-request-geometry.json\",\n    \"blob\": \"87c51b0af5e7844f04bd6a0d5db1714125b2b763\",\n    \"bytes\": 226434,\n    \"sha256\": \"5c2ec4dc58b32badf31847969f356f09bd65febc6eb73ef38281db52b2e77e56\"\n  },\n  \"corpus\": {\n    \"file\": \"res09_quality_cases.py\",\n    \"blob\": \"38e65befbed5872258cb8a0da12fa882f98d9a25\",\n    \"bytes\": 13346,\n    \"sha256\": \"701c2ff0d0eb6376acd4a3d79c873d80df9befe9bde024bce8ca977d93a858fd\"\n  },\n  \"hash\": {\n    \"file\": \"sha256_source.js\",\n    \"blob\": \"a46ce1eb621bf9b576ccf80b27737636bbe4a4b4\",\n    \"bytes\": 2165,\n    \"sha256\": \"062f98c937f6c663d1e8a9f4292be7f1bade9b3c920b2c8534bbc6cdbf084ba9\"\n  }\n};\n"
+      }
+    ]
+  },
+  "five_audit_programs_byte_exact": true,
+  "closed_arithmetic_utilities_byte_exact": true,
+  "fixed_model_runtime_recipe_and_application_byte_exact": true,
+  "metadata_validator_byte_exact": true,
+  "source_tests_native_model_or_network_run": false,
+  "git_refs_or_jobs_changed": false
+}

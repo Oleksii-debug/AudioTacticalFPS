@@ -1,0 +1,495 @@
+{
+  "fixture": {
+    "current_contract_count": 154,
+    "current_suite_count": 10,
+    "fresh_local_source_rows": 12,
+    "full_profile_versions_source": "a48f8fc90f7b2a42cac79c7ac88b9f59a7a91415",
+    "genuine_unchanged_metadata_rows": 40,
+    "never_actual_authority": true,
+    "qualifier": "0000000000000000000000000000000000000000",
+    "source_rows": 56,
+    "tree": "1111111111111111111111111111111111111111"
+  },
+  "fixture_harness_initial_attempt": {
+    "cause": "A list.pop mutation returned its removed dictionary and the harness mistook it for a cleanup callback.",
+    "correction": "Only callable mutation return values are invoked as cleanup callbacks; no helper/source/gate changed.",
+    "error_type": "TypeError",
+    "message": "'dict' object is not callable",
+    "original_script": {
+      "blob": "3d474deee9147f21f82a2239bfe0c098b15d9410",
+      "bytes": 19213,
+      "sha256": "e644e1c420142b23eeeaffbe409edc8875ad9a3f986b32c02b7b3df7bea7fd79"
+    },
+    "status": "INTERRUPTED_BY_HARNESS_BUG"
+  },
+  "input_bytes_unchanged": true,
+  "inputs": {
+    "/tmp/resonance-completion18-764ac38/original48/source/diagnostic-semantic-original.json": {
+      "blob": "12e747b22ec618ece84a9c1517a18c21f92859a6",
+      "bytes": 5612,
+      "sha256": "d4b2b17193085683da339aca6378d7c940a2040919b40eb1c12f6582a1664799"
+    },
+    "/tmp/resonance-completion18-764ac38/original48/source/source-admission.json": {
+      "blob": "5336693fb2d376ced5330b5174fff7b8c43c96d1",
+      "bytes": 14501,
+      "sha256": "cb1e37acd1a1f90d30c8035dfb67d3e51cfcf1bb0633f2686bcaae4c1c08663e"
+    },
+    "/tmp/resonance-completion18-764ac38/original48/source/source40-original.json": {
+      "blob": "f6408d1f198240acb30ec2c6852ffd58779fa54d",
+      "bytes": 8796,
+      "sha256": "7838d61fee1f36c424522e61243d32a6af389841118197d097d48cba8ce8ddb0"
+    },
+    "/tmp/resonance-completion18-764ac38/original48/source/source46.json": {
+      "blob": "c197e38ee5dfe8a3c8b9c180ccb9eed7d9095f90",
+      "bytes": 29981,
+      "sha256": "d56ffa098c3e67ad795a856cd82cab37906130c130873eb374b94c95f3f55575"
+    },
+    "/tmp/resonance-completion18-764ac38/original48/source/source62-original.json": {
+      "blob": "5f0e563cf48b203de62521bbb798d8a9f43939e3",
+      "bytes": 15806,
+      "sha256": "54bc0946ca3fc04198a95be3294b12cca40a0b798d5dc132ed7d2c57a7967e4d"
+    },
+    "/tmp/resonance-fullsetup-fix-764ac38/work/carr-library/packaging/build_madlad7_v2_owner_kit.py": {
+      "blob": "8894b6beb24b4b44c0a6b76ea1a054dfffffb22a",
+      "bytes": 48082,
+      "sha256": "9552eac80315b82a20f8915988dd6daa47eaed092194e68eee95d3a3962da08e"
+    },
+    "/tmp/resonance-fullsetup-fix-764ac38/work/carr-library/packaging/windows-sbom.cdx.json": {
+      "blob": "9999ae35146cc13ffc070e9407829e795eb4df5f",
+      "bytes": 15736,
+      "sha256": "c850fa6e14e08b89311f753b755842275f343dd5c3f31c486cfba58e95f47ebe"
+    },
+    "/tmp/resonance-fullsetup-fix-764ac38/work/carr-library/packaging/windows-semantic-sbom.cdx.json": {
+      "blob": "a48f8fc90f7b2a42cac79c7ac88b9f59a7a91415",
+      "bytes": 45986,
+      "sha256": "3a20c90221460285c7e0a8a4bbd5a753c528936e4eb85c96500d6d6d19d65cc9"
+    },
+    "/tmp/resonance-fullsetup-fix-764ac38/work/carr-library/scripts/qualification/application/installed_core_identity.py": {
+      "blob": "b7f54dbcf4fb560db410516d7230cff74e5c4991",
+      "bytes": 28259,
+      "sha256": "625dcdc044c907dbd0bb70ec5fca0a16226f6cdc11c301207db299f186de3072"
+    },
+    "/tmp/resonance-fullsetup-fix-764ac38/work/carr-library/scripts/qualification/application/prepare_retained_setup_core.py": {
+      "blob": "02a22f065235e9c599b64a1ff181023ca085044f",
+      "bytes": 27950,
+      "sha256": "78e80557db0c78287c839932f5e8db9a78e3203e242aba7fbaa82cf11cee52e3"
+    },
+    "/tmp/resonance-fullsetup-fix-764ac38/work/carr-library/scripts/qualification/madlad7_v2/madlad7_owner_runtime.py": {
+      "blob": "eb5528cd94983d82c5143b076d7640231f61e96a",
+      "bytes": 67202,
+      "sha256": "d89012a8582471cad729e9a5fea99f046ab1604a1e76366966b56ebfc09273e4"
+    },
+    "/tmp/resonance-fullsetup-fix-764ac38/work/carr-library/scripts/qualification/madlad7_v2/madlad7_v2_owner_worker.py": {
+      "blob": "15dc55ddd3f5e8e262c64b415c5d6cc9e3ca8f72",
+      "bytes": 27181,
+      "sha256": "e409c9f978c8f6517e682f74efc6885e4d6c6716c210a1e5e9c25c777f857b18"
+    },
+    "/tmp/resonance-fullsetup-fix-764ac38/work/carr-library/scripts/qualification/madlad7_v2/madlad7_v2_session_evidence.py": {
+      "blob": "79733d66a5ae8f9dcbc7aa1a97168a80bb720372",
+      "bytes": 44284,
+      "sha256": "4d76debdfe8d916de8b7f5a7c10dfaa899d7227d1edd3e8f7120d67f6cd54672"
+    },
+    "/tmp/resonance-fullsetup-fix-764ac38/work/carr-library/scripts/qualification/madlad7_v2/qualify_madlad7_v2_owner.py": {
+      "blob": "f3d15817f3186931a23edaec3371407b4a3423a5",
+      "bytes": 60638,
+      "sha256": "3110cbf5cca235862122d486fbfd3e1a66637e5004fb5a1a9ce298c2f69ad166"
+    },
+    "/tmp/resonance-fullsetup-fix-764ac38/work/carr-library/tests/qualification/test_madlad7_v2_installed_bundle_profiles.py": {
+      "blob": "92e9c2235ac00fb6f72fd5cca3d972c23b11ebdd",
+      "bytes": 13029,
+      "sha256": "47bc6ebc30dd48e424deaeee00ca1d0a52e562039480ea9ea255a87df56d0fb1"
+    },
+    "/tmp/resonance-fullsetup-fix-764ac38/work/carr-library/tests/qualification/test_madlad7_v2_native_witness.py": {
+      "blob": "e333174f430b82955fb95f1aefbf55ec67991e7e",
+      "bytes": 18033,
+      "sha256": "5b8b18c3b34fd180f8c8e3ce11266f82340f3292d579a5937b70e2d863ffa014"
+    },
+    "/tmp/resonance-fullsetup-fix-764ac38/work/carr-library/tests/qualification/test_madlad7_v2_session_evidence.py": {
+      "blob": "d69b123d0d575b406ce78acf2ac90df4790e74ab",
+      "bytes": 39979,
+      "sha256": "feb937aca909562e4c7c395abf296e76f4706ea89397fa66b47208678f7b573c"
+    },
+    "/tmp/resonance-fullsetup-root-764ac38/caller-helper-binding.json": {
+      "blob": "f0555b764b7c10f7d60b8b9e0a9fe2bc8eb22231",
+      "bytes": 16965,
+      "sha256": "b9794e1b9822834f12bf14ae74a98b016c1615c494eb95baf40e8137fa32d1d3"
+    },
+    "/tmp/resonance-fullsetup-root-764ac38/fresh-cases.json": {
+      "blob": "44d0e492aa3ec5ab070453d400b292824c9b2b96",
+      "bytes": 1381,
+      "sha256": "e8a243b480ff6708f964f8e50cd7e0642744030781a48af3e1171e763e58d480"
+    },
+    "/tmp/resonance-fullsetup-root-764ac38/installed_owner_artifact.py": {
+      "blob": "dc425f074e2464ae39052fd379eef575619d5b4f",
+      "bytes": 78136,
+      "sha256": "d6b709e2d5ce5b7398a85015a4673ffd4bbef586af0f246175b09e7a132119b4"
+    },
+    "/tmp/resonance-fullsetup-root-764ac38/owner-caller.yml": {
+      "blob": "baebd0b53194fe2c2be56ec4e5495553c136f17b",
+      "bytes": 56216,
+      "sha256": "76f08b65658b2508aa614168da7d1e56c125c16f1e4f44f1a3c005f831543c1a"
+    }
+  },
+  "mandatory_windows154": "SEPARATE_NOT_EXECUTED_BY_THIS_PROGRAM",
+  "negative_controls": 37,
+  "positive_controls": 2,
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "results": [
+    {
+      "expected": "ACCEPTED",
+      "function": "source_receipts",
+      "name": "ten current suites and exact genuine historical originals",
+      "observed": "ACCEPTED",
+      "pass": true
+    },
+    {
+      "expected": "ACCEPTED",
+      "function": "core_receipts",
+      "name": "exact fullSetup55 current identity and settled cleanup",
+      "observed": "ACCEPTED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "The original complete fresh source result is incomplete.",
+      "name": "stale genuine source46 aggregate cannot replace fresh154",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "An actual installed source pin differs.",
+      "name": "coherently resealed stale subject source pin",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "The original complete installed source admission differs.",
+      "name": "historical102 credited as current",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "Historical source results must not supply current qualification credit.",
+      "name": "historical gate marked current",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "Historical source results must not supply current qualification credit.",
+      "name": "historical run identity replaced",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "A complete source module inventory is missing.",
+      "name": "missing current suite",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "A fresh or reused source module failed or changed identity.",
+      "name": "reordered current suites",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "A fresh or reused source module failed or changed identity.",
+      "name": "duplicated suite instead of profile controls",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "A fresh contract executed another test source.",
+      "name": "current suite names another test path",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "A complete zero-skip source result differs.",
+      "name": "nonzero module failures",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "A complete zero-skip source result differs.",
+      "name": "nonzero independent child failures",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "A complete zero-skip source result differs.",
+      "name": "nonzero module errors",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "A complete zero-skip source result differs.",
+      "name": "nonzero independent child errors",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "A complete zero-skip source result differs.",
+      "name": "nonzero module skipped",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "A complete zero-skip source result differs.",
+      "name": "nonzero independent child skipped",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "A complete zero-skip source result differs.",
+      "name": "nonzero module expected_failures",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "A complete zero-skip source result differs.",
+      "name": "nonzero independent child expected_failures",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "A complete zero-skip source result differs.",
+      "name": "nonzero module unexpected_successes",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "A complete zero-skip source result differs.",
+      "name": "nonzero independent child unexpected_successes",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "A fresh or reused source module failed or changed identity.",
+      "name": "boolean child returncode",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "A fresh or reused source module failed or changed identity.",
+      "name": "nonzero child returncode",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "A complete original fresh contract log differs.",
+      "name": "altered whole stderr identity",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "A complete original fresh contract log differs.",
+      "name": "altered whole stdout byte count",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "The original complete fresh source result is incomplete.",
+      "name": "fresh before-after mismatch",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "The complete current source after-audit differs.",
+      "name": "final source after mismatch",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "The original complete fresh source result is incomplete.",
+      "name": "old148 count without new6 controls",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "The original complete fresh source result is incomplete.",
+      "name": "fresh aggregate foreign qualifier",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "source_receipts",
+      "message": "A retained file size changed.",
+      "name": "actual historical original byte tampering",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "core_receipts",
+      "message": "The delivered full Setup and exact55 installed dependencies are required.",
+      "name": "CORE18 label cannot stand in for full Setup",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "core_receipts",
+      "message": "The delivered full Setup and exact55 installed dependencies are required.",
+      "name": "wrong NumPy version despite coherent before-after",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "core_receipts",
+      "message": "The delivered full Setup and exact55 installed dependencies are required.",
+      "name": "missing full-profile dependency",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "core_receipts",
+      "message": "The delivered full Setup and exact55 installed dependencies are required.",
+      "name": "foreign full Setup manifest",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "core_receipts",
+      "message": "The delivered full Setup and exact55 installed dependencies are required.",
+      "name": "foreign application wheel",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "core_receipts",
+      "message": "The delivered full Setup and exact55 installed dependencies are required.",
+      "name": "foreign application tree",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "core_receipts",
+      "message": "The complete original current CORE after-check or owned uninstall is incomplete.",
+      "name": "verify identity differs from original state",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "core_receipts",
+      "message": "The complete original current CORE after-check or owned uninstall is incomplete.",
+      "name": "cleanup registration remains",
+      "observed": "REFUSED",
+      "pass": true
+    },
+    {
+      "exception": "RuntimeError",
+      "expected": "REFUSED",
+      "function": "core_receipts",
+      "message": "The complete original current CORE after-check or owned uninstall is incomplete.",
+      "name": "cleanup claims model payload deletion",
+      "observed": "REFUSED",
+      "pass": true
+    }
+  ],
+  "schema": "resonance-offline-source154-consumer-controls/1",
+  "scope": "Explicit synthetic aggregate/current-identity fixtures only; genuine historical40/62/diagnostic raw originals and measured source identities. No actual installed acceptance, native/model call, API request, workflow, ref, or mandatory test-count change.",
+  "seconds": 0.08640288800006601,
+  "status": "PASS",
+  "subject": {
+    "blob": "dc425f074e2464ae39052fd379eef575619d5b4f",
+    "bytes": 78136,
+    "sha256": "d6b709e2d5ce5b7398a85015a4673ffd4bbef586af0f246175b09e7a132119b4"
+  }
+}

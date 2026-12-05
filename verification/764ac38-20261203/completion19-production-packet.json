@@ -1,0 +1,603 @@
+{
+  "schema": "resonance-qualified-full-setup-owner-integration-source/1",
+  "status": "SOURCE_PREPARED_LOCAL_PROFILE6_PASS",
+  "scope": "Unreferenced source blobs only. No branch, ref, CI trigger, installed Setup, model acquisition or inference. Local controls are CPython3.12.16 finite source contracts; mandatory Windows154 remains pending.",
+  "cause": {
+    "run": 47505837790,
+    "job": 145629797485,
+    "qualifier": "6fd8c431f41a071b998c1202d25e6a4af3a55c4c",
+    "raw": {
+      "blob": "9adb6def12d365ea055ca9dc56f5470d75a9bb37",
+      "bytes": 2336272,
+      "sha256": "2d7b2b0aa240396b352e3b70d54fae008c819164aac31b7c9f1513ada2cc7343"
+    },
+    "archive": {
+      "artifact": 15926568654,
+      "bytes": 193864,
+      "sha256": "440301f5c474468394d9f7d29f6cba67f8ea4c5d87306525a3de41332a652ee0"
+    },
+    "profile_evidence": "964483e96cc6ea97eb09482d1fe78de28df92f03",
+    "observed": "Stock whole bundle verify and source-wheel proof pass before the CORE-only guard refuses full Setup; CORE18 NumPy2.4.6 also differs from measured full55 NumPy2.3.5."
+  },
+  "full_setup_authority": {
+    "manifest_bytes": 552748,
+    "manifest_sha256": "57bb7b758f45604091d0b84617da96ae2fbed9f69dd86e0c94f2e2d01d9a0e0d",
+    "payload_files": 4418,
+    "application_commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "application_tree": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+    "wheel_relative": "wheelhouse/universal_research_library-0.2.0.dev3-py3-none-any.whl",
+    "wheel_bytes": 2737463,
+    "wheel_sha256": "24099299ef97b68aef58129c2f2faab49bb934a9a0e2805cdaba1b6d3a556b46"
+  },
+  "authority_provenance": {
+    "retainer": "6b47aa300106252ddb693b04cd9560151d440c9e",
+    "current_admission": "25f00c2d30a803b92e562665a1107367588fbb47",
+    "flags": [
+      "bundled_python",
+      "bundled_ocr",
+      "bundled_model",
+      "bundled_launcher",
+      "bundled_native_runtime",
+      "bundled_audio_runtime"
+    ],
+    "actual_input_admission": {
+      "path": "core/current/input-admission.json",
+      "bytes": 193297,
+      "sha256": "47d25b35812a507c29a3d630d949dfd1b2ad79e51de4a1a2f59cc81cbed34dc5"
+    },
+    "raw_full_manifest_available_locally": false
+  },
+  "production_changes": [
+    {
+      "path": "carr-library/scripts/qualification/application/installed_core_identity.py",
+      "before": {
+        "path": "carr-library/scripts/qualification/application/installed_core_identity.py",
+        "blob": "616f06032d08fc65b543ac1f5ddf569210171f37",
+        "bytes": 25426,
+        "sha256": "05dbb26961ccd62313c8d0ae49c890d6401d8c92738f8642c06dca25572c803b"
+      },
+      "after": {
+        "path": "carr-library/scripts/qualification/application/installed_core_identity.py",
+        "blob": "b7f54dbcf4fb560db410516d7230cff74e5c4991",
+        "bytes": 28259,
+        "sha256": "625dcdc044c907dbd0bb70ec5fca0a16226f6cdc11c301207db299f186de3072"
+      },
+      "full_unique_forward_inverse": [
+        {
+          "old": "def installed_identity(args):\n",
+          "new": "QUALIFIED_FULL_SETUP = {\n    \"manifest_bytes\": 552748,\n    \"manifest_sha256\": \"57bb7b758f45604091d0b84617da96ae2fbed9f69dd86e0c94f2e2d01d9a0e0d\",\n    \"payload_files\": 4418,\n    \"application_commit\": \"016373a0dbb7270d5f2da8ba45112a91b4d784fa\",\n    \"application_tree\": \"a3f2de3c828f153484be9fb28efb37d6c1051203\",\n    \"wheel_relative\": \"wheelhouse/universal_research_library-0.2.0.dev3-py3-none-any.whl\",\n    \"wheel_bytes\": 2737463,\n    \"wheel_sha256\": \"24099299ef97b68aef58129c2f2faab49bb934a9a0e2805cdaba1b6d3a556b46\"\n}\nFULL_SETUP_FLAGS = (\"bundled_python\", \"bundled_ocr\", \"bundled_model\", \"bundled_launcher\",\n                    \"bundled_native_runtime\", \"bundled_audio_runtime\")\n\n\ndef installed_bundle_profile(raw, manifest):\n    \"\"\"Admit the original CORE predicate or this one complete qualified Setup.\"\"\"\n    require(type(raw) is bytes and type(manifest) is dict,\n            \"The installed bundle profile requires its original manifest bytes.\")\n    expected = QUALIFIED_FULL_SETUP\n    if (len(raw) == expected[\"manifest_bytes\"]\n            and hashlib.sha256(raw).hexdigest() == expected[\"manifest_sha256\"]):\n        require(type(manifest.get(\"schema\")) is int and manifest[\"schema\"] == 1\n                and manifest.get(\"source_commit\") == expected[\"application_commit\"]\n                and manifest.get(\"source_tree\") == expected[\"application_tree\"]\n                and manifest.get(\"target\") == \"Windows x64 / CPython 3.11\"\n                and all(manifest.get(name) is True for name in FULL_SETUP_FLAGS)\n                and type(manifest.get(\"files\")) is dict\n                and len(manifest[\"files\"]) == expected[\"payload_files\"]\n                and manifest[\"files\"].get(expected[\"wheel_relative\"]) == expected[\"wheel_sha256\"],\n                \"The exact qualified full Setup profile changed.\")\n        return \"QUALIFIED_FULL_SETUP55\"\n    require(manifest.get(\"bundled_native_runtime\") is True\n            and manifest.get(\"bundled_model\", False) is False,\n            \"Use the prepared CORE18 or the exact qualified full Setup55.\")\n    return \"PREPARED_CORE18\"\n\n\ndef installed_dependency_versions(project, profile):\n    if profile == \"QUALIFIED_FULL_SETUP55\":\n        relative, expected = \"carr-library/packaging/windows-semantic-sbom.cdx.json\", 55\n    else:\n        require(profile == \"PREPARED_CORE18\", \"Unknown installed bundle dependency profile.\")\n        relative, expected = \"carr-library/packaging/windows-sbom.cdx.json\", 18\n    sbom = json.loads(committed(project.parent, APP_COMMIT, relative))\n    components = sbom[\"components\"]\n    require(type(components) is list and len(components) == expected,\n            \"The committed installed dependency inventory changed.\")\n    pins = {row[\"name\"]: row[\"version\"] for row in components}\n    require(len(pins) == expected\n            and all(type(name) is str and name and type(version) is str and version\n                    for name, version in pins.items()),\n            \"The exact installed dependency profile changed.\")\n    for name, version in pins.items():\n        require(importlib.metadata.version(name) == version,\n                \"An installed dependency version changed: \" + name)\n    return pins\n\n\ndef installed_identity(args):\n",
+          "count": 1
+        },
+        {
+          "old": "    require(manifest.get(\"bundled_native_runtime\") is True\n            and manifest.get(\"bundled_model\", False) is False,\n            \"Use the prepared CORE with no model embedded in its dependency inventory.\")\n",
+          "new": "    profile = installed_bundle_profile(raw, manifest)\n",
+          "count": 1
+        },
+        {
+          "old": "    require(wheel.is_relative_to(bundle) and digest(wheel) == proof[\"wheel_sha256\"]\n            == manifest[\"files\"][wheels[0]], \"The installed application wheel changed.\")\n",
+          "new": "    require(wheel.is_relative_to(bundle) and digest(wheel) == proof[\"wheel_sha256\"]\n            == manifest[\"files\"][wheels[0]]\n            and (profile == \"PREPARED_CORE18\" or wheel.stat().st_size == QUALIFIED_FULL_SETUP[\"wheel_bytes\"]),\n            \"The installed application wheel changed.\")\n",
+          "count": 1
+        },
+        {
+          "old": "    sbom = json.loads(committed(project.parent, APP_COMMIT, \"carr-library/packaging/windows-sbom.cdx.json\"))\n    pins = {row[\"name\"]: row[\"version\"] for row in sbom[\"components\"]}\n    require(len(pins) == 18, \"Use the exact existing CORE18 profile.\")\n    for name, version in pins.items():\n        require(importlib.metadata.version(name) == version, \"A CORE dependency version changed: \" + name)\n",
+          "new": "    pins = installed_dependency_versions(project, profile)\n",
+          "count": 1
+        },
+        {
+          "old": "            \"core_versions\": pins, \"python\": sys.version,\n",
+          "new": "            \"core_versions\": pins, \"bundle_profile\": profile, \"python\": sys.version,\n",
+          "count": 1
+        }
+      ],
+      "readback_exact": true
+    },
+    {
+      "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_owner_runtime.py",
+      "before": {
+        "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_owner_runtime.py",
+        "blob": "7a0c68559d8e95500475b44d8f812d83e041c2ac",
+        "bytes": 65093,
+        "sha256": "1607bc6feb5b2cc2cd6729710f2d170a996c2772324479e47f66e142a745a6af"
+      },
+      "after": {
+        "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_owner_runtime.py",
+        "blob": "eb5528cd94983d82c5143b076d7640231f61e96a",
+        "bytes": 67202,
+        "sha256": "d89012a8582471cad729e9a5fea99f046ab1604a1e76366966b56ebfc09273e4"
+      },
+      "full_unique_forward_inverse": [
+        {
+          "old": "def host():\n",
+          "new": "QUALIFIED_FULL_SETUP = {\n    \"manifest_bytes\": 552748,\n    \"manifest_sha256\": \"57bb7b758f45604091d0b84617da96ae2fbed9f69dd86e0c94f2e2d01d9a0e0d\",\n    \"payload_files\": 4418,\n    \"application_commit\": \"016373a0dbb7270d5f2da8ba45112a91b4d784fa\",\n    \"application_tree\": \"a3f2de3c828f153484be9fb28efb37d6c1051203\",\n    \"wheel_relative\": \"wheelhouse/universal_research_library-0.2.0.dev3-py3-none-any.whl\",\n    \"wheel_bytes\": 2737463,\n    \"wheel_sha256\": \"24099299ef97b68aef58129c2f2faab49bb934a9a0e2805cdaba1b6d3a556b46\"\n}\nFULL_SETUP_FLAGS = (\"bundled_python\", \"bundled_ocr\", \"bundled_model\", \"bundled_launcher\",\n                    \"bundled_native_runtime\", \"bundled_audio_runtime\")\n\n\ndef installed_bundle_profile(raw, manifest):\n    \"\"\"Admit the original CORE predicate or this one complete qualified Setup.\"\"\"\n    require(type(raw) is bytes and type(manifest) is dict,\n            \"The installed bundle profile requires its original manifest bytes.\")\n    expected = QUALIFIED_FULL_SETUP\n    if (len(raw) == expected[\"manifest_bytes\"]\n            and hashlib.sha256(raw).hexdigest() == expected[\"manifest_sha256\"]):\n        require(type(manifest.get(\"schema\")) is int and manifest[\"schema\"] == 1\n                and manifest.get(\"source_commit\") == expected[\"application_commit\"]\n                and manifest.get(\"source_tree\") == expected[\"application_tree\"]\n                and manifest.get(\"target\") == \"Windows x64 / CPython 3.11\"\n                and all(manifest.get(name) is True for name in FULL_SETUP_FLAGS)\n                and type(manifest.get(\"files\")) is dict\n                and len(manifest[\"files\"]) == expected[\"payload_files\"]\n                and manifest[\"files\"].get(expected[\"wheel_relative\"]) == expected[\"wheel_sha256\"],\n                \"The exact qualified full Setup profile changed.\")\n        return \"QUALIFIED_FULL_SETUP55\"\n    require(manifest.get(\"bundled_native_runtime\") is True\n            and manifest.get(\"bundled_model\", False) is False,\n            \"Use the prepared CORE18 or the exact qualified full Setup55.\")\n    return \"PREPARED_CORE18\"\n\n\ndef host():\n",
+          "count": 1
+        },
+        {
+          "old": "            and value.get(\"bundled_native_runtime\") is True\n            and value.get(\"bundled_model\", False) is False\n",
+          "new": "            and value.get(\"bundled_native_runtime\") is True\n",
+          "count": 1
+        },
+        {
+          "old": "            \"installed current CORE source identity differs\")\n    files = value[\"files\"]\n",
+          "new": "            \"installed current CORE source identity differs\")\n    profile = installed_bundle_profile(raw, value)\n    files = value[\"files\"]\n",
+          "count": 1
+        },
+        {
+          "old": "            \"bundle_manifest_sha256\": hashlib.sha256(raw).hexdigest(),\n",
+          "new": "            \"bundle_manifest_sha256\": hashlib.sha256(raw).hexdigest(), \"bundle_profile\": profile,\n",
+          "count": 1
+        },
+        {
+          "old": "            \"scope\": \"Complete verified installed CORE bundle; actual process mode reported separately\"}\n",
+          "new": "            \"scope\": \"Complete verified installed bundle (\" + profile + \"); actual process mode reported separately\"}\n",
+          "count": 1
+        }
+      ],
+      "readback_exact": true
+    },
+    {
+      "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_session_evidence.py",
+      "before": {
+        "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_session_evidence.py",
+        "blob": "d17e33eb42cad140701446bcf1482c1f08f10c84",
+        "bytes": 42150,
+        "sha256": "0ad1d30b4b6a21be0ec77c8e04bfba915f12eec40840c7341fd57a6524aa7437"
+      },
+      "after": {
+        "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_session_evidence.py",
+        "blob": "79733d66a5ae8f9dcbc7aa1a97168a80bb720372",
+        "bytes": 44284,
+        "sha256": "4d76debdfe8d916de8b7f5a7c10dfaa899d7227d1edd3e8f7120d67f6cd54672"
+      },
+      "full_unique_forward_inverse": [
+        {
+          "old": "class NativeWitness:\n",
+          "new": "QUALIFIED_FULL_SETUP = {\n    \"manifest_bytes\": 552748,\n    \"manifest_sha256\": \"57bb7b758f45604091d0b84617da96ae2fbed9f69dd86e0c94f2e2d01d9a0e0d\",\n    \"payload_files\": 4418,\n    \"application_commit\": \"016373a0dbb7270d5f2da8ba45112a91b4d784fa\",\n    \"application_tree\": \"a3f2de3c828f153484be9fb28efb37d6c1051203\",\n    \"wheel_relative\": \"wheelhouse/universal_research_library-0.2.0.dev3-py3-none-any.whl\",\n    \"wheel_bytes\": 2737463,\n    \"wheel_sha256\": \"24099299ef97b68aef58129c2f2faab49bb934a9a0e2805cdaba1b6d3a556b46\"\n}\nFULL_SETUP_FLAGS = (\"bundled_python\", \"bundled_ocr\", \"bundled_model\", \"bundled_launcher\",\n                    \"bundled_native_runtime\", \"bundled_audio_runtime\")\n\n\ndef installed_bundle_profile(raw, manifest):\n    \"\"\"Admit the original CORE predicate or this one complete qualified Setup.\"\"\"\n    require(type(raw) is bytes and type(manifest) is dict,\n            \"The installed bundle profile requires its original manifest bytes.\")\n    expected = QUALIFIED_FULL_SETUP\n    if (len(raw) == expected[\"manifest_bytes\"]\n            and hashlib.sha256(raw).hexdigest() == expected[\"manifest_sha256\"]):\n        require(type(manifest.get(\"schema\")) is int and manifest[\"schema\"] == 1\n                and manifest.get(\"source_commit\") == expected[\"application_commit\"]\n                and manifest.get(\"source_tree\") == expected[\"application_tree\"]\n                and manifest.get(\"target\") == \"Windows x64 / CPython 3.11\"\n                and all(manifest.get(name) is True for name in FULL_SETUP_FLAGS)\n                and type(manifest.get(\"files\")) is dict\n                and len(manifest[\"files\"]) == expected[\"payload_files\"]\n                and manifest[\"files\"].get(expected[\"wheel_relative\"]) == expected[\"wheel_sha256\"],\n                \"The exact qualified full Setup profile changed.\")\n        return \"QUALIFIED_FULL_SETUP55\"\n    require(manifest.get(\"bundled_native_runtime\") is True\n            and manifest.get(\"bundled_model\", False) is False,\n            \"Use the prepared CORE18 or the exact qualified full Setup55.\")\n    return \"PREPARED_CORE18\"\n\n\nclass NativeWitness:\n",
+          "count": 1
+        },
+        {
+          "old": "        core_manifest = decode(core_raw)\n        require(sha(core_raw) == python[\"bundle_manifest_sha256\"]\n",
+          "new": "        core_manifest = decode(core_raw)\n        profile = installed_bundle_profile(core_raw, core_manifest)\n        require(sha(core_raw) == python[\"bundle_manifest_sha256\"]\n",
+          "count": 1
+        },
+        {
+          "old": "                and core_manifest[\"bundled_native_runtime\"] is True\n                and core_manifest.get(\"bundled_model\", False) is False\n",
+          "new": "                and core_manifest[\"bundled_native_runtime\"] is True\n                and python.get(\"bundle_profile\") == profile\n",
+          "count": 1
+        }
+      ],
+      "readback_exact": true
+    },
+    {
+      "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_owner_worker.py",
+      "before": {
+        "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_owner_worker.py",
+        "blob": "49c55ac30ecb49b1d3cae4215251fea8613ad24b",
+        "bytes": 27181,
+        "sha256": "ab80c3ec89a3aa490721a98f511ee12a83c01dd2669fa35c29c2ebb4c603e8be"
+      },
+      "after": {
+        "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_owner_worker.py",
+        "blob": "15dc55ddd3f5e8e262c64b415c5d6cc9e3ca8f72",
+        "bytes": 27181,
+        "sha256": "e409c9f978c8f6517e682f74efc6885e4d6c6716c210a1e5e9c25c777f857b18"
+      },
+      "full_unique_forward_inverse": [
+        {
+          "old": "    \"madlad7_owner_runtime.py\": {\"bytes\": 65093,\n        \"sha256\": \"1607bc6feb5b2cc2cd6729710f2d170a996c2772324479e47f66e142a745a6af\",\n        \"blob\": \"7a0c68559d8e95500475b44d8f812d83e041c2ac\"},\n",
+          "new": "    \"madlad7_owner_runtime.py\": {\"bytes\": 67202,\n        \"sha256\": \"d89012a8582471cad729e9a5fea99f046ab1604a1e76366966b56ebfc09273e4\",\n        \"blob\": \"eb5528cd94983d82c5143b076d7640231f61e96a\"},\n",
+          "count": 1
+        }
+      ],
+      "readback_exact": true
+    },
+    {
+      "path": "carr-library/packaging/build_madlad7_v2_owner_kit.py",
+      "before": {
+        "path": "carr-library/packaging/build_madlad7_v2_owner_kit.py",
+        "blob": "2c7be3010e5a8b4e30d9d8ace6ceebfadf1cc4fa",
+        "bytes": 48082,
+        "sha256": "738a15789dc911f944d2b1d963b3675b5ec5d5b35d7f4eb1720c1ba3cb980092"
+      },
+      "after": {
+        "path": "carr-library/packaging/build_madlad7_v2_owner_kit.py",
+        "blob": "8894b6beb24b4b44c0a6b76ea1a054dfffffb22a",
+        "bytes": 48082,
+        "sha256": "9552eac80315b82a20f8915988dd6daa47eaed092194e68eee95d3a3962da08e"
+      },
+      "full_unique_forward_inverse": [
+        {
+          "old": "\"49c55ac30ecb49b1d3cae4215251fea8613ad24b\"",
+          "new": "\"15dc55ddd3f5e8e262c64b415c5d6cc9e3ca8f72\"",
+          "count": 1
+        },
+        {
+          "old": "\"7a0c68559d8e95500475b44d8f812d83e041c2ac\"",
+          "new": "\"eb5528cd94983d82c5143b076d7640231f61e96a\"",
+          "count": 1
+        }
+      ],
+      "readback_exact": true
+    },
+    {
+      "path": "carr-library/scripts/qualification/madlad7_v2/qualify_madlad7_v2_owner.py",
+      "before": {
+        "path": "carr-library/scripts/qualification/madlad7_v2/qualify_madlad7_v2_owner.py",
+        "blob": "77aab9c7f11c81bd9b523123bbd2aa5ede44c2ee",
+        "bytes": 60638,
+        "sha256": "365b8fa0bdb15ceeceb644211051bc64e44a448305a961e8b4ffbd4c04523f5e"
+      },
+      "after": {
+        "path": "carr-library/scripts/qualification/madlad7_v2/qualify_madlad7_v2_owner.py",
+        "blob": "f3d15817f3186931a23edaec3371407b4a3423a5",
+        "bytes": 60638,
+        "sha256": "3110cbf5cca235862122d486fbfd3e1a66637e5004fb5a1a9ce298c2f69ad166"
+      },
+      "full_unique_forward_inverse": [
+        {
+          "old": "\"616f06032d08fc65b543ac1f5ddf569210171f37\"",
+          "new": "\"b7f54dbcf4fb560db410516d7230cff74e5c4991\"",
+          "count": 1
+        },
+        {
+          "old": "\"2c7be3010e5a8b4e30d9d8ace6ceebfadf1cc4fa\"",
+          "new": "\"8894b6beb24b4b44c0a6b76ea1a054dfffffb22a\"",
+          "count": 1
+        },
+        {
+          "old": "\"d17e33eb42cad140701446bcf1482c1f08f10c84\"",
+          "new": "\"79733d66a5ae8f9dcbc7aa1a97168a80bb720372\"",
+          "count": 1
+        }
+      ],
+      "readback_exact": true
+    },
+    {
+      "path": "carr-library/scripts/qualification/application/prepare_retained_setup_core.py",
+      "before": {
+        "path": "carr-library/scripts/qualification/application/prepare_retained_setup_core.py",
+        "blob": "e0166c13ae0cd97449cf9aea2670629f8c11b1f7",
+        "bytes": 27856,
+        "sha256": "a079bd68daff0880fd09c7335ddad44b0cce2185dba4e61d680f32fbc1e9bfa6"
+      },
+      "after": {
+        "path": "carr-library/scripts/qualification/application/prepare_retained_setup_core.py",
+        "blob": "02a22f065235e9c599b64a1ff181023ca085044f",
+        "bytes": 27950,
+        "sha256": "78e80557db0c78287c839932f5e8db9a78e3203e242aba7fbaa82cf11cee52e3"
+      },
+      "full_unique_forward_inverse": [
+        {
+          "old": "on the build host and the unchanged current installed_identity under its venv.",
+          "new": "on the build host and the exact current installed_identity under its venv.",
+          "count": 1
+        },
+        {
+          "old": "CURRENT_IDENTITY_BLOB = \"616f06032d08fc65b543ac1f5ddf569210171f37\"",
+          "new": "CURRENT_IDENTITY_BLOB = \"b7f54dbcf4fb560db410516d7230cff74e5c4991\"",
+          "count": 1
+        },
+        {
+          "old": "assert hashlib.sha1(b\"blob \"+str(len(raw)).encode(\"ascii\")+b\"\\0\"+raw).hexdigest()==\"616f06032d08fc65b543ac1f5ddf569210171f37\"",
+          "new": "assert hashlib.sha1(b\"blob \"+str(len(raw)).encode(\"ascii\")+b\"\\0\"+raw).hexdigest()==\"b7f54dbcf4fb560db410516d7230cff74e5c4991\"",
+          "count": 1
+        },
+        {
+          "old": "            and current[\"wheel_archive_members\"] == 564 and len(current[\"core_versions\"]) == 18,\n            \"The actual target CORE admission is incomplete.\")\n",
+          "new": "            and current[\"wheel_archive_members\"] == 564\n            and current[\"bundle_profile\"] == \"QUALIFIED_FULL_SETUP55\"\n            and len(current[\"core_versions\"]) == 55,\n            \"The actual target qualified full Setup admission is incomplete.\")\n",
+          "count": 1
+        }
+      ],
+      "readback_exact": true
+    },
+    {
+      "path": "carr-library/tests/qualification/test_madlad7_v2_session_evidence.py",
+      "before": {
+        "path": "carr-library/tests/qualification/test_madlad7_v2_session_evidence.py",
+        "blob": "29a0f14a443e90da4aaff49b0546583060bf8b6e",
+        "bytes": 39979,
+        "sha256": "15c0d4fef74f8166d7e2be8b07f56416bf18898135c33eed1be24c3b008a2445"
+      },
+      "after": {
+        "path": "carr-library/tests/qualification/test_madlad7_v2_session_evidence.py",
+        "blob": "d69b123d0d575b406ce78acf2ac90df4790e74ab",
+        "bytes": 39979,
+        "sha256": "feb937aca909562e4c7c395abf296e76f4706ea89397fa66b47208678f7b573c"
+      },
+      "full_unique_forward_inverse": [
+        {
+          "old": "\"d17e33eb42cad140701446bcf1482c1f08f10c84\"",
+          "new": "\"79733d66a5ae8f9dcbc7aa1a97168a80bb720372\"",
+          "count": 1
+        },
+        {
+          "old": "\"49c55ac30ecb49b1d3cae4215251fea8613ad24b\"",
+          "new": "\"15dc55ddd3f5e8e262c64b415c5d6cc9e3ca8f72\"",
+          "count": 1
+        }
+      ],
+      "readback_exact": true
+    },
+    {
+      "path": "carr-library/tests/qualification/test_madlad7_v2_native_witness.py",
+      "before": {
+        "path": "carr-library/tests/qualification/test_madlad7_v2_native_witness.py",
+        "blob": "2f95928ba00c5b1a57d2048894b2aab7630b0010",
+        "bytes": 17980,
+        "sha256": "ce07912338505b8f5efdbc7b5f6f53a6e1fdce8565632bca2775c3c0eeb66e48"
+      },
+      "after": {
+        "path": "carr-library/tests/qualification/test_madlad7_v2_native_witness.py",
+        "blob": "e333174f430b82955fb95f1aefbf55ec67991e7e",
+        "bytes": 18033,
+        "sha256": "5b8b18c3b34fd180f8c8e3ce11266f82340f3292d579a5937b70e2d863ffa014"
+      },
+      "full_unique_forward_inverse": [
+        {
+          "old": "\"d17e33eb42cad140701446bcf1482c1f08f10c84\"",
+          "new": "\"79733d66a5ae8f9dcbc7aa1a97168a80bb720372\"",
+          "count": 1
+        },
+        {
+          "old": "            \"python\": {\"bundle_root\": str(bundle), \"bundle_manifest_sha256\": session.sha(core_raw),\n",
+          "new": "            \"python\": {\"bundle_root\": str(bundle), \"bundle_manifest_sha256\": session.sha(core_raw),\n                \"bundle_profile\": \"PREPARED_CORE18\",\n",
+          "count": 1
+        }
+      ],
+      "readback_exact": true
+    }
+  ],
+  "new_source": {
+    "path": "carr-library/tests/qualification/test_madlad7_v2_installed_bundle_profiles.py",
+    "blob": "92e9c2235ac00fb6f72fd5cca3d972c23b11ebdd",
+    "bytes": 13029,
+    "sha256": "47bc6ebc30dd48e424deaeee00ca1d0a52e562039480ea9ea255a87df56d0fb1"
+  },
+  "focused_suite": {
+    "label": "profiles",
+    "path": "carr-library/tests/qualification/test_madlad7_v2_installed_bundle_profiles.py",
+    "class_name": "InstalledBundleProfileContracts",
+    "tests": 6,
+    "local_status": "PASS",
+    "finite_boundary": "The original57bb bytes are not available. Actual immutable authority constants are checked. A synthetic4418-row/552748-byte JSON exercises the real digest branch by replacing only its expected digest with the finite bytes' actual SHA. All original production full authority values and real18/55 SBOM bytes remain distinct. No installed/native acceptance is claimed.",
+    "originals": [
+      {
+        "path": "local-controls/profiles6.json",
+        "bytes": 820,
+        "sha256": "16fce1ca11940976ea650cfb1d58f711cad4e6fc3df3a29d30f333ba202f0f95",
+        "blob": "a83a0ffda96d461ca332e4878228630ccf8b6e44",
+        "readback": true
+      },
+      {
+        "path": "local-controls/profiles6.stderr.log",
+        "bytes": 1196,
+        "sha256": "7d20d14dea23d8a31472b7e79668cae3474f8396d72b1027d46468105f904b15",
+        "blob": "eebcaf70bfa09666f2f57673c068dfd4f99a9384",
+        "readback": true
+      },
+      {
+        "path": "local-controls/profiles6.stdout.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "readback": true
+      }
+    ]
+  },
+  "definitions": [
+    {
+      "path": "carr-library/packaging/build_madlad7_v2_owner_kit.py",
+      "whole_unchanged": false,
+      "changed_definitions": [],
+      "added_definitions": [],
+      "removed_definitions": [],
+      "test_methods": 0,
+      "all_original_test_methods_exact": true,
+      "unchanged_original_definitions": 28
+    },
+    {
+      "path": "carr-library/scripts/qualification/application/installed_core_identity.py",
+      "whole_unchanged": false,
+      "changed_definitions": [
+        "installed_identity"
+      ],
+      "added_definitions": [
+        "installed_bundle_profile",
+        "installed_dependency_versions"
+      ],
+      "removed_definitions": [],
+      "test_methods": 0,
+      "all_original_test_methods_exact": true,
+      "unchanged_original_definitions": 12
+    },
+    {
+      "path": "carr-library/scripts/qualification/application/prepare_retained_setup_core.py",
+      "whole_unchanged": false,
+      "changed_definitions": [
+        "target_admission"
+      ],
+      "added_definitions": [],
+      "removed_definitions": [],
+      "test_methods": 0,
+      "all_original_test_methods_exact": true,
+      "unchanged_original_definitions": 22
+    },
+    {
+      "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_owner_runtime.py",
+      "whole_unchanged": false,
+      "changed_definitions": [
+        "host"
+      ],
+      "added_definitions": [
+        "installed_bundle_profile"
+      ],
+      "removed_definitions": [],
+      "test_methods": 0,
+      "all_original_test_methods_exact": true,
+      "unchanged_original_definitions": 40
+    },
+    {
+      "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_owner_worker.py",
+      "whole_unchanged": false,
+      "changed_definitions": [],
+      "added_definitions": [],
+      "removed_definitions": [],
+      "test_methods": 0,
+      "all_original_test_methods_exact": true,
+      "unchanged_original_definitions": 29
+    },
+    {
+      "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_session_evidence.py",
+      "whole_unchanged": false,
+      "changed_definitions": [
+        "NativeWitness.__init__"
+      ],
+      "added_definitions": [
+        "installed_bundle_profile"
+      ],
+      "removed_definitions": [],
+      "test_methods": 0,
+      "all_original_test_methods_exact": true,
+      "unchanged_original_definitions": 28
+    },
+    {
+      "path": "carr-library/scripts/qualification/madlad7_v2/qualify_madlad7_v2_owner.py",
+      "whole_unchanged": false,
+      "changed_definitions": [],
+      "added_definitions": [],
+      "removed_definitions": [],
+      "test_methods": 0,
+      "all_original_test_methods_exact": true,
+      "unchanged_original_definitions": 27
+    },
+    {
+      "path": "carr-library/tests/qualification/test_madlad7_owner_runtime.py",
+      "whole_unchanged": true,
+      "changed_definitions": [],
+      "added_definitions": [],
+      "removed_definitions": [],
+      "test_methods": 22,
+      "all_original_test_methods_exact": true,
+      "unchanged_original_definitions": 41
+    },
+    {
+      "path": "carr-library/tests/qualification/test_madlad7_v2_exports.py",
+      "whole_unchanged": true,
+      "changed_definitions": [],
+      "added_definitions": [],
+      "removed_definitions": [],
+      "test_methods": 14,
+      "all_original_test_methods_exact": true,
+      "unchanged_original_definitions": 19
+    },
+    {
+      "path": "carr-library/tests/qualification/test_madlad7_v2_native_witness.py",
+      "whole_unchanged": false,
+      "changed_definitions": [
+        "MadladV2NativeWitnessContracts.process_fixture"
+      ],
+      "added_definitions": [],
+      "removed_definitions": [],
+      "test_methods": 7,
+      "all_original_test_methods_exact": true,
+      "unchanged_original_definitions": 20
+    },
+    {
+      "path": "carr-library/tests/qualification/test_madlad7_v2_owner_builder.py",
+      "whole_unchanged": true,
+      "changed_definitions": [],
+      "added_definitions": [],
+      "removed_definitions": [],
+      "test_methods": 23,
+      "all_original_test_methods_exact": true,
+      "unchanged_original_definitions": 37
+    },
+    {
+      "path": "carr-library/tests/qualification/test_madlad7_v2_owner_controller.py",
+      "whole_unchanged": true,
+      "changed_definitions": [],
+      "added_definitions": [],
+      "removed_definitions": [],
+      "test_methods": 10,
+      "all_original_test_methods_exact": true,
+      "unchanged_original_definitions": 12
+    },
+    {
+      "path": "carr-library/tests/qualification/test_madlad7_v2_owner_setup.py",
+      "whole_unchanged": true,
+      "changed_definitions": [],
+      "added_definitions": [],
+      "removed_definitions": [],
+      "test_methods": 31,
+      "all_original_test_methods_exact": true,
+      "unchanged_original_definitions": 46
+    },
+    {
+      "path": "carr-library/tests/qualification/test_madlad7_v2_owner_worker.py",
+      "whole_unchanged": true,
+      "changed_definitions": [],
+      "added_definitions": [],
+      "removed_definitions": [],
+      "test_methods": 18,
+      "all_original_test_methods_exact": true,
+      "unchanged_original_definitions": 25
+    },
+    {
+      "path": "carr-library/tests/qualification/test_madlad7_v2_session_evidence.py",
+      "whole_unchanged": false,
+      "changed_definitions": [],
+      "added_definitions": [],
+      "removed_definitions": [],
+      "test_methods": 15,
+      "all_original_test_methods_exact": true,
+      "unchanged_original_definitions": 24
+    }
+  ],
+  "immutable_inputs": [
+    {
+      "path": "carr-library/packaging/windows-sbom.cdx.json",
+      "blob": "9999ae35146cc13ffc070e9407829e795eb4df5f",
+      "bytes": 15736,
+      "sha256": "c850fa6e14e08b89311f753b755842275f343dd5c3f31c486cfba58e95f47ebe"
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-sbom.cdx.json",
+      "blob": "a48f8fc90f7b2a42cac79c7ac88b9f59a7a91415",
+      "bytes": 45986,
+      "sha256": "3a20c90221460285c7e0a8a4bbd5a753c528936e4eb85c96500d6d6d19d65cc9"
+    }
+  ],
+  "shared_profile_span": {
+    "bytes": 2077,
+    "sha256": "275c6f4fad8cb10c22e4f92dbe411c48ec3c07094c7829098afbab84aec6d9b4",
+    "copied_exactly_into_three_subjects": true
+  },
+  "api": {
+    "profile_field": "bundle_profile",
+    "profiles": [
+      "PREPARED_CORE18",
+      "QUALIFIED_FULL_SETUP55"
+    ],
+    "dependency_map": "existing core_versions: exact selected committed18/55 map",
+    "runtime_identity_field": "python.bundle_profile",
+    "schemas_unchanged": true,
+    "template": "19e126b2f22bb54ed7917ae993213ffc5e316c3e",
+    "kit_members_unchanged": 45
+  },
+  "preserved": {
+    "all_original_test_methods_exact": true,
+    "all148_existing_method_counts_unchanged": true,
+    "core": "981f25b24890e91667d4529238a0a0dfc14e5276",
+    "backend": "49558d4678f3c14fbea9b944dd8f43453fed1e19",
+    "model_sha256": "028675a47ec8a287161d24c01a62796595124d48e9972eacba4b08150ef09ba5",
+    "recipe_sha256": "9b87f6a61af2d572090c4f58a5035e72f5c4b054aef8afbd7e39d8a216352efb",
+    "whole_verifier_and_native_provider_lifetime": true,
+    "owner_four_wheels_unchanged": true,
+    "full_setup_and_application_bytes_unchanged": true
+  },
+  "next_gate": {
+    "fresh_tests": 154,
+    "old40_and62": "HISTORICAL_NOT_USED_FOR_CURRENT_SOURCE",
+    "windows_execution": "NOT_RUN",
+    "publication": "NOT_RUN"
+  }
+}

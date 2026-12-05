@@ -1,0 +1,342 @@
+{
+  "schema": "resonance-madlad7-v2-full-setup-profile-and-fresh154-independent-peer/1",
+  "status": "CLEAR_SOURCE_API_AND_CALLER_ONLY",
+  "reviewer": "product_failures",
+  "scope": "Independent complete production-delta, fixture, caller, source-gate and artifact-helper API review. No ref, workflow, model or test execution by this reviewer.",
+  "inputs": {
+    "production_packet": {
+      "blob": "d4ff0e932090f94f77e0b9a70ede65b99fb90226",
+      "bytes": 33357,
+      "sha256": "a6c42ad9ba5b317ded4e5de0d45c9bdff068d46e338a150045d686201d90bf4e"
+    },
+    "original_cause_and_profile_proof": {
+      "blob": "964483e96cc6ea97eb09482d1fe78de28df92f03",
+      "bytes": 24822,
+      "sha256": "a281853cd17728e6533ceb24e8da05953882c2a5b0588edddfae297222f17512"
+    },
+    "caller": {
+      "name": "caller",
+      "blob": "baebd0b53194fe2c2be56ec4e5495553c136f17b",
+      "bytes": 56216,
+      "sha256": "76f08b65658b2508aa614168da7d1e56c125c16f1e4f44f1a3c005f831543c1a",
+      "readback_exact": true
+    },
+    "helper": {
+      "name": "helper",
+      "blob": "dc425f074e2464ae39052fd379eef575619d5b4f",
+      "bytes": 78136,
+      "sha256": "d6b709e2d5ce5b7398a85015a4673ffd4bbef586af0f246175b09e7a132119b4",
+      "readback_exact": true
+    },
+    "caller_baseline": "c2930f5f5dd61b2bfcd048c1235b526775f5e61b",
+    "helper_baseline": "0469d72d9de5927c15b60e0ff8ed14cda006fc2b"
+  },
+  "production": {
+    "subjects": [
+      {
+        "path": "carr-library/scripts/qualification/application/installed_core_identity.py",
+        "before": "616f06032d08fc65b543ac1f5ddf569210171f37",
+        "after": {
+          "path": "carr-library/scripts/qualification/application/installed_core_identity.py",
+          "blob": "b7f54dbcf4fb560db410516d7230cff74e5c4991",
+          "bytes": 28259,
+          "sha256": "625dcdc044c907dbd0bb70ec5fca0a16226f6cdc11c301207db299f186de3072"
+        },
+        "unique_transformations": 5,
+        "complete_forward_exact": true,
+        "complete_reverse_exact": true
+      },
+      {
+        "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_owner_runtime.py",
+        "before": "7a0c68559d8e95500475b44d8f812d83e041c2ac",
+        "after": {
+          "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_owner_runtime.py",
+          "blob": "eb5528cd94983d82c5143b076d7640231f61e96a",
+          "bytes": 67202,
+          "sha256": "d89012a8582471cad729e9a5fea99f046ab1604a1e76366966b56ebfc09273e4"
+        },
+        "unique_transformations": 5,
+        "complete_forward_exact": true,
+        "complete_reverse_exact": true
+      },
+      {
+        "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_session_evidence.py",
+        "before": "d17e33eb42cad140701446bcf1482c1f08f10c84",
+        "after": {
+          "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_session_evidence.py",
+          "blob": "79733d66a5ae8f9dcbc7aa1a97168a80bb720372",
+          "bytes": 44284,
+          "sha256": "4d76debdfe8d916de8b7f5a7c10dfaa899d7227d1edd3e8f7120d67f6cd54672"
+        },
+        "unique_transformations": 3,
+        "complete_forward_exact": true,
+        "complete_reverse_exact": true
+      },
+      {
+        "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_owner_worker.py",
+        "before": "49c55ac30ecb49b1d3cae4215251fea8613ad24b",
+        "after": {
+          "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_owner_worker.py",
+          "blob": "15dc55ddd3f5e8e262c64b415c5d6cc9e3ca8f72",
+          "bytes": 27181,
+          "sha256": "e409c9f978c8f6517e682f74efc6885e4d6c6716c210a1e5e9c25c777f857b18"
+        },
+        "unique_transformations": 1,
+        "complete_forward_exact": true,
+        "complete_reverse_exact": true
+      },
+      {
+        "path": "carr-library/packaging/build_madlad7_v2_owner_kit.py",
+        "before": "2c7be3010e5a8b4e30d9d8ace6ceebfadf1cc4fa",
+        "after": {
+          "path": "carr-library/packaging/build_madlad7_v2_owner_kit.py",
+          "blob": "8894b6beb24b4b44c0a6b76ea1a054dfffffb22a",
+          "bytes": 48082,
+          "sha256": "9552eac80315b82a20f8915988dd6daa47eaed092194e68eee95d3a3962da08e"
+        },
+        "unique_transformations": 2,
+        "complete_forward_exact": true,
+        "complete_reverse_exact": true
+      },
+      {
+        "path": "carr-library/scripts/qualification/madlad7_v2/qualify_madlad7_v2_owner.py",
+        "before": "77aab9c7f11c81bd9b523123bbd2aa5ede44c2ee",
+        "after": {
+          "path": "carr-library/scripts/qualification/madlad7_v2/qualify_madlad7_v2_owner.py",
+          "blob": "f3d15817f3186931a23edaec3371407b4a3423a5",
+          "bytes": 60638,
+          "sha256": "3110cbf5cca235862122d486fbfd3e1a66637e5004fb5a1a9ce298c2f69ad166"
+        },
+        "unique_transformations": 3,
+        "complete_forward_exact": true,
+        "complete_reverse_exact": true
+      },
+      {
+        "path": "carr-library/scripts/qualification/application/prepare_retained_setup_core.py",
+        "before": "e0166c13ae0cd97449cf9aea2670629f8c11b1f7",
+        "after": {
+          "path": "carr-library/scripts/qualification/application/prepare_retained_setup_core.py",
+          "blob": "02a22f065235e9c599b64a1ff181023ca085044f",
+          "bytes": 27950,
+          "sha256": "78e80557db0c78287c839932f5e8db9a78e3203e242aba7fbaa82cf11cee52e3"
+        },
+        "unique_transformations": 4,
+        "complete_forward_exact": true,
+        "complete_reverse_exact": true
+      },
+      {
+        "path": "carr-library/tests/qualification/test_madlad7_v2_session_evidence.py",
+        "before": "29a0f14a443e90da4aaff49b0546583060bf8b6e",
+        "after": {
+          "path": "carr-library/tests/qualification/test_madlad7_v2_session_evidence.py",
+          "blob": "d69b123d0d575b406ce78acf2ac90df4790e74ab",
+          "bytes": 39979,
+          "sha256": "feb937aca909562e4c7c395abf296e76f4706ea89397fa66b47208678f7b573c"
+        },
+        "unique_transformations": 2,
+        "complete_forward_exact": true,
+        "complete_reverse_exact": true
+      },
+      {
+        "path": "carr-library/tests/qualification/test_madlad7_v2_native_witness.py",
+        "before": "2f95928ba00c5b1a57d2048894b2aab7630b0010",
+        "after": {
+          "path": "carr-library/tests/qualification/test_madlad7_v2_native_witness.py",
+          "blob": "e333174f430b82955fb95f1aefbf55ec67991e7e",
+          "bytes": 18033,
+          "sha256": "5b8b18c3b34fd180f8c8e3ce11266f82340f3292d579a5937b70e2d863ffa014"
+        },
+        "unique_transformations": 2,
+        "complete_forward_exact": true,
+        "complete_reverse_exact": true
+      }
+    ],
+    "total_unique_transformations": 27,
+    "complete_source_reads": true,
+    "complete_immutable_blob_byte_and_sha_readbacks": true,
+    "shared_profile_span": {
+      "bytes": 2077,
+      "sha256": "275c6f4fad8cb10c22e4f92dbe411c48ec3c07094c7829098afbab84aec6d9b4",
+      "copied_exactly_into_three_subjects": true
+    },
+    "exact_full_profile": {
+      "name": "QUALIFIED_FULL_SETUP55",
+      "manifest_bytes": 552748,
+      "manifest_sha256": "57bb7b758f45604091d0b84617da96ae2fbed9f69dd86e0c94f2e2d01d9a0e0d",
+      "sealed_files": 4418,
+      "application_commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+      "application_tree": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+      "exact_true_flags": [
+        "bundled_python",
+        "bundled_ocr",
+        "bundled_model",
+        "bundled_launcher",
+        "bundled_native_runtime",
+        "bundled_audio_runtime"
+      ],
+      "wheel_bytes": 2737463,
+      "wheel_sha256": "24099299ef97b68aef58129c2f2faab49bb934a9a0e2805cdaba1b6d3a556b46",
+      "sbom_blob": "a48f8fc90f7b2a42cac79c7ac88b9f59a7a91415",
+      "distributions": 55,
+      "numpy": "2.3.5"
+    },
+    "preserved_core_profile": {
+      "name": "PREPARED_CORE18",
+      "original_native_true_model_false_predicate_exact": true,
+      "sbom_blob": "9999ae35146cc13ffc070e9407829e795eb4df5f",
+      "distributions": 18,
+      "numpy": "2.4.6"
+    },
+    "provider_and_runtime_findings": [
+      "All three affected identity/runtime/native-witness consumers use the identical strict profile function and exact full-Setup authority constants.",
+      "The current retained Setup driver explicitly requires QUALIFIED_FULL_SETUP55 and 55 observed installed versions; it cannot substitute a prepared CORE18.",
+      "Stock complete-bundle verification, exact installed wheel/Python-file checks, Windows CPython admission and forbidden torch/audiocraft/transformers import checks remain active.",
+      "Worker/builder/controller changes are immutable source-pin propagation. The model, core, backend, recipe, source geometry and outputs are unchanged.",
+      "The owner target-site four-wheel runtime remains isolated under -I -S -B; its NumPy2.4.6 admission is unchanged and is distinct from full Setup NumPy2.3.5.",
+      "Native supplied-basename precedence, exact admitted provider path/hash checks, held inputs, lifetime/Job cleanup and unloaded after-audit are unchanged.",
+      "The two changed original test modules retain all 22 test_* bodies byte-for-byte. The only fixture body change adds PREPARED_CORE18 to the existing finite native-witness process identity.",
+      "All other existing suite module bytes, including probe8, remain exact. All displaced production hashes were absent from the reviewed final subject files."
+    ]
+  },
+  "new_fixtures": {
+    "source": {
+      "path": "carr-library/tests/qualification/test_madlad7_v2_installed_bundle_profiles.py",
+      "blob": "92e9c2235ac00fb6f72fd5cca3d972c23b11ebdd",
+      "bytes": 13029,
+      "sha256": "47bc6ebc30dd48e424deaeee00ca1d0a52e562039480ea9ea255a87df56d0fb1"
+    },
+    "class_name": "InstalledBundleProfileContracts",
+    "tests": 6,
+    "complete_read": true,
+    "coverage": [
+      "Original CORE18 branch and unbound full-profile refusal.",
+      "Strict digest/size branch using explicitly finite synthetic manifest bytes; immutable real authority constants independently checked.",
+      "Every full-profile flag/type/schema/APP/tree/target/file-count/wheel mutation refuses.",
+      "Both genuine immutable 18- and 55-component SBOMs are loaded and every selected installed version is queried.",
+      "Missing or incorrect full-profile distribution versions refuse.",
+      "Foreign profile, incomplete/duplicate/incorrect SBOM or invalid versions refuse before installed-version queries."
+    ],
+    "finite_boundary": "The original57bb bytes are not available. Actual immutable authority constants are checked. A synthetic4418-row/552748-byte JSON exercises the real digest branch by replacing only its expected digest with the finite bytes' actual SHA. All original production full authority values and real18/55 SBOM bytes remain distinct. No installed/native acceptance is claimed.",
+    "local_author_evidence": [
+      {
+        "path": "local-controls/profiles6.json",
+        "bytes": 820,
+        "sha256": "16fce1ca11940976ea650cfb1d58f711cad4e6fc3df3a29d30f333ba202f0f95",
+        "blob": "a83a0ffda96d461ca332e4878228630ccf8b6e44",
+        "readback": true
+      },
+      {
+        "path": "local-controls/profiles6.stderr.log",
+        "bytes": 1196,
+        "sha256": "7d20d14dea23d8a31472b7e79668cae3474f8396d72b1027d46468105f904b15",
+        "blob": "eebcaf70bfa09666f2f57673c068dfd4f99a9384",
+        "readback": true
+      },
+      {
+        "path": "local-controls/profiles6.stdout.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "readback": true
+      }
+    ],
+    "local_evidence_review": "All original local6 report/stdout/stderr bytes and hashes were rechecked. They report six passing finite controls on Python3.12.16; this reviewer did not rerun them. They do not establish actual installed Windows acceptance."
+  },
+  "caller": {
+    "source_pins_before": 52,
+    "source_pins_after": 55,
+    "complete_source_count_with_workflow": 56,
+    "exact_rebindings": 9,
+    "exact_added_pins": 3,
+    "added_pins": [
+      "test_madlad7_v2_installed_bundle_profiles.py",
+      "windows-sbom.cdx.json",
+      "windows-semantic-sbom.cdx.json"
+    ],
+    "pin_map_independently_parsed_and_matched_to_final_packet": true,
+    "fixed_helper_pins_match_caller_excluding_three_authority_files": true,
+    "fresh_classes": [
+      {
+        "label": "worker",
+        "tests": 18
+      },
+      {
+        "label": "runtime",
+        "tests": 22
+      },
+      {
+        "label": "setup",
+        "tests": 31
+      },
+      {
+        "label": "probe",
+        "tests": 8
+      },
+      {
+        "label": "builder",
+        "tests": 23
+      },
+      {
+        "label": "session",
+        "tests": 15
+      },
+      {
+        "label": "witness",
+        "tests": 7
+      },
+      {
+        "label": "controller",
+        "tests": 10
+      },
+      {
+        "label": "exports",
+        "tests": 14
+      },
+      {
+        "label": "bundle_profiles",
+        "tests": 6
+      }
+    ],
+    "total_fresh_tests": 154,
+    "old_40_and_62_current_qualification_credit": 0,
+    "old_40_and_62_scope": "Exact original immutable bytes are retained and validated as historical results only; current subjects execute freshly.",
+    "original_child_runner": {
+      "bytes": 921,
+      "sha256": "36d62cd57dde321c0d1d83760a12bcca09750e88d400c5f416170dac88e902c9",
+      "byte_exact": true
+    },
+    "per_class_seconds": 150,
+    "step_minutes": 30,
+    "strict_outcomes": "Exact collection/execution counts and zero failures, errors, skips, expected failures or unexpected successes are required.",
+    "error_retention": "Original bounded stdout/stderr bytes, hashes and escaped chunks are retained. Timeout partial bytes remain evidence and the original timeout is re-raised after source-after/report handling.",
+    "source_before_after_exact": true,
+    "json_report_shapes": "Fresh/historical records use JSON-safe dict/list/scalar values; no tuple/list equality seam was introduced.",
+    "effect_order": "All154 source contracts must pass before any private current Setup materialization, installation, model acquisition or owner inference.",
+    "tail_comparison": "From Materialize the exact current private Setup onward, only two runtime-helper SHA references and the truthful source-after/2 schema/history/current-basis fields differ. Every other byte is exact.",
+    "host_vs_installed_python": "Pinned setup-python CPython3.11.9 scalar host selection remains unchanged; the actual installed full Setup requires its CPython3.11.18 identity.",
+    "root_owned_tree_scope": "Root independently owns candidate6cd75fe3ff03bd3f726b1cea67083f4f467d830b/treeee932e2c86665fecb85bb3a60b4e7665027c5822 full3309-leaf/soleAPP016 union. This peer does not substitute a second whole-tree proof."
+  },
+  "artifact_helper": {
+    "top_level_functions": 32,
+    "changed_functions": [
+      "source_receipts",
+      "core_receipts"
+    ],
+    "other_30_function_source_segments_byte_exact": true,
+    "execution_metadata_byte_exact": true,
+    "whole_fresh_class_list_matches_caller": true,
+    "full_setup_dependencies_exact_to_real_55_component_sbom": true,
+    "source_receipts": "Requires source-admission/2 with fresh154 and reused0, all current fixed pins, exact old40/62 identities labelled historical, complete fresh-contracts report plus all10 original child reports/logs, exact full source-before/after and current qualifier/APP trees.",
+    "core_receipts": "Requires QUALIFIED_FULL_SETUP55, the complete exact55 name/version dictionary, exact57bb manifest, APP016/tree and whole24099299 wheel; original Prepare/Verify/Cleanup success and identity equality/deletion guards remain.",
+    "transport_and_native_acceptance": "All acquisition, artifact ZIP/CRC/path/identity limits, complete original report validation, native/model/Job/HTTP/export/cleanup authority checks outside the two named functions remain exact."
+  },
+  "verdict": {
+    "blockers": [],
+    "source_and_API_clear": true,
+    "native_Windows_fresh154": "PENDING",
+    "installed_full93_and14_exports": "PENDING",
+    "installed_semantic_acceptance": "PENDING",
+    "no_old_PASS_relabelled": true,
+    "no_source_model_recipe_or_output_repair": true
+  }
+}
