@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "kind": "independent-corrected-res03-source-gate-success",
+  "decision": "DONE_CORRECTED_SOURCE_GATE",
+  "source_commit": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+  "source_tree": "c2b37f6691e37bb495683a735c99d62e09c9fb7c",
+  "sole_parent": "ec5903c2f8613d1c1b4c3f55ad05784ec645731f",
+  "tree_identical_review_donor": "1d1a4398c649caa89f3ded81fa8e0bd11ca76c48",
+  "workflow": {
+    "id": 437857633,
+    "path": ".github/workflows/res03-source-audio.yml",
+    "blob": "b2d4dd0ce56dc92fe718f32c01f66a6c23bea107",
+    "sha256": "f2964e979cac92312fbbd60956137a78e3aee767beffabcacb896f630bbc4dac",
+    "only_correction": "publication boundary exact total20 to28; zero-adverse guard and other bytes unchanged"
+  },
+  "run": {
+    "id": 47528112880,
+    "attempt": 1,
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "resonance/unified-product-final-20261205",
+    "provider_updated_at": "2026-12-05T14:06:34Z"
+  },
+  "job": {
+    "id": 145699083277,
+    "name": "source-audio",
+    "status": "completed",
+    "conclusion": "success",
+    "reported_steps": 29,
+    "all_reported_steps_completed_success": true,
+    "host_contract": "Ubuntu24.04, source mode"
+  },
+  "artifact": {
+    "id": 15936241875,
+    "name": "res03-source-audio-0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba-1",
+    "bytes": 35224,
+    "sha256": "afb09fb4a528bd8b6aaff9c20a10ef455067050dade3022ff35899f115df1fca",
+    "digest_matches_original_api": true,
+    "members": 46,
+    "all_member_crc_valid": true,
+    "tested_commit_matches_run": true
+  },
+  "original_decoded_job_log": {
+    "bytes": 154475,
+    "sha256": "76a26ed907ec0917502f051798ddd93ea712d9d406dbb4ffa1464df4c590e84b"
+  },
+  "publication_boundary": {
+    "member": "publication-verify-boundary.xml",
+    "bytes": 4616,
+    "sha256": "d40ce42196908e9648eb902c135461305f9d072e19205fe30bee0f4ee043b0e3",
+    "tests": 28,
+    "distinct_cases": 28,
+    "original_case_multiset_equal": true,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "all_original_case_retention": {
+    "junit_members": 19,
+    "all_case_multisets_equal_original_ec590": true,
+    "all_failures_errors_skips_zero": true,
+    "per_file_case_counts": {
+      "book-render-stop.xml": 163,
+      "chapter-metadata.xml": 559,
+      "combined-receipts.xml": 48,
+      "cursor.xml": 24,
+      "delivery-contract.xml": 422,
+      "dialogue-admission.xml": 8,
+      "dialogue-pcm-binding.xml": 41,
+      "dialogue-range.xml": 18,
+      "event-identity.xml": 114,
+      "marker-receipts.xml": 557,
+      "measured-exact-types.xml": 1,
+      "measured-mapping-cancel.xml": 8,
+      "plan-boundaries.xml": 263,
+      "publication-admission.xml": 15,
+      "publication-source-types.xml": 8,
+      "publication-timeline.xml": 67,
+      "publication-verify-boundary.xml": 28,
+      "receipt-provenance.xml": 178,
+      "role-stems.xml": 491
+    },
+    "retention_receipt": {
+      "bytes": 5480,
+      "sha256": "51ab3b7c1d718eaf0a9879f9be019132bc96a547722bcc9fddb0ef861760859e"
+    }
+  },
+  "later_steps": {
+    "source_receipt_types": {
+      "cases": 8,
+      "adverse": 0
+    },
+    "selective_two_chapter": {
+      "status": "PASS",
+      "chapters": 2,
+      "exact_replay_new_requests": 0,
+      "receipt": {
+        "bytes": 1505,
+        "sha256": "b0a8cb4a4992227d4923607ae0cda5bd86939af3d8a174b6c5d67335eb7c54a2"
+      }
+    },
+    "long_queue": {
+      "status": "PASS",
+      "chapters": 12,
+      "lines": 24,
+      "cancelled_after_chapters": 6,
+      "dialogue_export_pcm_exact": true,
+      "exact_replay_new_requests": 0,
+      "receipt": {
+        "bytes": 794,
+        "sha256": "fe4dd585324ac269f59ecba54b7e083db8a9e8e47d9dc04ab27451f6ae3af0b8"
+      }
+    }
+  },
+  "original_failure_preserved": {
+    "source": "ec5903c2f8613d1c1b4c3f55ad05784ec645731f",
+    "run": 47526149176,
+    "job": 145693026994,
+    "conclusion": "failure",
+    "cause": "28 successful cases followed by stale exact20 assertion"
+  },
+  "scope_limits": {
+    "speech": "synthetic PCM only",
+    "real_voice": "NOT_RUN",
+    "listening_quality": "NOT_RUN",
+    "native_keyboard": "NOT_RUN",
+    "NVDA": "NOT_RUN",
+    "application_build_install": "NOT_RUN_BY_THIS_SOURCE_GATE",
+    "canonical_owner_source": "ec5903c2f8613d1c1b4c3f55ad05784ec645731f",
+    "canonical_owner_run": 47526141949,
+    "owner_or_installed_consumer_acceptance": "NOT_GRANTED_BY_THIS_RECEIPT"
+  },
+  "reviewer_execution": "No new product tests, replay, rerun or dispatch; reviewed original provider records and complete original artifact.",
+  "prior_manual_dispatch": "NOT_EXECUTED",
+  "counts_across_heads_summed": false
+}
