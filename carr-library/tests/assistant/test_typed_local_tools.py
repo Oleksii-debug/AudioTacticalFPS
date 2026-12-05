@@ -282,3 +282,87 @@ def test_backup_binds_discovered_evidence_to_the_actual_saved_notebook_entry(loc
     with pytest.raises((ValueError, RuntimeError), match='evidence|notebook|sidecar'):
         create_backup(app, destination)
     assert not (destination / 'manifest.json').exists()
+
+
+@pytest.mark.parametrize('changes, message', [
+    ({'voice': 'fixture\nvoice'}, 'valid local voice'),
+    ({'voice': 'fixture\x7fvoice'}, 'valid local voice'),
+    ({'voice': 'fixture\x85voice'}, 'valid local voice'),
+    ({'language': 'uk\t'}, 'language code'),
+    ({'language': 'invalid'}, 'language code'),
+    ({'script': '[role Guest language=invalid]\nGuest: Exact.', 'target': 'Guest'},
+     'language code'),
+])
+def test_effect_review_and_legacy_dispatch_refuse_unopenable_fields(local, changes, message):
+    from carr_library.assistant.local_tools import execute
+    from carr_library.assistant.validation import validate_arguments
+
+    app, *_ = local
+    args = dict(script='Narrator: Exact.', target='Narrator', effects=[])
+    args.update(changes)
+    step = Step('audio.effects', args)
+    plan = Plan(Scope(), (step,))
+    service = AssistantService(app)
+    # Older saved journals must still be structurally readable.
+    validate_arguments(step)
+    before = service.jobs()
+    with pytest.raises(ValueError, match=message):
+        service.review(plan)
+    with pytest.raises(ValueError, match=message):
+        service.submit(plan)
+    assert service.jobs() == before
+    # Pending older jobs must not publish the same invalid result on Resume.
+    with pytest.raises(ValueError, match=message):
+        execute(service, step, plan.scope, workspace=None, cancelled=lambda: False)
+    assert not (app.root / 'audio-projects').exists()
+
+
+@pytest.mark.parametrize('voice, language', [('fixture:one', 'uk'), ('fixture:two', 'sk-SK')])
+def test_effect_result_reconstructs_exact_manual_edit_without_runtime(local, voice, language):
+    from carr_library.audio.effect_editing import RoleEffectEditor
+    from carr_library.audio.models import ProductionPlan
+    from carr_library.audio.production import parse_script
+    from carr_library.audio.studio_document import reconstruct_studio_settings
+
+    app, *_ = local
+    script = '[role Guest]\r\nGuest: Exact.\r\n[pause 0.25]\r\n'
+    effect = Effect('highpass', (('frequency', 90),), False)
+    defaults = dict(voice=voice, language=language)
+    manual = RoleEffectEditor(script, **defaults)
+    manual.set_chain('Guest', (effect,))
+    expected = manual.script()
+    step = Step('audio.effects', dict(script=script, target='Guest',
+                effects=[asdict(effect)], **defaults))
+    _, _, report = _run(app, Scope(), step)
+    assert report.status == 'complete', report.message
+    result = report.results[0]
+    plan = ProductionPlan.from_dict(result['production_plan'])
+    assert plan == parse_script(expected, **defaults)
+    assert reconstruct_studio_settings(plan, studio_defaults=result['studio_defaults']) == (
+        voice, language, {})
+    assert result['script'] == expected
+    assert result['original_sha256'] == sha256(script.encode('utf-8')).hexdigest()
+    assert result['rendered'] is result['draft_modified'] is False
+    assert not (app.root / 'audio-projects').exists()
+
+
+def test_effect_stop_during_shared_reconstruction_does_not_publish(local, monkeypatch):
+    from carr_library.assistant.local_tools import execute
+    from carr_library.audio import studio_document
+
+    app, *_ = local
+    service = AssistantService(app)
+    step = Step('audio.effects', dict(script='Narrator: Exact.', target='Narrator', effects=[]))
+    entered = False
+    real = studio_document.reconstruct_studio_settings
+
+    def stop_at_reconstruction(plan, **kwargs):
+        nonlocal entered
+        entered = True
+        return real(plan, **kwargs)
+
+    monkeypatch.setattr(studio_document, 'reconstruct_studio_settings', stop_at_reconstruction)
+    with pytest.raises(InterruptedError, match='stopped'):
+        execute(service, step, Scope(), workspace=None, cancelled=lambda: entered)
+    assert entered
+    assert not (app.root / 'audio-projects').exists()
