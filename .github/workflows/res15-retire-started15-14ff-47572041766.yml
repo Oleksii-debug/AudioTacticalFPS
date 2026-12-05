@@ -1,0 +1,19 @@
+name: Retire obsolete started15 run 47572041766
+
+on:
+  push:
+    branches: ['ops/resonance-started15-20261205-14ff']
+
+permissions: {}
+
+concurrency:
+  # Retire only the reviewed obsolete run; later events use a unique inert group.
+  group: ${{ (github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/ops/resonance-started15-20261205-14ff' && github.event.before == '0000000000000000000000000000000000000000' && github.run_attempt == 1 && github.run_number == 1) && 'carr-audio-a4de680cf067a20f55614fad3d290dc7cc256890' || format('inactive-started15-retirement-14ff-47572041766-{0}-{1}', github.run_id, github.run_attempt) }}
+  cancel-in-progress: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/ops/resonance-started15-20261205-14ff' && github.event.before == '0000000000000000000000000000000000000000' && github.run_attempt == 1 && github.run_number == 1 }}
+
+jobs:
+  retired:
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'Operational retirement records no product qualification.'
