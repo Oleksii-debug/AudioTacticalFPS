@@ -389,9 +389,15 @@ class TranscriptionService:
                         preparation.close()
                         check_cancelled(run_cancelled)
                         phase = 'launch'
+                        # CreateProcessW reserves a trailing separator and a null
+                        # in its MAX_PATH-sized current directory. The supplied
+                        # worker reads and writes through the absolute --job-dir.
+                        working_directory = job
+                        if os.name == 'nt' and len(str(job).encode('utf-16-le')) // 2 >= 259:
+                            working_directory = Path(job.anchor)
                         process = start_owned_process([str(runtime.interpreter), '-B', '-I', '-X', 'utf8', str(runtime.worker),
                                                        '--job-dir', str(job)], stdout=output, stderr=output,
-                                                      cwd=job, env=environment)
+                                                      cwd=working_directory, env=environment)
                         execution.callback(stop_owned_process, process)
                         phase = 'running'
                         while True:

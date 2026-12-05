@@ -125,3 +125,54 @@ def test_matched_reference_word_counts_are_identical():
     rows[0]['word_review'].update(reference_words=3, deletions=2, word_errors=2)
     with pytest.raises(ValueError, match='matched reference'):
         aggregate(rows)
+
+
+@pytest.mark.parametrize('index', [1, 2, 3])
+def test_matched_input_duration_cannot_change(index):
+    cases, rows = fixture()
+    rows[index]['duration'] = 2.001
+    with pytest.raises(ValueError, match='duration'):
+        validate_observations(cases, rows)
+    with pytest.raises(ValueError, match='duration'):
+        aggregate(rows)
+
+
+@pytest.mark.parametrize('field,value', [
+    ('elapsed_seconds', -1), ('elapsed_seconds', float('nan')),
+    ('elapsed_seconds', 10**400), ('detected_language', ''),
+    ('language_probability', 2), ('duration', 0), ('inference_completed', False),
+    ('vad_filter', True), ('beam_size', True), ('condition_on_previous_text', True),
+    ('transcript', None), ('transcript', 'different'),
+    ('segments', [{'start': 0, 'end': 3, 'text': 'one'}]),
+    ('id', 10.0),
+])
+def test_aggregate_rejects_unvalidated_observation(field, value):
+    _, rows = fixture()
+    rows[0][field] = value
+    with pytest.raises(ValueError):
+        aggregate(rows)
+
+
+@pytest.mark.parametrize('field', ['elapsed_seconds', 'detected_language', 'transcript', 'id', 'audio_sha256', 'reference'])
+def test_aggregate_rejects_missing_field(field):
+    _, rows = fixture()
+    for row in rows:
+        del row[field]
+    with pytest.raises(ValueError):
+        aggregate(rows)
+
+
+def test_aggregate_rejects_infinite_total_elapsed_seconds():
+    _, rows = fixture()
+    for row in rows:
+        row['elapsed_seconds'] = 1e308
+    with pytest.raises(ValueError, match='elapsed'):
+        aggregate(rows)
+
+
+def test_matched_durations_vary_between_distinct_inputs_only():
+    cases, rows = fixture()
+    for row in rows:
+        row['duration'] = 2 + row['row_index']
+    validate_observations(cases, rows)
+    assert aggregate(rows)['beam5']['auto']['reference_words'] == 6

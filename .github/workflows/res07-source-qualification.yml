@@ -85,7 +85,7 @@ jobs:
           python -m pytest -q -rs scripts/qualification/res07/test_python_boundary.py
       - name: Test optimal word-edit trace and pinned batch arithmetic
         run: |
-          python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' tests/test_res07_minimum_edit_trace.py scripts/qualification/res07/test_score_batch_observations.py -k 'not real_mov_pcm_video_batch'
+          python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' tests/test_res07_minimum_edit_trace.py scripts/qualification/res07/test_score_batch_observations.py tests/test_transcription_quality.py -k 'not real_mov_pcm_video_batch'
       - name: Test speaker repeatability contracts
         run: |
           python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_score_speaker_repeatability.py -k 'not real_video_repeatability and not video_corrupt_bytes_rejected'

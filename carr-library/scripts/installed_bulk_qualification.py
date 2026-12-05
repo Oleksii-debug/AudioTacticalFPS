@@ -27,8 +27,8 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 CLEANUP_RESERVE_SECONDS = 60
 EXPECTED_PYTHON_FILES = 482
-EXPECTED_CASES = {'A': 6665, 'B': 118}
-EXPECTED_TOTAL = 6783
+EXPECTED_CASES = {'A': 6668, 'B': 118}
+EXPECTED_TOTAL = 6786
 MAX_TEXT_BYTES = 16 * 1024 * 1024
 WORKER_B = (
     'tests/audio/test_media_conversion.py',

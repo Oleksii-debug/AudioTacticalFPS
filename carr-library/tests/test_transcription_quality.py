@@ -1,4 +1,4 @@
-from carr_library.transcription_quality import review_recognized_words
+from carr_library.transcription_quality import review_recognized_text, review_recognized_words
 
 
 def test_comparison_ignores_ukrainian_stress_and_preserves_slovak_diacritics():
@@ -67,3 +67,35 @@ def test_word_error_rate_matches_independent_full_matrix():
 def test_word_error_rate_retains_input_guards(expected, recognized):
     with pytest.raises(ValueError):
         review_recognized_words(expected, recognized)
+
+
+@pytest.mark.parametrize('expected,recognized,reference_count,position,missing', [
+    ('今日は晴れです。', '今日 は晴れす', 7, 6, 'で'),
+    ('今天很好。', '今天好', 4, 3, '很'),
+    ('A1 ภาษาไทย', 'a1 ภาษาไย', 9, 8, 'ท'),
+    ('㐀𠀀。', '㐀', 2, 2, '𠀀'),
+])
+def test_unsegmented_text_reports_exact_character_omissions(expected, recognized, reference_count, position, missing):
+    report = review_recognized_text(expected, recognized)
+    assert report['reference_characters'] == reference_count
+    assert report['character_error_rate'] == 1 / reference_count
+    assert report['deletions'] == 1 and not report['matches']
+    assert report['differences'] == ({'kind': 'delete', 'expected_position': position,
+                                      'expected': missing, 'recognized': ''},)
+
+
+def test_character_review_preserves_attached_marks_and_ignores_editorial_boundaries():
+    assert review_recognized_text('か\u3099 です。', 'がです')['matches']
+    report = review_recognized_text('ก่า', 'กา')
+    assert report['substitutions'] == 1
+    assert report['differences'][0]['expected'] == 'ก่'
+    assert review_recognized_text('甲 。\u0301乙', '甲乙')['matches']
+
+
+def test_character_review_remains_bounded_and_word_review_is_unchanged():
+    expected, recognized = 'Украї́на now.', 'Україна then.'
+    assert review_recognized_text(expected, recognized) == review_recognized_words(expected, recognized)
+    with pytest.raises(ValueError, match='2,000 characters'):
+        review_recognized_text('京' * 2001, '京')
+    with pytest.raises(InterruptedError):
+        review_recognized_text('ไทย', 'ทัย', cancelled=lambda: True)
