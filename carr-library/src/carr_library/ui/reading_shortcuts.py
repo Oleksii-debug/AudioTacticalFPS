@@ -3,12 +3,18 @@ from .keyboard_settings import (
     KeyboardManager, accelerator_tuple, show_command_launcher, show_keyboard_settings,
 )
 
+from .keyboard_labels import command_label, dialog_text, interface_language
+from .studio_dialog_language import dialog_language
+
 
 class ReaderKeyboardAdapter:
     def __init__(self, reader, manager=None):
         import wx
         self.reader = reader
-        self.manager = manager or KeyboardManager()
+        self.manager = manager if manager is not None else KeyboardManager()
+        if manager is None:
+            # A standalone reader has presentation language but no main-window authority.
+            self.manager.ui_language = dialog_language(getattr(reader, 'parent', None))
         if self.manager.store is None:
             self.manager.private_root = reader.controller.desk.library.root
         self._ids = {}
@@ -63,8 +69,10 @@ class ReaderKeyboardAdapter:
         return self.manager.shortcut(command_id)
 
     def guide(self):
+        language = interface_language(self.manager)
         return '\n'.join(
-            f'{self.shortcut(command.command_id) or "Not assigned"}: {command.label}.'
+            f'{self.shortcut(command.command_id) or dialog_text(language, "Not assigned")}: '
+            f'{command_label(language, command)}.'
             for command in self.manager.registry.commands('reader'))
 
     def commands(self, event=None):

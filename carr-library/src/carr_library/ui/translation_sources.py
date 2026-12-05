@@ -2,13 +2,16 @@
 from threading import Event
 
 from ..assistant.translation_structure import capture_library
+from .studio_dialog_language import accessible_caption, dialog_translator
+from .translation_source_labels import UK
 
 
 class TranslationSourcesDialog:
     def __init__(self, frame, parent, *, on_ready=None):
+        self._translate = dialog_translator(frame, UK)
         if (frame.active is None or getattr(frame, 'working', False)
                 or getattr(frame, 'busy', False) or getattr(frame, '_closing', False)):
-            raise ValueError('Open a library and finish the current operation before selecting translation sources.')
+            raise ValueError(self._text('Open a library and finish the current operation before selecting translation sources.'))
         import wx
         self.wx, self.frame = wx, frame
         self.library, self.scope = frame.library, frame.active
@@ -19,29 +22,31 @@ class TranslationSourcesDialog:
         self.after, self.has_next, self.result = None, False, None
         self.query_value = None
         self.on_ready = on_ready
-        self.dialog = wx.Dialog(parent, title='Choose translation documents and chapters',
+        self.dialog = wx.Dialog(parent, title=self._text('Choose translation documents and chapters'),
             size=(920, 760), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
-        self.dialog.SetName('Translation document selection')
+        self.dialog.SetName(self._text('Translation document selection'))
         layout = wx.BoxSizer(wx.VERTICAL)
         def field(label, factory=wx.TextCtrl, proportion=0, **options):
+            label = self._text(label)
             layout.Add(wx.StaticText(self.dialog, label=label), 0, wx.ALL, 4)
             control = factory(self.dialog, **options)
-            control.SetName(label.replace('&', ''))
+            control.SetName(accessible_caption(label))
             layout.Add(control, proportion, wx.EXPAND | wx.ALL, 4)
             return control
         self.filter = field('Literal title filter; blank shows all available books', value='')
         self.books = field('Available retained editions; 50 per page', wx.ListBox, proportion=1,
                            choices=[], style=wx.LB_SINGLE)
-        self.kind = field('Selection type', wx.Choice, choices=['Whole document', 'Inclusive source-location range', 'One actual EPUB chapter'])
+        self.kind = field('Selection type', wx.Choice, choices=[self._text(label) for label in
+            ('Whole document', 'Inclusive source-location range', 'One actual EPUB chapter')])
         self.kind.SetSelection(0)
         self.first = field('First reading-order source location or EPUB chapter ordinal', value='1')
         self.last = field('Last reading-order source location; required for a range', value='')
         self.selected = field('Ordered translation selections; at most 32', wx.ListBox,
                               proportion=1, choices=[], style=wx.LB_SINGLE)
-        self.markdown = wx.CheckBox(self.dialog, label='Preserve tested Markdown ATX headings and literal fenced code')
-        self.markdown.SetName('Markdown structure profile')
+        self.markdown = wx.CheckBox(self.dialog, label=self._text('Preserve tested Markdown ATX headings and literal fenced code'))
+        self.markdown.SetName(self._text('Markdown structure profile'))
         layout.Add(self.markdown, 0, wx.ALL, 4)
-        self.status = field('Selection status', value='Choose books and add them in the intended order.',
+        self.status = field('Selection status', value=self._text('Choose books and add them in the intended order.'),
                             style=wx.TE_READONLY | wx.TE_MULTILINE)
         self.buttons = {}
         bar = wx.WrapSizer(wx.HORIZONTAL)
@@ -55,6 +60,7 @@ class TranslationSourcesDialog:
             ('down', 'Move selection down', lambda event: self.move(1)),
             ('prepare', 'Capture exact sources', self.capture),
             ('close', 'Cancel selection', self.close)):
+            label = self._text(label)
             button = wx.Button(self.dialog, id=wx.ID_CLOSE if key == 'close' else wx.ID_ANY, label=label)
             button.SetName(label)
             button.Bind(wx.EVT_BUTTON, action)
@@ -66,12 +72,18 @@ class TranslationSourcesDialog:
         self.dialog.Bind(wx.EVT_CLOSE, self.close)
         self.enable()
 
+    def _text(self, message, **values):
+        translate = getattr(self, '_translate', None)
+        if translate is None:
+            translate = dialog_translator(getattr(self, 'frame', None), UK)
+        return translate(message, **values)
+
     def guard(self):
         if (self.frame.library is not self.library or self.frame.active != self.scope
                 or getattr(self.frame, '_closing', False)):
-            raise ValueError('The source library changed. Open document selection again.')
+            raise ValueError(self._text('The source library changed. Open document selection again.'))
         if self.cancel.is_set() or getattr(self.frame, 'cancel_event', self.cancel).is_set():
-            raise InterruptedError('Translation source selection cancelled.')
+            raise InterruptedError(self._text('Translation source selection cancelled.'))
 
     def stopped(self):
         self.guard()
@@ -123,22 +135,22 @@ class TranslationSourcesDialog:
                 self.enable()
         def guarded_action():
             if settled.is_set() or not self.alive:
-                raise InterruptedError('Translation source selection is no longer active.')
+                raise InterruptedError(self._text('Translation source selection is no longer active.'))
             self.guard()
             result = action()
             if settled.is_set() or not self.alive:
-                raise InterruptedError('Translation source selection is no longer active.')
+                raise InterruptedError(self._text('Translation source selection is no longer active.'))
             self.guard()
             return result
         try:
-            accepted = self.frame.run_job(label, guarded_action, done=complete, failed=failed)
+            accepted = self.frame.run_job(self._text(label), guarded_action, done=complete, failed=failed)
         except Exception as exc:
             failed(exc)
             return False
         if accepted is False:
             if settle():
                 self.enable()
-                self.say('The current shared operation did not accept source selection.')
+                self.say(self._text('The current shared operation did not accept source selection.'))
             return False
         return True
 
@@ -147,7 +159,7 @@ class TranslationSourcesDialog:
             self.guard()
             title = self.filter.GetValue().strip() or None
             if (paging or after is not None) and title != self.query_value:
-                raise ValueError('Search the changed title filter before continuing its pages.')
+                raise ValueError(self._text('Search the changed title filter before continuing its pages.'))
             def read():
                 self.guard()
                 rows = self.library.browse(self.workspace, after=after, title=title, limit=51)
@@ -161,8 +173,8 @@ class TranslationSourcesDialog:
                                      for row in self.rows])
                 if self.rows:
                     self.books.SetSelection(0)
-                self.say(f'{len(self.rows)} editions on this page. '
-                         + ('More books are available.' if self.has_next else 'End of the current title selection.'))
+                self.say(self._text('{count} editions on this page. ', count=len(self.rows))
+                         + self._text('More books are available.' if self.has_next else 'End of the current title selection.'))
             self.work('Loading translation source choices', read, loaded)
         except Exception as exc:
             self.say(exc)
@@ -176,8 +188,9 @@ class TranslationSourcesDialog:
             self.load(self.rows[-1].edition_id, self.history + [self.after], paging=True)
 
     def refresh_selected(self, index=None):
-        self.selected.SetItems([f"{i + 1}. {row['title']} — {row['kind']} — "
-            + str(row['first']) + '..' + ('end' if row['last'] is None else str(row['last']))
+        self.selected.SetItems([self._text('{position}. {title} — {kind} — {first}..{last}',
+            position=i + 1, title=row['title'], kind=self._text(row['kind']),
+            first=row['first'], last=self._text('end') if row['last'] is None else str(row['last']))
             for i, row in enumerate(self.selections)])
         if index is not None and 0 <= index < len(self.selections):
             self.selected.SetSelection(index)
@@ -190,14 +203,14 @@ class TranslationSourcesDialog:
             self.guard()
             index = self.books.GetSelection()
             if not 0 <= index < len(self.rows) or len(self.selections) >= 32:
-                raise ValueError('Choose an available book within the 32-document batch allowance.')
+                raise ValueError(self._text('Choose an available book within the 32-document batch allowance.'))
             kind = self.kind.GetSelection()
             if kind not in (0, 1, 2):
-                raise ValueError('Choose a whole document or an explicit source range.')
+                raise ValueError(self._text('Choose a whole document or an explicit source range.'))
             first = 1 if kind == 0 else int(self.first.GetValue())
             last = int(self.last.GetValue()) if kind == 1 else None
             if first < 1 or last is not None and last < first:
-                raise ValueError('Choose a positive inclusive source-location range.')
+                raise ValueError(self._text('Choose a positive inclusive source-location range.'))
             book = self.rows[index]
             self.selections.append({'workspace': self.workspace, 'edition': book.edition_id,
                 'kind': ('document', 'range', 'chapter')[kind], 'first': first, 'last': last,

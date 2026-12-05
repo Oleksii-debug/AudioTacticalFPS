@@ -161,3 +161,23 @@ def test_unicode_json_survives_actual_legacy_windows_pipe_encoding(monkeypatch, 
     assert encoded.isascii()
     assert json.loads(encoded.decode('ascii')) == payload
     stream.detach()
+
+
+@pytest.mark.parametrize('kind,code,status', [(OSError, 1, 'error'), (KeyboardInterrupt, 130, 'interrupted')])
+def test_failed_run_reports_acknowledged_exports_without_success(library, tmp_path, capsys, monkeypatch, kind, code, status):
+    from carr_library.audio.book_audio import _retain_book_error_receipts
+    from tests.audio.test_book_batch import prepared
+    books, groups, _, plans, batch, outputs, ready = prepared(library, tmp_path)
+    failure = kind('Native ownership cleanup failed')
+    destination = str(outputs[0] / 'already-accepted-part')
+    _retain_book_error_receipts(failure, ({'plan': plans[0].id, 'items': ({
+        'index': 1, 'status': 'complete', 'destination': destination},)},))
+    def fail(*args, **kwargs):
+        raise failure
+    monkeypatch.setattr(BookBatchService, 'run', fail)
+    actual, result, stderr = invoke(library, capsys, 'run', batch.id,
+        '--output-parent', outputs[0], '--output-parent', outputs[1],
+        '--reviewed-sha256', ready.fingerprint)
+    reported = json.loads(stderr)
+    assert actual == code and result is None and reported['status'] == status
+    assert reported['accepted_parts'] == 1 and reported['accepted_destinations'] == [destination]

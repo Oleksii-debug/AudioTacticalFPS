@@ -68,13 +68,17 @@ class TranslationController:
         return identity
 
 
-def show_translation(frame, *, initial_text='', title='Translation', service=None):
+def show_translation(frame, *, initial_text='', title='Translation', service=None,
+                     requested_profile_id=None):
     import wx
     t = dialog_translator(frame, UK)
     ht = hymt3_view.translator(frame)
     if (not isinstance(initial_text, str) or len(initial_text) > MAX_SOURCE_CHARACTERS
             or not isinstance(title, str) or not title.strip() or len(title) > 512):
         raise ValueError('Choose bounded selected text and a translation title.')
+    if requested_profile_id is not None and (not isinstance(requested_profile_id, str)
+            or not 1 <= len(requested_profile_id) <= 100):
+        raise ValueError('Choose a saved translation profile identifier.')
     controller = TranslationController(frame.library.root, service=service)
     service = controller.service
     scoped_library = frame.library
@@ -143,9 +147,13 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         if alive:
             status.ChangeValue(t(str(value)))
 
-    def profile():
-        if frame.library is not scoped_library or Path(frame.library.root).absolute() != service.root:
+    def check_library():
+        if (frame.library is not scoped_library or Path(frame.library.root).absolute() != service.root
+                or getattr(frame, '_closing', False)):
             raise ValueError('The selected library changed. Reopen translation before reviewing a request.')
+
+    def profile():
+        check_library()
         index = provider.GetSelection()
         if not 0 <= index < len(profiles):
             raise ValueError('Choose an explicit Google or local translation profile in AI/API connections.')
@@ -214,13 +222,28 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             rate.ChangeValue('')
         controls()
 
-    def load_profiles():
+    def load_profiles(*, initial=False):
         nonlocal profiles
+        previous = provider.GetSelection()
+        identity = (requested_profile_id if initial else
+                    profiles[previous].id if 0 <= previous < len(profiles) else None)
+        controller.reviewed = None
+        controller.reviewed_runtime = None
+        provider.SetSelection(wx.NOT_FOUND)
+        check_library()
         profiles = list(service.available_profiles())
         provider.SetItems([p.name + ' — ' + p.provider + (t(' — credential not connected') if not p.local and not p.credential_ref else '') for p in profiles])
-        if profiles:
-            provider.SetSelection(0)
+        choice = next((index for index, item in enumerate(profiles) if item.id == identity), wx.NOT_FOUND)
+        if initial and identity is None and profiles:
+            choice = 0
+        provider.SetSelection(choice)
         load_languages()
+        if not 0 <= choice < len(profiles):
+            report('The selected translation connection is no longer available. Choose a connection explicitly; no other connection was selected.'
+                   if identity is not None else
+                   'Choose a translation connection explicitly in this window or add one in AI/API connections.')
+            return False
+        return True
 
     def begin(label, operation, complete, on_error=None):
         nonlocal busy
@@ -277,10 +300,16 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                 or Path(frame.library.root).absolute() != service.root)
 
     def settings(event):
+        if busy or not alive or current_job is not None:
+            return
         try:
+            check_library()
             from .api_connections import show_api_connections
             show_api_connections(frame)
-            load_profiles()
+            if not alive:
+                return
+            if load_profiles():
+                report('The selected connection was refreshed. Preview again before approving a request.')
             controls()
         except Exception as exc:
             report(str(exc))
@@ -368,8 +397,9 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         controls()
 
     def values():
+        chosen = profile()
         first, last = pair()
-        return (profile(), selected.GetValue(), first, last, budget.GetValue().strip())
+        return (chosen, selected.GetValue(), first, last, budget.GetValue().strip())
 
     def preview(event=None):
         try:
@@ -476,9 +506,10 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         budget.ChangeValue('')
         glossary.ChangeValue('')
         result_view.ChangeValue('')
-        load_profiles()
+        selected_profile = load_profiles()
         controls()
-        report('New translation: review the text, supported pair and budget before approving any request.')
+        if selected_profile:
+            report('New translation: review the text, supported pair and budget before approving any request.')
 
     def jobs(event):
         nonlocal current_job, displayed_job_sha256, source_codes, target_codes, structured_source
@@ -612,7 +643,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                'uses an explicitly supplied IAM/ADC OAuth token and expiry in Windows Credential Manager. '
                'Advanced v3 verifies its project, location, general/nmt model and optional existing regional glossary. '
                'Choose selected text, retained documents or chapter ranges. Tested structure profiles retain paragraph boundaries and ATX heading levels; other layout and independent language quality are not guaranteed.')
-        load_profiles()
+        load_profiles(initial=True)
         controls()
         dialog.ShowModal()
     finally:

@@ -44,11 +44,15 @@ def checked_directory(path, *, create=False):
     if sys.platform == 'win32' and _windows_drive_type(path.anchor) == 4:
         raise ValueError('Audio projects must use local paths, without mapped network drives.')
     for parent in (*reversed(path.parents), path):
-        if parent.is_symlink():
+        try:
+            info = parent.lstat()
+        except FileNotFoundError:
+            continue
+        if stat.S_ISLNK(info.st_mode):
             raise ValueError('Audio project paths cannot contain symbolic links.')
-        if parent.exists() and getattr(parent.lstat(), 'st_file_attributes', 0) & 0x400:
+        if getattr(info, 'st_file_attributes', 0) & 0x400:
             raise ValueError('Audio project paths cannot contain reparse points.')
-        if parent.exists() and not parent.is_dir():
+        if not stat.S_ISDIR(info.st_mode):
             raise ValueError('Expected a project directory.')
     if create:
         path.mkdir(parents=True, exist_ok=True)

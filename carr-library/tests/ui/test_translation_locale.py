@@ -56,7 +56,7 @@ class PresentationService:
 
 @pytest.fixture
 def open_workspace(tmp_path, monkeypatch):
-    def open_view(language, inspect, *, approve=lambda *args: True):
+    def open_view(language, inspect, *, approve=lambda *args: True, requested_profile_id=None):
         wx = ModuleType('wx')
         widgets, questions, queued = [], [], []
         constants = ('DEFAULT_DIALOG_STYLE', 'RESIZE_BORDER', 'VERTICAL', 'HORIZONTAL',
@@ -145,7 +145,8 @@ def open_workspace(tmp_path, monkeypatch):
             return True
 
         frame.run_job = run_job
-        show_translation(frame, initial_text=SOURCE, title=TITLE, service=service)
+        show_translation(frame, initial_text=SOURCE, title=TITLE, service=service,
+                         requested_profile_id=requested_profile_id)
         assert all(widget.destroyed for widget in widgets if widget.title)
         return service, frame, questions
     return open_view
@@ -614,3 +615,181 @@ def test_hymt3_incomplete_status_keeps_saved_job_without_automatic_retry_or_edit
                     else 'ніколи не повторюється автоматично') in message
 
     open_workspace(language, inspect)
+
+
+def _use_multiple_profile_presentation(monkeypatch):
+    base = PresentationService
+
+    class MultipleProfiles(base):
+        def __init__(self, root):
+            super().__init__(root)
+            self.other = ProviderProfile('other-connection', 'Other {account} & literal',
+                LOCAL_TRANSLATION_PROVIDER, 'http://127.0.0.1:5001', 'Other model',
+                ('translation',), local=True)
+            self.profile_rows = [self.other, self.profile]
+            self.profile_reads = 0
+            self.language_reads = []
+
+        def available_profiles(self):
+            self.profile_reads += 1
+            return tuple(self.profile_rows)
+
+        def languages(self, profile):
+            assert profile in self.profile_rows
+            self.language_reads.append(profile)
+            return ({'language': 'en', 'name': 'English', 'targets': ['uk']},
+                    {'language': 'uk', 'name': 'Українська', 'targets': ['en']})
+
+    monkeypatch.setitem(globals(), 'PresentationService', MultipleProfiles)
+
+
+def _profile_names(language):
+    return {
+        'en': dict(connection='Translation connection; Google Basic, Advanced or local',
+                   settings='AI/API connections', new='New translation'),
+        'uk': dict(connection='Підключення перекладу; Google Basic, Advanced або локальне',
+                   settings='Підключення ШІ/API', new='Новий переклад'),
+    }[language]
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('kind', ['legacy', 'hymt3'])
+def test_requested_nonfirst_profile_reaches_exact_preview_and_approval(
+        open_workspace, monkeypatch, language, kind):
+    if kind == 'hymt3':
+        _use_hymt3_presentation(monkeypatch)
+    _use_multiple_profile_presentation(monkeypatch)
+    names, common = _profile_names(language), _hymt3_names(language)
+
+    def inspect(view):
+        chosen = view.service.profile
+        control = view.find(names['connection'])
+        assert control.GetSelection() == 1
+        assert chosen.name in control.choices[1] and view.service.other.name in control.choices[0]
+        assert view.service.language_reads == [chosen]
+        assert not view.service.calls and not view.frame.jobs and not view.questions
+        assert view.find(common['selected']).value == SOURCE
+        view.find(common['source']).SetSelection(0 if kind == 'hymt3' else 1)
+        view.click(common['preview'])
+        view.click(common['run'])
+        view.drain()
+        submission = next(call for call in view.service.calls if call[0] == 'submit')
+        assert submission[1:5] == (chosen, SOURCE, 'en', 'uk')
+        assert submission[5].profile_fingerprint == chosen.fingerprint
+        assert submission[6] == TITLE
+        assert len(view.questions) == 1
+        assert chosen.name in view.questions[0][0]
+        assert view.service.other.name not in view.questions[0][0]
+        assert view.find(common['result']).value == DERIVATIVE
+
+    open_workspace(language, inspect,
+                   requested_profile_id='b' * 32 if kind == 'hymt3' else 'local-fixture')
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('change', ['reorder', 'edit'])
+def test_settings_refresh_keeps_profile_id_and_requires_a_fresh_exact_preview(
+        open_workspace, monkeypatch, language, change):
+    from dataclasses import replace
+    from carr_library.ui import api_connections
+    _use_multiple_profile_presentation(monkeypatch)
+    names, common = _profile_names(language), _hymt3_names(language)
+
+    def inspect(view):
+        connection = view.find(names['connection'])
+        connection.SetSelection(1)
+        connection.bindings[view.wx.EVT_CHOICE](None)
+        view.find(common['source']).SetSelection(1)
+        view.click(common['preview'])
+        reviewed = view.service.profile
+        assert view.service.calls[-1][1] == reviewed
+
+        def settings(frame):
+            assert frame is view.frame
+            if change == 'edit':
+                view.service.profile = replace(reviewed, name='Changed {account} & literal',
+                    endpoint='http://127.0.0.1:5002')
+            view.service.profile_rows = [view.service.profile, view.service.other]
+
+        monkeypatch.setattr(api_connections, 'show_api_connections', settings)
+        view.click(names['settings'])
+        assert connection.GetSelection() == 0
+        assert connection.choices[0].startswith(view.service.profile.name + ' — ')
+        assert view.service.profile.id == reviewed.id
+        assert view.service.language_reads[-1] == view.service.profile
+        assert view.find(common['selected']).value == SOURCE
+        calls = list(view.service.calls)
+        view.find(common['source']).SetSelection(1)
+        view.click(common['run'])
+        assert view.service.calls == calls and not view.frame.jobs and not view.questions
+        assert ('Preview the current exact account' if language == 'en'
+                else 'Спочатку перегляньте поточні точні') in view.find(common['status']).value
+        view.find(common['source']).SetSelection(1)
+        view.click(common['preview'])
+        assert view.service.calls[-1][1] == view.service.profile
+        if change == 'edit':
+            assert view.service.calls[-1][1].fingerprint != reviewed.fingerprint
+
+    open_workspace(language, inspect)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('when', ['requested', 'removed'])
+def test_unavailable_requested_or_removed_profile_never_selects_another_account(
+        open_workspace, monkeypatch, language, when):
+    from carr_library.ui import api_connections
+    _use_multiple_profile_presentation(monkeypatch)
+    names, common = _profile_names(language), _hymt3_names(language)
+
+    def inspect(view):
+        if when == 'removed':
+            def settings(frame):
+                assert frame is view.frame
+                view.service.profile_rows = [view.service.other]
+            monkeypatch.setattr(api_connections, 'show_api_connections', settings)
+            view.click(names['settings'])
+        connection = view.find(names['connection'])
+        assert connection.GetSelection() == view.wx.NOT_FOUND
+        assert connection.choices and view.service.other.name in connection.choices[0]
+        message = view.find(common['status']).value
+        assert ('no other connection was selected' if language == 'en'
+                else 'інше підключення не вибиралося') in message
+        assert not view.service.calls and not view.frame.jobs and not view.questions
+        view.click(common['preview'])
+        view.click(common['run'])
+        assert not view.service.calls and not view.frame.jobs and not view.questions
+        view.click(names['new'])
+        assert connection.GetSelection() == view.wx.NOT_FOUND
+        assert view.find(common['selected']).value == SOURCE
+
+    open_workspace(language, inspect,
+                   requested_profile_id='missing-selected-profile' if when == 'requested'
+                   else 'local-fixture')
+
+
+@pytest.mark.parametrize('changed', ['library-object', 'library-root'])
+def test_settings_return_from_changed_library_refuses_reload_and_task(
+        open_workspace, monkeypatch, changed):
+    from carr_library.ui import api_connections
+    _use_multiple_profile_presentation(monkeypatch)
+    names, common = _profile_names('uk'), _hymt3_names('uk')
+
+    def inspect(view):
+        reads = view.service.profile_reads
+        def settings(frame):
+            assert frame is view.frame
+            if changed == 'library-object':
+                frame.library = N(root=view.service.root)
+            else:
+                frame.library.root = view.service.root / 'changed-library'
+        monkeypatch.setattr(api_connections, 'show_api_connections', settings)
+        view.click(names['settings'])
+        assert view.service.profile_reads == reads
+        assert view.find(names['connection']).GetSelection() == view.wx.NOT_FOUND
+        assert 'Вибрана бібліотека змінилася' in view.find(common['status']).value
+        view.click(common['preview'])
+        view.click(common['run'])
+        assert not view.service.calls and not view.frame.jobs and not view.questions
+        assert view.find(common['selected']).value == SOURCE
+
+    open_workspace('uk', inspect, requested_profile_id='local-fixture')

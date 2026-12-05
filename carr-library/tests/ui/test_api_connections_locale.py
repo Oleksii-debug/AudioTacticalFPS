@@ -250,7 +250,10 @@ def test_qwen_settings_handoff_queues_existing_translation_workspace(
         settings, monkeypatch, adapter, endpoint, model):
     from carr_library.ui import translation_dialog
     handed = []
-    monkeypatch.setattr(translation_dialog, 'show_translation', handed.append)
+    def receive(frame, *, requested_profile_id):
+        assert requested_profile_id == 'qwen'
+        handed.append(frame)
+    monkeypatch.setattr(translation_dialog, 'show_translation', receive)
     profile = ProviderProfile('qwen', NAME, adapter, endpoint, model, ('translation',), local=True)
     def inspect(view):
         view.click('Виконати погоджене завдання')
@@ -269,3 +272,71 @@ def test_caption_templates_preserve_all_dynamic_fields():
     fields = lambda text: {field for _, field, _, _ in Formatter().parse(text) if field is not None}
     for original, translated in UK.items():
         assert fields(original) == fields(translated), original
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_selected_nonfirst_translation_profile_is_kept_in_the_queued_handoff(
+        settings, monkeypatch, language):
+    from carr_library.ui import translation_dialog
+    first = ProviderProfile('first', 'First connection', 'libretranslate-local',
+        'http://127.0.0.1:5000', 'First model', ('translation',), local=True)
+    chosen = ProviderProfile('selected-profile', NAME, 'qwen3-local-translation',
+        'http://127.0.0.1:18093', 'qwen3-8b-q6_k-nonthinking', ('translation',), local=True)
+    opened = []
+    def receive(frame, *, requested_profile_id):
+        opened.append((frame, requested_profile_id))
+    monkeypatch.setattr(translation_dialog, 'show_translation', receive)
+
+    def inspect(view):
+        view.controller.store.save(chosen)
+        view.dialog.refresh()
+        assert tuple(row.id for row in view.dialog.rows) == (first.id, chosen.id)
+        view.dialog.profiles.SetSelection(1)
+        before = view.controller.store.path.read_bytes()
+        view.click('Run a reviewed task' if language == 'en' else 'Виконати погоджене завдання')
+        assert not opened and len(view.queued) == 1
+        callback, args = view.queued[0]
+        callback(*args)
+        assert opened == [(view.frame, chosen.id)]
+        assert view.controller.store.path.read_bytes() == before
+        assert not view.transport.calls and not view.forms and not view.questions and not view.frame.jobs
+
+    settings(language, inspect, profile=first)
+
+
+@pytest.mark.parametrize('when', ['before-click', 'queued'])
+@pytest.mark.parametrize('changed', ['library-object', 'library-root'])
+def test_translation_handoff_rejects_a_changed_original_library_scope(
+        settings, monkeypatch, when, changed):
+    from carr_library.ui import translation_dialog
+    profile = ProviderProfile('selected', NAME, 'libretranslate-local',
+        'http://127.0.0.1:5000', MODEL, ('translation',), local=True)
+    opened = []
+    monkeypatch.setattr(translation_dialog, 'show_translation',
+                        lambda *args, **kwargs: opened.append((args, kwargs)))
+
+    def inspect(view):
+        original_root = view.frame.library.root
+        def change():
+            if changed == 'library-object':
+                view.frame.library = N(root=original_root)
+            else:
+                view.frame.library.root = original_root / 'changed-library'
+        if when == 'before-click':
+            change()
+        view.click('Виконати погоджене завдання')
+        if when == 'queued':
+            assert len(view.queued) == 1
+            change()
+            callback, args = view.queued[0]
+            callback(*args)
+            assert len(view.frame.reports) == 1
+            message = view.frame.reports[0]
+        else:
+            assert not view.queued
+            message = view.find('Стан підключення').value
+        assert message == ('Вибрана бібліотека змінилася. Повторно відкрийте підключення ШІ/API '
+                           'перед відкриттям перекладу.')
+        assert not opened and not view.transport.calls and not view.questions and not view.frame.jobs
+
+    settings('uk', inspect, profile=profile)

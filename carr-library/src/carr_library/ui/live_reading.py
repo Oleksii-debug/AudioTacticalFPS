@@ -13,6 +13,8 @@ from ..reader.language_routing import language_base
 from ..reader.live_speech import (MODES, SpeechPositionStore, SpeechSelection, SpeechSession,
                                  SpeechSettings, select_range, text_hash, MAX_TEXT_CHARACTERS)
 from ..reader.reading_state import ReadingLocation
+from .reader_labels import reader_text, reader_translator
+from .studio_dialog_language import accessible_caption
 
 
 def _normalized(text):
@@ -121,15 +123,16 @@ class LiveReadingDialog:
         self.root = checked_directory(Path(root).absolute())
         guard()
         import wx
-        self.wx, self.guard = wx, guard
+        self.wx, self.guard, self.parent = wx, guard, parent
+        self._translate = reader_translator(parent)
         self.source, self.location = text, location
         self.source_loader, self.ordinal, self.total = source_loader, ordinal, total
         self.registry, self.on_ready = registry, on_ready
         self.appearance = None
         self.paced_view = None
-        self.dialog = wx.Dialog(parent, title='Read aloud — ' + title,
+        self.dialog = wx.Dialog(parent, title=self._text('Read aloud — {title}', title=title),
                                 size=(920, 780), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
-        self.dialog.SetName('Live source reading')
+        self.dialog.SetName(self._text('Live source reading'))
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='live-reading')
         self.cancelled = threading.Event()
         self.future = self.session = self.media_request = None
@@ -151,9 +154,10 @@ class LiveReadingDialog:
         def field(label, factory=wx.TextCtrl, proportion=0, *, parent=None, sizer=None, **options):
             parent = self.dialog if parent is None else parent
             sizer = layout if sizer is None else sizer
+            label = self._text(label)
             sizer.Add(wx.StaticText(parent, label=label), 0, wx.ALL, 4)
             control = factory(parent, **options)
-            control.SetName(label.replace('&', ''))
+            control.SetName(accessible_caption(label))
             sizer.Add(control, proportion, wx.EXPAND | wx.ALL, 4)
             return control
 
@@ -161,7 +165,7 @@ class LiveReadingDialog:
                           value=text, proportion=2, style=wx.TE_MULTILINE | wx.TE_READONLY)
         self.text.SetMinSize((-1, 140))
         settings_panel = wx.ScrolledWindow(self.dialog, style=wx.TAB_TRAVERSAL | wx.VSCROLL)
-        settings_panel.SetName('Local voice and reading settings')
+        settings_panel.SetName(self._text('Local voice and reading settings'))
         settings_panel.SetScrollRate(0, 12)
         settings_panel.SetMinSize((-1, 140))
         settings_grid = wx.FlexGridSizer(cols=2, vgap=0, hgap=4)
@@ -185,16 +189,16 @@ class LiveReadingDialog:
                   'Whole current source location']
         if source_loader is not None:
             labels.append('Whole book from its first source location')
-        self.mode = setting('Reading &range', wx.Choice, choices=labels)
+        self.mode = setting('Reading &range', wx.Choice, choices=[self._text(label) for label in labels])
         self.mode.SetSelection(0 if selection is not None and selection[0] != selection[1] else 1)
-        self.device = setting('Audio output &device', wx.Choice, choices=['System default output'])
+        self.device = setting('Audio output &device', wx.Choice, choices=[self._text('System default output')])
         self.device.SetSelection(0)
         self.seek_seconds = setting('Seek in the original utterance, seconds', value='0')
         settings_panel.SetSizer(settings_grid)
         layout.Add(settings_panel, 1, wx.EXPAND | wx.ALL, 4)
         self.status = field('Reading status; sentence-level highlight, no synthesized word timing',
-            value='Choose Refresh voices, then explicitly choose a voice and reading range. '
-                  'Source text stays unchanged. Pause and precise seeking require native Windows playback.',
+            value=self._text('Choose Refresh voices, then explicitly choose a voice and reading range. '
+                  'Source text stays unchanged. Pause and precise seeking require native Windows playback.'),
             style=wx.TE_MULTILINE | wx.TE_READONLY)
         self.status.SetMinSize((-1, 64))
         self.controls = {}
@@ -211,17 +215,18 @@ class LiveReadingDialog:
                 ('resume', 'Restore saved text cursor', self.restore_cursor),
                 ('where', 'Where am I?', self.where),
                 ('close', '&Close reader', self.close)):
+            label = self._text(label)
             button = wx.Button(self.dialog, id=wx.ID_CLOSE if name == 'close' else wx.ID_ANY, label=label)
-            button.SetName(label.replace('&', ''))
+            button.SetName(accessible_caption(label))
             button.Bind(wx.EVT_BUTTON, action)
             row.Add(button, 0, wx.ALL, 3)
             self.controls[name] = button
-        self.appearance_button = wx.Button(self.dialog, label='Reader appearance...')
-        self.appearance_button.SetName('Reader appearance')
+        self.appearance_button = wx.Button(self.dialog, label=self._text('Reader appearance...'))
+        self.appearance_button.SetName(self._text('Reader appearance'))
         self.appearance_button.Bind(wx.EVT_BUTTON, self.show_appearance)
         row.Add(self.appearance_button, 0, wx.ALL, 3)
-        self.pacing_button = wx.Button(self.dialog, label='Paced reading...')
-        self.pacing_button.SetName('Paced reading')
+        self.pacing_button = wx.Button(self.dialog, label=self._text('Paced reading...'))
+        self.pacing_button.SetName(self._text('Paced reading'))
         self.pacing_button.Bind(wx.EVT_BUTTON, self.show_pacing)
         row.Add(self.pacing_button, 0, wx.ALL, 3)
         layout.Add(row, 0, wx.EXPAND | wx.ALL, 4)
@@ -295,9 +300,15 @@ class LiveReadingDialog:
         if not self.closed and not self.close_pending and self.appearance is not None:
             self.appearance.show()
 
+    def _text(self, message, **values):
+        translate = getattr(self, '_translate', None)
+        if translate is None:
+            translate = reader_translator(getattr(self, 'parent', None))
+        return translate(message, **values)
+
     def _say(self, message):
         if not self.closed:
-            self.status.ChangeValue(str(message))
+            self.status.ChangeValue(self._text(str(message)))
 
     def _error(self, error):
         if self.session is None and self.future is None:
@@ -416,17 +427,17 @@ class LiveReadingDialog:
                                 for voice in self.voice_rows])
             self.voice.SetSelection(self.wx.NOT_FOUND)
             self.device_ids = [None] + [device.id for device in result[1]]
-            self.device.SetItems(['System default output'] + [device.name for device in result[1]])
+            self.device.SetItems([self._text('System default output')] + [device.name for device in result[1]])
             self.device.SetSelection(0)
             if self.voice_rows:
-                message = (f'{len(self.voice_rows)} usable local voices found. Choose one explicitly. '
-                           'Voice controls are independent of playback speed and pitch.')
+                message = self._text('{count} usable local voices found. Choose one explicitly. '
+                           'Voice controls are independent of playback speed and pitch.', count=len(self.voice_rows))
             else:
-                message = ('No usable local voices found. Install or configure a local voice, then refresh. '
+                message = self._text('No usable local voices found. Install or configure a local voice, then refresh. '
                            'No substitute was used.')
             if result[2]:
-                message += '\nUnavailable local routes:\n' + '\n'.join(
-                    f'{identity}: {reason}' for identity, reason in result[2])
+                message += self._text('\nUnavailable local routes:\n') + '\n'.join(
+                    f'{identity}: {self._text(reason)}' for identity, reason in result[2])
             self._say(message)
         self._work(discover, discovered)
 
@@ -450,9 +461,9 @@ class LiveReadingDialog:
             return
         wx = self.wx
         dialog = wx.MultiChoiceDialog(self.dialog,
-            'Choose one voice per additional language. Short or uncertain excerpts use the default voice. A clearly detected unassigned language stops reading. '
-            'Each voice uses its supported synthesis controls. Playback speed and pitch apply across voices.',
-            'Automatic language voices', [label for _, _, label in rows])
+            self._text('Choose one voice per additional language. Short or uncertain excerpts use the default voice. A clearly detected unassigned language stops reading. '
+            'Each voice uses its supported synthesis controls. Playback speed and pitch apply across voices.'),
+            self._text('Automatic language voices'), [label for _, _, label in rows])
         dialog.SetSelections([index for index, (voice, locale, _) in enumerate(rows)
                               if (voice, locale) in self.language_voices])
         try:
@@ -465,7 +476,7 @@ class LiveReadingDialog:
             self._error(ValueError('Choose only one automatic voice for each language.'))
             return
         self.language_voices = choices
-        self._say(f'Automatic language switching has {len(choices)} additional voices for this reading window.'
+        self._say(self._text('Automatic language switching has {count} additional voices for this reading window.', count=len(choices))
                   if choices else 'Automatic language switching is off.')
 
     def _playback_settings(self):
@@ -486,7 +497,7 @@ class LiveReadingDialog:
                 continue
             voice = voices.get((voice_id, locale))
             if voice is None:
-                raise ValueError('Refresh and choose the automatic voice again for ' + locale + '.')
+                raise ValueError(self._text('Refresh and choose the automatic voice again for {language}.', language=locale))
             defaults = {control: value for control, value in (('rate', 0), ('pitch', 0), ('volume', 1))
                         if control not in voice.controls}
             routes.append(replace(settings, voice=voice_id, language=locale, **defaults))
@@ -556,11 +567,11 @@ class LiveReadingDialog:
                 self._finish_source(settings, following)
                 return
             self._select((result.selection.start, result.selection.end))
-            language = f'Local voice language {result.language}. ' if session.language_voices else ''
-            self._say(f'Prepared characters {result.selection.start}–{result.selection.end}. '
-                      f'{result.frames / result.sample_rate:.2f} measured seconds. '
-                      + language + 'Highlight covers this utterance; word timings are unavailable.'
-                      + (' Reading is paused. Choose Pause / resume or Play prepared excerpt to continue.'
+            language = self._text('Local voice language {language}. ', language=result.language) if session.language_voices else ''
+            self._say(self._text('Prepared characters {start}–{end}. {seconds:.2f} measured seconds. ',
+                      start=result.selection.start, end=result.selection.end, seconds=result.frames / result.sample_rate)
+                      + language + self._text('Highlight covers this utterance; word timings are unavailable.')
+                      + (self._text(' Reading is paused. Choose Pause / resume or Play prepared excerpt to continue.')
                          if self.pause_requested else ''))
             if play and not self.pause_requested:
                 self.play()
@@ -676,7 +687,7 @@ class LiveReadingDialog:
                     # Completion may close the native command queue after its
                     # state was read. Keep Pause as the next excerpt's intent.
                     if self.player.status().state != 'completed':
-                        raise RuntimeError(str(exc) + ' The next utterance will wait; use Stop to end playback.') from exc
+                        raise RuntimeError(self._text('{error} The next utterance will wait; use Stop to end playback.', error=str(exc))) from exc
                     paused = False
                 if paused:
                     self._say('Reading paused. The current utterance and source range are retained.')
@@ -705,13 +716,14 @@ class LiveReadingDialog:
             if span is not None:
                 observed = min(self.session.playback_duration, max(0.0, status.position_seconds))
                 original = self.session.audio_to_source(observed)
-                mapped = (f'Original utterance position {original:.2f} seconds; '
-                          f'mapping: {self.session.source_time_accuracy}. ')
-            self._say(f'Source location {self.ordinal} of {self.total}. '
-                      + (f'Utterance characters {span.start}–{span.end}. ' if span is not None else '')
-                      + f'Playback {status.state}; {status.position_seconds:.2f} of '
-                        f'{status.duration_seconds:.2f} seconds; position: {status.position_accuracy}. '
-                      + mapped + 'This is an utterance highlight, not word-level alignment.')
+                mapped = self._text('Original utterance position {seconds:.2f} seconds; mapping: {accuracy}. ',
+                                    seconds=original, accuracy=self.session.source_time_accuracy)
+            self._say(self._text('Source location {ordinal} of {total}. ', ordinal=self.ordinal, total=self.total)
+                      + (self._text('Utterance characters {start}–{end}. ', start=span.start, end=span.end) if span is not None else '')
+                      + self._text('Playback {state}; {position:.2f} of {duration:.2f} seconds; position: {accuracy}. ',
+                                   state=status.state, position=status.position_seconds,
+                                   duration=status.duration_seconds, accuracy=status.position_accuracy)
+                      + mapped + self._text('This is an utterance highlight, not word-level alignment.'))
         except Exception as exc:
             self._error(exc)
 
@@ -740,8 +752,8 @@ class LiveReadingDialog:
             self._select((row['cursor'], row['cursor']))
             self.mode.SetSelection(self.modes.index('cursor'))
             self.text.SetFocus()
-            self._say(f'Saved text cursor {row["cursor"]} restored. Choose a local voice explicitly; '
-                      'restoring a cursor does not start speech or activate an old runtime.')
+            self._say(self._text('Saved text cursor {cursor} restored. Choose a local voice explicitly; '
+                      'restoring a cursor does not start speech or activate an old runtime.', cursor=row['cursor']))
         self._work(load, restored)
 
     def tick(self, event=None):
@@ -810,7 +822,7 @@ class LiveReadingDialog:
             try:
                 session.checkpoint()
             except Exception as exc:
-                warning = 'The last completed cursor could not be saved: ' + str(exc)
+                warning = self._text('The last completed cursor could not be saved: {error}', error=str(exc))
             session.close()
             return warning
         def released(warning):

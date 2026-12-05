@@ -14,6 +14,28 @@ from .production import _verified_output
 from .book_plan import encode
 
 
+
+class _ExportAcknowledgement:
+    """A private, single-use copy channel; it never authorizes an export."""
+    __slots__ = ('_used', '_receipt')
+
+    def __init__(self):
+        self._used, self._receipt = False, None
+
+    def _begin(self):
+        if self._used or self._receipt is not None:
+            raise ValueError('Use a fresh acknowledgement holder for each exact export call.')
+        self._used = True
+
+    def _confirm(self, receipt):
+        if not self._used or self._receipt is not None:
+            raise ValueError('The export acknowledgement holder is not current and empty.')
+        self._receipt = dict(receipt)
+
+    def snapshot(self):
+        return None if self._receipt is None else dict(self._receipt)
+
+
 def _directory_identity(path):
     selected = checked_directory(path)
     info = selected.stat()
@@ -101,8 +123,13 @@ def _existing(path, receipt, provenance, cancelled, *, project):
 
 
 def export_part(plan, index, result, root, parent, parent_identity, *,
-                broker, cancelled=lambda: False, source_guard=lambda: None):
+                broker, cancelled=lambda: False, source_guard=lambda: None,
+                _acknowledgement=None):
     """No stored output authority; caller must pass this invocation's reviewed parent."""
+    if _acknowledgement is not None:
+        if type(_acknowledgement) is not _ExportAcknowledgement:
+            raise TypeError('The internal export acknowledgement holder has an invalid type.')
+        _acknowledgement._begin()
     parent = Path(parent)
     target = parent / output_name(plan, index)
     stage = None
@@ -136,8 +163,11 @@ def export_part(plan, index, result, root, parent, parent_identity, *,
         _existing(target, receipt, provenance, stopping, project=plan.project(index))
         if final_guard():
             raise InterruptedError('Book export reuse cancelled before acknowledgement.')
-        return {'status': 'complete', 'destination': str(target), 'reused': True,
-                'run_key': receipt['run_key'], 'project': plan.job_id(index)}
+        completed = {'status': 'complete', 'destination': str(target), 'reused': True,
+                     'run_key': receipt['run_key'], 'project': plan.job_id(index)}
+        if _acknowledgement is not None:
+            _acknowledgement._confirm(completed)
+        return completed
     size = sum(row['size'] for row in receipt['files']) + len(encode(receipt)) + len(encode(provenance))
     request = ResourceRequest(cpu_slots=1, memory_bytes=64 * 1024**2,
                               disk_bytes=size + 1024**2, disk_path=parent)
@@ -180,6 +210,8 @@ def export_part(plan, index, result, root, parent, parent_identity, *,
                     raise
                 completed = {'status': 'complete', 'destination': str(target), 'reused': False,
                              'run_key': receipt['run_key'], 'project': plan.job_id(index)}
+                if _acknowledgement is not None:
+                    _acknowledgement._confirm(completed)
             finally:
                 if not committed and stage is not None and optional_present(stage):
                     try:

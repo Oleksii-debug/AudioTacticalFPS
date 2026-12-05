@@ -94,7 +94,15 @@ class ConnectionsController:
 def show_api_connections(frame):
     import wx
     t = dialog_translator(frame, UK)
-    controller = ConnectionsController(frame.library.root)
+    scoped_library = frame.library
+    scoped_root = Path(scoped_library.root).absolute()
+    controller = ConnectionsController(scoped_library.root)
+
+    def check_translation_scope():
+        if (frame.library is not scoped_library
+                or Path(frame.library.root).absolute() != scoped_root
+                or getattr(frame, '_closing', False)):
+            raise ValueError('The selected library changed. Reopen AI/API connections before opening translation.')
 
     class Dialog(wx.Dialog):
         def __init__(self):
@@ -320,8 +328,18 @@ def show_api_connections(frame):
                 profile = self.selected()
                 if profile.provider in TRANSLATION_PROVIDERS:
                     from .translation_dialog import show_translation
+                    check_translation_scope()
+                    identity = profile.id
+                    def open_translation():
+                        if getattr(frame, '_closing', False):
+                            return
+                        try:
+                            check_translation_scope()
+                            show_translation(frame, requested_profile_id=identity)
+                        except Exception as exc:
+                            frame.report(t(str(exc)))
                     self.EndModal(wx.ID_OK)
-                    wx.CallAfter(show_translation, frame)
+                    wx.CallAfter(open_translation)
                     return
                 index = self.choose('Task', list(profile.capabilities))
                 if index is None:

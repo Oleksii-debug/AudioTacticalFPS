@@ -13,6 +13,8 @@ from unittest.mock import Mock
 
 import pytest
 
+from carr_library.ui import translation_dialog
+
 
 def handlers():
     default = Path(__file__).resolve().parents[2] / 'src/carr_library/ui/translation_dialog.py'
@@ -23,6 +25,7 @@ def handlers():
     wrapper = ast.parse('''def factory():
     busy, alive = False, True
     current_job, source_codes, target_codes, structured_source = 'old', [], [], None
+    displayed_job_sha256 = None
     def state(**changes):
         nonlocal busy, alive
         busy = changes.get('busy', busy)
@@ -38,8 +41,9 @@ def handlers():
 def ui(tmp_path):
     library = NS(root=tmp_path)
     job = dict(source_language='uk', target_language='en', title='Saved', source_text='Текст',
+               status='complete',
                receipts=[{'text': 'Text'}], approval={'profile_fingerprint': 'p', 'budget_micros': 1500000},
-               profile={'name': 'Local', 'endpoint': 'local'})
+               profile={'name': 'Local', 'endpoint': 'local', 'provider': 'libretranslate-local'})
     service = NS(root=tmp_path, list=Mock(return_value=[dict(id='new', title='Saved', status='ready', completed=1, total=2, target='en')]), jobs=NS(load=Mock(return_value=job)))
     chooser = NS(ShowModal=Mock(return_value=1), GetSelection=Mock(return_value=0), Destroy=Mock())
     frame = NS(library=library, working=False, _closing=False, run_job=Mock())
@@ -49,7 +53,10 @@ def ui(tmp_path):
     env = dict(frame=frame, scoped_library=library, service=service, cancel=cancel, controller=controller,
                dialog=object(), wx=NS(ID_OK=1, NOT_FOUND=-1, SingleChoiceDialog=Mock(return_value=chooser)),
                profiles=[NS(fingerprint='p')], controls=Mock(), report=Mock(),
-               t=lambda s, **kw: 'UK:' + s.format(**kw), Path=Path, Decimal=Decimal, json=json, **controls)
+               t=lambda s, **kw: 'UK:' + s.format(**kw), Path=Path, Decimal=Decimal, json=json,
+               HYMT3_TRANSLATION_PROVIDER=translation_dialog.HYMT3_TRANSLATION_PROVIDER,
+               job_digest=translation_dialog.job_digest, hymt3_view=translation_dialog.hymt3_view,
+               ht=translation_dialog.hymt3_view.translator(None), **controls)
     exec(handlers(), env)
     begin, jobs, state = env['factory']()
     return NS(**env, begin=begin, jobs=jobs, state=state, chooser=chooser)

@@ -308,9 +308,11 @@ def reservation(library_root, *, cancelled=lambda: False, disk_bytes=0, disk_pat
             except ResourceCancelled:
                 if not allow_stopped:
                     raise
-            if (canonical(lease.record) != original_record or lease.request != request
-                    or broker.limits.memory_bytes != request.memory_bytes
-                    or broker.limits.cpu_slots < CPU_SLOTS):
+            if canonical(lease.record) != original_record or lease.request != request:
+                raise ResourceUnavailable('The retained full-pool translation reservation or policy changed.')
+            current_limits = broker.limits
+            if (current_limits.memory_bytes != request.memory_bytes
+                    or current_limits.cpu_slots < CPU_SLOTS):
                 raise ResourceUnavailable('The retained full-pool translation reservation or policy changed.')
             return False
         check()

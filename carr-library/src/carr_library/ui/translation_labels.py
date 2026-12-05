@@ -170,4 +170,12 @@ UK = {
     'cancelled': 'скасовано',
     'failed': 'помилка',
     'complete': 'завершено',
+    'Choose a saved translation profile identifier.':
+        'Виберіть ідентифікатор збереженого профілю перекладу.',
+    'The selected translation connection is no longer available. Choose a connection explicitly; no other connection was selected.':
+        'Вибране підключення перекладу більше не доступне. Явно виберіть підключення; інше підключення не вибиралося.',
+    'Choose a translation connection explicitly in this window or add one in AI/API connections.':
+        'Явно виберіть підключення перекладу в цьому вікні або додайте його в підключеннях ШІ/API.',
+    'The selected connection was refreshed. Preview again before approving a request.':
+        'Вибране підключення оновлено. Повторіть перегляд перед погодженням запиту.',
 }

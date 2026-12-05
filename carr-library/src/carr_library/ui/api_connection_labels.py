@@ -153,4 +153,6 @@ UK = {
         "Введіть невід’ємну суму в доларах США; десятковий роздільник — крапка.",
     "Enter a USD amount from 0 to 10000 with at most six decimal places.":
         "Введіть суму в доларах США від 0 до 10000, не більше шести цифр після крапки.",
+    'The selected library changed. Reopen AI/API connections before opening translation.':
+        'Вибрана бібліотека змінилася. Повторно відкрийте підключення ШІ/API перед відкриттям перекладу.',
 }

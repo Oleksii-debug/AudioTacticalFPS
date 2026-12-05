@@ -876,3 +876,165 @@ if __name__ == '__main__':
         test_actual_process_contention_has_no_overlapping_admission(Path(sys.argv[3]))
     else:
         raise SystemExit('Unknown resource process fixture scenario.')
+
+
+@pytest.mark.parametrize('kind', ('existing', 'missing', 'create', 'file', 'ancestor-file'))
+def test_checked_directory_keeps_real_missing_create_and_file_boundaries(tmp_path, kind):
+    from carr_library.audio import jobs
+    target = tmp_path / 'selected' / 'leaf'
+    if kind == 'existing':
+        target.mkdir(parents=True)
+        assert jobs.checked_directory(target) == target.resolve()
+    elif kind == 'missing':
+        with pytest.raises(ValueError, match='does not exist'):
+            jobs.checked_directory(target)
+        assert not target.parent.exists()
+    elif kind == 'create':
+        assert jobs.checked_directory(target, create=True) == target.resolve()
+        assert target.is_dir()
+    else:
+        target.parent.mkdir()
+        rejected = target if kind == 'file' else target.parent / 'ordinary'
+        rejected.write_bytes(b'owned ordinary file')
+        target = rejected if kind == 'file' else rejected / 'child'
+        with pytest.raises(ValueError, match='Expected a project directory'):
+            jobs.checked_directory(target, create=True)
+        assert rejected.read_bytes() == b'owned ordinary file'
+
+
+@pytest.mark.parametrize('replacement', ('missing', 'file'))
+def test_checked_directory_reobserves_real_changes_between_calls(tmp_path, replacement):
+    from carr_library.audio import jobs
+    target, retained = tmp_path / 'selected', tmp_path / 'retained'
+    target.mkdir()
+    assert jobs.checked_directory(target) == target.resolve()
+    target.rename(retained)
+    if replacement == 'file':
+        target.write_bytes(b'new ordinary file')
+    with pytest.raises(ValueError):
+        jobs.checked_directory(target)
+    assert retained.is_dir()
+    if replacement == 'file':
+        assert target.read_bytes() == b'new ordinary file'
+    else:
+        assert not target.exists()
+
+
+@pytest.mark.parametrize('mode,attributes,message', (
+    (stat.S_IFLNK, 0x400, 'symbolic links'),
+    (stat.S_IFDIR, 0x400, 'reparse points'),
+    (stat.S_IFREG, 0x400, 'reparse points'),
+    (stat.S_IFREG, 0, 'Expected a project directory'),
+))
+def test_checked_directory_refuses_new_link_reparse_or_file_observation(tmp_path, monkeypatch,
+                                                                       mode, attributes, message):
+    from carr_library.audio import jobs
+    target = tmp_path / 'selected'
+    target.mkdir()
+    assert jobs.checked_directory(target) == target.resolve()
+    original = Path.lstat
+
+    def observed(path):
+        info = original(path)
+        if path == target:
+            return SimpleNamespace(st_mode=mode, st_file_attributes=attributes)
+        return info
+
+    monkeypatch.setattr(Path, 'lstat', observed)
+    with pytest.raises(ValueError, match=message):
+        jobs.checked_directory(target)
+    assert target.is_dir()
+
+
+@pytest.mark.parametrize('kind', ('permission', 'io', 'not-directory', 'bad-descriptor', 'loop'))
+def test_checked_directory_metadata_errors_are_not_missing(tmp_path, monkeypatch, kind):
+    import errno
+    from carr_library.audio import jobs
+    target = tmp_path / 'selected'
+    target.mkdir()
+    number = {'permission': errno.EACCES, 'io': errno.EIO, 'not-directory': errno.ENOTDIR,
+              'bad-descriptor': errno.EBADF, 'loop': errno.ELOOP}[kind]
+    failure = OSError(number, 'component observation failed', str(target))
+    original = Path.lstat
+
+    def observed(path):
+        if path == target:
+            raise failure
+        return original(path)
+
+    monkeypatch.setattr(Path, 'lstat', observed)
+    with pytest.raises(OSError) as caught:
+        jobs.checked_directory(target, create=True)
+    assert caught.value is failure
+    assert target.is_dir()
+
+
+def test_checked_directory_uses_fresh_single_component_observations(tmp_path, monkeypatch):
+    from carr_library.audio import jobs
+    target = tmp_path / 'selected' / 'leaf'
+    target.mkdir(parents=True)
+    expected = target.resolve()
+    components = [*reversed(target.parents), target]
+    original, observations = Path.lstat, []
+
+    def observed(path):
+        observations.append(path)
+        return original(path)
+
+    monkeypatch.setattr(Path, 'lstat', observed)
+    assert jobs.checked_directory(target) == expected
+    assert observations == components
+    assert jobs.checked_directory(target) == expected
+    assert observations == components + components
+
+
+@pytest.mark.parametrize('kind', ('unc-backslash', 'unc-slash', 'ads', 'reserved', 'mapped'))
+def test_checked_directory_keeps_portable_path_refusals_before_observation(tmp_path, monkeypatch, kind):
+    from carr_library.audio import jobs
+    values = {'unc-backslash': r'\\server\share', 'unc-slash': '//server/share',
+              'ads': tmp_path / 'ordinary:stream', 'reserved': tmp_path / 'CON',
+              'mapped': tmp_path}
+    if kind == 'mapped':
+        monkeypatch.setattr(jobs.sys, 'platform', 'win32')
+        monkeypatch.setattr(jobs, '_windows_drive_type', lambda anchor: 4)
+
+    def forbidden(path):
+        raise AssertionError('A rejected path reached filesystem observation.')
+
+    monkeypatch.setattr(Path, 'lstat', forbidden)
+    with pytest.raises(ValueError):
+        jobs.checked_directory(values[kind], create=True)
+
+
+@pytest.mark.parametrize('boundary', ('final-directory', 'resolve'))
+def test_checked_directory_keeps_final_directory_and_resolve_failures(tmp_path, monkeypatch, boundary):
+    from carr_library.audio import jobs
+    target = tmp_path / 'selected'
+    target.mkdir()
+    if boundary == 'final-directory':
+        original = Path.lstat
+
+        def observed(path):
+            info = original(path)
+            if path == target:
+                path.rmdir()
+            return info
+
+        monkeypatch.setattr(Path, 'lstat', observed)
+        with pytest.raises(ValueError, match='does not exist'):
+            jobs.checked_directory(target)
+        assert not target.exists()
+    else:
+        failure = OSError('Final directory resolution failed.')
+        original = Path.resolve
+
+        def resolve(path, *args, **kwargs):
+            if path == target:
+                raise failure
+            return original(path, *args, **kwargs)
+
+        monkeypatch.setattr(Path, 'resolve', resolve)
+        with pytest.raises(OSError) as caught:
+            jobs.checked_directory(target)
+        assert caught.value is failure
+        assert target.is_dir()
