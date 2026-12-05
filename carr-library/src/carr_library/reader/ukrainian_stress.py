@@ -10,7 +10,8 @@ from ..audio.model_manifest import digest_file, local_path, offline_environment
 ACUTE = '\u0301'
 VOWELS = 'аеєиіїоуюяАЕЄИІЇОУЮЯ'
 # Keep combining marks inside the complete lexical token, including decomposed ї/й.
-WORD = re.compile(r"(?<![\u0300-\u036f])[\u0300-\u036f]*[А-Яа-яІіЇїЄєҐґ][А-Яа-яІіЇїЄєҐґ\u0300-\u036f]*(?:['’ʼ-][А-Яа-яІіЇїЄєҐґ\u0300-\u036f]+)*")
+# Reject attached foreign letters, numbers, underscores and mixed compounds.
+WORD = re.compile(r"(?<![\w\u0300-\u036f])(?<![\w\u0300-\u036f]['’ʼ-])[\u0300-\u036f]*[А-ЩЬЮЯа-щьюяІіЇїЄєҐґ][А-ЩЬЮЯа-щьюяІіЇїЄєҐґ\u0300-\u036f]*(?:['’ʼ-][А-ЩЬЮЯа-щьюяІіЇїЄєҐґ\u0300-\u036f]+)*(?![\w\u0300-\u036f]|['’ʼ-][\w\u0300-\u036f])")
 _DECOMPOSED = re.compile(r'[Іі]\u0308|[Ии]\u0306')
 _COMBINING = re.compile(r'[\u0300-\u036f]')
 PACKAGE = 'ukrainian_word_stress'
@@ -85,9 +86,9 @@ def validate_stress_result(original, proposed):
     # returned unchanged, including hyphenated and apostrophized words.
     # Unsupported combining spellings also remain intact; known ї/й pairs
     # are eligible and an accent may follow the complete decomposed ї.
-    protected = iter((match.start(), match.end()) for match in WORD.finditer(original)
-                     if _COMBINING.search(_DECOMPOSED.sub('', match.group())))
-    word = next(protected, None)
+    words = iter((match.start(), match.end(), bool(_COMBINING.search(_DECOMPOSED.sub('', match.group()))))
+                 for match in WORD.finditer(original))
+    word = next(words, None)
     position = 0
     for index, char in enumerate(proposed):
         if position < len(original) and char == original[position]:
@@ -100,8 +101,10 @@ def validate_stress_result(original, proposed):
         else:
             # position is the source offset immediately after the vowel.
             while word is not None and word[1] < position:
-                word = next(protected, None)
-            if word is not None and word[0] < position <= word[1]:
+                word = next(words, None)
+            if word is None or not word[0] < position <= word[1]:
+                raise ValueError('The Ukrainian stress suggestion changed text outside a complete Ukrainian word.')
+            if word[2]:
                 raise ValueError('The Ukrainian stress suggestion changed an already stressed word or an unsupported combining spelling.')
     if position != len(original):
         raise ValueError('The Ukrainian stress suggestion removed original characters.')
