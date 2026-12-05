@@ -1,0 +1,46 @@
+name: Retire obsolete audio run 47568151074 through one job
+
+on:
+  push:
+    branches:
+      - 'evidence/bootstrap-retire-obsolete-audio-ec05-job-20261205'
+
+permissions:
+  contents: read
+
+# The workflow itself never joins an application concurrency group.
+concurrency:
+  group: resonance-ec05-job-retirement-${{ github.run_id }}-${{ github.run_attempt }}
+  cancel-in-progress: false
+
+# One approved obsolete workflow only: ec05 run 47568151074, PR2227,
+# workflow 432135074, attempt 1, with a live assigned Windows job.
+# Mandatory public exact-group and run metadata checks precede branch creation.
+# Preserve current 41287 audio 47574731057 and protected 3045 audio 47565347018.
+# Job-level group admission is the actual operation being observed. If it
+# does not retire the old workflow before runner allocation, do not retry.
+jobs:
+  retire-ec05:
+    if: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref_name == 'evidence/bootstrap-retire-obsolete-audio-ec05-job-20261205' && github.run_attempt == 1 && github.event.created == true }}
+    concurrency:
+      group: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref_name == 'evidence/bootstrap-retire-obsolete-audio-ec05-job-20261205' && github.run_attempt == 1 && github.event.created == true && 'carr-audio-ec05db0718057a9f8702cbbccef4d3b895ee9d93' || format('resonance-ec05-job-retirement-inert-{0}-{1}', github.run_id, github.run_attempt) }}
+      cancel-in-progress: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref_name == 'evidence/bootstrap-retire-obsolete-audio-ec05-job-20261205' && github.run_attempt == 1 && github.event.created == true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Record the one approved job-level retirement request
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          print(json.dumps({
+              "operation": "ordinary job-level concurrency cancellation request",
+              "target_run": 47568151074,
+              "target_source": "ec05db0718057a9f8702cbbccef4d3b895ee9d93",
+              "preserved_source": "41287d861d2d4c62085d4d04096d5d8a7d818eef",
+              "preserved_runs": [47574731057, 47565347018],
+              "qualification_claim": "none",
+              "completion": "requires independent target and protected-run readback",
+              "before_runner_claim": "requires independent group and job-allocation evidence"
+          }), flush=True)
+          PY
