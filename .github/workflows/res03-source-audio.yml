@@ -11,6 +11,8 @@ on:
       - 'carr-library/docs/reference/kx47/studio-fixture/verify_selective_render.py'
       - 'carr-library/docs/reference/kx47/studio-fixture/test_delivery_contract.py'
       - 'carr-library/docs/reference/kx47/studio-fixture/verify_long_queue.py'
+      - 'carr-library/docs/reference/kx47/studio-fixture/profile_render_queue.py'
+      - 'carr-library/docs/reference/kx47/studio-fixture/test_profile_render_queue.py'
       - 'carr-library/docs/reference/kx47/studio-fixture/verify_repeated_queue.py'
       - 'carr-library/tests/audio/test_res03_global_event_identity.py'
       - 'carr-library/tests/audio/test_res03_role_effect_boundaries.py'
@@ -101,6 +103,8 @@ on:
       - 'carr-library/tests/audio/test_res03_dialogue_pcm_binding.py'
       - 'carr-library/tests/audio/test_res03_publication_timeline.py'
       - 'carr-library/docs/reference/kx47/studio-fixture/verify_long_queue.py'
+      - 'carr-library/docs/reference/kx47/studio-fixture/profile_render_queue.py'
+      - 'carr-library/docs/reference/kx47/studio-fixture/test_profile_render_queue.py'
       - 'carr-library/docs/reference/kx47/studio-fixture/verify_repeated_queue.py'
       - 'carr-library/docs/reference/kx47/studio-fixture/verify_selective_render.py'
       - 'carr-library/docs/reference/kx47/studio-fixture/test_delivery_contract.py'
@@ -406,6 +410,39 @@ jobs:
           root="$RUNNER_TEMP/res03-long"
           python docs/reference/kx47/studio-fixture/verify_long_queue.py "$root" "$CARR_FFMPEG" "$EXPECTED_SOURCE_SHA" 2>&1 | tee res03-source-results/long-render.txt
           cp "$root/long-queue-receipt.json" res03-source-results/
+      - name: Optional one-hour synthetic PCM qualification
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' && (github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'resonance/res03-reconcile-hour-')) }}
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/res03-hour"
+          python -m unittest discover -s docs/reference/kx47/studio-fixture -p test_profile_render_queue.py -v 2>&1 | tee res03-source-results/profile-unit.txt
+          python docs/reference/kx47/studio-fixture/profile_render_queue.py "$root" "$CARR_FFMPEG" "$EXPECTED_SOURCE_SHA" --hour-pcm 2>&1 | tee res03-source-results/hour-render.txt
+          cp "$root/render-profile.json" res03-source-results/hour-render-profile.json
+          cp "$root/long-queue-receipt.json" res03-source-results/hour-queue-receipt.json
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          receipt = json.loads(Path('res03-source-results/hour-queue-receipt.json').read_text(encoding='utf-8'))
+          assert receipt['source_commit_argument'] == os.environ['EXPECTED_SOURCE_SHA']
+          assert receipt['status'] == receipt['long_duration'] == 'PASS'
+          assert receipt['speech'] == 'synthetic PCM only' and receipt['real_voice'] == 'NOT_RUN'
+          assert receipt['final_duration_seconds'] >= 3600 and receipt['input_pcm_seconds_per_line'] == 160
+          assert receipt['chapters'] == 12 and receipt['lines'] == 24
+          assert receipt['avoided_synthesis_requests_on_resume'] == 12
+          assert receipt['text_edit_new_requests'] == 1 and receipt['text_edit_unchanged_lines'] == 23
+          assert receipt['take_replacement_new_requests'] == receipt['exact_replay_new_requests'] == 0
+          assert receipt['dialogue_export_pcm_exact'] is True
+          profile = json.loads(Path('res03-source-results/hour-render-profile.json').read_text(encoding='utf-8'))
+          assert profile['source_sha'] == os.environ['EXPECTED_SOURCE_SHA']
+          assert profile['status'] == 'PASS' and profile['synthetic_pcm_only'] is True
+          assert profile['duration_seconds'] == receipt['final_duration_seconds']
+          assert [row['phase'] for row in profile['phases']] == ['stop', 'resume', 'text_edit', 'take_select', 'take_replace', 'replay']
+          assert [row['outcome'] for row in profile['phases']] == ['RenderCancelled'] + ['returned'] * 5
+          assert all(row['wall_ns'] > 0 and row['stages'] for row in profile['phases'])
+          assert all(stage['calls'] > 0 and stage['wall_ns'] >= 0
+                     for row in profile['phases'] for stage in row['stages'].values())
+          PY
       - name: Mixed repeated and unique speech with mid-chapter Stop
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
