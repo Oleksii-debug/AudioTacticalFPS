@@ -1,0 +1,124 @@
+{
+  "schema": "res12-frozen-reception-audio-controls/1",
+  "status": "DONE_SCOPED_LINUX_SOURCE_AND_INSTALLED",
+  "source_commit": "730934e44f4761453443677a36336aaf78c03c84",
+  "source_tree": "224082dc8c809abe743ec5d81e7487f2470bbab2",
+  "source": {
+    "status": "PASS",
+    "modules": 3,
+    "junit_passed": 167,
+    "receipts": [
+      {
+        "status": "PASS",
+        "suite": "tests/packaging/test_ci_check.py",
+        "passed": 70,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 18.93
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/packaging/test_ci_check_spawn_origins.py",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.23
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/test_transcription_diarization.py",
+        "passed": 94,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 5.04
+      }
+    ],
+    "exit_code": 0,
+    "wall_seconds": 26.250727126998754
+  },
+  "installed": {
+    "status": "PASS",
+    "modules": 1,
+    "junit_passed": 94,
+    "receipts": [
+      {
+        "status": "PASS",
+        "suite": "tests/test_transcription_diarization.py",
+        "passed": 94,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 4.8
+      }
+    ],
+    "exit_code": 0,
+    "wall_seconds": 4.84517557899926,
+    "exact_python_files_verified": 482,
+    "origin": {
+      "platform": "linux",
+      "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+      "executable": "/resonance-work-65d05310cdc5/reader-reception-730934-qualification/environment/bin/python",
+      "isolated": 1,
+      "pytest": "9.0.2",
+      "origins": {
+        "carr_library": "/resonance-work-65d05310cdc5/reader-reception-730934-qualification/environment/lib/python3.12/site-packages/carr_library/__init__.py",
+        "bootstrap": "/resonance-work-65d05310cdc5/reader-reception-730934-qualification/environment/lib/python3.12/site-packages/bootstrap/__init__.py"
+      }
+    },
+    "wheel": {
+      "path": "/workspace/scratch/65d05310cdc5/installed-730934e4-qualification/dist/universal_research_library-0.2.0.dev3-py3-none-any.whl",
+      "sha256": "5a89fb2c3af413d5848a5036ebb9ba63160680f527fdb3a8b6100e952edfdf6b",
+      "bytes": 2816876,
+      "reader_verified_python": 482,
+      "reader_verified_payload": 554
+    }
+  },
+  "case_count_semantics": "167 source cases;94 of those repeated in installed mode. Do not report261 unique cases.",
+  "controller_windows_execution": {
+    "status": "NOT_RUN",
+    "reason": "Available runtime is actual Linux CPython3.12.16; unchanged controller requires real Windows x64 CPython3.11,UTF8mode0,cp1252. No platform, locale, receipt, or version guard altered."
+  },
+  "real_models_or_quality": "NOT_RUN; these suites exercise synthetic service/protocol fixtures",
+  "inventory": {
+    "required_python": 482,
+    "payload_files": 554,
+    "method": "Committed Git paths evaluated by the exact three pure source_wheel inventory functions; no wheel build or installation claimed"
+  },
+  "original_per_module_seconds": 600,
+  "jobs": 1,
+  "invocations_per_mode": 1,
+  "all_bound_source_bytes_unchanged": true,
+  "checkout_clean_after_both": true,
+  "wheel_unchanged": true,
+  "environment_mutations": "NONE; installed environment reused read-only from reader_audit",
+  "log_preservation": [
+    {
+      "raw_name": "source-control.log",
+      "raw_bytes": 38388,
+      "raw_sha256": "cf5d751d048887759ba11e9ebe1bf24a33794b46cd241aa28ed43cd007f192df",
+      "compressed_name": "source-control.log.gz",
+      "compressed_bytes": 4357,
+      "compressed_sha256": "1aa26f23d96543b15f4f6f4d1ec1dbd02ab6c400a41d3363240ec68190501312",
+      "lossless": true,
+      "mtime": 0
+    },
+    {
+      "raw_name": "installed-control.log",
+      "raw_bytes": 24050,
+      "raw_sha256": "09ac3c7d878885f581067a09120835b4db28f915aab9f0f462edf9610b25d0bd",
+      "compressed_name": "installed-control.log.gz",
+      "compressed_bytes": 2421,
+      "compressed_sha256": "efe7412e15b4244d410ce42193e7626d131f0a9f155a02808f2a97d168ac3d47",
+      "lossless": true,
+      "mtime": 0
+    }
+  ],
+  "early_observations": "This final receipt supersedes installed PENDING in earlier start/binding/log-preservation snapshots. Early historical-helper advice was corrected: active helper94/482/currentpins; fixed-parent historical workflow remains unchanged.",
+  "openvoice_2141_reception": "Separate read-only proposed four-file reception; not applied to730 and not covered by this execution.",
+  "complete_product_acceptance": "NOT_ESTABLISHED_BY_THIS_SCOPED_GATE",
+  "remote_mutations": false,
+  "source_edits": false
+}
