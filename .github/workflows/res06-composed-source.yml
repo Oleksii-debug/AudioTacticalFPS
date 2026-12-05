@@ -68,6 +68,9 @@ jobs:
               *project['dependencies'], *project['optional-dependencies']['sync'], 'pytest==9.0.2'])
           PY
           fi
+          if [[ "$GITHUB_REF_NAME" == resonance/res06-source-qualification-library-pages-* ]]; then
+            python -m pip install --only-binary=:all: reportlab==4.4.9 charset-normalizer==3.5.3
+          fi
           python -m pip check
           python -m pip list --format=json > res06-source-results/dependencies.json
           python - <<'PY'
@@ -100,6 +103,13 @@ jobs:
             tests/assistant/test_res06_voice_result_budget.py \
             tests/assistant/test_res06_workflow_batch_budget.py \
             tests/assistant/test_typed_local_tools.py \
+            tests/assistant/test_library_search_pages.py \
+            tests/assistant/test_local_assistant.py \
+            tests/assistant/test_workflow_templates.py \
+            tests/assistant/test_canonical_backup.py \
+            tests/assistant/test_local_llm.py \
+            tests/assistant/test_execution_deadline.py \
+            tests/search/test_source_pagination.py \
             tests/test_res06_effect_handoff.py \
             tests/test_res06_studio_result_callback.py \
             tests/test_res06_studio_result_reopen.py \
@@ -119,6 +129,33 @@ jobs:
           python -B scripts/ci_check.py --allow-loopback \
             tests/assistant/test_res06_durable_review_handoff.py \
             2>&1 | tee res06-source-results/loopback.txt
+      - name: Qualify real mixed publication and bounded continuation
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && startsWith(github.ref_name, 'resonance/res06-source-qualification-library-pages-') }}
+        timeout-minutes: 15
+        env:
+          RES11_MIXED_SEARCH_REPORT: res06-source-results/mixed-search
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 1 \
+            scripts/qualification/res11/test_large_mixed_search_pages.py \
+            2>&1 | tee res06-source-results/mixed-search.txt
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import re
+          root = Path('res06-source-results')
+          log = (root / 'mixed-search.txt').read_text(encoding='utf-8')
+          rows = re.findall(r'^PASS: scripts/qualification/res11/test_large_mixed_search_pages[.]py: junit_passed=([0-9]+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
+          assert rows == ['5'], 'All five complete mixed-source scenarios must pass.'
+          names = ('publication', 'complete-pages', 'sparse-reopen', 'cancellation', 'isolation', 'legacy-boundary')
+          receipts = {name: json.loads((root / 'mixed-search' / (name + '.json')).read_text(encoding='utf-8')) for name in names}
+          assert all(receipt['status'] == 'PASS' for receipt in receipts.values())
+          assert receipts['publication']['sources'] == 504
+          assert receipts['publication']['foreign_sources'] == 4
+          assert receipts['publication']['formats'] == dict.fromkeys(('txt', 'pdf', 'docx', 'epub'), 126)
+          assert receipts['complete-pages']['exact_editions'] == 504
+          print('PASS: 508 real imports and all five bounded continuation scenarios.')
+          PY
       - name: Retain source receipts including failures
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
