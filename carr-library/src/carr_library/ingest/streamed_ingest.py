@@ -179,8 +179,10 @@ class StreamedTextIngest(Ingest):
             # A cancelled page generator rolls back the whole existing catalog
             # transaction. Once it commits, report its durable completion.
             publishing = True
-            self.storage.publish_revision(workspace, row['edition'], job, plan.digest, row['config'],
-                                          self._pages(row, plan, cancelled))
+            # A publisher error can retain its arguments through the traceback.
+            # Close our suspended checkpoint reader before journal settlement.
+            with closing(self._pages(row, plan, cancelled)) as pages:
+                self.storage.publish_revision(workspace, row['edition'], job, plan.digest, row['config'], pages)
             publishing = False
             completion_write = True
             with self.transaction():
