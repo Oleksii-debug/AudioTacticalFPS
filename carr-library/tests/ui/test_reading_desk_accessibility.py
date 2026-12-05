@@ -244,3 +244,14 @@ def test_ukrainian_reader_help_and_go_to_keep_keyboard_and_source_order(reader_w
     assert 'від 1 до 3' in prompt and 'не підтверджений номер друкованої сторінки' in prompt
     assert default == '1' and parent is reader.dialog
     assert reader_widgets.focus[-1] is reader.text
+
+
+@pytest.mark.parametrize('reader_widgets', ['uk'], indirect=True)
+def test_ukrainian_reader_boundary_error_keeps_numeric_range_and_source_focus(reader_widgets):
+    reader = reader_widgets.reader
+    reader.controller.desk.pages = [1, 2, 3]
+    with pytest.raises(ValueError, match='Enter a reading position from 1 to 3') as captured:
+        reader.controller.go(4)
+    reader._error(captured.value)
+    assert reader.status.GetValue() == 'Введіть позицію читання від 1 до 3.'
+    assert reader_widgets.focus[-1] is reader.status

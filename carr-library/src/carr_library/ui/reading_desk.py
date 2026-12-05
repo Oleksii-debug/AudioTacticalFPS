@@ -49,6 +49,7 @@ _READING_UK = {
     "Resuming source reading": "Продовження читання джерела",
     "Open a reading position first.": "Спочатку відкрийте позицію читання.",
     "Enter a whole-number reading position.": "Введіть цілу числову позицію читання.",
+    "Enter a reading position from 1 to {total}.": "Введіть позицію читання від 1 до {total}.",
     "Source location loaded. Page-level resume saved. Use {shortcut} for reader shortcuts.": "Позицію джерела завантажено. Позицію продовження збережено. Натисніть {shortcut}, щоб відкрити посібник зі скорочень читача.",
     "Source location loaded. Page-level resume saved. Choose Reader keyboard guide for shortcuts.": "Позицію джерела завантажено. Позицію продовження збережено. Виберіть посібник зі скорочень читача.",
     "Export reading positions and bookmarks": "Експорт позицій читання та закладок",
@@ -101,6 +102,12 @@ def _chosen(index, values):
 class _Navigation:
     page: object
     history_position: int | None
+
+
+class _ReadingPositionError(ValueError):
+    def __init__(self, total):
+        self.total = total
+        super().__init__(f'Enter a reading position from 1 to {total}.')
 
 
 class ReaderController:
@@ -162,7 +169,7 @@ class ReaderController:
     def go(self, ordinal):
         self.check()
         if type(ordinal) is not int or not 1 <= ordinal <= len(self.desk.pages):
-            raise ValueError(f'Enter a reading position from 1 to {len(self.desk.pages)}.')
+            raise _ReadingPositionError(len(self.desk.pages))
         return self._commit(self.desk.page(ordinal))
 
     def move(self, direction):
@@ -365,7 +372,9 @@ class ReadingDialog:
         return button
 
     def _error(self, error):
-        self.status.ChangeValue(self._tr(str(error)))
+        message = (self._tr('Enter a reading position from 1 to {total}.', total=error.total)
+                   if isinstance(error, _ReadingPositionError) else self._tr(str(error)))
+        self.status.ChangeValue(message)
         self.status.SetFocus()
 
     def edit_reading_copy(self, event=None):
