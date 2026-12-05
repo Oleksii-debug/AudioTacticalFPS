@@ -146,7 +146,7 @@ def prepare_named_voice(embedding, toolkit, destination, *, name, registry, auth
             raise ValueError('Choose an existing KX-47 OpenVoice NPZ profile.')
     toolkit = checked_directory(local_path(toolkit))
     destination = local_path(destination, must_exist=False)
-    checked_directory(destination.parent)
+    parent = checked_directory(destination.parent).stat()
     if destination.exists():
         raise FileExistsError('Choose a new folder for this voice profile and revision.')
     reviewed = {}
@@ -204,9 +204,22 @@ def prepare_named_voice(embedding, toolkit, destination, *, name, registry, auth
                                            expected_sha256=manifest_sha)
         prepared.verify(require_complete=True, require_unlinked=True,
                         max_asset_bytes=MAX_PROFILE_BYTES, cancelled=cancelled)
-        if cancelled():
-            raise InterruptedError('OpenVoice profile preparation cancelled.')
-        publish_noreplace(pending, destination, cancelled=cancelled)
+        stage_identity = _replacement_identity(checked_directory(pending).lstat())
+
+        def publication_cancelled():
+            # The shared publisher probes cancellation before admission and
+            # again immediately before commit. User callbacks can change
+            # files, including in-place changes invisible to directory stat.
+            # Re-admit the bounded private manifest and embedding after each
+            # such callback, without invoking it again inside verification.
+            _stopped(cancelled)
+            prepared.verify(require_complete=True, require_unlinked=True,
+                            max_asset_bytes=MAX_PROFILE_BYTES)
+            return False
+
+        publish_noreplace(pending, destination, cancelled=publication_cancelled,
+                          expected_stage_identity=stage_identity,
+                          expected_parent_identity=(parent.st_dev, parent.st_ino))
     path = destination / 'manifest.json'
     return (path, manifest_sha) if return_manifest_sha else path
 

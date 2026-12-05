@@ -34,7 +34,8 @@ def stage(root):
     stamp = file_identity(regular_file(output))
     with verified_reader(output, expected_identity=stamp) as stream:
         native_time = production.stream_change_time(stream)
-    return directory, output, [(output, stamp, native_time)]
+    checksum = hashlib.sha256(output.read_bytes()).hexdigest()
+    return directory, output, [(output, stamp, native_time, checksum)]
 
 
 def review(root, digests, identities, cancelled=lambda: False):
@@ -45,6 +46,23 @@ def test_unchanged_files_need_only_one_full_hash_each(tmp_path, monkeypatch):
     root, take, reaction, digests, identities = fixture(tmp_path)
     original = production.sha256_file
     calls = []
+    # Keep the original initial-hash assertion and node ID. Final freshness
+    # now requires additional bounded content reads; count those explicitly
+    # rather than treating a metadata-only cache as a content guarantee.
+    original_content = production._sha256_stream
+    rereads = []
+    def content_read(stream, size, **kwargs):
+        requests, consumed = [], []
+        class Reader:
+            def read(self, count):
+                requests.append(count)
+                value = stream.read(count)
+                consumed.append(len(value))
+                return value
+        value = original_content(Reader(), size, **kwargs)
+        rereads.append((size, requests, sum(consumed)))
+        return value
+    monkeypatch.setattr(production, '_sha256_stream', content_read)
     def counted(path, **kwargs):
         calls.append(path.name)
         return original(path, **kwargs)
@@ -53,6 +71,10 @@ def test_unchanged_files_need_only_one_full_hash_each(tmp_path, monkeypatch):
     check()
     check()
     assert sorted(calls) == sorted(digests)
+    assert len(rereads) == 2 * len(digests)
+    assert sum(size for size, _, _ in rereads) == 2 * sum(identity[2] for identity in identities.values())
+    assert all(consumed == size and requests[-1] == 1 and max(requests) <= 1024 * 1024
+               for size, requests, consumed in rereads)
     assert hashlib.sha256(take.read_bytes()).hexdigest() == digests[take.name]
     assert hashlib.sha256(reaction.read_bytes()).hexdigest() == digests[reaction.name]
 
