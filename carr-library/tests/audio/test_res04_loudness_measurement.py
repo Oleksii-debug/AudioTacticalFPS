@@ -68,7 +68,7 @@ def test_real_pcm_and_lossless_decoder(tmp_path, rate, material, seconds):
     for path in (source, target):
         run = subprocess.run([binary, '-hide_banner', '-nostats', '-i', str(path),
             '-af', 'loudnorm=I=-18:TP=-1:LRA=11:print_format=json', '-f', 'null', '-'],
-            capture_output=True, text=True, check=True)
+            capture_output=True, text=True, encoding='utf-8', check=True)
         reports.append(parse_loudnorm_input(run.stderr))
     assert reports[0] == reports[1]
     result = reports[0]
