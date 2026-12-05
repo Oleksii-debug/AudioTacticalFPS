@@ -77,7 +77,7 @@ def exported(tmp_path):
 
 def verify(folder, job, parts):
     probe.verify_export(folder, job)
-    probe.verify_export_details(folder, job, parts, section_parts)
+    probe.verify_export_details(folder, job, parts, section_parts, html_profile='legacy')
 
 
 def test_exact_all_exports(exported):

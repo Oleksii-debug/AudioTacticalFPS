@@ -22,6 +22,9 @@ on:
       - 'carr-library/tests/assistant/test_res09_structured_export_cancellation.py'
       - 'carr-library/tests/assistant/test_res09_chunk_separators.py'
       - 'carr-library/tests/assistant/test_res09_join_consumers.py'
+      - 'carr-library/tests/assistant/test_translation_multiline_paragraphs.py'
+      - 'carr-library/tests/assistant/test_translation_retained_page_fences.py'
+      - 'carr-library/tests/assistant/test_res09_probe_current_export.py'
       - 'carr-library/tests/loopback/test_translation_local_adapter.py'
       - 'carr-library/tests/loopback/test_translation_qwen_adapter.py'
       - 'carr-library/tests/assistant/test_res09_runtime_probe_wire.py'
@@ -118,6 +121,9 @@ jobs:
             tests/assistant/test_translation.py \
             tests/assistant/test_translation_advanced.py \
             tests/assistant/test_translation_structure.py \
+            tests/assistant/test_translation_multiline_paragraphs.py \
+            tests/assistant/test_translation_retained_page_fences.py \
+            tests/assistant/test_res09_probe_current_export.py \
             tests/assistant/test_res09_structure_job_compatibility.py \
             tests/assistant/test_res09_resume_admission.py \
             tests/storage/test_translation_structure_backup.py \

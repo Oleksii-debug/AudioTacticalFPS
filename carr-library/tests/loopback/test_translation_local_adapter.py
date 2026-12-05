@@ -693,7 +693,8 @@ def test_runtime_observer_rejects_relabelled_structured_language(local, tmp_path
     spec = importlib.util.spec_from_file_location('language_tag_probe', path)
     probe = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(probe)
-    value = 'Read `QX-17` now.'
+    # Inline code belongs to its paragraph; keep a separate literal block too.
+    value = 'Read `QX-17` now.\n\n```\nDO_NOT_SEND(42)\n```'
     document = capture_text(value, markdown=True)
     service, selected = local.service, local.profile
     identity = service.submit(selected, value, source, target, structure=document,

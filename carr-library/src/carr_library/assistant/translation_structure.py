@@ -139,7 +139,7 @@ def blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lamb
 
 
 def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lambda: False,
-            initial_fence=None):
+            initial_fence=None, paragraph_ranges=None):
     """Return page-local source spans and the outgoing Markdown fence state."""
     text(value, 'selected translation text', maximum=MAX_CHARACTERS, empty=True)
     if not value:
@@ -183,7 +183,10 @@ def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lam
             # receipt/chunk numbering remain untouched.
             endings = '\r\n' if markdown else '\r\n\v\f\x1c\x1d\x1e\x85\u2028\u2029'
             content = fragment.rstrip(endings)
+            first = len(rows)
             emit('paragraph', content, paragraph_start)
+            if paragraph_ranges is not None and len(rows) > first:
+                paragraph_ranges.append((first, len(rows)))
             emit('literal', fragment[len(content):], paragraph_start + len(content))
             paragraph.clear()
 
@@ -464,12 +467,100 @@ def _heading_body(value, *, cancelled):
     return value[:body_end], value[body_end:]
 
 
+def _html_paragraph_ranges(sections, *, cancelled):
+    """Prove paragraph spans by replaying the complete capture in each mode.
+
+    Only complete source-bound rows participate. A retained page is replayed
+    separately, with the original Markdown fence carry; page separators and
+    terminal line endings never become paragraph content. Saved structures
+    from another capture grammar keep the conservative historical renderer.
+    The two bounded passes also avoid rescanning every suffix of a code block.
+    """
+    if not sections or any('origin' not in row for row in sections):
+        return {}
+    pages = []
+    cursor = 0
+    retained = any(row['origin'] is not None for row in sections)
+    if not retained:
+        pages.append((0, len(sections)))
+    else:
+        while cursor < len(sections):
+            _structure_stop(cancelled)
+            first = cursor
+            origin = sections[first]['origin']
+            if origin is None:
+                separator = sections[first]
+                if (separator['kind'] != 'literal' or separator['level'] != 0
+                        or separator['text'] != '\n\n'):
+                    return {}
+                # Empty retained pages can leave leading, consecutive or
+                # trailing separators. Keep those rows outside every replay;
+                # skipping an empty page must not change its carried fence.
+                cursor += 1
+                continue
+            if origin['start'] != 0:
+                return {}
+            offset = 0
+            while cursor < len(sections) and sections[cursor]['origin'] is not None:
+                _structure_stop(cancelled)
+                row = sections[cursor]
+                current = row['origin']
+                if (current['ordinal'] != origin['ordinal']
+                        or current['location'] != origin['location']
+                        or current['start'] != offset
+                        or current['end'] != offset + len(row['text'])):
+                    return {}
+                offset = current['end']
+                cursor += 1
+            pages.append((first, cursor))
+
+    proven = []
+    for markdown in (False, True):
+        ranges = set()
+        fence = None
+        for first, last in pages:
+            _structure_stop(cancelled)
+            pieces = sections[first:last]
+            source = ''.join(row['text'] for row in pieces)
+            captured_ranges = []
+            try:
+                replay, fence = _blocks(source, markdown=markdown, cancelled=cancelled,
+                    initial_fence=fence, paragraph_ranges=captured_ranges)
+            except ValueError:
+                # A newer capture allowance must not invalidate old receipts.
+                break
+            if [(row['kind'], row['level'], row['text']) for row in replay] != [
+                    (row['kind'], row['level'], row['text']) for row in pieces]:
+                break
+            for start, end in captured_ranges:
+                _structure_stop(cancelled)
+                kinds = {row['kind'] for row in replay[start:end]}
+                if end > start + 1 and kinds == {'paragraph', 'literal'}:
+                    ranges.add((first + start, first + end))
+        else:
+            proven.append(ranges)
+    _structure_stop(cancelled)
+    if not proven:
+        return {}
+    return dict(set.intersection(*proven))
+
+
+
 def _html_sections(sections, *, cancelled):
-    """Rejoin split ATX heading bodies for HTML only; receipts/JSON stay exact."""
+    """Rejoin proven paragraphs and ATX headings for HTML only; receipts/JSON stay exact."""
+    paragraphs = _html_paragraph_ranges(sections, cancelled=cancelled)
     cursor = 0
     while cursor < len(sections):
         _structure_stop(cancelled)
         row = sections[cursor]
+        end = paragraphs.get(cursor)
+        if end is not None:
+            pieces = sections[cursor:end]
+            yield {'kind': 'paragraph', 'level': 0,
+                   'text': ''.join(item['text'] for item in pieces),
+                   'translated': ''.join(item['translated'] for item in pieces)}
+            cursor = end
+            continue
         yield row
         match = (re.fullmatch(r'[ ]{0,3}(#{1,6})[ \t]+', row['text'])
                  if row['kind'] == 'literal' and (not cursor or

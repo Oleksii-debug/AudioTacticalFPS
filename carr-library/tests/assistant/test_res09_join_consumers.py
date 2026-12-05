@@ -127,7 +127,7 @@ def archive(tmp_path, left, right, outputs, joined, *, policy=POLICY, second_sec
 def verify(value):
     assert probe.verify_export(value.folder, value.job, parts=value.parts,
                                section_parts=value.split) == value.report['files']
-    probe.verify_export_details(value.folder, value.job, value.parts, value.split)
+    probe.verify_export_details(value.folder, value.job, value.parts, value.split, html_profile='legacy')
 
 
 @pytest.mark.parametrize('left,right,outputs,joined', [
@@ -170,7 +170,7 @@ def test_probe_rejects_unknown_join_policy(tmp_path, entry, policy):
         if entry == 'basic':
             probe.verify_export(value.folder, value.job)
         else:
-            probe.verify_export_details(value.folder, value.job, value.parts, value.split)
+            probe.verify_export_details(value.folder, value.job, value.parts, value.split, html_profile='legacy')
 
 
 @pytest.mark.parametrize('policy,wrong', [(POLICY, 'АБ'), ('missing', 'А Б'), (POLICY, 'А  Б')])
