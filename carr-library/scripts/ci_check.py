@@ -352,6 +352,14 @@ class RejectExpectedFailures:
         if report.failed or report.skipped:
             self.seen = True
 
+    def pytest_keyboard_interrupt(self, excinfo):
+        self.seen = True
+        print('FAIL: interrupted pytest session', flush=True)
+
+    def pytest_internalerror(self, excrepr, excinfo):
+        self.seen = True
+        print('FAIL: internal pytest error', flush=True)
+
     def pytest_deselected(self, items):
         if items and globals().get('REQUIRE_ALL_COLLECTED', False):
             self.seen = True
