@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: res14-source-trust-${{ github.event.pull_request.head.sha || github.sha }}
-  cancel-in-progress: false
+  group: res14-source-trust-d2cb506ab5f596b5c90e427866244a54dd385489
+  cancel-in-progress: true
 
 jobs:
   source-trust:
@@ -88,6 +88,11 @@ jobs:
           source = "f1f49dc9b5e6f4920ea8113f12dc3a507a04210a"
           assert subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() == source
           assert not list(importlib.metadata.distributions(name="universal-research-library"))
+          import tomllib
+          requirements = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]["dependencies"]
+          filelock = [requirement for requirement in requirements if requirement.startswith("filelock==")]
+          assert len(filelock) == 1
+          subprocess.check_call([sys.executable, "-m", "pip", "--isolated", "install", "--only-binary=:all:", *filelock])
           results = Path(sys.argv[1]).absolute()
           results.mkdir(parents=True, exist_ok=True)
           helper = runpy.run_path("scripts/repack_spellcheck.py")
@@ -443,6 +448,11 @@ jobs:
           source = "f1f49dc9b5e6f4920ea8113f12dc3a507a04210a"
           assert subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() == source
           assert not list(importlib.metadata.distributions(name="universal-research-library"))
+          import tomllib
+          requirements = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]["dependencies"]
+          filelock = [requirement for requirement in requirements if requirement.startswith("filelock==")]
+          assert len(filelock) == 1
+          subprocess.check_call([sys.executable, "-m", "pip", "--isolated", "install", "--only-binary=:all:", *filelock])
           results = Path(sys.argv[1]).absolute()
           results.mkdir(parents=True, exist_ok=True)
           helper = runpy.run_path("scripts/repack_spellcheck.py")
