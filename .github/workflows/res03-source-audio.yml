@@ -36,6 +36,8 @@ on:
       - 'carr-library/tests/audio/test_res03_receipt_provenance.py'
       - 'carr-library/tests/ui/test_res03_dialogue_cursor_boundaries.py'
       - 'carr-library/tests/audio/test_res03_dialogue_range_cancel.py'
+      - 'carr-library/tests/audio/test_res03_dialogue_playback_settlement.py'
+      - 'carr-library/tests/audio/test_res03_landmark_cancel.py'
       - 'carr-library/tests/audio/test_res03_dialogue_admission.py'
       - 'carr-library/tests/audio/test_res03_publication_admission.py'
       - 'carr-library/tests/audio/test_measured_book_audio.py'
@@ -73,6 +75,8 @@ on:
       - 'carr-library/tests/audio/test_res03_receipt_provenance.py'
       - 'carr-library/tests/ui/test_res03_dialogue_cursor_boundaries.py'
       - 'carr-library/tests/audio/test_res03_dialogue_range_cancel.py'
+      - 'carr-library/tests/audio/test_res03_dialogue_playback_settlement.py'
+      - 'carr-library/tests/audio/test_res03_landmark_cancel.py'
       - 'carr-library/tests/audio/test_res03_dialogue_admission.py'
       - 'carr-library/tests/audio/test_res03_publication_admission.py'
       - 'carr-library/tests/audio/test_measured_book_audio.py'
@@ -171,6 +175,28 @@ jobs:
           suites = list(ET.parse('res03-source-results/dialogue-range.xml').getroot().iter('testsuite'))
           assert sum(int(x.get('tests', '0')) for x in suites) == 18, suites
           assert all(int(x.get('skipped', '0')) == 0 for x in suites), suites
+          PY
+      - name: Stop after dialogue playback lock settlement
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_dialogue_playback_settlement.py --junitxml=res03-source-results/dialogue-playback-settlement.xml 2>&1 | tee res03-source-results/dialogue-playback-settlement.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/dialogue-playback-settlement.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) >= 6, suites
+          assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
+          PY
+      - name: Stop retained book landmark review
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_landmark_cancel.py --junitxml=res03-source-results/book-landmark-stop.xml 2>&1 | tee res03-source-results/book-landmark-stop.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/book-landmark-stop.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) >= 12, suites
+          assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
           PY
       - name: Stop selected dialogue before destination and project lock
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
