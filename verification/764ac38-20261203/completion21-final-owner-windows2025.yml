@@ -1,0 +1,362 @@
+name: Final accepted current Setup owner package
+run-name: Final owner Setup / 016373a0dbb7270d5f2da8ba45112a91b4d784fa / ${{ github.sha }}
+on:
+  push:
+    branches: ["resonance/current-final-owner-setup-20261204-764ac38"]
+    paths:
+      - .github/workflows/resonance-final-owner-setup.yml
+      - carr-library/scripts/finalize_successor_setup.py
+      - carr-library/packaging/final-setup-evidence/translation-acceptance.json
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: resonance-final-owner-setup-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  final-retention:
+    permissions:
+      contents: write
+    runs-on: windows-2025
+    timeout-minutes: 190
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    steps:
+      - name: Preserve exact source bytes
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot preserve exact source bytes.' }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          path: qualification
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6556e370c7b179161148c03ee74c375ccdf99be5
+          fetch-depth: 1
+          path: application
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 016373a0dbb7270d5f2da8ba45112a91b4d784fa
+          fetch-depth: 1
+          path: successor
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+          architecture: x64
+      - name: Reserve new separate inputs and evidence directories
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP ('resonance-final-setup-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          if (Test-Path -LiteralPath $root) { throw 'Finalization requires a new directory.' }
+          New-Item -ItemType Directory -Path $root | Out-Null
+          $evidence = Join-Path $root 'evidence'
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8 "FINAL_SETUP_ROOT=$root"
+          Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8 "FINAL_SETUP_EVIDENCE=$evidence"
+      - name: Admit the actual12 result and sole final acceptance binding
+        id: admit
+        timeout-minutes: 5
+        working-directory: qualification
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory 'finalizer-source-evidence' | Out-Null
+          @'
+          import hashlib, json, os, re, runpy, stat, subprocess, sys
+          from pathlib import Path
+          from types import SimpleNamespace
+          root = Path.cwd().resolve(strict=True)
+          out = root / "finalizer-source-evidence"
+          out.mkdir(exist_ok=True)
+          head = os.environ["GITHUB_SHA"]
+          parent = "c884db7fd30321b4f76b791ebff986b7bc110bb1"
+          parent_tree = "0a719099bc4a74ec0f0eff51dfde11fc4a619463"
+          app = "016373a0dbb7270d5f2da8ba45112a91b4d784fa"
+          app_tree = "a3f2de3c828f153484be9fb28efb37d6c1051203"
+          driver = "6556e370c7b179161148c03ee74c375ccdf99be5"
+          driver_tree = "9e9e9ff2c419461e5584fe6059311dcd2d69f464"
+          helper_path = "carr-library/scripts/finalize_successor_setup.py"
+          guide_path = "carr-library/packaging/final-setup-evidence/START_SETUP_UK.base.txt"
+          guide_original = {"git_blob":"126b0d92474aa41a2740fda070caee1cd86504f0","bytes":28489,"sha256":"c34f14e24b1f873a0314c3916f2f5a754f719d749f119e11a031acaf6f1c181c"}
+          guide_reviewed = {"git_blob":"04ec0b95eef8011ac022b65c2caa9cd5d806721c","bytes":28489,"sha256":"eca82e275a35bcfe0d73b08b080f04a62bfde4e119364a119b446fee3e108c28"}
+          guide_old_route = "Інструменти → Підключення ШІ та API…".encode("utf-8")
+          guide_new_route = "Підключення → Підключення ШІ та API…".encode("utf-8")
+          acceptance_path = "carr-library/packaging/final-setup-evidence/translation-acceptance.json"
+          acceptance_blob = "@@ACCEPTED_MADLAD7_V2_AUTHORITY_BLOB@@"
+          workflow_path = ".github/workflows/resonance-final-owner-setup.yml"
+          proof_paths = {
+              "carr-library/packaging/final-setup-evidence/source12-actual.json":
+                  ("d2bdabd12d3087667be73e9b506e64fb991e8820", int("18384"),
+                   "c1aa73cb0f35ebb1aac92cb354c4895cd2c28a8a9e5b3462d440ec3663d35197"),
+              "carr-library/packaging/final-setup-evidence/source12-full-result.json":
+                  ("84258082fc176b030af0529878121522c334ce0b", int("185636"),
+                   "4ce71a7739da1b0b7f1a53f67706a222a64671993041631df373f897dbac68b2"),
+          }
+          def git(*args):
+              return subprocess.check_output(["git", "--no-replace-objects", "-C", str(root),
+                                              *args], timeout=30)
+          def blob(raw):
+              return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+          def meta(raw):
+              return {"git_blob": blob(raw), "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+          def checked(relative):
+              path = root / relative
+              before = path.lstat()
+              assert stat.S_ISREG(before.st_mode) and not path.is_symlink() and before.st_nlink == 1
+              assert not getattr(before, "st_file_attributes", 0) & 0x400
+              assert 0 <= before.st_size <= 8 * 1024**2
+              raw = path.read_bytes()
+              after = path.stat()
+              assert (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns) == (
+                  after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns)
+              assert len(raw) == before.st_size and raw == git("show", head + ":" + relative)
+              return raw
+          assert not os.environ.get("GH_TOKEN") and not os.environ.get("GITHUB_TOKEN")
+          assert re.fullmatch("[0-9a-f]{40}", head) and re.fullmatch("[0-9a-f]{40}", acceptance_blob)
+          assert git("rev-parse", "HEAD").decode().strip() == head
+          assert git("rev-parse", "HEAD^").decode().strip() == parent
+          assert git("rev-parse", "HEAD^^{tree}").decode().strip() == parent_tree
+          assert git("rev-list", "--parents", "-n", "1", head).decode().split() == [head, parent]
+          assert not git("diff", "--name-only", "HEAD", "--").strip()
+          proof_data = {}
+          for relative, (identity, count, digest) in proof_paths.items():
+              raw = checked(relative)
+              assert meta(raw) == {"git_blob": identity, "bytes": count, "sha256": digest}
+              proof_data[relative] = json.loads(raw)
+          receipt = proof_data["carr-library/packaging/final-setup-evidence/source12-actual.json"]
+          complete = proof_data["carr-library/packaging/final-setup-evidence/source12-full-result.json"]
+          assert receipt["schema"] == "resonance-successor-setup-finalizer-source12-actual/2"
+          assert receipt["status"] == "PASS_COMPLETE12_SOURCE_ONLY"
+          assert receipt["run_id"] == 47431101779 and receipt["job_id"] == 145384298467 and receipt["attempt"] == 1
+          assert receipt["conclusion"] == "success"
+          assert receipt["qualification_commit"] == parent and receipt["qualification_tree"] == parent_tree
+          assert receipt["full_report"] == {"git_blob": proof_paths[
+              "carr-library/packaging/final-setup-evidence/source12-full-result.json"][0],
+              "bytes": int("185636"), "sha256": proof_paths[
+              "carr-library/packaging/final-setup-evidence/source12-full-result.json"][2]}
+          assert complete["schema"] == "resonance-successor-setup-finalizer-source12/2"
+          assert complete["status"] == "PASS" and complete["qualification_commit"] == parent
+          assert complete["qualification_tree"] == parent_tree
+          for value in (receipt, complete):
+              assert value["application_commit"] == app and value["application_tree"] == app_tree
+              assert value["driver_commit"] == driver and value["driver_tree"] == driver_tree
+              assert value["source_before"] == value["source_after"] and value["source_unchanged"] is True
+              assert value["translation_acceptance_authority"] == "UNBOUND"
+              assert value["private_assets"] == "NOT_ACQUIRED" and value["native_execution"] == "NOT_RUN"
+              assert value["model_acquisition"] == "NOT_RUN"
+          assert receipt["source_before"] == complete["source_before"]
+          assert len(complete["source_before"]) == 33
+          assert [(row["module"], row["run"]) for row in complete["contracts"]] == [
+              ("carr-library/tests/packaging/test_successor_setup_finalization.py", 8),
+              ("carr-library/tests/packaging/test_successor_setup_finalization_inputs.py", 4)]
+          for row in complete["contracts"]:
+              assert all(row[key] == 0 for key in ("failed", "errors", "skipped", "expected_failures",
+                                                 "unexpected_successes", "returncode"))
+              assert hashlib.sha256(row["complete_output"].encode("utf-8")).hexdigest() == row["log_sha256"]
+          assert [{key: value for key, value in row.items() if key != "complete_output"}
+                  for row in complete["contracts"]] == receipt["contracts"]
+          canonical = json.dumps(complete["checked_target_sources"], sort_keys=True,
+                                 separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+          assert hashlib.sha256(canonical).hexdigest() == receipt["checked_source_canonical_sha256"]
+          old_helper = git("show", parent + ":" + helper_path)
+          assert blob(old_helper) == "ac54f30038205728b511ef233516bc696bb09a20"
+          old_line = b'ACCEPTANCE_BLOB = "@@ACCEPTED_MADLAD7_V2_AUTHORITY_BLOB@@"'
+          new_line = ('ACCEPTANCE_BLOB = "' + acceptance_blob + '"').encode("ascii")
+          old_guide_line = ('GUIDE_BLOB = "' + guide_original["git_blob"] + '"').encode("ascii")
+          new_guide_line = ('GUIDE_BLOB = "' + guide_reviewed["git_blob"] + '"').encode("ascii")
+          current_helper = checked(helper_path)
+          assert old_helper.count(old_line) == 1 and current_helper.count(new_line) == 1
+          assert old_helper.count(old_guide_line) == 1 and current_helper.count(new_guide_line) == 1
+          assert old_helper.replace(old_line, new_line).replace(old_guide_line, new_guide_line) == current_helper
+          assert current_helper.replace(new_line, old_line).replace(new_guide_line, old_guide_line) == old_helper
+          old_guide = git("show", parent + ":" + guide_path)
+          current_guide = checked(guide_path)
+          assert complete["source_before"][guide_path] == guide_original
+          assert meta(old_guide) == guide_original and meta(current_guide) == guide_reviewed
+          assert old_guide.count(guide_old_route) == 1 and current_guide.count(guide_new_route) == 1
+          assert old_guide.replace(guide_old_route, guide_new_route) == current_guide
+          assert current_guide.replace(guide_new_route, guide_old_route) == old_guide
+          for relative, expected in complete["source_before"].items():
+              raw = checked(relative)
+              assert meta(git("show", parent + ":" + relative)) == expected
+              if relative not in (helper_path, guide_path):
+                  assert meta(raw) == expected
+          assert blob(checked(acceptance_path)) == acceptance_blob
+          finalizer = runpy.run_path(str(root / helper_path), run_name="_final_setup_data_only_admission")
+          assert finalizer["ACCEPTANCE"] == acceptance_path and finalizer["ACCEPTANCE_BLOB"] == acceptance_blob
+          acceptance = finalizer["validate_acceptance"](finalizer["decoded"](checked(acceptance_path)))
+          review_paths = {row["path"]: row["git_blob"] for row in acceptance["evidence"].values()}
+          assert len(review_paths) == 7
+          for relative, identity in review_paths.items():
+              assert blob(checked(relative)) == identity
+          finalizer["acceptance_files"](root, acceptance, lambda relative: git("show", head + ":" + relative))
+          added = {workflow_path, acceptance_path, *proof_paths, *review_paths}
+          expected_changes = {helper_path: "M", guide_path: "M", **{path: "A" for path in added}}
+          changes = git("diff", "--no-renames", "--name-status", parent, head, "--").decode("utf-8").splitlines()
+          assert len(changes) == 13 and len(added) == 11
+          assert {row.split("\t", 1)[1]: row.split("\t", 1)[0] for row in changes} == expected_changes
+          snapshot_paths = {*complete["source_before"], *added}
+          assert len(snapshot_paths) == 44
+          before = {relative: meta(checked(relative)) for relative in sorted(snapshot_paths)}
+          args = SimpleNamespace(qualification_root=root, qualification_commit=head,
+              source_root=root.parent / "application/carr-library", successor_root=root.parent / "successor")
+          shared = runpy.run_path(str(root / "carr-library/scripts/qualify_setup_nvda_installed_identity.py"),
+                                  run_name="_final_setup_original_source_admission")
+          helper = runpy.run_path(str(root / "carr-library/scripts/windows_setup_nvda_smoke.py"),
+                                  run_name="_final_setup_preserved_native_admission")
+          shared["source_identity"](args)
+          _, checked_sources = helper["successor_tools"](args, shared)
+          assert checked_sources == complete["checked_target_sources"]
+          assert len(checked_sources["target_sources"]) == 651 and len(checked_sources["original_package_sources"]) == 2
+          finalizer["source_records"](args)
+          report = {
+              "schema": "resonance-final-owner-setup-source-admission/1", "status": "PASS",
+              "application_commit": app, "application_tree": app_tree, "driver_commit": driver,
+              "driver_tree": driver_tree, "qualification_commit": head,
+              "qualification_tree": git("rev-parse", "HEAD^{tree}").decode().strip(),
+              "actual_source12": {"run_id": 47431101779, "job_id": 145384298467, "tests": 12,
+                                 "receipt_git_blob": "d2bdabd12d3087667be73e9b506e64fb991e8820",
+                                 "full_result_git_blob": "84258082fc176b030af0529878121522c334ce0b",
+                                 "rerun": False},
+              "helper_change": "ONLY_ACCEPTANCE_AND_REVIEWED_GUIDE_BLOB_BINDINGS",
+              "guide_change": {"scope": "ONE_REVIEWED_MENU_ROUTE_CORRECTION_NO_TEST_RERUN",
+                               "source12_tested_guide": guide_original, "current_reviewed_guide": guide_reviewed,
+                               "old_route": guide_old_route.decode("utf-8"),
+                               "new_route": guide_new_route.decode("utf-8")},
+              "current_source": before, "checked_target_source_sha256": hashlib.sha256(canonical).hexdigest(),
+              "target_source_count": 651, "original_package_source_count": 2,
+              "acceptance_git_blob": acceptance_blob, "accepted_actual": acceptance["actual"],
+              "model_execution": "NOT_RUN", "native_execution": "NOT_RUN", "source_test_rerun": "NOT_RUN",
+          }
+          if "--after" in sys.argv[1:]:
+              previous = json.loads((out / "before.json").read_bytes())
+              assert previous == report
+              destination = out / "after.json"
+          else:
+              destination = out / "before.json"
+          assert not destination.exists()
+          raw = (json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True) + "\n").encode("ascii")
+          assert len(raw) <= 190000
+          with destination.open("xb") as stream:
+              stream.write(raw)
+          safe = raw.decode("ascii").replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
+          assert json.loads(safe) == report
+          print(safe, flush=True)
+          '@ | Set-Content -Encoding utf8 'finalizer-source-evidence/admit.py'
+          python -I -B -X utf8 'finalizer-source-evidence/admit.py' 2>&1 | Tee-Object 'finalizer-source-evidence/source-admission.log'
+          if ($LASTEXITCODE -ne 0) { throw 'Actual source12, target or accepted translation authority differs.' }
+      - name: Materialize all five exact current inputs with observed server-directed GET waits
+        timeout-minutes: 80
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -X utf8 qualification/carr-library/scripts/read_successor_setup_finalization_inputs.py --qualification-root qualification --qualification-commit $env:GITHUB_SHA --output "$env:FINAL_SETUP_ROOT/inputs" --receipt "$env:FINAL_SETUP_EVIDENCE/assets.json" --observation "$env:FINAL_SETUP_EVIDENCE/private-input-requests.json"
+          if ($LASTEXITCODE -ne 0) { throw 'The exact five original current assets were not materialized.' }
+      - name: Reassemble the original evidence and complete guides without native execution
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GH_TOKEN -or $env:GITHUB_TOKEN) { throw 'Data-only finalization must not inherit API credentials.' }
+          $qualificationRoot = Join-Path $env:GITHUB_WORKSPACE 'qualification'
+          $originalProject = Join-Path $env:GITHUB_WORKSPACE 'application/carr-library'
+          $targetRepository = Join-Path $env:GITHUB_WORKSPACE 'successor'
+          python -I -B -X utf8 qualification/carr-library/scripts/finalize_successor_setup.py --qualification-root $qualificationRoot --qualification-commit $env:GITHUB_SHA --source-root $originalProject --successor-root $targetRepository --inputs-dir "$env:FINAL_SETUP_ROOT/inputs" --inputs-receipt "$env:FINAL_SETUP_EVIDENCE/assets.json" --inputs-observation "$env:FINAL_SETUP_EVIDENCE/private-input-requests.json" --artifact-dir $env:FINAL_SETUP_ROOT --output "$env:FINAL_SETUP_ROOT/final" --report "$env:FINAL_SETUP_EVIDENCE/finalization.json" 2>&1 | Tee-Object "$env:FINAL_SETUP_EVIDENCE/finalization-console.log"
+          if ($LASTEXITCODE -ne 0) { throw 'Complete current native replay, accepted translation or immutable asset finalization failed.' }
+      - name: Recheck all frozen source and actual acceptance identities
+        if: always() && steps.admit.outcome == 'success'
+        timeout-minutes: 5
+        working-directory: qualification
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -X utf8 'finalizer-source-evidence/admit.py' --after 2>&1 | Tee-Object 'finalizer-source-evidence/after-source-admission.log'
+          if ($LASTEXITCODE -ne 0) { throw 'A final source or accepted evidence identity changed.' }
+      - name: Retain the five final assets in a fresh private owner draft
+        timeout-minutes: 80
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $final = Get-Content -LiteralPath "$env:FINAL_SETUP_EVIDENCE/finalization.json" -Raw | ConvertFrom-Json
+          if ($final.schema -ne 'resonance-final-owner-setup-finalization/1' -or $final.status -ne 'PASS_DATA_ONLY_FINALIZATION' -or $final.source_commit -ne '016373a0dbb7270d5f2da8ba45112a91b4d784fa' -or $final.source_tree -ne 'a3f2de3c828f153484be9fb28efb37d6c1051203' -or $final.finalizer_commit -ne $env:GITHUB_SHA -or $final.owner_assets.Count -ne 5 -or $final.setup_bytes_changed -ne $false -or $final.corresponding_sources_bytes_changed -ne $false -or $final.current_native16.observations_rederived -ne 16 -or $final.translation_authority.status -ne 'ACCEPTED_FOR_OWNER_DELIVERY' -or $final.new_native_execution -ne 'NOT_RUN') { throw 'Final owner qualification is incomplete.' }
+          python -I -B -X utf8 qualification/carr-library/scripts/wait_owner_publisher.py --qualification-root qualification --qualification-commit $env:GITHUB_SHA --observation "$env:FINAL_SETUP_EVIDENCE/private-owner-requests.json" -- --repository Oleksii-debug/AudioTacticalFPS --application-commit 016373a0dbb7270d5f2da8ba45112a91b4d784fa --artifact-dir $env:FINAL_SETUP_ROOT --manifest $final.owner_manifest --receipt "$env:FINAL_SETUP_EVIDENCE/private-owner.json"
+          if ($LASTEXITCODE -ne 0) { throw 'The exact five final owner assets were not retained privately.' }
+      - name: Retain only bounded source and authored finalization observations
+        if: always() && env.FINAL_SETUP_ROOT != ''
+        timeout-minutes: 4
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import hashlib, json, os, shutil, stat
+          from pathlib import Path
+          root = Path(os.environ["FINAL_SETUP_ROOT"]).resolve(strict=True)
+          evidence = root / "evidence"
+          source = Path(os.environ["GITHUB_WORKSPACE"]) / "qualification/finalizer-source-evidence"
+          target = root / "public-evidence"
+          assert not target.exists()
+          target.mkdir()
+          selected = []
+          for base, prefix in ((evidence, "execution/"), (source, "source/")):
+              if base.exists():
+                  for path in base.rglob("*"):
+                      if path.is_file() and path.suffix.casefold() in (".json", ".txt", ".log"):
+                          selected.append((path, prefix + path.relative_to(base).as_posix()))
+          assert 0 < len(selected) <= 40
+          inventory, total = {}, 0
+          for path, relative in selected:
+              before = path.lstat()
+              assert stat.S_ISREG(before.st_mode) and not path.is_symlink()
+              assert before.st_nlink == 1 and not getattr(before, "st_file_attributes", 0) & 0x400
+              assert 0 <= before.st_size <= 8 * 1024**2
+              total += before.st_size
+              assert total <= 32 * 1024**2
+              raw = path.read_bytes()
+              after = path.stat()
+              assert len(raw) == before.st_size
+              assert (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns) == (
+                  after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns)
+              assert relative not in inventory and "\\" not in relative and ".." not in Path(relative).parts
+              destination = target / relative
+              destination.parent.mkdir(parents=True, exist_ok=True)
+              with destination.open("xb") as stream:
+                  stream.write(raw)
+              inventory[relative] = {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+          assert not any(Path(name).suffix.casefold() in (".exe", ".zip", ".whl", ".dll", ".gguf")
+                         for name in inventory)
+          summary = {"schema": "resonance-final-owner-setup-public-evidence/1",
+              "application_commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+              "application_tree": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+              "qualification_commit": os.environ["GITHUB_SHA"],
+              "scope": "Bounded source, unchanged-input identities, data-only finalization and private publication observations; no executable, archive or model payload",
+              "files": inventory}
+          with (target / "inventory.json").open("xb") as stream:
+              stream.write((json.dumps(summary, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+          for name in ("finalization.json", "private-owner.json", "private-owner-requests.json"):
+              path = evidence / name
+              if path.is_file():
+                  value = json.loads(path.read_bytes())
+                  print(json.dumps({"report": name, "status": value.get("status"),
+                      "setup_bytes_changed": value.get("setup_bytes_changed"),
+                      "corresponding_sources_bytes_changed": value.get("corresponding_sources_bytes_changed"),
+                      "new_native_execution": value.get("new_native_execution"),
+                      "new_model_execution": value.get("new_model_execution")}, sort_keys=True))
+          '@ | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Bounded finalization evidence retention failed.' }
+      - name: Preserve final source and private retention evidence
+        if: always() && env.FINAL_SETUP_ROOT != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: final-owner-setup-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.FINAL_SETUP_ROOT }}/public-evidence/
+          if-no-files-found: error
+          retention-days: 14

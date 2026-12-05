@@ -1,0 +1,134 @@
+{
+  "schema": "resonance-final-owner-setup-windows2025-routing-peer/1",
+  "status": "CLEAR_SOURCE_ROUTING_ONLY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "reviewer": "product_failures",
+  "subject_path": ".github/workflows/resonance-final-owner-setup.yml",
+  "baseline": {
+    "blob": "66bec61dc6fd633ac9514115c47263ed728c9540",
+    "bytes": 25219,
+    "sha256": "35ad53d98c8806433bd92a27d794241f25f97693f8d6060cebd8aadbb6076ec4"
+  },
+  "successor": {
+    "blob": "b6ed91a924200fff131b4c7e6f26ec143d6721bc",
+    "bytes": 25219,
+    "sha256": "687509f3a5825eec9d70027bcc1e6ba7533d04eb4523f24ff7d38862d69137c6"
+  },
+  "exact_change": {
+    "count": 1,
+    "old": "    runs-on: windows-2022\n",
+    "new": "    runs-on: windows-2025\n",
+    "full_forward_exact": true,
+    "full_inverse_exact": true,
+    "complete_tail_from_timeout_minutes_190_byte_identical": true
+  },
+  "inspected_sources": {
+    "final_helper": {
+      "blob": "eeb50fc038afc2453c7aa600321793c43a7fffe1",
+      "bytes": 49699,
+      "sha256": "063e366445cf03ff3dd49b0cfec509d0f92799d0d8bdd38f12dc296c3929107b"
+    },
+    "input_reader": {
+      "blob": "c076c08ade8a123759138534e7339348abc760ec",
+      "bytes": 14815,
+      "sha256": "d8a24b60e23cbf1c84d869d9cf4182d7005ba36d673ec9cae42ba7605c848637"
+    },
+    "source12_actual_receipt": {
+      "blob": "d2bdabd12d3087667be73e9b506e64fb991e8820",
+      "bytes": 18384,
+      "sha256": "c1aa73cb0f35ebb1aac92cb354c4895cd2c28a8a9e5b3462d440ec3663d35197"
+    },
+    "pinned_dependencies": {
+      "materializer": {
+        "blob": "7efefa20b00a6ffce1f85230eaf4adeec84ede36",
+        "bytes": 8380,
+        "sha256": "a32372cf6f864b86bd7e51912ce2fba588f5eb880c1c37030bb718348e2df361"
+      },
+      "downloader": {
+        "blob": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+        "bytes": 11688,
+        "sha256": "c86d22f32e4415b49f294ba9fd7504ab6abf494172a73a0e2e76474ae40b7e4e"
+      },
+      "publisher": {
+        "blob": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+        "bytes": 17101,
+        "sha256": "313ef8b5f83f3d2e3f1e61de9f423a929e0f2771a201a02a1e46c660a34a67ef"
+      },
+      "observer": {
+        "blob": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+        "bytes": 10634,
+        "sha256": "245008ad731adf0976a06cd9790372e19c6284cb6c12fec7c7b26177550c144f"
+      },
+      "waiter": {
+        "blob": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+        "bytes": 15402,
+        "sha256": "4c555428aceed051c94a3a66c2fbeb25045fec08647ea186c6d35d37e2da8500"
+      },
+      "source_admission": {
+        "blob": "09f5183b17831999103db472617bca8ebb149a7d",
+        "bytes": 25426,
+        "sha256": "fb3c32284b67c739235b445363e99f1bb880712003599d9942c9d1a59d3baa20"
+      },
+      "native_data_validator": {
+        "blob": "25f00c2d30a803b92e562665a1107367588fbb47",
+        "bytes": 96127,
+        "sha256": "0d5b50ec5a924e9ef001e7e82f68063f62130c471919d19e3575ca7a058aeac5"
+      },
+      "legacy": {
+        "blob": "e837a7dca757d700f2fdc89c2efb57c40b230805",
+        "bytes": 34135,
+        "sha256": "5b8d221fdb340724fa7f9e3296120eb481e36f9409ab1d635bbcfd2147113284"
+      }
+    }
+  },
+  "findings": [
+    {
+      "boundary": "Host interpreter",
+      "finding": "The same pinned setup-python action6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 requests Python3.11.9 x64. All Python invocations remain ordinary isolated python commands; this caller contains no Get-Command array selection or installed executable launch."
+    },
+    {
+      "boundary": "Windows requirement",
+      "finding": "Current input reader c076 and its original materializer/downloader require sys.platform=='win32', isolated execution and no bytecode. None of the inspected paths requires Server2022, build20348, a Windows release string or an NTFS label."
+    },
+    {
+      "boundary": "CORE versus finalizer host",
+      "finding": "Pinned09f source_identity only validates source/qualification identities. Its separate installed_identity requires sealed CORE3.11.18 but is not invoked by the final data-only caller or finalizer. The finalizer inspects retained installed/native evidence without rerunning Setup, NVDA, application or model."
+    },
+    {
+      "boundary": "Actual workflow identity",
+      "finding": "The final workflow is an added source path. Admission checked() compares its full actual worktree bytes with git show at current HEAD; the full44-source map includes this actual workflow and must match again after finalization. Parent/source12 records are separately fixed; no hard-coded old final-workflow blob is substituted as current authority."
+    },
+    {
+      "boundary": "Source12",
+      "finding": "Original source12 actual47431101779/job145384298467/attempt1, receipt d2bdabd12d3087667be73e9b506e64fb991e8820 and complete result84258082fc176b030af0529878121522c334ce0b remain exact historical execution evidence. Their12 outcomes/source maps and rerun:false semantics are unchanged. They are not represented as executed on Windows2025."
+    },
+    {
+      "boundary": "Delivery and publication",
+      "finding": "Exact application016373/tree a3f, parentc884/tree0a719, branch/concurrency, source checks,2M+11A/44-map, helper, guide, five source inputs, seven required accepted evidence roles, immutable Setup/Sources checks, actual NVDA replay and stock guarded private5 publication remain unchanged."
+    },
+    {
+      "boundary": "Deadlines and authority",
+      "finding": "Job190min, admission5min, inputs80min, data finalization10min, recheck5min, publication80min and retention4min remain identical. Original shared900-active-second/3605-server-wait controls and token boundaries are unchanged."
+    }
+  ],
+  "evidence_role_plan_annotation": {
+    "plan_blob": "1e29e1770ed806ad900863e2282f1abdd1571d26",
+    "old_final_caller": "66bec61dc6fd633ac9514115c47263ed728c9540",
+    "reviewed_routing_successor": "b6ed91a924200fff131b4c7e6f26ec143d6721bc",
+    "effect": "Only future caller routing identity changes. The extraction plan's input paths, complete-byte envelopes, seven roles and8MiB caps remain unchanged; no role-plan/source edit was made."
+  },
+  "limits": [
+    "This is a source and full-byte inverse review, not a Windows2025 execution or qualification result.",
+    "Ordinary runner-image, file-system and external I/O behavior still has to pass every existing unchanged check during actual finalization.",
+    "No runner capacity, allocation availability, independent pool or completion-time guarantee is made.",
+    "Actual installed native acceptance, independent linguistic acceptance, seven complete role files and guarded private3 remain necessary before final launch."
+  ],
+  "actions": {
+    "production_source_edited": false,
+    "successor_source_created_by_reviewer": false,
+    "tests_executed": false,
+    "workflow_run_created": false,
+    "ref_created_or_changed": false,
+    "publication_performed": false
+  }
+}
