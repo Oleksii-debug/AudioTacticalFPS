@@ -3,6 +3,7 @@ import hashlib, json, os, pathlib, platform, re, stat, subprocess, sys
 
 PREVIOUS_CONFIG = json.loads('{"source_commit":"d9f48171cd5232461a041cd34ca207f6231af93d","source_tree":"94a5eb3bbe250935466c916c99ed5649b8e226dd","product_tree":"33f741bca0d30a18a72e7546a2c114e261a6c195","source_parents":["41b763ab7c0505612e157567e8568eccd46f6ae8"],"source_successor_delta":{".github/scripts/carr_windows_full_bundle.ps1":{"before":"74a1e1fc49f94b36c818531974a9046b9935580b","after":"a6dade71c300fa24848fe96e5672e6f6951f7d51"},".github/workflows/carr-windows.yml":{"before":"577171077761bc9b70f1957ae63a7e1ee7a02008","after":"c8fb66a0d11f270fef00021a0912579beb546dbb"},".github/workflows/resonance-owner-install.yml":{"before":"e485e5ac2263615bfe2f168217f9a39f113115a9","after":"8aac354153636ac3a8bf1e9db8479528c3a19098"},"carr-library/src/carr_library/audio/engines.py":{"before":"221439f27eff8f0f334ed467331630ea1153df31","after":"b8be804f1654580fd434c90bee715fd452596519"},"carr-library/tests/audio/test_native_stream_cleanup.py":{"before":null,"after":"7ca8e13a373edd4e8c8ea6a6ddd84619e7397894"}},"source_file_count":5981,"noncontrol_source_map_sha256":"e7f293fbaf96713737deb9301e6c4a57866842d4181ceda8aa96e2438d94e021","production_files":566,"production_python_files":491,"installed_python_files":489,"source_pin_count":2577,"cohort_cases":3408,"previous_qualified_product":{"commit":"41b763ab7c0505612e157567e8568eccd46f6ae8","tree":"ed7129a4d6a5001a8b8d9e90277faea2f5aa4cef","product_tree":"154e653914eb8981885710d43869137547271850"},"previous_owner":{"commit":"16f7bcbb512a7355bf555a53433530ca0d19dba3","tree":"e07b4bf9e51577846a6aacd0aefaed67bc30b415"},"observed_ci_correction_delta":{".github/workflows/carr-windows.yml":{"before":"c8fb66a0d11f270fef00021a0912579beb546dbb","after":"4b0bf44cea86a924a1b0c846964e1a92d9287f1b"},".github/workflows/resonance-owner-install.yml":{"before":"8aac354153636ac3a8bf1e9db8479528c3a19098","after":"86ceef4be8fe0ddb2065475ec394a0edd6c5ca9c"},"carr-library/scripts/windows_media_conversion_smoke.py":{"before":"41a811a772f6a07144a63f8c2ca1bd15858ea61e","after":"960e56dc5e2eb2e7a183d93020c4e8f31c5da3b0"}}}')
 CONFIG = json.loads('{"source_commit":"6b672532e2d128794dffdf8f9f1bc5623e6122da","source_tree":"6f41b7326322c5c5089f06ef829fbd41b109b87f","product_tree":"31d250c217fdb636db24eb5bf1e8de3de9c3a65a","source_parents":["035464b4189bc50d167fd52db8d920ccaf0745ea"],"source_chain":[{"commit":"035464b4189bc50d167fd52db8d920ccaf0745ea","tree":"d1287b185645f0be8a2404b1a3514afc8ef2c0d6","parents":["00b801c1a3340e00122d53a3b952e18ef55fd5e7"]},{"commit":"6b672532e2d128794dffdf8f9f1bc5623e6122da","tree":"6f41b7326322c5c5089f06ef829fbd41b109b87f","parents":["035464b4189bc50d167fd52db8d920ccaf0745ea"]}],"previous_owner":{"commit":"00b801c1a3340e00122d53a3b952e18ef55fd5e7","tree":"9c1712d14d2fd8e2cc5dd8d2d3ba09d3fd62b28c","product_tree":"33f741bca0d30a18a72e7546a2c114e261a6c195"},"source_correction_delta":{".github/workflows/res07-source-qualification.yml":{"before":"7695d868b41eb15379304b5a3328300bf77e3b3b","after":"14cf52093306ac878673836ee09681d9b272b2f7"},"carr-library/scripts/installed_bulk_qualification.py":{"before":"54dd0fd33a25c56963248d5b64363919380083c3","after":"4015edf187ca72d6480c8bd5ca6f378210eb28b1"},"carr-library/scripts/windows_publication_smoke.py":{"before":"d38cbe899a9556745d1c588999f699d65db7d2fd","after":"92b88f8af7678dcb5ab8a63662eed2bb8822bb93"},"carr-library/src/carr_library/audio/kx47_named_voice.py":{"before":"84f248d818e1022197814270a25f9a22747ac0c6","after":"2d3c9cc2ac6866a5099365898880e81cffdd00f3"},"carr-library/src/carr_library/audio/media_conversion.py":{"before":"e5ce8b7583983c2d1115ba6085db732433a1c7b7","after":"5671ab51d0e9085c5dbba51ca898d32109e16616"},"carr-library/src/carr_library/transcription_service.py":{"before":"8174058c19c903339e42a1ef30ecc5fac434e879","after":"81a68dfd22a80276447d94f8310e7c081ac1dba7"},"carr-library/src/carr_library/ui/transcription_dialog.py":{"before":"76b9ad8543db2bbbac82c03621488633feb2ad56","after":"82d7046ff171544f7da0b587f01e507702b50571"},"carr-library/src/carr_library/ui/transcription_labels.py":{"before":"527a73dc89c84d42c21837d877ce98e737868d71","after":"3c9e3529a9d95cad11c7601c5c2fe222d668539a"},"carr-library/tests/audio/test_media_verification_coherence.py":{"before":"f2d4e74c79142cb54d45620e5f5aede029373ad0","after":"3a3a6ae8ce94fb207273c99a0fabf6ee4a252acb"},"carr-library/tests/audio/test_openvoice_pcm_output.py":{"before":"b877cbbd3f171c3d84055a9c56d36cae8bab7814","after":"bd1b10c5d238e1068bbe6af98857914514ee34eb"},"carr-library/tests/audio/test_openvoice_reference_signal.py":{"before":"e2bf254eebcc1c9140ce86d0864f0125f2118614","after":"2a7f6584c5c18fe42d5b9242d9d059f4c39915c3"},"carr-library/tests/audio/test_res01_named_openvoice_output_authority.py":{"before":"c99d7911853ae61bbcbfe12afbbbc7aff7ec15f2","after":"ad58fa25297d983c56e595e439579ce7f22329dc"},"carr-library/tests/security/test_controller.py":{"before":"0f639d22177d8ee79eb20fcbefc1f025ed395960","after":"08d1f955bafbaaff7a70aa7c558d1daf5c74a61f"},"carr-library/tests/test_transcription_service.py":{"before":"6355fbaac968873bf30997c321958a99ac39e4ab","after":"12fe31f0a36e5c29a577f72a088389dea2453137"},"carr-library/tests/ui/test_res07_transcription_progress_delivery.py":{"before":null,"after":"3b1082c5f42280f4f7c719c36ef1e418873cb922"},"carr-library/tests/ui/test_transcription_dialog_language.py":{"before":"e73a3b90c304795174aac45553edbe467bbce889","after":"94b3f180ae5ca86f5f573e0e53cf54ba4d4dae23"}},"added_files":["carr-library/tests/ui/test_res07_transcription_progress_delivery.py"],"source_file_count":5982,"noncontrol_source_map_sha256":"b1a4ec8ab02900677764bb67419e608517323941f0b1d8ee873b524967e55200","production_files":566,"production_python_files":491,"installed_python_files":489,"source_pin_count":2578,"cohort_cases":3420,"checkout_depth":8,"added_contract_modules":["tests/ui/test_res07_transcription_progress_delivery.py","tests/ui/test_transcription_dialog_language.py","tests/ui/test_res07_session_guards.py"],"original_failed_owner_run":47501884260}')
+SUCCESSOR = json.loads('{"source_commit":"3b1885cb0d090fc4a0cb1844c6235397af1c1694","source_tree":"b2df663a44ceb71af0660b6abe2633b4a241bcc3","product_tree":"edc8ebec3d741c95774b9794a4f9cba9cbfa4bd5","source_parents":["3bf9b817f3f6fc998c5fab1f9ffec11358737219"],"source_chain":[{"commit":"3b1885cb0d090fc4a0cb1844c6235397af1c1694","tree":"b2df663a44ceb71af0660b6abe2633b4a241bcc3","parents":["3bf9b817f3f6fc998c5fab1f9ffec11358737219"]}],"previous_owner":{"commit":"3bf9b817f3f6fc998c5fab1f9ffec11358737219","tree":"760b05996dfa44e9cd1a597d44e24c536485c91f","product_tree":"31d250c217fdb636db24eb5bf1e8de3de9c3a65a"},"source_correction_delta":{"carr-library/tests/ui/test_audio_native_probe_policy.py":{"before":"1abd049ae0dfa1b694b932aeccdda51972324741","after":"89ca9491a6840032d665c97f984d145ee89939f2"}},"source_file_count":5982,"noncontrol_source_map_sha256":"b5a01de65722e3e10da1d1d153d6ad1887308258705b913187d7c56a05535eb3","checkout_depth":10,"original_failed_carr_run":47506759878,"original_failed_carr_job":145632684643}')
 """Finite insertion/inverse recipe for the existing nineteen-step owner workflow."""
 
 WORKFLOW_PATH = '.github/workflows/resonance-owner-install.yml'
@@ -202,10 +203,22 @@ def source_bytes(path):
 
 current = os.environ['GITHUB_SHA']
 source = CONFIG['source_commit']
+successor = SUCCESSOR['source_commit']
+prior_control = SUCCESSOR['previous_owner']
 assert re.fullmatch('[0-9a-f]{40}', current) and git('rev-parse', 'HEAD') == current
 assert isinstance(source, str) and re.fullmatch('[0-9a-f]{40}', source)
-assert git('rev-parse', 'HEAD^') == source
-assert git('show', '-s', '--format=%P', 'HEAD').split() == [source]
+assert isinstance(successor, str) and re.fullmatch('[0-9a-f]{40}', successor)
+assert git('rev-parse', 'HEAD^') == successor
+assert git('show', '-s', '--format=%P', 'HEAD').split() == [successor]
+assert git('rev-parse', successor + '^{tree}') == SUCCESSOR['source_tree']
+assert git('show', '-s', '--format=%P', successor).split() == SUCCESSOR['source_parents']
+assert SUCCESSOR['source_parents'] == [prior_control['commit']]
+assert SUCCESSOR['source_chain'] == [dict(commit=successor, tree=SUCCESSOR['source_tree'],
+                                        parents=SUCCESSOR['source_parents'])]
+assert git('rev-parse', successor + ':carr-library') == SUCCESSOR['product_tree']
+assert git('rev-parse', prior_control['commit'] + '^{tree}') == prior_control['tree']
+assert git('rev-parse', prior_control['commit'] + ':carr-library') == prior_control['product_tree']
+assert git('show', '-s', '--format=%P', prior_control['commit']).split() == [source]
 assert git('rev-parse', source + '^{tree}') == CONFIG['source_tree']
 assert git('show', '-s', '--format=%P', source).split() == CONFIG['source_parents']
 previous_owner = CONFIG['previous_owner']
@@ -276,7 +289,8 @@ assert predecessor_workflow == transform_workflow(historical_workflow,
     expected_python=PREVIOUS_CONFIG['installed_python_files'],
     expected_files=PREVIOUS_CONFIG['production_files'])
 
-actual, original = tree('HEAD'), tree(source)
+# Verify the exact earlier owner control commit against its original S2 source.
+actual, original = tree(prior_control['commit']), tree(source)
 assert set(predecessor) <= set(original)
 assert sorted(set(original) - set(predecessor)) == CONFIG['added_files']
 source_correction_delta = {name: {'before': predecessor.get(name), 'after': original[name]}
@@ -297,8 +311,37 @@ assert unchanged_digest == CONFIG['noncontrol_source_map_sha256']
 owner_original = subprocess.check_output(['git', 'show', source + ':' + WORKFLOW_PATH], cwd=root).decode('utf-8')
 assert owner_original == predecessor_workflow
 owner_expected = transform_successor_workflow(owner_original)
+owner_actual = subprocess.check_output(['git', 'show', prior_control['commit'] + ':' + WORKFLOW_PATH], cwd=root).decode('utf-8')
+assert owner_actual == owner_expected
+assert len(owner_actual.encode('utf-8')) < 500000
+
+# Admit only the reviewed test-fixture correction, then the current controls.
+# All earlier S1/S2 and owner-control proofs above remain mandatory.
+previous_source_correction_delta = source_correction_delta
+previous_owner_workflow = owner_actual
+previous_control_tree = actual
+actual, original = tree('HEAD'), tree(successor)
+assert len(actual) == len(original) == SUCCESSOR['source_file_count'] == CONFIG['source_file_count']
+assert set(original) == set(previous_control_tree) == set(actual)
+source_correction_delta = {name: {'before': previous_control_tree[name], 'after': original[name]}
+    for name in sorted(original) if original[name] != previous_control_tree[name]}
+assert source_correction_delta == SUCCESSOR['source_correction_delta']
+assert set(source_correction_delta) == {'carr-library/tests/ui/test_audio_native_probe_policy.py'}
+assert not set(source_correction_delta) & set(CONTROL_PATHS)
+assert {path for path in actual if actual[path] != original[path]} == set(CONTROL_PATHS)
+unchanged = [[path, actual[path]] for path in sorted(actual) if path not in CONTROL_PATHS]
+assert unchanged == [[path, original[path]] for path in sorted(original) if path not in CONTROL_PATHS]
+unchanged_digest = hashlib.sha256(json.dumps(unchanged, ensure_ascii=True,
+    separators=(',', ':')).encode('ascii')).hexdigest()
+assert unchanged_digest == SUCCESSOR['noncontrol_source_map_sha256']
+owner_original = subprocess.check_output(['git', 'show', successor + ':' + WORKFLOW_PATH], cwd=root).decode('utf-8')
+assert owner_original == previous_owner_workflow
+assert SUCCESSOR['checkout_depth'] == 10
+owner_expected = once(owner_original, '          fetch-depth: ' + str(CONFIG['checkout_depth']) + '\n',
+                     '          fetch-depth: ' + str(SUCCESSOR['checkout_depth']) + '\n')
 owner_actual = source_bytes(root / WORKFLOW_PATH).decode('utf-8')
 assert owner_actual == owner_expected
+assert sum(line.startswith('      - ') for line in owner_actual.splitlines()) == 23
 assert len(owner_actual.encode('utf-8')) < 500000
 
 prefixes = ('carr-library/src/carr_library/', 'carr-library/bootstrap/')
@@ -326,15 +369,20 @@ assert not git('status', '--porcelain', '--untracked-files=no')
 record = {
     'schema': 'resonance.owner-focused-source/1', 'status': 'SOURCE_BOUND',
     'producer_commit': current, 'producer_tree': git('rev-parse', 'HEAD^{tree}'),
-    'composed_parent': source, 'composed_tree': CONFIG['source_tree'],
-    'source_parents': CONFIG['source_parents'], 'product_tree': CONFIG['product_tree'],
+    'composed_parent': successor, 'composed_tree': SUCCESSOR['source_tree'],
+    'source_parents': SUCCESSOR['source_parents'], 'product_tree': SUCCESSOR['product_tree'],
     'integration_base': {'commit': INTEGRATION_BASE, 'tree': INTEGRATION_TREE,
                          'parents': list(INTEGRATION_PARENTS)},
     'source_successor_delta': successor_delta,
     'previous_owner': previous_owner, 'previous_qualified_product': previous_product,
     'observed_ci_correction_delta': correction_delta,
+    'previous_source_correction_delta': previous_source_correction_delta,
     'current_source_correction_delta': source_correction_delta,
-    'current_source_chain': CONFIG['source_chain'],
+    'previous_source_chain': CONFIG['source_chain'],
+    'current_source_chain': SUCCESSOR['source_chain'],
+    'immediate_previous_owner': prior_control,
+    'previous_carr_failed_run': SUCCESSOR['original_failed_carr_run'],
+    'previous_carr_failed_job': SUCCESSOR['original_failed_carr_job'],
     'previous_owner_failed_run': CONFIG['original_failed_owner_run'],
     'retained_owner_steps': 23, 'added_contract_modules': CONFIG['added_contract_modules'],
     'control_paths': list(CONTROL_PATHS), 'source_pins': pins,
