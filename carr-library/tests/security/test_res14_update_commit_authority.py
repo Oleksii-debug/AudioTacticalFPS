@@ -351,6 +351,63 @@ def test_valid_two_sequential_updates_keep_research(tmp_path, monkeypatch, kind)
     assert s.transaction.recover() == 'complete'
 
 
+@pytest.mark.parametrize('effect,message', [
+    ('payload', 'payload changed'),
+    ('manifest', 'manifest changed'),
+    ('resealed', 'manifest changed'),
+    ('anchor', 'Protected update state changed after portable commit'),
+    ('anchor-reset', 'Protected update state changed after portable commit'),
+    ('anchor-during-verification', 'Protected update state changed after portable commit'),
+    ('clock-regressed', 'Protected update state changed after portable commit'),
+])
+def test_portable_apply_rechecks_authority_after_commit(tmp_path, monkeypatch, effect, message):
+    s = Scenario(tmp_path, monkeypatch, 'portable')
+    committed = None
+    original_journal = None
+    changed = Anchor(3, digest(b'archive-C'), 1200)
+
+    def mutate(event):
+        nonlocal committed, original_journal
+        if event == 'anchor-committed':
+            committed = s.anchor.value
+            original_journal = s.transaction.journal.read_bytes()
+            if effect == 'payload':
+                (s.installed / 'version.txt').write_bytes(b'X')
+            elif effect == 'manifest':
+                path = s.installed / 'bundle-manifest.json'
+                path.write_bytes(path.read_bytes() + b'\n')
+            elif effect == 'resealed':
+                write_program(s.installed, 'X')
+            elif effect == 'anchor':
+                s.anchor.value = changed
+            elif effect == 'anchor-reset':
+                s.anchor.value = s.initial
+            elif effect == 'clock-regressed':
+                s.anchor.value = replace(committed, max_utc=committed.max_utc - 1)
+        elif event == 'verify:B' and committed is not None and effect == 'anchor-during-verification':
+            s.anchor.value = changed
+
+    s.effect = mutate
+    with pytest.raises(TrustError, match=message):
+        s.apply()
+
+    assert committed is not None
+    record = read_record(s.transaction)
+    assert record['phase'] == 'health-checked'
+    assert s.transaction.journal.read_bytes() == original_journal
+    _, previous, failed = s.transaction._paths(record)
+    assert (previous / 'version.txt').read_bytes() == b'A'
+    assert not failed.exists()
+    assert s.data.read_bytes() == b'owner research untouched'
+    assert (s.transaction.work / record['backup'] / s.data.name).read_bytes() == s.data.read_bytes()
+    assert s.adapter.activated == 1 and s.anchor.commits == 1
+    expected = (s.initial if effect == 'anchor-reset' else
+                changed if effect in ('anchor', 'anchor-during-verification') else
+                replace(committed, max_utc=committed.max_utc - 1) if effect == 'clock-regressed' else
+                committed)
+    assert s.anchor.value == expected
+
+
 @pytest.mark.parametrize('location', ['prior-after-backup', 'stage-after-backup', 'stage-after-rename', 'new-after-health'])
 def test_self_consistent_reseal_cannot_change_captured_manifest(tmp_path, monkeypatch, location):
     s = Scenario(tmp_path, monkeypatch, 'portable')
