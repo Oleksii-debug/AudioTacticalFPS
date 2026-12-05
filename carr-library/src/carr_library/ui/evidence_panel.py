@@ -35,6 +35,7 @@ class EvidencePanel(wx.Panel):
         'Recover research note draft...': 'Відновити чернетку дослідницької нотатки...',
         'Recover or discard a locally saved research note draft': 'Відновити або відкинути локально збережену чернетку дослідницької нотатки',
         'Recovery copy could not be saved. Your editor text is retained. Save the note or copy it before closing. {error}': 'Не вдалося зберегти копію для відновлення. Текст залишився в редакторі. Збережіть або скопіюйте нотатку перед закриттям. {error}',
+        'Recovery file was published, but directory durability could not be confirmed. Save or copy your note before closing.': 'Файл для відновлення опубліковано, але не вдалося підтвердити довговічність запису каталогу. Збережіть або скопіюйте нотатку перед закриттям.',
         'Recovery copy saved locally. Use Save note to commit your research note.': 'Копію для відновлення збережено локально. Виберіть «Зберегти нотатку», щоб зафіксувати дослідницьку нотатку.',
         'The saved note is safe, but its recovery copy could not be removed. {error}': 'Збережена нотатка не пошкоджена, але не вдалося видалити копію для відновлення. {error}',
         'A newer recovery copy was retained; use Recover research note draft to review it.': 'Новішу копію для відновлення залишено; перегляньте її командою відновлення чернетки.',
@@ -67,14 +68,12 @@ class EvidencePanel(wx.Panel):
         'An operation is already running. Wait or choose Cancel current operation.': 'Операція вже виконується. Дочекайтеся її завершення або виберіть скасування поточної операції.',
         'A newer unsaved note is retained. Save it before refreshing evidence.': 'Новіша незбережена нотатка залишилася в редакторі. Збережіть її перед оновленням доказів.',
         'The recovery copy changed or could not be removed. Your unsaved note is retained.': 'Копія для відновлення змінилася або її не вдалося видалити. Незбережена нотатка залишилася в редакторі.',
-        'Loading saved evidence': 'Завантаження збережених доказів',
         'Evidence unavailable. Check the library and original source.': 'Докази недоступні. Перевірте бібліотеку й оригінальне джерело.',
         'The main window is closing; the draft is retained.': 'Головне вікно закривається; чернетку залишено.',
         'Select the evidence whose note you want to save. Your draft is retained.': 'Виберіть доказ, нотатку якого бажаєте зберегти. Чернетка залишилася в редакторі.',
         'The note was committed, but its view changed. Review the retained draft before closing.': 'Нотатку зафіксовано, але її подання змінилося. Перегляньте залишену чернетку перед закриттям.',
         'Note saved. Your newer unsaved edits are retained.': 'Нотатку збережено. Новіші незбережені зміни залишилися в редакторі.',
         'Note not saved. Check the library and original source, then retry.': 'Нотатку не збережено. Перевірте бібліотеку й оригінальне джерело та повторіть спробу.',
-        'Saving research note': 'Збереження дослідницької нотатки',
         'The note save could not start; the draft is retained.': 'Не вдалося розпочати збереження нотатки; чернетку залишено.',
     }
 
@@ -87,31 +86,32 @@ class EvidencePanel(wx.Panel):
         self.workspace, self.topic, self.transaction = workspace, topic, transaction
         self.rows = ()
         self.displayed = None
+        self._language_names = []
+        self._language_labels = []
         self.items = wx.ListBox(self, style=wx.LB_SINGLE)
-        self.items.SetName(self._tr('Saved evidence'))
+        self._name_control(self.items, 'Saved evidence')
         self.page_choice = wx.Choice(self)
-        self.page_choice.SetName(self._tr('Evidence source page or segment'))
+        self._name_control(self.page_choice, 'Evidence source page or segment')
         self.quote = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
         self.citation = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
         self.note = wx.TextCtrl(self, style=wx.TE_MULTILINE)
         self.status = wx.TextCtrl(self, style=wx.TE_READONLY)
         layout = wx.BoxSizer(wx.VERTICAL)
         layout.Add(self.items, 1, wx.EXPAND)
-        layout.Add(wx.StaticText(self, label=self._tr('Evidence source page or segment')))
+        layout.Add(self._label_control(wx.StaticText(self), 'Evidence source page or segment'))
         layout.Add(self.page_choice, 0, wx.EXPAND)
         for label, control in [('Exact quotation (read only)', self.quote),
                                ('Source citation (read only)', self.citation),
                                ('Research note (editable)', self.note),
                                ('Evidence operation status', self.status)]:
-            label = self._tr(label)
-            control.SetName(label)
-            layout.Add(wx.StaticText(self, label=label))
+            self._name_control(control, label)
+            layout.Add(self._label_control(wx.StaticText(self), label))
             layout.Add(control, 1 if control is not self.status else 0, wx.EXPAND)
         for label, handler in [('Save note', self.save_note),
                                ('Refresh evidence (discard unsaved note)', self.refresh)]:
-            label = self._tr(label)
-            button = wx.Button(self, label=label)
-            button.SetName(label)
+            button = wx.Button(self, label=self._tr(label))
+            self._label_control(button, label)
+            self._name_control(button, label)
             button.Bind(wx.EVT_BUTTON, handler)
             layout.Add(button)
             if handler == self.save_note:
@@ -120,6 +120,37 @@ class EvidencePanel(wx.Panel):
         self.page_choice.Bind(wx.EVT_CHOICE, self.show_page)
         self.SetSizer(layout)
         self.refresh()
+
+    def _name_control(self, control, label):
+        self._language_names.append((control, label))
+        control.SetName(self._tr(label))
+
+    def _label_control(self, control, label):
+        self._language_labels.append((control, label))
+        control.SetLabel(self._tr(label))
+        return control
+
+    def _part_label(self, position, total, anchor):
+        return self._tr('Source part {position} of {total}; {location}', position=position,
+                        total=total, location=anchor.locator.display())
+
+    def apply_catalog_language(self):
+        """Use the existing workspace-page relabel hook, without a new read or focus change."""
+        for control, label in self._language_labels:
+            control.SetLabel(self._tr(label))
+        for control, label in self._language_names:
+            control.SetName(self._tr(label))
+        row = self.displayed
+        anchors = getattr(row, 'anchors', (row.anchor,)) if row is not None else ()
+        if self.page_choice.GetCount() == len(anchors):
+            selected = self.page_choice.GetSelection()
+            for index, anchor in enumerate(anchors):
+                label = self._part_label(index + 1, len(anchors), anchor)
+                if self.page_choice.GetString(index) != label:
+                    self.page_choice.SetString(index, label)
+            if self.page_choice.GetSelection() != selected:
+                self.page_choice.SetSelection(selected)
+        self.Layout()
 
     def _selected(self):
         i = self.items.GetSelection()
@@ -162,8 +193,7 @@ class EvidencePanel(wx.Panel):
         self.displayed = row
         anchors = getattr(row, 'anchors', (row.anchor,))
         for position, anchor in enumerate(anchors, 1):
-            self.page_choice.Append(self._tr('Source part {position} of {total}; {location}', position=position,
-                                             total=len(anchors), location=anchor.locator.display()))
+            self.page_choice.Append(self._part_label(position, len(anchors), anchor))
         self.page_choice.SetSelection(0)
         self.page_choice.Enable(len(anchors) > 1)
         self.show_page()
