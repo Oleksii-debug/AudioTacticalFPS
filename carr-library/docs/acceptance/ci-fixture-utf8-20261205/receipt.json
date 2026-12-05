@@ -1,0 +1,125 @@
+{
+  "schema": "resonance.ci-fixture-utf8.source-qualification/1",
+  "status": "DONE_FOR_RECORDED_LINUX_SOURCE_SCOPES",
+  "owner_source": "b352edc7c2623c03a8a10ca11d6e0654b2575053",
+  "owner_original_source": "7acd8a97b8ca0a0e3fc51ca42e3be1c02c9eec6e",
+  "owner_original_fixture_blob": "6214737ae9a9ff3467203429e2d69c1d2a204884",
+  "owner_corrected_fixture_blob": "cc0e9bac9d157e74f87de4279e251037bfb2f9d7",
+  "current_source": "9de7c5dfc1d440fab593bf07031d6fdfd438d096",
+  "current_parent": "61377d10d1000ad52cf40a8efae44d6bf5b4be57",
+  "current_original_fixture_blob": "8d0e0b9392863631cc5b6e7c503eee857688fad2",
+  "current_corrected_fixture_blob": "849f09635b632551201932ed62d31d4f039b0f3c",
+  "child_processes": "ACTUAL",
+  "parent_code_page": "EMULATED_CP1252_ON_LINUX_BY_LOCALE_LOOKUP",
+  "source_scope": "Exact fixture module and its seven script/process helper dependencies; not whole-product execution.",
+  "pytest_version": "9.0.2",
+  "original_reproduction": {
+    "python": "3.11.18",
+    "cases": 1,
+    "failures": 1,
+    "errors": 0,
+    "skips": 0,
+    "cause": "UnicodeDecodeError: cp1252 cannot decode byte 0x81",
+    "log": "owner-before-cp1252.log",
+    "log_sha256": "6c0f363e73fbb80600e7e888607036ef27ff5c1b2d8e85ce2a2e2ec7024165f5",
+    "junit": "owner-before-cp1252.xml",
+    "junit_sha256": "ad54193eb0ed35b4896acbd4638e53a133a848868f79abeb02868c342e511a1f"
+  },
+  "corrected_owner": {
+    "python": "3.12.16",
+    "unique_cases": 70,
+    "passed": 70,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "subtests": 95,
+    "seconds": 19.85,
+    "log": "owner-after-cp1252-py312.log",
+    "log_sha256": "8e9b6d7c05b09ad3f914ec5035fd4aa20f08f06914cb05a8741af9d61e657c7c",
+    "junit": "owner-after-cp1252-py312.xml",
+    "junit_sha256": "7214eb2d58bdab34103d2ca974c06f9585321409ec35073e5197c230b108412e",
+    "input_blobs": [
+      {
+        "path": "carr-library/scripts/ci_check.py",
+        "blob": "daae210d5b34f516da18a874d323db65fcafeb25"
+      },
+      {
+        "path": "carr-library/scripts/sync_platform_policy.py",
+        "blob": "7ab9db11322f99b013c08f89445c54c5dfb66e84"
+      },
+      {
+        "path": "carr-library/scripts/installed_sync_probe.py",
+        "blob": "19f879d8fa9a8630552f896d9afcb05fb06555e0"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/capture_process.py",
+        "blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/capture_types.py",
+        "blob": "a94b63e644f800b80b0cb507d52377c8416052bb"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/cleanup.py",
+        "blob": "f73a023a1078cce32138bfe0d8ba88076f40da4c"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/windows_job.py",
+        "blob": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+      }
+    ]
+  },
+  "corrected_current": {
+    "python": "3.12.16",
+    "unique_cases": 54,
+    "passed": 54,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "subtests": 37,
+    "seconds": 14.4,
+    "log": "current-after-cp1252-py312.log",
+    "log_sha256": "df839315d1c214dade692dd8be9884957856d6506858a0c6bf5e7b966e252fed",
+    "junit": "current-after-cp1252-py312.xml",
+    "junit_sha256": "115c42d18efdd40254bc84f96248f65d6cbc5af92e9c0b9fdb6a62269e774edf",
+    "input_blobs": [
+      {
+        "path": "carr-library/scripts/ci_check.py",
+        "blob": "5500629a459b0079c902f8f794acfd71ebf9e0d5"
+      },
+      {
+        "path": "carr-library/scripts/sync_platform_policy.py",
+        "blob": "7ab9db11322f99b013c08f89445c54c5dfb66e84"
+      },
+      {
+        "path": "carr-library/scripts/installed_sync_probe.py",
+        "blob": "e2c4a6650a32719e63afd5e1e1f4e63089afca0d"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/capture_process.py",
+        "blob": "f55ee680c0d1e0924f030c60e1532dcd14670da6"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/capture_types.py",
+        "blob": "a94b63e644f800b80b0cb507d52377c8416052bb"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/cleanup.py",
+        "blob": "f73a023a1078cce32138bfe0d8ba88076f40da4c"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/windows_job.py",
+        "blob": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+      }
+    ]
+  },
+  "environment_interruption": "Before corrected tests started, executor went offline. After recovery the old Python3.11 symlink target was missing (two shell127 attempts, no tests executed). Full corrected suites then ran with surviving Python3.12.16. Original failure and corrected results therefore record their distinct interpreter versions.",
+  "count_policy": "70 and 54 are overlapping versions of one module and are not added; successful subtests are listed separately.",
+  "native_windows": {
+    "run_id": 47566305647,
+    "control": "2facdfa093bddbc7095d4e319d70a6c9493069f8",
+    "status_at_recording": "NOT_ACCEPTED_PENDING_TERMINAL_RESULT",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47566305647"
+  },
+  "final_installed_product": "NOT_ACCEPTED_BY_THIS_PACKET"
+}

@@ -1,0 +1,65 @@
+{
+  "schema": "resonance.ci-fixture-utf8.independent-review/1",
+  "source_review": {
+    "status": "ACCEPT",
+    "source": "b352edc7c2623c03a8a10ca11d6e0654b2575053",
+    "files_changed": 1,
+    "additions": 6,
+    "deletions": 2,
+    "fixture_blob": "cc0e9bac9d157e74f87de4279e251037bfb2f9d7",
+    "original_blob": "6214737ae9a9ff3467203429e2d69c1d2a204884",
+    "inverse": "EXACT_THREE_UNIQUE_TEXT_REPLACEMENTS",
+    "test_definitions": 70,
+    "assertion_bearing_lines": 242,
+    "assertion_bearing_lines_unchanged": true,
+    "production_changed": false
+  },
+  "native_diagnostic_review": {
+    "status": "ACCEPT_FOR_EXECUTION",
+    "control": "2facdfa093bddbc7095d4e319d70a6c9493069f8",
+    "workflow": ".github/workflows/resonance-ci-text-qualification.yml",
+    "required_native_facts": [
+      "sys.platform == win32",
+      "sys.flags.utf8_mode == 0",
+      "locale.getencoding() == cp1252"
+    ],
+    "baseline_cases_per_job": 3,
+    "baseline_required_failures": 3,
+    "baseline_required_original_diagnostic": "UnicodeDecodeError and 0x81",
+    "candidate_case_counts": [
+      70,
+      54
+    ],
+    "candidate_required_failures": 0,
+    "candidate_required_skips": 0,
+    "strict_parent_decoding": true,
+    "exact_source_and_parent_and_file_blobs": true,
+    "post_run_tracked_source_unchanged": true,
+    "artifacts_retained_on_failure": true,
+    "application_build_or_install": false
+  },
+  "owner_control_review": {
+    "status": "ACCEPT_FOR_SOURCE_CONTROL_SCOPE",
+    "local_candidate": "50e52888bbc6f328a64d37f0447900fa4a32a493",
+    "parent": "b352edc7c2623c03a8a10ca11d6e0654b2575053",
+    "historical_prefix_characters": 266946,
+    "historical_prefix_sha256": "d6437887351d624fcd620a764d556c6d7c5c0caff83422fea513a624fdd69de5",
+    "historical_prefix_unchanged": true,
+    "historical_terminal_exact_with_six_named_revision_substitutions": true,
+    "source_delta_files": 1,
+    "control_delta_files": 3,
+    "files": 6025,
+    "collected_modules": 328,
+    "collected_cases": 13093,
+    "focused_modules": 69,
+    "focused_cases": 3441,
+    "installed_selectors": 300,
+    "runner_delta": "PRODUCT and PRODUCT_TREE only",
+    "workflow_delta": "fetch-depth 20 to22 only",
+    "initial_rejected_candidate": "89a5b38b3a09d665d0a47c8dab608412a9c57818",
+    "initial_error": "Four undefined PREDECESSOR_CURRENT_CONFIG names in output record; corrected to unchanged PREDECESSOR_CONFIG and rerun.",
+    "corrected_actual_binding_exit": 0,
+    "corrected_actual_binding_log_sha256": "b4a888adec1d7c57f79c53fc0a15f574fc8779d9e347e9ecb28770e8d3eac46e",
+    "native_execution": "NOT_ACCEPTED_BY_THIS_REVIEW"
+  }
+}

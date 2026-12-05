@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.336" timestamp="2026-12-05T20:28:56.340229+00:00" hostname="b362299f40f0"><testcase classname=".CIEntrypointTests" name="test_pass" time="0.222"><failure message="UnicodeDecodeError: 'charmap' codec can't decode byte 0x81 in position 297: character maps to &lt;undefined&gt;">self = &lt;test_ci_check.CIEntrypointTests testMethod=test_pass&gt;
+
+    def test_pass(self):
+&gt;       result = self.run_fixture('def test_ok(): assert True\n', 'test_sample.py')
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/packaging/test_ci_check.py:295: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/packaging/test_ci_check.py:70: in run_fixture
+    return subprocess.run([sys.executable, str(root / 'scripts' / SCRIPT.name), *suites],
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/subprocess.py:550: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/subprocess.py:1209: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/subprocess.py:2153: in _communicate
+    stdout = self._translate_newlines(stdout,
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/subprocess.py:1086: in _translate_newlines
+    data = data.decode(encoding, errors)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;encodings.cp1252.Codec object at 0x7fc9fedfaa50&gt;
+input = &lt;memory at 0x7fc9fea8d9c0&gt;, errors = 'strict'
+
+    def decode(self,input,errors='strict'):
+&gt;       return codecs.charmap_decode(input,errors,decoding_table)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       UnicodeDecodeError: 'charmap' codec can't decode byte 0x81 in position 297: character maps to &lt;undefined&gt;
+
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/encodings/cp1252.py:15: UnicodeDecodeError</failure></testcase></testsuite></testsuites>
