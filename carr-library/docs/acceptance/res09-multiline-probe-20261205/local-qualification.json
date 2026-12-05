@@ -421,7 +421,7 @@
       "sha256": "929b67049442d4ac427b7540ba88401900efab17da82b2522e61d825461fc3f3"
     }
   },
-  "current_windows_linux_ci": "RES09_SUCCESS_RES07_IN_PROGRESS",
+  "current_windows_linux_ci": "ALL_FOUR_WORKFLOWS_ELEVEN_JOBS_SUCCESS",
   "real_model_inference": "NOT_RUN",
   "linguistic_quality": "NOT_RUN",
   "installed_product": "NOT_RUN",
@@ -1656,14 +1656,8 @@
     }
   ],
   "original_logs_directory": "originals",
-  "ci_observed_at_utc": "2026-12-05 21:42:06 UTC",
-  "remaining_jobs": [
-    145822453499,
-    145822453578,
-    145822453620,
-    145822453658,
-    145822453667
-  ],
+  "ci_observed_at_utc": "2026-12-05 22:02:25 UTC",
+  "remaining_jobs": [],
   "integrations": {
     "cloud": {
       "pr": 2449,
@@ -1841,5 +1835,581 @@
     "loopback_and_argos": "Recorded separately; not added to source union.",
     "provenance": "ci/source-union.json"
   },
-  "windows_quality_original_artifact": "ci/quality-windows/originals/provenance.json"
+  "windows_quality_original_artifact": "ci/quality-windows/originals/provenance.json",
+  "adjacent_res07": {
+    "schema": "res07-adjacent-ci-receipt/1",
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "run_id": 47567487141,
+    "source_commit": "dca419dceb934add1163c4c3bf43f7caf85af32c",
+    "status": "COMPLETED_SUCCESS",
+    "scope": "Adjacent RES07 checks triggered by the shared source change; separate from RES09 source and loopback evidence. Stage result totals are not a cross-job unique-case count. The native job verifies a development wheel with synthetic operations. Final release delivery, model-inference and NVDA acceptance are not inferred.",
+    "jobs": [
+      {
+        "job_id": 145822453499,
+        "label": "process-linux",
+        "platform": "Ubuntu24.04",
+        "conclusion": "success",
+        "stages": [
+          {
+            "name": "Live process and metadata boundaries",
+            "passed": 20,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:43:17.4810762Z 20 passed in 0.32s"
+          },
+          {
+            "name": "Production bridge text and segment authority",
+            "passed": 357,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:43:18.7359828Z 357 passed in 1.09s"
+          },
+          {
+            "name": "Diarization snapshot, RTTM and audit boundary",
+            "passed": 187,
+            "skipped": 1,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:43:19.4845797Z 187 passed, 1 skipped in 0.59s"
+          },
+          {
+            "name": "Python audit network and write boundaries",
+            "passed": 19,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:43:20.6222660Z 19 passed in 0.98s"
+          },
+          {
+            "name": "Minimum-edit trace and pinned batch arithmetic",
+            "passed": 132,
+            "skipped": 0,
+            "deselected_in_this_stage": 1,
+            "original_summary": "2026-12-05T21:43:22.9070074Z 132 passed, 1 deselected in 2.13s"
+          },
+          {
+            "name": "Speaker repeatability contracts",
+            "passed": 37,
+            "skipped": 0,
+            "deselected_in_this_stage": 3,
+            "original_summary": "2026-12-05T21:43:23.2166953Z 37 passed, 3 deselected in 0.14s"
+          },
+          {
+            "name": "Fixture voice admission and transactional publication",
+            "passed": 37,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:43:23.4357277Z 37 passed in 0.04s"
+          },
+          {
+            "name": "Public ASR stress identity and speech-span decoding",
+            "passed": 195,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:43:23.7812477Z 195 passed in 0.19s"
+          },
+          {
+            "name": "Synthetic English fixture audio and video (Linux only)",
+            "passed": 15,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:44:14.0763421Z 15 passed in 0.64s"
+          },
+          {
+            "name": "Synthetic Ukrainian/bilingual fixture audio (Linux only)",
+            "passed": 9,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:44:14.7715473Z 9 passed in 0.53s"
+          },
+          {
+            "name": "Linux video decoding and export comparison",
+            "passed": 153,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:44:20.5500366Z 153 passed in 3.14s"
+          },
+          {
+            "name": "Selected real MOV/PCM batch case (Linux only)",
+            "passed": 1,
+            "skipped": 0,
+            "deselected_in_this_stage": 43,
+            "original_summary": "2026-12-05T21:44:20.8464099Z 1 passed, 43 deselected in 0.15s"
+          },
+          {
+            "name": "Selected real-video repeatability/corruption cases (Linux only)",
+            "passed": 3,
+            "skipped": 0,
+            "deselected_in_this_stage": 37,
+            "original_summary": "2026-12-05T21:44:21.4140094Z 3 passed, 37 deselected in 0.43s"
+          }
+        ],
+        "stage_result_pass_total": 1165,
+        "observed_skips": 1,
+        "reported_skip_lines": [],
+        "excerpt": {
+          "path": "process-linux-results.log",
+          "original_line_numbers": [
+            140,
+            234,
+            254,
+            255,
+            256,
+            278,
+            279,
+            280,
+            300,
+            301,
+            302,
+            320,
+            321,
+            322,
+            341,
+            342,
+            343,
+            361,
+            362,
+            363,
+            381,
+            382,
+            383,
+            403,
+            1037,
+            1056,
+            1064,
+            1088,
+            1121,
+            1125,
+            1129,
+            1130,
+            1131,
+            1173,
+            1175,
+            1177
+          ],
+          "description": "Selected verbatim original job-log lines with original line endings, omitting dependency-install and environment dumps.",
+          "size_in_bytes": 5855,
+          "sha256": "138b0f6d14db0915e899307d1fc04eee170249006552dca29b4038be05e86261"
+        },
+        "selection_context": "The initial batch/repeatability selectors deliberately deselect 1 and 3 media cases. Linux executes those disjoint complements later; Windows does not run the five Linux-only workflow steps. Do not add complementary deselection counts.",
+        "quiet_skip_context": "The diarization/RTTM stage reports one skip without -rs. Its source includes optional pyannote.core importorskip and a hard-link creation OSError skip; the actual skipped case/reason is not named in this log.",
+        "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567487141/job/145822453499",
+        "failed": 0,
+        "conditional_workflow_steps_skipped": [],
+        "api_status": "completed"
+      },
+      {
+        "job_id": 145822453658,
+        "label": "process-windows",
+        "platform": "Windows2022",
+        "conclusion": "success",
+        "stages": [
+          {
+            "name": "Live process and metadata boundaries",
+            "passed": 20,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:48:25.8449722Z 20 passed in 0.52s"
+          },
+          {
+            "name": "Production bridge text and segment authority",
+            "passed": 357,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:48:36.2483178Z 357 passed in 10.06s"
+          },
+          {
+            "name": "Diarization snapshot, RTTM and audit boundary",
+            "passed": 187,
+            "skipped": 1,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:48:42.0723459Z 187 passed, 1 skipped in 5.50s"
+          },
+          {
+            "name": "Python audit network and write boundaries",
+            "passed": 19,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:48:44.5268552Z 19 passed in 2.14s"
+          },
+          {
+            "name": "Minimum-edit trace and pinned batch arithmetic",
+            "passed": 132,
+            "skipped": 0,
+            "deselected_in_this_stage": 1,
+            "original_summary": "2026-12-05T21:48:49.5613764Z 132 passed, 1 deselected in 4.72s"
+          },
+          {
+            "name": "Speaker repeatability contracts",
+            "passed": 37,
+            "skipped": 0,
+            "deselected_in_this_stage": 3,
+            "original_summary": "2026-12-05T21:48:50.4962550Z 37 passed, 3 deselected in 0.40s"
+          },
+          {
+            "name": "Fixture voice admission and transactional publication",
+            "passed": 37,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:48:52.0152803Z 37 passed in 0.98s"
+          },
+          {
+            "name": "Public ASR stress identity and speech-span decoding",
+            "passed": 195,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:48:52.9405758Z 195 passed in 0.43s"
+          }
+        ],
+        "stage_result_pass_total": 984,
+        "observed_skips": 1,
+        "reported_skip_lines": [],
+        "excerpt": {
+          "path": "process-windows-results.log",
+          "original_line_numbers": [
+            127,
+            223,
+            242,
+            243,
+            244,
+            265,
+            266,
+            267,
+            286,
+            287,
+            288,
+            305,
+            306,
+            307,
+            325,
+            326,
+            327,
+            344,
+            345,
+            346,
+            363,
+            364,
+            365,
+            384
+          ],
+          "description": "Selected verbatim original job-log lines with original line endings, omitting dependency-install and environment dumps.",
+          "size_in_bytes": 4254,
+          "sha256": "0f40d43d635821a8bff21efeb91994b454253692f25f994b6d03faf82c590211"
+        },
+        "selection_context": "The initial batch/repeatability selectors deliberately deselect 1 and 3 media cases. Linux executes those disjoint complements later; Windows does not run the five Linux-only workflow steps. Do not add complementary deselection counts.",
+        "quiet_skip_context": "The diarization/RTTM stage reports one skip without -rs. Its source includes optional pyannote.core importorskip and a hard-link creation OSError skip; the actual skipped case/reason is not named in this log.",
+        "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567487141/job/145822453658",
+        "failed": 0,
+        "conditional_workflow_steps_skipped": [
+          "Prepare independent Linux test decoder and synthesizer (not the product runtime)",
+          "Generate and verify actual synthetic English fixture audio and video",
+          "Generate and verify actual Ukrainian and bilingual synthetic fixture audio",
+          "Retain the exact tested synthetic bilingual corpus and source evidence",
+          "Test actual Linux video decoding and export comparison"
+        ],
+        "api_status": "completed"
+      },
+      {
+        "job_id": 145822453667,
+        "label": "production-linux",
+        "platform": "Ubuntu24.04",
+        "conclusion": "success",
+        "stages": [
+          {
+            "name": "Service, input identity, receipts and exports",
+            "passed": 420,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:43:36.7902318Z 420 passed in 12.70s"
+          },
+          {
+            "name": "Preparer, historical schema and saved CLI regressions",
+            "passed": 318,
+            "skipped": 1,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:43:44.1525194Z 318 passed, 1 skipped in 7.17s"
+          },
+          {
+            "name": "Smoke fixture and prepared definition authority; no inference",
+            "passed": 133,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:43:46.3602558Z 133 passed in 2.02s"
+          },
+          {
+            "name": "Backup and assistant recovery",
+            "passed": 197,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:43:58.5169847Z 197 passed in 11.97s"
+          },
+          {
+            "name": "Accessible presentation lifecycle with synthetic service",
+            "passed": 162,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:43:59.5154306Z 162 passed in 0.69s"
+          },
+          {
+            "name": "Companion packaging boundaries with synthetic wheels",
+            "passed": 65,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:44:02.4667807Z 65 passed, 10 warnings in 1.02s"
+          }
+        ],
+        "stage_result_pass_total": 1295,
+        "observed_skips": 1,
+        "reported_skip_lines": [
+          "2026-12-05T21:43:44.1524787Z SKIPPED [1] tests/test_supplied_asr_v43_bridge.py:13: Windows open-destination replacement semantics"
+        ],
+        "excerpt": {
+          "path": "production-linux-results.log",
+          "original_line_numbers": [
+            141,
+            306,
+            307,
+            331,
+            332,
+            333,
+            357,
+            358,
+            359,
+            360,
+            380,
+            381,
+            382,
+            403,
+            404,
+            405,
+            426,
+            454,
+            455,
+            480,
+            514,
+            518
+          ],
+          "description": "Selected verbatim original job-log lines with original line endings, omitting dependency-install and environment dumps.",
+          "size_in_bytes": 5695,
+          "sha256": "42e816b47b412c261c866a02bf51b48766ad08be7f6864b7b09010e979172c8a"
+        },
+        "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567487141/job/145822453667",
+        "failed": 0,
+        "conditional_workflow_steps_skipped": [],
+        "api_status": "completed"
+      },
+      {
+        "job_id": 145822453578,
+        "label": "production-windows",
+        "platform": "Windows2022",
+        "conclusion": "success",
+        "stages": [
+          {
+            "name": "Service, input identity, receipts and exports",
+            "passed": 415,
+            "skipped": 5,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:41:18.6321479Z 415 passed, 5 skipped in 116.80s (0:01:56)"
+          },
+          {
+            "name": "Preparer, historical schema and saved CLI regressions",
+            "passed": 309,
+            "skipped": 10,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:41:55.9023824Z 309 passed, 10 skipped in 36.91s"
+          },
+          {
+            "name": "Smoke fixture and prepared definition authority; no inference",
+            "passed": 133,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:42:28.0548445Z 133 passed in 31.82s"
+          },
+          {
+            "name": "Backup and assistant recovery",
+            "passed": 195,
+            "skipped": 2,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:44:27.5792822Z 195 passed, 2 skipped in 119.18s (0:01:59)"
+          },
+          {
+            "name": "Accessible presentation lifecycle with synthetic service",
+            "passed": 162,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:44:34.9725777Z 162 passed in 1.50s"
+          },
+          {
+            "name": "Companion packaging boundaries with synthetic wheels",
+            "passed": 65,
+            "skipped": 0,
+            "deselected_in_this_stage": 0,
+            "original_summary": "2026-12-05T21:44:45.3368903Z 65 passed, 10 warnings in 7.13s"
+          }
+        ],
+        "stage_result_pass_total": 1279,
+        "observed_skips": 17,
+        "reported_skip_lines": [
+          "2026-12-05T21:41:18.6319507Z SKIPPED [2] tests\\test_res07_input_selection.py:34: The native filesystem already aliases these directory spellings.",
+          "2026-12-05T21:41:18.6320930Z SKIPPED [3] tests\\test_res07_receipt_portability.py:43: Native filesystem cannot create the conflicting fixture.",
+          "2026-12-05T21:41:55.9019143Z SKIPPED [1] tests\\test_res07_preparer_admission.py:48: POSIX FIFO test",
+          "2026-12-05T21:41:55.9020160Z SKIPPED [4] tests\\test_res07_preparer_admission.py:143: POSIX mutation-during-open fixture; native Windows is separate.",
+          "2026-12-05T21:41:55.9021261Z SKIPPED [3] tests\\test_res07_preparer_publication.py:82: POSIX open-file rename semantics",
+          "2026-12-05T21:41:55.9022132Z SKIPPED [1] tests\\test_res07_preparer_publication.py:108: POSIX open-file rename semantics",
+          "2026-12-05T21:41:55.9023093Z SKIPPED [1] tests\\test_res07_preparer_publication.py:128: POSIX hard-link publication path",
+          "2026-12-05T21:44:27.5791200Z SKIPPED [2] tests\\storage\\test_res12_transcription_crash_links.py:52: POSIX hard-link publication crash window"
+        ],
+        "excerpt": {
+          "path": "production-windows-results.log",
+          "original_line_numbers": [
+            128,
+            293,
+            294,
+            318,
+            319,
+            320,
+            321,
+            322,
+            345,
+            346,
+            347,
+            348,
+            349,
+            350,
+            351,
+            352,
+            371,
+            372,
+            373,
+            394,
+            395,
+            396,
+            397,
+            417,
+            444,
+            445,
+            469,
+            502,
+            506
+          ],
+          "description": "Selected verbatim original job-log lines with original line endings, omitting dependency-install and environment dumps.",
+          "size_in_bytes": 6677,
+          "sha256": "f28d413db1db06d1bf90a00dc9b882abc4f19f5601cbe997bbb40abafa22a958"
+        },
+        "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567487141/job/145822453578",
+        "failed": 0,
+        "conditional_workflow_steps_skipped": [],
+        "api_status": "completed"
+      },
+      {
+        "job_id": 145822453620,
+        "label": "native-installed-windows",
+        "platform": "Windows2022",
+        "python_version": "3.11.9",
+        "api_status": "completed",
+        "conclusion": "success",
+        "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567487141/job/145822453620",
+        "native_status": "PASS",
+        "check_occurrences": 190,
+        "count_scope": "190 passing check occurrences across repeated native scenarios; this is not 190 unique pytest test cases.",
+        "ordered_check_labels_match_original_job_log": true,
+        "observed_fail_check_lines": 0,
+        "mode": "installed",
+        "inference": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "scope": "Actual English and Ukrainian Windows transcription, timed-subtitle and local-speaker controls and lifecycle with public synthetic fixtures.",
+        "verified_installed_python_files": 477,
+        "wheel_payload_files": 549,
+        "wheel_sha256": "e51d9dac3a90ec678976faa50ad40f87770fc0e957d088f50ee44128922aa7c7",
+        "conditional_workflow_steps_skipped": [],
+        "excerpt": {
+          "path": "native-build-results.log",
+          "original_line_numbers": [
+            119,
+            144,
+            147,
+            223,
+            224,
+            225,
+            465,
+            752,
+            756
+          ],
+          "description": "Selected verbatim original job-log identity, dependency-integrity completion and upload-result lines, preserving their original line endings.",
+          "size_in_bytes": 805,
+          "sha256": "b7188ff8cf3d0b961c072879a89fc39640c9826577f8feec3628c1bc28e75e9c"
+        },
+        "original_artifact": {
+          "artifact_id": 15955251913,
+          "name": "res07-native-installed-windows-dca419dceb934add1163c4c3bf43f7caf85af32c",
+          "size_in_bytes": 2770605,
+          "sha256": "e429958428b187a47f16bdf804cd94207b9ef28c3e0aa4b079a3130b0b9015b7",
+          "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567487141/artifacts/15955251913",
+          "preservation": "Selected original ZIP members retained byte-for-byte, including CRLF; archive, wheel binary, dependency inventory and duplicate native text log are omitted from this documentation.",
+          "preserved_members": [
+            {
+              "path": "native/installed-source-proof.json",
+              "archive_member": "installed-source-proof.json",
+              "size_in_bytes": 249,
+              "sha256": "f4f4c36ad2188568d4401f3bc5efaec7b8a9de6f25e1bca2b239d39df035852d"
+            },
+            {
+              "path": "native/native-transcription.json",
+              "archive_member": "native-transcription.json",
+              "size_in_bytes": 12184,
+              "sha256": "84eda4b3d0e5cf802bc445c0c5cbe7cc3231c1a7df321435b0d13d00dd39a988"
+            },
+            {
+              "path": "native/product-tree-sha.txt",
+              "archive_member": "product-tree-sha.txt",
+              "size_in_bytes": 41,
+              "sha256": "4559f392d3a74715d07d232abffa71fe721245d10689f3006c954f6bf6da3ec6"
+            },
+            {
+              "path": "native/python-version.txt",
+              "archive_member": "python-version.txt",
+              "size_in_bytes": 15,
+              "sha256": "1f030e2374c48927a42b38f9777ffd50867049caefe9431e68eda591c97efa31"
+            },
+            {
+              "path": "native/source-sha.txt",
+              "archive_member": "source-sha.txt",
+              "size_in_bytes": 41,
+              "sha256": "1db5b72dcf4e270618a3f14a360062e5ad6679079f48e3f4875172c1fd9898a0"
+            },
+            {
+              "path": "native/wheel-source-proof.json",
+              "archive_member": "wheel-source-proof.json",
+              "size_in_bytes": 437,
+              "sha256": "e78460391a4c4457f7ffa2c74548287860fe8e5157ca7196bb4ce1105140717f"
+            }
+          ]
+        }
+      }
+    ],
+    "run_attempt": 1,
+    "workflow_conclusion": "success",
+    "workflow_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567487141",
+    "event": "pull_request",
+    "created_at": "2026-12-05T20:47:50Z",
+    "completed_metadata_updated_at": "2026-12-05T21:56:57Z",
+    "reviewed_at": "2026-12-05T21:59:21Z",
+    "source_tree": "096da7ae23498ec9ef5f6126c74f9b69dac0aacb",
+    "product_tree": "03824e2d98bdd56bd87c021794246a1b83f783e0",
+    "workflow_file": {
+      "path": ".github/workflows/res07-source-qualification.yml",
+      "blob_sha": "64e762a2395cddab2fc547224988845c648ea7e7"
+    },
+    "no_reruns_or_extra_workflows": true
+  },
+  "adjacent_res07_provenance": "ci/res07-adjacent/receipt.json",
+  "git_tree_scopes": {
+    "root": "096da7ae23498ec9ef5f6126c74f9b69dac0aacb",
+    "product": {
+      "path": "carr-library",
+      "sha": "03824e2d98bdd56bd87c021794246a1b83f783e0"
+    },
+    "source": {
+      "path": "carr-library/src",
+      "sha": "e1ac74fba44daf4dcdc151504e4f4b33c5b0bd6f"
+    }
+  }
 }
