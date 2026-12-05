@@ -1,0 +1,132 @@
+{
+  "schema": "resonance.current-source-collection-handoff/1",
+  "source": "41287d861d2d4c62085d4d04096d5d8a7d818eef",
+  "source_tree": "0a806f1d4e50f4eb8e3b696c41e5012473fd82a4",
+  "product_tree": "ecbe96149fc336aa2e67c309b783d64b66355447",
+  "source_parents": [
+    "fc57908e408d77ae2bdd476b203c1a52a0e214ab",
+    "cbb76d7a162f09a15e258e9cc1f2e7c7893f9b39"
+  ],
+  "tracked_source_files": 6130,
+  "source_bytes_before": "MATCH_GIT_TREE",
+  "source_bytes_after": "MATCH_GIT_TREE",
+  "product": {
+    "directory": "/tmp/nvda-final-freezer-14ff/product-collection-complete-env",
+    "modules": 366,
+    "nodes": 14624,
+    "nodes_sha256": "5d6a11747b6b490eabce5aa285f2fe7ac3f246d08b475edbae47ef9439428c50",
+    "source_inventory": {
+      "bytes": 2605138,
+      "sha256": "5b7ee0ce55533a1362889846fa1a56e5e52e53f09c72fb0a8a20f6b50a9f7cc8",
+      "git_blob": "6894752ed44e563d77a3314064bded1ea33d397e"
+    },
+    "originals": {
+      "source-inventory.json": {
+        "bytes": 2605138,
+        "sha256": "5b7ee0ce55533a1362889846fa1a56e5e52e53f09c72fb0a8a20f6b50a9f7cc8"
+      },
+      "pytest-collection.json": {
+        "bytes": 2530289,
+        "sha256": "553a0fa1c6de7c1f0965674e613f55d87d5d30ba043504073d0714bebe3d6a02"
+      },
+      "arguments.json": {
+        "bytes": 18313,
+        "sha256": "2cbec1a4e4e26899283af40ce55dedeec4cf9010f9a0ba4f6f5ca6562d3ea1f9"
+      },
+      "collection-original.log": {
+        "bytes": 2331176,
+        "sha256": "d729c4ceedd731bbe481156d21deec247396f4065b2e10903a84f5af934918ba"
+      }
+    },
+    "python": "3.11.18 (main, Nov 11 2026, 00:16:37) [Clang 23.1.3 ]",
+    "pytest": "9.0.2"
+  },
+  "external": {
+    "directory": "/tmp/nvda-final-freezer-14ff/external-collection",
+    "modules": 1,
+    "nodes": 33,
+    "source_inventory": {
+      "bytes": 6490,
+      "sha256": "d6c9a00e11f791f3f4b7dd07b8b11c0d4b831af94c7bd78e99e10588d236eb50",
+      "git_blob": "85fb713e0d9858e972cf89db8fb2e4016d3badd6"
+    },
+    "originals": {
+      "source-inventory.json": {
+        "bytes": 6490,
+        "sha256": "d6c9a00e11f791f3f4b7dd07b8b11c0d4b831af94c7bd78e99e10588d236eb50"
+      },
+      "pytest-collection.json": {
+        "bytes": 5422,
+        "sha256": "ffd5b39244f974234b62876b64ddbcbbac4249a46ddbb31e82e455c2c229cd7a"
+      },
+      "arguments.json": {
+        "bytes": 270,
+        "sha256": "2bfaaadf7b0a0a32acbc91b9e9c5297eaf32c28458464202d82e53eda46c6c69"
+      },
+      "collection-original.log": {
+        "bytes": 4667,
+        "sha256": "bc26a018c3b45a97487fa0809e5dd4b72e51afe6263e8b3bf3046e0553d7f4f0"
+      }
+    },
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "pytest": "9.0.2"
+  },
+  "focused": {
+    "modules": 69,
+    "nodes": 3566,
+    "nodes_sha256": "197ec6363bf3a1fd87ec8973af71f0ed434a4722297f9579a3044e26376c98fa",
+    "original3441_retained": true,
+    "current_additional_nodes": 125,
+    "expected_posix_exceptions": [
+      "tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[fifo-json]",
+      "tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[fifo-payload]",
+      "tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[fifo-snapshot]",
+      "tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[symlink-json]",
+      "tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[symlink-payload]",
+      "tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[symlink-snapshot]"
+    ],
+    "input_path": "/tmp/nvda-final-freezer-14ff/focused-collection-input.json",
+    "input_sha256": "cf0c4d504c9042cf161a24bd2ba7979931ed3ac55b10410cbccbe32decee99f2",
+    "report_sha256": "553a0fa1c6de7c1f0965674e613f55d87d5d30ba043504073d0714bebe3d6a02",
+    "log_sha256": "d729c4ceedd731bbe481156d21deec247396f4065b2e10903a84f5af934918ba"
+  },
+  "consumer_collection_validation": "PASS_UNCHANGED_E456_COLLECTION_FUNCTION",
+  "failed_attempts_retained": [
+    {
+      "directory": "/tmp/nvda-final-freezer-14ff/product-collection",
+      "reason": "CPython3.12 environment missing rapidfuzz; collection error"
+    },
+    {
+      "directory": "/tmp/nvda-final-freezer-14ff/product-collection-cp311",
+      "reason": "First CPython3.11 environment missing NumPy; collection skip"
+    }
+  ],
+  "actual_environment": {
+    "python": "3.11.18 (main, Nov 11 2026, 00:16:37) [Clang 23.1.3 ]",
+    "executable": "/workspace/scratch/ba4825f96049/qualification-runtime/bin/python",
+    "pytest": "9.0.2",
+    "rapidfuzz": "3.14.6",
+    "numpy": "2.4.6",
+    "pillow": "13.0.0",
+    "origins": {
+      "pytest": "/workspace/scratch/ba4825f96049/qualification-runtime/lib/python3.11/site-packages/pytest/__init__.py",
+      "rapidfuzz": "/workspace/scratch/ba4825f96049/qualification-runtime/lib/python3.11/site-packages/rapidfuzz/__init__.py",
+      "numpy": "/workspace/scratch/ba4825f96049/qualification-runtime/lib/python3.11/site-packages/numpy/__init__.py",
+      "PIL": "/workspace/scratch/ba4825f96049/qualification-runtime/lib/python3.11/site-packages/PIL/__init__.py"
+    },
+    "environment_mutations": "NONE",
+    "installation": "PREEXISTING_ORIGINAL_COLLECTION_ENVIRONMENT",
+    "source": "41287d861d2d4c62085d4d04096d5d8a7d818eef"
+  },
+  "wrapper_receipt_annotation_correction": {
+    "file": "product-complete-env-collector-wrapper-receipt.json",
+    "incorrect_non_authoritative_note": "numpy2.3.5",
+    "actual_import_observed": "numpy2.4.6",
+    "authoritative_receipt": "product-original-env.json",
+    "scope": "descriptive wrapper note only; original pytest/inventory/log files unchanged"
+  },
+  "test_execution": "NOT_RUN",
+  "windows_acceptance": "NOT_GRANTED_BY_COLLECTION",
+  "owner": null,
+  "activation": "NOT_RUN"
+}
