@@ -9,11 +9,9 @@
 - [Original run 47570871913, attempt 1](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47570871913), workflow 442378583, job 145833139359.
 - Original API artifact 15957773877, 47,649 bytes, SHA256 `d3a71d4d146ba116b6648081d06b6bb4bb8cbf414a9d375119204d5e52824f3c`. Original archive bytes, ZIP CRC and all declared members were verified.
 
-| Complete module | Passed | Failed | Skipped |
-|---|---:|---:|---:|
-| `tests/assistant/test_planning_runtime.py` | 8 | 0 | 0 |
-| `tests/audio/test_res03_receipt_provenance.py` | 178 | 0 | 0 |
-| `tests/packaging/test_ci_check.py` | 70 | 0 | 0 |
+- `tests/assistant/test_planning_runtime.py`: 8 passed, 0 failed, 0 skipped.
+- `tests/audio/test_res03_receipt_provenance.py`: 178 passed, 0 failed, 0 skipped.
+- `tests/packaging/test_ci_check.py`: 70 passed, 0 failed, 0 skipped.
 
 Every literal final case ID matches the actual source collection. The 70-case unittest module additionally reports exactly 95 successful subtests in its terminal module summary. The independent admission checker re-parses the original summary. Optional per-event `SUBPASSED` lines remain supported, but none substitutes for any of the 256 final PASSED IDs or strict zero-adverse JUnit summaries.
 
