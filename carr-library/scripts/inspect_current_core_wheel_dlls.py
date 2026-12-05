@@ -24,7 +24,7 @@ import zipfile
 
 PRODUCT = "c3df7ef157cc132f607ffe2fec68a2432aa13457"
 PRODUCT_TREE = "87e9c778072aaed72f059cf93aa20d9ac0d64310"
-BRANCH = "verification/current-core-wheel-readonly-input-20261205"
+BRANCH = "verification/current-core-wheel-cp311-metadata-20261205"
 REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
 ARTIFACT_URL = "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15928722405"
 ARTIFACT_HEAD = "48ad16d569e5378dd4fc6da8fd788e3268f9b042"
@@ -305,7 +305,8 @@ def wheel_row(metadata, spec):
     require(len(rows) == 1, "The exact cp311 Windows wheel is not unique.")
     row = rows[0]
     require(row["digests"]["sha256"] == digest and row["packagetype"] == "bdist_wheel"
-            and row["python_version"] == "cp311" and row.get("yanked") is False
+            and row["python_version"] == {"wxpython": "cp311", "onnxruntime": "py3"}[package]
+            and row.get("yanked") is False
             and type(row["size"]) is int and 0 < row["size"] <= 128 * MIB,
             "The wheel does not match the immutable current SBOM.")
     url = urlsplit(row["url"])

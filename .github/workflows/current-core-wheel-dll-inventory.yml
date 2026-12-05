@@ -3,7 +3,7 @@ name: Inspect exact current Windows wheel DLL inputs
 on:
   push:
     branches:
-      - verification/current-core-wheel-readonly-input-20261205
+      - verification/current-core-wheel-cp311-metadata-20261205
 
 permissions:
   contents: read
@@ -16,7 +16,7 @@ concurrency:
 jobs:
   inspect:
     name: Static wheel inventory and public HTTP framing
-    if: github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/verification/current-core-wheel-readonly-input-20261205'
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/verification/current-core-wheel-cp311-metadata-20261205'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
