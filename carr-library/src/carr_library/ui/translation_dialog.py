@@ -22,6 +22,7 @@ class TranslationController:
         if self.service.root != Path(root).absolute():
             raise ValueError('Translation belongs to the selected library root.')
         self.reviewed = None
+        self._reviewed_catalog = None
 
     @staticmethod
     def selection(profile, value, source, target, budget, title, rate, glossary='', structure=None):
@@ -30,6 +31,7 @@ class TranslationController:
 
     def preview(self, profile, value, source, target, budget, *, title='Translation', rate='', glossary='', structure=None):
         self.reviewed = None
+        self._reviewed_catalog = None
         chosen = self.selection(profile, value, source, target, budget, title, rate, glossary, structure)
         options = {'glossary': glossary} if glossary or profile.provider == 'google-translation-v3' else {}
         if structure is not None:
@@ -37,6 +39,7 @@ class TranslationController:
         result = self.service.preview(profile, value, source, target, rate_per_million=rate or None, **options)
         if result['estimated_cost'] is not None and Decimal(result['estimated_cost']) * 1000000 > chosen[4]:
             raise ValueError('The entered price estimate exceeds the chosen reservation budget.')
+        self._reviewed_catalog = result['language_catalog_sha256']
         self.reviewed = chosen
         return {**result, 'budget_micros': chosen[4], 'currency': 'USD',
                 'provider_name': profile.name, 'endpoint': profile.endpoint, 'model': profile.model}
@@ -44,7 +47,7 @@ class TranslationController:
     def submit(self, profile, value, source, target, budget, *, approved=False, title='Translation', rate='',
                glossary='', structure=None, cancelled=None):
         chosen = self.selection(profile, value, source, target, budget, title, rate, glossary, structure)
-        if approved is not True or chosen != self.reviewed:
+        if approved is not True or chosen != self.reviewed or self._reviewed_catalog is None:
             raise PermissionError('Preview and explicitly approve this exact account, text, pair and budget.')
         approval = translation_approval(profile, value, source, target, chosen[4], glossary=glossary, structure=structure)
         options = {'glossary': glossary} if glossary or profile.provider == 'google-translation-v3' else {}
@@ -52,9 +55,11 @@ class TranslationController:
             options['structure'] = structure
         if cancelled is not None:
             options['cancelled'] = cancelled
-        identity = self.service.submit(profile, value, source, target, approval=approval, title=title, **options)
-        self.reviewed = None
-        return identity
+        # Consume this reviewed admission before invoking the service. A
+        # failed commit or changed inventory requires another explicit preview.
+        options['expected_language_catalog_sha256'] = self._reviewed_catalog
+        self.reviewed = self._reviewed_catalog = None
+        return self.service.submit(profile, value, source, target, approval=approval, title=title, **options)
 
 
 def show_translation(frame, *, initial_text='', title='Translation', service=None):
@@ -185,7 +190,8 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         target_codes = [row['language'] for row in target_rows]
         source.SetItems(([t('auto — detect source language')] if auto else []) +
                         [row['language'] + ' — ' + row['name'] for row in source_rows])
-        source.SetSelection(0)
+        if source_codes:
+            source.SetSelection(0)
         target.SetItems([row['language'] + ' — ' + row['name'] for row in target_rows])
         if target_codes:
             target.SetSelection(target_codes.index('uk') if 'uk' in target_codes else 0)
@@ -206,9 +212,16 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             provider.SetSelection(0)
         load_languages()
 
+    def scope_current():
+        return (frame.library is scoped_library
+                and Path(frame.library.root).absolute() == service.root)
+
     def begin(label, operation, complete, on_error=None):
         nonlocal busy
         if busy or not alive:
+            return False
+        if not scope_current():
+            report('The selected library changed. Reopen translation before reviewing a request.')
             return False
         if getattr(frame, 'working', False) or getattr(frame, '_closing', False):
             report('Another operation is active. Finish or cancel it before starting translation.')
@@ -224,6 +237,9 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             settled = True
             busy = False
             controls()
+            if not scope_current():
+                report('The selected library changed. Reopen translation before reviewing a request.')
+                return False
             return True
         def finish(result):
             if not settle():
@@ -243,7 +259,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             else:
                 report(str(error))
         def guarded_operation():
-            if settled or not alive or cancel.is_set():
+            if settled or not alive or cancel.is_set() or not scope_current():
                 raise InterruptedError('Translation operation cancelled before execution.')
             return operation()
         try:
@@ -463,27 +479,39 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                 if frame.library is not scoped_library or Path(frame.library.root).absolute() != service.root:
                     raise ValueError('The selected library changed. Reopen translation before selecting saved jobs.')
                 job = service.jobs.load(result['id'])
+                # Rendering can reject an old oversized derivative even after
+                # checkpoint loading succeeds. Prepare every fallible value
+                # before changing the displayed inputs or the selected job.
+                derivative = rendered_translation(job)
+                reservation = str(Decimal(job['approval']['budget_micros']) / 1000000)
+                provider_index = next((i for i, p in enumerate(profiles)
+                                       if p.fingerprint == job['approval']['profile_fingerprint']), wx.NOT_FOUND)
+                saved_source, saved_target = job['source_language'], job['target_language']
+                saved_title, saved_text = job['title'], job['source_text']
+                saved_glossary = job.get('glossary', '')
+                message = json.dumps(result, ensure_ascii=False, indent=2) + t(
+                    '\nApproved account: {account}; {endpoint}.\nSaved inputs are read-only. '
+                    'Resume uses the original account, pair and reservation. '
+                    'Moved libraries, changed profiles and unresolved charges cannot borrow old permission.',
+                    account=job['profile']['name'], endpoint=job['profile']['endpoint'])
+                if frame.library is not scoped_library or Path(frame.library.root).absolute() != service.root:
+                    raise ValueError('The selected library changed. Reopen translation before selecting saved jobs.')
                 structured_source = job.get('structure')
-                source_codes, target_codes = [job['source_language']], [job['target_language']]
+                source_codes, target_codes = [saved_source], [saved_target]
                 source.SetItems(source_codes)
                 source.SetSelection(0)
                 target.SetItems(target_codes)
                 target.SetSelection(0)
-                provider.SetSelection(next((i for i, p in enumerate(profiles)
-                                            if p.fingerprint == job['approval']['profile_fingerprint']), wx.NOT_FOUND))
-                job_title.ChangeValue(job['title'])
-                glossary.ChangeValue(job.get('glossary', ''))
-                selected.ChangeValue(job['source_text'])
-                result_view.ChangeValue(rendered_translation(job))
-                budget.ChangeValue(str(Decimal(job['approval']['budget_micros']) / 1000000))
+                provider.SetSelection(provider_index)
+                job_title.ChangeValue(saved_title)
+                glossary.ChangeValue(saved_glossary)
+                selected.ChangeValue(saved_text)
+                result_view.ChangeValue(derivative)
+                budget.ChangeValue(reservation)
                 rate.ChangeValue('')
                 current_job = result['id']
                 controller.reviewed = None
-                report(json.dumps(result, ensure_ascii=False, indent=2) +
-                       t('\nApproved account: {account}; {endpoint}.\nSaved inputs are read-only. '
-                         'Resume uses the original account, pair and reservation. '
-                         'Moved libraries, changed profiles and unresolved charges cannot borrow old permission.',
-                         account=job['profile']['name'], endpoint=job['profile']['endpoint']))
+                report(message)
                 controls()
             finally:
                 chooser.Destroy()
@@ -491,6 +519,11 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             report(str(exc))
 
     def charges(event):
+        if busy or not alive or current_job is None:
+            return
+        if not scope_current():
+            report('The selected library changed. Reopen translation before reviewing a request.')
+            return
         try:
             report(json.dumps(service.charge_report(current_job), ensure_ascii=False, indent=2) +
                    t('\nAn unresolved or missing paid output is never resubmitted. Review the provider account '
@@ -499,16 +532,24 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             report(str(exc))
 
     def export(event):
-        if current_job is None:
+        if busy or not alive or current_job is None:
             return
+        if not scope_current():
+            report('The selected library changed. Reopen translation before reviewing a request.')
+            return
+        identity = current_job
         chooser = wx.DirDialog(dialog, t('Choose a parent folder outside the library for a NEW translation export'))
         try:
             if chooser.ShowModal() != wx.ID_OK:
                 return
-            destination = Path(chooser.GetPath()) / ('Translation-' + current_job[:8] + '-' + uuid4().hex[:8])
+            if busy or not alive or current_job != identity:
+                return
+            if not scope_current():
+                report('The selected library changed. Reopen translation before reviewing a request.')
+                return
+            destination = Path(chooser.GetPath()) / ('Translation-' + identity[:8] + '-' + uuid4().hex[:8])
         finally:
             chooser.Destroy()
-        identity = current_job
         begin('Exporting translation derivative',
               lambda: service.export(identity, destination, cancelled=stopped),
               lambda result: report(t('New derivative and immutable original saved in: {path}', path=result['path'])))

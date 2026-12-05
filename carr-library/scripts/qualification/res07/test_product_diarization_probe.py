@@ -358,7 +358,12 @@ class ProductProbeContracts(unittest.TestCase):
 class ParityContracts(unittest.TestCase):
     def inputs(self):
         fixture = {'duration_ms': 60000, 'recording_id': 'fixed'}
-        metrics = {'der': {'status': 'MEASURED', 'result': {'der': .25, 'missed_speaker_ms': 7}}}
+        metrics = {'der': {'status': 'MEASURED', 'result': dict(
+            duration_ms=60000, reference_speaker_ms=28, hypothesis_speaker_ms=21,
+            reference_overlap_ms=0, missed_speaker_ms=7, false_alarm_speaker_ms=0,
+            confusion_speaker_ms=0, correct_speaker_ms=21, error_speaker_ms=7,
+            der=.25, hypothesis_to_reference={'H': 'R'}, reference_speakers=1,
+            hypothesis_speakers=1, collar_ms=0, overlap_scored=True)}}
         hashes = dict(media_sha256='1'*64, reference_sha256='2'*64, hypothesis_sha256='3'*64)
         standalone = dict(schema='res07-native-diarization-run-v1', status='PASS', phase='complete',
             inference='NATIVE_PIPELINE_RETURNED', child_exit_code=0, source_commit='a'*40,
@@ -413,6 +418,123 @@ class ParityContracts(unittest.TestCase):
         native['metrics'] = score['metrics'] = {'der': {'status': 'NOT_RUN'}}
         self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
 
+    def test_exact_execution_and_duration_types(self):
+        for key, value in [('child_exit_code', False), ('child_exit_code', 0.0),
+                           ('duration_ms', 60000.0)]:
+            with self.subTest(key=key, value=value):
+                native, score, case, args = self.inputs()
+                native[key] = value
+                self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
+        for index in (1, 2):
+            with self.subTest(index=index):
+                inputs = self.inputs()
+                inputs[index]['duration_ms'] = 60000.0
+                self.assertEqual(compare(*inputs[:3], **inputs[3])['status'], 'FAIL')
+        native, score, case, args = self.inputs()
+        native['fixture'] = dict(native['fixture'], duration_ms=60000.0)
+        self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
+
+    def test_matching_malformed_der_is_not_parity(self):
+        for key, value in [('missed_speaker_ms', None), ('correct_speaker_ms', True),
+                           ('duration_ms', 60000.0), ('der', .5), ('der', float('inf')),
+                           ('der', float('nan')), ('overlap_scored', 1), ('collar_ms', 1),
+                           ('reference_speaker_ms', -1), ('reference_speakers', 13),
+                           ('hypothesis_to_reference', {'H': []}), ('error_speaker_ms', 6)]:
+            with self.subTest(key=key, value=value):
+                native, score, case, args = self.inputs()
+                for row in (native, score):
+                    result = row['metrics']['der']['result']
+                    if value is None:
+                        del result[key]
+                    else:
+                        result[key] = value
+                self.assertFalse(compare(native, score, case, **args)['checks']['der_components'])
+        native, score, case, args = self.inputs()
+        for row in (native, score):
+            row['metrics']['der']['result'] = {'der': .25}
+        self.assertFalse(compare(native, score, case, **args)['checks']['der_components'])
+
+    def test_python_equal_but_differently_typed_nested_diagnostics(self):
+        native, score, case, args = self.inputs()
+        native['metrics']['der']['result']['diagnostics'] = {'flag': True}
+        score['metrics']['der']['result']['diagnostics'] = {'flag': 1}
+        self.assertFalse(compare(native, score, case, **args)['checks']['der_components'])
+
+    def test_reference_silence_and_der_above_one_remain_valid(self):
+        for changes in (dict(reference_speaker_ms=0, hypothesis_speaker_ms=7,
+                             reference_speakers=0, correct_speaker_ms=0, missed_speaker_ms=0,
+                             false_alarm_speaker_ms=7, error_speaker_ms=7, der=None,
+                             hypothesis_to_reference={}),
+                        dict(hypothesis_speaker_ms=56, false_alarm_speaker_ms=35,
+                             error_speaker_ms=42, der=1.5)):
+            with self.subTest(changes=changes):
+                native, score, case, args = self.inputs()
+                for row in (native, score):
+                    row['metrics']['der']['result'].update(changes)
+                self.assertEqual(compare(native, score, case, **args)['status'], 'PASS')
+
+
+    def diagnostic_inputs(self):
+        native, score, case, args = self.inputs()
+        for row in (native, score, case, args['fixture']):
+            row['duration_ms'] = 1000
+        # Synthetic 1 s recording: R1 0-500, R2 300-600; H1 0-500,
+        # H2 300-550 and 700-800. Global mapping; 200 ms overlap.
+        def stratum(wall, ref, hyp, missed, false_alarm, correct):
+            error = missed + false_alarm
+            return dict(wall_ms=wall, reference_speaker_ms=ref, hypothesis_speaker_ms=hyp,
+                missed_speaker_ms=missed, false_alarm_speaker_ms=false_alarm,
+                confusion_speaker_ms=0, correct_speaker_ms=correct, error_speaker_ms=error,
+                der=error / ref if ref else None)
+        result = dict(duration_ms=1000, reference_speaker_ms=800, hypothesis_speaker_ms=850,
+            reference_overlap_ms=200, missed_speaker_ms=50, false_alarm_speaker_ms=100,
+            confusion_speaker_ms=0, correct_speaker_ms=750, error_speaker_ms=150,
+            der=.1875, hypothesis_to_reference={'H1': 'R1', 'H2': 'R2'}, reference_speakers=2,
+            hypothesis_speakers=2, collar_ms=0, overlap_scored=True,
+            diagnostics=dict(reference_strata=dict(silence=stratum(400, 0, 100, 0, 100, 0),
+                single=stratum(400, 400, 350, 50, 0, 350), overlap=stratum(200, 400, 400, 0, 0, 400)),
+                per_reference_speaker=dict(R1=dict(reference_ms=500, correct_ms=500, recall=1.0, hypothesis_label='H1'),
+                    R2=dict(reference_ms=300, correct_ms=250, recall=250/300, hypothesis_label='H2'))))
+        for row in (native, score):
+            row['metrics']['der']['result'] = deepcopy(result)
+        return native, score, case, args
+
+    def test_complete_diagnostics_remain_valid(self):
+        native, score, case, args = self.diagnostic_inputs()
+        self.assertEqual(compare(native, score, case, **args)['status'], 'PASS')
+
+    def test_identical_corrupt_strata_are_not_parity(self):
+        for name, key, value in [('overlap', 'wall_ms', 199), ('overlap', 'reference_speaker_ms', 399),
+                ('silence', 'der', 0), ('single', 'der', .5), ('single', 'correct_speaker_ms', True),
+                ('silence', 'false_alarm_speaker_ms', 99), ('overlap', 'error_speaker_ms', 1),
+                ('single', 'wall_ms', 399), ('single', 'hypothesis_speaker_ms', 351)]:
+            with self.subTest(name=name, key=key, value=value):
+                native, score, case, args = self.diagnostic_inputs()
+                for row in (native, score):
+                    row['metrics']['der']['result']['diagnostics']['reference_strata'][name][key] = value
+                self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
+
+    def test_identical_corrupt_speaker_recall_is_not_parity(self):
+        for label, key, value in [('R1', 'reference_ms', 501), ('R2', 'correct_ms', 249),
+                ('R2', 'recall', 0), ('R1', 'recall', True), ('R1', 'hypothesis_label', 'H2'),
+                ('R2', 'hypothesis_label', None), ('R2', 'reference_ms', 0), ('R1', 'correct_ms', 501)]:
+            with self.subTest(label=label, key=key, value=value):
+                native, score, case, args = self.diagnostic_inputs()
+                for row in (native, score):
+                    row['metrics']['der']['result']['diagnostics']['per_reference_speaker'][label][key] = value
+                self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
+
+    def test_identical_incomplete_diagnostics_are_not_parity(self):
+        for key in ('reference_strata', 'per_reference_speaker'):
+            with self.subTest(key=key):
+                native, score, case, args = self.diagnostic_inputs()
+                for row in (native, score):
+                    del row['metrics']['der']['result']['diagnostics'][key]
+                self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
+        native, score, case, args = self.diagnostic_inputs()
+        for row in (native, score):
+            del row['metrics']['der']['result']['diagnostics']['per_reference_speaker']['R2']
+        self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
 
 if __name__ == '__main__':
     unittest.main()

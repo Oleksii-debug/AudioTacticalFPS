@@ -269,7 +269,7 @@ def scan_page(paths, *, recursive=True, cursor=None, existing_assets=(),
 
     # At most one names page is live. Descending drops the parent's temporary
     # names list; the persistent stack contains identities/positions only.
-    names, cached_relative = deque(), None
+    names, cached_relative, names_window = deque(), None, 0
     while index < len(roots) and entries < entry_budget and examined < file_budget:
         check()
         root = roots[index]
@@ -297,7 +297,17 @@ def scan_page(paths, *, recursive=True, cursor=None, existing_assets=(),
         directory = root.joinpath(*PurePosixPath(frame['relative']).parts) if frame['relative'] else root
         _directory(directory, frame['identity'])
         if cached_relative != (index, frame['relative']) or not names:
-            names = _names(directory, frame['after'], min(entry_budget - entries, file_budget - examined),
+            # Unsupported entries do not spend the file budget. Repeatedly
+            # scanning the whole directory for one more rejected entry is
+            # quadratic. Grow only after consuming an entire names window in
+            # this directory; keep the first/all-supported refill small.
+            remaining_files = file_budget - examined
+            if cached_relative != (index, frame['relative']):
+                names_window = remaining_files
+            else:
+                names_window = max(remaining_files, names_window * 2)
+            names_window = min(entry_budget - entries, names_window)
+            names = _names(directory, frame['after'], names_window,
                            frame['identity'], check)
             cached_relative = index, frame['relative']
         if not names:

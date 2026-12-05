@@ -156,9 +156,9 @@ def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lam
     def emit(kind, fragment, start, level=0):
         if not fragment:
             return
-        if markdown and kind in ('paragraph', 'heading'):
+        if kind in ('paragraph', 'heading'):
             from .translation_literals import inline_parts
-            pieces = inline_parts(fragment, cancelled=cancelled)
+            pieces = inline_parts(fragment, cancelled=cancelled, markdown=markdown)
             if any(literal for literal, _ in pieces):
                 for literal, part in pieces:
                     emit_raw('literal' if literal else kind, part, start, 0 if literal else level)
@@ -344,6 +344,14 @@ def parts_and_mask(value, document=None, *, splitter=None):
     return tuple(parts), tuple(mask)
 
 
+def missing_chunk_separator(previous, part, previous_result, result):
+    """Return only the exact whitespace missing at an artificial chunk seam."""
+    if (previous_result and result and not previous_result[-1].isspace()
+            and not result[0].isspace()):
+        return previous[len(previous.rstrip()):] + part[:len(part) - len(part.lstrip())]
+    return ''
+
+
 def join_translation_chunks(parts, translated, *, boundaries=(), cancelled=lambda: False):
     """Keep a source separator lost at an artificial translation chunk seam.
 
@@ -360,10 +368,8 @@ def join_translation_chunks(parts, translated, *, boundaries=(), cancelled=lambd
     for index, (part, result) in enumerate(zip(parts, translated)):
         _structure_stop(cancelled)
         separator = ''
-        if (index and index not in boundaries and translated[index - 1] and result
-                and not translated[index - 1][-1].isspace() and not result[0].isspace()):
-            previous = parts[index - 1]
-            separator = previous[len(previous.rstrip()):] + part[:len(part) - len(part.lstrip())]
+        if index and index not in boundaries:
+            separator = missing_chunk_separator(parts[index - 1], part, translated[index - 1], result)
         size += len(separator) + len(result)
         if size > MAX_OUTPUT_CHARACTERS:
             raise ValueError('Translation output exceeds its storage budget.')
@@ -391,7 +397,13 @@ def section_results(document, receipts, *, cancelled=lambda: False, splitter=Non
         if (type(row) is not dict or type(row.get('index')) is not int
                 or row['index'] != cursor or row.get('source_sha256') != text_hash(part)):
             raise ValueError('The structured translation receipt does not match its source chunk.')
-        translated = text(row.get('text'), 'accepted translation text', maximum=200000, empty=not remote)
+        # Preserve the same source-bound literal allowance used by the durable
+        # checkpoint validator; provider-generated text keeps its original cap.
+        raw_text = row.get('text')
+        if not remote and type(raw_text) is str and len(raw_text) > len(part):
+            raise ValueError('Literal translation chunks and document separators must remain unchanged.')
+        maximum = 200000 if remote else len(part)
+        translated = text(raw_text, 'accepted translation text', maximum=maximum, empty=not remote)
         if row.get('translation_sha256') != text_hash(translated):
             raise ValueError('The structured translation receipt failed its output hash check.')
         if not remote and (translated != part or any(key not in row or row[key] is not None for key in (
@@ -497,16 +509,28 @@ def _html_sections(sections, *, cancelled):
         cursor = boundary
 
 
-def export_structure(document, receipts, *, cancelled=lambda: False, splitter=None):
+def export_structure(document, receipts, *, cancelled=lambda: False, splitter=None,
+                     source_language=None, target_language=None):
+    # Language tags describe the selected direction, not a linguistic quality
+    # assessment. Automatic source detection can vary per chunk; do not guess.
+    tagged = source_language is not None or target_language is not None
+    if tagged:
+        from .translation_local import language
+        source_language = language(source_language, auto=True)
+        target_language = language(target_language)
+
+    def lang_attr(value):
+        return ' lang="' + html.escape(value, quote=True) + '"' if tagged else ''
+
     result = section_results(document, receipts, cancelled=cancelled, splitter=splitter)
     _structure_stop(cancelled)
     payload = {'schema': 'carr-structured-translation-export/1', 'documents': result,
                'source_is_immutable': True, 'quotation_authority': False}
-    lines = ['<!doctype html><html><head><meta charset="utf-8"><title>Translation derivative</title>'
+    lines = ['<!doctype html><html' + lang_attr('en') + '><head><meta charset="utf-8"><title>Translation derivative</title>'
              '</head><body><p>Machine translation derivative; original source retained.</p>']
     for item in result:
         _structure_stop(cancelled)
-        lines.append('<article><h1>' + html.escape(item['title']) + '</h1>')
+        lines.append('<article><h1' + lang_attr('') + '>' + html.escape(item['title']) + '</h1>')
         for section in _html_sections(item['sections'], cancelled=cancelled):
             _structure_stop(cancelled)
             if section['kind'] == 'literal':
@@ -515,9 +539,14 @@ def export_structure(document, receipts, *, cancelled=lambda: False, splitter=No
                 tag = 'pre'
             else:
                 tag = 'h' + str(section['level']) if section['kind'] == 'heading' else 'p'
-            lines.append('<section><' + tag + '>' + html.escape(section['translated'])
-                         + '</' + tag + '><details><summary>Original</summary><pre>'
-                         + html.escape(section['text']) + '</pre></details></section>')
+            literal = section['kind'] == 'literal'
+            translated_lang = '' if literal else target_language
+            original_lang = '' if literal or source_language == 'auto' else source_language
+            lines.append('<section' + lang_attr(translated_lang) + '><' + tag + '>'
+                         + html.escape(section['translated']) + '</' + tag + '><details'
+                         + lang_attr('en') + '><summary>Original</summary><pre'
+                         + lang_attr(original_lang) + '>' + html.escape(section['text'])
+                         + '</pre></details></section>')
         lines.append('</article>')
     lines.append('</body></html>')
     _structure_stop(cancelled)

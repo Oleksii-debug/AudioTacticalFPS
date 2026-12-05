@@ -1,0 +1,90 @@
+{
+  "schema": "resonance-cloud-installed-spawn-guard/1",
+  "status": "DONE",
+  "scope": "shared CI runner and maintained source regression gate",
+  "source_base": "33685d453021ee06777c05a561ffc1ee5d3eab44",
+  "source_revision": "commit containing these three exact file bytes; local validation used base plus overlay",
+  "source_worktree": "/tmp/resonance-cloud-spawn-fix",
+  "changed_files": {
+    "carr-library/scripts/ci_check.py": "4299f62ef5357dbdf9f691f44fc742a32636f1441d4a15c5426b8f2b50448a37",
+    "carr-library/tests/packaging/test_ci_check_spawn_origins.py": "6c16f9dd5082dcd583868abc05e23676f09822a399d8ed5eb388b5760954164d",
+    ".github/workflows/resonance-ingest-settlement.yml": "4b116dcedc2424f18ca993264d11a6e945302542f5741ecb4e454c3f1fe63381"
+  },
+  "validation": {
+    "command": [
+      "/workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python",
+      "-B",
+      "scripts/ci_check.py",
+      "--jobs",
+      "2",
+      "tests/packaging/test_ci_check.py",
+      "tests/packaging/test_ci_check_spawn_origins.py"
+    ],
+    "working_directory": "/tmp/resonance-cloud-spawn-fix/carr-library",
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"
+    },
+    "python": "3.12.16",
+    "pytest": "9.0.2",
+    "complete_modules": 2,
+    "passed": 57,
+    "failed": 0,
+    "skipped": 0,
+    "exit_code": 0,
+    "successful_subtests_separate": 37,
+    "module_cases": {
+      "tests/packaging/test_ci_check_spawn_origins.py": 3,
+      "tests/packaging/test_ci_check.py": 54
+    },
+    "primary_log": "/tmp/resonance-cloud-spawn-review/source-composed.log",
+    "primary_log_sha256": "91a5b99b952488ae10d3a00dca7fb9dc9195f5e338a34f09b110edbb0984fc86",
+    "frozen_input_hashes_unchanged": true
+  },
+  "preservation": {
+    "guard_exact_owner_bytes": true,
+    "guard_sha256": "5b2e3a968118ed06adc3fdcb95718cde2e352bfa8744c1c621a0452ca076b17e",
+    "remaining_runner_bytes_exact_base": true,
+    "source_selector_overlap_fix_preserved": true,
+    "test_byte_identical_owner": true,
+    "all_old_selectors_preserved_in_order": true
+  },
+  "workflow": {
+    "complete_modules_before": 27,
+    "complete_modules_after": 28,
+    "expected_cases_before": 749,
+    "expected_cases_after": 752,
+    "new_selector": "tests/packaging/test_ci_check_spawn_origins.py",
+    "all_existing_selectors_preserved": true,
+    "new_path_filter": true,
+    "yaml": "PASS",
+    "embedded_python_blocks_parsed": 4,
+    "matrix": [
+      "ubuntu-24.04",
+      "windows-2022"
+    ],
+    "exact_pr_head_preserved": true,
+    "source_only": true
+  },
+  "independent_review": {
+    "reviewer": "/root/release_state",
+    "status": "APPROVE",
+    "tests_rerun_by_reviewer": false,
+    "runner_other_bytes_exact_base": true,
+    "exact_owner_guard_and_test": true,
+    "all_existing_workflow_gates_preserved": true
+  },
+  "proof_boundaries": {
+    "three_cases": "real spawn normal return and os._exit(73), both production roots, source test helper identity, unrelated installed tests package",
+    "owner_baselines": "Historical owner297 unmodified 2FAIL/1PASS; rejected global site-order hook 1FAIL/2PASS. Not counted as cloud baseline runs.",
+    "actual_owner_death_origin_proof": "Same guard block only; this receipt does not relabel owner191/death15 as cloud execution.",
+    "full_28_module_gate": "NOT_RUN",
+    "hosted_windows": "NOT_RUN",
+    "native_build_install": "NOT_RUN",
+    "application_source_changes": false
+  },
+  "patch": {
+    "path": "/tmp/resonance-cloud-spawn-review/cloud-spawn-guard.patch",
+    "sha256": "623f2a63c53c5732c8e1b092a872560f5a8ae4b828574ee3061d32ec7e6abb5b"
+  }
+}

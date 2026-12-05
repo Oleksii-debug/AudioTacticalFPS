@@ -20,7 +20,7 @@ import unicodedata
 from uuid import uuid4
 
 from .audio.jobs import (atomic_json, checked_directory, file_identity, project_lock,
-                         publish_new, publish_noreplace, verified_reader)
+                         publish_new, publish_noreplace, verified_reader, RenderCancelled)
 from .audio.model_manifest import (LocalModelManifest, _read_json_snapshot, digest_file,
                                    local_path, offline_environment)
 from .audio.models import canonical
@@ -139,6 +139,27 @@ def selected_inputs(sources, *, cancelled=lambda: False):
     return tuple(selected)
 
 
+def _observed_progress(status, run_id, input_count, last_status):
+    """Project only typed, monotonic observations; never certify worker success."""
+    if (type(status) is not dict or status.get('run_id') != run_id
+            or status.get('protocol') != PROTOCOL):
+        return None
+    done, total, state = status.get('done'), status.get('total'), status.get('state')
+    if (type(done) is not int or type(total) is not int
+            or not 0 <= done <= total == input_count or type(state) is not str):
+        return None
+    if state in ('completed', 'завершено'):
+        if done != total:
+            return None
+        state = 'verifying'
+    elif state not in ('running', 'processing', 'paused'):
+        return None
+    pair = done, total, state
+    if last_status is not None and (pair == last_status or done < last_status[0]):
+        return None
+    return pair
+
+
 class TranscriptionService:
     def __init__(self, library_root, *, broker=None):
         self.library_root = checked_directory(library_root)
@@ -173,8 +194,10 @@ class TranscriptionService:
                     or broker.policy_path != self.library_root / 'state' / 'operations' / 'resources.json'):
                 raise ResourceStateError('The resource coordinator belongs to another library directory.')
             self._broker = broker
-            definition = self.definition(identity, verify_inputs=False, cancelled=cancelled)
+            definition = self.definition(identity, verify_inputs=False, cancelled=admission_cancelled)
+            check_cancelled(admission_cancelled)
             request = transcription_request(definition, job, broker.limits)
+            check_cancelled(admission_cancelled)
             with broker.reserve(request, operation_id='asr:' + identity,
                                 cancelled=admission_cancelled, timeout=60) as lease:
                 yield lease
@@ -192,9 +215,20 @@ class TranscriptionService:
         job = self._job(identity)
         if verify_inputs:
             return read_definition(job, cancelled=cancelled)
-        regular(job / 'job.json')
-        value, _ = _read_json_snapshot(job / 'job.json', max_bytes=MAX_JSON_BYTES)
-        result = validate_definition(value, identity=identity)
+        # The metadata-only route omits media hashing, not definition integrity.
+        path = job / 'job.json'
+        before = file_identity(regular(path))
+        check_cancelled(cancelled)
+        value, checksum = _read_json_snapshot(path, max_bytes=MAX_JSON_BYTES)
+        check_cancelled(cancelled)
+        if file_identity(regular(path)) != before:
+            raise ValueError('The transcription definition changed during verification.')
+        result = validate_definition(value, identity=identity, cancelled=cancelled)
+        check_cancelled(cancelled)
+        if digest_file(path, cancelled=cancelled, max_bytes=MAX_JSON_BYTES) != checksum:
+            raise ValueError('The transcription definition changed during verification.')
+        if file_identity(regular(path)) != before:
+            raise ValueError('The transcription definition changed during verification.')
         check_cancelled(cancelled)
         return result
 
@@ -214,10 +248,12 @@ class TranscriptionService:
             if optional_present(self.root / identity):
                 raise FileExistsError('The selected transcription job identity already exists.')
             for count, _ in enumerate(self.root.iterdir(), 1):
+                check_cancelled(cancelled)
                 if count > MAX_INPUTS:
                     raise ValueError('The retained transcription job-count budget is full.')
             if shutil.disk_usage(self.root).free < sum(row[3] for row in selected) + sum(sorted((row[3] for row in selected), reverse=True)[:runtime.settings['parallel_files']]) + 32 * 1024**2:
                 raise OSError('Not enough space to retain the selected transcription inputs.')
+            check_cancelled(cancelled)
             stage = Path(tempfile.mkdtemp(prefix='.prepare-', dir=self.root))
             try:
                 inputs, origins, roots = [], [], {}
@@ -234,10 +270,14 @@ class TranscriptionService:
                 value = dict(schema=SCHEMA, id=identity, title=title, created=_now(),
                              settings=runtime.settings, runtime_manifest_sha256=runtime.manifest.manifest_sha256,
                              model_sha256=runtime.model_sha256, inputs=inputs, source_provenance=origins)
-                validate_definition(value)
+                validate_definition(value, cancelled=cancelled)
+                check_cancelled(cancelled)
                 atomic_json(stage / 'job.json', value)
                 check_cancelled(cancelled)
-                publish_noreplace(stage, self.root / identity)
+                # Reuse the publisher's final pre-rename cancellation checks.
+                publish_noreplace(stage, self.root / identity, cancelled=cancelled)
+            except RenderCancelled as error:
+                raise InterruptedError('Transcription preparation stopped before publication.') from error
             finally:
                 if stage.exists():
                     shutil.rmtree(stage)
@@ -389,9 +429,15 @@ class TranscriptionService:
                         preparation.close()
                         check_cancelled(run_cancelled)
                         phase = 'launch'
+                        # CreateProcessW reserves a trailing separator and a null
+                        # in its MAX_PATH-sized current directory. The supplied
+                        # worker reads and writes through the absolute --job-dir.
+                        working_directory = job
+                        if os.name == 'nt' and len(str(job).encode('utf-16-le')) // 2 >= 259:
+                            working_directory = Path(job.anchor)
                         process = start_owned_process([str(runtime.interpreter), '-B', '-I', '-X', 'utf8', str(runtime.worker),
                                                        '--job-dir', str(job)], stdout=output, stderr=output,
-                                                      cwd=job, env=environment)
+                                                      cwd=working_directory, env=environment)
                         execution.callback(stop_owned_process, process)
                         phase = 'running'
                         while True:
@@ -411,19 +457,16 @@ class TranscriptionService:
                                     status, _ = _read_json_snapshot(status_path, max_bytes=1024 * 1024)
                                 except (OSError, ValueError):
                                     status = None
-                                if (type(status) is dict and status.get('run_id') == run_id
-                                        and status.get('protocol') == PROTOCOL):
-                                    pair = status.get('done'), status.get('total'), status.get('state')
-                                    if (pair != last_status and type(pair[0]) is int and type(pair[1]) is int
-                                            and 0 <= pair[0] <= pair[1] == len(inputs)):
-                                        if progress is not None:
-                                            try:
-                                                progress(pair[0], pair[1], str(pair[2])[:100])
-                                            except Exception:
-                                                # Observers cannot revoke accepted output.
-                                                # Cancellation has its separate checked signal.
-                                                pass
-                                        last_status = pair
+                                pair = _observed_progress(status, run_id, len(inputs), last_status)
+                                if pair is not None:
+                                    if progress is not None:
+                                        try:
+                                            progress(*pair)
+                                        except Exception:
+                                            # Observers cannot revoke accepted output.
+                                            # Cancellation has its separate checked signal.
+                                            pass
+                                    last_status = pair
                             exit_code = process.poll()
                             if exit_code is not None:
                                 exit_observation = 'before_cleanup'

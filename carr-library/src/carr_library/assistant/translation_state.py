@@ -107,15 +107,11 @@ def job_parts(value):
                                                     schema=value.get('schema')))
 
 
-def rendered_translation(value, *, cancelled=lambda: False):
-    """Assemble a validated checkpoint's accepted prefix without changing it."""
-    from .translation_structure import join_translation_chunks, section_parts
+def translation_chunk_boundaries(value, *, cancelled=lambda: False):
+    """Identify exact section starts and retained inter-document separators."""
+    from .translation_structure import section_parts
     if cancelled():
         raise InterruptedError('Translation document validation cancelled.')
-    parts, _ = job_parts(value)
-    receipts = value['receipts']
-    if len(receipts) > len(parts):
-        raise ValueError('The translated chunk inventory does not match its source.')
     boundaries = set()
     document = value.get('structure')
     if document is not None:
@@ -132,6 +128,19 @@ def rendered_translation(value, *, cancelled=lambda: False):
                     raise InterruptedError('Translation document validation cancelled.')
                 boundaries.add(cursor)
                 cursor += len(section_parts(section, splitter=splitter))
+    return boundaries
+
+
+def rendered_translation(value, *, cancelled=lambda: False):
+    """Assemble a validated checkpoint's accepted prefix without changing it."""
+    from .translation_structure import join_translation_chunks
+    if cancelled():
+        raise InterruptedError('Translation document validation cancelled.')
+    parts, _ = job_parts(value)
+    receipts = value['receipts']
+    if len(receipts) > len(parts):
+        raise ValueError('The translated chunk inventory does not match its source.')
+    boundaries = translation_chunk_boundaries(value, cancelled=cancelled)
     return join_translation_chunks(parts[:len(receipts)], [row['text'] for row in receipts],
                                    boundaries=boundaries, cancelled=cancelled)
 
@@ -248,7 +257,10 @@ def validate_translation_job(value, *, identity=None):
     for index, row in enumerate(receipts):
         if type(row) is not dict or set(row) != receipt_keys or type(row['index']) is not int or row['index'] != index:
             raise ValueError('Invalid translation receipt order.')
-        translated = text(row['text'], 'accepted translation text', maximum=200000, empty=True)
+        # Qwen keeps a contiguous whitespace run as one literal receipt. Its
+        # bound is the exact validated source chunk, not the provider output cap.
+        maximum = 200000 if mask[index] else len(parts[index])
+        translated = text(row['text'], 'accepted translation text', maximum=maximum, empty=True)
         if (row['source_sha256'] != text_hash(parts[index])
                 or row['translation_sha256'] != text_hash(translated)):
             raise ValueError('An accepted translation chunk failed its content check.')

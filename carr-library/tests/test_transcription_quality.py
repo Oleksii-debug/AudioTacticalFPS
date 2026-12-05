@@ -1,4 +1,4 @@
-from carr_library.transcription_quality import review_recognized_words
+from carr_library.transcription_quality import review_recognized_text, review_recognized_words
 
 
 def test_comparison_ignores_ukrainian_stress_and_preserves_slovak_diacritics():
@@ -67,3 +67,105 @@ def test_word_error_rate_matches_independent_full_matrix():
 def test_word_error_rate_retains_input_guards(expected, recognized):
     with pytest.raises(ValueError):
         review_recognized_words(expected, recognized)
+
+
+@pytest.mark.parametrize('expected,recognized,reference_count,position,missing', [
+    ('今日は晴れです。', '今日 は晴れす', 7, 6, 'で'),
+    ('今天很好。', '今天好', 4, 3, '很'),
+    ('A1 ภาษาไทย', 'a1 ภาษาไย', 9, 8, 'ท'),
+    ('㐀𠀀。', '㐀', 2, 2, '𠀀'),
+])
+def test_unsegmented_text_reports_exact_character_omissions(expected, recognized, reference_count, position, missing):
+    report = review_recognized_text(expected, recognized)
+    assert report['reference_characters'] == reference_count
+    assert report['character_error_rate'] == 1 / reference_count
+    assert report['deletions'] == 1 and not report['matches']
+    assert report['differences'] == ({'kind': 'delete', 'expected_position': position,
+                                      'expected': missing, 'recognized': ''},)
+
+
+def test_character_review_preserves_attached_marks_and_ignores_editorial_boundaries():
+    assert review_recognized_text('か\u3099 です。', 'がです')['matches']
+    report = review_recognized_text('ก่า', 'กา')
+    assert report['substitutions'] == 1
+    assert report['differences'][0]['expected'] == 'ก่'
+    assert review_recognized_text('甲 。\u0301乙', '甲乙')['matches']
+
+
+def test_character_review_remains_bounded_and_word_review_is_unchanged():
+    expected, recognized = 'Украї́на now.', 'Україна then.'
+    assert review_recognized_text(expected, recognized) == review_recognized_words(expected, recognized)
+    with pytest.raises(ValueError, match='2,000 characters'):
+        review_recognized_text('京' * 2001, '京')
+    with pytest.raises(InterruptedError):
+        review_recognized_text('ไทย', 'ทัย', cancelled=lambda: True)
+
+
+from carr_library import transcription_quality as q
+
+@pytest.mark.parametrize('expected,recognized,counts,denominator', [
+    ('Привіт world', 'привіт WORLD!', (0,0,0), 11),
+    ('Привіт world', 'Привіт word', (0,1,0), 11),
+    ('cat', 'cut', (1,0,0), 3),
+    ('cat', 'cart', (0,0,1), 3),
+    ('Привіт', '', (0,6,0), 6),
+    ('П’ять слів в Украї́ні!', "п'ять слів в Україні.", (0,0,0), 16),
+    ('Slovenská', 'Slovenska', (1,0,0), 9),
+    ('か\u3099 です。', 'がです', (0,0,0), 3),
+    ('ก่า', 'กา', (1,0,0), 2),
+])
+def test_explicit_character_metric(expected, recognized, counts, denominator):
+    report = q.review_recognized_characters(expected, recognized)
+    assert report['reference_characters'] == denominator
+    assert (report['substitutions'], report['deletions'], report['insertions']) == counts
+    assert report['character_errors'] == sum(counts)
+    assert report['character_error_rate'] == sum(counts)/denominator
+    assert report['recognized_characters'] == denominator - counts[1] + counts[2]
+    assert report['matches'] == (sum(counts) == 0)
+
+@pytest.mark.parametrize('recognized,count',[('',0),('!!!',0),('Hello',5),('Привіт world!',11)])
+def test_known_silence(recognized,count):
+    result=q.review_recognized_characters('',recognized,allow_empty_reference=True)
+    assert result['reference_characters']==0
+    assert result['character_error_rate'] is None
+    assert result['character_errors']==result['insertions']==count
+    assert result['deletions']==result['substitutions']==0
+    assert result['matches']==(count==0)
+
+@pytest.mark.parametrize('expected,flag',[('',False),('!!!',True),(' ',True),('',1),('\u0301',True)])
+def test_empty_or_invalid_reference(expected,flag):
+    with pytest.raises(ValueError):
+        q.review_recognized_characters(expected,'hello',allow_empty_reference=flag)
+
+@pytest.mark.parametrize('expected,recognized',[('a'*2001,'a'),('a','a'*2001),('a'*24001,'a'),('\ud800','a'),('a',None)])
+def test_bounds(expected,recognized):
+    with pytest.raises(ValueError): q.review_recognized_characters(expected,recognized)
+
+@pytest.mark.parametrize('stop',[1,2,3,4,5,6,7,8,9,10])
+def test_cancellation(stop):
+    calls=[]
+    def cancelled():
+        calls.append(1)
+        return len(calls)>=stop
+    with pytest.raises(InterruptedError):
+        q.review_recognized_characters('abcdefghi','axcyefghi',cancelled=cancelled)
+    assert len(calls)==stop
+
+def test_independent_minimum_distance_oracle():
+    sequences=[''.join(s) for n in range(5) for s in product('ab',repeat=n)]
+    for first in sequences:
+        for second in sequences:
+            matrix=[list(range(len(second)+1))]
+            for i,a in enumerate(first,1):
+                row=[i]
+                for j,b in enumerate(second,1):
+                    row.append(min(row[-1]+1,matrix[-1][j]+1,matrix[-1][j-1]+(a!=b)))
+                matrix.append(row)
+            result=q.review_recognized_characters(first,second,allow_empty_reference=True)
+            assert result['character_errors']==matrix[-1][-1]
+            assert result['character_errors']==sum(result[k] for k in ('substitutions','deletions','insertions'))
+            assert len(second)==len(first)-result['deletions']+result['insertions']
+
+def test_automatic_dispatch_unchanged():
+    assert q.review_recognized_text('Привіт world','Привіт word') == q.review_recognized_words('Привіт world','Привіт word')
+    assert q.review_recognized_text('今日は晴れです。','今日は晴れす') == q.review_recognized_characters('今日は晴れです。','今日は晴れす')

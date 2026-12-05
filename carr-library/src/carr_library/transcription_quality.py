@@ -9,6 +9,10 @@ _LETTER = re.compile(r"[^\W\d_]")
 # These are orthographic variants, not sentence dashes or minus signs.
 _WORD_PUNCTUATION = str.maketrans({'’': "'", '‘': "'", 'ʼ': "'", '‐': '-', '‑': '-'})
 _UKRAINIAN_STRESS = re.compile(r'(?<=[А-Яа-яІіЇїЄєҐґ])\u0301')
+_UNSEGMENTED_SCRIPT = re.compile(
+    r'[\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff'
+    r'\ua9e0-\ua9ff\uaa60-\uaa7f\uf900-\ufaff\uff66-\uff9f'
+    r'\U0001aff0-\U0001b16f\U00020000-\U0003347f]')
 _SCRIPT_LIMIT = 24_000
 _WORD_LIMIT = 2_000
 
@@ -30,14 +34,18 @@ class _CancellableMatcher(SequenceMatcher):
         return result
 
 
-def _words(text):
+def _normalized(text):
     if type(text) is not str or len(text) > _SCRIPT_LIMIT:
         raise ValueError('Choose an excerpt of at most 24,000 characters for word review.')
     try:
         text.encode('utf-8')
     except UnicodeError:
         raise ValueError('Word review requires valid Unicode text.') from None
-    normalized = _UKRAINIAN_STRESS.sub('', unicodedata.normalize('NFC', text)).translate(_WORD_PUNCTUATION)
+    return _UKRAINIAN_STRESS.sub('', unicodedata.normalize('NFC', text)).translate(_WORD_PUNCTUATION)
+
+
+def _words(text):
+    normalized = _normalized(text)
     words = []
     pos = 0
     while pos < len(normalized):
@@ -63,6 +71,25 @@ def _words(text):
         if len(words) > _WORD_LIMIT:
             raise ValueError('Choose an excerpt of at most 2,000 words for review.')
     return tuple(words)
+
+
+def _characters(normalized):
+    # Keep letters, numbers and their marks. Spaces and punctuation are
+    # editorial in this comparison. Marks alone are not reviewable content.
+    units = []
+    attached = False
+    for character in normalized:
+        category = unicodedata.category(character)[0]
+        if category in 'LN':
+            units.append(character)
+            attached = True
+        elif category == 'M' and attached:
+            units[-1] += character
+        else:
+            attached = False
+        if len(units) > _WORD_LIMIT:
+            raise ValueError('Choose an excerpt of at most 2,000 characters for this comparison.')
+    return tuple(units)
 
 
 def _word_error_alignment(reference, transcript, *, cancelled=lambda: False):
@@ -162,3 +189,54 @@ def review_recognized_words(expected, recognized, *, cancelled=lambda: False,
             'word_errors': distance, 'substitutions': substitutions,
             'deletions': deletions, 'insertions': insertions,
             'word_error_rate': distance / len(reference) if reference else None}
+
+
+def review_recognized_text(expected, recognized, *, cancelled=lambda: False):
+    """Use character units for scripts where spaces do not reliably mark words."""
+    _check_cancelled(cancelled)
+    reference_text, transcript_text = _normalized(expected), _normalized(recognized)
+    if not any(_UNSEGMENTED_SCRIPT.fullmatch(char) and char.isalpha() for char in reference_text):
+        return review_recognized_words(expected, recognized, cancelled=cancelled)
+    return _review_character_units(reference_text, transcript_text, cancelled=cancelled)
+
+
+def review_recognized_characters(expected, recognized, *, cancelled=lambda: False,
+                                   allow_empty_reference=False):
+    """Explicit normalized CER for any script, including Ukrainian and English.
+
+    Use the existing character units (letters/numbers with attached marks),
+    NFC, orthographic normalization and case folding; ignore editorial spaces
+    and punctuation. This is not a raw Unicode code-point CER. An exact empty
+    reference is allowed only for explicitly declared silence; CER is then
+    undefined, while inserted character units remain countable.
+    """
+    _check_cancelled(cancelled)
+    reference_text = _normalized(expected)
+    _check_cancelled(cancelled)
+    transcript_text = _normalized(recognized)
+    return _review_character_units(reference_text, transcript_text, cancelled=cancelled,
+                                   allow_empty_reference=allow_empty_reference is True and expected == '')
+
+
+def _review_character_units(reference_text, transcript_text, *, cancelled,
+                            allow_empty_reference=False):
+    _check_cancelled(cancelled)
+    reference = _characters(reference_text)
+    _check_cancelled(cancelled)
+    transcript = _characters(transcript_text)
+    _check_cancelled(cancelled)
+    if not reference and not allow_empty_reference:
+        raise ValueError('Enter the exact characters that should have been spoken.')
+    counts, alignment = _word_error_alignment(tuple(unit.casefold() for unit in reference),
+        tuple(unit.casefold() for unit in transcript), cancelled=cancelled)
+    distance, substitutions, deletions, insertions = counts
+    edits = tuple({'kind': ('replace', 'delete', 'insert')[action - 1],
+                   'expected_position': ref_start + 1,
+                   'expected': ''.join(reference[ref_start:ref_end]),
+                   'recognized': ''.join(transcript[text_start:text_end])}
+                  for action, ref_start, text_start, ref_end, text_end in alignment)
+    _check_cancelled(cancelled)
+    return {'reference_characters': len(reference), 'recognized_characters': len(transcript),
+            'matches': distance == 0, 'differences': edits,
+            'character_errors': distance, 'substitutions': substitutions, 'deletions': deletions,
+            'insertions': insertions, 'character_error_rate': distance / len(reference) if reference else None}

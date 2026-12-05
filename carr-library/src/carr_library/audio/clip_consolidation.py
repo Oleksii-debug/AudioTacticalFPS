@@ -46,9 +46,12 @@ def _audio(value, *, output=False):
     Clip('receipt', value['asset'])
     _hash(value['sha256'])
     if (type(value['bytes']) is not int or not 0 < value['bytes'] <= MAX_SOURCE_BYTES
-            or type(value['sample_rate']) is not int or not 1 <= value['sample_rate'] <= 384000
+            or type(value['sample_rate']) is not int or not 8000 <= value['sample_rate'] <= 192000
             or type(value['channels']) is not int or value['channels'] not in (1, 2)
-            or type(value['frames']) is not int or not 0 < value['frames'] <= MAX_SOURCE_BYTES // 2):
+            or type(value['frames']) is not int or not 0 < value['frames'] <= MAX_SOURCE_BYTES // 2
+            # PCM16 needs two bytes per channel per frame, plus at least
+            # the 44-byte RIFF/WAVE header; RF64 or extra chunks only add bytes.
+            or value['bytes'] < 44 + value['frames'] * value['channels'] * 2):
         raise ValueError('Consolidation PCM bounds are invalid.')
     if output and (value['asset'] != value['sha256'] + '.wav' or value['channels'] != 2):
         raise ValueError('Consolidated PCM must be an independent named stereo asset.')
