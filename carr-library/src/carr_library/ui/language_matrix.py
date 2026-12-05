@@ -51,6 +51,8 @@ def collect_installed_voices(library, *, cancelled=lambda: False):
     if cancelled():
         raise InterruptedError("Installed voice inventory cancelled after the bounded adapter probe.")
     voices = tuple(registry.voices(refresh=True, cancelled=cancelled))
+    if cancelled():
+        raise InterruptedError("Installed voice inventory cancelled.")
     raw_notices = tuple(registry.notices)
     if len(raw_notices) > 1000:
         raise ValueError("The local voice inventory exceeds its metadata limits.")
@@ -66,6 +68,8 @@ def collect_installed_voices(library, *, cancelled=lambda: False):
     notices = tuple(notices)
     if len(voices) > 10_000 or len(notices) > 1000 or any(not isinstance(item, str) or len(item) > 4000 for item in notices):
         raise ValueError("The local voice inventory exceeds its metadata limits.")
+    if cancelled():
+        raise InterruptedError("Installed voice inventory cancelled.")
     return InstalledVoiceInventory(voices, notices, datetime.now(timezone.utc).isoformat(timespec="seconds"))
 
 
