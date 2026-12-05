@@ -1,5 +1,14 @@
 # RES-15 — єдина матриця приймання 18 напрямів
 
+## 05.12.2026 — завершення скасованої інвентаризації голосів (ТЗ 1, 16, 18)
+
+Receiver `098aabc543b7abf463f89a4b183ca9e76cee3f27`; #2141 candidate `2adac96b248a8069cb4827fdd2613ec084357b9d` unchanged. The two touched blobs match on both trees: language_matrix.py `e779374c9c428d1c02ff0ab454773be1c05e32b7`, test_ui.py `816dcd631d0722c4db85fddea092492749d1addb`. #2237 changes different hunks. 
+
+**DONE — isolated reproduction and code correction; integration OPEN.** [PR #2243](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2243), candidate `c752f0bc22afab8c818efa9cc3622a1fd8e0a3d8`. Ordinary Refresh installed voices → request_voice_inventory → collect_installed_voices (receiver lines 46–69): cancellation during registry.voices or registry.notices still returned a publishable inventory. Recheck after voice enumeration and immediately before returning the validated inventory. No registry replacement or automatic binding. Existing test_ui.py now contains three cases, selected by Windows integrated source workflow. Local exact-function projection (1418 chars FNV-1a32 e6a6cfd3, synthetic registry and inventory dataclass) `BASELINE=1 python -m pytest -q -p no:cacheprovider test_projection.py`: 2 FAIL / 1 PASS; patched: 3 PASS / 0 FAIL. GitHub compare reports two changed files, four production lines and 32 test lines, no deletions. Full repository tests and native GUI callback race NOT_RUN. Next: `cd carr-library; python -B scripts/ci_check.py --jobs 2 tests/language_qualification/test_catalog.py tests/language_qualification/test_ui.py tests/language_qualification/test_res15_language_boundary.py` on combined candidate, then native cancellation/restart. No real voices or NVDA accepted here.
+
+#2141 integrated source run 47448639232 still skipped; #2228 run 47472683426 queued; #2237 has queued RES-07 run 47478596746, not a language-specific result. No full-source PASS inferred. All 18 final gates remain OPEN. No final build/install.
+
+
 ## 05.12.2026 — окреме приймання індексації (ТЗ 12, 16, 18)
 
 Receiver `098aabc543b7abf463f89a4b183ca9e76cee3f27`; product #2141 candidate `2adac96b248a8069cb4827fdd2613ec084357b9d` unchanged. Seven target blobs identical on both trees (complete non-truncated tree listing); #2141, #2153, #2182, #2228 have no intersecting language paths. #2228 exact CI [47472683426](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47472683426) remains queued; #2141 exact integrated run 47448639232 skipped, 16 other product workflow runs queued and three other skipped at observation; no receiver-wide PASS.
