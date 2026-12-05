@@ -800,7 +800,7 @@ def _csl_authors(value, warnings):
         if type(author) is not dict:
             raise ValueError('Each CSL author must be a name object.')
         if 'literal' in author:
-            if any(author.get(key) for key in ('family', 'given', 'suffix',
+            if any(author.get(key, '') != '' for key in ('family', 'given', 'suffix',
                     'dropping-particle', 'non-dropping-particle')):
                 raise ValueError('A CSL name has both literal and structured name fields.')
             result.append(_text(author['literal'], 'author', required=True))
@@ -912,7 +912,7 @@ def _csl_records(rows, include_notes):
             record['author'] = [dict(literal=author) for author in row.authors]
         if row.year:
             record['issued'] = ({'date-parts': [[int(row.year)]]}
-                if re.fullmatch(r'[0-9]{1,4}', row.year) else {'literal': row.year})
+                if re.fullmatch(r'0|[1-9][0-9]{0,3}', row.year) else {'literal': row.year})
         for key, field in (('container-title', 'container_title'), ('publisher', 'publisher'),
                 ('edition', 'edition'),
                 ('volume', 'volume'), ('issue', 'issue'), ('page', 'pages'), ('DOI', 'doi'),
@@ -934,6 +934,11 @@ def _export_ris(rows, include_notes):
 
     result = []
     for row in rows:
+        # The RIS importer interprets slash-delimited dates as year/month/day
+        # and strips surrounding whitespace. Refuse a lossy interchange rather
+        # than silently narrowing a literal date stored in the bibliography.
+        if row.year != row.year.split('/', 1)[0].strip():
+            raise ValueError('RIS cannot preserve this publication date exactly; choose CSL JSON instead.')
         record = dict(type_of_reference=_TO_RIS[row.item_type], id=row.id,
                       title=row.title, authors=list(row.authors))
         for key, field in (('year', 'year'), ('secondary_title', 'container_title'),
