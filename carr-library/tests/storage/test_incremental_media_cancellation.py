@@ -1,5 +1,6 @@
 """Stop in actual retained-PCM reads, across canonical snapshot operations."""
 from contextlib import contextmanager
+import errno
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -175,4 +176,63 @@ def test_incremental_direct_event_survives_resource_admission(
     assert len(visits) == 1 and reads == [1024**2]
     assert not list((repository / 'snapshots').iterdir())
     assert media_bytes(app.root) == before
+    assert not list(tmp_path.glob('.carr-incremental-*'))
+
+
+@pytest.mark.parametrize('operation', ['verify', 'parent-create'])
+@pytest.mark.parametrize('primary_stop', [True, False])
+def test_incremental_verification_cleanup_preserves_primary_stop(
+        tmp_path, monkeypatch, operation, primary_stop):
+    app = LibraryApp(tmp_path / 'library')
+    app.create_workspace('Retained PCM')
+    add_completed_media(app, tmp_path)
+    repository = tmp_path / 'repository'
+    incremental.initialize_repository(repository)
+    first = incremental.create_snapshot(app, repository)
+    before = media_bytes(app.root)
+    snapshots = {path.name: path.read_bytes() for path in (repository / 'snapshots').iterdir()}
+    stop = Event()
+    primary = InterruptedError('The primary caller stopped media verification.')
+    secondary = OSError(errno.EIO, 'Injected temporary-directory cleanup failure.')
+    real_temporary = incremental.TemporaryDirectory
+    selected_prefix = '.carr-incremental-' if operation == 'verify' else 'parent-'
+    opened, closed = [], []
+
+    class FailedCleanup(real_temporary):
+        def cleanup(self):
+            super().cleanup()
+            closed.append(self.name)
+            raise secondary
+
+    def temporary(*args, **kwargs):
+        if kwargs.get('prefix') == selected_prefix:
+            directory = FailedCleanup(*args, **kwargs)
+            opened.append(directory.name)
+            return directory
+        return real_temporary(*args, **kwargs)
+
+    def pure_stop():
+        if stop.is_set():
+            raise primary
+        return False
+
+    if primary_stop:
+        _, visits, reads = stop_during_content_read(monkeypatch, stop.set)
+    monkeypatch.setattr(incremental, 'TemporaryDirectory', temporary)
+    expected = primary if primary_stop else secondary
+    with pytest.raises(type(expected)) as caught:
+        if operation == 'verify':
+            incremental.verify_snapshot(repository, first['snapshot_sha256'],
+                cancelled=lambda: False, content_cancelled=pure_stop)
+        else:
+            incremental.create_snapshot(app, repository, parent=first['snapshot_sha256'],
+                cancelled=lambda: False, content_cancelled=pure_stop)
+    assert caught.value is expected
+    if primary_stop:
+        assert stop.is_set() and len(visits) == 1 and reads == [1024**2]
+        assert any('close also failed' in note for note in primary.__notes__)
+    assert opened == closed and len(opened) == 1
+    assert media_bytes(app.root) == before
+    assert {path.name: path.read_bytes() for path in (repository / 'snapshots').iterdir()} == snapshots
+    assert incremental._vault(repository).head() == first['snapshot_sha256']
     assert not list(tmp_path.glob('.carr-incremental-*'))

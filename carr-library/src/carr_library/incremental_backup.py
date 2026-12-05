@@ -14,6 +14,7 @@ from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 from . import library_backup, pending_backup
+from .audio import jobs as file_jobs
 from .data_paths import guard_data_directory
 from .backup_files import local_path, regular
 from .file_publication import publish_directory_no_replace
@@ -184,8 +185,11 @@ def _create_snapshot(app, repository, *, parent=None, max_bytes=None,
     try:
         stage = Path(temporary.name)
         if parent is not None:
-            with TemporaryDirectory(prefix='parent-', dir=stage) as parent_stage:
-                _full(vault, parent, Path(parent_stage) / 'full', cancelled,
+            with file_jobs._close_stage_resource(
+                    TemporaryDirectory(prefix='parent-', dir=stage),
+                    label='Incremental parent verification staging directory',
+                    close=lambda directory: directory.cleanup()) as parent_stage:
+                _full(vault, parent, Path(parent_stage.name) / 'full', cancelled,
                       content_cancelled=content_cancelled)
         full = stage / 'full'
         canonical_digest = library_backup.create_backup(app, full, cancelled=cancelled,
@@ -258,8 +262,11 @@ def list_snapshots(repository, *, cancelled=lambda: False):
 def verify_snapshot(repository, snapshot_sha256, *, cancelled=lambda: False, content_cancelled=None):
     _check(cancelled)
     vault = _vault(repository)
-    with TemporaryDirectory(prefix='.carr-incremental-', dir=vault.root.parent) as temporary:
-        digest = _full(vault, snapshot_sha256, Path(temporary) / 'full', cancelled,
+    with file_jobs._close_stage_resource(
+            TemporaryDirectory(prefix='.carr-incremental-', dir=vault.root.parent),
+            label='Incremental verification staging directory',
+            close=lambda directory: directory.cleanup()) as temporary:
+        digest = _full(vault, snapshot_sha256, Path(temporary.name) / 'full', cancelled,
                        content_cancelled=content_cancelled)
         value = vault._manifest(snapshot_sha256, snapshot_sha256)
     return {'snapshot_sha256': snapshot_sha256, 'backup_manifest_sha256': digest,
