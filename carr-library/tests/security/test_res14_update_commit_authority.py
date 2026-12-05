@@ -512,3 +512,62 @@ def test_internal_legacy_rollback_contract_remains_compatible(tmp_path, evidence
     tx._rollback(record)
     assert record['phase'] == 'rolled-back'
     assert (tx.installed / 'version.txt').read_text() == 'A'
+
+
+@pytest.mark.parametrize('effect,message', [
+    ('manifest', 'manifest changed'),
+    ('payload', 'payload changed'),
+    ('anchor', 'Protected update state changed'),
+    ('anchor-after-verify', 'Protected update state changed'),
+])
+def test_committed_recovery_rechecks_authority_after_health(tmp_path, monkeypatch, effect, message):
+    s = Scenario(tmp_path, monkeypatch, 'portable')
+
+    def crash(event):
+        if event == 'anchor-committed':
+            raise OSError('fixture: committed before final journal')
+
+    s.effect = crash
+    with pytest.raises(OSError, match='committed before final journal'):
+        s.apply()
+    record = read_record(s.transaction)
+    assert record['phase'] == 'health-checked'
+    previous = s.installed.parent / record['previous']
+    original_journal = s.transaction.journal.read_bytes()
+    committed = s.anchor.value
+    health_seen = False
+
+    def mutate(event):
+        nonlocal health_seen
+        if event == 'health':
+            health_seen = True
+            if effect == 'manifest':
+                path = s.installed / 'bundle-manifest.json'
+                path.write_bytes(path.read_bytes() + b'\n')
+            elif effect == 'payload':
+                (s.installed / 'version.txt').write_bytes(b'X')
+            elif effect == 'anchor':
+                s.anchor.value = Anchor(3, digest(b'archive-C'), committed.max_utc)
+        elif event == 'verify:B' and health_seen and effect == 'anchor-after-verify':
+            s.anchor.value = Anchor(3, digest(b'archive-C'), committed.max_utc)
+
+    s.effect = mutate
+    # The synthetic health implementation computes the label after emitting
+    # its event. Make a successful health result explicit for payload changes.
+    original_health = s.adapter.health
+    if effect == 'payload':
+        def health(root, release):
+            original_health(root, release)
+            return True
+        monkeypatch.setattr(s.adapter, 'health', health)
+
+    with pytest.raises(TrustError, match=message):
+        s.transaction.recover()
+    assert health_seen
+    assert s.transaction.journal.read_bytes() == original_journal
+    assert (previous / 'version.txt').read_text() == 'A'
+    assert s.data.read_bytes() == b'owner research untouched'
+    assert s.adapter.activated == 1 and s.anchor.commits == 1
+    assert s.anchor.value == (committed if effect in ('manifest', 'payload')
+                              else Anchor(3, digest(b'archive-C'), committed.max_utc))
+
