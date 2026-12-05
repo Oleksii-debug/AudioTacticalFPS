@@ -1,39 +1,21 @@
-# Current finite owner allocation
+# Current owner successor control preparation
 
-DONE: the generator now admits the exact original assistant21/literal28 additions followed by the26 explicitly approved modules from PR2227 comment7445904582, preserving their exact order and blob identities. Current generator SHA256:202603ca31027b9ac9626edcbc130f02d9817781f6807fece4dce062ad5fb672.
+The generator now implements the exact approved separate append arrays from PR2227 comment7446079694:26 source additions and27 installed additions. Every original270/300 selector remains in its original position, producing296 source and327 installed ordinary modules.
 
-Actual mechanical validation compiled both the generator and its embedded binder, transformed the original owner workflow from270/300 to298/328 distinct ordinary selectors, verified every original ordered prefix, and reconstructed the original workflow byte for byte with the inverse. The23 owner steps and all resource/time budgets remain. This is transformation validation; actual current binder/owner execution remains NOT_RUN.
+Generator SHA256:9e0036f02d253146bed14156a9b3d92093bc39c92f9c70bdf7bd566e2b5fcc51.
+Decision original SHA256:9cbaa06c0ccf8c2b8f8ef2ff5e365b09c5c11c911cbd68f239ecb9d08a450e00.
 
-The new26 entries intentionally declare no executed-case counts. Focused69 remains exactly3566, preserving original3441 plus reviewed103+22 and all36 existing per-module guards. Runtime/source pins must be re-read from actual final S after receiving; a stale or changed named postimage is refused.
+The newly proposed music_adapters module is excluded from these Windows ordinary appends because three cases require Linux fixtures. Its37 actual Linux cases and separate Windows DLL counterpart remain separate accepted component evidence. The newly proposed runtime_identity module is included only in installed ordinary execution, after the existing workflow provisions verified OCR. This removes no original owner selector, masks no skip, and changes no test assertion.
 
-The original fixed collection request and historical/additional IDs are preserved in recovered-original-case-and-selection-evidence.json. The existing14ff worker owns the ONE current-source product/external collection. No competing collection, producer, consumer, native diagnostic or release ref is activated by this evidence branch.
+DONE: actual mechanical checks compiled the generator and its embedded binder, compared the produced full ordered lists to the approved decision, preserved23steps/all budgets, and reconstructed the original workflow byte for byte with the inverse. The source selector digest is28eb830198f26c447984534cbc06ae485d65f40b3b887497fe4e657f596da930; installed is974ec82cec4edd79911232c7bf679f3af2f623ea75668bb62bf84574264a498d.
 
-## Historical checkpoint at fecc872d
+The source and installed append arrays are explicit data. Their metadata is now a dictionary keyed by source/installed; existing freezer518 compares the metadata generically and binds the actual ordinary command/step digests. Focused69/3566, original3441+103+22 identity checks, historical binder and all production/source pin checks remain.
 
-The following records refer to the unchanged older generator at fecc872d6391805cd07792fbba522be63a115478, before the explicitly approved26-module allocation.
+This is a prepared checkpoint, not a final-source or producer activation. The single14ff collector still owns current inventory. A newly requested source/installed OCR route and the accepted loudness fixture's final blob require the actual final input readback before generation. Current binder/owner/consumer execution is NOT_RUN.
 
-# Reviewed owner successor generator — preserved checkpoint
+## Prior evidence
 
-DONE: exact independently reviewed generator, SHA256 7c661c42490607b5e1ce7f069d057785aa27cbecbc97c030058382c38c022e86.
-
-This is an isolated derivative of the existing 14ff generator at commit 062850a2436369817ebd607e7832212e91c51b94, file carr-library/docs/acceptance/owner-a78-controls-20261205/prepare_reviewed_successor.py (SHA256 8553b8fe4752ca75d51b7c6af9b3e1d7c8e220855c7081355d3541fb665f9dc4). The derivative retains its original CASE_RETENTION/function, additive wrapper, historical binder, exact inverse controls, 23 owner steps, all budgets, source270→272 and installed300→302 allocation. It requires successful collection at the explicit current source, exact original3441 retained IDs, the independently accepted reader103 and OmniVoice22 additions, and current3566 hash197ec6363bf3a1fd87ec8973af71f0ed434a4722297f9579a3044e26376c98fa.
-
-The complete derivative was reconstructed after execution-host loss from the durable original and exact edit record. Its SHA256 matches the previously compiled and independently reviewed postimage exactly. No changed program was substituted during recovery.
-
-## Execution boundary
-
-The d01f84eacbb83eee3b8f81373c1aa343b4a7e4b9 preview completed local collect-only:330 whole modules,13,372 unique IDs, no adverse collection; focused69 contained3566; external module collected33. Those raw local collection reports were not published before the host went offline. This checkpoint does not offer them as durable current-source execution evidence and does not qualify df759 or any later source.
-
-The first actual current-control binder reached historical detached-worktree creation, whose Git subprocess terminated with SIGKILL137. No successful current binder result exists. Earlier two attempts failed Git setup and are not product-test results. A planned persistent uploadpack.allowFilter fix failed to execute when the tool transport closed; no fourth proof run started.
-
-The active owner remains7acd8a97b8ca0a0e3fc51ca42e3be1c02c9eec6e. Its previous native run remains failed. This docs-only checkpoint moves no owner or consumer ref and creates no release result.
-
-## Concrete continuation
-
-1. Receive the finite already-claimed source corrections and freeze exact source S.
-2. Collect the existing330 whole-module union and external33 on S, retaining raw reports and module/source identities. Do not expand the elected ordinary272/302 gates.
-3. Build immutable complete Git maps, finite merge DAG, exact changed production postimages, and independently reviewed additions. Run this existing generator to produce exactly three controls.
-4. Qualify actual generated O in a genuine bounded shallow checkout with unchanged historical binder, mutation refusals, insufficient history, restored positive, untouched parent command files, and removed owned worktrees. Reuse the coordinated existing remote diagnostic if the local host remains unavailable.
-5. Freeze unchanged c91/443a original-wheel consumer against actual S/O and current collection. Activate exactly one owner only after genuine binding proof and freeze acceptance.
-
-Overall final-owner Windows/installer/NVDA/archive execution: NOT_RUN for this successor.
+- fecc872d6391805cd07792fbba522be63a115478 preserves original strict current-collection generator7c661c42 and the explicit failed historical-worktree attempt (SIGKILL137); raw d01 local collection reports were lost and are not represented as durable current proof.
+- 3df344cbac29251a7c6ac61da247bb3eaebb72a9 preserves the exact original selection and3441/103/22 case identities.
+- a1694cfea7b82e49d59ef735aaa79d130e4baed6 preserves the superseded symmetric28-append transformation and its honest mechanical check.
+- Actual current binding must reuse unchanged historical checks, complete source maps/merge DAG, a genuine shallow positive/refusal/restored-positive proof, and a successful current freezer qualification before one owner is activated.
