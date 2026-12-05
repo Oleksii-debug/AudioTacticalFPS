@@ -1,0 +1,81 @@
+{
+  "schema": "resonance.independent-owner-review/1",
+  "baseline_commit": "00b801c1a3340e00122d53a3b952e18ef55fd5e7",
+  "media": {
+    "baseline": {
+      "passed": 32,
+      "failed": 14
+    },
+    "candidate_snapshot": {
+      "passed": 46,
+      "failed": 0
+    },
+    "candidate_source_sha256": "dea107336f0b1063912d4dfcf093d9ab46acaf08438ee587af715f96cc925d71"
+  },
+  "named_voice": {
+    "original_whole_module_passed": 31,
+    "baseline_adversarial": {
+      "passed": 8,
+      "failed": 6
+    },
+    "candidate_adversarial": {
+      "passed": 14,
+      "failed": 0
+    },
+    "candidate_source_sha256": "1d818a124efc26ae09a3e189aa4da0c7c0899973419c40114a1e8b8ba3c370e3"
+  },
+  "deadline": {
+    "accepted_donor": "5431b7bb28424ff3cdddb57dcca56029b16b5040",
+    "test_blob": "2af0eaff0dd2c737df0edd604bcf51d37dd3a9db",
+    "whole_module_passed": 10,
+    "whole_module_failed": 0,
+    "delayed_original_failed": 1,
+    "delayed_donor_passed": 1,
+    "production_budget_seconds": 0.06
+  },
+  "publication": {
+    "accepted_donor": "f69069548b5175ec517dcf2480748d588c9bd48d",
+    "only_changed_path": "carr-library/scripts/windows_publication_smoke.py",
+    "entire_file_inverse": "EXACT",
+    "expected_message": "Enter a publisher for DAISY 2.02."
+  },
+  "finite_read_finding": {
+    "admitted_bytes": 64,
+    "actually_read_bytes": 1048640,
+    "eventual_rejection": true,
+    "expectation_for_refinement": "At most retained length plus one EOF sentinel"
+  },
+  "shallow_git_proof": {
+    "scope": "Actual local shallow clones of a small synthetic equivalent DAG",
+    "original_L_depth5_parent_count": 2,
+    "successor_M_depth5_parent_count": 0,
+    "successor_M_depth6_parent_count": 2
+  },
+  "native_successor": "NOT_RUN",
+  "installed_successor": "NOT_RUN",
+  "final_product": "NOT_ACCEPTED",
+  "scope_limits": [
+    "Candidate results bind named source snapshot hashes, not a future commit.",
+    "Diagnostic delayed case repeats one of the ten deadline tests.",
+    "Adversarial tests overlap existing product behavior and are not additive unique platform cases.",
+    "No private models, user documents, recordings, credentials, raw execution logs, XML or local environment dumps included."
+  ],
+  "reproduction_source_files": [
+    {
+      "path": "check_media_final_read_bound.py",
+      "sha256": "00bec39000e4dbf49c42ff3d0cf6d74d341090a3905555796869732df11c8af2"
+    },
+    {
+      "path": "reproduce_checkout_depth.py",
+      "sha256": "e5bbeed2b9cfd977049d7bebea92400f63072077e45b1ce1d4d6b4cd077d5551"
+    },
+    {
+      "path": "test_media_collision.py",
+      "sha256": "ff7deeff9725f9c23cc16bff08525532aa39783e8e24debca0da6367eb02eeff"
+    },
+    {
+      "path": "test_named_voice_collision.py",
+      "sha256": "1da042a53956deaff58de9c6ce24b6b5ddf690d1da8b4304a2460d7746493108"
+    }
+  ]
+}
