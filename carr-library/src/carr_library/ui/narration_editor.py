@@ -221,6 +221,7 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
     buttons = wx.WrapSizer(wx.HORIZONTAL)
     layout.Add(buttons, 0, wx.EXPAND | wx.ALL, 5)
     state = {'closed': False, 'refreshing': False, 'last_autosaved': None, 'text_dirty': False,
+             'save_edit_generation': 0,
              'close_after_preview': False, 'preview_snapshot': None,
              'pronunciation_language': '', 'pronunciation_voice': '', 'find_query': ''}
     timer = wx.Timer(dialog)
@@ -762,6 +763,7 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
 
     def edited(event):
         if not state['refreshing'] and not state['closed']:
+            state['save_edit_generation'] += 1
             state['text_dirty'] = True
             timer.StartOnce(1200)
         event.Skip()
@@ -824,7 +826,10 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
     unregister = coordinator.register(
         f'reading.{id(dialog)}', 'Reading copy — ' + project.title,
         dirty=lambda: not state['closed'] and (state['text_dirty'] or controller.dirty),
-        save=lambda completed: save(completed=completed, focus=False), focus=editor.SetFocus)
+        save=lambda completed: save(completed=completed, focus=False), focus=editor.SetFocus,
+        revision=lambda: (state['closed'], state['save_edit_generation'], state['text_dirty'],
+                          controller.saved_digest, controller.pending_text,
+                          encode_project(controller.project)))
     try:
         guard()
         from .reader_appearance import ReaderAppearance

@@ -85,6 +85,18 @@ class _Participant:
     dirty: object
     save: object
     focus: object
+    revision: object = None
+
+
+def _revision_token(value):
+    """Freeze an explicitly pure draft observation without invoking user equality."""
+    if type(value) is tuple:
+        return (tuple, tuple(_revision_token(item) for item in value))
+    if type(value) not in (type(None), bool, int, float, str, bytes):
+        raise TypeError('Draft revision must contain only immutable scalar values or tuples.')
+    if type(value) is float and value != value:
+        raise ValueError('Draft revision cannot contain NaN.')
+    return (type(value), value)
 
 
 class SaveCoordinator:
@@ -100,12 +112,21 @@ class SaveCoordinator:
         self._completion_observers = []
         self._save_generation = 0
 
-    def register(self, key, label, *, dirty, save, focus=None):
+    def register(self, key, label, *, dirty, save, focus=None, revision=None):
+        """Register a draft and, optionally, its side-effect-free revision snapshot.
+
+        Revision reads must never dispatch UI events or call dirty/save handlers.
+        Their immutable value must cover pending edits, context and saved baseline.
+        Native adapters also include an edit counter, so edit/undo reentry cannot
+        reuse a prior observation. Legacy participants retain bounded dirty checks.
+        """
         if not isinstance(key, str) or not key or not isinstance(label, str) or not label:
             raise ValueError('A named save participant is required.')
         if not callable(dirty) or not callable(save) or (focus is not None and not callable(focus)):
             raise ValueError('Save participants require callable draft and save handlers.')
-        participant = _Participant(label, dirty, save, focus)
+        if revision is not None and not callable(revision):
+            raise ValueError('Draft revision must be a callable snapshot reader.')
+        participant = _Participant(label, dirty, save, focus, revision)
         self.participants[key] = participant
 
         def unregister():
@@ -120,6 +141,8 @@ class SaveCoordinator:
         """
         snapshot = tuple(self.participants.items())
         generation = self._save_generation
+        revisions = {participant: _revision_token(participant.revision())
+                     for _, participant in snapshot if participant.revision is not None}
         # A later predicate can dispatch an edit in an earlier draft without
         # changing its registration. Revisit the snapshot in reverse once;
         # never spin waiting for callbacks or UI state to become stable.
@@ -131,7 +154,10 @@ class SaveCoordinator:
             if (snapshot != tuple(self.participants.items())
                     or self._save_generation != generation):
                 return True
-        return False
+        changed = any(_revision_token(participant.revision()) != revision
+                      for participant, revision in revisions.items())
+        return (changed or snapshot != tuple(self.participants.items())
+                or self._save_generation != generation)
 
     def after_current(self, completed):
         """Observe the active save once; do not start or repeat any write."""
@@ -165,6 +191,28 @@ class SaveCoordinator:
             finished = True
             # Recheck every live draft, including newly registered documents.
             snapshot = tuple(self.participants.items())
+            revisions = {}
+            for key, participant in snapshot:
+                if participant.revision is not None:
+                    try:
+                        revisions[(key, participant)] = _revision_token(participant.revision())
+                    except Exception as exc:
+                        failures.setdefault((key, participant), (participant.label, str(exc)))
+
+            def check_revisions():
+                # This final observation invokes only pure snapshot readers.
+                # A last dirty/cancellation callback cannot edit an already
+                # checked draft and then certify the obsolete clean result.
+                for (key, participant), revision in revisions.items():
+                    try:
+                        changed = _revision_token(participant.revision()) != revision
+                    except Exception as exc:
+                        failures.setdefault((key, participant), (participant.label, str(exc)))
+                    else:
+                        if changed:
+                            failures.setdefault((key, participant),
+                                (participant.label, 'newer or unsaved edits are retained'))
+
             def check_drafts(participants):
                 for key, participant in participants:
                     try:
@@ -189,9 +237,11 @@ class SaveCoordinator:
             # without dispatching another write or an unbounded retry loop.
             if snapshot == tuple(self.participants.items()):
                 check_drafts(reversed(snapshot))
+            check_revisions()
             if not stopped and not stop_probed and (failures
                     or snapshot != tuple(self.participants.items())):
                 stop_requested()
+                check_revisions()
             if snapshot != tuple(self.participants.items()):
                 failures.setdefault((None, None), ('Save All', 'open documents changed during final save verification'))
             observers, self._completion_observers = self._completion_observers, []

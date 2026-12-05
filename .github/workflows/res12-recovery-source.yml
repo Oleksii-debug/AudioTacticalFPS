@@ -9,6 +9,11 @@ on:
       - 'carr-library/src/carr_library/ingest/streamed_ingest.py'
       - 'carr-library/src/carr_library/ingest/file_pdf_ingest.py'
       - 'carr-library/src/carr_library/ui/save_all.py'
+      - 'carr-library/src/carr_library/ui/audio_studio.py'
+      - 'carr-library/src/carr_library/ui/narration_editor.py'
+      - 'carr-library/src/carr_library/ui/productivity.py'
+      - 'carr-library/src/carr_library/ui/playback_queue.py'
+      - 'carr-library/src/carr_library/ui/desktop_evidence_panel.py'
       - 'carr-library/tests/ingest/test_res12_*.py'
       - 'carr-library/tests/ingest/test_res10_checkpoint_canonical.py'
       - 'carr-library/src/carr_library/storage/**'
@@ -140,6 +145,13 @@ jobs:
           set -euo pipefail
           python scripts/ci_check.py --jobs 2 \
             tests/ui/test_res12_cross_draft_reentry.py \
+            tests/ui/test_res12_save_revision.py \
+            tests/ui/test_productivity.py \
+            tests/ui/test_audio_studio.py \
+            tests/ui/test_narration_editor.py \
+            tests/ui/test_managed_playback_queue.py \
+            tests/ui/test_evidence_draft_recovery.py \
+            tests/ui/test_desktop_evidence_jobs.py \
             tests/ui/test_save_all.py \
             tests/ui/test_save_all_current_drafts.py \
             tests/ui/test_save_all_receipt_delivery.py \

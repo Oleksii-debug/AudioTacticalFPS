@@ -140,7 +140,9 @@ def run_native(args, context, proof):
             real_transaction = panel.transaction
             store = NarrationStore(library.root)
 
-            for fail_commit, cross_draft in ((False, False), (True, False), (False, True)):
+            for fail_commit, cross_draft in ((False, False), (True, False),
+                                             (False, 'forward'), (False, 'reverse'),
+                                             (False, 'deferred-reverse')):
                 entered, release = Event(), Event()
                 releases.append(release)
                 previous_note = library.evidence(workspace, topic)[0].note
@@ -200,16 +202,21 @@ def run_native(args, context, proof):
                                 state['phase'] = 2
                                 dialog.Close()
                                 return
-                            elif state['phase'] == 1 and not coordinator.busy and cross_draft:
+                            elif (state['phase'] == 1 and not coordinator.busy and cross_draft
+                                  and state['text_events']):
                                 check('cross-draft verification dispatches an actual native text event',
                                       bool(state['text_events']) and all(state['text_events']))
                                 check('cross-draft edit retains the confirmed note baseline',
                                       panel.note.GetValue() == cross_note and panel._dirty()
                                       and library.evidence(workspace, topic)[0].note == wanted_note)
-                                check('cross-draft Save All reports the actual unsaved note',
-                                      len(state['summaries']) == 1 and not state['summaries'][0].complete
-                                      and any(label == coordinator.participants['research.note'].label
-                                              for label, _ in state['summaries'][0].remaining))
+                                if cross_draft == 'deferred-reverse':
+                                    check('new native edit invalidates deferred close after a confirmed save',
+                                          len(state['summaries']) == 1 and state['summaries'][0].complete)
+                                else:
+                                    check('cross-draft Save All reports the actual unsaved note',
+                                          len(state['summaries']) == 1 and not state['summaries'][0].complete
+                                          and any(label == coordinator.participants['research.note'].label
+                                                  for label, _ in state['summaries'][0].remaining))
                                 check('cross-draft edit cancels the real pending native Close',
                                       dialog.IsModal() and not getattr(dialog, '_save_close_pending', False)
                                       and not frame._closing)
@@ -240,6 +247,15 @@ def run_native(args, context, proof):
                             # Inject only the reentry timing. Both participants,
                             # writes, controls, text event and Close are real.
                             participant = coordinator.participants[f'reading.{id(dialog)}']
+                            check('native registered drafts expose pure revision snapshots',
+                                  participant.revision is not None
+                                  and coordinator.participants['research.note'].revision is not None)
+                            if cross_draft != 'forward':
+                                # Reading becomes first, research note second.
+                                # Its final reverse predicate therefore runs
+                                # after the note's last dirty observation.
+                                note_participant = coordinator.participants.pop('research.note')
+                                coordinator.participants['research.note'] = note_participant
                             original_dirty = participant.dirty
                             state['probe'] = (participant, original_dirty)
 
@@ -253,9 +269,11 @@ def run_native(args, context, proof):
 
                             def cross_dirty():
                                 state['verification_reads'] += 1
-                                if state['verification_reads'] == 2:
-                                    # The note and reading copy have both saved;
-                                    # the forward final scan already saw the note.
+                                trigger = {'forward': 2, 'reverse': 3,
+                                           'deferred-reverse': 5}[cross_draft]
+                                if state['verification_reads'] == trigger:
+                                    # Either final verification or its posted
+                                    # deferred-close retry already saw the note.
                                     panel.note.SetValue(cross_note)
                                 return original_dirty()
 
@@ -282,6 +300,9 @@ def run_native(args, context, proof):
                 pump(lambda: not frame.working)
                 if failures:
                     raise AssertionError('\n'.join(failures))
+                if cross_draft:
+                    check('native ' + cross_draft + ' edit requires an explicit newer save before close',
+                          state['phase'] == 3 and bool(state['text_events']))
                 check('reading draft survives the complete native event flow',
                       result.current_text == 'Native reading derivative'
                       and store.load(reading.id)[0].current_text == result.current_text)

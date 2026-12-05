@@ -118,3 +118,15 @@ run-specific parent перед pytest. Probe, production source, усі assertio
 сценарію NOT_RUN. Оригінали збережено у [linux-initial-job.log](linux-initial-job.log)
 і [linux-initial-failure.json](linux-initial-failure.json). Виправлений run
 `47567114808` має власні фактичні PASS, наведені вище; setup ERROR не змінено.
+
+## Окремий новіший Linux source-сценарій PR №2455
+
+Для exact source `a5816c56cf012d0e4b5a6192670cfca141e52a55` окремий похідний
+probe пройшов **1 PASS, 0 FAIL/ERROR/SKIP за 41.858 s** на Linux: повний
+дослівний пошук після restore перевірив перші 100 результатів і видання на
+позиції 520 у восьми mode/scope випадках. Усі початкові import/pagination/
+backup/delete/restore assertions збережені; 2626 input-файлів незмінні.
+[Окремий архів і походження probe](complete-search-2455/README_UK.md) містять
+повні первинні докази. **Windows, installed/NVDA та current-final — NOT_RUN
+для цього прогону.** Він має власне джерело й не змінює нативний результат
+`5e7d571` / `dffcc842` або його історичний legacy guard.

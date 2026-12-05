@@ -97,9 +97,9 @@ is inferred from structural validity.
 
 ## Qualification states
 
-Every entry has 24 capability rows covering UI/menu/help translation, Unicode
+Every entry has 25 capability rows covering UI/menu/help translation, Unicode
 text, RTL and vertical layout, OCR, TTS, voice cloning, speech transcription,
-phonemization, stress, tone, punctuation, segmentation, lexical and semantic
+phonemization, stress, tone, punctuation, segmentation, indexing, lexical and semantic
 retrieval, translation, accessible reading, keyboard input, number/date rules,
 model availability and voice availability.
 
@@ -137,7 +137,12 @@ selected `language_id`, `capability`, precise `locale`, `engine`,
 `result` (`passed` or `failed`) and concise `detail`.
 
 The **Execution recorded** filter shows both outcomes under the tested
-capability. Refreshing installed voices preserves loaded observations.
+capability. The separate `indexing` capability records creation/recreation of
+an index for identified language-specific material; lexical and semantic
+retrieval record queries and their results. None implies another. Existing
+version-1 execution reports retain their original capability IDs and remain
+readable; no indexing evidence is inferred from older reports. Refreshing
+installed voices preserves loaded observations.
 Independent language qualification and distribution decisions remain separate.
 
 Package `carr_library.language_qualification` with `data/*.md`. Repository
