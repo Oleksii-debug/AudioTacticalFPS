@@ -116,7 +116,7 @@ def set_literal_static_text(label, text):
     wx 3.2 SetLabelText doubles ampersands before calling the native STATIC.
     For an actual wxMSW StaticText, SS_NOPREFIX plus the raw caption preserves
     its literal display. The standard EDIT accessibility proxy can still strip
-    label mnemonics; its Name is annotated separately by accessible_edit_name.
+    label mnemonics; its Name is annotated separately on the EDIT control.
     GetLabelText still uses wx's escaped logical label.
     Other wx ports and portable control doubles retain the normal wx path.
     """

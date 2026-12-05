@@ -54,7 +54,7 @@ def context(tmp_path, monkeypatch):
             raise AssertionError('check_cancelled must raise')
         raise control['exception']('injected stop')
 
-    def saved(plan, index, audio, *, broker, cancelled, source_guard):
+    def saved(plan, index, audio, *, broker, cancelled, source_guard, content_cancelled=None):
         inject('saved', index, cancelled)
         file = audio / 'master.wav'
         return {'run_key': str(index), 'sha256': sha256(file.read_bytes()).hexdigest()} if file.exists() else None
@@ -66,7 +66,8 @@ def context(tmp_path, monkeypatch):
             stream.writeframes(bytes([index, 0]) * 240)
         return {'run_key': str(index), 'sha256': sha256((audio / 'master.wav').read_bytes()).hexdigest()}
 
-    def export(plan, index, result, audio, destination, parent_identity, *, broker, cancelled, source_guard):
+    def export(plan, index, result, audio, destination, parent_identity, *, broker, cancelled, source_guard,
+               content_cancelled=None):
         inject('export', index, cancelled)
         target = destination / str(index)
         target.mkdir(exist_ok=True)

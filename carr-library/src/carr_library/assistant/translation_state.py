@@ -45,6 +45,8 @@ QWEN_SHARED_SCHEMA = 'carr-translation-job/6'
 QWEN_SCHEMA = 'carr-translation-job/7'
 QWEN_SCHEMAS = (QWEN_LEGACY_SCHEMA, QWEN_SHARED_SCHEMA, QWEN_SCHEMA)
 HYMT_SCHEMAS = (HYMT_SCHEMA, 'carr-translation-job/7')
+# Keep the published compatibility name; both Hy versions remain readable.
+HYMT_LEGACY_SCHEMA = 'carr-translation-job/6'
 HYMT_MODEL = 'hy-mt3-7b-q8_0-llama-cpu-1'
 HYMT_CHUNK_BYTES = 512
 LOCAL_CACHE_SCHEMA = 'carr-translation-languages/3'
@@ -196,6 +198,14 @@ def profile_splitter(provider, model=None, *, schema=None):
     return None
 
 
+def is_hymt_job(value):
+    profile = value.get('profile')
+    return (value.get('schema') in HYMT_SCHEMAS
+            and type(profile) is dict
+            and profile.get('provider') == LOCAL_TRANSLATION_PROVIDER
+            and profile.get('model') == HYMT_MODEL)
+
+
 def job_splitter(value):
     # The persisted version owns request boundaries. A historical schema4 Hy
     # label must never reinterpret approvals, accepted receipts or exports.
@@ -242,8 +252,8 @@ def validate_translation_job(value, *, identity=None):
     if type(value) is not dict:
         raise ValueError('Invalid typed translation checkpoint.')
     advanced = is_advanced_job(value)
-    local = value.get('schema') in (LOCAL_SCHEMA, *QWEN_SCHEMAS)
-    structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS)
+    local = value.get('schema') in (LOCAL_SCHEMA, *QWEN_SCHEMAS, HYMT_SCHEMA)
+    structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS, HYMT_SCHEMA)
     keys = {'schema', 'id', 'library_root', 'ledger_identity', 'created', 'updated', 'status',
             'profile', 'title', 'source_text', 'source_sha256', 'source_language',
             'target_language', 'language_catalog_sha256', 'approval', 'allocations',
@@ -252,7 +262,7 @@ def validate_translation_job(value, *, identity=None):
         keys.add('glossary')
     if structured:
         keys.add('structure')
-    if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS)
+    if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS, HYMT_SCHEMA)
             or not isinstance(value['id'], str) or not re.fullmatch('[0-9a-f]{32}', value['id'])
             or (identity is not None and value['id'] != identity)):
         raise ValueError('Invalid typed translation checkpoint.')
@@ -331,7 +341,13 @@ def validate_translation_job(value, *, identity=None):
     for index, row in enumerate(receipts):
         if type(row) is not dict or set(row) != receipt_keys or type(row['index']) is not int or row['index'] != index:
             raise ValueError('Invalid translation receipt order.')
-        translated = text(row['text'], 'accepted translation text', maximum=200000, empty=True)
+        # Qwen keeps a contiguous whitespace run as one literal receipt. Its
+        # bound is the exact validated source chunk, not the provider output cap.
+        raw_text = row['text']
+        if not mask[index] and type(raw_text) is str and len(raw_text) > len(parts[index]):
+            raise ValueError('Whitespace and literal structure must be preserved without a provider request.')
+        maximum = 200000 if mask[index] else len(parts[index])
+        translated = text(raw_text, 'accepted translation text', maximum=maximum, empty=True)
         if (row['source_sha256'] != text_hash(parts[index])
                 or row['translation_sha256'] != text_hash(translated)):
             raise ValueError('An accepted translation chunk failed its content check.')
@@ -533,7 +549,7 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
         value = validate_state_document(path.name, raw)
         if cancelled():
             raise InterruptedError('Translation snapshot cancelled.')
-        if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS):
+        if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS, HYMT_SCHEMA):
             validate_historical_sources(db, value['structure'], cancelled=cancelled)
     if cancelled():
         raise InterruptedError('Translation snapshot cancelled.')

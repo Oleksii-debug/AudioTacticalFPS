@@ -15,15 +15,17 @@ def save_current(frame, event=None):
     Metadata and narration editors own their contextual Save commands. The
     main desktop never reports all-saved while a note write is still pending.
     """
+    from .save_all import save_translator
+    tr = save_translator(frame)
     if frame.working or getattr(frame, 'busy', False):
-        frame.report('An operation is running. Wait for completion or cancel it before saving.')
+        frame.report(tr('An operation is running. Wait for completion or cancel it before saving.'))
         return False
     panel = getattr(frame, 'evidence', None)
     if panel is not None and panel._dirty():
         frame._restore_note_focus()
         panel.save_note()
         return True
-    frame.report('All changes in the main window are already saved. Open editors have their own Save command.')
+    frame.report(tr('All changes in the main window are already saved. Open editors have their own Save command.'))
     return True
 
 
@@ -66,15 +68,16 @@ def save_all(frame, event=None):
     """Wait for every captured draft's existing durable save operation."""
     if getattr(frame, '_closing', False):
         return False
+    from .save_all import save_translator
     coordinator = install_save_coordinator(frame)
 
     def completed(result):
         if not getattr(frame, '_closing', False):
-            frame.report(result.message())
+            frame.report(result.message(translate=save_translator(frame)))
 
     started = coordinator.save_all(completed, cancelled=lambda: getattr(frame, '_closing', False))
     if not started:
-        frame.report('Save All is already waiting for a durable save result.')
+        frame.report(save_translator(frame)('Save All is already waiting for a durable save result.'))
     return started
 
 

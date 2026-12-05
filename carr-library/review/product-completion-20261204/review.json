@@ -1,0 +1,90 @@
+{
+  "schema": "resonance-product-completion-review/1",
+  "tested_public_commit": "abdc25402fb8edd9f2b73274d3267bb5c34829a0",
+  "tested_public_tree": "2de54145da0d7bf26238ba49666abd69c9825d2a",
+  "published_integrated_commit": "ca16a6f41f54aefe93447288584c032413ccdf19",
+  "published_integrated_tree": "a3d1a474f66c370472f97d2b504ac4083b267bba",
+  "integrated_source_before_launcher_tree": "7018feec2815e419ab36c81f2d9dce596ca6495f",
+  "results": {
+    "public_source": "316_PASS_19_SUBTESTS",
+    "public_fresh_installed_wheel": "316_PASS_19_SUBTESTS",
+    "combined_source": "316_PASS_19_SUBTESTS",
+    "local_launcher": "16_PASS_7_SUBTESTS",
+    "new_windows_native": "NOT_RUN_SETUP_PYTHON_FAILED",
+    "private_join_77_15": "NOT_RUN",
+    "whole_product": "IN_PROGRESS"
+  },
+  "source_and_installed_counts_overlap": true,
+  "workflow": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47428801621",
+  "core_download_workflow": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47426877172",
+  "reviewed_launcher_source_commits": [
+    "6c75450d01a5fd6875fd3060d1e93e19fe52180e",
+    "8219f799c22dbe42e46699f295d926bdf0407788",
+    "65e8e26ff53a450cd6893a8e5b9b5ded45ed74e5"
+  ],
+  "reviewed_launcher_findings_resolved": [
+    "Firewall provider errors cannot become absence or cleanup PASS",
+    "PowerShell preserves Actions terminating-error and native exit semantics"
+  ],
+  "files": [
+    {
+      "path": "core-artifact-transfer.json",
+      "bytes": 2123,
+      "sha256": "c7b084e8c6c7b53824f63eb08f34ecd7981de49253a2d1e9e8925629746b5f6a"
+    },
+    {
+      "path": "dependencies.json",
+      "bytes": 2375,
+      "sha256": "fd26f70ab9db6c2b01c1222d34cf1ac99c5ae1a0abb257810f29a86cb2be6d25"
+    },
+    {
+      "path": "installed-tests.txt",
+      "bytes": 73175,
+      "sha256": "18e26ac817468346dcb50382962bd04f26563f6d7005da8a6be45f5f0a84216f"
+    },
+    {
+      "path": "integrated-source-tests.txt",
+      "bytes": 72280,
+      "sha256": "be7207bbdcf1fff199c98be4e6a003510bb93bd0799e9641a129dd043ce1a5da"
+    },
+    {
+      "path": "local-launcher-tests.txt",
+      "bytes": 4340,
+      "sha256": "1979929c38c622241055d438342b6f4ee900bfd6ddd8508af066a02e2cb07955"
+    },
+    {
+      "path": "qualification.json",
+      "bytes": 4463,
+      "sha256": "3efecc89a0655577f21e63bc6dee947026e6c2a3eb87b13d6e89996f5a600b65"
+    },
+    {
+      "path": "source-tests.txt",
+      "bytes": 72465,
+      "sha256": "f9e11d287dbab9667226d46956b96e29f7ebeb6044c875f08571ae4d7f87926a"
+    },
+    {
+      "path": "wheel-build.txt",
+      "bytes": 733,
+      "sha256": "e765def153006e8cd2827e8da9edd3b189e06440408bca00cb7b48165c275b79"
+    },
+    {
+      "path": "wheel-install.txt",
+      "bytes": 254,
+      "sha256": "1383da79526a94c9da8b3fd17a4500d2363d79b693d3f90498c370b2424dc4ea"
+    },
+    {
+      "path": "wheel-source-proof.json",
+      "bytes": 353,
+      "sha256": "37c806b92086298b0f41a52c5d38bddefa0b89c529626c5c81454fb40eac2cf0"
+    }
+  ],
+  "windows_setup_failure": {
+    "run_id": 47426877201,
+    "job_id": 145369588984,
+    "source_commit": "abdc25402fb8edd9f2b73274d3267bb5c34829a0",
+    "failed_step": "actions/setup-python",
+    "reason": "Version 3.11.18 x64 was not found for Windows 2022",
+    "corrective_change": "Use the exact delivered CPython archive from packaging/windows-python.json to create the tested environment; bootstrap Python only prepares it.",
+    "new_native_result": "NOT_RUN"
+  }
+}

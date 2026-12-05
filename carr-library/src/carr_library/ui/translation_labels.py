@@ -144,6 +144,8 @@ UK = {
         'Введена оцінка ціни перевищує вибраний бюджет резервування.',
     'Preview and explicitly approve this exact account, text, pair and budget.':
         'Перегляньте й явно погодьте ці точні обліковий запис, текст, мовну пару та бюджет.',
+    'The reviewed translation language inventory changed. Preview it again.':
+        'Переглянутий перелік мов перекладу змінився. Перегляньте його знову.',
     'queued': 'у черзі',
     'running': 'виконується',
     'paused': 'призупинено',

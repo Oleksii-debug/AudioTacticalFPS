@@ -57,8 +57,9 @@ def settings(tmp_path, monkeypatch):
                 self.identifier = kwargs.get('id', None)
                 self.name, self.selection, self.items = '', -1, []
                 self.bindings, self.destroyed = {}, False
+                self.added = []
                 widgets.append(self)
-            def Add(self, *args): pass
+            def Add(self, *args): self.added.append(args)
             def SetSizer(self, value): pass
             def SetName(self, value): self.name = value
             def SetLabel(self, value): self.label = value
@@ -134,6 +135,7 @@ def settings(tmp_path, monkeypatch):
             done(operation())
         for name in ('Dialog', 'BoxSizer', 'WrapSizer', 'StaticText', 'TextCtrl', 'ListBox', 'Button'):
             setattr(wx, name, Widget)
+        wx.StaticText = type('StaticText', (Widget,), {})
         wx.TextEntryDialog, wx.SingleChoiceDialog, wx.FileDialog = TextEntry, Choice, FileDialog
         wx.MessageBox = question
         wx.CallAfter = lambda callback, *args: queued.append((callback, args))
@@ -269,3 +271,36 @@ def test_caption_templates_preserve_all_dynamic_fields():
     fields = lambda text: {field for _, field, _, _ in Formatter().parse(text) if field is not None}
     for original, translated in UK.items():
         assert fields(original) == fields(translated), original
+
+
+@pytest.mark.parametrize('language,list_label,warning,close', [
+    ('en', 'Saved provider accounts',
+     'Default: LOCAL ONLY. Profiles do not enable automatic external requests.', 'Close'),
+    ('uk', 'Збережені підключення до постачальників',
+     'Типово — лише локальна робота. Профілі не вмикають автоматичні зовнішні запити.', 'Закрити'),
+])
+def test_profile_list_has_its_own_preceding_visible_label(
+        settings, language, list_label, warning, close):
+    """Execute the real constructor; native UIA/MSAA remains a separate gate."""
+    profile = ProviderProfile('hymt', NAME, 'libretranslate-local',
+        'http://127.0.0.1:18090', 'hy-mt3-7b-q8_0-llama-cpu-1', ('translation',), local=True)
+    def inspect(view):
+        profiles = view.find(list_label)
+        assert profiles is view.dialog.profiles
+        siblings = [widget for widget in view.widgets if widget.parent is view.dialog]
+        index = siblings.index(profiles)
+        assert index >= 2
+        label, notice = siblings[index - 1], siblings[index - 2]
+        assert isinstance(label, view.wx.StaticText) and label.label == list_label
+        assert isinstance(notice, view.wx.StaticText) and notice.label == warning
+        layout = [row[0] for row in view.dialog.layout.added]
+        position = layout.index(profiles)
+        assert layout[position - 2:position] == [notice, label]
+        assert view.controller.store.profiles() == (profile,)
+        before = view.controller.store.path.read_bytes()
+        view.click(close)
+        assert view.dialog.modal_result == view.wx.ID_CLOSE
+        assert view.controller.store.path.read_bytes() == before
+        assert not view.transport.calls and not view.questions and not view.frame.jobs
+        assert not (view.controller.root / 'api-operations.sqlite').exists()
+    settings(language, inspect, profile=profile)

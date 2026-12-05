@@ -144,3 +144,29 @@ def test_terminator_and_closers_crossing_reader_cap_keep_next_sentence_independe
     finally:
         session.close()
     assert len(ranked) == 1
+
+
+@pytest.mark.parametrize('ending', ['!?。”)', '.！？”)', '。!?」'])
+def test_mixed_terminator_crossing_cap_keeps_next_language_independent(tmp_path, monkeypatch, ending):
+    # The earlier in-word period is not a sentence boundary and must not hide
+    # the actual terminal run which crosses the reader's bounded lookahead.
+    first = 'У.У' + 'У' * 1196 + ending
+    source = first + 'Yes.'
+    session, engine, ranked = configured_session(tmp_path, monkeypatch, source, maximum=None)
+    observed = []
+    try:
+        while (result := session.render_next()) is not None:
+            span = result.selection
+            excerpt = source[span.start:span.end]
+            if span.start < len(first):
+                assert span.end <= len(first) and result.language == 'uk'
+            else:
+                assert excerpt == 'Yes.' and result.language == 'en'
+            assert 0 < span.end - span.start <= 1200
+            observed.append(excerpt)
+            session.release(completed=True)
+        assert ''.join(observed) == source
+        assert session.cursor == len(source)
+    finally:
+        session.close()
+    assert len(ranked) == 1

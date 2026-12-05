@@ -69,7 +69,7 @@ def test_registration_labels_and_denied_permission_preserve_form_identity(monkey
     name = "Голос {name}&"
     folder = "profile-safe"
     parent = tmp_path / "voices"
-    def fields(window, title, rows):
+    def fields(window, title, rows, explanation=''):
         events.append(("fields", title, rows))
         return {"name": name, "folder": folder, "transcript": "Original {X}&",
                 "languages": "uk, en", "device": "CPU"}
@@ -89,7 +89,9 @@ def test_registration_labels_and_denied_permission_preserve_form_identity(monkey
         monkeypatch.setattr(module, "EngineProfileStore",
                             lambda root: NS(library_root=Path(root)))
     if kind == "omnivoice":
-        omni.show_omnivoice(studio, Path("engine"), Path("reference.wav"))
+        toolkit = tmp_path / "engine"
+        toolkit.mkdir()
+        omni.show_omnivoice(studio, toolkit, Path("reference.wav"))
     elif kind == "embedding":
         named.show_named_voice(studio, Path("engine"), Path("reference.npz"))
     else:
@@ -241,8 +243,10 @@ def test_omnivoice_abandoned_modal_chain_never_dispatches(monkeypatch, locale, s
                    ID_OK=1, ID_YES=3, DD_DIR_MUST_EXIST=4, YES_NO=8, NO_DEFAULT=16, ICON_QUESTION=32)
     monkeypatch.setattr(omni, "NativeDialogs", lambda: NS(fields=fields))
     monkeypatch.setattr(omni, "EngineProfileStore", lambda root: NS(library_root=Path(root)))
+    toolkit = tmp_path / "engine"
+    toolkit.mkdir()
     step("entry")
-    omni.show_omnivoice(studio, Path("engine"), Path("reference.wav"))
+    omni.show_omnivoice(studio, toolkit, Path("reference.wav"))
     order = ["entry", "fields", "folder", "folder-destroy", "consent", "consent-destroy"]
     stop = order.index(stage)
     if stage in ("folder", "consent"):

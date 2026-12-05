@@ -111,6 +111,16 @@ def _pandoc(source, data, budget, deadline, selection):
     return 'selected-pandoc-rtf-sandbox', '\n\n', [record], notices
 
 
+def _raster_empty_warnings(raster, raw):
+    # Match the existing PDF reader's conservative blank-page policy.
+    # An empty OCR result on a nonwhite image is not evidence of blankness.
+    if raw.strip():
+        return []
+    if not all(lo == 255 for lo, hi in raster.getextrema()):
+        raise ConversionError('Raster OCR returned no text for a nonblank frame; review the original.')
+    return ['ocr_blank_frame']
+
+
 def _image_records(source, data, suffix, config, budget, deadline):
     from PIL import Image
     from ..extract.ocr_runtime import bind_model_pack, discover_ocr_runtime
@@ -236,6 +246,7 @@ def _image_records(source, data, suffix, config, budget, deadline):
                             if automatic['baseline_retained']:
                                 reason = automatic.get('status') or automatic['language_detection']['status']
                                 automatic_warnings.append('automatic_language_baseline_retained:' + reason)
+                        empty_warnings = _raster_empty_warnings(raster, raw)
                         orientation = None
                         if config.orientation:
                             from ..extract.ocr_orientation_bridge import orientation_candidate
@@ -252,7 +263,8 @@ def _image_records(source, data, suffix, config, budget, deadline):
                         locator['automatic_language_review'] = automatic
                     yield dict(raw_text=raw, physical_index=None, status='review_required',
                         logical_locator=locator,
-                        warnings=['ocr_not_verified', 'image_frame_is_not_a_printed_page', *automatic_warnings])
+                        warnings=['ocr_not_verified', 'image_frame_is_not_a_printed_page',
+                                  *automatic_warnings, *empty_warnings])
 
 
 def selected_records(source, data, suffix, config, budget, deadline, selection):

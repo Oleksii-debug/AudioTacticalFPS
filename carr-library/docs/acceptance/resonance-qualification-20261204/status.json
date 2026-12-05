@@ -1,0 +1,196 @@
+{
+  "schema": "resonance-qualification-ledger/1",
+  "ledger_base": "7c09b754190fd081622442c2d8e22a9a5ae49073",
+  "product_status": "IN_PROGRESS",
+  "final_product_completion_claim": false,
+  "completed_scopes": [
+    {
+      "scope": "audio finite-container correction, integration and automated Windows/Linux source qualification",
+      "status": "DONE",
+      "pull_request": 2134,
+      "integrated_commit": "75b1793be326a39b3ab45b47729acdf3513aec9b",
+      "qualified_source": "a3fc6961b2b841526e69f31154e5954aa9e9cbd9",
+      "qualified_tree": "e8f059cfcb0d06ac5470beefc1e3a25ebd17d9a0",
+      "run_id": 47425528897,
+      "windows": {
+        "job_id": 145364913119,
+        "suites": 81,
+        "distinct_passed_cases": 4749,
+        "failed": 0,
+        "skipped": 0
+      },
+      "linux": {
+        "job_id": 145364912513,
+        "suites": 35,
+        "distinct_passed_cases": 1293,
+        "failed": 0,
+        "skipped": 0
+      },
+      "native_player_checks": 369,
+      "native_converter_receipts": 8,
+      "proof": "audio/summary.json"
+    },
+    {
+      "scope": "composed scoped Linux source qualification",
+      "status": "DONE",
+      "qualified_source": "1a719d2018bb1dfac517b75b6d08f6f897cdfb78",
+      "qualified_tree": "673fd6ad5c041ace209c8a19919a0ce0307fe522",
+      "modules": 16,
+      "unique_passed_cases": 2574,
+      "initial_reader_result": {
+        "passed": 1541,
+        "failed": 2,
+        "retained_as": "FAIL"
+      },
+      "targeted_serial_repeat": {
+        "modules": 2,
+        "passed": 59,
+        "failed": 0,
+        "skipped": 0
+      },
+      "proof": "composed/qualification-summary.json"
+    },
+    {
+      "scope": "reader source integration",
+      "status": "DONE",
+      "pull_request": 2144,
+      "head_prefix": "3949b91",
+      "integrated_commit": "6d1c7db0b5a6e22eaec89899c130a6e947f26552",
+      "native_qualification_status": "PENDING",
+      "native_run_id": 47429775375,
+      "qualified_head": "3949b91d08015090ae03fc2a27a05267c62adf15"
+    },
+    {
+      "scope": "document conversion source integration",
+      "status": "DONE",
+      "pull_request": 2156,
+      "head_prefix": "d569",
+      "integrated_commit": "7f7d8131d3e5908252a928575a26e7700383f357",
+      "native_qualification_status": "PENDING",
+      "native_run_id": 47428773405,
+      "qualified_head": "d569ac8a6ba47cf03f099399750a0ebdb7981699"
+    },
+    {
+      "scope": "minimal canonical source port qualification",
+      "status": "DONE",
+      "base": "87c8fe83350176873314cf56e4623154aa9ae60d",
+      "qualified_source": "c1d6e1358fcb92e3674e54a58518f6cef8b7c452",
+      "qualified_tree": "154e944d9b2a2d10f5e7349b1936d00a2292a366",
+      "production_files": 6,
+      "test_files": 4,
+      "strict_passed_cases": 2574,
+      "elapsed_seconds": 72.86,
+      "independent_review": "ACCEPT",
+      "publication_status": "NOT_PUBLISHED",
+      "windows_native_installed_status": "NOT_RUN",
+      "run_id": null,
+      "provenance": "Exact local candidate identity and observed qualification supplied by root for this ledger update; the ledger editor did not rerun tests.",
+      "separate_from_prior_composed_source": "1a719d2018bb1dfac517b75b6d08f6f897cdfb78"
+    }
+  ],
+  "pending_qualification": [
+    {
+      "scope": "reader",
+      "pull_request": 2144,
+      "head_prefix": "3949b91",
+      "run_id": 47429775375,
+      "qualification_status": "PENDING",
+      "source_integration_status": "DONE",
+      "integrated_commit": "6d1c7db0b5a6e22eaec89899c130a6e947f26552",
+      "source_commit": "3949b91d08015090ae03fc2a27a05267c62adf15",
+      "observed_run_status": "queued",
+      "observed_at": "2026-12-04T22:04:04Z"
+    },
+    {
+      "scope": "document conversion",
+      "pull_request": 2156,
+      "head_prefix": "d569",
+      "run_id": 47428773405,
+      "qualification_status": "PENDING",
+      "source_integration_status": "DONE",
+      "integrated_commit": "7f7d8131d3e5908252a928575a26e7700383f357",
+      "source_commit": "d569ac8a6ba47cf03f099399750a0ebdb7981699",
+      "observed_run_status": "queued",
+      "observed_at": "2026-12-04T22:04:04Z"
+    },
+    {
+      "scope": "canonical incremental backup probe",
+      "pull_request": 2152,
+      "source_commit": "6d28b76d6dd4f7080465d3335b87e2862bb4a8fb",
+      "helper_git_blob": "67f5a0d619985893bcdc64c621d4ba5f8455e2b9",
+      "test_git_blob": "3ab576fee10994cf300591bf1835e31709403012",
+      "integrated_commit": "3c8ce4807bef971852b9f1d09104df12a35895d2",
+      "source_integration_status": "DONE",
+      "run_id": 47428553287,
+      "job_id": 145375408572,
+      "qualification_status": "PENDING",
+      "observed_job_status": "queued",
+      "observed_at": "2026-12-04T22:04:04Z"
+    }
+  ],
+  "pending_semantics": "Qualification states are not inherited from donor results. Separately named observed_* fields are time-bound GitHub readbacks. Superseded diagnostic3496 is not the selected release fix.",
+  "counting": "Counts are unique within each explicitly named source/platform scope. Do not sum overlapping Windows, Linux, local or repeated native results.",
+  "limits": {
+    "installed_final_product": "NOT_CLAIMED",
+    "manual_nvda": "NOT_CLAIMED",
+    "physical_keyboard": "NOT_CLAIMED",
+    "physical_listening": "NOT_CLAIMED"
+  },
+  "integration_update_provenance": "Root supplied verified reader/conversion merges and the local canonical c1d6e135 source qualification. Reviewer independently read current #2152 merge/run, owner755 completed run/artifacts and owner87 queued run. No source, workflow, branch or remote change was made by the ledger editor.",
+  "superseded_qualification": [
+    {
+      "scope": "earlier canonical backup diagnostic",
+      "status": "SUPERSEDED",
+      "source_commit": "3496d959ff86b50207db57e1f463414905244067",
+      "helper_git_blob": "c7734c4546aecd5538fc579747e09b9a3fe654f1",
+      "run_id": 47430546506,
+      "job_id": 145382369772,
+      "superseded_by_pull_request": 2152,
+      "superseded_by_helper_git_blob": "67f5a0d619985893bcdc64c621d4ba5f8455e2b9",
+      "proof": "backup/supersession.json",
+      "decision": "Preserve any eventual diagnostic result; do not merge over the selected ownership correction or inherit its native PASS."
+    }
+  ],
+  "accepted_owner_delivery": {
+    "status": "DONE",
+    "scope": "exact owner-local base installation and delivery",
+    "source_commit": "755161eb6afc7bf866f64df0c67c8abbba9c1988",
+    "source_tree": "d5d0acb2c9167aef32fadbdfbc8eecf04fd92931",
+    "run_id": 47428132592,
+    "job_id": 145373929425,
+    "conclusion": "success",
+    "completed_steps": 22,
+    "zip_artifact_id": 15893049842,
+    "zip_name": "Resonance-Windows-755161eb6afc.zip",
+    "zip_bytes": 676687162,
+    "zip_sha256": "69a7d537d0253fa4a1eb93ddb72121f131df557d42bb758734355e4af0385d86",
+    "zip_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47428132592/artifacts/15893049842",
+    "expires_at": "2027-01-03T21:48:22Z",
+    "native_acceptance_scope": "Separate successful installed desktop, actual local runtime/SAPI with egress blocked and EN/UK NVDA generated-text steps; ZIP transfer verification is not substituted for those gates.",
+    "contains_later_87c8fe_composition": false,
+    "contains_local_canonical_c1d6e135_port": false,
+    "whole_product_final": false
+  },
+  "pending_owner_delivery": {
+    "status": "IN_PROGRESS",
+    "source_commit": "87c8fe83350176873314cf56e4623154aa9ae60d",
+    "branch": "resonance/owner-cli-dispatch-2133-20261204",
+    "run_id": 47433882556,
+    "job_id": 145393976710,
+    "observed_job_status": "queued",
+    "observed_at": "2026-12-04T22:04:04Z",
+    "created_at": "2026-12-04T21:59:35Z",
+    "workflow": ".github/workflows/resonance-owner-install.yml",
+    "source_includes": [
+      "canonical Book",
+      "canonical translation",
+      "canonical Help",
+      "launcher/SAPI",
+      "PR #2152 native backup ownership"
+    ],
+    "contains_local_canonical_c1d6e135_port": false,
+    "new_zip_status": "NOT_CLAIMED",
+    "coordination_source": "https://github.com/Oleksii-debug/AudioTacticalFPS/issues/1#issuecomment-7425391050"
+  },
+  "last_update_utc": "2026-12-04T22:04:04Z"
+}

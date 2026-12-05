@@ -123,13 +123,20 @@ def combine_instructions(values):
             or len(values) > MAX_TEMPLATES
             or not all(isinstance(value, WorkflowTemplate) for value in values)):
         raise ValueError('Choose one or more saved workflow templates.')
+    summary = '\n'.join(value.name for value in values)[:16384]
+    encoded_bytes = len(summary.encode('utf-8'))
     steps = []
     for value in values:
-        steps.extend(value.draft['steps'])
-        if len(steps) > MAX_TEMPLATE_STEPS:
+        # Do not expand an already over-count batch or accumulate unbounded
+        # detached JSON before checked_draft enforces the aggregate byte limit.
+        if len(steps) + len(value.steps) > MAX_TEMPLATE_STEPS:
             raise ValueError('The selected workflow batch exceeds 128 steps.')
-    summary = '\n'.join(value.name for value in values)
-    draft = checked_draft({'schema': SCHEMA, 'steps': steps, 'summary': summary[:16384]})
+        for row in value.draft['steps']:
+            encoded_bytes += len(encode(row))
+            if encoded_bytes > MAX_TEMPLATE_BYTES:
+                raise ValueError('The workflow draft exceeds its 8 MiB record budget.')
+            steps.append(row)
+    draft = checked_draft({'schema': SCHEMA, 'steps': steps, 'summary': summary})
     return json.dumps(draft, ensure_ascii=False, indent=2, allow_nan=False)
 
 

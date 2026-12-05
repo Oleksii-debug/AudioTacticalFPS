@@ -104,13 +104,19 @@ def test_prompt_grammar_review_is_inert_and_preserves_user_choices(tmp_path, pro
     assert source.read_bytes() == original
 
 
-def test_exact_json_example_is_typed_but_not_approved():
+def test_exact_json_example_is_typed_but_not_approved(tmp_path):
     raw, = [line for line in llm.SYSTEM.splitlines() if line.startswith('{"schema":')]
     scope = Scope()
     plan = llm.parse_local_proposal(raw, scope)
     assert plan.scope is scope
     assert plan.steps[0].tool == 'audio.plan'
-    assert plan.steps[0].arguments == {'text': 'Example only.', 'input_kind': 'narration'}
+    assert plan.steps[0].arguments == {
+        'text': 'Example only.', 'input_kind': 'narration', 'title': 'Example title',
+        'language': 'en', 'format': 'wav', 'stems': False}
+    typed = LocalProduction(tmp_path).plan(plan.steps[0].arguments, max_bytes=scope.max_bytes)
+    assert typed.title == 'Example title' and typed.original_script == 'Example only.'
+    assert typed.input_kind == 'narration' and typed.output_format == 'wav'
+    assert typed.export_stems is False and all(role.language == 'en' for role in typed.roles)
     assert not plan.scope.allow_create and not plan.scope.allow_full_backup
 
 

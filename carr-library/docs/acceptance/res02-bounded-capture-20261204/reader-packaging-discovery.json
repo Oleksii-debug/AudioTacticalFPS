@@ -1,0 +1,11 @@
+{
+  "state": "PASS",
+  "scope": "Actual source_wheel._inventory recipe applied to tracked source names plus the real new helper path; not a built-wheel or committed-source verification.",
+  "declared_package": "carr_library.reader",
+  "source": "carr-library/src/carr_library/reader/_capture_original.py",
+  "wheel_destination": "carr_library/reader/_capture_original.py",
+  "required_by_source_inventory": true,
+  "source_inventory_code": "carr-library/packaging/source_wheel.py:_inventory",
+  "recipe_rule": "All direct .py and .sql files in declared packages are admitted and required dynamically.",
+  "followup": "Commit the helper with the candidate; normal wheel build and source sealing then require its exact committed bytes. No explicit per-module registry needs editing."
+}

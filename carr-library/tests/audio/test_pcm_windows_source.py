@@ -8,6 +8,7 @@ from tests.audio.test_res08_playback_source import (
 )
 
 if os.name == 'nt':
+    # The original ownership suite defines this native counterpart only on Windows.
     from tests.audio.test_res08_playback_source import (
         test_windows_payload_handle_excludes_writers_until_stop,
     )

@@ -387,6 +387,90 @@ class ProductionRenderTests(unittest.TestCase):
         self.assertNotEqual(first['run_key'], second['run_key'])
         self.assertNotEqual(Path(first['output']).read_bytes(), Path(second['output']).read_bytes())
 
+    def test_late_asset_change_does_not_publish_and_retry_reuses_speech(self):
+        assets = self.root / 'assets'
+        assets.mkdir()
+        asset = assets / 'take.wav'
+        ToneEngine().synthesize('Initial take', asset)
+        initial = asset.read_bytes()
+        plan = parse_script('[output sample_rate=8000 stems=false]\n'
+                            '# First\n[take take.wav]\nAlice: Recorded.\n'
+                            '# Second\nBob: Cached speech.')
+        changed = []
+        def progress(message):
+            if message.startswith('Chapter 2 is complete') and not changed:
+                ToneEngine().synthesize('Altered take', asset)
+                changed.append(True)
+        with self.assertRaisesRegex(RuntimeError, 'audio input changed'):
+            self.run_plan(plan, on_status=progress)
+        self.assertTrue(changed)
+        self.assertNotEqual(asset.read_bytes(), initial)
+        self.assertEqual(self.engine.calls, ['Cached speech.'])
+        self.assertEqual(json.loads((self.root / 'render-journal.json').read_text())['state'], 'failed')
+        self.assertFalse(list((self.root / 'renders').glob('*/complete.json')))
+        self.assertFalse(list(self.root.glob('.work-*')))
+        asset.write_bytes(initial)
+        result = self.run_plan(plan)
+        self.assertEqual(self.engine.calls, ['Cached speech.'])
+        self.assertTrue(Path(result['output']).is_file())
+        self.assertEqual(asset.read_bytes(), initial)
+
+    def test_late_asset_change_during_replay_preserves_old_completion(self):
+        from carr_library.audio import production
+        assets = self.root / 'assets'
+        assets.mkdir()
+        asset = assets / 'door.wav'
+        ToneEngine().synthesize('Initial sound', asset)
+        initial = asset.read_bytes()
+        plan = parse_script('[output sample_rate=8000 stems=false]\n[sound door.wav]')
+        first = self.run_plan(plan)
+        folder = Path(first['output']).parent
+        before = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.iterdir()}
+        original = production._verified_output
+        def verify_then_change(*args, **kwargs):
+            result = original(*args, **kwargs)
+            if result is not None:
+                ToneEngine().synthesize('Altered sound', asset)
+            return result
+        with patch.object(production, '_verified_output', side_effect=verify_then_change):
+            with self.assertRaisesRegex(RuntimeError, 'audio input changed'):
+                self.run_plan(plan)
+        self.assertNotEqual(asset.read_bytes(), initial)
+        self.assertEqual(before, {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                                 for p in folder.iterdir()})
+        self.assertFalse(list((self.root / 'quarantine').glob('*')))
+        second = self.run_plan(plan)
+        self.assertNotEqual(second['run_key'], first['run_key'])
+        self.assertEqual(before, {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                                 for p in folder.iterdir()})
+
+    def test_asset_change_after_output_snapshot_verification_is_rejected(self):
+        from carr_library.audio import production
+        assets = self.root / 'assets'
+        assets.mkdir()
+        asset = assets / 'reaction.wav'
+        ToneEngine().synthesize('Initial reaction', asset)
+        plan = parse_script('[output sample_rate=8000 stems=true]\n'
+                            '[clip reaction.wav track=sfx]\nAlice: Cached speech.')
+        original = production._verify_output_snapshots
+        changed = []
+        def verify_then_change(*args, **kwargs):
+            result = original(*args, **kwargs)
+            if not changed:
+                ToneEngine().synthesize('Altered reaction', asset)
+                changed.append(True)
+            return result
+        with patch.object(production, '_verify_output_snapshots', side_effect=verify_then_change):
+            with self.assertRaisesRegex(RuntimeError, 'audio input changed'):
+                self.run_plan(plan)
+        self.assertTrue(changed)
+        self.assertFalse(list((self.root / 'renders').glob('*/complete.json')))
+        self.assertFalse(list(self.root.glob('.work-*')))
+        self.assertEqual(self.engine.calls, ['Cached speech.'])
+        result = self.run_plan(plan)
+        self.assertTrue(Path(result['output']).is_file())
+        self.assertEqual(self.engine.calls, ['Cached speech.'])
+
     def test_untrusted_completion_output_path_is_not_returned(self):
         result = self.run_plan()
         path = Path(result['manifest'])

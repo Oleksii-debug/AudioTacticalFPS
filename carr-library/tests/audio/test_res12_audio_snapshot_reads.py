@@ -59,7 +59,8 @@ def test_reads_only_admitted_bytes_plus_one(tmp_path, monkeypatch, reader):
     path = tmp_path / 'state.json'; raw = b'{"ready":true}'; path.write_bytes(raw)
     calls, opened = [], []
     class Wrapper:
-        def __init__(self, stream): self.stream = stream
+        def __init__(self, stream):
+            self.stream = stream
         def __getattr__(self, name): return getattr(self.stream, name)
         def read(self, size):
             calls.append(size); return self.stream.read(size)

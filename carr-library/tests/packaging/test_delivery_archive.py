@@ -288,6 +288,100 @@ def test_delivery_selects_only_the_complete_sealed_local_setup(bundle, tmp_path,
     no_staging(tmp_path)
 
 
+def owner_setup_bundle(bundle):
+    """Use both real shipped entrypoints and their exact source-only helpers."""
+    manifest_path = bundle / delivery.MANIFEST
+    manifest = json.loads(manifest_path.read_bytes())
+    for bundled, source in {**delivery.OWNER_LOCAL_SETUP_SOURCES, "Setup.cmd": "Setup.cmd"}.items():
+        path = bundle / bundled
+        path.parent.mkdir(parents=True, exist_ok=True)
+        raw = (ROOT / "packaging" / source).read_bytes()
+        path.write_bytes(raw)
+        manifest["files"][bundled] = sha(raw)
+    python = bundle / "runtime/python.exe"
+    python.parent.mkdir()
+    python.write_bytes(b"Inert Python fixture, never executed by delivery.\n")
+    manifest["files"]["runtime/python.exe"] = sha(python.read_bytes())
+    manifest["bundled_python"] = True
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    return manifest
+
+
+@pytest.mark.parametrize("single_archive", [False, True])
+@pytest.mark.parametrize("selected,entrypoint", [("default", "Setup.cmd"), ("owner-local", "SetupOnThisPC.cmd")])
+def test_actual_coexisting_setup_sources_deliver_the_explicitly_selected_route(
+        bundle, tmp_path, single_archive, selected, entrypoint):
+    owner_setup_bundle(bundle)
+    original = (bundle / delivery.MANIFEST).read_bytes()
+    report = create(bundle, tmp_path, single_archive=single_archive, installation_route=selected)
+    output = Path(report["output"])
+    text = (output / "START_HERE_UK.txt").read_text(encoding="utf-8")
+    assert report["setup_entrypoint"] == entrypoint
+    assert report["installation_route"] == ("standard" if selected == "default" else "owner-local")
+    assert "Only then run " + entrypoint + "." in report["instructions"]
+    assert entrypoint in text
+    if selected == "owner-local":
+        assert "Setup.cmd" not in text
+        assert "ПАПКИ, ЯКУ ПОКАЖЕ МАЙСТЕР" in text
+    else:
+        assert "SetupOnThisPC.cmd" not in text
+    archive = output / report["archives"]["complete" if single_archive else "application"]["path"]
+    with zipfile.ZipFile(archive) as packed:
+        assert packed.read(delivery.PREFIX + delivery.MANIFEST) == original
+        for name in ("Setup.cmd", "SetupOnThisPC.cmd"):
+            assert packed.read(delivery.PREFIX + name) == (ROOT / "packaging" / name).read_bytes()
+    assert (bundle / delivery.MANIFEST).read_bytes() == original
+    no_staging(tmp_path)
+
+
+@pytest.mark.parametrize("missing", [
+    "runtime/python.exe", "tools/install-setup/prepare_native_runtime.py",
+    "tools/install-setup/native-runtime/pe-compatibility.json",
+    "tools/audio-setup/prepare_ffmpeg_runtime.py", "SetupLocalAudio.cmd",
+])
+def test_explicit_owner_route_refuses_incomplete_sealed_execution_inputs(bundle, tmp_path, missing):
+    manifest = owner_setup_bundle(bundle)
+    (bundle / missing).unlink()
+    del manifest["files"][missing]
+    raw = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
+    (bundle / delivery.MANIFEST).write_bytes(raw)
+    expected_error = ("missing Python runtime file" if missing == "runtime/python.exe"
+                      else "complete sealed setup/audio helpers")
+    with pytest.raises(ValueError, match=expected_error):
+        create(bundle, tmp_path, installation_route="owner-local")
+    assert not (tmp_path / "delivery").exists()
+    assert (bundle / delivery.MANIFEST).read_bytes() == raw
+    no_staging(tmp_path)
+
+
+@pytest.mark.parametrize("changed", [
+    "SetupOnThisPC.cmd", "tools/install-setup/local-install-helper.lock.json",
+    "tools/install-setup/install_windows.py", "tools/audio-setup/setup_local_audio.py",
+])
+def test_explicit_owner_route_refuses_resealed_helpers_from_another_source(bundle, tmp_path, changed):
+    manifest = owner_setup_bundle(bundle)
+    raw = b"Different source; must not be executed or advertised as the tested setup.\n"
+    (bundle / changed).write_bytes(raw)
+    manifest["files"][changed] = sha(raw)
+    (bundle / delivery.MANIFEST).write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="differs from the exact trusted source"):
+        create(bundle, tmp_path, installation_route="owner-local")
+    assert not (tmp_path / "delivery").exists()
+    no_staging(tmp_path)
+
+
+def test_owner_route_cli_uses_the_same_real_archive_and_instructions(bundle, tmp_path, capsys):
+    owner_setup_bundle(bundle)
+    delivery.main(["--bundle", str(bundle), "--source-commit", COMMIT,
+                   "--output", str(tmp_path / "delivery"), "--single-archive",
+                   "--installation-route", "owner-local"])
+    report = json.loads(capsys.readouterr().out)
+    assert report["setup_entrypoint"] == "SetupOnThisPC.cmd"
+    assert report["installation_route"] == "owner-local"
+    assert report["boundaries"]["native_execution"] == "NOT_RUN"
+    no_staging(tmp_path)
+
+
 def test_complete_archive_changed_after_verification_is_not_published(bundle, tmp_path, monkeypatch):
     writer = delivery._write_verified_bytes
     def changed(path, *args):

@@ -203,7 +203,7 @@ def callbacks(frame, controller, service, chosen, document, wx, completed):
         return current_job, busy, status.value, widget_threads
     return run, close, state
 ''').body[0]
-    factory.body[-1:-1] = [helpers[name] for name in ('report', 'stopped', 'begin', 'run', 'close')]
+    factory.body[-1:-1] = [helpers[name] for name in ('report', 'scope_current', 'stopped', 'begin', 'run', 'close')]
     namespace = dict(Decimal=Decimal, Path=Path, Event=Event, Control=Control,
                      SimpleNamespace=SimpleNamespace,
                      t=translation_dialog.dialog_translator(None, translation_dialog.UK))

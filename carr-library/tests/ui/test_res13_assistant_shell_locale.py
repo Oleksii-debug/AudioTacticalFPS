@@ -1,5 +1,6 @@
 """Exercise the exact assistant constructor with synthetic wx controls, not native UI."""
 import ast
+import json
 import os
 from pathlib import Path
 import runpy
@@ -64,6 +65,19 @@ class Wx:
         return picker
 
 
+def audio_helpers(tree, path):
+    """Use the same source helpers now shared by the shell and consent text."""
+    selected = [node for node in tree.body
+                if (isinstance(node, ast.Assign) and any(isinstance(target, ast.Name)
+                    and target.id == '_AUDIO_DRAFT_UK' for target in node.targets))
+                or (isinstance(node, ast.FunctionDef)
+                    and node.name in ('_audio_draft_text', '_audio_selection_summary'))]
+    module = ast.fix_missing_locations(ast.Module(body=selected, type_ignores=[]))
+    namespace = {'__package__': 'carr_library.ui', 'json': json}
+    exec(compile(module, str(path), 'exec'), namespace)
+    return namespace
+
+
 def construct(tmp_path, language, active='two'):
     path = UI / 'assistant_dialog.py'
     tree = ast.parse(path.read_text(encoding='utf-8'), filename=str(path))
@@ -85,6 +99,7 @@ def construct(tmp_path, language, active='two'):
               ThreadPoolExecutor=lambda **kwargs: object(),
               dialog_translator=helper['dialog_translator'],
               accessible_caption=helper['accessible_caption'])
+    ns.update(audio_helpers(tree, path))
     exec(compile(module, str(path), 'exec'), ns)
     rows = [SimpleNamespace(id='one', name='Назва & original'),
             SimpleNamespace(id='two', name='Second {literal}')]
@@ -123,8 +138,8 @@ def test_mnemonic_uniqueness(tmp_path, language):
     c, _ = construct(tmp_path, language)
     labels = [x.label for x in c['dialog'].children if isinstance(x, (StaticText, Button))]
     keys = [label[label.index('&') + 1].upper() for label in labels if '&' in label]
-    assert len(keys) == len(set(keys)) == 12
-    assert set(keys) == set('LIOGVPMRAJHC')
+    assert len(keys) == len(set(keys)) == 13
+    assert set(keys) == set('LIOGVPMRAJHC') | {'Ч' if language == 'uk' else 'D'}
 
 
 @pytest.mark.parametrize('language,expected', [
@@ -181,11 +196,12 @@ def test_reopen_new_language_without_rewriting_goal(tmp_path):
 
 @pytest.mark.parametrize('language,title,body', [
     ('en', 'Request a local proposal',
-     'Send this goal to {endpoint} using {model}?\n\nOnly the goal and fixed planning instructions are sent. No library or source document is attached. Returned steps remain unapproved until you preview and run them.'),
+     'Send this goal to {endpoint} using {model}?\n\nOnly the goal, fixed planning instructions and any explicitly selected draft settings are sent. No library or source document is attached. Returned steps remain unapproved until you preview and run them.'),
     ('uk', 'Запитати локальну пропозицію',
-     'Передати цю мету до {endpoint}, використовуючи модель {model}?\n\nПередаються лише мета й фіксовані інструкції планування. Бібліотека або вихідний документ не додаються. Повернуті кроки залишаються незатвердженими, доки ви не переглянете й не запустите їх.'),
+     'Передати цю мету до {endpoint}, використовуючи модель {model}?\n\nПередаються лише мета, фіксовані інструкції планування та явно вибрані налаштування чернетки. Бібліотека або вихідний документ не додаються. Повернуті кроки залишаються незатвердженими, доки ви не переглянете й не запустите їх.'),
 ])
-def test_local_model_consent_preserves_literal_values(language, title, body):
+@pytest.mark.parametrize('selected', [False, True])
+def test_local_model_consent_preserves_literal_values(language, title, body, selected):
     path = UI / 'assistant_dialog.py'
     tree = ast.parse(path.read_text(encoding='utf-8'), filename=str(path))
     mapping = next((ast.literal_eval(node.value) for node in tree.body
@@ -199,7 +215,14 @@ def test_local_model_consent_preserves_literal_values(language, title, body):
     profile = SimpleNamespace(endpoint='http://127.0.0.1:8080/{literal}', model='model & {version}')
     wx = SimpleNamespace(YES_NO=1, NO_DEFAULT=2, ICON_QUESTION=4,
                          MessageDialog=lambda *args: args)
-    args = eval(compile(ast.Expression(calls[0]), str(path), 'eval'),
-                dict(wx=wx, dialog=object(), profile=profile, _=translate))
-    assert args[1] == body.format(endpoint=profile.endpoint, model=profile.model)
+    namespace = audio_helpers(tree, path)
+    namespace.update(wx=wx, dialog=object(), profile=profile, _=translate,
+                     captured_selection=(SimpleNamespace(to_dict=lambda: {'title': 'Draft {raw}&'})
+                                         if selected else None), ui_language=language)
+    args = eval(compile(ast.Expression(calls[0]), str(path), 'eval'), namespace)
+    summary = ('Параметри аудіо для наступної пропозиції моделі: Назва проєкту: "Draft {raw}&"'
+               if language == 'uk' else
+               'Audio settings for next model proposal: Project title: "Draft {raw}&"')
+    assert args[1] == body.format(endpoint=profile.endpoint, model=profile.model) + (
+        '\n\n' + summary if selected else '')
     assert args[2:] == (title, 7)

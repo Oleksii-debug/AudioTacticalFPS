@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from carr_library.audio import jobs
-from test_res12_quarantine_inventory import KEY, make_cache
+from tests.audio.test_res12_quarantine_inventory import KEY, make_cache
 
 
 @pytest.mark.parametrize('route', ['empty', 'quarantined'])

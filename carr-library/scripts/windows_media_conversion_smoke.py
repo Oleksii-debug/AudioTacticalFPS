@@ -413,7 +413,8 @@ def main():
     if options.output is not None:
         options.output.parent.mkdir(parents=True, exist_ok=True)
         options.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    print(json.dumps(result, ensure_ascii=False), flush=True)
+    # Keep JSON lossless on legacy Windows pipes even under Python -I.
+    print(json.dumps(result, ensure_ascii=True), flush=True)
     return 0 if result['status'] == 'PASS' else 1
 
 

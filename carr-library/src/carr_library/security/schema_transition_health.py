@@ -310,8 +310,10 @@ def run_staged_health(program_root, pairing_path, pairing_sha256, *, owner, time
         from ..library_backup import verify_backup
         profile_manifest = backup_profile_manifest(inputs['backup_root'],
             inputs['prepared']['backup']['manifest_sha256'], check, capacity_profile=capacity_profile)
+        deadline_cancelled = lambda: check() or False
         manifest = verify_backup(inputs['backup_root'],
-            inputs['prepared']['backup']['manifest_sha256'], cancelled=lambda: check() or False)
+            inputs['prepared']['backup']['manifest_sha256'],
+            cancelled=deadline_cancelled, content_cancelled=deadline_cancelled)
         staged = inputs['prepared']['staged']
         if (manifest != profile_manifest
                 or type(manifest.get('schema_version')) is not int or manifest['schema_version'] != 5

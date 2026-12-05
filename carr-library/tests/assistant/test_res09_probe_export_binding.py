@@ -26,12 +26,15 @@ def section_parts(section):
 
 
 def render_html(documents):
-    result = '<!doctype html><html><head><meta charset="utf-8"><title>Translation derivative</title></head><body><p>Machine translation derivative; original source retained.</p>'
+    # These synthetic jobs select English to Ukrainian; literal text has no assigned language.
+    result = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Translation derivative</title></head><body><p>Machine translation derivative; original source retained.</p>'
     for document in documents:
-        result += '\n<article><h1>' + escape(document['title']) + '</h1>'
+        result += '\n<article><h1 lang="">' + escape(document['title']) + '</h1>'
         for section in document['sections']:
             tag = {'heading': 'h2', 'paragraph': 'p', 'literal': 'pre'}[section['kind']]
-            result += f'\n<section><{tag}>{escape(section["translated"])}</{tag}><details><summary>Original</summary><pre>{escape(section["text"])}</pre></details></section>'
+            translated_language = '' if section['kind'] == 'literal' else 'uk'
+            original_language = '' if section['kind'] == 'literal' else 'en'
+            result += f'\n<section lang="{translated_language}"><{tag}>{escape(section["translated"])}</{tag}><details lang="en"><summary>Original</summary><pre lang="{original_language}">{escape(section["text"])}</pre></details></section>'
         result += '\n</article>'
     return result + '\n</body></html>'
 
@@ -135,3 +138,24 @@ def test_counter_binds_exact_selected_profile(method, change):
         if method == 'get': counter.get(other, '/languages', {})
         else: counter.post(other, '/translate', b'{"q":"text","source":"en","target":"uk","format":"text"}', {})
     assert counter.calls == [] and counter.posts == []
+
+
+@pytest.mark.parametrize('before,after', [
+    ('<html lang="en">', '<html lang="uk">'),
+    ('<h1 lang="">', '<h1 lang="uk">'),
+    ('<section lang="uk">', '<section lang="en">'),
+    ('<section lang=""><pre>', '<section lang="uk"><pre>'),
+    ('<details lang="en">', '<details lang="uk">'),
+    ('<pre lang="en">', '<pre lang="uk">'),
+])
+def test_rehashed_html_language_change_is_rejected(exported, before, after):
+    folder, job, parts, report = exported
+    path = folder / 'structured-bilingual.html'
+    original = path.read_text(encoding='utf-8')
+    assert before in original
+    path.write_text(original.replace(before, after, 1), encoding='utf-8')
+    report['files'][path.name] = probe.digest(path.read_bytes())
+    write_json(folder / 'translation-provenance.json', report)
+    with pytest.raises(RuntimeError, match='Structured HTML derivative changed'):
+        verify(folder, job, parts)
+

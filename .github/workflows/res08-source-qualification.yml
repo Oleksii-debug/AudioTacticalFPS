@@ -90,13 +90,13 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 15
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_stereo_stream_identity.py tests/audio/test_res08_lossless_source_frames.py tests/audio/test_res08_short_lossless_resampling.py tests/audio/test_res08_converter_owner_roundtrip.py tests/audio/test_res08_aiff_short_extent.py tests/audio/test_res08_aiff_metadata.py tests/audio/test_media_conversion.py 2>&1 | Tee-Object res08-source-results/strict-converter.txt
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_stereo_stream_identity.py tests/audio/test_res08_lossless_source_frames.py tests/audio/test_res08_short_lossless_resampling.py tests/audio/test_res08_converter_owner_roundtrip.py tests/audio/test_res08_aiff_short_extent.py tests/audio/test_res08_aiff_metadata.py tests/audio/test_media_conversion.py tests/audio/test_media_verification_coherence.py 2>&1 | Tee-Object res08-source-results/strict-converter.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require structural media extent and truncated-source contracts
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 10
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_declared_extent.py tests/audio/test_res08_mp3_extent.py tests/audio/test_res08_ogg_extent.py tests/audio/test_res08_flac_crc.py tests/test_res08_ogg_continuation.py 2>&1 | Tee-Object res08-source-results/strict-container-extent.txt
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_declared_extent.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py tests/audio/test_res08_mp3_extent.py tests/audio/test_res08_ogg_extent.py tests/audio/test_res08_flac_crc.py tests/test_res08_ogg_continuation.py 2>&1 | Tee-Object res08-source-results/strict-container-extent.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require structural MOV ADTS and ASF input and output boundaries
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -228,6 +228,10 @@ jobs:
           if ! command -v ffmpeg >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
           ffmpeg -version > res08-linux-results/ffmpeg-version.txt
           PYTHONPATH="$PWD/src:$PWD" python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve())"
+      - name: Require actual Matroska WebM and AVI truncation boundaries
+        run: |
+          set -euo pipefail
+          PYTHONPATH="$PWD/src:$PWD" CARR_FFMPEG="$(command -v ffmpeg)" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_declared_extent.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py 2>&1 | tee res08-linux-results/strict-container-extent.txt
       - name: Require all real ENOSPC cases in a private 16 MiB mount namespace
         run: |
           set -euo pipefail
@@ -270,7 +274,7 @@ jobs:
         timeout-minutes: 12
         run: |
           set -euo pipefail
-          PYTHONPATH="$PWD/src:$PWD" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_duration_disclosure.py tests/audio/test_res08_playback_source.py tests/test_res08_playlist_snapshot.py tests/test_res08_portable_media_names.py tests/ui/test_res08_queue_activation.py 2>&1 | tee res08-linux-results/strict-source-and-selection.txt
+          PYTHONPATH="$PWD/src:$PWD" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_duration_disclosure.py tests/audio/test_res08_playback_source.py tests/test_res08_playlist_snapshot.py tests/test_res08_portable_media_names.py tests/audio/test_media_verification_coherence.py tests/ui/test_res08_queue_activation.py 2>&1 | tee res08-linux-results/strict-source-and-selection.txt
       - name: Preserve isolated Linux qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

@@ -17,7 +17,8 @@ VOICE = 'fixture:voice'
 
 
 def voice(identity=VOICE, languages=('uk', 'en'), available=True):
-    return Voice(identity, 'Fixture voice', languages, 'fixture', available=available)
+    return Voice(id=identity, name='Fixture voice', languages=languages,
+                 engine='fixture', available=available)
 
 
 class Catalogue:

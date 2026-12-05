@@ -420,7 +420,8 @@ def _inspect_daisy(path, *, cancelled=lambda: False, max_bytes=32 * 1024**3):
                     or audio.get('clip-begin') != 'npt=' + _clock(expected['start'])
                     or audio.get('clip-end') != 'npt=' + _clock(expected['end'])
                     or end <= begin or abs(begin - cursor) > 1e-6 or end > duration + 1e-6
-                    or sha256(text_nodes.get(expected['id'], '').encode()).hexdigest() != expected['text_sha256']):
+                    or expected['id'] not in text_nodes
+                    or sha256(text_nodes[expected['id']].encode()).hexdigest() != expected['text_sha256']):
                 raise ValueError('DAISY interval differs from its exact text/audio provenance.')
             cursor = expected['end']
         if sequence.get('dur') != _clock(provenance['duration']) or abs(cursor - provenance['duration']) > 1e-6:

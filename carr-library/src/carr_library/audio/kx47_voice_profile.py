@@ -10,8 +10,8 @@ from zipfile import BadZipFile, ZipFile, ZIP_STORED, ZIP_DEFLATED
 from zlib import error as ZlibError
 
 from .engines import _run as run_engine
-from .jobs import (RenderCancelled, checked_directory, file_identity, publish_noreplace,
-                   regular_file, verified_reader)
+from .jobs import (RenderCancelled, _replacement_identity, checked_directory, file_identity,
+                   publish_noreplace, regular_file, verified_reader)
 from .model_manifest import _digest_snapshot, digest_file, local_path
 
 
@@ -351,7 +351,9 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
                 _staged_model_paths(models, model_identity)
             # Bind structure, signal and semantic review to the same output
             # bytes as the final receipt. Release readers before Windows rename.
-            result_identity = file_identity(regular_file(result))
+            result_stat = regular_file(result)
+            result_identity = file_identity(result_stat)
+            publication_identity = _replacement_identity(result_stat)
             with verified_reader(result, expected_identity=result_identity):
                 if action == 'enroll':
                     _check_profile(result, generated=True)
@@ -369,7 +371,12 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
                     check_embedding(result, identity, cancelled=cancelled)
             if file_identity(regular_file(result)) != result_identity:
                 raise RuntimeError('The staged KX-47 result changed before publication.')
-            publish_noreplace(result, output, cancelled=cancelled)
+            # The first publication cancellation probe may run after the
+            # reviewed reader closes. Keep the original stage and parent
+            # identities, rather than admitting whichever bytes exist then.
+            publish_noreplace(result, output, cancelled=cancelled,
+                              expected_stage_identity=publication_identity,
+                              expected_parent_identity=(parent.st_dev, parent.st_ino))
         except RenderCancelled as exc:
             raise InterruptedError('KX-47 voice operation cancelled.') from exc
     return {'output': str(output), 'sha256': identity, 'inputs_sha256': identities, 'runtime_model': model_identity,

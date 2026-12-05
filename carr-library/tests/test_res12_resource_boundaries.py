@@ -137,7 +137,7 @@ def test_snapshot_stop_during_native_probe_preserves_receipt(tmp_path, monkeypat
     # Removing the pathname here would reintroduce the late-unlink race.
     retained = receipt.with_suffix('.lock')
     assert retained.read_bytes() == b''
-    probe = NativeLock(retained, retain_path=True)
+    probe = NativeLock(retained, retain_path=True, existing_only=True)
     assert probe.acquire(), 'The cancelled stale probe must release its native owner.'
     probe.release()
     assert coordinator.snapshot()['leases'] == []

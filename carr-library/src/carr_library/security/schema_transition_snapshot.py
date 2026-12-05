@@ -95,7 +95,11 @@ def payload_snapshot(root, check, *, capacity_profile=None):
         limits['assets'] + limits['pending'] + 129 * 1024**3)
     root = directory(root)
     checksum, files, directories, total = sha256(), 0, 0, 0
-    for folder, child_directories, names in os.walk(root, followlinks=False):
+
+    def fail_scan(error):
+        raise TrustError('The staged data tree could not be enumerated completely.') from error
+
+    for folder, child_directories, names in os.walk(root, followlinks=False, onerror=fail_scan):
         check()
         folder = directory(folder)
         child_directories.sort()

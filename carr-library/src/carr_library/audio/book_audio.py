@@ -156,7 +156,8 @@ class BookAudioService:
             self.engine = configured_voice_registry(self.library.root, ffmpeg=resolve_ffmpeg(self.ffmpeg))
         return self.engine
 
-    def _saved_completion(self, plan, index, audio, *, broker, cancelled, source_guard):
+    def _saved_completion(self, plan, index, audio, *, broker, cancelled, source_guard,
+                          content_cancelled=None):
         """Read accepted current files, never discover archived engine paths.
 
         The caller holds this managed project's native production lock. A
@@ -165,7 +166,9 @@ class BookAudioService:
         """
         from ..operations import ResourceRequest
         from .models import digest
-        from .production import _public_result, _verified_output
+        from .production import _lease_content_query, _public_result, _verified_output
+        from .media_conversion import _cancellation_queries
+        cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
         def checkpoint():
             _check(cancelled, lambda: None)
 
@@ -216,7 +219,8 @@ class BookAudioService:
         with broker.reserve(request, operation_id=operation_id,
                             cancelled=cancelled, timeout=60) as lease:
             _check(lease.cancelled, source_guard)
-            receipt = _verified_output(directory, run_key, lease.cancelled, plan=expected)
+            receipt = _verified_output(directory, run_key, lease.cancelled, plan=expected,
+                content_cancelled=_lease_content_query(lease, content_cancelled))
             _check(lease.cancelled, source_guard)
             if receipt is None:
                 raise ValueError('The recorded completed book audio no longer verifies.')
@@ -233,7 +237,11 @@ class BookAudioService:
             return result
 
     def run(self, plan_id, destination, *, approval, cancelled=lambda: False,
-            guard=lambda: None, progress=None):
+            guard=lambda: None, progress=None, content_cancelled=None):
+        from .media_conversion import _cancellation_queries
+        cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
+        def content_stopped():
+            return self._closed.is_set() or bool(content_cancelled())
         try:
             plan = self.load(plan_id)
             review = self.review(plan, destination, cancelled=cancelled, guard=guard)
@@ -248,6 +256,9 @@ class BookAudioService:
             _retain_book_error_receipts(error, ())
             raise
         rows = []
+        def checkpoint():
+            _check(lambda: self._stopping(cancelled), lambda: None)
+
         def notify(message):
             if progress is not None:
                 try:
@@ -264,36 +275,53 @@ class BookAudioService:
                 source_guard()
                 _, _, audio = self.managed.paths(plan.job_id(index))
                 notify('Part %d/%d: checking the current managed production.' % (index, len(plan.parts)))
+                checkpoint()
                 # A completed retained production is data: verify it under the
                 # same native guard before considering any live engine discovery.
                 # This keeps a restored accepted book exportable offline.
                 with project_lock(audio):
                     source_guard()
                     result = self._saved_completion(plan, index, audio, broker=broker,
-                        cancelled=lambda: self._stopping(cancelled), source_guard=source_guard)
+                        cancelled=lambda: self._stopping(cancelled), source_guard=source_guard,
+                        content_cancelled=content_stopped)
                     retained_completion = result is not None
                     if retained_completion:
                         notify('Retained completion reused; no new synthesis or engine qualification.')
+                        checkpoint()
                         exported = export_part(plan, index, result, audio,
                             Path(review.output_parent), review.parent_identity, broker=broker,
-                            cancelled=lambda: self._stopping(cancelled), source_guard=source_guard)
+                            cancelled=lambda: self._stopping(cancelled), source_guard=source_guard,
+                            content_cancelled=content_stopped)
                         rows.append({'index': index, 'job': plan.job_id(index),
                                      'retained_completion': True, **exported})
                         acknowledged = True
                 if result is None:
+                    checkpoint()
                     ffmpeg = resolve_ffmpeg(self.ffmpeg)
+                    checkpoint()
                     if ffmpeg is None:
                         raise ValueError('Configure the reviewed local FFmpeg runtime before rendering an incomplete part.')
-                    result = renderer(plan.project(index), audio, engine=self._engine(), ffmpeg=ffmpeg,
+                    project = plan.project(index)
+                    checkpoint()
+                    engine = self._engine()
+                    checkpoint()
+                    # Preserve the injected renderer's existing call protocol;
+                    # the built-in renderer owns the final content fence.
+                    render_options = ({'content_cancelled': content_stopped}
+                                      if renderer is render_project else {})
+                    result = renderer(project, audio, engine=engine, ffmpeg=ffmpeg,
                         cancelled=lambda: self._stopping(cancelled), on_status=notify,
-                        broker=broker, operation_id='studio:' + plan.job_id(index), source_guard=source_guard)
+                        broker=broker, operation_id='studio:' + plan.job_id(index), source_guard=source_guard,
+                        **render_options)
+                    checkpoint()
                     # Reacquire the renderer's exact native guard for receipt
                     # validation and copy after the live renderer has settled.
                     with project_lock(audio):
                         source_guard()
                         exported = export_part(plan, index, result, audio,
                             Path(review.output_parent), review.parent_identity, broker=broker,
-                            cancelled=lambda: self._stopping(cancelled), source_guard=source_guard)
+                            cancelled=lambda: self._stopping(cancelled), source_guard=source_guard,
+                            content_cancelled=content_stopped)
                         rows.append({'index': index, 'job': plan.job_id(index),
                                      'retained_completion': False, **exported})
                         acknowledged = True

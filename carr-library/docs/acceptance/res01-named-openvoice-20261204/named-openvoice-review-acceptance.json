@@ -1,0 +1,232 @@
+{
+  "base": "58d43359316ffeaef3e0cd4aa35cfbae18a4e89a",
+  "donor_head": "c06ae6680f42b6ed34e01f8694132b1aa270ce2a",
+  "working_directory": "/workspace/scratch/72bb2e44fd80/named-openvoice-review/carr-library",
+  "command": [
+    "/workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python",
+    "-B",
+    "-m",
+    "pytest",
+    "-q",
+    "-rs",
+    "tests/audio/test_openvoice_direct_semantics.py",
+    "tests/audio/test_res01_direct_stage_authority.py",
+    "tests/audio/test_openvoice_npz_dispatch.py",
+    "tests/audio/test_openvoice_reference_signal.py",
+    "tests/audio/test_openvoice_pcm_output.py",
+    "tests/audio/test_kx47_voice_profile.py",
+    "tests/audio/test_res01_voice_final_admission.py",
+    "tests/audio/test_openvoice_cancel.py",
+    "tests/audio/test_kx47_input_cancellation.py",
+    "tests/audio/test_res01_named_publication.py",
+    "tests/audio/test_res01_named_manifest_authority.py",
+    "tests/audio/test_openvoice_admission_boundaries.py",
+    "tests/audio/test_res01_copy_enrollment.py",
+    "tests/audio/test_res01_omnivoice_reference_abi.py",
+    "tests/audio/test_voice_profiles.py",
+    "tests/audio/test_voiceworkshop_complete_pcm.py",
+    "tests/audio/test_voiceworkshop_contour_seal.py",
+    "tests/audio/test_res01_ci_scope.py",
+    "tests/ui/test_res13_kx47_registration_locale.py",
+    "tests/audio/test_res01_named_openvoice_output_authority.py",
+    "--junitxml=/workspace/scratch/72bb2e44fd80/named-openvoice-qualified.xml"
+  ],
+  "modules": [
+    "tests/audio/test_openvoice_direct_semantics.py",
+    "tests/audio/test_res01_direct_stage_authority.py",
+    "tests/audio/test_openvoice_npz_dispatch.py",
+    "tests/audio/test_openvoice_reference_signal.py",
+    "tests/audio/test_openvoice_pcm_output.py",
+    "tests/audio/test_kx47_voice_profile.py",
+    "tests/audio/test_res01_voice_final_admission.py",
+    "tests/audio/test_openvoice_cancel.py",
+    "tests/audio/test_kx47_input_cancellation.py",
+    "tests/audio/test_res01_named_publication.py",
+    "tests/audio/test_res01_named_manifest_authority.py",
+    "tests/audio/test_openvoice_admission_boundaries.py",
+    "tests/audio/test_res01_copy_enrollment.py",
+    "tests/audio/test_res01_omnivoice_reference_abi.py",
+    "tests/audio/test_voice_profiles.py",
+    "tests/audio/test_voiceworkshop_complete_pcm.py",
+    "tests/audio/test_voiceworkshop_contour_seal.py",
+    "tests/audio/test_res01_ci_scope.py",
+    "tests/ui/test_res13_kx47_registration_locale.py",
+    "tests/audio/test_res01_named_openvoice_output_authority.py"
+  ],
+  "source_sha256": {
+    "carr-library/src/carr_library/audio/kx47_named_voice.py": "11c878f0356b5fed4bdf90fbee2803a649a6513dbc39b63495b6190f286a4462",
+    "carr-library/src/carr_library/audio/kx47_voice_profile.py": "ccdbf7d8c892cf9ec9641f65fae68e49cbc1a0072c721f35de1a9c4dc89ffc64",
+    "carr-library/src/carr_library/audio/jobs.py": "6c4a4401912a018507c2ca15e5e785bd0cdf5e7fe12a1590f21a623d1e412e41",
+    "carr-library/src/carr_library/audio/engines.py": "aeb69f83177d955dc9351bc924db670d2e0c24aa846c24238c70b971d33ea32a"
+  },
+  "status": "PASS: corrected source qualification; pending independent peer review/publication",
+  "production_source_change_beyond_donor": false,
+  "donor_head_confirmed_unchanged": "c06ae6680f42b6ed34e01f8694132b1aa270ce2a",
+  "correction_paths": [
+    ".github/workflows/res01-openvoice-pcm-source.yml",
+    ".github/workflows/res15-integrated-source.yml",
+    "carr-library/tests/audio/test_openvoice_pcm_output.py",
+    "carr-library/tests/audio/test_openvoice_reference_signal.py",
+    "carr-library/tests/audio/test_res01_voice_final_admission.py"
+  ],
+  "files": {
+    "carr-library/src/carr_library/audio/kx47_named_voice.py": {
+      "local_base_blob": "def895b620af81ef032dc6301e0e3dc315d91b28",
+      "final_blob": "b78b601c450c46d2dbf6f9152d8dc7b6aa3a664f",
+      "sha256": "11c878f0356b5fed4bdf90fbee2803a649a6513dbc39b63495b6190f286a4462",
+      "bytes": 17869
+    },
+    "carr-library/tests/audio/test_res01_named_openvoice_output_authority.py": {
+      "local_base_blob": null,
+      "final_blob": "2b2f7798a879e9825fb9babbb83dbc9a6c5a632d",
+      "sha256": "813ea3a14268989e4e244a744ce0aec6aa745e4f67da8c6a1f671bfc079a9dd4",
+      "bytes": 5486
+    },
+    ".github/workflows/res01-openvoice-pcm-source.yml": {
+      "local_base_blob": "76c04c56d90094bd9977ad703789a8a24dad1188",
+      "final_blob": "647272c9117435907f88dfa264bb6e1de6d8b086",
+      "sha256": "a25cc5ed5588e33c46e0ecbf31cb91fde654ad550da3fa06f70b34a95a75d678",
+      "bytes": 6033
+    },
+    ".github/workflows/res15-integrated-source.yml": {
+      "local_base_blob": "cd16a0f5e94e5548013b9cc104a9cb2a73c26bd7",
+      "final_blob": "7c08b0db9604c39673036e2003584a0bc3de2b60",
+      "sha256": "bcb894c01aaddc2a2a56a43ecdae3a9dc85c73975c32e0c19e9247cd8f2dc2f2",
+      "bytes": 56387
+    },
+    "carr-library/tests/audio/test_openvoice_pcm_output.py": {
+      "local_base_blob": "1026c76f95d89d46373b6b76e2f5f20da9e2bb8d",
+      "final_blob": "a29fc6e241eaf4e7dd460aae6433d38cf27cbed4",
+      "sha256": "500c0957e9f6e9e3dcd1cabb0c9852b0b12da8c5ef18407dc2c389df1c7e5711",
+      "bytes": 5898
+    },
+    "carr-library/tests/audio/test_openvoice_reference_signal.py": {
+      "local_base_blob": "8027ba1a920f71e963e83e0f02648af3fd6e2224",
+      "final_blob": "7a5c83afde475b0e9b989e05e40b139df43cf76b",
+      "sha256": "a051bd61d99b72a624943f90de0749b07071132452dc0a4de74f36c53cd7d5cd",
+      "bytes": 4015
+    },
+    "carr-library/tests/audio/test_res01_voice_final_admission.py": {
+      "local_base_blob": "c3cdfc0be97d37da07276d9ab4091e2e3b0ccf71",
+      "final_blob": "8c12ccafb7309bd3995d4fe112d564199816f4d7",
+      "sha256": "ad22babb49ce70552aaed034bc5e4b52eec3348d40082d908ec4bcd1cdf43fdf",
+      "bytes": 5138
+    }
+  },
+  "original_failure": {
+    "suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "6",
+        "skipped": "0",
+        "tests": "402",
+        "time": "17.377",
+        "timestamp": "2026-12-04T22:02:38.726697+00:00",
+        "hostname": "f1a2af1ffb2d"
+      }
+    ],
+    "failed_cases": [
+      "tests.audio.test_openvoice_pcm_output::test_openvoice_cache_identity_invalidates_old_pcm",
+      "tests.audio.test_openvoice_reference_signal::test_new_admission_has_separate_cache_identity[languages0]",
+      "tests.audio.test_openvoice_reference_signal::test_new_admission_has_separate_cache_identity[languages1]",
+      "tests.audio.test_openvoice_reference_signal::test_new_admission_has_separate_cache_identity[languages2]",
+      "tests.audio.test_res01_voice_final_admission::test_named_final_boundary[none-1]",
+      "tests.audio.test_res01_voice_final_admission::test_named_final_boundary[none-0.5]"
+    ]
+  },
+  "qualified_result": {
+    "suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "1291",
+        "time": "24.066",
+        "timestamp": "2026-12-04T22:06:10.913392+00:00",
+        "hostname": "f1a2af1ffb2d"
+      }
+    ],
+    "module_cases": {
+      "tests.audio.test_openvoice_direct_semantics": 84,
+      "tests.audio.test_res01_direct_stage_authority": 43,
+      "tests.audio.test_openvoice_npz_dispatch": 316,
+      "tests.audio.test_openvoice_reference_signal": 115,
+      "tests.audio.test_openvoice_pcm_output": 73,
+      "tests.audio.test_kx47_voice_profile": 67,
+      "tests.audio.test_res01_voice_final_admission": 42,
+      "tests.audio.test_openvoice_cancel": 10,
+      "tests.audio.test_kx47_input_cancellation": 16,
+      "tests.audio.test_res01_named_publication": 27,
+      "tests.audio.test_res01_named_manifest_authority": 64,
+      "tests.audio.test_openvoice_admission_boundaries": 39,
+      "tests.audio.test_res01_copy_enrollment": 17,
+      "tests.audio.test_res01_omnivoice_reference_abi": 6,
+      "tests.audio.test_voice_profiles": 26,
+      "tests.audio.test_voiceworkshop_complete_pcm": 50,
+      "tests.audio.test_voiceworkshop_contour_seal": 21,
+      "tests.audio.test_res01_ci_scope": 48,
+      "tests.ui.test_res13_kx47_registration_locale": 216,
+      "tests.audio.test_res01_named_openvoice_output_authority": 11
+    }
+  },
+  "remote_failure": {
+    "head": "c06ae6680f42b6ed34e01f8694132b1aa270ce2a",
+    "run": 47428380418,
+    "job": 145374798886,
+    "status": "FAIL",
+    "windows_status": "QUEUED at last observation",
+    "summary": "6 failed, 1274 passed in 13.77s; the old19-module selection excluded new11 cases"
+  },
+  "artifacts": {
+    "named-openvoice-qualification-fix.patch": {
+      "bytes": 7740,
+      "sha256": "2fc5e83a085b1b1b6fd00b26452fdd52bbc36270e17a43fa39afddf1d2acdabc"
+    },
+    "named-openvoice-donor-review.xml": {
+      "bytes": 80094,
+      "sha256": "e2d8cee8ce84c3b1361c460523fd3b6703b171423398f072abda297a7fa2a97c"
+    },
+    "named-openvoice-qualified.xml": {
+      "bytes": 196609,
+      "sha256": "58097fbee235167b9eca33d565e54b9228e24d0246d795bff27f583e6c6ec088"
+    },
+    "named-openvoice-qualified.log": {
+      "bytes": 1462,
+      "sha256": "3b8f835bbde83854cd43832c052835d5c25d5f19b549ca16db1a6bad1e340cfe"
+    },
+    "named-openvoice-remote-job-145374798886.log": {
+      "bytes": 69904,
+      "sha256": "83cb56541f68b8bf36f9c31290be600ea416be5c67e5d0a905194e6668ee87df"
+    }
+  },
+  "limits": [
+    "Linux source composition on base58d433 plus exact donor files; not whole donor HEAD execution",
+    "No model download or native inference/listening/NVDA/install acceptance",
+    "No test failures removed, skipped, or recategorized",
+    "Source and model runtime files from donor remain unchanged",
+    "Tests added to existing source-only gates; no existing installed named-voice gate selector found in this handoff snapshot"
+  ],
+  "runtime": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "pytest": "9.0.2",
+    "numpy": "2.3.5"
+  },
+  "environment": {
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONPATH": "src:.",
+    "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+    "HF_HUB_OFFLINE": "1",
+    "TRANSFORMERS_OFFLINE": "1",
+    "DO_NOT_TRACK": "1"
+  },
+  "verified_remote_preimages": {
+    ".github/workflows/res01-openvoice-pcm-source.yml": "76c04c56d90094bd9977ad703789a8a24dad1188",
+    ".github/workflows/res15-integrated-source.yml": "cd16a0f5e94e5548013b9cc104a9cb2a73c26bd7",
+    "carr-library/tests/audio/test_openvoice_pcm_output.py": "1026c76f95d89d46373b6b76e2f5f20da9e2bb8d",
+    "carr-library/tests/audio/test_openvoice_reference_signal.py": "8027ba1a920f71e963e83e0f02648af3fd6e2224",
+    "carr-library/tests/audio/test_res01_voice_final_admission.py": "c3cdfc0be97d37da07276d9ab4091e2e3b0ccf71"
+  }
+}

@@ -409,8 +409,8 @@ def _musicgen_context(previous, directory, cancelled, *, expected_sha256=None):
         yield context
 
 
-def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, gain, ffmpeg,
-                          manifest, previous, cancelled, description='', direction=None, previous_sha256=None):
+def _musicgen_profile(manifest, cancelled=lambda: False):
+    """Reject an invalid local profile before creating a score checkpoint."""
     options = manifest.settings
     if options.get('source_revision') != MUSICGEN_SOURCE:
         raise ModelManifestError('Pin the reviewed AudioCraft source revision in the model profile.')
@@ -427,6 +427,13 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
     if not cache.is_dir():
         raise ModelManifestError('Install the required local text-encoder cache before using MusicGen.')
     local_path(cache)
+    return executable, device, cache
+
+
+def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, gain, ffmpeg,
+                          manifest, previous, cancelled, description='', direction=None, previous_sha256=None):
+    options = manifest.settings
+    executable, device, cache = _musicgen_profile(manifest, cancelled)
     # Build the inventory index once: rebuilding it for every cache file is quadratic.
     listed = dict(manifest.files)
     for file in cache.rglob('*'):
@@ -532,6 +539,8 @@ def _music_profile(manifest, engine):
             manifest.asset(options.get('library'))
         else:
             raise ModelManifestError('Choose the FluidSynth CLI or shared-library backend explicitly.')
+    elif engine == 'musicgen':
+        _musicgen_profile(manifest)
     elif engine == 'ace-step':
         if options.get('source_revision') != ACESTEP_SOURCE:
             raise ModelManifestError('Pin the reviewed ACE-Step 1.5 source revision.')

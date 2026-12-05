@@ -184,7 +184,7 @@ def test_inherited_tls_key_logging_is_disabled_without_weakening_verification(tm
     assert not keylog.exists()
 
 
-@pytest.mark.parametrize('remote,elapsed', [(False, 301.0), (True, 121.0)])
+@pytest.mark.parametrize('remote,elapsed', [(False, 601.0), (True, 121.0)])
 def test_streaming_response_cannot_extend_total_elapsed_time_forever(monkeypatch, remote, elapsed):
     profile, connection = connection_double(monkeypatch, remote=remote)
     if remote:

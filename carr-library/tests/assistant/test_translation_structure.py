@@ -54,7 +54,9 @@ def test_exact_markdown_boundaries_and_literal_code_survive_real_job_export(read
     assert '# ПЕРЕКЛАД: Exact heading ##' in translated
     assert '```python\nkeep_this(12)\n```\n' in translated
     html = (destination / 'structured-bilingual.html').read_text(encoding='utf-8')
-    assert '<h1>ПЕРЕКЛАД: Exact heading</h1>' in html and '&lt;tag&gt; &amp;' in html
+    assert '<section lang="uk"><h1>ПЕРЕКЛАД: Exact heading</h1>' in html
+    assert '<details lang="en"><summary>Original</summary><pre lang="en">Exact heading</pre>' in html
+    assert '<html lang="en">' in html and '&lt;tag&gt; &amp;' in html
     manifest = json.loads((destination / 'translation-provenance.json').read_text(encoding='utf-8'))
     assert manifest['schema'] == 'carr-translation-export/3'
     assert manifest['structure_sha256'] == structure_hash(document) and not manifest['quotation_authority']
@@ -261,3 +263,41 @@ def test_observer_exception_cannot_relabel_or_repeat_durable_structured_output(r
     assert len(text_calls(transport)) == 4
     service.resume(identity)
     assert len(text_calls(transport)) == 4
+
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en'), ('auto', 'uk'),
+                                          ('en-US', 'uk'), ('zh-Hant', 'en')])
+def test_bilingual_html_marks_selected_direction_without_changing_receipts(source, target):
+    from carr_library.assistant.translation_structure import export_structure
+    from carr_library.assistant.translation_state import text_hash
+    value = '# Heading\n\nOriginal <tag> & 42 QX-17.\n\n' + chr(96)*3 + '\ncode\n' + chr(96)*3
+    document = capture_text(value, title='Олена <script>', markdown=True)
+    parts, mask = parts_and_mask(value, document)
+    receipts = []
+    for index, (part, remote) in enumerate(zip(parts, mask)):
+        derivative = 'Derivative: ' + part if remote else part
+        receipts.append(dict(index=index, source_sha256=text_hash(part), text=derivative,
+            translation_sha256=text_hash(derivative), detected_source=None,
+            operation_id=f'job_{index}' if remote else None,
+            request_hash='a'*64 if remote else None, response_sha256='b'*64 if remote else None))
+    result = export_structure(document, receipts, source_language=source, target_language=target)
+    legacy = export_structure(document, receipts)
+    assert result['structured-translation.json'] == legacy['structured-translation.json']
+    page = result['structured-bilingual.html']
+    assert '<html lang="en">' in page
+    assert '<h1 lang="">Олена &lt;script&gt;</h1>' in page
+    assert f'<section lang="{target}"><h1>Derivative: Heading</h1>' in page
+    original = '' if source == 'auto' else source
+    assert f'<details lang="en"><summary>Original</summary><pre lang="{original}">Heading</pre>' in page
+    assert f'<section lang="{target}"><p>Derivative: Original &lt;tag&gt; &amp; 42' in page
+    assert '<section lang=""><pre>code\n</pre>' in page
+    assert '<script>' not in page
+    assert ' lang=' not in legacy['structured-bilingual.html']
+    assert source_text(document) == value
+
+
+@pytest.mark.parametrize('source,target', [('en', 'auto'), ('AUTO', 'uk'), ('en', 'uk" onclick="bad'),
+                                          ('en', None), (None, 'uk'), ('', 'uk')])
+def test_bilingual_html_rejects_invalid_language_attribute(source, target):
+    from carr_library.assistant.translation_structure import export_structure
+    with pytest.raises(ValueError):
+        export_structure({}, [], source_language=source, target_language=target)

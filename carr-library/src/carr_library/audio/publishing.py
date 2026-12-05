@@ -323,7 +323,9 @@ def _segments(project, timeline, check=lambda: None):
                         or _integer(row['start_frame'], 'Line start') != cursor + local
                         or _integer(row['end_frame'], 'Line end') != cursor + local + frames):
                     raise ValueError('A measured speech line differs from its exact source text and sample bounds.')
-                _text(event.text, 'Spoken line', maximum=100000)
+                # Literal source pages may be empty or whitespace-only; the
+                # renderer retains their measured silent frame and exact text.
+                _text(event.text, 'Spoken line', maximum=100000, empty=event.literal)
                 spoken.append((event, cursor + local, cursor + local + frames))
             local += frames + pause_frames
         extent = local
@@ -943,7 +945,8 @@ def _inspect_epub(path, *, cancelled=lambda: False, max_bytes=32 * 1024**3):
                     or audio.get('clipBegin') != _clock(expected['start'])
                     or audio.get('clipEnd') != _clock(expected['end'])
                     or expected['end'] <= expected['start'] or abs(expected['start'] - cursor) > 1e-6
-                    or sha256(text_nodes.get(expected['id'], '').encode()).hexdigest() != expected['text_sha256']):
+                    or expected['id'] not in text_nodes
+                    or sha256(text_nodes[expected['id']].encode()).hexdigest() != expected['text_sha256']):
                 raise ValueError('An EPUB overlay does not match its exact text and bounded audio interval.')
             cursor = expected['end']
         durations = package.findall('{' + OPF + '}metadata/{' + OPF + '}meta[@property="media:duration"]')
@@ -1593,12 +1596,15 @@ class PublicationService:
             if (provenance.get('publication_id') != publication_id
                     or canonical(provenance.get('source')) != canonical(record['source'])):
                 raise ValueError('Publication provenance differs from the saved source receipt.')
-            if _digest(selected, check, self.max_bytes) != record['artifact']:
-                raise ValueError('The publication changed during structural verification.')
-            check()
             # Recover a move whose directory fsync failed before its receipt
             # could be completed. Verification never rewrites the book itself.
+            check()
             _sync_directory(selected.parent)
+            check()
+            # The sync can outlive a concurrently changed external archive.
+            # Rehash after it, immediately before accepting the receipt.
+            if _digest(selected, check, self.max_bytes) != record['artifact']:
+                raise ValueError('The publication changed during structural verification or directory sync.')
             check()
             record.update(status='complete', project_root=str(self.root), output=str(selected))
             atomic_json(path, record)

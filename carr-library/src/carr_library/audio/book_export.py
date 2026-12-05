@@ -10,7 +10,7 @@ from ..operations import ResourceRequest
 from .jobs import (checked_directory, regular_file, file_identity, read_json,
                    publish_new, publish_noreplace, _sync_directory)
 from .models import digest
-from .production import _verified_output
+from .production import _lease_content_query, _verified_output
 from .book_plan import encode
 
 
@@ -53,14 +53,15 @@ def output_name(plan, index):
         return filename_component(bounded('_'))
 
 
-def _source(plan, index, result, root, cancelled):
+def _source(plan, index, result, root, cancelled, *, content_cancelled=None):
     root = checked_directory(root)
     run_key = result.get('run_key') if type(result) is dict else None
     if type(run_key) is not str or len(run_key) != 64 or any(c not in '0123456789abcdef' for c in run_key):
         raise ValueError('The managed production returned no accepted run identity.')
     directory = checked_directory(root / 'renders' / run_key)
     project = plan.project(index)
-    receipt = _verified_output(directory, run_key, cancelled, plan=project)
+    receipt = _verified_output(directory, run_key, cancelled, plan=project,
+                               content_cancelled=content_cancelled)
     if (receipt is None or receipt.get('plan_sha256') != digest(project.to_dict())
             or receipt.get('source_sha256') != project.source_sha256):
         raise ValueError('The completed managed audio differs from this reviewed part.')
@@ -74,7 +75,7 @@ def _provenance(plan, index, receipt):
             'source': plan.provenance(index), 'quotation_authority': False}
 
 
-def _existing(path, receipt, provenance, cancelled, *, project):
+def _existing(path, receipt, provenance, cancelled, *, project, content_cancelled=None):
     if cancelled():
         raise InterruptedError('Book export verification cancelled.')
     checked_directory(path)
@@ -91,7 +92,8 @@ def _existing(path, receipt, provenance, cancelled, *, project):
     if (actual != names or encode(read_json(path / 'complete.json', limit=16 * 1024**2)) != encode(receipt)
             or encode(read_json(path / 'book-source.json', limit=4 * 1024**2)) != encode(provenance)
             or encode(_verified_output(path, receipt['run_key'], cancelled, plan=project,
-                                           book_source=provenance)) != encode(receipt)):
+                                           book_source=provenance,
+                                           content_cancelled=content_cancelled)) != encode(receipt)):
         raise ValueError('The existing part export differs from the accepted completed production.')
     if cancelled():
         raise InterruptedError('Book export verification cancelled.')
@@ -101,15 +103,21 @@ def _existing(path, receipt, provenance, cancelled, *, project):
 
 
 def export_part(plan, index, result, root, parent, parent_identity, *,
-                broker, cancelled=lambda: False, source_guard=lambda: None):
+                broker, cancelled=lambda: False, source_guard=lambda: None,
+                content_cancelled=None):
     """No stored output authority; caller must pass this invocation's reviewed parent."""
+    from .media_conversion import _cancellation_queries
+    cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
     parent = Path(parent)
     target = parent / output_name(plan, index)
     stage = None
     stage_identity = None
     committed = False
     active_lease = None
+    active_content_cancelled = content_cancelled
     completed = None
+    def content_stopped():
+        return bool(active_content_cancelled())
     def stopping():
         if cancelled():
             return True
@@ -130,10 +138,12 @@ def export_part(plan, index, result, root, parent, parent_identity, *,
         return stopping()
     if final_guard():
         raise InterruptedError('Book export cancelled before copying.')
-    source, receipt = _source(plan, index, result, root, stopping)
+    source, receipt = _source(plan, index, result, root, stopping,
+                              content_cancelled=content_stopped)
     provenance = _provenance(plan, index, receipt)
     if optional_present(target):
-        _existing(target, receipt, provenance, stopping, project=plan.project(index))
+        _existing(target, receipt, provenance, stopping, project=plan.project(index),
+                  content_cancelled=content_stopped)
         if final_guard():
             raise InterruptedError('Book export reuse cancelled before acknowledgement.')
         return {'status': 'complete', 'destination': str(target), 'reused': True,
@@ -145,6 +155,7 @@ def export_part(plan, index, result, root, parent, parent_identity, *,
         with broker.reserve(request, operation_id='studio-export:' + plan.job_id(index),
                             cancelled=cancelled, timeout=60) as lease:
             active_lease = lease
+            active_content_cancelled = _lease_content_query(lease, content_cancelled)
             if final_guard():
                 raise InterruptedError('Book export cancelled before copying.')
             stage = Path(mkdtemp(prefix='.book-export-', dir=parent))
@@ -158,9 +169,11 @@ def export_part(plan, index, result, root, parent, parent_identity, *,
                 from .jobs import atomic_json
                 atomic_json(stage / 'complete.json', receipt)
                 atomic_json(stage / 'book-source.json', provenance)
-                if _source(plan, index, result, root, stopping)[1] != receipt:
+                if _source(plan, index, result, root, stopping,
+                           content_cancelled=content_stopped)[1] != receipt:
                     raise ValueError('The accepted production changed during export.')
-                _existing(stage, receipt, provenance, stopping, project=plan.project(index))
+                _existing(stage, receipt, provenance, stopping, project=plan.project(index),
+                          content_cancelled=content_stopped)
                 try:
                     publish_noreplace(stage, target, cancelled=final_guard)
                     committed = True

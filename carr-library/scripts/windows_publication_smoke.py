@@ -56,7 +56,8 @@ def drive_metadata(wx, show_options, frame, book_format, record, *, cancel=False
                     assert fields['publisher'].GetName() == 'Publisher (required for DAISY)'
                     press(dialog, wx.ID_OK)
                     assert dialog.IsShown() and not fields['publisher'].GetValue()
-                    assert 'Publisher' in status.GetValue()
+                    assert status.GetValue() == 'Enter a publisher for DAISY 2.02.', (
+                        f'Unexpected publisher validation: {status.GetValue()!r}')
                     record('publisher required')
                     fields['publisher'].SetValue('Видавець')
                 fields['language'].SetValue('not a language')

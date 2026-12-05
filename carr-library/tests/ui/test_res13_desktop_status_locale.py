@@ -42,7 +42,8 @@ def desktop(monkeypatch):
     parsed = ast.parse(source.read_text(encoding='utf-8'))
     frame = next(n for n in parsed.body if isinstance(n, ast.ClassDef) and n.name == 'DesktopFrame')
     frame.bases, frame.keywords = [], []
-    names = {case[0] for case in CASES}
+    names = {case[0] for case in CASES} | {
+        '_library_text', '_library_context', '_require_library_context', '_return_library_focus'}
     frame.body = [n for n in frame.body if isinstance(n, ast.FunctionDef) and n.name in names]
     assert {node.name for node in frame.body} == names
     destroyed, reports, jobs, vetoes = [], [], [], []
@@ -64,7 +65,7 @@ def desktop(monkeypatch):
     value.book = value.active = None
     value._workspace = lambda: 'workspace'
     value._topic = lambda: ('workspace', 'topic')
-    value.library = NS(workspaces=lambda **k: [], import_requests=lambda *a: [],
+    value.library = NS(root=Path('/synthetic-library'), workspaces=lambda **k: [], import_requests=lambda *a: [],
                        evidence_tags=lambda *a: ())
     def run_job(title, operation, done, *a, **k):
         # The real dispatch callback is evaluated, not a duplicate implementation.

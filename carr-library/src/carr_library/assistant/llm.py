@@ -3,10 +3,11 @@
 Reuses the current provider gateway, OS credential references, durable request
 ledger and assistant validator. A model response has no execution authority.
 """
+from dataclasses import dataclass
 import json
 import math
 
-from .models import Plan, Scope, text
+from .models import Plan, Scope, Step, text
 from .service import AssistantService
 from ..providers import (MAX_LOCAL_LLM_RESPONSE, JobApproval, ProfileStore, ProviderError,
                          ProviderGateway, ProviderProfile, LocalPlanRequest)
@@ -16,7 +17,7 @@ SYSTEM = """Propose a plan for a local research library or editable Audio Studio
 with exactly schema, summary and steps. schema is carr-assistant-plan/1.
 Each step has tool and arguments. Use this exact JSON shape (example values
 only; replace them with the user's request, never copy the example text):
-{"schema":"carr-assistant-plan/1","summary":"Editable narration","steps":[{"tool":"audio.plan","arguments":{"text":"Example only.","input_kind":"narration"}}]}
+{"schema":"carr-assistant-plan/1","summary":"Editable narration","steps":[{"tool":"audio.plan","arguments":{"text":"Example only.","input_kind":"narration","title":"Example title","language":"en","format":"wav","stems":false}}]}
 No Markdown, code fence, wrapper, additional keys, or text outside the JSON.
 First distinguish an editable draft from rendering. An editable audio.plan draft
 NEVER requires a voice choice unless the user specifically asks for a particular
@@ -37,6 +38,17 @@ reader.page(edition,revision,page,topic?), evidence.search(query,field?,tag?,lim
 document.convert(path,name), voice.list(limit?), audio.plan(text OR script),
 audio.effects(script,target,effects,voice?,language?,master_mix?), player.inspect(path).
 audio.transcribe(path,name,runtime_manifest,runtime_manifest_sha256,settings).
+Arguments for audio.plan and audio.produce: text, script, input_kind, voice_ids, title, format, stems, language.
+Use arguments.title for an explicitly requested project title; preserve it exactly.
+For text input, put the explicitly requested default speech/parser language code
+in arguments.language; keep per-role language choices in their role directives.
+These fields are independent of summary. If no title or default language was
+requested, omit that field; an editable draft needs no question for these optional
+defaults. Do not copy example or earlier-request values into a fresh proposal.
+A typed arguments.script already carries language, voices and input mode:
+omit language, voice_ids and input_kind beside that object.
+format is an output-format string; stems is a JSON boolean. Put a requested
+sample rate in the output directive or typed project, not an extra argument.
 For transcription, use only the exact user-provided reviewed manifest hash and
 all seventeen explicit settings. Ask for missing values; never invent runtime authority.
 reader.page needs the exact known revision. document.convert writes a new TXT plus provenance.
@@ -120,6 +132,12 @@ return audio.plan now; a later Studio voice choice is not missing input.
 The user must review the returned plan separately before execution.
 Before returning literal narration, check input_kind is exactly "narration"
 (not "text") and decoded arguments.text equals the selected passage exactly.
+For text-based drafts, also copy every explicitly supplied title, language,
+format and stems field into that same arguments object. A false stems value
+must be included as false. A project title belongs in arguments.title, not only
+in summary. Do not omit these selected fields just because the draft is editable.
+Use the values in the current instruction; omit optional fields only when the
+user did not supply them, and never copy the example values.
 Return only the JSON object with all three keys: schema, summary, steps.
 USER INSTRUCTION JSON:
 """
@@ -134,10 +152,96 @@ class PlanNeedsInput(ValueError):
     """The model proposed no executable steps and requested clarification."""
 
 
-def local_plan_request(instruction):
+@dataclass(frozen=True, kw_only=True)
+class AudioDraftSelection:
+    """Optional explicit user choices for one editable text-based audio draft.
+
+    None leaves a field to the proposal and ordinary Studio defaults. False is
+    an explicit stems choice. Selected narration text is exact user-authored
+    content in narration mode. No choice grants voice, tool, scope or execution
+    authority.
+    """
+    title: str | None = None
+    language: str | None = None
+    format: str | None = None
+    stems: bool | None = None
+    narration_text: str | None = None
+
+    def __post_init__(self):
+        from ..audio.models import FORMATS, speech_language, text as audio_text
+        from ..audio.studio_document import studio_plain
+
+        if self.title is not None:
+            if type(self.title) is not str:
+                raise ValueError('The selected draft title must be text.')
+            studio_plain(self.title, 'project title', limit=256)
+        if self.language is not None:
+            if type(self.language) is not str:
+                raise ValueError('The selected draft language must be text.')
+            text(self.language, 'draft language', maximum=80)
+            speech_language(self.language)
+        if self.format is not None and (type(self.format) is not str or self.format not in FORMATS):
+            raise ValueError('Choose a supported draft output format.')
+        if self.stems is not None and type(self.stems) is not bool:
+            raise ValueError('The selected stems option must be true or false.')
+        if self.narration_text is not None:
+            if type(self.narration_text) is not str:
+                raise ValueError('The selected narration must be text.')
+            text(self.narration_text, 'selected narration', maximum=64 * 1024)
+            audio_text(self.narration_text, 'Selected narration', 64 * 1024,
+                       allow_formfeed=True)
+
+    def to_dict(self):
+        return {key: value for key, value in (
+            ('title', self.title), ('language', self.language),
+            ('format', self.format), ('stems', self.stems),
+            ('narration_text', self.narration_text)) if value is not None}
+
+
+def _audio_selection_snapshot(selection):
+    if selection is None:
+        return None
+    if type(selection) is not AudioDraftSelection:
+        raise TypeError('Use typed explicit audio draft selections.')
+    # Own a validated immutable snapshot before the request is fingerprinted.
+    # A later caller-side change cannot alter the approved derivation.
+    selected = AudioDraftSelection(title=selection.title, language=selection.language,
+                                   format=selection.format, stems=selection.stems,
+                                   narration_text=selection.narration_text)
+    return selected if selected.to_dict() else None
+
+
+def _apply_audio_draft_selection(plan, selection):
+    if selection is None:
+        return plan
+    if len(plan.steps) != 1 or plan.steps[0].tool != 'audio.plan':
+        raise ValueError('Selected draft settings require one editable text-based audio.plan step.')
+    step = plan.steps[0]
+    has_text = 'text' in step.arguments
+    if ('script' in step.arguments
+            or (not has_text and selection.narration_text is None)
+            or (has_text and type(step.arguments['text']) is not str)):
+        raise ValueError('Selected draft settings require text, not a typed production project.')
+    # Preserve the parsed model plan and every unselected argument. Explicit
+    # narration supplies exact user text and its literal input mode; the four
+    # other selected fields retain their existing meaning. Ordinary review
+    # still validates the complete derived plan and never submits it.
+    selected = selection.to_dict()
+    narration = selected.pop('narration_text', None)
+    arguments = {**step.arguments, **selected}
+    if narration is not None:
+        arguments.update(text=narration, input_kind='narration')
+    return Plan(plan.scope, (Step(step.tool, arguments),), plan.summary, plan.schema)
+
+
+def local_plan_request(instruction, *, audio_selection=None):
     text(instruction, 'local model instruction', maximum=64 * 1024)
+    selected = _audio_selection_snapshot(audio_selection)
+    document = {'instruction': instruction}
+    if selected is not None:
+        document['audio_selection'] = selected.to_dict()
     return LocalPlanRequest('llm', SYSTEM + json.dumps(
-        {'instruction': instruction}, ensure_ascii=False, allow_nan=False))
+        document, ensure_ascii=False, allow_nan=False))
 
 
 def _object(pairs):
@@ -255,7 +359,8 @@ def parse_local_proposal(value, scope):
 
 
 def propose_local_plan(service, gateway, profile, instruction, scope, *,
-                       approval, operation_id, cancelled=lambda: False, profile_store=None):
+                       approval, operation_id, cancelled=lambda: False, profile_store=None,
+                       audio_selection=None):
     """Send only this instruction, validate its proposal, and leave it unapproved.
 
     The caller supplies the exact one-call approval after selecting the local
@@ -263,6 +368,12 @@ def propose_local_plan(service, gateway, profile, instruction, scope, *,
     resume or plan execution occurs, including after an uncertain response.
     The selected local endpoint must support JSON-object chat completions;
     rejection of that format does not trigger an unconstrained retry.
+
+    Optional typed user choices are part of the same request fingerprint. They
+    derive the four draft fields and, when selected, exact narration text with
+    narration input mode after parsing the raw response, before ordinary review.
+    Raw response bytes and the gateway ledger remain unchanged; the caller must
+    identify the user's choices in its review.
     """
     if (not isinstance(service, AssistantService) or not isinstance(gateway, ProviderGateway)
             or not isinstance(profile, ProviderProfile) or not isinstance(scope, Scope)):
@@ -314,7 +425,8 @@ def propose_local_plan(service, gateway, profile, instruction, scope, *,
                 raise PermissionError('The selected local model profile changed or was removed. Select it again.')
     else:
         current_profile = lambda: None
-    request = local_plan_request(instruction)
+    selected = _audio_selection_snapshot(audio_selection)
+    request = local_plan_request(instruction, audio_selection=selected)
     before_transmission()
     current_profile()
     before_transmission()
@@ -328,6 +440,8 @@ def propose_local_plan(service, gateway, profile, instruction, scope, *,
     value = _proposal_text(output, expected_model=profile.model)
     before_review()
     plan = parse_local_proposal(value, scope)
+    before_review()
+    plan = _apply_audio_draft_selection(plan, selected)
     before_review()
     plan = service.review(plan, cancelled=cancelled)
     before_review()
