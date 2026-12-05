@@ -16,6 +16,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT.parent / '.github/workflows/carr-windows.yml'
+BUNDLE_SCRIPT = ROOT.parent / '.github/scripts/carr_windows_full_bundle.ps1'
 METADATA = (
     'application-source.json', 'install.lock', 'runtime-sbom.cdx.json',
     'python-provenance.json', 'native-launcher-build.json', 'spelling-component.json',
@@ -32,11 +33,11 @@ def encoded(value):
 
 @pytest.fixture
 def capture():
-    workflow = WORKFLOW.read_text(encoding='utf-8')
-    match = re.search(r"\$captureBundleMetadata = @'\n(.*?)\n          '@", workflow, re.S)
+    workflow = BUNDLE_SCRIPT.read_text(encoding='utf-8')
+    match = re.search(r"\$captureBundleMetadata = @'\n(.*?)\n'@", workflow, re.S)
     assert match, 'The actual complete-bundle workflow must retain its sealed metadata.'
     namespace = {'__name__': 'tested_workflow_metadata'}
-    exec(compile(textwrap.dedent(match.group(1)), str(WORKFLOW), 'exec'), namespace)
+    exec(compile(textwrap.dedent(match.group(1)), str(BUNDLE_SCRIPT), 'exec'), namespace)
     return namespace['capture_bundle_metadata']
 
 
@@ -168,13 +169,17 @@ def test_failed_capture_does_not_publish_partial_evidence(capture, bundle, monke
 
 def test_workflow_captures_after_final_native_bundle_and_before_installation():
     workflow = WORKFLOW.read_text(encoding='utf-8')
-    final_bundle = workflow.index('packaging/add_native_runtime.py --bundle')
-    capture = workflow.index("$captureBundleMetadata | & $env:CARR_PYTHON")
-    install = workflow.index("& $bundledPython -I -B (Join-Path $bundle 'install_windows.py')")
+    bundle_script = BUNDLE_SCRIPT.read_text(encoding='utf-8')
+    assert len(re.findall(
+        r"(?m)^[ \t]*\. \(Join-Path \$env:GITHUB_WORKSPACE '\.github/scripts/carr_windows_full_bundle\.ps1'\)[ \t]*$",
+        workflow)) == 1
+    final_bundle = bundle_script.index('packaging/add_native_runtime.py --bundle')
+    capture = bundle_script.index("$captureBundleMetadata | & $env:CARR_PYTHON")
+    install = bundle_script.index("& $bundledPython -I -B (Join-Path $bundle 'install_windows.py')")
     assert final_bundle < capture < install
     # The final successful wheel proof still has to match this earlier seal.
-    assert "assert proof == json.loads((retained / 'application-source.json').read_bytes())" in workflow
-    assert "(retained / 'bundle-manifest.json').read_bytes()" in workflow
+    assert "assert proof == json.loads((retained / 'application-source.json').read_bytes())" in bundle_script
+    assert "(retained / 'bundle-manifest.json').read_bytes()" in bundle_script
     assert "scripts/windows_standard_installer_smoke.py --setup" in workflow
-    assert 'test_research_search_cli.py::test_legacy_pipe_json_preserves_unicode_library_and_exact_source' in workflow
+    assert 'test_research_search_cli.py::test_legacy_pipe_json_preserves_unicode_library_and_exact_source' in bundle_script
     assert "'tests/packaging/test_full_bundle_evidence.py'" in workflow
