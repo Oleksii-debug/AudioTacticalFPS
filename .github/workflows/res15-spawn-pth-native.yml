@@ -1,0 +1,57 @@
+name: RES15 Unicode installed spawn fixture diagnostic
+
+on:
+  push:
+    branches: ['diagnostics/res15-spawn-pth-20261205']
+    paths: ['.github/workflows/res15-spawn-pth-native.yml', '.github/scripts/qualify_spawn_pth_unicode.py']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res15-spawn-pth-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve committed LF source
+        working-directory: ${{ runner.temp }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Require actual CP1252 reproduction and unchanged three-case source/installed qualification
+        timeout-minutes: 12
+        run: |
+          python -I -B -X utf8 .github/scripts/qualify_spawn_pth_unicode.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain original diagnostic logs and wheel
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res15-spawn-pth-native-${{ github.sha }}
+          path: spawn-pth-diagnostic-results/
+          if-no-files-found: error
+          retention-days: 7
