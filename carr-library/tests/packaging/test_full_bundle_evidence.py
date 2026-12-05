@@ -30,9 +30,17 @@ def encoded(value):
     return (json.dumps(value, indent=2, ensure_ascii=False) + '\n').replace('\n', '\r\n').encode()
 
 
+def workflow_source():
+    workflow = WORKFLOW.read_text(encoding='utf-8')
+    invocation = "\n          . (Join-Path $env:GITHUB_WORKSPACE '.github/scripts/carr_windows_full_bundle.ps1')\n"
+    assert workflow.count(invocation) == 1, 'The workflow must invoke its exact complete-bundle script once.'
+    script = WORKFLOW.parent.parent / 'scripts/carr_windows_full_bundle.ps1'
+    return workflow.replace(invocation, '\n' + textwrap.indent(script.read_text(encoding='utf-8'), '          ') + '\n', 1)
+
+
 @pytest.fixture
 def capture():
-    workflow = WORKFLOW.read_text(encoding='utf-8')
+    workflow = workflow_source()
     match = re.search(r"\$captureBundleMetadata = @'\n(.*?)\n          '@", workflow, re.S)
     assert match, 'The actual complete-bundle workflow must retain its sealed metadata.'
     namespace = {'__name__': 'tested_workflow_metadata'}
@@ -167,7 +175,7 @@ def test_failed_capture_does_not_publish_partial_evidence(capture, bundle, monke
 
 
 def test_workflow_captures_after_final_native_bundle_and_before_installation():
-    workflow = WORKFLOW.read_text(encoding='utf-8')
+    workflow = workflow_source()
     final_bundle = workflow.index('packaging/add_native_runtime.py --bundle')
     capture = workflow.index("$captureBundleMetadata | & $env:CARR_PYTHON")
     install = workflow.index("& $bundledPython -I -B (Join-Path $bundle 'install_windows.py')")
