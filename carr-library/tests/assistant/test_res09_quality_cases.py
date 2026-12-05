@@ -18,10 +18,6 @@ def sections(language):
         rows.append(dict(kind=kind, text=text, translated=text if translated is None else translated))
     # Simulate the exact physical-line/literal contract of the Markdown capture
     # without claiming that the unavailable application or model has run.
-    add('literal', '```text\n')
-    add('literal', 'KEEP_LITERAL_42 &amp;\n')
-    add('literal', '```\n')
-    add('literal', '\n')
     for case in quality.CASES:
         add('literal', '```text\n')
         add('literal', quality.marker(case[0]) + '\n')
@@ -30,7 +26,7 @@ def sections(language):
         for original, reference in zip(source.split('\n\n'), ref.split('\n\n'), strict=True):
             add('paragraph', original + '\n', reference + '\n')
             add('literal', '\n')
-    assert ''.join(row['text'] for row in rows[4:]) == quality.render_cases(language)
+    assert ''.join(row['text'] for row in rows) == quality.render_cases(language)
     return rows
 
 
@@ -50,6 +46,8 @@ def test_frozen_source_and_derivative_binding(language, case):
     assert row['source_sha256'] == sha256(case[field].encode()).hexdigest()
     assert row['derivative_sha256'] == sha256(case[3-field].encode()).hexdigest()
     assert row['output_present'] and all(row['exact_tokens'].values())
+    assert row['derivative_paragraphs'] == row['source_paragraphs']
+    assert row['paragraph_count_matches_source'] is True
     assert row['semantic_review'] == row['fluency_review'] == report['linguistic_quality'] == 'NOT_RUN'
 
 
@@ -189,3 +187,78 @@ def test_standalone_exact_identifier_in_normal_prose(language, case_id, token, f
     item = next(row for row in report['cases'] if row['id'] == case_id)
     assert item['exact_tokens'] == {token: True}
     assert item['semantic_review'] == report['linguistic_quality'] == 'NOT_RUN'
+
+# The Qwen corpus has no preamble; the MADLAD corpus has a trusted preamble.
+# Use synthetic sections here; real capture is exercised in quality_capture.
+@pytest.mark.parametrize('language', ('en', 'uk'))
+@pytest.mark.parametrize('mutation', ('none', 'unexpected', 'missing', 'changed',
+                                      'extra', 'changed_literal', 'changed_prose'))
+def test_preamble_bound_to_trusted_fixture(language, mutation):
+    prefix = [
+        dict(kind='paragraph', text='Heading\n', translated='Synthetic heading\n'),
+        dict(kind='literal', text='\n', translated='\n'),
+        dict(kind='literal', text='```text\n', translated='```text\n'),
+        dict(kind='literal', text='KEEP_LITERAL_42 &amp;\n', translated='KEEP_LITERAL_42 &amp;\n'),
+        dict(kind='literal', text='```\n', translated='```\n'),
+        dict(kind='literal', text='\n', translated='\n'),
+    ]
+    expected = ''.join(row['text'] for row in prefix)
+    if mutation == 'unexpected':
+        expected = ''
+    elif mutation == 'missing':
+        prefix.clear()
+    elif mutation == 'changed':
+        prefix[0]['text'] += '!'
+    elif mutation == 'extra':
+        prefix.append(dict(kind='paragraph', text='Unreviewed source\n', translated='Unreviewed output\n'))
+    elif mutation == 'changed_literal':
+        prefix[3]['translated'] = 'CHANGED\n'
+    elif mutation == 'changed_prose':
+        # The preamble is not a linguistic reference oracle; translations of its
+        # prose may differ. The exact source and literal receipts must not.
+        prefix[0]['translated'] = 'Different synthetic rendering\n'
+    rows = prefix + sections(language)
+    if mutation in ('none', 'changed_prose'):
+        report = quality.collect_review(rows, language, expected_prefix=expected)
+        assert len(report['cases']) == 32
+        assert report['linguistic_quality'] == 'NOT_RUN'
+    else:
+        with pytest.raises(ValueError, match='preamble'):
+            quality.collect_review(rows, language, expected_prefix=expected)
+
+
+@pytest.mark.parametrize('language', ('en', 'uk'))
+@pytest.mark.parametrize('case_id', ('Q031', 'Q032'))
+@pytest.mark.parametrize('output,expected', (
+    ('First\n\nAdded\n', 3),
+    ('First\r\n\r\nAdded\r\n', 3),
+    ('First\r\n \t\r\nAdded\r\n', 3),
+    ('First\r\ncontinued\n', 2),
+    ('First\rcontinued\n', 2),
+    ('', 1),
+))
+def test_physical_paragraph_count_is_not_source_slot_coverage(language, case_id, output, expected):
+    rows = sections(language)
+    first_paragraph(rows, case_id)['translated'] = output
+    report = quality.collect_review(rows, language)
+    item = next(row for row in report['cases'] if row['id'] == case_id)
+    assert item['source_paragraphs'] == 2
+    assert item['derivative_paragraphs'] == expected
+    assert item['paragraph_count_matches_source'] is (expected == 2)
+    assert item['nonempty_derivative_paragraphs'] == (2 if output else 1)
+    assert item['derivative_sha256'] == sha256(item['derivative'].encode()).hexdigest()
+    assert item['semantic_review'] == report['linguistic_quality'] == 'NOT_RUN'
+
+
+@pytest.mark.parametrize('language', ('en', 'uk'))
+def test_equal_paragraph_count_does_not_hide_a_missing_source_slot(language):
+    rows = sections(language)
+    index = next(i for i, row in enumerate(rows) if row['text'] == 'RES09-Q031\n')
+    prose = [row for row in rows[index+2:] if row['kind'] == 'paragraph']
+    prose[0]['translated'] = 'First\n\nAdded\n'
+    prose[1]['translated'] = ''
+    item = next(row for row in quality.collect_review(rows, language)['cases'] if row['id'] == 'Q031')
+    assert item['derivative_paragraphs'] == 2
+    assert item['paragraph_count_matches_source'] is True
+    assert item['nonempty_derivative_paragraphs'] == 1
+    assert item['semantic_review'] == 'NOT_RUN'

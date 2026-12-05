@@ -146,6 +146,59 @@ class NativeProbeContracts(unittest.TestCase):
         self.assertIn("0.000 1.130", text)
         self.assertIn("18.000 12.000", text)
 
+    def test_crop_rejects_source_changed_between_reference_and_retained_pcm(self):
+        pack = self.root / "pack"
+        (pack / "fixture").mkdir(parents=True)
+        source = pack / "fixture/source.wav"
+        source.write_bytes(wav_bytes(60))
+        rows = [("a", 28030, 31130), ("b", 32000, 34000),
+                ("c", 48000, 60000), ("fourth", 10000, 10100)]
+        (pack / "fixture/source.rttm").write_bytes(rttm(rows, "ami_en2002d_2132"))
+        original_read = probe.read_bound
+
+        def change_before_retention(path, limit, cancelled, **kwargs):
+            if path == source and limit == 2 * 1024**2 and kwargs.get("retain"):
+                source.write_bytes(wav_bytes(60, first=b"\x01\x00"))
+            return original_read(path, limit, cancelled, **kwargs)
+
+        with mock.patch.object(probe, "read_bound", side_effect=change_before_retention):
+            with self.assertRaisesRegex(ValueError, "changed before cropping"):
+                probe.derive_fixture(pack)
+        self.assertFalse((pack / probe.PCM_FILE).exists())
+        self.assertFalse((pack / probe.REFERENCE_FILE).exists())
+
+    def test_prepared_evidence_rejects_same_length_changed_member(self):
+        pack = self.root / "pack"
+        pack.mkdir()
+        source, target = pack / "reference.rttm", self.root / "reference.rttm"
+        source.write_bytes(b"abc")
+        entry = probe.inventory(pack)["reference.rttm"]
+        source.write_bytes(b"xyz")
+        with self.assertRaisesRegex(ValueError, "differs from inventory"):
+            probe._publish_inventory_member(source, target, entry)
+        self.assertFalse(target.exists())
+
+    def test_prepared_evidence_publishes_exact_inventory_without_replacement(self):
+        pack = self.root / "pack"
+        pack.mkdir()
+        source, target = pack / "reference.rttm", self.root / "reference.rttm"
+        source.write_bytes(b"abc")
+        entry = probe.inventory(pack)["reference.rttm"]
+        probe._publish_inventory_member(source, target, entry)
+        self.assertEqual(target.read_bytes(), b"abc")
+        self.assertEqual(probe._digest(target), entry["sha256"])
+        with self.assertRaises(FileExistsError):
+            probe._publish_inventory_member(source, target, entry)
+        self.assertEqual(target.read_bytes(), b"abc")
+
+    def test_prepared_evidence_rejects_wrong_inventory_size(self):
+        source, target = self.root / "source", self.root / "target"
+        source.write_bytes(b"abc")
+        entry = dict(bytes=4, sha256=probe._digest(source))
+        with self.assertRaisesRegex(ValueError, "differs from inventory"):
+            probe._publish_inventory_member(source, target, entry)
+        self.assertFalse(target.exists())
+
     def test_first_half_preserves_disjoint_pcm_four_speakers_and_boundary(self):
         pack = self.root / "pack"
         (pack / "fixture").mkdir(parents=True)

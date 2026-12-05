@@ -858,7 +858,7 @@ def _collect_output_records(directory, *, cancelled):
             checksum = sha256_file(path, cancelled=cancelled, expected_identity=identity)
             check_cancelled(cancelled)
             files.append({'name': path.name, 'size': info.st_size, 'sha256': checksum})
-            snapshots.append((path, identity, native_time))
+            snapshots.append((path, identity, native_time, checksum))
     return files, snapshots
 
 
@@ -873,12 +873,14 @@ def _write_output_receipt(marker, result, *, cancelled):
         if sha256_file(marker, cancelled=cancelled, expected_identity=identity) != expected:
             raise RuntimeError('The production completion receipt changed during publication.')
         check_cancelled(cancelled)
-        return marker, identity, native_time
+        return marker, identity, native_time, expected
 
 
 def _publish_verified_output(staged_output, output_dir, snapshots, *, cancelled, source_guard,
                              input_guard=lambda: None):
-    expected_names = {path.name for path, _, _ in snapshots}
+    expected_names = {path.name for path, _, _, _ in snapshots}
+    identities = [(path, identity, native_time)
+                  for path, identity, native_time, _ in snapshots]
 
     def publication_guard():
         if cancelled():
@@ -897,10 +899,20 @@ def _publish_verified_output(staged_output, output_dir, snapshots, *, cancelled,
         if remaining:
             raise RuntimeError('The staged production artifact inventory changed during publication.')
         recheck_inputs = input_guard()
-        _verify_output_snapshots(snapshots, cancelled=cancelled)
+        # Timestamp observations can collide for a same-size in-place write,
+        # including a completion receipt whose mtime was restored. Check the
+        # original sealed bytes, then recheck the complete metadata set.
+        for path, identity, _, checksum in snapshots:
+            check_cancelled(cancelled)
+            if sha256_file(path, cancelled=cancelled, expected_identity=identity) != checksum:
+                raise RuntimeError('A staged production artifact changed during publication.')
+        _verify_output_snapshots(identities, cancelled=cancelled)
         check_cancelled(cancelled)
         if recheck_inputs is not None:
             recheck_inputs()
+            # Input verification can take time after the last output hash.
+            # Recheck output identities again before allowing the native move.
+            _verify_output_snapshots(identities, cancelled=cancelled)
         check_cancelled(cancelled)
         if file_identity(staged_output.lstat()) != directory_identity:
             raise RuntimeError('The staged production artifact inventory changed during publication.')
@@ -1033,7 +1045,8 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
         if file_identity(directory.lstat()) != directory_identity:
             return None
         return result
-    except (InterruptedError, _ConflictingPlanReceipt):
+    except (InterruptedError, TimeoutError, _ConflictingPlanReceipt):
+        # A deadline is not evidence that an otherwise retained export is corrupt.
         raise
     except (OSError, ValueError, KeyError, TypeError, OverflowError, json.JSONDecodeError):
         return None
@@ -1094,7 +1107,7 @@ def _completed_stem_geometry_matches(directory, result, sample_rate, *, cancelle
         check_cancelled(cancelled)
         try:
             info = audio.wav_info(directory / name)
-        except InterruptedError:
+        except (InterruptedError, TimeoutError):
             raise
         except (OSError, ValueError):
             check_cancelled(cancelled)
@@ -1114,6 +1127,7 @@ def _public_result(result, directory):
 
 def _production_music_manifest(root, reference, engine_name, *, resolver, cancelled):
     from .model_manifest import LocalModelManifest
+    from .music import _verify_music_manifest
     if resolver is None:
         location = checked_directory(root / 'models').joinpath(*reference.split('/'))
         model = LocalModelManifest.load(location, engine=engine_name)
@@ -1121,7 +1135,7 @@ def _production_music_manifest(root, reference, engine_name, *, resolver, cancel
         model = resolver(reference, engine_name, cancelled=cancelled)
         if not isinstance(model, LocalModelManifest) or model.engine != engine_name:
             raise ValueError('The selected music profile belongs to another engine.')
-    model.verify(cancelled=cancelled, require_complete=True)
+    _verify_music_manifest(model, cancelled)
     return model
 
 
@@ -1270,6 +1284,9 @@ def _render_input_inventory(plan, root, *, cancelled, selected_music_model):
                 music_models[scene.music.model_manifest] = model
                 music_identities[scene.music.model_manifest] = model.cache_identity()
                 check_cancelled(cancelled)
+            elif (scene.music.model_manifest is not None
+                  and music_models[scene.music.model_manifest].engine != scene.music.engine):
+                raise ValueError('A music manifest cannot be shared by different music engines.')
         for events in (scene.events, scene.clips):
             for event in events:
                 check_cancelled(cancelled)

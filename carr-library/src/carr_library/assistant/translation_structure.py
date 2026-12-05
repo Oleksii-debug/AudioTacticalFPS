@@ -156,9 +156,9 @@ def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lam
     def emit(kind, fragment, start, level=0):
         if not fragment:
             return
-        if markdown and kind in ('paragraph', 'heading'):
+        if kind in ('paragraph', 'heading'):
             from .translation_literals import inline_parts
-            pieces = inline_parts(fragment, cancelled=cancelled)
+            pieces = inline_parts(fragment, cancelled=cancelled, markdown=markdown)
             if any(literal for literal, _ in pieces):
                 for literal, part in pieces:
                     emit_raw('literal' if literal else kind, part, start, 0 if literal else level)
@@ -397,7 +397,13 @@ def section_results(document, receipts, *, cancelled=lambda: False, splitter=Non
         if (type(row) is not dict or type(row.get('index')) is not int
                 or row['index'] != cursor or row.get('source_sha256') != text_hash(part)):
             raise ValueError('The structured translation receipt does not match its source chunk.')
-        translated = text(row.get('text'), 'accepted translation text', maximum=200000, empty=not remote)
+        # Preserve the same source-bound literal allowance used by the durable
+        # checkpoint validator; provider-generated text keeps its original cap.
+        raw_text = row.get('text')
+        if not remote and type(raw_text) is str and len(raw_text) > len(part):
+            raise ValueError('Literal translation chunks and document separators must remain unchanged.')
+        maximum = 200000 if remote else len(part)
+        translated = text(raw_text, 'accepted translation text', maximum=maximum, empty=not remote)
         if row.get('translation_sha256') != text_hash(translated):
             raise ValueError('The structured translation receipt failed its output hash check.')
         if not remote and (translated != part or any(key not in row or row[key] is not None for key in (
@@ -457,12 +463,91 @@ def _heading_body(value, *, cancelled):
     return value[:body_end], value[body_end:]
 
 
+def _html_edge_paragraph(sections, start, *, cancelled):
+    """Recover a single physical paragraph only when capture reproduces its spans.
+
+    Retained sections have no capture-mode field. Test both supported modes,
+    without modifying saved structure or interpreting an unproven literal as prose.
+    A standalone line-ending slice (or document edge) is required on each side.
+    """
+    from .translation_literals import LINE_BREAK_CHARACTERS, inline_parts
+
+    breaks = tuple(LINE_BREAK_CHARACTERS)
+    if start and (sections[start - 1]['kind'] != 'literal'
+                  or not sections[start - 1]['text'].endswith(breaks)):
+        return None
+    end = start
+    while end < len(sections):
+        _structure_stop(cancelled)
+        item = sections[end]
+        if (item['kind'] not in ('paragraph', 'literal')
+                or any(char in item['text'] for char in breaks)):
+            break
+        end += 1
+    if end <= start + 1:
+        return None
+    if end < len(sections):
+        boundary = sections[end]
+        if (boundary['kind'] != 'literal'
+                or boundary['text'].strip(LINE_BREAK_CHARACTERS)):
+            return None
+    pieces = sections[start:end]
+    if (pieces[0]['kind'] != 'literal' and pieces[-1]['kind'] != 'literal'
+            or not any(item['kind'] == 'paragraph' for item in pieces)):
+        return None
+    expected = tuple((item['kind'] == 'literal', item['text']) for item in pieces)
+    source = ''.join(item['text'] for item in pieces)
+    for markdown in (False, True):
+        try:
+            actual = inline_parts(source, cancelled=cancelled, markdown=markdown)
+        except ValueError:
+            # Historical receipts can exceed a newer scanner allowance.
+            # Keep their original export layout rather than reject the export.
+            continue
+        if actual == expected:
+            _structure_stop(cancelled)
+            return end, {'kind': 'paragraph', 'level': 0, 'text': source,
+                         'translated': ''.join(item['translated'] for item in pieces)}
+    return None
+
+
 def _html_sections(sections, *, cancelled):
-    """Rejoin split ATX heading bodies for HTML only; receipts/JSON stay exact."""
+    """Rejoin proven inline prose and ATX heading slices for HTML only."""
     cursor = 0
     while cursor < len(sections):
         _structure_stop(cancelled)
         row = sections[cursor]
+        edge = _html_edge_paragraph(sections, cursor, cancelled=cancelled)
+        if edge is not None:
+            cursor, combined = edge
+            yield combined
+            continue
+        # An exact literal protected inside one paragraph is not a block.
+        # Rejoin internal literal runs bracketed by prose on the same
+        # physical line; do not cross fences, headings, or page separators.
+        if row['kind'] == 'paragraph':
+            breaks = tuple('\r\n\v\f\x1c\x1d\x1e\x85\u2028\u2029')
+            end = cursor + 1
+            while end < len(sections) and not sections[end - 1]['text'].endswith(breaks):
+                scan = end
+                while scan < len(sections) and sections[scan]['kind'] == 'literal':
+                    _structure_stop(cancelled)
+                    if any(char in sections[scan]['text'] for char in breaks):
+                        break
+                    scan += 1
+                if (scan == end or scan >= len(sections)
+                        or sections[scan]['kind'] != 'paragraph'
+                        or sections[scan]['text'].startswith(breaks)):
+                    break
+                end = scan + 1
+            if end > cursor + 1:
+                _structure_stop(cancelled)
+                pieces = sections[cursor:end]
+                yield {'kind': 'paragraph', 'level': 0,
+                       'text': ''.join(item['text'] for item in pieces),
+                       'translated': ''.join(item['translated'] for item in pieces)}
+                cursor = end
+                continue
         yield row
         match = (re.fullmatch(r'[ ]{0,3}(#{1,6})[ \t]+', row['text'])
                  if row['kind'] == 'literal' and (not cursor or
@@ -503,16 +588,28 @@ def _html_sections(sections, *, cancelled):
         cursor = boundary
 
 
-def export_structure(document, receipts, *, cancelled=lambda: False, splitter=None):
+def export_structure(document, receipts, *, cancelled=lambda: False, splitter=None,
+                     source_language=None, target_language=None):
+    # Language tags describe the selected direction, not a linguistic quality
+    # assessment. Automatic source detection can vary per chunk; do not guess.
+    tagged = source_language is not None or target_language is not None
+    if tagged:
+        from .translation_local import language
+        source_language = language(source_language, auto=True)
+        target_language = language(target_language)
+
+    def lang_attr(value):
+        return ' lang="' + html.escape(value, quote=True) + '"' if tagged else ''
+
     result = section_results(document, receipts, cancelled=cancelled, splitter=splitter)
     _structure_stop(cancelled)
     payload = {'schema': 'carr-structured-translation-export/1', 'documents': result,
                'source_is_immutable': True, 'quotation_authority': False}
-    lines = ['<!doctype html><html><head><meta charset="utf-8"><title>Translation derivative</title>'
+    lines = ['<!doctype html><html' + lang_attr('en') + '><head><meta charset="utf-8"><title>Translation derivative</title>'
              '</head><body><p>Machine translation derivative; original source retained.</p>']
     for item in result:
         _structure_stop(cancelled)
-        lines.append('<article><h1>' + html.escape(item['title']) + '</h1>')
+        lines.append('<article><h1' + lang_attr('') + '>' + html.escape(item['title']) + '</h1>')
         for section in _html_sections(item['sections'], cancelled=cancelled):
             _structure_stop(cancelled)
             if section['kind'] == 'literal':
@@ -521,9 +618,14 @@ def export_structure(document, receipts, *, cancelled=lambda: False, splitter=No
                 tag = 'pre'
             else:
                 tag = 'h' + str(section['level']) if section['kind'] == 'heading' else 'p'
-            lines.append('<section><' + tag + '>' + html.escape(section['translated'])
-                         + '</' + tag + '><details><summary>Original</summary><pre>'
-                         + html.escape(section['text']) + '</pre></details></section>')
+            literal = section['kind'] == 'literal'
+            translated_lang = '' if literal else target_language
+            original_lang = '' if literal or source_language == 'auto' else source_language
+            lines.append('<section' + lang_attr(translated_lang) + '><' + tag + '>'
+                         + html.escape(section['translated']) + '</' + tag + '><details'
+                         + lang_attr('en') + '><summary>Original</summary><pre'
+                         + lang_attr(original_lang) + '>' + html.escape(section['text'])
+                         + '</pre></details></section>')
         lines.append('</article>')
     lines.append('</body></html>')
     _structure_stop(cancelled)

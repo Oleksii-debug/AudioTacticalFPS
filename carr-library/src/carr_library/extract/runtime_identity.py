@@ -74,7 +74,7 @@ def runtime_identity(config):
             root = Path(__file__).parent
             identity['source_sha256'].update({
                 name: _hash(root / name, remaining=remaining)
-                for name in ('language_detection.py', 'ocr_regions.py')})
+                for name in ('language_detection.py', 'ocr_regions.py', 'ocr_page_coverage.py')})
             try:
                 identity['language_detection'] = {'state': 'present', **detector_identity(remaining)}
             except DetectorUnavailable:

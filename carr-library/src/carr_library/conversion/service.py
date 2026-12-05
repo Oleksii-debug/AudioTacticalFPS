@@ -122,14 +122,18 @@ class ConversionService:
         for value in input_roots:
             path = Path(value).absolute()
             checked_directory(path.parent)
-            if path.is_dir():
-                selected.append(checked_directory(path))
+            directory = path.is_dir()
+            if directory:
+                path = checked_directory(path)
+                info = path.stat()
             else:
                 info = regular_file(path)
                 if info.st_nlink != 1:
                     raise ValueError('Selected source files cannot have external hard-link aliases.')
-                selected.append(path.resolve(strict=True))
-        self.input_roots = tuple(selected)
+                path = path.resolve(strict=True)
+            selected.append((path, directory, (info.st_dev, info.st_ino)))
+        self._input_authorities = tuple(selected)
+        self.input_roots = tuple(path for path, _, _ in selected)
 
     def capabilities(self):
         return capabilities(pandoc_selected=self.pandoc is not None, image_ocr_selected=self.image_ocr,
@@ -140,8 +144,18 @@ class ConversionService:
         checked_directory(path.parent)
         info = regular_file(path)
         path = path.resolve(strict=True)
-        if not any(path == root or root.is_dir() and path.is_relative_to(root) for root in self.input_roots):
-            raise PermissionError('The document is outside the explicitly selected conversion inputs.')
+        for root, directory, identity in self._input_authorities:
+            if directory and path != root and path.is_relative_to(root):
+                try:
+                    current = checked_directory(root).stat()
+                except (OSError, ValueError):
+                    continue
+                if (current.st_dev, current.st_ino) == identity:
+                    break
+            elif not directory and path == root and (info.st_dev, info.st_ino) == identity:
+                break
+        else:
+            raise PermissionError('The document is outside the explicitly selected conversion inputs or the selected source was replaced.')
         if info.st_nlink != 1 or not 0 < info.st_size <= self.budget.max_source_bytes:
             raise ConversionError('The selected document is linked, empty or exceeds its source-byte budget.')
         return path, info
@@ -315,6 +329,8 @@ class ConversionService:
                 visible |= bool(decoder.decode(b'', final=True).strip())
             if not visible:
                 raise ConversionError('The converted document has no readable text.')
+            # The selected root must still authorize the source after the worker.
+            self._input(source)
             if _hash(source, cancelled, source_identity) != source_hash:
                 raise ConversionError('The original changed during conversion; no output was published.')
             report = dict(schema='carr-reading-derivative/1', source_name=source.name,
@@ -333,6 +349,9 @@ class ConversionService:
                 os.fsync(stream.fileno())
             self._output(target)
             _check(cancelled)
+            _, current_source = self._input(source)
+            if file_identity(current_source) != source_identity:
+                raise ConversionError('The original changed before publication.')
             owned = None
             text_identity = file_identity(regular_file(converted))[:4]
             receipt_identity = file_identity(regular_file(receipt))[:4]

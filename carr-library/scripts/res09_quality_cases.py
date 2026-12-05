@@ -57,11 +57,22 @@ def render_cases(language):
     return ''.join('```text\n' + marker(row[0]) + '\n```\n' + row[field] + '\n\n' for row in CASES)
 
 
-def collect_review(sections, language):
+def _physical_paragraph_count(value):
+    """Count nonempty blank-line-delimited blocks without modifying evidence.
+
+    Normalize CRLF/CR only for this diagnostic. A single physical line break
+    is not a paragraph break. The derivative and its recorded hash stay exact.
+    """
+    normalized = value.replace('\r\n', '\n').replace('\r', '\n')
+    return sum(bool(block.strip()) for block in re.split(r'\n[ \t]*\n', normalized))
+
+
+def collect_review(sections, language, *, expected_prefix=''):
     """Use exact source-bound frames and count prose, not literal ID slices.
 
     Call only after the runtime probe independently verifies the export. The
     checklist and opposite-language reference are not sent as translation input.
+    Any preamble must be supplied from the trusted input fixture, not the export.
     """
     if language not in ('en', 'uk'):
         raise ValueError('Unknown review source language.')
@@ -83,6 +94,11 @@ def collect_review(sections, language):
                                  ('```text\n', marker(case_id) + '\n', '```\n'), strict=True):
             if row['kind'] != 'literal' or row['text'] != expected or row['translated'] != expected:
                 raise ValueError('Missing or changed quality marker frame.')
+    prefix = rows[:markers[0][0]-1]
+    if ''.join(row['text'] for row in prefix) != expected_prefix:
+        raise ValueError('Quality preamble differs from the frozen fixture.')
+    if any(row['kind'] == 'literal' and row['translated'] != row['text'] for row in prefix):
+        raise ValueError('Quality preamble literal section changed.')
     results = []
     for position, (case_id, en, uk, checklist) in enumerate(CASES):
         expected = en if field == 1 else uk
@@ -123,6 +139,7 @@ def collect_review(sections, language):
             raise ValueError('Quality source has no translatable prose in a paragraph: ' + case_id)
         source = expected
         translated = ''.join(row['translated'] for row in body).rstrip('\r\n')
+        derivative_paragraphs = _physical_paragraph_count(translated)
         def occurrences(text, token):
             # Count standalone exact identifiers, not a component of a path,
             # filename, address, compound token or combining/format sequence.
@@ -135,6 +152,8 @@ def collect_review(sections, language):
                             output_present=any(any(flags) for flags in populated),
                             unchanged_source=translated == source,
                             source_paragraphs=len(spans),
+                            derivative_paragraphs=derivative_paragraphs,
+                            paragraph_count_matches_source=derivative_paragraphs == len(spans),
                             nonempty_derivative_paragraphs=sum(all(flags) for flags in populated),
                             exact_tokens={token: occurrences(translated, token) == occurrences(source, token) for token in tokens},
                             checklist=checklist, semantic_review='NOT_RUN', fluency_review='NOT_RUN'))

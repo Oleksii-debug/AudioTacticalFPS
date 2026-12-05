@@ -97,7 +97,13 @@ https://github.com/FluidSynth/fluidsynth/tree/5500b60788287ceb7297f628f75c488d27
 The profile engine is ace-step. Set trusted_weights only after reviewing
 the exact checkpoints, included Python model code and installed dependencies.
 The complete installation must be materialized without links under the
-manifest root. settings contains:
+manifest root. The ACE-Step admission uses the shared independent-file check
+for the manifest and every inventoried file, including at the production
+cache admission, per-chunk verification and final publication boundaries.
+Hard-linked copies are refused even when their bytes match; prepare a real
+independent copy (not a hard-link cache installation). This is a conservative
+filesystem admission contract, not protection against all subsequent native
+mutations. settings contains:
 
 | Setting | Meaning |
 | --- | --- |
@@ -113,7 +119,26 @@ manifest root. settings contains:
 | output_rights_notice | Reviewed model output rights and attribution |
 
 The installation includes checkpoints/vae, checkpoints/Qwen3-Embedding-0.6B,
-and the selected DiT checkpoint. Three critical upstream entrypoints are
+and the selected DiT checkpoint. The parent admission checks each
+component for a recognized nonempty weights artifact. For every listed index
+it reads at most 16 MiB of JSON, checks the index digest against the reviewed
+manifest, requires a nonempty weight_map, and checks every distinct referenced
+shard is an inventoried nonempty file in the same component directory with
+the matching .safetensors or .bin suffix. Duplicate keys, malformed or deeply
+nested JSON, path escapes, absent shards and changed index bytes are refused
+before durable score workspace creation. This is a conservative structural
+profile, not tensor deserialization, verification of tensor completeness, or
+evidence of inference. Independent listening and rights review remain open.
+
+The earlier structural preflight (PR #2348, candidate
+749266da1d794fb866726a44b67e905b12eadba0) completed the
+[exact-source run](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47536172924):
+Linux 1101 and 838 passed (9 skipped in the second selection);
+Windows 1100 and 819 passed (1 and 28 skipped respectively);
+real offline FluidSynth 37 passed. These are selection counts, not unique
+product capabilities. Integrated as 5e82315f35adc59f62e511e6ba6d70a90aa4a816.
+The added shard-index checks require their own exact-head source qualification.
+Three critical upstream entrypoints are
 checked against fixed reviewed SHA256 values, in addition to the whole profile
 inventory. The worker runs Python with -I -S -B, disables executable startup
 site hooks, and adds only the declared package directory.
@@ -260,3 +285,64 @@ production integration, Windows/NVDA, listening, physical devices, model
 inference and distribution gates remain NOT_RUN here. Simulated disk-write
 failure is not actual disk exhaustion. The final focused Studio message
 still needs localized display of the retained correction decision.
+
+
+## Exact two-window MusicGen CPU recovery (2026-12-05)
+
+**DONE — actual inference, cancellation after the first real chunk, and
+continuation from the verified retained PCM parent.** [Run 47542187546,
+job 145742732554](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47542187546/job/145742732554), qualification candidate
+`cdf8d524821101b73dd252e39c63e766cb3615a1`. The system-isolated Linux CPU
+worker rendered 26 seconds / 1,248,000 PCM frames at 48 kHz. First window
+25 seconds: 228.329 s wall time; resume: 117.234 s; 1 reused chunk; peak
+child RSS 4,100,512 KiB; integrated -41.23 LUFS; true peak -18.21 dBFS.
+The second parent SHA-256 exactly matched the first retained chunk
+`7c2555d09f3643b1bf8c7a83d50855bfe6a6507f8d358ff9a1d24f05ea33ef33`.
+Output SHA-256 `4dfbe1b2058d463ab475fd490fbba224a7bb589b1df4d5462417d419aa955840`.
+Manifest SHA-256 `e3d90a90729d8a790f469609906ddfebb0f66d442f9597c6cb9815b00c77b5e9`
+(32,888 files, 4,224,285,852 bytes). No assets were uploaded.
+This is the minimum two-window recovery qualification, not multi-hour
+neural composition, listening, Windows inference, NVDA, ACE-Step inference,
+or commercial distribution clearance. MusicGen weights remain CC-BY-NC-4.0.
+
+The original shard-index candidate #2365 (`30c3aec432df31879924fc379de5bf52762c82a3`)
+[run 47541900224](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47541900224)
+passed Linux 1101 and 857 (9 skipped), plus 37 real offline FluidSynth cases.
+Windows donor selection passed 1100 (1 skipped), but recovery had two pytest
+setup/teardown errors when the 16 MiB fixture was expanded into a test ID and
+exceeded the Windows environment-variable limit. The replacement candidate
+uses 16 explicit short IDs, retaining all original payloads and assertions.
+Exact replacement Windows execution is pending; the old failure is preserved.
+
+
+## Exact MusicGen T5 selector qualification (2026-12-05)
+
+DONE: PR #2388, candidate `fc804b0b40d9bbd43df347be310711a547ddd97c`,
+[exact source run](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47553107144):
+Linux 1101 + 859 passed (9 skipped), Windows 1100 + 840 passed (1 + 28 skipped),
+real offline FluidSynth 37 passed; all three jobs successful. Integrated as
+`cda20280491fdd968251053f810881992fc92f69`. This verifies the selector defense
+in depth, not a new MusicGen or ACE-Step inference or installed release.
+
+## Independent-file ACE-Step source qualification (2026-12-05)
+
+DONE: PR [#2406](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2406),
+exact candidate `d237093188734cda7156f6d0aa727193c1324778`,
+[run 47558776374](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47558776374).
+Linux 1101 + 865 passed, 9 skipped; Windows 1100 + 846 passed, 1 + 28
+skipped; real offline FluidSynth 37 passed. All three jobs SUCCESS.
+Merged as `483a4619e83544ce5937c4b437e16053c40a15fd`.
+This accepts the exact source policy and synthetic hard-link regressions,
+not real ACE-Step inference, new Windows neural inference, listening,
+installation or distribution clearance.
+
+## Production music profile engine binding
+
+The production inventory maps each manifest reference to one reviewed model.
+A reference used by multiple scenes must retain the same engine, otherwise
+inventory admission fails before rendering; identical-engine references
+retain their existing deduplication, and distinct references remain independent.
+This prevents the unbrokered path from silently reusing the wrong engine's
+model identity. Fifteen synthetic regression cases cover all ordered pairs,
+matching-engine reuse, procedural interleaving and distinct references.
+Exact integrated source qualification remains pending.

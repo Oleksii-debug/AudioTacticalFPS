@@ -92,6 +92,9 @@ jobs:
       - name: Test declared fixture voice admission and transactional publication
         run: |
           python -m pytest -q -rs -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_fixture_voice_admission.py
+      - name: Verify public ASR stress identity and speech-span decoding contracts
+        run: |
+          python -m pytest -q -rs scripts/qualification/res07/test_public_asr_quality_matrix.py scripts/qualification/res07/test_public_windows_asr_robustness.py scripts/qualification/res07/test_vad_split_decode.py
       - name: Prepare independent Linux test decoder and synthesizer (not the product runtime)
         if: runner.os == 'Linux'
         run: |
@@ -206,7 +209,7 @@ jobs:
       - name: Exercise accessible presentation lifecycle (synthetic service)
         if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
         run: |
-          python -m pytest -q -rs --junitxml=ci-results/res07-source/presentation.xml tests/ui/test_res07_session_guards.py tests/ui/test_transcription_dialog.py tests/ui/test_transcription_subtitle_editor.py tests/ui/test_transcription_dialog_language.py tests/ui/test_transcription_diarization.py
+          python -m pytest -q -rs --junitxml=ci-results/res07-source/presentation.xml tests/ui/test_res07_session_guards.py tests/ui/test_transcription_dialog.py tests/ui/test_transcription_subtitle_editor.py tests/ui/test_transcription_dialog_language.py tests/ui/test_transcription_diarization.py tests/ui/test_res07_transcription_progress_delivery.py
       - name: Install declared companion build tooling
         if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
         id: companion_dependencies

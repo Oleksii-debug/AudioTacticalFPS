@@ -342,3 +342,55 @@ def test_unsplit_runtime_accepts_manual_auto_and_vad():
 def test_vad_runtime_cannot_claim_unapplied_or_invalid_duration(changes):
     with pytest.raises(ValueError, match='runtime did not apply'):
         S.verify_unsplit_runtime(decoder_info(**changes), selected='auto', vad_filter=True, multilingual=False)
+
+
+@pytest.mark.parametrize('bad_digest', [None, '', 'not-a-digest', 'g' * 64, 'A' * 64, 1])
+def test_matched_invalid_pcm_digest_cannot_qualify(bad_digest):
+    cases, rows = matrix()
+    cases['uk-clean']['sha256'] = bad_digest
+    rows[0]['audio_sha256'] = bad_digest
+    with pytest.raises(ValueError, match='fixture identity'):
+        S.check_observations(cases, rows)
+
+
+@pytest.mark.parametrize('name,reference', [('uk-clean', ''), ('en-clean', '  '), ('silence', 'speech'), ('silence', ' ')])
+def test_matched_invalid_reference_cannot_qualify(name, reference):
+    cases, rows = matrix()
+    cases[name]['reference'] = reference
+    for row in rows:
+        if row['case'] == name:
+            row['reference'] = reference
+    with pytest.raises(ValueError, match='fixture identity'):
+        S.check_observations(cases, rows)
+
+
+def test_bound_pcm_keeps_exact_bytes_after_path_changes(tmp_path):
+    import hashlib
+    path = tmp_path / 'fixture.wav'
+    S.write_pcm(path, [1, 2, 3])
+    raw = path.read_bytes()
+    case = dict(sha256=hashlib.sha256(raw).hexdigest(), frames=3)
+    snapshot = S.bound_stress_pcm(path, case)
+    path.unlink()
+    S.write_pcm(path, [3, 2, 1])
+    assert snapshot.read() == raw
+    with pytest.raises(ValueError, match='differs from its receipt'):
+        S.bound_stress_pcm(path, case)
+
+
+def test_bound_pcm_rejects_wrong_frames_even_with_matching_hash(tmp_path):
+    import hashlib
+    path = tmp_path / 'fixture.wav'
+    S.write_pcm(path, [1, 2, 3])
+    with pytest.raises(ValueError, match='frame count'):
+        S.bound_stress_pcm(path, dict(sha256=hashlib.sha256(path.read_bytes()).hexdigest(), frames=2))
+
+
+def test_bound_pcm_rejects_oversized_snapshot(tmp_path, monkeypatch):
+    import hashlib
+    path = tmp_path / 'fixture.wav'
+    monkeypatch.setattr(S, 'MAX_FRAMES', 1)
+    raw = b'x' * (2 * (2 + S.RATE // 2) + 4097)
+    path.write_bytes(raw)
+    with pytest.raises(ValueError, match='differs from its receipt'):
+        S.bound_stress_pcm(path, dict(sha256=hashlib.sha256(raw).hexdigest(), frames=1))

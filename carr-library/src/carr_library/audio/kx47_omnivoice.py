@@ -1,6 +1,7 @@
 """Use the reviewed local KX-47 GGUF runtime as a registered Studio voice."""
 from contextlib import ExitStack, contextmanager
 import csv
+import io
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -283,7 +284,8 @@ def _catalog(stream):
         raise ValueError('The OmniVoice language catalog exceeds its byte budget.')
     codes = set()
     try:
-        rows = csv.DictReader(raw.decode('utf-8-sig').splitlines(), delimiter='\t', strict=True)
+        rows = csv.DictReader(io.StringIO(raw.decode('utf-8-sig'), newline=''),
+                              delimiter='\t', strict=True)
         fields = rows.fieldnames or []
         if (fields.count('language_id') != 1 or len(fields) != len(set(fields))
                 or not all(fields)):
@@ -295,6 +297,8 @@ def _catalog(stream):
             if _language(code) != code or code in codes:
                 raise ValueError('The OmniVoice language catalog contains a duplicate or noncanonical ID.')
             codes.add(code)
+            if len(codes) > 1024:
+                raise ValueError('The OmniVoice language count exceeds the profile limit.')
     except csv.Error as exc:
         raise ValueError('The OmniVoice language catalog has invalid TSV syntax.') from exc
     if not codes:
@@ -464,11 +468,28 @@ def prepare_profile(recording, transcript, toolkit, destination, *, name, langua
         # refuse a changed reference, transcript, manifest or extra asset.
         prepared = LocalModelManifest.load(stage / 'manifest.json', engine=ENGINE,
                                            expected_sha256=manifest_sha)
-        prepared.verify(require_complete=True, cancelled=cancelled)
+        # A newly prepared private profile owns its own bytes. An identical
+        # hard-linked asset is not an independent copy, and a substituted huge
+        # file must not consume the generic model-weight verification budget.
+        prepared.verify(require_complete=True, require_unlinked=True,
+                        max_asset_bytes=_REF_BYTES + 16000, cancelled=cancelled)
+        stage_identity = _replacement_identity(checked_directory(stage).lstat())
         _cancelled(cancelled)
         if not os.path.samestat(parent, checked_directory(destination.parent).stat()):
             raise ModelManifestError('The selected profile directory changed during preparation.')
-        publish_noreplace(stage, destination, cancelled=cancelled)
+
+        def publication_cancelled():
+            # The publisher invokes the observer before admission and again
+            # after flushing. Recheck the bounded private files after each
+            # invocation: in-place mutations need not change directory stat.
+            _cancelled(cancelled)
+            prepared.verify(require_complete=True, require_unlinked=True,
+                            max_asset_bytes=_REF_BYTES + 16000)
+            return False
+
+        publish_noreplace(stage, destination, cancelled=publication_cancelled,
+                          expected_stage_identity=stage_identity,
+                          expected_parent_identity=(parent.st_dev, parent.st_ino))
     path = destination / 'manifest.json'
     return (path, manifest_sha) if return_manifest_sha else path
 

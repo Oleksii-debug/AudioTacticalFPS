@@ -8,7 +8,8 @@ import json
 from pathlib import Path
 import re
 
-from score_observation import MAX_ANNOTATION, MAX_MEDIA, check, read_bound
+from observation_file import ordinary
+from score_observation import MAX_ANNOTATION, MAX_MEDIA, check, identity, read_bound
 from supplied_json_observation import _ms, _read_json
 from verify_pcm_observation import verify_pcm_observation
 from score_video_observation import MAX_FIXTURE, probe_snapshot
@@ -81,6 +82,13 @@ def parse_plain_subtitles(raw, format, *, cancelled=lambda: False):
     return rows
 
 
+def _export_snapshot(path):
+    info = Path(path).lstat()
+    if not ordinary(info):
+        raise ValueError('Expected ordinary export qualification input.')
+    return identity(info), info.st_ctime_ns
+
+
 def verify_exports(media, files, expected_hashes, *, ffprobe=None, ffmpeg=None, cancelled=lambda: False):
     """All four files are required; independently pinned hashes are mandatory.
 
@@ -94,6 +102,10 @@ def verify_exports(media, files, expected_hashes, *, ffprobe=None, ffmpeg=None, 
     if any(type(x) is not str or re.fullmatch('[0-9a-f]{64}', x) is None for x in expected_hashes.values()):
         raise ValueError('Invalid expected SHA-256.')
     hashes = dict(expected_hashes)
+    check(cancelled)
+    files = dict(files)
+    paths = [('media', media), *files.items()]
+    snapshots = {key: _export_snapshot(path) for key, path in paths}
     observed, meta = _read_json(files['json'], cancelled)
     if observed != hashes['json'] or not isinstance(meta, dict):
         raise ValueError('JSON export identity or structure mismatch.')
@@ -155,11 +167,20 @@ def verify_exports(media, files, expected_hashes, *, ffprobe=None, ffmpeg=None, 
                 raise ValueError('Subtitle cue differs from JSON: ' + format)
             maximum = max(maximum, error)
         results[format] = {'status': 'MATCH', 'cues': len(actual), 'max_boundary_delta_ms': maximum}
-    for key, path in [('media', media), *files.items()]:
+    for key, path in paths:
         digest, _ = read_bound(path, media_limit if key == 'media' else MAX_ANNOTATION, cancelled)
         if digest != hashes[key]:
             raise ValueError('Input changed during export qualification: ' + key)
     check(cancelled)
+    # Recheck the admitted identities after all digest reads, not only one
+    # file at a time. This is not a filesystem transaction or a directory seal.
+    for key, path in paths:
+        try:
+            current = _export_snapshot(path)
+        except OSError as exc:
+            raise ValueError('Input changed during export qualification: ' + key) from exc
+        if current != snapshots[key]:
+            raise ValueError('Input changed during export qualification: ' + key)
     return dict(schema=schema, sha256=hashes, **media_report,
                 formats=results, inference='NOT_RUN', receipt_authentication='NOT_RUN',
                 acceptance='NOT_CERTIFIED')

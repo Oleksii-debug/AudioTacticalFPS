@@ -34,7 +34,8 @@ def stage(root):
     stamp = file_identity(regular_file(output))
     with verified_reader(output, expected_identity=stamp) as stream:
         native_time = production.stream_change_time(stream)
-    return directory, output, [(output, stamp, native_time)]
+    checksum = hashlib.sha256(output.read_bytes()).hexdigest()
+    return directory, output, [(output, stamp, native_time, checksum)]
 
 
 def review(root, digests, identities, cancelled=lambda: False):
@@ -158,3 +159,21 @@ def test_final_atomic_directory_boundary(tmp_path, monkeypatch, fault):
         assert not destination.exists()
         assert directory.is_dir()
     assert calls == 1
+
+
+@pytest.mark.parametrize('fault', ['wrong-checksum', 'extra-file'])
+def test_final_atomic_directory_rejects_unsealed_output(tmp_path, fault):
+    root = tmp_path.resolve()
+    directory, output, snapshots = stage(root)
+    destination = root / 'published'
+    original = output.read_bytes()
+    if fault == 'wrong-checksum':
+        path, identity, native_time, _ = snapshots[0]
+        snapshots[0] = (path, identity, native_time, '0' * 64)
+    else:
+        pcm(directory / 'unexpected.wav', 5)
+    with pytest.raises(RuntimeError, match='staged production artifact'):
+        production._publish_verified_output(directory, destination, snapshots,
+            cancelled=lambda: False, source_guard=lambda: None)
+    assert not destination.exists()
+    assert output.read_bytes() == original

@@ -478,13 +478,23 @@ def run_native(*, source=False):
                         press(view, 'find')
                         check('native Find selects the matching cue',
                               view.index == 1 and view.cues.GetSelection() == 1
-                              and view.fields['text'].GetValue() == 'Hello world.')
+                              and view.fields['text'].GetValue() == 'Hello world.'
+                              and not view.buttons['merge'].IsEnabled())
+                        view.fields['find'].SetValue('Виправлений')
+                        press(view, 'find_previous')
+                        check('native backward Find selects the preceding edited cue',
+                              view.index == 0 and view.cues.GetSelection() == 0
+                              and view.fields['text'].GetValue() == revised['text']
+                              and view.buttons['merge'].IsEnabled())
+                        view.fields['find'].SetValue('Hello')
+                        press(view, 'find')
                         view.cues.SetSelection(0)
                         event = wx.CommandEvent(wx.EVT_LISTBOX.typeId, view.cues.GetId())
                         event.SetEventObject(view.cues)
                         check('native cue selection dispatch restores the selected edit',
                               view.cues.GetEventHandler().ProcessEvent(event)
-                              and view.index == 0 and view.fields['text'].GetValue() == revised['text'])
+                              and view.index == 0 and view.fields['text'].GetValue() == revised['text']
+                              and view.buttons['merge'].IsEnabled())
                         subtitle_state['phase'] = 1
                         press(view, 'save')
                         again()
@@ -592,7 +602,9 @@ def run_native(*, source=False):
                                   'text': 'Текст сегмента субтитрів',
                                   'find': 'Пошук тексту або мовця'}
                               and view.cues.GetName() == 'Сегменти субтитрів із часовими мітками'
-                              and view.status.GetName() == 'Стан редактора субтитрів')
+                              and view.status.GetName() == 'Стан редактора субтитрів'
+                              and view.buttons['find_previous'].GetName() == 'Знайти попередній збіг'
+                              and view.buttons['find_previous'].GetLabel().endswith('(&B)'))
                         check('Ukrainian native editor reopens exact edited values without an engine',
                               view.fields['text'].GetValue() == 'Виправлений текст.'
                               and view.fields['start'].GetValue() == '00:00:00.250'

@@ -164,3 +164,60 @@ def test_clear_active_loop_restores_natural_queue_advance(tmp_path, facade):
     native.complete(1)
     assert player.poll() == 'next' and player.path == second
     assert player.ab_loop is None
+
+
+@pytest.mark.parametrize('rate', [8000, 11025, 22050, 44100, 48000, 96000, 192000])
+@pytest.mark.parametrize('paused', [False, True])
+def test_subframe_loop_boundaries_share_native_frame_geometry(tmp_path, facade, rate, paused):
+    player, native, _ = facade
+    player.play(recording(tmp_path / 'Межі Ω.wav', rate), device_id=3)
+    a, b = rate // 5, rate * 7 // 10
+    requested_a, requested_b = (a + .4) / rate, (b + .4) / rate
+    player.set_segments([(a / rate, 'A'), (b / rate, 'B')])
+    if paused:
+        player.pause()
+    player.set_ab_loop(requested_a, requested_b)
+    assert player.ab_loop == (a / rate, b / rate)
+    assert player.status().position_frames == a
+    assert player.seek_segment(0) == 'A'
+    player.seek(requested_a)
+    assert player.status().position_frames == a
+    with pytest.raises(ValueError):
+        player.seek((a - 1) / rate)
+    with pytest.raises(ValueError):
+        player.seek((b + 1) / rate)
+    assert player.state == ('paused' if paused else 'playing')
+    # Moving the range when the actual cursor already equals its rounded B
+    # must restart at A instead of launching a zero-frame playback.
+    player.seek_segment(1)
+    player.set_ab_loop(requested_a, requested_b)
+    assert player.status().position_frames == a
+    saved = player.capture_configuration()
+    player.restore_configuration(saved)
+    assert player.ab_loop == (a / rate, b / rate)
+    assert player.state == 'stopped'
+    player.play_index(0)
+    native.complete(b / rate)
+    assert player.poll() == 'repeat'
+    assert player.status().position_frames == a
+
+
+@pytest.mark.parametrize('rate', [8000, 11025, 22050, 44100, 48000, 96000, 192000])
+def test_minimum_ab_extent_is_measured_in_frames(tmp_path, facade, rate):
+    player, native, _ = facade
+    player.play(recording(tmp_path / 'minimum.wav', rate))
+    a = rate // 4
+    minimum = (rate + 19) // 20
+    # For 8 kHz, .3 - .25 is slightly less than .05 in binary floating point.
+    player.set_ab_loop(a / rate, (a + minimum) / rate)
+    before = player.ab_loop
+    calls = list(native.calls)
+    with pytest.raises(ValueError):
+        player.set_ab_loop(a / rate, (a + minimum - 1) / rate)
+    assert player.ab_loop == before and native.calls == calls
+    saved = player.capture_configuration()
+    player.restore_configuration(saved)
+    assert player.ab_loop == before
+    with pytest.raises(ValueError):
+        player.restore_configuration(replace(saved, loop=((a + .1) / rate, before[1])))
+    assert player.ab_loop == before

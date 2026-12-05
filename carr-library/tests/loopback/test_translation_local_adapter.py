@@ -372,3 +372,47 @@ def test_bidirectional_long_structured_job_resume_and_immutable_export(local, tm
     assert report['local_runtime_identity'] == 'not attested by the local API'
     assert service.resume(identity)['status'] == 'complete'
     assert len([call for call in state.calls if call[0] == 'POST']) == len(expected)
+
+
+@pytest.mark.parametrize('local', [True], indirect=True)
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('change', ['rename', 'add', 'same'])
+def test_local_controller_reviews_exact_catalog_before_commit(local, source, target, change):
+    from carr_library.ui.translation_dialog import TranslationController
+    service, selected, state = local.service, local.profile, local.state
+    controller = TranslationController(service.root, service=service)
+    chosen = (selected, 'Олена, 17 — bank / берег.', source, target, '0')
+    first = controller.preview(*chosen)
+    rows = [{'code': row['language'], 'name': row['name'], 'targets': row['targets']}
+            for row in service.languages(selected)]
+    if change == 'rename':
+        rows[0]['name'] = 'English revised'
+    elif change == 'add':
+        rows.append({'code': 'de', 'name': 'German', 'targets': []})
+    state.raw = json.dumps(rows, ensure_ascii=False).encode('utf-8')
+    try:
+        service.refresh_languages(selected, approval=language_approval(selected))
+    finally:
+        state.raw = None
+    current = service.preview(selected, chosen[1], source, target)
+    assert [row[0] for row in state.calls] == ['GET', 'GET']
+    if change != 'same':
+        assert first['language_catalog_sha256'] != current['language_catalog_sha256']
+        with pytest.raises(PermissionError, match='inventory changed'):
+            controller.submit(*chosen, approved=True)
+        assert service.list() == () and controller.reviewed is None
+        with pytest.raises(PermissionError, match='Preview'):
+            controller.submit(*chosen, approved=True)
+        assert [row[0] for row in state.calls] == ['GET', 'GET']
+        controller.preview(*chosen)
+    else:
+        assert first['language_catalog_sha256'] == current['language_catalog_sha256']
+    identity = controller.submit(*chosen, approved=True)
+    job = service.jobs.load(identity)
+    assert job['language_catalog_sha256'] == current['language_catalog_sha256']
+    assert job['source_text'] == chosen[1] and sum(job['allocations']) == 0
+    assert [row[0] for row in state.calls] == ['GET', 'GET']
+    assert service.resume(identity)['status'] == 'complete'
+    assert [row[0] for row in state.calls] == ['GET', 'GET', 'POST']
+    assert service.resume(identity)['status'] == 'complete'
+    assert [row[0] for row in state.calls] == ['GET', 'GET', 'POST']

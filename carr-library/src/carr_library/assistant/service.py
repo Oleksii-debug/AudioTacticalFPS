@@ -177,28 +177,37 @@ class AssistantService:
         return plan
 
     def submit(self, plan):
-        self.validate(plan)
+        if not isinstance(plan, Plan):
+            raise TypeError('A typed plan is required.')
+        # Step arguments are mutable even though Plan and Step are frozen.
+        # Validate a detached copy and persist only the original reviewed bytes.
+        approved = plan.to_dict()
+        approved_digest = sha256(canonical(approved).encode('utf-8')).hexdigest()
+        candidate = Plan.from_dict(approved, scope=plan.scope)
+        self.validate(candidate)
         # A text preview without a voice remains a draft for the UI picker.
         # Never persist such a draft as an executable audio job.
         production = getattr(self, 'production', None)
         authority = getattr(production, 'require_render_authority', None)
         plan_authority = getattr(production, 'require_plan_authority', None)
-        for step in plan.steps:
+        for step in candidate.steps:
             if self.validation_cancelled():
                 raise InterruptedError('Assistant stopped before saving its reviewed plan.')
             if step.tool == 'audio.produce' and callable(authority):
-                authority(step.arguments, max_bytes=plan.scope.max_bytes,
+                authority(step.arguments, max_bytes=candidate.scope.max_bytes,
                           cancelled=self.validation_cancelled)
             elif step.tool == 'audio.plan' and callable(plan_authority):
                 plan_authority(step.arguments, cancelled=self.validation_cancelled)
         identity = uuid4().hex
         record = {'schema': 'carr-assistant-job/1', 'id': identity, 'data_dir': str(self.app.root),
-                  'plan': plan.to_dict(), 'plan_sha256': plan.digest, 'created': now(), 'updated': now(),
-                  'status': 'queued', 'message': '', 'workspace': plan.scope.workspace_id,
+                  'plan': approved, 'plan_sha256': approved_digest, 'created': now(), 'updated': now(),
+                  'status': 'queued', 'message': '', 'workspace': candidate.scope.workspace_id,
                   'steps': [{'status': 'pending', 'intent': {}, 'result': None, 'message': ''}
-                            for _ in plan.steps]}
+                            for _ in candidate.steps]}
         if self.validation_cancelled():
             raise InterruptedError('Assistant stopped before saving its reviewed plan.')
+        if candidate.digest != approved_digest or plan.digest != approved_digest:
+            raise ValueError('The reviewed assistant plan changed before saving; review it again.')
         self.store.save(record)
         return identity
 

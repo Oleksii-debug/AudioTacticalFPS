@@ -6,6 +6,8 @@ No network acquisition is performed here. Derived public audio is attributed.
 from array import array
 import argparse
 import importlib.util
+import hashlib
+import io
 import json
 import math
 from pathlib import Path
@@ -96,13 +98,29 @@ def write_pcm(path, samples):
 
 
 def inspect_pcm(path):
-    with wave.open(str(path), 'rb') as stream:
+    return inspect_pcm_stream(str(path))
+
+
+def inspect_pcm_stream(source):
+    with wave.open(source, 'rb') as stream:
         if (stream.getnchannels(), stream.getsampwidth(), stream.getframerate(), stream.getcomptype()) != (1, 2, RATE, 'NONE'):
             raise ValueError('Unexpected public stress PCM geometry.')
         frames = stream.getnframes()
         if not 1 <= frames <= 2 * MAX_FRAMES + RATE // 2 or len(stream.readframes(frames)) != 2 * frames:
             raise ValueError('Invalid public stress PCM frame count.')
     return frames
+
+
+def bound_stress_pcm(path, case):
+    """Feed the decoder the very bytes identified by the case, not a reopened path."""
+    limit = 2 * (2 * MAX_FRAMES + RATE // 2) + 4096
+    with Path(path).open('rb') as stream:
+        raw = stream.read(limit + 1)
+    if len(raw) > limit or hashlib.sha256(raw).hexdigest() != case['sha256']:
+        raise ValueError('Public stress PCM differs from its receipt before decoding.')
+    if inspect_pcm_stream(io.BytesIO(raw)) != case['frames']:
+        raise ValueError('Public stress PCM frame count differs from its receipt.')
+    return io.BytesIO(raw)
 
 
 def finite_number(value):
@@ -139,7 +157,7 @@ def split_helper():
 def check_observations(cases, observations, *, vad_filter=False, multilingual=False, vad_split=False):
     """Validate complete identities and measure boundary overrun separately from WER."""
     expected = {(name, language) for name, modes in PLAN.items() for language in modes}
-    if set(cases) != set(PLAN) or type(observations) is not list or len(observations) != len(expected):
+    if type(cases) is not dict or set(cases) != set(PLAN) or type(observations) is not list or len(observations) != len(expected):
         raise ValueError('Incomplete public stress observation matrix.')
     seen = set()
     checked = []
@@ -151,8 +169,12 @@ def check_observations(cases, observations, *, vad_filter=False, multilingual=Fa
             raise ValueError('Unexpected or duplicate stress observation.')
         seen.add(key)
         case = cases[key[0]]
-        if (type(case.get('frames')) is not int or not 1 <= case['frames'] <= 2 * MAX_FRAMES + RATE // 2
-                or type(case.get('reference')) is not str):
+        if (type(case) is not dict or type(case.get('frames')) is not int
+                or not 1 <= case['frames'] <= 2 * MAX_FRAMES + RATE // 2
+                or type(case.get('sha256')) is not str or len(case['sha256']) != 64
+                or any(c not in '0123456789abcdef' for c in case['sha256'])
+                or type(case.get('reference')) is not str
+                or (case['reference'] != '' if key[0] == 'silence' else not case['reference'].strip())):
             raise ValueError('Invalid stress fixture identity.')
         duration = case['frames'] / RATE
         split = vad_split and key[1] == 'auto'
@@ -294,11 +316,12 @@ def target(base, args):
             audio = output / (name + '.wav')
             for selected in modes:
                 started = time.monotonic()
+                pcm = bound_stress_pcm(audio, metadata[name])
                 per_window = multilingual_for(selected, args.multilingual)
                 split = args.vad_split and selected == 'auto'
                 if split:
                     helper = split_helper()
-                    decoded = decode_audio(str(audio), sampling_rate=RATE)
+                    decoded = decode_audio(pcm, sampling_rate=RATE)
                     if len(decoded) != metadata[name]['frames']:
                         raise ValueError('VAD input differs from the exact PCM duration.')
                     spans = get_speech_timestamps(decoded, VadOptions(min_silence_duration_ms=300,
@@ -308,7 +331,7 @@ def target(base, args):
                     observed = {**helper.summarize_spans(receipt, len(decoded)), 'speech_spans': receipt,
                                 'raw_vad_spans': spans}
                 else:
-                    generated, info = model.transcribe(str(audio), language=None if selected == 'auto' else selected,
+                    generated, info = model.transcribe(pcm, language=None if selected == 'auto' else selected,
                         task='transcribe', beam_size=BEAM, vad_filter=args.vad, multilingual=per_window,
                         condition_on_previous_text=False)
                     segments = [{'start': s.start, 'end': s.end, 'text': s.text} for s in generated]
@@ -317,7 +340,7 @@ def target(base, args):
                         'language_probability': info.language_probability, 'inference_completed': True, 'decoder_calls': 1}
                 report['observations'].append({'case': name, 'selected_language': selected, 'beam_size': BEAM,
                     'vad_filter': args.vad, 'multilingual': per_window, 'vad_split': split, 'condition_on_previous_text': False,
-                    'audio_sha256': base.sha(audio), 'reference': metadata[name]['reference'], **observed,
+                    'audio_sha256': metadata[name]['sha256'], 'reference': metadata[name]['reference'], **observed,
                     'transcript': ' '.join(s['text'].strip() for s in observed['segments']).strip(),
                     'elapsed_seconds': time.monotonic() - started})
                 base.write_json(output / 'inference.json', report)

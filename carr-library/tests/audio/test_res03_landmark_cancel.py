@@ -1,10 +1,11 @@
 """Book review cancellation must interrupt retained heading and bookmark walks."""
 from copy import deepcopy
 from dataclasses import asdict
+import json
 from types import SimpleNamespace
 import pytest
 from carr_library.audio import book_landmarks as landmarks
-from carr_library.reader import reading_desk
+from carr_library.reader import reading_desk, reading_state
 
 DIGEST = '1' * 64
 STAMP = '2026-11-30T00:00:00.000000Z'
@@ -67,7 +68,7 @@ def test_capture_interrupts_during_catalog_iteration(monkeypatch, kind):
         monkeypatch.setattr(landmarks, 'open_ebook', lambda *a, **k: dict(revision='revision',asset_sha256=DIGEST,chapters=chapters()))
         ids = None
     else:
-        monkeypatch.setattr(landmarks, 'ReadingState', lambda *a: SimpleNamespace(bookmarks=lambda *b: bookmarks()))
+        monkeypatch.setattr(landmarks, 'ReadingState', lambda *a: SimpleNamespace(bookmarks=lambda *b, **kw: bookmarks()))
         ids = [row['id'] for row in snapshot['records']]
     with pytest.raises(InterruptedError):
         landmarks.capture(SimpleNamespace(root='unused'), source, kind, bookmark_ids=ids,
@@ -90,3 +91,62 @@ def test_validate_current_checks_cancel_before_encoding(monkeypatch):
     monkeypatch.setattr(landmarks, 'encode', unexpected)
     with pytest.raises(InterruptedError):
         landmarks.validate_current(SimpleNamespace(root='unused'), source, snapshot, cancelled=lambda: True)
+
+
+@pytest.mark.parametrize('route', ['capture', 'discovery'])
+def test_stop_during_real_retained_bookmark_decode(tmp_path, monkeypatch, route):
+    source, snapshot = fixture('bookmarks')
+    state = reading_state.ReadingState(tmp_path)
+    state.path.write_text(json.dumps(dict(kind='carr-reading-state', version=1,
+                                         positions=[], bookmarks=snapshot['records'])),
+                          encoding='utf-8')
+    before = state.path.read_bytes()
+    visited = []
+    real_location = reading_state._location
+
+    def decode_one(row):
+        visited.append(row)
+        return real_location(row)
+
+    monkeypatch.setattr(reading_state, '_location', decode_one)
+    library = SimpleNamespace(root=tmp_path)
+    if route == 'discovery':
+        monkeypatch.setattr(reading_desk, 'ReadingDesk',
+                            lambda *a, **k: SimpleNamespace(
+                                revision='revision', identity=SimpleNamespace(asset_sha256=DIGEST)))
+    with pytest.raises(InterruptedError, match='cancelled'):
+        if route == 'capture':
+            landmarks.capture(library, source, 'bookmarks',
+                              bookmark_ids=[row['id'] for row in snapshot['records']],
+                              cancelled=lambda: bool(visited))
+        else:
+            landmarks.available_bookmarks(library, 'workspace', 'edition',
+                                          cancelled=lambda: bool(visited))
+    assert len(visited) == 1
+    assert state.path.read_bytes() == before
+    assert not list(tmp_path.glob('.reading-state-*.tmp'))
+
+
+def test_bookmark_inventory_preserves_scope_order_and_cancels_after_read(tmp_path, monkeypatch):
+    state = reading_state.ReadingState(tmp_path)
+    def loc(index, workspace='workspace'):
+        return reading_state.ReadingLocation(workspace, 'edition', 'revision',
+                                             'logical_segment', index, DIGEST, DIGEST)
+    late = state.add_bookmark(loc(2), 'Second')
+    early = state.add_bookmark(loc(1), 'First')
+    state.add_bookmark(loc(1, 'other'), 'Outside')
+    before = state.path.read_bytes()
+    assert state.bookmarks('workspace', 'edition') == (early, late)
+    original_read = state._read
+    stopped = False
+
+    def read_then_stop(*, cancelled=lambda: False):
+        nonlocal stopped
+        result = original_read(cancelled=cancelled)
+        stopped = True
+        return result
+
+    monkeypatch.setattr(state, '_read', read_then_stop)
+    with pytest.raises(InterruptedError, match='cancelled'):
+        state.bookmarks('workspace', 'edition', cancelled=lambda: stopped)
+    assert state.path.read_bytes() == before

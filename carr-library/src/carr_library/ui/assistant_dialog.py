@@ -455,8 +455,24 @@ def show_assistant(frame, *, production=None, on_ready=None):
 
     def propose(event=None):
         nonlocal model_goal
-        if busy:
+        if not alive or busy:
             return
+        opening_revision = revision
+        opening_plan, opening_job, opening_results = plan, job_id, studio_results
+        started = False
+
+        def original_state():
+            # Native modal dialogs pump events: a foreground schedule, another
+            # callback or close can change ownership while the picker is open.
+            return (alive and not busy and revision == opening_revision
+                    and plan is opening_plan and job_id == opening_job
+                    and studio_results is opening_results)
+
+        def require_current():
+            if (not original_state() or not library_current()
+                    or selected_inputs != input_identity()):
+                raise ValueError('The goal, scope or dialog changed before the proposal was sent.')
+
         from uuid import uuid4
         from ..assistant.llm import local_plan_request, propose_local_plan
         from ..providers import BudgetLedger, JobApproval, ProfileStore, ProviderGateway
@@ -482,6 +498,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 index = picker.GetSelection()
             finally:
                 picker.Destroy()
+            require_current()
             if not 0 <= index < len(profiles):
                 raise ValueError('Choose an available local model profile.')
             profile = profiles[index]
@@ -494,10 +511,10 @@ def show_assistant(frame, *, production=None, on_ready=None):
                     return
             finally:
                 confirmation.Destroy()
-            if not library_current() or selected_inputs != input_identity():
-                raise ValueError('The goal or selected scope changed before the proposal was sent.')
+            require_current()
             approval = JobApproval(uuid4().hex, profile.fingerprint,
                 (request.fingerprint(profile),), allow_loopback=True)
+            started = True
             invalidate()
             model_goal = None
             selected_revision = revision
@@ -513,15 +530,21 @@ def show_assistant(frame, *, production=None, on_ready=None):
                     approval=approval, operation_id=operation_id, cancelled=stopped, profile_store=store)
             future = submit_checked(work)
         except Exception as exc:
-            change_busy(None)
-            invalidate()
-            report(str(exc))
+            if started:
+                change_busy(None)
+                invalidate()
+                report(str(exc))
+            elif original_state():
+                # A preflight failure may clear its own stale review, never a
+                # different operation's state or a newer completed result.
+                invalidate()
+                report(str(exc))
             return
 
         def finish(done):
             def apply():
                 nonlocal model_goal
-                if not alive:
+                if not alive or busy_kind != 'model':
                     return
                 change_busy(None)
                 if (stopped() or selected_revision != revision

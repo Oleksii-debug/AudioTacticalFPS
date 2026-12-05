@@ -53,7 +53,7 @@ def test_frozen_corpus_through_real_capture_and_receipts(language, preamble):
             operation_id=f'synthetic_{index}' if remote else None,
             request_hash='1'*64 if remote else None, response_sha256='2'*64 if remote else None))
     result = section_results(document, receipts)
-    report = quality.collect_review(result[0]['sections'], language)
+    report = quality.collect_review(result[0]['sections'], language, expected_prefix=prefix)
     assert len(report['cases']) == len(quality.CASES)
     assert report['linguistic_quality'] == 'NOT_RUN'
     for item, case in zip(report['cases'], quality.CASES, strict=True):
@@ -63,6 +63,8 @@ def test_frozen_corpus_through_real_capture_and_receipts(language, preamble):
         assert item['source_sha256'] == digest(case[field])
         assert item['derivative_sha256'] == digest(case[3-field])
         assert all(item['exact_tokens'].values())
+        assert item['derivative_paragraphs'] == item['source_paragraphs']
+        assert item['paragraph_count_matches_source'] is True
     assert source_text(document) == original
 
 

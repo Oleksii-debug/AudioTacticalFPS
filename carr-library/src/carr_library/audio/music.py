@@ -24,7 +24,7 @@ import wave
 from .engines import EngineUnavailable, _binary, _number, _output, _publish, _run
 from .jobs import atomic_json, publish_noreplace, regular_file
 from .models import MUSIC_KEYS, MusicDirection
-from .model_manifest import LocalModelManifest, ModelManifestError, digest_file, local_path, offline_environment, read_json
+from .model_manifest import LocalModelManifest, ModelManifestError, digest_file, local_path, offline_environment, read_json, _read_json_snapshot
 
 
 COMPOSER_VERSION = 'procedural-score-2'
@@ -409,8 +409,51 @@ def _musicgen_context(previous, directory, cancelled, *, expected_sha256=None):
         yield context
 
 
-def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, gain, ffmpeg,
-                          manifest, previous, cancelled, description='', direction=None, previous_sha256=None):
+def _musicgen_small_text_encoder(manifest, cancelled):
+    """Check the exact previously qualified MusicGen-small cache layout."""
+    # Other model revisions may name a different encoder in their checkpoint.
+    if (getattr(manifest, 'model_id', None), getattr(manifest, 'revision', None)) != (
+            'facebook/musicgen-small', '4c8334b02c6ec4e8664a91979669a501ec497792'):
+        return
+    inventory = dict(manifest.files)
+    prefix = 'hf-cache/hub/models--t5-base/'
+
+    def required(name):
+        if cancelled():
+            raise InterruptedError('Music generation cancelled during text-encoder preflight.')
+        if name not in inventory:
+            raise ModelManifestError('The reviewed MusicGen text-encoder cache is incomplete: ' + name)
+        asset = manifest.asset(name)
+        if not asset.is_file() or asset.stat().st_size == 0:
+            raise ModelManifestError('The reviewed MusicGen text-encoder cache asset is empty or invalid: ' + name)
+        return asset
+
+    # Bind the actual selector bytes used below to the reviewed inventory,
+    # even if a different installed snapshot would also pass structural checks.
+    ref_name = prefix + 'refs/main'
+    ref = required(ref_name)
+    with ref.open('rb') as stream:
+        revision = stream.read(64)
+    if cancelled():
+        raise InterruptedError('Music generation cancelled during text-encoder preflight.')
+    if not re.fullmatch(rb'[0-9a-f]{40}', revision):
+        raise ModelManifestError('The reviewed MusicGen text-encoder cache reference is invalid.')
+    if hashlib.sha256(revision).hexdigest() != inventory[ref_name]:
+        raise ModelManifestError('The reviewed MusicGen text-encoder cache reference changed after verification.')
+    snapshot = prefix + 'snapshots/' + revision.decode('ascii') + '/'
+    required(snapshot + 'config.json')
+    for choices in (('model.safetensors', 'pytorch_model.bin'), ('tokenizer.json', 'spiece.model')):
+        present = [snapshot + name for name in choices if snapshot + name in inventory]
+        if not present:
+            raise ModelManifestError('The reviewed MusicGen text-encoder cache is incomplete: ' + ' or '.join(choices))
+        for name in present:
+            required(name)
+    if cancelled():
+        raise InterruptedError('Music generation cancelled during text-encoder preflight.')
+
+
+def _musicgen_profile(manifest, cancelled=lambda: False):
+    """Reject an invalid local profile before creating a score checkpoint."""
     options = manifest.settings
     if options.get('source_revision') != MUSICGEN_SOURCE:
         raise ModelManifestError('Pin the reviewed AudioCraft source revision in the model profile.')
@@ -427,6 +470,36 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
     if not cache.is_dir():
         raise ModelManifestError('Install the required local text-encoder cache before using MusicGen.')
     local_path(cache)
+    _musicgen_small_text_encoder(manifest, cancelled)
+    return executable, device, cache
+
+
+def _neural_cache_environment(environment, cache, *, transformers_cache=None):
+    """Bind new and legacy Hugging Face model cache selectors to this job."""
+    hub = cache / 'hub'
+    transformers_cache = hub if transformers_cache is None else transformers_cache
+    selected = {
+        'HF_HOME': str(cache),
+        'HF_HUB_CACHE': str(hub),
+        'HUGGINGFACE_HUB_CACHE': str(hub),
+        'TRANSFORMERS_CACHE': str(transformers_cache),
+        'PYTORCH_TRANSFORMERS_CACHE': str(transformers_cache),
+        'PYTORCH_PRETRAINED_BERT_CACHE': str(transformers_cache),
+        'HF_MODULES_CACHE': str(cache / 'modules'),
+        'HF_ASSETS_CACHE': str(cache / 'assets'),
+        'HUGGINGFACE_ASSETS_CACHE': str(cache / 'assets'),
+        'HF_XET_CACHE': str(cache / 'xet'),
+    }
+    # Case-insensitive removal also avoids ambiguous Windows process variables.
+    result = {key: value for key, value in environment.items() if key.upper() not in selected}
+    result.update(selected)
+    return result
+
+
+def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, gain, ffmpeg,
+                          manifest, previous, cancelled, description='', direction=None, previous_sha256=None):
+    options = manifest.settings
+    executable, device, cache = _musicgen_profile(manifest, cancelled)
     # Build the inventory index once: rebuilding it for every cache file is quadratic.
     listed = dict(manifest.files)
     for file in cache.rglob('*'):
@@ -436,9 +509,8 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
             raise ModelManifestError('Every text-encoder cache asset must be listed in the verified manifest.')
     if cancelled():
         raise InterruptedError('Music generation cancelled before worker preparation.')
-    environment = offline_environment()
-    environment.update(HF_HOME=str(cache), HUGGINGFACE_HUB_CACHE=str(cache / 'hub'),
-                       AUDIOCRAFT_CACHE_DIR=str(manifest.root), TORCH_HOME=str(manifest.root / 'torch-cache'))
+    environment = _neural_cache_environment(offline_environment(), cache)
+    environment.update(AUDIOCRAFT_CACHE_DIR=str(manifest.root), TORCH_HOME=str(manifest.root / 'torch-cache'))
     prompt = _prompt(mood, tempo, direction)
     if description:
         prompt += ' ' + description
@@ -510,7 +582,84 @@ def _validate_fluidsynth_cli_config_version(version):
         raise ModelManifestError('FluidSynth CLI configuration isolation requires a reviewed pre-2.5 runtime; use the library backend.')
 
 
-def _music_profile(manifest, engine):
+# Match the pinned ACE-Step model_downloader._contains_model_weights names.
+# A complete inventory proves identity, not that it contains model weights.
+_ACESTEP_WEIGHT_NAMES = (
+    'model.safetensors', 'model.safetensors.index.json',
+    'pytorch_model.bin', 'pytorch_model.bin.index.json',
+    'diffusion_pytorch_model.safetensors', 'diffusion_pytorch_model.safetensors.index.json',
+    'diffusion_pytorch_model.bin', 'diffusion_pytorch_model.bin.index.json',
+)
+
+
+def _acestep_index_shards(manifest, prefix, name, inventory, cancelled):
+    """Check a bounded, reviewed index without deserializing any weights."""
+    relative = prefix + '/' + name
+    asset = manifest.asset(relative)
+    try:
+        index, digest = _read_json_snapshot(asset, max_bytes=16 * 1024**2)
+    except (ValueError, OSError, RecursionError) as exc:
+        raise ModelManifestError('ACE-Step weights artifact index is unreadable or invalid.') from exc
+    if cancelled():
+        raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
+    if digest != inventory[relative]:
+        raise ModelManifestError('ACE-Step weights artifact index changed after verification.')
+    mapping = index.get('weight_map') if isinstance(index, dict) else None
+    if not isinstance(mapping, dict) or not mapping:
+        raise ModelManifestError('ACE-Step weights artifact index requires a nonempty weight_map.')
+    suffix = '.safetensors' if name.endswith('.safetensors.index.json') else '.bin'
+    seen = set()
+    for tensor, shard in mapping.items():
+        if cancelled():
+            raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
+        if (not isinstance(tensor, str) or not tensor.strip()
+                or not isinstance(shard, str) or not shard.endswith(suffix)
+                or any(c in shard for c in ('/', '\\', ':', '\x00'))):
+            raise ModelManifestError('ACE-Step weights artifact index contains an invalid shard reference.')
+        if shard in seen:
+            continue
+        seen.add(shard)
+        shard_relative = prefix + '/' + shard
+        if shard_relative not in inventory:
+            raise ModelManifestError('ACE-Step weights artifact index references an unlisted shard.')
+        shard_path = manifest._asset(shard_relative, inventory)
+        if not shard_path.is_file() or shard_path.stat().st_size == 0:
+            raise ModelManifestError('ACE-Step weights artifact index references an empty or invalid shard.')
+
+
+def _acestep_component_weights(manifest, component, cancelled):
+    if cancelled():
+        raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
+    prefix = 'checkpoints/' + component
+    manifest.directory(prefix)
+    inventory = dict(manifest.files)
+    found = False
+    for name in _ACESTEP_WEIGHT_NAMES:
+        if cancelled():
+            raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
+        relative = prefix + '/' + name
+        if relative in inventory:
+            asset = manifest.asset(relative)
+            if not asset.is_file() or asset.stat().st_size == 0:
+                raise ModelManifestError(f'ACE-Step checkpoint contains an empty or invalid weights artifact: {component}.')
+            if name.endswith('.index.json'):
+                _acestep_index_shards(manifest, prefix, name, inventory, cancelled)
+            found = True
+    if not found:
+        raise ModelManifestError(f'ACE-Step checkpoint has no recognized weights artifact: {component}.')
+    if cancelled():
+        raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
+
+
+def _verify_music_manifest(model, cancelled):
+    """Apply the independent-file policy at every music admission boundary."""
+    if model.engine == 'ace-step':
+        model.verify(cancelled=cancelled, require_complete=True, require_unlinked=True)
+    else:
+        model.verify(cancelled=cancelled, require_complete=True)
+
+
+def _music_profile(manifest, engine, cancelled=lambda: False):
     options = manifest.settings
     _number(options.get('timeout_seconds', 3600), 1, 86400, 'Music worker time budget')
     if engine == 'fluidsynth':
@@ -532,6 +681,8 @@ def _music_profile(manifest, engine):
             manifest.asset(options.get('library'))
         else:
             raise ModelManifestError('Choose the FluidSynth CLI or shared-library backend explicitly.')
+    elif engine == 'musicgen':
+        _musicgen_profile(manifest, cancelled)
     elif engine == 'ace-step':
         if options.get('source_revision') != ACESTEP_SOURCE:
             raise ModelManifestError('Pin the reviewed ACE-Step 1.5 source revision.')
@@ -548,7 +699,7 @@ def _music_profile(manifest, engine):
         if not isinstance(name, str) or not re.fullmatch(r'acestep-v15-(turbo|base|sft)', name):
             raise ModelManifestError('Choose a reviewed ACE-Step 1.5 turbo, base or SFT checkpoint.')
         for component in ('vae', 'Qwen3-Embedding-0.6B', name):
-            manifest.directory('checkpoints/' + component)
+            _acestep_component_weights(manifest, component, cancelled)
         _number(options.get('chunk_seconds', 30), 10, 120, 'ACE-Step chunk seconds')
         threads = options.get('threads', 2)
         steps = options.get('inference_steps', 8 if name.endswith('turbo') else 32)
@@ -994,9 +1145,11 @@ def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, 
         # hosted Hugging Face Space and selects its optional GPU decorator.
         environment = {k: v for k, v in environment.items()
                        if not k.upper().startswith('ACESTEP_') and k.upper() != 'SPACE_ID'}
+        environment = _neural_cache_environment(environment, stage / 'hf-cache',
+                                               transformers_cache=stage / 'transformers-cache')
         environment.update(ACESTEP_CHECKPOINTS_DIR=str(manifest.root / 'checkpoints'),
-            ACESTEP_DISABLE_TQDM='1', HF_HOME=str(stage / 'hf-cache'), TORCH_HOME=str(stage / 'torch-cache'),
-            TRANSFORMERS_CACHE=str(stage / 'transformers-cache'), TMPDIR=str(stage), TEMP=str(stage), TMP=str(stage))
+            ACESTEP_DISABLE_TQDM='1', TORCH_HOME=str(stage / 'torch-cache'),
+            TMPDIR=str(stage), TEMP=str(stage), TMP=str(stage))
         check = lambda: _stage_budget(stage, cancelled)
         result = _run([_binary(manifest.asset(options['python'])), '-I', '-S', '-B', '-u', '-c', _ACESTEP_WORKER],
                       data=json.dumps(request, ensure_ascii=True).encode('utf-8'),
@@ -1139,8 +1292,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         model = manifest if isinstance(manifest, LocalModelManifest) else LocalModelManifest.load(manifest, engine=engine)
         if model.engine != engine:
             raise ModelManifestError('Wrong local music model engine.')
-        model.verify(cancelled=cancelled, require_complete=True)
-        _music_profile(model, engine)
+        _verify_music_manifest(model, cancelled)
+        _music_profile(model, engine, cancelled)
     elif manifest is not None:
         raise ValueError('Procedural music does not use an installed asset manifest.')
     check_binary()
@@ -1168,6 +1321,10 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                                                model.settings.get('backend', 'cli'))
         if revision is not None:
             settings['fluidsynth_preroll_revision'] = revision
+    # Earlier neural chunks could have used an inherited model cache outside
+    # the verified installation. Preserve them, but do not resume them.
+    if engine in ('musicgen', 'ace-step'):
+        settings['neural_cache_environment_revision'] = 1
     # MusicGen checkpoints admitted before bounded, unambiguous receipts
     # were not qualified under the current worker contract.
     if engine == 'musicgen':
@@ -1279,7 +1436,7 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
             # A status callback or another process may have changed installed
             # weights, runtime code or the SoundFont since the initial review.
             if model is not None:
-                model.verify(cancelled=cancelled, require_complete=True)
+                _verify_music_manifest(model, cancelled)
             # Only the deterministic generated cache filename is replaced. Source
             # audio, other files and any linked paths are never removed.
             if chunk.exists():
@@ -1324,7 +1481,7 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                         if cancelled():
                             return True
                         if model is not None:
-                            model.verify(cancelled=cancelled, require_complete=True)
+                            _verify_music_manifest(model, cancelled)
                         check_binary()
                         if sha256_file(partial, cancelled=cancelled, expected_identity=partial_identity) != digest:
                             raise ValueError('Music chunk changed during checkpoint publication.')
@@ -1485,7 +1642,7 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
             # Recheck the reviewed installation before companions and on both
             # sides of the final WAV flush, including cached-only resumes.
             if model is not None:
-                model.verify(cancelled=cancelled, require_complete=True)
+                _verify_music_manifest(model, cancelled)
             if reuse_midi:
                 check_midi(midi_identity)
             if reuse_metadata:

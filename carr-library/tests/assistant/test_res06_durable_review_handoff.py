@@ -184,6 +184,40 @@ def test_captured_result_rejects_changed_durable_state(context, change):
     assert c.dispatches == ['audio.plan']
 
 
+@pytest.mark.parametrize('change', ['result', 'reapproval', 'missing-output'])
+def test_final_false_stop_probe_rechecks_real_saved_job(context, change):
+    c = context
+    identity, report = completed_job(c)
+    captured = studio_results(report)
+    restarted = c.reopen()
+    path = c.service.store.path(identity)
+    probes = 0
+    changed_bytes = None
+
+    def stopped():
+        nonlocal probes, changed_bytes
+        probes += 1
+        if probes == 2:
+            record = c.service.store.load(identity)
+            if change == 'result':
+                record['steps'][0]['result']['production_plan']['title'] = 'Changed at handoff'
+                c.service.store.save(record)
+            elif change == 'reapproval':
+                record['requires_reapproval'] = True
+                c.service.store.save(record)
+            else:
+                c.output.rmdir()
+            changed_bytes = path.read_bytes()
+        return False
+
+    with pytest.raises(ValueError, match='changed or needs attention'):
+        current_studio_result(restarted, captured, 0, cancelled=stopped)
+    assert probes == 2
+    assert path.read_bytes() == changed_bytes
+    assert c.dispatches == ['audio.plan']
+    assert c.source.read_bytes() == SOURCE.encode('utf-8')
+
+
 def test_tampered_approved_digest_rejected_without_dispatch(context):
     c = context
     identity, _ = approved_job(c)

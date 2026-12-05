@@ -56,10 +56,18 @@ def valid_time_budget(value):
         return False
 
 
+def is_nonlocal_path(value):
+    """Recognize UNC/device prefixes in either separator spelling on every OS."""
+    spelling = str(value).replace('\\', '/')
+    return spelling.startswith('//') or '://' in spelling
+
+
 def local_path(value, *, must_exist=True):
     """Reject links and network paths at every action, not just plan creation."""
+    if is_nonlocal_path(value):
+        raise ValueError('Choose a local filesystem path.')
     p = Path(value).expanduser().absolute()
-    if str(value).startswith(('\\\\', '//')) or '://' in str(value):
+    if is_nonlocal_path(p):
         raise ValueError('Choose a local filesystem path.')
     for component in (p, *p.parents):
         if component.is_symlink():
@@ -225,7 +233,9 @@ class Plan:
     @classmethod
     def from_json(cls, value, *, scope=None):
         text(value, 'plan JSON', maximum=8 * 1024 * 1024)
-        return cls.from_dict(json.loads(value), scope=scope)
+        # Use the same strict decoder as manual preview and saved jobs.
+        from .validation import decode_state_json
+        return cls.from_dict(decode_state_json(value), scope=scope)
 
 
 @dataclass(frozen=True)

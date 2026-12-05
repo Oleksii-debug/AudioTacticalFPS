@@ -527,3 +527,36 @@ def test_replay_preserves_original_mixed_passage_and_exact_finite_copy():
     assert preview.text == "Ім’я, за́мок; New York сорок два.\r\n`12` п'ять кілограмів 😀"
     assert validate_preview(preview) is preview
 
+
+
+@pytest.mark.parametrize('source', [
+    '2 kg/s', '3 м/с²', '4 m^2', '5 kg·m/s^2', '6 km/h/s',
+    '7 m³/s', '8 s⁻¹', '9 kg*m', '10 kg/m^−2',
+])
+@pytest.mark.parametrize('locale', ['uk-UA', 'en-US'])
+@pytest.mark.parametrize('choices', [
+    {'numbers': True}, {'units': True}, {'math': True},
+    {'numbers': True, 'units': True, 'math': True, 'symbols': True},
+])
+def test_res02_unsupported_contiguous_compound_quantity_is_atomic(source, locale, choices):
+    preview = prepare_speech(source, spoken(locale, **choices))
+    assert preview.source == source
+    assert preview.text == source
+    assert not preview.edits
+    assert preview.source_sha256 == preview.output_sha256 == sha256(source.encode()).hexdigest()
+    assert validate_preview(preview) == preview
+
+
+@pytest.mark.parametrize('locale, source, expected', [
+    ('en-US', '2 kg/s; 3 kg; 4 m²; 5 km/h.',
+     '2 kg/s; three kilograms; four square meters; five kilometers per hour.'),
+    ('uk-UA', '3 м/с²; 2 кг; 4 м²; 5 км/год.',
+     '3 м/с²; два кілограми; чотири квадратні метри; п’ять кілометрів за годину.'.replace('п’ять', "п'ять")),
+])
+def test_res02_compound_quantity_keeps_neighboring_reviewed_units(locale, source, expected):
+    preview = prepare_speech(source, spoken(locale, numbers=True, units=True, math=True))
+    assert preview.source == source
+    assert preview.text == expected
+    assert len(preview.edits) == 3
+    assert all(source[edit.start:edit.end] == edit.before for edit in preview.edits)
+    assert validate_preview(preview) == preview

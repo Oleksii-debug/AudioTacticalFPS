@@ -275,3 +275,63 @@ def test_video_corrupt_bytes_rejected(case):
         score_repeatability(video,a,b,expected_media_sha256=digest(video),
                             expected_first_sha256=digest(a),expected_second_sha256=digest(b),
                             ffprobe=ffprobe,ffmpeg=ffmpeg)
+
+
+@pytest.mark.parametrize('which', [0, 1])
+def test_identical_observation_replacement_during_scoring_is_rejected(case, monkeypatch, which):
+    _, a, b, _, run = case
+    b.write_bytes(a.read_bytes())
+    target = (a, b)[which]
+    original = module.compare_speakers
+    def replace(*args, **kwargs):
+        result = original(*args, **kwargs)
+        staged = target.with_suffix('.replacement')
+        staged.write_bytes(target.read_bytes())
+        staged.replace(target)
+        return result
+    monkeypatch.setattr(module, 'compare_speakers', replace)
+    with pytest.raises(ValueError, match='changed'):
+        run()
+
+
+def test_observation_alias_created_during_scoring_is_rejected(case, monkeypatch):
+    import os
+    _, a, b, _, run = case
+    b.write_bytes(a.read_bytes())
+    original = module.compare_speakers
+    def alias(*args, **kwargs):
+        result = original(*args, **kwargs)
+        staged = b.with_suffix('.alias')
+        try:
+            os.link(a, staged)
+        except OSError as error:
+            pytest.skip('Hard links unavailable: ' + str(error))
+        staged.replace(b)
+        return result
+    monkeypatch.setattr(module, 'compare_speakers', alias)
+    with pytest.raises(ValueError, match='separate'):
+        run()
+
+
+def test_first_observation_replaced_after_its_final_digest(case, monkeypatch):
+    _, a, b, _, run = case
+    original = module.read_bound
+    def mutate(path, *args, **kwargs):
+        result = original(path, *args, **kwargs)
+        if path == b and not kwargs.get('retain', False):
+            staged = a.with_suffix('.replacement')
+            staged.write_bytes(a.read_bytes())
+            staged.replace(a)
+        return result
+    monkeypatch.setattr(module, 'read_bound', mutate)
+    with pytest.raises(ValueError, match='changed'):
+        run()
+
+
+def test_cancel_before_accessing_missing_observation(case):
+    media, a, b, _, _ = case
+    pins = dict(expected_media_sha256=digest(media), expected_first_sha256=digest(a),
+                expected_second_sha256=digest(b))
+    b.unlink()
+    with pytest.raises(InterruptedError):
+        score_repeatability(media, a, b, cancelled=lambda: True, **pins)
