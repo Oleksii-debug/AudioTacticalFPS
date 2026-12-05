@@ -123,10 +123,10 @@ def test_receipt_snapshot_recheck_stops_at_file_boundary(tmp_path, monkeypatch, 
 
     monkeypatch.setattr(production, 'verified_reader', reader)
     if stop_at == 'never':
-        assert production._verified_output(tmp_path, 'key', lambda: stop, plan=plan, book_source=book) == receipt
+        assert production._verified_output(tmp_path, 'key', lambda: stop, plan=plan, book_source=book, content_cancelled=lambda: stop) == receipt
     else:
         with pytest.raises(RenderCancelled):
-            production._verified_output(tmp_path, 'key', lambda: stop, plan=plan, book_source=book)
+            production._verified_output(tmp_path, 'key', lambda: stop, plan=plan, book_source=book, content_cancelled=lambda: stop)
     assert opened == closed
     assert len(opened) == min(limit, total)
     assert len(set(opened)) == len(opened)
