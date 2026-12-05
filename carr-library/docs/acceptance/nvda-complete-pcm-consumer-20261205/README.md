@@ -1,0 +1,9 @@
+# Complete original-wheel NVDA PCM consumer: inactive preparation accepted
+
+The exact two candidate files are preserved in this evidence archive and in public control donor `92f750705f0190521e3182e9aa73e8c128400f3c` (tree `f8188a5c626aaf705637d2e4f133ec96fe4ca190`, sole f5 parent). The donor changes only the workflow; the c91 admission helper is byte-identical to f5. Complete remote bytes, parent, tree and changed-path scope were read back.
+
+This completes the composition of the existing eb86 installed PCM implementation with f5's complete owner admission, finite RES07 scripts and portable-distribution checks. It preserves all original stages, exact original wheel/B/I/CMD provenance, all26 product and3 repository source inputs, and separately retained external33 contracts. Actual installed reader, English and Ukrainian research, non-silent PCM, owned cleanup and final source/wheel reseal are explicit mandatory stages.
+
+The original39 synthetic admission checks passed on these exact files with all32 assertion ASTs unchanged. Eight embedded Python bodies compile. The new PCM steps are literal eb86 bytes; the five validator functions remain identical to the existing32-case implementation, whose original PASS log was read without relabelling it as a new run. PowerShell parsing and Windows/native execution were not repeated. The archive retains the complete authored review, original execution logs, both input identity mappings and the root acceptance/readback receipt.
+
+All producer fields and source expectations remain UNBOUND. The final bound consumer must be a sole child of the actually admitted successful owner O and change exactly the two consumer controls. The original source67c Windows run failed at one canonical-path fixture before native preparation; corrected c2e source run47520486158 is separate pending evidence. Neither portable checks nor this composition establish native PCM acceptance or final product delivery.
