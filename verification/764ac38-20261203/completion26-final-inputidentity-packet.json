@@ -1,0 +1,191 @@
+{
+  "actual_failure": {
+    "full_job_log_blob": "acc5d47d6f330a5501a778928e0c30875348ae8c",
+    "job_id": 145717147462,
+    "qualifier": "58ca0c8ac613b58e220acfed9dc8a154d515390b",
+    "receipt_blob": "283b3c12d2a257fbd8b2be1a24fce2ceeedabfca",
+    "retention_closure": "bcd2f58afb7d3e0533e93c2ce41ea9124fa7d701",
+    "run_id": 47533966224,
+    "traceback_blob": "0542a686f7d6d2d2f8e682ae044200af425935d3"
+  },
+  "cause": {
+    "hash_or_payload_mismatch_claim": false,
+    "observed_shape": [
+      "bytes",
+      "id",
+      "name",
+      "path",
+      "sha256"
+    ],
+    "old_consumer_shape": [
+      "bytes",
+      "path",
+      "sha256"
+    ],
+    "producer": "267df.download returns path plus complete immutable id/name/bytes/sha256 row; c076.transfer retains it verbatim"
+  },
+  "execution": {
+    "Git_ref": false,
+    "Setup": false,
+    "finalizer_main": false,
+    "model": false,
+    "native": false,
+    "network_acquisition": false,
+    "private_publication": false,
+    "source12": false
+  },
+  "focused_controls": {
+    "counts": {
+      "new_genuine_acceptances": 5,
+      "new_mutation_rejections": 50,
+      "old_genuine_rejections": 5,
+      "total_predicate_executions": 60
+    },
+    "host_python": "3.12.16",
+    "independent_expected_authority": [
+      "1d49b650b129946041f3ee7607eb57edf30ab382",
+      "c076c08ade8a123759138534e7339348abc760ec"
+    ],
+    "production_predicate_and_require_extracted_via_AST": true,
+    "program": {
+      "blob": "d202aeb33cdb6313417b6d4a27391ba27110dc9d",
+      "bytes": 7883,
+      "sha256": "347b2e0f7d698822ef97afdeee33a81e213d839d929c894fefa8916453f67367"
+    },
+    "report": {
+      "blob": "a7d0a4b189714262f6e6bc364d7d5a44d27856cf",
+      "bytes": 34076,
+      "sha256": "610e42a9fe6cc2fc3cd5658b51b75d5e451f577947ba9839e220f5f58ed6d8b3"
+    },
+    "status": "PASS_FOCUSED_REAL_RECEIPT_SCHEMA_CONTROLS",
+    "windows_path_checks_and_large_file_hash_execution": "NOT_RUN_BY_FOCUSED_CONTROLS"
+  },
+  "schema": "resonance-finalizer-input-identity-correction/1",
+  "scope": "OBSERVED_DOWNLOADER_RECEIPT_INTERFACE_ONLY",
+  "scope_proof": {
+    "all_other_production_functions_unchanged": true,
+    "caller_changed_blocks": 3,
+    "caller_python_here_strings_parsed_not_executed": 2,
+    "full_three_region_parent_reconstruction": true,
+    "full_unique_forward_and_inverse": true,
+    "helper_changed_blocks": 1,
+    "original_path_new_root_name_full_hash_and_distinct_five_guards_unchanged": true,
+    "source12_parent_helper_computed_identity": {
+      "blob": "ac54f30038205728b511ef233516bc696bb09a20",
+      "bytes": 49699,
+      "sha256": "3a4ea1a100ab256e5fa613b81924de085b71051781eed5875227dd7cdbfa4bec"
+    },
+    "unchanged_helper_prefix": {
+      "blob": "cc8e86b9f012ef6df9030c29cef9dbfd77e8c35f",
+      "bytes": 35604,
+      "sha256": "68d492720da1d1be27b62be0fe487697edca736a24f740d7f54dd38318e19a16"
+    },
+    "unchanged_helper_suffix": {
+      "blob": "66094a836d9b1e60c14847d70d89d74bd1573730",
+      "bytes": 13870,
+      "sha256": "20402ace00db01e6f807b8a6427d124392f35b831b689d01841f1f1115ad3b0f"
+    }
+  },
+  "sources": {
+    "baseline-caller.yml": {
+      "blob": "83e7fb6363ec4614b76dc2a89c2e9531db860f58",
+      "bytes": 25221,
+      "sha256": "82739a289f980f9bfea5c2a6682c1f5215a96448d8b2df87ab9395cad9890231"
+    },
+    "baseline-helper.py": {
+      "blob": "04ee1ef3e02e3a775f2e32ef225ed6e21e98a9a1",
+      "bytes": 49701,
+      "sha256": "b32e0c2b72ec23a955907f01b7450ccecf37740846d8518a0865d92fada3c18c"
+    },
+    "data-only-regression.json": {
+      "blob": "a7d0a4b189714262f6e6bc364d7d5a44d27856cf",
+      "bytes": 34076,
+      "sha256": "610e42a9fe6cc2fc3cd5658b51b75d5e451f577947ba9839e220f5f58ed6d8b3"
+    },
+    "final-owner-setup.yml": {
+      "blob": "409d55e0d1c03fc46bf747154ed0996d7a396255",
+      "bytes": 25997,
+      "sha256": "f67fe02e6013f350a6ff4ea71542b93e0010cf068cafcb735899c86f06ecb225"
+    },
+    "finalize_successor_setup.py": {
+      "blob": "d39ada53e0d59d1087b5100ed29ff3b983d8aec0",
+      "bytes": 49743,
+      "sha256": "5cd324b914c3a0dac902ec9f9b3e025c269f720fe542fa527f2bec3e109437a4"
+    },
+    "source-transform.json": {
+      "blob": "bbcad009ed4c47b5dfcc824986feffea79175d73",
+      "bytes": 3297,
+      "sha256": "90830ea10a3c2586d54420206d50dcce8b99bfa16b5a076082a85d6741e7185f"
+    },
+    "verify_real_receipt_predicate.py": {
+      "blob": "d202aeb33cdb6313417b6d4a27391ba27110dc9d",
+      "bytes": 7883,
+      "sha256": "347b2e0f7d698822ef97afdeee33a81e213d839d929c894fefa8916453f67367"
+    }
+  },
+  "status": "SOURCE_AND_FOCUSED_DATA_CONTROLS_READY_FOR_INDEPENDENT_PEER",
+  "transforms": {
+    "caller": {
+      "after": {
+        "blob": "409d55e0d1c03fc46bf747154ed0996d7a396255",
+        "bytes": 25997,
+        "sha256": "f67fe02e6013f350a6ff4ea71542b93e0010cf068cafcb735899c86f06ecb225"
+      },
+      "before": {
+        "blob": "83e7fb6363ec4614b76dc2a89c2e9531db860f58",
+        "bytes": 25221,
+        "sha256": "82739a289f980f9bfea5c2a6682c1f5215a96448d8b2df87ab9395cad9890231"
+      },
+      "changes": [
+        {
+          "count": 1,
+          "new": "resonance/current-final-owner-setup-inputidentity-20261205-764ac38",
+          "old": "resonance/current-final-owner-setup-20261204-764ac38"
+        },
+        {
+          "count": 1,
+          "new": "          old_input_row = b'        require(type(row) is dict and set(row) == {\"path\", \"bytes\", \"sha256\"}\\n                and {name: row[name] for name in (\"bytes\", \"sha256\")} ==\\n                    {name: expected[name] for name in (\"bytes\", \"sha256\")},\\n'\n          new_input_row = b'        require(type(row) is dict and set(row) == {\"path\", \"id\", \"name\", \"bytes\", \"sha256\"}\\n                and {name: row[name] for name in (\"id\", \"name\", \"bytes\", \"sha256\")} ==\\n                    {name: expected[name] for name in (\"id\", \"name\", \"bytes\", \"sha256\")},\\n'\n          assert old_helper.count(old_input_row) == 1 and current_helper.count(new_input_row) == 1\n          assert old_helper.replace(old_line, new_line).replace(old_guide_line, new_guide_line).replace(old_input_row, new_input_row) == current_helper\n          assert current_helper.replace(new_line, old_line).replace(new_guide_line, old_guide_line).replace(new_input_row, old_input_row) == old_helper\n",
+          "old": "          assert old_helper.replace(old_line, new_line).replace(old_guide_line, new_guide_line) == current_helper\n          assert current_helper.replace(new_line, old_line).replace(new_guide_line, old_guide_line) == old_helper\n"
+        },
+        {
+          "count": 1,
+          "new": "\"helper_change\": \"ACCEPTANCE_AND_REVIEWED_GUIDE_BINDINGS_PLUS_EXACT_DOWNLOADER_ROW_IDENTITY\"",
+          "old": "\"helper_change\": \"ONLY_ACCEPTANCE_AND_REVIEWED_GUIDE_BLOB_BINDINGS\""
+        }
+      ]
+    },
+    "full_forward_inverse": true,
+    "helper": {
+      "after": {
+        "blob": "d39ada53e0d59d1087b5100ed29ff3b983d8aec0",
+        "bytes": 49743,
+        "sha256": "5cd324b914c3a0dac902ec9f9b3e025c269f720fe542fa527f2bec3e109437a4"
+      },
+      "before": {
+        "blob": "04ee1ef3e02e3a775f2e32ef225ed6e21e98a9a1",
+        "bytes": 49701,
+        "sha256": "b32e0c2b72ec23a955907f01b7450ccecf37740846d8518a0865d92fada3c18c"
+      },
+      "changes": [
+        {
+          "count": 1,
+          "new": "        require(type(row) is dict and set(row) == {\"path\", \"id\", \"name\", \"bytes\", \"sha256\"}\n                and {name: row[name] for name in (\"id\", \"name\", \"bytes\", \"sha256\")} ==\n                    {name: expected[name] for name in (\"id\", \"name\", \"bytes\", \"sha256\")},\n",
+          "old": "        require(type(row) is dict and set(row) == {\"path\", \"bytes\", \"sha256\"}\n                and {name: row[name] for name in (\"bytes\", \"sha256\")} ==\n                    {name: expected[name] for name in (\"bytes\", \"sha256\")},\n"
+        }
+      ]
+    },
+    "schema": "resonance-finalizer-input-identity-source-transform/1"
+  },
+  "unchanged_authority": {
+    "acceptance": "99d960f8c57dd1bcd0b61be5f3c849702b661b97",
+    "application": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "expected_leaf_count": 3317,
+    "old_source12_claims_new_predicate_tested": false,
+    "parent": "c884db7fd30321b4f76b791ebff986b7bc110bb1",
+    "snapshot_paths": 44,
+    "source12_full_original": "84258082fc176b030af0529878121522c334ce0b",
+    "source12_original_receipt": "d2bdabd12d3087667be73e9b506e64fb991e8820",
+    "source12_rerun": false
+  },
+  "workflow_route": "resonance/current-final-owner-setup-inputidentity-20261205-764ac38"
+}

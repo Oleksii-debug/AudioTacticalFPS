@@ -1,0 +1,198 @@
+{
+  "schema": "resonance-finalizer-input-identity-independent-peer/1",
+  "status": "CLEAR_EXACT_PRODUCER_CONSUMER_IDENTITY_CORRECTION",
+  "reviewer": "product_failures",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "reviewed_sources": {
+    "helper": {
+      "git_blob": "d39ada53e0d59d1087b5100ed29ff3b983d8aec0",
+      "bytes": 49743,
+      "sha256": "5cd324b914c3a0dac902ec9f9b3e025c269f720fe542fa527f2bec3e109437a4"
+    },
+    "caller": {
+      "git_blob": "409d55e0d1c03fc46bf747154ed0996d7a396255",
+      "bytes": 25997,
+      "sha256": "f67fe02e6013f350a6ff4ea71542b93e0010cf068cafcb735899c86f06ecb225"
+    },
+    "control_program": {
+      "git_blob": "d202aeb33cdb6313417b6d4a27391ba27110dc9d",
+      "bytes": 7883,
+      "sha256": "347b2e0f7d698822ef97afdeee33a81e213d839d929c894fefa8916453f67367"
+    },
+    "control_report": {
+      "git_blob": "a7d0a4b189714262f6e6bc364d7d5a44d27856cf",
+      "bytes": 34076,
+      "sha256": "610e42a9fe6cc2fc3cd5658b51b75d5e451f577947ba9839e220f5f58ed6d8b3"
+    },
+    "full_transforms": {
+      "git_blob": "bbcad009ed4c47b5dfcc824986feffea79175d73",
+      "bytes": 3297,
+      "sha256": "90830ea10a3c2586d54420206d50dcce8b99bfa16b5a076082a85d6741e7185f"
+    },
+    "packet": {
+      "git_blob": "368efc8b4badab097a5bbcad3ed9d4a4bd152626",
+      "bytes": 8624,
+      "sha256": "a42000b1d6bca8cea6aa221b6318e77cc0a46bf922275a96256e005291018adc"
+    }
+  },
+  "original_failure": {
+    "run_id": 47533966224,
+    "job_id": 145717147462,
+    "qualifier": "58ca0c8ac613b58e220acfed9dc8a154d515390b",
+    "status": "FAILURE",
+    "private_publication": "SKIPPED",
+    "receipt": {
+      "git_blob": "283b3c12d2a257fbd8b2be1a24fce2ceeedabfca",
+      "bytes": 2991,
+      "sha256": "bbe2eccd8e2bd95671a031a68d06a340f10cd81718991a516b6e48083ebd4bb1"
+    },
+    "traceback": {
+      "git_blob": "0542a686f7d6d2d2f8e682ae044200af425935d3",
+      "bytes": 1170,
+      "sha256": "aab042aa83edf925675411feeb62f18d6834e69b5323024a31f7aad1505acc95"
+    },
+    "whole_failure_retention": "bcd2f58afb7d3e0533e93c2ce41ea9124fa7d701",
+    "independently_read_both_originals": true,
+    "cause": "All five genuine receipt rows contain exactly path/id/name/bytes/sha256. The old consumer requires exactly path/bytes/sha256 and rejects before path/file hashing. All four actual asset identities independently match immutable authorities; no asset-identity or payload-corruption mismatch is asserted."
+  },
+  "producer_authority": {
+    "downloader": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+    "reader": "c076c08ade8a123759138534e7339348abc760ec",
+    "contract": "1d49b650b129946041f3ee7607eb57edf30ab382",
+    "whole_sources_independently_fetched_and_rehashed": true,
+    "exact_return": "return {\"path\": str(target), **row}",
+    "reader_preserves_all_four_contract_identity_fields": true,
+    "actual_five_asset_comparison": [
+      {
+        "key": "guide_en",
+        "exact_five_keys": true,
+        "identity_matches": true,
+        "expected": {
+          "id": 833841382,
+          "name": "START_SETUP_EN.txt",
+          "bytes": 659,
+          "sha256": "ec6bbe7ca7123f63a6b3cea32e1b6007ecc1da305c1a844c156c0272fd35755c"
+        }
+      },
+      {
+        "key": "guide_uk",
+        "exact_five_keys": true,
+        "identity_matches": true,
+        "expected": {
+          "id": 833841157,
+          "name": "START_SETUP_UK.txt",
+          "bytes": 998,
+          "sha256": "3d69ed9d7e791ee6c31fa274c3a8ae50757123187cdee93dd7f27bcb7f5c4910"
+        }
+      },
+      {
+        "key": "qualification",
+        "exact_five_keys": true,
+        "identity_matches": true,
+        "expected": {
+          "bytes": 6164657,
+          "id": 833840124,
+          "name": "ResonanceSetup-Qualification-016373a0dbb7.zip",
+          "sha256": "2978b2a1ad4f02cf005fa1490b2ca23520440115baa0fd491a21e94837d95095"
+        }
+      },
+      {
+        "key": "setup",
+        "exact_five_keys": true,
+        "identity_matches": true,
+        "expected": {
+          "bytes": 898968149,
+          "id": 833837992,
+          "name": "ResonanceSetup-016373a0dbb7.exe",
+          "sha256": "a0e3d5c8aa9e019459c4c6876bd457e1c6a846b790b7da37c20ee0abcdf36637"
+        }
+      },
+      {
+        "key": "sources",
+        "exact_five_keys": true,
+        "identity_matches": true,
+        "expected": {
+          "id": 833840316,
+          "name": "Resonance-Sources-016373a0dbb7-setup-0a11ef212be7.zip",
+          "bytes": 329320838,
+          "sha256": "761cb88fbee54608c14d44686a738870c9e9715b9a496771d7eb0188b72679eb"
+        }
+      }
+    ]
+  },
+  "source_review": {
+    "helper_baseline": {
+      "blob": "04ee1ef3e02e3a775f2e32ef225ed6e21e98a9a1",
+      "bytes": 49701,
+      "sha256": "b32e0c2b72ec23a955907f01b7450ccecf37740846d8518a0865d92fada3c18c"
+    },
+    "caller_baseline": {
+      "blob": "83e7fb6363ec4614b76dc2a89c2e9531db860f58",
+      "bytes": 25221,
+      "sha256": "82739a289f980f9bfea5c2a6682c1f5215a96448d8b2df87ab9395cad9890231"
+    },
+    "unique_full_forward_inverse_counts": {
+      "helper": 1,
+      "caller": 3
+    },
+    "only_helper_change": "Require the producer's exact five keys and compare id/name/bytes/sha256 to the immutable expected row.",
+    "top_level_definitions": 19,
+    "only_changed_definition": "verified_inputs",
+    "all_other_definition_bytes_exact": true,
+    "all_13789_bytes_from_path_validation_through_helper_EOF_exact": true,
+    "all_8339_bytes_from_input_acquisition_through_caller_EOF_exact": true,
+    "path_and_file_guards": "Original ordinary/unlinked path admission, exact new root and authority filename, whole-file byte count and SHA, and five distinct paths remain unchanged.",
+    "caller_changes": [
+      "Fresh isolated branch only; concurrency, Windows2025, CPython3.11.9 and deadlines unchanged.",
+      "Exactly one added old/new input-predicate substitution with uniqueness and full forward/reverse proof against the original source12 helper.",
+      "Truthful helper_change label declares the predicate correction."
+    ],
+    "original_source12_helper": "ac54f30038205728b511ef233516bc696bb09a20",
+    "source12_full_three_normalization_reconstruction_independently_exact": true,
+    "source12_parent": "c884db7fd30321b4f76b791ebff986b7bc110bb1",
+    "original_source12_proof_remains_historical_not_current_predicate_execution": true,
+    "source_snapshot_paths": 44,
+    "expected_tree_delta": "Unchanged 2 modifications and 11 additions relative to the same source12 parent; root separately owns actual candidate full-tree verification.",
+    "unchanged_acceptance": "99d960f8c57dd1bcd0b61be5f3c849702b661b97",
+    "seven_complete_evidence_roles_unchanged": true,
+    "guide_04ec_and_single_owner_URL_binding_unchanged": true,
+    "native_replay_acceptance_and_stock_private_publisher_guards_unchanged": true
+  },
+  "focused_controls_review": {
+    "program_completely_read": true,
+    "ast_extracts_exact_original_and_corrected_production_require_and_predicate": true,
+    "expected_authority_independent_of_actual_receipt": true,
+    "all_sixty_recorded_outcomes_and_exact_single_mutations_checked": true,
+    "counts": {
+      "old_genuine_rejections": 5,
+      "new_genuine_acceptances": 5,
+      "new_mutation_rejections": 50,
+      "total_predicate_executions": 60
+    },
+    "negative_cases_per_asset": [
+      "Changed id",
+      "Changed name",
+      "Changed bytes",
+      "Changed sha256",
+      "Unreviewed extra key",
+      "Missing path",
+      "Missing id",
+      "Missing name",
+      "Missing bytes",
+      "Missing sha256"
+    ],
+    "original_receipt_and_source_bytes_unchanged": true,
+    "execution_by_author": "Python 3.12.16, extracted predicate only, no network.",
+    "this_peer_reexecuted_production_controls": false,
+    "limitations": "The controls do not execute Windows path admission or hash the absent large acquired assets. Those unchanged checks remain mandatory in the next actual finalization; the original source12 run is not relabeled as testing this correction."
+  },
+  "conclusion": "No concrete source or caller blocker found. The correction conforms to the unchanged downloader contract and adds explicit id/name binding while preserving all downstream guards. This clears only this source correction for root's candidate/tree/publication decision; no final5 success or final publication is claimed.",
+  "performed_by_this_peer": {
+    "source_data_reads_and_hashes": true,
+    "source_inverse_and_recorded_control_data_checks": true,
+    "production_source_edits": false,
+    "source12_or_model_or_native_execution": false,
+    "artifact_acquisition": false,
+    "ref_or_workflow_mutation": false
+  }
+}

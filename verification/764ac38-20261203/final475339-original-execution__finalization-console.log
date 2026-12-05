@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\scripts\finalize_successor_setup.py", line 777, in <module>
+    main()
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\scripts\finalize_successor_setup.py", line 770, in main
+    result = finalize(args)
+             ^^^^^^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\scripts\finalize_successor_setup.py", line 608, in finalize
+    inputs, initial_hashes = verified_inputs(args, admitted, receipt, observation, reader, publisher)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\scripts\finalize_successor_setup.py", line 563, in verified_inputs
+    require(type(row) is dict and set(row) == {"path", "bytes", "sha256"}
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\scripts\finalize_successor_setup.py", line 108, in require
+    raise ValueError(message)
+ValueError: An acquired owner asset differs from its immutable authority.

@@ -1,0 +1,84 @@
+{
+  "schema": "resonance-final-setup-failure-recovery-closure/1",
+  "status": "COMPLETE_LOSSLESS_ORIGINAL_FAILURE_RETAINED",
+  "actual": {
+    "run": 47533966224,
+    "job": 145717147462,
+    "head": "58ca0c8ac613b58e220acfed9dc8a154d515390b",
+    "attempt": 1,
+    "conclusion": "failure",
+    "artifact_id": 15938610983
+  },
+  "safe_flat_map": {
+    "blob": "9730d942dc3f4c0b4fb39b3da0726c507e47d0da",
+    "bytes": 5840,
+    "sha256": "a4124facdfcd4996e36ae409f1d12c476f1aecfdc43044d0167652f0401a7ac0"
+  },
+  "flat_file_rows": 17,
+  "unique_actual_blobs": 15,
+  "whole_original_archive": {
+    "bytes": 24015,
+    "sha256": "a9c180dfc9617b7b1946e050007e4f624e8d25e6f77c3daf651be642cb4bc318",
+    "git_blob_computed": "12702f2948eb38b18a7490a45474eabe0b2b0db9"
+  },
+  "whole_archive_git_blob_created": false,
+  "complete_archive_representation": {
+    "path": "original-archive.b64",
+    "bytes": 32020,
+    "sha256": "1e32fdaa50cbacb8c21f58636e93976e5470005925381ee691229745e837a3bc",
+    "git_blob": "47d7e257150b392abcae59b293dc4fa03d594d12",
+    "reconstruction": "Fetch this exact ASCII Git blob, verify its bytes/SHA, strictly base64-decode without other transforms, then verify original ZIP bytes/SHA/Git identity and complete inventory/CRC."
+  },
+  "all_original_members": 8,
+  "all_original_member_bytes": 100380,
+  "original_manifest": {
+    "blob": "2e65cbf0dd8dd33074f8e4699f9ece9a8bef329c",
+    "bytes": 2634,
+    "sha256": "0618a30e8fe15c44a13b44617ebc5c57d7c5690f6f342b15ff9954f1cbf10b64"
+  },
+  "full_original_failure_audit": {
+    "blob": "7d9b27479df202a04663ddc15b90ff075d21f321",
+    "bytes": 11610,
+    "sha256": "1a25eeef9cc33a02364d22f78e783de4a40035028123255505cb527249b01689"
+  },
+  "complete_terminal_job_log": {
+    "blob": "acc5d47d6f330a5501a778928e0c30875348ae8c",
+    "bytes": 131749,
+    "sha256": "7b1a43ee545360c774308f7f1a0f8010c83d393dbfabe289b42a2bd8dc0a3712"
+  },
+  "all_zip_crc_paths_inventory_and_raw_bytes_exact": true,
+  "source_before_after_byte_equal": true,
+  "current_source_count": 44,
+  "target_sources": 651,
+  "original_package_sources": 2,
+  "source_and_acceptance_admission": "PASS",
+  "five_input_acquisition": "PASS",
+  "reassembly": "FAIL",
+  "private_final_publication": "SKIPPED",
+  "failure_evidence": {
+    "original_assets_blob": "283b3c12d2a257fbd8b2be1a24fce2ceeedabfca",
+    "original_traceback_blob": "0542a686f7d6d2d2f8e682ae044200af425935d3",
+    "message": "An acquired owner asset differs from its immutable authority.",
+    "actual_keys": [
+      "bytes",
+      "id",
+      "name",
+      "path",
+      "sha256"
+    ],
+    "required_keys_at_failing_guard": [
+      "bytes",
+      "path",
+      "sha256"
+    ],
+    "demonstrated_false_predicate": "exact row key set",
+    "later_path_hash_predicates_not_reached_by_this_guard": true
+  },
+  "scope": {
+    "source_native_or_model_rerun": false,
+    "originals_changed_or_reserialized": false,
+    "new_publication_or_acceptance": false,
+    "remote_refs_commits_workflows_changed": false,
+    "immutable_git_data_blob_writes_only": true
+  }
+}

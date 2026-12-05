@@ -1,0 +1,52 @@
+{
+  "caller": {
+    "after": {
+      "blob": "409d55e0d1c03fc46bf747154ed0996d7a396255",
+      "bytes": 25997,
+      "sha256": "f67fe02e6013f350a6ff4ea71542b93e0010cf068cafcb735899c86f06ecb225"
+    },
+    "before": {
+      "blob": "83e7fb6363ec4614b76dc2a89c2e9531db860f58",
+      "bytes": 25221,
+      "sha256": "82739a289f980f9bfea5c2a6682c1f5215a96448d8b2df87ab9395cad9890231"
+    },
+    "changes": [
+      {
+        "count": 1,
+        "new": "resonance/current-final-owner-setup-inputidentity-20261205-764ac38",
+        "old": "resonance/current-final-owner-setup-20261204-764ac38"
+      },
+      {
+        "count": 1,
+        "new": "          old_input_row = b'        require(type(row) is dict and set(row) == {\"path\", \"bytes\", \"sha256\"}\\n                and {name: row[name] for name in (\"bytes\", \"sha256\")} ==\\n                    {name: expected[name] for name in (\"bytes\", \"sha256\")},\\n'\n          new_input_row = b'        require(type(row) is dict and set(row) == {\"path\", \"id\", \"name\", \"bytes\", \"sha256\"}\\n                and {name: row[name] for name in (\"id\", \"name\", \"bytes\", \"sha256\")} ==\\n                    {name: expected[name] for name in (\"id\", \"name\", \"bytes\", \"sha256\")},\\n'\n          assert old_helper.count(old_input_row) == 1 and current_helper.count(new_input_row) == 1\n          assert old_helper.replace(old_line, new_line).replace(old_guide_line, new_guide_line).replace(old_input_row, new_input_row) == current_helper\n          assert current_helper.replace(new_line, old_line).replace(new_guide_line, old_guide_line).replace(new_input_row, old_input_row) == old_helper\n",
+        "old": "          assert old_helper.replace(old_line, new_line).replace(old_guide_line, new_guide_line) == current_helper\n          assert current_helper.replace(new_line, old_line).replace(new_guide_line, old_guide_line) == old_helper\n"
+      },
+      {
+        "count": 1,
+        "new": "\"helper_change\": \"ACCEPTANCE_AND_REVIEWED_GUIDE_BINDINGS_PLUS_EXACT_DOWNLOADER_ROW_IDENTITY\"",
+        "old": "\"helper_change\": \"ONLY_ACCEPTANCE_AND_REVIEWED_GUIDE_BLOB_BINDINGS\""
+      }
+    ]
+  },
+  "full_forward_inverse": true,
+  "helper": {
+    "after": {
+      "blob": "d39ada53e0d59d1087b5100ed29ff3b983d8aec0",
+      "bytes": 49743,
+      "sha256": "5cd324b914c3a0dac902ec9f9b3e025c269f720fe542fa527f2bec3e109437a4"
+    },
+    "before": {
+      "blob": "04ee1ef3e02e3a775f2e32ef225ed6e21e98a9a1",
+      "bytes": 49701,
+      "sha256": "b32e0c2b72ec23a955907f01b7450ccecf37740846d8518a0865d92fada3c18c"
+    },
+    "changes": [
+      {
+        "count": 1,
+        "new": "        require(type(row) is dict and set(row) == {\"path\", \"id\", \"name\", \"bytes\", \"sha256\"}\n                and {name: row[name] for name in (\"id\", \"name\", \"bytes\", \"sha256\")} ==\n                    {name: expected[name] for name in (\"id\", \"name\", \"bytes\", \"sha256\")},\n",
+        "old": "        require(type(row) is dict and set(row) == {\"path\", \"bytes\", \"sha256\"}\n                and {name: row[name] for name in (\"bytes\", \"sha256\")} ==\n                    {name: expected[name] for name in (\"bytes\", \"sha256\")},\n"
+      }
+    ]
+  },
+  "schema": "resonance-finalizer-input-identity-source-transform/1"
+}

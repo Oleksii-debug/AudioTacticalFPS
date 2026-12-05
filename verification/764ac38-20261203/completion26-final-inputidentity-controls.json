@@ -1,0 +1,893 @@
+{
+  "actual_failure": {
+    "job_id": 145717147462,
+    "qualifier": "58ca0c8ac613b58e220acfed9dc8a154d515390b",
+    "receipt": {
+      "blob": "283b3c12d2a257fbd8b2be1a24fce2ceeedabfca",
+      "bytes": 2991,
+      "sha256": "bbe2eccd8e2bd95671a031a68d06a340f10cd81718991a516b6e48083ebd4bb1"
+    },
+    "run_id": 47533966224
+  },
+  "counts": {
+    "new_genuine_acceptances": 5,
+    "new_mutation_rejections": 50,
+    "old_genuine_rejections": 5,
+    "total_predicate_executions": 60
+  },
+  "extracted_production_source": {
+    "after": {
+      "predicate_ast_sha256": "f74ad78f34e5ae345d024ad360e79e0e001ded9c73dc80e17df9b682c178eeb2",
+      "predicate_source": "require(type(row) is dict and set(row) == {\"path\", \"id\", \"name\", \"bytes\", \"sha256\"}\n                and {name: row[name] for name in (\"id\", \"name\", \"bytes\", \"sha256\")} ==\n                    {name: expected[name] for name in (\"id\", \"name\", \"bytes\", \"sha256\")},\n                \"An acquired owner asset differs from its immutable authority.\")",
+      "require_source": "def require(value, message):\n    if not value:\n        raise ValueError(message)"
+    },
+    "before": {
+      "predicate_ast_sha256": "7569a0f64a228f084d5040a468fcb41c8467545d6eb7deaae8671ad90278cf35",
+      "predicate_source": "require(type(row) is dict and set(row) == {\"path\", \"bytes\", \"sha256\"}\n                and {name: row[name] for name in (\"bytes\", \"sha256\")} ==\n                    {name: expected[name] for name in (\"bytes\", \"sha256\")},\n                \"An acquired owner asset differs from its immutable authority.\")",
+      "require_source": "def require(value, message):\n    if not value:\n        raise ValueError(message)"
+    }
+  },
+  "genuine_rows": {
+    "guide_en": {
+      "bytes": 659,
+      "id": 833841382,
+      "name": "START_SETUP_EN.txt",
+      "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\START_SETUP_EN.txt",
+      "sha256": "ec6bbe7ca7123f63a6b3cea32e1b6007ecc1da305c1a844c156c0272fd35755c"
+    },
+    "guide_uk": {
+      "bytes": 998,
+      "id": 833841157,
+      "name": "START_SETUP_UK.txt",
+      "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\START_SETUP_UK.txt",
+      "sha256": "3d69ed9d7e791ee6c31fa274c3a8ae50757123187cdee93dd7f27bcb7f5c4910"
+    },
+    "qualification": {
+      "bytes": 6164657,
+      "id": 833840124,
+      "name": "ResonanceSetup-Qualification-016373a0dbb7.zip",
+      "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\ResonanceSetup-Qualification-016373a0dbb7.zip",
+      "sha256": "2978b2a1ad4f02cf005fa1490b2ca23520440115baa0fd491a21e94837d95095"
+    },
+    "setup": {
+      "bytes": 898968149,
+      "id": 833837992,
+      "name": "ResonanceSetup-016373a0dbb7.exe",
+      "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\ResonanceSetup-016373a0dbb7.exe",
+      "sha256": "a0e3d5c8aa9e019459c4c6876bd457e1c6a846b790b7da37c20ee0abcdf36637"
+    },
+    "sources": {
+      "bytes": 329320838,
+      "id": 833840316,
+      "name": "Resonance-Sources-016373a0dbb7-setup-0a11ef212be7.zip",
+      "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\Resonance-Sources-016373a0dbb7-setup-0a11ef212be7.zip",
+      "sha256": "761cb88fbee54608c14d44686a738870c9e9715b9a496771d7eb0188b72679eb"
+    }
+  },
+  "independent_immutable_expected_authority": {
+    "guide_en": {
+      "bytes": 659,
+      "id": 833841382,
+      "name": "START_SETUP_EN.txt",
+      "sha256": "ec6bbe7ca7123f63a6b3cea32e1b6007ecc1da305c1a844c156c0272fd35755c"
+    },
+    "guide_uk": {
+      "bytes": 998,
+      "id": 833841157,
+      "name": "START_SETUP_UK.txt",
+      "sha256": "3d69ed9d7e791ee6c31fa274c3a8ae50757123187cdee93dd7f27bcb7f5c4910"
+    },
+    "qualification": {
+      "bytes": 6164657,
+      "id": 833840124,
+      "name": "ResonanceSetup-Qualification-016373a0dbb7.zip",
+      "sha256": "2978b2a1ad4f02cf005fa1490b2ca23520440115baa0fd491a21e94837d95095"
+    },
+    "setup": {
+      "bytes": 898968149,
+      "id": 833837992,
+      "name": "ResonanceSetup-016373a0dbb7.exe",
+      "sha256": "a0e3d5c8aa9e019459c4c6876bd457e1c6a846b790b7da37c20ee0abcdf36637"
+    },
+    "sources": {
+      "bytes": 329320838,
+      "id": 833840316,
+      "name": "Resonance-Sources-016373a0dbb7-setup-0a11ef212be7.zip",
+      "sha256": "761cb88fbee54608c14d44686a738870c9e9715b9a496771d7eb0188b72679eb"
+    }
+  },
+  "limits": [
+    "The original receipt remains PASS only for its completed acquisition stage; its enclosing finalization run remains FAILURE.",
+    "These controls do not execute the Windows path checks or hash the absent original large assets; those unchanged checks remain mandatory in actual finalization.",
+    "No network, source12 rerun, model, native, Setup, finalizer main, or private publication is executed. The old source12 proof does not claim to test this new predicate."
+  ],
+  "python": "3.12.16",
+  "results": [
+    {
+      "accepted": false,
+      "asset": "setup",
+      "case": "genuine_row_old_predicate",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority."
+    },
+    {
+      "accepted": true,
+      "asset": "setup",
+      "case": "genuine_row_new_predicate",
+      "error_type": null,
+      "message": null
+    },
+    {
+      "accepted": false,
+      "asset": "setup",
+      "case": "changed_id",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 898968149,
+        "id": 833837993,
+        "name": "ResonanceSetup-016373a0dbb7.exe",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\ResonanceSetup-016373a0dbb7.exe",
+        "sha256": "a0e3d5c8aa9e019459c4c6876bd457e1c6a846b790b7da37c20ee0abcdf36637"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "setup",
+      "case": "changed_name",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 898968149,
+        "id": 833837992,
+        "name": "ResonanceSetup-016373a0dbb7.exe.changed",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\ResonanceSetup-016373a0dbb7.exe",
+        "sha256": "a0e3d5c8aa9e019459c4c6876bd457e1c6a846b790b7da37c20ee0abcdf36637"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "setup",
+      "case": "changed_bytes",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 898968150,
+        "id": 833837992,
+        "name": "ResonanceSetup-016373a0dbb7.exe",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\ResonanceSetup-016373a0dbb7.exe",
+        "sha256": "a0e3d5c8aa9e019459c4c6876bd457e1c6a846b790b7da37c20ee0abcdf36637"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "setup",
+      "case": "changed_sha256",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 898968149,
+        "id": 833837992,
+        "name": "ResonanceSetup-016373a0dbb7.exe",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\ResonanceSetup-016373a0dbb7.exe",
+        "sha256": "00e3d5c8aa9e019459c4c6876bd457e1c6a846b790b7da37c20ee0abcdf36637"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "setup",
+      "case": "extra_field",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 898968149,
+        "id": 833837992,
+        "name": "ResonanceSetup-016373a0dbb7.exe",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\ResonanceSetup-016373a0dbb7.exe",
+        "sha256": "a0e3d5c8aa9e019459c4c6876bd457e1c6a846b790b7da37c20ee0abcdf36637",
+        "unreviewed_extra": true
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "setup",
+      "case": "missing_path",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 898968149,
+        "id": 833837992,
+        "name": "ResonanceSetup-016373a0dbb7.exe",
+        "sha256": "a0e3d5c8aa9e019459c4c6876bd457e1c6a846b790b7da37c20ee0abcdf36637"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "setup",
+      "case": "missing_id",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 898968149,
+        "name": "ResonanceSetup-016373a0dbb7.exe",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\ResonanceSetup-016373a0dbb7.exe",
+        "sha256": "a0e3d5c8aa9e019459c4c6876bd457e1c6a846b790b7da37c20ee0abcdf36637"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "setup",
+      "case": "missing_name",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 898968149,
+        "id": 833837992,
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\ResonanceSetup-016373a0dbb7.exe",
+        "sha256": "a0e3d5c8aa9e019459c4c6876bd457e1c6a846b790b7da37c20ee0abcdf36637"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "setup",
+      "case": "missing_bytes",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "id": 833837992,
+        "name": "ResonanceSetup-016373a0dbb7.exe",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\ResonanceSetup-016373a0dbb7.exe",
+        "sha256": "a0e3d5c8aa9e019459c4c6876bd457e1c6a846b790b7da37c20ee0abcdf36637"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "setup",
+      "case": "missing_sha256",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 898968149,
+        "id": 833837992,
+        "name": "ResonanceSetup-016373a0dbb7.exe",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\ResonanceSetup-016373a0dbb7.exe"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "qualification",
+      "case": "genuine_row_old_predicate",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority."
+    },
+    {
+      "accepted": true,
+      "asset": "qualification",
+      "case": "genuine_row_new_predicate",
+      "error_type": null,
+      "message": null
+    },
+    {
+      "accepted": false,
+      "asset": "qualification",
+      "case": "changed_id",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 6164657,
+        "id": 833840125,
+        "name": "ResonanceSetup-Qualification-016373a0dbb7.zip",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\ResonanceSetup-Qualification-016373a0dbb7.zip",
+        "sha256": "2978b2a1ad4f02cf005fa1490b2ca23520440115baa0fd491a21e94837d95095"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "qualification",
+      "case": "changed_name",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 6164657,
+        "id": 833840124,
+        "name": "ResonanceSetup-Qualification-016373a0dbb7.zip.changed",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\ResonanceSetup-Qualification-016373a0dbb7.zip",
+        "sha256": "2978b2a1ad4f02cf005fa1490b2ca23520440115baa0fd491a21e94837d95095"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "qualification",
+      "case": "changed_bytes",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 6164658,
+        "id": 833840124,
+        "name": "ResonanceSetup-Qualification-016373a0dbb7.zip",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\ResonanceSetup-Qualification-016373a0dbb7.zip",
+        "sha256": "2978b2a1ad4f02cf005fa1490b2ca23520440115baa0fd491a21e94837d95095"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "qualification",
+      "case": "changed_sha256",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 6164657,
+        "id": 833840124,
+        "name": "ResonanceSetup-Qualification-016373a0dbb7.zip",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\ResonanceSetup-Qualification-016373a0dbb7.zip",
+        "sha256": "0978b2a1ad4f02cf005fa1490b2ca23520440115baa0fd491a21e94837d95095"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "qualification",
+      "case": "extra_field",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 6164657,
+        "id": 833840124,
+        "name": "ResonanceSetup-Qualification-016373a0dbb7.zip",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\ResonanceSetup-Qualification-016373a0dbb7.zip",
+        "sha256": "2978b2a1ad4f02cf005fa1490b2ca23520440115baa0fd491a21e94837d95095",
+        "unreviewed_extra": true
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "qualification",
+      "case": "missing_path",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 6164657,
+        "id": 833840124,
+        "name": "ResonanceSetup-Qualification-016373a0dbb7.zip",
+        "sha256": "2978b2a1ad4f02cf005fa1490b2ca23520440115baa0fd491a21e94837d95095"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "qualification",
+      "case": "missing_id",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 6164657,
+        "name": "ResonanceSetup-Qualification-016373a0dbb7.zip",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\ResonanceSetup-Qualification-016373a0dbb7.zip",
+        "sha256": "2978b2a1ad4f02cf005fa1490b2ca23520440115baa0fd491a21e94837d95095"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "qualification",
+      "case": "missing_name",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 6164657,
+        "id": 833840124,
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\ResonanceSetup-Qualification-016373a0dbb7.zip",
+        "sha256": "2978b2a1ad4f02cf005fa1490b2ca23520440115baa0fd491a21e94837d95095"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "qualification",
+      "case": "missing_bytes",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "id": 833840124,
+        "name": "ResonanceSetup-Qualification-016373a0dbb7.zip",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\ResonanceSetup-Qualification-016373a0dbb7.zip",
+        "sha256": "2978b2a1ad4f02cf005fa1490b2ca23520440115baa0fd491a21e94837d95095"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "qualification",
+      "case": "missing_sha256",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 6164657,
+        "id": 833840124,
+        "name": "ResonanceSetup-Qualification-016373a0dbb7.zip",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\ResonanceSetup-Qualification-016373a0dbb7.zip"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "sources",
+      "case": "genuine_row_old_predicate",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority."
+    },
+    {
+      "accepted": true,
+      "asset": "sources",
+      "case": "genuine_row_new_predicate",
+      "error_type": null,
+      "message": null
+    },
+    {
+      "accepted": false,
+      "asset": "sources",
+      "case": "changed_id",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 329320838,
+        "id": 833840317,
+        "name": "Resonance-Sources-016373a0dbb7-setup-0a11ef212be7.zip",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\Resonance-Sources-016373a0dbb7-setup-0a11ef212be7.zip",
+        "sha256": "761cb88fbee54608c14d44686a738870c9e9715b9a496771d7eb0188b72679eb"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "sources",
+      "case": "changed_name",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 329320838,
+        "id": 833840316,
+        "name": "Resonance-Sources-016373a0dbb7-setup-0a11ef212be7.zip.changed",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\Resonance-Sources-016373a0dbb7-setup-0a11ef212be7.zip",
+        "sha256": "761cb88fbee54608c14d44686a738870c9e9715b9a496771d7eb0188b72679eb"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "sources",
+      "case": "changed_bytes",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 329320839,
+        "id": 833840316,
+        "name": "Resonance-Sources-016373a0dbb7-setup-0a11ef212be7.zip",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\Resonance-Sources-016373a0dbb7-setup-0a11ef212be7.zip",
+        "sha256": "761cb88fbee54608c14d44686a738870c9e9715b9a496771d7eb0188b72679eb"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "sources",
+      "case": "changed_sha256",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 329320838,
+        "id": 833840316,
+        "name": "Resonance-Sources-016373a0dbb7-setup-0a11ef212be7.zip",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\Resonance-Sources-016373a0dbb7-setup-0a11ef212be7.zip",
+        "sha256": "061cb88fbee54608c14d44686a738870c9e9715b9a496771d7eb0188b72679eb"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "sources",
+      "case": "extra_field",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 329320838,
+        "id": 833840316,
+        "name": "Resonance-Sources-016373a0dbb7-setup-0a11ef212be7.zip",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\Resonance-Sources-016373a0dbb7-setup-0a11ef212be7.zip",
+        "sha256": "761cb88fbee54608c14d44686a738870c9e9715b9a496771d7eb0188b72679eb",
+        "unreviewed_extra": true
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "sources",
+      "case": "missing_path",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 329320838,
+        "id": 833840316,
+        "name": "Resonance-Sources-016373a0dbb7-setup-0a11ef212be7.zip",
+        "sha256": "761cb88fbee54608c14d44686a738870c9e9715b9a496771d7eb0188b72679eb"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "sources",
+      "case": "missing_id",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 329320838,
+        "name": "Resonance-Sources-016373a0dbb7-setup-0a11ef212be7.zip",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\Resonance-Sources-016373a0dbb7-setup-0a11ef212be7.zip",
+        "sha256": "761cb88fbee54608c14d44686a738870c9e9715b9a496771d7eb0188b72679eb"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "sources",
+      "case": "missing_name",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 329320838,
+        "id": 833840316,
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\Resonance-Sources-016373a0dbb7-setup-0a11ef212be7.zip",
+        "sha256": "761cb88fbee54608c14d44686a738870c9e9715b9a496771d7eb0188b72679eb"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "sources",
+      "case": "missing_bytes",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "id": 833840316,
+        "name": "Resonance-Sources-016373a0dbb7-setup-0a11ef212be7.zip",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\Resonance-Sources-016373a0dbb7-setup-0a11ef212be7.zip",
+        "sha256": "761cb88fbee54608c14d44686a738870c9e9715b9a496771d7eb0188b72679eb"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "sources",
+      "case": "missing_sha256",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 329320838,
+        "id": 833840316,
+        "name": "Resonance-Sources-016373a0dbb7-setup-0a11ef212be7.zip",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\Resonance-Sources-016373a0dbb7-setup-0a11ef212be7.zip"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "guide_uk",
+      "case": "genuine_row_old_predicate",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority."
+    },
+    {
+      "accepted": true,
+      "asset": "guide_uk",
+      "case": "genuine_row_new_predicate",
+      "error_type": null,
+      "message": null
+    },
+    {
+      "accepted": false,
+      "asset": "guide_uk",
+      "case": "changed_id",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 998,
+        "id": 833841158,
+        "name": "START_SETUP_UK.txt",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\START_SETUP_UK.txt",
+        "sha256": "3d69ed9d7e791ee6c31fa274c3a8ae50757123187cdee93dd7f27bcb7f5c4910"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "guide_uk",
+      "case": "changed_name",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 998,
+        "id": 833841157,
+        "name": "START_SETUP_UK.txt.changed",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\START_SETUP_UK.txt",
+        "sha256": "3d69ed9d7e791ee6c31fa274c3a8ae50757123187cdee93dd7f27bcb7f5c4910"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "guide_uk",
+      "case": "changed_bytes",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 999,
+        "id": 833841157,
+        "name": "START_SETUP_UK.txt",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\START_SETUP_UK.txt",
+        "sha256": "3d69ed9d7e791ee6c31fa274c3a8ae50757123187cdee93dd7f27bcb7f5c4910"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "guide_uk",
+      "case": "changed_sha256",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 998,
+        "id": 833841157,
+        "name": "START_SETUP_UK.txt",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\START_SETUP_UK.txt",
+        "sha256": "0d69ed9d7e791ee6c31fa274c3a8ae50757123187cdee93dd7f27bcb7f5c4910"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "guide_uk",
+      "case": "extra_field",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 998,
+        "id": 833841157,
+        "name": "START_SETUP_UK.txt",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\START_SETUP_UK.txt",
+        "sha256": "3d69ed9d7e791ee6c31fa274c3a8ae50757123187cdee93dd7f27bcb7f5c4910",
+        "unreviewed_extra": true
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "guide_uk",
+      "case": "missing_path",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 998,
+        "id": 833841157,
+        "name": "START_SETUP_UK.txt",
+        "sha256": "3d69ed9d7e791ee6c31fa274c3a8ae50757123187cdee93dd7f27bcb7f5c4910"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "guide_uk",
+      "case": "missing_id",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 998,
+        "name": "START_SETUP_UK.txt",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\START_SETUP_UK.txt",
+        "sha256": "3d69ed9d7e791ee6c31fa274c3a8ae50757123187cdee93dd7f27bcb7f5c4910"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "guide_uk",
+      "case": "missing_name",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 998,
+        "id": 833841157,
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\START_SETUP_UK.txt",
+        "sha256": "3d69ed9d7e791ee6c31fa274c3a8ae50757123187cdee93dd7f27bcb7f5c4910"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "guide_uk",
+      "case": "missing_bytes",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "id": 833841157,
+        "name": "START_SETUP_UK.txt",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\START_SETUP_UK.txt",
+        "sha256": "3d69ed9d7e791ee6c31fa274c3a8ae50757123187cdee93dd7f27bcb7f5c4910"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "guide_uk",
+      "case": "missing_sha256",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 998,
+        "id": 833841157,
+        "name": "START_SETUP_UK.txt",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\START_SETUP_UK.txt"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "guide_en",
+      "case": "genuine_row_old_predicate",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority."
+    },
+    {
+      "accepted": true,
+      "asset": "guide_en",
+      "case": "genuine_row_new_predicate",
+      "error_type": null,
+      "message": null
+    },
+    {
+      "accepted": false,
+      "asset": "guide_en",
+      "case": "changed_id",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 659,
+        "id": 833841383,
+        "name": "START_SETUP_EN.txt",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\START_SETUP_EN.txt",
+        "sha256": "ec6bbe7ca7123f63a6b3cea32e1b6007ecc1da305c1a844c156c0272fd35755c"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "guide_en",
+      "case": "changed_name",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 659,
+        "id": 833841382,
+        "name": "START_SETUP_EN.txt.changed",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\START_SETUP_EN.txt",
+        "sha256": "ec6bbe7ca7123f63a6b3cea32e1b6007ecc1da305c1a844c156c0272fd35755c"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "guide_en",
+      "case": "changed_bytes",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 660,
+        "id": 833841382,
+        "name": "START_SETUP_EN.txt",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\START_SETUP_EN.txt",
+        "sha256": "ec6bbe7ca7123f63a6b3cea32e1b6007ecc1da305c1a844c156c0272fd35755c"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "guide_en",
+      "case": "changed_sha256",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 659,
+        "id": 833841382,
+        "name": "START_SETUP_EN.txt",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\START_SETUP_EN.txt",
+        "sha256": "0c6bbe7ca7123f63a6b3cea32e1b6007ecc1da305c1a844c156c0272fd35755c"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "guide_en",
+      "case": "extra_field",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 659,
+        "id": 833841382,
+        "name": "START_SETUP_EN.txt",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\START_SETUP_EN.txt",
+        "sha256": "ec6bbe7ca7123f63a6b3cea32e1b6007ecc1da305c1a844c156c0272fd35755c",
+        "unreviewed_extra": true
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "guide_en",
+      "case": "missing_path",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 659,
+        "id": 833841382,
+        "name": "START_SETUP_EN.txt",
+        "sha256": "ec6bbe7ca7123f63a6b3cea32e1b6007ecc1da305c1a844c156c0272fd35755c"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "guide_en",
+      "case": "missing_id",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 659,
+        "name": "START_SETUP_EN.txt",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\START_SETUP_EN.txt",
+        "sha256": "ec6bbe7ca7123f63a6b3cea32e1b6007ecc1da305c1a844c156c0272fd35755c"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "guide_en",
+      "case": "missing_name",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 659,
+        "id": 833841382,
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\START_SETUP_EN.txt",
+        "sha256": "ec6bbe7ca7123f63a6b3cea32e1b6007ecc1da305c1a844c156c0272fd35755c"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "guide_en",
+      "case": "missing_bytes",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "id": 833841382,
+        "name": "START_SETUP_EN.txt",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\START_SETUP_EN.txt",
+        "sha256": "ec6bbe7ca7123f63a6b3cea32e1b6007ecc1da305c1a844c156c0272fd35755c"
+      }
+    },
+    {
+      "accepted": false,
+      "asset": "guide_en",
+      "case": "missing_sha256",
+      "error_type": "ValueError",
+      "message": "An acquired owner asset differs from its immutable authority.",
+      "mutated_row": {
+        "bytes": 659,
+        "id": 833841382,
+        "name": "START_SETUP_EN.txt",
+        "path": "D:\\a\\_temp\\resonance-final-setup-47533966224-1\\inputs\\START_SETUP_EN.txt"
+      }
+    }
+  ],
+  "schema": "resonance-finalizer-real-receipt-predicate-controls/1",
+  "scope": "EXTRACTED_PRODUCTION_PREDICATE_ONLY_DATA_NO_NETWORK",
+  "sources": {
+    "control_program": {
+      "blob": "d202aeb33cdb6313417b6d4a27391ba27110dc9d",
+      "bytes": 7883,
+      "sha256": "347b2e0f7d698822ef97afdeee33a81e213d839d929c894fefa8916453f67367"
+    },
+    "immutable_contract": {
+      "blob": "1d49b650b129946041f3ee7607eb57edf30ab382",
+      "bytes": 687,
+      "sha256": "5baf54793c5f743836a9d055db50c90dd56c48cb67c468baff46e3609d3d7380"
+    },
+    "immutable_downloader": {
+      "blob": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+      "bytes": 11688,
+      "sha256": "c86d22f32e4415b49f294ba9fd7504ab6abf494172a73a0e2e76474ae40b7e4e"
+    },
+    "immutable_reader": {
+      "blob": "c076c08ade8a123759138534e7339348abc760ec",
+      "bytes": 14815,
+      "sha256": "d8a24b60e23cbf1c84d869d9cf4182d7005ba36d673ec9cae42ba7605c848637"
+    },
+    "new_helper": {
+      "blob": "d39ada53e0d59d1087b5100ed29ff3b983d8aec0",
+      "bytes": 49743,
+      "sha256": "5cd324b914c3a0dac902ec9f9b3e025c269f720fe542fa527f2bec3e109437a4"
+    },
+    "old_helper": {
+      "blob": "04ee1ef3e02e3a775f2e32ef225ed6e21e98a9a1",
+      "bytes": 49701,
+      "sha256": "b32e0c2b72ec23a955907f01b7450ccecf37740846d8518a0865d92fada3c18c"
+    }
+  },
+  "status": "PASS_FOCUSED_REAL_RECEIPT_SCHEMA_CONTROLS",
+  "unchanged_inputs": true
+}
