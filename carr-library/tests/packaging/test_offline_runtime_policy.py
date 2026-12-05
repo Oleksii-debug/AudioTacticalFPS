@@ -11,6 +11,8 @@ import subprocess
 import sys
 import textwrap
 
+import pytest
+
 
 ROOT = Path(__file__).resolve().parents[2]
 OFFLINE_KEYS = (
@@ -146,3 +148,47 @@ def test_ci_child_opts_out_before_fake_runtime_import(tmp_path):
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert 'junit_passed=1, failed=0, skipped=0, pytest_exit=0' in result.stdout
+
+
+@pytest.mark.parametrize('offline, telemetry, admitted', [
+    (False, False, False),
+    (False, True, False),
+    (True, False, False),
+    (True, True, True),
+    (1, True, False),
+    (None, True, False),
+])
+def test_preloaded_hub_cached_flags(offline, telemetry, admitted):
+    code = textwrap.dedent(f'''
+        import os
+        import sys
+        import types
+        sys.path.insert(0, sys.argv[1])
+        hub = types.ModuleType('huggingface_hub.constants')
+        hub.HF_HUB_OFFLINE = {offline!r}
+        hub.HF_HUB_DISABLE_TELEMETRY = {telemetry!r}
+        sys.modules[hub.__name__] = hub
+        ort = types.ModuleType('onnxruntime')
+        ort.disabled = False
+        ort.disable_telemetry_events = lambda: setattr(ort, 'disabled', True)
+        sys.modules['onnxruntime'] = ort
+        from carr_library import offline_policy
+        offline_policy.importlib.metadata.version = lambda name: '1.32.0'
+        # Environment opt-outs already set, yet cached flags remain authoritative.
+        assert os.environ['HF_HUB_OFFLINE'] == '1'
+        for attempt in range(2):
+            try:
+                result = offline_policy.disable_native_telemetry()
+            except RuntimeError as exc:
+                assert not {admitted!r} and 'model hub' in str(exc)
+                assert not ort.disabled
+            else:
+                assert {admitted!r} and result is ort and ort.disabled
+            # A later edit cannot undo an initially unsafe import.
+            hub.HF_HUB_OFFLINE = hub.HF_HUB_DISABLE_TELEMETRY = True
+    ''')
+    env = dict(os.environ, ORT_DISABLE_TELEMETRY='1', HF_HUB_OFFLINE='1',
+               HF_HUB_DISABLE_TELEMETRY='1', TRANSFORMERS_OFFLINE='1', DO_NOT_TRACK='1')
+    result = subprocess.run([sys.executable, '-I', '-S', '-c', code, str(ROOT / 'src')],
+                            env=env, text=True, capture_output=True, timeout=20)
+    assert result.returncode == 0, result.stdout + result.stderr

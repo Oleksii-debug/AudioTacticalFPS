@@ -75,7 +75,7 @@ def result_details(hit, language='en'):
         caption('Retrieval information') + ':\n' + (row.reason or caption('Source match'))))
 
 
-def result_summary(session, names, limit, page, notices, language='en'):
+def result_summary(session, names, limit, page, notices, language='en', *, mode=None):
     """Localize only presentation templates, never source names or service notices."""
     def label(text):
         return search_caption(text, language)
@@ -92,6 +92,13 @@ def result_summary(session, names, limit, page, notices, language='en'):
                       if page.next_cursor else 'All selected source windows have been searched.')
     if any(hit.result.verified is not True for hit in session.hits):
         text += label(' Unverified extraction is labelled and cannot be saved as a quotation.')
+    # Empty intermediate pages have a continuation; do not suggest abandoning
+    # the current query until its bounded source windows are exhausted.
+    if not session.hits and (page is None or not page.next_cursor):
+        if mode == 'thematic':
+            text += '\n' + label('Thematic search requires all search concepts in one source span. Try fewer keywords, or semantic search for a full question.')
+        elif mode == 'semantic':
+            text += '\n' + label('No semantic excerpts were returned on this search page. This does not prove that the answer is absent. Try another wording or exact keywords.')
     if notices:
         text += '\n' + '\n'.join(dict.fromkeys(notices))
     return text
@@ -342,7 +349,8 @@ class SearchCenter:
                 self.view.show_results(tuple(
                     f'{number}. {result_label(hit, names[hit.workspace], language)}'
                     for number, hit in enumerate(self.rows, 1)))
-                text = result_summary(session, names, options.limit_per_library, page, notices, language)
+                text = result_summary(session, names, options.limit_per_library, page, notices, language,
+                                      mode=options.mode)
                 self.view.report(text, focus=not self.rows)
                 if self.rows:
                     self.view.select(0)

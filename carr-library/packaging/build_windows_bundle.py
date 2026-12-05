@@ -23,7 +23,7 @@ import sys
 from zipfile import ZipFile
 from email.parser import BytesParser
 from io import BytesIO
-from urllib.parse import unquote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 from packaging.markers import default_environment
 from packaging.requirements import Requirement
@@ -321,7 +321,15 @@ def spellcheck_snapshot(wheel):
             raise ValueError("the optional spelling source checksum changed")
         notice = archive.read(prefix + "LICENSE")
     component_raw = _component_bytes(HERE / "spellcheck-sbom.json")
-    component_bom = json.loads(component_raw)
+    component, dependency = _load_spellcheck_sbom(component_raw)
+    return dict(wheel=wheel, version=version, metadata=metadata, manifest=manifest_raw,
+                sbom=component_raw, component=component, dependency=dependency, notice=notice)
+
+
+
+def _load_spellcheck_sbom(component_raw):
+    component_bom = load_runtime_sbom(component_raw, label="optional spelling SBOM")
+    validate_runtime_sbom(component_bom, {"spylls": ("0.1.7+carr.1", {SPELLCHECK_SHA256})})
     components, dependencies = component_bom.get("components"), component_bom.get("dependencies")
     if (component_bom.get("bomFormat") != "CycloneDX" or component_bom.get("specVersion") != "1.5"
             or type(components) is not list or len(components) != 1
@@ -334,12 +342,10 @@ def spellcheck_snapshot(wheel):
             or component.get("bom-ref") != "pypi:spylls@0.1.7+carr.1"
             or dependency != {"ref": component["bom-ref"], "dependsOn": []}):
         raise ValueError("the optional spelling SBOM differs from its exact code pin")
-    return dict(wheel=wheel, version=version, metadata=metadata, manifest=manifest_raw,
-                sbom=component_raw, component=component, dependency=dependency, notice=notice)
+    return component, dependency
 
 
-
-def spellcheck_sbom_bytes(bom, spelling):
+def spellcheck_sbom_bytes(bom, spelling, pins):
     """Extend a validated base inventory without editing its source objects."""
     reference = spelling["component"]["bom-ref"]
     components, dependencies = bom["components"], bom.get("dependencies", [])
@@ -350,6 +356,7 @@ def spellcheck_sbom_bytes(bom, spelling):
         raise ValueError("the runtime SBOM already has an ambiguous spelling reference")
     result = dict(bom, components=components + [spelling["component"]],
                   dependencies=dependencies + [spelling["dependency"]])
+    validate_runtime_sbom(result, dict(pins, spylls=("0.1.7+carr.1", {SPELLCHECK_SHA256})))
     return (json.dumps(result, sort_keys=True, indent=2) + "\n").encode("utf-8")
 
 
@@ -382,7 +389,8 @@ def validate_runtime_sbom(bom, pins):
             raise ValueError("runtime SBOM does not match the dependency lock")
         # The selected Python wheel identity must also match any supplied PURL.
         # The supported flat inventory uses canonical PyPI URLs without qualifiers.
-        if "purl" in item and item["purl"] != f"pkg:pypi/{name}@{item['version']}":
+        encoded_version = quote(item["version"], safe="")
+        if "purl" in item and item["purl"] != f"pkg:pypi/{name}@{encoded_version}":
             raise ValueError("runtime SBOM package URL does not match the dependency lock")
         if "bom-ref" in item:
             ref = item["bom-ref"]
@@ -695,7 +703,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         bom = load_runtime_sbom(sbom_bytes)
         validate_runtime_sbom(bom, pins)
         if spelling is not None:
-            sbom_bytes = spellcheck_sbom_bytes(bom, spelling)
+            sbom_bytes = spellcheck_sbom_bytes(bom, spelling, pins)
     selected = {}
     inventory = {}
     for path in sorted(wheelhouse.iterdir()):
