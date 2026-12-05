@@ -34,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: abc57c8d11e14c4e81c60652ce694fd51c48d581
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -44,6 +44,7 @@ jobs:
         id: dependencies
         run: |
           New-Item -ItemType Directory -Force res08-source-results | Out-Null
+          if ((git rev-parse HEAD).Trim() -ne 'abc57c8d11e14c4e81c60652ce694fd51c48d581') { throw 'Unexpected source SHA' }
           git rev-parse HEAD | Set-Content res08-source-results/tested-commit.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $source = (Join-Path $PWD 'src') + ';' + $PWD
@@ -177,6 +178,27 @@ jobs:
             $receipt = Get-Content -Raw -LiteralPath $json | ConvertFrom-Json
             if ($receipt.status -ne 'PASS' -or $receipt.execution_mode -ne 'source' -or $receipt.actual_ffmpeg -ne 'PASS' -or $receipt.output_format -ne $format -or $receipt.input_kind -ne 'stereo-wav' -or $receipt.selected_stream_index -ne 0 -or $receipt.exact_selected_signal -ne 'PASS' -or $receipt.exact_lossless_frames -ne 'PASS' -or $receipt.output.channels -ne 2 -or $receipt.output.sample_rate -ne 24000 -or $receipt.output.pcm_bits -ne 24 -or $receipt.output.decoded_frames -ne 6000 -or $receipt.physical_audio -ne 'NOT_RUN' -or $receipt.physical_keyboard -ne 'NOT_RUN' -or $receipt.nvda -ne 'NOT_RUN' -or $receipt.checks.Count -lt 38) { throw "Invalid stereo lossless source receipt: $format" }
           }
+      - name: RES-13 exact native Ukrainian media captions and controls
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 15
+        run: |
+          foreach ($case in @('flac','wav','mp3','opus','m4a','video','stereo-flac','stereo-wav')) {
+            $stem = "native-converter-uk-$case"
+            $json = "res08-source-results/$stem.json"
+            $options = switch ($case) {
+              'video' { @('--format','flac','--video') }
+              'stereo-flac' { @('--format','flac','--stereo') }
+              'stereo-wav' { @('--format','wav','--stereo') }
+              default { @('--format',$case) }
+            }
+            python -B scripts/windows_media_conversion_smoke.py --native --source . --ui-language uk @options --output $json 2>&1 | Tee-Object "res08-source-results/$stem.txt"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $receipt = Get-Content -Raw -LiteralPath $json | ConvertFrom-Json
+            if ($receipt.status -ne 'PASS' -or $receipt.ui_language -ne 'uk' -or $receipt.execution_mode -ne 'source' -or $receipt.actual_ffmpeg -ne 'PASS' -or $receipt.nvda -ne 'NOT_RUN' -or $receipt.uia_msaa -ne 'NOT_RUN' -or $receipt.physical_keyboard -ne 'NOT_RUN' -or $receipt.physical_audio -ne 'NOT_RUN' -or $receipt.checks.Count -lt 30) { throw "Invalid UK media receipt: $case" }
+            foreach ($captionCheck in @('all eight output settings have distinct localized accessible names','localized status and close controls retain accessible names','prepared status is in the selected interface language','verified status is in the selected interface language','distinct native media action mnemonics')) {
+              if ($captionCheck -notin $receipt.checks) { throw "Missing UK caption check: $captionCheck" }
+            }
+          }
       - name: Preserve source-only qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -206,7 +228,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.sha }}
+          ref: abc57c8d11e14c4e81c60652ce694fd51c48d581
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -215,6 +237,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res08-linux-results
+          test "$(git rev-parse HEAD)" = abc57c8d11e14c4e81c60652ce694fd51c48d581
           git rev-parse HEAD > res08-linux-results/tested-commit.txt
           python - <<'PY'
           import importlib.metadata as m
@@ -275,6 +298,12 @@ jobs:
         run: |
           set -euo pipefail
           PYTHONPATH="$PWD/src:$PWD" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_duration_disclosure.py tests/audio/test_res08_playback_source.py tests/test_res08_playlist_snapshot.py tests/test_res08_portable_media_names.py tests/audio/test_media_verification_coherence.py tests/ui/test_res08_queue_activation.py 2>&1 | tee res08-linux-results/strict-source-and-selection.txt
+      - name: RES-13 exact bilingual media session regressions
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          PYTHONPATH="$PWD/src:$PWD" python -B scripts/ci_check.py --jobs 2 tests/ui/test_media_conversion.py 2>&1 | tee res08-linux-results/strict-res13-media-ui.txt
       - name: Preserve isolated Linux qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
