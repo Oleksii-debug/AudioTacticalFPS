@@ -1,0 +1,85 @@
+{
+  "schema": "resonance.queue-maintenance-terminal/1",
+  "disposition": "RETIRED_BEFORE_EXECUTION",
+  "reviewed_source": "b60b1c1a754753d38f51e2e28fd420e3a1a1cbbf",
+  "reviewed_worker_sha256": "6f55b297d2861c569c399663e578d056a9df046294b15cf22e32f5decc30b309",
+  "reviewed_raw_plan_sha256": "6036e42bc1adbf37b811ffe13e74fe96fd9b15cc9eb070275e899333d5861bf6",
+  "run": {
+    "id": 47574415838,
+    "head_sha": "b60b1c1a754753d38f51e2e28fd420e3a1a1cbbf",
+    "run_attempt": 1,
+    "status": "completed",
+    "conclusion": "cancelled",
+    "created_at": "2026-12-05T22:00:52Z",
+    "updated_at": "2026-12-05T22:09:20Z",
+    "workflow_id": 442425164
+  },
+  "job": {
+    "id": 145844359336,
+    "run_id": 47574415838,
+    "status": "completed",
+    "conclusion": "cancelled",
+    "created_at": "2026-12-05T22:00:52Z",
+    "started_at": "2026-12-05T22:00:52Z",
+    "completed_at": "2026-12-05T22:09:20Z",
+    "steps": [],
+    "runner_id": 0,
+    "runner_name": ""
+  },
+  "first_observation_utc": "2026-12-05 22:01:42 UTC",
+  "terminal_observation_utc": "2026-12-05 22:09:58 UTC",
+  "executed_steps": 0,
+  "worker_execution": "NOT_RUN",
+  "worker_cancellation_post_requests": 0,
+  "product_run_cancellations_by_this_worker": 0,
+  "zero_execution_basis": "Every observed old-job inventory has zero steps and no assigned runner; its sole attempt ended cancelled with steps=[] and runner_id=0. The approved bootstrap and worker never executed.",
+  "queued_started_at_note": "GitHub populated started_at when this job was queued; the timestamp is not evidence that a step executed.",
+  "worker_receipt_present": false,
+  "job_log": {
+    "available": false,
+    "fetch_error_code": "NOT_FOUND",
+    "http_status": 404,
+    "storage_error": "BlobNotFound",
+    "error_evidence": "job-log-fetch-result.json"
+  },
+  "retirement": {
+    "source": "2e6694b232e1b57956ac20abe5fe5cdf9120d84b",
+    "run_id": 47575241959,
+    "status": "completed",
+    "conclusion": "skipped",
+    "job_id": 145846985611,
+    "job_conclusion": "skipped",
+    "executed_steps": 0,
+    "completed_at": "2026-12-05T22:09:20Z",
+    "scope": "same isolated maintenance workflow; existing product workflow groups were not changed"
+  },
+  "reason_reported_by_root": "Pre-existing C11 maintenance run47573431174 overlapped85/98 candidates and protected6 IDs in this plan. The duplicate lane was retired to preserve that existing operation.",
+  "other_operations": "No cancellation or success claim is made for C11 or any other operation in this receipt.",
+  "monitor_actions": {
+    "read_only": true,
+    "new_runs": 0,
+    "retries": 0,
+    "cancel_requests": 0
+  },
+  "qualification": "No product acceptance or test PASS is implied.",
+  "retirement_reason": {
+    "existing_c11_run": 47573431174,
+    "overlapping_targets": 85,
+    "existing_keeper_overlap": 6,
+    "existing_c11_outcome": "NOT_ASSERTED"
+  },
+  "archive": {
+    "file": "execution-originals.tar.gz",
+    "bytes": 14674,
+    "sha256": "b44a793db9bbf5e132139684f3d7970d1908701848539a542c5c68edb2784803",
+    "original_files": 17,
+    "original_bytes": 303535,
+    "every_original_byte_verified": true
+  },
+  "evidence_branch": {
+    "name": "ops/resonance-queue-cleanup-evidence-a206-20261205",
+    "existing_push_workflows_checked": 57,
+    "existing_matching_push_workflows": [],
+    "new_maintenance_workflow_matches": false
+  }
+}
