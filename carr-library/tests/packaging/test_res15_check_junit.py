@@ -238,3 +238,48 @@ def test_direct_receipt_rejects_replaced_real_case(tmp_path):
     # The number of cases and every summary counter are unchanged.
     with pytest.raises(ValueError, match='Duplicate JUnit case identity'):
         require_pass(path)
+
+
+# Required pytest must not silently disable expected-failure semantics.
+@pytest.mark.parametrize('runner', ['direct', 'outer'])
+@pytest.mark.parametrize('mode,expected', [
+    ('ordinary', 0), ('inactive_marker', 0), ('ordinary_xpass', 1),
+    ('explicit_override', 1), ('override_without_marker', 1),
+    ('collection_override', 1),
+])
+def test_required_runxfail_policy(tmp_path, runner, mode, expected):
+    import os
+
+    scripts = SCRIPT.parent
+    source = tmp_path / 'test_probe.py'
+    marker = {
+        'inactive_marker': '@pytest.mark.xfail(False, reason="inactive")\n',
+        'ordinary_xpass': '@pytest.mark.xfail(reason="fixture")\n',
+        'explicit_override': '@pytest.mark.xfail(reason="fixture")\n',
+        'collection_override': '@pytest.mark.xfail(reason="fixture")\n',
+    }.get(mode, '')
+    source.write_text('import pytest\n' + marker + 'def test_one(): pass\n',
+                      encoding='utf-8')
+    if mode == 'collection_override':
+        (tmp_path / 'conftest.py').write_text(
+            'def pytest_collection_modifyitems(config, items):\n'
+            '    config.option.runxfail = True\n', encoding='utf-8')
+    env = dict(os.environ, PYTEST_DISABLE_PLUGIN_AUTOLOAD='1')
+    for key in ('PYTEST_ADDOPTS', 'PYTEST_PLUGINS', 'PYTHONPATH'):
+        env.pop(key, None)
+    if runner == 'direct':
+        cmd = [sys.executable, str(SCRIPT), '--pytest']
+    else:
+        child = runpy.run_path(str(scripts / 'ci_check.py'))['PYTEST_CHILD']
+        cmd = [sys.executable, '-c', 'REQUIRE_ALL_COLLECTED = True\n' + child,
+               'offline', 'source', str(scripts.parent)]
+    cmd += ['-o', 'addopts=', '-o', 'xfail_strict=true', '-q',
+            '--junitxml', str(tmp_path / 'receipt.xml')]
+    if mode in ('explicit_override', 'override_without_marker'):
+        cmd += ['--runxfail']
+    cmd += [str(source)]
+    run = subprocess.run(cmd, cwd=tmp_path, env=env, capture_output=True, timeout=30)
+    output = (run.stdout + run.stderr).decode(errors='replace')
+    assert run.returncode == expected, output
+    if mode in ('explicit_override', 'override_without_marker', 'collection_override'):
+        assert '--runxfail disables required XFAIL/XPASS detection' in output
