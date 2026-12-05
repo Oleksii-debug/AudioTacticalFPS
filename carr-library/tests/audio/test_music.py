@@ -288,3 +288,63 @@ def test_cancelled_on_cue_lock_acquisition_never_dispatches(tmp_path, monkeypatc
     with pytest.raises(InterruptedError, match='generation cancelled'):
         invoke(kind, choice, target, stopped)
     assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize('kind,choice', CASES)
+@pytest.mark.parametrize('event', ['hash_stop', 'other_runtime_error', 'success'])
+def test_local_generation_normalizes_shared_hash_cancellation(tmp_path, monkeypatch, kind, choice, event):
+    """The manual boundary reports Stop, not an integrity failure from the shared reader."""
+    from carr_library.audio import jobs
+
+    stopped = Event()
+    target = tmp_path / 'result.wav'
+    accepted = tmp_path / 'accepted.wav'
+    data = b'\x11\x22' * (1024 * 1024)
+    accepted.write_bytes(data)
+    held = False
+
+    @contextmanager
+    def lock(path):
+        nonlocal held
+        assert path == target
+        held = True
+        try:
+            yield
+        finally:
+            held = False
+
+    def dispatch(*args, **kwargs):
+        assert held
+        if event == 'hash_stop':
+            calls = 0
+
+            def stop_during_hash():
+                nonlocal calls
+                calls += 1
+                if calls >= 3:
+                    stopped.set()
+                return kwargs['cancelled']()
+
+            return jobs.sha256_file(accepted, cancelled=stop_during_hash)
+        if event == 'other_runtime_error':
+            raise RuntimeError('genuine integrity failure')
+        return {'path': target}
+
+    monkeypatch.setattr(music, '_audio_cue_lock', lock)
+    monkeypatch.setattr(music, '_reject_other_cue_family', lambda *args, **kwargs: None)
+    monkeypatch.setattr(music, '_render_music', dispatch)
+    monkeypatch.setattr(music, '_render_sound_cue_bound', dispatch)
+    if event == 'hash_stop':
+        with pytest.raises(InterruptedError, match='generation cancelled') as error:
+            invoke(kind, choice, target, stopped)
+        assert isinstance(error.value.__cause__, jobs.RenderCancelled)
+        assert stopped.is_set()
+    elif event == 'other_runtime_error':
+        with pytest.raises(RuntimeError, match='genuine integrity failure') as error:
+            invoke(kind, choice, target, stopped)
+        assert type(error.value) is RuntimeError
+    else:
+        assert invoke(kind, choice, target, stopped) == {'path': target}
+    assert not held
+    assert accepted.read_bytes() == data
+    assert not target.exists()
