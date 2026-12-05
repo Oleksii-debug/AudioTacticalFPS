@@ -189,8 +189,8 @@ def test_real_registration_and_reservation_keep_runtime_routes_separate(
     assert maximum == 1 and active == 0 and output.is_file()
     identity = registry.cache_identity(voice)
     assert identity['manifest_sha256'] == receipt
-    assert identity['adapter'] == ('kx47-omnivoice-cpu-avx2-2'
-                                   if route == 'sealed' else 'kx47-omnivoice-5')
+    assert identity['adapter'] == ('kx47-omnivoice-cpu-avx2-3'
+                                   if route == 'sealed' else 'kx47-omnivoice-6')
     assert len(calls) == (3 if route == 'sealed' else 1)
     assert {p.relative_to(root): p.read_bytes() for p in root.rglob('*') if p.is_file()} == runtime_before
     assert not list(tmp_path.glob('.omnivoice-*'))

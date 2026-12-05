@@ -511,3 +511,138 @@ def test_namespace_aliases_or_extra_search_locations_are_not_silently_ignored(tm
                                __path__=paths, __spec__=spec)
     with pytest.raises(TrustError, match='namespace'):
         subject._module_origin(proposed, packages)
+
+
+def _inject_payload_scan_fault(monkeypatch, blocked, fault):
+    original = os.scandir
+
+    class InterruptedScan:
+        def __init__(self, path):
+            self.scan = original(path)
+            self.started = False
+
+        def __enter__(self):
+            self.scan.__enter__()
+            return self
+
+        def __exit__(self, *exc):
+            return self.scan.__exit__(*exc)
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            if self.started:
+                raise OSError('synthetic directory iteration failure')
+            self.started = True
+            return next(self.scan)
+
+    def scandir(path):
+        if Path(path) != blocked:
+            return original(path)
+        if fault == 'open':
+            raise PermissionError('synthetic directory open failure')
+        return InterruptedScan(path)
+
+    monkeypatch.setattr(os, 'scandir', scandir)
+
+
+@pytest.mark.parametrize('profile', [None, LARGE_SOURCE_PROFILE])
+@pytest.mark.parametrize('point', ['root', 'subtree'])
+@pytest.mark.parametrize('fault', ['open', 'iterate'])
+def test_payload_snapshot_refuses_incomplete_enumeration(tmp_path, monkeypatch, profile, point, fault):
+    root = tmp_path / 'staged-data'
+    private = root / 'retained-private'
+    private.mkdir(parents=True)
+    (root / 'library.sqlite').write_bytes(b'catalog')
+    (root / 'root.txt').write_bytes(b'root')
+    (private / 'audio.pcm').write_bytes(b'voice')
+    (private / 'notes.txt').write_bytes(b'notes')
+    before = files(root)
+    expected = snapshots.payload_snapshot(root, lambda: None, capacity_profile=profile)
+    assert expected['files'] == 3 and expected['bytes'] == 14
+    with monkeypatch.context() as patch:
+        _inject_payload_scan_fault(patch, root if point == 'root' else private, fault)
+        with pytest.raises(TrustError, match='could not be enumerated completely') as error:
+            snapshots.payload_snapshot(root, lambda: None, capacity_profile=profile)
+        assert isinstance(error.value.__cause__, OSError)
+    assert files(root) == before
+    assert snapshots.payload_snapshot(root, lambda: None, capacity_profile=profile) == expected
+
+
+@pytest.mark.parametrize('point', ['root', 'subtree'])
+@pytest.mark.parametrize('fault', ['open', 'iterate'])
+def test_staged_migration_refuses_incomplete_enumeration(paired, monkeypatch, point, fault):
+    d = paired
+    live_before, staged_before = files(d.live), files(d.staged)
+    blocked = d.staged if point == 'root' else d.staged / 'retained-private'
+    monkeypatch.setattr(application, 'LibraryApp', lambda *a, **k: pytest.fail(
+        'The ordinary constructor must not run after incomplete payload enumeration'))
+    with monkeypatch.context() as patch:
+        _inject_payload_scan_fault(patch, blocked, fault)
+        with pytest.raises(TrustError, match='could not be enumerated completely'):
+            subject._migrate_staged(d.staged, d.prepared['staged'], lambda: None)
+    assert files(d.live) == live_before
+    assert files(d.staged) == staged_before
+    assert not (d.work / subject.HEALTH_FILE).exists()
+
+
+def test_staged_health_deadline_stops_actual_canonical_media_read(paired, tmp_path, monkeypatch):
+    """Content-phase unit: native/installed admission is not qualified here."""
+    from carr_library.library_backup import create_backup, verify_backup
+    from tests.storage.test_incremental_media_cancellation import (
+        add_completed_media, stop_during_content_read,
+    )
+    d = paired
+    app = application.open_existing_library(d.live, _maintenance_schema=5)
+    add_completed_media(app, tmp_path)
+    backup = d.work / 'backup-v5'
+    shutil.rmtree(backup)
+    checksum = create_backup(app, backup, source_schema_version=5)
+    manifest = verify_backup(backup, checksum)
+    assert manifest['schema_version'] == 5
+    # Bind this genuine media-bearing V5 backup into the existing pairing.
+    # The fixture remains private staged data, never an installed B claim.
+    shutil.copyfile(backup / 'library.sqlite', d.staged / 'library.sqlite')
+    prepared = json.loads((d.work / 'prepared.json').read_bytes())
+    prepared['backup']['manifest_sha256'] = checksum
+    prepared['staged'].update(database_sha256=manifest['database']['sha256'],
+        database_bytes=manifest['database']['size_bytes'])
+    prepared_sha = write_record(d.work / 'prepared.json', prepared)
+    pairing = json.loads(d.path.read_bytes())
+    pairing['prepared']['sha256'] = prepared_sha
+    pairing_sha = write_record(d.path, pairing)
+    assert records._inputs(d.program, d.path, pairing_sha)['backup_root'] == backup
+    before = files(d.live), files(d.work)
+    clock, errors = [100.0], []
+    monkeypatch.setattr(subject, 'monotonic', lambda: clock[0])
+    deadline = subject._deadline
+
+    def observed_deadline(timeout):
+        check = deadline(timeout)
+
+        def checked():
+            try:
+                check()
+            except TimeoutError as error:
+                errors.append(error)
+                raise
+
+        return checked
+
+    monkeypatch.setattr(subject, '_deadline', observed_deadline)
+    # Only the platform/installed-program boundaries are substituted. The
+    # paired records, real local lease, archive and content verifier run fully.
+    monkeypatch.setattr(subject, '_native_owner', lambda owner: None)
+    monkeypatch.setattr(subject, '_runtime_prefix', lambda program: None)
+    monkeypatch.setattr(subject, '_program', lambda program, inputs, check: {})
+    monkeypatch.setattr(subject, '_migrate_staged', lambda *args, **kwargs: pytest.fail(
+        'Expired media verification reached staged mutation.'))
+    _, visits, reads = stop_during_content_read(
+        monkeypatch, lambda: clock.__setitem__(0, 101.0))
+    with pytest.raises(TimeoutError, match='exceeded its deadline') as caught:
+        subject.run_staged_health(d.program, d.path, pairing_sha, owner=None, timeout=1)
+    assert len(errors) == 1 and caught.value is errors[0]
+    assert len(visits) == 1 and reads == [1024**2]
+    assert (files(d.live), files(d.work)) == before
+    assert not (d.work / subject.HEALTH_FILE).exists()

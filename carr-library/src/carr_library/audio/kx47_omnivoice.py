@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 
 from .engines import EngineUnavailable, Voice, _apply_pcm16_gain, _cancelled, _number, _output, _request, _run, _wave_info
 from .jobs import (_json_bytes, _replacement_identity, atomic_json, checked_directory,
-                   file_identity, publish_noreplace, regular_file, verified_reader)
+                   file_identity, publish_noreplace, regular_file, sha256_file, verified_reader)
 from .kx47_voice_profile import _copy_input
 from .model_manifest import LocalModelManifest, ModelManifestError, digest_file, local_path, offline_environment
 from .models import digest, text
@@ -641,14 +641,14 @@ class OmniVoiceEngine:
             with profile_runtime(manifest, cancelled) as (_, _, _, codes):
                 _languages(languages, frozenset(codes))
             return {'engine': ENGINE, 'revision': manifest.revision, 'manifest_sha256': manifest.manifest_sha256,
-                    'local_profile_id': self.profile_id, 'adapter': 'omnivoice-avx2-fma-2',
+                    'local_profile_id': self.profile_id, 'adapter': 'omnivoice-avx2-fma-3',
                     'runtime_family': cfg['runtime_family'], 'runtime': runtime_id()}
         with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
                       device=cfg['device'], runtime=cfg['runtime']) as (_, _, _, codes):
             _languages(languages, codes)
         return {'engine': ENGINE, 'revision': manifest.revision, 'manifest_sha256': manifest.manifest_sha256,
                 'local_profile_id': self.profile_id,
-                'adapter': 'kx47-omnivoice-cpu-avx2-2' if cfg['runtime'] == _cpu.RUNTIME_ID else 'kx47-omnivoice-5'}
+                'adapter': 'kx47-omnivoice-cpu-avx2-3' if cfg['runtime'] == _cpu.RUNTIME_ID else 'kx47-omnivoice-6'}
 
     def synthesize_admitted(self, text, output, *, resource_lease, **settings):
         return self.synthesize(text, output, resource_lease=resource_lease, **settings)
@@ -731,18 +731,22 @@ class OmniVoiceEngine:
                             raise ModelManifestError('OmniVoice gain changed output geometry.')
                         ready = adjusted
                         output_identity = _replacement_identity(adjusted_stat)
+                    output_sha256 = sha256_file(ready, cancelled=lambda: _cancelled(cancelled),
+                                                expected_identity=output_identity[:5])
                 current, _ = self._selected(voice, cancelled)
                 if current.manifest_sha256 != manifest.manifest_sha256:
                     raise ModelManifestError('The registration changed during local synthesis.')
             # Windows readers must close before the writable publication flush.
-            # Keep native ChangeTime across that interval, including callbacks
-            # after fsync: ordinary Windows stat exposes creation time instead.
+            # Retain exact content as well as native ChangeTime across that
+            # interval and the callbacks after fsync; timestamps may coincide.
             def publication_cancelled():
                 _cancelled(cancelled)
                 if _replacement_identity(regular_file(ready)) != output_identity:
                     raise ModelManifestError('Publication stage changed before admission.')
                 with verified_reader(ready, expected_identity=output_identity[:5]) as stream:
                     if stream_change_time(stream) != output_change_time:
+                        raise ModelManifestError('OmniVoice output changed after validation.')
+                    if sha256_file(ready, expected_identity=output_identity[:5]) != output_sha256:
                         raise ModelManifestError('OmniVoice output changed after validation.')
                 return False
 

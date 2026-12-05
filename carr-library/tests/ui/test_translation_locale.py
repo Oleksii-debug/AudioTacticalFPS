@@ -40,9 +40,10 @@ class PresentationService:
     def preview(self, profile, value, source, target, *, rate_per_million=None):
         self.calls.append(('preview', profile, value, source, target, rate_per_million))
         return {'estimated_cost': None, 'source_sha256': sha256(value.encode()).hexdigest(),
-                'calls': 1, 'characters': len(value)}
+                'calls': 1, 'characters': len(value), 'language_catalog_sha256': 'b' * 64}
 
-    def submit(self, profile, value, source, target, *, approval, title, cancelled):
+    def submit(self, profile, value, source, target, *, approval, title, cancelled, expected_language_catalog_sha256):
+        assert expected_language_catalog_sha256 == 'b' * 64
         assert not cancelled()
         self.calls.append(('submit', profile, value, source, target, approval, title))
         return approval.job_id

@@ -25,10 +25,10 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 CLEANUP_RESERVE_SECONDS = 60
-# Exact merged inventory: Linux collection only; Windows execution remains required.
+# Exact original Windows collection; source/installed execution remains required.
 EXPECTED_PYTHON_FILES = 489
-EXPECTED_CASES = {'A': 6873, 'B': 121}
-EXPECTED_TOTAL = 6994
+EXPECTED_CASES = {'A': 7094, 'B': 121}
+EXPECTED_TOTAL = 7215
 MAX_TEXT_BYTES = 16 * 1024 * 1024
 WORKER_B = (
     'tests/audio/test_media_conversion.py',
@@ -241,6 +241,8 @@ COMPOSITION_SELECTION_SHA256 = '3832182cbea4cadbf6d5cfa0ef699b52edc4f0a95834ace2
 COMPOSITION_SUITES = ('tests/audio/test_media_verification_coherence.py',
                       'tests/assistant/test_resume_control_ownership.py')
 EXPANDED_SELECTION_SHA256 = 'a240c779d4db3f3b6d6c66090d94f25338f181a17e0ee5b40214819c2de2073d'
+FINAL_ADDITIONAL_SUITES = ('tests/storage/test_incremental_media_cancellation.py',)
+FINAL_SELECTION_SHA256 = 'b6779ab1d2173454132dbf67f5176cdf043369d8a3c5d9aef21ea93a9d49d506'
 
 
 def require(condition, message):
@@ -293,12 +295,20 @@ def partition(original_arguments):
             'A composition selector occurrence changed.')
     digest = hashlib.sha256(('\n'.join(selectors) + '\n').encode()).hexdigest()
     require(digest == EXPANDED_SELECTION_SHA256, 'The complete selector inventory changed.')
+    # Keep every original occurrence and digest intact; append only the exact
+    # final media-backup cancellation module admitted by the receiver union.
+    require(FINAL_ADDITIONAL_SUITES == ('tests/storage/test_incremental_media_cancellation.py',),
+            'The finite final receiver extension changed.')
+    selectors.extend(FINAL_ADDITIONAL_SUITES)
+    final_digest = hashlib.sha256(('\n'.join(selectors) + '\n').encode()).hexdigest()
+    require(final_digest == FINAL_SELECTION_SHA256,
+            'The final complete selector inventory changed.')
     plans = {name: [] for name in EXPECTED_CASES}
     for index, selector in enumerate(selectors):
         plans['B' if selector in WORKER_B else 'A'].append((index, selector))
     require([item[1] for item in plans['B']] == list(WORKER_B),
             'The six headless modules are missing, duplicated, or reordered.')
-    require(len(plans['A']) == 236 and len(plans['B']) == 6,
+    require(len(plans['A']) == 237 and len(plans['B']) == 6,
             'The worker selector occurrence counts changed.')
     require(sorted(plans['A'] + plans['B']) == list(enumerate(selectors)),
             'A selector was lost or duplicated while partitioning.')

@@ -757,7 +757,8 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 if stopped():
                     raise InterruptedError('Assistant stopped before submitting its reviewed plan.')
                 if scheduled:
-                    result = schedule_session.tick(cancelled=stopped, progress=advanced)
+                    result = schedule_session.tick(cancelled=stopped,
+                        content_cancelled=stopped, progress=advanced)
                     if result is None:
                         raise InterruptedError('No armed schedule is due. Nothing was dispatched.')
                     return result
@@ -767,7 +768,8 @@ def show_assistant(frame, *, production=None, on_ready=None):
                     # runtimes or durable state; it belongs on the worker too.
                     identity = service.submit(selected_plan)
                     job_id = identity
-                return service.resume(identity, cancelled=stopped, progress=advanced)
+                return service.resume(identity, cancelled=stopped,
+                    content_cancelled=stopped, progress=advanced)
             future = submit_checked(work)
         except Exception as exc:
             change_busy(None)

@@ -7,7 +7,7 @@ from pathlib import PurePosixPath, PureWindowsPath
 import re
 from uuid import NAMESPACE_URL, uuid5
 
-from .models import Step, canonical, text, valid_time_budget
+from .models import Step, canonical, text, valid_time_budget, is_nonlocal_path
 from .backup_receipt import BackupReceipt
 from .local_tools import LOCAL_TOOLS, INDEPENDENT_TOOLS, validate_arguments as validate_local_arguments
 from .schedule_model import validate_schedule
@@ -63,7 +63,7 @@ def validate_arguments(step):
 
 def _path(value):
     text(value, 'saved local path', maximum=32768)
-    if value.startswith(('\\\\', '//')) or '://' in value or not (
+    if is_nonlocal_path(value) or not (
             PurePosixPath(value).is_absolute() or PureWindowsPath(value).is_absolute()):
         raise ValueError('Checkpoint paths must remain absolute local paths.')
     if '..' in PurePosixPath(value).parts or '..' in PureWindowsPath(value).parts:

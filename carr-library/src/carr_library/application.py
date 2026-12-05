@@ -1384,9 +1384,11 @@ class LibraryApp:
             return SavedTopicQueries(SavedEvidenceStore(db, workspace, load, metadata)).run(
                 topic, identity, timeout=budget.remaining(), cancelled=budget.stopped)
 
-    def backup(self, destination, *, capacity_profile=None, cancelled=lambda: False):
+    def backup(self, destination, *, capacity_profile=None, cancelled=lambda: False,
+               content_cancelled=None):
         from .library_backup import create_backup
-        return create_backup(self, destination, capacity_profile=capacity_profile, cancelled=cancelled)
+        return create_backup(self, destination, capacity_profile=capacity_profile,
+                             cancelled=cancelled, content_cancelled=content_cancelled)
 
 
 

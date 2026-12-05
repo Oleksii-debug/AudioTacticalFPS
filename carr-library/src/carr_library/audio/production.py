@@ -877,7 +877,8 @@ def _write_output_receipt(marker, result, *, cancelled):
         return marker, identity, native_time
 
 
-def _publish_verified_output(staged_output, output_dir, snapshots, *, cancelled, source_guard):
+def _publish_verified_output(staged_output, output_dir, snapshots, *, cancelled, source_guard,
+                             input_guard=lambda: None):
     expected_names = {path.name for path, _, _ in snapshots}
 
     def publication_guard():
@@ -896,7 +897,11 @@ def _publish_verified_output(staged_output, output_dir, snapshots, *, cancelled,
                 remaining.remove(entry.name)
         if remaining:
             raise RuntimeError('The staged production artifact inventory changed during publication.')
+        recheck_inputs = input_guard()
         _verify_output_snapshots(snapshots, cancelled=cancelled)
+        check_cancelled(cancelled)
+        if recheck_inputs is not None:
+            recheck_inputs()
         check_cancelled(cancelled)
         if file_identity(staged_output.lstat()) != directory_identity:
             raise RuntimeError('The staged production artifact inventory changed during publication.')
@@ -1029,7 +1034,8 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
         if file_identity(directory.lstat()) != directory_identity:
             return None
         return result
-    except (InterruptedError, _ConflictingPlanReceipt):
+    except (InterruptedError, TimeoutError, _ConflictingPlanReceipt):
+        # A deadline is not evidence that an otherwise retained export is corrupt.
         raise
     except (OSError, ValueError, KeyError, TypeError, OverflowError, json.JSONDecodeError):
         return None
@@ -1090,7 +1096,7 @@ def _completed_stem_geometry_matches(directory, result, sample_rate, *, cancelle
         check_cancelled(cancelled)
         try:
             info = audio.wav_info(directory / name)
-        except InterruptedError:
+        except (InterruptedError, TimeoutError):
             raise
         except (OSError, ValueError):
             check_cancelled(cancelled)
@@ -1282,6 +1288,36 @@ def _render_input_inventory(plan, root, *, cancelled, selected_music_model):
     return assets, asset_identities, music_models, music_identities, composer_identity
 
 
+def _verify_render_assets(root, assets, identities, *, cancelled):
+    """Hash retained inputs and return a bounded native-aware freshness check."""
+    check_cancelled(cancelled)
+    snapshots = []
+    if assets:
+        folder = checked_directory(root / 'assets')
+        for name, digest_value in assets.items():
+            check_cancelled(cancelled)
+            path, identity = folder / name, identities[name]
+            # Hold the existing verified reader across hashing so the native
+            # change-time stamp actually belongs to the validated input bytes.
+            with verified_reader(path, expected_identity=identity) as stream:
+                native_time = stream_change_time(stream)
+                if sha256_file(path, cancelled=cancelled, expected_identity=identity) != digest_value:
+                    raise RuntimeError('A retained audio input changed before publication. Restart the production.')
+            snapshots.append((path, identity, native_time))
+
+    def recheck():
+        # An earlier input can change while a later input or an output is
+        # reviewed. No full-size reads belong in the final freshness pass.
+        for path, identity, native_time in snapshots:
+            check_cancelled(cancelled)
+            with verified_reader(path, expected_identity=identity) as stream:
+                if stream_change_time(stream) != native_time:
+                    raise RuntimeError('A retained audio input changed before publication. Restart the production.')
+        check_cancelled(cancelled)
+
+    return recheck
+
+
 def _guard_render_budget(cache, requested_cancelled, *, clock=time.monotonic):
     """Poll cancellation on every call; space expensive scans after completion."""
     last_budget_check = None
@@ -1346,6 +1382,16 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
 
     assets, asset_identities, music_models, music_identities, composer_identity = _render_input_inventory(
         plan, root, cancelled=cancelled, selected_music_model=selected_music_model)
+
+    asset_review = None
+
+    def verify_assets():
+        nonlocal asset_review
+        if asset_review is None:
+            asset_review = _verify_render_assets(root, assets, asset_identities, cancelled=cancelled)
+        asset_review()
+        return asset_review
+
     run_settings = {'pipeline_version': PIPELINE_VERSION, 'plan': plan.to_dict(), 'engines': identities,
                       'processor': processor, 'assets': assets, 'music_models': music_identities,
                       'composer': composer_identity, 'mix_revision': audio.MIX_REVISION}
@@ -1426,10 +1472,12 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     if output_dir.exists():
         if not output_dir.is_dir():
             raise ValueError('The output destination is not a directory.')
+        recheck_assets = verify_assets()
         previous = _verified_output(output_dir, run_key, cancelled, plan=plan,
                                     reject_conflicting_plan=True)
         if previous:
             source_guard()
+            recheck_assets()
             check_cancelled(cancelled)
             # The run key above was recomputed from this exact typed plan,
             # current input identities and engines before accepting old audio.
@@ -1986,7 +2034,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
             check_cancelled(cancelled)
             cache.reserve(0)
             _publish_verified_output(staged_output, output_dir, output_snapshots,
-                                     cancelled=cancelled, source_guard=source_guard)
+                                     cancelled=cancelled, source_guard=source_guard,
+                                     input_guard=verify_assets)
             state.update(state='complete', output=str(output_dir / output_name), duration_seconds=result['duration_seconds'])
             atomic_json(journal, state)
             on_status(f"Audio production complete: {result['duration_seconds']:.2f} seconds.")

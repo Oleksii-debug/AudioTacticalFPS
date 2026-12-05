@@ -4,6 +4,7 @@ Fixtures stop at the Windows/process boundary. They do not start NVDA, a
 synthesizer, an application, a driver, or a physical keyboard session.
 """
 from configparser import ConfigParser
+import ast
 import importlib.util
 import os
 from pathlib import Path
@@ -12,6 +13,8 @@ from tempfile import TemporaryDirectory
 from types import ModuleType, SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
+
+from carr_library.audio import capture_process
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -76,7 +79,7 @@ class ResearchProfileTests(unittest.TestCase):
             log = root / "nvda.log"
             with patch.object(research.subprocess, "run",
                               return_value=SimpleNamespace(returncode=1)) as check_running, \
-                 patch.object(research.subprocess, "Popen", side_effect=LaunchBlocked) as launch:
+                 patch.object(capture_process, "start_owned_process", side_effect=LaunchBlocked) as launch:
                 with self.assertRaises(LaunchBlocked):
                     research.start_nvda(portable, profile, log, "espeak")
                 check_running.assert_called_once_with(
@@ -261,6 +264,602 @@ class ResearchModuleOriginsTests(unittest.TestCase):
         del self.modules["bootstrap"]
         with self.assertRaisesRegex(AssertionError, "Required production module.*bootstrap"):
             self.observe()
+
+
+class NativeFailureRegressionTests(unittest.TestCase):
+    def test_both_fresh_profiles_explicitly_choose_the_pinned_language_voice(self):
+        for language, voice in (("en", "en"), ("uk", "uk")):
+            with self.subTest(language=language), TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                (root / "nvda.exe").write_bytes(b"Never executed")
+                with patch.object(research.subprocess, "run", return_value=SimpleNamespace(returncode=1)), \
+                     patch.object(capture_process, "start_owned_process", side_effect=RuntimeError("launch boundary")):
+                    with self.assertRaisesRegex(RuntimeError, "launch boundary"):
+                        research.start_nvda(root, root / "profile", root / "nvda.log", "espeak",
+                                            ui_language=language)
+                config = ConfigParser()
+                config.read(root / "profile/nvda.ini", encoding="utf-8")
+                self.assertEqual(config.get("[espeak]", "voice"), voice)
+                self.assertEqual(config.get("general", "language"), "en")
+                self.assertEqual(config.get("keyboard", "keyboardLayout"), 'desktop')
+                self.assertEqual(config.getint("keyboard", "NVDAModifierKeys"), 6)
+
+    def test_failure_inside_modal_schedules_the_outer_loop_and_preserves_reason(self):
+        failures, actions, state = [], [], {}
+        class Modal:
+            def IsModal(self):
+                return True
+            def EndModal(self, value):
+                actions.append(("modal", value))
+        outer = SimpleNamespace(ScheduleExit=lambda: actions.append("outer exit"))
+        namespace = dict(failures=failures, state=state,
+            timers=[SimpleNamespace(Stop=lambda: actions.append("timer stopped"))],
+            wx=SimpleNamespace(Dialog=Modal, ID_CANCEL=0, GetTopLevelWindows=lambda: [Modal()]),
+            gui=SimpleNamespace(GetMainLoop=lambda: outer,
+                ExitMainLoop=lambda: actions.append("ineffective active-loop exit")),
+            traceback=research.traceback)
+        tree = ast.parse(Path(research.__file__).read_text(encoding="utf-8"))
+        node, = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "fail"]
+        exec(compile(ast.Module(body=[node], type_ignores=[]), research.__file__, "exec"), namespace)
+        namespace["fail"]("original speech timeout")
+        self.assertEqual(failures, ["original speech timeout"])
+        self.assertIn("outer exit", actions)
+        self.assertIn("timer stopped", actions)
+        self.assertIn(("modal", 0), actions)
+        self.assertNotIn("ineffective active-loop exit", actions)
+
+    def test_primary_reason_survives_all_cleanup_errors_and_repeated_watchdog(self):
+        failures, actions, state = [], [], {}
+        def broken(label):
+            def invoke(*args):
+                actions.append(label)
+                raise RuntimeError(label)
+            return invoke
+        class Modal:
+            def IsModal(self):
+                return True
+            EndModal = broken('modal')
+        state['native_reader'] = SimpleNamespace(close=broken('keys'))
+        outer = SimpleNamespace(ScheduleExit=broken('outer'))
+        namespace = dict(failures=failures, state=state,
+            timers=[SimpleNamespace(Stop=broken('timer'))],
+            wx=SimpleNamespace(Dialog=Modal, ID_CANCEL=0, GetTopLevelWindows=lambda: [Modal()]),
+            gui=SimpleNamespace(GetMainLoop=lambda: outer), traceback=research.traceback)
+        tree = ast.parse(Path(research.__file__).read_text(encoding='utf-8'))
+        node, = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == 'fail']
+        exec(compile(ast.Module(body=[node], type_ignores=[]), research.__file__, 'exec'), namespace)
+        namespace['fail']('original speech timeout')
+        namespace['fail']('later watchdog')
+        self.assertEqual(actions, ['keys', 'timer', 'outer', 'modal'])
+        self.assertEqual(failures[0], 'original speech timeout')
+        self.assertEqual(len(failures), 5)
+        self.assertNotIn('later watchdog', failures)
+
+
+class VoiceObservationTests(unittest.TestCase):
+    def test_passive_observers_read_voice_identity_from_actual_driver(self):
+        for path, method in ((ROOT / 'scripts/nvda_acceptance_observer.py', 'on_started'),
+                             (ROOT / 'tests/ui/nvda_capture_plugin.py', '_started')):
+            for voice, language in (('uk', 'uk'), ('en', 'en-gb'), ('unexpected', 'changed')):
+                rows = []
+                synth = SimpleNamespace(name='espeak', voice=voice, language=language)
+                namespace = dict(synthDriverHandler=SimpleNamespace(getSynth=lambda: synth),
+                    config=SimpleNamespace(conf={'audio': {'outputDevice': 'literal endpoint'}}),
+                    versionInfo=SimpleNamespace(version=research.NVDA_VERSION),
+                    globalVars=SimpleNamespace(appArgs=SimpleNamespace(configPath='owned profile')),
+                    Path=Path, sys=SimpleNamespace(executable='owned nvda.exe'), __file__=str(path))
+                tree = ast.parse(path.read_text(encoding='utf-8'))
+                node, = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == method]
+                exec(compile(ast.Module(body=[node], type_ignores=[]), str(path), 'exec'), namespace)
+                observe = lambda kind, **values: rows.append((kind, values))
+                namespace[method](SimpleNamespace(write=observe, _write=observe))
+                self.assertEqual(rows[0][0], 'ready')
+                self.assertEqual(rows[0][1]['voice'], voice)
+                self.assertEqual(rows[0][1]['voice_language'], language)
+
+    def test_research_startup_rejects_missing_or_wrong_actual_voice_before_returning(self):
+        for change in ({}, {'voice': 'en'}, {'voice': None}, {'voice_language': 'en-gb'},
+                       {'voice_language': None}):
+            with self.subTest(change=change), TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                executable, profile = root / 'nvda.exe', root / 'profile'
+                executable.write_bytes(b'Never executed')
+                process = SimpleNamespace(pid=921, poll=lambda: None)
+                ready = dict(kind='ready', nvda_version=research.NVDA_VERSION, pid=921,
+                    executable_path=str(executable), config_path=str(profile),
+                    observer_path=str(profile / 'scratchpad/globalPlugins/resonanceAcceptance.py'),
+                    synth='espeak', voice='uk', voice_language='uk')
+                ready.update(change)
+                with patch.object(research.subprocess, 'run', return_value=SimpleNamespace(returncode=1)), \
+                     patch.object(capture_process, 'start_owned_process', return_value=process), \
+                     patch.object(capture_process, 'stop_owned_process') as stop:
+                    if change:
+                        with self.assertRaisesRegex(AssertionError, 'actual eSpeak voice'):
+                            research.start_nvda(root, profile, root / 'log', 'espeak',
+                                event_reader=lambda path: [ready], ui_language='uk')
+                        stop.assert_called_once_with(process)
+                    else:
+                        returned, _events, observed = research.start_nvda(root, profile, root / 'log',
+                            'espeak', event_reader=lambda path: [ready], ui_language='uk')
+                        self.assertIs(returned, process)
+                        self.assertIs(observed, ready)
+                        stop.assert_not_called()
+
+    def test_reader_fresh_profile_uses_the_actual_uk_interface_voice(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            profile, _observer, _environment = support.isolated_profile(root, root / 'events')
+            config = ConfigParser()
+            config.read(profile / 'nvda.ini', encoding='utf-8')
+            self.assertEqual(config.get('[espeak]', 'voice'), 'uk')
+            self.assertEqual(config.get('general', 'language'), 'en')
+
+
+class AudioDiagnosticHookTests(unittest.TestCase):
+    def test_only_exact_live_owned_pid_and_endpoint_are_passed_to_passive_observer(self):
+        process = SimpleNamespace(pid=921, poll=lambda: None)
+        result = dict(status='PASS_READ_ONLY_OBSERVATION', audio_acceptance='NOT_ESTABLISHED',
+                      audio_settings_changed=False)
+        observer = SimpleNamespace(observe_audio_state=Mock(return_value=result))
+        with patch.object(support, 'audio_state_support', return_value=observer):
+            self.assertIs(support.observe_owned_audio('literal endpoint', process), result)
+        observer.observe_audio_state.assert_called_once_with('literal endpoint', 921)
+
+    def test_absent_endpoint_or_dead_process_never_selects_default_or_calls_observer(self):
+        for endpoint, process in ((None, SimpleNamespace(pid=921, poll=Mock())),
+                                  ('literal endpoint', None),
+                                  ('literal endpoint', SimpleNamespace(pid=921, poll=lambda: 0))):
+            with patch.object(support, 'audio_state_support') as load:
+                result = support.observe_owned_audio(endpoint, process)
+            load.assert_not_called()
+            self.assertEqual(result['status'], 'NOT_RUN')
+            self.assertEqual(result['audio_acceptance'], 'NOT_ESTABLISHED')
+            self.assertFalse(result['audio_settings_changed'])
+
+    def test_diagnostic_error_is_data_while_interrupts_remain_interrupts(self):
+        process = SimpleNamespace(pid=921, poll=lambda: None)
+        with patch.object(support, 'audio_state_support', side_effect=OSError('diagnostic boundary')):
+            result = support.observe_owned_audio('literal endpoint', process)
+        self.assertEqual(result['status'], 'DIAGNOSTIC_ERROR')
+        self.assertIn('diagnostic boundary', result['error'])
+        self.assertEqual(result['audio_acceptance'], 'NOT_ESTABLISHED')
+        with patch.object(support, 'audio_state_support', side_effect=KeyboardInterrupt), \
+             self.assertRaises(KeyboardInterrupt):
+            support.observe_owned_audio('literal endpoint', process)
+
+
+class NativeReadAllTests(unittest.TestCase):
+    def fixture(self):
+        class Text:
+            def __init__(self):
+                self.handle = 0x100000001
+                self.value = 'Header\n' + research.RAW_SOURCE + '\n' + 'x' * 652
+                self.editable = False
+                self.caret = 0
+            def GetHandle(self):
+                return self.handle
+            def GetValue(self):
+                return self.value
+            def IsEditable(self):
+                return self.editable
+            def GetInsertionPoint(self):
+                return self.caret
+        control, calls, actions = Text(), [], []
+        owner = SimpleNamespace(GetHandle=lambda: 0x200000001)
+        state = SimpleNamespace(focus=control, foreground=owner.GetHandle())
+        wx = SimpleNamespace(TextCtrl=Text, Window=SimpleNamespace(FindFocus=lambda: state.focus),
+            GetTopLevelParent=lambda focus: owner, WXK_CONTROL=1, WXK_HOME=2, WXK_INSERT=3, WXK_DOWN=4)
+        def inject(direction, key):
+            calls.append((direction, key))
+            return True
+        simulator = SimpleNamespace(KeyDown=lambda key: inject('down', key),
+                                    KeyUp=lambda key: inject('up', key))
+        reader = research.NativeReadAll(wx, simulator, lambda: state.foreground,
+                                       actions, control, research.QUOTE)
+        return SimpleNamespace(reader=reader, control=control, state=state, wx=wx,
+                               simulator=simulator, calls=calls, actions=actions)
+
+    def test_long_unchanged_source_uses_real_ctrl_home_then_nvda_down_with_separate_turns(self):
+        f = self.fixture()
+        original = f.control.value
+        expected = [('down', 1), ('down', 2), ('up', 2), ('up', 1),
+                    ('down', 3), ('down', 4), ('up', 4), ('up', 3)]
+        for index, edge in enumerate(expected):
+            self.assertFalse(f.reader())
+            self.assertEqual(f.calls[index:], [edge])
+        self.assertTrue(f.reader())
+        self.assertTrue(f.reader())
+        self.assertEqual(f.calls, expected)
+        self.assertEqual(f.control.value, original)
+        self.assertGreater(len(original), 512)
+        self.assertEqual(len({row['tick'] for row in f.actions}), 8)
+        self.assertTrue(all(row['wx_accepted'] and not row['cleanup'] for row in f.actions))
+
+    def test_native_caret_must_reach_start_before_nvda_receives_read_command(self):
+        f = self.fixture()
+        f.control.caret = 23
+        for _ in range(4):
+            f.reader()
+        with self.assertRaisesRegex(AssertionError, 'Ctrl.Home'):
+            f.reader()
+        self.assertEqual(f.calls, [('down', 1), ('down', 2), ('up', 2), ('up', 1)])
+        self.assertFalse(f.reader.reported)
+
+    def test_wrong_focus_owner_mutability_handle_or_changed_bytes_stop_before_input(self):
+        for reason in ('focus', 'owner', 'editable', 'handle', 'text'):
+            f = self.fixture()
+            if reason == 'focus':
+                f.state.focus = object()
+            elif reason == 'owner':
+                f.state.foreground = 1
+            elif reason == 'editable':
+                f.control.editable = True
+            elif reason == 'handle':
+                f.control.handle += 1
+            else:
+                f.control.value += ' '
+            with self.subTest(reason=reason), self.assertRaisesRegex(RuntimeError, 'exact immutable'):
+                f.reader()
+            self.assertEqual(f.calls, [])
+
+    def test_changed_source_mid_chord_releases_only_this_reader_keys(self):
+        f = self.fixture()
+        f.reader()
+        f.control.value = f.control.value.replace('Railway', 'Changed')
+        with self.assertRaises(RuntimeError):
+            f.reader()
+        self.assertEqual(f.calls, [('down', 1), ('up', 1)])
+        self.assertTrue(f.actions[-1]['cleanup'])
+        self.assertFalse(f.reader.reported)
+
+    def test_keydown_false_or_exception_releases_all_attempted_edges(self):
+        for failed_key in (1, 2, 3, 4):
+            for raises in (False, True):
+                f = self.fixture()
+                original = f.simulator.KeyDown
+                def down(key):
+                    accepted = original(key)
+                    if key == failed_key:
+                        if raises:
+                            raise OSError('native down failure')
+                        return False
+                    return accepted
+                f.simulator.KeyDown = down
+                with self.subTest(key=failed_key, raises=raises), self.assertRaises((OSError, RuntimeError)):
+                    for _ in range(9):
+                        f.reader()
+                self.assertEqual(f.reader.held, [])
+                self.assertEqual(f.reader.pending, [])
+                self.assertFalse(f.reader.reported)
+                attempted = [1, 2] if failed_key <= 2 else [3, 4]
+                attempted = attempted[:attempted.index(failed_key) + 1]
+                self.assertEqual(f.calls[-len(attempted):], [('up', key) for key in reversed(attempted)])
+
+    def test_primary_input_exception_survives_failed_cleanup_of_owned_keys(self):
+        f = self.fixture()
+        primary = ValueError('original native failure')
+        def down(key):
+            f.calls.append(('down', key))
+            raise primary
+        def up(key):
+            f.calls.append(('up', key))
+            raise OSError('secondary release failure')
+        f.simulator.KeyDown, f.simulator.KeyUp = down, up
+        with self.assertRaises(ValueError) as caught:
+            f.reader()
+        self.assertIs(caught.exception, primary)
+        self.assertEqual(f.calls, [('down', 1), ('up', 1)])
+        self.assertEqual(f.reader.held, [])
+        self.assertEqual(f.actions[-1]['error'], 'OSError')
+
+    def test_release_failure_keeps_releasing_other_owned_modifiers(self):
+        f = self.fixture()
+        for _ in range(6):
+            f.reader()
+        original = f.simulator.KeyUp
+        def up(key):
+            original(key)
+            return key != 4
+        f.simulator.KeyUp = up
+        with self.assertRaises(RuntimeError):
+            f.reader()
+        self.assertEqual(f.calls[-3:], [('up', 4), ('up', 4), ('up', 3)])
+        self.assertEqual(f.reader.held, [])
+
+    def test_abort_releases_pending_keys_once_and_prohibits_further_input(self):
+        f = self.fixture()
+        f.reader()
+        f.reader.close()
+        before = list(f.calls)
+        f.reader.close()
+        with self.assertRaisesRegex(RuntimeError, 'already been closed'):
+            f.reader()
+        self.assertEqual(f.calls, before)
+        self.assertEqual(f.calls, [('down', 1), ('up', 1)])
+
+    def test_missing_exact_quotation_cannot_start_reading(self):
+        f = self.fixture()
+        with self.assertRaisesRegex(AssertionError, 'exact source quotation'):
+            research.NativeReadAll(f.wx, f.simulator, lambda: f.state.foreground,
+                                   f.actions, f.control, 'A different quotation')
+        self.assertEqual(f.calls, [])
+
+    def test_generator_keeps_read_command_and_actual_synth_check_in_one_12_second_wait(self):
+        f, state = self.fixture(), {}
+        namespace = dict(NativeReadAll=lambda *args: f.reader, wx=f.wx, simulator=f.simulator,
+            foreground=lambda: f.state.foreground, actions=f.actions, state=state,
+            mark=lambda name: None, spoken=lambda mark, parts: False,
+            record_speech=lambda *args: self.fail('generated speech cannot qualify'),
+            wait=lambda predicate, label: iter([(predicate, label, 12)]))
+        tree = ast.parse(Path(research.__file__).read_text(encoding='utf-8'))
+        node, = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == 'read_source']
+        exec(compile(ast.Module(body=[node], type_ignores=[]), research.__file__, 'exec'), namespace)
+        generator = namespace['read_source'](f.control, research.QUOTE, 'excerpt', [research.QUOTE], 'quote')
+        predicate, label, timeout = next(generator)
+        self.assertEqual(timeout, 12)
+        self.assertEqual(label, 'NVDA speech: quote')
+        for _ in range(10):
+            self.assertFalse(predicate())
+        self.assertTrue(f.reader.reported)
+        generator.close()
+        self.assertEqual(state, {})
+        self.assertTrue(f.reader.closed)
+
+    def test_generator_primary_exception_survives_owned_release_failure(self):
+        f, state = self.fixture(), {}
+        namespace = dict(NativeReadAll=lambda *args: f.reader, wx=f.wx, simulator=f.simulator,
+            foreground=lambda: f.state.foreground, actions=f.actions, state=state,
+            mark=lambda name: None, spoken=lambda mark, parts: False,
+            record_speech=lambda *args: None,
+            wait=lambda predicate, label: iter([(predicate, label, 12)]))
+        tree = ast.parse(Path(research.__file__).read_text(encoding='utf-8'))
+        node, = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == 'read_source']
+        exec(compile(ast.Module(body=[node], type_ignores=[]), research.__file__, 'exec'), namespace)
+        generator = namespace['read_source'](f.control, research.QUOTE, 'excerpt', [research.QUOTE], 'quote')
+        predicate, _label, _timeout = next(generator)
+        predicate()
+        f.simulator.KeyUp = Mock(side_effect=RuntimeError('secondary release failure'))
+        primary = ValueError('original checkpoint failure')
+        with self.assertRaises(ValueError) as caught:
+            generator.throw(primary)
+        self.assertIs(caught.exception, primary)
+        self.assertEqual(state, {})
+        self.assertEqual(f.reader.held, [])
+        f.simulator.KeyUp.assert_called_once_with(1)
+
+
+class NativeExcerptNavigationTests(unittest.TestCase):
+    def fixture(self, *, source=None, extra_wrap=None):
+        f = NativeReadAllTests().fixture()
+        f.control.value = source or ('Бібліотека: fixture\n' + 'Long source notice.\n' * 8
+                                    + research.RAW_SOURCE + '\nCitation follows unchanged.')
+        native = f.control.value.replace('\n', '\r\n').encode('utf-16-le')
+        starts = [0]
+        for line in f.control.value.splitlines(keepends=True)[:-1]:
+            starts.append(starts[-1] + len(line.replace('\n', '\r\n').encode('utf-16-le')) // 2)
+        if extra_wrap is not None:
+            starts.append(extra_wrap)
+            starts.sort()
+        f.control.GetRange = lambda begin, end: native[begin * 2:end * 2].decode('utf-16-le').replace('\r\n', '\n')
+        held, read_at = set(), []
+        def edge(direction, key):
+            f.calls.append((direction, key))
+            if direction == 'down':
+                held.add(key)
+                if key == f.wx.WXK_HOME and f.wx.WXK_CONTROL in held:
+                    f.control.caret = 0
+                if key == f.wx.WXK_DOWN:
+                    if f.wx.WXK_INSERT in held:
+                        read_at.append(f.control.caret)
+                    else:
+                        position = starts.index(f.control.caret)
+                        f.control.caret = starts[min(position + 1, len(starts) - 1)]
+            else:
+                held.remove(key)
+            return True
+        f.simulator.KeyDown = lambda key: edge('down', key)
+        f.simulator.KeyUp = lambda key: edge('up', key)
+        f.reader = research.NativeReadAll(f.wx, f.simulator, lambda: f.state.foreground,
+                                         f.actions, f.control, research.RAW_SOURCE, True)
+        f.read_at, f.starts = read_at, starts
+        return f
+
+    def finish(self, f):
+        for _ in range(80):
+            if f.reader():
+                return
+        self.fail('Native excerpt navigation exceeded its finite key-edge bound.')
+
+    def test_exact_native_prefix_reaches_quotation_before_real_read_all(self):
+        f = self.fixture()
+        original = f.control.value
+        self.finish(f)
+        self.assertEqual(len(f.read_at), 1)
+        prefix = f.control.GetRange(0, f.read_at[0])
+        self.assertEqual(prefix, original[:original.index(research.RAW_SOURCE)])
+        self.assertEqual(f.control.value, original)
+        self.assertLessEqual(len(f.calls), 72)
+        self.assertEqual(f.calls[-4:], [('down', 3), ('down', 4), ('up', 4), ('up', 3)])
+
+    def test_native_crlf_utf16_and_wrapped_lines_preserve_exact_source(self):
+        source = 'Long 😀 Ukrainian header that wraps.\nЩе один рядок.\n' + research.RAW_SOURCE
+        f = self.fixture(source=source, extra_wrap=12)
+        self.finish(f)
+        self.assertEqual(f.control.GetRange(0, f.read_at[0]), source[:source.index(research.RAW_SOURCE)])
+        self.assertEqual(f.control.value, source)
+
+    def test_ambiguous_or_midline_quotation_cannot_start_native_input(self):
+        for source in (research.RAW_SOURCE + '\n' + research.RAW_SOURCE,
+                       'Wrong line prefix: ' + research.RAW_SOURCE):
+            with self.subTest(source=source), self.assertRaises(AssertionError):
+                self.fixture(source=source)
+
+    def test_stalled_native_down_fails_before_read_all(self):
+        f = self.fixture()
+        old = f.simulator.KeyDown
+        def down(key):
+            before = f.control.caret
+            accepted = old(key)
+            if key == f.wx.WXK_DOWN:
+                f.control.caret = before
+            return accepted
+        f.simulator.KeyDown = down
+        with self.assertRaises(AssertionError):
+            self.finish(f)
+        self.assertEqual(f.read_at, [])
+        self.assertEqual(f.reader.held, [])
+
+    def test_native_caret_overshoot_cannot_qualify_another_line(self):
+        f = self.fixture()
+        old = f.simulator.KeyDown
+        def down(key):
+            accepted = old(key)
+            if key == f.wx.WXK_DOWN:
+                f.control.caret = f.starts[-1]
+            return accepted
+        f.simulator.KeyDown = down
+        with self.assertRaises(AssertionError):
+            self.finish(f)
+        self.assertEqual(f.read_at, [])
+
+    def test_inconsistent_native_prefix_never_becomes_a_caret_position(self):
+        f = self.fixture()
+        f.control.GetRange = lambda begin, end: 'Different source'
+        with self.assertRaises(AssertionError):
+            self.finish(f)
+        self.assertEqual(f.read_at, [])
+
+    def test_32_native_lines_are_a_hard_input_bound(self):
+        f = self.fixture(source='x\n' * 33 + research.RAW_SOURCE)
+        with self.assertRaises(AssertionError):
+            self.finish(f)
+        self.assertEqual(f.read_at, [])
+        self.assertEqual(sum(call == ('down', 4) for call in f.calls), 32)
+        self.assertEqual(f.reader.held, [])
+
+    def test_exact_32_line_boundary_can_reach_original_quote(self):
+        f = self.fixture(source='x\n' * 32 + research.RAW_SOURCE)
+        self.finish(f)
+        self.assertEqual(len(f.read_at), 1)
+        self.assertEqual(f.control.GetRange(0, f.read_at[0]), 'x\n' * 32)
+
+    def test_mutation_after_cursor_move_preserves_failure_and_releases_owned_key(self):
+        f = self.fixture()
+        for _ in range(5):
+            f.reader()
+        f.control.value += 'changed'
+        with self.assertRaisesRegex(RuntimeError, 'exact immutable'):
+            f.reader()
+        self.assertEqual(f.read_at, [])
+        self.assertEqual(f.reader.held, [])
+        self.assertEqual(f.calls[-1], ('up', f.wx.WXK_DOWN))
+
+
+class NativeClipboardExpectationTests(unittest.TestCase):
+    def exercise(self, actual, *, loaded=True, expected=None, source_text=None, primary=None):
+        data = SimpleNamespace(GetText=lambda: actual)
+        clipboard = SimpleNamespace(GetData=Mock(return_value=loaded, side_effect=primary), Close=Mock())
+        wx = SimpleNamespace(TextDataObject=lambda: data, TheClipboard=clipboard)
+        report, checks = {}, []
+        def check(name, condition):
+            if not condition:
+                raise AssertionError(name)
+            checks.append(name)
+        namespace = dict(wx=wx, QUOTE=research.QUOTE if expected is None else expected,
+                         hit=SimpleNamespace(quote='Railway'), report=report, check=check)
+        tree = ast.parse(source_text or Path(research.__file__).read_text(encoding='utf-8'))
+        node, = [n for n in ast.walk(tree) if isinstance(n, ast.Try)
+                 and any(isinstance(c, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'clipboard'
+                         for t in c.targets) for c in n.body)]
+        try:
+            exec(compile(ast.Module(body=[node], type_ignores=[]), research.__file__, 'exec'), namespace)
+        finally:
+            clipboard.Close.assert_called_once_with()
+        return report, checks
+
+    def test_native_short_sentence_is_independent_of_default_fixture_match(self):
+        report, checks = self.exercise(research.QUOTE)
+        self.assertEqual(report['clipboard']['expected_text'], research.QUOTE)
+        self.assertEqual(report['clipboard']['actual_text'], research.QUOTE)
+        self.assertTrue(report['clipboard']['data_loaded'])
+        self.assertEqual(checks, ['native copy publishes the exact source quotation'])
+
+    def test_word_only_changed_case_or_extra_text_cannot_replace_the_quote(self):
+        for actual in ('Railway', research.QUOTE.lower(), research.QUOTE + ' ', research.QUOTE + '\r\n'):
+            with self.subTest(actual=actual), self.assertRaises(AssertionError):
+                self.exercise(actual)
+
+    def test_clipboard_comparison_does_not_normalize_line_endings(self):
+        self.exercise('first\nsecond', expected='first\nsecond')
+        with self.assertRaises(AssertionError):
+            self.exercise('first\r\nsecond', expected='first\nsecond')
+
+    def test_unavailable_or_failed_clipboard_read_cannot_accept_stale_text(self):
+        with self.assertRaises(AssertionError):
+            self.exercise(research.QUOTE, loaded=False)
+        primary = OSError('native clipboard read failed')
+        with self.assertRaises(OSError) as caught:
+            self.exercise(research.QUOTE, primary=primary)
+        self.assertIs(caught.exception, primary)
+
+
+class FreshCopyPublicationTests(unittest.TestCase):
+    def test_exact_localized_success_and_existing_flush_suffix_are_accepted(self):
+        for language, success, suffix in (
+                ('en', 'Quote copied from NVDA synthetic library.', ' Keep the application open while pasting.'),
+                ('uk', 'Цитату скопійовано з бібліотеки NVDA synthetic library.',
+                 ' Не закривайте застосунок, доки не вставите текст.')):
+            for ending in ('', suffix):
+                with self.subTest(language=language, ending=ending):
+                    self.assertTrue(research.fresh_copy_status('Verifying selected quote…', success + ending,
+                                                             language, 'NVDA synthetic library'))
+
+    def test_prior_success_cannot_make_stale_clipboard_a_fresh_publication(self):
+        success = 'Quote copied from NVDA synthetic library.'
+        variants = (success, success + ' Keep the application open while pasting.')
+        for before in variants:
+            for after in variants:
+                self.assertFalse(research.fresh_copy_status(before, after, 'en', 'NVDA synthetic library'))
+
+    def test_wrong_library_locale_or_unapproved_suffix_never_qualifies(self):
+        for current in ('Quote copied from Other library.', 'Citation copied from NVDA synthetic library.',
+                        'quote copied from NVDA synthetic library.', 'Quote copied from NVDA synthetic library. ',
+                        'Quote copied from NVDA synthetic library. Unexpected warning.',
+                        'Цитату скопійовано з бібліотеки NVDA synthetic library.'):
+            with self.subTest(current=current):
+                self.assertFalse(research.fresh_copy_status('Before', current, 'en', 'NVDA synthetic library'))
+
+    def test_idle_restored_focus_cannot_precede_actual_copy_status(self):
+        tree = ast.parse(Path(research.__file__).read_text(encoding='utf-8'))
+        call, = [node for node in ast.walk(tree) if isinstance(node, ast.Call)
+                 and len(node.args) >= 2 and isinstance(node.args[1], ast.Constant)
+                 and node.args[1].value == 'verified copy completes and restores selected result']
+        state = SimpleNamespace(working=False, focus=object(), status='Verifying selected quote…')
+        results = state.focus
+        namespace = dict(frame=state, wx=SimpleNamespace(Window=SimpleNamespace(FindFocus=lambda: state.focus)),
+                         results=results, fresh_copy_status=research.fresh_copy_status,
+                         copy_status_before='Context opened.', status_control=SimpleNamespace(GetValue=lambda: state.status),
+                         args=SimpleNamespace(ui_language='en'), library_name='NVDA synthetic library')
+        predicate = eval(compile(ast.Expression(call.args[0]), research.__file__, 'eval'), namespace)
+        self.assertEqual(call.args[2].value, 20)
+        self.assertFalse(predicate())
+        state.status = 'Quote copied from NVDA synthetic library.'
+        self.assertTrue(predicate())
+        state.working = True
+        self.assertFalse(predicate())
+        state.working, state.focus = False, object()
+        self.assertFalse(predicate())
+
+    def test_failed_or_missing_status_never_qualifies_matching_clipboard_text(self):
+        for before, current in ((None, 'Quote copied from NVDA synthetic library.'),
+                                ('Before', None), ('Before', 'Operation not completed: clipboard busy.'),
+                                ('Before', 'Verifying selected quote…')):
+            self.assertFalse(research.fresh_copy_status(before, current, 'en', 'NVDA synthetic library'))
+
+    def test_unknown_copy_locale_is_refused(self):
+        with self.assertRaises(ValueError):
+            research.fresh_copy_status('Before', 'Quote copied from NVDA synthetic library.',
+                                       'unqualified-locale', 'NVDA synthetic library')
 
 
 if __name__ == "__main__":

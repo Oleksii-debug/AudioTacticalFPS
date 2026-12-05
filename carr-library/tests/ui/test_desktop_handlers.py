@@ -1243,3 +1243,69 @@ def test_progress_binding_failure_runs_operation_once_without_masking_result(
         done.assert_called_once_with({'state': 'complete'})
         failed.assert_not_called()
         assert output.read_bytes() == b'One actual publication'
+
+
+@pytest.mark.parametrize('presentation', ['status', 'report', 'report-without-callback'])
+def test_terminal_presentation_cannot_hide_a_returned_result(classes, presentation):
+    value = frame(classes)
+    future = Future()
+    value.executor.submit.return_value = future
+    result = object()
+    done, failed = Mock(), Mock()
+    callback = None if presentation == 'report-without-callback' else done
+    if presentation == 'status':
+        value.status = Mock()
+        value.status.SetValue.side_effect = RuntimeError('Native status control unavailable')
+    value.run_job('Save', lambda: result, callback, failed)
+    value.report.side_effect = RuntimeError('Native terminal report unavailable')
+    future.set_result(result)
+    classes[1].pop()()
+    assert not value.working and not value.busy
+    failed.assert_not_called()
+    if callback is not None:
+        done.assert_called_once_with(result)
+
+
+@pytest.mark.parametrize('error', [OSError('Actual worker storage failure'),
+                                  InterruptedError('Actual worker Stop')])
+def test_terminal_reporting_cannot_mask_the_original_worker_failure(classes, error):
+    value = frame(classes)
+    future = Future()
+    value.executor.submit.return_value = future
+    done, failed = Mock(), Mock()
+    value.run_job('Save', lambda: None, done, failed)
+    value.report.side_effect = RuntimeError('Native error report unavailable')
+    future.set_exception(error)
+    classes[1].pop()()
+    failed.assert_called_once_with(error)
+    done.assert_not_called()
+    assert not value.working and not value.busy
+
+
+def test_terminal_reporting_cannot_mask_original_submission_failure(classes):
+    value = frame(classes)
+    error = OSError('Executor refused the operation')
+    value.executor.submit.side_effect = error
+    value.report.side_effect = [None, RuntimeError('Native error report unavailable')]
+    done, failed = Mock(), Mock()
+    value.run_job('Save', lambda: None, done, failed)
+    failed.assert_called_once_with(error)
+    done.assert_not_called()
+    assert not value.working and not value.busy
+
+
+@pytest.mark.parametrize('broken_report', [False, True])
+def test_semantic_completion_error_still_reaches_failure_handler(classes, broken_report):
+    value = frame(classes)
+    value.status = Mock()
+    future = Future()
+    value.executor.submit.return_value = future
+    error = ValueError('Semantic completion validation failed')
+    done, failed = Mock(side_effect=error), Mock()
+    value.run_job('Save', lambda: 'result', done, failed)
+    if broken_report:
+        value.report.side_effect = RuntimeError('Native fallback report unavailable')
+    future.set_result('result')
+    classes[1].pop()()
+    done.assert_called_once_with('result')
+    failed.assert_called_once_with(error)
