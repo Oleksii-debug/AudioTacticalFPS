@@ -10,7 +10,9 @@ from carr_library.audio import kx47_named_voice as named
 
 
 def write_pcm(path, *, frames=2400, channels=1, sample=b'\x11\x12'):
-    with wave.open(str(path), 'wb') as stream:
+    # Open the file before constructing Wave_write: denied opens on Windows
+    # otherwise leave a partially initialized object with a failing destructor.
+    with open(path, 'wb') as handle, wave.open(handle, 'wb') as stream:
         stream.setparams((channels, 2, 24000, 0, 'NONE', 'not compressed'))
         stream.writeframes(sample * frames * channels)
 
