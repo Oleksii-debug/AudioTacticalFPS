@@ -97,7 +97,13 @@ https://github.com/FluidSynth/fluidsynth/tree/5500b60788287ceb7297f628f75c488d27
 The profile engine is ace-step. Set trusted_weights only after reviewing
 the exact checkpoints, included Python model code and installed dependencies.
 The complete installation must be materialized without links under the
-manifest root. settings contains:
+manifest root. The ACE-Step admission uses the shared independent-file check
+for the manifest and every inventoried file, including at the production
+cache admission, per-chunk verification and final publication boundaries.
+Hard-linked copies are refused even when their bytes match; prepare a real
+independent copy (not a hard-link cache installation). This is a conservative
+filesystem admission contract, not protection against all subsequent native
+mutations. settings contains:
 
 | Setting | Meaning |
 | --- | --- |
@@ -307,3 +313,13 @@ setup/teardown errors when the 16 MiB fixture was expanded into a test ID and
 exceeded the Windows environment-variable limit. The replacement candidate
 uses 16 explicit short IDs, retaining all original payloads and assertions.
 Exact replacement Windows execution is pending; the old failure is preserved.
+
+
+## Exact MusicGen T5 selector qualification (2026-12-05)
+
+DONE: PR #2388, candidate `fc804b0b40d9bbd43df347be310711a547ddd97c`,
+[exact source run](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47553107144):
+Linux 1101 + 859 passed (9 skipped), Windows 1100 + 840 passed (1 + 28 skipped),
+real offline FluidSynth 37 passed; all three jobs successful. Integrated as
+`cda20280491fdd968251053f810881992fc92f69`. This verifies the selector defense
+in depth, not a new MusicGen or ACE-Step inference or installed release.
