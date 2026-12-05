@@ -40,10 +40,10 @@ PINS = {
     },
     "windows": {
         "job_id": 145633740439, "job_name": "Composed source / windows-2022",
-        "id": "UNBOUND",
-        "name": "UNBOUND",
-        "bytes": "UNBOUND",
-        "sha256": "UNBOUND",
+        "id": 15928722405,
+        "name": "composed-source-windows-2022-48ad16d569e5378dd4fc6da8fd788e3268f9b042-1",
+        "bytes": 429435,
+        "sha256": "f63cd819fb84f1fa7922b5b7e539b0fae578faa38a811c7c899549dae4d0c3c3",
     },
 }
 DEADLINE = time.monotonic() + 240
