@@ -206,6 +206,8 @@ jobs:
                                         "decision": "cancellation_requested"}), flush=True)
                   except HTTPError as exc:
                       row.update(decision="cancellation_rejected" if row["cancel_attempted"] else "skip_api_error", http_status=exc.code)
+                      if exc.code in (401, 403, 429):
+                          raise
                   except Exception as exc:
                       row.update(decision="cancellation_outcome_unconfirmed" if row["cancel_attempted"] else "skip_validation_or_transport_error", error=type(exc).__name__ + ": " + str(exc))
                   finally:
