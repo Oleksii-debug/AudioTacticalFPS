@@ -473,10 +473,22 @@ def prepare_profile(recording, transcript, toolkit, destination, *, name, langua
         # file must not consume the generic model-weight verification budget.
         prepared.verify(require_complete=True, require_unlinked=True,
                         max_asset_bytes=_REF_BYTES + 16000, cancelled=cancelled)
+        stage_identity = _replacement_identity(checked_directory(stage).lstat())
         _cancelled(cancelled)
         if not os.path.samestat(parent, checked_directory(destination.parent).stat()):
             raise ModelManifestError('The selected profile directory changed during preparation.')
-        publish_noreplace(stage, destination, cancelled=cancelled,
+
+        def publication_cancelled():
+            # The publisher invokes the observer before admission and again
+            # after flushing. Recheck the bounded private files after each
+            # invocation: in-place mutations need not change directory stat.
+            _cancelled(cancelled)
+            prepared.verify(require_complete=True, require_unlinked=True,
+                            max_asset_bytes=_REF_BYTES + 16000)
+            return False
+
+        publish_noreplace(stage, destination, cancelled=publication_cancelled,
+                          expected_stage_identity=stage_identity,
                           expected_parent_identity=(parent.st_dev, parent.st_ino))
     path = destination / 'manifest.json'
     return (path, manifest_sha) if return_manifest_sha else path
