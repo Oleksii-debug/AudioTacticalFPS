@@ -395,3 +395,68 @@ def test_versioned_qwen_checkpoint_keeps_legacy_receipts_and_new_identifier_boun
     reopened.export(new_identity, tmp_path / 'current-export')
     assert (tmp_path / 'current-export/original.txt').read_bytes() == original.encode()
     assert (tmp_path / 'current-export/translated.txt').read_bytes() == original.encode()
+
+
+@pytest.mark.parametrize('source,target,left,right', [
+    ('en', 'uk', 'Olena 17.', 'Check QX-17.'),
+    ('uk', 'en', 'Олена 17.', 'Перевірте QX-17.'),
+])
+@pytest.mark.parametrize('gap_length', [200000, 200001])
+@pytest.mark.parametrize('pause_after', [1, 2])
+def test_long_exact_whitespace_receipt_survives_reopen_and_export(
+        local, tmp_path, source, target, left, right, gap_length, pause_after):
+    from carr_library.assistant.translation_state import text_hash
+    from carr_library.assistant.translation_structure import section_results
+
+    gap = ' ' * (gap_length - 1) + '\t'
+    original = left + gap + right
+    document = capture_text(original, markdown=False)
+    permit = translation_approval(local.profile, original, source, target, 0,
+                                  structure=document)
+    identity = local.service.submit(local.profile, original, source, target,
+                                    approval=permit, structure=document)
+    queued = local.service.jobs.load(identity)
+    assert job_parts(queued) == ((left, gap, right), (True, False, True))
+    assert queued['approval']['max_calls'] == 2
+    assert queued['allocations'] == [0, None, 0]
+
+    stopped = Event()
+    assert local.service.resume(identity, cancelled=stopped.is_set,
+        progress=lambda done, *args: stopped.set() if done == pause_after else None
+        )['status'] == 'paused'
+    saved = local.service.jobs.load(identity)
+    accepted = deepcopy(saved['receipts'])
+    assert len(accepted) == pause_after
+    assert sum(c[0] == 'POST' for c in local.state.calls) == 1
+
+    reopened = TranslationService(local.app.root)
+    assert reopened.resume(identity)['status'] == 'complete'
+    complete = reopened.jobs.load(identity)
+    assert complete['receipts'][:pause_after] == accepted
+    assert complete['receipts'][1]['text'] == gap
+    assert complete['receipts'][1]['operation_id'] is None
+    assert complete['receipts'][1]['request_hash'] is None
+    assert sum(c[0] == 'POST' for c in local.state.calls) == 2
+    assert reopened.resume(identity)['status'] == 'complete'
+    assert sum(c[0] == 'POST' for c in local.state.calls) == 2
+
+    output = tmp_path / 'long-literal-export'
+    reopened.export(identity, output)
+    assert (output / 'original.txt').read_bytes() == original.encode('utf-8')
+    assert (output / 'translated.txt').read_bytes() == original.encode('utf-8')
+    structured = json.loads((output / 'structured-translation.json').read_text(encoding='utf-8'))
+    assert ''.join(s['translated'] for d in structured['documents'] for s in d['sections']) == original
+
+    # Rehashed edits must not gain literal authority, and the provider output
+    # cap is unchanged even when a neighboring literal exceeds that cap.
+    for index, replacement in [(1, gap[:-1] + ' '), (1, gap + ' '),
+                               (0, 'x' * 200001)]:
+        tampered = deepcopy(complete)
+        row = tampered['receipts'][index]
+        row.update(text=replacement, translation_sha256=text_hash(replacement))
+        with pytest.raises(ValueError):
+            validate_translation_job(tampered)
+        with pytest.raises(ValueError):
+            section_results(document, tampered['receipts'], splitter=qwen.split_text)
+    assert reopened.jobs.load(identity) == complete
+    assert sum(c[0] == 'POST' for c in local.state.calls) == 2
