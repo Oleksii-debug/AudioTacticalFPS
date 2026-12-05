@@ -48,6 +48,23 @@ def _require_visible_text_paths(root, qn):
             raise ValueError('unsupported body text path requires review')
 
 
+def _normalize_text_leaves(root, qn):
+    """Preserve XML character data split by non-content markup in w:t."""
+    from lxml import etree
+    for element in root.iter(qn('w:t')):
+        if not len(element):
+            continue
+        # XML comments and processing instructions do not contribute text,
+        # but their tails are character data. python-docx reads only .text.
+        if any(child.tag not in (etree.Comment, etree.ProcessingInstruction)
+               for child in element):
+            raise ValueError('unsupported body text content requires review')
+        value = (element.text or '') + ''.join(child.tail or '' for child in element)
+        for child in list(element):
+            element.remove(child)
+        element.text = value
+
+
 def extract_docx(data: bytes):
     """Return separate logical paragraphs, never invented page numbers.
 
@@ -108,6 +125,8 @@ def extract_docx(data: bytes):
             raise ValueError('external styles require review')
         if any(element.tag in hidden for element in parse_xml(rel.target_part.blob).iter()):
             raise ValueError('unsupported hidden text style requires review')
+    # Normalize only the parsed in-memory DOM; original bytes remain authoritative.
+    _normalize_text_leaves(doc.element, qn)
     _require_visible_text_paths(doc.element, qn)
     records = []
     total = 0

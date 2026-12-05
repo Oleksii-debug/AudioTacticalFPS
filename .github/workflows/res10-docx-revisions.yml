@@ -58,12 +58,13 @@ jobs:
             tests/extract/test_docx_ordered.py \
             tests/extract/test_res10_docx_text_paths.py \
             tests/extract/test_res10_docx_control_paths.py \
+            tests/extract/test_res10_docx_text_leaves.py \
             tests/extract/test_res10_docx_property_revisions.py \
             2>&1 | tee res10-docx-results/docx.txt
           python - <<'PY'
           import xml.etree.ElementTree as ET
           cases = ET.parse('res10-docx-results/docx.xml').findall('.//testcase')
-          assert len(cases) >= 49
+          assert len(cases) >= 66
           assert all(case.find(tag) is None for case in cases for tag in ('error', 'failure', 'skipped'))
           PY
       - name: Preserve source qualification receipts
