@@ -1,3 +1,6 @@
+# Finite renewal: run1 remained unstarted past its 21:30 cutoff and issued no requests.
+# Only this separately reviewed run2 is eligible, with a refreshed fixed allowlist.
+# Keeper reads are at most five seconds old; every candidate/job/final-state check remains fresh.
 name: RES15 finite final queue cleanup
 
 on:
@@ -12,7 +15,7 @@ jobs:
     if: >-
       github.repository == 'Oleksii-debug/AudioTacticalFPS' &&
       github.ref == 'refs/heads/diagnostics/res15-finish-queue-cleanup-20261205-c11' &&
-      github.event_name == 'push' && github.run_attempt == 1 && github.run_number == 1
+      github.event_name == 'push' && github.run_attempt == 1 && github.run_number == 2
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
@@ -35,81 +38,255 @@ jobs:
           REPO = "Oleksii-debug/AudioTacticalFPS"
           BRANCH = "resonance/unified-product-final-20261205"
           CLEANUP_REF = "refs/heads/diagnostics/res15-finish-queue-cleanup-20261205-c11"
-          CUTOFF = dt.datetime(2026, 12, 5, 21, 30, tzinfo=dt.timezone.utc)
+          CUTOFF = dt.datetime(2026, 12, 5, 22, 30, tzinfo=dt.timezone.utc)
           DEADLINE = time.monotonic() + 420
           TOKEN = os.environ.get("GH_TOKEN", "")
           CANDIDATES = {
-              47568151074: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 432135074, ".github/workflows/carr-audio.yml", 47568265623),
-              47567824878: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 432135074, ".github/workflows/carr-audio.yml", 47568265623),
-              47567431127: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 432135074, ".github/workflows/carr-audio.yml", 47568265623),
-              47567170744: ("eb00542fa8d3a50cd0ede5122e61dd2680add995", 432135074, ".github/workflows/carr-audio.yml", 47568265623),
-              47566925859: ("4cade720060037588274052236f29cb1360521ca", 432135074, ".github/workflows/carr-audio.yml", 47568265623),
-              47568151055: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 432147816, ".github/workflows/carr-bibliography.yml", 47568265687),
-              47567824860: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 432147816, ".github/workflows/carr-bibliography.yml", 47568265687),
-              47567431123: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 432147816, ".github/workflows/carr-bibliography.yml", 47568265687),
-              47568151061: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 432528043, ".github/workflows/carr-managed-update.yml", 47568265660),
-              47567824935: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 432528043, ".github/workflows/carr-managed-update.yml", 47568265660),
-              47567431129: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 432528043, ".github/workflows/carr-managed-update.yml", 47568265660),
-              47567824868: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 432451164, ".github/workflows/carr-publication.yml", 47568265628),
-              47567431230: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 432451164, ".github/workflows/carr-publication.yml", 47568265628),
-              47567170543: ("eb00542fa8d3a50cd0ede5122e61dd2680add995", 432451164, ".github/workflows/carr-publication.yml", 47568265628),
-              47568151126: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 432209783, ".github/workflows/carr-sync.yml", 47568265677),
-              47567824859: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 432209783, ".github/workflows/carr-sync.yml", 47568265677),
-              47567431099: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 432209783, ".github/workflows/carr-sync.yml", 47568265677),
-              47567824896: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 432398822, ".github/workflows/carr-trusted-client.yml", 47568151096),
-              47567431174: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 432398822, ".github/workflows/carr-trusted-client.yml", 47568151096),
-              47567170596: ("eb00542fa8d3a50cd0ede5122e61dd2680add995", 432398822, ".github/workflows/carr-trusted-client.yml", 47568151096),
-              47568151047: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 431790676, ".github/workflows/carr-windows.yml", 47568265705),
-              47567824939: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 431790676, ".github/workflows/carr-windows.yml", 47568265705),
-              47567431057: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 431790676, ".github/workflows/carr-windows.yml", 47568265705),
-              47567170588: ("eb00542fa8d3a50cd0ede5122e61dd2680add995", 431790676, ".github/workflows/carr-windows.yml", 47568265705),
-              47566925828: ("4cade720060037588274052236f29cb1360521ca", 431790676, ".github/workflows/carr-windows.yml", 47568265705),
-              47567825022: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 437860177, ".github/workflows/res01-omnivoice-receiver-source.yml", 47568151153),
-              47567431154: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 437860177, ".github/workflows/res01-omnivoice-receiver-source.yml", 47568151153),
-              47567170642: ("eb00542fa8d3a50cd0ede5122e61dd2680add995", 437860177, ".github/workflows/res01-omnivoice-receiver-source.yml", 47568151153),
-              47568151078: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 437675877, ".github/workflows/res02-source-reading.yml", 47568265691),
-              47567824908: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 437675877, ".github/workflows/res02-source-reading.yml", 47568265691),
-              47568151064: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 437857633, ".github/workflows/res03-source-audio.yml", 47568265617),
-              47567824847: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 437857633, ".github/workflows/res03-source-audio.yml", 47568265617),
-              47567431082: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 437857633, ".github/workflows/res03-source-audio.yml", 47568265617),
-              47567170680: ("eb00542fa8d3a50cd0ede5122e61dd2680add995", 437857633, ".github/workflows/res03-source-audio.yml", 47568265617),
-              47567170676: ("eb00542fa8d3a50cd0ede5122e61dd2680add995", 436842486, ".github/workflows/res07-source-qualification.yml", 47567431219),
-              47566925829: ("4cade720060037588274052236f29cb1360521ca", 436842486, ".github/workflows/res07-source-qualification.yml", 47567431219),
-              47567824937: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 439423875, ".github/workflows/res09-qwen-admission.yml", 47568151150),
-              47567431134: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 439423875, ".github/workflows/res09-qwen-admission.yml", 47568151150),
-              47567170569: ("eb00542fa8d3a50cd0ede5122e61dd2680add995", 439423875, ".github/workflows/res09-qwen-admission.yml", 47568151150),
-              47568151120: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 437943682, ".github/workflows/res09-wire-literals-receiver.yml", 47568265695),
-              47567824899: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 437943682, ".github/workflows/res09-wire-literals-receiver.yml", 47568265695),
-              47567431052: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 437943682, ".github/workflows/res09-wire-literals-receiver.yml", 47568265695),
-              47567170655: ("eb00542fa8d3a50cd0ede5122e61dd2680add995", 437943682, ".github/workflows/res09-wire-literals-receiver.yml", 47568265695),
-              47566925856: ("4cade720060037588274052236f29cb1360521ca", 437943682, ".github/workflows/res09-wire-literals-receiver.yml", 47568265695),
-              47568151046: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 441403665, ".github/workflows/res12-recovery-source.yml", 47568265609),
-              47567825052: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 441403665, ".github/workflows/res12-recovery-source.yml", 47568265609),
-              47567431298: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 441403665, ".github/workflows/res12-recovery-source.yml", 47568265609),
-              47567170542: ("eb00542fa8d3a50cd0ede5122e61dd2680add995", 441403665, ".github/workflows/res12-recovery-source.yml", 47568265609),
-              47566925891: ("4cade720060037588274052236f29cb1360521ca", 441403665, ".github/workflows/res12-recovery-source.yml", 47568265609),
-              47568151138: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 437948318, ".github/workflows/res14-provider-receiver-source.yml", 47568265661),
-              47567824887: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 437948318, ".github/workflows/res14-provider-receiver-source.yml", 47568265661),
-              47567431079: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 437948318, ".github/workflows/res14-provider-receiver-source.yml", 47568265661),
-              47567170568: ("eb00542fa8d3a50cd0ede5122e61dd2680add995", 437948318, ".github/workflows/res14-provider-receiver-source.yml", 47568265661),
+              47567431052: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 437943682, ".github/workflows/res09-wire-literals-receiver.yml", 47571111232),
+              47567431134: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 439423875, ".github/workflows/res09-qwen-admission.yml", 47571111287),
+              47567431154: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 437860177, ".github/workflows/res01-omnivoice-receiver-source.yml", 47571111320),
+              47567431174: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 432398822, ".github/workflows/carr-trusted-client.yml", 47571765724),
+              47567431219: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 436842486, ".github/workflows/res07-source-qualification.yml", 47571765789),
+              47567824887: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 437948318, ".github/workflows/res14-provider-receiver-source.yml", 47571167037),
+              47567824896: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 432398822, ".github/workflows/carr-trusted-client.yml", 47571765724),
+              47567824899: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 437943682, ".github/workflows/res09-wire-literals-receiver.yml", 47571111232),
+              47567824908: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 437675877, ".github/workflows/res02-source-reading.yml", 47571765801),
+              47567824937: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 439423875, ".github/workflows/res09-qwen-admission.yml", 47571111287),
+              47567824939: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 431790676, ".github/workflows/carr-windows.yml", 47571765699),
+              47567825022: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 437860177, ".github/workflows/res01-omnivoice-receiver-source.yml", 47571111320),
+              47567825052: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 441403665, ".github/workflows/res12-recovery-source.yml", 47571765703),
+              47568151046: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 441403665, ".github/workflows/res12-recovery-source.yml", 47571765703),
+              47568151047: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 431790676, ".github/workflows/carr-windows.yml", 47571765699),
+              47568151064: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 437857633, ".github/workflows/res03-source-audio.yml", 47571111305),
+              47568151078: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 437675877, ".github/workflows/res02-source-reading.yml", 47571765801),
+              47568151096: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 432398822, ".github/workflows/carr-trusted-client.yml", 47571765724),
+              47568151120: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 437943682, ".github/workflows/res09-wire-literals-receiver.yml", 47571111232),
+              47568151138: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 437948318, ".github/workflows/res14-provider-receiver-source.yml", 47571167037),
+              47568151150: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 439423875, ".github/workflows/res09-qwen-admission.yml", 47571111287),
+              47568151153: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 437860177, ".github/workflows/res01-omnivoice-receiver-source.yml", 47571111320),
+              47568265609: ("f691576af97c697f2a89c815d002038939aeb4af", 441403665, ".github/workflows/res12-recovery-source.yml", 47571765703),
+              47568265617: ("f691576af97c697f2a89c815d002038939aeb4af", 437857633, ".github/workflows/res03-source-audio.yml", 47571111305),
+              47568265623: ("f691576af97c697f2a89c815d002038939aeb4af", 432135074, ".github/workflows/carr-audio.yml", 47571765766),
+              47568265628: ("f691576af97c697f2a89c815d002038939aeb4af", 432451164, ".github/workflows/carr-publication.yml", 47571765709),
+              47568265660: ("f691576af97c697f2a89c815d002038939aeb4af", 432528043, ".github/workflows/carr-managed-update.yml", 47571765860),
+              47568265661: ("f691576af97c697f2a89c815d002038939aeb4af", 437948318, ".github/workflows/res14-provider-receiver-source.yml", 47571167037),
+              47568265677: ("f691576af97c697f2a89c815d002038939aeb4af", 432209783, ".github/workflows/carr-sync.yml", 47571765698),
+              47568265687: ("f691576af97c697f2a89c815d002038939aeb4af", 432147816, ".github/workflows/carr-bibliography.yml", 47571765777),
+              47568265691: ("f691576af97c697f2a89c815d002038939aeb4af", 437675877, ".github/workflows/res02-source-reading.yml", 47571765801),
+              47568265695: ("f691576af97c697f2a89c815d002038939aeb4af", 437943682, ".github/workflows/res09-wire-literals-receiver.yml", 47571111232),
+              47568265705: ("f691576af97c697f2a89c815d002038939aeb4af", 431790676, ".github/workflows/carr-windows.yml", 47571765699),
+              47568628133: ("8d1124216ecfb96573079af31c3c73238cb4a690", 437943682, ".github/workflows/res09-wire-literals-receiver.yml", 47571111232),
+              47568628134: ("8d1124216ecfb96573079af31c3c73238cb4a690", 437860177, ".github/workflows/res01-omnivoice-receiver-source.yml", 47571111320),
+              47568628140: ("8d1124216ecfb96573079af31c3c73238cb4a690", 431790676, ".github/workflows/carr-windows.yml", 47571765699),
+              47568628146: ("8d1124216ecfb96573079af31c3c73238cb4a690", 437948318, ".github/workflows/res14-provider-receiver-source.yml", 47571167037),
+              47568628151: ("8d1124216ecfb96573079af31c3c73238cb4a690", 432451164, ".github/workflows/carr-publication.yml", 47571765709),
+              47568628152: ("8d1124216ecfb96573079af31c3c73238cb4a690", 432398822, ".github/workflows/carr-trusted-client.yml", 47571765724),
+              47568628154: ("8d1124216ecfb96573079af31c3c73238cb4a690", 437857633, ".github/workflows/res03-source-audio.yml", 47571111305),
+              47568628155: ("8d1124216ecfb96573079af31c3c73238cb4a690", 432135074, ".github/workflows/carr-audio.yml", 47571765766),
+              47568628162: ("8d1124216ecfb96573079af31c3c73238cb4a690", 432209783, ".github/workflows/carr-sync.yml", 47571765698),
+              47568628167: ("8d1124216ecfb96573079af31c3c73238cb4a690", 437675877, ".github/workflows/res02-source-reading.yml", 47571765801),
+              47568628186: ("8d1124216ecfb96573079af31c3c73238cb4a690", 439423875, ".github/workflows/res09-qwen-admission.yml", 47571111287),
+              47568628192: ("8d1124216ecfb96573079af31c3c73238cb4a690", 441403665, ".github/workflows/res12-recovery-source.yml", 47571765703),
+              47568628271: ("8d1124216ecfb96573079af31c3c73238cb4a690", 432528043, ".github/workflows/carr-managed-update.yml", 47571765860),
+              47568628291: ("8d1124216ecfb96573079af31c3c73238cb4a690", 436842486, ".github/workflows/res07-source-qualification.yml", 47571765789),
+              47568628362: ("8d1124216ecfb96573079af31c3c73238cb4a690", 432147816, ".github/workflows/carr-bibliography.yml", 47571765777),
+              47568718738: ("1c9f67c91c309421b2438d90d40a198a77f7faba", 432135074, ".github/workflows/carr-audio.yml", 47571765766),
+              47568718747: ("1c9f67c91c309421b2438d90d40a198a77f7faba", 432528043, ".github/workflows/carr-managed-update.yml", 47571765860),
+              47568718750: ("1c9f67c91c309421b2438d90d40a198a77f7faba", 437948318, ".github/workflows/res14-provider-receiver-source.yml", 47571167037),
+              47568718757: ("1c9f67c91c309421b2438d90d40a198a77f7faba", 437675877, ".github/workflows/res02-source-reading.yml", 47571765801),
+              47568718764: ("1c9f67c91c309421b2438d90d40a198a77f7faba", 436842486, ".github/workflows/res07-source-qualification.yml", 47571765789),
+              47568718766: ("1c9f67c91c309421b2438d90d40a198a77f7faba", 439423875, ".github/workflows/res09-qwen-admission.yml", 47571111287),
+              47568718776: ("1c9f67c91c309421b2438d90d40a198a77f7faba", 432451164, ".github/workflows/carr-publication.yml", 47571765709),
+              47568718781: ("1c9f67c91c309421b2438d90d40a198a77f7faba", 437860177, ".github/workflows/res01-omnivoice-receiver-source.yml", 47571111320),
+              47568718784: ("1c9f67c91c309421b2438d90d40a198a77f7faba", 432398822, ".github/workflows/carr-trusted-client.yml", 47571765724),
+              47568718793: ("1c9f67c91c309421b2438d90d40a198a77f7faba", 437857633, ".github/workflows/res03-source-audio.yml", 47571111305),
+              47568718821: ("1c9f67c91c309421b2438d90d40a198a77f7faba", 432209783, ".github/workflows/carr-sync.yml", 47571765698),
+              47568718889: ("1c9f67c91c309421b2438d90d40a198a77f7faba", 441403665, ".github/workflows/res12-recovery-source.yml", 47571765703),
+              47568718903: ("1c9f67c91c309421b2438d90d40a198a77f7faba", 437943682, ".github/workflows/res09-wire-literals-receiver.yml", 47571111232),
+              47568718912: ("1c9f67c91c309421b2438d90d40a198a77f7faba", 432147816, ".github/workflows/carr-bibliography.yml", 47571765777),
+              47568863530: ("1baef31e9106869868a2002c7f8d7ca14f9a8d0c", 439423875, ".github/workflows/res09-qwen-admission.yml", 47571111287),
+              47568863531: ("1baef31e9106869868a2002c7f8d7ca14f9a8d0c", 432398822, ".github/workflows/carr-trusted-client.yml", 47571765724),
+              47568863532: ("1baef31e9106869868a2002c7f8d7ca14f9a8d0c", 432135074, ".github/workflows/carr-audio.yml", 47571765766),
+              47568863534: ("1baef31e9106869868a2002c7f8d7ca14f9a8d0c", 432209783, ".github/workflows/carr-sync.yml", 47571765698),
+              47568863536: ("1baef31e9106869868a2002c7f8d7ca14f9a8d0c", 431790676, ".github/workflows/carr-windows.yml", 47571765699),
+              47568863537: ("1baef31e9106869868a2002c7f8d7ca14f9a8d0c", 441403665, ".github/workflows/res12-recovery-source.yml", 47571765703),
+              47568863545: ("1baef31e9106869868a2002c7f8d7ca14f9a8d0c", 432528043, ".github/workflows/carr-managed-update.yml", 47571765860),
+              47568863546: ("1baef31e9106869868a2002c7f8d7ca14f9a8d0c", 437943682, ".github/workflows/res09-wire-literals-receiver.yml", 47571111232),
+              47568863547: ("1baef31e9106869868a2002c7f8d7ca14f9a8d0c", 437860177, ".github/workflows/res01-omnivoice-receiver-source.yml", 47571111320),
+              47568863553: ("1baef31e9106869868a2002c7f8d7ca14f9a8d0c", 437675877, ".github/workflows/res02-source-reading.yml", 47571765801),
+              47568863554: ("1baef31e9106869868a2002c7f8d7ca14f9a8d0c", 437948318, ".github/workflows/res14-provider-receiver-source.yml", 47571167037),
+              47568863565: ("1baef31e9106869868a2002c7f8d7ca14f9a8d0c", 432451164, ".github/workflows/carr-publication.yml", 47571765709),
+              47568863574: ("1baef31e9106869868a2002c7f8d7ca14f9a8d0c", 437857633, ".github/workflows/res03-source-audio.yml", 47571111305),
+              47568863587: ("1baef31e9106869868a2002c7f8d7ca14f9a8d0c", 436842486, ".github/workflows/res07-source-qualification.yml", 47571765789),
+              47568863689: ("1baef31e9106869868a2002c7f8d7ca14f9a8d0c", 432147816, ".github/workflows/carr-bibliography.yml", 47571765777),
+              47568921715: ("9d9b4bf0aadbd4f932ec9540bb4baafb0decd554", 439423875, ".github/workflows/res09-qwen-admission.yml", 47571111287),
+              47568921739: ("9d9b4bf0aadbd4f932ec9540bb4baafb0decd554", 432451164, ".github/workflows/carr-publication.yml", 47571765709),
+              47568921740: ("9d9b4bf0aadbd4f932ec9540bb4baafb0decd554", 432147816, ".github/workflows/carr-bibliography.yml", 47571765777),
+              47568921743: ("9d9b4bf0aadbd4f932ec9540bb4baafb0decd554", 432135074, ".github/workflows/carr-audio.yml", 47571765766),
+              47568921750: ("9d9b4bf0aadbd4f932ec9540bb4baafb0decd554", 437860177, ".github/workflows/res01-omnivoice-receiver-source.yml", 47571111320),
+              47568921752: ("9d9b4bf0aadbd4f932ec9540bb4baafb0decd554", 441403665, ".github/workflows/res12-recovery-source.yml", 47571765703),
+              47568921778: ("9d9b4bf0aadbd4f932ec9540bb4baafb0decd554", 432398822, ".github/workflows/carr-trusted-client.yml", 47571765724),
+              47568921787: ("9d9b4bf0aadbd4f932ec9540bb4baafb0decd554", 431790676, ".github/workflows/carr-windows.yml", 47571765699),
+              47568921802: ("9d9b4bf0aadbd4f932ec9540bb4baafb0decd554", 432209783, ".github/workflows/carr-sync.yml", 47571765698),
+              47568921828: ("9d9b4bf0aadbd4f932ec9540bb4baafb0decd554", 436842486, ".github/workflows/res07-source-qualification.yml", 47571765789),
+              47568921839: ("9d9b4bf0aadbd4f932ec9540bb4baafb0decd554", 437943682, ".github/workflows/res09-wire-literals-receiver.yml", 47571111232),
+              47568921874: ("9d9b4bf0aadbd4f932ec9540bb4baafb0decd554", 437948318, ".github/workflows/res14-provider-receiver-source.yml", 47571167037),
+              47568974953: ("d4b0ce997be7401e8e9bbc2990034f7d02950ec4", 439423875, ".github/workflows/res09-qwen-admission.yml", 47571111287),
+              47568974973: ("d4b0ce997be7401e8e9bbc2990034f7d02950ec4", 437860177, ".github/workflows/res01-omnivoice-receiver-source.yml", 47571111320),
+              47568974984: ("d4b0ce997be7401e8e9bbc2990034f7d02950ec4", 432451164, ".github/workflows/carr-publication.yml", 47571765709),
+              47568975010: ("d4b0ce997be7401e8e9bbc2990034f7d02950ec4", 437857633, ".github/workflows/res03-source-audio.yml", 47571111305),
+              47568975013: ("d4b0ce997be7401e8e9bbc2990034f7d02950ec4", 437943682, ".github/workflows/res09-wire-literals-receiver.yml", 47571111232),
+              47568975016: ("d4b0ce997be7401e8e9bbc2990034f7d02950ec4", 441403665, ".github/workflows/res12-recovery-source.yml", 47571765703),
+              47568975032: ("d4b0ce997be7401e8e9bbc2990034f7d02950ec4", 436842486, ".github/workflows/res07-source-qualification.yml", 47571765789),
+              47568975034: ("d4b0ce997be7401e8e9bbc2990034f7d02950ec4", 431790676, ".github/workflows/carr-windows.yml", 47571765699),
+              47568975039: ("d4b0ce997be7401e8e9bbc2990034f7d02950ec4", 432147816, ".github/workflows/carr-bibliography.yml", 47571765777),
+              47568975043: ("d4b0ce997be7401e8e9bbc2990034f7d02950ec4", 437948318, ".github/workflows/res14-provider-receiver-source.yml", 47571167037),
+              47568975045: ("d4b0ce997be7401e8e9bbc2990034f7d02950ec4", 437675877, ".github/workflows/res02-source-reading.yml", 47571765801),
+              47568975056: ("d4b0ce997be7401e8e9bbc2990034f7d02950ec4", 432209783, ".github/workflows/carr-sync.yml", 47571765698),
+              47568975110: ("d4b0ce997be7401e8e9bbc2990034f7d02950ec4", 432398822, ".github/workflows/carr-trusted-client.yml", 47571765724),
+              47569193120: ("5fe2441ce0126c24b3a492b33212c8f3d7d7bdb3", 437857633, ".github/workflows/res03-source-audio.yml", 47571111305),
+              47569193128: ("5fe2441ce0126c24b3a492b33212c8f3d7d7bdb3", 432147816, ".github/workflows/carr-bibliography.yml", 47571765777),
+              47569193138: ("5fe2441ce0126c24b3a492b33212c8f3d7d7bdb3", 436842486, ".github/workflows/res07-source-qualification.yml", 47571765789),
+              47569193141: ("5fe2441ce0126c24b3a492b33212c8f3d7d7bdb3", 437860177, ".github/workflows/res01-omnivoice-receiver-source.yml", 47571111320),
+              47569193154: ("5fe2441ce0126c24b3a492b33212c8f3d7d7bdb3", 432528043, ".github/workflows/carr-managed-update.yml", 47571765860),
+              47569193155: ("5fe2441ce0126c24b3a492b33212c8f3d7d7bdb3", 441403665, ".github/workflows/res12-recovery-source.yml", 47571765703),
+              47569193157: ("5fe2441ce0126c24b3a492b33212c8f3d7d7bdb3", 437943682, ".github/workflows/res09-wire-literals-receiver.yml", 47571111232),
+              47569193164: ("5fe2441ce0126c24b3a492b33212c8f3d7d7bdb3", 431790676, ".github/workflows/carr-windows.yml", 47571765699),
+              47569193173: ("5fe2441ce0126c24b3a492b33212c8f3d7d7bdb3", 437675877, ".github/workflows/res02-source-reading.yml", 47571765801),
+              47569193205: ("5fe2441ce0126c24b3a492b33212c8f3d7d7bdb3", 432135074, ".github/workflows/carr-audio.yml", 47571765766),
+              47569193229: ("5fe2441ce0126c24b3a492b33212c8f3d7d7bdb3", 437948318, ".github/workflows/res14-provider-receiver-source.yml", 47571167037),
+              47569193257: ("5fe2441ce0126c24b3a492b33212c8f3d7d7bdb3", 439423875, ".github/workflows/res09-qwen-admission.yml", 47571111287),
+              47569193315: ("5fe2441ce0126c24b3a492b33212c8f3d7d7bdb3", 432451164, ".github/workflows/carr-publication.yml", 47571765709),
+              47569193330: ("5fe2441ce0126c24b3a492b33212c8f3d7d7bdb3", 432398822, ".github/workflows/carr-trusted-client.yml", 47571765724),
+              47569193559: ("5fe2441ce0126c24b3a492b33212c8f3d7d7bdb3", 432209783, ".github/workflows/carr-sync.yml", 47571765698),
+              47569300998: ("a78d77b32ff54dd135ecddcf4c07fbbd10ec2f81", 432451164, ".github/workflows/carr-publication.yml", 47571765709),
+              47569301000: ("a78d77b32ff54dd135ecddcf4c07fbbd10ec2f81", 432528043, ".github/workflows/carr-managed-update.yml", 47571765860),
+              47569301013: ("a78d77b32ff54dd135ecddcf4c07fbbd10ec2f81", 432135074, ".github/workflows/carr-audio.yml", 47571765766),
+              47569301025: ("a78d77b32ff54dd135ecddcf4c07fbbd10ec2f81", 437943682, ".github/workflows/res09-wire-literals-receiver.yml", 47571111232),
+              47569301028: ("a78d77b32ff54dd135ecddcf4c07fbbd10ec2f81", 432209783, ".github/workflows/carr-sync.yml", 47571765698),
+              47569301039: ("a78d77b32ff54dd135ecddcf4c07fbbd10ec2f81", 437857633, ".github/workflows/res03-source-audio.yml", 47571111305),
+              47569301051: ("a78d77b32ff54dd135ecddcf4c07fbbd10ec2f81", 436842486, ".github/workflows/res07-source-qualification.yml", 47571765789),
+              47569301055: ("a78d77b32ff54dd135ecddcf4c07fbbd10ec2f81", 432398822, ".github/workflows/carr-trusted-client.yml", 47571765724),
+              47569301056: ("a78d77b32ff54dd135ecddcf4c07fbbd10ec2f81", 437948318, ".github/workflows/res14-provider-receiver-source.yml", 47571167037),
+              47569301057: ("a78d77b32ff54dd135ecddcf4c07fbbd10ec2f81", 441403665, ".github/workflows/res12-recovery-source.yml", 47571765703),
+              47569301067: ("a78d77b32ff54dd135ecddcf4c07fbbd10ec2f81", 431790676, ".github/workflows/carr-windows.yml", 47571765699),
+              47569301104: ("a78d77b32ff54dd135ecddcf4c07fbbd10ec2f81", 432147816, ".github/workflows/carr-bibliography.yml", 47571765777),
+              47569301121: ("a78d77b32ff54dd135ecddcf4c07fbbd10ec2f81", 439423875, ".github/workflows/res09-qwen-admission.yml", 47571111287),
+              47569301136: ("a78d77b32ff54dd135ecddcf4c07fbbd10ec2f81", 437860177, ".github/workflows/res01-omnivoice-receiver-source.yml", 47571111320),
+              47569301262: ("a78d77b32ff54dd135ecddcf4c07fbbd10ec2f81", 437675877, ".github/workflows/res02-source-reading.yml", 47571765801),
+              47569455262: ("82202bd716ecf143432906a4678e6fd21926a745", 432135074, ".github/workflows/carr-audio.yml", 47571765766),
+              47569455270: ("82202bd716ecf143432906a4678e6fd21926a745", 441403665, ".github/workflows/res12-recovery-source.yml", 47571765703),
+              47569455271: ("82202bd716ecf143432906a4678e6fd21926a745", 436842486, ".github/workflows/res07-source-qualification.yml", 47571765789),
+              47569455288: ("82202bd716ecf143432906a4678e6fd21926a745", 432398822, ".github/workflows/carr-trusted-client.yml", 47571765724),
+              47569455292: ("82202bd716ecf143432906a4678e6fd21926a745", 437860177, ".github/workflows/res01-omnivoice-receiver-source.yml", 47571111320),
+              47569455301: ("82202bd716ecf143432906a4678e6fd21926a745", 439423875, ".github/workflows/res09-qwen-admission.yml", 47571111287),
+              47569455305: ("82202bd716ecf143432906a4678e6fd21926a745", 431790676, ".github/workflows/carr-windows.yml", 47571765699),
+              47569455308: ("82202bd716ecf143432906a4678e6fd21926a745", 432528043, ".github/workflows/carr-managed-update.yml", 47571765860),
+              47569455311: ("82202bd716ecf143432906a4678e6fd21926a745", 432147816, ".github/workflows/carr-bibliography.yml", 47571765777),
+              47569455322: ("82202bd716ecf143432906a4678e6fd21926a745", 437857633, ".github/workflows/res03-source-audio.yml", 47571111305),
+              47569455339: ("82202bd716ecf143432906a4678e6fd21926a745", 432209783, ".github/workflows/carr-sync.yml", 47571765698),
+              47569455369: ("82202bd716ecf143432906a4678e6fd21926a745", 437675877, ".github/workflows/res02-source-reading.yml", 47571765801),
+              47569455454: ("82202bd716ecf143432906a4678e6fd21926a745", 432451164, ".github/workflows/carr-publication.yml", 47571765709),
+              47569455510: ("82202bd716ecf143432906a4678e6fd21926a745", 437943682, ".github/workflows/res09-wire-literals-receiver.yml", 47571111232),
+              47569620677: ("c41523674befb9baf807dc4c47c1b792a1d091b3", 437943682, ".github/workflows/res09-wire-literals-receiver.yml", 47571111232),
+              47569620688: ("c41523674befb9baf807dc4c47c1b792a1d091b3", 432135074, ".github/workflows/carr-audio.yml", 47571765766),
+              47569620694: ("c41523674befb9baf807dc4c47c1b792a1d091b3", 436842486, ".github/workflows/res07-source-qualification.yml", 47571765789),
+              47569620702: ("c41523674befb9baf807dc4c47c1b792a1d091b3", 431790676, ".github/workflows/carr-windows.yml", 47571765699),
+              47569620714: ("c41523674befb9baf807dc4c47c1b792a1d091b3", 437675877, ".github/workflows/res02-source-reading.yml", 47571765801),
+              47569620741: ("c41523674befb9baf807dc4c47c1b792a1d091b3", 432398822, ".github/workflows/carr-trusted-client.yml", 47571765724),
+              47569620757: ("c41523674befb9baf807dc4c47c1b792a1d091b3", 432209783, ".github/workflows/carr-sync.yml", 47571765698),
+              47569620760: ("c41523674befb9baf807dc4c47c1b792a1d091b3", 432451164, ".github/workflows/carr-publication.yml", 47571765709),
+              47569620762: ("c41523674befb9baf807dc4c47c1b792a1d091b3", 432147816, ".github/workflows/carr-bibliography.yml", 47571765777),
+              47569620763: ("c41523674befb9baf807dc4c47c1b792a1d091b3", 437948318, ".github/workflows/res14-provider-receiver-source.yml", 47571167037),
+              47569620766: ("c41523674befb9baf807dc4c47c1b792a1d091b3", 441403665, ".github/workflows/res12-recovery-source.yml", 47571765703),
+              47569620807: ("c41523674befb9baf807dc4c47c1b792a1d091b3", 439423875, ".github/workflows/res09-qwen-admission.yml", 47571111287),
+              47569620827: ("c41523674befb9baf807dc4c47c1b792a1d091b3", 432528043, ".github/workflows/carr-managed-update.yml", 47571765860),
+              47569620873: ("c41523674befb9baf807dc4c47c1b792a1d091b3", 437857633, ".github/workflows/res03-source-audio.yml", 47571111305),
+              47569620884: ("c41523674befb9baf807dc4c47c1b792a1d091b3", 437860177, ".github/workflows/res01-omnivoice-receiver-source.yml", 47571111320),
+              47570017134: ("d01f84eacbb83eee3b8f81373c1aa343b4a7e4b9", 439423875, ".github/workflows/res09-qwen-admission.yml", 47571111287),
+              47570017144: ("d01f84eacbb83eee3b8f81373c1aa343b4a7e4b9", 436842486, ".github/workflows/res07-source-qualification.yml", 47571765789),
+              47570017146: ("d01f84eacbb83eee3b8f81373c1aa343b4a7e4b9", 437675877, ".github/workflows/res02-source-reading.yml", 47571765801),
+              47570017151: ("d01f84eacbb83eee3b8f81373c1aa343b4a7e4b9", 432398822, ".github/workflows/carr-trusted-client.yml", 47571765724),
+              47570017154: ("d01f84eacbb83eee3b8f81373c1aa343b4a7e4b9", 432528043, ".github/workflows/carr-managed-update.yml", 47571765860),
+              47570017155: ("d01f84eacbb83eee3b8f81373c1aa343b4a7e4b9", 432451164, ".github/workflows/carr-publication.yml", 47571765709),
+              47570017158: ("d01f84eacbb83eee3b8f81373c1aa343b4a7e4b9", 432135074, ".github/workflows/carr-audio.yml", 47571765766),
+              47570017160: ("d01f84eacbb83eee3b8f81373c1aa343b4a7e4b9", 432147816, ".github/workflows/carr-bibliography.yml", 47571765777),
+              47570017171: ("d01f84eacbb83eee3b8f81373c1aa343b4a7e4b9", 437857633, ".github/workflows/res03-source-audio.yml", 47571111305),
+              47570017176: ("d01f84eacbb83eee3b8f81373c1aa343b4a7e4b9", 441403665, ".github/workflows/res12-recovery-source.yml", 47571765703),
+              47570017180: ("d01f84eacbb83eee3b8f81373c1aa343b4a7e4b9", 432209783, ".github/workflows/carr-sync.yml", 47571765698),
+              47570017182: ("d01f84eacbb83eee3b8f81373c1aa343b4a7e4b9", 431790676, ".github/workflows/carr-windows.yml", 47571765699),
+              47570017187: ("d01f84eacbb83eee3b8f81373c1aa343b4a7e4b9", 437943682, ".github/workflows/res09-wire-literals-receiver.yml", 47571111232),
+              47570017196: ("d01f84eacbb83eee3b8f81373c1aa343b4a7e4b9", 437860177, ".github/workflows/res01-omnivoice-receiver-source.yml", 47571111320),
+              47570017202: ("d01f84eacbb83eee3b8f81373c1aa343b4a7e4b9", 437948318, ".github/workflows/res14-provider-receiver-source.yml", 47571167037),
+              47570360992: ("ead5586f6b3a7cb904fe3bc502df76712cf8924c", 432135074, ".github/workflows/carr-audio.yml", 47571765766),
+              47570360996: ("ead5586f6b3a7cb904fe3bc502df76712cf8924c", 432398822, ".github/workflows/carr-trusted-client.yml", 47571765724),
+              47570360999: ("ead5586f6b3a7cb904fe3bc502df76712cf8924c", 436842486, ".github/workflows/res07-source-qualification.yml", 47571765789),
+              47570361007: ("ead5586f6b3a7cb904fe3bc502df76712cf8924c", 431790676, ".github/workflows/carr-windows.yml", 47571765699),
+              47570361010: ("ead5586f6b3a7cb904fe3bc502df76712cf8924c", 437857633, ".github/workflows/res03-source-audio.yml", 47571111305),
+              47570361017: ("ead5586f6b3a7cb904fe3bc502df76712cf8924c", 439423875, ".github/workflows/res09-qwen-admission.yml", 47571111287),
+              47570361018: ("ead5586f6b3a7cb904fe3bc502df76712cf8924c", 437860177, ".github/workflows/res01-omnivoice-receiver-source.yml", 47571111320),
+              47570361045: ("ead5586f6b3a7cb904fe3bc502df76712cf8924c", 437948318, ".github/workflows/res14-provider-receiver-source.yml", 47571167037),
+              47570361064: ("ead5586f6b3a7cb904fe3bc502df76712cf8924c", 432528043, ".github/workflows/carr-managed-update.yml", 47571765860),
+              47570361091: ("ead5586f6b3a7cb904fe3bc502df76712cf8924c", 437943682, ".github/workflows/res09-wire-literals-receiver.yml", 47571111232),
+              47570361127: ("ead5586f6b3a7cb904fe3bc502df76712cf8924c", 441403665, ".github/workflows/res12-recovery-source.yml", 47571765703),
+              47570361134: ("ead5586f6b3a7cb904fe3bc502df76712cf8924c", 432209783, ".github/workflows/carr-sync.yml", 47571765698),
+              47570361137: ("ead5586f6b3a7cb904fe3bc502df76712cf8924c", 432147816, ".github/workflows/carr-bibliography.yml", 47571765777),
+              47570361277: ("ead5586f6b3a7cb904fe3bc502df76712cf8924c", 437675877, ".github/workflows/res02-source-reading.yml", 47571765801),
+              47570361279: ("ead5586f6b3a7cb904fe3bc502df76712cf8924c", 432451164, ".github/workflows/carr-publication.yml", 47571765709),
+              47570540433: ("12293574091fe14989a9d3983ca8b82b1b924b8a", 437860177, ".github/workflows/res01-omnivoice-receiver-source.yml", 47571111320),
+              47570540442: ("12293574091fe14989a9d3983ca8b82b1b924b8a", 437857633, ".github/workflows/res03-source-audio.yml", 47571111305),
+              47570540468: ("12293574091fe14989a9d3983ca8b82b1b924b8a", 437675877, ".github/workflows/res02-source-reading.yml", 47571765801),
+              47570540479: ("12293574091fe14989a9d3983ca8b82b1b924b8a", 432528043, ".github/workflows/carr-managed-update.yml", 47571765860),
+              47570540481: ("12293574091fe14989a9d3983ca8b82b1b924b8a", 432398822, ".github/workflows/carr-trusted-client.yml", 47571765724),
+              47570540492: ("12293574091fe14989a9d3983ca8b82b1b924b8a", 441403665, ".github/workflows/res12-recovery-source.yml", 47571765703),
+              47570540496: ("12293574091fe14989a9d3983ca8b82b1b924b8a", 431790676, ".github/workflows/carr-windows.yml", 47571765699),
+              47570540514: ("12293574091fe14989a9d3983ca8b82b1b924b8a", 439423875, ".github/workflows/res09-qwen-admission.yml", 47571111287),
+              47570540521: ("12293574091fe14989a9d3983ca8b82b1b924b8a", 436842486, ".github/workflows/res07-source-qualification.yml", 47571765789),
+              47570540529: ("12293574091fe14989a9d3983ca8b82b1b924b8a", 432209783, ".github/workflows/carr-sync.yml", 47571765698),
+              47570540542: ("12293574091fe14989a9d3983ca8b82b1b924b8a", 432135074, ".github/workflows/carr-audio.yml", 47571765766),
+              47570540551: ("12293574091fe14989a9d3983ca8b82b1b924b8a", 437943682, ".github/workflows/res09-wire-literals-receiver.yml", 47571111232),
+              47570540600: ("12293574091fe14989a9d3983ca8b82b1b924b8a", 432451164, ".github/workflows/carr-publication.yml", 47571765709),
+              47570540611: ("12293574091fe14989a9d3983ca8b82b1b924b8a", 432147816, ".github/workflows/carr-bibliography.yml", 47571765777),
+              47570540817: ("12293574091fe14989a9d3983ca8b82b1b924b8a", 437948318, ".github/workflows/res14-provider-receiver-source.yml", 47571167037),
+              47571111231: ("85ade322aaa1cf940687b6370beb1bf10b05b3a5", 432398822, ".github/workflows/carr-trusted-client.yml", 47571765724),
+              47571111241: ("85ade322aaa1cf940687b6370beb1bf10b05b3a5", 431790676, ".github/workflows/carr-windows.yml", 47571765699),
+              47571111242: ("85ade322aaa1cf940687b6370beb1bf10b05b3a5", 432209783, ".github/workflows/carr-sync.yml", 47571765698),
+              47571111248: ("85ade322aaa1cf940687b6370beb1bf10b05b3a5", 441403665, ".github/workflows/res12-recovery-source.yml", 47571765703),
+              47571111250: ("85ade322aaa1cf940687b6370beb1bf10b05b3a5", 432147816, ".github/workflows/carr-bibliography.yml", 47571765777),
+              47571111253: ("85ade322aaa1cf940687b6370beb1bf10b05b3a5", 436842486, ".github/workflows/res07-source-qualification.yml", 47571765789),
+              47571111254: ("85ade322aaa1cf940687b6370beb1bf10b05b3a5", 432528043, ".github/workflows/carr-managed-update.yml", 47571765860),
+              47571111261: ("85ade322aaa1cf940687b6370beb1bf10b05b3a5", 437948318, ".github/workflows/res14-provider-receiver-source.yml", 47571167037),
+              47571111279: ("85ade322aaa1cf940687b6370beb1bf10b05b3a5", 432451164, ".github/workflows/carr-publication.yml", 47571765709),
+              47571111296: ("85ade322aaa1cf940687b6370beb1bf10b05b3a5", 432135074, ".github/workflows/carr-audio.yml", 47571765766),
+              47571111347: ("85ade322aaa1cf940687b6370beb1bf10b05b3a5", 437675877, ".github/workflows/res02-source-reading.yml", 47571765801),
+              47571166951: ("df7591b4bd3b3b554fc59b6c91542fbac2031f88", 436842486, ".github/workflows/res07-source-qualification.yml", 47571765789),
+              47571166956: ("df7591b4bd3b3b554fc59b6c91542fbac2031f88", 432135074, ".github/workflows/carr-audio.yml", 47571765766),
+              47571166961: ("df7591b4bd3b3b554fc59b6c91542fbac2031f88", 432451164, ".github/workflows/carr-publication.yml", 47571765709),
+              47571166989: ("df7591b4bd3b3b554fc59b6c91542fbac2031f88", 431790676, ".github/workflows/carr-windows.yml", 47571765699),
+              47571166992: ("df7591b4bd3b3b554fc59b6c91542fbac2031f88", 441403665, ".github/workflows/res12-recovery-source.yml", 47571765703),
+              47571167001: ("df7591b4bd3b3b554fc59b6c91542fbac2031f88", 432209783, ".github/workflows/carr-sync.yml", 47571765698),
+              47571167021: ("df7591b4bd3b3b554fc59b6c91542fbac2031f88", 432398822, ".github/workflows/carr-trusted-client.yml", 47571765724),
+              47571167026: ("df7591b4bd3b3b554fc59b6c91542fbac2031f88", 432528043, ".github/workflows/carr-managed-update.yml", 47571765860),
+              47571167073: ("df7591b4bd3b3b554fc59b6c91542fbac2031f88", 432147816, ".github/workflows/carr-bibliography.yml", 47571765777),
+              47571167136: ("df7591b4bd3b3b554fc59b6c91542fbac2031f88", 437675877, ".github/workflows/res02-source-reading.yml", 47571765801),
           }
           KEEPERS = {
-              47568265623: ("f691576af97c697f2a89c815d002038939aeb4af", 432135074, ".github/workflows/carr-audio.yml"),
-              47568265687: ("f691576af97c697f2a89c815d002038939aeb4af", 432147816, ".github/workflows/carr-bibliography.yml"),
-              47568265660: ("f691576af97c697f2a89c815d002038939aeb4af", 432528043, ".github/workflows/carr-managed-update.yml"),
-              47568265628: ("f691576af97c697f2a89c815d002038939aeb4af", 432451164, ".github/workflows/carr-publication.yml"),
-              47568265677: ("f691576af97c697f2a89c815d002038939aeb4af", 432209783, ".github/workflows/carr-sync.yml"),
-              47568151096: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 432398822, ".github/workflows/carr-trusted-client.yml"),
-              47568265705: ("f691576af97c697f2a89c815d002038939aeb4af", 431790676, ".github/workflows/carr-windows.yml"),
-              47568151153: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 437860177, ".github/workflows/res01-omnivoice-receiver-source.yml"),
-              47568265691: ("f691576af97c697f2a89c815d002038939aeb4af", 437675877, ".github/workflows/res02-source-reading.yml"),
-              47568265617: ("f691576af97c697f2a89c815d002038939aeb4af", 437857633, ".github/workflows/res03-source-audio.yml"),
-              47567431219: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 436842486, ".github/workflows/res07-source-qualification.yml"),
-              47568151150: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 439423875, ".github/workflows/res09-qwen-admission.yml"),
-              47568265695: ("f691576af97c697f2a89c815d002038939aeb4af", 437943682, ".github/workflows/res09-wire-literals-receiver.yml"),
-              47568265664: ("f691576af97c697f2a89c815d002038939aeb4af", 437991087, ".github/workflows/res11-convergence-source.yml"),
-              47568265609: ("f691576af97c697f2a89c815d002038939aeb4af", 441403665, ".github/workflows/res12-recovery-source.yml"),
-              47568265661: ("f691576af97c697f2a89c815d002038939aeb4af", 437948318, ".github/workflows/res14-provider-receiver-source.yml"),
+              47571111232: ("85ade322aaa1cf940687b6370beb1bf10b05b3a5", 437943682, ".github/workflows/res09-wire-literals-receiver.yml"),
+              47571111287: ("85ade322aaa1cf940687b6370beb1bf10b05b3a5", 439423875, ".github/workflows/res09-qwen-admission.yml"),
+              47571111305: ("85ade322aaa1cf940687b6370beb1bf10b05b3a5", 437857633, ".github/workflows/res03-source-audio.yml"),
+              47571111320: ("85ade322aaa1cf940687b6370beb1bf10b05b3a5", 437860177, ".github/workflows/res01-omnivoice-receiver-source.yml"),
+              47571167037: ("df7591b4bd3b3b554fc59b6c91542fbac2031f88", 437948318, ".github/workflows/res14-provider-receiver-source.yml"),
+              47571765698: ("ac0a74fb18b3fb194be54821a7c8a7fc51a3fafa", 432209783, ".github/workflows/carr-sync.yml"),
+              47571765699: ("ac0a74fb18b3fb194be54821a7c8a7fc51a3fafa", 431790676, ".github/workflows/carr-windows.yml"),
+              47571765703: ("ac0a74fb18b3fb194be54821a7c8a7fc51a3fafa", 441403665, ".github/workflows/res12-recovery-source.yml"),
+              47571765709: ("ac0a74fb18b3fb194be54821a7c8a7fc51a3fafa", 432451164, ".github/workflows/carr-publication.yml"),
+              47571765718: ("ac0a74fb18b3fb194be54821a7c8a7fc51a3fafa", 437991087, ".github/workflows/res11-convergence-source.yml"),
+              47571765724: ("ac0a74fb18b3fb194be54821a7c8a7fc51a3fafa", 432398822, ".github/workflows/carr-trusted-client.yml"),
+              47571765766: ("ac0a74fb18b3fb194be54821a7c8a7fc51a3fafa", 432135074, ".github/workflows/carr-audio.yml"),
+              47571765777: ("ac0a74fb18b3fb194be54821a7c8a7fc51a3fafa", 432147816, ".github/workflows/carr-bibliography.yml"),
+              47571765789: ("ac0a74fb18b3fb194be54821a7c8a7fc51a3fafa", 436842486, ".github/workflows/res07-source-qualification.yml"),
+              47571765801: ("ac0a74fb18b3fb194be54821a7c8a7fc51a3fafa", 437675877, ".github/workflows/res02-source-reading.yml"),
+              47571765860: ("ac0a74fb18b3fb194be54821a7c8a7fc51a3fafa", 432528043, ".github/workflows/carr-managed-update.yml"),
           }
           # Only the separately authorized exact old Studio below may be active.
           PROTECTED = {47567380492, 47567759253, 47565347018, 47557173458,
@@ -121,6 +298,8 @@ jobs:
           STUDIO_PATH = ".github/workflows/carr-audio.yml"
           STUDIO_BLOB = "fb41045e4ce4f6926d236a6f533bfaf8ad24c291"
           COMPARE_CACHE = {}
+          KEEPER_CACHE = {}
+          API_STOP = False
           
           class Skip(Exception):
               pass
@@ -145,6 +324,8 @@ jobs:
           OPENER = urllib.request.build_opener(NoRedirect())
           
           def api(path, method="GET"):
+              global API_STOP
+              require(not API_STOP, "api_budget_or_access_reserved")
               timeout = budget()
               req = urllib.request.Request(
                   "https://api.github.com/repos/" + REPO + "/" + path,
@@ -155,6 +336,11 @@ jobs:
                            "User-Agent": "res15-finite-queue-cleanup"})
               try:
                   with OPENER.open(req, timeout=timeout) as response:
+                      remaining = response.headers.get("X-RateLimit-Remaining")
+                      if remaining is not None and remaining.isdecimal() and int(remaining) < 50:
+                          API_STOP = True
+                          if method != "POST":
+                              raise Skip("api_budget_reserved_for_product")
                       if method == "POST":
                           if response.status != 202:
                               raise PostUnknown("post_http_" + str(response.status))
@@ -165,6 +351,8 @@ jobs:
                       require(type(result) is dict, "unexpected_api_shape")
                       return result
               except urllib.error.HTTPError as error:
+                  if error.code in (401, 403, 429):
+                      API_STOP = True
                   kind = PostUnknown if method == "POST" else Skip
                   raise kind("http_" + str(error.code)) from None
               except (OSError, ValueError, urllib.error.URLError) as error:
@@ -217,6 +405,13 @@ jobs:
                               and step.get("conclusion") is None and step.get("started_at") is None
                               and step.get("completed_at") is None, "step_has_executed")
           
+          def recent_keeper(keeper_id):
+              cached = KEEPER_CACHE.get(keeper_id)
+              if cached is None or time.monotonic() - cached[0] > 5:
+                  cached = (time.monotonic(), api(f"actions/runs/{keeper_id}"))
+                  KEEPER_CACHE[keeper_id] = cached
+              return cached[1]
+          
           def cancel_queued(run_id):
               require(run_id not in PROTECTED and run_id not in KEEPERS
                       and run_id != int(os.environ["GITHUB_RUN_ID"]), "protected_run")
@@ -228,7 +423,7 @@ jobs:
               candidate = api(f"actions/runs/{run_id}")
               fields(candidate, run_id, head, workflow, path)
               queued(candidate)
-              keeper = api(f"actions/runs/{keeper_id}")
+              keeper = recent_keeper(keeper_id)
               fields(keeper, keeper_id, keeper_head, workflow, path)
               require(live_or_success(keeper), "keeper_not_available")
               require(when(keeper["created_at"]) > when(candidate["created_at"]), "keeper_not_newer")
@@ -307,18 +502,18 @@ jobs:
                           and os.environ.get("GITHUB_REF") == CLEANUP_REF
                           and os.environ.get("GITHUB_EVENT_NAME") == "push"
                           and os.environ.get("GITHUB_RUN_ATTEMPT") == "1"
-                          and os.environ.get("GITHUB_RUN_NUMBER") == "1", "execution_context")
+                          and os.environ.get("GITHUB_RUN_NUMBER") == "2", "execution_context")
                   require(bool(TOKEN) and os.environ.get("GITHUB_API_URL") == "https://api.github.com",
                           "api_or_token_unavailable")
-                  require(len(CANDIDATES) == 53 and len(KEEPERS) == 16
+                  require(len(CANDIDATES) == 227 and len(KEEPERS) == 16
                           and not (set(CANDIDATES) & (PROTECTED | set(KEEPERS))), "fixed_inventory")
                   budget()
               except Exception as error:
                   global_reason = str(error) if isinstance(error, Skip) else type(error).__name__
               rows = []
-              # The single reviewed stale-active exception is distinct from the 53 queued IDs.
+              # The single reviewed stale-active exception is distinct from the 227 queued IDs.
               for run_id, kind in [(OLD_STUDIO, "explicit_old_studio")] + [
-                      (run_id, "superseded_queued") for run_id in sorted(CANDIDATES)]:
+                      (run_id, "superseded_queued") for run_id in sorted(CANDIDATES, key=lambda value: (CANDIDATES[value][3], value))]:
                   row = {"run_id": run_id, "scope": kind}
                   try:
                       require(global_reason is None, global_reason or "global_guard")
@@ -332,13 +527,13 @@ jobs:
                   rows.append(row)
                   print(json.dumps(row, sort_keys=True), flush=True)
               totals = dict(Counter(row["outcome"] for row in rows))
-              print(json.dumps({"queued_allowlist": 53, "explicit_active_exceptions": 1,
+              print(json.dumps({"queued_allowlist": 227, "explicit_active_exceptions": 1,
                                 "totals": totals, "force_cancel": False}, sort_keys=True), flush=True)
               summary = os.environ.get("GITHUB_STEP_SUMMARY")
               if summary:
                   with open(summary, "a", encoding="utf-8") as stream:
                       stream.write("# Finite final queue cleanup\n\n")
-                      stream.write("53 fixed queued candidates; one separately guarded old Studio exception.\n\n")
+                      stream.write("227 fixed queued candidates; one separately guarded old Studio exception.\n\n")
                       stream.write("Accepted means HTTP 202, not a claimed terminal cancellation.\n\n")
                       stream.write("| Run | Scope | Outcome | Reason |\n|---|---|---|---|\n")
                       for row in rows:
