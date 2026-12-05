@@ -156,9 +156,9 @@ def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lam
     def emit(kind, fragment, start, level=0):
         if not fragment:
             return
-        if markdown and kind in ('paragraph', 'heading'):
+        if kind in ('paragraph', 'heading'):
             from .translation_literals import inline_parts
-            pieces = inline_parts(fragment, cancelled=cancelled)
+            pieces = inline_parts(fragment, cancelled=cancelled, markdown=markdown)
             if any(literal for literal, _ in pieces):
                 for literal, part in pieces:
                     emit_raw('literal' if literal else kind, part, start, 0 if literal else level)

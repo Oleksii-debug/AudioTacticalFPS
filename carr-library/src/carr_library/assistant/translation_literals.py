@@ -109,21 +109,25 @@ def backtick_run_links(value, *, check, run_limit, single_line=False,
         next_start = start
     return runs, following
 
-def inline_parts(value, *, cancelled=lambda: False):
+def inline_parts(value, *, cancelled=lambda: False, markdown=True):
     """Return ordered (literal, text) slices, retaining all original characters.
 
     Outside a code span an odd backslash prefix escapes only the first tick;
     inside a span closing runs use their raw width. Retain the entire escape
     prefix with a matched span. Unmatched runs remain ordinary text. No
-    placeholder is transmitted to the translation engine.
+    placeholder is transmitted to the translation engine. With markdown=False
+    only the existing narrow identifier grammar is active.
     """
     def check():
         if cancelled():
             raise InterruptedError('Translation literal capture cancelled.')
 
     check()
-    runs, following = backtick_run_links(
-        value, check=check, run_limit=MAX_BACKTICK_RUNS, escaped_openings=True)
+    if markdown:
+        runs, following = backtick_run_links(
+            value, check=check, run_limit=MAX_BACKTICK_RUNS, escaped_openings=True)
+    else:
+        runs, following = [], []
     ranges = []
     index = 0
     while index < len(runs):
@@ -162,7 +166,7 @@ def inline_parts(value, *, cancelled=lambda: False):
     # Existing code spans win; do not spend the URI allowance inside them.
     covered = 0
     autolinks = 0
-    for match in _AUTOLINK_START.finditer(value):
+    for match in (_AUTOLINK_START.finditer(value) if markdown else ()):
         check()
         start = match.start()
         while covered < len(ranges) and ranges[covered][1] <= start:
@@ -200,7 +204,7 @@ def inline_parts(value, *, cancelled=lambda: False):
     # also allow ASCII spaces (not line breaks or control characters).
     covered = 0
     links = 0
-    for match in _INLINE_LINK_START.finditer(value):
+    for match in (_INLINE_LINK_START.finditer(value) if markdown else ()):
         check()
         if not match.group('image') and not match.group('label'):
             continue
