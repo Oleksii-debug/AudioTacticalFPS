@@ -22,7 +22,7 @@ import tempfile
 import wave
 
 from .engines import EngineUnavailable, _binary, _number, _output, _publish, _run
-from .jobs import atomic_json, publish_noreplace, regular_file
+from .jobs import RenderCancelled, atomic_json, publish_noreplace, regular_file
 from .models import MUSIC_KEYS, MusicDirection
 from .model_manifest import LocalModelManifest, ModelManifestError, digest_file, local_path, offline_environment, read_json
 
@@ -1573,11 +1573,14 @@ def render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pro
         if cancelled():
             raise InterruptedError('Music generation cancelled.')
         _reject_other_cue_family(target, sound=False)
-        return _render_music(target, duration=duration, mood=mood, tempo=tempo, seed=seed,
-                             engine=engine, ffmpeg=ffmpeg, gain=gain, sample_rate=sample_rate,
-                             manifest=manifest, cancelled=cancelled, on_status=on_status,
-                             max_output_bytes=max_output_bytes, description=description,
-                             **_direction_options(direction))
+        try:
+            return _render_music(target, duration=duration, mood=mood, tempo=tempo, seed=seed,
+                                 engine=engine, ffmpeg=ffmpeg, gain=gain, sample_rate=sample_rate,
+                                 manifest=manifest, cancelled=cancelled, on_status=on_status,
+                                 max_output_bytes=max_output_bytes, description=description,
+                                 **_direction_options(direction))
+        except RenderCancelled as exc:
+            raise InterruptedError('Music generation cancelled; verified chunks are saved.') from exc
 
 
 def generate_music(output, **kwargs):
@@ -1685,8 +1688,11 @@ def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: F
         if cancelled():
             raise InterruptedError('Sound cue generation cancelled.')
         _reject_other_cue_family(target, sound=True)
-        return _render_sound_cue_bound(target, cue=cue, duration=duration, seed=seed,
-                                       ffmpeg=ffmpeg, cancelled=cancelled)
+        try:
+            return _render_sound_cue_bound(target, cue=cue, duration=duration, seed=seed,
+                                           ffmpeg=ffmpeg, cancelled=cancelled)
+        except RenderCancelled as exc:
+            raise InterruptedError('Sound cue generation cancelled.') from exc
 
 
 def _render_sound_cue_bound(output, *, cue, duration, seed, ffmpeg, cancelled):
