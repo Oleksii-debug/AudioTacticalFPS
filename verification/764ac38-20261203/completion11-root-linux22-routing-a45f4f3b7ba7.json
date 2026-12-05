@@ -1,0 +1,164 @@
+{
+  "schema": "resonance-madlad7-v2-source22-linux-route-and-consumer-readiness/1",
+  "recorded_at": "2026-12-05 01:36:22 UTC",
+  "status": "PUBLISHED_SOURCE22_LINUX_ACTUAL_PENDING",
+  "purpose": "Run the same source-only15+7 contracts in the Ubuntu queue while the earlier Windows source job has no runner; preserve full installed Windows/native acceptance unchanged.",
+  "old_source22": {
+    "qualifier": "e04323a5a5ee24d896747c15494a6873ca2d85dd",
+    "tree": "fa760a7b7610eeb818226f667e80f93b29737620",
+    "workflow_blob": "7372d0c903aed2adc08a8455fc2171c2e1a3b73b",
+    "run_id": 47435376585,
+    "job_id": 145399071588,
+    "attempt": 1,
+    "last_reported_status": "queued",
+    "last_reported_at": "2026-12-05 01:33:14 UTC",
+    "runner_id": 0,
+    "steps": [],
+    "cancelled": false,
+    "result_relabelled": false
+  },
+  "new_source22": {
+    "commit": "d4e092eddb58993526abc255cc28e442c598744f",
+    "tree": "913075f77b5508fd398e917300fd2ba2cf35401e",
+    "branch": "resonance/madlad7-v2-observer-contracts22-linux-20261205-764ac38",
+    "workflow": {
+      "blob": "0eb22dbac78590619fb1f6fcb921d02a2a6bc2b2",
+      "bytes": 20156,
+      "sha256": "a77609531df8ca5ee2c74441c6eceb3de9a85ac20789223f25e5ac3923358a6d"
+    },
+    "workflow_bytes": 20156,
+    "workflow_sha256": "a77609531df8ca5ee2c74441c6eceb3de9a85ac20789223f25e5ac3923358a6d",
+    "parent": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "leaves": 3270,
+    "source_tests": 22,
+    "status": "PUBLISHED_ACTUAL_RUN_PENDING",
+    "registered": {
+      "run": 47462039659,
+      "job": 145489674398,
+      "attempt": 1,
+      "commit": "d4e092eddb58993526abc255cc28e442c598744f",
+      "tree": "913075f77b5508fd398e917300fd2ba2cf35401e",
+      "workflow_blob": "0eb22dbac78590619fb1f6fcb921d02a2a6bc2b2",
+      "artifact_name": "madlad7-v2-observer-source22-47462039659",
+      "platform": "ubuntu-24.04",
+      "observed_status": "QUEUED",
+      "observed_at": "2026-12-05 01:33:40 UTC"
+    },
+    "actual_pass": false
+  },
+  "route_changes": [
+    {
+      "before": "branches: [resonance/madlad7-v2-observer-contracts22-20261204-764ac38]",
+      "after": "branches: [resonance/madlad7-v2-observer-contracts22-linux-20261205-764ac38]",
+      "occurrences": 1
+    },
+    {
+      "before": "runs-on: windows-2022",
+      "after": "runs-on: ubuntu-24.04",
+      "occurrences": 1
+    },
+    {
+      "before": "assert sys.platform == \"win32\" and sys.implementation.name == \"cpython\"",
+      "after": "assert sys.platform == \"linux\" and sys.implementation.name == \"cpython\"",
+      "occurrences": 1
+    }
+  ],
+  "source_review": {
+    "reviewer": "runtime_completion",
+    "all22_test_methods_and_imports_read": true,
+    "test_sources_unchanged": [
+      "dd52b5ed9693f9fd7b4fc44fd68439ac90e4d1eb",
+      "2f95928ba00c5b1a57d2048894b2aab7630b0010"
+    ],
+    "scope": "Finite source contracts, native temporary files and simulated WinAPI only. No Windows DLL/Job/model call executes in the22 tests. Actual Linux22 all-pass/no-skip remains required.",
+    "criteria": "Same15+7 collection and zero failure/error/skip/expected-failure/unexpected-success predicates; all child/step/job deadlines unchanged."
+  },
+  "workflow_peer": {
+    "agent": "product_failures",
+    "status": "CLEAR",
+    "changes": 3,
+    "wholeForwardAndInverse": true,
+    "bytes": 20156,
+    "sha256": "a77609531df8ca5ee2c74441c6eceb3de9a85ac20789223f25e5ac3923358a6d"
+  },
+  "root_publication": {
+    "all3260_app_leaves_preserved": true,
+    "new_leaf_count": 10,
+    "total_leaf_count": 3270,
+    "sole_parent": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "full_tree_untruncated": true,
+    "commit_and_branch_readback_exact": true
+  },
+  "consumer_templates": {
+    "combined_reader": {
+      "blob": "d62287e99d4672d145f892ea0df96d6bee22ac85",
+      "bytes": 42425,
+      "sha256": "b76dda9e2f53e81e0bfc113289ffbc6652914b1855154e75fdc6833b68e0067e",
+      "base": "e7ac50953c4467d2eb89dbfe9e38a9c15092162b",
+      "source12_source62_actual_bindings": 14,
+      "new_source22_identity_literal_changes": 6,
+      "remaining_source22_original_artifact_fields": 7,
+      "source12_record": "c65ac508d32a12b10472db444740f245d5c63132",
+      "source62_record": "4e89c5050ec776cc5e449105b667b2e3f29b1b42",
+      "full_inverse_verified": true,
+      "logic_unchanged": true
+    },
+    "native_caller": {
+      "blob": "791255c0b3024f6c3d3381d300c07cc2efaaee8e",
+      "bytes": 55617,
+      "sha256": "83c2ee4539a9fff92015c47b7a1e16e6b4483e42def78f758e89b4bf108e91ac",
+      "base": "6d3f84fadd6b6529cbe8a2f5bf31a85ca5c73314",
+      "new_source22_identity_literal_changes": 4,
+      "remaining": [
+        "__SOURCE62_ORIGINAL_AGGREGATE_BLOB__",
+        "__SOURCE22_ORIGINAL_AGGREGATE_BLOB__"
+      ],
+      "source40": "f6408d1f198240acb30ec2c6852ffd58779fa54d",
+      "diagnostic_semantic": "12e747b22ec618ece84a9c1517a18c21f92859a6",
+      "full_inverse_verified": true,
+      "installed_Windows_requirement_unchanged": true
+    },
+    "artifact_helper": {
+      "blob": "0dbf6497107d37858f1720a2652f415135776feb",
+      "bytes": 74645,
+      "sha256": "586e8018770a2c30fb4f16b2dcf9521a48e2ea27927c4eb64eeb0f7ab69cd683"
+    },
+    "installed_original_reader": {
+      "blob": "32e010f89d290433d6ce7466880428c3b73e0115",
+      "bytes": 31698,
+      "sha256": "28a4d2f2086399e139d9c545ecfe3daa9e8ec55ba247946b05cbc7601ac4d808"
+    },
+    "private_owner_caller": {
+      "blob": "d8dbe88cb32160d466993c9971555619a40e16a3",
+      "bytes": 28798,
+      "sha256": "885d7068e26de708da992573bd816a2c4f821ee762e4433dec8f1770f4c2ae5a"
+    },
+    "consumer_binding_addendum": {
+      "blob": "689d79348fb8416bab3d24da866ef2d94f3e22ef",
+      "bytes": 5049,
+      "sha256": "fd2c559f5637f8b00634220a1f4dfeaeaa04cedd1519074b6d8ba7f631f90635"
+    },
+    "integrity_audit_pack": {
+      "blob": "f5612f1809c1e181eb02bbe0cf4bd394130f620e",
+      "bytes": 81626,
+      "sha256": "26665802e29cd17e5541d1d51b7e48b78fcc303375bb61d1eb336240e6f07c0c"
+    },
+    "audit_metadata_addendum": {
+      "blob": "799f0432deed614e2e1b3ef84de697fe114bf3de",
+      "bytes": 2887,
+      "sha256": "04c5f739ad1ff161a75b53dbcdfb725e6eccfcb702e0c2659a06e1a02a3158d3"
+    }
+  },
+  "execution_boundaries": {
+    "new_source22_pass": "NOT_OBSERVED",
+    "source12_actual": "SUCCESS_COMPLETE_ORIGINAL5_PENDING",
+    "source62_actual": "SUCCESS_COMPLETE_ORIGINAL12_PENDING",
+    "combined_reader": "NOT_PUBLISHED",
+    "installed_owner": "NOT_PUBLISHED_NOT_RUN",
+    "installed_original_reader": "NOT_PUBLISHED_NOT_RUN",
+    "private_owner3": "NOT_PUBLISHED_NOT_RUN",
+    "final_owner5": "NOT_PUBLISHED_NOT_RUN",
+    "program_outputs_or_semantic_criteria_modified": false,
+    "production_application_sources_modified": false
+  }
+}

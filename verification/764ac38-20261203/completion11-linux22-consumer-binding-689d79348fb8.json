@@ -1,0 +1,131 @@
+{
+  "schema": "resonance-madlad7-v2-linux-source22-consumer-binding-addendum/1",
+  "status": "SOURCE_ONLY_EXACT_BINDINGS_LINUX22_ACTUAL_PENDING",
+  "source22": {
+    "old": {
+      "qualifier": "e04323a5a5ee24d896747c15494a6873ca2d85dd",
+      "workflow_blob": "7372d0c903aed2adc08a8455fc2171c2e1a3b73b",
+      "platform": "windows-2022",
+      "original_run_preserved": true
+    },
+    "new": {
+      "qualifier": "d4e092eddb58993526abc255cc28e442c598744f",
+      "tree": "913075f77b5508fd398e917300fd2ba2cf35401e",
+      "workflow_blob": "0eb22dbac78590619fb1f6fcb921d02a2a6bc2b2",
+      "workflow_bytes": 20156,
+      "workflow_sha256": "a77609531df8ca5ee2c74441c6eceb3de9a85ac20789223f25e5ac3923358a6d",
+      "platform": "ubuntu-24.04",
+      "actual_result": "PENDING",
+      "actual_pass_claim": false
+    },
+    "unchanged_tests": [
+      {
+        "blob": "dd52b5ed9693f9fd7b4fc44fd68439ac90e4d1eb",
+        "class_name": "MadladV2SessionEvidenceContracts",
+        "methods": 15
+      },
+      {
+        "blob": "2f95928ba00c5b1a57d2048894b2aab7630b0010",
+        "class_name": "MadladV2NativeWitnessContracts",
+        "methods": 7
+      }
+    ]
+  },
+  "files": [
+    {
+      "role": "helper",
+      "path": "carr-library/scripts/qualification/madlad7_v2/installed_owner_artifact.py",
+      "baseline": {
+        "blob": "83c7521e3efc847e3aa8c2f960aa4d0d5c8b81cf",
+        "bytes": 74645,
+        "sha256": "b2358b7ea159aa3495d3ef88ea4eebce10ba10c3ee0223a9880e88f40dfa40a2"
+      },
+      "successor": {
+        "blob": "0dbf6497107d37858f1720a2652f415135776feb",
+        "bytes": 74645,
+        "sha256": "586e8018770a2c30fb4f16b2dcf9521a48e2ea27927c4eb64eeb0f7ab69cd683"
+      },
+      "unique_literal_replacements": [
+        {
+          "before": "7372d0c903aed2adc08a8455fc2171c2e1a3b73b",
+          "after": "0eb22dbac78590619fb1f6fcb921d02a2a6bc2b2",
+          "occurrences": 1
+        },
+        {
+          "before": "e04323a5a5ee24d896747c15494a6873ca2d85dd",
+          "after": "d4e092eddb58993526abc255cc28e442c598744f",
+          "occurrences": 1
+        }
+      ],
+      "full_forward_equality": true,
+      "full_inverse_equality": true,
+      "all_other_bytes_unchanged": true,
+      "whole_git_and_sha256_verified": true,
+      "exact_created_blob_readback": true
+    },
+    {
+      "role": "reader",
+      "path": ".github/workflows/resonance-inspect-madlad7-v2-installed-owner.yml",
+      "baseline": {
+        "blob": "ed98cf7c406e95dd1515ebc43bf81d8a64a5c40f",
+        "bytes": 31698,
+        "sha256": "ef3d91df569fbc3d43cb81627fcd048416919b2e16f8e04e73d210cf6fc2efb1"
+      },
+      "successor": {
+        "blob": "32e010f89d290433d6ce7466880428c3b73e0115",
+        "bytes": 31698,
+        "sha256": "28a4d2f2086399e139d9c545ecfe3daa9e8ec55ba247946b05cbc7601ac4d808"
+      },
+      "unique_literal_replacements": [
+        {
+          "before": "83c7521e3efc847e3aa8c2f960aa4d0d5c8b81cf",
+          "after": "0dbf6497107d37858f1720a2652f415135776feb",
+          "occurrences": 1
+        }
+      ],
+      "full_forward_equality": true,
+      "full_inverse_equality": true,
+      "all_other_bytes_unchanged": true,
+      "whole_git_and_sha256_verified": true,
+      "exact_created_blob_readback": true
+    },
+    {
+      "role": "private",
+      "path": ".github/workflows/resonance-madlad7-v2-private-owner.yml",
+      "baseline": {
+        "blob": "3eafc35b5217e6ffcc4c31c8566a4826293148a8",
+        "bytes": 28798,
+        "sha256": "b0387d84cff25c0af55de9ad34938a672c1d9b6b430932d19ea3506e4b5e2e1b"
+      },
+      "successor": {
+        "blob": "d8dbe88cb32160d466993c9971555619a40e16a3",
+        "bytes": 28798,
+        "sha256": "885d7068e26de708da992573bd816a2c4f821ee762e4433dec8f1770f4c2ae5a"
+      },
+      "unique_literal_replacements": [
+        {
+          "before": "83c7521e3efc847e3aa8c2f960aa4d0d5c8b81cf",
+          "after": "0dbf6497107d37858f1720a2652f415135776feb",
+          "occurrences": 1
+        }
+      ],
+      "full_forward_equality": true,
+      "full_inverse_equality": true,
+      "all_other_bytes_unchanged": true,
+      "whole_git_and_sha256_verified": true,
+      "exact_created_blob_readback": true
+    }
+  ],
+  "scope": {
+    "source_changes": "Exactly two literal replacements in the artifact helper and one helper-pin replacement in each caller.",
+    "criteria_and_caps": "All other bytes are identical, including archive, path, CRC/hash, raw preservation, source/CORE/native and outcome predicates, transport caps, permissions and stock publication controls.",
+    "actual_installed_windows_requirement": "UNCHANGED",
+    "model_or_native_execution": "NOT_RUN",
+    "source_tests": "NOT_RUN_BY_THIS_CHANGE",
+    "quality_or_installed_acceptance": "NOT_CLAIMED",
+    "actual_authorities": "Existing actual installed-artifact/semantic placeholders remain unbound; no run/job/result is invented.",
+    "tree_or_ref_mutation": "NONE",
+    "workflow_poll_or_cancellation": "NONE",
+    "nativecaller_and_combinedreader": "Separate root-owned binding scope, not changed here."
+  }
+}
