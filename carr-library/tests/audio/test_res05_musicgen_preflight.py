@@ -132,3 +132,110 @@ def test_neural_cache_selectors_are_case_insensitive_and_do_not_mutate_parent(tm
     assert result['HF_MODULES_CACHE'] == str(cache / 'modules')
     assert result['HF_ASSETS_CACHE'] == result['HUGGINGFACE_ASSETS_CACHE'] == str(cache / 'assets')
     assert result['HF_XET_CACHE'] == str(cache / 'xet')
+
+
+# The exact small checkpoint requests t5-base (see scripts/musicgen_qualification.py).
+# These are deliberately tiny synthetic assets: no actual inference or model quality.
+_T5_REVISION = 'a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1'
+_T5_PREFIX = 'hf-cache/hub/models--t5-base/'
+_T5_SNAPSHOT = _T5_PREFIX + 'snapshots/' + _T5_REVISION + '/'
+
+
+def _small_manifest(root, case):
+    import hashlib
+    import json
+    payloads = {
+        'python': b'synthetic interpreter; never launched',
+        'state_dict.bin': b'synthetic model',
+        'compression_state_dict.bin': b'synthetic codec',
+        _T5_PREFIX + 'refs/main': _T5_REVISION.encode('ascii'),
+        _T5_SNAPSHOT + 'config.json': b'{}',
+        _T5_SNAPSHOT + 'model.safetensors': b'synthetic weights',
+        _T5_SNAPSHOT + 'tokenizer.json': b'synthetic tokenizer',
+        _T5_SNAPSHOT + 'spiece.model': b'synthetic tokenizer alternative',
+    }
+    if case == 'empty':
+        payloads = {name: data for name, data in payloads.items() if not name.startswith('hf-cache/')}
+    elif case == 'missing_ref':
+        del payloads[_T5_PREFIX + 'refs/main']
+    elif case == 'bad_ref':
+        payloads[_T5_PREFIX + 'refs/main'] = b'../outside'
+    elif case == 'stale_ref':
+        payloads[_T5_PREFIX + 'refs/main'] = b'a' * 40
+    elif case == 'missing_config':
+        del payloads[_T5_SNAPSHOT + 'config.json']
+    elif case == 'missing_weights':
+        del payloads[_T5_SNAPSHOT + 'model.safetensors']
+    elif case == 'empty_weights':
+        payloads[_T5_SNAPSHOT + 'model.safetensors'] = b''
+    elif case == 'missing_tokenizer':
+        del payloads[_T5_SNAPSHOT + 'tokenizer.json']
+        del payloads[_T5_SNAPSHOT + 'spiece.model']
+    elif case == 'empty_optional_tokenizer':
+        payloads[_T5_SNAPSHOT + 'spiece.model'] = b''
+    elif case == 'legacy_weights':
+        payloads[_T5_SNAPSHOT + 'pytorch_model.bin'] = payloads.pop(_T5_SNAPSHOT + 'model.safetensors')
+    elif case == 'legacy_tokenizer':
+        del payloads[_T5_SNAPSHOT + 'tokenizer.json']
+    (root / 'hf-cache').mkdir(parents=True, exist_ok=True)
+    for name, data in payloads.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    path = root / 'manifest.json'
+    path.write_text(json.dumps({
+        'schema_version': 1, 'engine': 'musicgen', 'model_id': 'facebook/musicgen-small',
+        'revision': '4c8334b02c6ec4e8664a91979669a501ec497792', 'license': 'CC-BY-NC-4.0',
+        'license_accepted': True, 'trusted_weights': True, 'personal_noncommercial': True,
+        'settings': {'source_revision': music.MUSICGEN_SOURCE, 'python': 'python'},
+        'files': {name: hashlib.sha256(data).hexdigest() for name, data in payloads.items()},
+    }), encoding='utf-8')
+    return music.LocalModelManifest.load(path, engine='musicgen')
+
+
+def _small_render_until_binary(target, manifest, monkeypatch):
+    monkeypatch.setattr(music, '_binary', lambda path: path)
+    def reached_binary():
+        raise _ReachedBinary()
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+        check_binary=reached_binary, finish_binary=reached_binary, frames=8000,
+        mood='calm', tempo=90, seed=7, engine='musicgen', gain=.18, sample_rate=8000,
+        manifest=manifest, cancelled=lambda: False, on_status=lambda phase: None,
+        description='', direction=None, direction_options={}, fade_in_frames=0,
+        fade_out_frames=0, max_output_bytes=1024**3)
+
+
+@pytest.mark.parametrize('bad', [
+    'empty', 'missing_ref', 'bad_ref', 'stale_ref', 'missing_config',
+    'missing_weights', 'empty_weights', 'missing_tokenizer', 'empty_optional_tokenizer',
+])
+def test_reviewed_small_rejects_incomplete_encoder_before_score_ownership(tmp_path, monkeypatch, bad):
+    root, target = tmp_path / 'model', tmp_path / 'score.wav'
+    manifest = _small_manifest(root, bad)
+    with pytest.raises(music.ModelManifestError, match='text-encoder cache'):
+        _small_render_until_binary(target, manifest, monkeypatch)
+    assert not target.exists()
+    assert not (tmp_path / 'score.music-work').exists()
+    repaired = _small_manifest(root, 'valid')
+    with pytest.raises(_ReachedBinary):
+        _small_render_until_binary(target, repaired, monkeypatch)
+    assert not (tmp_path / 'score.music-work').exists()
+
+
+@pytest.mark.parametrize('kind', ['valid', 'legacy_weights', 'legacy_tokenizer'])
+def test_reviewed_small_structurally_complete_cache_reaches_binary(tmp_path, monkeypatch, kind):
+    manifest = _small_manifest(tmp_path / 'model', kind)
+    with pytest.raises(_ReachedBinary):
+        _small_render_until_binary(tmp_path / 'score.wav', manifest, monkeypatch)
+
+
+def test_reviewed_small_checks_cancellation_during_encoder_preflight(tmp_path, monkeypatch):
+    manifest = _small_manifest(tmp_path / 'model', 'valid')
+    monkeypatch.setattr(music, '_binary', lambda path: path)
+    calls = 0
+    def cancelled():
+        nonlocal calls
+        calls += 1
+        return calls >= 3
+    with pytest.raises(InterruptedError, match='text-encoder preflight'):
+        music._music_profile(manifest, 'musicgen', cancelled)
