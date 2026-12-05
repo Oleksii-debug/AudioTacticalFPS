@@ -153,6 +153,8 @@ def _admitted(app, cancelled):
 def create_snapshot(app, repository, *, parent=None, max_bytes=None,
                     cancelled=lambda: False, content_cancelled=None):
     """Keep the pure content Stop query separate from resource checkpoints."""
+    from .audio.media_conversion import _cancellation_queries
+    _, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
     result = None
     try:
         with _admitted(app, cancelled) as stopped:

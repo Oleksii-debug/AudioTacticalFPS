@@ -154,3 +154,25 @@ def test_incremental_media_keeps_mutation_observer_outside_final_fence(tmp_path,
                                     content_cancelled=Event().is_set)
     assert changed == [target]
     assert not list((repository / 'snapshots').iterdir())
+
+
+@pytest.mark.parametrize('explicit_content_query', [False, True])
+def test_incremental_direct_event_survives_resource_admission(
+        tmp_path, monkeypatch, explicit_content_query):
+    app = LibraryApp(tmp_path / 'library')
+    app.create_workspace('Retained PCM')
+    add_completed_media(app, tmp_path)
+    repository = tmp_path / 'repository'
+    incremental.initialize_repository(repository)
+    before = media_bytes(app.root)
+    stop = Event()
+    _, visits, reads = stop_during_content_read(monkeypatch, stop.set)
+    queries = {'cancelled': stop.is_set}
+    if explicit_content_query:
+        queries['content_cancelled'] = stop.is_set
+    with pytest.raises(InterruptedError, match='stopped'):
+        incremental.create_snapshot(app, repository, **queries)
+    assert len(visits) == 1 and reads == [1024**2]
+    assert not list((repository / 'snapshots').iterdir())
+    assert media_bytes(app.root) == before
+    assert not list(tmp_path.glob('.carr-incremental-*'))
