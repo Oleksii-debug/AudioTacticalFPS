@@ -1,0 +1,486 @@
+﻿2026-12-05T07:37:22.6752246Z Current runner version: '2.338.2'
+2026-12-05T07:37:22.6768068Z ##[group]Runner Image Provisioner
+2026-12-05T07:37:22.6768663Z Hosted Compute Agent
+2026-12-05T07:37:22.6769498Z Version: 20261111.635
+2026-12-05T07:37:22.6770177Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-05T07:37:22.6770668Z Build Date: 2026-11-11T01:49:01Z
+2026-12-05T07:37:22.6771126Z Worker ID: {aab4877c-934b-45fd-92fb-514f11ec9a7b}
+2026-12-05T07:37:22.6771602Z Region: centralus
+2026-12-05T07:37:22.6771976Z Cloud: Azure
+2026-12-05T07:37:22.6772347Z ##[endgroup]
+2026-12-05T07:37:22.6773511Z ##[group]Operating System
+2026-12-05T07:37:22.6773959Z Ubuntu
+2026-12-05T07:37:22.6774298Z 24.04.5
+2026-12-05T07:37:22.6774640Z LTS
+2026-12-05T07:37:22.6775009Z ##[endgroup]
+2026-12-05T07:37:22.6775385Z ##[group]Runner Image
+2026-12-05T07:37:22.6775792Z Image: ubuntu-24.04
+2026-12-05T07:37:22.6776161Z Version: 20261129.29.1
+2026-12-05T07:37:22.6777093Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-05T07:37:22.6778146Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-05T07:37:22.6778799Z ##[endgroup]
+2026-12-05T07:37:22.6779509Z ##[group]GITHUB_TOKEN Permissions
+2026-12-05T07:37:22.6781476Z Contents: read
+2026-12-05T07:37:22.6781870Z Metadata: read
+2026-12-05T07:37:22.6782248Z ##[endgroup]
+2026-12-05T07:37:22.6783684Z Secret source: Actions
+2026-12-05T07:37:22.6784314Z Cache mode: write
+2026-12-05T07:37:22.6784795Z Prepare workflow directory
+2026-12-05T07:37:22.7031973Z Prepare all required actions
+2026-12-05T07:37:22.7103109Z Getting action download info
+2026-12-05T07:37:22.9392399Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-05T07:37:23.0794924Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-05T07:37:23.1820093Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-05T07:37:23.3882858Z Complete job name: observer-source22
+2026-12-05T07:37:23.4376906Z ##[group]Run git config --global core.autocrlf false
+2026-12-05T07:37:23.4377535Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-05T07:37:23.4405374Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-05T07:37:23.4406503Z ##[endgroup]
+2026-12-05T07:37:23.4755259Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-05T07:37:23.4755895Z with:
+2026-12-05T07:37:23.4756235Z   fetch-depth: 2
+2026-12-05T07:37:23.4756584Z   persist-credentials: false
+2026-12-05T07:37:23.4757028Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-05T07:37:23.4759625Z   token: ***
+2026-12-05T07:37:23.4760229Z   ssh-strict: true
+2026-12-05T07:37:23.4760579Z   ssh-user: git
+2026-12-05T07:37:23.4760899Z   clean: true
+2026-12-05T07:37:23.4761268Z   sparse-checkout-cone-mode: true
+2026-12-05T07:37:23.4761705Z   fetch-tags: false
+2026-12-05T07:37:23.4762058Z   show-progress: true
+2026-12-05T07:37:23.4762445Z   lfs: false
+2026-12-05T07:37:23.4762759Z   submodules: false
+2026-12-05T07:37:23.4763151Z   set-safe-directory: true
+2026-12-05T07:37:23.4763587Z   allow-unsafe-pr-checkout: false
+2026-12-05T07:37:23.4763979Z ##[endgroup]
+2026-12-05T07:37:23.6957079Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-05T07:37:23.6959191Z ##[group]Getting Git version info
+2026-12-05T07:37:23.6960289Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-05T07:37:23.6961581Z [command]/usr/bin/git version
+2026-12-05T07:37:23.6981067Z git version 2.56.1
+2026-12-05T07:37:23.6997949Z ##[endgroup]
+2026-12-05T07:37:23.7005365Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/d1cd695f-1829-4cc5-8e39-25c56c373068/.gitconfig'
+2026-12-05T07:37:23.7021682Z Temporarily overriding HOME='/home/runner/work/_temp/d1cd695f-1829-4cc5-8e39-25c56c373068' before making global git config changes
+2026-12-05T07:37:23.7033368Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T07:37:23.7034918Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-05T07:37:23.7068954Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-05T07:37:23.7085873Z ##[group]Determining repository object format
+2026-12-05T07:37:23.7087182Z ##[endgroup]
+2026-12-05T07:37:23.7088039Z ##[group]Initializing the repository
+2026-12-05T07:37:23.7093908Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-05T07:37:23.7181080Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-05T07:37:23.7183422Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-05T07:37:23.7184551Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-05T07:37:23.7185477Z hint: call:
+2026-12-05T07:37:23.7185959Z hint:
+2026-12-05T07:37:23.7186602Z hint: 	git config --global init.defaultBranch <name>
+2026-12-05T07:37:23.7187275Z hint:
+2026-12-05T07:37:23.7187926Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-05T07:37:23.7188936Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-05T07:37:23.7189885Z hint:
+2026-12-05T07:37:23.7190579Z hint: 	git branch -m <name>
+2026-12-05T07:37:23.7191167Z hint:
+2026-12-05T07:37:23.7191868Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-05T07:37:23.7193191Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-05T07:37:23.7202414Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-05T07:37:23.7261323Z ##[endgroup]
+2026-12-05T07:37:23.7262328Z ##[group]Disabling automatic garbage collection
+2026-12-05T07:37:23.7281591Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-05T07:37:23.7312322Z ##[endgroup]
+2026-12-05T07:37:23.7313273Z ##[group]Setting up auth
+2026-12-05T07:37:23.7314147Z Removing SSH command configuration
+2026-12-05T07:37:23.7315311Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T07:37:23.7344693Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T07:37:23.7644253Z Removing HTTP extra header
+2026-12-05T07:37:23.7648545Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T07:37:23.7672610Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T07:37:23.7841609Z Removing includeIf entries pointing to credentials config files
+2026-12-05T07:37:23.7842398Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T07:37:23.7862877Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T07:37:23.8008516Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-825ba8be-2539-43f0-9c4f-ce51d6d740dd.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-05T07:37:23.8038004Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-825ba8be-2539-43f0-9c4f-ce51d6d740dd.config
+2026-12-05T07:37:23.8061446Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-825ba8be-2539-43f0-9c4f-ce51d6d740dd.config
+2026-12-05T07:37:23.8087672Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-825ba8be-2539-43f0-9c4f-ce51d6d740dd.config
+2026-12-05T07:37:23.8111207Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-825ba8be-2539-43f0-9c4f-ce51d6d740dd.config
+2026-12-05T07:37:23.8134377Z ##[endgroup]
+2026-12-05T07:37:23.8135066Z ##[group]Fetching the repository
+2026-12-05T07:37:23.8139208Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=2 origin +8d54c344372984e6f3d062c055008d5c0d3d2f35:refs/remotes/origin/resonance/madlad7-v2-observer-source22-fixed-20261205-764ac38
+2026-12-05T07:37:25.4673381Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-05T07:37:25.4675525Z  * [new ref]         8d54c344372984e6f3d062c055008d5c0d3d2f35 -> origin/resonance/madlad7-v2-observer-source22-fixed-20261205-764ac38
+2026-12-05T07:37:25.4694142Z [command]/usr/bin/git branch --list --remote origin/resonance/madlad7-v2-observer-source22-fixed-20261205-764ac38
+2026-12-05T07:37:25.4714942Z   origin/resonance/madlad7-v2-observer-source22-fixed-20261205-764ac38
+2026-12-05T07:37:25.4722703Z [command]/usr/bin/git rev-parse refs/remotes/origin/resonance/madlad7-v2-observer-source22-fixed-20261205-764ac38
+2026-12-05T07:37:25.4759263Z 8d54c344372984e6f3d062c055008d5c0d3d2f35
+2026-12-05T07:37:25.4762897Z ##[endgroup]
+2026-12-05T07:37:25.4763940Z ##[group]Determining the checkout info
+2026-12-05T07:37:25.4765122Z ##[endgroup]
+2026-12-05T07:37:25.4770195Z [command]/usr/bin/git sparse-checkout disable
+2026-12-05T07:37:25.4826617Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-05T07:37:25.4860046Z ##[group]Checking out the ref
+2026-12-05T07:37:25.4866844Z [command]/usr/bin/git checkout --progress --force -B resonance/madlad7-v2-observer-source22-fixed-20261205-764ac38 refs/remotes/origin/resonance/madlad7-v2-observer-source22-fixed-20261205-764ac38
+2026-12-05T07:37:25.6825837Z Switched to a new branch 'resonance/madlad7-v2-observer-source22-fixed-20261205-764ac38'
+2026-12-05T07:37:25.6830049Z branch 'resonance/madlad7-v2-observer-source22-fixed-20261205-764ac38' set up to track 'origin/resonance/madlad7-v2-observer-source22-fixed-20261205-764ac38'.
+2026-12-05T07:37:25.6838777Z ##[endgroup]
+2026-12-05T07:37:25.6877582Z [command]/usr/bin/git log -1 --format=%H
+2026-12-05T07:37:25.6900321Z 8d54c344372984e6f3d062c055008d5c0d3d2f35
+2026-12-05T07:37:25.6907454Z ##[group]Removing auth
+2026-12-05T07:37:25.6908615Z Removing SSH command configuration
+2026-12-05T07:37:25.6910734Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T07:37:25.6936009Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T07:37:25.7090127Z Removing HTTP extra header
+2026-12-05T07:37:25.7094632Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T07:37:25.7118101Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T07:37:25.7263211Z Removing includeIf entries pointing to credentials config files
+2026-12-05T07:37:25.7265756Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T07:37:25.7290601Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-05T07:37:25.7293247Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-05T07:37:25.7295398Z includeif.gitdir:/github/workspace/.git.path
+2026-12-05T07:37:25.7296844Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-05T07:37:25.7299646Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-05T07:37:25.7314430Z /home/runner/work/_temp/git-credentials-825ba8be-2539-43f0-9c4f-ce51d6d740dd.config
+2026-12-05T07:37:25.7327582Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-825ba8be\-2539\-43f0\-9c4f\-ce51d6d740dd\.config
+2026-12-05T07:37:25.7354480Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-05T07:37:25.7371251Z /home/runner/work/_temp/git-credentials-825ba8be-2539-43f0-9c4f-ce51d6d740dd.config
+2026-12-05T07:37:25.7377459Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-825ba8be\-2539\-43f0\-9c4f\-ce51d6d740dd\.config
+2026-12-05T07:37:25.7403064Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-05T07:37:25.7421923Z /github/runner_temp/git-credentials-825ba8be-2539-43f0-9c4f-ce51d6d740dd.config
+2026-12-05T07:37:25.7426388Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-825ba8be\-2539\-43f0\-9c4f\-ce51d6d740dd\.config
+2026-12-05T07:37:25.7451423Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-05T07:37:25.7468512Z /github/runner_temp/git-credentials-825ba8be-2539-43f0-9c4f-ce51d6d740dd.config
+2026-12-05T07:37:25.7473970Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-825ba8be\-2539\-43f0\-9c4f\-ce51d6d740dd\.config
+2026-12-05T07:37:25.7500087Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T07:37:25.7649230Z Removing credentials config '/home/runner/work/_temp/git-credentials-825ba8be-2539-43f0-9c4f-ce51d6d740dd.config'
+2026-12-05T07:37:25.7657252Z ##[endgroup]
+2026-12-05T07:37:25.7876545Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-05T07:37:25.7877638Z with:
+2026-12-05T07:37:25.7878249Z   python-version: 3.11
+2026-12-05T07:37:25.7878915Z   architecture: x64
+2026-12-05T07:37:25.7879561Z   check-latest: false
+2026-12-05T07:37:25.7885488Z   token: ***
+2026-12-05T07:37:25.7886402Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-05T07:37:25.7887489Z   update-environment: true
+2026-12-05T07:37:25.7888219Z   allow-prereleases: false
+2026-12-05T07:37:25.7888928Z   freethreaded: false
+2026-12-05T07:37:25.7889580Z ##[endgroup]
+2026-12-05T07:37:25.8731557Z ##[group]Installed versions
+2026-12-05T07:37:25.8788723Z Successfully set up CPython (3.11.18)
+2026-12-05T07:37:25.8790306Z ##[endgroup]
+2026-12-05T07:37:25.8951413Z ##[group]Run set -euo pipefail
+2026-12-05T07:37:25.8952496Z [36;1mset -euo pipefail[0m
+2026-12-05T07:37:25.8953239Z [36;1mpython -I -S -B -X utf8 - <<'PY'[0m
+2026-12-05T07:37:25.8954354Z [36;1mimport ast, hashlib, json, os, pathlib, stat, struct, subprocess, sys[0m
+2026-12-05T07:37:25.8955856Z [36;1massert sys.platform == "linux" and sys.implementation.name == "cpython"[0m
+2026-12-05T07:37:25.8957257Z [36;1massert sys.version_info[:2] == (3, 11) and struct.calcsize("P") == 8[0m
+2026-12-05T07:37:25.8958652Z [36;1massert sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode[0m
+2026-12-05T07:37:25.8959916Z [36;1mPINS = {[0m
+2026-12-05T07:37:25.8961235Z [36;1m    "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py": "981f25b24890e91667d4529238a0a0dfc14e5276",[0m
+2026-12-05T07:37:25.8963335Z [36;1m    "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py": "49558d4678f3c14fbea9b944dd8f43453fed1e19",[0m
+2026-12-05T07:37:25.8965654Z [36;1m    "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_owner_worker.py": "49c55ac30ecb49b1d3cae4215251fea8613ad24b",[0m
+2026-12-05T07:37:25.8968054Z [36;1m    "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_session_evidence.py": "d17e33eb42cad140701446bcf1482c1f08f10c84",[0m
+2026-12-05T07:37:25.8970528Z [36;1m    "carr-library/scripts/qualification/madlad7_v2/frozen-request-geometry.json": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",[0m
+2026-12-05T07:37:25.8972892Z [36;1m    "carr-library/scripts/qualification/madlad7_v2/probe_installed_madlad7_v2.py": "eba144fc9276e135af3e789bb960b0135299d9b9",[0m
+2026-12-05T07:37:25.8974985Z [36;1m    "carr-library/tests/qualification/test_madlad7_v2_core.py": "b48b4d4734e063e6edcb7be2c0212e438db8e2b2",[0m
+2026-12-05T07:37:25.8977058Z [36;1m    "carr-library/tests/qualification/test_madlad7_v2_session_evidence.py": "29a0f14a443e90da4aaff49b0546583060bf8b6e",[0m
+2026-12-05T07:37:25.8979171Z [36;1m    "carr-library/tests/qualification/test_madlad7_v2_native_witness.py": "2f95928ba00c5b1a57d2048894b2aab7630b0010",[0m
+2026-12-05T07:37:25.8981170Z [36;1m    "carr-library/scripts/res09_quality_cases.py": "38e65befbed5872258cb8a0da12fa882f98d9a25",[0m
+2026-12-05T07:37:25.8982987Z [36;1m    "carr-library/src/carr_library/assistant/models.py": "a7ca04dd22ed13df3776f7c5283443a36b36285d",[0m
+2026-12-05T07:37:25.8984879Z [36;1m    "carr-library/src/carr_library/assistant/translation_state.py": "488c9c23209933b86d266e0548064cbf8171cb5e",[0m
+2026-12-05T07:37:25.8986880Z [36;1m    "carr-library/src/carr_library/assistant/translation_literals.py": "ae794ffb16428082e23805d9ff4a5fa0a2ebddd3",[0m
+2026-12-05T07:37:25.8988912Z [36;1m    "carr-library/src/carr_library/assistant/translation_structure.py": "14180814455addc6e47f9dbb0bf74fa62a291078"[0m
+2026-12-05T07:37:25.8990533Z [36;1m}[0m
+2026-12-05T07:37:25.8991262Z [36;1mroot = pathlib.Path.cwd().resolve(strict=True)[0m
+2026-12-05T07:37:25.8992286Z [36;1mparent = "016373a0dbb7270d5f2da8ba45112a91b4d784fa"[0m
+2026-12-05T07:37:25.8993397Z [36;1mparent_tree = "a3f2de3c828f153484be9fb28efb37d6c1051203"[0m
+2026-12-05T07:37:25.8994685Z [36;1mworkflow = ".github/workflows/resonance-madlad7-v2-observer-source22.yml"[0m
+2026-12-05T07:37:25.8996006Z [36;1mrun_root = pathlib.Path(os.environ["RUNNER_TEMP"]) / ([0m
+2026-12-05T07:37:25.8997465Z [36;1m    "madlad7-v2-observer-source22-" + os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"])[0m
+2026-12-05T07:37:25.8998857Z [36;1mevidence = run_root / "evidence"[0m
+2026-12-05T07:37:25.8999677Z [36;1mdef git(*args):[0m
+2026-12-05T07:37:25.9000902Z [36;1m    return subprocess.check_output(["git", "--no-replace-objects", *args], timeout=30)[0m
+2026-12-05T07:37:25.9002115Z [36;1mdef leaves(ref):[0m
+2026-12-05T07:37:25.9002800Z [36;1m    result = {}[0m
+2026-12-05T07:37:25.9003703Z [36;1m    for row in git("ls-tree", "-r", "-z", "--full-tree", ref).split(b"\0"):[0m
+2026-12-05T07:37:25.9004747Z [36;1m        if row:[0m
+2026-12-05T07:37:25.9005644Z [36;1m            metadata, name = row.split(b"\t", 1)[0m
+2026-12-05T07:37:25.9006660Z [36;1m            mode, kind, blob = metadata.decode("ascii").split()[0m
+2026-12-05T07:37:25.9007652Z [36;1m            name = name.decode("utf-8")[0m
+2026-12-05T07:37:25.9008504Z [36;1m            assert name not in result[0m
+2026-12-05T07:37:25.9009445Z [36;1m            result[name] = (mode, kind, blob)[0m
+2026-12-05T07:37:25.9010433Z [36;1m    return result[0m
+2026-12-05T07:37:25.9011479Z [36;1massert git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"][0m
+2026-12-05T07:37:25.9012896Z [36;1massert git("rev-list", "--parents", "-n", "1", "HEAD").decode().split()[1:] == [parent][0m
+2026-12-05T07:37:25.9014272Z [36;1massert git("rev-parse", parent + "^{tree}").decode().strip() == parent_tree[0m
+2026-12-05T07:37:25.9015474Z [36;1mbefore, after = leaves(parent), leaves("HEAD")[0m
+2026-12-05T07:37:25.9016335Z [36;1mexisting_sources = {[0m
+2026-12-05T07:37:25.9017196Z [36;1m    "carr-library/scripts/res09_quality_cases.py",[0m
+2026-12-05T07:37:25.9018300Z [36;1m    "carr-library/src/carr_library/assistant/models.py",[0m
+2026-12-05T07:37:25.9019460Z [36;1m    "carr-library/src/carr_library/assistant/translation_state.py",[0m
+2026-12-05T07:37:25.9020913Z [36;1m    "carr-library/src/carr_library/assistant/translation_literals.py",[0m
+2026-12-05T07:37:25.9022268Z [36;1m    "carr-library/src/carr_library/assistant/translation_structure.py",[0m
+2026-12-05T07:37:25.9023298Z [36;1m}[0m
+2026-12-05T07:37:25.9024143Z [36;1massert len(before) == 3260 and len(after) == 3270 and len(PINS) == 14[0m
+2026-12-05T07:37:25.9025327Z [36;1massert set(PINS) & set(before) == existing_sources[0m
+2026-12-05T07:37:25.9026587Z [36;1massert set(after) - set(before) == (set(PINS) - existing_sources) | {workflow}[0m
+2026-12-05T07:37:25.9027881Z [36;1massert all(after[name] == row for name, row in before.items())[0m
+2026-12-05T07:37:25.9028866Z [36;1msources = {}[0m
+2026-12-05T07:37:25.9029588Z [36;1mfor name, expected in PINS.items():[0m
+2026-12-05T07:37:25.9030536Z [36;1m    path = root / name[0m
+2026-12-05T07:37:25.9031265Z [36;1m    info = path.lstat()[0m
+2026-12-05T07:37:25.9032213Z [36;1m    assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1[0m
+2026-12-05T07:37:25.9033345Z [36;1m    assert not getattr(info, "st_file_attributes", 0) & 0x400[0m
+2026-12-05T07:37:25.9034339Z [36;1m    raw = path.read_bytes()[0m
+2026-12-05T07:37:25.9035410Z [36;1m    blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()[0m
+2026-12-05T07:37:25.9036752Z [36;1m    assert after[name] == ("100644", "blob", expected) and blob == expected[0m
+2026-12-05T07:37:25.9037822Z [36;1m    if name.endswith(".py"):[0m
+2026-12-05T07:37:25.9038848Z [36;1m        ast.parse(raw.decode("utf-8"), filename=name, feature_version=(3, 11))[0m
+2026-12-05T07:37:25.9040108Z [36;1m        compile(raw, name, "exec")[0m
+2026-12-05T07:37:25.9041296Z [36;1m    sources[name] = dict(blob=blob, bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())[0m
+2026-12-05T07:37:25.9042540Z [36;1mraw = (root / workflow).read_bytes()[0m
+2026-12-05T07:37:25.9043656Z [36;1mblob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()[0m
+2026-12-05T07:37:25.9044849Z [36;1massert after[workflow] == ("100644", "blob", blob)[0m
+2026-12-05T07:37:25.9046187Z [36;1msources[workflow] = dict(blob=blob, bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())[0m
+2026-12-05T07:37:25.9047554Z [36;1massert not git("status", "--porcelain=v1", "-z")[0m
+2026-12-05T07:37:25.9048432Z [36;1mrun_root.mkdir()[0m
+2026-12-05T07:37:25.9049113Z [36;1mevidence.mkdir()[0m
+2026-12-05T07:37:25.9050371Z [36;1mrecord = dict(schema="resonance-madlad7-v2-observer-source-admission/1", status="PASS",[0m
+2026-12-05T07:37:25.9051869Z [36;1m    application_commit=parent, application_tree=parent_tree,[0m
+2026-12-05T07:37:25.9053349Z [36;1m    qualification_commit=os.environ["GITHUB_SHA"], run=int(os.environ["GITHUB_RUN_ID"]),[0m
+2026-12-05T07:37:25.9054944Z [36;1m    attempt=int(os.environ["GITHUB_RUN_ATTEMPT"]), python=sys.version, executable=sys.executable,[0m
+2026-12-05T07:37:25.9056750Z [36;1m    sources=sources, application_leaves_unchanged=3260, added_sources=9, existing_application_source_pins=5,[0m
+2026-12-05T07:37:25.9058341Z [36;1m    current_components=dict(observer="d17e33eb42cad140701446bcf1482c1f08f10c84",[0m
+2026-12-05T07:37:25.9060115Z [36;1m        core="981f25b24890e91667d4529238a0a0dfc14e5276"),[0m
+2026-12-05T07:37:25.9061305Z [36;1m    source_packets=dict(observer15="8c334c8bcf2b46bd0a68d9f89565a924449a02ab",[0m
+2026-12-05T07:37:25.9062535Z [36;1m        witness7="742e545e4705de68cad38c517cc694901a591c04"),[0m
+2026-12-05T07:37:25.9063654Z [36;1m    witness_peer="cce605caa89e5900cda497bb54823ce966ca822c",[0m
+2026-12-05T07:37:25.9065428Z [36;1m    scope="Fresh source22 only; complete finite synthetic trace, real files/HTTP and simulated WinAPI, no model acquisition or inference",[0m
+2026-12-05T07:37:25.9067341Z [36;1m    installed_CORE="NOT_RUN", model_acquisition="NOT_RUN", model_inference="NOT_RUN",[0m
+2026-12-05T07:37:25.9068623Z [36;1m    current_quality_acceptance="NOT_CLAIMED")[0m
+2026-12-05T07:37:25.9069972Z [36;1mwith (evidence / "source-admission.json").open("x", encoding="ascii", newline="\n") as stream:[0m
+2026-12-05T07:37:25.9071614Z [36;1m    json.dump(record, stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")[0m
+2026-12-05T07:37:25.9073203Z [36;1mprint("MADLAD7_V2_OWNER_SOURCE_ADMITTED " + json.dumps([0m
+2026-12-05T07:37:25.9074842Z [36;1m    dict(pins=len(PINS), application_leaves=3260, expected_tests=22, python=sys.version), sort_keys=True), flush=True)[0m
+2026-12-05T07:37:25.9076197Z [36;1mPY[0m
+2026-12-05T07:37:25.9112843Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-05T07:37:25.9113877Z env:
+2026-12-05T07:37:25.9114580Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T07:37:25.9115726Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-05T07:37:25.9116875Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T07:37:25.9117913Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T07:37:25.9118964Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T07:37:25.9120206Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-05T07:37:25.9121086Z ##[endgroup]
+2026-12-05T07:37:26.1628294Z MADLAD7_V2_OWNER_SOURCE_ADMITTED {"application_leaves": 3260, "expected_tests": 22, "pins": 14, "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]"}
+2026-12-05T07:37:26.1722693Z ##[group]Run set -euo pipefail
+2026-12-05T07:37:26.1723433Z [36;1mset -euo pipefail[0m
+2026-12-05T07:37:26.1723901Z [36;1mpython -I -S -B -X utf8 - <<'PY'[0m
+2026-12-05T07:37:26.1724436Z [36;1mimport hashlib, json, os, pathlib, subprocess, sys[0m
+2026-12-05T07:37:26.1724929Z [36;1mPINS = {[0m
+2026-12-05T07:37:26.1725593Z [36;1m    "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py": "981f25b24890e91667d4529238a0a0dfc14e5276",[0m
+2026-12-05T07:37:26.1726543Z [36;1m    "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py": "49558d4678f3c14fbea9b944dd8f43453fed1e19",[0m
+2026-12-05T07:37:26.1727500Z [36;1m    "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_owner_worker.py": "49c55ac30ecb49b1d3cae4215251fea8613ad24b",[0m
+2026-12-05T07:37:26.1728377Z [36;1m    "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_session_evidence.py": "d17e33eb42cad140701446bcf1482c1f08f10c84",[0m
+2026-12-05T07:37:26.1729339Z [36;1m    "carr-library/scripts/qualification/madlad7_v2/frozen-request-geometry.json": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",[0m
+2026-12-05T07:37:26.1730332Z [36;1m    "carr-library/scripts/qualification/madlad7_v2/probe_installed_madlad7_v2.py": "eba144fc9276e135af3e789bb960b0135299d9b9",[0m
+2026-12-05T07:37:26.1731124Z [36;1m    "carr-library/tests/qualification/test_madlad7_v2_core.py": "b48b4d4734e063e6edcb7be2c0212e438db8e2b2",[0m
+2026-12-05T07:37:26.1731957Z [36;1m    "carr-library/tests/qualification/test_madlad7_v2_session_evidence.py": "29a0f14a443e90da4aaff49b0546583060bf8b6e",[0m
+2026-12-05T07:37:26.1732752Z [36;1m    "carr-library/tests/qualification/test_madlad7_v2_native_witness.py": "2f95928ba00c5b1a57d2048894b2aab7630b0010",[0m
+2026-12-05T07:37:26.1733534Z [36;1m    "carr-library/scripts/res09_quality_cases.py": "38e65befbed5872258cb8a0da12fa882f98d9a25",[0m
+2026-12-05T07:37:26.1734273Z [36;1m    "carr-library/src/carr_library/assistant/models.py": "a7ca04dd22ed13df3776f7c5283443a36b36285d",[0m
+2026-12-05T07:37:26.1735017Z [36;1m    "carr-library/src/carr_library/assistant/translation_state.py": "488c9c23209933b86d266e0548064cbf8171cb5e",[0m
+2026-12-05T07:37:26.1735848Z [36;1m    "carr-library/src/carr_library/assistant/translation_literals.py": "ae794ffb16428082e23805d9ff4a5fa0a2ebddd3",[0m
+2026-12-05T07:37:26.1736628Z [36;1m    "carr-library/src/carr_library/assistant/translation_structure.py": "14180814455addc6e47f9dbb0bf74fa62a291078"[0m
+2026-12-05T07:37:26.1737338Z [36;1m}[0m
+2026-12-05T07:37:26.1737755Z [36;1mroot = pathlib.Path.cwd().resolve(strict=True)[0m
+2026-12-05T07:37:26.1738343Z [36;1mworkflow = ".github/workflows/resonance-madlad7-v2-observer-source22.yml"[0m
+2026-12-05T07:37:26.1738927Z [36;1mrun_root = pathlib.Path(os.environ["RUNNER_TEMP"]) / ([0m
+2026-12-05T07:37:26.1739586Z [36;1m    "madlad7-v2-observer-source22-" + os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"])[0m
+2026-12-05T07:37:26.1740444Z [36;1mevidence = run_root / "evidence"[0m
+2026-12-05T07:37:26.1740983Z [36;1madmission = json.loads((evidence / "source-admission.json").read_bytes())[0m
+2026-12-05T07:37:26.1741632Z [36;1massert admission["status"] == "PASS" and admission["qualification_commit"] == os.environ["GITHUB_SHA"][0m
+2026-12-05T07:37:26.1742225Z [36;1mnames = [*PINS, workflow][0m
+2026-12-05T07:37:26.1742650Z [36;1mdef snapshot():[0m
+2026-12-05T07:37:26.1743041Z [36;1m    result = {}[0m
+2026-12-05T07:37:26.1743490Z [36;1m    for name in names:[0m
+2026-12-05T07:37:26.1743898Z [36;1m        raw = (root / name).read_bytes()[0m
+2026-12-05T07:37:26.1744461Z [36;1m        blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()[0m
+2026-12-05T07:37:26.1745013Z [36;1m        assert name == workflow or blob == PINS[name][0m
+2026-12-05T07:37:26.1745588Z [36;1m        result[name] = dict(blob=blob, bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())[0m
+2026-12-05T07:37:26.1746138Z [36;1m    return result[0m
+2026-12-05T07:37:26.1746628Z [36;1mbefore = snapshot()[0m
+2026-12-05T07:37:26.1747059Z [36;1massert before == admission["sources"][0m
+2026-12-05T07:37:26.1747470Z [36;1mcases = [[0m
+2026-12-05T07:37:26.1748089Z [36;1m    ("session", "carr-library/tests/qualification/test_madlad7_v2_session_evidence.py", "MadladV2SessionEvidenceContracts", 15),[0m
+2026-12-05T07:37:26.1748947Z [36;1m    ("witness", "carr-library/tests/qualification/test_madlad7_v2_native_witness.py", "MadladV2NativeWitnessContracts", 7),[0m
+2026-12-05T07:37:26.1749558Z [36;1m][0m
+2026-12-05T07:37:26.1752446Z [36;1mcode = "import json,pathlib,runpy,sys,unittest\nvalues=runpy.run_path(sys.argv[1],run_name=\"madlad7_owner_contract_module\")\nsuite=unittest.TestLoader().loadTestsFromTestCase(values[sys.argv[3]])\nexpected=int(sys.argv[4])\nassert suite.countTestCases()==expected\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\npassed=(result.wasSuccessful() and result.testsRun==expected and not result.skipped and\n        not result.expectedFailures and not result.unexpectedSuccesses)\nvalue=dict(status=\"PASS\" if passed else \"FAIL\",tests=result.testsRun,\n    failures=len(result.failures),errors=len(result.errors),skipped=len(result.skipped),\n    expected_failures=len(result.expectedFailures),unexpected_successes=len(result.unexpectedSuccesses))\nwith pathlib.Path(sys.argv[2]).open(\"x\",encoding=\"ascii\",newline=\"\\n\") as stream:\n    json.dump(value,stream,sort_keys=True,indent=2);stream.write(\"\\n\")\nraise SystemExit(0 if passed else 1)\n"[0m
+2026-12-05T07:37:26.1755111Z [36;1mresults = [][0m
+2026-12-05T07:37:26.1755501Z [36;1mprimary = None[0m
+2026-12-05T07:37:26.1755869Z [36;1mtry:[0m
+2026-12-05T07:37:26.1756254Z [36;1m    for label, path, class_name, count in cases:[0m
+2026-12-05T07:37:26.1756773Z [36;1m        result_path = evidence / ("source22-" + label + ".json")[0m
+2026-12-05T07:37:26.1757254Z [36;1m        timeout_error = None[0m
+2026-12-05T07:37:26.1757662Z [36;1m        try:[0m
+2026-12-05T07:37:26.1758154Z [36;1m            result = subprocess.run([sys.executable, "-I", "-S", "-B", "-X", "utf8", "-c", code,[0m
+2026-12-05T07:37:26.1758742Z [36;1m                str(root / path), str(result_path), class_name, str(count)],[0m
+2026-12-05T07:37:26.1759347Z [36;1m                cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=150, check=False)[0m
+2026-12-05T07:37:26.1760005Z [36;1m        except subprocess.TimeoutExpired as error:[0m
+2026-12-05T07:37:26.1760526Z [36;1m            timeout_error = error[0m
+2026-12-05T07:37:26.1760982Z [36;1m            result = subprocess.CompletedProcess(error.cmd, None,[0m
+2026-12-05T07:37:26.1761503Z [36;1m                stdout=error.stdout if error.stdout is not None else b"",[0m
+2026-12-05T07:37:26.1762075Z [36;1m                stderr=error.stderr if error.stderr is not None else b"")[0m
+2026-12-05T07:37:26.1762555Z [36;1m        streams = {}[0m
+2026-12-05T07:37:26.1763039Z [36;1m        for stream_name, raw in (("stdout", result.stdout), ("stderr", result.stderr)):[0m
+2026-12-05T07:37:26.1763550Z [36;1m            assert len(raw) <= 4 * 1024**2[0m
+2026-12-05T07:37:26.1764060Z [36;1m            (evidence / ("source22-" + label + "." + stream_name + ".log")).write_bytes(raw)[0m
+2026-12-05T07:37:26.1764690Z [36;1m            streams[stream_name] = dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())[0m
+2026-12-05T07:37:26.1765247Z [36;1m            text = raw.decode("utf-8", errors="replace")[0m
+2026-12-05T07:37:26.1765731Z [36;1m            for offset in range(0, len(text), 4096):[0m
+2026-12-05T07:37:26.1766288Z [36;1m                item = dict(module=label, stream=stream_name, offset=offset, text=text[offset:offset+4096])[0m
+2026-12-05T07:37:26.1766999Z [36;1m                escaped = json.dumps(item, ensure_ascii=True, sort_keys=True).replace("#", "\\u0023").replace("::", "\\u003a\\u003a")[0m
+2026-12-05T07:37:26.1767602Z [36;1m                assert json.loads(escaped) == item[0m
+2026-12-05T07:37:26.1768141Z [36;1m                print("MADLAD7_V2_OWNER_SOURCE_CHILD " + escaped, flush=True)[0m
+2026-12-05T07:37:26.1768671Z [36;1m        value = (json.loads(result_path.read_bytes())[0m
+2026-12-05T07:37:26.1769167Z [36;1m                 if timeout_error is None and result_path.is_file() else None)[0m
+2026-12-05T07:37:26.1769821Z [36;1m        expected = dict(status="PASS", tests=count, failures=0, errors=0, skipped=0,[0m
+2026-12-05T07:37:26.1770706Z [36;1m                        expected_failures=0, unexpected_successes=0)[0m
+2026-12-05T07:37:26.1771236Z [36;1m        passed = (result.returncode == 0 and value == expected and[0m
+2026-12-05T07:37:26.1771760Z [36;1m                  all(type(value[key]) is int for key in expected if key != "status"))[0m
+2026-12-05T07:37:26.1772428Z [36;1m        results.append(dict(module=label, path=path, class_name=class_name, expected_tests=count,[0m
+2026-12-05T07:37:26.1773103Z [36;1m            returncode=result.returncode, status="PASS" if passed else "FAIL", report=value, logs=streams,[0m
+2026-12-05T07:37:26.1773768Z [36;1m            error_type="TimeoutExpired" if timeout_error is not None else None))[0m
+2026-12-05T07:37:26.1774254Z [36;1m        if timeout_error is not None:[0m
+2026-12-05T07:37:26.1774641Z [36;1m            raise timeout_error[0m
+2026-12-05T07:37:26.1775049Z [36;1mexcept BaseException as error:[0m
+2026-12-05T07:37:26.1775424Z [36;1m    primary = error[0m
+2026-12-05T07:37:26.1775825Z [36;1mfinally:[0m
+2026-12-05T07:37:26.1776157Z [36;1m    after = snapshot()[0m
+2026-12-05T07:37:26.1776648Z [36;1m    clean = subprocess.run(["git", "--no-replace-objects", "diff", "--exit-code", "HEAD", "--"],[0m
+2026-12-05T07:37:26.1777299Z [36;1m                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30, check=False)[0m
+2026-12-05T07:37:26.1777964Z [36;1m    untracked = subprocess.check_output(["git", "--no-replace-objects", "status", "--porcelain=v1", "-z"], timeout=30)[0m
+2026-12-05T07:37:26.1778660Z [36;1m    passed = (primary is None and len(results) == 2 and all(row["status"] == "PASS" for row in results)[0m
+2026-12-05T07:37:26.1779300Z [36;1m              and before == after and clean.returncode == 0 and not untracked)[0m
+2026-12-05T07:37:26.1779996Z [36;1m    actual_tests = sum(row["report"]["tests"] for row in results[0m
+2026-12-05T07:37:26.1780611Z [36;1m                       if type(row["report"]) is dict and type(row["report"].get("tests")) is int)[0m
+2026-12-05T07:37:26.1781255Z [36;1m    record = dict(schema="resonance-madlad7-v2-observer-source22/1",[0m
+2026-12-05T07:37:26.1781837Z [36;1m        status="PASS" if passed else "FAIL", tests=actual_tests, expected_tests=22,[0m
+2026-12-05T07:37:26.1782391Z [36;1m        results=results, source_before=before, source_after=after,[0m
+2026-12-05T07:37:26.1782899Z [36;1m        qualification_commit=os.environ["GITHUB_SHA"],[0m
+2026-12-05T07:37:26.1783426Z [36;1m        application_commit="016373a0dbb7270d5f2da8ba45112a91b4d784fa",[0m
+2026-12-05T07:37:26.1783947Z [36;1m        application_tree="a3f2de3c828f153484be9fb28efb37d6c1051203",[0m
+2026-12-05T07:37:26.1784452Z [36;1m        python=sys.version, executable=sys.executable,[0m
+2026-12-05T07:37:26.1784959Z [36;1m        error_type=type(primary).__name__ if primary is not None else None,[0m
+2026-12-05T07:37:26.1785535Z [36;1m        source_worktree_unchanged=(clean.returncode == 0 and not untracked),[0m
+2026-12-05T07:37:26.1786117Z [36;1m        supporting_core14="SOURCE_PINNED_FINITE_FIXTURES_ONLY_NOT_COLLECTED",[0m
+2026-12-05T07:37:26.1786684Z [36;1m        source40_and_boundary62="SEPARATE_GATES_NOT_REEXECUTED",[0m
+2026-12-05T07:37:26.1787264Z [36;1m        installed_CORE="NOT_RUN", model_acquisition="NOT_RUN", model_inference="NOT_RUN",[0m
+2026-12-05T07:37:26.1787893Z [36;1m        UI_qualification="NOT_RUN", model_quality="NOT_CLAIMED", owner_publication="NOT_RUN")[0m
+2026-12-05T07:37:26.1788520Z [36;1m    with (evidence / "source22.json").open("x", encoding="ascii", newline="\n") as stream:[0m
+2026-12-05T07:37:26.1789218Z [36;1m        json.dump(record, stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")[0m
+2026-12-05T07:37:26.1790004Z [36;1m    print("MADLAD7_V2_OBSERVER_SOURCE22 " + json.dumps([0m
+2026-12-05T07:37:26.1790539Z [36;1m        dict(status=record["status"], tests=actual_tests, expected_tests=22,[0m
+2026-12-05T07:37:26.1791191Z [36;1m             modules=[dict(name=row["module"], status=row["status"]) for row in results]), sort_keys=True), flush=True)[0m
+2026-12-05T07:37:26.1791762Z [36;1mif primary is not None:[0m
+2026-12-05T07:37:26.1792155Z [36;1m    raise primary[0m
+2026-12-05T07:37:26.1792685Z [36;1massert passed and actual_tests == 22, "The complete fresh observer source22 gate did not pass."[0m
+2026-12-05T07:37:26.1793193Z [36;1mPY[0m
+2026-12-05T07:37:26.1815575Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-05T07:37:26.1816084Z env:
+2026-12-05T07:37:26.1816505Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T07:37:26.1817039Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-05T07:37:26.1817538Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T07:37:26.1818011Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T07:37:26.1818502Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T07:37:26.1819018Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-05T07:37:26.1819450Z ##[endgroup]
+2026-12-05T07:38:17.0097865Z MADLAD7_V2_OWNER_SOURCE_CHILD {"module": "session", "offset": 0, "stream": "stderr", "text": "test_actual_outer600_and_combined_native570_budgets_are_checked_without_widening (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_actual_outer600_and_combined_native570_budgets_are_checked_without_widening) ... ok\ntest_complete_wire_order_catalogue_directions_and_fresh_profile_are_not_optional (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_complete_wire_order_catalogue_directions_and_fresh_profile_are_not_optional) ... ok\ntest_exact_live_identity_zero_loss_and_empty_startup_remain_mandatory (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_exact_live_identity_zero_loss_and_empty_startup_remain_mandatory) ... ok\ntest_full93_original_wires_replay_actual_core_and_every_untouched_candidate_without_native_calls (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_full93_original_wires_replay_actual_core_and_every_untouched_candidate_without_native_calls) ... ok\ntest_generic_output_rewrite_refuses_even_with_matching_new_file_hash (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_generic_output_rewrite_refuses_even_with_matching_new_file_hash) ... ok\ntest_geometry_identity_is_not_resealed_from_observed_count_or_whitespace (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_geometry_identity_is_not_resealed_from_observed_count_or_whitespace) ... ok\ntest_live_reader_status_encoding_json_and_bound_failures_always_close (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_live_reader_status_encoding_json_and_bound_failures_always_close) ... ok\ntest_ordinary_evidence_empty_oversize_hardlink_and_json_ambiguity_refuse (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_ordinary_evidence_empty_oversize_hardlink_and_json_ambiguity_refuse) ... ok\ntest_original_normal_shutdown_binds_full_trace_idle_unload_and_separate_parent_settlement (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_original_normal_shutdown_binds_full_trace_idle_unload_and_separate_parent_settlement) ... ok\ntest_original_payload_manifest_and_whole_admitted_inventory_cannot_be_changed (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_original_payload_manifest_and_whole_admitted_inventory_cannot_be_changed) ... ok\ntest_private_live_reader_uses_only_fixed_numeric_route_and_closes_on_every_verdict (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_private_live_reader_uses_only_fixed_numeric_route_and_closes_on_every_verdict) ... ok\ntest_real_frozen_geometry_and_real_authored_fixture_bytes_are_unchanged (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_real_frozen_geometry_and_real_authored_fixture_bytes_are_unchanged) ... ok\ntest_rehashed_generic_request_cannot_change_source_direction_or_format (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_rehashed_generic_request_cannot_change_source_direction_or_format) ... ok\ntest_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse) ... ok\ntest_resealed_tokenizer_candidate_decode_and_operation_order_cannot_be_rebound (madlad7_owner_contract_module.MadladV2SessionEvidenceContracts.test_resealed_tokenizer_candidate_decode_and_operation_order_cannot_be_rebound) ... ok\n\n----------------------------------------------------------------------\nRan 15 tests in 50.430s\n\nOK\n"}
+2026-12-05T07:38:17.1271577Z MADLAD7_V2_OWNER_SOURCE_CHILD {"module": "witness", "offset": 0, "stream": "stderr", "text": "test_foreign_dead_or_nonmember_pid_refuses_and_closes_only_its_own_opened_handle (madlad7_owner_contract_module.MadladV2NativeWitnessContracts.test_foreign_dead_or_nonmember_pid_refuses_and_closes_only_its_own_opened_handle) ... ok\ntest_loaded_host_crt_foreign_path_missing_primary_and_duplicate_modules_refuse (madlad7_owner_contract_module.MadladV2NativeWitnessContracts.test_loaded_host_crt_foreign_path_missing_primary_and_duplicate_modules_refuse) ... ok\ntest_module_buffer_bounds_and_every_stock_settlement_requirement_stay_strict (madlad7_owner_contract_module.MadladV2NativeWitnessContracts.test_module_buffer_bounds_and_every_stock_settlement_requirement_stay_strict) ... ok\ntest_named_native_handle_membership_and_real_shipped_modules_then_exact_settlement (madlad7_owner_contract_module.MadladV2NativeWitnessContracts.test_named_native_handle_membership_and_real_shipped_modules_then_exact_settlement) ... ok\ntest_real_loaded_module_byte_change_hardlink_and_unlisted_local_file_refuse (madlad7_owner_contract_module.MadladV2NativeWitnessContracts.test_real_loaded_module_byte_change_hardlink_and_unlisted_local_file_refuse) ... ok\ntest_real_windows_api_binding_assigns_pointer_safe_signatures_without_loading_a_dll (madlad7_owner_contract_module.MadladV2NativeWitnessContracts.test_real_windows_api_binding_assigns_pointer_safe_signatures_without_loading_a_dll) ... ok\ntest_witness_close_failure_retains_handle_for_retry_without_foreign_termination (madlad7_owner_contract_module.MadladV2NativeWitnessContracts.test_witness_close_failure_retains_handle_for_retry_without_foreign_termination) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 0.021s\n\nOK\n"}
+2026-12-05T07:38:17.1378333Z MADLAD7_V2_OBSERVER_SOURCE22 {"expected_tests": 22, "modules": [{"name": "session", "status": "PASS"}, {"name": "witness", "status": "PASS"}], "status": "PASS", "tests": 22}
+2026-12-05T07:38:17.1463889Z ##[group]Run set -euo pipefail
+2026-12-05T07:38:17.1464266Z [36;1mset -euo pipefail[0m
+2026-12-05T07:38:17.1464539Z [36;1mpython -I -S -B -X utf8 - <<'PY'[0m
+2026-12-05T07:38:17.1464854Z [36;1mimport hashlib, json, os, pathlib, stat[0m
+2026-12-05T07:38:17.1465190Z [36;1mevidence = pathlib.Path(os.environ["RUNNER_TEMP"]) / ([0m
+2026-12-05T07:38:17.1465673Z [36;1m    "madlad7-v2-observer-source22-" + os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"]) / "evidence"[0m
+2026-12-05T07:38:17.1466102Z [36;1mif evidence.is_dir():[0m
+2026-12-05T07:38:17.1466363Z [36;1m    files, total = {}, 0[0m
+2026-12-05T07:38:17.1466626Z [36;1m    for path in sorted(evidence.rglob("*")):[0m
+2026-12-05T07:38:17.1466927Z [36;1m        info = path.lstat()[0m
+2026-12-05T07:38:17.1467317Z [36;1m        assert not stat.S_ISLNK(info.st_mode) and not getattr(info, "st_file_attributes", 0) & 0x400[0m
+2026-12-05T07:38:17.1467686Z [36;1m        if path.is_dir():[0m
+2026-12-05T07:38:17.1468021Z [36;1m            continue[0m
+2026-12-05T07:38:17.1468365Z [36;1m        assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_size <= 4 * 1024**2[0m
+2026-12-05T07:38:17.1468753Z [36;1m        relative = path.relative_to(evidence).as_posix()[0m
+2026-12-05T07:38:17.1469054Z [36;1m        assert relative not in files and len(files) < 32[0m
+2026-12-05T07:38:17.1469384Z [36;1m        raw = path.read_bytes()[0m
+2026-12-05T07:38:17.1469648Z [36;1m        assert len(raw) == info.st_size[0m
+2026-12-05T07:38:17.1470180Z [36;1m        total += len(raw)[0m
+2026-12-05T07:38:17.1470438Z [36;1m        assert total <= 24 * 1024**2[0m
+2026-12-05T07:38:17.1470777Z [36;1m        files[relative] = dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())[0m
+2026-12-05T07:38:17.1471252Z [36;1m    value = dict(schema="resonance-source-evidence-inventory/1", files=files,[0m
+2026-12-05T07:38:17.1471672Z [36;1m        count=len(files), bytes=total, complete_original_stdout_and_stderr=True,[0m
+2026-12-05T07:38:17.1472058Z [36;1m        model_payload_included=False, inference="NOT_RUN")[0m
+2026-12-05T07:38:17.1472480Z [36;1m    with (evidence / "evidence-inventory.json").open("x", encoding="ascii", newline="\n") as stream:[0m
+2026-12-05T07:38:17.1472977Z [36;1m        json.dump(value, stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")[0m
+2026-12-05T07:38:17.1473469Z [36;1m    print("MADLAD7_V2_OWNER_SOURCE_INVENTORY " + json.dumps([0m
+2026-12-05T07:38:17.1473917Z [36;1m        dict(files=len(files), bytes=total, model_payload_included=False), sort_keys=True), flush=True)[0m
+2026-12-05T07:38:17.1474282Z [36;1mPY[0m
+2026-12-05T07:38:17.1500554Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-05T07:38:17.1500913Z env:
+2026-12-05T07:38:17.1501180Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T07:38:17.1501579Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-05T07:38:17.1501944Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T07:38:17.1502285Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T07:38:17.1502628Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T07:38:17.1502952Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-05T07:38:17.1503341Z ##[endgroup]
+2026-12-05T07:38:17.1699009Z MADLAD7_V2_OWNER_SOURCE_INVENTORY {"bytes": 20209, "files": 8, "model_payload_included": false}
+2026-12-05T07:38:17.1803647Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-05T07:38:17.1803985Z with:
+2026-12-05T07:38:17.1804290Z   name: madlad7-v2-observer-source22-47464084164
+2026-12-05T07:38:17.1804648Z   path: /home/runner/work/_temp/madlad7-v2-observer-source22-47464084164-1/evidence/
+2026-12-05T07:38:17.1805022Z   if-no-files-found: warn
+2026-12-05T07:38:17.1805246Z   retention-days: 14
+2026-12-05T07:38:17.1805443Z   compression-level: 6
+2026-12-05T07:38:17.1805673Z   overwrite: false
+2026-12-05T07:38:17.1805882Z   include-hidden-files: false
+2026-12-05T07:38:17.1806129Z env:
+2026-12-05T07:38:17.1806623Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T07:38:17.1806975Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-05T07:38:17.1807343Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T07:38:17.1807673Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T07:38:17.1808084Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T07:38:17.1808393Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-05T07:38:17.1808662Z ##[endgroup]
+2026-12-05T07:38:17.3007444Z (node:2384) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T07:38:17.3008155Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T07:38:17.3082696Z With the provided path, there will be 9 files uploaded
+2026-12-05T07:38:17.3083768Z Artifact name is valid!
+2026-12-05T07:38:17.3084256Z Root directory input is valid!
+2026-12-05T07:38:17.5690489Z Beginning upload of artifact content to blob storage
+2026-12-05T07:38:17.5907042Z (node:2384) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-05T07:38:17.7599646Z Uploaded bytes 7379
+2026-12-05T07:38:17.8065557Z Finished uploading artifact content to blob storage!
+2026-12-05T07:38:17.8066632Z SHA256 digest of uploaded artifact zip is 1d6d4da496fd2b269c5cf8fd7c819e490ddd733a092aa9743bbfce53217ddc4f
+2026-12-05T07:38:17.8067347Z Finalizing artifact upload
+2026-12-05T07:38:18.1461721Z Artifact madlad7-v2-observer-source22-47464084164.zip successfully finalized. Artifact ID 15921839802
+2026-12-05T07:38:18.1462699Z Artifact madlad7-v2-observer-source22-47464084164 has been successfully uploaded! Final size is 7379 bytes. Artifact ID is 15921839802
+2026-12-05T07:38:18.1467744Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47464084164/artifacts/15921839802
+2026-12-05T07:38:18.1628701Z Post job cleanup.
+2026-12-05T07:38:18.2580054Z Post job cleanup.
+2026-12-05T07:38:18.3216937Z [command]/usr/bin/git version
+2026-12-05T07:38:18.3251170Z git version 2.56.1
+2026-12-05T07:38:18.3271815Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/8fd3dbfa-8701-448c-97c9-9d176085668c/.gitconfig'
+2026-12-05T07:38:18.3278404Z Temporarily overriding HOME='/home/runner/work/_temp/8fd3dbfa-8701-448c-97c9-9d176085668c' before making global git config changes
+2026-12-05T07:38:18.3279882Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T07:38:18.3282793Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-05T07:38:18.3308391Z Removing SSH command configuration
+2026-12-05T07:38:18.3312914Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T07:38:18.3337699Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T07:38:18.3517931Z Removing HTTP extra header
+2026-12-05T07:38:18.3521519Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T07:38:18.3548822Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T07:38:18.3780800Z Removing includeIf entries pointing to credentials config files
+2026-12-05T07:38:18.3785531Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T07:38:18.3830724Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T07:38:18.4220177Z Cleaning up orphan processes
+2026-12-05T07:38:18.4454685Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

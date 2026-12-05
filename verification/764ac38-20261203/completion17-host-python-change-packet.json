@@ -1,0 +1,140 @@
+{
+  "schema": "resonance-madlad7-v2-installed-owner-host-python-correction/1",
+  "status": "SOURCE_ONLY_PENDING_INDEPENDENT_PEER_AND_ACTUAL_EXECUTION",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "workflow_path": ".github/workflows/resonance-madlad7-v2-installed-owner.yml",
+  "baseline": {
+    "blob": "448162b33e44671704d8599fd76ff5f4ac2af881",
+    "bytes": 53964,
+    "sha256": "0611582ca91112000fe57f2e6f0d66fa2115308a323538f8e82381f1e247c85a"
+  },
+  "successor": {
+    "blob": "c2930f5f5dd61b2bfcd048c1235b526775f5e61b",
+    "bytes": 54982,
+    "sha256": "f73c2c9adbd241fa2f25e443d0465d52b76beea945e542b36b109e46603f1261",
+    "readback_exact": true
+  },
+  "actual_original_failure": {
+    "run_id": 47480316774,
+    "job_id": 145549433924,
+    "attempt": 1,
+    "qualifier": "fba0a82044103a85f5428550c90ca5a57f46712a",
+    "tree": "b85dee06c0c0e7ae81e474691e9ee6e4f56af5de",
+    "conclusion": "failure",
+    "raw": {
+      "blob": "7c38e84b8066672c426ce11558aa494377ad33b2",
+      "bytes": 2321267,
+      "sha256": "2dd58575fb1e1c275f3904fbb01f21e773521152af9e97e3101dc84f79f31690"
+    },
+    "api": {
+      "run": "6834ceabbd40976a75464324ba138a8f4492860f",
+      "jobs": "3857496a8c36d49d7e1e4853bdd31409fec99c47",
+      "artifacts": "78eaa1759830ec436ac15a74afa3fc8f0f25f0d2"
+    },
+    "artifact": {
+      "id": 15923350705,
+      "bytes": 38243,
+      "sha256": "dbe74fae1ef48adf87ccc4f834b97b92f43acebe9702d46a3f190bf7cb780a00",
+      "files": 30
+    },
+    "observation_authority": "Original raw/API saved and read by root; this source correction retains their immutable identities. Independent original-failure and caller review assigned to product.",
+    "preserved_outcomes": {
+      "source_admission": "PASS",
+      "fresh_source46": "PASS",
+      "retained_current_setup_pair": "PASS",
+      "original_core_preparation_inside_step11": "PASS_BEFORE_HOST_SELECTION",
+      "workflow_step11": "FAILURE_AT_HOST_PACKAGING_INVOCATION",
+      "current_target_install": "SKIPPED",
+      "model_acquisition": "NOT_RUN",
+      "installed_native93": "NOT_RUN"
+    },
+    "cause": "The sole (Get-Command python -CommandType Application).Source expression returned three executable paths; PowerShell passed the aggregate to the following invocation rather than one interpreter."
+  },
+  "chosen_selection": {
+    "authority": "Pinned actions/setup-python exports pythonLocation as its actual selected installation directory.",
+    "action": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "requested_version": "3.11.9",
+    "requested_architecture": "x64",
+    "scalar": "Join-Path $env:pythonLocation 'python.exe'",
+    "before_packaging_guard": "Require exported directory, existing file, actual Windows CPython3.11.9 x64, isolated/no-site/no-bytecode/UTF8 flags, absolute selected path and exact normalized actual sys.executable agreement; print actual executable/full version.",
+    "unchanged_after_guard": "Exact existing pip packaging26.4 install and verification, then one MADLAD_BUILD_HOST_PYTHON export used identically by current CORE Prepare/Verify/Cleanup.",
+    "current_core_helper": "e0166c13ae0cd97449cf9aea2670629f8c11b1f7",
+    "installed_core_python": "3.11.18_UNCHANGED",
+    "plain_python_commands": "UNCHANGED; the demonstrated defect is the sole Get-Command enumeration, not direct scalar command invocation.",
+    "guard_source": "import json,os,struct,sys; assert sys.platform == 'win32' and sys.implementation.name == 'cpython' and sys.version_info[:3] == (3,11,9) and struct.calcsize('P') == 8; assert sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode and sys.flags.utf8_mode; assert os.path.isabs(sys.argv[1]) and os.path.normcase(os.path.abspath(sys.executable)) == os.path.normcase(os.path.abspath(sys.argv[1])); print(json.dumps(dict(python=sys.executable, version=sys.version, version_info=list(sys.version_info[:3]), pointer_bytes=struct.calcsize('P'), selected_by='pinned_setup_python_pythonLocation'), sort_keys=True))"
+  },
+  "primary_sources": [
+    {
+      "repository": "actions/setup-python",
+      "commit": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "path": "action.yml",
+      "url": "https://github.com/actions/setup-python/blob/6d4fd22b20465ccc0f7354476588e8df7c9ca0e0/action.yml",
+      "blob": "645de4f5108b28bcc7ed043ee171770b0754cc35",
+      "bytes": 3141,
+      "sha256": "0829b3f54d769f8b25cefd4d856c735bc8e097d6597835b838ebb4da497c838d",
+      "source_identity_kind": "Computed complete fetched source identity; no copy of this source was added to the application tree.",
+      "selected_lines": "    description: \"Used to specify the version of pip to install with the Python. Supported format: major[.minor][.patch].\"\noutputs:\n  python-version:\n    description: \"The installed Python or PyPy version. Useful when given a version range as input.\"\n  cache-hit:\n    description: \"A boolean value to indicate a cache entry was found\"\n  python-path:\n    description: \"The absolute path to the Python or PyPy executable.\"\nruns:\n  using: 'node24'\n  main: 'dist/setup/index.js'\n  post: 'dist/cache-save/index.js'\n  post-if: success()\nbranding:"
+    },
+    {
+      "repository": "actions/setup-python",
+      "commit": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "path": "src/find-python.ts",
+      "url": "https://github.com/actions/setup-python/blob/6d4fd22b20465ccc0f7354476588e8df7c9ca0e0/src/find-python.ts",
+      "blob": "dbb7ed2dc5b0e6d7bec9402734c56ba5bb2720c0",
+      "bytes": 9745,
+      "sha256": "b1683bd497b769fa6b28638e22a5772c2f78489bc3be0c85019d5b7ff4094b51",
+      "source_identity_kind": "Computed complete fetched source identity; no copy of this source was added to the application tree.",
+      "selected_lines": "  }\n\n  const _binDir = binDir(installDir);\n  const binaryExtension = IS_WINDOWS ? '.exe' : '';\n  const pythonPath = path.join(\n    IS_WINDOWS ? installDir : _binDir,\n    `python${binaryExtension}`\n  );\n  if (updateEnvironment) {\n    core.exportVariable('pythonLocation', installDir);\n    core.exportVariable('PKG_CONFIG_PATH', installDir + '/lib/pkgconfig');\n    core.exportVariable('pythonLocation', installDir);\n    // https://cmake.org/cmake/help/latest/module/FindPython.html#module:FindPython\n    core.exportVariable('Python_ROOT_DIR', installDir);\n    // https://cmake.org/cmake/help/latest/module/FindPython2.html#module:FindPython2\n    core.exportVariable('Python2_ROOT_DIR', installDir);\n    // https://cmake.org/cmake/help/latest/module/FindPython3.html#module:FindPython3\n    core.exportVariable('Python3_ROOT_DIR', installDir);\n    core.exportVariable('PKG_CONFIG_PATH', installDir + '/lib/pkgconfig');\n\n    if (IS_LINUX) {",
+      "python_path_output": "  }\n  core.setOutput('python-version', pythonVersion);\n  core.setOutput('python-path', pythonPath);\n\n  const binaryPath = IS_WINDOWS ? installDir : _binDir;"
+    }
+  ],
+  "full_transforms": [
+    {
+      "purpose": "new isolated continuation branch",
+      "before": "    branches: [\"resonance/madlad7-v2-installed-owner-win2025-20261205-764ac38\"]\n",
+      "after": "    branches: [\"resonance/madlad7-v2-installed-owner-win2025-hostfix-20261205-764ac38\"]\n"
+    },
+    {
+      "purpose": "isolated fresh branch concurrency group",
+      "before": "  group: resonance-madlad7-v2-installed-owner-refs/heads/resonance/madlad7-v2-installed-owner-20261204-764ac38\n",
+      "after": "  group: resonance-madlad7-v2-installed-owner-${{ github.ref }}\n"
+    },
+    {
+      "purpose": "terminal prior run requires no cancellation",
+      "before": "  cancel-in-progress: true\n",
+      "after": "  cancel-in-progress: false\n"
+    },
+    {
+      "purpose": "single pinned setup-python executable and actual pre-pip version/path admission",
+      "before": "          $hostPython = (Get-Command python -CommandType Application).Source\n",
+      "after": "          if ([string]::IsNullOrWhiteSpace($env:pythonLocation)) { throw 'The pinned setup-python installation directory is missing.' }\n          $hostPython = Join-Path $env:pythonLocation 'python.exe'\n          if (-not (Test-Path -LiteralPath $hostPython -PathType Leaf)) { throw 'The exact setup-python executable is missing.' }\n          & $hostPython -I -S -B -X utf8 -c \"import json,os,struct,sys; assert sys.platform == 'win32' and sys.implementation.name == 'cpython' and sys.version_info[:3] == (3,11,9) and struct.calcsize('P') == 8; assert sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode and sys.flags.utf8_mode; assert os.path.isabs(sys.argv[1]) and os.path.normcase(os.path.abspath(sys.executable)) == os.path.normcase(os.path.abspath(sys.argv[1])); print(json.dumps(dict(python=sys.executable, version=sys.version, version_info=list(sys.version_info[:3]), pointer_bytes=struct.calcsize('P'), selected_by='pinned_setup_python_pythonLocation'), sort_keys=True))\" $hostPython\n          if ($LASTEXITCODE -ne 0) { throw 'The selected build host is not the exact isolated Windows x64 CPython3.11.9.' }\n"
+    }
+  ],
+  "verification": {
+    "complete_forward_and_reverse_exact": true,
+    "all_other_source_bytes_exact": true,
+    "source52_PINS_map_exact": true,
+    "source46_complete_gate_exact": true,
+    "original_source40_and_source62_proofs_exact": true,
+    "full_body_from_current_core_install_through_evidence_upload_exact": true,
+    "remaining_Get_Command_python_occurrences": 0,
+    "single_selected_host_export": 1,
+    "unchanged_current_core_host_argument_consumers": 3,
+    "all_core_runtime_recipe_model_fixture_output_and_retention_criteria_unchanged": true,
+    "new_source_or_native_tests": "NOT_CREATED_OR_RUN",
+    "local_executor": "OFFLINE_NO_PROBE_OR_LOCAL_EXECUTION",
+    "syntax_status": "SOURCE_REVIEW_ONLY; no Python or PowerShell execution claimed"
+  },
+  "planned_staging": {
+    "branch": "resonance/madlad7-v2-installed-owner-win2025-hostfix-20261205-764ac38",
+    "runner": "windows-2025",
+    "sole_parent": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "application_tree": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+    "expected_leaves": 3308,
+    "existing_application_leaves": 3260,
+    "unchanged_fixed_pins": 52,
+    "only_replaced_candidate_leaf": ".github/workflows/resonance-madlad7-v2-installed-owner.yml",
+    "concurrency": "Own fresh branch ref-based group; cancel-in-progress false; prior run already terminal.",
+    "tree_commit_ref_or_job": "NOT_CREATED_BY_THIS_SOURCE_CHANGE"
+  }
+}

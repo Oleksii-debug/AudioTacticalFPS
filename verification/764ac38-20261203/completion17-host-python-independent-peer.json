@@ -1,0 +1,247 @@
+{
+  "schema": "resonance-independent-installed-owner-host-python-correction-peer/1",
+  "status": "CLEAR_SOURCE_CALLER_AND_ACTUAL_CAUSE_ONLY",
+  "reviewer": "product_failures",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "packet": {
+    "blob": "176ad4f573ea293b9f6fbf176a8250ed6a28ff70",
+    "bytes": 10485,
+    "sha256": "ec44c9862b271ad31d6500ad16c30aafb61fdcbbaa9e4a2717f2ab12142fb776"
+  },
+  "baseline": {
+    "blob": "448162b33e44671704d8599fd76ff5f4ac2af881",
+    "bytes": 53964,
+    "sha256": "0611582ca91112000fe57f2e6f0d66fa2115308a323538f8e82381f1e247c85a"
+  },
+  "successor": {
+    "blob": "c2930f5f5dd61b2bfcd048c1235b526775f5e61b",
+    "bytes": 54982,
+    "sha256": "f73c2c9adbd241fa2f25e443d0465d52b76beea945e542b36b109e46603f1261",
+    "readback_exact": true
+  },
+  "reviewed_actual_inputs": [
+    {
+      "name": "raw",
+      "blob": "7c38e84b8066672c426ce11558aa494377ad33b2",
+      "bytes": 2321267,
+      "sha256": "2dd58575fb1e1c275f3904fbb01f21e773521152af9e97e3101dc84f79f31690"
+    },
+    {
+      "name": "workflow",
+      "blob": "448162b33e44671704d8599fd76ff5f4ac2af881",
+      "bytes": 53964,
+      "sha256": "0611582ca91112000fe57f2e6f0d66fa2115308a323538f8e82381f1e247c85a"
+    },
+    {
+      "name": "run",
+      "blob": "6834ceabbd40976a75464324ba138a8f4492860f",
+      "bytes": 13678,
+      "sha256": "92afcc5bebe23dd8846e05382a8d7a629f2d3d2402f00ea75715a4a3c2cb9640"
+    },
+    {
+      "name": "jobs",
+      "blob": "3857496a8c36d49d7e1e4853bdd31409fec99c47",
+      "bytes": 6345,
+      "sha256": "19b826056d654edf0c41def8dffd7af8d4944fb23a3e2246f18c39eda376b4aa"
+    },
+    {
+      "name": "artifacts",
+      "blob": "78eaa1759830ec436ac15a74afa3fc8f0f25f0d2",
+      "bytes": 823,
+      "sha256": "f281a1ccfeba5100b50ec4b0f35c30ffebffae1830b40fbca66a3f46042899f7"
+    }
+  ],
+  "actual_failure": {
+    "run": 47480316774,
+    "job": 145549433924,
+    "attempt": 1,
+    "branch": "resonance/madlad7-v2-installed-owner-win2025-20261205-764ac38",
+    "head": "fba0a82044103a85f5428550c90ca5a57f46712a",
+    "tree": "b85dee06c0c0e7ae81e474691e9ee6e4f56af5de",
+    "job_conclusion": "failure",
+    "runner_label": "windows-2025",
+    "job_started_at": "2026-12-05T07:59:40Z",
+    "job_completed_at": "2026-12-05T08:05:58Z",
+    "all_original_text_bytes_and_Git_SHA_independently_rehashed": true,
+    "exact_logged_source46": {
+      "tests": 46,
+      "status": "PASS",
+      "modules": [
+        {
+          "module": "session",
+          "tests": 15,
+          "seconds": 88.795,
+          "bytes": 3538,
+          "sha256": "ed0a3b82db6fbc9df8b13747a160345e5060b6a0a7943cd5c0af5dcd37cfac27",
+          "all_methods_ok": true,
+          "original_CRLF_preserved": true
+        },
+        {
+          "module": "witness",
+          "tests": 7,
+          "seconds": 2.215,
+          "bytes": 1720,
+          "sha256": "6131e5baa9a3241aa7276907d48a5bd1b1eedcfff600d9b702b8078a309380b4",
+          "all_methods_ok": true,
+          "original_CRLF_preserved": true
+        },
+        {
+          "module": "controller",
+          "tests": 10,
+          "seconds": 2.702,
+          "bytes": 2120,
+          "sha256": "0d2a999946788c6e7aaf8526e8e9b3c350254d054f3a96758bb6c7d8371c9e60",
+          "all_methods_ok": true,
+          "original_CRLF_preserved": true
+        },
+        {
+          "module": "exports",
+          "tests": 14,
+          "seconds": 3.172,
+          "bytes": 2232,
+          "sha256": "a130c69f19c37fb8474972c386e640e71569d4d1c3bf5c57fc599cd44d585f90",
+          "all_methods_ok": true,
+          "original_CRLF_preserved": true
+        }
+      ],
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "source": "Every complete original CRLF stderr stream reconstructed from contiguous escaped JSON chunks in full original job log, without changing bytes; no archive-member substitution."
+    },
+    "setup_pair": "PASS_EXACT_PRIVATE_SETUP_WITH_SERVER_WAIT; EXACT_PRIVATE_SETUP_MATERIALIZED assets2; setup_execution NOT_RUN",
+    "original_6556_CORE": "Native/bootstrap/application checks PASS, Python3.11.18, original source-wheel verifier PASS at08:05:43.5341601Z",
+    "concrete_error": {
+      "workflow_assignment_line": 453,
+      "workflow_invocation_line": 454,
+      "step_script_line": 8,
+      "at": "2026-12-05T08:05:43.7149948Z",
+      "expression": "(Get-Command python -CommandType Application).Source",
+      "returned_paths": [
+        "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+        "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+        "C:\\Users\\runneradmin\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe"
+      ],
+      "observed": "PowerShell tried to invoke the aggregate three-path command name at the existing pip line and reported it unrecognized; the step exited1.",
+      "actual_setup_python": "Successfully set up CPython3.11.9",
+      "actual_pythonLocation": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64"
+    },
+    "current_Setup_install": "SKIPPED",
+    "model_acquisition": "NOT_RUN",
+    "installed_model_full93": "NOT_RUN",
+    "artifact": {
+      "id": 15923350705,
+      "bytes": 38243,
+      "sha256": "dbe74fae1ef48adf87ccc4f834b97b92f43acebe9702d46a3f190bf7cb780a00",
+      "ZIP_or_members_recovered_by_this_peer": false
+    }
+  },
+  "source_review": {
+    "four_unique_forward_inverse_exact": true,
+    "rules": [
+      {
+        "purpose": "new isolated continuation branch",
+        "before_bytes": 80,
+        "after_bytes": 88
+      },
+      {
+        "purpose": "isolated fresh branch concurrency group",
+        "before_bytes": 111,
+        "after_bytes": 64
+      },
+      {
+        "purpose": "terminal prior run requires no cancellation",
+        "before_bytes": 27,
+        "after_bytes": 28
+      },
+      {
+        "purpose": "single pinned setup-python executable and actual pre-pip version/path admission",
+        "before_bytes": 77,
+        "after_bytes": 1133
+      }
+    ],
+    "all52pins_exact": true,
+    "source46_exact": true,
+    "post_pip_tail": {
+      "bytes": 19788,
+      "sha256": "7587e5a2bea4bda80581d7c252724d1cd59faa0c2dc1cfafbaf4c90231fcdf86"
+    },
+    "current_core_install_to_end": {
+      "bytes": 19090,
+      "sha256": "d8cad31a3ccb3b56d9529d7d88b7fa1a03e93d62fe837ee345ae9febebb4c377"
+    },
+    "single_export": 1,
+    "consumers": 3,
+    "unwanted_enumeration_absent": true,
+    "header": [
+      "name: MADLAD7 v2 delivered owner and installed full93 qualification",
+      "run-name: MADLAD7 v2 installed owner / 016373a0dbb7 / ${{ github.sha }}",
+      "on:",
+      "  push:",
+      "    branches: [\"resonance/madlad7-v2-installed-owner-win2025-hostfix-20261205-764ac38\"]",
+      "  workflow_dispatch:",
+      "permissions:",
+      "  contents: read",
+      "concurrency:",
+      "  group: resonance-madlad7-v2-installed-owner-${{ github.ref }}",
+      "  cancel-in-progress: false",
+      "jobs:",
+      "  installed-owner:",
+      "    permissions:",
+      "      contents: write",
+      "    runs-on: windows-2025",
+      "    timeout-minutes: 360"
+    ],
+    "body_read": "Complete baseline relevant stage, every host selection/export/consumer, full new block and exact full-source inverse comparison; exact current CORE helper host invocation and ordinary-file admission also read.",
+    "selection": "Join-Path receives the scalar setup-python environment directory and one literal python.exe; the three-command enumeration is gone.",
+    "refusal_before_pip": [
+      "Missing or whitespace-only pythonLocation",
+      "Selected executable is not an existing leaf",
+      "Actual host is not Windows CPython3.11.9 with8-byte pointers",
+      "Required isolated/no-site/no-bytecode/UTF8 flags absent",
+      "Selected path is not absolute or differs from normalized actual sys.executable",
+      "Guard process nonzero exit"
+    ],
+    "Python_and_PowerShell_source_review": "The inline Python uses only standard-library modules available under -I -S; its quoted source has no PowerShell variable expansion, and the scalar selected path is supplied separately as argv1.",
+    "host_CORE_separation": "The selected3.11.9 interpreter is the build-host source verifier. Existing CORE invocations still use $driverState.installed_python; original/current shipped CORE3.11.18, package/runtime admission, same Prepare/Verify/Cleanup arguments and owned helper remain unchanged.",
+    "unchanged_host_core_helper": {
+      "blob": "e0166c13ae0cd97449cf9aea2670629f8c11b1f7",
+      "bytes": 27856,
+      "sha256": "a079bd68daff0880fd09c7335ddad44b0cce2185dba4e61d680f32fbc1e9bfa6",
+      "API": "--host-python is admitted as an ordinary resolved file; the helper runs its fresh source-wheel proof in that owned external host with packaging26.4. It does not replace installed_python."
+    },
+    "unchanged_scope": "Existing52pins, strict46, reused40+62, APP016/source authority, full93/64/2notes/2longs/464parts/328generation/2624scores/14exports, budgets, native model/recipe, helper code, stock publication and all evidence retention unchanged.",
+    "header_changes": "A fresh hostfix branch and its own github.ref-based group with cancel-in-progress false. This successor does not request cancellation of the already terminal prior run."
+  },
+  "primary_checks": {
+    "exact_ref": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "independently_fetched_by_exact_repository_path_and_ref": [
+      {
+        "name": "action",
+        "bytes": 3141,
+        "sha256": "0829b3f54d769f8b25cefd4d856c735bc8e097d6597835b838ebb4da497c838d",
+        "blob": "645de4f5108b28bcc7ed043ee171770b0754cc35",
+        "returnedSha": "645de4f5108b28bcc7ed043ee171770b0754cc35"
+      },
+      {
+        "name": "find-python",
+        "bytes": 9745,
+        "sha256": "b1683bd497b769fa6b28638e22a5772c2f78489bc3be0c85019d5b7ff4094b51",
+        "blob": "dbb7ed2dc5b0e6d7bec9402734c56ba5bb2720c0",
+        "returnedSha": "dbb7ed2dc5b0e6d7bec9402734c56ba5bb2720c0"
+      }
+    ],
+    "finding": "action.yml defaults update-environment=true. Pinned find-python.ts exports pythonLocation=installDir and constructs Windows pythonPath as installDir/python.exe. Source hashes match the packet and the failed run's exported path."
+  },
+  "decision": {
+    "concrete_blockers": [],
+    "source_clear": true,
+    "fresh_tree_commit_and_branch_authority": "ROOT_OWNED_SEPARATE_GATE",
+    "actual_successor_execution": "PENDING",
+    "local_python_or_PowerShell_execution_claimed": false,
+    "tests_or_model_replayed": false,
+    "ref_or_workflow_published_by_this_peer": false,
+    "original_failure_preserved": true,
+    "actual_current_installed_owner_acceptance": "PENDING"
+  }
+}

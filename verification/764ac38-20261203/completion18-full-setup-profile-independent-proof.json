@@ -1,0 +1,660 @@
+{
+  "schema": "resonance-current-setup-profile-mismatch-evidence/1",
+  "status": "CAUSE_AND_EXACT_FULL_SETUP_PROFILE_ESTABLISHED",
+  "recorded_at": "2026-12-05T10:04:54Z",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "reviewer": "product_failures",
+  "scope": "Independent read-only original-evidence and exact-source review. No source edit, test, new reader, model call, reference mutation or native rerun.",
+  "actual_failure": {
+    "run": 47505837790,
+    "job": 145629797485,
+    "attempt": 1,
+    "head": "6fd8c431f41a071b998c1202d25e6a4af3a55c4c",
+    "tree": "aef272c739b8dd5ebb7b63858fb9f9d52953ebd6",
+    "workflow": "c2930f5f5dd61b2bfcd048c1235b526775f5e61b",
+    "archive": {
+      "local_path": "/tmp/resonance-completion18-764ac38/native475058.zip",
+      "bytes": 193864,
+      "sha256": "440301f5c474468394d9f7d29f6cba67f8ea4c5d87306525a3de41332a652ee0"
+    },
+    "raw": {
+      "blob": "9adb6def12d365ea055ca9dc56f5470d75a9bb37",
+      "bytes": 2336272,
+      "sha256": "2d7b2b0aa240396b352e3b70d54fae008c819164aac31b7c9f1513ada2cc7343"
+    },
+    "run_api_blob": "feecba4181b518e0ddb5ad06ff3dc5a02954198e",
+    "jobs_api_blob": "a9fe9dbc73e53d161264741e85346eda44e116f1",
+    "artifacts_api_blob": "6eeb68a381c453d222055794a9aa3ec5a12fa854",
+    "failure": "installed_core_identity.py line133 rejects the full Setup because its existing CORE-only predicate requires bundled_model=False.",
+    "observed_before_failure": "Current Setup installed successfully; fresh host source-wheel proof and installed Windows CPython3.11.18/source/manifest/stock complete-payload verify predicates completed before line133.",
+    "not_observed_after_failure": "This call did not reach the installed wheel563, packaged Python475, CORE18 version comparison or torch/audiocraft/transformers find_spec checks. No owner model or native translation work occurred.",
+    "cleanup": "Current original cleanup-result.json reports PASS and actual owned uninstall/registration removal.",
+    "members": {
+      "core/current/installed-before-process.log": {
+        "bytes": 583,
+        "sha256": "2aab97ffd1457951324c2242cdeb42c803ac4cbb53f2616c31bfb00b1a342608",
+        "git_blob_computed": "90a0391d58d918bce0278c19f2066bb39faf2699",
+        "text": "Traceback (most recent call last):\r\n  File \"<string>\", line 13, in <module>\r\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\qualification\\carr-library\\scripts\\qualification\\application\\installed_core_identity.py\", line 133, in installed_identity\r\n    require(manifest.get(\"bundled_native_runtime\") is True\r\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\qualification\\carr-library\\scripts\\qualification\\application\\installed_core_identity.py\", line 37, in require\r\n    raise ValueError(message)\r\nValueError: Use the prepared CORE with no model embedded in its dependency inventory.\r\n"
+      },
+      "core/current/source-wheel-before.json": {
+        "bytes": 653,
+        "sha256": "bad908fee045e767f6471c7abb0ada6e74395b521e32b97b33b60a259c6c902f",
+        "git_blob_computed": "23e78c20c1e9e149baa5fb1e2a49bb625bb0077b",
+        "value": {
+          "manifest_sha256": "57bb7b758f45604091d0b84617da96ae2fbed9f69dd86e0c94f2e2d01d9a0e0d",
+          "payload_files": 547,
+          "project_name": "universal-research-library",
+          "project_version": "0.2.0.dev3",
+          "required_runtime_files": 475,
+          "source_commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+          "source_tree": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+          "status": "PASS",
+          "verifier_sha256": "cb970e3ab12efe612dfc12e4afa168211f6a3b32a341129428108e60150e7b1c",
+          "wheel_relative": "wheelhouse/universal_research_library-0.2.0.dev3-py3-none-any.whl",
+          "wheel_sha256": "24099299ef97b68aef58129c2f2faab49bb934a9a0e2805cdaba1b6d3a556b46"
+        }
+      },
+      "core/current/prepare-result.json": {
+        "bytes": 339,
+        "sha256": "202ae6f7b64b3ada4ca4254d5b831d9aaa6789d41522abac0227ba2b5e053ae7",
+        "git_blob_computed": "74ab9abec68a52bdf15415297e7cd97cc29c3e7f",
+        "value": {
+          "current_app": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+          "error_type": "RuntimeError",
+          "historical_driver": "6556e370c7b179161148c03ee74c375ccdf99be5",
+          "model_operation": "NOT_RUN",
+          "phase": "Prepare",
+          "result": null,
+          "schema": "resonance-current-setup-installed-owner-core/1",
+          "seconds": 143.719,
+          "status": "FAIL"
+        }
+      },
+      "core/current/cleanup-result.json": {
+        "bytes": 699,
+        "sha256": "625cd37b725be0512c01d49bf764bdbe38703aa1dcd56411701de12db9aa53c9",
+        "git_blob_computed": "c21f39721b6b14c186add03f6512efab99a4b6f0",
+        "value": {
+          "current_app": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+          "error_type": null,
+          "historical_driver": "6556e370c7b179161148c03ee74c375ccdf99be5",
+          "model_operation": "NOT_RUN",
+          "phase": "Cleanup",
+          "result": {
+            "actual_uninstall": true,
+            "current_program_files_absent": true,
+            "phase": "Cleanup",
+            "registration_absent": true,
+            "schema": "resonance-current-setup-installed-owner-core/1",
+            "source_data_model_payload_deleted": false,
+            "status": "PASS",
+            "target": "D:\\a\\_temp\\madlad7-v2-installed-owner-47505837790-1\\current-core\\Resonance owner CORE"
+          },
+          "schema": "resonance-current-setup-installed-owner-core/1",
+          "seconds": 35.172,
+          "status": "PASS"
+        }
+      },
+      "core/current/input-admission.json": {
+        "bytes": 193297,
+        "sha256": "47d25b35812a507c29a3d630d949dfd1b2ad79e51de4a1a2f59cc81cbed34dc5",
+        "git_blob_computed": "af59021568d3ef3f0f48242794b7f7cfd96741ed"
+      },
+      "core/current/install.log": {
+        "bytes": 749943,
+        "sha256": "3f38cfeb5551546d031994e9cc8e2101744ef147360752649d1b853e3ae7db2c",
+        "git_blob_computed": "7f3a6ab55ff1d4d45e45f8bc395f32030e8ea2de"
+      }
+    }
+  },
+  "current_full_setup": {
+    "application_commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "application_tree": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+    "build_commit": "0a11ef212be7a6f93ca5e236248fd6a2d869ea69",
+    "build_tree": "8e0d0423baf5a427a4027c07580a66e92628c169",
+    "build_run": 47416641601,
+    "build_job": 145334010817,
+    "manifest": {
+      "bytes": 552748,
+      "sha256": "57bb7b758f45604091d0b84617da96ae2fbed9f69dd86e0c94f2e2d01d9a0e0d",
+      "raw_bytes_locally_available": false,
+      "raw_availability_note": "The exact manifest is retained in the private qualification archive; the original65 Actions evidence binds its whole identity but does not include its raw member. Six flag values below are established by already-completed strict retained-input predicates, with independent actual installation-log corroboration."
+    },
+    "flags": {
+      "bundled_python": true,
+      "bundled_ocr": true,
+      "bundled_model": true,
+      "bundled_launcher": true,
+      "bundled_native_runtime": true,
+      "bundled_audio_runtime": true
+    },
+    "sealed_files": 4418,
+    "changed_payload_files": [
+      "application-source.json",
+      "install.lock",
+      "wheelhouse/universal_research_library-0.2.0.dev3-py3-none-any.whl"
+    ],
+    "unchanged_payload_files": 4415,
+    "wheel": {
+      "bytes": 2737463,
+      "sha256": "24099299ef97b68aef58129c2f2faab49bb934a9a0e2805cdaba1b6d3a556b46",
+      "payload_files": 547,
+      "required_runtime_files": 475,
+      "wheel_archive_members": 564
+    },
+    "qualification_archive": {
+      "asset_id": 833840124,
+      "release_id": 469679833,
+      "name": "ResonanceSetup-Qualification-016373a0dbb7.zip",
+      "bytes": 6164657,
+      "sha256": "2978b2a1ad4f02cf005fa1490b2ca23520440115baa0fd491a21e94837d95095",
+      "archive_members": 42
+    },
+    "closed_original65": {
+      "closure": "2197a6c48391b198b832b23d7fc0ea1a5a8c7b77",
+      "index": "2f55b4f79dbf8e542386f49340b1df9ee41b2634",
+      "owner_qualification": "fdb5673dc85b5f0c13108cb9cd7f8afb7a1a632e",
+      "reseal": "15a2b75eb3fd74338a78d6ea87a2beecc874fe1d",
+      "recovery": "d32a8f3104a1a8a3e9f9bab4fec7d13f28203e0e"
+    },
+    "closed_current_nvda": {
+      "run": 47420155399,
+      "job": 145346249362,
+      "head": "ba7d1f056e747907f6c1207ca61103910a2c75e0",
+      "tree": "2d54abc499848ecd2b72f89c569453dead28dc7c",
+      "original36_index": "42831df411e13a59d75d7fe8d4133d4703a91c6e",
+      "closure": "16d83b4e370e01ea51c12904eac465857e04ff0c",
+      "scope": "Previously closed current Setup65 source/native16 receipt; not re-executed during this review."
+    }
+  },
+  "executed_strict_profile_proof": [
+    {
+      "source": "current_nvda",
+      "function": "successor_retained_inputs",
+      "lines": "486-658",
+      "predicate": "Admit exact Setup executable and 6,164,657-byte qualification archive; read every42 ordinary archive entry/CRC; require whole evidence inventory equality; bind current APP016, current build0a11, actual lifecycle, source proof and current manifest57bb. Independently open and hash exact nested original6556 qualification and original manifestc1a697; invoke pinned original retention.validate_bindings.",
+      "actual_evidence": "core/current/input-admission.json exists with successor_admission.status=PASS and exact current manifest/build/source-wheel bindings."
+    },
+    {
+      "source": "original_retention",
+      "function": "validate_bindings",
+      "lines": "75-122",
+      "predicate": "Original manifest must have bundled_python, bundled_ocr, bundled_model, bundled_launcher, bundled_native_runtime, bundled_audio_runtime all exactly True. Historical full55/native acceptance scope is preserved rather than relabelled."
+    },
+    {
+      "source": "current_nvda",
+      "function": "successor_retained_inputs",
+      "lines": "664-675",
+      "predicate": "Original and current manifests have exactly the same4418 file names; only wheel/application-source.json/install.lock hashes differ; every other manifest field except source_commit/source_tree/files is exactly equal. Thus all six already-validated True flags also belong to the current57bb manifest."
+    },
+    {
+      "source": "stock_installer",
+      "function": "verify",
+      "lines": "370-463",
+      "predicate": "Hash all declared payload files; complete closed wheelhouse/runtime/model/OCR/native/audio directory inventories; no unannounced model or OCR directory allowed. Installed616 invoked this exact committed verifier on the actual raw57bb before rejecting at133."
+    }
+  ],
+  "actual_payload_corroboration": {
+    "member": "core/current/install.log",
+    "bytes": 749943,
+    "sha256": "3f38cfeb5551546d031994e9cc8e2101744ef147360752649d1b853e3ae7db2c",
+    "minilm": [
+      "models/minilm-manifest.json",
+      "models/minilm/model_optimized.onnx",
+      "models/minilm/config.json",
+      "models/minilm/tokenizer.json",
+      "models/minilm/tokenizer_config.json",
+      "models/minilm/unigram.json"
+    ],
+    "ocr": [
+      "ocr/tesseract.exe",
+      "ocr/libtesseract-5.5.dll",
+      "ocr/OCR_PROVENANCE.json",
+      "ocr-corresponding-source.tar"
+    ],
+    "observed_wheel_rows": [
+      {
+        "line": 4400,
+        "name": "annotated_doc-0.0.7-py3-none-any.whl"
+      },
+      {
+        "line": 4401,
+        "name": "annotated_types-0.8.0-py3-none-any.whl"
+      },
+      {
+        "line": 4402,
+        "name": "anyio-4.16.0-py3-none-any.whl"
+      },
+      {
+        "line": 4403,
+        "name": "bibtexparser-2.1.0-py3-none-any.whl"
+      },
+      {
+        "line": 4404,
+        "name": "certifi-2026.11.20-py3-none-any.whl"
+      },
+      {
+        "line": 4405,
+        "name": "cffi-2.1.1-cp311-cp311-win_amd64.whl"
+      },
+      {
+        "line": 4406,
+        "name": "charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl"
+      },
+      {
+        "line": 4407,
+        "name": "colorama-0.4.6-py2.py3-none-any.whl"
+      },
+      {
+        "line": 4408,
+        "name": "comtypes-1.5.0-py3-none-any.whl"
+      },
+      {
+        "line": 4409,
+        "name": "cryptography-50.0.2-cp311-abi3-win_amd64.whl"
+      },
+      {
+        "line": 4410,
+        "name": "defusedxml-0.7.1-py2.py3-none-any.whl"
+      },
+      {
+        "line": 4411,
+        "name": "fastembed-0.9.1-py3-none-any.whl"
+      },
+      {
+        "line": 4412,
+        "name": "filelock-3.29.0-py3-none-any.whl"
+      },
+      {
+        "line": 4413,
+        "name": "flatbuffers-25.12.19-py2.py3-none-any.whl"
+      },
+      {
+        "line": 4414,
+        "name": "fsspec-2026.9.0-py3-none-any.whl"
+      },
+      {
+        "line": 4415,
+        "name": "h11-0.16.0-py3-none-any.whl"
+      },
+      {
+        "line": 4416,
+        "name": "hf_xet-1.8.0-cp38-abi3-win_amd64.whl"
+      },
+      {
+        "line": 4417,
+        "name": "httpcore-1.0.9-py3-none-any.whl"
+      },
+      {
+        "line": 4418,
+        "name": "httpx-0.28.1-py3-none-any.whl"
+      },
+      {
+        "line": 4419,
+        "name": "huggingface_hub-1.16.1-py3-none-any.whl"
+      },
+      {
+        "line": 4420,
+        "name": "idna-3.20-py3-none-any.whl"
+      },
+      {
+        "line": 4421,
+        "name": "loguru-0.7.3-py3-none-any.whl"
+      },
+      {
+        "line": 4422,
+        "name": "lxml-6.1.3-cp311-cp311-win_amd64.whl"
+      },
+      {
+        "line": 4423,
+        "name": "markdown_it_py-4.3.0-py3-none-any.whl"
+      },
+      {
+        "line": 4424,
+        "name": "mdurl-0.1.2-py3-none-any.whl"
+      },
+      {
+        "line": 4425,
+        "name": "mmh3-5.3.1-cp311-cp311-win_amd64.whl"
+      },
+      {
+        "line": 4426,
+        "name": "numpy-2.3.5-cp311-cp311-win_amd64.whl"
+      },
+      {
+        "line": 4427,
+        "name": "onnxruntime-1.32.0-cp311-cp311-win_amd64.whl"
+      },
+      {
+        "line": 4428,
+        "name": "packaging-26.4-py3-none-any.whl"
+      },
+      {
+        "line": 4429,
+        "name": "pillow-13.0.0-cp311-cp311-win_amd64.whl"
+      },
+      {
+        "line": 4430,
+        "name": "platformdirs-4.10.0-py3-none-any.whl"
+      },
+      {
+        "line": 4431,
+        "name": "protobuf-7.36.2-cp310-abi3-win_amd64.whl"
+      },
+      {
+        "line": 4432,
+        "name": "py3langid-0.4.0-py3-none-any.whl"
+      },
+      {
+        "line": 4433,
+        "name": "py_rust_stemmers-0.1.8-cp311-cp311-win_amd64.whl"
+      },
+      {
+        "line": 4434,
+        "name": "pycparser-3.12-py3-none-any.whl"
+      },
+      {
+        "line": 4435,
+        "name": "pydantic-2.14.4-py3-none-any.whl"
+      },
+      {
+        "line": 4436,
+        "name": "pydantic_core-2.50.5-cp311-cp311-win_amd64.whl"
+      },
+      {
+        "line": 4437,
+        "name": "pygments-2.21.0-py3-none-any.whl"
+      },
+      {
+        "line": 4438,
+        "name": "pylatexenc-2.11-py2.py3-none-any.whl"
+      },
+      {
+        "line": 4439,
+        "name": "pypdf-7.1.1-py3-none-any.whl"
+      },
+      {
+        "line": 4440,
+        "name": "pypdfium2-5.13.0-py3-none-win_amd64.whl"
+      },
+      {
+        "line": 4441,
+        "name": "python_docx-1.2.0-py3-none-any.whl"
+      },
+      {
+        "line": 4442,
+        "name": "pyyaml-6.0.4-cp311-cp311-win_amd64.whl"
+      },
+      {
+        "line": 4443,
+        "name": "quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl"
+      },
+      {
+        "line": 4444,
+        "name": "requests-2.34.2-py3-none-any.whl"
+      },
+      {
+        "line": 4445,
+        "name": "rich-15.0.0-py3-none-any.whl"
+      },
+      {
+        "line": 4446,
+        "name": "shellingham-1.5.4-py2.py3-none-any.whl"
+      },
+      {
+        "line": 4447,
+        "name": "spylls-0.1.7+carr.1-py2.py3-none-any.whl"
+      },
+      {
+        "line": 4448,
+        "name": "tokenizers-0.23.3-cp310-abi3-win_amd64.whl"
+      },
+      {
+        "line": 4449,
+        "name": "tqdm-4.70.1-py3-none-any.whl"
+      },
+      {
+        "line": 4450,
+        "name": "typer-0.29.3-py3-none-any.whl"
+      },
+      {
+        "line": 4451,
+        "name": "typing_extensions-4.16.0-py3-none-any.whl"
+      },
+      {
+        "line": 4452,
+        "name": "typing_inspection-0.4.5-py3-none-any.whl"
+      },
+      {
+        "line": 4453,
+        "name": "universal_research_library-0.2.0.dev3-py3-none-any.whl"
+      },
+      {
+        "line": 4454,
+        "name": "urllib3-2.8.0-py3-none-any.whl"
+      },
+      {
+        "line": 4455,
+        "name": "win32_setctime-1.2.1-py3-none-any.whl"
+      },
+      {
+        "line": 4456,
+        "name": "wxpython-4.2.4-cp311-cp311-win_amd64.whl"
+      }
+    ],
+    "comparison": {
+      "observed_wheel_archives": 57,
+      "semantic_sbom_components": 55,
+      "all_semantic55_names_versions_match": true,
+      "extra": [
+        [
+          "spylls",
+          "0.1.7+carr.1"
+        ],
+        [
+          "universal-research-library",
+          "0.2.0.dev3"
+        ]
+      ],
+      "core18_mismatches": [
+        {
+          "name": "numpy",
+          "core": "2.4.6",
+          "full": "2.3.5"
+        }
+      ],
+      "scope": "Names/versions from actual Setup extraction log, not a post-install importlib metadata proof"
+    }
+  },
+  "dependency_profiles": {
+    "core18": {
+      "comtypes": "1.5.0",
+      "defusedxml": "0.7.1",
+      "filelock": "3.29.0",
+      "lxml": "6.1.3",
+      "numpy": "2.4.6",
+      "pillow": "13.0.0",
+      "platformdirs": "4.10.0",
+      "pypdf": "7.1.1",
+      "pypdfium2": "5.13.0",
+      "python-docx": "1.2.0",
+      "typing-extensions": "4.16.0",
+      "wxpython": "4.2.4",
+      "bibtexparser": "2.1.0",
+      "pylatexenc": "2.11",
+      "quickjs-ng": "0.18.0.2",
+      "cffi": "2.1.1",
+      "cryptography": "50.0.2",
+      "pycparser": "3.12"
+    },
+    "full55": {
+      "comtypes": "1.5.0",
+      "annotated-doc": "0.0.7",
+      "annotated-types": "0.8.0",
+      "anyio": "4.16.0",
+      "certifi": "2026.11.20",
+      "charset-normalizer": "3.5.3",
+      "colorama": "0.4.6",
+      "defusedxml": "0.7.1",
+      "fastembed": "0.9.1",
+      "filelock": "3.29.0",
+      "flatbuffers": "25.12.19",
+      "fsspec": "2026.9.0",
+      "h11": "0.16.0",
+      "hf-xet": "1.8.0",
+      "httpcore": "1.0.9",
+      "httpx": "0.28.1",
+      "huggingface-hub": "1.16.1",
+      "idna": "3.20",
+      "loguru": "0.7.3",
+      "lxml": "6.1.3",
+      "markdown-it-py": "4.3.0",
+      "mdurl": "0.1.2",
+      "mmh3": "5.3.1",
+      "numpy": "2.3.5",
+      "onnxruntime": "1.32.0",
+      "packaging": "26.4",
+      "pillow": "13.0.0",
+      "platformdirs": "4.10.0",
+      "protobuf": "7.36.2",
+      "py-rust-stemmers": "0.1.8",
+      "pydantic": "2.14.4",
+      "pydantic-core": "2.50.5",
+      "pygments": "2.21.0",
+      "pypdf": "7.1.1",
+      "pypdfium2": "5.13.0",
+      "python-docx": "1.2.0",
+      "pyyaml": "6.0.4",
+      "requests": "2.34.2",
+      "rich": "15.0.0",
+      "shellingham": "1.5.4",
+      "tokenizers": "0.23.3",
+      "tqdm": "4.70.1",
+      "typer": "0.29.3",
+      "typing-extensions": "4.16.0",
+      "typing-inspection": "0.4.5",
+      "urllib3": "2.8.0",
+      "win32-setctime": "1.2.1",
+      "wxpython": "4.2.4",
+      "bibtexparser": "2.1.0",
+      "pylatexenc": "2.11",
+      "quickjs-ng": "0.18.0.2",
+      "cffi": "2.1.1",
+      "cryptography": "50.0.2",
+      "pycparser": "3.12",
+      "py3langid": "0.4.0"
+    },
+    "full_extra_wheels": {
+      "spylls": "0.1.7+carr.1",
+      "universal-research-library": "0.2.0.dev3"
+    },
+    "actual_full_installed_version_query": "NOT_REACHED; extraction wheel names/versions exactly match full55 but are not relabelled as importlib.metadata results.",
+    "forbidden_imports": [
+      "torch",
+      "audiocraft",
+      "transformers"
+    ],
+    "forbidden_import_absence": "No corresponding wheel archive among actual57. This actual identity call did not reach find_spec; preserve all three strict absence checks in any corrected full-profile route.",
+    "owner_target_site": "Separate owned MADLAD target-site four-wheel closure remains unchanged, including its own NumPy2.4.6. No full-Setup package is substituted into that isolated model runtime."
+  },
+  "all_identified_profile_consumers": [
+    {
+      "source": "identity",
+      "lines": "133-135",
+      "issue": "Existing no-model CORE-only guard correctly refuses this full Setup."
+    },
+    {
+      "source": "identity",
+      "lines": "179-185",
+      "issue": "Existing exact18 CORE versions expect NumPy2.4.6. Current full profile is exact55 with NumPy2.3.5. These later predicates were not reached today."
+    },
+    {
+      "source": "current_target",
+      "lines": "target_admission, current/core_versions count",
+      "issue": "Requires len(core_versions)==18 and calls the CORE-only identity helper; must explicitly consume the separately identified current full-profile evidence if corrected."
+    },
+    {
+      "source": "owner_runtime",
+      "lines": "299-331",
+      "issue": "host also requires bundled_model=False before stock verification."
+    },
+    {
+      "source": "native_session",
+      "lines": "558-577",
+      "issue": "NativeWitness also requires bundled_model=False while binding exact worker runtime/native-provider inventory."
+    }
+  ],
+  "strict_repair_boundary": [
+    "Keep the existing no-model CORE profile unchanged. Add a separately named full-Setup profile only if explicitly bound to APP016/treea3f, exact raw manifest57bb/552748 bytes, all six True flags and4418 inventory entries.",
+    "Retain the same committed stock complete-payload verification, exact whole wheel and source identity, actual interpreter/base/path rules, all563 installed wheel members and475 packaged Python identities.",
+    "For that exact full profile, verify all55 pinned windows-semantic-sbom distributions and the separately shipped spelling/application identities rather than pretending the full profile uses CORE18 NumPy2.4.6.",
+    "Retain strict forbidden model-import absence, complete native-provider path/hash admission, held-file lifetime and owner cleanup. MiniLM in the full Setup is not authorization for MADLAD tensors or packages to enter installed application dependencies.",
+    "Keep host3.11.9, installed target3.11.18 and direct no-site model worker roles explicit.",
+    "Raw actual manifest bytes remain desirable for a genuine exact positive regression; no synthetic digest substitution is claimed here."
+  ],
+  "sources": {
+    "identity": {
+      "blob": "616f06032d08fc65b543ac1f5ddf569210171f37",
+      "bytes": 25426,
+      "sha256": "05dbb26961ccd62313c8d0ae49c890d6401d8c92738f8642c06dca25572c803b"
+    },
+    "current_target": {
+      "blob": "e0166c13ae0cd97449cf9aea2670629f8c11b1f7",
+      "bytes": 27856,
+      "sha256": "a079bd68daff0880fd09c7335ddad44b0cce2185dba4e61d680f32fbc1e9bfa6"
+    },
+    "current_nvda": {
+      "blob": "25f00c2d30a803b92e562665a1107367588fbb47",
+      "bytes": 96127,
+      "sha256": "0d5b50ec5a924e9ef001e7e82f68063f62130c471919d19e3575ca7a058aeac5"
+    },
+    "original_retention": {
+      "blob": "6b47aa300106252ddb693b04cd9560151d440c9e",
+      "bytes": 22640,
+      "sha256": "d19a577477948e547b9e9474b4617b0cd779d878345b7f1c6827b1779addfd21"
+    },
+    "current_successor": {
+      "blob": "bf1d803900648938926a53467e1b1fee755580f5",
+      "bytes": 34863,
+      "sha256": "c71614d41bc39c3513434f5e09bb4e5ad612c30ec3acaea3c02c0509bae645d0"
+    },
+    "stock_installer": {
+      "blob": "d1d9314fd78cec4ece69398949018e8b79977ca9",
+      "bytes": 28090,
+      "sha256": "367eb5d816f83db6f3270dac10574b790a7afc3aea1d32e5917292f391fcb868"
+    },
+    "owner_runtime": {
+      "blob": "7a0c68559d8e95500475b44d8f812d83e041c2ac",
+      "bytes": 65093,
+      "sha256": "1607bc6feb5b2cc2cd6729710f2d170a996c2772324479e47f66e142a745a6af"
+    },
+    "native_session": {
+      "blob": "d17e33eb42cad140701446bcf1482c1f08f10c84",
+      "bytes": 42150,
+      "sha256": "0ad1d30b4b6a21be0ec77c8e04bfba915f12eec40840c7341fd57a6524aa7437"
+    },
+    "core_sbom": {
+      "blob": "9999ae35146cc13ffc070e9407829e795eb4df5f",
+      "bytes": 15736,
+      "sha256": "c850fa6e14e08b89311f753b755842275f343dd5c3f31c486cfba58e95f47ebe"
+    },
+    "full_sbom": {
+      "blob": "a48f8fc90f7b2a42cac79c7ac88b9f59a7a91415",
+      "bytes": 45986,
+      "sha256": "3a20c90221460285c7e0a8a4bbd5a753c528936e4eb85c96500d6d6d19d65cc9"
+    },
+    "full_lock": {
+      "blob": "1179b719c5e61dd8098ffe353d3160ddc5599b8e",
+      "bytes": 97313,
+      "sha256": "85d04bb4ae6ffbb7f34e2fc0ae9c96467a11ed78a07c9a2cd9a9797903e680d7"
+    }
+  },
+  "no_execution_claims": [
+    "No tests run",
+    "No Setup or model downloaded",
+    "No owner kit rebuilt",
+    "No model inference",
+    "No workflow/branch mutation",
+    "No current installed translation or owner acceptance"
+  ]
+}

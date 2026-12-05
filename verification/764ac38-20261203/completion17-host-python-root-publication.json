@@ -1,0 +1,165 @@
+{
+  "schema": "resonance-madlad7-v2-host-python-root-publication/1",
+  "status": "PUBLISHED_ACTUAL_WINDOWS2025_HOSTFIX_EXECUTION_REGISTERED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "actual_failure_preserved": "563850ff0180d989a79eef9c22c07e1a4c99371e",
+  "prior_failure": {
+    "run": 47480316774,
+    "job": 145549433924,
+    "qualifier": "fba0a82044103a85f5428550c90ca5a57f46712a",
+    "conclusion": "failure",
+    "fresh46": "PASS",
+    "current_CORE_and_model": "NOT_RUN",
+    "raw": {
+      "blob": "7c38e84b8066672c426ce11558aa494377ad33b2",
+      "bytes": 2321267,
+      "sha256": "2dd58575fb1e1c275f3904fbb01f21e773521152af9e97e3101dc84f79f31690"
+    },
+    "original48_root_audit": "d45f4f447f63634ba19a6e0995c5f653300cc066"
+  },
+  "source": {
+    "status": "CLEAR_COMPLETE_FOUR_INVERSES",
+    "baseline": {
+      "blob": "448162b33e44671704d8599fd76ff5f4ac2af881",
+      "bytes": 53964,
+      "sha256": "0611582ca91112000fe57f2e6f0d66fa2115308a323538f8e82381f1e247c85a"
+    },
+    "successor": {
+      "blob": "c2930f5f5dd61b2bfcd048c1235b526775f5e61b",
+      "bytes": 54982,
+      "sha256": "f73c2c9adbd241fa2f25e443d0465d52b76beea945e542b36b109e46603f1261"
+    },
+    "post_pip_tail": {
+      "bytes": 19788,
+      "sha256": "7587e5a2bea4bda80581d7c252724d1cd59faa0c2dc1cfafbaf4c90231fcdf86"
+    },
+    "all_other_bytes_exact": true
+  },
+  "full_change_packet": {
+    "blob": "176ad4f573ea293b9f6fbf176a8250ed6a28ff70",
+    "bytes": 10485,
+    "sha256": "ec44c9862b271ad31d6500ad16c30aafb61fdcbbaa9e4a2717f2ab12142fb776"
+  },
+  "independent_peer": {
+    "blob": "854223eef50e8675304b99b0ad72deea02828ee2",
+    "bytes": 10690,
+    "sha256": "0a302a5f67a391130e9e3fda96ae47efe85ac843b4964ca7cb0dc55098e789a1"
+  },
+  "root_syntax": {
+    "actual_guard_execution": "NOT_RUN_ON_LINUX",
+    "guard_syntax": "PASS_COMPILE_ONLY",
+    "powershell_available": false,
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "yaml_parse": "PASS"
+  },
+  "changes": [
+    {
+      "purpose": "new isolated continuation branch",
+      "before": "    branches: [\"resonance/madlad7-v2-installed-owner-win2025-20261205-764ac38\"]\n",
+      "after": "    branches: [\"resonance/madlad7-v2-installed-owner-win2025-hostfix-20261205-764ac38\"]\n"
+    },
+    {
+      "purpose": "isolated fresh branch concurrency group",
+      "before": "  group: resonance-madlad7-v2-installed-owner-refs/heads/resonance/madlad7-v2-installed-owner-20261204-764ac38\n",
+      "after": "  group: resonance-madlad7-v2-installed-owner-${{ github.ref }}\n"
+    },
+    {
+      "purpose": "terminal prior run requires no cancellation",
+      "before": "  cancel-in-progress: true\n",
+      "after": "  cancel-in-progress: false\n"
+    },
+    {
+      "purpose": "single pinned setup-python executable and actual pre-pip version/path admission",
+      "before": "          $hostPython = (Get-Command python -CommandType Application).Source\n",
+      "after": "          if ([string]::IsNullOrWhiteSpace($env:pythonLocation)) { throw 'The pinned setup-python installation directory is missing.' }\n          $hostPython = Join-Path $env:pythonLocation 'python.exe'\n          if (-not (Test-Path -LiteralPath $hostPython -PathType Leaf)) { throw 'The exact setup-python executable is missing.' }\n          & $hostPython -I -S -B -X utf8 -c \"import json,os,struct,sys; assert sys.platform == 'win32' and sys.implementation.name == 'cpython' and sys.version_info[:3] == (3,11,9) and struct.calcsize('P') == 8; assert sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode and sys.flags.utf8_mode; assert os.path.isabs(sys.argv[1]) and os.path.normcase(os.path.abspath(sys.executable)) == os.path.normcase(os.path.abspath(sys.argv[1])); print(json.dumps(dict(python=sys.executable, version=sys.version, version_info=list(sys.version_info[:3]), pointer_bytes=struct.calcsize('P'), selected_by='pinned_setup_python_pythonLocation'), sort_keys=True))\" $hostPython\n          if ($LASTEXITCODE -ne 0) { throw 'The selected build host is not the exact isolated Windows x64 CPython3.11.9.' }\n"
+    }
+  ],
+  "tree": {
+    "tree": "aef272c739b8dd5ebb7b63858fb9f9d52953ebd6",
+    "leaves": 3308,
+    "application_leaves_unchanged": 3260,
+    "prior_nonworkflow_leaves_unchanged": 3307,
+    "only_changed_leaf": ".github/workflows/resonance-madlad7-v2-installed-owner.yml"
+  },
+  "commit": {
+    "commit": "6fd8c431f41a071b998c1202d25e6a4af3a55c4c",
+    "tree": "aef272c739b8dd5ebb7b63858fb9f9d52953ebd6",
+    "sole_parent": "016373a0dbb7270d5f2da8ba45112a91b4d784fa"
+  },
+  "branch": {
+    "commit": "6fd8c431f41a071b998c1202d25e6a4af3a55c4c",
+    "tree": "aef272c739b8dd5ebb7b63858fb9f9d52953ebd6",
+    "sole_parent": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "branch": "resonance/madlad7-v2-installed-owner-win2025-hostfix-20261205-764ac38",
+    "workflow": "c2930f5f5dd61b2bfcd048c1235b526775f5e61b",
+    "published": true,
+    "observed_at": "2026-12-05 09:45:02 UTC"
+  },
+  "actual_registration": {
+    "run": 47505837790,
+    "job": 145629797485,
+    "attempt": 1,
+    "commit": "6fd8c431f41a071b998c1202d25e6a4af3a55c4c",
+    "tree": "aef272c739b8dd5ebb7b63858fb9f9d52953ebd6",
+    "workflow": "c2930f5f5dd61b2bfcd048c1235b526775f5e61b",
+    "branch": "resonance/madlad7-v2-installed-owner-win2025-hostfix-20261205-764ac38",
+    "status": "in_progress",
+    "job_status": "in_progress",
+    "conclusion": null,
+    "runner_id": 1000507382,
+    "steps": 25,
+    "labels": [
+      "windows-2025"
+    ],
+    "observed_at": "2026-12-05 09:46:40 UTC"
+  },
+  "complete_API_originals": {
+    "commit-page": {
+      "blob": "0a5a6c94a02598d8cef9877cb7dc391900e253b9",
+      "bytes": 61961,
+      "sha256": "a90fcfd05ebfd11eaef45e36393409b734463c29541fcb6bb10c9d27149ec83e"
+    },
+    "registered-run": {
+      "blob": "6dee47a0625a6a0b346ab74bde93f94152aacbb4",
+      "bytes": 13656,
+      "sha256": "b84ff9ffbd8db2fd56eea8f44be7c96e0f2c1f5e8707d46f91b92ef9f3472d1f"
+    },
+    "registered-jobs": {
+      "blob": "6397a97eec8ff2c82cf7218ff66933eb2b541769",
+      "bytes": 5469,
+      "sha256": "aa46fb7c3c2d8c022ee9d03ff50318f04a796302470e02bbc6c0c419849b4698"
+    }
+  },
+  "semantics": {
+    "fixed_pins": 52,
+    "full_source_map_including_self": 53,
+    "prior_actual_source40_source62": 102,
+    "fresh_source_contracts": 46,
+    "total_contracts": 148,
+    "all_fresh46_reexecute": true,
+    "old_failed_run_source46_not_reused": true,
+    "installed93_and_complete_new_semantics_still_required": true,
+    "prior_diagnostic_and_all_failed_outputs_unchanged": true
+  },
+  "unchanged_consumers": {
+    "helper": "0469d72d9de5927c15b60e0ff8ed14cda006fc2b",
+    "private": "81e50de6b62bdf938ca67c9e7780033f15d18dae",
+    "reader": "e54f95629de4fbb94b827cbd6bdde1cf3c502f5e",
+    "audit": "a6d94e96429f0cf09cf6825c1d9c3eda94b33cc2",
+    "directPython": "e437426ec66ff349757d369135fca5e9a861aa09",
+    "directJS": "86f00775a8980b2282d5029d44ff34fb0e6043d8",
+    "final": "41932b3409b8bd5612852c09200634bcd26b6727"
+  },
+  "private_and_final_publication": "NOT_RUN",
+  "no_main_change": true,
+  "no_cancellation": true,
+  "no_public_release": true,
+  "new_candidate_original_commit_page": {
+    "blob": "0a5a6c94a02598d8cef9877cb7dc391900e253b9",
+    "bytes": 61961,
+    "sha256": "a90fcfd05ebfd11eaef45e36393409b734463c29541fcb6bb10c9d27149ec83e"
+  },
+  "direct_recovery_commit_API": "/commits/6fd8c431f41a071b998c1202d25e6a4af3a55c4c?per_page=1",
+  "whole_product_status": "NOT_COMPLETE_PENDING_ACTUAL_INSTALLED93_FULL_REVIEWS_PRIVATE3_AND_FINAL_PRIVATE5",
+  "recorded_at": "2026-12-05 09:52:14 UTC"
+}

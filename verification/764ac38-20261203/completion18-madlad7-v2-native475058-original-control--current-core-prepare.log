@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\scripts\qualification\application\prepare_retained_setup_core.py", line 480, in <module>
+    main()
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\scripts\qualification\application\prepare_retained_setup_core.py", line 473, in main
+    value = run(args)
+            ^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\scripts\qualification\application\prepare_retained_setup_core.py", line 425, in run
+    result = prepare(args, selected, delegated, standard, checked, admitted, before)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\scripts\qualification\application\prepare_retained_setup_core.py", line 338, in prepare
+    current = target_admission(args, standard, admitted, "before")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\scripts\qualification\application\prepare_retained_setup_core.py", line 289, in target_admission
+    standard["owned_process"]([python, "-I", "-B", "-X", "utf8", "-c", CURRENT_IDENTITY_CODE,
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\original-application\carr-library\scripts\windows_standard_installer_smoke.py", line 111, in owned_process
+    raise RuntimeError(f'Native acceptance failed at {log.name}: exit {result}')
+RuntimeError: Native acceptance failed at installed-before-process.log: exit 1
