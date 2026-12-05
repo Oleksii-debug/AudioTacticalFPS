@@ -27,8 +27,8 @@ import traceback
 from uuid import uuid4
 
 PRODUCT = {
-    "commit": "c3df7ef157cc132f607ffe2fec68a2432aa13457",
-    "tree": "87e9c778072aaed72f059cf93aa20d9ac0d64310",
+    "commit": "4fbf6ead8c7d9d531e9a4fb5b91c88fef5732525",
+    "tree": "a35cc0a0b54092396bd28f4dd2815b5a8451c625",
     "source_tree": "9e2d381fa8d26d5a1a050a0b8c24f6d48c848c12",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
 }

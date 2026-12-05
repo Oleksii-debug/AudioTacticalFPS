@@ -42,9 +42,9 @@ OWNED_SERVICE_BLOB = "8c6d97b1e9e38ce445226f92607a2146c4d05c9a"
 OWNED_SERVICE_CLEANUP_PATH = "carr-library/scripts/cleanup_current_product_vbcable.ps1"
 OWNED_SERVICE_CLEANUP_BLOB = "13cd686ba859d780f09f42ed84cc89255016cebc"
 MANIFEST_PATH = "carr-library/tests/current_product_nvda_source_cases.json"
-DRIVER_BLOB = "768b3bc416d9573917b8b6e325a100ade75868bb"
+DRIVER_BLOB = "40db3ba87f22c1f608afdc560b0a4fceed51892e"
 DIAGNOSTIC_BLOB = "ee5d30ecf35b5debf359e0d780f77c15f731f694"
-MANIFEST_BLOB = "ad82e20eaddbf77f67fa2c53af62e07b0d22740a"
+MANIFEST_BLOB = "cfec6fd060ea5bc622996c9751e5519139d0f843"
 SUPPORT_BLOB = "021aae187fb401c925abb80724737f90def8e393"
 METHOD_COUNT = 266
 PRIOR_PRODUCT_GATE = {
@@ -68,24 +68,24 @@ CURRENT_PRODUCT_SOURCE_GATE_REFERENCE = {
     "source_repository": "Oleksii-debug/AudioTacticalFPS",
     "execution_repository": "Oleksii-debug/AudioTacticalFPS",
     "product": {
-        "commit": "c3df7ef157cc132f607ffe2fec68a2432aa13457",
-        "tree": "87e9c778072aaed72f059cf93aa20d9ac0d64310",
+        "commit": "4fbf6ead8c7d9d531e9a4fb5b91c88fef5732525",
+        "tree": "a35cc0a0b54092396bd28f4dd2815b5a8451c625",
         "source_tree": "9e2d381fa8d26d5a1a050a0b8c24f6d48c848c12",
         "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212"
     },
-    "control": "f45b215b033ab6729aa019519b3773680f6966ec",
-    "control_tree": "167f67f1b25d576c083e0f759574671e209aa87e",
+    "control": "9ac018a17e9b934bb7fdd86d570487d143fcf09b",
+    "control_tree": "6b31b0682182ca648f2fa1f4426ee0a53b3f06d6",
     "workflow_path": ".github/workflows/current-product-hymt3-source.yml",
-    "controller_git_blob": "198c92ea074f2aaf2a9bf40a03c87afbfcef68fa",
-    "manifest_git_blob": "1f53ea32ce7c929c4184079370a1f4b35da02547",
+    "controller_git_blob": "9fdfe2340442efeb5998887662c92588992e5d8c",
+    "manifest_git_blob": "a0be330a4c890166c93e779da6e6f9935c493af0",
     "run_id": "UNBOUND",
     "run_attempt": "UNBOUND",
     "original_proof_commit": "UNBOUND",
     "original_proof_tree": "UNBOUND",
-    "scope": "SEPARATE_FULL380_FINAL_PRODUCT_SOURCE",
+    "scope": "SEPARATE_FULL383_INSTALLER_PRODUCT_SOURCE",
     "status": "UNBOUND_NOT_ACCEPTED",
     "proof_readmission_in_this_run": "NOT_RUN",
-    "native_publication_authority": "SEPARATE_ROOT_REVIEW_OF_FULL380_AND_CURRENT429_ORIGINALS",
+    "native_publication_authority": "SEPARATE_ROOT_REVIEW_OF_FULL383_AND_CURRENT429_ORIGINALS",
     "native_execution_repository": "UNBOUND",
     "native_execution_visibility": "PRIVATE_REQUIRED",
     "native_execution_workflow": "UNBOUND",
