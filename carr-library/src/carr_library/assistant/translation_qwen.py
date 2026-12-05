@@ -92,6 +92,25 @@ def _exact_identifier_matches(value):
             yield match
 
 
+def _standalone_identifier_counts(value):
+    """Count exact identifiers bounded by conservative prose delimiters.
+
+    Keep the existing broad matcher for segmentation and total occurrences.
+    A standalone source code must not survive merely as a substring of a
+    path, URL, filename, compound suffix or invisible/combining character.
+    """
+    delimiters = frozenset("()[]{}\"'«»“”‘’`!,;—–")
+
+    def boundary(index):
+        return (index < 0 or index >= len(value) or value[index].isspace()
+                or value[index] in delimiters)
+
+    return Counter(match.group() for match in _exact_identifier_matches(value)
+                   if boundary(match.start() - 1)
+                   and (boundary(match.end())
+                        or (value[match.end()] in '.:?' and boundary(match.end() + 1))))
+
+
 def split_text(value):
     """Current segmentation: preserve exact identifiers at forced boundaries."""
     return _split_text(value, preserve_identifiers=True)
@@ -255,4 +274,8 @@ def response(raw, *, operation, text='', source='auto', target='en'):
         return Counter(match.group() for match in _exact_identifier_matches(fragment))
     if identifiers(text) != identifiers(output):
         raise ValueError('The Qwen result changed an exact source identifier; no result was accepted.')
+    standalone_source = _standalone_identifier_counts(text)
+    standalone_output = _standalone_identifier_counts(output)
+    if any(standalone_output[token] != count for token, count in standalone_source.items()):
+        raise ValueError('The Qwen result changed a standalone source identifier; no result was accepted.')
     return {'text': output, 'detected_source': None}

@@ -72,3 +72,47 @@ def test_valid_extensions_remain_compatible(extension):
 def test_malformed_or_oversized_response_has_validation_error(raw):
     with pytest.raises(ValueError):
         qwen.response(raw, operation='languages')
+
+
+@pytest.mark.parametrize('source,target,head,tail', [
+    ('en', 'uk', 'Keep', 'Збережіть'),
+    ('uk', 'en', 'Збережіть', 'Keep'),
+])
+@pytest.mark.parametrize('identifier', ['QX-17', 'A_B-09'])
+@pytest.mark.parametrize('embedding', [
+    'https://example.test/{}', 'folder/{}', '{}.pdf', '{}:detail',
+    '{}?x=1', 'https://example.test?{}', '{}#fragment', '@{}', '{}\u200d', '{}\u0301',
+    '{} / {}.pdf',
+])
+def test_standalone_qwen_identifier_cannot_be_replaced_by_embedded_match(
+        source, target, head, tail, identifier, embedding):
+    # The last case retains the total token count but moves one occurrence.
+    original = f'{head} {identifier}.'
+    if embedding.count('{}') == 2:
+        original = f'{head} {identifier} and {identifier}.'
+    translated = tail + ' ' + embedding.format(*([identifier] * embedding.count('{}')))
+    value = completion(source, target, original, translated)
+    with pytest.raises(ValueError, match='identifier'):
+        qwen.response(encoded(value), operation='text', text=original, source=source, target=target)
+
+
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('original,translated', [
+    ('Keep QX-17.', 'Збережіть QX-17!'),
+    ('Keep QX-17: yes.', 'Збережіть QX-17: так.'),
+    ('Keep QX-17 and A_B-09.', 'Збережіть «A_B-09», «QX-17».'),
+    ('Keep `QX-17`.', 'Збережіть (QX-17).'),
+    ('Keep QX-17—yes.', 'Збережіть QX-17 — так.'),
+    ('Keep QX-17 and QX-17.', 'Збережіть QX-17; QX-17.'),
+    ('Keep folder/QX-17 and QX-17.', 'Збережіть QX-17 і folder/QX-17.'),
+    ('Keep folder/QX-17.', 'Збережіть folder/QX-17.'),
+    ('Keep QX-17\nA_B-09.', 'Збережіть A_B-09\tQX-17.'),
+    ('Keep QX-17?', 'Збережіть [QX-17].'),
+])
+def test_qwen_identifier_prose_delimiters_and_existing_embedded_context_remain_accepted(
+        source, target, original, translated):
+    if source == 'uk':
+        original, translated = translated, original
+    value = completion(source, target, original, translated)
+    assert qwen.response(encoded(value), operation='text', text=original, source=source, target=target) == {
+        'text': translated, 'detected_source': None}
