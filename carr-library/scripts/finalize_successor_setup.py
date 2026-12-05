@@ -35,9 +35,9 @@ REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
 NATIVE_INDEX = "carr-library/packaging/final-setup-evidence/native36-index.json"
 NATIVE_INDEX_BLOB = "42831df411e13a59d75d7fe8d4133d4703a91c6e"
 ACCEPTANCE = "carr-library/packaging/final-setup-evidence/translation-acceptance.json"
-ACCEPTANCE_BLOB = "@@ACCEPTED_MADLAD7_V2_AUTHORITY_BLOB@@"
+ACCEPTANCE_BLOB = "99d960f8c57dd1bcd0b61be5f3c849702b661b97"
 GUIDE = "carr-library/packaging/final-setup-evidence/START_SETUP_UK.base.txt"
-GUIDE_BLOB = "126b0d92474aa41a2740fda070caee1cd86504f0"
+GUIDE_BLOB = "04ec0b95eef8011ac022b65c2caa9cd5d806721c"
 CHUNK_ROOT = "carr-library/packaging/final-setup-evidence/native36"
 GUIDE_SLOT = "@@ACCEPTED_MADLAD7_V2_OWNER_URL@@"
 WHEEL = {"bytes": 2737463, "sha256": "24099299ef97b68aef58129c2f2faab49bb934a9a0e2805cdaba1b6d3a556b46"}
@@ -560,9 +560,9 @@ def verified_inputs(args, admitted, receipt, observation, reader, publisher):
     paths, hashes = {}, {}
     for key, expected in admitted["files"].items():
         row = receipt["inputs"][key]
-        require(type(row) is dict and set(row) == {"path", "bytes", "sha256"}
-                and {name: row[name] for name in ("bytes", "sha256")} ==
-                    {name: expected[name] for name in ("bytes", "sha256")},
+        require(type(row) is dict and set(row) == {"path", "id", "name", "bytes", "sha256"}
+                and {name: row[name] for name in ("id", "name", "bytes", "sha256")} ==
+                    {name: expected[name] for name in ("id", "name", "bytes", "sha256")},
                 "An acquired owner asset differs from its immutable authority.")
         path = ordinary(row["path"]).resolve(strict=True)
         require(path.parent == root and path.name == expected["name"],
