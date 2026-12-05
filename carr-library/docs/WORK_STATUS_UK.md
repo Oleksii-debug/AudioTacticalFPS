@@ -900,3 +900,12 @@ DONE: усі109 finite-plan bindings,6 consumer pins, попередні239 bulk
 **38 повних ordinary installed-модулів/1246 PASS/0FAIL/0SKIP**, три exit0,38 фактичних checks по482Python-файли. Fresh wheel554/482,2818108bytes,SHA256 `9eeb0f0ce8b634e3a58c76c17dfc0bf7b9977b3a34e4689a88c418ffd35df2e0`. Окремі донорські source-набори1000 і246PASS, первинні17 і6 regressionFAIL, незалежні APPROVE та попереднє невідоме збирання session64728 збережені. [Поточний звіт, первинні архіви та точні межі](acceptance/final-history-voice-20261205/README_UK.md). [Попередній86-файловий checkpoint730](acceptance/canonical-reception-730-20261205/README_UK.md) має окрему область65/4451.
 
 Новий Windows/native/installer/model і whole-product FINAL цим записом не прийняті. Нормальні CI-gates PR/merge залишено; додаткових owner/model producers не створено.
+
+
+## 2026-12-05 UTC — DONE: поточне канонічне приймання після PR2203
+
+**DONE_SOURCE_AND_INSTALLED:** local54bdf4e6344275476084744bd0c0f0a30d5e8c99 = published8ae7f1b2b9ed7442eae18f8692615a3b1928b2f2 за exact tree `c0e3da07929144927082bf973d94591815d87ae2`. Всі canonical755/PR2203 bytes збережено поряд із подвійною історією Qwen/Hy та OpenVoice ChangeTime/cache6. Межі перекладеного тексту й його кінцевий ліміт узгоджено без зміни квитанцій.
+
+**38 повних SOURCE-модулів/1258 PASS та ті самі38 INSTALLED-модулів/1258 PASS**,0 FAIL/SKIP у кожному режимі, шість exit0,606 точних input hashes,38 installed checks по482Python. Fresh wheel554/482,2819491bytes,SHA256 `ba81dbe98825d7e590467b9737eef70e0445e45661bc6c60c02346318a795102`. Чотири нові seam-сценарії ×три provider fixtures дають12 випадків; оцінку1250 не видають за виконання. Початковий supplemental-origin probe FAIL і його окреме виправлення збережено без rebuild/reinstall/test retry.
+
+[Повний актуальний звіт,50-файловий первинний архів та незалежні огляди](acceptance/latest-canonical-reception-20261205/README_UK.md). Попередні034/1246 та730/4451 мають окремі незмінні докази. Повний Windows bulk6809, кінцева native/installer/model поставка та whole-product FINAL залишаються окремими фактичними умовами; звичайні CI-gates не вимкнені.
