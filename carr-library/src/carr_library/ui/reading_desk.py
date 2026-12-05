@@ -16,6 +16,44 @@ from ..research.export_file import write_export, export_completion
 from .export_destination import approve_export_destination
 from ..research.topic_tree import TopicTree
 from .research_actions import NativeDialogs
+from .studio_dialog_language import dialog_translator
+
+
+_READING_UK = {
+    "Read book — {title}": "Читати книжку — {title}",
+    "Current source location and verification status": "Поточна позиція джерела та стан перевірки",
+    "Full source page or text segment": "Повна сторінка джерела або текстовий сегмент",
+    "Reading operation status": "Стан операції читання",
+    "Create editable reading copy...": "Створити редаговану копію для читання...",
+    "Cancel reader operation": "Скасувати операцію читання",
+    "Close reader": "Закрити читач",
+    "Preparing editable reading copy": "Підготовка редагованої копії для читання",
+    "Live reading closed. Original source text is unchanged.": "Читання вголос закрито. Оригінальний текст джерела не змінено.",
+    "Wait for the current reader operation or choose Cancel reader operation.": "Дочекайтеся завершення поточної операції читання або скасуйте її.",
+    "Reading operation cancelled.": "Операцію читання скасовано.",
+    "Opening source location": "Відкриття позиції джерела",
+    "Opening first source location": "Відкриття першої позиції джерела",
+    "Returning to reading location": "Повернення до позиції читання",
+    "Opening reading position": "Відкриття позиції читання",
+    "Checking current source location": "Перевірка поточної позиції джерела",
+    "Current source location checked.": "Поточну позицію джерела перевірено.",
+    "Saving page bookmark": "Збереження закладки сторінки",
+    "Page bookmark saved.": "Закладку сторінки збережено.",
+    "Opening bookmarked source": "Відкриття джерела за закладкою",
+    "Renaming bookmark": "Перейменування закладки",
+    "Bookmark renamed.": "Закладку перейменовано.",
+    "Deleting bookmark": "Видалення закладки",
+    "Bookmark deleted. Source text is unchanged.": "Закладку видалено. Текст джерела не змінено.",
+    "Loading page bookmarks": "Завантаження закладок сторінок",
+    "Resuming source reading": "Продовження читання джерела",
+    "Open a reading position first.": "Спочатку відкрийте позицію читання.",
+    "Enter a whole-number reading position.": "Введіть цілу числову позицію читання.",
+    "Source location loaded. Page-level resume saved. Use {shortcut} for reader shortcuts.": "Позицію джерела завантажено. Позицію продовження збережено. Натисніть {shortcut}, щоб відкрити посібник зі скорочень читача.",
+    "Source location loaded. Page-level resume saved. Choose Reader keyboard guide for shortcuts.": "Позицію джерела завантажено. Позицію продовження збережено. Виберіть посібник зі скорочень читача.",
+    "Export reading positions and bookmarks": "Експорт позицій читання та закладок",
+    "Import reading positions and bookmarks": "Імпорт позицій читання та закладок",
+    "Reading state JSON (*.json)|*.json": "Стан читання JSON (*.json)|*.json",
+}
 
 
 def _chosen(index, values):
@@ -169,7 +207,7 @@ class ReadingDialog:
         import wx
 
         self.wx, self.parent = wx, parent
-        self.dialog = wx.Dialog(parent, title='Read book — ' + desk.title, size=(880, 700))
+        self.dialog = wx.Dialog(parent, title=self._tr('Read book — {title}', title=desk.title), size=(880, 700))
         self.dialogs = NativeDialogs()
         self.cancelled = threading.Event()
         # Native source validation must observe this dialog's cancel action,
@@ -186,17 +224,17 @@ class ReadingDialog:
         # Native edit accessibility derives its label from the preceding HWND.
         # Keep each visible label immediately before its edit in creation order.
         self.location_label = wx.StaticText(self.dialog)
-        self.location_label.SetLabelText('Current source location and verification status')
+        self.location_label.SetLabelText(self._tr('Current source location and verification status'))
         layout.Add(self.location_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.location = wx.TextCtrl(self.dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        self.location.SetName('Current source location and verification status')
+        self.location.SetName(self._tr('Current source location and verification status'))
         self.location.SetMinSize((-1, 90))
         layout.Add(self.location, 0, wx.EXPAND | wx.ALL, 8)
         self.text_label = wx.StaticText(self.dialog)
-        self.text_label.SetLabelText('Full source page or text segment')
+        self.text_label.SetLabelText(self._tr('Full source page or text segment'))
         layout.Add(self.text_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.text = wx.TextCtrl(self.dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        self.text.SetName('Full source page or text segment')
+        self.text.SetName(self._tr('Full source page or text segment'))
         layout.Add(self.text, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         navigation = wx.WrapSizer(wx.HORIZONTAL)
         self._button(navigation, 'Previous source location', lambda _: self.navigate(-1),
@@ -230,18 +268,20 @@ class ReadingDialog:
                      command_id='reader.speak')
         layout.Add(bookmarks, 0, wx.EXPAND | wx.ALL, 4)
         self.status_label = wx.StaticText(self.dialog)
-        self.status_label.SetLabelText('Reading operation status')
+        self.status_label.SetLabelText(self._tr('Reading operation status'))
         layout.Add(self.status_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.status = wx.TextCtrl(self.dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        self.status.SetName('Reading operation status')
+        self.status.SetName(self._tr('Reading operation status'))
         self.status.SetMinSize((-1, 65))
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
         footer = wx.BoxSizer(wx.HORIZONTAL)
-        self.cancel = wx.Button(self.dialog, label='Cancel reader operation')
+        self.cancel = wx.Button(self.dialog, label=self._tr('Cancel reader operation'))
+        self.cancel.SetName(self._tr('Cancel reader operation'))
         self.cancel.Bind(wx.EVT_BUTTON, lambda _: self.cancelled.set())
         self.cancel.Disable()
         footer.Add(self.cancel, 0, wx.ALL, 4)
-        close = wx.Button(self.dialog, wx.ID_CANCEL, 'Close reader')
+        close = wx.Button(self.dialog, wx.ID_CANCEL, self._tr('Close reader'))
+        close.SetName(self._tr('Close reader'))
         close.Bind(wx.EVT_BUTTON, self.close)
         footer.Add(close, 0, wx.ALL, 4)
         layout.Add(footer, 0, wx.ALIGN_RIGHT)
@@ -251,8 +291,15 @@ class ReadingDialog:
         self.keyboard = ReaderKeyboardAdapter(self, getattr(parent, 'keyboard_commands', None))
         self.dialog.Bind(wx.EVT_CLOSE, self.close)
 
+    def _tr(self, message, **values):
+        return dialog_translator(getattr(self, 'parent', None), _READING_UK)(message, **values)
+
     def _button(self, sizer, label, handler, modifier=None, key=None, *, command_id=None):
         wx = self.wx
+        # Registered buttons retain canonical English names for the existing
+        # ReaderKeyboardAdapter, which owns their translations and remaps.
+        if command_id is None:
+            label = self._tr(label)
         button = wx.Button(self.dialog, label=label)
         button.SetName(label)
         button.Bind(wx.EVT_BUTTON, handler)
@@ -268,7 +315,7 @@ class ReadingDialog:
         return button
 
     def _error(self, error):
-        self.status.ChangeValue(str(error))
+        self.status.ChangeValue(self._tr(str(error)))
         self.status.SetFocus()
 
     def edit_reading_copy(self, event=None):
@@ -307,7 +354,7 @@ class ReadingDialog:
                 title=page.title, cursor=cursor, selection=selection, location=page.location,
                 guard=self.controller.check, source_loader=load, ordinal=page.ordinal, total=page.total)
             self.controller.check()
-            self.status.ChangeValue(warning or 'Live reading closed. Original source text is unchanged.')
+            self.status.ChangeValue(warning or self._tr('Live reading closed. Original source text is unchanged.'))
             self.text.SetFocus()
         except Exception as exc:
             self._error(exc)
@@ -323,7 +370,7 @@ class ReadingDialog:
         for button in self.buttons:
             button.Disable()
         self.cancel.Enable()
-        self.status.ChangeValue(title + '…')
+        self.status.ChangeValue(self._tr(title) + '…')
 
         def work():
             self.controller.check()
@@ -364,9 +411,10 @@ class ReadingDialog:
         # completed after cancellation or close never reaches this point.
         self.controller.accept(navigation)
         help_shortcut = self.keyboard.shortcut('reader.help') if hasattr(self, 'keyboard') else 'F1'
-        self.status.ChangeValue(self.controller.save_warning or
-            ('Source location loaded. Page-level resume saved. '
-             + (f'Use {help_shortcut} for reader shortcuts.' if help_shortcut else 'Choose Reader keyboard guide for shortcuts.')))
+        self.status.ChangeValue(self.controller.save_warning or (
+            self._tr('Source location loaded. Page-level resume saved. Use {shortcut} for reader shortcuts.',
+                     shortcut=help_shortcut) if help_shortcut else
+            self._tr('Source location loaded. Page-level resume saved. Choose Reader keyboard guide for shortcuts.')))
         self.text.SetFocus()
 
     def navigate(self, direction):
@@ -400,7 +448,7 @@ class ReadingDialog:
         def show(page):
             self.location.ChangeValue(location_text(page))
             self.location.SetInsertionPoint(0)
-            self.status.ChangeValue('Current source location checked.')
+            self.status.ChangeValue(self._tr('Current source location checked.'))
             self.status.SetInsertionPoint(0)
             self.location.SetFocus()
         self._run('Checking current source location', self.controller.where, show)
@@ -421,7 +469,7 @@ class ReadingDialog:
                   lambda _: self._message('Page bookmark saved.'))
 
     def _message(self, value):
-        self.status.ChangeValue(value)
+        self.status.ChangeValue(self._tr(value))
         self.status.SetFocus()
 
     def manage_bookmarks(self, event=None):
@@ -525,10 +573,11 @@ class _Scope:
 class ReadingDialogs(NativeDialogs):
     def path(self, parent, *, save):
         import wx
+        tr = dialog_translator(parent, _READING_UK)
         dialog = wx.FileDialog(parent,
-            'Export reading positions and bookmarks' if save else 'Import reading positions and bookmarks',
+            tr('Export reading positions and bookmarks' if save else 'Import reading positions and bookmarks'),
             defaultFile='reading-bookmarks.json' if save else '',
-            wildcard='Reading state JSON (*.json)|*.json',
+            wildcard=tr('Reading state JSON (*.json)|*.json'),
             style=wx.FD_SAVE if save else (wx.FD_OPEN | wx.FD_FILE_MUST_EXIST))
         try:
             return Path(dialog.GetPath()) if dialog.ShowModal() == wx.ID_OK else None
