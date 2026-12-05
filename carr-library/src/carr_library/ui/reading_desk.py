@@ -11,6 +11,7 @@ import stat
 import threading
 
 from ..reader.reading_desk import ReadingDesk
+from ..citations.anchors import Locator
 from ..reader.reading_state import MAX_BYTES, ReadingState
 from ..research.export_file import write_export, export_completion
 from .export_destination import approve_export_destination
@@ -53,6 +54,40 @@ _READING_UK = {
     "Export reading positions and bookmarks": "Експорт позицій читання та закладок",
     "Import reading positions and bookmarks": "Імпорт позицій читання та закладок",
     "Reading state JSON (*.json)|*.json": "Стан читання JSON (*.json)|*.json",
+    "{title}; author {author}.": "{title}; автор: {author}.",
+    "unknown": "невідомий",
+    "Reading position {ordinal} of {total}. {locator}.": "Позиція читання {ordinal} з {total}. {locator}.",
+    "Source text verified. Reading does not create or change a quotation.": "Текст джерела перевірено. Читання не створює й не змінює цитату.",
+    "Extracted text is unverified and requires independent review before quotation.": "Видобутий текст не перевірено; перед цитуванням потрібна незалежна перевірка.",
+    "Resume and bookmarks retain this source page or text segment, not the screen reader cursor.": "Продовження читання й закладки зберігають цю сторінку джерела або текстовий сегмент, а не курсор програми екранного доступу.",
+    "Segment {index} (unpaginated)": "Сегмент {index} (без поділу на сторінки)",
+    "p. {printed} (PDF page {index})": "с. {printed} (сторінка PDF {index})",
+    "PDF page {index} (printed page unverified)": "Сторінка PDF {index} (друковану сторінку не перевірено)",
+    "Go to reading position": "Перейти до позиції читання",
+    "Position from 1 to {total} in source order. This is not an asserted printed page number.": "Позиція від 1 до {total} у порядку джерела. Це не підтверджений номер друкованої сторінки.",
+    "Add page bookmark": "Додати закладку сторінки",
+    "Bookmark name. The bookmark saves this source page or text segment.": "Назва закладки. Закладка зберігає цю сторінку джерела або текстовий сегмент.",
+    "Bookmark management cancelled. No bookmark action was performed.": "Керування закладками скасовано. Жодної дії із закладками не виконано.",
+    "This book has no page bookmarks yet. ": "У цій книжці ще немає закладок сторінок. ",
+    "Use {shortcut} to add one.": "Натисніть {shortcut}, щоб додати закладку.",
+    "Choose Add named page bookmark.": "Виберіть «Додати іменовану закладку сторінки».",
+    "{label}; {kind} {index}; source revision {revision}": "{label}; {kind} {index}; версія джерела {revision}",
+    "physical page": "фізична сторінка",
+    "logical segment": "логічний сегмент",
+    "Page bookmarks": "Закладки сторінок",
+    "Choose a bookmark.": "Виберіть закладку.",
+    "Bookmark action": "Дія із закладкою",
+    "Open bookmark": "Відкрити закладку",
+    "Rename bookmark": "Перейменувати закладку",
+    "Delete bookmark": "Видалити закладку",
+    "Bookmark name": "Назва закладки",
+    "Delete the page bookmark \"{label}\"?": "Видалити закладку сторінки «{label}»?",
+    "Reader keyboard guide": "Посібник зі скорочень читача",
+    "Use the named reader buttons for navigation and bookmarks.": "Використовуйте кнопки читача з назвами для навігації та закладок.",
+    "Tab and Shift+Tab move among named native controls.\nThe full source text is read-only; use your usual screen-reader text navigation.\n": "Tab і Shift+Tab переміщують між іменованими елементами керування.\nПовний текст джерела доступний лише для читання; користуйтеся звичною навігацією програми екранного доступу.\n",
+    "Escape: close this reader and return to the library.": "Escape: закрити читач і повернутися до бібліотеки.",
+    "Resume and bookmarks save the current source page or text segment, not the NVDA cursor. Unknown printed pagination remains unknown. Unverified extracted text remains unverified. Reading and bookmarks do not approve quotations.": "Продовження читання й закладки зберігають поточну сторінку джерела або текстовий сегмент, а не курсор NVDA. Невідома друкована нумерація залишається невідомою. Неперевірений видобутий текст залишається неперевіреним. Читання й закладки не підтверджують цитат.",
+    "Reading, Export reading positions and bookmarks saves a separate JSON backup. Complete library backups include validated reader bookmarks, positions and live-reading cursors.": "Команда «Читання, Експортувати позиції читання й закладки» зберігає окрему резервну копію JSON. Повні резервні копії бібліотеки містять перевірені закладки читача, позиції та курсори читання вголос.",
 }
 
 
@@ -192,12 +227,27 @@ class ReaderController:
                                    cancelled=self._stopped)
 
 
-def location_text(page):
-    return (f'{page.title}; author {page.author or "unknown"}.\n'
-            f'Reading position {page.ordinal} of {page.total}. {page.locator.display()}.\n'
-            f'{page.status}\n'
-            'Resume and bookmarks retain this source page or text segment, '
-            'not the screen reader cursor.')
+def _locator_text(locator, tr):
+    # Only the existing validated locator type may supply a localized page label.
+    # Never infer printed pagination from a physical index or candidate label.
+    if not isinstance(locator, Locator):
+        return locator.display()
+    if locator.kind == 'logical_segment':
+        return tr('Segment {index} (unpaginated)', index=locator.index)
+    if locator.verified:
+        return tr('p. {printed} (PDF page {index})', printed=locator.printed, index=locator.index)
+    return tr('PDF page {index} (printed page unverified)', index=locator.index)
+
+
+def location_text(page, parent=None):
+    tr = dialog_translator(parent, _READING_UK)
+    return '\n'.join((
+        tr('{title}; author {author}.', title=page.title, author=page.author or tr('unknown')),
+        tr('Reading position {ordinal} of {total}. {locator}.', ordinal=page.ordinal,
+           total=page.total, locator=_locator_text(page.locator, tr)),
+        tr(page.status),
+        tr('Resume and bookmarks retain this source page or text segment, not the screen reader cursor.'),
+    ))
 
 
 class ReadingDialog:
@@ -406,7 +456,7 @@ class ReadingDialog:
         page = navigation.page
         self.text.ChangeValue(page.raw_text)
         self.text.SetInsertionPoint(0)
-        self.location.ChangeValue(location_text(page))
+        self.location.ChangeValue(location_text(page, getattr(self, 'parent', None)))
         # Only this UI-thread acceptance can change resume/history. A worker
         # completed after cancellation or close never reaches this point.
         self.controller.accept(navigation)
@@ -429,9 +479,9 @@ class ReadingDialog:
     def go_to(self, event=None):
         if self.busy:
             return
-        value = self.dialogs.text(self.dialog, 'Go to reading position',
-            f'Position from 1 to {len(self.controller.desk.pages)} in source order. '
-            'This is not an asserted printed page number.',
+        value = self.dialogs.text(self.dialog, self._tr('Go to reading position'),
+            self._tr('Position from 1 to {total} in source order. This is not an asserted printed page number.',
+                     total=len(self.controller.desk.pages)),
             str(self.controller.current.ordinal if self.controller.current else 1))
         if value is None:
             self.text.SetFocus()
@@ -446,7 +496,7 @@ class ReadingDialog:
 
     def where(self, event=None):
         def show(page):
-            self.location.ChangeValue(location_text(page))
+            self.location.ChangeValue(location_text(page, getattr(self, 'parent', None)))
             self.location.SetInsertionPoint(0)
             self.status.ChangeValue(self._tr('Current source location checked.'))
             self.status.SetInsertionPoint(0)
@@ -460,8 +510,8 @@ class ReadingDialog:
         if page is None:
             self._error('Open a reading position first.')
             return
-        label = self.dialogs.text(self.dialog, 'Add page bookmark',
-            'Bookmark name. The bookmark saves this source page or text segment.', page.locator.display())
+        label = self.dialogs.text(self.dialog, self._tr('Add page bookmark'),
+            self._tr('Bookmark name. The bookmark saves this source page or text segment.'), page.locator.display())
         if label is None:
             self.text.SetFocus()
             return
@@ -480,7 +530,7 @@ class ReadingDialog:
                 return False
             self.controller.check()
             if not accepted:
-                self.status.ChangeValue('Bookmark management cancelled. No bookmark action was performed.')
+                self.status.ChangeValue(self._tr('Bookmark management cancelled. No bookmark action was performed.'))
                 self.text.SetFocus()
                 return False
             return True
@@ -488,30 +538,33 @@ class ReadingDialog:
         def choose(rows):
             if not rows:
                 shortcut = self.keyboard.shortcut('reader.bookmark_add') if hasattr(self, 'keyboard') else 'Ctrl+B'
-                self._message('This book has no page bookmarks yet. '
-                              + (f'Use {shortcut} to add one.' if shortcut else 'Choose Add named page bookmark.'))
+                self._message(self._tr('This book has no page bookmarks yet. ')
+                              + (self._tr('Use {shortcut} to add one.', shortcut=shortcut) if shortcut
+                                 else self._tr('Choose Add named page bookmark.')))
                 return
-            labels = [f'{item.label}; {item.location.kind.replace("_", " ")} '
-                      f'{item.location.index}; source revision {item.location.revision[:12]}' for item in rows]
-            index = self.dialogs.choose(self.dialog, 'Page bookmarks', 'Choose a bookmark.', labels)
+            labels = [self._tr('{label}; {kind} {index}; source revision {revision}',
+                               label=item.label, kind=self._tr(item.location.kind.replace('_', ' ')),
+                               index=item.location.index, revision=item.location.revision[:12]) for item in rows]
+            index = self.dialogs.choose(self.dialog, self._tr('Page bookmarks'), self._tr('Choose a bookmark.'), labels)
             if not continue_after_modal(index is not None):
                 return
             item = _chosen(index, rows)
-            action = self.dialogs.choose(self.dialog, 'Bookmark action', item.label,
-                                         ('Open bookmark', 'Rename bookmark', 'Delete bookmark'))
+            action = self.dialogs.choose(self.dialog, self._tr('Bookmark action'), item.label,
+                                         tuple(self._tr(action) for action in
+                                               ('Open bookmark', 'Rename bookmark', 'Delete bookmark')))
             if not continue_after_modal(action is not None):
                 return
             _chosen(action, (0, 1, 2))
             if action == 0:
                 self._run('Opening bookmarked source', lambda: self.controller.open_bookmark(item), self._page)
             elif action == 1:
-                label = self.dialogs.text(self.dialog, 'Rename bookmark', 'Bookmark name', item.label)
+                label = self.dialogs.text(self.dialog, self._tr('Rename bookmark'), self._tr('Bookmark name'), item.label)
                 if continue_after_modal(label is not None):
                     self._run('Renaming bookmark', lambda: self.controller.rename_bookmark(item, label),
                               lambda _: self._message('Bookmark renamed.'))
             else:
                 confirmation = self.wx.MessageDialog(self.dialog,
-                    f'Delete the page bookmark "{item.label}"?', 'Delete bookmark',
+                    self._tr('Delete the page bookmark "{label}"?', label=item.label), self._tr('Delete bookmark'),
                     self.wx.YES_NO | self.wx.NO_DEFAULT | self.wx.ICON_QUESTION)
                 try:
                     accepted = confirmation.ShowModal() == self.wx.ID_YES
@@ -526,17 +579,16 @@ class ReadingDialog:
         if self.busy:
             return
         shortcuts = (self.keyboard.guide() if hasattr(self, 'keyboard') else
-                     'Use the named reader buttons for navigation and bookmarks.')
-        self.dialogs.show(self.dialog, 'Reader keyboard guide',
-            'Tab and Shift+Tab move among named native controls.\n'
-            'The full source text is read-only; use your usual screen-reader text navigation.\n'
-            + shortcuts + '\n'
-            'Escape: close this reader and return to the library.\n\n'
-            'Resume and bookmarks save the current source page or text segment, not the NVDA cursor. '
-            'Unknown printed pagination remains unknown. Unverified extracted text remains unverified. '
-            'Reading and bookmarks do not approve quotations.\n\n'
-            'Reading, Export reading positions and bookmarks saves a separate JSON backup. '
-            'Complete library backups include validated reader bookmarks, positions and live-reading cursors.')
+                     self._tr('Use the named reader buttons for navigation and bookmarks.'))
+        self.dialogs.show(self.dialog, self._tr('Reader keyboard guide'),
+            self._tr('Tab and Shift+Tab move among named native controls.\n'
+                     'The full source text is read-only; use your usual screen-reader text navigation.\n')
+            + shortcuts + '\n' + self._tr('Escape: close this reader and return to the library.') + '\n\n'
+            + self._tr('Resume and bookmarks save the current source page or text segment, not the NVDA cursor. '
+                       'Unknown printed pagination remains unknown. Unverified extracted text remains unverified. '
+                       'Reading and bookmarks do not approve quotations.') + '\n\n'
+            + self._tr('Reading, Export reading positions and bookmarks saves a separate JSON backup. '
+                       'Complete library backups include validated reader bookmarks, positions and live-reading cursors.'))
         self.text.SetFocus()
 
     def close(self, event=None):

@@ -204,3 +204,43 @@ def test_reading_state_file_dialog_localization_preserves_cancel_and_json_filter
     assert kwargs['defaultFile'] == ('reading-bookmarks.json' if save else '')
     native.GetPath.assert_not_called()
     native.Destroy.assert_called_once_with()
+
+
+@pytest.mark.parametrize('kind,index,printed,verified,expected,not_expected', [
+    ('logical_segment', 4, None, False, 'Сегмент 4 (без поділу на сторінки)', 'сторінка PDF'),
+    ('physical_page', 9, 'candidate 83', False, 'Сторінка PDF 9 (друковану сторінку не перевірено)', 'candidate 83'),
+    ('physical_page', 9, 'x{iv} & 83', True, 'с. x{iv} & 83 (сторінка PDF 9)', 'не перевірено'),
+])
+def test_ukrainian_source_location_never_invents_printed_pagination(kind, index, printed, verified, expected, not_expected):
+    from carr_library.citations.anchors import Locator
+    current = page()
+    current.locator = Locator(kind, index, printed, verified)
+    current.title = 'AT&T {literal} title'
+    current.author = None
+    current.status = 'Source text verified. Reading does not create or change a quotation.'
+    parent = SimpleNamespace(ui_language='uk')
+    rendered = reading_desk.location_text(current, parent)
+    assert expected in rendered and not_expected not in rendered
+    assert 'AT&T {literal} title; автор: невідомий.' in rendered
+    assert 'Текст джерела перевірено.' in rendered
+    assert current.locator.display() in reading_desk.location_text(current)
+
+
+@pytest.mark.parametrize('reader_widgets', ['uk'], indirect=True)
+def test_ukrainian_reader_help_and_go_to_keep_keyboard_and_source_order(reader_widgets):
+    reader = reader_widgets.reader
+    reader.dialogs = Mock()
+    reader.help()
+    parent, title, guide = reader.dialogs.show.call_args.args
+    assert parent is reader.dialog and title == 'Посібник зі скорочень читача'
+    assert 'Ctrl+PageDown: Наступна позиція джерела.' in guide
+    assert 'Невідома друкована нумерація залишається невідомою.' in guide
+    assert reader_widgets.focus[-1] is reader.text
+    reader.controller.desk.pages = [1, 2, 3]
+    reader.dialogs.text.return_value = None
+    reader.go_to()
+    parent, title, prompt, default = reader.dialogs.text.call_args.args
+    assert title == 'Перейти до позиції читання'
+    assert 'від 1 до 3' in prompt and 'не підтверджений номер друкованої сторінки' in prompt
+    assert default == '1' and parent is reader.dialog
+    assert reader_widgets.focus[-1] is reader.text
