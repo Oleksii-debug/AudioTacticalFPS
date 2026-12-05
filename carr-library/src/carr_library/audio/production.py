@@ -1033,7 +1033,8 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
         if file_identity(directory.lstat()) != directory_identity:
             return None
         return result
-    except (InterruptedError, _ConflictingPlanReceipt):
+    except (InterruptedError, TimeoutError, _ConflictingPlanReceipt):
+        # A deadline is not evidence that an otherwise retained export is corrupt.
         raise
     except (OSError, ValueError, KeyError, TypeError, OverflowError, json.JSONDecodeError):
         return None
@@ -1094,7 +1095,7 @@ def _completed_stem_geometry_matches(directory, result, sample_rate, *, cancelle
         check_cancelled(cancelled)
         try:
             info = audio.wav_info(directory / name)
-        except InterruptedError:
+        except (InterruptedError, TimeoutError):
             raise
         except (OSError, ValueError):
             check_cancelled(cancelled)
