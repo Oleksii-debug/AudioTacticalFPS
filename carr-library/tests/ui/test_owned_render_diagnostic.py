@@ -3,9 +3,11 @@ import copy
 import ctypes
 import hashlib
 import importlib.util
+import json
 from pathlib import Path
 import struct
 import sys
+import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
@@ -172,6 +174,134 @@ class OwnedRenderDiagnosticTests(unittest.TestCase):
                 backend.close()
             close.assert_called_once_with()
         self.assertFalse(backend.render_started)
+
+    def test_diagnostic_pair_preserves_original_route_and_serial_order(self):
+        selected = dict(endpoint_id='speakers', adapter_instance_id='owned',
+            adapter_device_id='same-adapter', state=1, data_flow='eRender',
+            connector_count=1, form_factor=1)
+        line = dict(selected, endpoint_id='line', form_factor=2)
+        rows = [line, selected]
+        before = copy.deepcopy(rows)
+        self.assertEqual(diagnostic.owned_calibration_targets(rows, selected),
+            ((selected, 'render-calibration'), (line, 'line-render-calibration')))
+        self.assertEqual(rows, before)
+
+    def test_diagnostic_pair_rejects_foreign_inactive_ambiguous_or_missing_inputs(self):
+        selected = dict(endpoint_id='speakers', adapter_instance_id='owned',
+            adapter_device_id='same-adapter', state=1, data_flow='eRender',
+            connector_count=1, form_factor=1)
+        mutations = (
+            lambda rows: rows.pop(),
+            lambda rows: rows.append(dict(rows[1], endpoint_id='third')),
+            lambda rows: rows[1].update(endpoint_id='speakers'),
+            lambda rows: rows[1].update(adapter_instance_id='foreign'),
+            lambda rows: rows[1].update(adapter_device_id='foreign'),
+            lambda rows: rows[1].update(state=2),
+            lambda rows: rows[1].update(data_flow='eCapture'),
+            lambda rows: rows[1].update(connector_count=2),
+            lambda rows: rows[1].update(form_factor=1),
+            lambda rows: rows[1].update(form_factor=True),
+            lambda rows: rows[1].update(unexpected='field'))
+        for mutate in mutations:
+            rows = [dict(selected), dict(selected, endpoint_id='line', form_factor=2)]
+            mutate(rows)
+            with self.subTest(mutation=mutate), self.assertRaises(RuntimeError):
+                diagnostic.owned_calibration_targets(rows, selected)
+
+    def test_cleanup_authority_is_issued_only_after_render_and_capture_close(self):
+        backend = RenderFixture()
+        self.assertFalse(backend.cleanup_complete)
+        backend.render_started = True
+        with patch.object(capture._NativeWasapi, 'close') as close:
+            backend.close()
+            close.assert_called_once_with()
+        self.assertTrue(backend.cleanup_complete)
+        backend = RenderFixture()
+        with patch.object(capture._NativeWasapi, 'close', side_effect=RuntimeError('capture cleanup')):
+            with self.assertRaisesRegex(RuntimeError, 'capture cleanup'):
+                backend.close()
+        self.assertFalse(backend.cleanup_complete)
+        backend = RenderFixture()
+        backend.render_started = backend.stop_failure = True
+        with patch.object(capture._NativeWasapi, 'close'):
+            with self.assertRaisesRegex(RuntimeError, 'render stop failed'):
+                backend.close()
+        self.assertFalse(backend.cleanup_complete)
+
+    def test_post_nvda_diagnostics_close_first_input_before_second_and_never_qualify_speech(self):
+        self._exercise_serial_diagnostic(clean_first=True)
+
+    def test_unsettled_first_input_refuses_second_input(self):
+        self._exercise_serial_diagnostic(clean_first=False)
+
+    def _exercise_serial_diagnostic(self, *, clean_first):
+        selected = dict(endpoint_id='speakers', adapter_instance_id='owned',
+            adapter_device_id='same-adapter', state=1, data_flow='eRender',
+            connector_count=1, form_factor=1)
+        pair = [selected, dict(selected, endpoint_id='line', form_factor=2)]
+        created, captured = [], []
+        def make_backend(endpoint):
+            if created:
+                self.assertTrue(created[-1].cleanup_complete)
+            backend = SimpleNamespace(endpoint_id=endpoint, cleanup_complete=False,
+                sent_frames=72000, sent_digest=hashlib.sha256(b'diagnostic-only-test-double'))
+            created.append(backend)
+            return backend
+        def capture_only(backend, endpoint, output, seconds, bound):
+            self.assertEqual((seconds, bound), (3.0, 2 * 1024**2))
+            self.assertEqual(backend.endpoint_id, endpoint)
+            captured.append(endpoint)
+            backend.cleanup_complete = clean_first or endpoint == 'line'
+            if endpoint == 'speakers':
+                raise capture.CaptureError('zero samples', {'status': 'FAIL', 'nonzero_samples': 0})
+            return {'status': 'CAPTURED', 'nonzero_samples': 4}
+        native = SimpleNamespace(CaptureError=capture.CaptureError, _capture_session=capture_only)
+        endpoints = SimpleNamespace(observe_endpoints=lambda **kwargs: copy.deepcopy(pair),
+            select_endpoint=lambda *args, **kwargs: 'speakers')
+        gain = SimpleNamespace(admit_source=Mock(), admit_owned_endpoint=Mock(return_value=selected),
+            load=lambda name: {'windows_render_endpoints': endpoints, 'windows_wasapi_capture': native}[name])
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            evidence = root / 'nvda-source-results'
+            evidence.mkdir()
+            for name in ('nvda-audio.json', 'nvda-render-endpoints.json'):
+                (evidence / name).write_text('{}')
+            source_bytes = {}
+            for name, result in reports().items():
+                result['selected_render_endpoint'] = selected
+                (evidence / name).mkdir()
+                path = evidence / name / 'result.json'
+                path.write_text(json.dumps(result))
+                source_bytes[path] = path.read_bytes()
+            with patch.object(diagnostic, 'ROOT', root), \
+                    patch.object(diagnostic, 'load_gain', return_value=gain), \
+                    patch.object(diagnostic, 'require_exited') as gone, \
+                    patch.object(diagnostic, 'backend_type', return_value=make_backend), \
+                    patch.object(diagnostic.subprocess, 'run', return_value=SimpleNamespace(returncode=0)), \
+                    patch.dict(diagnostic.os.environ, RUNNER_TEMP=str(root), GITHUB_RUN_ID='123', GITHUB_RUN_ATTEMPT='1'), \
+                    patch('builtins.print'):
+                args = ['--source-commit', COMMIT, '--evidence-directory', str(evidence)]
+                if clean_first:
+                    self.assertEqual(diagnostic.main(args), 0)
+                else:
+                    with self.assertRaisesRegex(RuntimeError, 'must close'):
+                        diagnostic.main(args)
+                gone.assert_called_once_with([123, 124, 125])
+            self.assertEqual(captured, ['speakers', 'line'] if clean_first else ['speakers'])
+            for path, raw in source_bytes.items():
+                self.assertEqual(path.read_bytes(), raw)
+            first = json.loads((evidence / 'render-calibration/diagnostic-only.json').read_text())
+            self.assertEqual(first['status'], 'CALIBRATION_DID_NOT_QUALIFY')
+            self.assertEqual(first['nvda_acceptance'], 'NOT_RUN')
+            second = evidence / 'line-render-calibration/diagnostic-only.json'
+            if clean_first:
+                line = json.loads(second.read_text())
+                self.assertEqual(line['status'], 'NONZERO_LOOPBACK_OBSERVED')
+                self.assertEqual(line['nvda_acceptance'], 'NOT_RUN')
+                self.assertEqual(line['native_speech_endpoint'], selected)
+                self.assertEqual(line['endpoint'], pair[1])
+            else:
+                self.assertFalse(second.exists())
 
     def test_native_pid_observation_never_terminates_and_keeps_primary_refusal(self):
         for handle, error, wait, closed, expected in (

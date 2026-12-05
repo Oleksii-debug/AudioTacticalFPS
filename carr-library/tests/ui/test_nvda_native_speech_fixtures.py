@@ -52,15 +52,72 @@ class SourceFixtureTests(unittest.TestCase):
                             for nonce in (first[0], second[0])))
 
     def test_independent_names_match_the_explicit_product_locale(self):
+        from carr_library.ui import keyboard_settings, reading_shortcuts
+
         translate = reader_translator(SimpleNamespace(ui_language=reader.READER_LANGUAGE))
         messages = dict(source="Full source page or text segment",
-                        location="Current source location and verification status",
-                        previous="Previous source location")
+                        location="Current source location and verification status")
         self.assertEqual(reader.READER_LANGUAGE, "uk")
         for key, message in messages.items():
             with self.subTest(control=key):
                 self.assertEqual(reader.READER_NAMES[key], translate(message))
                 self.assertNotEqual(reader.READER_NAMES[key], message)
+
+        # The real Reader installs its keyboard adapter after creating the
+        # buttons. Its effective command name supersedes the initial label.
+        initial = translate("Previous source location")
+        self.assertEqual(initial, "Попереднє місце в джерелі")
+        button = SimpleNamespace(name=initial, label=initial)
+        button.GetName = lambda: button.name
+        button.SetName = lambda value: setattr(button, "name", value)
+        button.SetLabel = lambda value: setattr(button, "label", value)
+        manager = keyboard_settings.KeyboardManager(
+            SimpleNamespace(ui_language=reader.READER_LANGUAGE))
+        adapter = reading_shortcuts.ReaderKeyboardAdapter.__new__(
+            reading_shortcuts.ReaderKeyboardAdapter)
+        adapter.manager = manager
+        adapter.reader = SimpleNamespace(closed=False,
+            dialog=SimpleNamespace(SetAcceleratorTable=Mock()),
+            command_buttons={"reader.previous": (button, Mock())})
+        adapter._disposed = False
+        adapter._button_captions = {}
+        adapter._ids = {command.command_id: index for index, command in
+                        enumerate(manager.registry.commands("reader"), 1)}
+        with patch.dict("sys.modules", wx=SimpleNamespace(AcceleratorTable=tuple)), \
+             patch.object(reading_shortcuts, "accelerator_tuple",
+                          side_effect=lambda shortcut, identity: (shortcut, 0, identity)):
+            adapter.refresh()
+        self.assertEqual(button.name, reader.READER_NAMES["previous"])
+        self.assertEqual(button.label, reader.READER_PREVIOUS_NATIVE_NAME)
+        self.assertNotEqual(button.name, initial)
+
+    def test_native_previous_button_caption_and_verbalized_shortcut_are_bound_separately(self):
+        name = reader.READER_PREVIOUS_NATIVE_NAME
+        self.assertEqual(name, "Попередня позиція джерела (Ctrl+PageUp)")
+        focus = dict(process_id=17, hwnd=0x100000001, role="BUTTON", name=name,
+                     states=["FOCUSABLE", "FOCUSED"])
+        event = dict(kind="focus", sequence=9, nvda_pid=19, target_pid=17, focus=focus)
+        args = dict(nvda_pid=19, hwnd=focus["hwnd"], name=name)
+        self.assertIs(reader.owned_button_event([event], 8, 17, kind="focus", **args), event)
+        speech = dict(event, kind="speech", sequence=10,
+                      text=["Попередня позиція джерела (Ctrl плюс Page Up)  ", "button  "])
+        self.assertIs(reader.spoken([speech], 8, 17,
+                                    text=reader.READER_NAMES["previous"], name=name), speech)
+        self.assertIs(reader.owned_button_event([speech], 8, 17, kind="speech", **args), speech)
+        self.assertIsNone(reader.owned_button_event([speech], 8, 17, kind="focus", **args))
+        for changed in ({**event, "sequence": 8}, {**event, "nvda_pid": 20},
+                        {**event, "target_pid": 18}, {**event, "focus": None}):
+            with self.subTest(event=changed):
+                self.assertIsNone(reader.owned_button_event([changed], 8, 17, kind="focus", **args))
+        for field, value in (("process_id", 18), ("hwnd", 1), ("role", "STATICTEXT"),
+                             ("name", reader.READER_NAMES["previous"]),
+                             ("name", "Попередня позиція джерела (Ctrl+PageDown)"),
+                             ("states", ["FOCUSABLE"]), ("states", ["FOCUSED"]),
+                             ("states", ["FOCUSABLE", "FOCUSED", "UNAVAILABLE"]),
+                             ("states", "FOCUSED FOCUSABLE")):
+            with self.subTest(field=field, value=value):
+                altered = dict(event, focus={**focus, field: value})
+                self.assertIsNone(reader.owned_button_event([altered], 8, 17, kind="focus", **args))
 
     def test_queued_speech_still_requires_owned_fresh_exact_source_and_locale(self):
         _, first, _, _ = reader.reader_source_fixture()

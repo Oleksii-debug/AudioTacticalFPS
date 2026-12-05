@@ -1,0 +1,1168 @@
+{
+  "schema": 1,
+  "status": "NATIVE_ACCEPTANCE_FAILED",
+  "source_commit": "be437e0e7014781933d1ce45a5af4773e53c3fbb",
+  "source_tree": "bd76760c57c6d1bb34031ba677f5b5fbd6882641",
+  "workflow_run": {
+    "id": 47519815115,
+    "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47519815115",
+    "head_sha": "be437e0e7014781933d1ce45a5af4773e53c3fbb",
+    "head_branch": "verification/res02-nvda-source-final-product-20261205",
+    "event": "push",
+    "run_attempt": 1,
+    "status": "completed",
+    "conclusion": "failure",
+    "created_at": "2026-12-05T12:28:19Z",
+    "run_started_at": "2026-12-05T12:28:19Z",
+    "updated_at": "2026-12-05T12:40:43Z"
+  },
+  "original_api_artifact": {
+    "id": 15933305871,
+    "name": "res02-nvda-source-be437e0e7014781933d1ce45a5af4773e53c3fbb-1",
+    "size_in_bytes": 2152339,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15933305871",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15933305871/zip",
+    "expired": false,
+    "created_at": "2026-12-05T12:40:37Z",
+    "expires_at": "2026-12-12T12:40:35Z",
+    "updated_at": "2026-12-05T12:40:37Z",
+    "digest": "sha256:e9a9c5117d125a87d6206130c73bb766b7adce9b7c627951acda59c900f3b78e",
+    "workflow_run": {
+      "id": 47519815115,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "verification/res02-nvda-source-final-product-20261205",
+      "head_sha": "be437e0e7014781933d1ce45a5af4773e53c3fbb"
+    }
+  },
+  "original_archive": {
+    "file": "nvda-d3-original-evidence.zip",
+    "bytes": 2152339,
+    "sha256": "e9a9c5117d125a87d6206130c73bb766b7adce9b7c627951acda59c900f3b78e",
+    "crc_validation": "ALL_MEMBERS_PASSED",
+    "members": 68,
+    "uncompressed_bytes": 67802147
+  },
+  "original_decoded_job_log": {
+    "file": "nvda-d3-original-job.log",
+    "bytes": 901131,
+    "sha256": "7305211f0c9d09270e0e16e7df3395e56021215a3ece28367eb9244d63975c53"
+  },
+  "job_log_representation": "Exact UTF-8 of original GitHub decoded job-log text; original CRLF retained",
+  "original_api_metadata": {
+    "file": "nvda-d3-original-api-metadata.json",
+    "bytes": 5925,
+    "sha256": "fbebe3379bf343a39665cdd760f74b5791bd256f61dc745f2f43865c7117d913"
+  },
+  "source_contracts": {
+    "modules": [
+      "test_nvda_acceptance_evidence.py",
+      "test_nvda_source_origin.py",
+      "test_nvda_owned_research.py",
+      "test_nvda_wasapi_binding.py",
+      "test_windows_wasapi_capture.py",
+      "test_windows_render_endpoints.py",
+      "test_nvda_process_ownership.py",
+      "test_nvda_portable_setup.py",
+      "test_nvda_distribution_admission.py",
+      "test_nvda_native_speech_fixtures.py",
+      "test_windows_owned_audio_gain.py",
+      "test_owned_render_diagnostic.py",
+      "test_owned_vbcable_control_panel.py"
+    ],
+    "tests": 283,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "expected_failures": 0,
+    "unexpected_successes": 0,
+    "native_nvda_acceptance": "NOT_RUN"
+  },
+  "job_steps": {
+    "Set up job": "success",
+    "Preserve source line endings": "success",
+    "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "Identify exact source and absent owned directories": "success",
+    "Prepare pinned third party dependencies without building or installing the application": "success",
+    "Require complete receipt and source origin refusal tests": "success",
+    "Require complete source reader and search regressions": "success",
+    "Require actual reader UIA and MSAA labels values and native keys": "success",
+    "Require actual research search providers independently in both locales": "success",
+    "Qualify the actual installed signed WDK tool and held copy": "success",
+    "Prepare owned signed audio and official portable NVDA": "success",
+    "Observe the original owned driver settings before starting NVDA": "success",
+    "Require real NVDA speech native keys focus and non-silent render output": "failure",
+    "Require existing real research NVDA keyboard and eSpeak flows in both locales": "failure",
+    "Observe original driver settings after a failed native scenario": "success",
+    "Diagnose the isolated render path only after all owned NVDA processes exited": "success",
+    "Remove only the temporary audio endpoint owned by this runner attempt": "success",
+    "Preserve every outcome and require the full source scenario with owned cleanup": "failure",
+    "Expose bounded diagnostics from the owned synthetic scenario": "success",
+    "Retain exact source synthetic speech and render evidence": "success",
+    "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "skipped",
+    "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "Complete job": "success"
+  },
+  "native": {
+    "source": {
+      "status": "FAIL",
+      "result_file": "source/result.json",
+      "result_identity": {
+        "file": "result.json",
+        "bytes": 532196,
+        "sha256": "86d57904274b28f86d7ae3b9bb5a154cacdd5b710d636122964f8d961d49828e"
+      },
+      "application_installed": false,
+      "check_count": 11,
+      "completed_checks": [
+        "owned official NVDA and actual eSpeak driver started in fresh profile",
+        "Ukrainian main window announced by real NVDA",
+        "localized library chooser announced by real NVDA",
+        "exact localized library chooser HWND, value and focus state",
+        "first source text announced",
+        "real NVDA source-control focus provider",
+        "next exact source announced after native shortcut",
+        "source location name announced after native shortcut",
+        "exact current location exposed by NVDA provider",
+        "previous exact source announced after native shortcut",
+        "only the owned NVDA process shut down normally"
+      ],
+      "ordinary_owned_nvda_shutdown": {
+        "status": "PASS",
+        "owned_pid": 4832,
+        "forced_termination": false,
+        "window_handle": 524670,
+        "request": "WM_QUIT to owned PID window",
+        "exit_code": 0
+      },
+      "actual_voice": {
+        "sequence": 1,
+        "kind": "ready",
+        "monotonic_ns": 958122434300,
+        "nvda_pid": 4832,
+        "target_pid": 7908,
+        "version": "2026.3.2",
+        "synthesizer": "espeak",
+        "voice": "uk",
+        "config_path": "D:\\a\\_temp\\resonance-nvda-reader-yk4owa27\\nvda-profile",
+        "configured_output_device": "{0.0.0.00000000}.{8432b4bb-a0a6-4b44-b0cd-c5e9fadc3ac8}",
+        "observer_path": "D:\\a\\_temp\\resonance-nvda-reader-yk4owa27\\nvda-profile\\scratchpad\\globalPlugins\\resonanceAcceptanceObserver.py"
+      },
+      "transcript": {
+        "file": "nvda-events.ndjson",
+        "bytes": 12979,
+        "sha256": "57f77a1db4754b58cbe5c26bbc6b56da288ed8006827ba0569929a047f00ee43"
+      },
+      "transcript_records": 19,
+      "event_counts": {
+        "ready": 1,
+        "speech": 11,
+        "focus": 6,
+        "stopped": 1
+      },
+      "audio": {
+        "status": "FAIL",
+        "capture_seconds": 16.297000000000025,
+        "packet_count": 1628,
+        "nonzero_samples": 0,
+        "nonzero_packets": 0,
+        "signal_packets": 0,
+        "captured_bytes": 6251520
+      },
+      "packet_flags": {
+        "1": 1,
+        "0": 1627
+      },
+      "primary_failure": "Exact previous-button native caption oracle differed from observed effective localized caption",
+      "secondary_failure": "All-zero selected Speakers loopback PCM",
+      "actual_button_events": [
+        {
+          "sequence": 17,
+          "kind": "focus",
+          "monotonic_ns": 964726359200,
+          "nvda_pid": 4832,
+          "target_pid": 7908,
+          "focus": {
+            "process_id": 7908,
+            "hwnd": 197362,
+            "name": "Попередня позиція джерела (Ctrl+PageUp)",
+            "value": null,
+            "text_info": null,
+            "role": "BUTTON",
+            "states": [
+              "FOCUSABLE",
+              "FOCUSED"
+            ]
+          }
+        },
+        {
+          "sequence": 18,
+          "kind": "speech",
+          "monotonic_ns": 964769956300,
+          "nvda_pid": 4832,
+          "target_pid": 7908,
+          "focus": {
+            "process_id": 7908,
+            "hwnd": 197362,
+            "name": "Попередня позиція джерела (Ctrl+PageUp)",
+            "value": null,
+            "text_info": null,
+            "role": "BUTTON",
+            "states": [
+              "FOCUSABLE",
+              "FOCUSED"
+            ]
+          },
+          "text": [
+            "Попередня позиція джерела (Ctrl плюс Page Up)  ",
+            "button  "
+          ],
+          "command_types": [
+            "LangChangeCommand",
+            "FocusLossCancellableSpeechCommand"
+          ]
+        }
+      ],
+      "native_reading_gestures": [
+        {
+          "command": "NVDA+Down / Say All",
+          "hwnd": 197358,
+          "source_sha256": "06f8cff63e2a0c5788f138a0acb34597ae3aa656583975e4caa559ce4b1c4926",
+          "edges": [
+            {
+              "native_key_edge": "down",
+              "key": 322,
+              "tick": 1,
+              "cleanup": false,
+              "wx_accepted": true
+            },
+            {
+              "native_key_edge": "down",
+              "key": 317,
+              "tick": 2,
+              "cleanup": false,
+              "wx_accepted": true
+            },
+            {
+              "native_key_edge": "up",
+              "key": 317,
+              "tick": 3,
+              "cleanup": false,
+              "wx_accepted": true
+            },
+            {
+              "native_key_edge": "up",
+              "key": 322,
+              "tick": 4,
+              "cleanup": false,
+              "wx_accepted": true
+            }
+          ]
+        },
+        {
+          "command": "NVDA+Down / Say All",
+          "hwnd": 197358,
+          "source_sha256": "09eb50b66ca970581576e4cd8b0ea4f1a9137160b3129f441855224354aad0fd",
+          "edges": [
+            {
+              "native_key_edge": "down",
+              "key": 322,
+              "tick": 1,
+              "cleanup": false,
+              "wx_accepted": true
+            },
+            {
+              "native_key_edge": "down",
+              "key": 317,
+              "tick": 2,
+              "cleanup": false,
+              "wx_accepted": true
+            },
+            {
+              "native_key_edge": "up",
+              "key": 317,
+              "tick": 3,
+              "cleanup": false,
+              "wx_accepted": true
+            },
+            {
+              "native_key_edge": "up",
+              "key": 322,
+              "tick": 4,
+              "cleanup": false,
+              "wx_accepted": true
+            }
+          ]
+        }
+      ],
+      "qualified_correction_commit": "0900e07dc0fcd2ba66dc47b6e3a1e9bf21a22202",
+      "correction_replay": {
+        "file": "nvda-native-button-caption-replay.json",
+        "bytes": 1590,
+        "sha256": "daa1cd0e6a4768f5ce8716a0a8ef3448e5c24bb7630ed040fe02f37c70565372"
+      }
+    },
+    "research-en": {
+      "status": "FAIL",
+      "result_file": "research-en/result.json",
+      "result_identity": {
+        "file": "result.json",
+        "bytes": 1436336,
+        "sha256": "2e65205899bf6281bdbafbd71c96903796acd5f2d4d852966d0eccd335b94284"
+      },
+      "application_installed": false,
+      "check_count": 53,
+      "completed_checks": [
+        "initial evidence load",
+        "initial unsaved research note",
+        "Search Center accelerator",
+        "native accelerator opens the production Search Center",
+        "initial query focus",
+        "NVDA speech: dialog and search input",
+        "Shift+Tab to libraries",
+        "NVDA speech: selected source library",
+        "the current library alone starts checked",
+        "Space unchecks source",
+        "NVDA speech: unchecked source state",
+        "Space checks source",
+        "NVDA speech: checked source state",
+        "Tab returns to query",
+        "typed query",
+        "source search and result focus",
+        "NVDA speech: source result identity",
+        "Tab to source details",
+        "NVDA speech: read-only details name",
+        "details contain the exact immutable quotation",
+        "source details are native read-only text",
+        "native Ctrl+A in details",
+        "Ctrl+A selects the exact native details",
+        "native Ctrl+Home in details",
+        "Ctrl+Home anchors native details reading",
+        "native NVDA Say All in details",
+        "NVDA speech: exact quotation in native details",
+        "Tab to source context",
+        "fresh original context",
+        "context reading focus",
+        "NVDA speech: original context window",
+        "original context is unmodified and read-only",
+        "native Ctrl+A in original context",
+        "Ctrl+A selects the exact native original context",
+        "native Ctrl+Home in original context",
+        "Ctrl+Home anchors native original reading",
+        "native NVDA Say All in original context",
+        "NVDA speech: original English and Ukrainian source text",
+        "context closes to exact result",
+        "NVDA speech: result after context dismissal",
+        "native Tab delivery",
+        "native Tab delivery",
+        "native Tab delivery",
+        "three Tab keys reach the verified quotation action",
+        "verified copy completes and restores selected result",
+        "native copy publishes the exact source quotation",
+        "NVDA speech: result after copying source",
+        "Escape restores the original unsaved editor",
+        "unsaved note and active source scope are preserved",
+        "source bytes and saved evidence remain exact",
+        "NVDA speech: original unsaved research note",
+        "observed text came from the owned NVDA and the requested bundled driver",
+        "NVDA observed the application's actual native focus objects"
+      ],
+      "ordinary_owned_nvda_shutdown": {
+        "status": "PASS",
+        "owned_pid": 6516,
+        "forced_termination": false,
+        "window_handle": 590018,
+        "request": "WM_QUIT to owned PID window",
+        "exit_code": 0
+      },
+      "actual_voice": {
+        "sequence": 2,
+        "kind": "ready",
+        "pid": 6516,
+        "monotonic": 980.2633587,
+        "nvda_version": "2026.3.2",
+        "synth": "espeak",
+        "voice": "en",
+        "config_path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\nvda-source-results\\research-en\\profile",
+        "configured_output_device": "{0.0.0.00000000}.{8432b4bb-a0a6-4b44-b0cd-c5e9fadc3ac8}",
+        "observer_path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\nvda-source-results\\research-en\\profile\\scratchpad\\globalPlugins\\resonanceAcceptance.py",
+        "executable_path": "D:\\a\\_temp\\res02-nvda-source-47519815115-1\\portable\\nvda.exe"
+      },
+      "transcript": {
+        "file": "resonance-speech.jsonl",
+        "bytes": 49162,
+        "sha256": "ba62cfc0d0fc422d437d739e32b4037586dd7c52c4ca5529dfea33063cd93cc4"
+      },
+      "transcript_records": 126,
+      "event_counts": {
+        "observer_loaded": 1,
+        "ready": 1,
+        "focus": 22,
+        "generated_speech": 48,
+        "synth_speech": 38,
+        "synth_done": 15,
+        "observer_stopped": 1
+      },
+      "audio": {
+        "status": "FAIL",
+        "capture_seconds": 45.547000000000025,
+        "packet_count": 4552,
+        "nonzero_samples": 0,
+        "nonzero_packets": 0,
+        "signal_packets": 0,
+        "captured_bytes": 17479680
+      },
+      "packet_flags": {
+        "1": 1,
+        "0": 4551
+      },
+      "non_pcm_workflow": "ALL_53_CHECKS_AND_12_EXACT_SYNTH_SPEECH_ASSERTIONS_COMPLETED",
+      "speech_assertion_count": 12,
+      "speech_assertions": [
+        {
+          "name": "dialog and search input",
+          "required_text": [
+            "Research Search Center",
+            "Search query (Enter starts search)"
+          ],
+          "sequences": [
+            15,
+            18
+          ],
+          "actual_text": [
+            "Research Search Center   dialog   Check the libraries to search. Space checks or unchecks a focused library. Results retain their source library; quotations can be saved only to its topics.  ",
+            "Search query (Enter starts search)   edit   blank  "
+          ]
+        },
+        {
+          "name": "selected source library",
+          "required_text": [
+            "NVDA synthetic library"
+          ],
+          "sequences": [
+            21,
+            28
+          ],
+          "actual_text": [
+            "Libraries to search (Space selects)   list  ",
+            "NVDA synthetic library   check box   checked  "
+          ]
+        },
+        {
+          "name": "unchecked source state",
+          "required_text": [
+            "not checked"
+          ],
+          "sequences": [
+            30
+          ],
+          "actual_text": [
+            "not checked  "
+          ]
+        },
+        {
+          "name": "checked source state",
+          "required_text": [
+            "checked"
+          ],
+          "sequences": [
+            33
+          ],
+          "actual_text": [
+            "checked  "
+          ]
+        },
+        {
+          "name": "source result identity",
+          "required_text": [
+            "NVDA source title",
+            "NVDA synthetic author"
+          ],
+          "sequences": [
+            40,
+            42,
+            46
+          ],
+          "actual_text": [
+            "Search Center status   edit   read only   multi line   1 results. NVDA synthetic library: 1. Up to 50 results per library. Results are grouped by selected library, not ranked across libraries. This request inspected 1 segments in 1 of 1  ",
+            "Search results with library and verification status   list  ",
+            "1. NVDA synthetic library   NVDA source title   NVDA synthetic author   Unknown edition   Segment 1 (unpaginated)   Verified source  "
+          ]
+        },
+        {
+          "name": "read-only details name",
+          "required_text": [
+            "Selected source details, excerpt and verification status"
+          ],
+          "sequences": [
+            49
+          ],
+          "actual_text": [
+            "Selected source details, excerpt and verification status   edit   read only   multi line   Library: NVDA synthetic library  "
+          ]
+        },
+        {
+          "name": "exact quotation in native details",
+          "required_text": [
+            "Railway libraries support academic research."
+          ],
+          "sequences": [
+            56,
+            58,
+            62,
+            65,
+            68
+          ],
+          "actual_text": [
+            "Library: NVDA synthetic library   Library identifier: 847193621675420c 851b 744d 11486fd 6   Verified source text.  ",
+            "Quote and citation actions recheck the original.  ",
+            "Factual support: not assessed.  ",
+            "A search match or verified quotation does not establish that the source answers the query or that its claims are correct.  ",
+            "Title: NVDA source title   Author: NVDA synthetic author   Edition: Unknown edition   Source location: Segment 1 (unpaginated)   Source excerpt:   Railway libraries support academic research.  "
+          ]
+        },
+        {
+          "name": "original context window",
+          "required_text": [
+            "Verified original source context"
+          ],
+          "sequences": [
+            74
+          ],
+          "actual_text": [
+            "Verified original source context   dialog  "
+          ]
+        },
+        {
+          "name": "original English and Ukrainian source text",
+          "required_text": [
+            "Railway libraries support academic research.",
+            "Український оригінал"
+          ],
+          "sequences": [
+            83,
+            85
+          ],
+          "actual_text": [
+            "Library: NVDA synthetic library   Library identifier: 847193621675420c 851b 744d 11486fd 6   Original context page 1   NVDA synthetic author, NVDA source title, edition unknown, Segment 1 (unpaginated)   Railway libraries support academic research.  ",
+            "Український оригінал залишається незмінним.  "
+          ]
+        },
+        {
+          "name": "result after context dismissal",
+          "required_text": [
+            "NVDA source title"
+          ],
+          "sequences": [
+            91,
+            96,
+            98
+          ],
+          "actual_text": [
+            "Research Search Center   dialog   Check the libraries to search. Space checks or unchecks a focused library. Results retain their source library; quotations can be saved only to its topics.  ",
+            "Search results with library and verification status   list  ",
+            "1. NVDA synthetic library   NVDA source title   NVDA synthetic author   Unknown edition   Segment 1 (unpaginated)   Verified source  "
+          ]
+        },
+        {
+          "name": "result after copying source",
+          "required_text": [
+            "NVDA source title"
+          ],
+          "sequences": [
+            109,
+            113
+          ],
+          "actual_text": [
+            "Search results with library and verification status   list  ",
+            "1. NVDA synthetic library   NVDA source title   NVDA synthetic author   Unknown edition   Segment 1 (unpaginated)   Verified source  "
+          ]
+        },
+        {
+          "name": "original unsaved research note",
+          "required_text": [
+            "Unsaved NVDA research note remains separate."
+          ],
+          "sequences": [
+            115,
+            120,
+            122
+          ],
+          "actual_text": [
+            "Resonance  ",
+            "tab control  ",
+            "edit   multi line   Unsaved NVDA research note remains separate.  "
+          ]
+        }
+      ],
+      "quotation_clipboard": {
+        "received": true,
+        "expected": "Railway libraries support academic research.",
+        "actual": "Railway libraries support academic research.",
+        "source_revision": "4446212582f573e9b2625407d12371d9c577ca15231bef582fb01432205f2c5b",
+        "source_edition": "d1967b173e2c43c696e22af3389b412d"
+      },
+      "failure_count": 2,
+      "failure_boundary": "Only nonzero selected-endpoint PCM and its dependent capture-completion gate failed",
+      "application_module_hashes_reverified": 283,
+      "exact_probe_support_and_observer_hashes_reverified": true
+    },
+    "research-uk": {
+      "status": "FAIL",
+      "result_file": "research-uk/result.json",
+      "result_identity": {
+        "file": "result.json",
+        "bytes": 1589967,
+        "sha256": "736cf4b057474a64a6ceeed053f04fad52231297a089dfb243729244fc49835a"
+      },
+      "application_installed": false,
+      "check_count": 53,
+      "completed_checks": [
+        "initial evidence load",
+        "initial unsaved research note",
+        "Search Center accelerator",
+        "native accelerator opens the production Search Center",
+        "initial query focus",
+        "NVDA speech: dialog and search input",
+        "Shift+Tab to libraries",
+        "NVDA speech: selected source library",
+        "the current library alone starts checked",
+        "Space unchecks source",
+        "NVDA speech: unchecked source state",
+        "Space checks source",
+        "NVDA speech: checked source state",
+        "Tab returns to query",
+        "typed query",
+        "source search and result focus",
+        "NVDA speech: source result identity",
+        "Tab to source details",
+        "NVDA speech: read-only details name",
+        "details contain the exact immutable quotation",
+        "source details are native read-only text",
+        "native Ctrl+A in details",
+        "Ctrl+A selects the exact native details",
+        "native Ctrl+Home in details",
+        "Ctrl+Home anchors native details reading",
+        "native NVDA Say All in details",
+        "NVDA speech: exact quotation in native details",
+        "Tab to source context",
+        "fresh original context",
+        "context reading focus",
+        "NVDA speech: original context window",
+        "original context is unmodified and read-only",
+        "native Ctrl+A in original context",
+        "Ctrl+A selects the exact native original context",
+        "native Ctrl+Home in original context",
+        "Ctrl+Home anchors native original reading",
+        "native NVDA Say All in original context",
+        "NVDA speech: original English and Ukrainian source text",
+        "context closes to exact result",
+        "NVDA speech: result after context dismissal",
+        "native Tab delivery",
+        "native Tab delivery",
+        "native Tab delivery",
+        "three Tab keys reach the verified quotation action",
+        "verified copy completes and restores selected result",
+        "native copy publishes the exact source quotation",
+        "NVDA speech: result after copying source",
+        "Escape restores the original unsaved editor",
+        "unsaved note and active source scope are preserved",
+        "source bytes and saved evidence remain exact",
+        "NVDA speech: original unsaved research note",
+        "observed text came from the owned NVDA and the requested bundled driver",
+        "NVDA observed the application's actual native focus objects"
+      ],
+      "ordinary_owned_nvda_shutdown": {
+        "status": "PASS",
+        "owned_pid": 6184,
+        "forced_termination": false,
+        "window_handle": 525028,
+        "request": "WM_QUIT to owned PID window",
+        "exit_code": 0
+      },
+      "actual_voice": {
+        "sequence": 2,
+        "kind": "ready",
+        "pid": 6184,
+        "monotonic": 1034.9548695,
+        "nvda_version": "2026.3.2",
+        "synth": "espeak",
+        "voice": "uk",
+        "config_path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\nvda-source-results\\research-uk\\profile",
+        "configured_output_device": "{0.0.0.00000000}.{8432b4bb-a0a6-4b44-b0cd-c5e9fadc3ac8}",
+        "observer_path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\nvda-source-results\\research-uk\\profile\\scratchpad\\globalPlugins\\resonanceAcceptance.py",
+        "executable_path": "D:\\a\\_temp\\res02-nvda-source-47519815115-1\\portable\\nvda.exe"
+      },
+      "transcript": {
+        "file": "resonance-speech.jsonl",
+        "bytes": 54837,
+        "sha256": "ccd5375517042922a5d3e532a054b2237d21e4cd46eb2fc0e53ea3388075b6e4"
+      },
+      "transcript_records": 127,
+      "event_counts": {
+        "observer_loaded": 1,
+        "ready": 1,
+        "focus": 22,
+        "generated_speech": 48,
+        "synth_speech": 39,
+        "synth_done": 15,
+        "observer_stopped": 1
+      },
+      "audio": {
+        "status": "FAIL",
+        "capture_seconds": 50.656999999999925,
+        "packet_count": 5063,
+        "nonzero_samples": 0,
+        "nonzero_packets": 0,
+        "signal_packets": 0,
+        "captured_bytes": 19441920
+      },
+      "packet_flags": {
+        "1": 1,
+        "0": 5062
+      },
+      "non_pcm_workflow": "ALL_53_CHECKS_AND_12_EXACT_SYNTH_SPEECH_ASSERTIONS_COMPLETED",
+      "speech_assertion_count": 12,
+      "speech_assertions": [
+        {
+          "name": "dialog and search input",
+          "required_text": [
+            "Центр наукового пошуку",
+            "Пошуковий запит (Enter запускає пошук)"
+          ],
+          "sequences": [
+            16,
+            19
+          ],
+          "actual_text": [
+            "Центр наукового пошуку   dialog   Позначте бібліотеки для пошуку. Пробіл вмикає або вимикає позначку вибраної бібліотеки. Результати зберігають зв’язок із джерельною бібліотекою; цитати можна зберігати лише в її темах.  ",
+            "Пошуковий запит (Enter запускає пошук)   edit   blank  "
+          ]
+        },
+        {
+          "name": "selected source library",
+          "required_text": [
+            "NVDA synthetic library"
+          ],
+          "sequences": [
+            22,
+            29
+          ],
+          "actual_text": [
+            "Бібліотеки для пошуку (пробіл позначає)   list  ",
+            "NVDA synthetic library   check box   checked  "
+          ]
+        },
+        {
+          "name": "unchecked source state",
+          "required_text": [
+            "not checked"
+          ],
+          "sequences": [
+            31
+          ],
+          "actual_text": [
+            "not checked  "
+          ]
+        },
+        {
+          "name": "checked source state",
+          "required_text": [
+            "checked"
+          ],
+          "sequences": [
+            34
+          ],
+          "actual_text": [
+            "checked  "
+          ]
+        },
+        {
+          "name": "source result identity",
+          "required_text": [
+            "NVDA source title",
+            "NVDA synthetic author"
+          ],
+          "sequences": [
+            41,
+            43,
+            47
+          ],
+          "actual_text": [
+            "Стан центру пошуку   edit   read only   multi line   Результатів: 1. NVDA synthetic library: 1. До 50 результатів на бібліотеку. Результати згруповано за вибраними бібліотеками, а не ранжовано між ними. Цей запит  ",
+            "Результати пошуку з бібліотекою та станом перевірки   list  ",
+            "1. NVDA synthetic library   NVDA source title   NVDA synthetic author   Невідоме видання   Segment 1 (unpaginated)   Перевірене джерело  "
+          ]
+        },
+        {
+          "name": "read-only details name",
+          "required_text": [
+            "Відомості про джерело, уривок і стан перевірки"
+          ],
+          "sequences": [
+            50
+          ],
+          "actual_text": [
+            "Відомості про джерело, уривок і стан перевірки   edit   read only   multi line   Бібліотека: NVDA synthetic library  "
+          ]
+        },
+        {
+          "name": "exact quotation in native details",
+          "required_text": [
+            "Railway libraries support academic research."
+          ],
+          "sequences": [
+            57,
+            59,
+            63,
+            66,
+            69
+          ],
+          "actual_text": [
+            "Бібліотека: NVDA synthetic library   Ідентифікатор бібліотеки: 20f 91bf 79fd 94e 448f 5e 74749d 8a 4c 1b   Текст джерела перевірено.  ",
+            "Дії з цитатою повторно перевіряють оригінал.  ",
+            "Підтвердження твердження: не оцінювалося.  ",
+            "Збіг пошуку або перевірена цитата не доводять, що джерело відповідає на запит чи його твердження правильні.  ",
+            "Назва: NVDA source title   Автор: NVDA synthetic author   Видання: Невідоме видання   Місце в джерелі: Segment 1 (unpaginated)   Уривок джерела:   Railway libraries support academic research.  "
+          ]
+        },
+        {
+          "name": "original context window",
+          "required_text": [
+            "Перевірений контекст оригінального джерела"
+          ],
+          "sequences": [
+            75
+          ],
+          "actual_text": [
+            "Перевірений контекст оригінального джерела   dialog  "
+          ]
+        },
+        {
+          "name": "original English and Ukrainian source text",
+          "required_text": [
+            "Railway libraries support academic research.",
+            "Український оригінал"
+          ],
+          "sequences": [
+            84,
+            86
+          ],
+          "actual_text": [
+            "Бібліотека: NVDA synthetic library   Ідентифікатор бібліотеки: 20f 91bf 79fd 94e 448f 5e 74749d 8a 4c 1b   Сторінка оригінального контексту 1   NVDA synthetic author, NVDA source title, edition unknown, Segment 1 (unpaginated)   Railway libraries support academic research.  ",
+            "Український оригінал залишається незмінним.  "
+          ]
+        },
+        {
+          "name": "result after context dismissal",
+          "required_text": [
+            "NVDA source title"
+          ],
+          "sequences": [
+            92,
+            97,
+            99
+          ],
+          "actual_text": [
+            "Центр наукового пошуку   dialog   Позначте бібліотеки для пошуку. Пробіл вмикає або вимикає позначку вибраної бібліотеки. Результати зберігають зв’язок із джерельною бібліотекою; цитати можна зберігати лише в її темах.  ",
+            "Результати пошуку з бібліотекою та станом перевірки   list  ",
+            "1. NVDA synthetic library   NVDA source title   NVDA synthetic author   Невідоме видання   Segment 1 (unpaginated)   Перевірене джерело  "
+          ]
+        },
+        {
+          "name": "result after copying source",
+          "required_text": [
+            "NVDA source title"
+          ],
+          "sequences": [
+            110,
+            114
+          ],
+          "actual_text": [
+            "Результати пошуку з бібліотекою та станом перевірки   list  ",
+            "1. NVDA synthetic library   NVDA source title   NVDA synthetic author   Невідоме видання   Segment 1 (unpaginated)   Перевірене джерело  "
+          ]
+        },
+        {
+          "name": "original unsaved research note",
+          "required_text": [
+            "Unsaved NVDA research note remains separate."
+          ],
+          "sequences": [
+            116,
+            121,
+            123
+          ],
+          "actual_text": [
+            "Резонанс  ",
+            "tab control  ",
+            "edit   multi line   Unsaved NVDA research note remains separate.  "
+          ]
+        }
+      ],
+      "quotation_clipboard": {
+        "received": true,
+        "expected": "Railway libraries support academic research.",
+        "actual": "Railway libraries support academic research.",
+        "source_revision": "968c7764ac1a84f7f69b059db14e99199309f8cb2676eef309689adef73d65ac",
+        "source_edition": "ef9faf0c72a64b71af3c250654ea3c50"
+      },
+      "failure_count": 2,
+      "failure_boundary": "Only nonzero selected-endpoint PCM and its dependent capture-completion gate failed",
+      "application_module_hashes_reverified": 283,
+      "exact_probe_support_and_observer_hashes_reverified": true
+    }
+  },
+  "control_panel": {
+    "before": {
+      "receipt_identity": {
+        "file": "vbcable-before.json",
+        "bytes": 953,
+        "sha256": "47762839ee86bf9592baafc3bf326cbdb03a21a71113f903c742d25e596b5c14"
+      },
+      "receipt": {
+        "schema": 1,
+        "status": "DIAGNOSTIC_FAILED",
+        "mode": "READ_ONLY_DIAGNOSTIC",
+        "nvda_acceptance": "NOT_RUN",
+        "sound_acceptance": "NOT_RUN",
+        "settings_changed": false,
+        "default_route_changed": false,
+        "audio_streams_opened": false,
+        "phase": "before-nvda",
+        "source_commit": "be437e0e7014781933d1ce45a5af4773e53c3fbb",
+        "run_id": "47519815115",
+        "run_attempt": "1",
+        "error": "Command '['C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe', '-NoProfile', '-NonInteractive', '-Command', \"$ErrorActionPreference = 'Stop'\\n$s = Get-AuthenticodeSignature -LiteralPath $env:CARR_PANEL_SIGNATURE_PATH\\n[ordered]@{status=[string]$s.Status; signature_type=[string]$s.SignatureType;\\nthumbprint=$s.SignerCertificate.Thumbprint; subject=$s.SignerCertificate.Subject;\\ntimestamp_thumbprint=$s.TimeStamperCertificate.Thumbprint} | ConvertTo-Json -Compress\\n\"]' returned non-zero exit status 1.",
+        "error_notes": []
+      },
+      "workflow_step_conclusion": "success",
+      "native_panel_snapshot": "NOT_PRODUCED",
+      "distinction": "Step returned successfully after preserving its DIAGNOSTIC_FAILED receipt; panel state was not observed"
+    },
+    "after": {
+      "receipt_identity": {
+        "file": "vbcable-after.json",
+        "bytes": 952,
+        "sha256": "3535ef863a670232bcbc639fa69198ef0d662469dcdb4a9e3918b0a128438e9e"
+      },
+      "receipt": {
+        "schema": 1,
+        "status": "DIAGNOSTIC_FAILED",
+        "mode": "READ_ONLY_DIAGNOSTIC",
+        "nvda_acceptance": "NOT_RUN",
+        "sound_acceptance": "NOT_RUN",
+        "settings_changed": false,
+        "default_route_changed": false,
+        "audio_streams_opened": false,
+        "phase": "after-nvda",
+        "source_commit": "be437e0e7014781933d1ce45a5af4773e53c3fbb",
+        "run_id": "47519815115",
+        "run_attempt": "1",
+        "error": "Command '['C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe', '-NoProfile', '-NonInteractive', '-Command', \"$ErrorActionPreference = 'Stop'\\n$s = Get-AuthenticodeSignature -LiteralPath $env:CARR_PANEL_SIGNATURE_PATH\\n[ordered]@{status=[string]$s.Status; signature_type=[string]$s.SignatureType;\\nthumbprint=$s.SignerCertificate.Thumbprint; subject=$s.SignerCertificate.Subject;\\ntimestamp_thumbprint=$s.TimeStamperCertificate.Thumbprint} | ConvertTo-Json -Compress\\n\"]' returned non-zero exit status 1.",
+        "error_notes": []
+      },
+      "workflow_step_conclusion": "success",
+      "native_panel_snapshot": "NOT_PRODUCED",
+      "distinction": "Step returned successfully after preserving its DIAGNOSTIC_FAILED receipt; panel state was not observed"
+    },
+    "panel_images_in_original_archive": []
+  },
+  "product_source_regressions": {
+    "whole_modules": 7,
+    "passed": 356,
+    "failed": 0,
+    "skipped": 0,
+    "module_counts": {
+      "tests/ui/test_reading_desk_accessibility.py": 4,
+      "tests/ui/test_reader_keymap_context.py": 11,
+      "tests/ui/test_reader_command_dispatch.py": 17,
+      "tests/ui/test_reading_desk_actions.py": 33,
+      "tests/ui/test_federated_labels.py": 63,
+      "tests/ui/test_literal_static_text.py": 30,
+      "tests/ui/test_federated_search.py": 198
+    }
+  },
+  "post_nvda_calibration": {
+    "receipt_identity": {
+      "file": "diagnostic-only.json",
+      "bytes": 93482,
+      "sha256": "63db35f4c75353c201a471847c61bd55100bc1dfe1b63c9ee721572cd0be8d24"
+    },
+    "workflow_step_conclusion": "success",
+    "status": "CALIBRATION_DID_NOT_QUALIFY",
+    "scope": "NON_NVDA_DIAGNOSTIC_ONLY",
+    "nvda_acceptance": "NOT_RUN",
+    "physical_hearing": "NOT_RUN",
+    "prior_nvda_processes_exited": [
+      4832,
+      6516,
+      6184
+    ],
+    "endpoint": {
+      "endpoint_id": "{0.0.0.00000000}.{8432b4bb-a0a6-4b44-b0cd-c5e9fadc3ac8}",
+      "adapter_device_id": "{2}.\\\\?\\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\vbaudiovacwdm2022_out1_topo_e51a78a01fb100001",
+      "adapter_instance_id": "ROOT\\MEDIA\\0000",
+      "state": 1,
+      "data_flow": "eRender",
+      "connector_count": 1,
+      "form_factor": 1
+    },
+    "owned_topology_unchanged": true,
+    "waveform_hz": 440,
+    "waveform_seconds": 1.5,
+    "waveform_peak": 0.125,
+    "rendered_frames": 72000,
+    "rendered_sha256": "28eaf64df8d49839754cb8ee71b2e8fdfdfb984bed0985efada4e8adc7e9c3a1",
+    "observation": {
+      "status": "FAIL",
+      "capture_api": "WASAPI IAudioCaptureClient LOOPBACK",
+      "endpoint_id": "{0.0.0.00000000}.{8432b4bb-a0a6-4b44-b0cd-c5e9fadc3ac8}",
+      "output": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\nvda-source-results\\render-calibration\\calibration-only.wav",
+      "maximum_seconds": 3.0,
+      "maximum_audio_bytes": 2097152,
+      "actual_native": "NOT_ASSERTED_BY_PROTOCOL_CORE",
+      "physical_hearing": "NOT_RUN",
+      "speaker_or_process_identity": "NOT_ESTABLISHED",
+      "frames": 144000,
+      "audio_bytes": 1152000,
+      "nonzero_samples": 0,
+      "signal_packets": 0,
+      "silent_packets": 0,
+      "discontinuities": 1,
+      "timestamp_errors": 0,
+      "peak_normalized": 0.0,
+      "format": {
+        "kind": "float",
+        "channels": 2,
+        "sample_rate": 48000,
+        "container_bits": 32,
+        "valid_bits": 32,
+        "block_align": 8,
+        "channel_mask": 3,
+        "waveformat_hex": "feff020080bb000000dc05000800200016002000030000000300000000001000800000aa00389b71",
+        "waveformat_sha256": "481563cc3d5ff86edd468590cb40a84f756bb38aded20f124cd95bb3d05f8aca"
+      },
+      "render_levels_before": {
+        "endpoint_id": "{0.0.0.00000000}.{8432b4bb-a0a6-4b44-b0cd-c5e9fadc3ac8}",
+        "volume": 1.0,
+        "muted": false,
+        "channels": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "sessions": [
+          {
+            "pid": 3752,
+            "single_process": true,
+            "process_status": 0,
+            "state": 0,
+            "volume": 1.0,
+            "muted": false
+          },
+          {
+            "pid": 0,
+            "single_process": false,
+            "process_status": 143196173,
+            "state": 0,
+            "volume": 1.0,
+            "muted": false
+          }
+        ]
+      },
+      "ended_by": "duration",
+      "capture_seconds": 3.0,
+      "render_levels_after": {
+        "endpoint_id": "{0.0.0.00000000}.{8432b4bb-a0a6-4b44-b0cd-c5e9fadc3ac8}",
+        "volume": 1.0,
+        "muted": false,
+        "channels": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "sessions": [
+          {
+            "pid": 3752,
+            "single_process": true,
+            "process_status": 0,
+            "state": 1,
+            "volume": 1.0,
+            "muted": false
+          },
+          {
+            "pid": 0,
+            "single_process": false,
+            "process_status": 143196173,
+            "state": 0,
+            "volume": 1.0,
+            "muted": false
+          }
+        ]
+      },
+      "error": "CaptureError: The endpoint produced no non-silent sample evidence.",
+      "error_notes": [],
+      "partial_audio_bytes": 1152000
+    },
+    "packet_count": 300,
+    "packet_flags": {
+      "1": 1,
+      "0": 299
+    },
+    "distinction": "Diagnostic command executed and preserved a failed all-zero calibration; it did not qualify NVDA or sound"
+  },
+  "original_native_outcomes_preserved": {
+    "source_commit": "be437e0e7014781933d1ce45a5af4773e53c3fbb",
+    "source_identity": "success",
+    "dependency_runtime": "success",
+    "source_contracts": "success",
+    "product_source_regressions": "success",
+    "native_devcon_contracts": "success",
+    "actual_reader_providers": "success",
+    "actual_research_providers": "success",
+    "actual_research_nvda_both_locales": "failure",
+    "signed_prerequisites": "success",
+    "actual_source_nvda": "failure",
+    "owned_audio_cleanup": "success",
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN",
+    "installed_application_nvda": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "physical_hearing": "NOT_RUN",
+    "language_quality": "NOT_RUN"
+  },
+  "remaining_work": [
+    "Use the observed exact previous-button caption/provider correction",
+    "Repair panel signature subprocess admission before relying on driver settings",
+    "Resolve the independent all-zero native render/capture path; retain original nonzero PCM gate"
+  ]
+}

@@ -55,8 +55,11 @@ READER_NAMES = dict(
     library='Бібліотека й тема дослідження',
     source='Повна сторінка або фрагмент тексту джерела',
     location='Поточне місце в джерелі та стан перевірки',
-    previous='Попереднє місце в джерелі',
+    previous='Попередня позиція джерела',
 )
+# Native Windows button accessibility exposes its complete visible caption.
+# NVDA verbalizes the shortcut separately, so keep its speech text independent.
+READER_PREVIOUS_NATIVE_NAME = 'Попередня позиція джерела (Ctrl+PageUp)'
 # The pinned driver's _getAvailableVoices uses voice-file basenames as IDs:
 # synthDrivers/espeak-ng-data/lang/gmw/en and lang/zle/uk in NVDA 2026.3.2.
 ESPEAK_VOICES = dict(en='en', uk='uk')
@@ -711,6 +714,25 @@ def owned_choice_focus(rows, after, target_pid, *, hwnd, name, value):
     return None
 
 
+def owned_button_event(rows, after, target_pid, *, nvda_pid, hwnd, name, kind):
+    """Bind fresh native focus/speech to this exact enabled navigation button."""
+    require(kind in ('focus', 'speech'), 'Use a native button focus or speech event.')
+    for row in rows:
+        focus = row.get('focus')
+        if (row.get('kind') != kind or row.get('sequence', 0) <= after
+                or row.get('nvda_pid') != nvda_pid or row.get('target_pid') != target_pid
+                or type(focus) is not dict or focus.get('process_id') != target_pid
+                or focus.get('hwnd') != hwnd or focus.get('role') != 'BUTTON'
+                or focus.get('name') != name):
+            continue
+        states = focus.get('states')
+        if (type(states) is list and all(type(state) is str for state in states)
+                and {'FOCUSED', 'FOCUSABLE'} <= set(states)
+                and 'UNAVAILABLE' not in states):
+            return row
+    return None
+
+
 def validate_ready(row, *, pid, target_pid, profile, observer, output_device=None, voice=None):
     require(row.get('kind') == 'ready' and row.get('nvda_pid') == pid
             and row.get('target_pid') == target_pid and row.get('version') == VERSION
@@ -1086,12 +1108,23 @@ def exercise_reader(private, events, nvda, native, report):
                 require(native_text_matches(announced['focus'].get('text_info'), source.split('\f')[0]),
                         'The actual NVDA restored-page provider did not retain the exact source bytes.')
 
+                previous_button = reader.command_buttons['reader.previous'][0]
+                require(previous_button.GetName() == READER_NAMES['previous']
+                        and previous_button.GetLabel() == READER_PREVIOUS_NATIVE_NAME,
+                        'The real previous command lost its localized caption or default shortcut.')
                 before = mark()
                 press(wx.WXK_TAB)
-                checkpoint('Tab reaches an announced native navigation button', before,
-                           READER_NAMES['previous'], READER_NAMES['previous'])
-                require(wx.Window.FindFocus() == reader.command_buttons['reader.previous'][0],
+                announced = checkpoint('Tab reaches an announced native navigation button', before,
+                           READER_NAMES['previous'], READER_PREVIOUS_NATIVE_NAME)
+                button_identity = dict(nvda_pid=nvda.pid, hwnd=int(previous_button.GetHandle()),
+                                       name=READER_PREVIOUS_NATIVE_NAME)
+                require(wx.Window.FindFocus() == previous_button,
                         'Actual Tab did not focus the expected production navigation button.')
+                require(owned_button_event(read_events(events), before, own_pid,
+                                           kind='focus', **button_identity) is not None
+                        and owned_button_event([announced], before, own_pid,
+                                               kind='speech', **button_identity) is announced,
+                        'NVDA did not bind native focus and speech to the exact enabled navigation button.')
                 before = mark()
                 press(wx.WXK_TAB, wx.MOD_SHIFT)
                 require(pump(lambda: wx.Window.FindFocus() == reader.text),

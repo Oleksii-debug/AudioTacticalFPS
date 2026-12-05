@@ -1,4 +1,5 @@
 """Read-only diagnostic boundaries; synthetic calls do not qualify Windows/NVDA."""
+import base64
 import ctypes
 import hashlib
 import importlib.util
@@ -222,6 +223,142 @@ class PanelTests(unittest.TestCase):
             native.message(42, 0x111, 99)
         native.user.SendMessageTimeoutW.assert_not_called()
 
+    def preparation_fixtures(self, *, checked=False, disabled=False):
+        fixtures = self.setup_observation()
+        native = fixtures[2]
+        before = [dict(id=98, text='Enable Windows Volume Control', checked=False,
+                       disabled=False, native_flags=0),
+                  dict(id=99, text='Enable Loopback Streaming', checked=checked,
+                       disabled=disabled, native_flags=(8 if checked else 0) | (3 if disabled else 0))]
+        after = [dict(row) for row in before]
+        after[1].update(checked=True, native_flags=before[1]['native_flags'] | 8)
+        native.snapshot.side_effect = [dict(menu=before, loopback=before[1]),
+                                       dict(menu=after, loopback=after[1])]
+        native.menu = Mock(return_value=after)
+        native.enable_loopback = Mock()
+        return fixtures, before, after
+
+    def invoke_preparation(self, fixtures, evidence):
+        _, owner, native, endpoints, levels = fixtures
+        with patch.object(panel.time, 'sleep'):
+            panel.observe(Path('/owned/package/VBCABLE_ControlPanel.exe'), SPEAKERS,
+                Path('/new/panel.png'), native=native, owner=owner, endpoints=endpoints,
+                levels=levels, evidence=evidence, enable_loopback=True)
+
+    def test_explicit_owned_loopback_preparation_preserves_before_and_only_enables_once(self):
+        fixtures, before, after = self.preparation_fixtures()
+        process, owner, native, _, _ = fixtures
+        evidence = {}
+        self.invoke_preparation(fixtures, evidence)
+        self.assertEqual(evidence['panel']['menu'], before)
+        self.assertEqual(evidence['panel_after_loopback']['menu'], after)
+        self.assertEqual([call.args[2] for call in native.snapshot.call_args_list],
+                         [Path('/new/panel.png'), Path('/new/panel.prepared.png')])
+        native.enable_loopback.assert_called_once_with(42, process.pid, before)
+        self.assertTrue(evidence['settings_changed'])
+        self.assertEqual(evidence['loopback_preparation']['status'], 'PREPARED')
+        self.assertTrue(evidence['loopback_preparation']['command_attempted'])
+        native.close.assert_called_once_with(42, process.pid)
+        owner.stop_owned_process.assert_called_once_with(process)
+
+    def test_already_enabled_owned_loopback_never_sends_a_command(self):
+        fixtures, before, _ = self.preparation_fixtures(checked=True)
+        evidence = {}
+        self.invoke_preparation(fixtures, evidence)
+        native = fixtures[2]
+        native.enable_loopback.assert_not_called()
+        self.assertEqual(native.snapshot.call_count, 1)
+        self.assertFalse(evidence['settings_changed'])
+        self.assertFalse(evidence['loopback_preparation']['command_attempted'])
+        self.assertEqual(evidence['loopback_preparation']['before'], before[1])
+        self.assertEqual(evidence['loopback_preparation']['status'], 'PREPARED')
+
+    def test_disabled_or_malformed_owned_loopback_refuses_before_mutation_and_closes(self):
+        for mutation in ('disabled', 'untyped', 'duplicate', 'wrong-label'):
+            with self.subTest(mutation=mutation):
+                fixtures, before, _ = self.preparation_fixtures(disabled=mutation == 'disabled')
+                if mutation == 'untyped':
+                    before[1]['checked'] = 0
+                elif mutation == 'duplicate':
+                    before.append(dict(before[1]))
+                elif mutation == 'wrong-label':
+                    before[1]['text'] = 'Other command'
+                with self.assertRaises(RuntimeError):
+                    self.invoke_preparation(fixtures, {})
+                fixtures[2].enable_loopback.assert_not_called()
+                fixtures[2].close.assert_called_once_with(42, fixtures[0].pid)
+                fixtures[1].stop_owned_process.assert_called_once_with(fixtures[0])
+
+    def test_new_nvda_or_changed_topology_refuses_owned_loopback_before_command(self):
+        for changed in ('nvda', 'topology'):
+            with self.subTest(changed=changed):
+                fixtures, _, _ = self.preparation_fixtures()
+                if changed == 'nvda':
+                    fixtures[2].processes.side_effect = [[], [], [], [dict(pid=99, name='nvda.exe')]]
+                else:
+                    fixtures[3].observe_endpoints.side_effect = [[dict(SPEAKERS), dict(LINE)],
+                        [dict(SPEAKERS), dict(LINE, endpoint_id='foreign-replacement')]]
+                with self.assertRaises(RuntimeError):
+                    self.invoke_preparation(fixtures, {})
+                fixtures[2].enable_loopback.assert_not_called()
+                fixtures[1].stop_owned_process.assert_called_once_with(fixtures[0])
+
+    def test_failed_or_unconfirmed_owned_command_never_claims_unchanged_settings(self):
+        for failure in ('send', 'unchanged', 'another-menu', 'cleanup', 'topology'):
+            with self.subTest(failure=failure):
+                fixtures, before, after = self.preparation_fixtures()
+                native, endpoints = fixtures[2:4]
+                if failure == 'send':
+                    native.enable_loopback.side_effect = RuntimeError('native send failure')
+                elif failure == 'unchanged':
+                    native.menu.return_value = before
+                elif failure == 'another-menu':
+                    after[0].update(checked=True, native_flags=8)
+                elif failure == 'cleanup':
+                    native.close.side_effect = RuntimeError('owned close failure')
+                else:
+                    endpoints.observe_endpoints.side_effect = [[dict(SPEAKERS), dict(LINE)],
+                        [dict(SPEAKERS), dict(LINE)],
+                        [dict(SPEAKERS), dict(LINE, endpoint_id='changed-after-command')]]
+                evidence = {}
+                with patch.object(panel.time, 'monotonic', side_effect=[0, 0, 3]), \
+                     self.assertRaises(RuntimeError):
+                    self.invoke_preparation(fixtures, evidence)
+                self.assertIsNot(evidence['settings_changed'], False)
+                self.assertEqual(evidence['loopback_preparation']['status'], 'NOT_COMPLETED')
+                self.assertTrue(evidence['loopback_preparation']['command_attempted'])
+                fixtures[1].stop_owned_process.assert_called_once_with(fixtures[0])
+
+    def test_native_preparation_sends_only_exact_owned_menu_command_and_rechecks_state(self):
+        native = self.native_menu(False)
+        before = native.menu(42, 4321)
+        native.user.SendMessageTimeoutW = Mock(return_value=1)
+        native.enable_loopback(42, 4321, before)
+        sent = native.user.SendMessageTimeoutW.call_args.args
+        self.assertEqual(sent[:6], (42, 0x111, 99, 0, 0x23, 1000))
+        self.assertGreaterEqual(native.require_window.call_count, 4)
+        native.user.SendMessageTimeoutW.reset_mock()
+        native.require_window.side_effect = RuntimeError('foreign owned-window identity')
+        with self.assertRaisesRegex(RuntimeError, 'foreign owned-window'):
+            native.enable_loopback(42, 4321, before)
+        native.user.SendMessageTimeoutW.assert_not_called()
+
+    def test_default_observer_stays_read_only_even_when_loopback_is_unchecked(self):
+        fixtures, _, _ = self.preparation_fixtures()
+        evidence = {}
+        self.invoke(fixtures, evidence)
+        fixtures[2].enable_loopback.assert_not_called()
+        self.assertEqual(fixtures[2].snapshot.call_count, 1)
+        self.assertNotIn('loopback_preparation', evidence)
+
+    def test_preparation_flag_after_nvda_refuses_before_source_or_native_access(self):
+        with patch.object(panel, 'admit_source') as admission, \
+             self.assertRaisesRegex(RuntimeError, 'only before NVDA'):
+            panel.main(['--source-commit', 'a' * 40, '--audio-receipt', 'audio.json',
+                        '--render-receipt', 'render.json', '--phase', 'after-nvda',
+                        '--output', 'panel.json', '--enable-owned-loopback'])
+        admission.assert_not_called()
+
     def passive_fixture(self):
         native = PassiveNative(SPEAKERS['endpoint_id'])
         def create(clsid, outer, context, iid, pointer):
@@ -261,14 +398,115 @@ class PanelTests(unittest.TestCase):
                      subject='CN=BUREL VINCENT Entrepreneur individuel, O=Vendor', timestamp_thumbprint='actual')
         for change in ({'status': 'NotTrusted'}, {'signature_type': 'Catalog'},
                        {'thumbprint': 'foreign'}, {'subject': 'CN=other'}):
-            outcome = SimpleNamespace(stdout=json.dumps({**valid, **change}), stderr='')
+            outcome = SimpleNamespace(stdout=json.dumps({**valid, **change}).encode(), stderr=b'', returncode=0)
             with self.subTest(change=change), patch.dict(panel.os.environ, {'SystemRoot': 'C:/Windows'}), \
                  patch.object(panel.subprocess, 'run', return_value=outcome), \
                  self.assertRaisesRegex(RuntimeError, 'Windows did not trust'):
                 panel.verify_signature(Path('/pinned/panel.exe'))
         with patch.dict(panel.os.environ, {'SystemRoot': 'C:/Windows'}), \
-             patch.object(panel.subprocess, 'run', return_value=SimpleNamespace(stdout=json.dumps(valid), stderr='')):
+             patch.object(panel.subprocess, 'run', return_value=SimpleNamespace(stdout=json.dumps(valid).encode(), stderr=b'', returncode=0)):
             self.assertEqual(panel.verify_signature(Path('/pinned/panel.exe')), valid)
+
+    def test_signature_host_receives_literal_unicode_path_and_its_own_modules(self):
+        path = Path('/owned/[literal] Українська panel.exe')
+        valid = dict(status='Valid', signature_type='Authenticode', thumbprint=panel.SIGNER,
+                     subject='CN=BUREL VINCENT Entrepreneur individuel, O=Vendor', timestamp_thumbprint='actual')
+        outcome = SimpleNamespace(stdout=json.dumps(valid).encode(), stderr=b'', returncode=0)
+        evidence = {}
+        inherited = {'SystemRoot': 'C:/Windows', 'PSMODULEPATH': 'foreign-host-upper',
+                     'PSModulePath': 'foreign-host-mixed'}
+        with patch.object(panel.os, 'environ', inherited), \
+             patch.object(panel.subprocess, 'run', return_value=outcome) as execute:
+            self.assertEqual(panel.verify_signature(path, evidence=evidence), valid)
+            self.assertEqual(panel.os.environ['PSMODULEPATH'], 'foreign-host-upper')
+            # Windows environment names are case-insensitive; do not retain
+            # duplicate inherited spellings in the child environment block.
+            environment = execute.call_args.kwargs['env']
+            self.assertEqual([key for key in environment if key.casefold() == 'psmodulepath'],
+                             ['PSMODULEPATH'])
+        argv = execute.call_args.args[0]
+        self.assertEqual(argv[-2], '-EncodedCommand')
+        command = base64.b64decode(argv[-1], validate=True).decode('utf-16-le')
+        self.assertIn('\n$s = Get-AuthenticodeSignature -LiteralPath $env:CARR_PANEL_SIGNATURE_PATH\n', command)
+        self.assertNotIn(str(path), command)
+        self.assertEqual(environment['CARR_PANEL_SIGNATURE_PATH'], str(path))
+        self.assertEqual(environment['PSMODULEPATH'], str(Path(argv[0]).parent / 'Modules'))
+        self.assertEqual(evidence['signature_probe']['trust_admission'], 'ACCEPTED')
+        self.assertEqual(evidence['signature_probe']['stdout']['sha256'], hashlib.sha256(outcome.stdout).hexdigest())
+        self.assertEqual(execute.call_args.kwargs['timeout'], 20)
+
+    def test_failed_signature_child_retains_original_streams_and_never_admits_trust(self):
+        evidence = {}
+        outcome = SimpleNamespace(stdout=b'{"status":"Valid"}\r\n',
+            stderr=b'Get-AuthenticodeSignature: original native failure\r\n', returncode=1)
+        with patch.dict(panel.os.environ, {'SystemRoot': 'C:/Windows'}), \
+             patch.object(panel.subprocess, 'run', return_value=outcome), \
+             self.assertRaisesRegex(RuntimeError, 'signature verification failed'):
+            panel.verify_signature(Path('/pinned/panel.exe'), evidence=evidence)
+        probe = evidence['signature_probe']
+        self.assertEqual(probe['returncode'], 1)
+        self.assertEqual(probe['trust_admission'], 'REFUSED')
+        for field in ('stdout', 'stderr'):
+            self.assertEqual(base64.b64decode(probe[field]['base64']), getattr(outcome, field))
+            self.assertFalse(probe[field]['truncated'])
+
+    def test_signature_timeout_retains_partial_original_streams_and_primary_error(self):
+        evidence = {}
+        failure = panel.subprocess.TimeoutExpired(['owned-powershell'], 20,
+            output=b'original partial stdout', stderr=b'original partial stderr')
+        with patch.dict(panel.os.environ, {'SystemRoot': 'C:/Windows'}), \
+             patch.object(panel.subprocess, 'run', side_effect=failure), \
+             self.assertRaises(panel.subprocess.TimeoutExpired) as caught:
+            panel.verify_signature(Path('/pinned/panel.exe'), evidence=evidence)
+        self.assertIs(caught.exception, failure)
+        probe = evidence['signature_probe']
+        self.assertEqual(probe['process_status'], 'TIMEOUT')
+        self.assertEqual(probe['trust_admission'], 'REFUSED')
+        self.assertEqual(base64.b64decode(probe['stdout']['base64']), failure.stdout)
+        self.assertEqual(base64.b64decode(probe['stderr']['base64']), failure.stderr)
+
+    def test_oversized_signature_output_records_only_bounded_original_prefix_then_refuses(self):
+        for stream in ('stdout', 'stderr'):
+            with self.subTest(stream=stream):
+                outcome = SimpleNamespace(stdout=b'{}', stderr=b'', returncode=0)
+                raw = b'x' * 8193
+                setattr(outcome, stream, raw)
+                evidence = {}
+                with patch.dict(panel.os.environ, {'SystemRoot': 'C:/Windows'}), \
+                     patch.object(panel.subprocess, 'run', return_value=outcome), \
+                     self.assertRaisesRegex(RuntimeError, 'finite bound'):
+                    panel.verify_signature(Path('/pinned/panel.exe'), evidence=evidence)
+                probe = evidence['signature_probe']
+                self.assertEqual(probe['trust_admission'], 'REFUSED')
+                self.assertEqual(base64.b64decode(probe[stream]['base64']), raw[:8192])
+                self.assertEqual(probe[stream]['bytes'], len(raw))
+                self.assertEqual(probe[stream]['sha256'], hashlib.sha256(raw).hexdigest())
+                self.assertTrue(probe[stream]['truncated'])
+
+    def test_signature_process_start_error_retains_primary_and_bounded_reason(self):
+        evidence = {}
+        failure = OSError('original launch failure ' + 'x' * 5000)
+        with patch.dict(panel.os.environ, {'SystemRoot': 'C:/Windows'}), \
+             patch.object(panel.subprocess, 'run', side_effect=failure), \
+             self.assertRaises(OSError) as caught:
+            panel.verify_signature(Path('/pinned/panel.exe'), evidence=evidence)
+        self.assertIs(caught.exception, failure)
+        probe = evidence['signature_probe']
+        self.assertEqual(probe['process_status'], 'START_FAILED')
+        self.assertEqual(probe['trust_admission'], 'REFUSED')
+        self.assertEqual(len(probe['error']), 4096)
+        self.assertTrue(probe['error'].startswith('original launch failure'))
+
+    def test_invalid_signature_encoding_still_retains_exact_original_bytes(self):
+        evidence = {}
+        outcome = SimpleNamespace(stdout=b'\xff', stderr=b'', returncode=0)
+        with patch.dict(panel.os.environ, {'SystemRoot': 'C:/Windows'}), \
+             patch.object(panel.subprocess, 'run', return_value=outcome), \
+             self.assertRaises(UnicodeDecodeError):
+            panel.verify_signature(Path('/pinned/panel.exe'), evidence=evidence)
+        probe = evidence['signature_probe']
+        self.assertEqual(probe['trust_admission'], 'REFUSED')
+        self.assertEqual(base64.b64decode(probe['stdout']['base64']), b'\xff')
 
     def test_held_bytes_refuse_truncation_growth_and_same_length_replacement(self):
         with patch.object(panel, 'PANEL_BYTES', 3), \

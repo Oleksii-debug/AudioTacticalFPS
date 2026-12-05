@@ -115,6 +115,7 @@ def backend_type(capture):
             self.render_started = False
             self.sent_frames = 0
             self.sent_digest = hashlib.sha256()
+            self.cleanup_complete = False
 
         def __enter__(self):
             super().__enter__()
@@ -206,7 +207,31 @@ def backend_type(capture):
                 problem.add_note('Calibration capture cleanup also failed: ' + str(cleanup))
             if problem is not None:
                 raise problem
+            self.cleanup_complete = True
     return Calibration
+
+
+def owned_calibration_targets(rows, selected):
+    """The vendor's two inputs are probed serially, never concurrently.
+
+    This is solely a post-NVDA diagnostic. It does not change the explicitly
+    selected Speakers route used by every original speech acceptance check.
+    """
+    require(type(rows) is list and len(rows) == 2 and selected in rows
+            and selected.get('form_factor') == 1,
+            'Require the original selected Speakers endpoint and its sole owned Line sibling.')
+    require(all(type(row) is dict and set(row) == set(selected)
+                and type(row.get('form_factor')) is int
+                and row.get('state') == 1 and row.get('data_flow') == 'eRender'
+                and row.get('connector_count') == 1
+                and row.get('adapter_instance_id') == selected['adapter_instance_id']
+                and row.get('adapter_device_id') == selected['adapter_device_id'] for row in rows),
+            'The diagnostic may only use the exact same newly owned active adapter.')
+    require({row['form_factor'] for row in rows} == {1, 2}
+            and len({row['endpoint_id'] for row in rows}) == 2,
+            'The owned input pair must contain distinct Speakers and Line render endpoints.')
+    line = next(row for row in rows if row['form_factor'] == 2)
+    return ((selected, 'render-calibration'), (line, 'line-render-calibration'))
 
 
 def main(argv=None):
@@ -242,28 +267,40 @@ def main(argv=None):
         return [row for row in rows if row['adapter_instance_id'] == endpoint['adapter_instance_id']]
 
     topology_before = observe_owned_topology()
-    output = evidence / 'render-calibration'
-    output.mkdir(exist_ok=False)
+    targets = owned_calibration_targets(topology_before, endpoint)
     capture = gain.load('windows_wasapi_capture')
-    backend = backend_type(capture)(endpoint['endpoint_id'])
-    result = dict(schema=1, scope='NON_NVDA_DIAGNOSTIC_ONLY', source_commit=args.source_commit,
-                  nvda_acceptance='NOT_RUN', physical_hearing='NOT_RUN', endpoint=endpoint,
-                  prior_speech_status={name: row['status'] for name, row in reports.items()},
-                  prior_nvda_processes_exited=pids, waveform_hz=440, waveform_seconds=1.5,
-                  waveform_peak=.125, capture_seconds=3.0, topology_before=topology_before)
-    try:
-        result['observation'] = capture._capture_session(backend, endpoint['endpoint_id'],
-            output / 'calibration-only.wav', 3.0, 2 * 1024**2)
-        result['status'] = 'NONZERO_LOOPBACK_OBSERVED'
-    except capture.CaptureError as exc:
-        result.update(status='CALIBRATION_DID_NOT_QUALIFY', observation=exc.evidence, error=str(exc))
-    result.update(rendered_frames=backend.sent_frames,
-                  rendered_sha256=backend.sent_digest.hexdigest())
-    result['topology_after'] = observe_owned_topology()
-    with (output / 'diagnostic-only.json').open('x', encoding='utf-8') as stream:
-        json.dump(result, stream, indent=2)
-        stream.write('\n')
-    print(json.dumps({key: value for key, value in result.items() if key != 'observation'}), flush=True)
+    previous = None
+    for target, directory in targets:
+        require(previous is None or previous.cleanup_complete,
+                'The preceding render/capture must close before opening the other cable input.')
+        require(observe_owned_topology() == topology_before,
+                'The exact owned endpoint pair changed between serial diagnostics.')
+        output = evidence / directory
+        output.mkdir(exist_ok=False)
+        backend = backend_type(capture)(target['endpoint_id'])
+        result = dict(schema=1, scope='NON_NVDA_DIAGNOSTIC_ONLY', source_commit=args.source_commit,
+                      nvda_acceptance='NOT_RUN', physical_hearing='NOT_RUN', endpoint=target,
+                      native_speech_endpoint=endpoint,
+                      prior_speech_status={name: row['status'] for name, row in reports.items()},
+                      prior_nvda_processes_exited=pids, waveform_hz=440, waveform_seconds=1.5,
+                      waveform_peak=.125, capture_seconds=3.0, topology_before=topology_before)
+        try:
+            result['observation'] = capture._capture_session(backend, target['endpoint_id'],
+                output / 'calibration-only.wav', 3.0, 2 * 1024**2)
+            result['status'] = 'NONZERO_LOOPBACK_OBSERVED'
+        except capture.CaptureError as exc:
+            result.update(status='CALIBRATION_DID_NOT_QUALIFY', observation=exc.evidence, error=str(exc))
+        result.update(rendered_frames=backend.sent_frames,
+                      rendered_sha256=backend.sent_digest.hexdigest(),
+                      render_capture_closed=backend.cleanup_complete)
+        result['topology_after'] = observe_owned_topology()
+        require(result['topology_after'] == topology_before,
+                'The complete owned two-input topology changed during calibration.')
+        with (output / 'diagnostic-only.json').open('x', encoding='utf-8') as stream:
+            json.dump(result, stream, indent=2)
+            stream.write('\n')
+        print(json.dumps({key: value for key, value in result.items() if key != 'observation'}), flush=True)
+        previous = backend
     return 0  # Diagnostics never rewrite or replace any preceding native acceptance outcome.
 
 

@@ -146,7 +146,7 @@ jobs:
           Path("nvda-source-results/source-contracts.json").write_text(
               json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(verdict), flush=True)
-          assert result.testsRun == 283 and result.wasSuccessful()
+          assert result.testsRun == 303 and result.wasSuccessful()
           assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-source-results/source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -203,13 +203,13 @@ jobs:
         run: |
           pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory nvda-source-results -PythonExecutable $env:NVDA_SOURCE_PYTHON 2>&1 | Tee-Object nvda-source-results/preparation.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Observe the original owned driver settings before starting NVDA
+      - name: Prepare documented loopback on the newly owned audio adapter
         id: driver_before
         if: ${{ always() && steps.prepare.outcome == 'success' }}
         continue-on-error: true
         timeout-minutes: 2
         run: |
-          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/observe_owned_vbcable_control_panel.py --source-commit $env:EXPECTED_SOURCE --audio-receipt nvda-source-results/nvda-audio.json --render-receipt nvda-source-results/nvda-render-endpoints.json --phase before-nvda --output nvda-source-results/vbcable-before.json 2>&1 | Tee-Object nvda-source-results/vbcable-before.txt
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/observe_owned_vbcable_control_panel.py --source-commit $env:EXPECTED_SOURCE --audio-receipt nvda-source-results/nvda-audio.json --render-receipt nvda-source-results/nvda-render-endpoints.json --phase before-nvda --enable-owned-loopback --output nvda-source-results/vbcable-before.json 2>&1 | Tee-Object nvda-source-results/vbcable-before.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require real NVDA speech native keys focus and non-silent render output
         id: source

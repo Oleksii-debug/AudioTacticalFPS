@@ -1,14 +1,17 @@
 """Read the pinned VB-CABLE panel on this attempt's newly owned adapter.
 
 Run only before NVDA starts or after all owned NVDA processes have exited.
-This diagnostic never qualifies speech, sound, or an acceptance scenario. It
-does not send menu commands, modify driver settings, or open an audio stream.
+This diagnostic never qualifies speech, sound, or an acceptance scenario. The
+default observer sends no menu commands and changes no settings. The explicit
+--enable-owned-loopback mode, only before NVDA, may enable the documented
+loopback option on this freshly owned adapter. Neither mode opens audio streams.
 The vendor's owner-drawn statistics are retained as original window pixels;
 unexposed numeric text is never inferred from static labels.
 """
 from __future__ import annotations
 
 import argparse
+import base64
 from contextlib import contextmanager
 import ctypes
 import hashlib
@@ -128,27 +131,73 @@ def verify_panel_stream(stream):
     stream.seek(0)
 
 
-def verify_signature(path):
+def signature_output(raw):
+    raw = b'' if raw is None else raw
+    require(type(raw) is bytes, 'Native signature output is not original bytes.')
+    preview = raw[:8192]
+    return dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest(),
+                base64=base64.b64encode(preview).decode('ascii'),
+                utf8_preview=preview.decode('utf-8', errors='replace'),
+                truncated=len(raw) > len(preview))
+
+
+def verify_signature(path, *, evidence=None):
     # The binary remains held with FILE_SHARE_READ throughout this real Windows
     # trust check. The embedded certificate alone is not a trust assertion.
     command = """$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+try {
 $s = Get-AuthenticodeSignature -LiteralPath $env:CARR_PANEL_SIGNATURE_PATH
-[ordered]@{status=[string]$s.Status; signature_type=[string]$s.SignatureType;
+$row = [ordered]@{status=[string]$s.Status; signature_type=[string]$s.SignatureType;
 thumbprint=$s.SignerCertificate.Thumbprint; subject=$s.SignerCertificate.Subject;
-timestamp_thumbprint=$s.TimeStamperCertificate.Thumbprint} | ConvertTo-Json -Compress
+timestamp_thumbprint=$s.TimeStamperCertificate.Thumbprint}
+[Console]::Out.WriteLine(($row | ConvertTo-Json -Compress))
+} catch {
+$detail = $_.Exception.ToString() + [Environment]::NewLine + $_.FullyQualifiedErrorId
+if ($detail.Length -gt 4096) { $detail = $detail.Substring(0, 4096) }
+[Console]::Error.WriteLine($detail)
+exit 1
+}
 """
     shell = Path(os.environ['SystemRoot']) / 'System32/WindowsPowerShell/v1.0/powershell.exe'
-    environment = dict(os.environ, CARR_PANEL_SIGNATURE_PATH=str(path))
-    outcome = subprocess.run([str(shell), '-NoProfile', '-NonInteractive', '-Command', command],
-        env=environment, capture_output=True, text=True, timeout=20, check=True)
+    # A Python child of pwsh can inherit that different host's module search
+    # path. This operation needs only the selected Windows host's own modules.
+    environment = {key: value for key, value in os.environ.items()
+                   if key.casefold() != 'psmodulepath'}
+    environment.update(CARR_PANEL_SIGNATURE_PATH=str(path),
+                       PSMODULEPATH=str(shell.parent / 'Modules'))
+    encoded = base64.b64encode(command.encode('utf-16-le')).decode('ascii')
+    probe = dict(shell=str(shell), literal_path=str(path), command_encoding='BASE64_UTF16LE',
+                 command_sha256=hashlib.sha256(command.encode('utf-8')).hexdigest(),
+                 module_path=environment['PSMODULEPATH'], process_status='STARTING',
+                 trust_admission='REFUSED')
+    if evidence is not None:
+        evidence['signature_probe'] = probe
+    try:
+        outcome = subprocess.run([str(shell), '-NoProfile', '-NonInteractive', '-EncodedCommand', encoded],
+            env=environment, capture_output=True, timeout=20, check=False)
+    except subprocess.TimeoutExpired as error:
+        probe.update(process_status='TIMEOUT', timeout_seconds=20,
+                     stdout=signature_output(error.stdout), stderr=signature_output(error.stderr),
+                     error_type=type(error).__name__, error=str(error)[:4096])
+        raise
+    except OSError as error:
+        probe.update(process_status='START_FAILED', error_type=type(error).__name__,
+                     error=str(error)[:4096])
+        raise
+    probe.update(process_status='EXITED', returncode=outcome.returncode,
+                 stdout=signature_output(outcome.stdout), stderr=signature_output(outcome.stderr))
     require(len(outcome.stdout) <= 8192 and len(outcome.stderr) <= 8192,
             'Signature diagnostics exceeded their finite bound.')
-    row = json.loads(outcome.stdout.lstrip('\ufeff'))
+    require(type(outcome.returncode) is int and outcome.returncode == 0,
+            'Windows signature verification failed; original bounded diagnostics are in signature_probe.')
+    row = json.loads(outcome.stdout.decode('utf-8-sig'))
     require(type(row) is dict and row.get('status') == 'Valid'
             and row.get('signature_type') == 'Authenticode' and row.get('thumbprint') == SIGNER
             and type(row.get('subject')) is str
             and row['subject'].startswith('CN=BUREL VINCENT Entrepreneur individuel,'),
             'Windows did not trust the exact original vendor control panel.')
+    probe['trust_admission'] = 'ACCEPTED'
     return row
 
 
@@ -176,6 +225,28 @@ def owned_rows(rows, selected):
                     and row.get('adapter_device_id') == selected['adapter_device_id'] for row in own),
             'Require the exact owned active Speakers and Line render topology.')
     return sorted(own, key=lambda row: row['endpoint_id'])
+
+
+def loopback_row(menu):
+    require(type(menu) is list and 0 < len(menu) <= 160,
+            'The original native panel menu is absent or unbounded.')
+    rows = [row for row in menu if type(row) is dict and row.get('id') == LOOPBACK_ID]
+    require(len(rows) == 1, 'The documented loopback control is ambiguous.')
+    row = rows[0]
+    require(row.get('text') == 'Enable Loopback Streaming'
+            and type(row.get('checked')) is bool and type(row.get('disabled')) is bool
+            and type(row.get('native_flags')) is int and 0 <= row['native_flags'] < 0xFFFFFFFF
+            and row['checked'] == bool(row['native_flags'] & 8)
+            and row['disabled'] == bool(row['native_flags'] & 3),
+            'The exact native loopback state is malformed.')
+    return row
+
+
+def prepared_loopback_menu(before, after):
+    expected = [dict(row) for row in before]
+    row = loopback_row(expected)
+    row.update(checked=True, native_flags=row['native_flags'] | 8)
+    require(after == expected, 'Loopback preparation changed another native menu state.')
 
 
 def _open_passive(native, capture, ole):
@@ -392,6 +463,22 @@ class NativePanel:
         self.require_window(hwnd, pid)
         return result
 
+    def enable_loopback(self, hwnd, pid, expected_menu):
+        # This is deliberately separate from message(): the ordinary observer
+        # cannot send WM_COMMAND. Only explicit owned preparation reaches here.
+        self.require_window(hwnd, pid)
+        current = self.menu(hwnd, pid)
+        require(current == expected_menu, 'Native panel state changed before loopback preparation.')
+        row = loopback_row(current)
+        require(not row['checked'] and not row['disabled'],
+                'Only the unchecked enabled loopback control may be activated.')
+        self.require_window(hwnd, pid)
+        outcome = UP()
+        require(bool(self.user.SendMessageTimeoutW(hwnd, 0x0111, LOOPBACK_ID, 0,
+                    0x0001 | 0x0002 | 0x0020, 1000, ctypes.byref(outcome))),
+                'Owned loopback menu command exceeded its bounded native call.')
+        self.require_window(hwnd, pid)
+
     def screenshot(self, hwnd, pid, path):
         self.require_window(hwnd, pid)
         rect = Rect()
@@ -486,7 +573,8 @@ def release_image_resources(primary, *groups):
             primary.add_note('Native image cleanup also failed: ' + str(error))
 
 
-def observe(panel, endpoint, image, *, native, owner, endpoints, levels, evidence):
+def observe(panel, endpoint, image, *, native, owner, endpoints, levels, evidence,
+            enable_loopback=False):
     require_quiet(native.processes())
     before = owned_rows(endpoints.observe_endpoints(timeout=10.0), endpoint)
     evidence['endpoints_before'] = [dict(endpoint=row, levels=levels(row)) for row in before]
@@ -510,6 +598,42 @@ def observe(panel, endpoint, image, *, native, owner, endpoints, levels, evidenc
         time.sleep(.3)
         require_quiet(native.processes(), allow_panel_pid=process.pid)
         evidence['panel'] = native.snapshot(hwnd, process.pid, image)
+        if enable_loopback:
+            menu = evidence['panel']['menu']
+            row = loopback_row(menu)
+            preparation = dict(status='NOT_COMPLETED', command_attempted=False, command_id=LOOPBACK_ID,
+                               before=dict(row), after=None)
+            evidence['loopback_preparation'] = preparation
+            evidence['settings_changed'] = False
+            if not row['checked']:
+                require(not row['disabled'], 'The native loopback menu control is disabled.')
+                require_quiet(native.processes(), allow_panel_pid=process.pid)
+                require(owned_rows(endpoints.observe_endpoints(timeout=10.0), endpoint) == before,
+                        'The owned topology changed before loopback preparation.')
+                require(process.poll() is None, 'The owned panel exited before loopback preparation.')
+                preparation['command_attempted'] = True
+                # Until the fresh checked-state readback succeeds, a failed
+                # native send cannot claim that settings stayed unchanged.
+                evidence['settings_changed'] = None
+                native.enable_loopback(hwnd, process.pid, menu)
+                deadline = time.monotonic() + 2.0
+                while True:
+                    current = native.menu(hwnd, process.pid)
+                    current_row = loopback_row(current)
+                    if current_row['checked']:
+                        prepared_loopback_menu(menu, current)
+                        break
+                    require(current == menu, 'Native menu changed without enabling owned loopback.')
+                    require(time.monotonic() < deadline,
+                            'The owned loopback option did not become checked within two seconds.')
+                    time.sleep(.1)
+                evidence['settings_changed'] = True
+                prepared_image = image.with_name(image.stem + '.prepared.png')
+                evidence['panel_after_loopback'] = native.snapshot(hwnd, process.pid, prepared_image)
+                prepared_loopback_menu(menu, evidence['panel_after_loopback']['menu'])
+                preparation['after'] = dict(loopback_row(evidence['panel_after_loopback']['menu']))
+            else:
+                preparation['after'] = dict(row)
         after = owned_rows(endpoints.observe_endpoints(timeout=10.0), endpoint)
         require(after == before, 'The complete owned two-endpoint topology changed during observation.')
         evidence['endpoints_after'] = [dict(endpoint=row, levels=levels(row)) for row in after]
@@ -546,6 +670,8 @@ def observe(panel, endpoint, image, *, native, owner, endpoints, levels, evidenc
                 for error in cleanup_errors:
                     primary.add_note('Owned panel cleanup also failed: ' + str(error))
     require_quiet(native.processes())
+    if enable_loopback:
+        evidence['loopback_preparation']['status'] = 'PREPARED'
 
 
 def main(argv=None):
@@ -554,17 +680,26 @@ def main(argv=None):
     parser.add_argument('--audio-receipt', type=Path, required=True)
     parser.add_argument('--render-receipt', type=Path, required=True)
     parser.add_argument('--phase', choices=('before-nvda', 'after-nvda'), required=True)
+    parser.add_argument('--enable-owned-loopback', action='store_true',
+                        help='Prepare only the documented owned loopback option before NVDA starts.')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args(argv)
+    require(not args.enable_owned_loopback or args.phase == 'before-nvda',
+            'Owned loopback preparation is permitted only before NVDA starts.')
     admit_source(args.source_commit)
     require(not args.output.exists() and args.output.parent.is_dir(), 'Use a new diagnostic output file.')
     image = args.output.with_suffix('.png')
     require(image != args.output and not image.exists(), 'Use a new diagnostic image file.')
+    if args.enable_owned_loopback:
+        require(not image.with_name(image.stem + '.prepared.png').exists(),
+                'Use a new prepared-state diagnostic image file.')
     result = dict(schema=1, status='DIAGNOSTIC_FAILED', mode='READ_ONLY_DIAGNOSTIC',
         nvda_acceptance='NOT_RUN', sound_acceptance='NOT_RUN', settings_changed=False,
         default_route_changed=False, audio_streams_opened=False, phase=args.phase,
         source_commit=args.source_commit, run_id=os.environ['GITHUB_RUN_ID'],
         run_attempt=os.environ['GITHUB_RUN_ATTEMPT'])
+    if args.enable_owned_loopback:
+        result['mode'] = 'OWNED_LOOPBACK_PREPARATION'
     try:
         inputs = []
         for path in (args.audio_receipt, args.render_receipt):
@@ -582,15 +717,16 @@ def main(argv=None):
         require(panel.resolve(strict=True) == panel and panel.is_relative_to(temp),
                 'The panel is outside the exact owned original package.')
         with held_panel(panel):
-            result['signature'] = verify_signature(panel)
             result['binary'] = dict(path=str(panel), bytes=PANEL_BYTES, sha256=PANEL_SHA256)
+            result['signature'] = verify_signature(panel, evidence=result)
             capture = load('windows_wasapi_capture')
             observe(panel, endpoint, image, native=NativePanel(),
                 owner=load('prepare_nvda_portable').process_owner(),
                 endpoints=load('windows_render_endpoints'),
-                levels=lambda row: passive_levels(row, capture), evidence=result)
+                levels=lambda row: passive_levels(row, capture), evidence=result,
+                enable_loopback=args.enable_owned_loopback)
         result['held_inputs_unchanged'] = True
-        result['status'] = 'OBSERVED'
+        result['status'] = 'PREPARED' if args.enable_owned_loopback else 'OBSERVED'
     except Exception as error:
         result['error'] = str(error)
         result['error_notes'] = getattr(error, '__notes__', [])
@@ -600,7 +736,7 @@ def main(argv=None):
         stream.write(raw)
     print(json.dumps(dict(status=result['status'], output=str(args.output),
                          nvda_acceptance='NOT_RUN')), flush=True)
-    return 0 if result['status'] == 'OBSERVED' else 1
+    return 0 if result['status'] in ('OBSERVED', 'PREPARED') else 1
 
 
 if __name__ == '__main__':
