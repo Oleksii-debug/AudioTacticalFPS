@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "status": "DONE_SOURCE_CORRECTION",
+  "scope": "NVDA archive-family cleanup exception precedence",
+  "published_code_commit": "8db9195378cc2f707d64ae175078e039a5d938fb",
+  "published_parent": "758d21867c18e7dfd16884862187ff042feb7bd7",
+  "published_code_tree": "330769534248baec78a2a821b4f466c30420167b",
+  "tested_local_commit": "96436fefb277b3ce95bea1465f0e1158bd5e0dcc",
+  "tested_local_parent": "08c4a206f7b2b2e8ca8bcec2e1dbceeaef7ccb1a",
+  "local_and_published_full_tree_equal": true,
+  "parent_full_trees_equal": true,
+  "changed_paths": [
+    {
+      "path": ".github/workflows/res02-nvda-source-runtime.yml",
+      "sha256": "fa6cc0c82de76400b39296fb363051a61ffce2067c9708e16b8031987371e655",
+      "git_blob": "7112882f24d402445bd2f1b7ccb8ee8fff1dd827"
+    },
+    {
+      "path": "carr-library/scripts/prepare_nvda_portable.py",
+      "sha256": "e4a98dd0b16662786ec419c546cdaffeea2d35d7b28fe3ccfccc17711e364305",
+      "git_blob": "a853a4b543318965a8ff48a82174e40694e25f54"
+    },
+    {
+      "path": "carr-library/tests/ui/test_nvda_portable_setup.py",
+      "sha256": "3ed0025a204a57a40e11a17135a9a4d8ce92ca3451bdb17653b67ddbf0858220",
+      "git_blob": "e5b9c85624dec31b417778760912ae47cc3cb5e6"
+    }
+  ],
+  "baseline_new_regressions": {
+    "passed": 1,
+    "failed": 1
+  },
+  "corrected_contracts": {
+    "modules": [
+      "test_nvda_acceptance_evidence.py",
+      "test_nvda_source_origin.py",
+      "test_nvda_owned_research.py",
+      "test_nvda_wasapi_binding.py",
+      "test_windows_wasapi_capture.py",
+      "test_windows_render_endpoints.py",
+      "test_nvda_process_ownership.py",
+      "test_nvda_portable_setup.py",
+      "test_nvda_distribution_admission.py"
+    ],
+    "tests": 206,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "expected_failures": 0,
+    "unexpected_successes": 0,
+    "native_nvda_acceptance": "NOT_RUN"
+  },
+  "original_methods_retained_ast_identical": 204,
+  "independent_review": {
+    "status": "ACCEPT",
+    "sha256": "604761041204fc66840f287c5fff236816c38dc7c40e8a40b19236deb316fa61"
+  },
+  "native_execution": "NOT_RUN",
+  "active_branch_changes": "NONE",
+  "archive": {
+    "path": "raw-evidence.zip",
+    "bytes": 24882,
+    "sha256": "d8d2bd409d271e81f5d64cc8a09aee6f0c52e541be08ae3323c9d3843f69e6c5",
+    "members": [
+      {
+        "path": "baseline-two-regressions.log",
+        "bytes": 1671,
+        "sha256": "7390978b592bc12699a1f095771c0714bc7fa47cdb68a6f90703a8119afeda77"
+      },
+      {
+        "path": "collected-contracts.json",
+        "bytes": 815,
+        "sha256": "6aba655dc4df8941e3f0f43e7e6272481b4e45ade9318f3897cfc0d24aa121b7"
+      },
+      {
+        "path": "source-contracts-gate.py",
+        "bytes": 1732,
+        "sha256": "41ce78affe14a5c76564fbb809344e938a9866b6f74d0d8e6619e42b6805508f"
+      },
+      {
+        "path": "source-contracts.log",
+        "bytes": 38451,
+        "sha256": "9cf18c3725ca3746f4eb35785105844ac57ca27a35433d851c5390d037cd4b0c"
+      },
+      {
+        "path": "source-contracts.json",
+        "bytes": 518,
+        "sha256": "3d30a07569dbe3e2e51403bcc1e875729b2327805991e39315ca1b8153b832b6"
+      },
+      {
+        "path": "corrected-peer-probe.json",
+        "bytes": 663,
+        "sha256": "1326aec07fed4252dc742955b03ae84987feab79402916f5a1044e55866ced4f"
+      },
+      {
+        "path": "followup.patch",
+        "bytes": 4909,
+        "sha256": "62b3808e7a17d496ab6a94858107d4d6b4321554a9506c863645f1377f82d0bb"
+      },
+      {
+        "path": "qualification.json",
+        "bytes": 4273,
+        "sha256": "913c19d79e155acaf7714cf874d0bde7b62d25eced172edd929676300bb37f22"
+      },
+      {
+        "path": "independent-96436-review.json",
+        "bytes": 6432,
+        "sha256": "604761041204fc66840f287c5fff236816c38dc7c40e8a40b19236deb316fa61"
+      },
+      {
+        "path": "original-peer-probe/probe.py",
+        "bytes": 1979,
+        "sha256": "da1c5c40550ac7809dc1496f37bf5774014b3480c48d194fd189b0f06ef43877"
+      },
+      {
+        "path": "original-peer-probe/failure-receipt.json",
+        "bytes": 810,
+        "sha256": "2dda6b3bc9008d2b1377ecc0d682ee07210e1de889152c1e7402964ea8a52fe3"
+      },
+      {
+        "path": "original-peer-probe/candidate-prepare_nvda_portable.py",
+        "bytes": 28675,
+        "sha256": "5be6c567442dddedcd36a4b7773dda9badd0810f62c0416c27e6eb0a4800df97"
+      }
+    ]
+  }
+}
