@@ -1,7 +1,8 @@
 """Exercise the existing multi-chapter renderer with deterministic local PCM."""
+import argparse
 import json
 from pathlib import Path
-import sys
+import time
 import wave
 
 from verify_selective_render import SyntheticVoice, tone, require, sha, read_json, line_events, verify_output, verify_synthesis_requests, RATE
@@ -35,16 +36,25 @@ def fixture():
 
 
 def main():
-    root, ffmpeg = map(Path, sys.argv[1:3])
-    source_sha = sys.argv[3]
-    root = root.resolve()
-    ffmpeg = ffmpeg.resolve(strict=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('root', type=Path)
+    parser.add_argument('ffmpeg', type=Path)
+    parser.add_argument('source_sha')
+    parser.add_argument('--hour-pcm', action='store_true',
+                        help='Use 160 seconds of synthetic PCM per authored line.')
+    args = parser.parse_args()
+    root = args.root.resolve()
+    ffmpeg = args.ffmpeg.resolve(strict=True)
+    source_sha = args.source_sha
+    speech_frames = 160 * RATE if args.hour_pcm else 5700
+    # Finite independent geometry limit; generous for tempo effects and pauses.
+    max_frames = max(1000000, CHAPTERS * 2 * (speech_frames * 2 + RATE))
     root.mkdir(exist_ok=False)
     assets = root / 'assets'
     assets.mkdir()
     tone(assets / 'reaction.wav', 880, 1040)
-    tone(assets / 'take-a.wav', 710)
-    tone(assets / 'take-b.wav', 930)
+    tone(assets / 'take-a.wav', 710, speech_frames)
+    tone(assets / 'take-b.wav', 930, speech_frames)
     script, expected = fixture()
     profiles = tuple(PROFILES[i % len(PROFILES)] for i in range(CHAPTERS * 2))
     language_overrides = (None,) * (CHAPTERS * 2)
@@ -58,8 +68,9 @@ def main():
     studio.new(script, title='RES-03 long synthetic chapter queue', input_kind='script')
     saved = studio.save(root / 'project.json')
     studio.open(saved)
-    engine = SyntheticVoice()
+    engine = SyntheticVoice(frames=speech_frames)
     cancel = False
+    elapsed = []
 
     def progress(message):
         nonlocal cancel
@@ -67,7 +78,11 @@ def main():
             cancel = True
 
     def render(**kwargs):
-        return render_project(studio.plan(), root, engine=engine, ffmpeg=ffmpeg, **kwargs)
+        started = time.perf_counter()
+        try:
+            return render_project(studio.plan(), root, engine=engine, ffmpeg=ffmpeg, **kwargs)
+        finally:
+            elapsed.append(round(time.perf_counter() - started, 6))
 
     try:
         render(cancelled=lambda: cancel, on_status=progress)
@@ -85,7 +100,7 @@ def main():
     first = render()
     before = verify_output(first, expected, ffmpeg, chapter_count=CHAPTERS,
                            profiles=profiles, language_overrides=language_overrides,
-                           expected_roles=expected_roles)
+                           expected_roles=expected_roles, max_frames=max_frames)
     require(len(engine.calls) == CHAPTERS*2, 'Resume did not reuse the completed six chapters')
     require(len(set(engine.calls)) == len(engine.calls), 'Repeated synthesis request')
     verify_synthesis_requests(engine.calls, [
@@ -111,7 +126,7 @@ def main():
     second = render()
     after = verify_output(second, expected, ffmpeg, chapter_count=CHAPTERS,
                            profiles=profiles, language_overrides=language_overrides,
-                           expected_roles=expected_roles)
+                           expected_roles=expected_roles, max_frames=max_frames)
     require(len(engine.calls) == CHAPTERS*2 + 1 and engine.calls[-1] == ('fixture:guest', 'uk', edited),
             'Text edit did not make exactly one synthesis request')
     old, new = line_events(before), line_events(after)
@@ -130,11 +145,11 @@ def main():
     third = take('take-a.wav')
     selected = verify_output(third, expected, ffmpeg, chapter_count=CHAPTERS,
                            profiles=profiles, language_overrides=language_overrides,
-                           expected_roles=expected_roles)
+                           expected_roles=expected_roles, max_frames=max_frames)
     fourth = take('take-b.wav')
     replaced = verify_output(fourth, expected, ffmpeg, chapter_count=CHAPTERS,
                            profiles=profiles, language_overrides=language_overrides,
-                           expected_roles=expected_roles)
+                           expected_roles=expected_roles, max_frames=max_frames)
     a, b = line_events(selected), line_events(replaced)
     require(len(engine.calls) == CHAPTERS*2+1, 'Selected take triggered synthesis')
     require(a[edited_index]['sha256'] != b[edited_index]['sha256'], 'Changed take kept old PCM')
@@ -161,6 +176,10 @@ def main():
         require(clip.getframerate() == source.getframerate() == RATE, 'Dialogue WAV rate mismatch')
         require(clip.getnchannels() == source.getnchannels() == 2, 'Dialogue WAV channels mismatch')
         require(clip.readframes(frames) == source.readframes(frames), 'Dialogue WAV is not exact master PCM')
+    require(len(elapsed) == 6, 'Render timing inventory mismatch')
+    if args.hour_pcm:
+        require(all(item['frames'] >= 3600 * RATE for item in (first, second, third, fourth, same)),
+                'Requested one-hour PCM qualification did not reach one hour')
     receipt = {'source_commit_argument': source_sha, 'status': 'PASS', 'speech': 'synthetic PCM only',
                'chapters': CHAPTERS, 'lines': CHAPTERS*2, 'cancelled_after_chapters': CUT,
                'first_attempt_synthesis_requests': cancelled_count,
@@ -171,7 +190,12 @@ def main():
                'exact_replay_new_requests': 0, 'dialogue_export_pcm_exact': True,
                'original_sha256': original_hash, 'final_frames': fourth['frames'],
                'real_voice': 'NOT_RUN', 'listening_quality': 'NOT_RUN', 'NVDA': 'NOT_RUN',
-               'native_keyboard': 'NOT_RUN', 'long_duration': 'NOT_RUN'}
+               'native_keyboard': 'NOT_RUN',
+               'long_duration': 'PASS' if args.hour_pcm else 'NOT_RUN',
+               'input_pcm_seconds_per_line': speech_frames / RATE,
+               'final_duration_seconds': fourth['frames'] / RATE,
+               'render_elapsed_seconds': dict(zip(('stop', 'resume', 'text_edit',
+                   'take_select', 'take_replace', 'replay'), elapsed))}
     (root/'long-queue-receipt.json').write_text(json.dumps(receipt, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     print(json.dumps(receipt, ensure_ascii=False))
 
