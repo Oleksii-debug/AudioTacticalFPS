@@ -1008,3 +1008,53 @@ def test_stop_marker_during_admission_validation_never_reserves(prepared_environ
         with app._admission(identity, cancelled=lambda: False):
             pytest.fail('A stopped job acquired a resource lease.')
     assert (job / 'stop.flag').is_file()
+
+
+@pytest.mark.parametrize('changes', [
+    {'state': None}, {'state': False}, {'state': 42}, {'state': {'private': 'text'}},
+    {'state': ['private text']}, {'state': 'unreviewed free text'}, {'state': 'running\nsecret'},
+    {'state': 'completed'}, {'state': 'завершено'}, {'state': 'verifying'},
+    {'done': True}, {'total': 3.0}, {'done': -1}, {'done': 4}, {'total': 4},
+    {'protocol': 'wrong'}, {'run_id': 'stale'},
+])
+def test_progress_projection_rejects_invalid_worker_status(changes):
+    status = dict(dict(protocol=PROTOCOL, run_id='current', done=1, total=3, state='running'), **changes)
+    assert service._observed_progress(status, 'current', 3, None) is None
+
+
+@pytest.mark.parametrize('phase', ['completed', 'завершено'])
+def test_progress_projection_defers_worker_completion(phase):
+    status = dict(protocol=PROTOCOL, run_id='current', done=3, total=3, state=phase)
+    assert service._observed_progress(status, 'current', 3, None) == (3, 3, 'verifying')
+    assert service._observed_progress(status, 'current', 3, (3, 3, 'verifying')) is None
+
+
+def test_progress_projection_preserves_pause_resume_without_rewinding():
+    status = dict(protocol=PROTOCOL, run_id='current', done=2, total=3, state='running')
+    running = service._observed_progress(status, 'current', 3, None)
+    assert running == (2, 3, 'running')
+    assert service._observed_progress(status, 'current', 3, running) is None
+    assert service._observed_progress(dict(status, done=1), 'current', 3, running) is None
+    paused = service._observed_progress(dict(status, state='paused'), 'current', 3, running)
+    assert paused == (2, 3, 'paused')
+    assert service._observed_progress(status, 'current', 3, paused) == running
+    assert service._observed_progress(dict(status, done=3), 'current', 3, running) == (3, 3, 'running')
+
+
+def test_supervisor_does_not_forward_untyped_worker_phase(prepared_environment, real_protocol_child, monkeypatch):
+    app, manifest, source, settings = prepared_environment('status_race')
+    identity = app.prepare([source], manifest, settings)
+    snapshot, injected, seen = service._read_json_snapshot, [], []
+
+    def malformed_observation(path, **kwargs):
+        value, checksum = snapshot(path, **kwargs)
+        if Path(path).name == 'job_status.json' and value.get('state') == 'processing':
+            injected.append(True)
+            return dict(value, state={'private': 'synthetic diagnostic'}), checksum
+        return value, checksum
+
+    monkeypatch.setattr(service, '_read_json_snapshot', malformed_observation)
+    result = app.run(identity, manifest, timeout=10, progress=lambda *pair: seen.append(pair))
+    assert injected
+    assert all(phase == 'verifying' for _, _, phase in seen)
+    assert app.completed(identity)['completion_sha256'] == result['completion_sha256']
