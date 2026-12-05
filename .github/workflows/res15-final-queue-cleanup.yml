@@ -337,7 +337,7 @@ jobs:
               try:
                   with OPENER.open(req, timeout=timeout) as response:
                       remaining = response.headers.get("X-RateLimit-Remaining")
-                      if remaining is not None and remaining.isdecimal() and int(remaining) < 50:
+                      if remaining is not None and remaining.isdecimal() and int(remaining) <= 50:
                           API_STOP = True
                           if method != "POST":
                               raise Skip("api_budget_reserved_for_product")
