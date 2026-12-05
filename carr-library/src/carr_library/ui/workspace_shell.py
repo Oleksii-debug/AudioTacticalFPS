@@ -121,6 +121,9 @@ class WorkspaceFrame(wx.Frame):
                         apply_language = getattr(current, 'apply_catalog_language', None)
                         if callable(apply_language):
                             apply_language()
+                        apply_topics = getattr(current, 'apply_topic_language', None)
+                        if callable(apply_topics):
+                            apply_topics()
                         break
         # A service or the desktop controller may have replaced our status.
         # Do not translate or overwrite an unrelated message or source text.
