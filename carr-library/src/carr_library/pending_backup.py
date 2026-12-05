@@ -1217,8 +1217,9 @@ def _pending_journal_lease(root, inventory):
         yield
 
 
-def verify_published_pending(root, records, *, restored_paths=None, cancelled=lambda: False):
-    """Check exact final pending bytes before the enclosing commit marker."""
+@contextmanager
+def _admitted_published_pending(root, records, *, restored_paths=None, cancelled=lambda: False):
+    """Retain the journal lease and settled inventory through an outer commit."""
     actual = _component_inventory(root, cancelled=cancelled, restored_paths=restored_paths)
     if set(actual) != {item['filename'] for item in records}:
         raise ValueError('Published pending import inventory mismatch.')
@@ -1229,9 +1230,20 @@ def verify_published_pending(root, records, *, restored_paths=None, cancelled=la
                 raise ValueError('Published pending import digest mismatch.')
         # A Stop callback can dispatch a writer. Settle the inventory only after
         # the last such callback, without invoking it between individual members.
+        def settle():
+            if _component_inventory(root, restored_paths=restored_paths) != actual:
+                raise ValueError('Published pending import changed during verification.')
+
         _check(cancelled)
-        if _component_inventory(root, restored_paths=restored_paths) != actual:
-            raise ValueError('Published pending import changed during verification.')
+        settle()
+        yield settle
+
+
+def verify_published_pending(root, records, *, restored_paths=None, cancelled=lambda: False):
+    """Check exact final pending bytes before the enclosing commit marker."""
+    with _admitted_published_pending(root, records, restored_paths=restored_paths, cancelled=cancelled):
+        pass
+
 
 def _validated_contents(source, catalog_path, metadata, *, journal_path, cancelled):
     """One relational/source validator for restore and read-only verification."""
