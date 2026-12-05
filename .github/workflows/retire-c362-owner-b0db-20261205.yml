@@ -1,0 +1,14 @@
+name: Retire superseded c362 owner
+on:
+  push:
+    branches: ['ops/resonance-retire-c362-b0db-20261205']
+permissions: {}
+concurrency:
+  group: resonance-owner-install-c36269a6d02db726fda0b03150ab6b9961c232fd
+  cancel-in-progress: true
+jobs:
+  no-runner:
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 0
