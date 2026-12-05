@@ -563,6 +563,46 @@ def test_codec_duration_warning_keeps_limits_in_both_languages(tmp_path):
      'Вибрана папка медіа змінилася; виберіть її повторно.'),
     ('No supported media filenames were found directly in that folder.',
      'У цій папці не знайдено підтримуваних медіафайлів.'),
+    ("Choose one of the existing supported audio formats.",
+     "Виберіть один із наявних підтримуваних аудіоформатів."),
+    ("Choose a supported output sample rate.",
+     "Виберіть підтримувану частоту дискретизації виходу."),
+    ("Choose 16-bit or 24-bit integer PCM.",
+     "Виберіть 16-бітний або 24-бітний цілочисловий PCM."),
+    ("PCM bit depth applies only to WAV, AIFF or FLAC outputs.",
+     "Розрядність PCM застосовується лише до вихідних форматів WAV, AIFF або FLAC."),
+    ("The existing Opus and WMAv2 profiles require 48000 Hz; choose that rate explicitly.",
+     "Наявні профілі Opus і WMAv2 потребують 48000 Гц; явно виберіть цю частоту."),
+    ("Mono Opus supports at most 256 kbit/s; choose a lower bitrate or stereo.",
+     "Моно Opus підтримує не більше 256 кбіт/с; виберіть нижчий бітрейт або стерео."),
+    ("MP3 does not support 96000 Hz; choose a lower sample rate.",
+     "MP3 не підтримує 96000 Гц; виберіть нижчу частоту дискретизації."),
+    ("The selected media library has changed; reopen the tool.",
+     "Вибрана медіабібліотека змінилася; відкрийте інструмент повторно."),
+    ("Choose between one and 1000 explicit local media files.",
+     "Явно виберіть від одного до 1000 локальних медіафайлів."),
+    ("Inspect and explicitly select a stream for every media input.",
+     "Перевірте й явно виберіть потік для кожного вхідного медіафайла."),
+    ("Increase the job allowance to retain inputs and create verified outputs.",
+     "Збільште ліміт завдання, щоб зберегти вхідні файли й створити перевірені результати."),
+    ("Inspect all selected media with the same installed processor.",
+     "Перевірте всі вибрані медіафайли тим самим установленим рушієм."),
+    ("A retained media file has changed size.",
+     "Розмір збереженого медіафайла змінився."),
+    ("Retained media bytes differ from their verified checksum.",
+     "Байти збереженого медіафайла не відповідають перевіреній контрольній сумі."),
+    ("The copied media differs from the exact reviewed inspection.",
+     "Скопійований медіафайл не відповідає точним даним попередньої перевірки."),
+    ("A previously acknowledged media output is missing.",
+     "Раніше підтверджений вихідний медіафайл відсутній."),
+    ("The remaining job disk allowance cannot hold another verified result.",
+     "Залишку дискового ліміту завдання недостатньо для ще одного перевіреного результату."),
+    ("Choose a new output folder outside the private library.",
+     "Виберіть нову вихідну папку за межами приватної бібліотеки."),
+    ("Finish the media batch before exporting its complete results.",
+     "Завершіть пакет медіафайлів перед експортом усіх його результатів."),
+    ("The selected export parent changed; choose it again.",
+     "Вибрана батьківська папка експорту змінилася; виберіть її повторно."),
     ('external {raw} Ω', 'external {raw} Ω'),
     ('', 'Не вдалося завершити локальну медіаоперацію.'),
 ])
@@ -601,3 +641,35 @@ def test_media_session_preserves_generic_stop_message_and_owned_settlement(
     assert view.status.value == ('Зупинено. Підготовлені файли й завершені результати залишаються доступними для перегляду.'
                                  if language == 'uk' else
                                  'Stopped. Prepared inputs and completed files remain available for review.')
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('fmt,rate,channels,bits,bitrate,en,uk', [
+    ('mp3', 48000, 2, 24, 192,
+     'PCM bit depth applies only to WAV, AIFF or FLAC outputs.',
+     'Розрядність PCM застосовується лише до вихідних форматів WAV, AIFF або FLAC.'),
+    ('opus', 24000, 2, 16, 192,
+     'The existing Opus and WMAv2 profiles require 48000 Hz; choose that rate explicitly.',
+     'Наявні профілі Opus і WMAv2 потребують 48000 Гц; явно виберіть цю частоту.'),
+    ('opus', 48000, 1, 16, 320,
+     'Mono Opus supports at most 256 kbit/s; choose a lower bitrate or stereo.',
+     'Моно Opus підтримує не більше 256 кбіт/с; виберіть нижчий бітрейт або стерео.'),
+    ('mp3', 96000, 2, 16, 192,
+     'MP3 does not support 96000 Hz; choose a lower sample rate.',
+     'MP3 не підтримує 96000 Гц; виберіть нижчу частоту дискретизації.'),
+])
+def test_actual_encoder_rejection_is_localized_without_admitting_a_choice(
+        tmp_path, language, fmt, rate, channels, bits, bitrate, en, uk):
+    view, finish = view_fixture(tmp_path, language)
+    view.add_paths((tmp_path / 'Україна Ω.wav',))
+    view.inspect()
+    finish()
+    for field, value in (('format', fmt), ('sample_rate', rate),
+                         ('channels', channels), ('pcm_bits', bits)):
+        view.fields[field].SetSelection(ui._CHOICES[field].index(value))
+    view.fields['bitrate_kbps'].SetValue(bitrate)
+    view.apply_all_single()
+    assert view.status.value == (uk if language == 'uk' else en)
+    assert not view.setup.choices and not view.buttons['prepare'].enabled
+    assert view.current_job is None and not view.session.busy
+    assert [call[0] for call in view.service.calls] == ['inspect']
