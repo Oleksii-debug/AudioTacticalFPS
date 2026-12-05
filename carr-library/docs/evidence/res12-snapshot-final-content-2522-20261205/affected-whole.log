@@ -1,0 +1,16 @@
+
+==================================== ERRORS ====================================
+_____________ ERROR collecting tests/audio/test_legacy_playlist.py _____________
+ImportError while importing test module '/workspace/scratch/5df1e17f3281/snapshot-stamp-repro-41287/source/carr-library/tests/audio/test_legacy_playlist.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/audio/test_legacy_playlist.py:19: in <module>
+    from tests.storage.backup_compat_fixture import academic_v5_snapshot
+E   ModuleNotFoundError: No module named 'tests.storage'
+=========================== short test summary info ============================
+ERROR tests/audio/test_legacy_playlist.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 2.55s

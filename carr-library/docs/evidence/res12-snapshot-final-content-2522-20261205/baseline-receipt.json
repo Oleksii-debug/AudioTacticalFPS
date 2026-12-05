@@ -1,0 +1,33 @@
+{
+  "source": "41287d861d2d4c62085d4d04096d5d8a7d818eef",
+  "tree": "0a806f1d4e50f4eb8e3b696c41e5012473fd82a4",
+  "backup_blob": "8f555ef346b83d8538d680a73b2b9185d256bdcf",
+  "jobs_blob": "86031bf7277c19cb24a3d4d5e68c5a3a5ec0c8e6",
+  "original_fixture_source": "24e39b4a66acafefa4a7b21c29b488652bda5b33",
+  "original_fixture_blob": "8674e164efef58f2c37a70160ddb2d2de9923700",
+  "command": [
+    "/workspace/scratch/638a3b4903a2/test-env/bin/python",
+    "-B",
+    "-m",
+    "pytest",
+    "-q",
+    "-s",
+    "--tb=short",
+    "-p",
+    "no:cacheprovider",
+    "--confcutdir=/workspace/scratch/5df1e17f3281/snapshot-stamp-repro-41287",
+    "/workspace/scratch/5df1e17f3281/snapshot-stamp-repro-41287/test_snapshot_stable_stamp_repro.py",
+    "--basetemp=/workspace/scratch/5df1e17f3281/snapshot-stamp-repro-41287/pytest-baseline",
+    "--junitxml=/workspace/scratch/5df1e17f3281/snapshot-stamp-repro-41287/baseline.xml"
+  ],
+  "environment": {
+    "PYTHONPATH": "/workspace/scratch/5df1e17f3281/snapshot-stamp-repro-41287/source/carr-library/src:/workspace/scratch/5df1e17f3281/snapshot-stamp-repro-41287/source/carr-library",
+    "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "returncode": 1,
+  "elapsed_seconds": 0.283,
+  "log_sha256": "bdceb36de9340075b81ce49dbd5bc6a5f0a979b799f6563b5d4018c246d2417d",
+  "source_unchanged": true,
+  "scope": "Portable controlled-stamp reproduction of the two existing failed native callback scenarios, with real filesystem and ZIP operations; not native Windows qualification."
+}

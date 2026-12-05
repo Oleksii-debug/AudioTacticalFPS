@@ -1,0 +1,193 @@
+diff --git a/carr-library/src/carr_library/audio/backup.py b/carr-library/src/carr_library/audio/backup.py
+index 8f555ef346b..740eae65d48 100644
+--- a/carr-library/src/carr_library/audio/backup.py
++++ b/carr-library/src/carr_library/audio/backup.py
+@@ -23,6 +23,7 @@ from ..research.export_file import _filename
+ from .jobs import (check_cancelled, checked_directory, file_identity, project_lock,
+                    publish_noreplace, _sync_directory, verified_reader, sha256_file, _replacement_identity,
+                    _finish_owned_stage, _close_stage_resource)
++from .media_conversion import _cancellation_queries
+ from .studio_document import document_output_settings
+ 
+ 
+@@ -440,8 +441,13 @@ def _verify_written_snapshot(stage, owner, records, raw_manifest, *, cancelled):
+ def backup_project(project_file, destination, *, project_dir=None, include_cache=True,
+                    include_audio=True, byte_budget=DEFAULT_BYTE_BUDGET,
+                    file_budget=DEFAULT_FILE_BUDGET, cancelled=lambda: False,
+-                   on_status=lambda message: None):
+-    """Publish a new ZIP64 snapshot of an idle project; never overwrite a file."""
++                   on_status=lambda message: None, content_cancelled=None):
++    """Publish a new ZIP64 snapshot of an idle project; never overwrite a file.
++
++    A pure content_cancelled query keeps final streaming verification responsive
++    without invoking mutation-capable observers after source contents settle.
++    """
++    cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
+     _budget(byte_budget, file_budget)
+     if type(include_cache) is not bool or type(include_audio) is not bool:
+         raise ValueError('Choose whether to include cached chunks and rendered outputs.')
+@@ -574,10 +580,25 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
+                                                    label='Snapshot manifest') as output:
+                             output.write(raw_manifest)
+             identity = _verify_written_snapshot(stage, owner, records, raw_manifest, cancelled=cancelled)
++            # Finish ZIP closing/readback and the last mutation-capable Stop
++            # callback before settling source contents. Native timestamps can
++            # coincide after a real write, so re-read the copied receipts with
++            # the existing bounded reader, one source handle at a time.
+             check_cancelled(cancelled)
++            current = _inventory(source, root, include_cache=include_cache, include_audio=include_audio,
++                                 file_budget=file_budget, cancelled=content_cancelled, documents=documents)
++            if set(current) != set(paths):
++                raise ValueError('The project changed during its snapshot. Try again while it is idle.')
++            for record in records:
++                name = record['path']
++                if sha256_file(current[name], expected_identity=before[name],
++                               expected_change_time=native_stamps.get(name),
++                               cancelled=content_cancelled) != record['sha256']:
++                    raise ValueError('A source file changed after it was read for the snapshot.')
+             if file_identity(_safe(target.parent, directory=True))[:2] != parent_identity:
+                 raise ValueError('The snapshot destination folder changed.')
+-            publish_noreplace(stage, target, cancelled=cancelled,
++            # Only the pure Stop query may run after source contents settle.
++            publish_noreplace(stage, target, cancelled=content_cancelled,
+                               expected_stage_identity=identity, expected_parent_identity=parent_identity)
+             return {'snapshot': str(target), 'files': len(records), 'bytes': total,
+                     'project_id': project['project_id'], 'limitations': manifest['limitations']}
+diff --git a/carr-library/src/carr_library/ui/audio_studio.py b/carr-library/src/carr_library/ui/audio_studio.py
+index ee052c43cd7..2d6906eff2c 100644
+--- a/carr-library/src/carr_library/ui/audio_studio.py
++++ b/carr-library/src/carr_library/ui/audio_studio.py
+@@ -1516,6 +1516,7 @@ class AudioStudioDialog:
+         source, folder = self.controller.project_path, self.controller.output_dir
+         self._run('Backing up the idle audio project, recovery draft, assets, cache and completed output.',
+             lambda: backup_project(source, destination, project_dir=folder, cancelled=self.cancelled.is_set,
++                content_cancelled=self.cancelled.is_set,
+                 on_status=lambda message: self.wx.CallAfter(self._message, message)),
+             lambda result: self._message(_studio_text(self,
+                 'Audio project snapshot saved: {snapshot}\n{files} files; {bytes} bytes.\n'
+diff --git a/carr-library/tests/audio/test_res12_snapshot_native_stamp.py b/carr-library/tests/audio/test_res12_snapshot_native_stamp.py
+index e1f07493f9a..bd7c262f622 100644
+--- a/carr-library/tests/audio/test_res12_snapshot_native_stamp.py
++++ b/carr-library/tests/audio/test_res12_snapshot_native_stamp.py
+@@ -103,7 +103,16 @@ def test_snapshot_native_windows_timestamp_preserved_edit(tmp_path, monkeypatch,
+         os.utime(asset, ns=(info.st_atime_ns, info.st_mtime_ns))
+         assert jobs.file_identity(asset.stat()) == original_identity
+         with asset.open('rb') as stream:
+-            assert native_file_metadata.stream_change_time(stream) != original_stamp
++            changed_stamp = native_file_metadata.stream_change_time(stream)
++            changed = stream.read()
++        # Actual bytes establish the mutation even when native stamps coincide;
++        # the required backup rejection below must still be exercised.
++        assert changed == expected[::-1]
++        assert hashlib.sha256(changed).digest() != hashlib.sha256(expected).digest()
++        print(json.dumps({'member': member, 'native_stamp_before': original_stamp,
++                          'native_stamp_after': changed_stamp,
++                          'sha256_before': hashlib.sha256(expected).hexdigest(),
++                          'sha256_after': hashlib.sha256(changed).hexdigest()}), flush=True)
+     with pytest.raises(ValueError, match='changed after it was read'):
+         backup.backup_project(project, target, on_status=progress)
+     assert mutated and asset.read_bytes() == expected[::-1]
+@@ -116,6 +125,8 @@ def test_snapshot_native_windows_timestamp_preserved_edit(tmp_path, monkeypatch,
+ @pytest.mark.parametrize('member', MEMBERS)
+ @pytest.mark.parametrize('native_enabled', [False, True])
+ def test_snapshot_native_recheck_does_not_read_audio_twice(tmp_path, monkeypatch, member, native_enabled):
++    # Keep the existing case IDs while checking the required bounded second
++    # pass: one streamed copy and one final content settlement, with no extras.
+     from contextlib import contextmanager
+     project, asset, target = setup_snapshot(tmp_path, monkeypatch, member)
+     expected = asset.read_bytes()
+@@ -142,9 +153,76 @@ def test_snapshot_native_recheck_does_not_read_audio_twice(tmp_path, monkeypatch
+             else:
+                 yield stream
+     monkeypatch.setattr(backup, 'verified_reader', observe)
++    monkeypatch.setattr(jobs, 'verified_reader', observe)
+     backup.backup_project(project, target)
+-    assert len(opens) == (2 if native_enabled else 1)
+-    assert sum(reads) == len(expected)
++    assert len(opens) == (3 if native_enabled else 2)
++    assert sum(reads) == 2 * len(expected)
++    assert_archive(target, member, expected)
++
++
++@pytest.mark.parametrize('member', MEMBERS[:2])
++def test_snapshot_stable_stamp_after_copy(tmp_path, monkeypatch, member):
++    # Reproduce the original asset/cache failures using real byte writes and
++    # the same portable Windows identity model as the existing tests above.
++    def ordinary(info):
++        return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, 0
++    monkeypatch.setattr(jobs, 'file_identity', ordinary)
++    monkeypatch.setattr(backup, 'file_identity', ordinary)
++    stamp = lambda stream: 7
++    monkeypatch.setattr(backup, 'stream_change_time', stamp)
++    monkeypatch.setattr(native_file_metadata, 'stream_change_time', stamp)
++    # Preserve the exact callback, required rejection, cleanup, successful
++    # retry and archive assertions shared with the actual Windows cases.
++    test_snapshot_native_windows_timestamp_preserved_edit(tmp_path, monkeypatch, member)
++
++
++def test_snapshot_stop_during_final_content_read_preserves_source(tmp_path, monkeypatch):
++    from contextlib import contextmanager
++    from threading import Event
++    member = MEMBERS[0]
++    project, asset, target = setup_snapshot(tmp_path, monkeypatch, member)
++    expected = asset.read_bytes()
++    stop = Event()
++    real_reader = jobs.verified_reader
++    final_read_started = False
++    reads = []
++
++    def legacy_observer():
++        assert not final_read_started, 'A mutation-capable observer ran after final verification began.'
++        return False
++
++    class Observed:
++        def __init__(self, stream):
++            self.stream = stream
++        def __getattr__(self, name):
++            return getattr(self.stream, name)
++        def read(self, size):
++            nonlocal final_read_started
++            raw = self.stream.read(size)
++            if raw:
++                final_read_started = True
++                reads.append(len(raw))
++                stop.set()
++            return raw
++
++    @contextmanager
++    def observe(path, **kwargs):
++        with real_reader(path, **kwargs) as stream:
++            yield Observed(stream) if path == asset else stream
++
++    # The initial ZIP copy uses backup.verified_reader. This wraps only the
++    # final sha256_file read, so Stop arrives during real content settlement.
++    monkeypatch.setattr(jobs, 'verified_reader', observe)
++    with pytest.raises(jobs.RenderCancelled):
++        backup.backup_project(project, target, cancelled=legacy_observer,
++                              content_cancelled=stop.is_set)
++    assert final_read_started and reads == [len(expected)] and stop.is_set()
++    assert asset.read_bytes() == expected
++    assert not target.exists()
++    assert not list(tmp_path.glob('.audio-snapshot-*'))
++    monkeypatch.setattr(jobs, 'verified_reader', real_reader)
++    stop.clear()
++    backup.backup_project(project, target, content_cancelled=stop.is_set)
+     assert_archive(target, member, expected)
+ 
+ 
+diff --git a/carr-library/tests/ui/test_res13_project_lifecycle_locale.py b/carr-library/tests/ui/test_res13_project_lifecycle_locale.py
+index 7b7365ae7a7..63c8f978880 100644
+--- a/carr-library/tests/ui/test_res13_project_lifecycle_locale.py
++++ b/carr-library/tests/ui/test_res13_project_lifecycle_locale.py
+@@ -44,6 +44,11 @@ def test_backup_localizes_without_changing_path_or_job(monkeypatch, locale, acce
+                                Destroy=lambda: calls.append(("destroy",)))
+     def service(src, dst, **kw):
+         calls.append(("service", src, dst, kw["project_dir"]))
++        assert kw["cancelled"] == kw["content_cancelled"] == ui.cancelled.is_set
++        assert not kw["content_cancelled"]()
++        ui.cancelled.set()
++        assert kw["content_cancelled"]()
++        ui.cancelled.clear()
+         return {"snapshot": dst, "files": 7, "bytes": 42}
+     monkeypatch.setattr(backup, "backup_project", service)
+     def run(label, action, done):

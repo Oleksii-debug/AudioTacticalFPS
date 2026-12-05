@@ -1,0 +1,24 @@
+{"member": "audio/assets/voice.wav", "native_stamp_before": 7, "native_stamp_after": 7, "sha256_before": "33fb60ff1dcf01344f1c86dcbed4c6b0aea15f0c7ece37430f7070c598c0afc0", "sha256_after": "241b615e0f910daa558178eb9df0f8407a2d81e3ce57f027237563a5ae8ed449"}
+STABLE_STAMP_OBSERVATION {"actual_bytes_changed": true, "archive_crc_error": null, "archive_matches_current_source": false, "archive_matches_original": true, "archived_sha256": "33fb60ff1dcf01344f1c86dcbed4c6b0aea15f0c7ece37430f7070c598c0afc0", "current_source_sha256": "241b615e0f910daa558178eb9df0f8407a2d81e3ce57f027237563a5ae8ed449", "member": "audio/assets/voice.wav", "original_failure": {"message": "DID NOT RAISE <class 'ValueError'>", "type": "Failed"}, "original_fixture_completed": false, "original_sha256": "33fb60ff1dcf01344f1c86dcbed4c6b0aea15f0c7ece37430f7070c598c0afc0", "production_changed": false, "source": "41287d861d2d4c62085d4d04096d5d8a7d818eef", "stable_native_stamp": 7, "staging_names": [], "target_exists": true}
+F{"member": "audio/cache/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.wav", "native_stamp_before": 7, "native_stamp_after": 7, "sha256_before": "33fb60ff1dcf01344f1c86dcbed4c6b0aea15f0c7ece37430f7070c598c0afc0", "sha256_after": "241b615e0f910daa558178eb9df0f8407a2d81e3ce57f027237563a5ae8ed449"}
+STABLE_STAMP_OBSERVATION {"actual_bytes_changed": true, "archive_crc_error": null, "archive_matches_current_source": false, "archive_matches_original": true, "archived_sha256": "33fb60ff1dcf01344f1c86dcbed4c6b0aea15f0c7ece37430f7070c598c0afc0", "current_source_sha256": "241b615e0f910daa558178eb9df0f8407a2d81e3ce57f027237563a5ae8ed449", "member": "audio/cache/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.wav", "original_failure": {"message": "DID NOT RAISE <class 'ValueError'>", "type": "Failed"}, "original_fixture_completed": false, "original_sha256": "33fb60ff1dcf01344f1c86dcbed4c6b0aea15f0c7ece37430f7070c598c0afc0", "production_changed": false, "source": "41287d861d2d4c62085d4d04096d5d8a7d818eef", "stable_native_stamp": 7, "staging_names": [], "target_exists": true}
+F
+=================================== FAILURES ===================================
+___ test_existing_callback_with_stable_native_stamp[audio/assets/voice.wav] ____
+test_snapshot_stable_stamp_repro.py:46: in test_existing_callback_with_stable_native_stamp
+    fixture.test_snapshot_native_windows_timestamp_preserved_edit(
+native_snapshot_fixture_24e39b4a.py:116: in test_snapshot_native_windows_timestamp_preserved_edit
+    with pytest.raises(ValueError, match='changed after it was read'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_ test_existing_callback_with_stable_native_stamp[audio/cache/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.wav] _
+test_snapshot_stable_stamp_repro.py:46: in test_existing_callback_with_stable_native_stamp
+    fixture.test_snapshot_native_windows_timestamp_preserved_edit(
+native_snapshot_fixture_24e39b4a.py:116: in test_snapshot_native_windows_timestamp_preserved_edit
+    with pytest.raises(ValueError, match='changed after it was read'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+=========================== short test summary info ============================
+FAILED test_snapshot_stable_stamp_repro.py::test_existing_callback_with_stable_native_stamp[audio/assets/voice.wav]
+FAILED test_snapshot_stable_stamp_repro.py::test_existing_callback_with_stable_native_stamp[audio/cache/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.wav]
+2 failed in 0.09s
