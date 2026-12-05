@@ -18,10 +18,6 @@ def sections(language):
         rows.append(dict(kind=kind, text=text, translated=text if translated is None else translated))
     # Simulate the exact physical-line/literal contract of the Markdown capture
     # without claiming that the unavailable application or model has run.
-    add('literal', '```text\n')
-    add('literal', 'KEEP_LITERAL_42 &amp;\n')
-    add('literal', '```\n')
-    add('literal', '\n')
     for case in quality.CASES:
         add('literal', '```text\n')
         add('literal', quality.marker(case[0]) + '\n')
@@ -30,7 +26,7 @@ def sections(language):
         for original, reference in zip(source.split('\n\n'), ref.split('\n\n'), strict=True):
             add('paragraph', original + '\n', reference + '\n')
             add('literal', '\n')
-    assert ''.join(row['text'] for row in rows[4:]) == quality.render_cases(language)
+    assert ''.join(row['text'] for row in rows) == quality.render_cases(language)
     return rows
 
 
@@ -189,3 +185,41 @@ def test_standalone_exact_identifier_in_normal_prose(language, case_id, token, f
     item = next(row for row in report['cases'] if row['id'] == case_id)
     assert item['exact_tokens'] == {token: True}
     assert item['semantic_review'] == report['linguistic_quality'] == 'NOT_RUN'
+
+# The Qwen corpus has no preamble; the MADLAD corpus has a trusted preamble.
+# Use synthetic sections here; real capture is exercised in quality_capture.
+@pytest.mark.parametrize('language', ('en', 'uk'))
+@pytest.mark.parametrize('mutation', ('none', 'unexpected', 'missing', 'changed',
+                                      'extra', 'changed_literal', 'changed_prose'))
+def test_preamble_bound_to_trusted_fixture(language, mutation):
+    prefix = [
+        dict(kind='paragraph', text='Heading\n', translated='Synthetic heading\n'),
+        dict(kind='literal', text='\n', translated='\n'),
+        dict(kind='literal', text='```text\n', translated='```text\n'),
+        dict(kind='literal', text='KEEP_LITERAL_42 &amp;\n', translated='KEEP_LITERAL_42 &amp;\n'),
+        dict(kind='literal', text='```\n', translated='```\n'),
+        dict(kind='literal', text='\n', translated='\n'),
+    ]
+    expected = ''.join(row['text'] for row in prefix)
+    if mutation == 'unexpected':
+        expected = ''
+    elif mutation == 'missing':
+        prefix.clear()
+    elif mutation == 'changed':
+        prefix[0]['text'] += '!'
+    elif mutation == 'extra':
+        prefix.append(dict(kind='paragraph', text='Unreviewed source\n', translated='Unreviewed output\n'))
+    elif mutation == 'changed_literal':
+        prefix[3]['translated'] = 'CHANGED\n'
+    elif mutation == 'changed_prose':
+        # The preamble is not a linguistic reference oracle; translations of its
+        # prose may differ. The exact source and literal receipts must not.
+        prefix[0]['translated'] = 'Different synthetic rendering\n'
+    rows = prefix + sections(language)
+    if mutation in ('none', 'changed_prose'):
+        report = quality.collect_review(rows, language, expected_prefix=expected)
+        assert len(report['cases']) == 32
+        assert report['linguistic_quality'] == 'NOT_RUN'
+    else:
+        with pytest.raises(ValueError, match='preamble'):
+            quality.collect_review(rows, language, expected_prefix=expected)

@@ -155,7 +155,8 @@ def run(args):
                                          'reference': case[2 if source == 'en' else 1],
                                          'semantic_review': 'NOT_RUN', 'fluency_review': 'NOT_RUN'}]}
                 else:
-                    review = quality.collect_review(payload['documents'][0]['sections'], source)
+                    review = quality.collect_review(payload['documents'][0]['sections'], source,
+                                                     expected_prefix='')
                     require(len(review['cases']) == 32, 'The frozen review case inventory changed.')
                 save(folder / 'quality-review.json', review)
                 row.update(status='APPLICATION_PATH_PASS', cases=len(review['cases']),
