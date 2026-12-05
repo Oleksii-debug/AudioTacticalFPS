@@ -82,10 +82,10 @@ jobs:
           script = control / 'carr-library/scripts/qualify_microsoft_prerequisite_download.py'
           with script.open('rb') as stream:
               source = stream.read(34812)
-          if (len(source) != 34811
-              or hashlib.sha256(source).hexdigest() != '4f18e44e2a415ff0fb435391a5aafd2f028bd9b7e4c9524bc8a015be86a99b4f'
+          if (len(source) != 35012
+              or hashlib.sha256(source).hexdigest() != '6114d00ef49b6eba26f11552de3b7411e6fdbfd82e296e674f68c39a543e3365'
               or hashlib.sha1(b'blob ' + str(len(source)).encode('ascii') + b'\0' + source).hexdigest()
-                  != '0ff29e297d1d2fa632d72d7258fe3961eaee4863'):
+                  != '38d43cf59b0d6b591173e77130fbc037dedf536d'):
               raise SystemExit('The exact reviewed diagnostic source changed.')
           raw = (product / 'carr-library/packaging/windows-python.json').read_bytes()
           if hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() != '3945fc762a831fcf59c66a5f8afe88f7fef6c97a':

@@ -704,15 +704,17 @@ def qualify(product, output):
             except BaseException as error:
                 first = error
             finally:
-                try:
-                    after = dict(product=git_snapshot(ci, "product-after", product.parent, public, env, window, records),
-                        control=git_snapshot(ci, "control-after", control, public, env, window, records),
-                        sources=source_snapshot(product, window),
-                        entry=fingerprint(read(Path(__file__).resolve(strict=True), window, 128 * 1024)))
-                    save(public / "after.json", after, window)
-                    require(after == before, "The complete before/after source identities differ.")
-                except BaseException as error:
-                    first = keep(first, error, "Final source identity")
+                # An escaping owner call is not an observed family-settlement receipt.
+                if records.get("download", {}).get("owner_returned") is True:
+                    try:
+                        after = dict(product=git_snapshot(ci, "product-after", product.parent, public, env, window, records),
+                            control=git_snapshot(ci, "control-after", control, public, env, window, records),
+                            sources=source_snapshot(product, window),
+                            entry=fingerprint(read(Path(__file__).resolve(strict=True), window, 128 * 1024)))
+                        save(public / "after.json", after, window)
+                        require(after == before, "The complete before/after source identities differ.")
+                    except BaseException as error:
+                        first = keep(first, error, "Final source identity")
             if first is not None:
                 raise first
     except BaseException as error:
