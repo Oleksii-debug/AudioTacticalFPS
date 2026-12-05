@@ -705,7 +705,15 @@ def _verify_restore_tree(root, expected, *, cancelled):
         check_cancelled(cancelled)
         if _replacement_identity(_safe(path, directory=directory)) != admitted:
             raise ValueError('Restored snapshot tree changed during verification.')
-    return observed[root][1]
+    def require_admitted_tree():
+        # A later Stop callback can edit a file whose identity was already
+        # checked. Do not dispatch callbacks inside this final metadata pass.
+        for path, (directory, admitted) in observed.items():
+            if _replacement_identity(_safe(path, directory=directory)) != admitted:
+                raise ValueError('Restored snapshot tree changed during verification.')
+
+    require_admitted_tree()
+    return observed[root][1], require_admitted_tree
 
 
 def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
@@ -817,13 +825,20 @@ def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
             # Use update mode so Windows can durably flush the relocated state.
             with _close_stage_resource(changed.open('r+b'), label='Restore relocated file sync') as stream:
                 os.fsync(stream.fileno())
-        stage_identity = _verify_restore_tree(Path(temporary), expected, cancelled=cancelled)
+        stage_identity, require_admitted_tree = _verify_restore_tree(
+            Path(temporary), expected, cancelled=cancelled)
+
+        def publication_cancelled():
+            # Root identity alone cannot detect an edited nested file.
+            check_cancelled(cancelled)
+            require_admitted_tree()
+            return False
         if file_identity(_safe(target.parent, directory=True))[:2] != parent_id:
             raise ValueError('The restore destination parent changed.')
         # The private temporary directory already contains the complete
         # project tree. Publish it in one no-replace move, avoiding an empty
         # destination left by a crash between reservation and publication.
-        publish_noreplace(Path(temporary), target, cancelled=cancelled,
+        publish_noreplace(Path(temporary), target, cancelled=publication_cancelled,
                           expected_stage_identity=stage_identity, expected_parent_identity=parent_id)
     return {'directory': str(target / 'project'), 'project_file': str(target / 'project' / 'studio' / 'project.json'),
             'project_dir': str(output_root), 'files': len(records), 'bytes': manifest['total_bytes'],
