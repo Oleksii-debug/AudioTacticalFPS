@@ -1,0 +1,64 @@
+{
+  "schema": "resonance-madlad7-v2-shutdown-controller-pin-correction/1",
+  "status": "SOURCE_ONLY_EXACT_DAG_CORRECTION",
+  "published": false,
+  "baseline": {
+    "blob": "132d407899a0fe2d4a6ca6ff9788523cd15dc5b3",
+    "bytes": 60638,
+    "sha256": "e0f764d83e5a6f33cb57750798fab66573ca3467391ec07a24dd255e50d416b7"
+  },
+  "final": {
+    "blob": "b8c543511a263165108d4fff14a3429d2b7136a4",
+    "bytes": 60638,
+    "sha256": "cab4a0bc1d5fe9bd4f9f715b4fdf0f45bac4e8bb55c0ef44db0da397e7c605f7"
+  },
+  "path": "carr-library/scripts/qualification/madlad7_v2/qualify_madlad7_v2_owner.py",
+  "transformation": {
+    "before": "    BUILDER: \"36850f1ea94c406a314e5dd8ef2a19645864a0d7\",\n",
+    "after": "    BUILDER: \"53793c545bd4c06ba6ce3723201b786b0adfc833\",\n",
+    "count": 1,
+    "full_forward": true,
+    "full_inverse": true,
+    "unchanged_prefix": {
+      "blob": "513e0cb8376709e47c46e320143fb01b8f863269",
+      "bytes": 2216,
+      "sha256": "3ca57cfa7d99b30a7c57737747b4d6dfc309d9589b9543828f5d5001425b9fef"
+    },
+    "unchanged_suffix": {
+      "blob": "cf2f319c1ad1b47d879011a2e070dbaeacf80782",
+      "bytes": 58365,
+      "sha256": "03279850b74ea6d07b872fcebdc37de6bfa3439af2f32569e694951f552dc6eb"
+    }
+  },
+  "cause": "An intermediate local computation hashed a two-byte literal backslash-zero instead of the required one-byte NUL in the Git blob header. The final builder Git blob/readback was correct; only its controller binding retained that incorrect intermediate identity.",
+  "correct_builder": {
+    "blob": "53793c545bd4c06ba6ce3723201b786b0adfc833",
+    "bytes": 48082,
+    "sha256": "49dc6f4f3117b6608b6bd09b7d70a16580d89abd43660b9c657e5bbb0838fd01"
+  },
+  "production_packet": {
+    "name": "source-change-packet.json",
+    "blob": "2eb1cf869fa90a8ac6aa12e346caac25ff0c2b61",
+    "bytes": 127778,
+    "sha256": "e982127a488364b78277fa8efbd35374e27c006100f930e34c43fc62996eb326"
+  },
+  "source_map": {
+    "name": "source-map.json",
+    "blob": "ebed76e1d3b4b3fea32b3d7216ba48a25ec8ec28",
+    "bytes": 4485,
+    "sha256": "b694c64787d2f3fa59d185bdceff1115ca5c37108fc60e0249f6dfd415e08b0b"
+  },
+  "whole_dag": {
+    "status": "PASS_COMPLETE_CURRENT_WORKER4_BUILDER19_CONTROLLER8_DAG",
+    "edges": 31,
+    "distinct_actual_files": 25,
+    "checks": "All four worker identities include whole bytes/SHA256/Git; all19 builder and8 controller source edges equal final bytes/unchanged Git-read originals."
+  },
+  "test_and_runtime_body_changes": "NONE",
+  "new_tests_or_execution": "NONE",
+  "retained_superseded": [
+    "132d407899a0fe2d4a6ca6ff9788523cd15dc5b3",
+    "0c7e647152a2edb9b6ea32829deef7a980abdc36",
+    "525979c9ddbbec481cda6dab025f97d17fbcc270"
+  ]
+}

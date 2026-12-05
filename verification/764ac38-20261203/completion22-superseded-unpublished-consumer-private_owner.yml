@@ -1,0 +1,452 @@
+name: MADLAD7 v2 accepted owner kit private retention
+run-name: MADLAD7 v2 accepted owner kit / 016373a0dbb7 / ${{ github.sha }}
+on:
+  push:
+    branches: ["resonance/madlad7-v2-private-owner-20261204-764ac38"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: resonance-madlad7-v2-private-owner-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  retain-accepted-owner:
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: qualification
+        shell: bash
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    steps:
+      - name: Preserve committed source bytes
+        working-directory: .
+        run: |
+          set -euo pipefail
+          git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: qualification
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+          architecture: x64
+      - name: Admit exact sources and complete installed semantic acceptance
+        id: admit
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          python -I -S -B -X utf8 - <<'PY'
+          import ast, hashlib, json, os, pathlib, re, stat, subprocess, sys
+          assert sys.version_info[:2] == (3, 11) and sys.flags.isolated and sys.flags.no_site
+          assert sys.dont_write_bytecode and sys.flags.utf8_mode
+          APP = "016373a0dbb7270d5f2da8ba45112a91b4d784fa"
+          TREE = "a3f2de3c828f153484be9fb28efb37d6c1051203"
+          PREFIX = "carr-library/scripts/qualification/madlad7_v2/acceptance/"
+          WORKFLOW = ".github/workflows/resonance-madlad7-v2-private-owner.yml"
+          PINS = {
+              "carr-library/scripts/publish_owner_draft.py": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+              "carr-library/scripts/observe_owner_publisher.py": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+              "carr-library/scripts/wait_owner_publisher.py": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+              "carr-library/scripts/qualification/madlad7_v2/installed_owner_artifact.py": "809fe5c0554b2da45ffbf52e4fae80afbb68d588",
+              PREFIX + "installed-artifact.json": "__INSTALLED_OWNER_ARTIFACT_AUTHORITY_BLOB__",
+              PREFIX + "installed-semantic.json": "__COMPLETE_INSTALLED_SEMANTIC_ACCEPTANCE_BLOB__",
+          }
+          root = pathlib.Path.cwd().resolve(strict=True)
+          def git(*args):
+              raw = subprocess.check_output(["git", "--no-replace-objects", *args], timeout=30)
+              assert len(raw) <= 8 * 1024**2
+              return raw
+          def leaves(ref):
+              result = {}
+              for row in git("ls-tree", "-r", "-z", "--full-tree", ref).split(b"\0"):
+                  if row:
+                      metadata, name = row.split(b"\t", 1)
+                      mode, kind, blob = metadata.decode("ascii").split()
+                      name = name.decode("utf-8")
+                      assert name not in result
+                      result[name] = (mode, kind, blob)
+              return result
+          def identity(path):
+              info = path.lstat()
+              assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+              assert not getattr(info, "st_file_attributes", 0) & 0x400
+              assert 0 < info.st_size <= 16 * 1024**2
+              raw = path.read_bytes()
+              after = path.stat()
+              assert (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns) == (
+                  after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns)
+              assert len(raw) == info.st_size
+              return raw, dict(blob=hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest(),
+                               bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+          def unique(pairs):
+              result = {}
+              for key, value in pairs:
+                  assert key not in result
+                  result[key] = value
+              return result
+          assert git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
+          assert git("rev-list", "--parents", "-n", "1", "HEAD").decode().split()[1:] == [APP]
+          assert git("rev-parse", APP + "^{tree}").decode().strip() == TREE
+          old, current = leaves(APP), leaves("HEAD")
+          assert len(old) == 3260 and len(PINS) == 6 and len(current) == 3266
+          assert all(current.get(name) == row for name, row in old.items())
+          assert set(current) - set(old) == (set(PINS) - set(old)) | {WORKFLOW}
+          sources = {}
+          for name, expected in PINS.items():
+              assert re.fullmatch("[0-9a-f]{40}", expected), "An actual authority remains deliberately unbound."
+              raw, observed = identity(root / name)
+              assert observed["blob"] == expected and current[name] == ("100644", "blob", expected)
+              if name.endswith(".py"):
+                  ast.parse(raw.decode("utf-8"), filename=name, feature_version=(3, 11))
+                  compile(raw, name, "exec")
+              sources[name] = observed
+          _, sources[WORKFLOW] = identity(root / WORKFLOW)
+          assert current[WORKFLOW] == ("100644", "blob", sources[WORKFLOW]["blob"])
+          assert git("diff", "--exit-code", "HEAD", "--") == b""
+          assert not git("status", "--porcelain=v1", "-z")
+          authority_raw, authority_row = identity(root / (PREFIX + "installed-artifact.json"))
+          accepted_raw, accepted_row = identity(root / (PREFIX + "installed-semantic.json"))
+          authority = json.loads(authority_raw, object_pairs_hook=unique)
+          accepted = json.loads(accepted_raw, object_pairs_hook=unique)
+          assert authority["schema"] == "resonance-madlad7-v2-installed-owner-artifact-authority/1"
+          assert authority["repository"] == "Oleksii-debug/AudioTacticalFPS"
+          assert accepted["schema"] == "resonance-madlad7-v2-complete-installed-semantic-acceptance/1"
+          assert accepted["status"] == "ACCEPTED"
+          assert accepted["application_commit"] == APP and accepted["application_tree"] == TREE
+          assert accepted["application_wheel_sha256"] == "24099299ef97b68aef58129c2f2faab49bb934a9a0e2805cdaba1b6d3a556b46"
+          assert accepted["engine"] == "madlad7-ct2-cpu-v2"
+          assert accepted["protocol"] == "madlad7b-ct2-translation/2"
+          assert accepted["core_blob"] == "981f25b24890e91667d4529238a0a0dfc14e5276"
+          assert accepted["backend_blob"] == "49558d4678f3c14fbea9b944dd8f43453fed1e19"
+          assert accepted["recipe_sha256"] == "9b87f6a61af2d572090c4f58a5035e72f5c4b054aef8afbd7e39d8a216352efb"
+          assert accepted["model_revision"] == "3a41f00d28a9018ca7106a47c5bb789f1b237718"
+          assert accepted["model_sha256"] == "028675a47ec8a287161d24c01a62796595124d48e9972eacba4b08150ef09ba5"
+          assert accepted["geometry_sha256"] == "5c2ec4dc58b32badf31847969f356f09bd65febc6eb73ef38281db52b2e77e56"
+          actual = accepted["actual"]
+          assert type(actual) is dict and set(actual) == {"qualifier", "tree", "run_id", "job_id", "attempt"}
+          assert all(re.fullmatch("[0-9a-f]{40}", actual[key]) for key in ("qualifier", "tree"))
+          assert all(type(actual[key]) is int and actual[key] > 0 for key in ("run_id", "job_id"))
+          assert type(actual["attempt"]) is int and actual["attempt"] == 1
+          assert actual == authority["actual"] and accepted["original_artifact"] == authority["artifact"]
+          assert accepted["coverage"] == dict(short_cases=64, directions=["en-to-uk", "uk-to-en"],
+              note_sources=2, long_sources=2, source_parts=464, export_files=14,
+              provider_posts=93, retained_wire=94, native_generation_calls=328, native_scoring_calls=2624)
+          assert accepted["semantic_review"] == "INDEPENDENT_COMPLETE_SOURCE_AND_OUTPUT_REVIEW_PASS"
+          assert accepted["output_repair"] is False and accepted["all_original_candidates_retained"] is True
+          assert accepted["prior_failed_results"] == "PRESERVED_SEPARATELY_NOT_RELABELLED"
+          assert set(accepted["reviews"]) == {"root", "product", "integrity"}
+          assert all(type(row) is dict and set(row) == {"blob", "bytes", "sha256"}
+              and re.fullmatch("[0-9a-f]{40}", row["blob"]) and type(row["bytes"]) is int
+              and 0 < row["bytes"] <= 16 * 1024**2 and re.fullmatch("[0-9a-f]{64}", row["sha256"])
+              for row in accepted["reviews"].values())
+          kit = accepted["kit"]
+          assert type(kit) is dict and set(kit) == {"bytes", "sha256", "member_count"}
+          assert type(kit["bytes"]) is int and 0 < kit["bytes"] <= 64 * 1024**2
+          assert re.fullmatch("[0-9a-f]{64}", kit["sha256"])
+          assert type(kit["member_count"]) is int and kit["member_count"] == 45
+          stage = pathlib.Path(os.environ["RUNNER_TEMP"]) / (
+              "madlad7-v2-private-owner-" + os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"])
+          assert not os.path.lexists(stage)
+          stage.mkdir()
+          evidence = stage / "evidence"
+          evidence.mkdir()
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8", newline="\n") as stream:
+              stream.write("MADLAD_PRIVATE_STAGE=" + str(stage) + "\n")
+              stream.write("MADLAD_PRIVATE_EVIDENCE=" + str(evidence) + "\n")
+          (evidence / "installed-artifact-authority-original.json").write_bytes(authority_raw)
+          (evidence / "installed-semantic-acceptance-original.json").write_bytes(accepted_raw)
+          record = dict(schema="resonance-madlad7-v2-private-owner-source-admission/1", status="PASS",
+              qualification_commit=os.environ["GITHUB_SHA"], application_commit=APP, application_tree=TREE,
+              sources=sources, artifact_authority=authority_row, semantic_acceptance=accepted_row,
+              actual=actual, artifact=authority["artifact"], native_execution="NOT_RUN",
+              source_contract_reexecution="NOT_RUN", model_acquisition="NOT_RUN", source_worktree_unchanged=True)
+          with (evidence / "source-admission.json").open("x", encoding="ascii", newline="\n") as stream:
+              json.dump(record, stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")
+          print("MADLAD7_V2_PRIVATE_SOURCE_ADMISSION " + json.dumps(
+              dict(status="PASS", sources=len(sources), private_publication="NOT_RUN"), sort_keys=True))
+          PY
+      - name: Materialize only the exact accepted original archive kit and guide
+        id: materialize
+        timeout-minutes: 15
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python -I -S -B -X utf8 - <<'PY'
+          import hashlib, importlib.util, json, os, pathlib, stat, sys, time
+          root = pathlib.Path.cwd().resolve(strict=True)
+          stage = pathlib.Path(os.environ["MADLAD_PRIVATE_STAGE"]).resolve(strict=True)
+          evidence = pathlib.Path(os.environ["MADLAD_PRIVATE_EVIDENCE"]).resolve(strict=True)
+          admission = json.loads((evidence / "source-admission.json").read_bytes())
+          assert admission["status"] == "PASS" and admission["qualification_commit"] == os.environ["GITHUB_SHA"]
+          authority = json.loads((evidence / "installed-artifact-authority-original.json").read_bytes())
+          accepted = json.loads((evidence / "installed-semantic-acceptance-original.json").read_bytes())
+          path = root / "carr-library/scripts/qualification/madlad7_v2/installed_owner_artifact.py"
+          raw = path.read_bytes()
+          expected = admission["sources"][path.relative_to(root).as_posix()]
+          assert len(raw) == expected["bytes"] and hashlib.sha256(raw).hexdigest() == expected["sha256"]
+          spec = importlib.util.spec_from_file_location("_madlad7_v2_original_installed_artifact", path)
+          module = importlib.util.module_from_spec(spec)
+          sys.modules[spec.name] = module
+          spec.loader.exec_module(module)
+          token = os.environ.pop("GH_TOKEN")
+          materialized = module.materialize(authority, stage / "work", token=token, deadline=time.monotonic() + 600)
+          del token
+          assert materialized["receipt"]["status"] == "DATA_ONLY_VERIFIED"
+          receipts = materialized["receipts"]
+          qualification = receipts["native/qualification.json"]
+          assert qualification["schema"] == "res09-madlad7-v2-installed-owner64/2"
+          assert qualification["status"] == "PASS" and qualification["application_commit"] == admission["application_commit"]
+          assert qualification["application_tree"] == admission["application_tree"]
+          assert qualification["qualification_commit"] == accepted["actual"]["qualifier"]
+          assert qualification["linguistic_quality"] == "NOT_REVIEWED"
+          assert qualification["quality_rows"] == 64 and qualification["translation_posts"] == 93
+          assert qualification["native_wire_binding"]["native_generation_calls"] == 328
+          assert qualification["native_wire_binding"]["native_score_calls"] == 2624
+          assert qualification["owned_family_stopped"] is True and qualification["complete_model_after_audit"] is True
+          for left, right in (("source_before", "source_after"), ("installed_before", "installed_after"),
+                              ("kit_before", "kit_after"), ("acquisition_inputs_before", "acquisition_inputs_after")):
+              assert qualification[left] == qualification[right]
+          contracts = receipts["source/source-contracts.json"]
+          assert contracts["schema"] == "resonance-madlad7-v2-installed-owner-source-contracts/1"
+          assert contracts["status"] == "PASS" and contracts["tests"] == contracts["expected_tests"] == 154
+          assert type(contracts["tests"]) is type(contracts["expected_tests"]) is int
+          assert type(contracts["results"]) is list and len(contracts["results"]) == 10
+          assert [item["module"] for item in contracts["results"]] == [
+              "worker", "runtime", "setup", "probe", "builder", "session", "witness", "controller", "exports", "bundle_profiles"]
+          assert contracts["qualification_commit"] == accepted["actual"]["qualifier"]
+          gate_admission = receipts["source/source-admission.json"]
+          assert gate_admission["schema"] == "resonance-madlad7-v2-installed-owner-source-admission/2"
+          assert gate_admission["qualification_basis"] == "FRESH_COMPLETE_CURRENT_SOURCE_CONTRACTS"
+          assert type(gate_admission["reused_current_contracts"]) is int and gate_admission["reused_current_contracts"] == 0
+          assert type(gate_admission["fresh_contracts"]) is int and gate_admission["fresh_contracts"] == 154
+          assert contracts["source_before"] == contracts["source_after"] == gate_admission["sources"]
+          assert contracts["historical_source_gates"] == "RETAINED_ONLY_NOT_CURRENT_SOURCE_AUTHORITY"
+          assert contracts["source_worktree_unchanged"] is True and contracts["error_type"] is None
+          originals = [
+              ("kit", "Resonance-MADLAD7-V2-Owner-Kit.zip"),
+              ("original_archive", "Resonance-MADLAD7-V2-Qualification.zip"),
+              ("guide", "MADLAD7_V2_OWNER_SETUP.txt"),
+          ]
+          rows = []
+          for role, name in originals:
+              item = materialized[role]
+              selected = pathlib.Path(item["path"])
+              info = selected.lstat()
+              assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+              assert not getattr(info, "st_file_attributes", 0) & 0x400
+              selected = selected.resolve(strict=True)
+              assert selected.is_relative_to(stage / "work")
+              with selected.open("rb") as stream:
+                  checksum = hashlib.file_digest(stream, "sha256").hexdigest()
+              after = selected.stat()
+              assert (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns) == (
+                  after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns)
+              assert info.st_size == item["bytes"] and checksum == item["sha256"]
+              if role == "original_archive":
+                  assert item["bytes"] == authority["artifact"]["bytes"]
+                  assert item["sha256"] == authority["artifact"]["sha256"]
+              elif role == "kit":
+                  assert item["bytes"] == accepted["kit"]["bytes"] and item["sha256"] == accepted["kit"]["sha256"]
+              else:
+                  assert item["bytes"] == 16913
+                  assert item["sha256"] == "248e4570f9879f9a2406d59b59c4ed398f2ff016650f59be67001f819a957607"
+              rows.append(dict(name=name, file=selected.relative_to(stage).as_posix(),
+                               bytes=item["bytes"], sha256=item["sha256"]))
+          assert len(rows) == 3 and path.read_bytes() == raw
+          manifest = dict(schema=1, application_commit=admission["application_commit"], files=rows)
+          for name, value in (("owner-manifest.json", manifest),):
+              data = (json.dumps(value, ensure_ascii=True, sort_keys=True, indent=2, allow_nan=False) + "\n").encode("ascii")
+              assert len(data) <= 16 * 1024**2
+              with (evidence / name).open("xb") as stream:
+                  assert stream.write(data) == len(data)
+          ready = dict(schema="resonance-madlad7-v2-accepted-owner-private-inputs/1",
+              status="READY_EXACT_ACCEPTED_ORIGINALS", application_commit=admission["application_commit"],
+              application_tree=admission["application_tree"], qualification_commit=os.environ["GITHUB_SHA"],
+              actual=accepted["actual"], original_artifact=authority["artifact"],
+              semantic_acceptance=admission["semantic_acceptance"], files=rows,
+              native_execution="NOT_RUN", source_contract_reexecution="NOT_RUN",
+              model_acquisition="NOT_RUN", output_repair=False, kit_bytes_changed=False,
+              qualification_archive_bytes_changed=False, guide_bytes_changed=False)
+          with (evidence / "ready.json").open("x", encoding="ascii", newline="\n") as stream:
+              json.dump(ready, stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")
+          print("MADLAD7_V2_PRIVATE_INPUTS " + json.dumps(
+              dict(status=ready["status"], assets=3, native_execution="NOT_RUN"), sort_keys=True))
+          PY
+      - name: Preserve complete artifact-reader observations on every outcome
+        id: preserve_reader
+        if: always() && steps.admit.outcome == 'success'
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          python -I -S -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, stat
+          stage = pathlib.Path(os.environ["MADLAD_PRIVATE_STAGE"]).resolve(strict=True)
+          evidence = pathlib.Path(os.environ["MADLAD_PRIVATE_EVIDENCE"]).resolve(strict=True)
+          output = evidence / "artifact-reader"
+          assert not os.path.lexists(output)
+          output.mkdir()
+          work = stage / "work"
+          records = {}
+          names = [(name, 1024**2) for name in
+              ("api/run.json", "api/jobs.json", "api/artifact.json", "api/commit.json", "api/workflow.json")]
+          names += [("materialization.json", 16*1024**2), ("materialization-failure.json", 65536)]
+          if os.path.lexists(work):
+              info = work.lstat()
+              assert stat.S_ISDIR(info.st_mode) and not stat.S_ISLNK(info.st_mode)
+              assert not getattr(info, "st_file_attributes", 0) & 0x400
+              api = work / "api"
+              if os.path.lexists(api):
+                  info = api.lstat()
+                  assert stat.S_ISDIR(info.st_mode) and not stat.S_ISLNK(info.st_mode)
+                  assert not getattr(info, "st_file_attributes", 0) & 0x400
+                  assert {path.name for path in api.iterdir()} <= {"run.json", "jobs.json", "artifact.json", "commit.json", "workflow.json"}
+              for name, maximum in names:
+                  path = work / name
+                  if not os.path.lexists(path):
+                      continue
+                  before = path.lstat()
+                  assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+                  assert not getattr(before, "st_file_attributes", 0) & 0x400
+                  assert 0 <= before.st_size <= maximum
+                  raw = path.read_bytes()
+                  after = path.stat()
+                  assert len(raw) == before.st_size
+                  assert (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns) == (
+                      after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns)
+                  target = output / name
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  with target.open("xb") as stream:
+                      assert stream.write(raw) == len(raw)
+                  assert target.read_bytes() == raw
+                  records[name] = dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+          value = dict(schema="resonance-madlad7-v2-private-materializer-observation-retention/1",
+              files=records, count=len(records), complete_original_bytes=True,
+              materialization_step_outcome="${{ steps.materialize.outcome }}",
+              scope="Exact safe API bodies and materializer receipt or failure; producer originals remain in the unchanged full qualification archive.",
+              binary_or_model_payload_copied=False, signed_download_urls_or_auth_headers_recorded=False)
+          with (output / "retention.json").open("x", encoding="ascii", newline="\n") as stream:
+              json.dump(value, stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")
+          print("MADLAD7_V2_MATERIALIZER_OBSERVATIONS " + json.dumps(
+              dict(files=len(records), materialization_step_outcome=value["materialization_step_outcome"]), sort_keys=True))
+          PY
+      - name: Recheck every source before private retention
+        id: before_publish
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          python -I -S -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess
+          root = pathlib.Path.cwd().resolve(strict=True)
+          evidence = pathlib.Path(os.environ["MADLAD_PRIVATE_EVIDENCE"])
+          before = json.loads((evidence / "source-admission.json").read_bytes())
+          after = {}
+          for name in before["sources"]:
+              raw = (root / name).read_bytes()
+              after[name] = dict(blob=hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest(),
+                                bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+          assert after == before["sources"]
+          assert subprocess.check_output(["git", "--no-replace-objects", "rev-parse", "HEAD"], timeout=30).decode().strip() == os.environ["GITHUB_SHA"]
+          assert subprocess.check_output(["git", "--no-replace-objects", "diff", "--exit-code", "HEAD", "--"], timeout=30) == b""
+          assert not subprocess.check_output(["git", "--no-replace-objects", "status", "--porcelain=v1", "-z"], timeout=30)
+          with (evidence / "source-before-publication.json").open("x", encoding="ascii", newline="\n") as stream:
+              json.dump(dict(status="PASS", source_before=before["sources"], source_after=after),
+                        stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")
+          PY
+      - name: Retain the three accepted originals in a fresh guarded private draft
+        id: publish
+        timeout-minutes: 80
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python -I -S -B -X utf8 - <<'PY'
+          import json, os, pathlib
+          evidence = pathlib.Path(os.environ["MADLAD_PRIVATE_EVIDENCE"])
+          ready = json.loads((evidence / "ready.json").read_bytes())
+          assert ready["schema"] == "resonance-madlad7-v2-accepted-owner-private-inputs/1"
+          assert ready["status"] == "READY_EXACT_ACCEPTED_ORIGINALS"
+          assert ready["qualification_commit"] == os.environ["GITHUB_SHA"]
+          assert ready["application_commit"] == "016373a0dbb7270d5f2da8ba45112a91b4d784fa"
+          assert ready["application_tree"] == "a3f2de3c828f153484be9fb28efb37d6c1051203"
+          assert len(ready["files"]) == 3
+          assert ready["native_execution"] == ready["source_contract_reexecution"] == ready["model_acquisition"] == "NOT_RUN"
+          assert ready["output_repair"] is ready["kit_bytes_changed"] is ready["qualification_archive_bytes_changed"] is ready["guide_bytes_changed"] is False
+          assert json.loads((evidence / "source-before-publication.json").read_bytes())["status"] == "PASS"
+          PY
+          python -I -S -B -X utf8 carr-library/scripts/wait_owner_publisher.py --qualification-root . --qualification-commit "${{ github.sha }}" --observation "$MADLAD_PRIVATE_EVIDENCE/private-owner-requests.json" -- --repository Oleksii-debug/AudioTacticalFPS --application-commit 016373a0dbb7270d5f2da8ba45112a91b4d784fa --artifact-dir "$MADLAD_PRIVATE_STAGE" --manifest "$MADLAD_PRIVATE_EVIDENCE/owner-manifest.json" --receipt "$MADLAD_PRIVATE_EVIDENCE/private-owner.json"
+      - name: Recheck every source after private retention
+        if: always() && steps.admit.outcome == 'success'
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          python -I -S -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess
+          root = pathlib.Path.cwd().resolve(strict=True)
+          evidence = pathlib.Path(os.environ["MADLAD_PRIVATE_EVIDENCE"])
+          before = json.loads((evidence / "source-admission.json").read_bytes())
+          after = {}
+          for name in before["sources"]:
+              raw = (root / name).read_bytes()
+              after[name] = dict(blob=hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest(),
+                                bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+          assert after == before["sources"]
+          assert subprocess.check_output(["git", "--no-replace-objects", "rev-parse", "HEAD"], timeout=30).decode().strip() == os.environ["GITHUB_SHA"]
+          assert subprocess.check_output(["git", "--no-replace-objects", "diff", "--exit-code", "HEAD", "--"], timeout=30) == b""
+          assert not subprocess.check_output(["git", "--no-replace-objects", "status", "--porcelain=v1", "-z"], timeout=30)
+          with (evidence / "source-after-publication.json").open("x", encoding="ascii", newline="\n") as stream:
+              json.dump(dict(status="PASS", source_before=before["sources"], source_after=after),
+                        stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")
+          PY
+      - name: Retain all source and private publication observations
+        if: always() && env.MADLAD_PRIVATE_EVIDENCE != ''
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          python -I -S -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, stat
+          root = pathlib.Path(os.environ["MADLAD_PRIVATE_EVIDENCE"])
+          files, total = {}, 0
+          for path in sorted(root.rglob("*")):
+              info = path.lstat()
+              assert not stat.S_ISLNK(info.st_mode) and not getattr(info, "st_file_attributes", 0) & 0x400
+              if path.is_dir():
+                  continue
+              assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+              assert 0 <= info.st_size <= 16 * 1024**2 and len(files) < 40
+              name = path.relative_to(root).as_posix()
+              assert name not in files and path.suffix.casefold() in (".json", ".txt", ".log")
+              with path.open("rb") as stream:
+                  checksum = hashlib.file_digest(stream, "sha256").hexdigest()
+              after = path.stat()
+              assert (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns) == (
+                  after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns)
+              total += info.st_size
+              assert total <= 32 * 1024**2
+              files[name] = dict(bytes=info.st_size, sha256=checksum)
+          with (root / "inventory.json").open("x", encoding="ascii", newline="\n") as stream:
+              json.dump(dict(schema="resonance-madlad7-v2-private-owner-evidence-inventory/1",
+                  files=files, count=len(files), bytes=total, complete_original_evidence=True,
+                  binary_or_model_payload_included=False, source_or_native_reexecution=False),
+                  stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")
+          print("MADLAD7_V2_PRIVATE_EVIDENCE " + json.dumps(dict(files=len(files), bytes=total), sort_keys=True))
+          PY
+      - name: Preserve complete private publication observations
+        if: always() && env.MADLAD_PRIVATE_EVIDENCE != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: madlad7-v2-private-owner-${{ github.run_id }}
+          path: ${{ env.MADLAD_PRIVATE_EVIDENCE }}/
+          if-no-files-found: warn
+          retention-days: 14

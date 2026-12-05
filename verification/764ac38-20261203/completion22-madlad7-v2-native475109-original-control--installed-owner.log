@@ -1,0 +1,23 @@
+Локальний перекладач MADLAD7 v2 EN ↔ UK / Local MADLAD7 v2 EN ↔ UK: http://127.0.0.1:18093
+Перевірка збережених файлів; без завантаження та копіювання моделі.
+Verify the existing files; no download or model copy.
+
+Готово / Ready: http://127.0.0.1:18093
+Профіль / Profile: Local MADLAD7 translation v2
+Модель / Model: madlad7b-mt-bt-int8_float32-3a41f00-translation-v1
+Залиште це вікно відкритим. Ctrl+C або закриття вікна зупиняє сервер.
+Keep this window open. Ctrl+C or closing this window stops the server.
+Не виконано / Not completed: RuntimeError: Native parent ownership, evidence or firewall cleanup did not settle.
+Traceback (most recent call last):
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\scripts\qualification\madlad7_v2\qualify_madlad7_v2_owner.py", line 1015, in <module>
+    main()
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\scripts\qualification\madlad7_v2\qualify_madlad7_v2_owner.py", line 1008, in main
+    result = run(args)
+             ^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\scripts\qualification\madlad7_v2\qualify_madlad7_v2_owner.py", line 956, in run
+    run_delivered_start(args, setup, probe, numeric, report, stopped, manifest, session, core, original)
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\scripts\qualification\madlad7_v2\qualify_madlad7_v2_owner.py", line 858, in run_delivered_start
+    require(report["start_cli_exit"] == 0 and ready_count == 1 and len(calls) == len(processes) == len(witnesses) == 1
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\scripts\qualification\madlad7_v2\qualify_madlad7_v2_owner.py", line 79, in require
+    raise AssertionError(message)
+AssertionError: The delivered Start CLI did not complete its actual owned lifetime.

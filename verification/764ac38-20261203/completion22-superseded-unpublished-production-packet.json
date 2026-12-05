@@ -1,0 +1,864 @@
+{
+  "baseline_actual": {
+    "artifact_bytes": 39703957,
+    "artifact_id": 15931274040,
+    "artifact_sha256": "bec12be648e5fb99ca0838acd6e16e80ac39caf236dfac707a4a4d59ab191bbb",
+    "job_id": 145645757421,
+    "observed_boundary": "All93 requests/14exports completed, but actual30s idle grace ended with no child exit, forced stop,0-bytefinalsink and absent runtime-after. The evidence does not identify which internal after-audit sub-operation was active.",
+    "outcome": "FAIL",
+    "qualifier": "b4739fdcd8dbf9311ecd45de8bcb4427ca7f024a",
+    "raw_log_blob": "2ec367d2ad01062d3592aca28b7fe094a9df1550",
+    "run_id": 47510920427,
+    "workflow": "e41abd2c20d8c6dc46bb76bfad9b575fa715dadb"
+  },
+  "files": [
+    {
+      "baseline": {
+        "blob": "8894b6beb24b4b44c0a6b76ea1a054dfffffb22a",
+        "bytes": 48082,
+        "sha256": "9552eac80315b82a20f8915988dd6daa47eaed092194e68eee95d3a3962da08e"
+      },
+      "final": {
+        "blob": "53793c545bd4c06ba6ce3723201b786b0adfc833",
+        "bytes": 48082,
+        "sha256": "49dc6f4f3117b6608b6bd09b7d70a16580d89abd43660b9c657e5bbb0838fd01"
+      },
+      "full_forward_and_inverse": "PASS",
+      "path": "carr-library/packaging/build_madlad7_v2_owner_kit.py",
+      "transformations": [
+        {
+          "after": "KIT_INPUT_COUNT = len(LAUNCHERS) + 1 + 3 + len(RUNTIME_SOURCES) + len(WHEELS) + NOTICE_COUNT\n\nSOURCE_PINS = {\n    \"packaging/madlad7-v2-setup/setup_madlad7_translation.py.in\": \"3635a1ef00cf9f01c4a3158482dbfeaa94522288\",\n    \"packaging/madlad7-v2-setup/MADLAD7_V2_OWNER_SETUP.txt\": \"24ef9793825f4518e1ed587ba0d96596e0074ad4\",\n    \"packaging/madlad7-v2-setup/madlad7-v2-owner.ps1\": \"5c3c0212928297de9bc11828ad8516da2da113a8\",\n    \"packaging/madlad7-v2-setup/SetupMadlad7V2.cmd\": \"439c0b06fe0c53dcc279e88f6a08d7252371fa84\",\n    \"packaging/madlad7-v2-setup/StartMadlad7V2.cmd\": \"5e46358f981eab6dd15a10aec580c1e66de61fcd\",\n",
+          "after_occurrences": 1,
+          "before": "KIT_INPUT_COUNT = len(LAUNCHERS) + 1 + 3 + len(RUNTIME_SOURCES) + len(WHEELS) + NOTICE_COUNT\n\nSOURCE_PINS = {\n    \"packaging/madlad7-v2-setup/setup_madlad7_translation.py.in\": \"19e126b2f22bb54ed7917ae993213ffc5e316c3e\",\n    \"packaging/madlad7-v2-setup/MADLAD7_V2_OWNER_SETUP.txt\": \"39758ef0dc2b0f8991f8347627a9add281e98a64\",\n    \"packaging/madlad7-v2-setup/madlad7-v2-owner.ps1\": \"5c3c0212928297de9bc11828ad8516da2da113a8\",\n    \"packaging/madlad7-v2-setup/SetupMadlad7V2.cmd\": \"439c0b06fe0c53dcc279e88f6a08d7252371fa84\",\n    \"packaging/madlad7-v2-setup/StartMadlad7V2.cmd\": \"5e46358f981eab6dd15a10aec580c1e66de61fcd\",\n",
+          "before_occurrences": 1
+        },
+        {
+          "after": "    \"packaging/madlad7-v2-setup/SENTENCEPIECE-LICENSE.txt\": \"d645695673349e3947e8e5ae42332d0ac3164cd7\",\n    \"packaging/madlad7-v2-setup/SENTENCEPIECE-DARTS-LICENSE.txt\": \"28203b3b2d937ad240a79425d6ffe15001d2a298\",\n    \"packaging/madlad7-v2-setup/SENTENCEPIECE-LIBSAIS-LICENSE.txt\": \"efb04af9daa8b1a7c8ad0afe1024f322e0825a9c\",\n    \"scripts/qualification/madlad7_v2/madlad7_v2_owner_worker.py\": \"abf35fbdb4343c0d5b7af2c86430a0d2b5c623dc\",\n    \"scripts/qualification/madlad7_v2/madlad7_v2_core.py\": \"981f25b24890e91667d4529238a0a0dfc14e5276\",\n    \"scripts/qualification/madlad7_v2/madlad7_v2_backend.py\": \"49558d4678f3c14fbea9b944dd8f43453fed1e19\",\n    \"scripts/qualification/madlad7_v2/madlad7_owner_runtime.py\": \"acad0bd5c0d569a0336fc9e728772b3995b10dce\",\n    \"scripts/qualification/madlad7_v2/wheel_admission.py\": \"ac847a4319d2a62d86cfa328c3ef0ff1c9e25245\",\n    \"scripts/qualification/madlad7_v2/runtime-inputs.json\": \"f3e3c2d96c4c6c13d5795e34ec3a83dbbdc55835\",\n    \"scripts/qualification/madlad7_v2/original-wheel-notices.json\": \"2ef32ad94a52d684e2736b2cde6dafd949520234\",\n",
+          "after_occurrences": 1,
+          "before": "    \"packaging/madlad7-v2-setup/SENTENCEPIECE-LICENSE.txt\": \"d645695673349e3947e8e5ae42332d0ac3164cd7\",\n    \"packaging/madlad7-v2-setup/SENTENCEPIECE-DARTS-LICENSE.txt\": \"28203b3b2d937ad240a79425d6ffe15001d2a298\",\n    \"packaging/madlad7-v2-setup/SENTENCEPIECE-LIBSAIS-LICENSE.txt\": \"efb04af9daa8b1a7c8ad0afe1024f322e0825a9c\",\n    \"scripts/qualification/madlad7_v2/madlad7_v2_owner_worker.py\": \"15dc55ddd3f5e8e262c64b415c5d6cc9e3ca8f72\",\n    \"scripts/qualification/madlad7_v2/madlad7_v2_core.py\": \"981f25b24890e91667d4529238a0a0dfc14e5276\",\n    \"scripts/qualification/madlad7_v2/madlad7_v2_backend.py\": \"49558d4678f3c14fbea9b944dd8f43453fed1e19\",\n    \"scripts/qualification/madlad7_v2/madlad7_owner_runtime.py\": \"eb5528cd94983d82c5143b076d7640231f61e96a\",\n    \"scripts/qualification/madlad7_v2/wheel_admission.py\": \"ac847a4319d2a62d86cfa328c3ef0ff1c9e25245\",\n    \"scripts/qualification/madlad7_v2/runtime-inputs.json\": \"f3e3c2d96c4c6c13d5795e34ec3a83dbbdc55835\",\n    \"scripts/qualification/madlad7_v2/original-wheel-notices.json\": \"2ef32ad94a52d684e2736b2cde6dafd949520234\",\n",
+          "before_occurrences": 1
+        }
+      ]
+    },
+    {
+      "baseline": {
+        "blob": "39758ef0dc2b0f8991f8347627a9add281e98a64",
+        "bytes": 16913,
+        "sha256": "248e4570f9879f9a2406d59b59c4ed398f2ff016650f59be67001f819a957607"
+      },
+      "final": {
+        "blob": "24ef9793825f4518e1ed587ba0d96596e0074ad4",
+        "bytes": 17246,
+        "sha256": "53e3eeb2eebc0076b5c4f3d1741e1fb5121726723adb4a808f3ca01a08cf82ea"
+      },
+      "full_forward_and_inverse": "PASS",
+      "path": "carr-library/packaging/madlad7-v2-setup/MADLAD7_V2_OWNER_SETUP.txt",
+      "transformations": [
+        {
+          "after": "перевірені core і recipe не підміняють попередній компонент.\n\nЗалиште вікно Start відкритим під час перекладу. Для звичайної зупинки\nнатисніть Ctrl+C і дочекайтеся завершення. Після підтвердження Ready,\nколи немає активного запиту, перекладач отримує до 300 секунд (п'яти\nхвилин), щоб вивантажити модель і завершити повні перевірки файлів.\nДо підтвердження Ready очікування зупинки залишається обмеженим\n30 секундами. Після очікування власні процеси й потоки дочитуються\nта закриваються. Примусове закриття або перерваний активний запит\nне позначаються як успішне нормальне завершення перевірки.\nДругий Start відмовляє, якщо адреса зайнята, і не зупиняє чужий сервер.\n",
+          "after_occurrences": 1,
+          "before": "перевірені core і recipe не підміняють попередній компонент.\n\nЗалиште вікно Start відкритим під час перекладу. Для звичайної зупинки\nнатисніть Ctrl+C і дочекайтеся завершення. Коли немає активного запиту,\nперекладач отримує до 30 секунд, щоб вивантажити модель і завершити\nперевірку файлів; після цього власні процеси й потоки дочитуються\nта закриваються. Примусове закриття або перерваний активний запит\nне позначаються як успішне нормальне завершення перевірки.\nДругий Start відмовляє, якщо адреса зайнята, і не зупиняє чужий сервер.\n",
+          "before_occurrences": 1
+        },
+        {
+          "after": "and checked core/recipe identities.\n\nKeep Start open while translating. For a normal stop, press Ctrl+C and\nwait for completion. After Ready, an idle worker has up to 300 seconds\n(five minutes) to unload the model and finish complete file checks.\nBefore Ready, the stop wait remains limited to 30 seconds. The wait is\nfollowed by owned process and output\nreader settlement. A forced close or interrupted active request is not\nreported as a successful normal after-audit. A second Start refuses an\noccupied endpoint without taking over or stopping another server.\n",
+          "after_occurrences": 1,
+          "before": "and checked core/recipe identities.\n\nKeep Start open while translating. For a normal stop, press Ctrl+C and\nwait for completion. When idle, the worker has up to 30 seconds to unload\nthe model and finish file checks, followed by owned process and output\nreader settlement. A forced close or interrupted active request is not\nreported as a successful normal after-audit. A second Start refuses an\noccupied endpoint without taking over or stopping another server.\n",
+          "before_occurrences": 1
+        }
+      ]
+    },
+    {
+      "baseline": {
+        "blob": "19e126b2f22bb54ed7917ae993213ffc5e316c3e",
+        "bytes": 53043,
+        "sha256": "d5e6e96e83e9ce9e25df0ad1eccb8f7231b05b91597a749744b270a2f71d776c"
+      },
+      "final": {
+        "blob": "3635a1ef00cf9f01c4a3158482dbfeaa94522288",
+        "bytes": 53304,
+        "sha256": "c55c6736ebf0d35cf56ea711d41e861739bd050563ecf838026ed530e0f10c67"
+      },
+      "full_forward_and_inverse": "PASS",
+      "path": "carr-library/packaging/madlad7-v2-setup/setup_madlad7_translation.py.in",
+      "transformations": [
+        {
+          "after": "MAX_EXPANDED = 600 * 1024**2\nRESERVE = 256 * 1024**2\nSTART_SECONDS = 300\nIDLE_CLOSE_SECONDS = 300\nPRE_READY_CLOSE_SECONDS = 30\nREADY_BYTES = 2048\nAPPLICATION = {'commit': '016373a0dbb7270d5f2da8ba45112a91b4d784fa',\n    'tree': 'a3f2de3c828f153484be9fb28efb37d6c1051203',\n",
+          "after_occurrences": 1,
+          "before": "MAX_EXPANDED = 600 * 1024**2\nRESERVE = 256 * 1024**2\nSTART_SECONDS = 300\nIDLE_CLOSE_SECONDS = 30\nREADY_BYTES = 2048\nAPPLICATION = {'commit': '016373a0dbb7270d5f2da8ba45112a91b4d784fa',\n    'tree': 'a3f2de3c828f153484be9fb28efb37d6c1051203',\n",
+          "before_occurrences": 1
+        },
+        {
+          "after": "\n\ndef _own_session(command, native, temporary, manifest_sha256, cancelled, on_ready, diagnostics):\n    output, process, ready = _Output(), None, False\n    nonce = uuid4().hex\n    settlement = {'stdin_lease_closed': False, 'idle_wait_limit_seconds': PRE_READY_CLOSE_SECONDS,\n        'idle_wait_seconds': 0.0, 'graceful_child_exit': False,\n        'exit_code_before_family_stop': None, 'forced_family_stop_required': False,\n        'owned_family_stopped': False, 'output_readers_settled': False}\n",
+          "after_occurrences": 1,
+          "before": "\n\ndef _own_session(command, native, temporary, manifest_sha256, cancelled, on_ready, diagnostics):\n    output, process = _Output(), None\n    nonce = uuid4().hex\n    settlement = {'stdin_lease_closed': False, 'idle_wait_limit_seconds': IDLE_CLOSE_SECONDS,\n        'idle_wait_seconds': 0.0, 'graceful_child_exit': False,\n        'exit_code_before_family_stop': None, 'forced_family_stop_required': False,\n        'owned_family_stopped': False, 'output_readers_settled': False}\n",
+          "before_occurrences": 1
+        },
+        {
+          "after": "                    settlement['stdin_lease_closed'] = True\n                except (BrokenPipeError, OSError):\n                    settlement['stdin_lease_closed'] = False\n                limit = IDLE_CLOSE_SECONDS if ready else PRE_READY_CLOSE_SECONDS\n                settlement['idle_wait_limit_seconds'] = limit\n                started = time.monotonic()\n                deadline = started + limit\n                code = process.poll()\n                while code is None and time.monotonic() < deadline:\n                    time.sleep(min(.1, max(0.0, deadline - time.monotonic())))\n",
+          "after_occurrences": 1,
+          "before": "                    settlement['stdin_lease_closed'] = True\n                except (BrokenPipeError, OSError):\n                    settlement['stdin_lease_closed'] = False\n                started = time.monotonic()\n                deadline = started + IDLE_CLOSE_SECONDS\n                code = process.poll()\n                while code is None and time.monotonic() < deadline:\n                    time.sleep(min(.1, max(0.0, deadline - time.monotonic())))\n",
+          "before_occurrences": 1
+        },
+        {
+          "after": "            finally:\n                try:\n                    # This stock call always retains ownership until the entire\n                    # Job is settled; only an exactly admitted ready worker gets\n                    # the 300-second normal after-audit grace. Pre-ready stays 30.\n                    stop_owned_process(process)\n                    settlement['owned_family_stopped'] = True\n                finally:\n",
+          "after_occurrences": 1,
+          "before": "            finally:\n                try:\n                    # This stock call always retains ownership until the entire\n                    # Job is settled; 30 seconds bounds only the idle grace wait.\n                    stop_owned_process(process)\n                    settlement['owned_family_stopped'] = True\n                finally:\n",
+          "before_occurrences": 1
+        }
+      ]
+    },
+    {
+      "baseline": {
+        "blob": "eb5528cd94983d82c5143b076d7640231f61e96a",
+        "bytes": 67202,
+        "sha256": "d89012a8582471cad729e9a5fea99f046ab1604a1e76366966b56ebfc09273e4"
+      },
+      "final": {
+        "blob": "acad0bd5c0d569a0336fc9e728772b3995b10dce",
+        "bytes": 68291,
+        "sha256": "584912ab2536d2e4b6cc137131c47818adf83a0d2d7b543f2ee6508872875d44"
+      },
+      "full_forward_and_inverse": "PASS",
+      "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_owner_runtime.py",
+      "transformations": [
+        {
+          "after": "    return value, expected\n\n\ndef _after_phase(name):\n    \"\"\"Best-effort fixed cleanup progress; never replace an audit or its error.\"\"\"\n    try:\n        if type(name) is not str or name not in (\n                \"native_idle\", \"model_unload\", \"imports_and_images\", \"held_inputs\",\n                \"inventory\", \"sealed_images\", \"report\", \"complete\", \"failed\"):\n            return\n        line = \"MADLAD7_V2_AFTER phase=\" + name + \" monotonic_ms=\" + str(int(time.monotonic() * 1000))\n        if len(line) <= 160:\n            print(line, file=sys.stderr, flush=True)\n    except BaseException:\n        # A closed diagnostic pipe must not skip unload, hashes or error retention.\n        pass\n\n\n@contextmanager\ndef admitted_runtime(root, manifest_sha256, *, threads=2, evidence=None):\n    \"\"\"Yield actual SP/CT2/identity while all original input bytes remain held.\n",
+          "after_occurrences": 1,
+          "before": "    return value, expected\n\n\n@contextmanager\ndef admitted_runtime(root, manifest_sha256, *, threads=2, evidence=None):\n    \"\"\"Yield actual SP/CT2/identity while all original input bytes remain held.\n",
+          "before_occurrences": 1
+        },
+        {
+          "after": "                primary = error\n            finally:\n                try:\n                    _after_phase(\"native_idle\")\n                    pending = {\"queued\": translator.num_queued_batches,\n                               \"active\": translator.num_active_batches} if translator is not None else None\n                    if translator is not None:\n                        require(pending == {\"queued\": 0, \"active\": 0}, \"native work is still pending\")\n                        _after_phase(\"model_unload\")\n                        translator.unload_model()\n                        require(not translator.model_is_loaded, \"model unload did not complete\")\n                    _after_phase(\"imports_and_images\")\n                    imported = imported_identity(root / \"site\", expected) if identity is not None else None\n                    modules = native_inventory(root, expected, stack, retained, host_identity) if identity is not None else None\n                    _after_phase(\"held_inputs\")\n                    for name, (stream, row) in held.items():\n                        require(digest_stream(stream, row[\"bytes\"]) == row[\"sha256\"],\n                                \"held input changed during owner session\")\n                    _after_phase(\"inventory\")\n                    require(inventory(root) == expected, \"runtime inventory changed during owner session\")\n                    _after_phase(\"sealed_images\")\n                    for path, stream, info in retained.values():\n                        require(stamp(plain(path)) == stamp(info)\n                                and stamp(os.fstat(stream.fileno())) == stamp(info),\n",
+          "after_occurrences": 1,
+          "before": "                primary = error\n            finally:\n                try:\n                    pending = {\"queued\": translator.num_queued_batches,\n                               \"active\": translator.num_active_batches} if translator is not None else None\n                    if translator is not None:\n                        require(pending == {\"queued\": 0, \"active\": 0}, \"native work is still pending\")\n                        translator.unload_model()\n                        require(not translator.model_is_loaded, \"model unload did not complete\")\n                    imported = imported_identity(root / \"site\", expected) if identity is not None else None\n                    modules = native_inventory(root, expected, stack, retained, host_identity) if identity is not None else None\n                    for name, (stream, row) in held.items():\n                        require(digest_stream(stream, row[\"bytes\"]) == row[\"sha256\"],\n                                \"held input changed during owner session\")\n                    require(inventory(root) == expected, \"runtime inventory changed during owner session\")\n                    for path, stream, info in retained.values():\n                        require(stamp(plain(path)) == stamp(info)\n                                and stamp(os.fstat(stream.fileno())) == stamp(info),\n",
+          "before_occurrences": 1
+        },
+        {
+          "after": "                        \"native_modules_after\": modules, \"process_memory\": process_memory(),\n                        \"process_peak_includes_capacity_probe\": COMMIT_PROBE_ALLOCATED,\n                        \"memory_after\": memory(), \"parent_job_settlement\": \"CALLER_REQUIRED\"}\n                    _after_phase(\"report\")\n                    write_new(evidence / \"runtime-after.json\", after)\n                    _after_phase(\"complete\")\n                except BaseException as error:\n                    cleanup = error\n                    _after_phase(\"failed\")\n                    write_new(evidence / \"runtime-after-failure.json\", {\n                        \"status\": \"FAIL\", \"error_type\": type(error).__name__,\n                        \"session_error_type\": type(primary).__name__ if primary is not None else None,\n",
+          "after_occurrences": 1,
+          "before": "                        \"native_modules_after\": modules, \"process_memory\": process_memory(),\n                        \"process_peak_includes_capacity_probe\": COMMIT_PROBE_ALLOCATED,\n                        \"memory_after\": memory(), \"parent_job_settlement\": \"CALLER_REQUIRED\"}\n                    write_new(evidence / \"runtime-after.json\", after)\n                except BaseException as error:\n                    cleanup = error\n                    write_new(evidence / \"runtime-after-failure.json\", {\n                        \"status\": \"FAIL\", \"error_type\": type(error).__name__,\n                        \"session_error_type\": type(primary).__name__ if primary is not None else None,\n",
+          "before_occurrences": 1
+        }
+      ]
+    },
+    {
+      "baseline": {
+        "blob": "15dc55ddd3f5e8e262c64b415c5d6cc9e3ca8f72",
+        "bytes": 27181,
+        "sha256": "e409c9f978c8f6517e682f74efc6885e4d6c6716c210a1e5e9c25c777f857b18"
+      },
+      "final": {
+        "blob": "abf35fbdb4343c0d5b7af2c86430a0d2b5c623dc",
+        "bytes": 27181,
+        "sha256": "e907efaa078842e839a09639312537059b68e5d01d8244964846f6b1516d9a9f"
+      },
+      "full_forward_and_inverse": "PASS",
+      "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_owner_worker.py",
+      "transformations": [
+        {
+          "after": "    \"wheel_admission.py\": {\"bytes\": 39005,\n        \"sha256\": \"22a8e878c9f43423d812a4a69b0a3812c3632a3b75ae5d69e4a76bb7fbeccb62\",\n        \"blob\": \"ac847a4319d2a62d86cfa328c3ef0ff1c9e25245\"},\n    \"madlad7_owner_runtime.py\": {\"bytes\": 68291,\n        \"sha256\": \"584912ab2536d2e4b6cc137131c47818adf83a0d2d7b543f2ee6508872875d44\",\n        \"blob\": \"acad0bd5c0d569a0336fc9e728772b3995b10dce\"},\n}\nPHASES = frozenset((\"lease_read\", \"lease_received\", \"source_admitted\",\n    \"job_admitted\", \"listener_bound\", \"runtime_admitted\", \"parent_lease_started\",\n",
+          "after_occurrences": 1,
+          "before": "    \"wheel_admission.py\": {\"bytes\": 39005,\n        \"sha256\": \"22a8e878c9f43423d812a4a69b0a3812c3632a3b75ae5d69e4a76bb7fbeccb62\",\n        \"blob\": \"ac847a4319d2a62d86cfa328c3ef0ff1c9e25245\"},\n    \"madlad7_owner_runtime.py\": {\"bytes\": 67202,\n        \"sha256\": \"d89012a8582471cad729e9a5fea99f046ab1604a1e76366966b56ebfc09273e4\",\n        \"blob\": \"eb5528cd94983d82c5143b076d7640231f61e96a\"},\n}\nPHASES = frozenset((\"lease_read\", \"lease_received\", \"source_admitted\",\n    \"job_admitted\", \"listener_bound\", \"runtime_admitted\", \"parent_lease_started\",\n",
+          "before_occurrences": 1
+        }
+      ]
+    },
+    {
+      "baseline": {
+        "blob": "79733d66a5ae8f9dcbc7aa1a97168a80bb720372",
+        "bytes": 44284,
+        "sha256": "4d76debdfe8d916de8b7f5a7c10dfaa899d7227d1edd3e8f7120d67f6cd54672"
+      },
+      "final": {
+        "blob": "316fc4cb38fb999cacc5f214234cdd6c46436f3b",
+        "bytes": 44285,
+        "sha256": "11f58645f34ad72473fe4ae10128c942bad33510a917cffc249784927fe27656"
+      },
+      "full_forward_and_inverse": "PASS",
+      "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_session_evidence.py",
+      "transformations": [
+        {
+          "after": "            and after[\"native_pending_before_unload\"] == {\"queued\": 0, \"active\": 0},\n            \"The exact idle model unload and whole held-input after-audit are incomplete.\")\n    require(shutdown[\"stdin_lease_closed\"] is True\n            and shutdown[\"idle_wait_limit_seconds\"] == 300\n            and shutdown[\"graceful_child_exit\"] is True\n            and shutdown[\"exit_code_before_family_stop\"] == 0\n            and shutdown[\"forced_family_stop_required\"] is False\n",
+          "after_occurrences": 1,
+          "before": "            and after[\"native_pending_before_unload\"] == {\"queued\": 0, \"active\": 0},\n            \"The exact idle model unload and whole held-input after-audit are incomplete.\")\n    require(shutdown[\"stdin_lease_closed\"] is True\n            and shutdown[\"idle_wait_limit_seconds\"] == 30\n            and shutdown[\"graceful_child_exit\"] is True\n            and shutdown[\"exit_code_before_family_stop\"] == 0\n            and shutdown[\"forced_family_stop_required\"] is False\n",
+          "before_occurrences": 1
+        }
+      ]
+    },
+    {
+      "baseline": {
+        "blob": "f3d15817f3186931a23edaec3371407b4a3423a5",
+        "bytes": 60638,
+        "sha256": "3110cbf5cca235862122d486fbfd3e1a66637e5004fb5a1a9ce298c2f69ad166"
+      },
+      "final": {
+        "blob": "132d407899a0fe2d4a6ca6ff9788523cd15dc5b3",
+        "bytes": 60638,
+        "sha256": "e0f764d83e5a6f33cb57750798fab66573ca3467391ec07a24dd255e50d416b7"
+      },
+      "full_forward_and_inverse": "PASS",
+      "path": "carr-library/scripts/qualification/madlad7_v2/qualify_madlad7_v2_owner.py",
+      "transformations": [
+        {
+          "after": "    FIREWALL: \"cc60a76e83f37759a5b40d90ab71b1216421cb5b\",\n    PROBE: \"eba144fc9276e135af3e789bb960b0135299d9b9\",\n    ADMISSION: \"b7f54dbcf4fb560db410516d7230cff74e5c4991\",\n    BUILDER: \"36850f1ea94c406a314e5dd8ef2a19645864a0d7\",\n    SESSION: \"316fc4cb38fb999cacc5f214234cdd6c46436f3b\",\n    CORE_PROTOCOL: \"981f25b24890e91667d4529238a0a0dfc14e5276\",\n    GEOMETRY: \"87c51b0af5e7844f04bd6a0d5db1714125b2b763\",\n    METADATA: \"f3e3c2d96c4c6c13d5795e34ec3a83dbbdc55835\",\n",
+          "after_occurrences": 1,
+          "before": "    FIREWALL: \"cc60a76e83f37759a5b40d90ab71b1216421cb5b\",\n    PROBE: \"eba144fc9276e135af3e789bb960b0135299d9b9\",\n    ADMISSION: \"b7f54dbcf4fb560db410516d7230cff74e5c4991\",\n    BUILDER: \"8894b6beb24b4b44c0a6b76ea1a054dfffffb22a\",\n    SESSION: \"79733d66a5ae8f9dcbc7aa1a97168a80bb720372\",\n    CORE_PROTOCOL: \"981f25b24890e91667d4529238a0a0dfc14e5276\",\n    GEOMETRY: \"87c51b0af5e7844f04bd6a0d5db1714125b2b763\",\n    METADATA: \"f3e3c2d96c4c6c13d5795e34ec3a83dbbdc55835\",\n",
+          "before_occurrences": 1
+        }
+      ]
+    },
+    {
+      "baseline": {
+        "blob": "5a00c0f95269f5f8bed839ec44667002a036e79c",
+        "bytes": 49105,
+        "sha256": "8b6abfb209fbbeefccd0737b4bf0a5c0267196c5eed2c7e9144baabe432e772d"
+      },
+      "final": {
+        "blob": "92508785e88fe7212d01f56e221b6137e4d6a1b8",
+        "bytes": 51720,
+        "sha256": "bff7097df48b6cdb660d636dbc9d5e42ff2045883fc7a275983a98700c50bcd3"
+      },
+      "full_forward_and_inverse": "PASS",
+      "path": "carr-library/tests/qualification/test_madlad7_owner_runtime.py",
+      "test_methods": {
+        "changed_bodies": [
+          "OwnerRuntimeContracts.test_context_admits_exact_owner_and_audits_real_files_after_idle_unload",
+          "OwnerRuntimeContracts.test_context_preserves_original_cancellation_after_held_file_audit",
+          "OwnerRuntimeContracts.test_context_unload_failure_never_publishes_pass_or_replaces_primary_error"
+        ],
+        "count": 22,
+        "names_preserved": [
+          "OwnerRuntimeContracts.test_execution_distinguishes_direct_base_from_installed_venv",
+          "OwnerRuntimeContracts.test_execution_refuses_foreign_versions_flags_and_paths",
+          "OwnerRuntimeContracts.test_host_verifies_complete_finite_bundle_and_has_stable_identity",
+          "OwnerRuntimeContracts.test_host_refuses_old_app_flags_marker_and_wheel_authority",
+          "OwnerRuntimeContracts.test_host_refuses_source_proof_and_unpinned_or_mutating_verifier",
+          "OwnerRuntimeContracts.test_manifest_requires_distinct_v2_owner_and_real_wheel_closure",
+          "OwnerRuntimeContracts.test_manifest_refuses_legacy_identity_edited_recipe_and_payload_changes",
+          "OwnerRuntimeContracts.test_prepare_copies_exact_four_wheels_and_fetches_only_five_model_inputs",
+          "OwnerRuntimeContracts.test_prepare_refuses_cancellation_wrong_metadata_and_incomplete_wheels_before_capacity",
+          "OwnerRuntimeContracts.test_copy_real_wheel_roundtrip_keeps_original_and_releases_handles",
+          "OwnerRuntimeContracts.test_copy_tamper_cancellation_and_disk_failure_remove_only_owned_output",
+          "OwnerRuntimeContracts.test_copy_cancel_after_close_preserves_foreign_replacement",
+          "OwnerRuntimeContracts.test_copy_refuses_existing_destination_and_hardlinked_original",
+          "OwnerRuntimeContracts.test_core_dll_handles_deny_write_and_close_directory_scope",
+          "OwnerRuntimeContracts.test_core_dll_refusals_close_previously_admitted_handles",
+          "OwnerRuntimeContracts.test_native_inventory_binds_real_site_core_and_unrelated_system_bytes",
+          "OwnerRuntimeContracts.test_native_inventory_refuses_system32_shadow_of_every_shipped_image_kind",
+          "OwnerRuntimeContracts.test_native_inventory_refuses_foreign_images_changed_hashes_and_missing_native_members",
+          "OwnerRuntimeContracts.test_context_refuses_venv_threads_and_nested_evidence_before_import",
+          "OwnerRuntimeContracts.test_context_admits_exact_owner_and_audits_real_files_after_idle_unload",
+          "OwnerRuntimeContracts.test_context_preserves_original_cancellation_after_held_file_audit",
+          "OwnerRuntimeContracts.test_context_unload_failure_never_publishes_pass_or_replaces_primary_error"
+        ],
+        "whole_bodies_unchanged": [
+          "OwnerRuntimeContracts.test_execution_distinguishes_direct_base_from_installed_venv",
+          "OwnerRuntimeContracts.test_execution_refuses_foreign_versions_flags_and_paths",
+          "OwnerRuntimeContracts.test_host_verifies_complete_finite_bundle_and_has_stable_identity",
+          "OwnerRuntimeContracts.test_host_refuses_old_app_flags_marker_and_wheel_authority",
+          "OwnerRuntimeContracts.test_host_refuses_source_proof_and_unpinned_or_mutating_verifier",
+          "OwnerRuntimeContracts.test_manifest_requires_distinct_v2_owner_and_real_wheel_closure",
+          "OwnerRuntimeContracts.test_manifest_refuses_legacy_identity_edited_recipe_and_payload_changes",
+          "OwnerRuntimeContracts.test_prepare_copies_exact_four_wheels_and_fetches_only_five_model_inputs",
+          "OwnerRuntimeContracts.test_prepare_refuses_cancellation_wrong_metadata_and_incomplete_wheels_before_capacity",
+          "OwnerRuntimeContracts.test_copy_real_wheel_roundtrip_keeps_original_and_releases_handles",
+          "OwnerRuntimeContracts.test_copy_tamper_cancellation_and_disk_failure_remove_only_owned_output",
+          "OwnerRuntimeContracts.test_copy_cancel_after_close_preserves_foreign_replacement",
+          "OwnerRuntimeContracts.test_copy_refuses_existing_destination_and_hardlinked_original",
+          "OwnerRuntimeContracts.test_core_dll_handles_deny_write_and_close_directory_scope",
+          "OwnerRuntimeContracts.test_core_dll_refusals_close_previously_admitted_handles",
+          "OwnerRuntimeContracts.test_native_inventory_binds_real_site_core_and_unrelated_system_bytes",
+          "OwnerRuntimeContracts.test_native_inventory_refuses_system32_shadow_of_every_shipped_image_kind",
+          "OwnerRuntimeContracts.test_native_inventory_refuses_foreign_images_changed_hashes_and_missing_native_members",
+          "OwnerRuntimeContracts.test_context_refuses_venv_threads_and_nested_evidence_before_import"
+        ]
+      },
+      "transformations": [
+        {
+          "after": "                manifest.assert_not_called()\n                imports.assert_not_called()\n\n    def run_context(self, *, body_error=None, unload_error=None, marker_error=None):\n        bundle = self.core()\n        with self.core_controls(bundle) as process, self.payload_inputs() as inputs:\n            class MarkerOutput(io.StringIO):\n                attempts = 0\n                def write(stream, value):\n                    stream.attempts += 1\n                    if marker_error is not None:\n                        raise marker_error\n                    return super().write(value)\n            process.stderr = MarkerOutput()\n            core = runtime.host()\n            payload = self.prepared(inputs, core)\n            system, paths = self.native_paths(payload, bundle)\n",
+          "after_occurrences": 1,
+          "before": "                manifest.assert_not_called()\n                imports.assert_not_called()\n\n    def run_context(self, *, body_error=None, unload_error=None):\n        bundle = self.core()\n        with self.core_controls(bundle) as process, self.payload_inputs() as inputs:\n            core = runtime.host()\n            payload = self.prepared(inputs, core)\n            system, paths = self.native_paths(payload, bundle)\n",
+          "before_occurrences": 1
+        },
+        {
+          "after": "            measured_process = {\"private_commit_bytes\": 1234, \"peak_pagefile_bytes\": 5678,\n                \"working_set_bytes\": 2345, \"peak_working_set_bytes\": 6789}\n            record = types.SimpleNamespace(bundle=bundle, payload=payload, evidence=evidence,\n                translator=translator, calls=calls, observations=observations, identity=None, leases=None,\n                marker_output=process.stderr)\n            self.last_context = record\n            with patch.object(runtime, \"capacity\", return_value={\"finite_capacity_fixture\": True}), \\\n                    patch.object(runtime, \"isolated_site\", side_effect=site_entry), \\\n",
+          "after_occurrences": 1,
+          "before": "            measured_process = {\"private_commit_bytes\": 1234, \"peak_pagefile_bytes\": 5678,\n                \"working_set_bytes\": 2345, \"peak_working_set_bytes\": 6789}\n            record = types.SimpleNamespace(bundle=bundle, payload=payload, evidence=evidence,\n                translator=translator, calls=calls, observations=observations, identity=None, leases=None)\n            self.last_context = record\n            with patch.object(runtime, \"capacity\", return_value={\"finite_capacity_fixture\": True}), \\\n                    patch.object(runtime, \"isolated_site\", side_effect=site_entry), \\\n",
+          "before_occurrences": 1
+        },
+        {
+          "after": "            return record\n\n    def test_context_admits_exact_owner_and_audits_real_files_after_idle_unload(self):\n        for marker_error in (None, OSError(\"finite closed diagnostic pipe\")):\n            with self.subTest(marker_error=type(marker_error).__name__):\n                record = self.run_context(marker_error=marker_error)\n                identity = record.identity\n                self.assertEqual(identity[\"schema\"], \"resonance-madlad7-owner-admitted-runtime/2\")\n                self.assertEqual(identity[\"actual_runtime_process\"][\"mode\"], \"DIRECT_CORE_BASE_ISOLATED_NO_SITE\")\n                self.assertEqual({key: identity[key] for key in runtime.owner_identity()}, runtime.owner_identity())\n                self.assertEqual(identity[\"python\"][\"application_commit\"], runtime.APPLICATION_COMMIT)\n                self.assertEqual(identity[\"held_input_handles\"], len(record.payload.files) + 1)\n                self.assertEqual(identity[\"imported\"][\"versions\"], runtime.VERSIONS)\n                self.assertEqual(record.calls, [((str(record.payload.root / \"model\"),), {\n                    \"device\": \"cpu\", \"compute_type\": \"int8_float32\", \"intra_threads\": 2, \"inter_threads\": 1})])\n                self.assertEqual(record.observations, [\"isolated_site\", \"unload\"])\n                self.assertFalse(record.translator.model_is_loaded)\n                after = runtime.decode((record.evidence / \"runtime-after.json\").read_bytes())\n                self.assertEqual(after[\"schema\"], \"resonance-madlad7-owner-runtime-after/2\")\n                self.assertEqual(after[\"status\"], \"PASS_INPUTS_AND_NATIVE_IDLE\")\n                self.assertTrue(after[\"session_returned\"] and after[\"held_input_after_audit\"] and after[\"model_unloaded\"])\n                self.assertIsNone(after[\"session_error_type\"])\n                self.assertEqual(after[\"native_pending_before_unload\"], {\"queued\": 0, \"active\": 0})\n                self.assertEqual(after[\"parent_job_settlement\"], \"CALLER_REQUIRED\")\n                self.assertTrue(after[\"process_peak_includes_capacity_probe\"])\n                self.assertEqual(after[\"files\"], identity[\"input_files\"])\n                self.assertEqual(after[\"native_modules_after\"], identity[\"native_modules_before\"])\n                self.assertNotIn(\"diagnostic_returned\", after)\n                self.assertEqual(json.loads(runtime.canonical(after)), after)\n                (record.payload.root / \"model/model.bin\").write_bytes(b\"unlocked payload\")\n                (record.bundle.root / \"native-runtime/bin/msvcp140.dll\").write_bytes(b\"unlocked CORE DLL\")\n                if marker_error is None:\n                    lines = record.marker_output.getvalue().splitlines()\n                    self.assertEqual([line.split()[1] for line in lines],\n                        ['phase=' + value for value in ('native_idle', 'model_unload',\n                         'imports_and_images', 'held_inputs', 'inventory', 'sealed_images', 'report', 'complete')])\n                    for line in lines:\n                        self.assertLessEqual(len(line), 160)\n                        self.assertRegex(line, r'^MADLAD7_V2_AFTER phase=[a-z_]+ monotonic_ms=[0-9]+$')\n                else:\n                    self.assertEqual(record.marker_output.attempts, 8)\n                    self.assertEqual(record.marker_output.getvalue(), '')\n\n    def test_context_preserves_original_cancellation_after_held_file_audit(self):\n        for marker_error in (None, OSError(\"finite closed diagnostic pipe\")):\n            with self.subTest(marker_error=type(marker_error).__name__):\n                original = InterruptedError(\"finite owner cancellation\")\n                with self.assertRaises(InterruptedError) as caught:\n                    self.run_context(body_error=original, marker_error=marker_error)\n                self.assertIs(caught.exception, original)\n                record = self.last_context\n                after = runtime.decode((record.evidence / \"runtime-after.json\").read_bytes())\n                self.assertFalse(after[\"session_returned\"])\n                self.assertEqual(after[\"session_error_type\"], \"InterruptedError\")\n                self.assertTrue(after[\"held_input_after_audit\"] and after[\"model_unloaded\"])\n                self.assertEqual(after[\"parent_job_settlement\"], \"CALLER_REQUIRED\")\n                self.assertFalse(record.translator.model_is_loaded)\n                (record.payload.root / \"model/model.bin\").write_bytes(b\"unlocked after cancellation\")\n                (record.bundle.root / \"native-runtime/bin/msvcp140.dll\").write_bytes(b\"unlocked after cancellation\")\n                self.assertGreaterEqual(record.marker_output.attempts, 8)\n                if marker_error is not None:\n                    self.assertEqual(record.marker_output.getvalue(), '')\n\n    def test_context_unload_failure_never_publishes_pass_or_replaces_primary_error(self):\n        for marker_error in (None, OSError(\"finite closed diagnostic pipe\")):\n            for primary in (None, InterruptedError(\"finite primary cancellation\")):\n                cleanup = OSError(\"finite unload failure\")\n                expected = cleanup if primary is None else primary\n                with self.subTest(primary=type(primary).__name__), self.assertRaises(type(expected)) as caught:\n                    self.run_context(body_error=primary, unload_error=cleanup, marker_error=marker_error)\n                self.assertIs(caught.exception, expected)\n                record = self.last_context\n                self.assertFalse((record.evidence / \"runtime-after.json\").exists())\n                failed = runtime.decode((record.evidence / \"runtime-after-failure.json\").read_bytes())\n                self.assertEqual(failed[\"status\"], \"FAIL\")\n                self.assertEqual(failed[\"error_type\"], \"OSError\")\n                self.assertEqual(failed[\"session_error_type\"], \"InterruptedError\" if primary is not None else None)\n                self.assertTrue(record.translator.model_is_loaded)\n                self.assertTrue(all(lease.closed for lease in record.leases))\n                (record.payload.root / \"model/model.bin\").write_bytes(b\"released after failed cleanup\")\n                (record.bundle.root / \"native-runtime/bin/msvcp140.dll\").write_bytes(b\"released after failed cleanup\")\n                if marker_error is None:\n                    self.assertEqual([line.split()[1] for line in record.marker_output.getvalue().splitlines()],\n                                     ['phase=native_idle', 'phase=model_unload', 'phase=failed'])\n                else:\n                    self.assertEqual(record.marker_output.attempts, 3)\n                    self.assertEqual(record.marker_output.getvalue(), '')\n\n\nif __name__ == \"__main__\":\n",
+          "after_occurrences": 1,
+          "before": "            return record\n\n    def test_context_admits_exact_owner_and_audits_real_files_after_idle_unload(self):\n        record = self.run_context()\n        identity = record.identity\n        self.assertEqual(identity[\"schema\"], \"resonance-madlad7-owner-admitted-runtime/2\")\n        self.assertEqual(identity[\"actual_runtime_process\"][\"mode\"], \"DIRECT_CORE_BASE_ISOLATED_NO_SITE\")\n        self.assertEqual({key: identity[key] for key in runtime.owner_identity()}, runtime.owner_identity())\n        self.assertEqual(identity[\"python\"][\"application_commit\"], runtime.APPLICATION_COMMIT)\n        self.assertEqual(identity[\"held_input_handles\"], len(record.payload.files) + 1)\n        self.assertEqual(identity[\"imported\"][\"versions\"], runtime.VERSIONS)\n        self.assertEqual(record.calls, [((str(record.payload.root / \"model\"),), {\n            \"device\": \"cpu\", \"compute_type\": \"int8_float32\", \"intra_threads\": 2, \"inter_threads\": 1})])\n        self.assertEqual(record.observations, [\"isolated_site\", \"unload\"])\n        self.assertFalse(record.translator.model_is_loaded)\n        after = runtime.decode((record.evidence / \"runtime-after.json\").read_bytes())\n        self.assertEqual(after[\"schema\"], \"resonance-madlad7-owner-runtime-after/2\")\n        self.assertEqual(after[\"status\"], \"PASS_INPUTS_AND_NATIVE_IDLE\")\n        self.assertTrue(after[\"session_returned\"] and after[\"held_input_after_audit\"] and after[\"model_unloaded\"])\n        self.assertIsNone(after[\"session_error_type\"])\n        self.assertEqual(after[\"native_pending_before_unload\"], {\"queued\": 0, \"active\": 0})\n        self.assertEqual(after[\"parent_job_settlement\"], \"CALLER_REQUIRED\")\n        self.assertTrue(after[\"process_peak_includes_capacity_probe\"])\n        self.assertEqual(after[\"files\"], identity[\"input_files\"])\n        self.assertEqual(after[\"native_modules_after\"], identity[\"native_modules_before\"])\n        self.assertNotIn(\"diagnostic_returned\", after)\n        self.assertEqual(json.loads(runtime.canonical(after)), after)\n        (record.payload.root / \"model/model.bin\").write_bytes(b\"unlocked payload\")\n        (record.bundle.root / \"native-runtime/bin/msvcp140.dll\").write_bytes(b\"unlocked CORE DLL\")\n\n    def test_context_preserves_original_cancellation_after_held_file_audit(self):\n        original = InterruptedError(\"finite owner cancellation\")\n        with self.assertRaises(InterruptedError) as caught:\n            self.run_context(body_error=original)\n        self.assertIs(caught.exception, original)\n        record = self.last_context\n        after = runtime.decode((record.evidence / \"runtime-after.json\").read_bytes())\n        self.assertFalse(after[\"session_returned\"])\n        self.assertEqual(after[\"session_error_type\"], \"InterruptedError\")\n        self.assertTrue(after[\"held_input_after_audit\"] and after[\"model_unloaded\"])\n        self.assertEqual(after[\"parent_job_settlement\"], \"CALLER_REQUIRED\")\n        self.assertFalse(record.translator.model_is_loaded)\n        (record.payload.root / \"model/model.bin\").write_bytes(b\"unlocked after cancellation\")\n        (record.bundle.root / \"native-runtime/bin/msvcp140.dll\").write_bytes(b\"unlocked after cancellation\")\n\n    def test_context_unload_failure_never_publishes_pass_or_replaces_primary_error(self):\n        for primary in (None, InterruptedError(\"finite primary cancellation\")):\n            cleanup = OSError(\"finite unload failure\")\n            expected = cleanup if primary is None else primary\n            with self.subTest(primary=type(primary).__name__), self.assertRaises(type(expected)) as caught:\n                self.run_context(body_error=primary, unload_error=cleanup)\n            self.assertIs(caught.exception, expected)\n            record = self.last_context\n            self.assertFalse((record.evidence / \"runtime-after.json\").exists())\n            failed = runtime.decode((record.evidence / \"runtime-after-failure.json\").read_bytes())\n            self.assertEqual(failed[\"status\"], \"FAIL\")\n            self.assertEqual(failed[\"error_type\"], \"OSError\")\n            self.assertEqual(failed[\"session_error_type\"], \"InterruptedError\" if primary is not None else None)\n            self.assertTrue(record.translator.model_is_loaded)\n            self.assertTrue(all(lease.closed for lease in record.leases))\n            (record.payload.root / \"model/model.bin\").write_bytes(b\"released after failed cleanup\")\n            (record.bundle.root / \"native-runtime/bin/msvcp140.dll\").write_bytes(b\"released after failed cleanup\")\n\n\nif __name__ == \"__main__\":\n",
+          "before_occurrences": 1
+        }
+      ]
+    },
+    {
+      "baseline": {
+        "blob": "92e9c2235ac00fb6f72fd5cca3d972c23b11ebdd",
+        "bytes": 13029,
+        "sha256": "47bc6ebc30dd48e424deaeee00ca1d0a52e562039480ea9ea255a87df56d0fb1"
+      },
+      "final": {
+        "blob": "8b745bf7f8d50e6c9cc0effc1999536943a631a0",
+        "bytes": 13029,
+        "sha256": "6a51a23e3ecfebf28b75cb3baac30433418b317053cd278c49fab97d4b9c43c6"
+      },
+      "full_forward_and_inverse": "PASS",
+      "path": "carr-library/tests/qualification/test_madlad7_v2_installed_bundle_profiles.py",
+      "test_methods": {
+        "changed_bodies": [],
+        "count": 6,
+        "names_preserved": [
+          "InstalledBundleProfileContracts.test_original_core_predicate_and_unbound_full_profile_refusal",
+          "InstalledBundleProfileContracts.test_full_profile_real_hash_and_complete_length_boundary",
+          "InstalledBundleProfileContracts.test_resealed_full_profile_flags_identity_inventory_and_wheel_refuse",
+          "InstalledBundleProfileContracts.test_real_committed_core18_and_full55_select_every_installed_version",
+          "InstalledBundleProfileContracts.test_full_profile_wrong_or_missing_installed_distribution_refuses",
+          "InstalledBundleProfileContracts.test_foreign_profile_and_incomplete_or_duplicate_committed_inventory_refuse"
+        ],
+        "whole_bodies_unchanged": [
+          "InstalledBundleProfileContracts.test_original_core_predicate_and_unbound_full_profile_refusal",
+          "InstalledBundleProfileContracts.test_full_profile_real_hash_and_complete_length_boundary",
+          "InstalledBundleProfileContracts.test_resealed_full_profile_flags_identity_inventory_and_wheel_refuse",
+          "InstalledBundleProfileContracts.test_real_committed_core18_and_full55_select_every_installed_version",
+          "InstalledBundleProfileContracts.test_full_profile_wrong_or_missing_installed_distribution_refuses",
+          "InstalledBundleProfileContracts.test_foreign_profile_and_incomplete_or_duplicate_committed_inventory_refuse"
+        ]
+      },
+      "transformations": [
+        {
+          "after": "    (\"identity\", \"scripts/qualification/application/installed_core_identity.py\",\n     \"b7f54dbcf4fb560db410516d7230cff74e5c4991\"),\n    (\"runtime\", \"scripts/qualification/madlad7_v2/madlad7_owner_runtime.py\",\n     \"acad0bd5c0d569a0336fc9e728772b3995b10dce\"),\n    (\"witness\", \"scripts/qualification/madlad7_v2/madlad7_v2_session_evidence.py\",\n     \"316fc4cb38fb999cacc5f214234cdd6c46436f3b\"),\n)\nMEASURED = {\n    \"manifest_bytes\": 552748,\n",
+          "after_occurrences": 1,
+          "before": "    (\"identity\", \"scripts/qualification/application/installed_core_identity.py\",\n     \"b7f54dbcf4fb560db410516d7230cff74e5c4991\"),\n    (\"runtime\", \"scripts/qualification/madlad7_v2/madlad7_owner_runtime.py\",\n     \"eb5528cd94983d82c5143b076d7640231f61e96a\"),\n    (\"witness\", \"scripts/qualification/madlad7_v2/madlad7_v2_session_evidence.py\",\n     \"79733d66a5ae8f9dcbc7aa1a97168a80bb720372\"),\n)\nMEASURED = {\n    \"manifest_bytes\": 552748,\n",
+          "before_occurrences": 1
+        }
+      ]
+    },
+    {
+      "baseline": {
+        "blob": "e333174f430b82955fb95f1aefbf55ec67991e7e",
+        "bytes": 18033,
+        "sha256": "5b8b18c3b34fd180f8c8e3ce11266f82340f3292d579a5937b70e2d863ffa014"
+      },
+      "final": {
+        "blob": "9a4a900ef4cac15d920162bbddfd2ea9cbbd8206",
+        "bytes": 18033,
+        "sha256": "92cc37a126a981f7b14eb555d462b6b0793ca8de4ae41df65ae5a8977cf82e01"
+      },
+      "full_forward_and_inverse": "PASS",
+      "path": "carr-library/tests/qualification/test_madlad7_v2_native_witness.py",
+      "test_methods": {
+        "changed_bodies": [],
+        "count": 7,
+        "names_preserved": [
+          "MadladV2NativeWitnessContracts.test_named_native_handle_membership_and_real_shipped_modules_then_exact_settlement",
+          "MadladV2NativeWitnessContracts.test_foreign_dead_or_nonmember_pid_refuses_and_closes_only_its_own_opened_handle",
+          "MadladV2NativeWitnessContracts.test_loaded_host_crt_foreign_path_missing_primary_and_duplicate_modules_refuse",
+          "MadladV2NativeWitnessContracts.test_real_loaded_module_byte_change_hardlink_and_unlisted_local_file_refuse",
+          "MadladV2NativeWitnessContracts.test_module_buffer_bounds_and_every_stock_settlement_requirement_stay_strict",
+          "MadladV2NativeWitnessContracts.test_witness_close_failure_retains_handle_for_retry_without_foreign_termination",
+          "MadladV2NativeWitnessContracts.test_real_windows_api_binding_assigns_pointer_safe_signatures_without_loading_a_dll"
+        ],
+        "whole_bodies_unchanged": [
+          "MadladV2NativeWitnessContracts.test_named_native_handle_membership_and_real_shipped_modules_then_exact_settlement",
+          "MadladV2NativeWitnessContracts.test_foreign_dead_or_nonmember_pid_refuses_and_closes_only_its_own_opened_handle",
+          "MadladV2NativeWitnessContracts.test_loaded_host_crt_foreign_path_missing_primary_and_duplicate_modules_refuse",
+          "MadladV2NativeWitnessContracts.test_real_loaded_module_byte_change_hardlink_and_unlisted_local_file_refuse",
+          "MadladV2NativeWitnessContracts.test_module_buffer_bounds_and_every_stock_settlement_requirement_stay_strict",
+          "MadladV2NativeWitnessContracts.test_witness_close_failure_retains_handle_for_retry_without_foreign_termination",
+          "MadladV2NativeWitnessContracts.test_real_windows_api_binding_assigns_pointer_safe_signatures_without_loading_a_dll"
+        ]
+      },
+      "transformations": [
+        {
+          "after": "\n\nsession = load_source(\"_madlad7_v2_native_witness_contract_subject\",\n    ROOT / \"madlad7_v2_session_evidence.py\", \"316fc4cb38fb999cacc5f214234cdd6c46436f3b\")\n\n\ndef encoded(value):\n",
+          "after_occurrences": 1,
+          "before": "\n\nsession = load_source(\"_madlad7_v2_native_witness_contract_subject\",\n    ROOT / \"madlad7_v2_session_evidence.py\", \"79733d66a5ae8f9dcbc7aa1a97168a80bb720372\")\n\n\ndef encoded(value):\n",
+          "before_occurrences": 1
+        }
+      ]
+    },
+    {
+      "baseline": {
+        "blob": "765b0d75217169bcebcf1cc9fe2e9254f412400c",
+        "bytes": 53153,
+        "sha256": "c9b53f7145bb685980f464302777132e1c60a7f10c5e66ded64095cbb61f24a6"
+      },
+      "final": {
+        "blob": "b7a6c2cc8e893c900819bd16f4b6d0d2dd1b7b0b",
+        "bytes": 53153,
+        "sha256": "6de11b4148591a9d7dc0eea747c18037ec7b9e3433559d3a2f333ad7422abee8"
+      },
+      "full_forward_and_inverse": "PASS",
+      "path": "carr-library/tests/qualification/test_madlad7_v2_owner_builder.py",
+      "test_methods": {
+        "changed_bodies": [
+          "MadladV2OwnerBuilderContracts.test_fixed_candidate_and_actual_source_inputs_keep_data_only_scope",
+          "MadladV2OwnerBuilderContracts.test_actual_persistent_setup_compiles_only_with_one_exact_measured_lock_slot"
+        ],
+        "count": 23,
+        "names_preserved": [
+          "MadladV2OwnerBuilderContracts.test_fixed_candidate_and_actual_source_inputs_keep_data_only_scope",
+          "MadladV2OwnerBuilderContracts.test_source_files_bind_both_complete_committed_namespaces_and_the_packager",
+          "MadladV2OwnerBuilderContracts.test_source_revision_tree_worktree_blob_and_self_path_refuse_before_packaging",
+          "MadladV2OwnerBuilderContracts.test_runtime_and_core_recipe_identity_refuse_before_any_payload_or_install",
+          "MadladV2OwnerBuilderContracts.test_complete_metadata_card_and_notice_origin_bytes_are_required",
+          "MadladV2OwnerBuilderContracts.test_four_real_finite_wheels_rederive_crc_record_closure_and_all_notice_members",
+          "MadladV2OwnerBuilderContracts.test_wheel_directory_missing_foreign_and_whole_byte_tamper_refuse_before_auditor",
+          "MadladV2OwnerBuilderContracts.test_resealed_wheels_still_require_real_crc_owning_record_raw_names_and_active_closure",
+          "MadladV2OwnerBuilderContracts.test_notice_audit_refuses_omission_relabelled_owner_or_resealed_member_identity",
+          "MadladV2OwnerBuilderContracts.test_all_twenty_one_readable_wheel_notices_keep_their_original_bytes_and_wheels",
+          "MadladV2OwnerBuilderContracts.test_notice_copy_refuses_existing_changed_or_mid_read_replaced_source_bytes",
+          "MadladV2OwnerBuilderContracts.test_complete_forty_five_member_build_roundtrips_all_bytes_without_model_or_site",
+          "MadladV2OwnerBuilderContracts.test_self_consistent_manifest_cannot_relabel_model_profile_application_or_acceptance",
+          "MadladV2OwnerBuilderContracts.test_resealed_lock_still_requires_complete_fixed_recipe_runtime_and_source_provenance",
+          "MadladV2OwnerBuilderContracts.test_coherently_rehashed_runtime_sources_notices_and_launchers_keep_exact_git_identity",
+          "MadladV2OwnerBuilderContracts.test_complete_wheels_metadata_generated_notice_scope_and_extra_members_cannot_drift",
+          "MadladV2OwnerBuilderContracts.test_actual_persistent_setup_compiles_only_with_one_exact_measured_lock_slot",
+          "MadladV2OwnerBuilderContracts.test_real_archives_admit_empty_bytes_but_refuse_raw_names_types_crc_and_incomplete_sets",
+          "MadladV2OwnerBuilderContracts.test_exact_copy_and_inventory_refuse_hash_hardlink_overwrite_and_bounded_path_changes",
+          "MadladV2OwnerBuilderContracts.test_mid_archive_input_change_and_archive_size_refuse_without_overwriting_existing_outputs",
+          "MadladV2OwnerBuilderContracts.test_extraction_uses_complete_forty_five_members_and_refuses_existing_or_incomplete_destination",
+          "MadladV2OwnerBuilderContracts.test_unadmitted_helper_refuses_before_execution_and_valid_module_stays_private",
+          "MadladV2OwnerBuilderContracts.test_build_requires_new_separate_capacity_and_rechecks_sources_after_complete_archive"
+        ],
+        "whole_bodies_unchanged": [
+          "MadladV2OwnerBuilderContracts.test_source_files_bind_both_complete_committed_namespaces_and_the_packager",
+          "MadladV2OwnerBuilderContracts.test_source_revision_tree_worktree_blob_and_self_path_refuse_before_packaging",
+          "MadladV2OwnerBuilderContracts.test_runtime_and_core_recipe_identity_refuse_before_any_payload_or_install",
+          "MadladV2OwnerBuilderContracts.test_complete_metadata_card_and_notice_origin_bytes_are_required",
+          "MadladV2OwnerBuilderContracts.test_four_real_finite_wheels_rederive_crc_record_closure_and_all_notice_members",
+          "MadladV2OwnerBuilderContracts.test_wheel_directory_missing_foreign_and_whole_byte_tamper_refuse_before_auditor",
+          "MadladV2OwnerBuilderContracts.test_resealed_wheels_still_require_real_crc_owning_record_raw_names_and_active_closure",
+          "MadladV2OwnerBuilderContracts.test_notice_audit_refuses_omission_relabelled_owner_or_resealed_member_identity",
+          "MadladV2OwnerBuilderContracts.test_all_twenty_one_readable_wheel_notices_keep_their_original_bytes_and_wheels",
+          "MadladV2OwnerBuilderContracts.test_notice_copy_refuses_existing_changed_or_mid_read_replaced_source_bytes",
+          "MadladV2OwnerBuilderContracts.test_complete_forty_five_member_build_roundtrips_all_bytes_without_model_or_site",
+          "MadladV2OwnerBuilderContracts.test_self_consistent_manifest_cannot_relabel_model_profile_application_or_acceptance",
+          "MadladV2OwnerBuilderContracts.test_resealed_lock_still_requires_complete_fixed_recipe_runtime_and_source_provenance",
+          "MadladV2OwnerBuilderContracts.test_coherently_rehashed_runtime_sources_notices_and_launchers_keep_exact_git_identity",
+          "MadladV2OwnerBuilderContracts.test_complete_wheels_metadata_generated_notice_scope_and_extra_members_cannot_drift",
+          "MadladV2OwnerBuilderContracts.test_real_archives_admit_empty_bytes_but_refuse_raw_names_types_crc_and_incomplete_sets",
+          "MadladV2OwnerBuilderContracts.test_exact_copy_and_inventory_refuse_hash_hardlink_overwrite_and_bounded_path_changes",
+          "MadladV2OwnerBuilderContracts.test_mid_archive_input_change_and_archive_size_refuse_without_overwriting_existing_outputs",
+          "MadladV2OwnerBuilderContracts.test_extraction_uses_complete_forty_five_members_and_refuses_existing_or_incomplete_destination",
+          "MadladV2OwnerBuilderContracts.test_unadmitted_helper_refuses_before_execution_and_valid_module_stays_private",
+          "MadladV2OwnerBuilderContracts.test_build_requires_new_separate_capacity_and_rechecks_sources_after_complete_archive"
+        ]
+      },
+      "transformations": [
+        {
+          "after": "            \"sha256\": \"028675a47ec8a287161d24c01a62796595124d48e9972eacba4b08150ef09ba5\"})\n        self.assertEqual([row[\"version\"] for row in subject.WHEELS], [\"6.0.4\", \"4.9.1\", \"2.4.6\", \"0.2.3\"])\n        self.assertEqual(subject.SOURCE_PINS[subject.SUPPORT + \"setup_madlad7_translation.py.in\"],\n                         \"3635a1ef00cf9f01c4a3158482dbfeaa94522288\")\n        self.assertEqual(subject.CORE_SHA256, \"ced48052532214f63c62468261cd9dd0ebd64b62038fecb74ead1feb094fb508\")\n        with self.inputs() as fixture:\n            original = self.original(fixture)\n",
+          "after_occurrences": 1,
+          "before": "            \"sha256\": \"028675a47ec8a287161d24c01a62796595124d48e9972eacba4b08150ef09ba5\"})\n        self.assertEqual([row[\"version\"] for row in subject.WHEELS], [\"6.0.4\", \"4.9.1\", \"2.4.6\", \"0.2.3\"])\n        self.assertEqual(subject.SOURCE_PINS[subject.SUPPORT + \"setup_madlad7_translation.py.in\"],\n                         \"19e126b2f22bb54ed7917ae993213ffc5e316c3e\")\n        self.assertEqual(subject.CORE_SHA256, \"ced48052532214f63c62468261cd9dd0ebd64b62038fecb74ead1feb094fb508\")\n        with self.inputs() as fixture:\n            original = self.original(fixture)\n",
+          "before_occurrences": 1
+        },
+        {
+          "after": "    def test_actual_persistent_setup_compiles_only_with_one_exact_measured_lock_slot(self):\n        path = ROOT / (subject.SUPPORT + \"setup_madlad7_translation.py.in\")\n        raw = path.read_bytes()\n        self.assertEqual(git_blob(raw), \"3635a1ef00cf9f01c4a3158482dbfeaa94522288\")\n        template = raw.decode(\"utf-8\")\n        checksum = sha(b\"finite source-lock bytes\")\n        rendered = subject.render_setup(template, checksum)\n",
+          "after_occurrences": 1,
+          "before": "    def test_actual_persistent_setup_compiles_only_with_one_exact_measured_lock_slot(self):\n        path = ROOT / (subject.SUPPORT + \"setup_madlad7_translation.py.in\")\n        raw = path.read_bytes()\n        self.assertEqual(git_blob(raw), \"19e126b2f22bb54ed7917ae993213ffc5e316c3e\")\n        template = raw.decode(\"utf-8\")\n        checksum = sha(b\"finite source-lock bytes\")\n        rendered = subject.render_setup(template, checksum)\n",
+          "before_occurrences": 1
+        }
+      ]
+    },
+    {
+      "baseline": {
+        "blob": "209a55799e11609ac7e04ecb9f0541bb416719c8",
+        "bytes": 60896,
+        "sha256": "2dc705c253e9ec380d48ceba260e02b1154c8b6a3fccb242c9681ffd6d7fdba1"
+      },
+      "final": {
+        "blob": "1a4f9a41cf19573c54442785996111fc491a42e6",
+        "bytes": 63649,
+        "sha256": "5b4ca3af5c5f791c1499121d8f98f7f07779e08d2c551f66a013c5ada9904875"
+      },
+      "full_forward_and_inverse": "PASS",
+      "path": "carr-library/tests/qualification/test_madlad7_v2_owner_setup.py",
+      "test_methods": {
+        "changed_bodies": [
+          "OwnerSetupContracts.test_fixed_v2_profile_plan_and_persistent_source_inventory",
+          "OwnerSetupContracts.test_idle_lease_close_precedes_normal_exit_then_stock_job_and_output_settlement",
+          "OwnerSetupContracts.test_wrong_owned_readiness_and_pre_ready_cancel_never_call_client",
+          "OwnerSetupContracts.test_grace_limit_forces_only_after_thirty_seconds_and_never_claims_normal_exit"
+        ],
+        "count": 31,
+        "names_preserved": [
+          "OwnerSetupContracts.test_fixed_v2_profile_plan_and_persistent_source_inventory",
+          "OwnerSetupContracts.test_installed_recipe_capability_precedes_every_support_or_model_access",
+          "OwnerSetupContracts.test_changed_compiled_lock_refuses_before_payload_access",
+          "OwnerSetupContracts.test_runtime_sources_require_the_complete_five_nonempty_flat_files",
+          "OwnerSetupContracts.test_path_and_file_identity_controls",
+          "OwnerSetupContracts.test_weight_recipe_application_and_profile_authorities_are_not_interchangeable",
+          "OwnerSetupContracts.test_original_notices_and_metadata_are_checked_without_execution",
+          "OwnerSetupContracts.test_changed_runtime_helper_is_refused_before_execution",
+          "OwnerSetupContracts.test_resealed_helper_with_old_application_or_recipe_still_refuses",
+          "OwnerSetupContracts.test_setup_publishes_one_persistent_payload_and_relocation_is_valid",
+          "OwnerSetupContracts.test_setup_refuses_existing_output_and_retains_its_bytes",
+          "OwnerSetupContracts.test_cancel_or_partial_preparation_never_publishes_or_leaves_stage",
+          "OwnerSetupContracts.test_original_four_preparation_receipts_and_manifest_agreement_are_required",
+          "OwnerSetupContracts.test_changed_outer_manifest_refuses_before_holding_payload",
+          "OwnerSetupContracts.test_payload_manifest_paths_and_owner_identity_refuse_unsafe_variants",
+          "OwnerSetupContracts.test_missing_changed_or_unlisted_persistent_members_refuse",
+          "OwnerSetupContracts.test_held_static_after_audit_runs_and_preserves_original_session_failure",
+          "OwnerSetupContracts.test_setup_refuses_app_and_kit_overlap",
+          "OwnerSetupContracts.test_start_holds_persistent_sources_and_never_copies_or_reads_model_in_parent",
+          "OwnerSetupContracts.test_normal_stop_requires_complete_original_after_audit_and_exact_settlement",
+          "OwnerSetupContracts.test_original_owner_error_and_partial_sink_are_retained_before_temp_cleanup",
+          "OwnerSetupContracts.test_context_and_optional_sink_keep_exact_bytes_and_refuse_unlisted_or_partial_context",
+          "OwnerSetupContracts.test_actual_exclusive_endpoint_refuses_unknown_server_before_runtime_hashing",
+          "OwnerSetupContracts.test_idle_lease_close_precedes_normal_exit_then_stock_job_and_output_settlement",
+          "OwnerSetupContracts.test_callback_failure_still_grants_idle_unload_and_preserves_original_error",
+          "OwnerSetupContracts.test_wrong_owned_readiness_and_pre_ready_cancel_never_call_client",
+          "OwnerSetupContracts.test_grace_limit_forces_only_after_thirty_seconds_and_never_claims_normal_exit",
+          "OwnerSetupContracts.test_stock_stop_failure_still_settles_output_readers_without_publishing_success",
+          "OwnerSetupContracts.test_real_output_readiness_bound_and_reader_settlement",
+          "OwnerSetupContracts.test_exact_nonce_health_closes_connection_for_success_and_every_refusal",
+          "OwnerSetupContracts.test_direct_base_command_and_minimal_offline_environment_keep_model_out_of_temp"
+        ],
+        "whole_bodies_unchanged": [
+          "OwnerSetupContracts.test_installed_recipe_capability_precedes_every_support_or_model_access",
+          "OwnerSetupContracts.test_changed_compiled_lock_refuses_before_payload_access",
+          "OwnerSetupContracts.test_runtime_sources_require_the_complete_five_nonempty_flat_files",
+          "OwnerSetupContracts.test_path_and_file_identity_controls",
+          "OwnerSetupContracts.test_weight_recipe_application_and_profile_authorities_are_not_interchangeable",
+          "OwnerSetupContracts.test_original_notices_and_metadata_are_checked_without_execution",
+          "OwnerSetupContracts.test_changed_runtime_helper_is_refused_before_execution",
+          "OwnerSetupContracts.test_resealed_helper_with_old_application_or_recipe_still_refuses",
+          "OwnerSetupContracts.test_setup_publishes_one_persistent_payload_and_relocation_is_valid",
+          "OwnerSetupContracts.test_setup_refuses_existing_output_and_retains_its_bytes",
+          "OwnerSetupContracts.test_cancel_or_partial_preparation_never_publishes_or_leaves_stage",
+          "OwnerSetupContracts.test_original_four_preparation_receipts_and_manifest_agreement_are_required",
+          "OwnerSetupContracts.test_changed_outer_manifest_refuses_before_holding_payload",
+          "OwnerSetupContracts.test_payload_manifest_paths_and_owner_identity_refuse_unsafe_variants",
+          "OwnerSetupContracts.test_missing_changed_or_unlisted_persistent_members_refuse",
+          "OwnerSetupContracts.test_held_static_after_audit_runs_and_preserves_original_session_failure",
+          "OwnerSetupContracts.test_setup_refuses_app_and_kit_overlap",
+          "OwnerSetupContracts.test_start_holds_persistent_sources_and_never_copies_or_reads_model_in_parent",
+          "OwnerSetupContracts.test_normal_stop_requires_complete_original_after_audit_and_exact_settlement",
+          "OwnerSetupContracts.test_original_owner_error_and_partial_sink_are_retained_before_temp_cleanup",
+          "OwnerSetupContracts.test_context_and_optional_sink_keep_exact_bytes_and_refuse_unlisted_or_partial_context",
+          "OwnerSetupContracts.test_actual_exclusive_endpoint_refuses_unknown_server_before_runtime_hashing",
+          "OwnerSetupContracts.test_callback_failure_still_grants_idle_unload_and_preserves_original_error",
+          "OwnerSetupContracts.test_stock_stop_failure_still_settles_output_readers_without_publishing_success",
+          "OwnerSetupContracts.test_real_output_readiness_bound_and_reader_settlement",
+          "OwnerSetupContracts.test_exact_nonce_health_closes_connection_for_success_and_every_refusal",
+          "OwnerSetupContracts.test_direct_base_command_and_minimal_offline_environment_keep_model_out_of_temp"
+        ]
+      },
+      "transformations": [
+        {
+          "after": "            'startup_admission': 'PASS', 'forced_process_exit': False, 'terminal_error_type': None,\n            'normal_runtime_after_audit': True, 'normal_source_after_audit': True,\n            'runtime_admission': copy.deepcopy(admitted)}\n        settlement = {'stdin_lease_closed': True, 'idle_wait_limit_seconds': 300,\n            'idle_wait_seconds': 0.1, 'graceful_child_exit': True,\n            'exit_code_before_family_stop': 0, 'forced_family_stop_required': False,\n            'owned_family_stopped': True, 'output_readers_settled': True, 'health': copy.deepcopy(health)}\n",
+          "after_occurrences": 1,
+          "before": "            'startup_admission': 'PASS', 'forced_process_exit': False, 'terminal_error_type': None,\n            'normal_runtime_after_audit': True, 'normal_source_after_audit': True,\n            'runtime_admission': copy.deepcopy(admitted)}\n        settlement = {'stdin_lease_closed': True, 'idle_wait_limit_seconds': 30,\n            'idle_wait_seconds': 0.1, 'graceful_child_exit': True,\n            'exit_code_before_family_stop': 0, 'forced_family_stop_required': False,\n            'owned_family_stopped': True, 'output_readers_settled': True, 'health': copy.deepcopy(health)}\n",
+          "before_occurrences": 1
+        },
+        {
+          "after": "        self.assertEqual(plan['required_available_commit_bytes'], 28 * 1024**3)\n        self.assertEqual(plan['required_free_memory_bytes'], len(self.model_content['model.bin']) + 3 * 1024**3)\n        self.assertEqual(self.ns['START_SECONDS'], 300)\n        self.assertEqual(self.ns['IDLE_CLOSE_SECONDS'], 300)\n        self.assertEqual(self.ns['PRE_READY_CLOSE_SECONDS'], 30)\n        self.assertEqual(self.ns['PREPARATION_FILES'], {\n            'capacity-before.json', 'wheel-audit.json', 'capacity-before-model.json', 'preparation.json'})\n\n",
+          "after_occurrences": 1,
+          "before": "        self.assertEqual(plan['required_available_commit_bytes'], 28 * 1024**3)\n        self.assertEqual(plan['required_free_memory_bytes'], len(self.model_content['model.bin']) + 3 * 1024**3)\n        self.assertEqual(self.ns['START_SECONDS'], 300)\n        self.assertEqual(self.ns['IDLE_CLOSE_SECONDS'], 30)\n        self.assertEqual(self.ns['PREPARATION_FILES'], {\n            'capacity-before.json', 'wheel-audit.json', 'capacity-before-model.json', 'preparation.json'})\n\n",
+          "before_occurrences": 1
+        },
+        {
+          "after": "        with self.ns['_reserve_endpoint']() as reservation:\n            self.assertEqual(reservation.getsockname(), ('127.0.0.1', 18093))\n\n    def process_fixture(self, *, wrong_nonce=False, exit_code=0, close_error=False, stop_error=None,\n                        exit_after=0.0, health_error=None, output_start_error=None):\n        events, nonce = [], 'a' * 32\n        identity = self.health('b' * 32 if wrong_nonce else nonce, 'c' * 64)\n        state = SimpleNamespace(lease_closed=False, lease=None, now=0.0, lease_closed_at=None)\n        class Stream(io.BytesIO):\n            def __init__(stream, label, raw=b''):\n                super().__init__(raw)\n",
+          "after_occurrences": 1,
+          "before": "        with self.ns['_reserve_endpoint']() as reservation:\n            self.assertEqual(reservation.getsockname(), ('127.0.0.1', 18093))\n\n    def process_fixture(self, *, wrong_nonce=False, exit_code=0, close_error=False, stop_error=None):\n        events, nonce = [], 'a' * 32\n        identity = self.health('b' * 32 if wrong_nonce else nonce, 'c' * 64)\n        state = SimpleNamespace(lease_closed=False, lease=None, now=0.0)\n        class Stream(io.BytesIO):\n            def __init__(stream, label, raw=b''):\n                super().__init__(raw)\n",
+          "before_occurrences": 1
+        },
+        {
+          "after": "                if stream.label == 'stdin':\n                    state.lease = stream.getvalue()\n                    state.lease_closed = True\n                    state.lease_closed_at = state.now\n                    events.append('lease-close')\n                    if close_error:\n                        super().close()\n",
+          "after_occurrences": 1,
+          "before": "                if stream.label == 'stdin':\n                    state.lease = stream.getvalue()\n                    state.lease_closed = True\n                    events.append('lease-close')\n                    if close_error:\n                        super().close()\n",
+          "before_occurrences": 1
+        },
+        {
+          "after": "        process = SimpleNamespace(\n            pid=12345, stdin=Stream('stdin'), stdout=Stream('stdout', json.dumps(identity).encode() + b'\\n'),\n            stderr=Stream('stderr', b'finite complete diagnostics'),\n            poll=lambda: exit_code if state.lease_closed\n                and state.now - state.lease_closed_at >= exit_after else None)\n        self.addCleanup(lambda: [stream.close() for stream in\n                                (process.stdin, process.stdout, process.stderr)\n                                if not stream.closed and ('stop' in events or stream is process.stdin)])\n",
+          "after_occurrences": 1,
+          "before": "        process = SimpleNamespace(\n            pid=12345, stdin=Stream('stdin'), stdout=Stream('stdout', json.dumps(identity).encode() + b'\\n'),\n            stderr=Stream('stderr', b'finite complete diagnostics'),\n            poll=lambda: exit_code if state.lease_closed else None)\n        self.addCleanup(lambda: [stream.close() for stream in\n                                (process.stdin, process.stdout, process.stderr)\n                                if not stream.closed and ('stop' in events or stream is process.stdin)])\n",
+          "before_occurrences": 1
+        },
+        {
+          "after": "                value.ready = self.ns['queue'].Queue(maxsize=1)\n                value.blocks = []\n            def start(value, stream, readiness=False):\n                if output_start_error is not None:\n                    raise output_start_error\n                raw = stream.read()\n                value.blocks.append(raw)\n                if readiness:\n",
+          "after_occurrences": 1,
+          "before": "                value.ready = self.ns['queue'].Queue(maxsize=1)\n                value.blocks = []\n            def start(value, stream, readiness=False):\n                raw = stream.read()\n                value.blocks.append(raw)\n                if readiness:\n",
+          "before_occurrences": 1
+        },
+        {
+          "after": "        def health(value):\n            events.append('health')\n            self.assertEqual(value, identity)\n            if health_error is not None:\n                raise health_error\n        def sleep(seconds):\n            state.now += seconds\n        changes = dict(start_owned_process=start, stop_owned_process=stop, _health=health,\n",
+          "after_occurrences": 1,
+          "before": "        def health(value):\n            events.append('health')\n            self.assertEqual(value, identity)\n        def sleep(seconds):\n            state.now += seconds\n        changes = dict(start_owned_process=start, stop_owned_process=stop, _health=health,\n",
+          "before_occurrences": 1
+        },
+        {
+          "after": "        return events, changes, state, process\n\n    def test_idle_lease_close_precedes_normal_exit_then_stock_job_and_output_settlement(self):\n        for delay in (0.0, 31.0, 299.0):\n            with self.subTest(exit_after=delay):\n                events, changes, state, process = self.process_fixture(exit_after=delay)\n                done = []\n                def ready(info):\n                    events.append('callback')\n                    self.assertEqual(info['endpoint'], 'http://127.0.0.1:18093')\n                    self.assertEqual(info['profile_id'], 'madlad7-local-v2')\n                    self.assertEqual(info['profile_name'], 'Local MADLAD7 translation v2')\n                    self.assertEqual(info['pid'], process.pid)\n                    self.assertEqual(info['recipe_sha256'], self.ns['RECIPE_SHA256'])\n                    done.append(True)\n                with patch.dict(self.ns, changes):\n                    value = self.ns['_own_session'](['finite-direct-base'], self.root, self.root, 'c' * 64,\n                        lambda: bool(done), ready, lambda raw: events.append('diagnostics'))\n                self.assertEqual(json.loads(state.lease), {'nonce': 'a' * 32, 'threads': 2})\n                self.assertEqual(events, ['start', 'health', 'callback', 'lease-close', 'stop',\n                                         'output-finish', 'close-stdout', 'close-stderr', 'diagnostics'])\n                self.assertEqual(value['idle_wait_limit_seconds'], 300)\n                if delay == 0.0:\n                    self.assertEqual(value['idle_wait_seconds'], 0.0)\n                self.assertGreaterEqual(value['idle_wait_seconds'], delay)\n                self.assertLess(value['idle_wait_seconds'], delay + .1001)\n                self.assertTrue(value['graceful_child_exit'])\n                self.assertEqual(value['exit_code_before_family_stop'], 0)\n                self.assertFalse(value['forced_family_stop_required'])\n                self.assertTrue(value['stdin_lease_closed'])\n                self.assertTrue(value['owned_family_stopped'])\n                self.assertTrue(value['output_readers_settled'])\n                self.assertEqual(value['health'], self.health('a' * 32, 'c' * 64))\n\n    def test_callback_failure_still_grants_idle_unload_and_preserves_original_error(self):\n        events, changes, state, _ = self.process_fixture()\n",
+          "after_occurrences": 1,
+          "before": "        return events, changes, state, process\n\n    def test_idle_lease_close_precedes_normal_exit_then_stock_job_and_output_settlement(self):\n        events, changes, state, process = self.process_fixture()\n        done = []\n        def ready(info):\n            events.append('callback')\n            self.assertEqual(info['endpoint'], 'http://127.0.0.1:18093')\n            self.assertEqual(info['profile_id'], 'madlad7-local-v2')\n            self.assertEqual(info['profile_name'], 'Local MADLAD7 translation v2')\n            self.assertEqual(info['pid'], process.pid)\n            self.assertEqual(info['recipe_sha256'], self.ns['RECIPE_SHA256'])\n            done.append(True)\n        with patch.dict(self.ns, changes):\n            value = self.ns['_own_session'](['finite-direct-base'], self.root, self.root, 'c' * 64,\n                lambda: bool(done), ready, lambda raw: events.append('diagnostics'))\n        self.assertEqual(json.loads(state.lease), {'nonce': 'a' * 32, 'threads': 2})\n        self.assertEqual(events, ['start', 'health', 'callback', 'lease-close', 'stop',\n                                 'output-finish', 'close-stdout', 'close-stderr', 'diagnostics'])\n        self.assertEqual(value['idle_wait_limit_seconds'], 30)\n        self.assertEqual(value['idle_wait_seconds'], 0.0)\n        self.assertTrue(value['graceful_child_exit'])\n        self.assertEqual(value['exit_code_before_family_stop'], 0)\n        self.assertFalse(value['forced_family_stop_required'])\n        self.assertTrue(value['stdin_lease_closed'])\n        self.assertTrue(value['owned_family_stopped'])\n        self.assertTrue(value['output_readers_settled'])\n        self.assertEqual(value['health'], self.health('a' * 32, 'c' * 64))\n\n    def test_callback_failure_still_grants_idle_unload_and_preserves_original_error(self):\n        events, changes, state, _ = self.process_fixture()\n",
+          "before_occurrences": 1
+        },
+        {
+          "after": "        self.assertNotIn('health', events)\n        self.assertEqual(events.count('stop'), 1)\n        self.assertTrue(value['output_readers_settled'])\n        self.assertEqual(value['idle_wait_limit_seconds'], 30)\n        for boundary in ('health_error', 'output_start_error'):\n            error = RuntimeError('finite pre-ready ' + boundary)\n            events, changes, state, _ = self.process_fixture(exit_code=None, **{boundary: error})\n            with self.subTest(boundary=boundary), patch.dict(self.ns, changes), \\\n                    self.assertRaises(RuntimeError) as caught:\n                self.ns['_own_session'](['finite-direct-base'], self.root, self.root, 'c' * 64,\n                    lambda: False, lambda _: self.fail('client called'), None)\n            self.assertIs(caught.exception, error)\n            self.assertEqual(state.now - state.lease_closed_at, 30.0)\n            self.assertLess(events.index('lease-close'), events.index('stop'))\n            self.assertEqual(events.count('stop'), 1)\n            self.assertIn('output-finish', events)\n\n    def test_grace_limit_forces_only_after_thirty_seconds_and_never_claims_normal_exit(self):\n        destination, _ = self.prepare()\n        for accepted, limit in ((False, 30), (True, 300)):\n            events, changes, state, _ = self.process_fixture(exit_code=None)\n            done = []\n            def ready(_):\n                self.assertTrue(accepted)\n                done.append(True)\n            with self.subTest(accepted_ready=accepted), patch.dict(self.ns, changes):\n                value = self.ns['_own_session'](['finite-direct-base'], self.root, self.root, 'c' * 64,\n                    lambda: bool(done) if accepted else True, ready, None)\n            self.assertEqual(value['idle_wait_limit_seconds'], limit)\n            self.assertGreaterEqual(value['idle_wait_seconds'], float(limit))\n            self.assertLess(value['idle_wait_seconds'], limit + .0001)\n            self.assertTrue(value['forced_family_stop_required'])\n            self.assertFalse(value['graceful_child_exit'])\n            self.assertIsNone(value['exit_code_before_family_stop'])\n            self.assertLess(events.index('lease-close'), events.index('stop'))\n            self.assertTrue(value['owned_family_stopped'])\n            self.assertTrue(value['output_readers_settled'])\n            def owner(command, native, temporary, digest, cancelled, ready, diagnostics):\n                complete = self.write_completion(temporary, destination, digest)\n                return {**value, 'health': complete['health']}\n            with patch.dict(self.ns, {'_reserve_endpoint': self.reserve(), '_own_session': owner}), \\\n                    self.assertRaisesRegex(RuntimeError, 'complete normal unload'):\n                self.ns['run'](destination / self.ns['MANIFEST'])\n        for code, close_error in ((73, False), (0, True)):\n            events, changes, state, _ = self.process_fixture(exit_code=code, close_error=close_error)\n            with patch.dict(self.ns, changes):\n",
+          "after_occurrences": 1,
+          "before": "        self.assertNotIn('health', events)\n        self.assertEqual(events.count('stop'), 1)\n        self.assertTrue(value['output_readers_settled'])\n\n    def test_grace_limit_forces_only_after_thirty_seconds_and_never_claims_normal_exit(self):\n        events, changes, state, _ = self.process_fixture(exit_code=None)\n        with patch.dict(self.ns, changes):\n            value = self.ns['_own_session'](['finite-direct-base'], self.root, self.root, 'c' * 64,\n                lambda: True, lambda _: self.fail('client called'), None)\n        self.assertGreaterEqual(value['idle_wait_seconds'], 30.0)\n        self.assertLess(value['idle_wait_seconds'], 30.0001)\n        self.assertTrue(value['forced_family_stop_required'])\n        self.assertFalse(value['graceful_child_exit'])\n        self.assertIsNone(value['exit_code_before_family_stop'])\n        self.assertLess(events.index('lease-close'), events.index('stop'))\n        self.assertTrue(value['owned_family_stopped'])\n        self.assertTrue(value['output_readers_settled'])\n        for code, close_error in ((73, False), (0, True)):\n            events, changes, state, _ = self.process_fixture(exit_code=code, close_error=close_error)\n            with patch.dict(self.ns, changes):\n",
+          "before_occurrences": 1
+        }
+      ]
+    },
+    {
+      "baseline": {
+        "blob": "d69b123d0d575b406ce78acf2ac90df4790e74ab",
+        "bytes": 39979,
+        "sha256": "feb937aca909562e4c7c395abf296e76f4706ea89397fa66b47208678f7b573c"
+      },
+      "final": {
+        "blob": "4e34a26d211ecec25e7231a93822f84bb9f36374",
+        "bytes": 40029,
+        "sha256": "9255079d04fd23d708f8397f5489c08cda33ddae928aa73496f2cafbdf6dabd2"
+      },
+      "full_forward_and_inverse": "PASS",
+      "path": "carr-library/tests/qualification/test_madlad7_v2_session_evidence.py",
+      "test_methods": {
+        "changed_bodies": [
+          "MadladV2SessionEvidenceContracts.test_original_normal_shutdown_binds_full_trace_idle_unload_and_separate_parent_settlement"
+        ],
+        "count": 15,
+        "names_preserved": [
+          "MadladV2SessionEvidenceContracts.test_real_frozen_geometry_and_real_authored_fixture_bytes_are_unchanged",
+          "MadladV2SessionEvidenceContracts.test_geometry_identity_is_not_resealed_from_observed_count_or_whitespace",
+          "MadladV2SessionEvidenceContracts.test_ordinary_evidence_empty_oversize_hardlink_and_json_ambiguity_refuse",
+          "MadladV2SessionEvidenceContracts.test_private_live_reader_uses_only_fixed_numeric_route_and_closes_on_every_verdict",
+          "MadladV2SessionEvidenceContracts.test_live_reader_status_encoding_json_and_bound_failures_always_close",
+          "MadladV2SessionEvidenceContracts.test_full93_original_wires_replay_actual_core_and_every_untouched_candidate_without_native_calls",
+          "MadladV2SessionEvidenceContracts.test_exact_live_identity_zero_loss_and_empty_startup_remain_mandatory",
+          "MadladV2SessionEvidenceContracts.test_rehashed_generic_request_cannot_change_source_direction_or_format",
+          "MadladV2SessionEvidenceContracts.test_complete_wire_order_catalogue_directions_and_fresh_profile_are_not_optional",
+          "MadladV2SessionEvidenceContracts.test_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse",
+          "MadladV2SessionEvidenceContracts.test_resealed_tokenizer_candidate_decode_and_operation_order_cannot_be_rebound",
+          "MadladV2SessionEvidenceContracts.test_generic_output_rewrite_refuses_even_with_matching_new_file_hash",
+          "MadladV2SessionEvidenceContracts.test_original_payload_manifest_and_whole_admitted_inventory_cannot_be_changed",
+          "MadladV2SessionEvidenceContracts.test_actual_outer600_and_combined_native570_budgets_are_checked_without_widening",
+          "MadladV2SessionEvidenceContracts.test_original_normal_shutdown_binds_full_trace_idle_unload_and_separate_parent_settlement"
+        ],
+        "whole_bodies_unchanged": [
+          "MadladV2SessionEvidenceContracts.test_real_frozen_geometry_and_real_authored_fixture_bytes_are_unchanged",
+          "MadladV2SessionEvidenceContracts.test_geometry_identity_is_not_resealed_from_observed_count_or_whitespace",
+          "MadladV2SessionEvidenceContracts.test_ordinary_evidence_empty_oversize_hardlink_and_json_ambiguity_refuse",
+          "MadladV2SessionEvidenceContracts.test_private_live_reader_uses_only_fixed_numeric_route_and_closes_on_every_verdict",
+          "MadladV2SessionEvidenceContracts.test_live_reader_status_encoding_json_and_bound_failures_always_close",
+          "MadladV2SessionEvidenceContracts.test_full93_original_wires_replay_actual_core_and_every_untouched_candidate_without_native_calls",
+          "MadladV2SessionEvidenceContracts.test_exact_live_identity_zero_loss_and_empty_startup_remain_mandatory",
+          "MadladV2SessionEvidenceContracts.test_rehashed_generic_request_cannot_change_source_direction_or_format",
+          "MadladV2SessionEvidenceContracts.test_complete_wire_order_catalogue_directions_and_fresh_profile_are_not_optional",
+          "MadladV2SessionEvidenceContracts.test_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse",
+          "MadladV2SessionEvidenceContracts.test_resealed_tokenizer_candidate_decode_and_operation_order_cannot_be_rebound",
+          "MadladV2SessionEvidenceContracts.test_generic_output_rewrite_refuses_even_with_matching_new_file_hash",
+          "MadladV2SessionEvidenceContracts.test_original_payload_manifest_and_whole_admitted_inventory_cannot_be_changed",
+          "MadladV2SessionEvidenceContracts.test_actual_outer600_and_combined_native570_budgets_are_checked_without_widening"
+        ]
+      },
+      "transformations": [
+        {
+          "after": "\n\nsession = load_source(\"_madlad_v2_session_contracts\", ROOT / \"madlad7_v2_session_evidence.py\",\n                      \"316fc4cb38fb999cacc5f214234cdd6c46436f3b\")\ncore = load_source(\"_madlad_v2_session_core\", ROOT / \"madlad7_v2_core.py\",\n                   \"981f25b24890e91667d4529238a0a0dfc14e5276\")\nworker = load_source(\"_madlad_v2_session_worker\", ROOT / \"madlad7_v2_owner_worker.py\",\n                    \"abf35fbdb4343c0d5b7af2c86430a0d2b5c623dc\")\nobserved = load_source(\"_madlad_v2_session_observers\", ROOT / \"madlad7_v2_backend.py\",\n                      \"49558d4678f3c14fbea9b944dd8f43453fed1e19\")\nfixture_module = load_source(\"_madlad_v2_session_finite_tokens\",\n",
+          "after_occurrences": 1,
+          "before": "\n\nsession = load_source(\"_madlad_v2_session_contracts\", ROOT / \"madlad7_v2_session_evidence.py\",\n                      \"79733d66a5ae8f9dcbc7aa1a97168a80bb720372\")\ncore = load_source(\"_madlad_v2_session_core\", ROOT / \"madlad7_v2_core.py\",\n                   \"981f25b24890e91667d4529238a0a0dfc14e5276\")\nworker = load_source(\"_madlad_v2_session_worker\", ROOT / \"madlad7_v2_owner_worker.py\",\n                    \"15dc55ddd3f5e8e262c64b415c5d6cc9e3ca8f72\")\nobserved = load_source(\"_madlad_v2_session_observers\", ROOT / \"madlad7_v2_backend.py\",\n                      \"49558d4678f3c14fbea9b944dd8f43453fed1e19\")\nfixture_module = load_source(\"_madlad_v2_session_finite_tokens\",\n",
+          "before_occurrences": 1
+        },
+        {
+          "after": "            \"bytes\": len(raw), \"sha256\": session.sha(raw), \"report\": final,\n            \"runtime_context\": {\"status\": \"RETAINED_ORIGINAL_BYTES\", \"files\": files, \"parsed\": parsed}}\n        shutdown = {\"health\": live[\"health\"], \"stdin_lease_closed\": True,\n            \"idle_wait_limit_seconds\": 300, \"idle_wait_seconds\": 0.1,\n            \"graceful_child_exit\": True, \"exit_code_before_family_stop\": 0,\n            \"forced_family_stop_required\": False, \"owned_family_stopped\": True,\n            \"output_readers_settled\": True}\n",
+          "after_occurrences": 1,
+          "before": "            \"bytes\": len(raw), \"sha256\": session.sha(raw), \"report\": final,\n            \"runtime_context\": {\"status\": \"RETAINED_ORIGINAL_BYTES\", \"files\": files, \"parsed\": parsed}}\n        shutdown = {\"health\": live[\"health\"], \"stdin_lease_closed\": True,\n            \"idle_wait_limit_seconds\": 30, \"idle_wait_seconds\": 0.1,\n            \"graceful_child_exit\": True, \"exit_code_before_family_stop\": 0,\n            \"forced_family_stop_required\": False, \"owned_family_stopped\": True,\n            \"output_readers_settled\": True}\n",
+          "before_occurrences": 1
+        },
+        {
+          "after": "            with self.subTest(optional=index), self.assertRaises((AssertionError, ValueError)):\n                session.verify_shutdown(bad, shutdown, fixture[0], fixture[1], parent)\n        for key, value in ((\"stdin_lease_closed\", False), (\"idle_wait_limit_seconds\", 31),\n                (\"idle_wait_limit_seconds\", 30),\n                (\"graceful_child_exit\", False), (\"exit_code_before_family_stop\", 1),\n                (\"forced_family_stop_required\", True), (\"owned_family_stopped\", False),\n                (\"output_readers_settled\", False)):\n",
+          "after_occurrences": 1,
+          "before": "            with self.subTest(optional=index), self.assertRaises((AssertionError, ValueError)):\n                session.verify_shutdown(bad, shutdown, fixture[0], fixture[1], parent)\n        for key, value in ((\"stdin_lease_closed\", False), (\"idle_wait_limit_seconds\", 31),\n                (\"graceful_child_exit\", False), (\"exit_code_before_family_stop\", 1),\n                (\"forced_family_stop_required\", True), (\"owned_family_stopped\", False),\n                (\"output_readers_settled\", False)):\n",
+          "before_occurrences": 1
+        }
+      ]
+    }
+  ],
+  "fresh_gate": {
+    "actual_windows_execution": "NOT_RUN_FOR_THIS_SUCCESSOR",
+    "added_test_methods": 0,
+    "classes": [
+      18,
+      22,
+      31,
+      8,
+      23,
+      15,
+      7,
+      10,
+      14,
+      6
+    ],
+    "existing_test_names_preserved": true,
+    "expected_tests": 154,
+    "local_controls_scope": "Linux3.12 finite source only; no native/model/Win32 execution or acceptance"
+  },
+  "local_originals": [
+    {
+      "blob": "570b0d8582ae16352d7294893e82a3bdea88f24e",
+      "bytes": 626,
+      "name": "session-fixture1.json",
+      "raw_utf8": "{\n  \"elapsed_seconds\": 0.8210244729998522,\n  \"errors\": 0,\n  \"expected_failures\": 0,\n  \"expected_tests\": 1,\n  \"failures\": 0,\n  \"inputs_added\": [\n    \"eba144fc9276e135af3e789bb960b0135299d9b9\",\n    \"38e65befbed5872258cb8a0da12fa882f98d9a25\"\n  ],\n  \"method\": \"test_real_frozen_geometry_and_real_authored_fixture_bytes_are_unchanged\",\n  \"platform\": \"linux\",\n  \"python\": \"3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]\",\n  \"scope\": \"LOCAL_FINITE_MISSING_INPUT_CORRECTION_ONLY_NOT_WINDOWS_NATIVE_ACCEPTANCE\",\n  \"skipped\": 0,\n  \"source_and_test_changed\": false,\n  \"status\": \"PASS\",\n  \"tests\": 1,\n  \"unexpected_successes\": 0\n}\n",
+      "sha256": "edd9f77ca958b81b90b2eae976e7bbe4a74905a20e892b62241e09f0b08acb4d"
+    },
+    {
+      "blob": "28c2163135a42b841a8935ebff5dac0d34f78fa0",
+      "bytes": 310,
+      "name": "session-fixture1.stderr.log",
+      "raw_utf8": "test_real_frozen_geometry_and_real_authored_fixture_bytes_are_unchanged (shutdown_session_contracts.MadladV2SessionEvidenceContracts.test_real_frozen_geometry_and_real_authored_fixture_bytes_are_unchanged) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.821s\n\nOK\n",
+      "sha256": "a0ae04fdc86e9d492ce2a82dddb98e3c1d6c7179c6096b3d1f2a92f4edb4c54e"
+    },
+    {
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "name": "session-fixture1.stdout.log",
+      "raw_utf8": "",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "blob": "d3a4f429b72a3e85f622bcaa68823a8416be3a1b",
+      "bytes": 371,
+      "name": "session15.json",
+      "raw_utf8": "{\n  \"elapsed_seconds\": 72.35285788600049,\n  \"errors\": 1,\n  \"expected_failures\": 0,\n  \"expected_tests\": 15,\n  \"failures\": 0,\n  \"platform\": \"linux\",\n  \"python\": \"3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]\",\n  \"scope\": \"LOCAL_FINITE_SOURCE_CONTRACTS_NOT_WINDOWS_NATIVE_ACCEPTANCE\",\n  \"skipped\": 0,\n  \"status\": \"FAIL\",\n  \"tests\": 15,\n  \"unexpected_successes\": 0\n}\n",
+      "sha256": "ff72c1b684527ee133f232c926b480c8a886b87e98cdba2063f755a5587a9578"
+    },
+    {
+      "blob": "308b4040eaa5666eecd29d34ed15667abcb70d70",
+      "bytes": 4834,
+      "name": "session15.stderr.log",
+      "raw_utf8": "test_actual_outer600_and_combined_native570_budgets_are_checked_without_widening (shutdown_session_contracts.MadladV2SessionEvidenceContracts.test_actual_outer600_and_combined_native570_budgets_are_checked_without_widening) ... ok\ntest_complete_wire_order_catalogue_directions_and_fresh_profile_are_not_optional (shutdown_session_contracts.MadladV2SessionEvidenceContracts.test_complete_wire_order_catalogue_directions_and_fresh_profile_are_not_optional) ... ok\ntest_exact_live_identity_zero_loss_and_empty_startup_remain_mandatory (shutdown_session_contracts.MadladV2SessionEvidenceContracts.test_exact_live_identity_zero_loss_and_empty_startup_remain_mandatory) ... ok\ntest_full93_original_wires_replay_actual_core_and_every_untouched_candidate_without_native_calls (shutdown_session_contracts.MadladV2SessionEvidenceContracts.test_full93_original_wires_replay_actual_core_and_every_untouched_candidate_without_native_calls) ... ok\ntest_generic_output_rewrite_refuses_even_with_matching_new_file_hash (shutdown_session_contracts.MadladV2SessionEvidenceContracts.test_generic_output_rewrite_refuses_even_with_matching_new_file_hash) ... ok\ntest_geometry_identity_is_not_resealed_from_observed_count_or_whitespace (shutdown_session_contracts.MadladV2SessionEvidenceContracts.test_geometry_identity_is_not_resealed_from_observed_count_or_whitespace) ... ok\ntest_live_reader_status_encoding_json_and_bound_failures_always_close (shutdown_session_contracts.MadladV2SessionEvidenceContracts.test_live_reader_status_encoding_json_and_bound_failures_always_close) ... ok\ntest_ordinary_evidence_empty_oversize_hardlink_and_json_ambiguity_refuse (shutdown_session_contracts.MadladV2SessionEvidenceContracts.test_ordinary_evidence_empty_oversize_hardlink_and_json_ambiguity_refuse) ... ok\ntest_original_normal_shutdown_binds_full_trace_idle_unload_and_separate_parent_settlement (shutdown_session_contracts.MadladV2SessionEvidenceContracts.test_original_normal_shutdown_binds_full_trace_idle_unload_and_separate_parent_settlement) ... ok\ntest_original_payload_manifest_and_whole_admitted_inventory_cannot_be_changed (shutdown_session_contracts.MadladV2SessionEvidenceContracts.test_original_payload_manifest_and_whole_admitted_inventory_cannot_be_changed) ... ok\ntest_private_live_reader_uses_only_fixed_numeric_route_and_closes_on_every_verdict (shutdown_session_contracts.MadladV2SessionEvidenceContracts.test_private_live_reader_uses_only_fixed_numeric_route_and_closes_on_every_verdict) ... ok\ntest_real_frozen_geometry_and_real_authored_fixture_bytes_are_unchanged (shutdown_session_contracts.MadladV2SessionEvidenceContracts.test_real_frozen_geometry_and_real_authored_fixture_bytes_are_unchanged) ... ERROR\ntest_rehashed_generic_request_cannot_change_source_direction_or_format (shutdown_session_contracts.MadladV2SessionEvidenceContracts.test_rehashed_generic_request_cannot_change_source_direction_or_format) ... ok\ntest_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse (shutdown_session_contracts.MadladV2SessionEvidenceContracts.test_resealed_generation_all_four_candidates_scoring_eos_and_ranking_still_refuse) ... ok\ntest_resealed_tokenizer_candidate_decode_and_operation_order_cannot_be_rebound (shutdown_session_contracts.MadladV2SessionEvidenceContracts.test_resealed_tokenizer_candidate_decode_and_operation_order_cannot_be_rebound) ... ok\n\n======================================================================\nERROR: test_real_frozen_geometry_and_real_authored_fixture_bytes_are_unchanged (shutdown_session_contracts.MadladV2SessionEvidenceContracts.test_real_frozen_geometry_and_real_authored_fixture_bytes_are_unchanged)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/resonance-shutdown-fix-764ac38/work/carr-library/tests/qualification/test_madlad7_v2_session_evidence.py\", line 250, in test_real_frozen_geometry_and_real_authored_fixture_bytes_are_unchanged\n    raw = (ROOT / \"probe_installed_madlad7_v2.py\").read_bytes()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py\", line 1019, in read_bytes\n    with self.open(mode='rb') as f:\n         ^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py\", line 1013, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/resonance-shutdown-fix-764ac38/work/carr-library/scripts/qualification/madlad7_v2/probe_installed_madlad7_v2.py'\n\n----------------------------------------------------------------------\nRan 15 tests in 72.353s\n\nFAILED (errors=1)\n",
+      "sha256": "5cad32ea663f062eb6b4f25d2ee3518451a25f46c39da53e9a4c100d1c8cb397"
+    },
+    {
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "name": "session15.stdout.log",
+      "raw_utf8": "",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "blob": "253b1a25245b5172bf17ccff8131c415f965e69b",
+      "bytes": 372,
+      "name": "setup31.json",
+      "raw_utf8": "{\n  \"elapsed_seconds\": 1.0280714360014827,\n  \"errors\": 0,\n  \"expected_failures\": 0,\n  \"expected_tests\": 31,\n  \"failures\": 0,\n  \"platform\": \"linux\",\n  \"python\": \"3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]\",\n  \"scope\": \"LOCAL_FINITE_SOURCE_CONTRACTS_NOT_WINDOWS_NATIVE_ACCEPTANCE\",\n  \"skipped\": 0,\n  \"status\": \"PASS\",\n  \"tests\": 31,\n  \"unexpected_successes\": 0\n}\n",
+      "sha256": "ab32352bd61439f31f7b51f007be860bf856aafb50d9a2b166fb02a97202237a"
+    },
+    {
+      "blob": "b2c5829975e7fd8ebe8da0bbff1cda47cd4698dc",
+      "bytes": 5991,
+      "name": "setup31.stderr.log",
+      "raw_utf8": "test_actual_exclusive_endpoint_refuses_unknown_server_before_runtime_hashing (shutdown_setup_contracts.OwnerSetupContracts.test_actual_exclusive_endpoint_refuses_unknown_server_before_runtime_hashing) ... ok\ntest_callback_failure_still_grants_idle_unload_and_preserves_original_error (shutdown_setup_contracts.OwnerSetupContracts.test_callback_failure_still_grants_idle_unload_and_preserves_original_error) ... ok\ntest_cancel_or_partial_preparation_never_publishes_or_leaves_stage (shutdown_setup_contracts.OwnerSetupContracts.test_cancel_or_partial_preparation_never_publishes_or_leaves_stage) ... ok\ntest_changed_compiled_lock_refuses_before_payload_access (shutdown_setup_contracts.OwnerSetupContracts.test_changed_compiled_lock_refuses_before_payload_access) ... ok\ntest_changed_outer_manifest_refuses_before_holding_payload (shutdown_setup_contracts.OwnerSetupContracts.test_changed_outer_manifest_refuses_before_holding_payload) ... ok\ntest_changed_runtime_helper_is_refused_before_execution (shutdown_setup_contracts.OwnerSetupContracts.test_changed_runtime_helper_is_refused_before_execution) ... ok\ntest_context_and_optional_sink_keep_exact_bytes_and_refuse_unlisted_or_partial_context (shutdown_setup_contracts.OwnerSetupContracts.test_context_and_optional_sink_keep_exact_bytes_and_refuse_unlisted_or_partial_context) ... ok\ntest_direct_base_command_and_minimal_offline_environment_keep_model_out_of_temp (shutdown_setup_contracts.OwnerSetupContracts.test_direct_base_command_and_minimal_offline_environment_keep_model_out_of_temp) ... ok\ntest_exact_nonce_health_closes_connection_for_success_and_every_refusal (shutdown_setup_contracts.OwnerSetupContracts.test_exact_nonce_health_closes_connection_for_success_and_every_refusal) ... ok\ntest_fixed_v2_profile_plan_and_persistent_source_inventory (shutdown_setup_contracts.OwnerSetupContracts.test_fixed_v2_profile_plan_and_persistent_source_inventory) ... ok\ntest_grace_limit_forces_only_after_thirty_seconds_and_never_claims_normal_exit (shutdown_setup_contracts.OwnerSetupContracts.test_grace_limit_forces_only_after_thirty_seconds_and_never_claims_normal_exit) ... ok\ntest_held_static_after_audit_runs_and_preserves_original_session_failure (shutdown_setup_contracts.OwnerSetupContracts.test_held_static_after_audit_runs_and_preserves_original_session_failure) ... ok\ntest_idle_lease_close_precedes_normal_exit_then_stock_job_and_output_settlement (shutdown_setup_contracts.OwnerSetupContracts.test_idle_lease_close_precedes_normal_exit_then_stock_job_and_output_settlement) ... ok\ntest_installed_recipe_capability_precedes_every_support_or_model_access (shutdown_setup_contracts.OwnerSetupContracts.test_installed_recipe_capability_precedes_every_support_or_model_access) ... ok\ntest_missing_changed_or_unlisted_persistent_members_refuse (shutdown_setup_contracts.OwnerSetupContracts.test_missing_changed_or_unlisted_persistent_members_refuse) ... ok\ntest_normal_stop_requires_complete_original_after_audit_and_exact_settlement (shutdown_setup_contracts.OwnerSetupContracts.test_normal_stop_requires_complete_original_after_audit_and_exact_settlement) ... ok\ntest_original_four_preparation_receipts_and_manifest_agreement_are_required (shutdown_setup_contracts.OwnerSetupContracts.test_original_four_preparation_receipts_and_manifest_agreement_are_required) ... ok\ntest_original_notices_and_metadata_are_checked_without_execution (shutdown_setup_contracts.OwnerSetupContracts.test_original_notices_and_metadata_are_checked_without_execution) ... ok\ntest_original_owner_error_and_partial_sink_are_retained_before_temp_cleanup (shutdown_setup_contracts.OwnerSetupContracts.test_original_owner_error_and_partial_sink_are_retained_before_temp_cleanup) ... ok\ntest_path_and_file_identity_controls (shutdown_setup_contracts.OwnerSetupContracts.test_path_and_file_identity_controls) ... ok\ntest_payload_manifest_paths_and_owner_identity_refuse_unsafe_variants (shutdown_setup_contracts.OwnerSetupContracts.test_payload_manifest_paths_and_owner_identity_refuse_unsafe_variants) ... ok\ntest_real_output_readiness_bound_and_reader_settlement (shutdown_setup_contracts.OwnerSetupContracts.test_real_output_readiness_bound_and_reader_settlement) ... ok\ntest_resealed_helper_with_old_application_or_recipe_still_refuses (shutdown_setup_contracts.OwnerSetupContracts.test_resealed_helper_with_old_application_or_recipe_still_refuses) ... ok\ntest_runtime_sources_require_the_complete_five_nonempty_flat_files (shutdown_setup_contracts.OwnerSetupContracts.test_runtime_sources_require_the_complete_five_nonempty_flat_files) ... ok\ntest_setup_publishes_one_persistent_payload_and_relocation_is_valid (shutdown_setup_contracts.OwnerSetupContracts.test_setup_publishes_one_persistent_payload_and_relocation_is_valid) ... ok\ntest_setup_refuses_app_and_kit_overlap (shutdown_setup_contracts.OwnerSetupContracts.test_setup_refuses_app_and_kit_overlap) ... ok\ntest_setup_refuses_existing_output_and_retains_its_bytes (shutdown_setup_contracts.OwnerSetupContracts.test_setup_refuses_existing_output_and_retains_its_bytes) ... ok\ntest_start_holds_persistent_sources_and_never_copies_or_reads_model_in_parent (shutdown_setup_contracts.OwnerSetupContracts.test_start_holds_persistent_sources_and_never_copies_or_reads_model_in_parent) ... ok\ntest_stock_stop_failure_still_settles_output_readers_without_publishing_success (shutdown_setup_contracts.OwnerSetupContracts.test_stock_stop_failure_still_settles_output_readers_without_publishing_success) ... ok\ntest_weight_recipe_application_and_profile_authorities_are_not_interchangeable (shutdown_setup_contracts.OwnerSetupContracts.test_weight_recipe_application_and_profile_authorities_are_not_interchangeable) ... ok\ntest_wrong_owned_readiness_and_pre_ready_cancel_never_call_client (shutdown_setup_contracts.OwnerSetupContracts.test_wrong_owned_readiness_and_pre_ready_cancel_never_call_client) ... ok\n\n----------------------------------------------------------------------\nRan 31 tests in 1.028s\n\nOK\n",
+      "sha256": "03f355c49208697dbf3d6818ccb8317a6f05ab1587f202d3a95e50e2e0a36db2"
+    },
+    {
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "name": "setup31.stdout.log",
+      "raw_utf8": "",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "local_result_interpretation": {
+    "native_model_or_product_execution": "NOT_RUN",
+    "runtime22": "Not executed locally because its unchanged native-Windows guard and real deny-write handles require Windows. Its same22 methods including marker failure subcases remain mandatory in the fresh154 Windows gate.",
+    "session15": "Original full15 invocation had14 PASS and one missing-local-probe FileNotFoundError. Complete original failure retained. Exact unchanged probe/corpus were then staged; only that one original method reran and PASS. All15 methods now individually PASS without a source/test change; this is not labelled one clean15 invocation.",
+    "setup31": "All31 PASS as one complete unchanged-class invocation, including added subcases."
+  },
+  "local_results": {
+    "session-fixture1.json": {
+      "elapsed_seconds": 0.8210244729998522,
+      "errors": 0,
+      "expected_failures": 0,
+      "expected_tests": 1,
+      "failures": 0,
+      "inputs_added": [
+        "eba144fc9276e135af3e789bb960b0135299d9b9",
+        "38e65befbed5872258cb8a0da12fa882f98d9a25"
+      ],
+      "method": "test_real_frozen_geometry_and_real_authored_fixture_bytes_are_unchanged",
+      "platform": "linux",
+      "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+      "scope": "LOCAL_FINITE_MISSING_INPUT_CORRECTION_ONLY_NOT_WINDOWS_NATIVE_ACCEPTANCE",
+      "skipped": 0,
+      "source_and_test_changed": false,
+      "status": "PASS",
+      "tests": 1,
+      "unexpected_successes": 0
+    },
+    "session15.json": {
+      "elapsed_seconds": 72.35285788600049,
+      "errors": 1,
+      "expected_failures": 0,
+      "expected_tests": 15,
+      "failures": 0,
+      "platform": "linux",
+      "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+      "scope": "LOCAL_FINITE_SOURCE_CONTRACTS_NOT_WINDOWS_NATIVE_ACCEPTANCE",
+      "skipped": 0,
+      "status": "FAIL",
+      "tests": 15,
+      "unexpected_successes": 0
+    },
+    "setup31.json": {
+      "elapsed_seconds": 1.0280714360014827,
+      "errors": 0,
+      "expected_failures": 0,
+      "expected_tests": 31,
+      "failures": 0,
+      "platform": "linux",
+      "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+      "scope": "LOCAL_FINITE_SOURCE_CONTRACTS_NOT_WINDOWS_NATIVE_ACCEPTANCE",
+      "skipped": 0,
+      "status": "PASS",
+      "tests": 31,
+      "unexpected_successes": 0
+    }
+  },
+  "runtime_after_audit_removal_proof": {
+    "baseline": {
+      "blob": "eb5528cd94983d82c5143b076d7640231f61e96a",
+      "bytes": 67202,
+      "sha256": "d89012a8582471cad729e9a5fea99f046ab1604a1e76366966b56ebfc09273e4"
+    },
+    "final": {
+      "blob": "acad0bd5c0d569a0336fc9e728772b3995b10dce",
+      "bytes": 68291,
+      "sha256": "584912ab2536d2e4b6cc137131c47818adf83a0d2d7b543f2ee6508872875d44"
+    },
+    "marker_calls": 9,
+    "unchanged_entire_baseline_after_removing_one_helper_and_nine_marker_call_lines": true
+  },
+  "schema": "resonance-madlad7-v2-ready-only-shutdown-source-fix/1",
+  "scope": {
+    "after_audits": "Original unloaded/idle/import/native-image/held-input fullhash/inventory fullhash/handle-stamp/report predicates byte-exact after removal of only bounded best-effort phase calls",
+    "forced_stop": "Still failure; stock Job family stop and output-reader settlement always remain required",
+    "markers": "Eight normal fixed ASCII phase lines, at most160 characters each, stderr only. On failed cleanup fixed failed marker. Writer exceptions cannot replace cleanup/result/original exception.",
+    "pre_ready_initialization": "ready=False before any process/output/stdin operation can raise",
+    "pre_ready_shutdown_seconds": 30,
+    "ready_idle_shutdown_seconds": 300,
+    "ready_requires": "Exact pipe health identity, exact endpoint health response and still-live owned PID before setting ready=True",
+    "unchanged": {
+      "actual_held_input_bytes": 8475180034,
+      "application": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+      "application_tree": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+      "backend": "49558d4678f3c14fbea9b944dd8f43453fed1e19",
+      "complete_inputs": 1150,
+      "core": "981f25b24890e91667d4529238a0a0dfc14e5276",
+      "geometry": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
+      "job_minutes": 360,
+      "model_sha256": "028675a47ec8a287161d24c01a62796595124d48e9972eacba4b08150ef09ba5",
+      "native_step_minutes": 190,
+      "provider_seconds": 600,
+      "recipe_sha256": "9b87f6a61af2d572090c4f58a5035e72f5c4b054aef8afbd7e39d8a216352efb",
+      "request_seconds": 570,
+      "required_two_input_hash_passes_bytes": 16950360068,
+      "startup_seconds": 300
+    }
+  },
+  "status": "SOURCE_AND_FINITE_CONTROLS_ONLY"
+}
