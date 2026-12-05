@@ -312,8 +312,10 @@ def _verify_download_bytes(path, release, cancelled, *, expected=None):
         _cancel(cancelled)
         if _target_stamp(os.fstat(stream.fileno())) != before:
             raise TrustError('Update package changed during verification.')
-    _require_target_stamp(path, release, before)
+    # The final cooperative callback may block or change the file.
+    # Seal its path identity only after that callback returns.
     _cancel(cancelled)
+    _require_target_stamp(path, release, before)
     return before
 
 
