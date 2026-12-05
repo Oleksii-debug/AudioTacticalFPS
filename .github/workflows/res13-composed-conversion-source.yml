@@ -1,0 +1,204 @@
+name: RES-13 composed bilingual media and document source
+
+on:
+  push:
+    branches: ['res13/ci-composed-conversion-591e8f2']
+
+permissions:
+  contents: read
+
+jobs:
+  windows-source:
+    name: Windows / pinned FFmpeg / native player controls
+    runs-on: windows-2022
+    timeout-minutes: 110
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 591e8f2124f939444c75676d3afbe735b66bc07a
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Prepare source dependencies and record the exact input revision
+        id: dependencies
+        run: |
+          New-Item -ItemType Directory -Force res08-source-results | Out-Null
+          if ((git rev-parse HEAD).Trim() -ne '591e8f2124f939444c75676d3afbe735b66bc07a') { throw 'Unexpected source SHA' }
+          git rev-parse HEAD | Set-Content res08-source-results/tested-commit.txt
+          if ((git rev-parse HEAD:carr-library).Trim() -ne 'bb60c349003a47e13c0c8c72546cfce3780d56f6') { throw 'RES-13 exact product tree mismatch' }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $source = (Join-Path $PWD 'src') + ';' + $PWD
+          "PYTHONPATH=$source" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip list --format=json | Set-Content res08-source-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify the separate pinned audio runtime without installing the application
+        id: runtime
+        run: |
+          python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve()); import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'res08-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $audioBin 'ffmpeg-runtime.json') -Destination res08-source-results/ffmpeg-runtime.json
+          $binary = Join-Path $audioBin 'ffmpeg.exe'
+          "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & $binary -version | Set-Content res08-source-results/ffmpeg-version.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import json,platform,sys,wx; print(json.dumps(dict(python=sys.version,platform=platform.platform(),wx=wx.version())))" | Set-Content res08-source-results/native-environment.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Require existing media dialog, conversion backup and shared reader control suites
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 20
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_media_conversion.py tests/storage/test_media_conversion_backup.py tests/reader/test_live_playback_controls.py tests/reader/test_recorded_playback_controls.py tests/conversion/test_res13_formats_locale.py tests/conversion/test_conversion_ui.py tests/conversion/test_reading_handoff.py tests/ui/test_res13_braille_dialog.py tests/ui/test_res13_job_status_locale.py 2>&1 | Tee-Object res08-source-results/strict-media-ui-backup-reader.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise native converter controls and all five required audio output formats
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 15
+        run: |
+          foreach ($format in @('flac', 'wav', 'mp3', 'opus', 'm4a')) {
+            $stem = if ($format -eq 'flac') { 'native-converter' } else { "native-converter-$format" }
+            $json = "res08-source-results/$stem.json"
+            python -B scripts/windows_media_conversion_smoke.py --native --source . --format $format --output $json 2>&1 | Tee-Object "res08-source-results/$stem.txt"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $receipt = Get-Content -Raw -LiteralPath $json | ConvertFrom-Json
+            if ($receipt.status -ne 'PASS' -or $receipt.output_format -ne $format -or $receipt.execution_mode -ne 'source' -or $receipt.actual_ffmpeg -ne 'PASS' -or $receipt.physical_audio -ne 'NOT_RUN' -or $receipt.nvda -ne 'NOT_RUN' -or $receipt.physical_keyboard -ne 'NOT_RUN' -or $receipt.checks.Count -lt 30 -or $receipt.output.decoded_frames -le 0) { throw "Invalid native converter source receipt: $format" }
+            if ($format -in @('flac', 'wav') -and $receipt.exact_lossless_frames -ne 'PASS') { throw "Missing exact lossless extent: $format" }
+          }
+      - name: Require explicit soundtrack selection and exact exported audio from a two-track video
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          python -B scripts/windows_media_conversion_smoke.py --native --source . --format flac --video --output res08-source-results/native-converter-video.json 2>&1 | Tee-Object res08-source-results/native-converter-video.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $receipt = Get-Content -Raw -LiteralPath res08-source-results/native-converter-video.json | ConvertFrom-Json
+          if ($receipt.status -ne 'PASS' -or $receipt.execution_mode -ne 'source' -or $receipt.actual_ffmpeg -ne 'PASS' -or $receipt.input_kind -ne 'two-audio-track-video' -or $receipt.selected_stream_index -ne 2 -or $receipt.exact_selected_signal -ne 'PASS' -or $receipt.exact_lossless_frames -ne 'PASS' -or $receipt.output.decoded_frames -ne 6000 -or $receipt.physical_audio -ne 'NOT_RUN' -or $receipt.physical_keyboard -ne 'NOT_RUN' -or $receipt.nvda -ne 'NOT_RUN' -or $receipt.checks.Count -lt 40) { throw 'Invalid video soundtrack qualification receipt.' }
+      - name: Require exact stereo channel order and samples after native lossless export
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 8
+        run: |
+          foreach ($format in @('flac', 'wav')) {
+            $stem = "native-converter-stereo-$format"
+            $json = "res08-source-results/$stem.json"
+            python -B scripts/windows_media_conversion_smoke.py --native --source . --format $format --stereo --output $json 2>&1 | Tee-Object "res08-source-results/$stem.txt"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $receipt = Get-Content -Raw -LiteralPath $json | ConvertFrom-Json
+            if ($receipt.status -ne 'PASS' -or $receipt.execution_mode -ne 'source' -or $receipt.actual_ffmpeg -ne 'PASS' -or $receipt.output_format -ne $format -or $receipt.input_kind -ne 'stereo-wav' -or $receipt.selected_stream_index -ne 0 -or $receipt.exact_selected_signal -ne 'PASS' -or $receipt.exact_lossless_frames -ne 'PASS' -or $receipt.output.channels -ne 2 -or $receipt.output.sample_rate -ne 24000 -or $receipt.output.pcm_bits -ne 24 -or $receipt.output.decoded_frames -ne 6000 -or $receipt.physical_audio -ne 'NOT_RUN' -or $receipt.physical_keyboard -ne 'NOT_RUN' -or $receipt.nvda -ne 'NOT_RUN' -or $receipt.checks.Count -lt 38) { throw "Invalid stereo lossless source receipt: $format" }
+          }
+      - name: RES-13 exact native Ukrainian media captions and controls
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 15
+        run: |
+          foreach ($case in @('flac','wav','mp3','opus','m4a','video','stereo-flac','stereo-wav')) {
+            $stem = "native-converter-uk-$case"
+            $json = "res08-source-results/$stem.json"
+            $options = switch ($case) {
+              'video' { @('--format','flac','--video') }
+              'stereo-flac' { @('--format','flac','--stereo') }
+              'stereo-wav' { @('--format','wav','--stereo') }
+              default { @('--format',$case) }
+            }
+            python -B scripts/windows_media_conversion_smoke.py --native --source . --ui-language uk @options --output $json 2>&1 | Tee-Object "res08-source-results/$stem.txt"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $receipt = Get-Content -Raw -LiteralPath $json | ConvertFrom-Json
+            if ($receipt.status -ne 'PASS' -or $receipt.ui_language -ne 'uk' -or $receipt.execution_mode -ne 'source' -or $receipt.actual_ffmpeg -ne 'PASS' -or $receipt.nvda -ne 'NOT_RUN' -or $receipt.uia_msaa -ne 'NOT_RUN' -or $receipt.physical_keyboard -ne 'NOT_RUN' -or $receipt.physical_audio -ne 'NOT_RUN' -or $receipt.checks.Count -lt 30) { throw "Invalid UK media receipt: $case" }
+            foreach ($captionCheck in @('all eight output settings have distinct localized accessible names','all eight output settings have exact localized names by field identity','all nineteen native media buttons have exact localized names by action','all thirteen other controls have exact localized names by identity','localized status and close controls retain accessible names','prepared status is in the selected interface language','verified status is in the selected interface language','distinct native media action mnemonics')) {
+              if ($captionCheck -notin $receipt.checks) { throw "Missing UK caption check: $captionCheck" }
+            }
+          }
+      - name: Preserve source-only qualification evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res08-source-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/res08-source-results/
+          if-no-files-found: warn
+          retention-days: 7
+
+  linux-enospc:
+    name: Linux / isolated kernel ENOSPC / product source runner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 591e8f2124f939444c75676d3afbe735b66bc07a
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Prepare only test dependencies and verify source identity
+        run: |
+          set -euo pipefail
+          mkdir -p res08-linux-results
+          test "$(git rev-parse HEAD)" = 591e8f2124f939444c75676d3afbe735b66bc07a
+          git rev-parse HEAD > res08-linux-results/tested-commit.txt
+          test "$(git rev-parse HEAD:carr-library)" = 'bb60c349003a47e13c0c8c72546cfce3780d56f6'
+          python - <<'PY'
+          import importlib.metadata as m
+          import subprocess, sys, tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *project['dependencies'], *project['optional-dependencies']['test'], *project['optional-dependencies']['sync'], *project['optional-dependencies']['ocr-language-detection']])
+          assert not list(m.distributions(name=project['name']))
+          PY
+          python -m pip check
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+          ffmpeg -version > res08-linux-results/ffmpeg-version.txt
+          PYTHONPATH="$PWD/src:$PWD" python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve())"
+      - name: RES-13 exact bilingual media session regressions
+        if: ${{ success() }}
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          PYTHONPATH="$PWD/src:$PWD" python -B scripts/ci_check.py --jobs 2 tests/ui/test_media_conversion.py tests/conversion/test_res13_formats_locale.py tests/conversion/test_conversion_ui.py tests/conversion/test_reading_handoff.py tests/ui/test_res13_braille_dialog.py tests/ui/test_res13_job_status_locale.py 2>&1 | tee res08-linux-results/strict-res13-media-ui.txt
+      - name: Preserve isolated Linux qualification evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res08-linux-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/res08-linux-results/
+          if-no-files-found: warn
+          retention-days: 7
