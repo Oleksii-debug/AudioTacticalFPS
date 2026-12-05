@@ -1,0 +1,71 @@
+{
+  "status": "DONE",
+  "scope": "Entire 107-module exact fe189 required source cohort accepted across original 103-module PASS and unchanged four-module dependency recovery",
+  "source_commit": "fe1894de8c1ad2e0deb19cbdc41a898cac6b9679",
+  "source_tree": "020ba75ae2028856fec4d8c33cf12bb655ce8c9b",
+  "tree": "72519fcedf68649e2ec4d6db133a7cfc63dcde48",
+  "module_count": 107,
+  "unique_passing_case_ids": 3933,
+  "failures_in_accepted_runs": 0,
+  "skips_in_accepted_runs": 0,
+  "application_uninstalled": true,
+  "executions": [
+    {
+      "command_record": "source-command.json",
+      "original_run_status": "FAIL",
+      "exit": 1,
+      "passing_modules": 103,
+      "passing_cases": 3791,
+      "collection_rejected_modules": 4,
+      "reason": "Declared trusted-client dependencies absent from isolated source environment; original log and rejection remain unchanged."
+    },
+    {
+      "command_record": "security-rerun-command.json",
+      "status": "PASS",
+      "exit": 0,
+      "passing_modules": 4,
+      "passing_cases": 142,
+      "reason": "Existing trusted-client.lock installed using pinned hashes; only unchanged four rejected modules repeated."
+    }
+  ],
+  "source_head_unchanged": true,
+  "source_worktree_clean": true,
+  "limits": [
+    "Linux CPython 3.12.16 source execution; no Windows/installed/native/owner ZIP claim.",
+    "This is complete accepted module coverage across two executions, not a green original single run.",
+    "Six optional test-extra distributions remain absent; all 107 required modules actually run without skips. Core runtime and trusted-client pins are verified.",
+    "3933 cases overlap prior source/installed outcomes and are not added to them.",
+    "Final merged source retains newer accepted literal.py; exact fe189 outcomes retain their own identity."
+  ],
+  "evidence": {
+    "workflow.yml": {
+      "bytes": 9697,
+      "sha256": "8b092080e8e9600629ab20b01c9f699eff775cf4edb5a51a9aa19dbd6dd25ac2"
+    },
+    "source-command.json": {
+      "bytes": 27992,
+      "sha256": "2d523053ba846484762b5a1d46861d40461fe05abf473eb7de26c4d0e359614b"
+    },
+    "source.log": {
+      "bytes": 673682,
+      "sha256": "13b2c7a7b2cf2285b6e165c75501d7b4f84f0c25cdea77c03b18af8a11f6b796"
+    },
+    "security-rerun-command.json": {
+      "bytes": 2347,
+      "sha256": "0c4505c18f5533976dea52943033cb9c3fcad65af5da6eb9f3ff8c8b2258b136"
+    },
+    "security-rerun.log": {
+      "bytes": 25627,
+      "sha256": "a3e757f80cd2f3e99975278478a9d17c4729be06f36622001fdfc29ba6e8616f"
+    },
+    "accepted-case-ids.json": {
+      "bytes": 502197,
+      "sha256": "9d35b12e79d0f359b19a6f212e36103d3876a7a3992531f0c8d2da8ace393fd9"
+    },
+    "dependencies.json": {
+      "bytes": 687,
+      "sha256": "ae0dc2addc196db3d798d35f7c68fea998f01b7a0df25a7cefa00f9d72f18b70"
+    }
+  },
+  "recorded_utc": "2026-12-05T21:15:35.620018+00:00"
+}
