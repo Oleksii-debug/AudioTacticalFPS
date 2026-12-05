@@ -1,0 +1,239 @@
+name: Public current-core compiled Inno lifecycle
+
+on:
+  push:
+    branches:
+      - verification/current-public-core-inno-lifecycle-20261205
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PRODUCT_SHA: '4fbf6ead8c7d9d531e9a4fb5b91c88fef5732525'
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONUNBUFFERED: '1'
+  PYTHONUTF8: '1'
+  PYTHONNOUSERSITE: '1'
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
+
+jobs:
+  lifecycle:
+    name: Windows / actual public current-core Inno lifecycle
+    runs-on: windows-2022
+    timeout-minutes: 100
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Preserve exact committed source bytes
+        run: git config --global core.autocrlf false
+      - name: Check out this exact public lifecycle controller
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check out the exact current public product source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '4fbf6ead8c7d9d531e9a4fb5b91c88fef5732525'
+          path: product
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Prepare the unchanged pinned Python and a genuine venv copy
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, platform, shutil, subprocess, sys, tarfile, urllib.request
+          if os.name != 'nt' or platform.python_version() != '3.11.9':
+              raise SystemExit('The fixed Windows bootstrap interpreter is required.')
+          product = pathlib.Path('product').resolve(strict=True)
+          control = pathlib.Path('control').resolve(strict=True)
+          stage = pathlib.Path(os.environ['RUNNER_TEMP']) / 'public-core-inno-controller'
+          if stage.exists():
+              raise SystemExit('The controller directory must be fresh.')
+          stage.mkdir()
+          def git(root, *args):
+              env = {k: v for k, v in os.environ.items() if not k.upper().startswith('GIT_')}
+              env.update(GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull,
+                         GIT_TERMINAL_PROMPT='0', GIT_OPTIONAL_LOCKS='0', GIT_NO_LAZY_FETCH='1')
+              return subprocess.check_output(['git', '--no-replace-objects', '-c', 'core.fsmonitor=false',
+                                              *args], cwd=root, env=env, timeout=30,
+                                             text=True, encoding='utf-8').strip()
+          if (git(product, 'rev-parse', 'HEAD') != os.environ['PRODUCT_SHA']
+              or git(product, 'rev-parse', 'HEAD^{tree}') != 'a35cc0a0b54092396bd28f4dd2815b5a8451c625'
+              or git(control, 'rev-parse', 'HEAD') != os.environ['GITHUB_SHA']):
+              raise SystemExit('The exact actual product/control identity changed.')
+          for checkout in (product, control):
+              if git(checkout, 'status', '--porcelain=v1', '--untracked-files=all',
+                     '--ignored=matching', '--', 'carr-library/src',
+                     'carr-library/scripts', 'carr-library/packaging'):
+                  raise SystemExit('The executable checkout contains changed or extra source files.')
+          script = control / 'carr-library/scripts/qualify_public_core_inno.py'
+          with script.open('rb') as stream:
+              source = stream.read(48675)
+          if (len(source) != 48674
+              or hashlib.sha256(source).hexdigest() != '151287edfc3380d233d17833dc652445b97570dff11eb74f8006e09204e009de'
+              or hashlib.sha1(b'blob ' + str(len(source)).encode('ascii') + b'\0' + source).hexdigest()
+                  != 'fcd4570a7e791f7e01d2287f91d9352bc1da2b3d'):
+              raise SystemExit('The exact reviewed public lifecycle source changed.')
+          raw = (product / 'carr-library/packaging/windows-python.json').read_bytes()
+          if hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() != '3945fc762a831fcf59c66a5f8afe88f7fef6c97a':
+              raise SystemExit('The unchanged product controller lock bytes changed.')
+          lock = json.loads(raw)
+          row = lock['download']
+          if (row['major'], row['minor'], row['patch'], row['arch']['family'], row['os']) != (3, 11, 18, 'x86_64', 'windows'):
+              raise SystemExit('The product-pinned Python identity changed.')
+          if row['sha256'] != 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f':
+              raise SystemExit('The reviewed controller archive pin changed.')
+          if shutil.disk_usage(stage).free < 8 * 1024**3:
+              raise SystemExit('The existing controller preparation requires at least8GiB free.')
+          archive = stage / 'python.tar.gz'
+          total, hashed = 0, hashlib.sha256()
+          with urllib.request.urlopen(row['url'], timeout=60) as received, archive.open('xb') as output:
+              while chunk := received.read(1024**2):
+                  total += len(chunk)
+                  if total > 128 * 1024**2:
+                      raise SystemExit('The pinned Python archive exceeded its byte bound.')
+                  output.write(chunk)
+                  hashed.update(chunk)
+          if hashed.hexdigest() != row['sha256']:
+              raise SystemExit('The pinned controller archive checksum differs.')
+          with tarfile.open(archive, 'r:gz') as received:
+              members = received.getmembers()
+              if len(members) > 50000 or sum(item.size for item in members) > 512 * 1024**2:
+                  raise SystemExit('The pinned controller archive inventory exceeds its bound.')
+              for item in members:
+                  path = pathlib.PurePosixPath(item.name)
+                  if (not path.parts or path.parts[0] != 'python' or path.is_absolute()
+                      or '..' in path.parts or '\\' in item.name or ':' in item.name
+                      or not (item.isfile() or item.isdir())):
+                      raise SystemExit('The pinned controller archive contains an unsafe member.')
+              received.extractall(stage / 'expanded', filter='data')
+          base_python = stage / 'expanded/python/python.exe'
+          subprocess.run([str(base_python), '-I', '-B', '-X', 'utf8', '-c',
+                          'import sys; assert sys.version_info[:3] == (3, 11, 18); assert sys.maxsize > 2**32; print(sys.version)'],
+                         timeout=60, check=True)
+          environment = stage / 'environment'
+          subprocess.run([str(base_python), '-I', '-B', '-X', 'utf8', '-m', 'venv', '--copies', str(environment)],
+                         timeout=180, check=True)
+          python = environment / 'Scripts/python.exe'
+          if python.is_symlink() or python.resolve(strict=True) != python or not python.is_file():
+              raise SystemExit('The logical controller must be the genuine ordinary venv copy.')
+          observed = dict(scope='CONTROLLER_PREPARATION_ONLY_OUTSIDE_LIFECYCLE4500',
+                          bootstrap=sys.version, product=os.environ['PRODUCT_SHA'],
+                          control=os.environ['GITHUB_SHA'], archive_bytes=total,
+                          archive_sha256=hashed.hexdigest(), python=str(python),
+                          dependencies='STDLIB_ONLY_BEFORE_PINNED_PUBLIC_BUILD_TOOLS', application_install='NOT_RUN')
+          (stage / 'controller.json').write_text(json.dumps(observed, indent=2) + '\n', encoding='utf-8')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as output:
+              for key, value in dict(PUBLIC_CORE_PYTHON=python,
+                  PUBLIC_CORE_PRODUCT=product / 'carr-library',
+                  PUBLIC_CORE_OUTPUT=stage.parent / 'public-core-inno-lifecycle',
+                  PUBLIC_CORE_PYTHON_ARCHIVE=archive).items():
+                  output.write(key + '=' + str(value) + '\n')
+          print(json.dumps(observed, ensure_ascii=True), flush=True)
+          PY
+      - name: Build and exercise the complete actual public core installation lifecycle
+        id: lifecycle
+        timeout-minutes: 76
+        run: |
+          set -euo pipefail
+          "$PUBLIC_CORE_PYTHON" -I -B -X utf8 \
+            control/carr-library/scripts/qualify_public_core_inno.py \
+            --product "$PUBLIC_CORE_PRODUCT" --output "$PUBLIC_CORE_OUTPUT" \
+            --python-archive "$PUBLIC_CORE_PYTHON_ARCHIVE"
+      - name: Retain only admitted bounded original text
+        if: ${{ always() && steps.lifecycle.outputs.text_artifact == 'true' }}
+        timeout-minutes: 5
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: public-current-core-inno-originals-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/control-before/stdout.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/control-before/stderr.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/product-before/stdout.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/product-before/stderr.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/product-status-before/stdout.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/product-status-before/stderr.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/control-status-before/stdout.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/control-status-before/stderr.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/product-tree/stdout.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/product-tree/stderr.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/tools/stdout.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/tools/stderr.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/dependencies/stdout.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/dependencies/stderr.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/application/stdout.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/application/stderr.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/zig/stdout.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/zig/stderr.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/launcher/stdout.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/launcher/stderr.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/inno/stdout.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/inno/stderr.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/bundle/stdout.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/bundle/stderr.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/prerequisite/stdout.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/prerequisite/stderr.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/compile/stdout.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/compile/stderr.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/lifecycle/stdout.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/lifecycle/stderr.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/product-status-after/stdout.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/product-status-after/stderr.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/control-status-after/stdout.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/control-status-after/stderr.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/product-after/stdout.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/product-after/stderr.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/control-after/stdout.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/control-after/stderr.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/lifecycle/busy-repair-process.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/lifecycle/busy-repair.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/lifecycle/busy-uninstall-process.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/lifecycle/busy-uninstall.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/lifecycle/create-library.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/lifecycle/foreign-shortcut-process.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/lifecycle/foreign-shortcut.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/lifecycle/inspect-shortcuts.ps1
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/lifecycle/install-process.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/lifecycle/install.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/lifecycle/installed-native-check.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/lifecycle/installed-native-self-test.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/lifecycle/modified-uninstall-process.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/lifecycle/modified-uninstall.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/lifecycle/native-prelaunch-refused.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/lifecycle/repair-process.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/lifecycle/repair.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/lifecycle/repaired-native-check.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/lifecycle/result.json
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/lifecycle/shortcuts-process.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/lifecycle/shortcuts.json
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/lifecycle/uninstall-process.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/lifecycle/uninstall-residual.json
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/lifecycle/uninstall.log
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/bundle/bundle-manifest.json
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/bundle/application-source.json
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/bundle/install.lock
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/bundle/runtime-sbom.cdx.json
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/bundle/python-provenance.json
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/bundle/native-launcher-build.json
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/before.json
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/after.json
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/result.json
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/controller.json
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/setup-build.json
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/toolchain-receipt.json
+            ${{ runner.temp }}/public-core-inno-lifecycle/text-originals/launcher-build.json
+          if-no-files-found: error
+          retention-days: 14
