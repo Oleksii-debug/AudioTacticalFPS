@@ -1,0 +1,157 @@
+name: RES-15 mixed library restored search
+on:
+  push:
+    branches: ['verification/resonance-large-restore-d240-20261205']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: res15-large-restored-search-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  source-restoration:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: python {0}
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve source line endings
+        working-directory: ${{ github.workspace }}
+        run: |
+          import subprocess
+          subprocess.check_call(['git', 'config', '--global', 'core.autocrlf', 'false'])
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 10
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pin source identity and prepare declared dependencies
+        timeout-minutes: 8
+        run: |
+          import ast
+          import hashlib
+          import importlib.metadata as metadata
+          import json
+          import os
+          from pathlib import Path
+          import platform
+          import subprocess
+          import sys
+          import tomllib
+          results = Path('res15-restored-search-results')
+          results.mkdir()
+          base = '5e7d57179bb034206fc2fef14c4e3b676940ac79'
+          def git(*args):
+              return subprocess.check_output(['git', *args], text=True, encoding='utf-8').strip()
+          assert git('rev-parse', 'HEAD') == os.environ['GITHUB_SHA']
+          for path in ('carr-library/src', 'carr-library/bootstrap', 'carr-library/tests', 'carr-library/pyproject.toml'):
+              assert git('rev-parse', 'HEAD:' + path) == git('rev-parse', base + ':' + path), path
+          ast.parse(Path('scripts/qualify_large_restored_search.py').read_text(encoding='utf-8'))
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          requirements = list(project['dependencies'])
+          for group in ('test', 'sync'):
+              requirements.extend(project['optional-dependencies'][group])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *requirements])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'check'])
+          try:
+              metadata.distribution(project['name'])
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Qualification must not install the application.')
+          names = subprocess.check_output(['git', 'ls-files', '-z', 'src', 'bootstrap', 'tests'], encoding='utf-8').split('\0')
+          identity = {name: hashlib.sha256(Path(name).read_bytes()).hexdigest() for name in names if name}
+          record = dict(schema='res15-large-restored-search/1', base_source=base,
+              control_sha=git('rev-parse', 'HEAD'), runtime_tree=git('rev-parse', 'HEAD:carr-library/src'),
+              python=sys.version, platform=platform.platform(), application_installed=False,
+              dependencies={d.metadata['Name']: d.version for d in metadata.distributions()},
+              source_files=identity,
+              preserved_local_attempt='Host ENOSPC, then disconnected after 496 TXT; NOT_COMPLETED, no inherited PASS')
+          (results / 'source-before.json').write_text(json.dumps(record, indent=2, sort_keys=True), encoding='utf-8')
+          print(json.dumps({key: record[key] for key in ('base_source','control_sha','runtime_tree','python','platform')}, indent=2))
+      - name: Require every restored source and immutable quotation
+        timeout-minutes: 16
+        run: |
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          from xml.etree import ElementTree
+          root = Path.cwd().resolve()
+          results = root / 'res15-restored-search-results'
+          env = dict(os.environ)
+          env['PYTHONPATH'] = os.pathsep.join((str(root / 'src'), str(root)))
+          env['RES_SEARCH_BACKUP_REPORT'] = str(results / 'phases')
+          temporary = Path(os.environ['RUNNER_TEMP']) / 'res15-restore' / os.environ['GITHUB_RUN_ID'] / os.environ['GITHUB_RUN_ATTEMPT']
+          temporary.parent.mkdir(parents=True, exist_ok=True)
+          command = [sys.executable, '-B', '-m', 'pytest', '-q', '-s',
+              '-o', 'xfail_strict=true', '-o', 'faulthandler_timeout=120',
+              '--basetemp=' + str(temporary), '--junitxml=' + str(results / 'junit.xml'),
+              'scripts/qualify_large_restored_search.py']
+          (results / 'command.json').write_text(json.dumps(command, indent=2), encoding='utf-8')
+          log = results / 'qualification.log'
+          with log.open('wb') as stream:
+              completed = subprocess.run(command, env=env, stdout=stream, stderr=subprocess.STDOUT, timeout=900)
+          print(log.read_text(encoding='utf-8'))
+          if completed.returncode:
+              raise SystemExit(completed.returncode)
+          cases = ElementTree.parse(results / 'junit.xml').findall('.//testcase')
+          assert len(cases) == 1
+          assert not any(case.find(tag) is not None for case in cases for tag in ('failure','error','skipped'))
+          receipt = json.loads((results / 'phases' / 'complete.json').read_text(encoding='utf-8'))
+          assert receipt['status'] == 'PASS' and receipt['exact_restored_results'] == 520
+          assert receipt['separate_scope_results'] == 4 and receipt['saved_immutable_evidence'] == 3
+          assert receipt['source_to_backup_to_restored_identity_equal'] is True
+          assert receipt['legacy_scope_guard_preserved'] is True
+          (results / 'strict-result.json').write_text(json.dumps(dict(
+              status='PASS', strict_parent_cases=1, failures=0, errors=0, skipped=0,
+              actual_imports=524, unique_originals=520, saved_quotations=3), indent=2), encoding='utf-8')
+      - name: Verify source bytes remain unchanged
+        if: always()
+        run: |
+          import hashlib
+          import json
+          from pathlib import Path
+          import subprocess
+          results = Path('res15-restored-search-results')
+          before = json.loads((results / 'source-before.json').read_text(encoding='utf-8'))
+          actual = {name: hashlib.sha256(Path(name).read_bytes()).hexdigest()
+                    for name in before['source_files']}
+          assert actual == before['source_files'], 'Source changed during qualification'
+          subprocess.check_call(['git', 'diff', '--exit-code', '--', 'src', 'bootstrap', 'tests'])
+          (results / 'source-after.json').write_text(json.dumps(dict(
+              status='PASS', files=len(actual), unchanged=True), indent=2), encoding='utf-8')
+      - name: Preserve actual results and failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res15-restored-search-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/res15-restored-search-results/
+          if-no-files-found: error
+          retention-days: 7
+

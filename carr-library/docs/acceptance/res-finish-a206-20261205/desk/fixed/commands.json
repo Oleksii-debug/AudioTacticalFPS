@@ -1,0 +1,32 @@
+[
+  {
+    "kind": "preflight",
+    "command": [
+      "/home/agent/resonance-a206621fda80/test-env/bin/python",
+      "-B",
+      "/home/agent/resonance-a206621fda80/desk-id-fix/carr-library/scripts/ci_audio_check.py",
+      "--collect-only",
+      "-qq",
+      "-p",
+      "no:cacheprovider",
+      "-o",
+      "addopts=",
+      "--",
+      "/home/agent/resonance-a206621fda80/desk-id-fix/carr-library/tests/reader/test_res02_desk_admission.py"
+    ],
+    "cwd": "/workspace/scratch/a206621fda80/desk-id-evidence/fixed",
+    "exit": 0
+  },
+  {
+    "kind": "nodeids",
+    "command": [
+      "/home/agent/resonance-a206621fda80/test-env/bin/python",
+      "-B",
+      "/workspace/scratch/a206621fda80/desk-id-evidence/collect_ids.py",
+      "/workspace/scratch/a206621fda80/desk-id-evidence/fixed/nodeids.json",
+      "/home/agent/resonance-a206621fda80/desk-id-fix/carr-library/tests/reader/test_res02_desk_admission.py"
+    ],
+    "cwd": "/workspace/scratch/a206621fda80/desk-id-evidence/fixed",
+    "exit": 0
+  }
+]

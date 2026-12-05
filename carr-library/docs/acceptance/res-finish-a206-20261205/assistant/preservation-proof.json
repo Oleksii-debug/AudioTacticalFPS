@@ -1,0 +1,97 @@
+{
+  "base": "f691576af97c697f2a89c815d002038939aeb4af",
+  "donor": "c5357fff5c3cf6352c72414c27bab5df95492ef4",
+  "original_implementation": "0b09f1b08c787e398a407212c985644e15c1fc63",
+  "scope_paths": 6,
+  "exact_donor_postimages": 4,
+  "owner_grafted_files": [
+    "carr-library/src/carr_library/assistant/llm.py",
+    "carr-library/src/carr_library/assistant/service.py"
+  ],
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/assistant/llm.py",
+      "owner": "2c9135b1a198bc44084f8c5248ebcd1be5ed2820",
+      "donor": "63fc88137d2b1ec9e47689198094f658420eb6c3",
+      "donor_original": "63fc88137d2b1ec9e47689198094f658420eb6c3",
+      "donor_preimage": "443f4a2cedb55f1f07412c90ff410eb1de984846",
+      "candidate": "261139be0332a09ada53de6b138405a90e212269",
+      "exact_hunks": 2,
+      "preservation": "all non-donor owner bytes retained; exact inverse restores owner"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/planner.py",
+      "owner": "75020bbd0ad9de3239e1d658432b9a13da5e7635",
+      "donor": "4b99f59bc72a5b6b9ad9b339158663c8c7a5e2c3",
+      "donor_original": "4b99f59bc72a5b6b9ad9b339158663c8c7a5e2c3",
+      "donor_preimage": "75020bbd0ad9de3239e1d658432b9a13da5e7635",
+      "candidate": "4b99f59bc72a5b6b9ad9b339158663c8c7a5e2c3",
+      "exact_hunks": 1,
+      "preservation": "all non-donor owner bytes retained; exact inverse restores owner"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/service.py",
+      "owner": "860e553edd6e22d7aa0a543861f45e207c0b74a4",
+      "donor": "8078819b6814ad7499963b7a3f43ded5e262089e",
+      "donor_original": "8078819b6814ad7499963b7a3f43ded5e262089e",
+      "donor_preimage": "226e26a99efc8fdd7740d0415a43e4b61f4549fc",
+      "candidate": "90c43aee8abbd33862e5f5f89384604ce8c2e94c",
+      "exact_hunks": 1,
+      "preservation": "all non-donor owner bytes retained; exact inverse restores owner"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/validation.py",
+      "owner": "696896e0d2fbd999a1557c0f1b87d1272d93afd9",
+      "donor": "95905e689878779e2d650954e15b08289129b511",
+      "donor_original": "95905e689878779e2d650954e15b08289129b511",
+      "donor_preimage": "696896e0d2fbd999a1557c0f1b87d1272d93afd9",
+      "candidate": "95905e689878779e2d650954e15b08289129b511",
+      "exact_hunks": 2,
+      "preservation": "all non-donor owner bytes retained; exact inverse restores owner"
+    },
+    {
+      "path": "carr-library/docs/TYPED_LOCAL_ASSISTANT_TOOLS.md",
+      "owner": "cec20b6f9af36448b23dcb1dcc839d2ca815747c",
+      "donor": "e7c42e1fd09a3c15f7d6c463b1e10f79fe7795a5",
+      "donor_original": "e7c42e1fd09a3c15f7d6c463b1e10f79fe7795a5",
+      "donor_preimage": "cec20b6f9af36448b23dcb1dcc839d2ca815747c",
+      "candidate": "e7c42e1fd09a3c15f7d6c463b1e10f79fe7795a5",
+      "exact_hunks": 1,
+      "preservation": "all non-donor owner bytes retained; exact inverse restores owner"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_library_search_pages.py",
+      "owner": null,
+      "donor": "b871f6475dc47550b78732bd2af7282cec27d9c5",
+      "donor_original": "51a0a984e91b2694a237a8188690270c7be8bfc9",
+      "donor_preimage": null,
+      "candidate": "b871f6475dc47550b78732bd2af7282cec27d9c5",
+      "preservation": "exact new donor test, all 21 cases and corrected finite IDs"
+    }
+  ],
+  "owner_audio_selection_and_content_guards_preserved": true,
+  "all_existing_owner_tests_unchanged": true,
+  "baseline": {
+    "source": "f691576af97c697f2a89c815d002038939aeb4af",
+    "added_test_blob": "b871f6475dc47550b78732bd2af7282cec27d9c5",
+    "passed": 8,
+    "failed": 13,
+    "skipped": 0,
+    "actual_501_edition_refusal": true,
+    "log_sha256": "f193def34af69e3cb876f2b820d422f679259636a0c49104e7af7e64f780dab6"
+  },
+  "qualification": {
+    "modules": 10,
+    "passed": 389,
+    "failed": 0,
+    "skipped": 0,
+    "log_sha256": "92655f51cfb4ac0e31f692a2c807cedd0c8203e7c1f8cf231a521c214d74b17c"
+  },
+  "excluded_donor_scope": [
+    "workflow changes",
+    "mixed-corpus qualification scripts",
+    "budget or deadline changes"
+  ],
+  "native_or_installed_execution": "NOT_RUN",
+  "source": "628a4cd7dd83baf77cab64693ddc0f0981a772d5"
+}
