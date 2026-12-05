@@ -1,0 +1,224 @@
+name: RES-10 retain diagnostic models and replay exact OCR evidence
+on:
+  push:
+    branches: [res10/pixel-replay-3fd009c]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {lang: ukr, variant: balanced}
+          - {lang: slk, variant: balanced}
+    env:
+      OMP_THREAD_LIMIT: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      PYTHONUTF8: '1'
+      BEST_REF: e12c65a915945e4c28e237a9b52bc4a8f39a0cec
+      LANGDATA_REF: 07930fd9f246622c26eb5de794d9212ceac432d3
+      LANG: C.UTF-8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout exact contextual training candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a5e1b5d255a14b09e4f00d809c5a7fa69ae93893
+          path: res10-context
+          persist-credentials: false
+      - name: Checkout exact existing qualification donor, without copying code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 55fcc9d324b878c7ffc649e1e55f2afe6df1badd
+          path: res10-donor
+          persist-credentials: false
+      - name: Checkout exact prior context wrapper
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: fc7d504c14b68c5c63f21053a4f43dc46fdc8365
+          path: res10-coverage
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Fetch exact upstream source assets, no application install
+        env:
+          OCR_LANG: ${{ matrix.lang }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tesseract-ocr fonts-dejavu-core fonts-liberation fonts-freefont-otf fonts-noto-core fonts-noto-mono fonts-urw-base35 fontconfig
+          python -m pip install Pillow==12.3.0
+          mkdir -p pilot-assets/best pilot-assets/langdata pilot-receipts
+          git rev-parse HEAD > pilot-receipts/source.txt
+          for tool in text2image tesseract combine_tessdata unicharset_extractor merge_unicharsets combine_lang_model lstmtraining dawg2wordlist wordlist2dawg; do
+            command -v "$tool"
+          done
+          fetch_exact() {
+            local repo="$1" rev="$2" tree="$3"
+            shift 3
+            git init -q "$tree"
+            git -C "$tree" remote add origin "https://github.com/tesseract-ocr/$repo.git"
+            git -C "$tree" -c protocol.version=2 fetch --depth=1 --filter=blob:none origin "$rev"
+            test "$(git -C "$tree" rev-parse FETCH_HEAD)" = "$rev"
+            for item in "$@"; do
+              local dest="pilot-assets/$repo/$item" expect
+              mkdir -p "$(dirname "$dest")"
+              expect="$(git -C "$tree" rev-parse "$rev:$item")"
+              git -C "$tree" show "$rev:$item" > "$dest"
+              test "$(git hash-object "$dest")" = "$expect"
+              printf '%s %s %s %s\n' "$repo" "$rev" "$item" "$expect" >> pilot-receipts/upstream-blobs.txt
+            done
+          }
+          fetch_exact tessdata_best "$BEST_REF" "$RUNNER_TEMP/res10-best" "$OCR_LANG.traineddata" LICENSE
+          fetch_exact langdata_lstm "$LANGDATA_REF" "$RUNNER_TEMP/res10-langdata" radical-stroke.txt Cyrillic.unicharset Latin.unicharset LICENSE
+          mv pilot-assets/tessdata_best/* pilot-assets/best/
+          mv pilot-assets/langdata_lstm/* pilot-assets/langdata/
+          cp pilot-assets/best/LICENSE pilot-receipts/tessdata-best-LICENSE
+          cp pilot-assets/langdata/LICENSE pilot-receipts/langdata-LICENSE
+          test "$(git hash-object pilot-assets/best/LICENSE)" = d9a10c0d8e868ebf8da0b3dc95bb0be634c34bfe
+          test "$(git hash-object pilot-assets/langdata/LICENSE)" = d645695673349e3947e8e5ae42332d0ac3164cd7
+          sha256sum pilot-assets/best/*.traineddata pilot-assets/langdata/* > pilot-receipts/upstream-sha256.txt
+          tesseract --version | tee pilot-receipts/engine.txt
+          python -m pip list --format=json > pilot-receipts/dependencies.json
+      - name: Native trainer CLI and receipt regression
+        run: |
+          cd res10-donor/carr-library/scripts/qualification/res10
+          python -B -m unittest -v test_ocr_training_contract.py test_ocr_charset_page_gate.py test_ocr_charset_dawg_probe.py
+      - name: Retained line evidence regression
+        run: |
+          cd res10-context/carr-library/scripts/qualification/res10
+          export PYTHONPATH="$GITHUB_WORKSPACE/res10-coverage/carr-library/scripts/qualification/res10:$GITHUB_WORKSPACE/res10-donor/carr-library/scripts/qualification/res10"
+          python -B -m unittest -v test_line_evidence.py
+      - name: Exact pixel binding regression
+        run: |
+          cd carr-library/scripts/qualification/res10
+          python -B -m unittest -v test_ocr_pixel_replay.py
+      - name: Reproduce pinned contextual training and development controls
+        env:
+          OCR_LANG: ${{ matrix.lang }}
+        run: |
+          set -euo pipefail
+          test "$(git -C res10-donor rev-parse HEAD)" = 55fcc9d324b878c7ffc649e1e55f2afe6df1badd
+          git -C res10-donor rev-parse HEAD > pilot-receipts/donor-source.txt
+          test "$(git -C res10-coverage rev-parse HEAD)" = fc7d504c14b68c5c63f21053a4f43dc46fdc8365
+          git -C res10-coverage rev-parse HEAD > pilot-receipts/coverage-source.txt
+          export PYTHONPATH="$GITHUB_WORKSPACE/res10-coverage/carr-library/scripts/qualification/res10:$GITHUB_WORKSPACE/res10-donor/carr-library/scripts/qualification/res10"
+          test "$(git -C res10-context rev-parse HEAD)" = a5e1b5d255a14b09e4f00d809c5a7fa69ae93893
+          git -C res10-context rev-parse HEAD > pilot-receipts/context-source.txt
+          probe=res10-context/carr-library/scripts/qualification/res10/ocr_charset_context_probe.py
+          base="pilot-assets/best/$OCR_LANG.traineddata"
+          candidate="pilot-result/candidate/${OCR_LANG}_res10.traineddata"
+          python -B "$probe" train --lang "$OCR_LANG" --base "$base" --out pilot-result \
+            --script-dir pilot-assets/langdata --iterations 10000
+          python -B "$probe" page --lang "$OCR_LANG" --base "$base" --candidate "$candidate" \
+            --training-report pilot-result/report.json --out page-result
+          python -B "$probe" dawg --lang "$OCR_LANG" --base "$base" --candidate "$candidate" \
+            --training-report pilot-result/report.json --page-report page-result/page-report.json --out dawg-result
+          python -B "$probe" fresh --lang "$OCR_LANG" --base "$base" \
+            --candidate "dawg-result/model/${OCR_LANG}_res10.traineddata" \
+            --training-report dawg-result/derived-receipt.json --out fresh-result
+      - name: Verify all archived line inputs match observations
+        run: |
+          python - <<'PY'
+          import json, hashlib
+          from collections import Counter
+          from pathlib import Path
+          for directory in ('pilot-result', 'dawg-result/line-result', 'fresh-result/lines'):
+              root = Path(directory)
+              rows = json.loads((root/'report.json').read_text(encoding='utf-8'))['rows']
+              files = Counter(hashlib.sha256(p.read_bytes()).hexdigest() for p in (root/'line-images').glob('*.png'))
+              observations = Counter(r['image_sha256'] for r in rows)
+              if not files or observations != Counter({k:2*v for k,v in files.items()}):
+                  raise ValueError(f'incomplete line image evidence: {root}')
+              print(f'{root}: {sum(files.values())} images, {len(rows)} observations')
+          PY
+      - name: Bind exact pixels and replay all three model identities
+        env:
+          OCR_LANG: ${{ matrix.lang }}
+        run: |
+          set -euo pipefail
+          mkdir -p replay-receipts
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          roots = ('pilot-result', 'dawg-result/line-result', 'fresh-result/lines',
+                   'page-result', 'dawg-result/page-result', 'fresh-result/pages')
+          with ZipFile('replay-evidence.zip', 'x', compression=ZIP_DEFLATED) as z:
+              z.write('pilot-receipts/source.txt')
+              z.write('dawg-result/dawg-report.json')
+              for root in roots:
+                  for path in sorted(Path(root).rglob('*')):
+                      if path.is_file() and (path.suffix == '.png' or path.name in ('report.json', 'page-report.json')):
+                          z.write(path)
+          PY
+          digest="$(sha256sum replay-evidence.zip | cut -d' ' -f1)"
+          checker=carr-library/scripts/qualification/res10/ocr_pixel_replay.py
+          for role in baseline parent derived; do
+            case "$role" in
+              baseline) model="pilot-assets/best/$OCR_LANG.traineddata";;
+              parent) model="pilot-result/candidate/${OCR_LANG}_res10.traineddata";;
+              derived) model="dawg-result/model/${OCR_LANG}_res10.traineddata";;
+            esac
+            python -B "$checker" replay-evidence.zip --sha256 "$digest" --source "$GITHUB_SHA" --model "$model" > "replay-receipts/$role.json"
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          reports = [json.loads(p.read_text()) for p in sorted(Path('replay-receipts').glob('*.json'))]
+          assert len(reports) == 3
+          assert all(r['pixel_status'] == 'PASS' and r['replay']['status'] == 'PASS' for r in reports)
+          counts = [r['replay']['observations'] for r in reports]
+          assert sum(counts) == sum(v['observations'] for v in reports[0]['groups'].values())
+          print('exact native replay observations:', sum(counts))
+          PY
+      - name: Preserve exact diagnostic model identities with notices (not a release)
+        env:
+          OCR_LANG: ${{ matrix.lang }}
+        run: |
+          set -euo pipefail
+          mkdir -p quarantine-models/{baseline,parent,derived}
+          cp "pilot-assets/best/$OCR_LANG.traineddata" quarantine-models/baseline/
+          cp "pilot-result/candidate/${OCR_LANG}_res10.traineddata" quarantine-models/parent/
+          cp "dawg-result/model/${OCR_LANG}_res10.traineddata" quarantine-models/derived/
+          cp pilot-receipts/tessdata-best-LICENSE pilot-receipts/langdata-LICENSE quarantine-models/
+          cp pilot-receipts/upstream-blobs.txt pilot-receipts/upstream-sha256.txt quarantine-models/
+          printf '%s\n' 'QUARANTINED DIAGNOSTIC MODELS; not qualified for production or release.' 'Derived from pinned Tesseract Best; weights fine-tuned with synthetic contextual text, and derived dictionary container rebuilt.' 'See upstream license texts, blob receipts, training reports and replay receipts; no private input or user library.' "Training implementation: a5e1b5d255a14b09e4f00d809c5a7fa69ae93893" "Workflow source: $GITHUB_SHA" > quarantine-models/NOTICE.txt
+          (cd quarantine-models && sha256sum baseline/*.traineddata parent/*.traineddata derived/*.traineddata > SHA256SUMS)
+      - name: Upload quarantined models for independent native replay only
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res10-quarantine-models-${{ matrix.lang }}-${{ github.sha }}
+          path: quarantine-models/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Preserve diagnostic evidence only, not a production model
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res10-exact-replay-${{ matrix.lang }}-${{ github.sha }}
+          path: |
+            pilot-receipts/
+            pilot-result/*.log
+            pilot-result/report.json
+            pilot-result/line-images/
+            pilot-result/sample-receipts.json
+            pilot-result/expanded.unicharset
+            pilot-result/candidate.lstm-unicharset
+            page-result/
+            dawg-result/dawg-report.json
+            dawg-result/combine.log
+            dawg-result/rebuilt/*.log
+            dawg-result/line-result/
+            dawg-result/derived-receipt.json
+            dawg-result/page-result/
+            fresh-result/
+            replay-receipts/
+          if-no-files-found: warn
+          retention-days: 7
