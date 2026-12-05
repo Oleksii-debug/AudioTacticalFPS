@@ -1,7 +1,7 @@
 """Prepare one ephemeral public base18 portable installation for Hy3 integration.
 
 This helper never publishes binaries. The caller owns every process through one
-positively settled family runner and authenticates the complete source380 proof
+positively settled family runner and authenticates the complete source383 proof
 before this helper receives its exact admitted original. This is not the
 private full57 installer, managed maintenance, or a translation quality claim.
 """
@@ -28,9 +28,9 @@ import urllib.request
 import zipfile
 from uuid import uuid4
 
-PRODUCT = "c3df7ef157cc132f607ffe2fec68a2432aa13457"
-TREE = "87e9c778072aaed72f059cf93aa20d9ac0d64310"
-INPUT_BLOB = "3f24685853a24a387334ade05ff625738b9c6138"
+PRODUCT = "4fbf6ead8c7d9d531e9a4fb5b91c88fef5732525"
+TREE = "a35cc0a0b54092396bd28f4dd2815b5a8451c625"
+INPUT_BLOB = "e23c720e4188f4c354f127630a00bc2d8003b491"
 IMAGE_HELPER_BLOB = "8c6d97b1e9e38ce445226f92607a2146c4d05c9a"
 SCOPE = "PORTABLE_INSTALLED_BASE18_HY3_ONLY"
 MAX_TEXT = 8 * 1024**2
@@ -273,7 +273,7 @@ def require_source_admission(plan, raw):
             and type(pin["admission_bytes"]) is int and 0 < pin["admission_bytes"] <= MAX_TEXT
             and type(pin["admission_sha256"]) is str
             and re.fullmatch("[0-9a-f]{64}", pin["admission_sha256"]),
-            "The complete current source380 originals are still UNBOUND.")
+            "The complete current source383 originals are still UNBOUND.")
     require(type(raw) is bytes and len(raw) == pin["admission_bytes"]
             and sha256(raw).hexdigest() == pin["admission_sha256"],
             "The independently reviewed current source admission original changed.")
@@ -283,9 +283,9 @@ def require_source_admission(plan, raw):
             and value["source_tree"] == TREE and value["control_commit"] == pin["control"]
             and value["run_id"] == pin["run_id"] and value["run_attempt"] == 1
             and value["proof_commit"] == pin["proof_commit"]
-            and value["source_scope"] == "DECLARED_380_MODULE_COMPOSITION"
+            and value["source_scope"] == "DECLARED_383_MODULE_COMPOSITION"
             and value["complete_repository_scope"] is False,
-            "The exact current source380 proof is required before any carrier build.")
+            "The exact current source383 proof is required before any carrier build.")
     for platform, count in pin["platform_modules"].items():
         row = value["original_totals"][platform]
         require(row["modules"] == count and type(row["passed"]) is int and row["passed"] > 0

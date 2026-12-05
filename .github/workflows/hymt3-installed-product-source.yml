@@ -3,7 +3,7 @@ name: Complete installed Hy3 integration helper source
 on:
   push:
     branches:
-      - verification/hymt3-installed-final-ui-source-copies-20261205
+      - verification/hymt3-installed-installer-source-20261205
 
 permissions:
   contents: read
@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PRODUCT_SHA: 'c3df7ef157cc132f607ffe2fec68a2432aa13457'
+  PRODUCT_SHA: '4fbf6ead8c7d9d531e9a4fb5b91c88fef5732525'
   PYTHONDONTWRITEBYTECODE: '1'
   PYTHONUNBUFFERED: '1'
   PYTHONUTF8: '1'
@@ -58,7 +58,7 @@ jobs:
       - name: Check out the exact prospective product input
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 'c3df7ef157cc132f607ffe2fec68a2432aa13457'
+          ref: '4fbf6ead8c7d9d531e9a4fb5b91c88fef5732525'
           path: product
           fetch-depth: 1
           persist-credentials: false

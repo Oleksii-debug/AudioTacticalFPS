@@ -74,6 +74,11 @@ def application_version(bundle):
 def prepare(bundle: Path, output: Path, *, manifest_sha256: str, installed_bundle=False):
     bundle = Path(bundle).absolute()
     document = maintenance.bundle(bundle, manifest_sha256, allow_installed=installed_bundle)
+    native_helper = 'tools/native-setup/setup_local_native.py'
+    if ('Setup.cmd' not in document['files'] or native_helper not in document['files']
+            or maintenance.read(bundle / native_helper, 1024 * 1024)
+                != (ROOT / 'packaging/setup_local_native.py').read_bytes()):
+        raise ValueError('The bundle lacks the current verified native prerequisite setup.')
     version = application_version(bundle)
     output = outside_repository(output)
     maintenance.plain(output.parent, directory=True)

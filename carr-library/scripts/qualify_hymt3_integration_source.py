@@ -22,9 +22,9 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "tests/hymt3_integration_source_cases.json"
-MANIFEST_BLOB = "88a3044041c5f5d09a101a076e356a5c84345c47"
-PROBE_BLOB = "fc6e73e7490e7df45b406bbcca74f3dac52eb76e"
-SOURCE_BRANCH = "verification/hymt3-installed-final-ui-source-copies-20261205"
+MANIFEST_BLOB = "0f517479ecbd65011205ac5add0e1024360a27be"
+PROBE_BLOB = "75730e17e29b724ad0190d3f3669be968e46c958"
+SOURCE_BRANCH = "verification/hymt3-installed-installer-source-20261205"
 NATIVE_BRANCH = "verification/hymt3-installed-final-ui-native-20261205"
 TOTAL_SECONDS = 1800
 MAX_FRAME = 16384
@@ -585,7 +585,7 @@ def qualify(physical_root, output_root):
             whole_modules=2, compiled_count=len(compiled), runtime=before_runtime,
             checkouts_before=before, checkouts_after=after, commands={} if owner is None else owner.records,
             application_build="NOT_RUN", application_install="NOT_RUN", model_acquisition="NOT_RUN",
-            native_inference="NOT_RUN", complete_product_acceptance="UNBOUND_SEPARATE_FULL380",
+            native_inference="NOT_RUN", complete_product_acceptance="UNBOUND_SEPARATE_FULL383",
             error=None if first is None else dict(type=type(first).__name__, message=str(first),
                                                 notes=list(getattr(first, "__notes__", ()))))
         try:

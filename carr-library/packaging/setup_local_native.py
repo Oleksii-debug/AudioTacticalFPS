@@ -10,6 +10,8 @@ import argparse
 from contextlib import contextmanager
 import ctypes
 import hashlib
+import http.client
+import io
 import json
 import os
 from pathlib import Path
@@ -23,6 +25,7 @@ import sys
 import tempfile
 import time
 import types
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -56,12 +59,12 @@ TEXT = {
         'cancel': 'Скасовано. Завантаження та встановлення програми не почалися.',
         'download': 'Завантажую та перевіряю інсталятор Microsoft...',
         'open': 'Відкриваю вікно Microsoft. Перегляньте ліцензію та запит дозволу Windows.',
-        'restart': 'Потрібно перезавантажити Windows. Після перезапуску знову відкрийте Setup.cmd. Resonance ще не встановлено.',
+        'restart': 'Потрібно перезавантажити Windows. Після перезапуску знову відкрийте той самий інсталятор Resonance. Resonance ще не встановлено.',
         'ready': 'Компоненти Windows перевірено. Тепер можна встановити Resonance.',
         'logs': 'Журнал і перевірені тимчасові файли: ',
         'interrupted': 'Підготовку перервано. Якщо вікно Microsoft ще відкрите, завершіть або скасуйте його перед повторною спробою.',
         'error': 'Підготовка не завершилася. Встановлення Resonance не почалося; наявні файли збережено.',
-        'details': 'Для технічних подробиць запустіть Setup.cmd з параметром --details.',
+        'details': 'Збережіть журнал налаштування й показану нижче теку, якщо її створено. Для ZIP-пакета технічні подробиці доступні через Setup.cmd --details.',
     },
     'en': {
         'title': 'Resonance: preparing installation.',
@@ -74,12 +77,12 @@ TEXT = {
         'cancel': 'Cancelled. Download and application installation have not started.',
         'download': 'Downloading and verifying the Microsoft installer...',
         'open': 'Opening Microsoft setup. Review its license and the Windows permission request.',
-        'restart': 'Windows must restart. After restarting, open Setup.cmd again. Resonance is not installed yet.',
+        'restart': 'Windows must restart. After restarting, open the same Resonance installer again. Resonance is not installed yet.',
         'ready': 'Windows components are verified. Resonance can now be installed.',
         'logs': 'Log and verified temporary files: ',
         'interrupted': 'Setup interrupted. If a Microsoft window is open, finish or cancel it before retrying.',
         'error': 'Preparation did not finish. Resonance installation has not started; existing files are retained.',
-        'details': 'For technical details, run Setup.cmd with --details.',
+        'details': 'Keep the setup log and any folder shown below. For a ZIP package, technical details are available through Setup.cmd --details.',
     },
 }
 
@@ -259,20 +262,232 @@ def _url(value):
     return value
 
 
-class _Redirects(urllib.request.HTTPRedirectHandler):
-    max_redirections = 3
-    max_repeats = 2
+def _remaining(deadline):
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError('The prerequisite download exceeded its time budget.')
+    return min(15, remaining)
 
-    def redirect_request(self, request, fp, code, message, headers, newurl):
-        _url(newurl)
-        return super().redirect_request(request, fp, code, message, headers, newurl)
+
+@contextmanager
+def _download_owner(resource, deadline, closer=None):
+    """Close the original owner without replacing a transfer or deadline error."""
+    first = None
+    try:
+        yield resource
+    except BaseException as error:
+        first = error
+    try:
+        (resource.close if closer is None else closer)()
+    except BaseException as error:
+        if first is None:
+            first = error
+    try:
+        _remaining(deadline)
+    except BaseException as error:
+        if first is None:
+            first = error
+    if first is not None:
+        raise first
+
+
+class _DownloadInput(io.RawIOBase):
+    """Bound every actual socket read, including status/header line filling."""
+    def __init__(self, stream, sock, deadline):
+        super().__init__()
+        self._stream, self._sock, self._deadline = stream, sock, deadline
+
+    def readable(self):
+        return True
+
+    def readinto(self, target):
+        self._sock.settimeout(_remaining(self._deadline))
+        count = self._stream.readinto(memoryview(target)[:65536])
+        _remaining(self._deadline)
+        return count
+
+    def close(self):
+        if self.closed:
+            return
+        first = None
+        try:
+            self._stream.close()
+        except BaseException as error:
+            first = error
+        try:
+            super().close()
+        except BaseException as error:
+            if first is None:
+                first = error
+        if first is not None:
+            raise first
+
+
+class _DownloadSocket:
+    def __init__(self, sock, deadline):
+        self.sock, self.deadline = sock, deadline
+
+    def makefile(self, mode):
+        if mode != 'rb':
+            raise ValueError('The prerequisite response requires read-only binary input.')
+        stream = self.sock.makefile('rb', buffering=0)
+        try:
+            return io.BufferedReader(_DownloadInput(stream, self.sock, self.deadline), 65536)
+        except BaseException as error:
+            try:
+                stream.close()
+            except BaseException:
+                pass
+            raise error
+
+
+class _DownloadResponse(http.client.HTTPResponse):
+    def __init__(self, sock, debuglevel=0, method=None, url=None, *, deadline, remember=None):
+        self._download_remember = remember
+        super().__init__(_DownloadSocket(sock, deadline), debuglevel=debuglevel, method=method, url=url)
+
+    def begin(self):
+        try:
+            return super().begin()
+        except BaseException as error:
+            # getresponse closes this response before returning its error.
+            # Retain the authentic header/read failure before that close.
+            if self._download_remember is not None:
+                self._download_remember(error)
+            raise
+
+
+class _DownloadConnection(http.client.HTTPSConnection):
+    def __init__(self, host, *, deadline, **kwargs):
+        super().__init__(host, **kwargs)
+        self._download_deadline, self._download_first = deadline, None
+        self.response_class = lambda sock, debuglevel=0, **options: _DownloadResponse(
+            sock, debuglevel=debuglevel, deadline=deadline, remember=self._remember_error, **options)
+
+    def _remember_error(self, error):
+        if self._download_first is None:
+            self._download_first = error
+        return self._download_first
+
+    def request(self, *args, **kwargs):
+        try:
+            return super().request(*args, **kwargs)
+        except BaseException as error:
+            self._remember_error(error)
+            raise
+
+    def getresponse(self):
+        try:
+            return super().getresponse()
+        except BaseException as error:
+            raise self._remember_error(error)
+
+    def close(self):
+        earlier = self._download_first
+        socket, self.sock = self.sock, None
+        if socket is not None:
+            try:
+                socket.close()
+            except BaseException as error:
+                self._remember_error(error)
+        try:
+            # Reset the real connection state and close any retained response,
+            # even if closing its original socket already failed.
+            super().close()
+        except BaseException as error:
+            self._remember_error(error)
+        if earlier is None and self._download_first is not None:
+            raise self._download_first
+
+    def connect(self):
+        self.timeout = _remaining(self._download_deadline)
+        super().connect()
+        _remaining(self._download_deadline)
+
+    def send(self, data):
+        timeout = _remaining(self._download_deadline)
+        if self.sock is not None:
+            self.sock.settimeout(timeout)
+        super().send(data)
+        _remaining(self._download_deadline)
+
+
+class _DownloadHTTPS(urllib.request.HTTPSHandler):
+    def https_open(self, request):
+        deadline, owner = request._resonance_download_deadline, None
+        def connection(host, **kwargs):
+            nonlocal owner
+            owner = _DownloadConnection(host, deadline=deadline, **kwargs)
+            return owner
+        try:
+            return self.do_open(connection, request, context=self._context, check_hostname=self._check_hostname)
+        except BaseException as error:
+            # Also cover do_open's final socket close after getresponse.
+            if owner is not None:
+                owner._remember_error(error)
+                try:
+                    owner.close()
+                except BaseException:
+                    pass
+            raise
+
+
+class _Redirects(urllib.request.HTTPRedirectHandler):
+    def http_error_302(self, request, response, code, message, headers):
+        # Return this exact response to its owner. Do not drain a redirect body
+        # or let urllib start another request with a reset timeout.
+        return response
+
+    http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302
 
 
 def _opener():
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     context.load_default_certs()
     return urllib.request.build_opener(urllib.request.ProxyHandler({}), _Redirects(),
-                                      urllib.request.HTTPSHandler(context=context))
+                                      _DownloadHTTPS(context=context))
+
+
+def _download_body(response, output, directory, deadline):
+    if not isinstance(response, http.client.HTTPResponse):
+        raise ValueError('Expected the ordinary HTTPS response implementation.')
+    if response.headers.get_all('Transfer-Encoding', []):
+        raise ValueError('Transfer-Encoding is not admitted for the fixed installer download.')
+    encodings = response.headers.get_all('Content-Encoding', [])
+    if encodings and (len(encodings) != 1 or encodings[0].strip().lower() != 'identity'):
+        raise ValueError('The installer response must preserve its original bytes.')
+    lengths = response.headers.get_all('Content-Length', [])
+    declared = None
+    if lengths:
+        if (len(lengths) != 1 or not lengths[0].isascii() or not lengths[0].isdigit()
+                or not 0 < int(lengths[0]) <= MAX_DOWNLOAD):
+            raise ValueError('The installer response has an invalid declared size.')
+        declared = int(lengths[0])
+    digest, count = hashlib.sha256(), 0
+    while declared is None or count < declared:
+        _remaining(deadline)
+        socket = getattr(getattr(response.fp, 'raw', None), '_sock', None)
+        if socket is None or not callable(getattr(socket, 'settimeout', None)):
+            raise ValueError('The installer response has no owned socket timeout.')
+        socket.settimeout(_remaining(deadline))
+        block = response.read1(min(1024 * 1024, MAX_DOWNLOAD - count + 1))
+        _remaining(deadline)
+        if not block:
+            break
+        count += len(block)
+        if count > MAX_DOWNLOAD:
+            raise ValueError('The prerequisite download exceeded its byte budget.')
+        if shutil.disk_usage(directory).free < len(block) + RESERVE_BYTES:
+            raise OSError('Not enough free disk space for the prerequisite download.')
+        _remaining(deadline)
+        digest.update(block)
+        if output.write(block) != len(block):
+            raise OSError('The prerequisite download could not be completely written.')
+        _remaining(deadline)
+    if count == 0 or (declared is not None and count != declared) or digest.hexdigest() != SHA256:
+        raise ValueError('The prerequisite download failed its exact size or SHA-256 check.')
+    _remaining(deadline)
+    return count
 
 
 def _discard_owned(path, identity):
@@ -290,46 +505,70 @@ def _download(directory):
     target = directory / 'VC_redist.x64.exe'
     if os.path.lexists(target):
         raise FileExistsError('An existing installer is never replaced.')
-    request = urllib.request.Request(_url(URL),
-        headers={'User-Agent': 'Resonance-explicit-Microsoft-prerequisite/1', 'Accept-Encoding': 'identity'})
+    deadline = time.monotonic() + DOWNLOAD_SECONDS
     descriptor, name = tempfile.mkstemp(prefix='.microsoft-', suffix='.partial', dir=directory)
     stage, info = Path(name), os.fstat(descriptor)
     owner = info.st_dev, info.st_ino
-    try:
-        with os.fdopen(descriptor, 'wb') as output:
-            digest, count = hashlib.sha256(), 0
-            deadline = time.monotonic() + DOWNLOAD_SECONDS
-            with _opener().open(request, timeout=15) as response:
-                _url(response.geturl())
-                if getattr(response, 'status', 200) != 200:
-                    raise ValueError('The installer server did not return a complete response.')
-                while True:
-                    if time.monotonic() >= deadline:
-                        raise TimeoutError('The prerequisite download exceeded its time budget.')
-                    block = response.read1(min(1024 * 1024, MAX_DOWNLOAD - count + 1))
-                    if not block:
-                        break
-                    count += len(block)
-                    if count > MAX_DOWNLOAD:
-                        raise ValueError('The prerequisite download exceeded its byte budget.')
-                    if shutil.disk_usage(directory).free < len(block) + RESERVE_BYTES:
-                        raise OSError('Not enough free disk space for the prerequisite download.')
-                    digest.update(block)
-                    output.write(block)
-            if time.monotonic() >= deadline or count == 0 or digest.hexdigest() != SHA256:
-                raise ValueError('The prerequisite download failed its deadline or exact SHA-256 check.')
+    with _download_owner(stage, deadline, lambda: _discard_owned(stage, owner)):
+        try:
+            output = os.fdopen(descriptor, 'wb')
+        except BaseException as error:
+            try:
+                os.close(descriptor)
+            except BaseException:
+                pass
+            raise error
+        with _download_owner(output, deadline):
+            opener, url, visited = _opener(), _url(URL), set()
+            completed = False
+            count = 0
+            for attempt in range(4):
+                _remaining(deadline)
+                if url in visited:
+                    raise ValueError('The prerequisite redirect repeats an earlier URL.')
+                visited.add(url)
+                request = urllib.request.Request(url, headers={
+                    'User-Agent': 'Resonance-explicit-Microsoft-prerequisite/1', 'Accept-Encoding': 'identity'})
+                request._resonance_download_deadline = deadline
+                try:
+                    response = opener.open(request, timeout=_remaining(deadline))
+                except urllib.error.HTTPError as error:
+                    with _download_owner(error, deadline):
+                        raise
+                with _download_owner(response, deadline):
+                    _remaining(deadline)
+                    if (not isinstance(response, http.client.HTTPResponse)
+                            or _url(response.geturl()) != url):
+                        raise ValueError('The fixed installer response identity changed.')
+                    if response.status in (301, 302, 303, 307, 308):
+                        locations = response.headers.get_all('Location', [])
+                        if attempt == 3 or len(locations) != 1 or not locations[0].strip():
+                            raise ValueError('The prerequisite redirect exceeded its fixed admission.')
+                        url = _url(urllib.parse.urljoin(url, locations[0]))
+                    elif response.status == 200:
+                        count = _download_body(response, output, directory, deadline)
+                        completed = True
+                    else:
+                        raise ValueError('The installer server did not return a complete response.')
+                if completed:
+                    break
+            if not completed:
+                raise ValueError('The prerequisite response did not complete.')
+            _remaining(deadline)
             output.flush()
+            _remaining(deadline)
             os.fsync(output.fileno())
+            _remaining(deadline)
         current = _plain(stage)
-        if (current.st_dev, current.st_ino) != owner:
-            raise ValueError('The owned prerequisite stage was replaced.')
+        if (current.st_dev, current.st_ino) != owner or current.st_size != count:
+            raise ValueError('The owned prerequisite stage changed.')
+        _remaining(deadline)
         if os.path.lexists(target):
             raise FileExistsError('An existing installer is never replaced.')
         # This entry point runs on Windows; rename does not replace a target.
         os.rename(stage, target)
+        _remaining(deadline)
         return target
-    finally:
-        _discard_owned(stage, owner)
 
 
 @contextmanager
@@ -486,7 +725,10 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, add_help=False)
     parser.add_argument('-h', '--help', action='store_true',
                         help='Show these instructions without preparing or installing anything.')
-    parser.add_argument('--interactive', action='store_true', help='Require YES before the official download and installation.')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--interactive', action='store_true', help='Require YES before the official download and installation.')
+    mode.add_argument('--check-only', action='store_true',
+                      help='Check the existing system prerequisite without download, installation or consent prompts.')
     parser.add_argument('--language', choices=('uk', 'en'), default='uk', help='Language of the setup instructions.')
     parser.add_argument('--details', action='store_true', help='Show the exact source URL, hash and diagnostic details.')
     args = parser.parse_args(argv)
@@ -494,12 +736,20 @@ def main(argv=None):
         parser.print_help()
         # Setup.cmd continues to Install.cmd only on zero. Help must not
         # authorize that transition; direct read-only help keeps exit zero.
-        return 130 if args.interactive else 0
+        return 130 if args.interactive or args.check_only else 0
     LANGUAGE, DETAILS, LAST_RECEIPT_FOLDER = args.language, args.details, None
     try:
         _windows()
         bundle = _bundle()
         _recheck(bundle)
+        if args.check_only:
+            report = _native_check()
+            _recheck(bundle)
+            if DETAILS:
+                print(json.dumps({'prerequisite': report, 'download': 'NOT_REQUESTED',
+                                  'application_installation': 'NOT_RUN'}))
+            _say('ready')
+            return 0
         installed = _installed_version()
         _say('title')
         _say('present' if installed is not None and installed >= VERSION else 'needed')

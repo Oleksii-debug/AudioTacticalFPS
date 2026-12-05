@@ -57,11 +57,11 @@ def admitted_fixture(carrier):
         status="PASS", source_commit=carrier.PRODUCT, source_tree=carrier.TREE,
         control_commit=pin["control"], run_id=17, run_attempt=1,
         proof_commit=pin["proof_commit"],
-        source_scope="DECLARED_380_MODULE_COMPOSITION",
+        source_scope="DECLARED_383_MODULE_COMPOSITION",
         complete_repository_scope=False,
         original_totals={
-            "linux": dict(modules=343, passed=1000, failed=0, skipped=4),
-            "windows": dict(modules=377, passed=1200, failed=0, skipped=15)})
+            "linux": dict(modules=346, passed=1000, failed=0, skipped=4),
+            "windows": dict(modules=379, passed=1200, failed=0, skipped=15)})
     raw = carrier.encoded(receipt)
     pin.update(admission_bytes=len(raw), admission_sha256=sha256(raw).hexdigest())
     return plan, raw

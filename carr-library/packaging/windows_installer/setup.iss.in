@@ -133,6 +133,55 @@ begin
   if not Result then Log('Resonance maintenance did not complete: ' + Operation + ', code ' + IntToStr(ExitCode));
 end;
 
+function PrepareNativePrerequisite(var NeedsRestart: Boolean): String;
+var
+  Arguments, ManifestPath: String;
+  ExitCode: Integer;
+  Started, Silent: Boolean;
+begin
+  Result := '';
+  ManifestPath := Bootstrap + '\payload\bundle-manifest.json';
+  if Lowercase(GetSHA256OfFile(ManifestPath)) <> BundleHash then begin
+    Result := 'The extracted setup bundle changed. Keep the original setup and try again.';
+    Exit;
+  end;
+  Arguments := '-I -B -X utf8 ' +
+    Quote(Bootstrap + '\payload\tools\native-setup\setup_local_native.py');
+  Silent := WizardSilent;
+  ExitCode := -1;
+  if Silent then begin
+    { A read-only plan returns zero too; only the actual check may admit bootstrap. }
+    Arguments := Arguments + ' --check-only --language uk --details';
+    Started := ExecAndLogOutput(Bootstrap + '\payload\runtime\python.exe',
+      Arguments, Bootstrap + '\payload', SW_HIDE, ewWaitUntilTerminated, ExitCode, nil);
+  end else begin
+    { Keep the helper's YES prompt and Microsoft's own EULA/UAC visible. }
+    Arguments := Arguments + ' --interactive --language uk';
+    Started := Exec(Bootstrap + '\payload\runtime\python.exe',
+      Arguments, Bootstrap + '\payload', SW_SHOWNORMAL, ewWaitUntilTerminated, ExitCode);
+  end;
+  Log('Resonance prerequisite helper exit or start error: ' + IntToStr(ExitCode));
+  if not Started then begin
+    Result := 'The Microsoft prerequisite check could not start. No application bootstrap was attempted.';
+    Exit;
+  end;
+  if ExitCode = 0 then begin
+    if Lowercase(GetSHA256OfFile(ManifestPath)) <> BundleHash then
+      Result := 'The extracted setup bundle changed during prerequisite preparation.';
+    Exit;
+  end;
+  if ExitCode = 130 then
+    Result := 'Prerequisite preparation was cancelled. Run ResonanceSetup.exe again when ready.'
+  else if ExitCode = 3010 then begin
+    { The interactive helper never requests an automatic restart. }
+    if not Silent then NeedsRestart := True;
+    Result := 'Restart Windows when ready, then run ResonanceSetup.exe again. The requested installation or update has not started.';
+  end else if Silent then
+    Result := 'The required Microsoft C++ runtime is not ready. Run ResonanceSetup.exe without /SILENT or /VERYSILENT to review its preparation.'
+  else
+    Result := 'Microsoft prerequisite preparation did not complete. Keep the setup log and any Resonance-Microsoft-* folder in %TEMP%, then run ResonanceSetup.exe again.';
+end;
+
 function CacheNeeded: Boolean;
 begin
   Result := CompareText(ExpandConstant('{srcexe}'), ExpandConstant('{app}\maintenance\ResonanceSetup.exe')) <> 0;
@@ -177,6 +226,11 @@ begin
       ReleaseLease;
       Exit;
     end;
+    Result := PrepareNativePrerequisite(NeedsRestart);
+    if Result <> '' then begin
+      ReleaseLease;
+      Exit;
+    end;
     WizardForm.PreparingLabel.Caption := 'Applying the reviewed update while retaining the complete previous installation.';
     if not RunHelper('upgrade', True) then begin
       Result := 'The update requires recovery by its trusted owner. Retained files and research data were not removed.';
@@ -196,6 +250,11 @@ begin
   end;
   if not RunHelper('check', True) then begin
     Result := 'The installation identity or maintenance files changed. Existing files were retained; use the original verified setup in a new folder.';
+    ReleaseLease;
+    Exit;
+  end;
+  Result := PrepareNativePrerequisite(NeedsRestart);
+  if Result <> '' then begin
     ReleaseLease;
     Exit;
   end;
