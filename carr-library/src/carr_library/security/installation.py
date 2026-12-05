@@ -593,7 +593,12 @@ class UpdateTransaction:
                     if current == before:
                         self._rollback(record)
                     raise
-            self._write(record, 'complete')
+                # After the protected commit, never enter the rollback handler
+                # again. Keep the pending receipt if final authority changed.
+                self._verify_candidate(self.installed, record)
+                if self.anchor.load() != replacement:
+                    raise TrustError('Protected update state changed after portable commit. Preserve data and use owner recovery.')
+                self._write(record, 'complete')
             return {'status': 'complete', 'version': release.version, 'build': release.build,
                     'backup': str(self.work / record['backup']), 'backup_sha256': record['backup_sha256'],
                     'previous': str(previous), 'source_commit': release.source_commit}
