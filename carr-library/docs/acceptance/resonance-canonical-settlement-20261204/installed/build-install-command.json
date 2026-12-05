@@ -1,0 +1,44 @@
+{
+  "commands": [
+    [
+      "/workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python",
+      "-B",
+      "-m",
+      "pip",
+      "wheel",
+      "--no-index",
+      "--no-deps",
+      "--no-build-isolation",
+      "--wheel-dir",
+      "/workspace/scratch/72bb2e44fd80/canonical-settlement-installed-validation/wheel",
+      "/workspace/scratch/72bb2e44fd80/canonical-settlement-union/carr-library"
+    ],
+    [
+      "/workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python",
+      "-B",
+      "-m",
+      "venv",
+      "--without-pip",
+      "/workspace/scratch/72bb2e44fd80/canonical-settlement-installed-validation/installed-venv"
+    ],
+    [
+      "/workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python",
+      "-B",
+      "-m",
+      "pip",
+      "--python",
+      "/workspace/scratch/72bb2e44fd80/canonical-settlement-installed-validation/installed-venv/bin/python",
+      "install",
+      "--no-index",
+      "--no-deps",
+      "--no-compile",
+      "/workspace/scratch/72bb2e44fd80/canonical-settlement-installed-validation/wheel/universal_research_library-0.2.0.dev3-py3-none-any.whl"
+    ]
+  ],
+  "application_site": "/workspace/scratch/72bb2e44fd80/canonical-settlement-installed-validation/installed-venv/lib/python3.12/site-packages",
+  "dependencies_site": "/workspace/scratch/2b7d77fa8f82/resonance/.venv/lib/python3.12/site-packages",
+  "wheel_bytes": 2767157,
+  "wheel_sha256": "1197d9ea231d1ff246a49df68f31ea8b25e443652db531e014dc2d5b7b08d8c1",
+  "source_commit": "ddf07060ef122e957e7fb949350eaf4032b9caf3",
+  "source_tree": "f04f195e01b7af046f83df2b5ed67d3ad155d9a4"
+}

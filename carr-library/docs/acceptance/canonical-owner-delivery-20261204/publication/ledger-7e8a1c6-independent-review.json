@@ -1,0 +1,149 @@
+{
+  "verdict": "ACCEPT_DOCS_ONLY",
+  "commit": "7e8a1c6b25d958da3c42fa6d173e47aa958b7171",
+  "tree": "dae35819087e0824961f62f31ace7fbf0a07a868",
+  "parents": [
+    "c7cc8b12d5bef5dcea38958646b07cdb648d3854"
+  ],
+  "added_files": 73,
+  "product_code_or_workflow_changes": 0,
+  "top_manifest_payloads_checked": 72,
+  "payload_bytes": 1079345,
+  "top_manifest_sha256": "213d6367799d71f512c4b4e03673fab44f78ea4114ca9c612da3f5b7d2a1f76a",
+  "submanifest_entries_checked": 56,
+  "logical_raw_entries_reproduced_from_gzip": [
+    "accepted-backup-2152/job-145375408572-decoded.log"
+  ],
+  "fresh_full_logs_verified": [
+    {
+      "path": "source-strict.stdout.log.gz",
+      "raw_bytes": 4321714,
+      "raw_sha256": "3aed8838e16580601d9c31e40e5cdcefd6ed894bc9ebed87e764d4bec84b951a"
+    },
+    {
+      "path": "installed-strict.stdout.log.gz",
+      "raw_bytes": 4319293,
+      "raw_sha256": "5b9505a75e2bb0cecf13bc338a199e371a99fb73f571bfa7ad525d27d25dc90a"
+    },
+    {
+      "path": "wheel-build.stdout.log.gz",
+      "raw_bytes": 140363,
+      "raw_sha256": "8b3ddc55726b3698e13216b886f3b03526ca6e8224af24f5643e5003bb65d405"
+    },
+    {
+      "path": "install.stdout.log.gz",
+      "raw_bytes": 472,
+      "raw_sha256": "b52064fd6a61493467805bb2c7cd99de6143dfb82d65033ec19a6c9a14613ac3"
+    },
+    {
+      "path": "pip-check.stdout.log.gz",
+      "raw_bytes": 30,
+      "raw_sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
+    }
+  ],
+  "cohorts": {
+    "source": {
+      "suites": 16,
+      "passed": 2574,
+      "failed": 0,
+      "skipped": 0,
+      "mode_recorded": "source",
+      "source_commit": "adf9f2f9bdc9bba5fa369891f7d8739d9ea01843",
+      "source_tree": "8e42e3a6be0822413e4a05eef92db2fbb4e0c232",
+      "logged_case_nodes": 2574,
+      "distinct_logged_case_nodes": 2574,
+      "installed_origin_checks": 0,
+      "declared_python_files_per_child": []
+    },
+    "installed": {
+      "suites": 16,
+      "passed": 2574,
+      "failed": 0,
+      "skipped": 0,
+      "mode_recorded": "installed",
+      "source_commit": "adf9f2f9bdc9bba5fa369891f7d8739d9ea01843",
+      "source_tree": "8e42e3a6be0822413e4a05eef92db2fbb4e0c232",
+      "logged_case_nodes": 2574,
+      "distinct_logged_case_nodes": 2574,
+      "installed_origin_checks": 16,
+      "declared_python_files_per_child": [
+        475,
+        475,
+        475,
+        475,
+        475,
+        475,
+        475,
+        475,
+        475,
+        475,
+        475,
+        475,
+        475,
+        475,
+        475,
+        475
+      ]
+    }
+  },
+  "exact_case_node_sets_equal": true,
+  "conversion_receipts_checked": [
+    {
+      "mode": "linux",
+      "suites": 29,
+      "passed": 824,
+      "head": "d569ac8a6ba47cf03f099399750a0ebdb7981699",
+      "log_bytes": 249223
+    },
+    {
+      "mode": "windows",
+      "suites": 3,
+      "passed": 50,
+      "head": "d569ac8a6ba47cf03f099399750a0ebdb7981699",
+      "log_bytes": 50474
+    }
+  ],
+  "historical_selected_bytes_match_original_archives": [
+    {
+      "name": "historical-496-core",
+      "selected_members": 77,
+      "junit_readback": {
+        "members_checked": 65,
+        "testcase_records": 3093,
+        "distinct_classname_name_pairs": 3093,
+        "failure_elements": 0,
+        "error_elements": 0,
+        "skipped_elements": 6
+      },
+      "head": "49609080296a18178bd98cd9fab5f0e9a09e044c",
+      "conclusion": "success"
+    },
+    {
+      "name": "historical-016-desktop",
+      "selected_members": 14,
+      "junit_readback": {
+        "members_checked": 2,
+        "testcase_records": 6610,
+        "distinct_classname_name_pairs": 6610,
+        "failure_elements": 0,
+        "error_elements": 0,
+        "skipped_elements": 0
+      },
+      "head": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+      "conclusion": "success"
+    }
+  ],
+  "copy_provenance_records_checked": 42,
+  "available_originals_byte_compared": 42,
+  "scope_review": [
+    "Current c388 owner native remains PENDING; old0df CANCELLED is SUPERSEDED.",
+    "Fresh adf tests remain Linux source/installed on tree8e42; wheel identity to c388 is a separate re-verification, not new execution.",
+    "Backup6d28/67f5 selected;3496/c773 remains superseded despite its own native success.",
+    "Conversion source Linux824/Windows50 remains d569-specific and distinguishes installed/final installer NOT_RUN.",
+    "Historical016 is6610 distinct,0skip;496 is3087PASS+6SKIP. Neither transfers to current owner.",
+    "Original reader3949 cancellation is retained with unknown cause/404 log; no PASS or source defect inferred.",
+    "Licensed model/physical/NVDA/audio/Authenticode limits retained."
+  ],
+  "product_tests_executed_by_review": false,
+  "mutations": "Local review receipt only; no source, branch, remote or published ledger edits."
+}

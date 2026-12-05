@@ -1,6 +1,7 @@
 """Reconcile real catalog COMMIT acknowledgement failures before returning."""
 from contextlib import closing
 import errno
+import importlib
 from hashlib import sha256
 import sqlite3
 
@@ -55,6 +56,10 @@ def test_catalog_commit_acknowledgement_is_classified_immediately(
             armed = True
             if boundary == 'before' and kind == 'stop' and route != 'ordinary':
                 assert ingest.run('A', job, tmp_path, source.name)['state'] == 'cancelled'
+            elif boundary == 'after':
+                result = ingest.run('A', job, tmp_path, source.name)
+                assert result['state'] == 'complete' and result['publication_recovered'] is True
+                assert result['completed'] == result['total'] and result['error'] is None
             else:
                 with pytest.raises(type(primary)) as caught:
                     ingest.run('A', job, tmp_path, source.name)
@@ -115,9 +120,9 @@ def test_failed_acknowledgement_retains_newer_active_revision(tmp_path, monkeypa
                 raise primary
 
             monkeypatch.setattr(storage, 'publish_revision', committed)
-            with pytest.raises(type(primary)) as caught:
-                ingest.run('A', job, tmp_path, source.name)
-            assert caught.value is primary
+            result = ingest.run('A', job, tmp_path, source.name)
+            assert result['state'] == 'superseded' and result['publication_recovered'] is True
+            assert result['completed'] == result['total'] and result['error'] is None
             assert ingest.inspect('A', job)['state'] == 'superseded'
             assert ingest.inspect('A', job)['error'] is None
             assert storage.db.execute('SELECT revision FROM active').fetchone()[0] == newer
@@ -140,15 +145,25 @@ def test_unverifiable_catalog_never_produces_a_success_receipt(tmp_path, monkeyp
     with closing(Storage(tmp_path / 'catalog.sqlite')) as storage:
         with closing(_engine(tmp_path / 'imports.sqlite', storage, route)) as ingest:
             job = ingest.start('A', 'edition', tmp_path, source.name)
-            publish, record_failure = storage.publish_revision, ingest._record_failure
+            publish = storage.publish_revision
+            producer = importlib.import_module(type(ingest).__module__)
+            settle = producer.settle_publication_error
+            published, changed = False, False
 
             def committed(*args, **kwargs):
+                nonlocal published
                 publish(*args, **kwargs)
+                published = True
                 raise primary
 
             def changed_boundary(*args, **kwargs):
-                # Inject after the original journal transaction has rolled
-                # back, at the same boundary a failed writer must revalidate.
+                nonlocal changed
+                # The producer has rolled back its journal transaction. Inject
+                # before the recovery helper checks catalog transaction state
+                # or rereads the current identity and publication receipt.
+                assert published and not changed
+                assert not ingest.db.in_transaction
+                changed = True
                 if fault == 'checkpoint':
                     payload = '{}'
                     ingest.db.execute('UPDATE checkpoint SET payload=?,digest=? WHERE job=? AND ordinal=1',
@@ -163,16 +178,17 @@ def test_unverifiable_catalog_never_produces_a_success_receipt(tmp_path, monkeyp
                     storage._revision_transaction_failed = True
                 else:
                     storage.db.close()
-                return record_failure(*args, **kwargs)
+                return settle(*args, **kwargs)
 
             monkeypatch.setattr(storage, 'publish_revision', committed)
-            monkeypatch.setattr(ingest, '_record_failure', changed_boundary)
+            monkeypatch.setattr(producer, 'settle_publication_error', changed_boundary)
             try:
                 with pytest.raises(OSError) as caught:
                     ingest.run('A', job, tmp_path, source.name)
                 assert caught.value is primary
+                assert published and changed
                 assert ingest.inspect('A', job)['state'] == 'pending'
-                assert any('Catalog publication reconciliation did not finish' in note for note in primary.__notes__)
+                assert any('publication recovery could not be completed' in note for note in primary.__notes__)
                 assert not ingest.db.in_transaction
                 assert source.read_bytes() == original
                 if fault == 'open':
@@ -201,9 +217,9 @@ def test_stop_arriving_after_catalog_commit_cannot_cancel_accepted_rows(tmp_path
                 raise primary
 
             monkeypatch.setattr(storage, 'publish_revision', committed)
-            with pytest.raises(InterruptedError) as caught:
-                ingest.run('A', job, tmp_path, source.name, cancelled=lambda: stopped)
-            assert caught.value is primary
+            result = ingest.run('A', job, tmp_path, source.name, cancelled=lambda: stopped)
+            assert result['state'] == 'complete' and result['publication_recovered'] is True
+            assert result['completed'] == result['total'] and result['error'] is None
             assert ingest.inspect('A', job)['state'] == 'complete'
             assert storage.db.execute('SELECT revision FROM active').fetchone()[0] == job
             if route == 'file-pdf':
@@ -259,7 +275,7 @@ def test_reconciliation_receipt_failure_keeps_original_catalog_error(tmp_path, m
                 ingest.run('A', job, tmp_path, source.name)
             assert caught.value is primary
             assert receipt_fired and not receipt_armed
-            assert any('failure status write also failed' in note for note in primary.__notes__)
+            assert any('publication recovery could not be completed' in note for note in primary.__notes__)
             assert all(str(secondary) not in note for note in primary.__notes__)
             assert ingest.inspect('A', job)['state'] == ('complete' if boundary == 'after' else 'pending')
             assert _checkpoints(ingest, job) == checkpoints
@@ -315,7 +331,7 @@ def test_persistent_catalog_acknowledgement_failure_requires_reopen(tmp_path, mo
                     ingest.run('A', job, tmp_path, source.name)
                 assert caught.value is primary
                 assert failed_commits == 2
-                assert any('Catalog publication reconciliation did not finish' in note for note in primary.__notes__)
+                assert any('publication recovery could not be completed' in note for note in primary.__notes__)
                 expected = 'pending'
                 assert ingest.inspect('A', job)['state'] == expected
                 assert not ingest.db.in_transaction and not storage.db.in_transaction

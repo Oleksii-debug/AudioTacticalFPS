@@ -1,0 +1,625 @@
+RUN: required suite: tests/packaging/test_ci_check_spawn_origins.py
+RUN: required suite: tests/ingest/test_res12_catalog_postcheck.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/72bb2e44fd80/canonical-settlement-union/carr-library
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-None-healthy] FAILED [  8%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-None-corrupt-index] PASSED [ 16%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-5-healthy] FAILED [ 25%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-5-corrupt-index] PASSED [ 33%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-6-healthy] FAILED [ 41%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-6-corrupt-index] PASSED [ 50%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-None-healthy] FAILED [ 58%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-None-corrupt-index] PASSED [ 66%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-5-healthy] FAILED [ 75%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-5-corrupt-index] PASSED [ 83%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-6-healthy] FAILED [ 91%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-6-corrupt-index] PASSED [100%]
+
+=================================== FAILURES ===================================
+_ test_catalog_check_acknowledgement_settles_only_verified_publication[io-None-healthy] _
+
+tmp_path = PosixPath('/tmp/carr-ci-to496vqn/pytest/test_catalog_check_acknowledge0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9f77feb1d0>
+publisher_schema = None, kind = 'io', corrupt = False
+
+    @pytest.mark.parametrize('corrupt', [False, True], ids=['healthy', 'corrupt-index'])
+    @pytest.mark.parametrize('publisher_schema', [None, 5, 6])
+    @pytest.mark.parametrize('kind', ['io', 'stop'])
+    def test_catalog_check_acknowledgement_settles_only_verified_publication(tmp_path, monkeypatch, publisher_schema, kind, corrupt):
+        source = _source(tmp_path, 'ordinary')
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'postpublication check acknowledgement') if kind == 'io' else InterruptedError('postpublication check acknowledgement')
+        original_connect = sqlite3.connect
+        armed, catalog_commits = False, 0
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                nonlocal catalog_commits
+                result = super().commit()
+                if armed:
+                    catalog_commits += 1
+                    if catalog_commits == 2:
+                        if corrupt:
+                            # Make a real committed integrity violation after the
+                            # first check. Recovery must validate current rows.
+                            self.execute('DELETE FROM indexed')
+                        raise primary
+                return result
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = Fault
+            return original_connect(database, *args, **kwargs)
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target, **({} if publisher_schema is None else {'schema_version': publisher_schema}))) as storage:
+            publisher = storage
+            if publisher_schema is not None:
+                with storage.transaction():
+                    storage.db.execute('INSERT INTO workspace VALUES(?)', ('A',))
+                    storage.db.execute('INSERT INTO workspace_meta(workspace,name) VALUES(?,?)', ('A', 'Workspace'))
+                asset = snapshot(tmp_path, source.name)
+                publisher = _CatalogPublisher(storage, Registration('work', 'edition', asset.manifest(), 'Title'))
+            with closing(Ingest(journal, publisher)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                if corrupt:
+                    with pytest.raises(type(primary)) as caught:
+                        ingest.run('A', job, tmp_path, source.name)
+                    assert caught.value is primary
+                else:
+>                   result = ingest.run('A', job, tmp_path, source.name)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ingest/test_res12_catalog_postcheck.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ingest/pipeline.py:370: in run
+    self._record_failure(job, 'failed', 'step_failed', primary,
+src/carr_library/ingest/pipeline.py:131: in _record_failure
+    raise primary from None
+src/carr_library/ingest/pipeline.py:348: in run
+    self.storage.check()
+src/carr_library/storage/revisions.py:511: in check
+    with self.transaction():
+         ^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:144: in __exit__
+    next(self.gen)
+src/carr_library/storage/revisions.py:253: in transaction
+    self.db.commit()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_res12_catalog_postcheck.test_catalog_check_acknowledgement_settles_only_verified_publication.<locals>.Fault object at 0x7f9f77e15350>
+
+    def commit(self):
+        nonlocal catalog_commits
+        result = super().commit()
+        if armed:
+            catalog_commits += 1
+            if catalog_commits == 2:
+                if corrupt:
+                    # Make a real committed integrity violation after the
+                    # first check. Recovery must validate current rows.
+                    self.execute('DELETE FROM indexed')
+>               raise primary
+E               OSError: [Errno 5] postpublication check acknowledgement
+E               Import journal retains a durable publication receipt; inspect journal before retry.
+
+tests/ingest/test_res12_catalog_postcheck.py:40: OSError
+_ test_catalog_check_acknowledgement_settles_only_verified_publication[io-5-healthy] _
+
+tmp_path = PosixPath('/tmp/carr-ci-to496vqn/pytest/test_catalog_check_acknowledge2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9f77e73650>
+publisher_schema = 5, kind = 'io', corrupt = False
+
+    @pytest.mark.parametrize('corrupt', [False, True], ids=['healthy', 'corrupt-index'])
+    @pytest.mark.parametrize('publisher_schema', [None, 5, 6])
+    @pytest.mark.parametrize('kind', ['io', 'stop'])
+    def test_catalog_check_acknowledgement_settles_only_verified_publication(tmp_path, monkeypatch, publisher_schema, kind, corrupt):
+        source = _source(tmp_path, 'ordinary')
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'postpublication check acknowledgement') if kind == 'io' else InterruptedError('postpublication check acknowledgement')
+        original_connect = sqlite3.connect
+        armed, catalog_commits = False, 0
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                nonlocal catalog_commits
+                result = super().commit()
+                if armed:
+                    catalog_commits += 1
+                    if catalog_commits == 2:
+                        if corrupt:
+                            # Make a real committed integrity violation after the
+                            # first check. Recovery must validate current rows.
+                            self.execute('DELETE FROM indexed')
+                        raise primary
+                return result
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = Fault
+            return original_connect(database, *args, **kwargs)
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target, **({} if publisher_schema is None else {'schema_version': publisher_schema}))) as storage:
+            publisher = storage
+            if publisher_schema is not None:
+                with storage.transaction():
+                    storage.db.execute('INSERT INTO workspace VALUES(?)', ('A',))
+                    storage.db.execute('INSERT INTO workspace_meta(workspace,name) VALUES(?,?)', ('A', 'Workspace'))
+                asset = snapshot(tmp_path, source.name)
+                publisher = _CatalogPublisher(storage, Registration('work', 'edition', asset.manifest(), 'Title'))
+            with closing(Ingest(journal, publisher)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                if corrupt:
+                    with pytest.raises(type(primary)) as caught:
+                        ingest.run('A', job, tmp_path, source.name)
+                    assert caught.value is primary
+                else:
+>                   result = ingest.run('A', job, tmp_path, source.name)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ingest/test_res12_catalog_postcheck.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ingest/pipeline.py:370: in run
+    self._record_failure(job, 'failed', 'step_failed', primary,
+src/carr_library/ingest/pipeline.py:131: in _record_failure
+    raise primary from None
+src/carr_library/ingest/pipeline.py:348: in run
+    self.storage.check()
+src/carr_library/application.py:152: in check
+    return self.storage.check()
+           ^^^^^^^^^^^^^^^^^^^^
+src/carr_library/storage/revisions.py:511: in check
+    with self.transaction():
+         ^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:144: in __exit__
+    next(self.gen)
+src/carr_library/storage/revisions.py:253: in transaction
+    self.db.commit()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_res12_catalog_postcheck.test_catalog_check_acknowledgement_settles_only_verified_publication.<locals>.Fault object at 0x7f9f77e16e50>
+
+    def commit(self):
+        nonlocal catalog_commits
+        result = super().commit()
+        if armed:
+            catalog_commits += 1
+            if catalog_commits == 2:
+                if corrupt:
+                    # Make a real committed integrity violation after the
+                    # first check. Recovery must validate current rows.
+                    self.execute('DELETE FROM indexed')
+>               raise primary
+E               OSError: [Errno 5] postpublication check acknowledgement
+E               Import journal retains a durable publication receipt; inspect journal before retry.
+
+tests/ingest/test_res12_catalog_postcheck.py:40: OSError
+_ test_catalog_check_acknowledgement_settles_only_verified_publication[io-6-healthy] _
+
+tmp_path = PosixPath('/tmp/carr-ci-to496vqn/pytest/test_catalog_check_acknowledge4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9f77ecb260>
+publisher_schema = 6, kind = 'io', corrupt = False
+
+    @pytest.mark.parametrize('corrupt', [False, True], ids=['healthy', 'corrupt-index'])
+    @pytest.mark.parametrize('publisher_schema', [None, 5, 6])
+    @pytest.mark.parametrize('kind', ['io', 'stop'])
+    def test_catalog_check_acknowledgement_settles_only_verified_publication(tmp_path, monkeypatch, publisher_schema, kind, corrupt):
+        source = _source(tmp_path, 'ordinary')
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'postpublication check acknowledgement') if kind == 'io' else InterruptedError('postpublication check acknowledgement')
+        original_connect = sqlite3.connect
+        armed, catalog_commits = False, 0
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                nonlocal catalog_commits
+                result = super().commit()
+                if armed:
+                    catalog_commits += 1
+                    if catalog_commits == 2:
+                        if corrupt:
+                            # Make a real committed integrity violation after the
+                            # first check. Recovery must validate current rows.
+                            self.execute('DELETE FROM indexed')
+                        raise primary
+                return result
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = Fault
+            return original_connect(database, *args, **kwargs)
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target, **({} if publisher_schema is None else {'schema_version': publisher_schema}))) as storage:
+            publisher = storage
+            if publisher_schema is not None:
+                with storage.transaction():
+                    storage.db.execute('INSERT INTO workspace VALUES(?)', ('A',))
+                    storage.db.execute('INSERT INTO workspace_meta(workspace,name) VALUES(?,?)', ('A', 'Workspace'))
+                asset = snapshot(tmp_path, source.name)
+                publisher = _CatalogPublisher(storage, Registration('work', 'edition', asset.manifest(), 'Title'))
+            with closing(Ingest(journal, publisher)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                if corrupt:
+                    with pytest.raises(type(primary)) as caught:
+                        ingest.run('A', job, tmp_path, source.name)
+                    assert caught.value is primary
+                else:
+>                   result = ingest.run('A', job, tmp_path, source.name)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ingest/test_res12_catalog_postcheck.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ingest/pipeline.py:370: in run
+    self._record_failure(job, 'failed', 'step_failed', primary,
+src/carr_library/ingest/pipeline.py:131: in _record_failure
+    raise primary from None
+src/carr_library/ingest/pipeline.py:348: in run
+    self.storage.check()
+src/carr_library/application.py:152: in check
+    return self.storage.check()
+           ^^^^^^^^^^^^^^^^^^^^
+src/carr_library/storage/revisions.py:511: in check
+    with self.transaction():
+         ^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:144: in __exit__
+    next(self.gen)
+src/carr_library/storage/revisions.py:253: in transaction
+    self.db.commit()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_res12_catalog_postcheck.test_catalog_check_acknowledgement_settles_only_verified_publication.<locals>.Fault object at 0x7f9f77c94450>
+
+    def commit(self):
+        nonlocal catalog_commits
+        result = super().commit()
+        if armed:
+            catalog_commits += 1
+            if catalog_commits == 2:
+                if corrupt:
+                    # Make a real committed integrity violation after the
+                    # first check. Recovery must validate current rows.
+                    self.execute('DELETE FROM indexed')
+>               raise primary
+E               OSError: [Errno 5] postpublication check acknowledgement
+E               Import journal retains a durable publication receipt; inspect journal before retry.
+
+tests/ingest/test_res12_catalog_postcheck.py:40: OSError
+_ test_catalog_check_acknowledgement_settles_only_verified_publication[stop-None-healthy] _
+
+tmp_path = PosixPath('/tmp/carr-ci-to496vqn/pytest/test_catalog_check_acknowledge6')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9f77d54230>
+publisher_schema = None, kind = 'stop', corrupt = False
+
+    @pytest.mark.parametrize('corrupt', [False, True], ids=['healthy', 'corrupt-index'])
+    @pytest.mark.parametrize('publisher_schema', [None, 5, 6])
+    @pytest.mark.parametrize('kind', ['io', 'stop'])
+    def test_catalog_check_acknowledgement_settles_only_verified_publication(tmp_path, monkeypatch, publisher_schema, kind, corrupt):
+        source = _source(tmp_path, 'ordinary')
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'postpublication check acknowledgement') if kind == 'io' else InterruptedError('postpublication check acknowledgement')
+        original_connect = sqlite3.connect
+        armed, catalog_commits = False, 0
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                nonlocal catalog_commits
+                result = super().commit()
+                if armed:
+                    catalog_commits += 1
+                    if catalog_commits == 2:
+                        if corrupt:
+                            # Make a real committed integrity violation after the
+                            # first check. Recovery must validate current rows.
+                            self.execute('DELETE FROM indexed')
+                        raise primary
+                return result
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = Fault
+            return original_connect(database, *args, **kwargs)
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target, **({} if publisher_schema is None else {'schema_version': publisher_schema}))) as storage:
+            publisher = storage
+            if publisher_schema is not None:
+                with storage.transaction():
+                    storage.db.execute('INSERT INTO workspace VALUES(?)', ('A',))
+                    storage.db.execute('INSERT INTO workspace_meta(workspace,name) VALUES(?,?)', ('A', 'Workspace'))
+                asset = snapshot(tmp_path, source.name)
+                publisher = _CatalogPublisher(storage, Registration('work', 'edition', asset.manifest(), 'Title'))
+            with closing(Ingest(journal, publisher)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                if corrupt:
+                    with pytest.raises(type(primary)) as caught:
+                        ingest.run('A', job, tmp_path, source.name)
+                    assert caught.value is primary
+                else:
+>                   result = ingest.run('A', job, tmp_path, source.name)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ingest/test_res12_catalog_postcheck.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ingest/pipeline.py:370: in run
+    self._record_failure(job, 'failed', 'step_failed', primary,
+src/carr_library/ingest/pipeline.py:131: in _record_failure
+    raise primary from None
+src/carr_library/ingest/pipeline.py:348: in run
+    self.storage.check()
+src/carr_library/storage/revisions.py:511: in check
+    with self.transaction():
+         ^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:144: in __exit__
+    next(self.gen)
+src/carr_library/storage/revisions.py:253: in transaction
+    self.db.commit()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_res12_catalog_postcheck.test_catalog_check_acknowledgement_settles_only_verified_publication.<locals>.Fault object at 0x7f9f77c94c50>
+
+    def commit(self):
+        nonlocal catalog_commits
+        result = super().commit()
+        if armed:
+            catalog_commits += 1
+            if catalog_commits == 2:
+                if corrupt:
+                    # Make a real committed integrity violation after the
+                    # first check. Recovery must validate current rows.
+                    self.execute('DELETE FROM indexed')
+>               raise primary
+E               InterruptedError: postpublication check acknowledgement
+E               Import journal retains a durable publication receipt; inspect journal before retry.
+
+tests/ingest/test_res12_catalog_postcheck.py:40: InterruptedError
+_ test_catalog_check_acknowledgement_settles_only_verified_publication[stop-5-healthy] _
+
+tmp_path = PosixPath('/tmp/carr-ci-to496vqn/pytest/test_catalog_check_acknowledge8')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9f77d54830>
+publisher_schema = 5, kind = 'stop', corrupt = False
+
+    @pytest.mark.parametrize('corrupt', [False, True], ids=['healthy', 'corrupt-index'])
+    @pytest.mark.parametrize('publisher_schema', [None, 5, 6])
+    @pytest.mark.parametrize('kind', ['io', 'stop'])
+    def test_catalog_check_acknowledgement_settles_only_verified_publication(tmp_path, monkeypatch, publisher_schema, kind, corrupt):
+        source = _source(tmp_path, 'ordinary')
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'postpublication check acknowledgement') if kind == 'io' else InterruptedError('postpublication check acknowledgement')
+        original_connect = sqlite3.connect
+        armed, catalog_commits = False, 0
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                nonlocal catalog_commits
+                result = super().commit()
+                if armed:
+                    catalog_commits += 1
+                    if catalog_commits == 2:
+                        if corrupt:
+                            # Make a real committed integrity violation after the
+                            # first check. Recovery must validate current rows.
+                            self.execute('DELETE FROM indexed')
+                        raise primary
+                return result
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = Fault
+            return original_connect(database, *args, **kwargs)
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target, **({} if publisher_schema is None else {'schema_version': publisher_schema}))) as storage:
+            publisher = storage
+            if publisher_schema is not None:
+                with storage.transaction():
+                    storage.db.execute('INSERT INTO workspace VALUES(?)', ('A',))
+                    storage.db.execute('INSERT INTO workspace_meta(workspace,name) VALUES(?,?)', ('A', 'Workspace'))
+                asset = snapshot(tmp_path, source.name)
+                publisher = _CatalogPublisher(storage, Registration('work', 'edition', asset.manifest(), 'Title'))
+            with closing(Ingest(journal, publisher)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                if corrupt:
+                    with pytest.raises(type(primary)) as caught:
+                        ingest.run('A', job, tmp_path, source.name)
+                    assert caught.value is primary
+                else:
+>                   result = ingest.run('A', job, tmp_path, source.name)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ingest/test_res12_catalog_postcheck.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ingest/pipeline.py:370: in run
+    self._record_failure(job, 'failed', 'step_failed', primary,
+src/carr_library/ingest/pipeline.py:131: in _record_failure
+    raise primary from None
+src/carr_library/ingest/pipeline.py:348: in run
+    self.storage.check()
+src/carr_library/application.py:152: in check
+    return self.storage.check()
+           ^^^^^^^^^^^^^^^^^^^^
+src/carr_library/storage/revisions.py:511: in check
+    with self.transaction():
+         ^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:144: in __exit__
+    next(self.gen)
+src/carr_library/storage/revisions.py:253: in transaction
+    self.db.commit()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_res12_catalog_postcheck.test_catalog_check_acknowledgement_settles_only_verified_publication.<locals>.Fault object at 0x7f9f77c95250>
+
+    def commit(self):
+        nonlocal catalog_commits
+        result = super().commit()
+        if armed:
+            catalog_commits += 1
+            if catalog_commits == 2:
+                if corrupt:
+                    # Make a real committed integrity violation after the
+                    # first check. Recovery must validate current rows.
+                    self.execute('DELETE FROM indexed')
+>               raise primary
+E               InterruptedError: postpublication check acknowledgement
+E               Import journal retains a durable publication receipt; inspect journal before retry.
+
+tests/ingest/test_res12_catalog_postcheck.py:40: InterruptedError
+_ test_catalog_check_acknowledgement_settles_only_verified_publication[stop-6-healthy] _
+
+tmp_path = PosixPath('/tmp/carr-ci-to496vqn/pytest/test_catalog_check_acknowledge10')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9f77d5f200>
+publisher_schema = 6, kind = 'stop', corrupt = False
+
+    @pytest.mark.parametrize('corrupt', [False, True], ids=['healthy', 'corrupt-index'])
+    @pytest.mark.parametrize('publisher_schema', [None, 5, 6])
+    @pytest.mark.parametrize('kind', ['io', 'stop'])
+    def test_catalog_check_acknowledgement_settles_only_verified_publication(tmp_path, monkeypatch, publisher_schema, kind, corrupt):
+        source = _source(tmp_path, 'ordinary')
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'postpublication check acknowledgement') if kind == 'io' else InterruptedError('postpublication check acknowledgement')
+        original_connect = sqlite3.connect
+        armed, catalog_commits = False, 0
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                nonlocal catalog_commits
+                result = super().commit()
+                if armed:
+                    catalog_commits += 1
+                    if catalog_commits == 2:
+                        if corrupt:
+                            # Make a real committed integrity violation after the
+                            # first check. Recovery must validate current rows.
+                            self.execute('DELETE FROM indexed')
+                        raise primary
+                return result
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = Fault
+            return original_connect(database, *args, **kwargs)
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target, **({} if publisher_schema is None else {'schema_version': publisher_schema}))) as storage:
+            publisher = storage
+            if publisher_schema is not None:
+                with storage.transaction():
+                    storage.db.execute('INSERT INTO workspace VALUES(?)', ('A',))
+                    storage.db.execute('INSERT INTO workspace_meta(workspace,name) VALUES(?,?)', ('A', 'Workspace'))
+                asset = snapshot(tmp_path, source.name)
+                publisher = _CatalogPublisher(storage, Registration('work', 'edition', asset.manifest(), 'Title'))
+            with closing(Ingest(journal, publisher)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                if corrupt:
+                    with pytest.raises(type(primary)) as caught:
+                        ingest.run('A', job, tmp_path, source.name)
+                    assert caught.value is primary
+                else:
+>                   result = ingest.run('A', job, tmp_path, source.name)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ingest/test_res12_catalog_postcheck.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ingest/pipeline.py:370: in run
+    self._record_failure(job, 'failed', 'step_failed', primary,
+src/carr_library/ingest/pipeline.py:131: in _record_failure
+    raise primary from None
+src/carr_library/ingest/pipeline.py:348: in run
+    self.storage.check()
+src/carr_library/application.py:152: in check
+    return self.storage.check()
+           ^^^^^^^^^^^^^^^^^^^^
+src/carr_library/storage/revisions.py:511: in check
+    with self.transaction():
+         ^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:144: in __exit__
+    next(self.gen)
+src/carr_library/storage/revisions.py:253: in transaction
+    self.db.commit()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_res12_catalog_postcheck.test_catalog_check_acknowledgement_settles_only_verified_publication.<locals>.Fault object at 0x7f9f77c95850>
+
+    def commit(self):
+        nonlocal catalog_commits
+        result = super().commit()
+        if armed:
+            catalog_commits += 1
+            if catalog_commits == 2:
+                if corrupt:
+                    # Make a real committed integrity violation after the
+                    # first check. Recovery must validate current rows.
+                    self.execute('DELETE FROM indexed')
+>               raise primary
+E               InterruptedError: postpublication check acknowledgement
+E               Import journal retains a durable publication receipt; inspect journal before retry.
+
+tests/ingest/test_res12_catalog_postcheck.py:40: InterruptedError
+------------- generated xml file: /tmp/carr-ci-to496vqn/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.03s call     tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-5-healthy]
+0.01s call     tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-5-healthy]
+0.01s call     tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-6-healthy]
+0.01s call     tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-5-corrupt-index]
+0.01s call     tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-6-healthy]
+=========================== short test summary info ============================
+FAILED tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-None-healthy] - OSError: [Errno 5] postpublication check acknowledgement
+Import journal retains a durable publication receipt; inspect journal before retry.
+FAILED tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-5-healthy] - OSError: [Errno 5] postpublication check acknowledgement
+Import journal retains a durable publication receipt; inspect journal before retry.
+FAILED tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-6-healthy] - OSError: [Errno 5] postpublication check acknowledgement
+Import journal retains a durable publication receipt; inspect journal before retry.
+FAILED tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-None-healthy] - InterruptedError: postpublication check acknowledgement
+Import journal retains a durable publication receipt; inspect journal before retry.
+FAILED tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-5-healthy] - InterruptedError: postpublication check acknowledgement
+Import journal retains a durable publication receipt; inspect journal before retry.
+FAILED tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-6-healthy] - InterruptedError: postpublication check acknowledgement
+Import journal retains a durable publication receipt; inspect journal before retry.
+========================= 6 failed, 6 passed in 0.60s ==========================
+FAIL: tests/ingest/test_res12_catalog_postcheck.py: junit_passed=6, failed=6, skipped=0, pytest_exit=1, elapsed_seconds=0.92
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/72bb2e44fd80/canonical-settlement-union/carr-library
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+tests/packaging/test_ci_check_spawn_origins.py::test_spawn_keeps_package_origins_and_checkout_helpers[source-with-unrelated-tests-package] PASSED [ 33%]
+tests/packaging/test_ci_check_spawn_origins.py::test_spawn_keeps_package_origins_and_checkout_helpers[installed-spawned-package-origins] FAILED [ 66%]
+tests/packaging/test_ci_check_spawn_origins.py::test_spawn_keeps_package_origins_and_checkout_helpers[installed-with-unrelated-tests-package] FAILED [100%]
+
+=================================== FAILURES ===================================
+_ test_spawn_keeps_package_origins_and_checkout_helpers[installed-spawned-package-origins] _
+
+tmp_path = PosixPath('/tmp/carr-ci-xxuay31x/pytest/test_spawn_keeps_package_origi1')
+installed = True, shadow_tests = False
+
+    @pytest.mark.parametrize(('installed', 'shadow_tests'), [
+        pytest.param(False, True, id='source-with-unrelated-tests-package'),
+        pytest.param(True, False, id='installed-spawned-package-origins'),
+        pytest.param(True, True, id='installed-with-unrelated-tests-package'),
+    ])
+    def test_spawn_keeps_package_origins_and_checkout_helpers(tmp_path, installed, shadow_tests):
+        root = tmp_path / 'checkout'
+        (root / 'scripts').mkdir(parents=True)
+        shutil.copyfile(SCRIPT, root / 'scripts/ci_check.py')
+        owners = root / 'src/carr_library/audio'
+        owners.mkdir(parents=True)
+        for name in ('capture_process.py', 'capture_types.py', 'cleanup.py', 'windows_job.py'):
+            shutil.copyfile(SCRIPT.parents[1] / 'src/carr_library/audio' / name, owners / name)
+    
+        fresh = tmp_path / 'installed-environment'
+        venv.EnvBuilder(with_pip=False, system_site_packages=True).create(fresh)
+        python = fresh / ('Scripts/python.exe' if os.name == 'nt' else 'bi

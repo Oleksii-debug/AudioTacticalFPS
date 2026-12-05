@@ -1,0 +1,290 @@
+{
+  "status": "PASS_BOUNDED_OWNER_SOURCE_AND_WHEEL",
+  "base_commit": "d38aaf8d1e9f007eb3d5c98c07d6b221751d8097",
+  "candidate_commit": "9434705c750a0efe03277cad89ba6d72ba63234c",
+  "candidate_tree": "9ae9e12542763cc8f957dda0ed2675fe089bc508",
+  "test_donor": "0de2873f7fb594bd6821652241f2223f04434142",
+  "production_scope": "Seven paths. Storage changes only __init__,transaction,stage_revision; audio.jobs only close_stage_resource optional close_errors. All other d38 source/schema/Book/launcher/UI paths retained.",
+  "inventory_scripts": "Only EXPECTED_PYTHON_FILES 474 to measured 475 in installed_bulk_qualification.py and diagnose_installed_diarization.py. Bulk selectors and 6637 expected-case count unchanged.",
+  "changed_paths": [
+    "carr-library/scripts/diagnose_installed_diarization.py",
+    "carr-library/scripts/installed_bulk_qualification.py",
+    "carr-library/src/carr_library/application.py",
+    "carr-library/src/carr_library/audio/jobs.py",
+    "carr-library/src/carr_library/ingest/file_pdf_ingest.py",
+    "carr-library/src/carr_library/ingest/pipeline.py",
+    "carr-library/src/carr_library/ingest/publication_settlement.py",
+    "carr-library/src/carr_library/ingest/streamed_ingest.py",
+    "carr-library/src/carr_library/storage/revisions.py",
+    "carr-library/tests/ingest/test_res12_catalog_acknowledgement.py",
+    "carr-library/tests/ingest/test_res12_catalog_postcheck.py",
+    "carr-library/tests/ingest/test_res12_catalog_publication_recovery.py",
+    "carr-library/tests/ingest/test_res12_ingest_journal_owners.py",
+    "carr-library/tests/ingest/test_res12_sqlite_commit_death.py",
+    "carr-library/tests/ingest/test_res12_terminal_receipt.py",
+    "carr-library/tests/storage/test_res12_revision_savepoint_owners.py",
+    "carr-library/tests/storage/test_res12_storage_transaction_owners.py"
+  ],
+  "file_sha256": {
+    "carr-library/scripts/diagnose_installed_diarization.py": "91bdec1d5306638b3e0f0b274598b61ea530835eb561a946aee4f55f8bfcac06",
+    "carr-library/scripts/installed_bulk_qualification.py": "eee943e0ee7904b0ba470c132f10dddec746898c5c823f3834c966130ac3cabf",
+    "carr-library/src/carr_library/application.py": "619c3aeffc49d5dbbd0b783d8db1dce3e03b7d659f780a46242640df08d9eb21",
+    "carr-library/src/carr_library/audio/jobs.py": "11595ffc3ea7df5b90c14322c1500aa1b01153c9b4fda43e6ea586078be4e51c",
+    "carr-library/src/carr_library/ingest/file_pdf_ingest.py": "37a4bf7461b975b1e9d01550f9b8fb93ab497654255ae0cf7c3637a753295e46",
+    "carr-library/src/carr_library/ingest/pipeline.py": "92baefff808a6f155bf6ba7cdd2affa11539b60bdf7cf7151f1a4d0a5710c0e9",
+    "carr-library/src/carr_library/ingest/publication_settlement.py": "46ee504fd24302997cfe73601f9bb74c3f74a19c522032e48ef805d8571b1618",
+    "carr-library/src/carr_library/ingest/streamed_ingest.py": "acf565e6a234c015a8cad0a4048ec76ad89b595e5242adc0e2cec4bd09110833",
+    "carr-library/src/carr_library/storage/revisions.py": "b3a1854ae747113bd1c92f8f21bcff49b539b04b60a083feaa35a673dcb6742d",
+    "carr-library/tests/ingest/test_res12_catalog_acknowledgement.py": "700bb3f4788f0c2917f0d7203db3b9aa25fd1d61a9d52540cd4293edd94a78e1",
+    "carr-library/tests/ingest/test_res12_catalog_postcheck.py": "456795b81e2e5136f60784b992e77546400b477db1bc46695fba4c953943f955",
+    "carr-library/tests/ingest/test_res12_catalog_publication_recovery.py": "481ac2695c2a8b111ad42ccd01d2e23d93563cfe3e9c06fd4ed86cf63f6494f8",
+    "carr-library/tests/ingest/test_res12_ingest_journal_owners.py": "56d9af38995898ab8ea0c42352a9c603eb0123d57027cbaa1129895ccbc185be",
+    "carr-library/tests/ingest/test_res12_sqlite_commit_death.py": "1f4dc13c84dd149bb879b0f32ae769216d25fc3c6849c6853dc0416e6df898c3",
+    "carr-library/tests/ingest/test_res12_terminal_receipt.py": "e5c4ebd603c757b42c66c9d282523331c557928e81221d86be9f75d2b7f6d434",
+    "carr-library/tests/storage/test_res12_revision_savepoint_owners.py": "298d6281b0c5aeb1cd07a35dc857d2565657ff102c2d12808c04c5e05016e5c9",
+    "carr-library/tests/storage/test_res12_storage_transaction_owners.py": "43c89279b6ba13e2076933206e4263fd46bd6d485483795fe2a08eb09b7e132f"
+  },
+  "validation": {
+    "unmodified_d38_storage_control": {
+      "whole_module": "tests/storage/test_res12_storage_transaction_owners.py",
+      "passed": 2,
+      "failed": 10,
+      "skipped": 0,
+      "failures": "Six constructor admission/close cases and four original-primary preservation cases after rollback."
+    },
+    "initial_bounded_seven_path_gate": {
+      "whole_modules": 17,
+      "passed": 266,
+      "failed": 6,
+      "skipped": 0,
+      "commit": "96ff00d63db7b9ee80ac67dd17ef4f441e7722c7",
+      "remaining_failure": "Same six unmodified constructor cases. Journal23/savepoint14/death15 and all other selected modules passed."
+    },
+    "intermediate_narrow_scope": {
+      "whole_modules": 13,
+      "passed": 208,
+      "failed": 0,
+      "skipped": 0,
+      "commit": "99c29c422d27fe7671c66034001bb0ef279d5484",
+      "status": "HISTORICAL_ONLY; superseded by final full17 with constructor fix."
+    },
+    "final_complete_gate": {
+      "whole_modules": 17,
+      "passed": 272,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "source_tests_counts_unchanged_during_execution": true,
+      "modules": [
+        {
+          "module": "tests/ingest/test_res12_catalog_postcheck.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ingest/test_res12_catalog_acknowledgement.py",
+          "passed": 40,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ingest/test_res12_catalog_publication_recovery.py",
+          "passed": 51,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ingest/test_res12_terminal_receipt.py",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ingest/test_res12_ingest_journal_owners.py",
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ingest/test_res12_sqlite_commit_death.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/storage/test_res12_storage_transaction_owners.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/storage/test_res12_revision_savepoint_owners.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ingest/test_streamed_ingest.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ingest/test_pipeline.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ingest/test_application_atomic_gate.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ingest/test_terminal_replay_registration.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ingest/test_import_roundtrip.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/storage/test_revisions.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/storage/test_atomic_v2.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/ingest/test_import_replay_identity.py",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "module": "tests/storage/test_catalog_composition.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ]
+    },
+    "copied_0de_test_files": "All eight byte-identical; no removed assertions, skipped cases or parameter filtering.",
+    "source_command": "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 <existing-venv-python> -B scripts/ci_check.py --jobs 2 <17 selectors from selectors.txt>",
+    "actual_roundtrip": "Existing owner full4-case import roundtrip module passed with actual local Tesseract available. It is not added as a new pre-assembly native-workflow dependency."
+  },
+  "wheel": {
+    "source_commit": "9434705c750a0efe03277cad89ba6d72ba63234c",
+    "source_tree": "9ae9e12542763cc8f957dda0ed2675fe089bc508",
+    "wheel_sha256": "230c9e15d68e37d3aa2a001a4bdbad6a06cead720356ba32525adeea808c4638",
+    "project_name": "universal-research-library",
+    "project_version": "0.2.0.dev3",
+    "payload_files": 546,
+    "required_runtime_files": 475,
+    "wheel_file": "/tmp/resonance-owner-d38-validation/wheels-final/universal_research_library-0.2.0.dev3-py3-none-any.whl",
+    "declared_python_files": 475,
+    "helper_path": "carr_library/ingest/publication_settlement.py",
+    "helper_sha256": "46ee504fd24302997cfe73601f9bb74c3f74a19c522032e48ef805d8571b1618"
+  },
+  "installed_payload_readback": {
+    "status": "PASS_INSTALL_PAYLOAD_READBACK",
+    "source_commit": "9434705c750a0efe03277cad89ba6d72ba63234c",
+    "wheel_sha256": "230c9e15d68e37d3aa2a001a4bdbad6a06cead720356ba32525adeea808c4638",
+    "verified_payload_files": 546,
+    "verified_python_files": 475,
+    "helper_sha256": "46ee504fd24302997cfe73601f9bb74c3f74a19c522032e48ef805d8571b1618",
+    "installed_root": "/tmp/resonance-owner-d38-validation/installed-final",
+    "installation": "Fresh local target via pip --no-index --no-deps --no-compile; no application runtime tests executed.",
+    "native_or_remote_owner_installer": "NOT_RUN"
+  },
+  "independent_review": "release_state APPROVE frozen9434705c constructor and count changes; no schema/migration/admission branching changed.",
+  "native_workflow_followup": "Prepared exact two-line workflow extension: eight new whole modules/191 cases appended to source57\u219265 and installed69\u219277. Existing loopback/native/setup/NVDA/archive/transfer-hash/budget gates retained. Actual native execution and installed191 qualification remain separate.",
+  "remote_branch_changed": false,
+  "native_build_triggered": false,
+  "installed_runtime_tests": "NOT_RUN by this agent; separate agent will run exact published source.",
+  "evidence_sha256": {
+    "unmodified-d38-storage-control.log": "a85078a094d08be952223fc4836cd5d78179ea832a641844b2168fa61000be50",
+    "source-strict.log": "cc991e0a177b3819e6d3a27409f7a0262cc4be2d61daf61f79c55f9067b22932",
+    "final-source-strict.log": "cfd3df1214453d21588b1cad458daf064d1800d4d18f95c250f97dec933f0782",
+    "final-17-source-strict.log": "5da8a53692898b79e5bb3e1e26efc3c47f9f4193ae2a7b31254c8dc65a6078c5",
+    "build-final-wheel.log": "2368a2c0dd23d223251c0eee8db5917feaa6572aaa2f461aff1efdca487bc9e5",
+    "install-final-wheel.log": "2f3a496ff13b2bd08fa376bec7216b1ca3b027de7766a94d94f25f113c5e5fa8",
+    "owner-d38-final-source.patch": "8ba04ffe7aae2563384e7f53feaabce1e90e081df3635d3601f6feb548146836",
+    "owner-d38-final-tests.patch": "b14dc8258f88e97f0cb55f4e264da4c16803640e541ebd92082273ca5740c0a7",
+    "owner-d38-final-counts.patch": "819615be8871a09d4983f3b9b489f26a4275d79ca22ab3ba82c020d3a984c59b",
+    "owner-d38-code-tests-counts.patch": "e1b18004179f2592752ecadf4df5597c24ec4b0080f367d9e6d159c5c3d6c7bd",
+    "candidate.json": "b8af24854e89a664f6c9040d895f3417a4dac81178686060a69e5a8a545625a6",
+    "selectors.txt": "ba06d7cc39a2d5206a1713cf8869351dd4800f29a9b0832375438d533df902b4",
+    "final-wheel-verification.json": "494dcc3dc39ab56614400c56ad85ab16e0e0e836e9f8b71a817f8bedee38a220",
+    "installed-payload-readback.json": "45e557880f5cd5a4db2d27d1e310622c95b4a1e9a19b7454bc98cb98e717ead8"
+  },
+  "workflow_prepared": {
+    "path": ".github/workflows/resonance-owner-install.yml",
+    "sha256": "01f49dd25a1a8a5ace6e87e5c017365ef77572f21a2695dea1f2649a57bcd77a",
+    "changed_lines": 2,
+    "source_whole_modules_before": 57,
+    "source_whole_modules_after": 65,
+    "installed_whole_modules_before": 69,
+    "installed_whole_modules_after": 77,
+    "added_whole_modules": 8,
+    "added_unique_cases": 191,
+    "prepared_by": "release_state",
+    "other_workflow_bytes_preserved": true,
+    "native_run_started": false
+  },
+  "publication_changed_paths": [
+    ".github/workflows/resonance-owner-install.yml",
+    "carr-library/scripts/diagnose_installed_diarization.py",
+    "carr-library/scripts/installed_bulk_qualification.py",
+    "carr-library/src/carr_library/application.py",
+    "carr-library/src/carr_library/audio/jobs.py",
+    "carr-library/src/carr_library/ingest/file_pdf_ingest.py",
+    "carr-library/src/carr_library/ingest/pipeline.py",
+    "carr-library/src/carr_library/ingest/publication_settlement.py",
+    "carr-library/src/carr_library/ingest/streamed_ingest.py",
+    "carr-library/src/carr_library/storage/revisions.py",
+    "carr-library/tests/ingest/test_res12_catalog_acknowledgement.py",
+    "carr-library/tests/ingest/test_res12_catalog_postcheck.py",
+    "carr-library/tests/ingest/test_res12_catalog_publication_recovery.py",
+    "carr-library/tests/ingest/test_res12_ingest_journal_owners.py",
+    "carr-library/tests/ingest/test_res12_sqlite_commit_death.py",
+    "carr-library/tests/ingest/test_res12_terminal_receipt.py",
+    "carr-library/tests/storage/test_res12_revision_savepoint_owners.py",
+    "carr-library/tests/storage/test_res12_storage_transaction_owners.py"
+  ],
+  "publication_patch": {
+    "file": "owner-d38-publication.patch",
+    "sha256": "338936cf456eac896047f998d2128a9aee4aa29741bf2c61a1de48eef23c9bab",
+    "bytes": 138728,
+    "base_commit": "d38aaf8d1e9f007eb3d5c98c07d6b221751d8097",
+    "scope": "17 source/test/count paths at9434705c plus exact two-line independently reviewed owner workflow extension."
+  }
+}

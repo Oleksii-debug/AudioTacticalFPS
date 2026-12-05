@@ -1,0 +1,35 @@
+RUN: required suite: tests/ingest/test_res12_sqlite_commit_death.py
+PASS: isolated installed package bytes match this exact source checkout; 475 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/owner-d38-installed-validation/installed-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/owner-installed-spawn-fix/carr-library
+configfile: pyproject.toml
+collecting ... collected 15 items
+
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[before-ordinary] PASSED [  6%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[before-streamed] PASSED [ 13%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[before-file-pdf] PASSED [ 20%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[after-ordinary] PASSED [ 26%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[after-streamed] PASSED [ 33%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[after-file-pdf] PASSED [ 40%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[after-superseded-ordinary] PASSED [ 46%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[after-superseded-streamed] PASSED [ 53%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[after-superseded-file-pdf] PASSED [ 60%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_repeated_commit_errors_preserve_pending_publication_recovery[io-ordinary] PASSED [ 66%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_repeated_commit_errors_preserve_pending_publication_recovery[io-streamed] PASSED [ 73%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_repeated_commit_errors_preserve_pending_publication_recovery[io-file-pdf] PASSED [ 80%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_repeated_commit_errors_preserve_pending_publication_recovery[stop-ordinary] PASSED [ 86%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_repeated_commit_errors_preserve_pending_publication_recovery[stop-streamed] PASSED [ 93%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_repeated_commit_errors_preserve_pending_publication_recovery[stop-file-pdf] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ryld9u_s/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.10s call     tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[after-superseded-file-pdf]
+0.81s call     tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[before-file-pdf]
+0.73s call     tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[after-file-pdf]
+0.46s call     tests/ingest/test_res12_sqlite_commit_death.py::test_repeated_commit_errors_preserve_pending_publication_recovery[stop-file-pdf]
+0.30s call     tests/ingest/test_res12_sqlite_commit_death.py::test_repeated_commit_errors_preserve_pending_publication_recovery[io-file-pdf]
+============================== 15 passed in 4.90s ==============================
+PASS: tests/ingest/test_res12_sqlite_commit_death.py: junit_passed=15, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.41
+Required suites complete: 1; passed=1; failed=0

@@ -1,0 +1,1383 @@
+diff --git a/.github/workflows/res12-recovery-source.yml b/.github/workflows/res12-recovery-source.yml
+index 8543eeb..e07f4e7 100644
+--- a/.github/workflows/res12-recovery-source.yml
++++ b/.github/workflows/res12-recovery-source.yml
+@@ -8,6 +8,11 @@ on:
+       - 'carr-library/src/carr_library/ingest/pipeline.py'
+       - 'carr-library/src/carr_library/ingest/streamed_ingest.py'
+       - 'carr-library/src/carr_library/ingest/file_pdf_ingest.py'
++      - 'carr-library/src/carr_library/application.py'
++      - 'carr-library/src/carr_library/ingest/publication_settlement.py'
++      - 'carr-library/scripts/ci_check.py'
++      - 'carr-library/tests/packaging/test_ci_check.py'
++      - 'carr-library/tests/packaging/test_ci_check_spawn_origins.py'
+       - 'carr-library/src/carr_library/ui/save_all.py'
+       - 'carr-library/src/carr_library/ui/audio_studio.py'
+       - 'carr-library/src/carr_library/ui/narration_editor.py'
+@@ -134,6 +139,10 @@ jobs:
+             tests/storage/test_res12_revision_savepoint_owners.py \
+             tests/storage/test_res12_storage_transaction_owners.py \
+             tests/storage/test_res12_outer_transaction_owners.py \
++            tests/ingest/test_res12_catalog_acknowledgement.py \
++            tests/ingest/test_res12_catalog_postcheck.py \
++            tests/packaging/test_ci_check.py \
++            tests/packaging/test_ci_check_spawn_origins.py \
+             2>&1 | tee res12-source-results/import.txt
+       - name: Require Save All reentry, receipt and deferred-close regressions
+         if: steps.admission.outcome == 'success' && !cancelled()
+diff --git a/.github/workflows/resonance-installed-bulk-controller-windows.yml b/.github/workflows/resonance-installed-bulk-controller-windows.yml
+index 7f9bcb9..7f5e5d1 100644
+--- a/.github/workflows/resonance-installed-bulk-controller-windows.yml
++++ b/.github/workflows/resonance-installed-bulk-controller-windows.yml
+@@ -60,9 +60,9 @@ jobs:
+           $tree = (git rev-parse 'HEAD^{tree}').Trim()
+           if ($LASTEXITCODE -ne 0 -or $tree -notmatch '^[0-9a-f]{40}$') { throw 'The source tree identity is absent.' }
+           $pins = [ordered]@{
+-            'carr-library/scripts/installed_bulk_qualification.py' = '7fd0a9a8aae062659b55cf14db7d4741da333fb9'
++            'carr-library/scripts/installed_bulk_qualification.py' = '1f68a149042ca2a2758408d1bc35238ed79a527f'
+             'carr-library/tests/packaging/test_installed_bulk_qualification.py' = 'e5f7f900e82857e5a37034f1eac771cd62a2ff40'
+-            'carr-library/scripts/ci_check.py' = 'd7f3c2c2f7bd08b7d16d8c4196e532b95ab0e6fb'
++            'carr-library/scripts/ci_check.py' = '269ec41b58a8688b9ab743924ff755583be7e562'
+             'carr-library/src/carr_library/audio/capture_process.py' = 'ab51ef39e38ef55577d4c631ef22f66b0cff67f8'
+             'carr-library/src/carr_library/audio/capture_types.py' = 'a94b63e644f800b80b0cb507d52377c8416052bb'
+             'carr-library/src/carr_library/audio/windows_job.py' = '64953a31f6949c9f85ff5a2c6426f6126715e473'
+diff --git a/.github/workflows/resonance-owner-install.yml b/.github/workflows/resonance-owner-install.yml
+index 09521d7..8b76034 100644
+--- a/.github/workflows/resonance-owner-install.yml
++++ b/.github/workflows/resonance-owner-install.yml
+@@ -63,7 +63,7 @@ jobs:
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+           python -I -B -c "import ast; from pathlib import Path; ast.parse(Path('tests/nvda/run_owned_research_probe.py').read_text(encoding='utf-8')); ast.parse(Path('scripts/qualify_owner_setup_cmd.py').read_text(encoding='utf-8'))"
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          python -B scripts/ci_check.py tests/packaging/test_owner_delivery_assembly.py tests/packaging/test_local_install_setup.py tests/packaging/test_delivery_archive.py tests/packaging/test_res14_runtime_transfer_rights.py tests/packaging/test_windows_bundle.py tests/packaging/test_native_launcher_bundle.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_native_nvda_research_keyboard.py tests/ui/test_res13_job_control_state.py tests/packaging/test_source_wheel.py tests/e2e/test_search_operation_budget.py tests/audio/test_dordiai_native_child.py tests/packaging/test_launcher_command_routing.py tests/packaging/test_installer_command_help.py tests/assistant/test_resume_control_ownership.py tests/assistant/test_local_assistant.py tests/assistant/test_scheduling.py tests/assistant/test_checkpoint_publication.py tests/assistant/test_state_validation.py tests/research/test_academic_library.py tests/research/test_bibtex_import.py tests/research/test_academic_editions.py tests/citations/test_bibliography_workbench.py tests/citations/test_custom_workbench.py tests/assistant/test_res09_chunk_separators.py tests/assistant/test_res09_join_consumers.py tests/assistant/test_res09_runtime_probe.py tests/assistant/test_res09_probe_export_binding.py tests/assistant/test_res09_cli_boundaries.py tests/assistant/test_res09_export_payload_integrity.py tests/assistant/test_res09_export_folder_binding.py tests/assistant/test_res09_structured_export_cancellation.py tests/assistant/test_res09_inventory_case_boundaries.py tests/assistant/test_res09_literal_reconciliation.py tests/assistant/test_res09_local_detection_receipts.py tests/assistant/test_res09_inline_literals.py tests/assistant/test_translation_markdown_boundaries.py tests/assistant/test_res09_section_receipts.py tests/assistant/test_translation_local_wire.py tests/assistant/test_translation.py tests/assistant/test_translation_advanced.py tests/assistant/test_translation_structure.py tests/assistant/test_res09_structure_job_compatibility.py tests/assistant/test_res09_resume_admission.py tests/storage/test_translation_structure_backup.py tests/ui/test_translation_locale.py tests/ui/test_res15_translation_lifecycle.py tests/packaging/test_incremental_backup_native_probe.py tests/ui/test_desktop_handlers.py tests/extract/test_document_formats_text.py tests/extract/test_document_formats_xml.py tests/citations/test_pdf_review_attestation.py tests/ui/test_res13_keyboard_refresh_guide.py tests/ui/test_res13_job_status_locale.py tests/packaging/test_installed_bulk_qualification.py tests/packaging/test_res14_staged_wheel_runtime.py 2>&1 | Tee-Object 'owner-install-results/source-contracts.txt'
++          python -B scripts/ci_check.py tests/packaging/test_owner_delivery_assembly.py tests/packaging/test_local_install_setup.py tests/packaging/test_delivery_archive.py tests/packaging/test_res14_runtime_transfer_rights.py tests/packaging/test_windows_bundle.py tests/packaging/test_native_launcher_bundle.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_native_nvda_research_keyboard.py tests/ui/test_res13_job_control_state.py tests/packaging/test_source_wheel.py tests/e2e/test_search_operation_budget.py tests/audio/test_dordiai_native_child.py tests/packaging/test_launcher_command_routing.py tests/packaging/test_installer_command_help.py tests/assistant/test_resume_control_ownership.py tests/assistant/test_local_assistant.py tests/assistant/test_scheduling.py tests/assistant/test_checkpoint_publication.py tests/assistant/test_state_validation.py tests/research/test_academic_library.py tests/research/test_bibtex_import.py tests/research/test_academic_editions.py tests/citations/test_bibliography_workbench.py tests/citations/test_custom_workbench.py tests/assistant/test_res09_chunk_separators.py tests/assistant/test_res09_join_consumers.py tests/assistant/test_res09_runtime_probe.py tests/assistant/test_res09_probe_export_binding.py tests/assistant/test_res09_cli_boundaries.py tests/assistant/test_res09_export_payload_integrity.py tests/assistant/test_res09_export_folder_binding.py tests/assistant/test_res09_structured_export_cancellation.py tests/assistant/test_res09_inventory_case_boundaries.py tests/assistant/test_res09_literal_reconciliation.py tests/assistant/test_res09_local_detection_receipts.py tests/assistant/test_res09_inline_literals.py tests/assistant/test_translation_markdown_boundaries.py tests/assistant/test_res09_section_receipts.py tests/assistant/test_translation_local_wire.py tests/assistant/test_translation.py tests/assistant/test_translation_advanced.py tests/assistant/test_translation_structure.py tests/assistant/test_res09_structure_job_compatibility.py tests/assistant/test_res09_resume_admission.py tests/storage/test_translation_structure_backup.py tests/ui/test_translation_locale.py tests/ui/test_res15_translation_lifecycle.py tests/packaging/test_incremental_backup_native_probe.py tests/ui/test_desktop_handlers.py tests/extract/test_document_formats_text.py tests/extract/test_document_formats_xml.py tests/citations/test_pdf_review_attestation.py tests/ui/test_res13_keyboard_refresh_guide.py tests/ui/test_res13_job_status_locale.py tests/packaging/test_installed_bulk_qualification.py tests/packaging/test_res14_staged_wheel_runtime.py tests/ingest/test_res12_catalog_acknowledgement.py tests/ingest/test_res12_catalog_postcheck.py tests/ingest/test_res12_catalog_publication_recovery.py tests/ingest/test_res12_terminal_receipt.py tests/storage/test_res12_storage_transaction_owners.py tests/ingest/test_res12_ingest_journal_owners.py tests/storage/test_res12_revision_savepoint_owners.py tests/ingest/test_res12_sqlite_commit_death.py tests/ingest/test_res12_catalog_publisher_receipt.py tests/ingest/test_res12_catalog_commit_ack.py tests/packaging/test_ci_check.py tests/packaging/test_ci_check_spawn_origins.py 2>&1 | Tee-Object 'owner-install-results/source-contracts.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+           python -B scripts/ci_check.py --jobs 2 --allow-loopback tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/assistant/test_res09_runtime_probe_wire.py 2>&1 | Tee-Object 'owner-install-results/source-translation-loopback.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+@@ -269,7 +269,7 @@ jobs:
+             & $installed -I -B -X utf8 -m pip install --no-index --only-binary=:all: --find-links (Join-Path $env:RUNNER_TEMP 'owner-test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 openpyxl==3.1.5
+             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+             $env:PATH = "$audio;$env:PATH"
+-            & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 tests/e2e/test_semantic_runtime.py tests/e2e/test_managed_ocr_import.py tests/e2e/test_epub_import.py tests/reader/test_res02_long_language_route.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_res13_job_control_state.py tests/audio/test_engines.py tests/audio/test_sapi_native_worker_admission.py tests/reader/test_live_speech.py tests/assistant/test_res06_concrete_sapi_voice.py tests/assistant/test_resume_control_ownership.py tests/assistant/test_local_assistant.py tests/assistant/test_scheduling.py tests/assistant/test_checkpoint_publication.py tests/assistant/test_state_validation.py tests/research/test_academic_library.py tests/research/test_bibtex_import.py tests/research/test_academic_editions.py tests/citations/test_bibliography_workbench.py tests/citations/test_custom_workbench.py tests/audio/test_media_verification_coherence.py tests/audio/test_res12_media_graph.py tests/audio/test_res12_media_recovery.py tests/test_res08_portable_media_names.py tests/storage/test_media_conversion_backup.py tests/test_res08_read_cancellation.py tests/assistant/test_res09_chunk_separators.py tests/assistant/test_res09_join_consumers.py tests/assistant/test_res09_runtime_probe.py tests/assistant/test_res09_probe_export_binding.py tests/assistant/test_res09_cli_boundaries.py tests/assistant/test_res09_export_payload_integrity.py tests/assistant/test_res09_export_folder_binding.py tests/assistant/test_res09_structured_export_cancellation.py tests/assistant/test_res09_inventory_case_boundaries.py tests/assistant/test_res09_literal_reconciliation.py tests/assistant/test_res09_local_detection_receipts.py tests/assistant/test_res09_inline_literals.py tests/assistant/test_translation_markdown_boundaries.py tests/assistant/test_res09_section_receipts.py tests/assistant/test_translation_local_wire.py tests/assistant/test_translation.py tests/assistant/test_translation_advanced.py tests/assistant/test_translation_structure.py tests/assistant/test_res09_structure_job_compatibility.py tests/assistant/test_res09_resume_admission.py tests/storage/test_translation_structure_backup.py tests/ui/test_translation_locale.py tests/ui/test_res15_translation_lifecycle.py tests/packaging/test_incremental_backup_native_probe.py tests/audio/test_res03_render_stop.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_book_cli.py tests/ui/test_book_batch_dialog.py tests/audio/test_res03_batch_run.py tests/audio/test_res03_batch_stop.py tests/audio/test_book_batch.py tests/audio/test_res03_book_admission.py tests/ui/test_desktop_handlers.py tests/extract/test_document_formats_text.py tests/extract/test_document_formats_xml.py tests/citations/test_pdf_review_attestation.py tests/ui/test_res13_keyboard_refresh_guide.py tests/ui/test_res13_job_status_locale.py tests/packaging/test_installed_bulk_qualification.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py tests/audio/test_sapi4_contract.py tests/ui/test_sapi4_setup.py tests/ui/test_engine_settings.py tests/ui/test_res02_voice_status.py tests/ui/test_res13_engine_locale.py tests/ui/test_res13_engine_projection.py tests/audio/test_engine_profiles.py tests/audio/test_model_manifest.py tests/ui/test_transcription_dialog.py tests/audio/test_res02_engine_unavailable_status.py tests/ui/test_res13_sapi4_accessible_names.py tests/packaging/test_sapi4_native_abi.py 2>&1 | Tee-Object 'owner-install-results/installed-contracts.txt'
++            & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 tests/e2e/test_semantic_runtime.py tests/e2e/test_managed_ocr_import.py tests/e2e/test_epub_import.py tests/reader/test_res02_long_language_route.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_res13_job_control_state.py tests/audio/test_engines.py tests/audio/test_sapi_native_worker_admission.py tests/reader/test_live_speech.py tests/assistant/test_res06_concrete_sapi_voice.py tests/assistant/test_resume_control_ownership.py tests/assistant/test_local_assistant.py tests/assistant/test_scheduling.py tests/assistant/test_checkpoint_publication.py tests/assistant/test_state_validation.py tests/research/test_academic_library.py tests/research/test_bibtex_import.py tests/research/test_academic_editions.py tests/citations/test_bibliography_workbench.py tests/citations/test_custom_workbench.py tests/audio/test_media_verification_coherence.py tests/audio/test_res12_media_graph.py tests/audio/test_res12_media_recovery.py tests/test_res08_portable_media_names.py tests/storage/test_media_conversion_backup.py tests/test_res08_read_cancellation.py tests/assistant/test_res09_chunk_separators.py tests/assistant/test_res09_join_consumers.py tests/assistant/test_res09_runtime_probe.py tests/assistant/test_res09_probe_export_binding.py tests/assistant/test_res09_cli_boundaries.py tests/assistant/test_res09_export_payload_integrity.py tests/assistant/test_res09_export_folder_binding.py tests/assistant/test_res09_structured_export_cancellation.py tests/assistant/test_res09_inventory_case_boundaries.py tests/assistant/test_res09_literal_reconciliation.py tests/assistant/test_res09_local_detection_receipts.py tests/assistant/test_res09_inline_literals.py tests/assistant/test_translation_markdown_boundaries.py tests/assistant/test_res09_section_receipts.py tests/assistant/test_translation_local_wire.py tests/assistant/test_translation.py tests/assistant/test_translation_advanced.py tests/assistant/test_translation_structure.py tests/assistant/test_res09_structure_job_compatibility.py tests/assistant/test_res09_resume_admission.py tests/storage/test_translation_structure_backup.py tests/ui/test_translation_locale.py tests/ui/test_res15_translation_lifecycle.py tests/packaging/test_incremental_backup_native_probe.py tests/audio/test_res03_render_stop.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_book_cli.py tests/ui/test_book_batch_dialog.py tests/audio/test_res03_batch_run.py tests/audio/test_res03_batch_stop.py tests/audio/test_book_batch.py tests/audio/test_res03_book_admission.py tests/ui/test_desktop_handlers.py tests/extract/test_document_formats_text.py tests/extract/test_document_formats_xml.py tests/citations/test_pdf_review_attestation.py tests/ui/test_res13_keyboard_refresh_guide.py tests/ui/test_res13_job_status_locale.py tests/packaging/test_installed_bulk_qualification.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py tests/audio/test_sapi4_contract.py tests/ui/test_sapi4_setup.py tests/ui/test_engine_settings.py tests/ui/test_res02_voice_status.py tests/ui/test_res13_engine_locale.py tests/ui/test_res13_engine_projection.py tests/audio/test_engine_profiles.py tests/audio/test_model_manifest.py tests/ui/test_transcription_dialog.py tests/audio/test_res02_engine_unavailable_status.py tests/ui/test_res13_sapi4_accessible_names.py tests/packaging/test_sapi4_native_abi.py tests/ingest/test_res12_catalog_acknowledgement.py tests/ingest/test_res12_catalog_postcheck.py tests/ingest/test_res12_catalog_publication_recovery.py tests/ingest/test_res12_terminal_receipt.py tests/storage/test_res12_storage_transaction_owners.py tests/ingest/test_res12_ingest_journal_owners.py tests/storage/test_res12_revision_savepoint_owners.py tests/ingest/test_res12_sqlite_commit_death.py tests/ingest/test_res12_catalog_publisher_receipt.py tests/ingest/test_res12_catalog_commit_ack.py 2>&1 | Tee-Object 'owner-install-results/installed-contracts.txt'
+             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+             & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 --allow-loopback tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/assistant/test_res09_runtime_probe_wire.py 2>&1 | Tee-Object 'owner-install-results/installed-translation-loopback.txt'
+             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+diff --git a/carr-library/scripts/ci_check.py b/carr-library/scripts/ci_check.py
+index d7f3c2c..269ec41 100644
+--- a/carr-library/scripts/ci_check.py
++++ b/carr-library/scripts/ci_check.py
+@@ -283,7 +283,7 @@ def verify_packaged_python(source_checkout, selected_packages):
+     return total
+ '''
+ 
+-PYTEST_CHILD = NETWORK_POLICY + INSTALLED_IDENTITY + """
++PYTEST_CHILD = NETWORK_POLICY + INSTALLED_IDENTITY + r"""
+ execution_mode, source_checkout = sys.argv.pop(1), sys.argv.pop(1)
+ if execution_mode not in ('source', 'installed'):
+     raise SystemExit('Invalid required-test package origin')
+@@ -297,6 +297,28 @@ if execution_mode == 'installed':
+     checked = verify_packaged_python(source_checkout, selected)
+     print('PASS: isolated installed package bytes match this exact source checkout; '
+           + str(checked) + ' declared Python files', flush=True)
++    if globals().get('INSTALLED_SPAWN_MAIN'):
++        # A -c main has no file for multiprocessing.spawn to import. Give it
++        # a private guard that binds only the verified production roots before
++        # unpickling test targets, then restores the source test path order.
++        # Moving whole site directories ahead of tests would shadow helpers
++        # when a dependency also ships a regular package named tests.
++        guard = (
++            'import importlib\nfrom pathlib import Path\nimport sys\n'
++            + 'packages = ' + repr({name: str(path) for name, path in selected.items()}) + '\n'
++            + 'saved_path = sys.path[:]\n'
++            + 'try:\n'
++            + '    sys.path[:0] = list(dict.fromkeys(str(Path(path).parent) for path in packages.values()))\n'
++            + '    for name, directory in packages.items():\n'
++            + '        package = importlib.import_module(name)\n'
++            + '        if (Path(package.__file__).resolve(strict=True).parent != Path(directory)\n'
++            + '                or [Path(path).resolve(strict=True) for path in package.__path__] != [Path(directory)]):\n'
++            + '            raise SystemExit("Spawned installed package origin differs: " + name)\n'
++            + 'finally:\n'
++            + '    sys.path[:] = saved_path\n'
++        )
++        Path(INSTALLED_SPAWN_MAIN).write_text(guard, encoding='utf-8')
++        sys.modules['__main__'].__file__ = INSTALLED_SPAWN_MAIN
+ 
+ try:
+     import onnxruntime
+@@ -377,8 +399,13 @@ def run_suite(suite: str, *, allow_loopback=False, installed=False) -> bool:
+                 # changing frame. Keep fatal handlers and the separate owned
+                 # 600-second process deadline; change no case or verdict gate.
+                 diagnostic_seconds = 0
++            child_code = 'REQUIRE_ALL_COLLECTED = True\n' + PYTEST_CHILD
++            if installed:
++                # The owned report directory outlives every test descendant.
++                child_code = ('INSTALLED_SPAWN_MAIN = ' + repr(str(Path(tmp) / 'installed-spawn.py'))
++                              + '\n' + child_code)
+             returncode = _run_test_process([
+-                sys.executable, *(['-I', '-B'] if installed else []), '-c', 'REQUIRE_ALL_COLLECTED = True\n' + PYTEST_CHILD,
++                sys.executable, *(['-I', '-B'] if installed else []), '-c', child_code,
+                 'numeric-loopback' if allow_loopback else 'offline',
+                 'installed' if installed else 'source', str(ROOT),
+                 *(['-o', 'pythonpath=.', '--import-mode=importlib'] if installed else []),
+diff --git a/carr-library/scripts/installed_bulk_qualification.py b/carr-library/scripts/installed_bulk_qualification.py
+index 7fd0a9a..1f68a14 100644
+--- a/carr-library/scripts/installed_bulk_qualification.py
++++ b/carr-library/scripts/installed_bulk_qualification.py
+@@ -24,7 +24,7 @@ import xml.etree.ElementTree as ET
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ CLEANUP_RESERVE_SECONDS = 60
+-EXPECTED_PYTHON_FILES = 478
++EXPECTED_PYTHON_FILES = 479
+ EXPECTED_CASES = {'A': 6521, 'B': 117}
+ EXPECTED_TOTAL = 6638
+ MAX_TEXT_BYTES = 16 * 1024 * 1024
+diff --git a/carr-library/src/carr_library/application.py b/carr-library/src/carr_library/application.py
+index 7f601b8..4cd41a7 100644
+--- a/carr-library/src/carr_library/application.py
++++ b/carr-library/src/carr_library/application.py
+@@ -802,7 +802,7 @@ class LibraryApp:
+                                 raise ValueError('Completed import is missing its sealed source revision.')
+                             if (current[3] == job) != (result['state'] == 'complete'):
+                                 raise ValueError('Completed import active revision changed.')
+-                            if not publisher.published_here:
++                            if not publisher.published_here and not result.get('publication_recovered'):
+                                 if cancelled():
+                                     raise InterruptedError('Import cancelled before catalog registration.')
+                                 # A replay may add membership with exact current
+diff --git a/carr-library/src/carr_library/ingest/file_pdf_ingest.py b/carr-library/src/carr_library/ingest/file_pdf_ingest.py
+index 2d8d29d..53fc899 100644
+--- a/carr-library/src/carr_library/ingest/file_pdf_ingest.py
++++ b/carr-library/src/carr_library/ingest/file_pdf_ingest.py
+@@ -11,6 +11,7 @@ from ..extract.runtime_identity import runtime_identity
+ from ..storage.revisions import Page
+ from .file_pdf import inspect_pdf, open_pdf
+ from .pipeline import IngestError, canonical, digest
++from .publication_settlement import settle_publication_error
+ from .source_profiles import PdfProfile, profile_from_value
+ from .streamed_text import check_cancelled
+ from .worker import RuntimeBoundIngest
+@@ -119,15 +120,16 @@ class FilePdfIngest(RuntimeBoundIngest):
+             raise IngestError('published file-backed PDF identity mismatch')
+         if self.storage.db.execute('SELECT 1 FROM sealed WHERE revision=?', (row['id'],)).fetchone() is None:
+             raise IngestError('file-backed PDF publication is incomplete')
+-        with closing(self.storage.db.execute(
+-                'SELECT ordinal,physical,printed,verified,raw,digest '
+-                'FROM page WHERE revision=? ORDER BY ordinal', (row['id'],))) as actual:
++        # Explicitly settle both readers even when their exception traceback
++        # survives closing the journal and catalog connections.
++        with closing(self.storage.db.execute('SELECT ordinal,physical,printed,verified,raw,digest '
++                'FROM page WHERE revision=? ORDER BY ordinal', (row['id'],))) as actual, \
++                closing(self._records(row, eligible=True)) as records:
+             count = 0
+-            with closing(self._records(row, eligible=True)) as records:
+-                for count, value in enumerate(records, 1):
+-                    saved = next(actual, None)
+-                    if saved is None or tuple(saved) != (count, count, None, 0, value['raw_text'], digest(value['raw_text'])):
+-                        raise IngestError('published file-backed PDF differs from its checkpoints')
++            for count, value in enumerate(records, 1):
++                saved = next(actual, None)
++                if saved is None or tuple(saved) != (count, count, None, 0, value['raw_text'], digest(value['raw_text'])):
++                    raise IngestError('published file-backed PDF differs from its checkpoints')
+             if count != row['count'] or next(actual, None) is not None:
+                 raise IngestError('published file-backed PDF count mismatch')
+         self.storage.check()
+@@ -140,6 +142,16 @@ class FilePdfIngest(RuntimeBoundIngest):
+             return None
+         return inspect_pdf(self.review_asset, self.profile, cancelled=self._cancelled).digest
+ 
++    def _settle_publication_error(self, row, primary):
++        # Cancellation cannot undo the catalog COMMIT. Reuse all source,
++        # checkpoint and review checks while settling that committed outcome.
++        cancelled = self._cancelled
++        self._cancelled = lambda: False
++        try:
++            return settle_publication_error(self, row, primary, lambda: self._published(row))
++        finally:
++            self._cancelled = cancelled
++
+     def _render_review(self, physical):
+         from ..citations.pdf_review_attestation import render_document_fingerprint
+         if self._opened is not None:
+@@ -166,7 +178,7 @@ class FilePdfIngest(RuntimeBoundIngest):
+         row = self._job(workspace, job)
+         self._cancelled = cancelled
+         completion_write = False
+-        recover_publication = None
++        publishing = False
+         try:
+             path = self._path(root, relative)
+             with self._open(path, asset=row['asset'], cancelled=cancelled) as (reader, document, snapshot):
+@@ -221,29 +233,26 @@ class FilePdfIngest(RuntimeBoundIngest):
+                 with self.transaction():
+                     self._set(job, 'conflict', 'active_revision_changed')
+                 return self.inspect(workspace, job)
+-            def recover_publication():
+-                # Cancellation may stop publication, but cannot undo a catalog
+-                # commit. Recheck accepted rows without reapplying that stop.
+-                previous = self._cancelled
+-                self._cancelled = lambda: False
+-                try:
+-                    return self._reconcile_publication(row, self._published)
+-                finally:
+-                    self._cancelled = previous
+-
++            publishing = True
+             self.storage.publish_revision(workspace, row['edition'], job, row['asset'], row['config'],
+                                           self._pages(row))
+-            recover_publication = None
++            publishing = False
+             completion_write = True
+             with self.transaction():
+                 self._set(job, 'complete')
+             return self.inspect(workspace, job)
+         except InterruptedError as primary:
+-            self._record_failure(job, 'cancelled', None, primary, preserve_terminal=completion_write,
+-                                 recover_publication=recover_publication)
++            if publishing:
++                recovered = self._settle_publication_error(row, primary)
++                if recovered is not None:
++                    return recovered
++            self._record_failure(job, 'cancelled', None, primary, preserve_terminal=completion_write)
+             return self.inspect(workspace, job)
+         except Exception as primary:
++            if publishing:
++                recovered = self._settle_publication_error(row, primary)
++                if recovered is not None:
++                    return recovered
+             self._record_failure(job, 'failed', 'file_pdf_validation_failed', primary,
+-                                 preserve_terminal=completion_write,
+-                                 recover_publication=recover_publication)
++                                 preserve_terminal=completion_write)
+             raise
+diff --git a/carr-library/src/carr_library/ingest/pipeline.py b/carr-library/src/carr_library/ingest/pipeline.py
+index 6e99208..fec10c9 100644
+--- a/carr-library/src/carr_library/ingest/pipeline.py
++++ b/carr-library/src/carr_library/ingest/pipeline.py
+@@ -17,6 +17,7 @@ from carr_library.catalog.intake import snapshot, IntakeError
+ from carr_library.extract.page_ocr import Config, config_dict, extract_page
+ from carr_library.storage.revisions import Page
+ from bootstrap.vendor.cairn_extractors.hasher import hash_file
++from .publication_settlement import settle_publication_error
+ 
+ 
+ class IngestError(ValueError):
+@@ -94,32 +95,20 @@ class Ingest:
+                         primary.add_note('SQLite import journal still active or unknown after rollback; '
+                                          'transaction invalidated, reopen journal.')
+ 
+-    def _record_failure(self, job, state, error, primary, *, preserve_terminal=False,
+-                        recover_publication=None):
++    def _record_failure(self, job, state, error, primary, *, preserve_terminal=False):
+         """Do not let a secondary status write hide the original operation error."""
+         if getattr(self, '_journal_transaction_failed', False):
+             raise primary
+         # Only callers that already verified publication and attempted its
+         # terminal status may retain a committed completion receipt. A failed
+         # source/checkpoint validation must still fail closed.
+-        retained = recovery_failed = False
++        retained = False
+         try:
+             with self.transaction():
+                 if preserve_terminal:
+                     receipt = self.db.execute('SELECT state FROM job WHERE id=?', (job,)).fetchone()
+                     retained = receipt is not None and receipt[0] in ('complete', 'superseded')
+-                if not retained and recover_publication is not None:
+-                    try:
+-                        retained = recover_publication()
+-                    except Exception as recovery:
+-                        recovery_failed = True
+-                        primary.add_note('Catalog publication reconciliation did not finish '
+-                                         f'({type(recovery).__name__}); reopen and inspect the import.')
+-                # The catalog may already be durable. An unavailable proof
+-                # cannot truthfully turn that result into failure/cancellation.
+-                # Keep the last durable journal state until reopening can run
+-                # the same source and catalog validation again.
+-                if not retained and not recovery_failed:
++                if not retained:
+                     self._set(job, state, error)
+         except (OSError, sqlite3.Error, RuntimeError) as cleanup:
+             detail = (f'errno={cleanup.errno}' if isinstance(cleanup, OSError)
+@@ -129,27 +118,6 @@ class Ingest:
+         if retained:
+             primary.add_note('Import journal retains a durable publication receipt; inspect journal before retry.')
+             raise primary from None
+-        if recovery_failed:
+-            raise primary from None
+-
+-    def _reconcile_publication(self, row, validate):
+-        """Record only an independently revalidated, settled catalog commit.
+-
+-        Called inside the failure-status journal transaction, and only after
+-        the run reached publication with a verified source and checkpoints.
+-        """
+-        if (getattr(self.storage, '_revision_transaction_failed', False)
+-                or self.storage.db.in_transaction):
+-            raise RuntimeError('catalog transaction is not settled; reopen storage')
+-        current = self._job(row['workspace'], row['id'])
+-        identity = ('workspace', 'edition', 'asset', 'config', 'count', 'expected_active')
+-        if any(current[key] != row[key] for key in identity):
+-            raise IngestError('publication journal identity changed')
+-        if not validate(current):
+-            return False
+-        self._set(row['id'], 'complete' if self._active(row['workspace'], row['edition']) == row['id']
+-                  else 'superseded')
+-        return True
+ 
+     def _active(self, workspace, edition):
+         row = self.storage.db.execute('SELECT revision FROM active WHERE workspace=? AND edition=?',
+@@ -252,7 +220,7 @@ class Ingest:
+             raise IngestError('checkpoint count mismatch')
+         return records
+ 
+-    def _recover(self, row, records, *, write_receipt=True):
++    def _recover(self, row, records):
+         # Cross-database crash window: storage committed, journal not yet committed.
+         rev = self.storage.db.execute('SELECT * FROM revision WHERE id=?', (row['id'],)).fetchone()
+         if rev is None:
+@@ -270,10 +238,18 @@ class Ingest:
+                     i, p['physical_index'], None, 0, p['raw_text'], digest(p['raw_text'])):
+                 raise IngestError('published page mismatch')
+         self.storage.check()
+-        if write_receipt:
+-            self._set(row['id'], 'complete' if self._active(row['workspace'], row['edition']) == row['id'] else 'superseded')
++        self._set(row['id'], 'complete' if self._active(row['workspace'], row['edition']) == row['id'] else 'superseded')
+         return True
+ 
++    def _recover_current_checkpoints(self, row, records):
++        # The publication error ended the earlier journal transaction. Re-read
++        # durable checkpoints under the recovery transaction instead of using
++        # only the earlier in-memory view of the independently checked source.
++        current = self._validated(row)
++        if current != records:
++            raise IngestError('Import checkpoints changed during publication.')
++        return self._recover(row, current)
++
+     def retry(self, workspace, job):
+         """Explicitly discard only the last unverified page, not prior checkpoints."""
+         with self.transaction():
+@@ -307,7 +283,7 @@ class Ingest:
+                 raise IngestError('staging digest mismatch')
+             for _ in range(max_steps):
+                 completion_write = False
+-                recover_publication = None
++                publishing = False
+                 try:
+                     with self.transaction():
+                         row = self._job(workspace, job)
+@@ -336,17 +312,11 @@ class Ingest:
+                             if self._active(workspace, row['edition']) != row['expected_active']:
+                                 self._set(job, 'conflict', 'active_revision_changed')
+                                 break
+-                            def verify_publication(current):
+-                                durable = self._validated(current)
+-                                if durable != records:
+-                                    raise IngestError('publication checkpoints changed')
+-                                return self._recover(current, durable, write_receipt=False)
+-
+-                            recover_publication = lambda: self._reconcile_publication(row, verify_publication)
++                            publishing = True
+                             self.storage.publish_revision(workspace, row['edition'], job, asset.digest, settings,
+                                                           [Page(p['raw_text'], p['physical_index']) for p in records])
+                             self.storage.check()
+-                            recover_publication = None
++                            publishing = False
+                             completion_write = True
+                             self._set(job, 'complete')
+                             break
+@@ -364,11 +334,15 @@ class Ingest:
+                             self._set(job, 'quarantined', 'extraction_review_required')
+                             break
+                 except Exception as primary:
++                    if publishing:
++                        recovered = settle_publication_error(
++                            self, row, primary, lambda: self._recover_current_checkpoints(row, records))
++                        if recovered is not None:
++                            return recovered
+                     # Do not publish an exception string containing source paths.
+                     # If the journal is unusable, retain the original failure and
+                     # its last durable checkpoint rather than masking it.
+                     self._record_failure(job, 'failed', 'step_failed', primary,
+-                                         preserve_terminal=completion_write,
+-                                         recover_publication=recover_publication)
++                                         preserve_terminal=completion_write)
+                     raise
+         return self.inspect(workspace, job)
+diff --git a/carr-library/src/carr_library/ingest/publication_settlement.py b/carr-library/src/carr_library/ingest/publication_settlement.py
+new file mode 100644
+index 0000000..8dd5ebb
+--- /dev/null
++++ b/carr-library/src/carr_library/ingest/publication_settlement.py
+@@ -0,0 +1,42 @@
++"""Settle a failed publication acknowledgement from the existing databases."""
++import sqlite3
++
++
++def settle_publication_error(ingest, row, primary, verify):
++    """Return a verified committed result, or leave an unpublished error alone.
++
++    Call only for an exception from this run's publish_revision operation,
++    after the caller's journal transaction has rolled back. The normal recovery
++    validator remains responsible for exact identity, sealed pages, checkpoints
++    and catalog integrity. This does not retry publication or trust job.state.
++    """
++    try:
++        # A still-active catalog transaction is not durable publication. In
++        # particular, a failed rollback must never become an accepted import.
++        if ingest.storage.db.in_transaction:
++            raise RuntimeError('Catalog transaction is still active; reopen storage.')
++        if ingest.storage.db.execute('SELECT 1 FROM revision WHERE id=?',
++                                     (row['id'],)).fetchone() is None:
++            return None
++        with ingest.transaction():
++            current = ingest._job(row['workspace'], row['id'])
++            identity = ('id', 'workspace', 'edition', 'asset', 'config', 'count', 'expected_active')
++            if any(current[key] != row[key] for key in identity):
++                raise ValueError('Import journal identity changed during publication.')
++            if not verify():
++                raise ValueError('Published import disappeared during recovery.')
++            state = ('complete' if ingest._active(row['workspace'], row['edition']) == row['id']
++                     else 'superseded')
++            ingest._set(row['id'], state)
++        result = ingest.inspect(row['workspace'], row['id'])
++        if result['state'] != state or result['completed'] != result['total']:
++            raise ValueError('Publication recovery receipt changed.')
++    except (OSError, sqlite3.Error, ValueError, RuntimeError, KeyError, TypeError) as secondary:
++        # Recovery itself can fail before or after its journal COMMIT. Preserve
++        # the original publication error and any durable receipt; the caller
++        # must not overwrite an uncertain terminal write as failed/cancelled.
++        primary.add_note('Import publication recovery could not be completed '
++                         f'({type(secondary).__name__}); reopen and inspect the saved source and journal.')
++        raise primary from None
++    return dict(result, publication_recovered=True, recovered_publication=True,
++                message='Import completed; the saved source and progress were verified.')
+diff --git a/carr-library/src/carr_library/ingest/streamed_ingest.py b/carr-library/src/carr_library/ingest/streamed_ingest.py
+index 30a728b..9bb1d4e 100644
+--- a/carr-library/src/carr_library/ingest/streamed_ingest.py
++++ b/carr-library/src/carr_library/ingest/streamed_ingest.py
+@@ -4,6 +4,7 @@ import json
+ from pathlib import Path
+ 
+ from .pipeline import Ingest, IngestError, canonical, digest
++from .publication_settlement import settle_publication_error
+ from .streamed_text import (
+     MAX_FRAGMENTS, Fragment, TextProfile, check_cancelled, fragments,
+     inspect_text, profile_from_value,
+@@ -105,14 +106,15 @@ class StreamedTextIngest(Ingest):
+             raise IngestError('published streamed identity mismatch')
+         if self.storage.db.execute('SELECT 1 FROM sealed WHERE revision=?', (row['id'],)).fetchone() is None:
+             raise IngestError('incomplete published streamed revision')
+-        with closing(self.storage.db.execute(
+-                'SELECT ordinal,physical,printed,verified,raw,digest '
+-                'FROM page WHERE revision=? ORDER BY ordinal', (row['id'],))) as published:
+-            with closing(self._pages(row, plan, cancelled)) as pages:
+-                for ordinal, page in enumerate(pages, 1):
+-                    saved = next(published, None)
+-                    if saved is None or tuple(saved) != (ordinal, None, None, 0, page.raw, digest(page.raw)):
+-                        raise IngestError('published streamed page mismatch')
++        # A retained failure traceback must not retain an unfinished SQLite
++        # reader and keep the catalog or journal locked after their close.
++        with closing(self.storage.db.execute('SELECT ordinal,physical,printed,verified,raw,digest '
++                'FROM page WHERE revision=? ORDER BY ordinal', (row['id'],))) as published, \
++                closing(self._pages(row, plan, cancelled)) as pages:
++            for ordinal, page in enumerate(pages, 1):
++                saved = next(published, None)
++                if saved is None or tuple(saved) != (ordinal, None, None, 0, page.raw, digest(page.raw)):
++                    raise IngestError('published streamed page mismatch')
+             if next(published, None) is not None:
+                 raise IngestError('published streamed count mismatch')
+         self.storage.check()
+@@ -127,7 +129,7 @@ class StreamedTextIngest(Ingest):
+             raise IngestError('invalid streamed step limit')
+         row = self._job(workspace, job)
+         completion_write = False
+-        recover_publication = None
++        publishing = False
+         try:
+             path, plan = self._source(root, relative, cancelled=cancelled)
+             if (plan.digest, len(plan.fragments), canonical(self.profile.configuration())) != (
+@@ -176,23 +178,30 @@ class StreamedTextIngest(Ingest):
+             # The final source checksum and native identity have been checked.
+             # A cancelled page generator rolls back the whole existing catalog
+             # transaction. Once it commits, report its durable completion.
+-            recover_publication = lambda: self._reconcile_publication(
+-                row, lambda current: self._published(current, plan, lambda: False))
++            publishing = True
+             self.storage.publish_revision(workspace, row['edition'], job, plan.digest, row['config'],
+                                           self._pages(row, plan, cancelled))
+-            recover_publication = None
++            publishing = False
+             completion_write = True
+             with self.transaction():
+                 self._set(job, 'complete')
+             return self.inspect(workspace, job)
+         except InterruptedError as primary:
+-            self._record_failure(job, 'cancelled', None, primary, preserve_terminal=completion_write,
+-                                 recover_publication=recover_publication)
++            if publishing:
++                recovered = settle_publication_error(
++                    self, row, primary, lambda: self._published(row, plan, lambda: False))
++                if recovered is not None:
++                    return recovered
++            self._record_failure(job, 'cancelled', None, primary, preserve_terminal=completion_write)
+             return self.inspect(workspace, job)
+         except Exception as primary:
++            if publishing:
++                recovered = settle_publication_error(
++                    self, row, primary, lambda: self._published(row, plan, lambda: False))
++                if recovered is not None:
++                    return recovered
+             # A post-commit journal failure can still be reconciled from the
+             # exact stored source on the next run; no partial revision is made.
+             self._record_failure(job, 'failed', 'streamed_validation_failed', primary,
+-                                 preserve_terminal=completion_write,
+-                                 recover_publication=recover_publication)
++                                 preserve_terminal=completion_write)
+             raise
+diff --git a/carr-library/tests/ingest/test_res12_catalog_acknowledgement.py b/carr-library/tests/ingest/test_res12_catalog_acknowledgement.py
+new file mode 100644
+index 0000000..1feec20
+--- /dev/null
++++ b/carr-library/tests/ingest/test_res12_catalog_acknowledgement.py
+@@ -0,0 +1,348 @@
++"""Settle the actual catalog COMMIT before reporting an import outcome."""
++from contextlib import closing
++import errno
++from hashlib import sha256
++import json
++import sqlite3
++
++import pytest
++
++from carr_library.ingest.file_pdf_ingest import FilePdfIngest
++from carr_library.ingest.pipeline import Ingest
++from carr_library.ingest.source_profiles import PdfProfile
++from carr_library.ingest.streamed_ingest import StreamedTextIngest
++from carr_library.ingest.streamed_text import TextProfile
++from carr_library.storage.revisions import Page, Storage
++
++
++def _source(root, route):
++    source = root / ('source.pdf' if route == 'file-pdf' else 'source.txt')
++    if route != 'file-pdf':
++        source.write_bytes('Перший запис\r\n\fSecond exact passage'.encode('utf-8'))
++        return source
++    from pypdf import PdfWriter
++    from pypdf.generic import DictionaryObject, NameObject, DecodedStreamObject
++    writer = PdfWriter()
++    for text in (b'First exact PDF passage', b'Second exact PDF passage'):
++        page = writer.add_blank_page(width=600, height=800)
++        font = DictionaryObject({NameObject('/Type'): NameObject('/Font'),
++            NameObject('/Subtype'): NameObject('/Type1'), NameObject('/BaseFont'): NameObject('/Helvetica')})
++        page[NameObject('/Resources')] = DictionaryObject({NameObject('/Font'):
++            DictionaryObject({NameObject('/F1'): writer._add_object(font)})})
++        stream = DecodedStreamObject()
++        stream.set_data(b'BT /F1 16 Tf 40 700 Td (' + text + b') Tj ET')
++        page[NameObject('/Contents')] = writer._add_object(stream)
++    with source.open('wb') as output:
++        writer.write(output)
++    writer.close()
++    return source
++
++
++def _engine(journal, storage, route):
++    if route == 'streamed':
++        return StreamedTextIngest(journal, storage, profile=TextProfile())
++    if route == 'file-pdf':
++        return FilePdfIngest(journal, storage, profile=PdfProfile(1024**2))
++    return Ingest(journal, storage)
++
++
++def _checkpoints(ingest, job):
++    rows = tuple(tuple(row) for row in ingest.db.execute(
++        'SELECT ordinal,payload,digest FROM checkpoint WHERE job=? ORDER BY ordinal', (job,)))
++    assert len(rows) == 2
++    assert all(ordinal == i and sha256(payload.encode('utf-8')).hexdigest() == digest
++               for i, (ordinal, payload, digest) in enumerate(rows, 1))
++    return rows
++
++
++def _graph(storage):
++    return {table: tuple(tuple(row) for row in storage.db.execute(f'SELECT * FROM {table} ORDER BY 1'))
++            for table in ('revision', 'page', 'sealed', 'active', 'indexed')}
++
++
++def _fault(monkeypatch, target, action):
++    original_connect = sqlite3.connect
++
++    class Fault(sqlite3.Connection):
++        def commit(self):
++            return action(self, super().commit)
++
++    def connect(database, *args, **kwargs):
++        if database == target:
++            kwargs['factory'] = Fault
++        return original_connect(database, *args, **kwargs)
++
++    monkeypatch.setattr(sqlite3, 'connect', connect)
++    return Fault
++
++
++@pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
++@pytest.mark.parametrize('kind', ['io', 'stop'])
++@pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
++def test_catalog_acknowledgement_reports_durable_outcome(tmp_path, monkeypatch, route, kind, boundary):
++    source = _source(tmp_path, route)
++    original = source.read_bytes()
++    target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
++    primary = (OSError(errno.EIO, 'injected catalog acknowledgement') if kind == 'io'
++               else InterruptedError('injected catalog acknowledgement'))
++    armed, fired, late_stop = False, False, False
++
++    def commit(connection, actual):
++        nonlocal armed, fired, late_stop
++        if not armed:
++            return actual()
++        armed, fired = False, True
++        if boundary != 'before':
++            actual()
++            if boundary == 'after-superseded':
++                storage.publish_revision('A', 'edition', 'newer', 'b' * 64, 'newer-config',
++                                         [Page('New active source')])
++            late_stop = True
++        raise primary
++
++    fault = _fault(monkeypatch, target, commit)
++    with closing(Storage(target)) as storage:
++        assert isinstance(storage.db, fault)
++        with closing(_engine(journal, storage, route)) as ingest:
++            job = ingest.start('A', 'edition', tmp_path, source.name)
++            assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
++            checkpoints = _checkpoints(ingest, job)
++            armed = True
++            if boundary == 'before':
++                if kind == 'stop' and route != 'ordinary':
++                    result = ingest.run('A', job, tmp_path, source.name)
++                    assert result['state'] == 'cancelled'
++                else:
++                    with pytest.raises(type(primary)) as caught:
++                        ingest.run('A', job, tmp_path, source.name)
++                    assert caught.value is primary
++                assert storage.db.execute('SELECT count(*) FROM revision').fetchone()[0] == 0
++                assert ingest.inspect('A', job)['state'] == (
++                    'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
++                ingest.retry('A', job)
++                assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
++            else:
++                result = ingest.run('A', job, tmp_path, source.name, cancelled=lambda: late_stop)
++                assert result['state'] == ('superseded' if boundary == 'after-superseded' else 'complete')
++                assert result['publication_recovered'] is True
++                assert result['error'] is None
++                assert result['completed'] == result['total'] == 2
++            assert fired and not armed
++            assert _checkpoints(ingest, job) == checkpoints
++            assert source.read_bytes() == original
++            assert not ingest.db.in_transaction and not storage.db.in_transaction
++            graph = _graph(storage)
++            storage.check()
++    with closing(Storage(target)) as storage:
++        with closing(_engine(journal, storage, route)) as ingest:
++            monkeypatch.setattr(storage, 'publish_revision',
++                                lambda *a, **k: pytest.fail('must not republish a committed source'))
++            expected = 'superseded' if boundary == 'after-superseded' else 'complete'
++            for _ in range(2):
++                assert ingest.run('A', job, tmp_path, source.name)['state'] == expected
++            assert _graph(storage) == graph
++            assert _checkpoints(ingest, job) == checkpoints
++            assert source.read_bytes() == original
++            storage.check()
++
++
++@pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
++@pytest.mark.parametrize('tamper', ['identity', 'page', 'seal'])
++def test_acknowledgement_recovery_rejects_changed_catalog(tmp_path, monkeypatch, route, tamper):
++    source = _source(tmp_path, route)
++    target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
++    primary = OSError(errno.EIO, 'injected catalog acknowledgement')
++    armed, fired = False, False
++
++    def commit(connection, actual):
++        nonlocal armed, fired
++        actual()
++        if not armed:
++            return
++        armed, fired = False, True
++        trigger = {'identity': 'revision_bu', 'page': 'page_bu', 'seal': 'sealed_bd'}[tamper]
++        definition = connection.execute('SELECT sql FROM sqlite_master WHERE name=?', (trigger,)).fetchone()[0]
++        connection.execute('DROP TRIGGER ' + trigger)
++        if tamper == 'identity':
++            connection.execute('UPDATE revision SET asset=? WHERE id=?', ('c' * 64, job))
++        elif tamper == 'page':
++            raw = 'Substituted but rehashed text'
++            connection.execute('UPDATE page SET raw=?,digest=? WHERE revision=? AND ordinal=1',
++                               (raw, sha256(raw.encode()).hexdigest(), job))
++        else:
++            connection.execute('DELETE FROM indexed')
++            connection.execute('DELETE FROM active')
++            connection.execute('DELETE FROM sealed WHERE revision=?', (job,))
++        connection.execute(definition)
++        raise primary
++
++    _fault(monkeypatch, target, commit)
++    with closing(Storage(target)) as storage:
++        with closing(_engine(journal, storage, route)) as ingest:
++            job = ingest.start('A', 'edition', tmp_path, source.name)
++            assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
++            checkpoints = _checkpoints(ingest, job)
++            armed = True
++            with pytest.raises(OSError) as caught:
++                ingest.run('A', job, tmp_path, source.name)
++            assert caught.value is primary and fired
++            assert ingest.inspect('A', job)['state'] == 'pending'
++            assert _checkpoints(ingest, job) == checkpoints
++            assert any('publication recovery' in note for note in primary.__notes__)
++            assert not ingest.db.in_transaction and not storage.db.in_transaction
++
++
++def test_ordinary_settlement_rereads_journal_after_outer_rollback(tmp_path, monkeypatch):
++    source = _source(tmp_path, 'ordinary')
++    target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
++    primary = OSError(errno.EIO, 'injected catalog acknowledgement')
++    original_connect = sqlite3.connect
++    armed, catalog_fired, journal_changed = False, False, False
++
++    class CatalogFault(sqlite3.Connection):
++        def commit(self):
++            nonlocal armed, catalog_fired
++            super().commit()
++            if armed:
++                armed, catalog_fired = False, True
++                raise primary
++
++    class JournalFault(sqlite3.Connection):
++        def rollback(self):
++            nonlocal journal_changed
++            super().rollback()
++            if catalog_fired and not journal_changed:
++                journal_changed = True
++                assert not self.in_transaction
++                raw, = self.execute('SELECT payload FROM checkpoint WHERE job=? AND ordinal=1', (job,)).fetchone()
++                value = json.loads(raw)
++                value['raw_text'] = 'Changed after catalog COMMIT and journal rollback'
++                raw = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
++                self.execute('UPDATE checkpoint SET payload=?,digest=? WHERE job=? AND ordinal=1',
++                             (raw, sha256(raw.encode('utf-8')).hexdigest(), job))
++
++    def connect(database, *args, **kwargs):
++        if database in (target, journal):
++            kwargs['factory'] = CatalogFault if database == target else JournalFault
++        return original_connect(database, *args, **kwargs)
++
++    monkeypatch.setattr(sqlite3, 'connect', connect)
++    with closing(Storage(target)) as storage:
++        with closing(Ingest(journal, storage)) as ingest:
++            job = ingest.start('A', 'edition', tmp_path, source.name)
++            assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
++            checkpoints = _checkpoints(ingest, job)
++            armed = True
++            with pytest.raises(OSError) as caught:
++                ingest.run('A', job, tmp_path, source.name)
++            assert caught.value is primary and catalog_fired and journal_changed
++            assert ingest.inspect('A', job)['state'] == 'pending'
++            changed = _checkpoints(ingest, job)
++            assert changed != checkpoints and changed[1] == checkpoints[1]
++            assert any('publication recovery' in note for note in primary.__notes__)
++            stored = storage.db.execute('SELECT raw FROM page WHERE revision=? ORDER BY ordinal', (job,)).fetchall()
++            assert '\f'.join(row[0] for row in stored).encode('utf-8') == source.read_bytes()
++            storage.check()
++
++
++@pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
++@pytest.mark.parametrize('boundary', ['before', 'after'])
++def test_settlement_receipt_failure_keeps_primary_and_committed_state(tmp_path, monkeypatch, route, boundary):
++    source = _source(tmp_path, route)
++    target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
++    primary = OSError(errno.EIO, 'injected catalog acknowledgement')
++    secondary = OSError(errno.ENOSPC, 'injected settlement receipt')
++    armed, catalog_fired, journal_fired = False, False, False
++
++    def catalog_commit(connection, actual):
++        nonlocal armed, catalog_fired
++        actual()
++        if armed:
++            armed, catalog_fired = False, True
++            raise primary
++
++    def journal_commit(connection, actual):
++        nonlocal journal_fired
++        if catalog_fired and not journal_fired:
++            row = connection.execute('SELECT state FROM job WHERE id=?', (job,)).fetchone()
++            if row is not None and row[0] == 'complete':
++                journal_fired = True
++                if boundary == 'after':
++                    actual()
++                raise secondary
++        return actual()
++
++    _fault(monkeypatch, target, catalog_commit)
++    _fault(monkeypatch, journal, journal_commit)
++    with closing(Storage(target)) as storage:
++        with closing(_engine(journal, storage, route)) as ingest:
++            job = ingest.start('A', 'edition', tmp_path, source.name)
++            assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
++            checkpoints = _checkpoints(ingest, job)
++            armed = True
++            with pytest.raises(OSError) as caught:
++                ingest.run('A', job, tmp_path, source.name)
++            assert caught.value is primary
++            assert catalog_fired and journal_fired
++            assert ingest.inspect('A', job)['state'] == ('complete' if boundary == 'after' else 'pending')
++            assert any('publication recovery' in note for note in primary.__notes__)
++            assert _checkpoints(ingest, job) == checkpoints
++            graph = _graph(storage)
++            monkeypatch.setattr(storage, 'publish_revision',
++                                lambda *a, **k: pytest.fail('settlement must not replay publication'))
++            assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
++            assert _graph(storage) == graph
++            assert _checkpoints(ingest, job) == checkpoints
++            storage.check()
++
++
++@pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
++@pytest.mark.parametrize('kind', ['io', 'stop'])
++def test_application_reports_recovered_commit_before_late_cancellation(tmp_path, monkeypatch, route, kind):
++    from carr_library.application import LibraryApp
++    app = LibraryApp(tmp_path / 'library')
++    workspace = app.create_workspace('Source publication')
++    collection = app.create_collection(workspace, 'Selected sources')
++    source = _source(tmp_path, route)
++    original = source.read_bytes()
++    primary = (OSError(errno.EIO, 'injected catalog acknowledgement') if kind == 'io'
++               else InterruptedError('injected catalog acknowledgement'))
++    fired, late_stop = False, False
++
++    def commit(connection, actual):
++        nonlocal fired, late_stop
++        publishing = connection.execute('SELECT 1 FROM sealed').fetchone() is not None
++        actual()
++        if publishing and not fired:
++            fired, late_stop = True, True
++            raise primary
++
++    _fault(monkeypatch, app.database, commit)
++    profile = (PdfProfile(1024**2) if route == 'file-pdf' else TextProfile())
++    options = {} if route == 'ordinary' else {'_source_profile': profile}
++    result = app._import_file(workspace, source, title='Exact source',
++        authors=('Synthetic author',), work_id='source-work', edition_id='source-edition',
++        collections=(collection,), cancelled=lambda: late_stop, **options)
++    assert fired and result['state'] == 'complete' and result['publication_recovered'] is True
++    assert result['verified'] is (route != 'file-pdf')
++    with app.read(workspace) as db:
++        assert db.execute('SELECT count(*) FROM revision').fetchone()[0] == 1
++        assert db.execute('SELECT count(*) FROM page').fetchone()[0] == 2
++        assert db.execute('SELECT revision FROM active').fetchone()[0] == result['id']
++        assert db.execute('SELECT count(*) FROM catalog_membership WHERE collection=?',
++                          (collection,)).fetchone()[0] == 1
++    with closing(sqlite3.connect(app.root / 'imports.sqlite')) as journal:
++        assert journal.execute('SELECT state,error FROM job WHERE id=?', (result['id'],)).fetchone() == ('complete', None)
++    assert app.assets.resolve(result['asset']).read_bytes() == source.read_bytes() == original
++    # The recovered flag belongs only to this completed attempt. A later
++    # deliberate replay must still perform its own metadata/membership gate.
++    late_stop = False
++    additional = app.create_collection(workspace, 'Later selection')
++    replay = app._import_file(workspace, source, title='Exact source',
++        authors=('Synthetic author',), work_id='source-work', edition_id='source-edition',
++        collections=(additional,), **options)
++    assert replay['state'] == 'complete' and replay['id'] == result['id']
++    assert not replay.get('publication_recovered')
++    with app.read(workspace) as db:
++        assert db.execute('SELECT count(*) FROM revision').fetchone()[0] == 1
++        assert db.execute('SELECT count(*) FROM catalog_membership').fetchone()[0] == 2
+diff --git a/carr-library/tests/ingest/test_res12_catalog_commit_ack.py b/carr-library/tests/ingest/test_res12_catalog_commit_ack.py
+index f29e4db..34afcec 100644
+--- a/carr-library/tests/ingest/test_res12_catalog_commit_ack.py
++++ b/carr-library/tests/ingest/test_res12_catalog_commit_ack.py
+@@ -168,9 +168,11 @@ def test_catalog_commit_ack_preserves_durable_outcome(
+                         'FROM source_metadata WHERE workspace=? AND edition=? AND revision=?',
+                         ('A', 'edition', job)).fetchone()
+                     assert tuple(metadata) == ('Synthetic author', 'Exact retained source', None, None)
+-                # The original failure remains visible, but committed source
+-                # must not be reported as a failed or cancelled import.
+-                assert caught is primary
++                # The exact committed source returns a verified receipt from
++                # this attempt without a false failed or cancelled outcome.
++                assert caught is None
++                assert result['state'] == expected and result['publication_recovered'] is True
++                assert result['completed'] == result['total'] and result['error'] is None
+                 assert ingest.inspect('A', job)['state'] == expected
+             else:
+                 assert graph == empty_graph
+@@ -315,11 +317,17 @@ def test_catalog_ack_late_cancel_or_unavailable_handle(tmp_path, monkeypatch, ro
+             assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
+             checkpoints = _checkpoints(ingest, job)
+             armed = True
+-            _, caught = _capture(lambda: ingest.run('A', job, tmp_path, source.name,
+-                                                    cancelled=lambda: cancelled))
+-            assert fired and caught is primary
++            result, caught = _capture(lambda: ingest.run('A', job, tmp_path, source.name,
++                                                         cancelled=lambda: cancelled))
++            assert fired
+             assert cancelled is (fault == 'late-cancel')
+             expected = 'complete' if fault == 'late-cancel' else 'pending'
++            if fault == 'late-cancel':
++                assert caught is None
++                assert result['state'] == expected and result['publication_recovered'] is True
++                assert result['completed'] == result['total'] and result['error'] is None
++            else:
++                assert caught is primary
+             assert ingest.inspect('A', job)['state'] == expected
+             assert _checkpoints(ingest, job) == checkpoints
+             assert source.read_bytes() == original
+diff --git a/carr-library/tests/ingest/test_res12_catalog_postcheck.py b/carr-library/tests/ingest/test_res12_catalog_postcheck.py
+new file mode 100644
+index 0000000..754cdd7
+--- /dev/null
++++ b/carr-library/tests/ingest/test_res12_catalog_postcheck.py
+@@ -0,0 +1,88 @@
++"""Real postpublication integrity-COMMIT faults and corruption controls.
++
++These twelve independent PR #2139 comparison cases retain the exact SQLite
++faults, source/checkpoint invariants and fail-closed corrupted-index checks.
++Verified healthy publication returns completion in this implementation; failed
++verification retains the original exception and an unresolved journal receipt.
++"""
++from contextlib import closing
++import errno
++import sqlite3
++import pytest
++from carr_library.application import _CatalogPublisher
++from carr_library.catalog.intake import snapshot
++from carr_library.catalog.registration import Registration
++from carr_library.ingest.pipeline import Ingest
++from carr_library.storage.revisions import Storage
++from tests.ingest.test_res12_terminal_receipt import _source, _checkpoints, _graph
++
++@pytest.mark.parametrize('corrupt', [False, True], ids=['healthy', 'corrupt-index'])
++@pytest.mark.parametrize('publisher_schema', [None, 5, 6])
++@pytest.mark.parametrize('kind', ['io', 'stop'])
++def test_catalog_check_acknowledgement_settles_only_verified_publication(tmp_path, monkeypatch, publisher_schema, kind, corrupt):
++    source = _source(tmp_path, 'ordinary')
++    original = source.read_bytes()
++    target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
++    primary = OSError(errno.EIO, 'postpublication check acknowledgement') if kind == 'io' else InterruptedError('postpublication check acknowledgement')
++    original_connect = sqlite3.connect
++    armed, catalog_commits = False, 0
++    class Fault(sqlite3.Connection):
++        def commit(self):
++            nonlocal catalog_commits
++            result = super().commit()
++            if armed:
++                catalog_commits += 1
++                if catalog_commits == 2:
++                    if corrupt:
++                        # Make a real committed integrity violation after the
++                        # first check. Recovery must validate current rows.
++                        self.execute('DELETE FROM indexed')
++                    raise primary
++            return result
++    def connect(database, *args, **kwargs):
++        if database == target:
++            kwargs['factory'] = Fault
++        return original_connect(database, *args, **kwargs)
++    monkeypatch.setattr(sqlite3, 'connect', connect)
++    with closing(Storage(target, **({} if publisher_schema is None else {'schema_version': publisher_schema}))) as storage:
++        publisher = storage
++        if publisher_schema is not None:
++            with storage.transaction():
++                storage.db.execute('INSERT INTO workspace VALUES(?)', ('A',))
++                storage.db.execute('INSERT INTO workspace_meta(workspace,name) VALUES(?,?)', ('A', 'Workspace'))
++            asset = snapshot(tmp_path, source.name)
++            publisher = _CatalogPublisher(storage, Registration('work', 'edition', asset.manifest(), 'Title'))
++        with closing(Ingest(journal, publisher)) as ingest:
++            job = ingest.start('A', 'edition', tmp_path, source.name)
++            assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
++            checkpoints = _checkpoints(ingest, job)
++            armed = True
++            if corrupt:
++                with pytest.raises(type(primary)) as caught:
++                    ingest.run('A', job, tmp_path, source.name)
++                assert caught.value is primary
++            else:
++                result = ingest.run('A', job, tmp_path, source.name)
++                assert result['state'] == 'complete'
++                assert result['publication_recovered'] is True
++                assert result['recovered_publication'] is True
++                assert result['completed'] == result['total'] == len(checkpoints)
++                assert result['error'] is None
++            assert storage.db.execute('SELECT revision FROM active').fetchone()[0] == job
++            assert _checkpoints(ingest, job) == checkpoints
++            assert source.read_bytes() == original
++            assert not ingest.db.in_transaction and not storage.db.in_transaction
++            if corrupt:
++                assert ingest.inspect('A', job)['state'] not in ('complete', 'superseded')
++                assert storage.db.execute('SELECT count(*) FROM indexed').fetchone()[0] == 0
++                with pytest.raises(ValueError):
++                    storage.check()
++                assert not storage.db.in_transaction
++            else:
++                assert ingest.inspect('A', job)['state'] == 'complete'
++                assert ingest.inspect('A', job)['error'] is None
++                graph = _graph(storage)
++                monkeypatch.setattr(publisher, 'publish_revision', lambda *a, **k: pytest.fail('must not republish committed source'))
++                assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
++                assert _graph(storage) == graph
++                storage.check()
+diff --git a/carr-library/tests/ingest/test_res12_catalog_publication_recovery.py b/carr-library/tests/ingest/test_res12_catalog_publication_recovery.py
+index 4b7b6a8..d390283 100644
+--- a/carr-library/tests/ingest/test_res12_catalog_publication_recovery.py
++++ b/carr-library/tests/ingest/test_res12_catalog_publication_recovery.py
+@@ -1,13 +1,23 @@
+ """Reconcile real catalog COMMIT acknowledgement failures before returning."""
+ from contextlib import closing
+ import errno
++import importlib.util
++from pathlib import Path
+ from hashlib import sha256
+ import sqlite3
+ 
+ import pytest
+ 
+ from carr_library.storage.revisions import Storage
+-from tests.ingest.test_res12_terminal_receipt import _source, _engine, _checkpoints, _graph
++
++fixture_spec = importlib.util.spec_from_file_location('_res12_terminal_receipt_fixture',
++    Path(__file__).resolve().with_name('test_res12_terminal_receipt.py'))
++terminal_fixture = importlib.util.module_from_spec(fixture_spec)
++fixture_spec.loader.exec_module(terminal_fixture)
++_source = terminal_fixture._source
++_engine = terminal_fixture._engine
++_checkpoints = terminal_fixture._checkpoints
++_graph = terminal_fixture._graph
+ 
+ 
+ ROUTES = ['ordinary', 'streamed', 'file-pdf']
+@@ -55,6 +65,10 @@ def test_catalog_commit_acknowledgement_is_classified_immediately(
+             armed = True
+             if boundary == 'before' and kind == 'stop' and route != 'ordinary':
+                 assert ingest.run('A', job, tmp_path, source.name)['state'] == 'cancelled'
++            elif boundary == 'after':
++                result = ingest.run('A', job, tmp_path, source.name)
++                assert result['state'] == 'complete' and result['publication_recovered'] is True
++                assert result['completed'] == result['total'] and result['error'] is None
+             else:
+                 with pytest.raises(type(primary)) as caught:
+                     ingest.run('A', job, tmp_path, source.name)
+@@ -115,9 +129,9 @@ def test_failed_acknowledgement_retains_newer_active_revision(tmp_path, monkeypa
+                 raise primary
+ 
+             monkeypatch.setattr(storage, 'publish_revision', committed)
+-            with pytest.raises(type(primary)) as caught:
+-                ingest.run('A', job, tmp_path, source.name)
+-            assert caught.value is primary
++            result = ingest.run('A', job, tmp_path, source.name)
++            assert result['state'] == 'superseded' and result['publication_recovered'] is True
++            assert result['completed'] == result['total'] and result['error'] is None
+             assert ingest.inspect('A', job)['state'] == 'superseded'
+             assert ingest.inspect('A', job)['error'] is None
+             assert storage.db.execute('SELECT revision FROM active').fetchone()[0] == newer
+@@ -140,15 +154,25 @@ def test_unverifiable_catalog_never_produces_a_success_receipt(tmp_path, monkeyp
+     with closing(Storage(tmp_path / 'catalog.sqlite')) as storage:
+         with closing(_engine(tmp_path / 'imports.sqlite', storage, route)) as ingest:
+             job = ingest.start('A', 'edition', tmp_path, source.name)
+-            publish, record_failure = storage.publish_revision, ingest._record_failure
++            publish = storage.publish_revision
++            producer = importlib.import_module(type(ingest).__module__)
++            settle = producer.settle_publication_error
++            published, changed = False, False
+ 
+             def committed(*args, **kwargs):
++                nonlocal published
+                 publish(*args, **kwargs)
++                published = True
+                 raise primary
+ 
+             def changed_boundary(*args, **kwargs):
+-                # Inject after the original journal transaction has rolled
+-                # back, at the same boundary a failed writer must revalidate.
++                nonlocal changed
++                # The producer has rolled back its journal transaction. Inject
++                # before the recovery helper checks catalog transaction state
++                # or rereads the current identity and publication receipt.
++                assert published and not changed
++                assert not ingest.db.in_transaction
++                changed = True
+                 if fault == 'checkpoint':
+                     payload = '{}'
+                     ingest.db.execute('UPDATE checkpoint SET payload=?,digest=? WHERE job=? AND ordinal=1',
+@@ -163,16 +187,17 @@ def test_unverifiable_catalog_never_produces_a_success_receipt(tmp_path, monkeyp
+                     storage._revision_transaction_failed = True
+                 else:
+                     storage.db.close()
+-                return record_failure(*args, **kwargs)
++                return settle(*args, **kwargs)
+ 
+             monkeypatch.setattr(storage, 'publish_revision', committed)
+-            monkeypatch.setattr(ingest, '_record_failure', changed_boundary)
++            monkeypatch.setattr(producer, 'settle_publication_error', changed_boundary)
+             try:
+                 with pytest.raises(OSError) as caught:
+                     ingest.run('A', job, tmp_path, source.name)
+                 assert caught.value is primary
++                assert published and changed
+                 assert ingest.inspect('A', job)['state'] == 'pending'
+-                assert any('Catalog publication reconciliation did not finish' in note for note in primary.__notes__)
++                assert any('publication recovery could not be completed' in note for note in primary.__notes__)
+                 assert not ingest.db.in_transaction
+                 assert source.read_bytes() == original
+                 if fault == 'open':
+@@ -201,9 +226,9 @@ def test_stop_arriving_after_catalog_commit_cannot_cancel_accepted_rows(tmp_path
+                 raise primary
+ 
+             monkeypatch.setattr(storage, 'publish_revision', committed)
+-            with pytest.raises(InterruptedError) as caught:
+-                ingest.run('A', job, tmp_path, source.name, cancelled=lambda: stopped)
+-            assert caught.value is primary
++            result = ingest.run('A', job, tmp_path, source.name, cancelled=lambda: stopped)
++            assert result['state'] == 'complete' and result['publication_recovered'] is True
++            assert result['completed'] == result['total'] and result['error'] is None
+             assert ingest.inspect('A', job)['state'] == 'complete'
+             assert storage.db.execute('SELECT revision FROM active').fetchone()[0] == job
+             if route == 'file-pdf':
+@@ -259,7 +284,7 @@ def test_reconciliation_receipt_failure_keeps_original_catalog_error(tmp_path, m
+                 ingest.run('A', job, tmp_path, source.name)
+             assert caught.value is primary
+             assert receipt_fired and not receipt_armed
+-            assert any('failure status write also failed' in note for note in primary.__notes__)
++            assert any('publication recovery could not be completed' in note for note in primary.__notes__)
+             assert all(str(secondary) not in note for note in primary.__notes__)
+             assert ingest.inspect('A', job)['state'] == ('complete' if boundary == 'after' else 'pending')
+             assert _checkpoints(ingest, job) == checkpoints
+@@ -315,7 +340,7 @@ def test_persistent_catalog_acknowledgement_failure_requires_reopen(tmp_path, mo
+                     ingest.run('A', job, tmp_path, source.name)
+                 assert caught.value is primary
+                 assert failed_commits == 2
+-                assert any('Catalog publication reconciliation did not finish' in note for note in primary.__notes__)
++                assert any('publication recovery could not be completed' in note for note in primary.__notes__)
+                 expected = 'pending'
+                 assert ingest.inspect('A', job)['state'] == expected
+                 assert not ingest.db.in_transaction and not storage.db.in_transaction
+diff --git a/carr-library/tests/ingest/test_res12_catalog_publisher_receipt.py b/carr-library/tests/ingest/test_res12_catalog_publisher_receipt.py
+index 2e44b93..597f983 100644
+--- a/carr-library/tests/ingest/test_res12_catalog_publisher_receipt.py
++++ b/carr-library/tests/ingest/test_res12_catalog_publisher_receipt.py
+@@ -1,6 +1,8 @@
+ """Catalog COMMIT receipts through the production publisher and current schemas."""
+ from contextlib import closing
+ import errno
++import importlib.util
++from pathlib import Path
+ import sqlite3
+ 
+ import pytest
+@@ -15,7 +17,14 @@ from carr_library.ingest.streamed_text import TextProfile
+ from carr_library.ingest.file_pdf_ingest import FilePdfIngest
+ from carr_library.ingest.source_profiles import PdfProfile
+ from carr_library.storage.revisions import Storage
+-from tests.ingest.test_res12_terminal_receipt import _source, _checkpoints, _graph
++
++fixture_spec = importlib.util.spec_from_file_location('_res12_terminal_receipt_fixture',
++    Path(__file__).resolve().with_name('test_res12_terminal_receipt.py'))
++terminal_fixture = importlib.util.module_from_spec(fixture_spec)
++fixture_spec.loader.exec_module(terminal_fixture)
++_source = terminal_fixture._source
++_checkpoints = terminal_fixture._checkpoints
++_graph = terminal_fixture._graph
+ 
+ 
+ @pytest.mark.parametrize('schema', [5, 6])
+@@ -78,11 +87,16 @@ def test_catalog_publisher_commit_receipt(tmp_path, monkeypatch, schema, route,
+             if boundary == 'before' and kind == 'stop' and route in ('streamed', 'file-pdf'):
+                 assert ingest.run('A', job, tmp_path, source.name)['state'] == 'cancelled'
+                 expected = 'cancelled'
++            elif boundary == 'after':
++                result = ingest.run('A', job, tmp_path, source.name)
++                assert result['state'] == 'complete' and result['publication_recovered'] is True
++                assert result['completed'] == result['total'] and result['error'] is None
++                expected = 'complete'
+             else:
+                 with pytest.raises(type(primary)) as caught:
+                     ingest.run('A', job, tmp_path, source.name)
+                 assert caught.value is primary
+-                expected = 'complete' if boundary == 'after' else 'failed'
++                expected = 'failed'
+             assert fired and not armed
+             assert ingest.inspect('A', job)['state'] == expected
+             if boundary == 'after':
+diff --git a/carr-library/tests/ingest/test_res12_sqlite_commit_death.py b/carr-library/tests/ingest/test_res12_sqlite_commit_death.py
+index df58998..3d617b8 100644
+--- a/carr-library/tests/ingest/test_res12_sqlite_commit_death.py
++++ b/carr-library/tests/ingest/test_res12_sqlite_commit_death.py
+@@ -172,7 +172,7 @@ def test_real_commit_process_death(tmp_path, monkeypatch, route, boundary):
+ 
+ @pytest.mark.parametrize("route", ["ordinary", "streamed", "file-pdf"])
+ @pytest.mark.parametrize("kind", ["io", "stop"])
+-def test_commit_returns_error_after_actual_publication(tmp_path, monkeypatch, route, kind):
++def test_repeated_commit_errors_preserve_pending_publication_recovery(tmp_path, monkeypatch, route, kind):
+     target = tmp_path / "library.sqlite"
+     relative, original = _source(tmp_path, route)
+     original_connect = sqlite3.connect
+@@ -197,17 +197,17 @@ def test_commit_returns_error_after_actual_publication(tmp_path, monkeypatch, ro
+             job = ingest.start("A", "edition", tmp_path, relative)
+             armed = True
+             try:
++                # The fault repeats during the recovery integrity check, so
++                # this run cannot acknowledge even the committed publication.
++                # Preserve the original error and resumable pending receipt;
++                # do not misreport a durable catalog change as cancellation.
+                 with pytest.raises(type(error)) as caught:
+                     ingest.run("A", job, tmp_path, relative)
+                 assert caught.value is error
++                assert ingest.inspect("A", job)["state"] == "pending"
++                assert any("publication recovery" in note for note in error.__notes__)
+             finally:
+                 armed = False
+-            # Every catalog COMMIT still fails, including recovery's integrity
+-            # transaction. Preserve the unresolved receipt until reopening;
+-            # an already published source must not be reported as cancelled.
+-            assert ingest.inspect("A", job)["state"] == "pending"
+-            assert any('reconciliation did not finish' in note
+-                       for note in getattr(error, '__notes__', ()))
+             checkpoints = _checkpoints(ingest, job)
+             graph = _graph(storage)
+             assert storage.db.execute("SELECT count(*) FROM sealed").fetchone()[0] == 1
+diff --git a/carr-library/tests/packaging/test_ci_check_spawn_origins.py b/carr-library/tests/packaging/test_ci_check_spawn_origins.py
+new file mode 100644
+index 0000000..b75ec9a
+--- /dev/null
++++ b/carr-library/tests/packaging/test_ci_check_spawn_origins.py
+@@ -0,0 +1,134 @@
++"""Exercise the required-test runner with real spawned interpreters and packages."""
++import json
++import os
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++import sysconfig
++import textwrap
++import venv
++
++import pytest
++
++
++SCRIPT = Path(__file__).resolve().parents[2] / 'scripts' / 'ci_check.py'
++
++
++@pytest.mark.parametrize(('installed', 'shadow_tests'), [
++    pytest.param(False, True, id='source-with-unrelated-tests-package'),
++    pytest.param(True, False, id='installed-spawned-package-origins'),
++    pytest.param(True, True, id='installed-with-unrelated-tests-package'),
++])
++def test_spawn_keeps_package_origins_and_checkout_helpers(tmp_path, installed, shadow_tests):
++    root = tmp_path / 'checkout'
++    (root / 'scripts').mkdir(parents=True)
++    shutil.copyfile(SCRIPT, root / 'scripts/ci_check.py')
++    owners = root / 'src/carr_library/audio'
++    owners.mkdir(parents=True)
++    for name in ('capture_process.py', 'capture_types.py', 'cleanup.py', 'windows_job.py'):
++        shutil.copyfile(SCRIPT.parents[1] / 'src/carr_library/audio' / name, owners / name)
++
++    fresh = tmp_path / 'installed-environment'
++    venv.EnvBuilder(with_pip=False, system_site_packages=True).create(fresh)
++    python = fresh / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
++    site = Path(subprocess.check_output([
++        str(python), '-I', '-B', '-c',
++        'import sysconfig; print(sysconfig.get_path("purelib"))',
++    ], text=True).strip())
++    # Reuse the test runner's dependencies without installing the application
++    # into that shared environment. Both small application roots live here.
++    (site / 'test_dependencies.pth').write_text(sysconfig.get_path('purelib') + '\n', encoding='utf-8')
++    for package, source in [('carr_library', root / 'src/carr_library'),
++                            ('bootstrap', root / 'bootstrap')]:
++        for directory in (source, site / package):
++            directory.mkdir(parents=True, exist_ok=True)
++            (directory / '__init__.py').write_text('', encoding='utf-8')
++            (directory / 'origin.py').write_text(
++                'from pathlib import Path\nORIGIN = str(Path(__file__).resolve())\n', encoding='utf-8')
++    (root / 'pyproject.toml').write_text(textwrap.dedent('''\
++        [tool.setuptools]
++        packages = ["carr_library", "bootstrap"]
++        [tool.pytest.ini_options]
++        pythonpath = ["src", "."]
++    '''), encoding='utf-8')
++    tests = root / 'tests'
++    tests.mkdir()
++    (tests / '__init__.py').write_text('', encoding='utf-8')
++    (tests / 'helpers.py').write_text('TOKEN = "checkout helper"\n', encoding='utf-8')
++    if shadow_tests:
++        foreign = site / 'tests'
++        foreign.mkdir()
++        (foreign / '__init__.py').write_text('UNRELATED_DEPENDENCY = True\n', encoding='utf-8')
++        (foreign / 'helpers.py').write_text('TOKEN = "unrelated dependency"\n', encoding='utf-8')
++
++    expected = {
++        'carr_library': str((site / 'carr_library/origin.py' if installed
++                             else root / 'src/carr_library/origin.py').resolve()),
++        'bootstrap': str((site / 'bootstrap/origin.py' if installed
++                          else root / 'bootstrap/origin.py').resolve()),
++        'helper': str((tests / 'helpers.py').resolve()),
++    }
++    fixture = '''\
++import json
++from multiprocessing import get_context
++import os
++from pathlib import Path
++import pytest
++from tests import helpers
++
++REPORT_ROOT = Path(__REPORT_ROOT__)
++EXPECTED = __EXPECTED__
++
++def child(report, abrupt):
++    from carr_library import origin as application
++    from bootstrap import origin as bootstrap
++    from tests import helpers as child_helpers
++    Path(report).write_text(json.dumps({
++        'carr_library': application.ORIGIN,
++        'bootstrap': bootstrap.ORIGIN,
++        'helper': str(Path(child_helpers.__file__).resolve()),
++        'token': child_helpers.TOKEN,
++        'pid': os.getpid(),
++    }), encoding='utf-8')
++    if abrupt:
++        os._exit(73)
++
++@pytest.mark.parametrize('abrupt', [False, True])
++def test_real_spawn(abrupt):
++    assert helpers.TOKEN == 'checkout helper'
++    report = REPORT_ROOT / ('abrupt.json' if abrupt else 'normal.json')
++    process = get_context('spawn').Process(target=child, args=(str(report), abrupt))
++    process.start()
++    try:
++        process.join(20)
++        assert not process.is_alive()
++        assert process.exitcode == (73 if abrupt else 0)
++    finally:
++        if process.is_alive():
++            process.kill()
++            process.join(10)
++        process.close()
++    result = json.loads(report.read_text(encoding='utf-8'))
++    assert result['pid'] != os.getpid()
++    assert result['token'] == 'checkout helper'
++    assert {name: result[name] for name in EXPECTED} == EXPECTED
++'''
++    fixture = fixture.replace('__REPORT_ROOT__', repr(str(root))).replace('__EXPECTED__', repr(expected))
++    (tests / 'test_spawn_fixture.py').write_text(fixture, encoding='utf-8')
++    environment = dict(os.environ, PYTEST_DISABLE_PLUGIN_AUTOLOAD='1', PYTHONDONTWRITEBYTECODE='1')
++    for name in ('PYTHONPATH', 'PYTHONHOME', 'PYTEST_ADDOPTS', 'PYTEST_PLUGINS'):
++        environment.pop(name, None)
++    command = [str(python), *(['-I', '-B'] if installed else ['-B']),
++               str(root / 'scripts/ci_check.py'), *(['--installed'] if installed else []),
++               'tests/test_spawn_fixture.py']
++    result = subprocess.run(command, cwd=root, env=environment,
++                            capture_output=True, text=True, timeout=90)
++    assert result.returncode == 0, result.stdout + result.stderr
++    assert 'junit_passed=2, failed=0, skipped=0, pytest_exit=0' in result.stdout
++    if installed:
++        assert '4 declared Python files' in result.stdout
++    for name in ('normal.json', 'abrupt.json'):
++        report = json.loads((root / name).read_text(encoding='utf-8'))
++        assert {key: report[key] for key in expected} == expected
++
