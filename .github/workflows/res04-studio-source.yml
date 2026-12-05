@@ -165,6 +165,18 @@ jobs:
         run: |
           python scripts/ci_check.py --jobs 2 tests/audio/test_res08_aac_mov_timescale.py tests/audio/test_res08_aac_cache_upgrade.py tests/audio/test_res08_aac_timescale.py tests/audio/test_res04_mp3_gapless.py tests/audio/test_res04_mp3_boundary.py 2>&1 | Tee-Object studio-source-results/strict-aac-mp3.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require final capture, monitoring, voice and stem admission
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          python scripts/ci_check.py --jobs 2 tests/audio/test_res04_capture_settlement_boundary.py tests/audio/test_res04_monitor_cancel.py tests/audio/test_res04_effect_admission.py tests/audio/test_res04_voice_admission.py tests/audio/test_res04_stem_publication_authority.py 2>&1 | Tee-Object studio-source-results/strict-final-admission.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require measured mixer, neutral timing and full role render replay
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 20
+        run: |
+          python scripts/ci_check.py --jobs 2 tests/audio/test_res04_mixer_signal.py tests/audio/test_res04_neutral_timing.py tests/audio/test_res04_role_render_replay.py tests/audio/test_res04_short_fixed_effects.py 2>&1 | Tee-Object studio-source-results/strict-mixer-replay.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Prepare the exact public Piper runtime and three-speaker model
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         id: piper
