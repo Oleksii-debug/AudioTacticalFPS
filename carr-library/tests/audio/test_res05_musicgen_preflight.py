@@ -107,3 +107,28 @@ def test_chunk_preflight_preserves_cancellation_before_cache_validation(tmp_path
             mood='calm', tempo=90, seed=0, gain=.18, ffmpeg='not-launched',
             manifest=manifest, previous=None, cancelled=lambda: True)
     assert not (tmp_path / 'out.wav').exists()
+
+
+@pytest.mark.parametrize('separate_transformers', [False, True])
+def test_neural_cache_selectors_are_case_insensitive_and_do_not_mutate_parent(tmp_path, separate_transformers):
+    cache = tmp_path / 'hf-cache'
+    separate = tmp_path / 'transformers-cache' if separate_transformers else None
+    aliases = ('HF_HOME', 'HF_HUB_CACHE', 'HUGGINGFACE_HUB_CACHE', 'TRANSFORMERS_CACHE',
+               'PYTORCH_TRANSFORMERS_CACHE', 'PYTORCH_PRETRAINED_BERT_CACHE',
+               'HF_MODULES_CACHE', 'HF_ASSETS_CACHE', 'HUGGINGFACE_ASSETS_CACHE', 'HF_XET_CACHE')
+    parent = {key.lower(): 'outside' for key in aliases}
+    parent.update({key: 'outside-uppercase' for key in aliases})
+    parent['PATH'] = 'kept'
+    parent['HF_HUB_OFFLINE'] = '1'
+    before = parent.copy()
+    result = music._neural_cache_environment(parent, cache, transformers_cache=separate)
+    assert parent == before
+    assert result['PATH'] == 'kept' and result['HF_HUB_OFFLINE'] == '1'
+    assert all(key.lower() not in result for key in aliases)
+    assert result['HF_HOME'] == str(cache)
+    assert result['HF_HUB_CACHE'] == result['HUGGINGFACE_HUB_CACHE'] == str(cache / 'hub')
+    assert result['TRANSFORMERS_CACHE'] == result['PYTORCH_TRANSFORMERS_CACHE'] == (
+        result['PYTORCH_PRETRAINED_BERT_CACHE']) == str(separate or cache / 'hub')
+    assert result['HF_MODULES_CACHE'] == str(cache / 'modules')
+    assert result['HF_ASSETS_CACHE'] == result['HUGGINGFACE_ASSETS_CACHE'] == str(cache / 'assets')
+    assert result['HF_XET_CACHE'] == str(cache / 'xet')
