@@ -1,0 +1,389 @@
+{
+  "schema_version": 1,
+  "scope": "PR2430 registered-clone optional harness: exact source evidence preservation only",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "pull_request": 2430,
+  "source": {
+    "commit": "6726fe8ffd07d4a1509d7afed0c3863963c462b5",
+    "root_tree": "2b917044d7157efd811846b4919118f7bbfd01f0",
+    "parent": "5e7d57179bb034206fc2fef14c4e3b676940ac79",
+    "changes": [
+      {
+        "path": ".github/workflows/res06-composed-source.yml",
+        "blob": "1b4c787f291461feefced063a03404a4f5520568",
+        "status": "modified"
+      },
+      {
+        "path": "carr-library/scripts/res06_omnivoice_handoff.py",
+        "blob": "c71be6a5a104473d21da01aa2076671d252b97c5",
+        "status": "modified"
+      },
+      {
+        "path": "carr-library/tests/assistant/test_res06_registered_engine_selection.py",
+        "blob": "15829679f108a464c10d3b1f51e2efbd8755b4b5",
+        "status": "added"
+      }
+    ]
+  },
+  "merge": {
+    "commit": "40c10ac09cbf8028220ceef6b0c4ee215cc927f0",
+    "root_tree": "dad60f35ddf923495188e41769af588d9b4aab5c",
+    "parents": [
+      "c6400d2e4a00ce6e3c03d8a1fd7f907ebd10d47c",
+      "6726fe8ffd07d4a1509d7afed0c3863963c462b5"
+    ],
+    "changes": [
+      {
+        "path": ".github/workflows/res06-composed-source.yml",
+        "blob": "b75481f7a8c901ad213915fcce71595f30b548e2",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "carr-library/scripts/res06_omnivoice_handoff.py",
+        "blob": "c71be6a5a104473d21da01aa2076671d252b97c5",
+        "status": "modified",
+        "additions": 51,
+        "deletions": 18
+      },
+      {
+        "path": "carr-library/tests/assistant/test_res06_registered_engine_selection.py",
+        "blob": "15829679f108a464c10d3b1f51e2efbd8755b4b5",
+        "status": "added",
+        "additions": 127,
+        "deletions": 0
+      }
+    ],
+    "workflow_union": {
+      "preimage": "8727431e30693eb0ebef9b68a258875fbbb151ab",
+      "only_added_selector": "tests/assistant/test_res06_registered_engine_selection.py",
+      "postimage": "b75481f7a8c901ad213915fcce71595f30b548e2"
+    }
+  },
+  "workflow_run": 47565374069,
+  "platforms": [
+    {
+      "os": "windows",
+      "id": 15952602056,
+      "job": 145815809979,
+      "bytes": 10252,
+      "sha256": "0a33060c5fed9072ff183f53c99eb9d964dbfdd01bfc88229de18edf468ba8d0",
+      "file": "windows-original.zip",
+      "git_blob": "9d8a654c2b1037095b804e30c08cc95a7606d56c",
+      "crc": "PASS",
+      "members": [
+        {
+          "name": "res06-source-results/loopback.txt",
+          "bytes": 3964,
+          "sha256": "390795647726f8773b46fde78129b05a7cfcc6c2ce0fa1d9bd3b767747fce751",
+          "crc32": "7c19054f"
+        },
+        {
+          "name": "res06-source-results/offline.txt",
+          "bytes": 76837,
+          "sha256": "3f2a6dee81d783d9d03336d5edcb8ca6d8194688a7da10bc14fa56304d7346f2",
+          "crc32": "de98f7ee"
+        },
+        {
+          "name": "res06-source-results/dependencies.json",
+          "bytes": 1152,
+          "sha256": "11b792e89dadae78debafe16ff5227edcca026608026e56cd05045a552f2b77b",
+          "crc32": "094cbd35"
+        },
+        {
+          "name": "res06-source-results/tested-commit.txt",
+          "bytes": 41,
+          "sha256": "d69db99490f1c0261a4950a0ac21d275d846b74ac095cc7a2b7a1a9d7c13b133",
+          "crc32": "9ece9b20"
+        },
+        {
+          "name": "res06-source-results/tested-tree.txt",
+          "bytes": 41,
+          "sha256": "f40eb6eea5bbfcfd9627f6d0d75a7242716f979bb0fdbab89904e74578dbe187",
+          "crc32": "05a120b3"
+        }
+      ],
+      "identity": {
+        "res06-source-results/tested-commit.txt": "6726fe8ffd07d4a1509d7afed0c3863963c462b5",
+        "res06-source-results/tested-tree.txt": "2b917044d7157efd811846b4919118f7bbfd01f0"
+      },
+      "unique_passed": 382,
+      "all_cases_sorted_sha256": "7f7bb643de54bd13940e76db693d77896155f2f4eb28e6fe4315916f9ac94e47",
+      "job_completed_at_utc": "2026-12-05T20:47:25Z",
+      "job_conclusion": "success",
+      "python": "3.11.9",
+      "pytest": "9.0.2",
+      "whole_modules": 20,
+      "failed": 0,
+      "skipped": 0,
+      "all_pytest_exits": 0
+    },
+    {
+      "os": "linux",
+      "id": 15951904854,
+      "job": 145815809781,
+      "bytes": 10084,
+      "sha256": "c6c55660950cd8a5da6316d2adb688f3cb62823645953f6b5e1d06dc020fc351",
+      "file": "linux-original.zip",
+      "git_blob": "6be1c2ca5b2d23d8b290c5afda7c6348c3eb06a9",
+      "crc": "PASS",
+      "members": [
+        {
+          "name": "res06-source-results/dependencies.json",
+          "bytes": 946,
+          "sha256": "a117fa05b1539be8b1ff7e54b8ab1207f9cbe922a9a26c20fc2ec32199aeffd6",
+          "crc32": "1ead2777"
+        },
+        {
+          "name": "res06-source-results/loopback.txt",
+          "bytes": 3944,
+          "sha256": "59947f59d1a3a19309099361b8433da4f31b75a2b3b83e80349ad8f639b4830d",
+          "crc32": "efa2e4c2"
+        },
+        {
+          "name": "res06-source-results/offline.txt",
+          "bytes": 76472,
+          "sha256": "39a43fbf487913e4ea0ddd461b426a79ecf580fb09089b17b2594898427eea56",
+          "crc32": "236f2cc6"
+        },
+        {
+          "name": "res06-source-results/tested-commit.txt",
+          "bytes": 41,
+          "sha256": "d69db99490f1c0261a4950a0ac21d275d846b74ac095cc7a2b7a1a9d7c13b133",
+          "crc32": "9ece9b20"
+        },
+        {
+          "name": "res06-source-results/tested-tree.txt",
+          "bytes": 41,
+          "sha256": "f40eb6eea5bbfcfd9627f6d0d75a7242716f979bb0fdbab89904e74578dbe187",
+          "crc32": "05a120b3"
+        }
+      ],
+      "identity": {
+        "res06-source-results/tested-commit.txt": "6726fe8ffd07d4a1509d7afed0c3863963c462b5",
+        "res06-source-results/tested-tree.txt": "2b917044d7157efd811846b4919118f7bbfd01f0"
+      },
+      "unique_passed": 382,
+      "all_cases_sorted_sha256": "7f7bb643de54bd13940e76db693d77896155f2f4eb28e6fe4315916f9ac94e47",
+      "job_completed_at_utc": "2026-12-05T20:42:16Z",
+      "job_conclusion": "success",
+      "python": "3.11.18",
+      "pytest": "9.0.2",
+      "whole_modules": 20,
+      "failed": 0,
+      "skipped": 0,
+      "all_pytest_exits": 0
+    }
+  ],
+  "identical_case_ids_across_platforms": true,
+  "unique_passed_on_each_os": 382,
+  "both_os_id_digest": "7f7bb643de54bd13940e76db693d77896155f2f4eb28e6fe4315916f9ac94e47",
+  "case_digest_format": "UTF-8; lexicographically sorted complete node IDs, one per line including final LF",
+  "common_modules": [
+    {
+      "path": "tests/assistant/test_res06_completion_marker.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "log": "res06-source-results/offline.txt"
+    },
+    {
+      "path": "tests/assistant/test_res06_direct_operation_receipt.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "log": "res06-source-results/offline.txt"
+    },
+    {
+      "path": "tests/assistant/test_res06_durable_review_handoff.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "log": "res06-source-results/loopback.txt"
+    },
+    {
+      "path": "tests/assistant/test_res06_guided_editable.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "log": "res06-source-results/offline.txt"
+    },
+    {
+      "path": "tests/assistant/test_res06_local_path_prefix.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "log": "res06-source-results/offline.txt"
+    },
+    {
+      "path": "tests/assistant/test_res06_local_step_schema.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "log": "res06-source-results/offline.txt"
+    },
+    {
+      "path": "tests/assistant/test_res06_modal_proposal_authority.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "log": "res06-source-results/offline.txt"
+    },
+    {
+      "path": "tests/assistant/test_res06_proposal_review_source.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "log": "res06-source-results/offline.txt"
+    },
+    {
+      "path": "tests/assistant/test_res06_registered_engine_selection.py",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "log": "res06-source-results/offline.txt"
+    },
+    {
+      "path": "tests/assistant/test_res06_review_display_controls.py",
+      "passed": 46,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "log": "res06-source-results/offline.txt"
+    },
+    {
+      "path": "tests/assistant/test_res06_studio_snapshot_boundary.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "log": "res06-source-results/offline.txt"
+    },
+    {
+      "path": "tests/assistant/test_res06_submit_snapshot.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "log": "res06-source-results/offline.txt"
+    },
+    {
+      "path": "tests/assistant/test_res06_voice_availability.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "log": "res06-source-results/offline.txt"
+    },
+    {
+      "path": "tests/assistant/test_res06_voice_result_budget.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "log": "res06-source-results/offline.txt"
+    },
+    {
+      "path": "tests/assistant/test_res06_voice_review_metadata.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "log": "res06-source-results/offline.txt"
+    },
+    {
+      "path": "tests/assistant/test_res06_workflow_batch_budget.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "log": "res06-source-results/offline.txt"
+    },
+    {
+      "path": "tests/assistant/test_typed_local_tools.py",
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "log": "res06-source-results/offline.txt"
+    },
+    {
+      "path": "tests/test_res06_effect_handoff.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "log": "res06-source-results/offline.txt"
+    },
+    {
+      "path": "tests/test_res06_studio_result_callback.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "log": "res06-source-results/offline.txt"
+    },
+    {
+      "path": "tests/test_res06_studio_result_reopen.py",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "log": "res06-source-results/offline.txt"
+    }
+  ],
+  "registered_engine_24_synthetic_case_ids": [
+    "tests/assistant/test_res06_registered_engine_selection.py::test_exact_named_clone_admission[exact-kx47-omnivoice]",
+    "tests/assistant/test_res06_registered_engine_selection.py::test_exact_named_clone_admission[exact-kx47-openvoice]",
+    "tests/assistant/test_res06_registered_engine_selection.py::test_exact_named_clone_admission[disabled-kx47-omnivoice]",
+    "tests/assistant/test_res06_registered_engine_selection.py::test_exact_named_clone_admission[disabled-kx47-openvoice]",
+    "tests/assistant/test_res06_registered_engine_selection.py::test_exact_named_clone_admission[wrong-profile-engine-kx47-omnivoice]",
+    "tests/assistant/test_res06_registered_engine_selection.py::test_exact_named_clone_admission[wrong-profile-engine-kx47-openvoice]",
+    "tests/assistant/test_res06_registered_engine_selection.py::test_exact_named_clone_admission[wrong-profile-id-kx47-omnivoice]",
+    "tests/assistant/test_res06_registered_engine_selection.py::test_exact_named_clone_admission[wrong-profile-id-kx47-openvoice]",
+    "tests/assistant/test_res06_registered_engine_selection.py::test_exact_named_clone_admission[missing-language-kx47-omnivoice]",
+    "tests/assistant/test_res06_registered_engine_selection.py::test_exact_named_clone_admission[missing-language-kx47-openvoice]",
+    "tests/assistant/test_res06_registered_engine_selection.py::test_exact_named_clone_admission[unavailable-kx47-omnivoice]",
+    "tests/assistant/test_res06_registered_engine_selection.py::test_exact_named_clone_admission[unavailable-kx47-openvoice]",
+    "tests/assistant/test_res06_registered_engine_selection.py::test_exact_named_clone_admission[wrong-manifest-kx47-omnivoice]",
+    "tests/assistant/test_res06_registered_engine_selection.py::test_exact_named_clone_admission[wrong-manifest-kx47-openvoice]",
+    "tests/assistant/test_res06_registered_engine_selection.py::test_exact_named_clone_admission[wrong-engine-receipt-kx47-omnivoice]",
+    "tests/assistant/test_res06_registered_engine_selection.py::test_exact_named_clone_admission[wrong-engine-receipt-kx47-openvoice]",
+    "tests/assistant/test_res06_registered_engine_selection.py::test_exact_named_clone_admission[wrong-profile-receipt-kx47-omnivoice]",
+    "tests/assistant/test_res06_registered_engine_selection.py::test_exact_named_clone_admission[wrong-profile-receipt-kx47-openvoice]",
+    "tests/assistant/test_res06_registered_engine_selection.py::test_exact_named_clone_admission[wrong-voice-id-kx47-omnivoice]",
+    "tests/assistant/test_res06_registered_engine_selection.py::test_exact_named_clone_admission[wrong-voice-id-kx47-openvoice]",
+    "tests/assistant/test_res06_registered_engine_selection.py::test_openvoice_never_falls_back_to_carrier[missing]",
+    "tests/assistant/test_res06_registered_engine_selection.py::test_openvoice_never_falls_back_to_carrier[wrong-class]",
+    "tests/assistant/test_res06_registered_engine_selection.py::test_unrecognized_engine_or_profile_fails_before_discovery[piper-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]",
+    "tests/assistant/test_res06_registered_engine_selection.py::test_unrecognized_engine_or_profile_fails_before_discovery[kx47-openvoice-not-a-profile]"
+  ],
+  "optional_harness_scope": {
+    "new_synthetic_admission_cases": 24,
+    "default_engine": "OmniVoice",
+    "selected_clone_engine_admission": "OpenVoice",
+    "actual_model_inference": "NOT_RUN",
+    "private_reference_usage": "NOT_RUN",
+    "listening": "NOT_RUN",
+    "installed_final_owner": "NOT_CLAIMED",
+    "nvda": "NOT_CLAIMED",
+    "product_release": "NOT_CLAIMED"
+  },
+  "evidence_commit_parent": "40c10ac09cbf8028220ceef6b0c4ee215cc927f0",
+  "prior_acceptance_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2430#issuecomment-7445394432",
+  "preservation": {
+    "original_archives_repacked": false,
+    "new_tests_or_workflows_executed": false,
+    "production_or_owner_controls_changed": false
+  }
+}
