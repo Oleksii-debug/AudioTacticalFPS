@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "outcome": "NO_ACTIVATION_ALL_TARGETS_ALREADY_TERMINAL",
+  "observed_utc": "2026-12-05T23:07:29Z",
+  "inactive_commit": "6f2d39840083bf0a53d756ad481d463f6b69043e",
+  "intended_branch": "evidence/retire-finite-active2-20261205",
+  "branch_absent": true,
+  "activation_count": 0,
+  "cancellation_requests": 0,
+  "replacement_targets": 0,
+  "public_group_queries": 2,
+  "retries": 0,
+  "group_responses": "Both one-shot public group GETs returned HTTP404. The original error/timing receipts are retained; no success or sole membership is claimed.",
+  "eligible_target_count": 0,
+  "targets": [
+    {
+      "id": 47568718758,
+      "status": "completed",
+      "conclusion": "cancelled",
+      "head_sha": "1c9f67c91c309421b2438d90d40a198a77f7faba",
+      "updated_at": "2026-12-05T23:05:18Z",
+      "jobs": [
+        {
+          "id": 145826352908,
+          "status": "completed",
+          "conclusion": "cancelled",
+          "runner_id": 1000509483,
+          "completed_at": "2026-12-05T23:05:17Z",
+          "steps": 57
+        },
+        {
+          "id": 145826353100,
+          "status": "completed",
+          "conclusion": "success",
+          "runner_id": 1000509490,
+          "completed_at": "2026-12-05T22:22:51Z",
+          "steps": 22
+        },
+        {
+          "id": 145826353190,
+          "status": "completed",
+          "conclusion": "success",
+          "runner_id": 1000509485,
+          "completed_at": "2026-12-05T22:28:30Z",
+          "steps": 13
+        }
+      ],
+      "attribution": "No cancellation was requested by this operation; observed terminal before activation, actor not established by these API fields."
+    },
+    {
+      "id": 47568975065,
+      "status": "completed",
+      "conclusion": "cancelled",
+      "head_sha": "d4b0ce997be7401e8e9bbc2990034f7d02950ec4",
+      "updated_at": "2026-12-05T23:05:17Z",
+      "jobs": [
+        {
+          "id": 145827155339,
+          "status": "completed",
+          "conclusion": "cancelled",
+          "runner_id": 1000509558,
+          "completed_at": "2026-12-05T23:05:17Z",
+          "steps": 19
+        },
+        {
+          "id": 145827156687,
+          "status": "completed",
+          "conclusion": "skipped",
+          "runner_id": null,
+          "completed_at": "2026-12-05T21:03:35Z",
+          "steps": 0
+        }
+      ],
+      "attribution": "No cancellation was requested by this operation; observed terminal before activation, actor not established by these API fields."
+    }
+  ],
+  "completed_siblings_preserved": [
+    {
+      "id": 145826353100,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145826353190,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145827156687,
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  ],
+  "current_source": "aaccdd5f63ea6331143737bdf7e7168035bfd9b9",
+  "keepers": [
+    {
+      "id": 47578124931,
+      "status": "queued",
+      "conclusion": null,
+      "head_sha": "aaccdd5f63ea6331143737bdf7e7168035bfd9b9",
+      "job_count": 3,
+      "jobs": [
+        {
+          "id": 145856118579,
+          "status": "queued",
+          "runner_id": 0,
+          "steps": 0
+        },
+        {
+          "id": 145856118786,
+          "status": "queued",
+          "runner_id": 0,
+          "steps": 0
+        },
+        {
+          "id": 145856118853,
+          "status": "queued",
+          "runner_id": 0,
+          "steps": 0
+        }
+      ]
+    },
+    {
+      "id": 47578124911,
+      "status": "pending",
+      "conclusion": null,
+      "head_sha": "aaccdd5f63ea6331143737bdf7e7168035bfd9b9",
+      "job_count": 0,
+      "jobs": []
+    },
+    {
+      "id": 47579430698,
+      "status": "queued",
+      "conclusion": null,
+      "head_sha": "c36269a6d02db726fda0b03150ab6b9961c232fd",
+      "job_count": 1,
+      "jobs": [
+        {
+          "id": 145860235875,
+          "status": "queued",
+          "runner_id": 0,
+          "steps": 0
+        }
+      ]
+    }
+  ],
+  "product_or_owner_change": false,
+  "qualification_claim": "None; pre-existing cancellation is not test PASS."
+}
+
