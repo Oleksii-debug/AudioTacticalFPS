@@ -3,6 +3,8 @@ import sys
 from threading import Event
 from types import SimpleNamespace
 
+import pytest
+
 from carr_library.ui import document_conversion as ui
 
 
@@ -241,3 +243,167 @@ def test_book_tool_is_never_requested_for_existing_text_reader(tmp_path, monkeyp
     frame.run_job = lambda title, operation, **callbacks: operation()
     ui.convert_documents(frame)
     assert captured['calibre'] is None
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('accept', [True, False])
+@pytest.mark.parametrize('picker,english,ukrainian,patterns', [
+    ('choose_pandoc', 'Select installed Pandoc executable for sandboxed RTF reading',
+     'Виберіть установлений виконуваний файл Pandoc для ізольованого читання RTF',
+     ['*.exe;*', '*']),
+    ('choose_office', 'Select installed LibreOffice program/soffice executable',
+     'Виберіть установлений виконуваний файл LibreOffice program/soffice',
+     ['soffice.exe;soffice.com;soffice', '*']),
+    ('choose_calibre', 'Select installed Calibre ebook-convert executable',
+     'Виберіть установлений виконуваний файл Calibre ebook-convert',
+     ['ebook-convert.exe;ebook-convert', '*']),
+])
+def test_local_runtime_picker_preserves_filter_and_selection(
+        tmp_path, monkeypatch, language, accept, picker, english, ukrainian, patterns):
+    chosen = tmp_path / 'Рушій {Ω}.exe'
+    frame = SimpleNamespace(ui_language=language)
+    calls = []
+
+    class Dialog:
+        def __init__(self, parent, title, *, wildcard, style):
+            assert parent is frame and style == 3
+            calls.append((title, wildcard))
+        def ShowModal(self):
+            return 1 if accept else 0
+        def GetPath(self):
+            return str(chosen)
+        def Destroy(self):
+            calls.append('destroy')
+
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(
+        FileDialog=Dialog, ID_OK=1, FD_OPEN=1, FD_FILE_MUST_EXIST=2))
+    result = getattr(ui, picker)(frame)
+    assert result == (chosen if accept else None)
+    title, wildcard = calls[0]
+    assert title == (ukrainian if language == 'uk' else english)
+    assert wildcard.split('|')[1::2] == patterns
+    assert wildcard.split('|')[-2] == ('Усі файли' if language == 'uk' else 'All files')
+    assert calls[1:] == ['destroy']
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_conversion_picker_captions_keep_exact_source_filters(tmp_path, monkeypatch, language):
+    source, destination = tmp_path / 'Україна {Ω}.txt', tmp_path / 'Папка {Ω}'
+    frame = SimpleNamespace(_closing=False, working=False, library=None,
+                            cancel_event=Event(), ui_language=language)
+    destroyed, messages = fake_ui(monkeypatch, (source,), destination, frame)
+    wx = sys.modules['wx']
+    file_dialog, dir_dialog = wx.FileDialog, wx.DirDialog
+    captions = []
+    def file_picker(parent, title, **options):
+        captions.append((title, options['wildcard'], options['style']))
+        return file_dialog(parent, title, **options)
+    def folder_picker(parent, title, **options):
+        captions.append((title,))
+        return dir_dialog(parent, title, **options)
+    monkeypatch.setattr(wx, 'FileDialog', file_picker)
+    monkeypatch.setattr(wx, 'DirDialog', folder_picker)
+
+    from carr_library.ui import ocr_options
+    monkeypatch.setattr(ocr_options, 'choose_ocr_config', lambda *args: None)
+    frame.run_job = lambda *a, **k: pytest.fail('Declined configuration started work.')
+    ui.convert_documents(frame)
+    assert len(destroyed) == 2 and not messages
+    title, wildcard, style = captions[0]
+    assert style == wx.FD_OPEN | wx.FD_FILE_MUST_EXIST | wx.FD_MULTIPLE
+    assert wildcard.split('|')[1] == (
+        '*.azw;*.azw3;*.chm;*.djvu;*.lit;*.mobi;*.prc;*.tcr;*.doc;*.ppt;*.xls;'
+        '*.wpd;*.pdb;*.rtf;*.png;*.jpg;*.jpeg;*.bmp;*.tif;*.tiff;*.webp')
+    assert wildcard.split('|')[3] == ui.file_dialog_wildcard().split('|')[1]
+    if language == 'uk':
+        assert title == 'Виберіть документи для нового тексту читання'
+        assert wildcard.startswith('Вибрані документи старих форматів і растрові зображення|')
+        assert wildcard.split('|')[2].startswith('Підтримувані документи (')
+        assert captions[1] == ('Виберіть папку для нових файлів читання та звітів про походження',)
+    else:
+        assert title == 'Choose documents for new reading text'
+        assert captions[1] == ('Choose the folder for new reading files and provenance reports',)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('outcome', ['done', 'partial', 'empty'])
+def test_conversion_receipts_follow_current_language_and_preserve_paths(
+        tmp_path, monkeypatch, language, outcome):
+    source, destination = tmp_path / 'Оригінал Ω.txt', tmp_path / 'Папка {Ω}'
+    result = SimpleNamespace(path=destination / 'Текст {Ω}.txt',
+                             report_path=destination / 'Звіт {Ω}.json')
+    frame = SimpleNamespace(_closing=False, working=False, library=None,
+                            cancel_event=Event(), ui_language='en' if language == 'uk' else 'uk')
+    destroyed, messages = fake_ui(monkeypatch, (source,), destination, frame)
+    diagnostic = 'External Ω {literal} diagnostic'
+
+    class Service:
+        def __init__(self, root, **options):
+            assert root == destination and options['input_roots'] == (source,)
+        def extract_many(self, sources, *, cancelled, progress):
+            assert sources == (source,) and not cancelled()
+            if outcome != 'empty':
+                progress(1, result)
+            if outcome != 'done':
+                raise ValueError(diagnostic)
+            return (result,)
+
+    monkeypatch.setattr(ui, 'ConversionService', Service)
+    def run_job(title, operation, done, failed):
+        assert title == 'Converting reading documents'  # shared progress key
+        frame.ui_language = language
+        try:
+            value = operation()
+        except ValueError as error:
+            failed(error)
+        else:
+            done(value)
+    frame.run_job = run_job
+    ui.convert_documents(frame)
+    assert len(destroyed) == 2 and len(messages) == 1
+    if outcome == 'done':
+        owner, title, body = messages[0]
+        assert owner is frame
+        assert title == ('Перетворення документів завершено' if language == 'uk'
+                         else 'Document conversion complete')
+        assert str(result.path) in body and str(result.report_path) in body
+        assert ('Створено файлів для читання: 1.' if language == 'uk'
+                else 'Created 1 reading file(s).') in body
+        assert ('неперевіреним для цитування' if language == 'uk'
+                else 'unverified for quotation') in body
+    else:
+        assert diagnostic in messages[0]
+        assert messages[0].startswith('Перетворення документів зупинено: ' if language == 'uk'
+                                      else 'Document conversion stopped: ')
+        if outcome == 'partial':
+            assert str(destination) in messages[0]
+            assert ('Уже завершено пар файл/звіт: 1' if language == 'uk'
+                    else 'Already completed: 1 file/report pair(s)') in messages[0]
+        else:
+            assert ('не підтверджено завершення жодної пари' if language == 'uk'
+                    else 'No file/report pairs were confirmed complete') in messages[0]
+
+
+def test_busy_and_private_output_refusal_are_localized_without_admitting_work(tmp_path, monkeypatch):
+    library = tmp_path / 'library'
+    library.mkdir()
+    frame = SimpleNamespace(_closing=False, working=True, library=SimpleNamespace(root=library),
+                            cancel_event=Event(), ui_language='uk')
+    destroyed, messages = fake_ui(monkeypatch, (tmp_path / 'input.txt',), library, frame)
+    frame.run_job = lambda *a, **k: pytest.fail('Refused conversion started work.')
+    ui.convert_documents(frame)
+    assert not destroyed and messages == [
+        'Операція вже виконується. Зачекайте або виберіть «Скасувати поточну операцію».']
+    frame.working = False
+    ui.convert_documents(frame)
+    assert len(destroyed) == 2
+    assert messages[-1].startswith('Не вдалося розпочати перетворення документів. ')
+    assert 'за межами дослідницької бібліотеки' in messages[-1]
+    assert not list(library.iterdir())
+
+
+def test_conversion_progress_preserves_canonical_title_and_localizes_display():
+    from carr_library.ui.progress_labels import caption
+    title = 'Converting reading documents'
+    assert caption('en', title) == title
+    assert caption('uk', title) == 'Перетворення документів для читання'
