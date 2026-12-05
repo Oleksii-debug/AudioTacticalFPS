@@ -1,0 +1,66 @@
+name: Observe the existing Windows host C++ prerequisite
+
+on:
+  push:
+    branches:
+      - verification/current-windows-host-cpp-20261205
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: current-windows-host-cpp-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  observe:
+    name: Windows 2022 / observe existing C++ prerequisite
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/verification/current-windows-host-cpp-20261205'
+    runs-on: windows-2022
+    timeout-minutes: 8
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONUTF8: '1'
+      PYTHONNOUSERSITE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - name: Preserve committed source bytes
+        run: git config --global core.autocrlf false
+      - name: Check out the exact public observation controller
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Select the exact Python observer
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+          architecture: x64
+      - name: Observe the existing registry and System32 prerequisite
+        timeout-minutes: 3
+        env:
+          HOST_OBSERVATION_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $driver = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/observe_windows_host_cpp.py'
+          if ((Get-FileHash -LiteralPath $driver -Algorithm SHA256).Hash.ToLowerInvariant() -cne '51fb0d7935a1ea1f4334811884af7e158f2b8f75535edec7137bd6baf35b6bff') {
+            throw 'The exact observation source changed.'
+          }
+          $output = Join-Path $env:RUNNER_TEMP 'host-cpp-observation.json'
+          python -I -B -X utf8 $driver --output $output
+          if ($LASTEXITCODE -ne 0) { throw 'Host prerequisite observation did not complete.' }
+      - name: Retain the bounded text observation
+        if: success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: current-windows-host-cpp-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 14
+          path: ${{ runner.temp }}/host-cpp-observation.json
