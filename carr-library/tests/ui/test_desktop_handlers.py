@@ -63,10 +63,10 @@ def frame(classes):
     value.working = value.busy = value._closing = False
     value.cancel_event = threading.Event()
     value.cancel_button,value.choice,value.book = Mock(),Mock(),Mock()
-    value.choice.IsEnabled.return_value = value.book.IsEnabled.return_value = True
-    value.cancel_button.IsEnabled.return_value = False
+    for control, enabled in ((value.choice, True), (value.book, True), (value.cancel_button, False)):
+        control.IsEnabled.return_value = control.IsThisEnabled.return_value = enabled
     # Native menu indices identify distinct, stable menus throughout a job.
-    menus = tuple(object() for _ in range(3))
+    menus = tuple(Mock() for _ in range(3))
     value.menu_bar = Mock()
     value.menu_bar.GetMenuCount.return_value = len(menus)
     value.menu_bar.GetMenu.side_effect = menus.__getitem__

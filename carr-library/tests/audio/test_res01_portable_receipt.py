@@ -72,7 +72,7 @@ def test_relocation_retains_voice_and_receipt_changes(runtime, tmp_path, device,
     assert after['local_profile_id'] == before['local_profile_id']
     assert after['manifest_sha256'] != before['manifest_sha256']
     assert after['revision'] != before['revision']
-    assert after['adapter'] == before['adapter'] == 'kx47-omnivoice-4'
+    assert after['adapter'] == before['adapter'] == 'kx47-omnivoice-5'
     assert digest_file(source) == digest_file(second_path.parent / 'sample.wav')
 
 

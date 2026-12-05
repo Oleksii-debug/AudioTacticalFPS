@@ -15,7 +15,7 @@ import threading
 import unicodedata
 from uuid import uuid4
 
-from ..audio.engines import Voice, _request, speech_segment_limit
+from ..audio.engines import Voice, _request, speech_segment_limit, synthesize_with_resources
 from ..audio.ffmpeg import wav_info
 from ..audio.capture_types import AudioBudget
 from ..audio.playback_processing import PlaybackControls, prepare_playback
@@ -199,14 +199,13 @@ def _utterance_bounds(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
                       or text[start + match.end()].isspace())]
     pending = None
     observed_end = None
-    if not candidates and matches:
+    if not candidates:
         # A terminator plus closing quotes may straddle the hard reader cap.
-        # Keep its finite parser state rather than treating the following
-        # quotes and sentence as one utterance or scanning the whole remainder.
-        # An earlier decimal dot is not a boundary and must not hide a
-        # later terminal run that extends through the lookahead character.
-        match = next((match for match in matches if match.end() > stop - start), None)
-        if match is not None and text[start + match.start()] in '.!?。！？':
+        # Ignore earlier in-word ASCII punctuation and retain only the parser
+        # state of a terminal run which actually crosses this bounded window.
+        match = next((item for item in matches
+                      if item.end() > stop - start and item.group()[0] in '.!?。！？'), None)
+        if match is not None:
             position = start + match.end()
             if position == end:
                 observed_end = position
@@ -521,7 +520,8 @@ class SpeechSession:
                         lease.checkpoint()
                         return False
                     stopped()
-                    self.registry.synthesize(value, path, **asdict(settings), cancelled=stopped)
+                    synthesize_with_resources(self.registry, value, path, resource_lease=lease,
+                                              **asdict(settings), cancelled=stopped)
                     stopped()
                     payload_identity = file_identity(regular_file(path))
                     info = wav_info(path)

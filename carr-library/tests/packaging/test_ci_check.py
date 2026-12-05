@@ -92,6 +92,10 @@ def test_unselected_skip(): pass
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn('Missing or inconsistent JUnit cases', result.stdout)
         self.assertNotIn('PASS: test_sample.py::test_missing:', result.stdout)
+        self.assertIn('ERROR: not found:', result.stderr)
+        self.assertIn('test_sample.py::test_missing', result.stderr)
+        self.assertIn('collected 0 items', result.stdout)
+        self.assertIn('Required suites complete: 1; passed=0; failed=1', result.stdout)
         self.assertNotIn('test_other PASSED', result.stdout)
 
     def test_selected_adverse_outcomes_remain_failed_required_suites(self):

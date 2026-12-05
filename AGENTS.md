@@ -20,6 +20,9 @@ Chat history is temporary. Preserve meaningful progress in repository state.
 
 ## Resonance completion records
 
+Use the [eight release plans](carr-library/docs/RELEASE_PLAN_UK.md) to map work to the
+18 product directions and find the next acceptance criterion.
+
 For changes under carr-library/, check [the shared status register](carr-library/docs/WORK_STATUS_UK.md)
 before taking a scope another worker may have finished. Mark each accepted scope `DONE` in GitHub
 and link the exact revision and evidence in the register, PR, or existing issue. Use the same rule

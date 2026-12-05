@@ -3,9 +3,8 @@
 The six reviewed headless modules run in B in original selector order.
 Every other occurrence, including duplicates, stays in A. This script creates
 no new execution budget: the calling step supplies its existing UTC deadline.
-The two bibliography modules include four additional export regression cases.
-The accepted union retains the full original selection with its reviewed
-6,809 case occurrences and 482 declared installed Python files.
+The unified source retains both accepted selector populations. Exact case and
+installed-file totals are bound only after the final source inventory freezes.
 """
 from __future__ import annotations
 
@@ -26,9 +25,10 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 CLEANUP_RESERVE_SECONDS = 60
-EXPECTED_PYTHON_FILES = 482
-EXPECTED_CASES = {'A': 6688, 'B': 121}
-EXPECTED_TOTAL = 6809
+# Exact merged inventory: Linux collection only; Windows execution remains required.
+EXPECTED_PYTHON_FILES = 489
+EXPECTED_CASES = {'A': 6828, 'B': 121}
+EXPECTED_TOTAL = 6949
 MAX_TEXT_BYTES = 16 * 1024 * 1024
 WORKER_B = (
     'tests/audio/test_media_conversion.py',
@@ -231,10 +231,16 @@ CONTENTS_SUITES = ['tests/reader/test_ebook_contents.py',
                   'tests/search/test_semantic_cache.py',
                   'tests/search/test_semantic_cache_boundary.py',
                   'tests/audio/test_res03_book_error_receipts.py',
-                  'tests/audio/test_res01_named_openvoice_output_authority.py']
+                  'tests/audio/test_res01_named_openvoice_output_authority.py',
+                  'tests/audio/test_media_verification_coherence.py',
+                  'tests/assistant/test_resume_control_ownership.py']
 ORIGINAL_SELECTION_SHA256 = 'adceb62034b2963df654e543a9bd0304a59770000d985edef00dedad3269c9f4'
 BOOK_SELECTION_SHA256 = '6b7dceaae6bff20f4cd624276185526b8fa663381bfab282977617f6a47d6ea8'
-EXPANDED_SELECTION_SHA256 = '0d1b69c208381937f0724f7ff4c3e3b9213b0356e0b50762d44d7e4fe91ff6df'
+CANONICAL_SELECTION_SHA256 = '0d1b69c208381937f0724f7ff4c3e3b9213b0356e0b50762d44d7e4fe91ff6df'
+COMPOSITION_SELECTION_SHA256 = '3832182cbea4cadbf6d5cfa0ef699b52edc4f0a95834ace2b7f42cc54997314a'
+COMPOSITION_SUITES = ('tests/audio/test_media_verification_coherence.py',
+                      'tests/assistant/test_resume_control_ownership.py')
+EXPANDED_SELECTION_SHA256 = 'a240c779d4db3f3b6d6c66090d94f25338f181a17e0ee5b40214819c2de2073d'
 
 
 def require(condition, message):
@@ -269,13 +275,22 @@ def partition(original_arguments):
     require(list(original_arguments) == [*ORIGINAL_OPTIONS, *BASE_SELECTORS],
             'The original installed pytest arguments changed.')
     selectors = [*BASE_SELECTORS, *CONTENTS_SUITES]
-    require(len(selectors) == 240 and len(set(selectors)) == 238 and
-            len({entry.split('::')[0] for entry in selectors}) == 235,
+    require(len(selectors) == 242 and len(set(selectors)) == 240 and
+            len({entry.split('::')[0] for entry in selectors}) == 237,
             'The complete original selector inventory changed.')
-    original_digest = hashlib.sha256(('\n'.join(selectors[:-2]) + '\n').encode()).hexdigest()
+    require(selectors[-3] == 'tests/audio/test_res01_named_openvoice_output_authority.py'
+            and selectors[-2:] == list(COMPOSITION_SUITES),
+            'A mandatory full canonical or composition module changed or moved.')
+    original_digest = hashlib.sha256(('\n'.join(selectors[:-4]) + '\n').encode()).hexdigest()
     require(original_digest == ORIGINAL_SELECTION_SHA256, 'An original selector occurrence changed.')
-    book_digest = hashlib.sha256(('\n'.join(selectors[:-1]) + '\n').encode()).hexdigest()
+    book_digest = hashlib.sha256(('\n'.join(selectors[:-3]) + '\n').encode()).hexdigest()
     require(book_digest == BOOK_SELECTION_SHA256, 'The complete Book receipt selector prefix changed.')
+    canonical_digest = hashlib.sha256(('\n'.join(selectors[:-2]) + '\n').encode()).hexdigest()
+    require(canonical_digest == CANONICAL_SELECTION_SHA256, 'A canonical selector occurrence changed.')
+    composition = [*selectors[:-3], *selectors[-2:]]
+    composition_digest = hashlib.sha256(('\n'.join(composition) + '\n').encode()).hexdigest()
+    require(composition_digest == COMPOSITION_SELECTION_SHA256,
+            'A composition selector occurrence changed.')
     digest = hashlib.sha256(('\n'.join(selectors) + '\n').encode()).hexdigest()
     require(digest == EXPANDED_SELECTION_SHA256, 'The complete selector inventory changed.')
     plans = {name: [] for name in EXPECTED_CASES}
@@ -283,7 +298,7 @@ def partition(original_arguments):
         plans['B' if selector in WORKER_B else 'A'].append((index, selector))
     require([item[1] for item in plans['B']] == list(WORKER_B),
             'The six headless modules are missing, duplicated, or reordered.')
-    require(len(plans['A']) == 234 and len(plans['B']) == 6,
+    require(len(plans['A']) == 236 and len(plans['B']) == 6,
             'The worker selector occurrence counts changed.')
     require(sorted(plans['A'] + plans['B']) == list(enumerate(selectors)),
             'A selector was lost or duplicated while partitioning.')
@@ -786,6 +801,10 @@ def main(argv=None):
     parser.add_argument('--work-root', type=Path)
     parser.add_argument('original', nargs=argparse.REMAINDER)
     args = parser.parse_args(argv)
+    require(type(EXPECTED_PYTHON_FILES) is int and EXPECTED_PYTHON_FILES > 0
+            and all(type(value) is int and value > 0 for value in EXPECTED_CASES.values())
+            and type(EXPECTED_TOTAL) is int and EXPECTED_TOTAL == sum(EXPECTED_CASES.values()),
+            'The final source case and installed-file inventory is not bound.')
     if args.worker is not None:
         require(args.deadline_ms is None and args.work_root is None and not args.original,
                 'Worker mode does not admit controller arguments.')
@@ -859,7 +878,8 @@ def main(argv=None):
         raise primary
     try:
         counts = merge_results(evidence, final_report)
-        require(sum(counts.values()) == EXPECTED_TOTAL, f'The exact total must be {EXPECTED_TOTAL}.')
+        require(sum(counts.values()) == EXPECTED_TOTAL,
+                f'The complete installed total must be {EXPECTED_TOTAL}.')
         result = {'status': 'PASS', 'workers': counts, 'collected': EXPECTED_TOTAL,
                   'completed': EXPECTED_TOTAL, 'failed': 0, 'skipped': 0,
                   'deselected': 0, 'xfail': 0, 'xpass': 0, 'families_quiescent': True,

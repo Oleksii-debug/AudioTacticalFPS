@@ -1,14 +1,23 @@
 """Reconcile real catalog COMMIT acknowledgement failures before returning."""
 from contextlib import closing
 import errno
-import importlib
+import importlib.util
+from pathlib import Path
 from hashlib import sha256
 import sqlite3
 
 import pytest
 
 from carr_library.storage.revisions import Storage
-from tests.ingest.test_res12_terminal_receipt import _source, _engine, _checkpoints, _graph
+
+fixture_spec = importlib.util.spec_from_file_location('_res12_terminal_receipt_fixture',
+    Path(__file__).resolve().with_name('test_res12_terminal_receipt.py'))
+terminal_fixture = importlib.util.module_from_spec(fixture_spec)
+fixture_spec.loader.exec_module(terminal_fixture)
+_source = terminal_fixture._source
+_engine = terminal_fixture._engine
+_checkpoints = terminal_fixture._checkpoints
+_graph = terminal_fixture._graph
 
 
 ROUTES = ['ordinary', 'streamed', 'file-pdf']

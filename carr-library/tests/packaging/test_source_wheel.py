@@ -288,12 +288,16 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
             'docs/acceptance/synthetic-artifact.base64.txt',
             'docs/evidence/synthetic-job.txt',
             'docs/evidence/synthetic-artifact.base64.txt',
+            'docs/acceptance/synthetic-inventory.json',
+            'docs/evidence/synthetic-inventory.json',
         }
         retained_documents = {
             'docs/synthetic-job.txt',
             'docs/synthetic-artifact.base64.txt',
             'docs/acceptance/synthetic-review.txt',
             'docs/evidence/synthetic-review.txt',
+            'docs/synthetic-catalog.json',
+            'docs/catalogs/synthetic-runtime.json',
         }
         for name in excluded | retained_documents:
             destination = project / name
@@ -324,6 +328,8 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
                            for name in names)
             assert not any(name.startswith(history_roots)
                            and name.endswith(('-job.txt', '.base64.txt')) for name in names)
+            assert not any(name.startswith(history_roots) and name.endswith('.json')
+                           for name in names)
             assert retained_documents <= names
             for member in members:
                 name = member.name.partition('/')[2]

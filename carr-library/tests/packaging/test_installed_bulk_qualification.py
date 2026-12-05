@@ -61,14 +61,23 @@ class SelectionAndResults(unittest.TestCase):
         original = [*M.BASE_SELECTORS, *M.CONTENTS_SUITES]
         plans = M.partition([*M.ORIGINAL_OPTIONS, *M.BASE_SELECTORS])
         self.assertEqual([selector for _, selector in sorted(plans['A'] + plans['B'])], original)
-        self.assertEqual(len(original), 240)
-        self.assertEqual(hashlib.sha256(('\n'.join(original[:-2]) + '\n').encode()).hexdigest(),
+        self.assertEqual(len(original), 242)
+        self.assertEqual(hashlib.sha256(('\n'.join(original[:-4]) + '\n').encode()).hexdigest(),
                          'adceb62034b2963df654e543a9bd0304a59770000d985edef00dedad3269c9f4')
-        self.assertEqual(hashlib.sha256(('\n'.join(original[:-1]) + '\n').encode()).hexdigest(),
+        self.assertEqual(hashlib.sha256(('\n'.join(original[:-3]) + '\n').encode()).hexdigest(),
                          '6b7dceaae6bff20f4cd624276185526b8fa663381bfab282977617f6a47d6ea8')
-        self.assertEqual(original[-2], 'tests/audio/test_res03_book_error_receipts.py')
-        self.assertEqual(original[-1], 'tests/audio/test_res01_named_openvoice_output_authority.py')
-        self.assertEqual(len(plans['A']), 234)
+        self.assertEqual(hashlib.sha256(('\n'.join(original[:-2]) + '\n').encode()).hexdigest(),
+                         '0d1b69c208381937f0724f7ff4c3e3b9213b0356e0b50762d44d7e4fe91ff6df')
+        composition = [*original[:-3], *original[-2:]]
+        self.assertEqual(hashlib.sha256(('\n'.join(composition) + '\n').encode()).hexdigest(),
+                         '3832182cbea4cadbf6d5cfa0ef699b52edc4f0a95834ace2b7f42cc54997314a')
+        self.assertEqual(original[-4], 'tests/audio/test_res03_book_error_receipts.py')
+        self.assertEqual(original[-3], 'tests/audio/test_res01_named_openvoice_output_authority.py')
+        self.assertEqual(original[-2:], ['tests/audio/test_media_verification_coherence.py',
+                                       'tests/assistant/test_resume_control_ownership.py'])
+        self.assertEqual(hashlib.sha256(('\n'.join(original) + '\n').encode()).hexdigest(),
+                         'a240c779d4db3f3b6d6c66090d94f25338f181a17e0ee5b40214819c2de2073d')
+        self.assertEqual(len(plans['A']), 236)
         self.assertEqual(len(plans['B']), 6)
         self.assertEqual([selector for _, selector in plans['B']], list(M.WORKER_B))
         repeated = {key: count for key, count in Counter(original).items() if count > 1}
@@ -82,7 +91,7 @@ class SelectionAndResults(unittest.TestCase):
         for args in variants:
             with self.subTest(args=args[-3:]), self.assertRaises(RuntimeError):
                 M.partition(args)
-        # Both full receipt and named-output modules are mandatory and cannot
+        # All full receipt, named-output and composition modules are mandatory; none can
         # move an old occurrence or hide a missing selector behind the same count.
         contents = M.CONTENTS_SUITES
         for selected in (contents[:-1], [*contents, contents[-1]],

@@ -133,12 +133,10 @@ print(json.dumps({'status': 'PASS', 'revision': helper.REVISION, 'files': len(pr
     manifest = delivery._manifest(manifest_raw, commit)
     delivery._require_transferable_runtime_inventory(manifest)
     delivery._trusted_verify(base, manifest_bytes=manifest_raw)
-    required = ("SetupOnThisPC.cmd", "tools/install-setup/setup_local_install.py",
-                "tools/install-setup/local-install-helper.lock.json")
-    if not all(name in manifest["files"] for name in required):
-        raise ValueError("Owner-local installation sources are missing from the sealed base.")
+    delivery._require_owner_local_setup(manifest)
     receipt = {"schema": 1, "status": "ASSEMBLED_NOT_QUALIFIED", "source_commit": commit,
                "bundle": str(base), "manifest_sha256": existing.digest(base / "bundle-manifest.json"),
+               "installation_route": "owner-local", "setup_entrypoint": "SetupOnThisPC.cmd",
                "source_wheel": str(wheels[0]), "local_native_runtime": "NOT_TRANSFERRED",
                "local_audio_runtime": "NOT_TRANSFERRED"}
     (work / "assembly.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")

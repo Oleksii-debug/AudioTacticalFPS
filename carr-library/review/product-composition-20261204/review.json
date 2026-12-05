@@ -1,0 +1,107 @@
+{
+  "composition_tree": "db98388fa2107613e5c77539d2469be1030aae5a",
+  "manual_nvda_and_physical_devices": "NOT_RUN",
+  "original_evidence": {
+    "bytes": 1213996,
+    "files": 59,
+    "inventory": "evidence-inventory.json",
+    "path": "original-evidence.tar.gz",
+    "sha256": "9f184eac2dcfd40d44998d96d0d7ed3942ff695cbdb4318c176c006ab4e83dbd"
+  },
+  "packaging": {
+    "native_only_skipped": 1,
+    "passed": 282,
+    "proof": "packaging-qualification.json",
+    "source_commit": "e4b55f6a21f478b119dc1ef76419362c42147c7a",
+    "status": "DONE",
+    "subtests": 67
+  },
+  "private_installed_join": {
+    "requirement": "exact qualified new manifest, public source and installed private observations; prior runs are not transferred",
+    "status": "NOT_RUN_AT_NEW_CORE"
+  },
+  "producer_local_commit": "1b309ef64366efc7f626a63c3bfb996afa12abf3",
+  "producer_parent": "a30ac4e821a24b4a69a034d05f6187630f79346f",
+  "producer_public_commit": "98d096f63d1592aec3f2d305c4c1f623a292ff56",
+  "producer_review": {
+    "collected_nodes": 2118,
+    "collection_is_execution": false,
+    "control_paths": 4,
+    "count_pinned_modules": 32,
+    "independent_review": "ACCEPTED",
+    "production_files": 564,
+    "production_python": 489,
+    "retained_audio_node_sha256": "334ce5196a4a63c14fa190b88d6e9eb67298ee1dcf679902c7f727b136862667",
+    "retained_audio_nodes": 1006,
+    "selector_hashes_refreshed": 23,
+    "selector_modules": 109,
+    "selector_populations": {
+      "installed": 81,
+      "installed_media": 19,
+      "source": 105
+    },
+    "shipped_files": 559,
+    "shipped_python": 487,
+    "source_pins": 103,
+    "status": "DONE",
+    "unchanged_other_files": 4368
+  },
+  "producer_tree": "a60cc83a793cf5100d0e5b6cb6c093059c9e595c",
+  "public_composition_commit": "5767a3721044915c3deb1f67074d310fd1df6621",
+  "runtime_union": {
+    "complete_modules": 36,
+    "failed": 0,
+    "passed": 1843,
+    "proof": "runtime-union-qualification.json",
+    "scope": "latest complete execution of each required module; original failures retained",
+    "skipped": 0,
+    "status": "DONE"
+  },
+  "schema": "resonance-composed-product-acceptance/1",
+  "source_installed_qualification": {
+    "cases_each": 333,
+    "complete_modules_each": 12,
+    "failures_each": 0,
+    "platform": "Linux CPython3.11.18",
+    "proof": "source-installed-qualification.json",
+    "skips_each": 0,
+    "status": "DONE",
+    "subtests_each": 26
+  },
+  "source_qualification_local_commit": "f6aea2c7d8bb42d619ddad76519c0d3ea47726e3",
+  "status": "SCOPED_DONE_WINDOWS_AND_PRIVATE_PENDING",
+  "translation_compatibility": {
+    "complete_modules": 13,
+    "passed": 694,
+    "per_module": {
+      "tests/assistant/test_res06_bound_parser_language.py": 271,
+      "tests/assistant/test_res06_review_voice_binding.py": 60,
+      "tests/assistant/test_res09_qwen_control_preflight.py": 50,
+      "tests/assistant/test_translation.py": 41,
+      "tests/assistant/test_translation_advanced.py": 17,
+      "tests/assistant/test_translation_checkpoint_validation.py": 14,
+      "tests/assistant/test_translation_structure.py": 17,
+      "tests/e2e/test_managed_ocr_import.py": 7,
+      "tests/loopback/test_translation_local_adapter.py": 77,
+      "tests/loopback/test_translation_qwen_adapter.py": 40,
+      "tests/packaging/test_res14_staged_wheel_runtime.py": 65,
+      "tests/security/test_academic_managed_migration.py": 32,
+      "tests/storage/test_translation_structure_backup.py": 3
+    },
+    "scope": "Six passing offline modules in original log; both loopback modules rerun with the original allowlisted loopback policy; five remaining modules rerun after composition completed. Initial collection and policy failures retained, not counted as passing.",
+    "status": "DONE"
+  },
+  "ui_source": {
+    "complete_modules": 4,
+    "passed": 217,
+    "scope": "Overlaps the12-module cohort; not additional distinct cases",
+    "skipped": 0,
+    "status": "DONE"
+  },
+  "whole_product_final_acceptance": false,
+  "windows_acceptance": {
+    "full_producer_run": 47435945595,
+    "qualification_run": 47435396874,
+    "status": "PENDING"
+  }
+}

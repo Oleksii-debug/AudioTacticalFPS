@@ -524,7 +524,7 @@ def test_hymt_uncertain_local_request_keeps_intent_and_is_not_retried(local):
 
 
 @pytest.mark.parametrize('checkpoint_schema', ['carr-translation-job/6', 'carr-translation-job/7'])
-def test_hymt_schema6_complete_backup_preserves_exact_jobs_and_offline_exports(
+def test_hymt_versioned_complete_backup_preserves_exact_jobs_and_offline_exports(
         local, tmp_path, monkeypatch, checkpoint_schema):
     from carr_library.library_backup import create_backup, restore_backup, verify_backup
     select_hymt(local)
@@ -570,7 +570,7 @@ def test_hymt_schema6_complete_backup_preserves_exact_jobs_and_offline_exports(
 
 @pytest.mark.parametrize('checkpoint_schema', ['carr-translation-job/6', 'carr-translation-job/7'])
 @pytest.mark.parametrize('change', ['metadata', 'workspace'])
-def test_hymt_schema6_backup_checks_historical_database_lineage(
+def test_hymt_versioned_backup_checks_historical_database_lineage(
         local, tmp_path, monkeypatch, checkpoint_schema, change):
     from carr_library.library_backup import create_backup
     from carr_library.assistant.state import atomic_json
@@ -599,7 +599,7 @@ def test_hymt_schema6_backup_checks_historical_database_lineage(
 
 
 @pytest.mark.parametrize('checkpoint_schema', ['carr-translation-job/6', 'carr-translation-job/7'])
-def test_hymt_dashboard_counts_saved_schema6_parts_without_provider_construction(
+def test_hymt_dashboard_counts_saved_versioned_parts_without_provider_construction(
         local, monkeypatch, checkpoint_schema):
     from carr_library.operations import OperationFacade
     import carr_library.providers as providers

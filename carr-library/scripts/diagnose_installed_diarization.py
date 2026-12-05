@@ -16,10 +16,11 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 SUITE = "tests/test_transcription_diarization.py"
+# Exact merged collection inventory; native Windows execution remains required.
 EXPECTED_CASES = 94
-EXPECTED_PYTHON_FILES = 482
+EXPECTED_PYTHON_FILES = 489
 PINS = {
-    "tests/test_transcription_diarization.py": "8435a641fed17d04bb81007876584fc5da57d5e8",
+    "tests/test_transcription_diarization.py": "fe0f4d54223c70ae2dfe38c92b3d709cb8f93493",
     "tests/test_transcription_subtitles.py": "5b7eb42df7f903819cd67bd7b2eeae424e1a6014",
     "tests/test_transcription_service.py": "6355fbaac968873bf30997c321958a99ac39e4ab",
     "scripts/ci_check.py": "daae210d5b34f516da18a874d323db65fcafeb25",

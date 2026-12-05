@@ -1,0 +1,38 @@
+RUN: required suite: tests/packaging/test_local_private_qualification.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ffe71a5fc013/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/ffe71a5fc013/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 16 items
+
+tests/packaging/test_local_private_qualification.py::RecipeAdmissionTests::test_directory_change_and_actions_expression_refuse 
+tests/packaging/test_local_private_qualification.py::RecipeAdmissionTests::test_directory_change_and_actions_expression_refuse PASSED [  6%]
+tests/packaging/test_local_private_qualification.py::RecipeAdmissionTests::test_duplicate_step_refuses PASSED [ 12%]
+tests/packaging/test_local_private_qualification.py::RecipeAdmissionTests::test_even_pinned_fixture_cannot_add_a_new_named_operation PASSED [ 18%]
+tests/packaging/test_local_private_qualification.py::RecipeAdmissionTests::test_exact_finite_recipe_excludes_global_config_remote_storage_and_upload PASSED [ 25%]
+tests/packaging/test_local_private_qualification.py::RecipeAdmissionTests::test_unreviewed_bytes_refuse_before_script_extraction PASSED [ 31%]
+tests/packaging/test_local_private_qualification.py::LocalSourceAdmissionTests::test_changed_source_after_plan_refuses PASSED [ 37%]
+tests/packaging/test_local_private_qualification.py::LocalSourceAdmissionTests::test_environment_update_cannot_escape_or_replace_credentials 
+tests/packaging/test_local_private_qualification.py::LocalSourceAdmissionTests::test_environment_update_cannot_escape_or_replace_credentials PASSED [ 43%]
+tests/packaging/test_local_private_qualification.py::LocalSourceAdmissionTests::test_existing_or_nested_output_refuses_before_reading_sources 
+tests/packaging/test_local_private_qualification.py::LocalSourceAdmissionTests::test_existing_or_nested_output_refuses_before_reading_sources PASSED [ 50%]
+tests/packaging/test_local_private_qualification.py::LocalSourceAdmissionTests::test_ignored_import_overlay_is_rejected PASSED [ 56%]
+tests/packaging/test_local_private_qualification.py::LocalSourceAdmissionTests::test_planning_checks_actual_local_blobs_and_creates_nothing PASSED [ 62%]
+tests/packaging/test_local_private_qualification.py::LocalSourceAdmissionTests::test_real_git_blob_admission_and_assume_unchanged_tamper PASSED [ 68%]
+tests/packaging/test_local_private_qualification.py::ExecutionBoundaryTests::test_actions_pwsh_failure_semantics_wrap_the_unchanged_literal_body PASSED [ 75%]
+tests/packaging/test_local_private_qualification.py::ExecutionBoundaryTests::test_all_ambient_credentials_and_startup_hooks_are_absent_from_child_environment PASSED [ 81%]
+tests/packaging/test_local_private_qualification.py::ExecutionBoundaryTests::test_error_reporting_never_echoes_a_supplied_token PASSED [ 87%]
+tests/packaging/test_local_private_qualification.py::ExecutionBoundaryTests::test_firewall_recovery_names_only_the_twelve_owned_rules PASSED [ 93%]
+tests/packaging/test_local_private_qualification.py::ExecutionBoundaryTests::test_non_windows_execution_refuses_before_creating_output PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-z_yr8cqf/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.03s call     tests/packaging/test_local_private_qualification.py::LocalSourceAdmissionTests::test_real_git_blob_admission_and_assume_unchanged_tamper
+0.02s call     tests/packaging/test_local_private_qualification.py::LocalSourceAdmissionTests::test_changed_source_after_plan_refuses
+0.02s call     tests/packaging/test_local_private_qualification.py::LocalSourceAdmissionTests::test_planning_checks_actual_local_blobs_and_creates_nothing
+0.02s call     tests/packaging/test_local_private_qualification.py::LocalSourceAdmissionTests::test_ignored_import_overlay_is_rejected
+0.01s call     tests/packaging/test_local_private_qualification.py::RecipeAdmissionTests::test_directory_change_and_actions_expression_refuse
+==================== 16 passed, 7 subtests passed in 0.19s =====================
+PASS: tests/packaging/test_local_private_qualification.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.45
+Required suites complete: 1; passed=1; failed=0

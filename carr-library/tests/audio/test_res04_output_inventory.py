@@ -38,7 +38,7 @@ def test_extra_output_is_not_reused(tmp_path, monkeypatch, rate, kind, phase):
         monkeypatch.setattr(production, 'sha256_file', hash_then_add)
     else:
         original = production._verify_output_snapshots
-        def verify_then_add(snapshots, *, cancelled):
+        def verify_then_add(snapshots, *, cancelled=lambda: False):
             original(snapshots, cancelled=cancelled)
             added.append(add_unlisted(tmp_path, kind))
         monkeypatch.setattr(production, '_verify_output_snapshots', verify_then_add)

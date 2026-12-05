@@ -175,9 +175,76 @@ def test_manifest_path_rules_reject_aliases_before_file_admission(name):
 
 def test_explicit_unknown_runtime_never_falls_back_to_a_local_interpreter(runtime):
     root, _, _ = runtime
-    with pytest.raises(ModelManifestError, match='not reviewed'):
+    with pytest.raises(ModelManifestError, match='exact reviewed'):
         with omni._runtime(root, lambda: False, runtime='0' * 64):
             pytest.fail('Unknown runtime identity must be refused.')
+
+
+def test_saved_runtime_keyword_aliases_cannot_select_different_inventories(runtime):
+    root, _, _ = runtime
+    with pytest.raises(ModelManifestError, match='identities disagree'):
+        with omni._runtime(root, lambda: False, device='CPU', runtime=cpu.RUNTIME_ID,
+                           runtime_sha=digest(omni._ASSETS)):
+            pytest.fail('Conflicting saved identities must not select either inventory.')
+
+
+def test_cpu_preparation_cannot_ignore_an_explicit_legacy_runtime_binding(runtime, tmp_path):
+    root, _, _ = runtime
+    recording = tmp_path / 'reference.wav'
+    _wave(recording)
+    before = {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob('*') if p.is_file()}
+    with pytest.raises(ModelManifestError, match='differs from the selected runtime identity'):
+        omni.prepare_profile(recording, 'Exact text.', root, tmp_path / 'voice',
+            name='fixture', languages=('en',), device='CPU', authorized=True,
+            runtime_sha=digest(omni._ASSETS))
+    assert not (tmp_path / 'voice').exists()
+    assert {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob('*') if p.is_file()} == before
+
+
+def test_sealed_cpu_worker_uses_its_own_contract_for_the_shared_native_basename(runtime, tmp_path):
+    import subprocess
+    import sys
+    from tests.audio.test_omnivoice_output_signal import LOADER
+
+    root, _, _ = runtime
+    native = root / cpu.NATIVE
+    assert native.name == Path(omni._AVX2_NATIVE).name
+    assert not (native / 'capability.exe').exists()
+    assert omni._PORTABLE_CPU_WORKER != omni._WORKER
+    script = tmp_path / 'synthetic-loader.py'
+    script.write_text(LOADER + '\nSAMPLES = np.array([.25, -.25], dtype=np.float32)\nRATE = 24000\n',
+                      encoding='utf-8')
+    target = tmp_path / 'portable-speech.wav'
+    result = subprocess.run([sys.executable, '-I', '-B', '-X', 'utf8', '-c', omni._PORTABLE_CPU_WORKER,
+        str(script), sha256(script.read_bytes()).hexdigest(), str(root / cpu.MODELS), str(native),
+        'CPU', 'ja', '1', str(target)], input='日本語の文章。'.encode('utf-8'), cwd=tmp_path,
+        capture_output=True, timeout=30, env=omni._worker_environment(tmp_path))
+    assert result.returncode == 0, result.stderr.decode(errors='replace')
+    assert (tmp_path / 'closed').is_file()
+    with wave.open(str(target), 'rb') as stream:
+        assert (stream.getnframes(), stream.getframerate(), stream.getnchannels()) == (2, 24000, 1)
+        assert stream.readframes(2) == b'\x00\x20\x00\xe0'
+
+
+@pytest.mark.parametrize('slots,before,after,expected,error', [
+    ('1', (10, 15), (2, 15), [2], None),
+    ('2', (8, 15), (8, 15), [], 'requested CPU budget'),
+    ('1', (2, 1), (2, 1), [], 'requested CPU budget'),
+    ('1', (10, 15), None, [2], 'verify the applied worker CPU budget'),
+    ('1', (10, 15), (8, 15), [2], 'verify the applied worker CPU budget'),
+    ('1', (10, 15), (2, 1), [2], 'verify the applied worker CPU budget'),
+], ids=['one-sparse', 'undersubscribed', 'invalid-system', 'readback-fails',
+        'readback-changed', 'readback-invalid-system'])
+def test_portable_cpu_worker_retains_verified_affinity_budget(
+        monkeypatch, slots, before, after, expected, error):
+    # Execute this worker's real Windows affinity block using the same finite
+    # API fixture as the toolkit worker. This is portable simulation, not a
+    # claim that native Windows inference has run.
+    from tests.audio import test_omnivoice_worker_admission as admission
+
+    monkeypatch.setattr(admission, '_WORKER', omni._PORTABLE_CPU_WORKER)
+    admission.test_windows_worker_cpu_affinity_contract(
+        monkeypatch, 'CPU', slots, before, after, True, expected, error)
 
 
 @pytest.fixture
@@ -190,7 +257,7 @@ def enrolled(runtime, tmp_path, monkeypatch):
         if command[6] == cpu._CPU_PROBE:
             return _raw({'python': [3, 11, 18], 'numpy': '1.26.4',
                          'features': {'AVX': True, 'AVX2': True, 'FMA3': True}})
-        assert command[6] == omni._WORKER
+        assert command[6] == omni._PORTABLE_CPU_WORKER
         _wave(kwargs['output'], seconds=1)
         return b''
 
@@ -217,7 +284,7 @@ def test_cpu_profile_uses_existing_registration_and_ordinary_voice_registry(enro
     output = tmp_path / 'uk.wav'
     registry.synthesize('Локальний голос.', output, voice=voice, language='uk')
     assert output.is_file()
-    rendered = [item for item in calls if item[0][6] == omni._WORKER]
+    rendered = [item for item in calls if item[0][6] == omni._PORTABLE_CPU_WORKER]
     assert len(rendered) == 1
     command, arguments = rendered[0]
     assert command[:6] == [root / cpu.PYTHON, '-I', '-B', '-X', 'utf8', '-c']
@@ -225,7 +292,7 @@ def test_cpu_profile_uses_existing_registration_and_ordinary_voice_registry(enro
         root / omni._MODELS, root / cpu.NATIVE, 'CPU', 'uk', '1']
     assert arguments['data'] == 'Локальний голос.'.encode('utf-8')
     assert arguments['timeout'] == 600
-    assert registry.cache_identity(voice)['adapter'] == 'kx47-omnivoice-cpu-avx2-1'
+    assert registry.cache_identity(voice)['adapter'] == 'kx47-omnivoice-cpu-avx2-2'
     assert len([item for item in calls if item[0][6] == cpu._CPU_PROBE]) == 2
 
 
@@ -311,7 +378,7 @@ def test_full_runtime_revalidation_is_sequential_and_keeps_output_readers(enroll
         nonlocal worker_finished
         assert active == 1, 'The ordinary child must remain inside one complete retained runtime.'
         result = owned_run(command, **kwargs)
-        if command[6] == omni._WORKER:
+        if command[6] == omni._PORTABLE_CPU_WORKER:
             worker_finished = True
         return result
 
@@ -323,7 +390,7 @@ def test_full_runtime_revalidation_is_sequential_and_keeps_output_readers(enroll
                         voice='local-' + profile.id + ':voice', language='en', volume=0.5)
     assert output.is_file() and maximum == 1 and active == 0 and not output_readers
     assert final_admissions == ['complete runtime rechecked with outputs held']
-    assert len([call for call in calls if call[0][6] == omni._WORKER]) == 1
+    assert len([call for call in calls if call[0][6] == omni._PORTABLE_CPU_WORKER]) == 1
     with wave.open(str(output), 'rb') as stream:
         assert (stream.getnframes(), stream.getframerate(), stream.getnchannels()) == (24000, 24000, 1)
 
@@ -335,7 +402,7 @@ def test_registration_disabled_after_worker_still_refuses_output_publication(enr
 
     def worker(command, **kwargs):
         result = owned_run(command, **kwargs)
-        if command[6] == omni._WORKER:
+        if command[6] == omni._PORTABLE_CPU_WORKER:
             EngineProfileStore(library).set_enabled(profile.id, False)
         return result
 
@@ -344,7 +411,7 @@ def test_registration_disabled_after_worker_still_refuses_output_publication(enr
     with pytest.raises(ModelManifestError, match='disabled'):
         registry.synthesize('The profile will be disabled.', output,
                             voice='local-' + profile.id + ':voice', language='en')
-    assert len([call for call in calls if call[0][6] == omni._WORKER]) == 1
+    assert len([call for call in calls if call[0][6] == omni._PORTABLE_CPU_WORKER]) == 1
     assert not output.exists()
     assert not EngineProfileStore(library).snapshot().profile(profile.id).enabled
     assert not list(tmp_path.glob('.omnivoice-render-*'))
