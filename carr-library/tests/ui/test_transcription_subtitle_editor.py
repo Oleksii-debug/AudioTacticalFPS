@@ -274,3 +274,24 @@ def test_f3_search_direction_selects_global_cue(project, tmp_path, shift, expect
     assert dialog.index == dialog.cues.GetSelection() == expected
     event.Skip.assert_not_called()
     assert dialog.controller.project == project and not dialog.controller.undo_stack
+
+
+@pytest.mark.parametrize('action', ['apply', 'undo', 'redo'])
+@pytest.mark.parametrize('kind', ['save', 'import'])
+def test_queued_edit_commands_preserve_snapshot_until_worker_settles(
+        project, tmp_path, action, kind):
+    dialog, _, _, _ = dialog_fixture(project, tmp_path)
+    dialog.fields['text'].SetValue('First retained edit.')
+    dialog.apply()
+    dialog.controller.undo()
+    dialog.refresh()
+    dialog.fields['text'].SetValue('Pending draft stays in the editor.')
+    before = deepcopy(dialog.controller.project)
+    history = (list(dialog.controller.undo_stack), list(dialog.controller.redo_stack))
+    fields = {key: field.GetValue() for key, field in dialog.fields.items()}
+    assert dialog.session.submit('Synthetic operation', lambda: None, lambda result: None, kind=kind)
+    getattr(dialog, action)()
+    assert dialog.controller.project == before
+    assert (dialog.controller.undo_stack, dialog.controller.redo_stack) == history
+    assert {key: field.GetValue() for key, field in dialog.fields.items()} == fields
+    assert dialog.session.busy
