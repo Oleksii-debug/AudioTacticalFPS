@@ -17,34 +17,53 @@ def test_notes(formats, wma, aac):
     assert ('do not prove presentation duration' in note) is aac
 
 
-def dialog():
+def dialog(language):
     result = Mock()
+    result.frame = SimpleNamespace(ui_language=language)
+    # Exercise the production translator, not Mock's implicit return values.
+    result._t = lambda message, **values: m.MediaConversionDialog._t(result, message, **values)
     result.report = Mock()
     return result
 
 
-@pytest.mark.parametrize('fmt,warning', [('wma','WMA can omit'), ('m4a','AAC-family'), ('wav',None)])
-def test_prepared_report(fmt, warning):
-    view = dialog()
-    definition = dict(title='test',processor=dict(ffmpeg_sha256='a',ffprobe_sha256='b'),
+@pytest.mark.parametrize('language,wma,aac,prepared', [
+    ('en', 'WMA can omit', 'AAC-family', 'Prepared originals and settings are frozen.'),
+    ('uk', 'WMA може пропускати', 'сімейства AAC', 'Підготовлені оригінали й параметри зафіксовано.'),
+])
+@pytest.mark.parametrize('fmt', ['wma', 'm4a', 'wav'])
+def test_prepared_report(fmt, language, wma, aac, prepared):
+    view = dialog(language)
+    definition = dict(title='Назва {raw} Ω',processor=dict(ffmpeg_sha256='a',ffprobe_sha256='b'),
         allowance=dict(disk_bytes=1048576,timeout_seconds=10,threads=1),inputs=[dict(preset=dict(format=fmt))])
     m.MediaConversionDialog._selected(view,'job',definition)
     msg = view.report.call_args.args[0]
     assert view.definition is definition
-    assert ('WMA can omit' in msg or 'AAC-family' in msg) is bool(warning)
-    if warning: assert warning in msg
+    assert view.title.ChangeValue.call_args.args[0] == definition['title']
+    assert msg.startswith(prepared)
+    assert (wma in msg) is (fmt == 'wma')
+    assert (aac in msg) is (fmt == 'm4a')
+    if fmt == 'wma':
+        assert 'WAV' in msg and 'FLAC' in msg
 
 
-@pytest.mark.parametrize('codec,warning', [('wmav2','WMA can omit'), ('aac','AAC-family'), ('flac',None)])
-def test_verified_report(codec, warning):
-    view = dialog()
-    summary = dict(completed=1,total=1,outputs=[dict(path='file',bytes=123,decoded_frames=47,codec=codec)])
+@pytest.mark.parametrize('language,wma,aac,verified,frames', [
+    ('en', 'WMA can omit', 'AAC-family', 'Verified 1/1', '47 decoded frames'),
+    ('uk', 'WMA може пропускати', 'сімейства AAC', 'Перевірено 1/1', 'декодованих кадрів: 47'),
+])
+@pytest.mark.parametrize('codec', ['wmav2', 'aac', 'flac'])
+def test_verified_report(codec, language, wma, aac, verified, frames):
+    view = dialog(language)
+    summary = dict(completed=1,total=1,outputs=[dict(path='Файл {raw} Ω',bytes=123,decoded_frames=47,codec=codec)])
     m.MediaConversionDialog._verified(view,summary)
     msg = view.report.call_args.args[0]
     assert view.summary is summary
-    assert '47 decoded frames' in view.outputs.SetItems.call_args.args[0][0]
-    assert ('WMA can omit' in msg or 'AAC-family' in msg) is bool(warning)
-    if warning: assert warning in msg
+    row = view.outputs.SetItems.call_args.args[0][0]
+    assert 'Файл {raw} Ω' in row and frames in row
+    assert msg.startswith(verified)
+    assert (wma in msg) is (codec == 'wmav2')
+    assert (aac in msg) is (codec == 'aac')
+    if codec == 'wmav2':
+        assert 'WAV' in msg and 'FLAC' in msg
 
 
 @pytest.mark.parametrize('boundary',['before_io','last_file','directory_recheck'])
