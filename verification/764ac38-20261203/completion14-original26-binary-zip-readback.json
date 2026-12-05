@@ -1,0 +1,95 @@
+{
+  "schema": "resonance-source26-original-zip-committed-binary-readback-addendum/1",
+  "status": "PASS_ALL_THREE_EXACT_ORIGINAL_BINARY_ZIP_READBACKS",
+  "completed_at_utc": "2026-12-05 03:17:52 UTC",
+  "reviewer": "/root/product_failures",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "closure_preserved": {
+    "blob": "5a38fd20476d12ddd72b652cc821324ea04c6c18",
+    "bytes": 28578,
+    "sha256": "07c7aa4731812ae2e6fe8484b3b3831ba104bd400a1cf10e1ef86099a2e9779a"
+  },
+  "safe_locator_map_preserved": {
+    "blob": "5434a74306f1e48f2ee88b6621969ab16a30e704",
+    "bytes": 13181,
+    "sha256": "b7978b3a69e7e510ee20545f807bab41e7b79f1255c4c1fba9827fa0bd439f9a"
+  },
+  "checkpoint": {
+    "commit": "2df139f768c35a4796d68dbde0b7dac78d830716",
+    "tree": "7a1a2fb5df165674806b124acab08b8cb7a2522b",
+    "index": "4c79a80cec1e4ae587b7a7b0a7b54b58fbf94a82"
+  },
+  "readback": {
+    "tool": "mcp__codex_apps__github_fetch_file",
+    "requested_encoding": "base64",
+    "actual_committed_path_and_ref": true,
+    "canonical_base64_decoding": true,
+    "removed_transport_whitespace_only": true,
+    "all_bytes_compared_to_original_download": true,
+    "independent_sha256_and_git_sha1": true
+  },
+  "archives": [
+    {
+      "label": "source12",
+      "blob": "87285947c350fdc27ece74a7079067448b3a4a35",
+      "bytes": 115624,
+      "sha256": "e44bc69839b732d866cb87564890a0eb704606ac93eae646b09da52cf628f231",
+      "encoding": "base64",
+      "repacked": false,
+      "path": "verification/764ac38-20261203/completion13-source26-source12-original.zip",
+      "ref": "2df139f768c35a4796d68dbde0b7dac78d830716",
+      "base64_decoded_bytes_verified": true,
+      "sha256_verified": true,
+      "git_blob_verified": true,
+      "full_original_byte_equality": true
+    },
+    {
+      "label": "source62",
+      "blob": "f21d469c9f2590910877049a85646b4fe9d03b82",
+      "bytes": 11359,
+      "sha256": "d7be09a206458b5ecabb2904b7fb5255e814e27f0f1e109c64d21d9216df9f54",
+      "encoding": "base64",
+      "repacked": false,
+      "path": "verification/764ac38-20261203/completion13-source26-source62-original.zip",
+      "ref": "2df139f768c35a4796d68dbde0b7dac78d830716",
+      "base64_decoded_bytes_verified": true,
+      "sha256_verified": true,
+      "git_blob_verified": true,
+      "full_original_byte_equality": true
+    },
+    {
+      "label": "source22",
+      "blob": "141c4edbdf61f3a7178accf88a8a42c99fe1bbae",
+      "bytes": 8416,
+      "sha256": "2a504b6061df92d24df761a38c29443bcf65b13cbaa0ecafa790e56ac64fee1e",
+      "encoding": "base64",
+      "repacked": false,
+      "path": "verification/764ac38-20261203/completion13-source26-source22-original.zip",
+      "ref": "2df139f768c35a4796d68dbde0b7dac78d830716",
+      "base64_decoded_bytes_verified": true,
+      "sha256_verified": true,
+      "git_blob_verified": true,
+      "full_original_byte_equality": true
+    }
+  ],
+  "archive_count": 3,
+  "archive_bytes": 135399,
+  "original_member_count": 26,
+  "original_member_bytes": 465314,
+  "original_outcomes": {
+    "source12": "PASS",
+    "source62": "PASS",
+    "source22": "FAIL"
+  },
+  "previous_limit_and_resolution": "The prior closure truthfully reported successful binary blob creation and the SHA-only text tools' binary-readback limitation. After the parent committed those exact blobs at the stated real checkpoint paths, path/ref fetch_file with base64 returned all unchanged binary bytes. This separate addendum closes that readback limitation without rewriting prior evidence.",
+  "mutations": {
+    "archives_repacked": false,
+    "original_files_changed": false,
+    "previous_closure_changed": false,
+    "source_or_native_reexecuted": false,
+    "workflow_triggered_or_cancelled": false,
+    "git_refs_or_commits_changed": false
+  },
+  "authority_scope": "Archive retention and exact byte readback only. Original failed source22 remains failed; no installed-owner or semantic acceptance is inferred.",
+  "secrets_or_signed_urls_retained": false
+}

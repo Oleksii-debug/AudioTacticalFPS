@@ -1,0 +1,464 @@
+{
+  "schema": "resonance-madlad7-v2-direct-local-zip-recovery-addendum/2",
+  "status": "SOURCE_ONLY_LOCAL_TRANSPORT_ADAPTER_NO_INSTALLED_INPUTS",
+  "base_audit_pack": {
+    "blob": "125007fe6342bd1b68b4498097ea4843c4aefb14",
+    "bytes": 81626,
+    "sha256": "1b528daac5f17934fd1b40dbf1ffc7ed129cd6465fb0008f6be376caf9248386"
+  },
+  "sources": [
+    {
+      "role": "pure_local_archive_admission",
+      "path": "recover_installed_owner_zip_collection.py",
+      "blob": "c6d0017e305941e6da496be42d042d347b9b0721",
+      "bytes": 22929,
+      "sha256": "406c788b2289e335b6d7ef79e78bfe56b53fd5a1cc3ec9a26f61b12e7815ed4b",
+      "readback": "EXACT"
+    },
+    {
+      "role": "local_original_bytes_bridge",
+      "path": "direct_local_original_recovery_collection.js",
+      "blob": "042d3c430f97741231bceb06d346fc65e9e0fa41",
+      "bytes": 14782,
+      "sha256": "5a354b2abc46d7d2416ceb2af8b70f24e63bf6ed72df9325d86e1a38d7c2d2ec",
+      "readback": "EXACT"
+    },
+    {
+      "role": "exact_derived_offline_metadata_validator",
+      "path": "execution_metadata_collection.py",
+      "blob": "75e8e979373336da37b95434ba8c795b4a0ab34a",
+      "bytes": 5015,
+      "sha256": "448574df3f2fd6ac75ce8aa47d2be46978d4226cc7bf830eca93983b80219db9",
+      "retained_runtime_filename": "execution_metadata_rest.py",
+      "readback": "EXACT"
+    }
+  ],
+  "unchanged_sources": {
+    "artifact_helper": "f0880eec2d90da20cbf1fdd64bef3c4c66409711",
+    "immutable_chunk_reader": "c463411a390781041b385ae2cd5e0ff228a1ea2c",
+    "private_publication_caller": "91c6bf349e73e35a1b1f257d52763dfa20f72bb6",
+    "all_four_preserved_programs": [
+      {
+        "name": "original_decoding_and_lexemes",
+        "bytes": 5338,
+        "sha256": "5b5373669439cb65bddc57e69d82b40f8aa3e2880027a4502cceedb38aea2732",
+        "source": "UNCHANGED_EXACT_PROGRAM_SOURCE_IN_125007",
+        "executed": false
+      },
+      {
+        "name": "complete_installed_native_replay",
+        "bytes": 15071,
+        "sha256": "40b76242571fbb8e7cd5792bb2b0cdf2ba0d95ba73bd043e21e52ed054d60314",
+        "source": "UNCHANGED_EXACT_PROGRAM_SOURCE_IN_125007",
+        "executed": false
+      },
+      {
+        "name": "complete_installed_export_reconstruction",
+        "bytes": 14543,
+        "sha256": "efdbccc494c4a3a6e021c729854e20958b2d2114089d6a3cc60c993e72679421",
+        "source": "UNCHANGED_EXACT_PROGRAM_SOURCE_IN_125007",
+        "executed": false
+      },
+      {
+        "name": "installed_runtime_and_ownership",
+        "bytes": 19751,
+        "sha256": "e2dc8c8b9fd929be43f4f20ef404c282cf5499a7e2abf9f6d8416de1ab2e3b89",
+        "source": "UNCHANGED_EXACT_PROGRAM_SOURCE_IN_125007",
+        "executed": false
+      }
+    ],
+    "arithmetic_utility": "eb7704ed5767c0c3e14e161f9c3b823308e49d05"
+  },
+  "replaced_transport": {
+    "program": "two_level_original_reassembly",
+    "old_program_bytes": 9619,
+    "old_program_sha256": "e81b838ce8f0cba57e0f0030c173368fa4f9cd1c2647dac3dc9fb96352f728e2",
+    "new_transport": "DIRECT_LOCAL_ORIGINAL_ZIP",
+    "reason": "A genuinely downloaded original ZIP needs no reader job or Git-part assembly. The old program requires actual two reader controls and immutable chunk/job observations; those are not manufactured locally.",
+    "old_program_and_reader": "RETAINED_UNCHANGED_AS_FALLBACK",
+    "root_and_index_return_values": null,
+    "programs_and_native_inference": "NOT_EXECUTED_BY_THIS_PREPARATION"
+  },
+  "local_admission": {
+    "host": "CPython3.12 explicitly required and actual complete version/platform/executable recorded as local data recovery only.",
+    "input_files": [
+      "actual original authority JSON",
+      "safe MCP artifact-download provenance manifest",
+      "five unchanged MCP GitHub fetch response-text JSON files",
+      "genuine downloaded original installed ZIP",
+      "immutable f088 helper source"
+    ],
+    "api_document_names": [
+      "run",
+      "jobs",
+      "artifact",
+      "commit",
+      "workflow"
+    ],
+    "api_input_contract": {
+      "schema": "resonance-madlad7-v2-direct-local-zip-inputs/1",
+      "top_level_keys": [
+        "schema",
+        "authority",
+        "download",
+        "api"
+      ],
+      "authority": "Exact bytes/sha256 of the supplied authority document.",
+      "download_fields": [
+        "tool",
+        "repo_full_name",
+        "artifact_id",
+        "file_id",
+        "file_name",
+        "mime_type"
+      ],
+      "download_tool": "mcp__codex_apps__github_download_workflow_artifact",
+      "download_url_retained": false,
+      "api_row_fields": [
+        "path",
+        "bytes",
+        "sha256",
+        "tool",
+        "requested_url",
+        "representation"
+      ],
+      "api_tool": "mcp__codex_apps__github_fetch",
+      "api_representation": "UNCHANGED_MCP_RESPONSE_TEXT",
+      "api_paths": "api/{run,jobs,artifact,commit,workflow}.json",
+      "requests": {
+        "run": "/actions/runs/{actual.run_id}",
+        "jobs": "/actions/runs/{actual.run_id}/jobs?per_page=100",
+        "artifact": "/actions/runs/{actual.run_id}/artifacts?per_page=100",
+        "commit": "/commits/{actual.qualifier}",
+        "workflow": "/contents/{fixed workflow path}?ref={actual.qualifier}"
+      },
+      "raw_documents": "Original returned UTF8 bytes, never object reserialization or a fabricated HTTP response.",
+      "artifact_representation": "api/artifact.json is the complete unchanged actual run-artifacts response, never a fabricated individual-artifact response. The whole collection is parsed in helperViews; selecting one row for predicates does not replace its raw bytes or parsed view.",
+      "commit_representation": "api/commit.json is the complete unchanged actual REST commit response. The real tree path is commit['commit']['tree']['sha']; no fabricated GitData shape."
+    },
+    "metadata_reuse": "Extract the exact 3,796-byte execution_metadata function from immutable f088 through standard-library AST source coordinates. Apply and fully invert five declared regions: two REST commit literals, artifact collection URL, strict complete-list/unique-ID row selection, and explicit selection provenance in the result. Verify original and derived whole Git/byte/SHA identities. Compile only that exact derived source into a copied helper global namespace whose api_json is the offline exact-path original-byte source. opener/token must be None and all five documents are consumed once in original order. Every original successful run/job/step/artifact-row/workflow predicate remains unchanged; only the real commit tree access is corrected.",
+    "pure_validators_reused": [
+      "admitted_authority",
+      "execution_metadata exact source-derived offline validator (five declared full inverse regions; original f088 unchanged)",
+      "file_identity",
+      "extract_originals",
+      "archive_entries",
+      "source_receipts",
+      "core_receipts",
+      "validate_kit",
+      "native_receipts",
+      "relative",
+      "ordinary",
+      "read_exact",
+      "text_encoding",
+      "write_new"
+    ],
+    "materialize_entrypoint": "NOT_CALLED; its Python3.11/token/network entry contract is not relabelled or weakened.",
+    "network_or_token_entrypoint": "NONE",
+    "bounds": {
+      "whole_original_zip": 335544320,
+      "authored_originals": 268435456,
+      "inventory": 16777216,
+      "expanded_originals": 285212672,
+      "member": 67108864,
+      "files": 2001,
+      "entries": 4096,
+      "nested_kit_members": 45,
+      "api_document": 1048576,
+      "receipt": 16777216,
+      "local_deadline_seconds": 600
+    },
+    "retention": "Original ZIP copied exclusively without recompression; all original text and sole binary kit preserved, BOM/UTF16/zero-byte originals retained. Full CRC/hash/file inventory/current source/core/native/kit checks run only when actual inputs are later supplied.",
+    "failure": "A fixed local failure receipt preserves phase/class/actual authority after work creation; source inputs and originals remain retained.",
+    "artifact_collection_admission": {
+      "whole_response_bytes_maximum": 1048576,
+      "declared_total_type": "builtin int, not bool",
+      "complete_count_minimum": 1,
+      "complete_count_maximum": 100,
+      "exact_list_length_equals_total_count": true,
+      "all_rows_are_objects": true,
+      "all_ids_unique_positive_safe_integers": true,
+      "exactly_one_row_matches_authority_artifact_id": true,
+      "selected_row_original_predicates": "ID/name/size/digest/expired/workflow_run.id/workflow_run.head_sha remain verbatim from f088.",
+      "selection_receipt": "api.artifact_metadata_selection labels UNCHANGED_FULL_RUN_ARTIFACTS_COLLECTION and exact requested path/complete total/selected artifact ID/matching_count=1; the whole original remains api/artifact.json."
+    }
+  },
+  "bridge_contract": {
+    "factory": "new Function('require', source)(require).restoreLocalInstalledOriginals(work, receiptIdentity, actualAuthority, U, originalUtils)",
+    "return_keys": [
+      "root",
+      "index",
+      "report",
+      "original",
+      "helperViews",
+      "provenance"
+    ],
+    "root": null,
+    "index": null,
+    "report": "The explicitly separate DIRECT_LOCAL_ORIGINAL_ZIP local receipt, never an executed CI-reader report.",
+    "original": "original(path) returns {bytes,sha256,raw:Uint8Array,text,encoding} after bounded whole-file rehash; all producer Windows paths stay inert strings.",
+    "helperViews": "Five parsed views of the exact supplied/rehashed real API originals. api/artifact.json remains the whole genuine collection; api/commit.json remains the real nested REST commit object. A separate explicit selected-row receipt is checked without rewriting either view. root and index remain null.",
+    "provenance": "Exact actual CI authority, whole original archive identity, local recovery source/host/receipt, all original file identities, original MCP provenance and full nested45 validation; reader/chunk execution claims are false.",
+    "independent_local_checks": "Node rehashes the whole original ZIP twice, every text, the complete nested kit binary, guide, local receipt, retained Python/helper source and five API originals; independently matches the original authored inventory and all45 kit member identities to the kit-build receipt. It also verifies the complete artifact collection's bounded length/unique IDs, exact requested collection URL and unique selected-row receipt. This is additional data admission; it does not imply a network or reader job executed.",
+    "no_binary_text_payload": true
+  },
+  "future_data_invocation": {
+    "python": "python -I -S -B recover_installed_owner_zip_collection.py --authority AUTHORITY --api-manifest INPUTS --archive ORIGINAL_ZIP --helper EXACT_F088_SOURCE --work NEW_DIRECTORY --seconds 600",
+    "javascript": "Load the unchanged125007 pack and exact direct_local_original_recovery_collection.js. Supply unchanged eb7704 arithmetic source with a load('hash') shim bound only to the existing hash-source text. Instantiate unchanged original_decoding_and_lexemes; call the new local bridge. Feed its original(path) to the three unchanged native/export/runtime programs.",
+    "inputs_to_analyses": {
+      "qualification": "parseOriginalJSON(original('native/qualification.json').text).value",
+      "liveJSON": "parseOriginalJSON(original('native/run/native-live-after.json').text), preserving all original numerical spellings",
+      "geometry": "Exact immutable87c51/5c2 request geometry; no inferred source geometry",
+      "corpusSource": "Exact immutable38e65 authored corpus source, parsed as existing program requires; no import or execution",
+      "fixed_runtime": "The unchanged fixed_runtime object from125007"
+    },
+    "execution_order": [
+      "original decoding/lexemes factory",
+      "direct local ZIP original recovery bridge",
+      "complete installed native replay",
+      "complete installed export reconstruction",
+      "installed runtime and ownership"
+    ],
+    "semantic_and_private_publication": "Separate decisions; no acceptance follows from transport or numerical integrity alone."
+  },
+  "validation_performed": {
+    "python_ast_parse_only": true,
+    "node_function_syntax_only": true,
+    "data_recovery_executed": false,
+    "analyses_executed": false,
+    "source_tests_executed": false,
+    "model_or_native_executed": false,
+    "actual_installed_input_or_result_claim": false,
+    "workflow_polling": false,
+    "workflow_edits": false,
+    "tree_or_ref_mutation": false,
+    "exact_source_hashes_and_full_readbacks": true,
+    "independent_static_python_AST_function_extraction_and_five_literal_or_region_inverses": true,
+    "metadata_validator_invoked": false,
+    "api_probe_performed": false,
+    "actual_installed_authority_bound": false,
+    "review_status": "Awaiting independent root/product source/API peer. Static checks do not establish actual installed success."
+  },
+  "local_staging_directory": "/tmp/resonance-installed-audit-764ac38",
+  "complete_review_role": "A complete installed integrity/reconstruction REVIEW remains a distinct <=8MiB role. Complete original ZIP/files remain unchanged and independently retained; no reference-only object is labelled the raw journal.",
+  "supersedes": {
+    "initial_preparation": {
+      "blob": "b89a6616a29f9ede3fb83751d3c09fc347ccf434",
+      "bytes": 9951,
+      "sha256": "a42f943272523b78513d2343c2762895116fae0fdf6cf6b51d1e5f88e54dd973"
+    },
+    "initial_python": {
+      "blob": "484212bf9b32e7778dd5c98a315bf0c262fb77d1",
+      "bytes": 18655,
+      "sha256": "e6fcc6c8ecde703676a9388e5552e24f17631eb263a304827b635456d5e55017"
+    },
+    "initial_javascript": {
+      "blob": "db02cde4d4dab6d96bfb16e123964e8a0c3e79be",
+      "bytes": 12955,
+      "sha256": "448fd57ffd283b6a50ab95fa3d15221c69a3b018591aba704714e5e8722e15ae"
+    },
+    "rest_only_python": {
+      "blob": "9a4c972b12c49c07217f6751796182c224920a4c",
+      "bytes": 21119,
+      "sha256": "67285b2b3879dcc4066b3fd95da5a186b73402c5cfc43bef8bb672e06af3f732"
+    },
+    "rest_only_javascript": {
+      "blob": "679774920c9e2319d0271db5ca39d5dfbf77a0ff",
+      "bytes": 13442,
+      "sha256": "935dd83e72c2f9b084bb3096f7426ee898b23a518fd4c92af99adf4117c82a05"
+    },
+    "rest_only_metadata_validator": {
+      "blob": "b1a4af477d8607ec6ada732386f0d728e8f77594",
+      "bytes": 3802,
+      "sha256": "5afbda09cd858ab64d944878da929b4cda13d11efa397fb2997a1754ccceea53"
+    },
+    "reason": "Two actual connector limitations require genuine REST commit and complete run-artifact collection response documents. Prior sources remain durable superseded preparation; no prior recovery or analytic execution is claimed."
+  },
+  "full_inverse_proofs": {
+    "python": {
+      "baseline": {
+        "blob": "484212bf9b32e7778dd5c98a315bf0c262fb77d1",
+        "bytes": 18655,
+        "sha256": "e6fcc6c8ecde703676a9388e5552e24f17631eb263a304827b635456d5e55017"
+      },
+      "successor": {
+        "blob": "c6d0017e305941e6da496be42d042d347b9b0721",
+        "bytes": 22929,
+        "sha256": "406c788b2289e335b6d7ef79e78bfe56b53fd5a1cc3ec9a26f61b12e7815ed4b"
+      },
+      "ordered_unique_regions": 8,
+      "forward_exact": true,
+      "inverse_exact": true,
+      "changes": [
+        {
+          "label": "stdlib AST extraction",
+          "before": "import argparse\n",
+          "after": "import argparse\nimport ast\n",
+          "occurrences": 1
+        },
+        {
+          "label": "exact original and derived metadata identities",
+          "before": "INPUT_SCHEMA = \"resonance-madlad7-v2-direct-local-zip-inputs/1\"\n",
+          "after": "METADATA_VALIDATOR = {\n    \"baseline\": {\"blob\": \"246c4d1e4c137d03d727f71650c78af8fdb175b3\", \"bytes\": 3796,\n                 \"sha256\": \"526ce4a061354c6378e153d483cdb9d06a56ccac3242f0d0a30de7be2cc2e89e\"},\n    \"derived\": {\"blob\": \"75e8e979373336da37b95434ba8c795b4a0ab34a\", \"bytes\": 5015,\n                \"sha256\": \"448574df3f2fd6ac75ce8aa47d2be46978d4226cc7bf830eca93983b80219db9\"},\n}\nINPUT_SCHEMA = \"resonance-madlad7-v2-direct-local-zip-inputs/1\"\n",
+          "occurrences": 1
+        },
+        {
+          "label": "truthful local manifest REST request",
+          "before": "\"commit\": \"/git/commits/\" + actual[\"qualifier\"],",
+          "after": "\"commit\": \"/commits/\" + actual[\"qualifier\"],",
+          "occurrences": 1
+        },
+        {
+          "label": "truthful local manifest complete artifact collection request",
+          "before": "\"artifact\": \"/actions/artifacts/\" + str(artifact[\"id\"]),",
+          "after": "\"artifact\": \"/actions/runs/\" + str(actual[\"run_id\"]) + \"/artifacts?per_page=100\",",
+          "occurrences": 1
+        },
+        {
+          "label": "full inverse-derived REST and complete artifact-collection validator",
+          "before": "def public_input_manifest(helper, value, authority):\n",
+          "after": "def rest_metadata_validator(helper, helper_raw, original_api_json):\n    \"\"\"Derive reviewed REST paths and collection selection; keep original predicates.\"\"\"\n    text = helper_raw.decode(\"utf-8\", errors=\"strict\")\n    nodes = [node for node in ast.parse(text).body\n             if isinstance(node, ast.FunctionDef) and node.name == \"execution_metadata\"]\n    require(len(nodes) == 1, \"The original metadata validator definition is ambiguous.\")\n    node = nodes[0]\n    original = \"\".join(text.splitlines(keepends=True)[node.lineno - 1:node.end_lineno])\n    original_raw = original.encode(\"utf-8\")\n    require({\"blob\": git_blob(original_raw), **helper.identity(original_raw)} ==\n                METADATA_VALIDATOR[\"baseline\"], \"The complete original metadata validator differs.\")\n    transforms = (\n        (\"\\\"/git/commits/\\\"\", \"\\\"/commits/\\\"\"),\n        (\"commit[\\\"tree\\\"][\\\"sha\\\"]\", \"commit[\\\"commit\\\"][\\\"tree\\\"][\\\"sha\\\"]\"),\n        (\"\\\"artifact\\\": \\\"/actions/artifacts/\\\" + str(artifact[\\\"id\\\"]),\", \"\\\"artifact\\\": \\\"/actions/runs/\\\" + str(actual[\\\"run_id\\\"]) + \\\"/artifacts?per_page=100\\\",\"),\n        (\"    run, jobs, found, commit, workflow = (values[key] for key in paths)\\n\", \"    run, jobs, artifact_collection, commit, workflow = (values[key] for key in paths)\\n    require(type(artifact_collection) is dict\\n            and integer(artifact_collection.get(\\\"total_count\\\"), 1, 100)\\n            and type(artifact_collection.get(\\\"artifacts\\\")) is list\\n            and len(artifact_collection[\\\"artifacts\\\"]) == artifact_collection[\\\"total_count\\\"]\\n            and all(type(item) is dict and integer(item.get(\\\"id\\\"), 1, 2**53 - 1)\\n                    for item in artifact_collection[\\\"artifacts\\\"])\\n            and len({item[\\\"id\\\"] for item in artifact_collection[\\\"artifacts\\\"]}) ==\\n                artifact_collection[\\\"total_count\\\"],\\n            \\\"The complete run-artifacts collection is missing, partial or ambiguous.\\\")\\n    matching = [item for item in artifact_collection[\\\"artifacts\\\"] if item[\\\"id\\\"] == artifact[\\\"id\\\"]]\\n    require(len(matching) == 1, \\\"The admitted artifact is not unique in the complete run collection.\\\")\\n    found = matching[0]\\n\"),\n        (\"    return {\\\"metadata_originals\\\": observed,\\n\", \"    return {\\\"metadata_originals\\\": observed,\\n            \\\"artifact_metadata_selection\\\": {\\n                \\\"representation\\\": \\\"UNCHANGED_FULL_RUN_ARTIFACTS_COLLECTION\\\",\\n                \\\"path\\\": paths[\\\"artifact\\\"], \\\"total_count\\\": artifact_collection[\\\"total_count\\\"],\\n                \\\"selected_artifact_id\\\": found[\\\"id\\\"], \\\"matching_count\\\": len(matching)},\\n\"),\n    )\n    derived = original\n    for before, after in transforms:\n        require(derived.count(before) == 1 and after not in derived,\n                \"A metadata source transform is not exact and unique.\")\n        derived = derived.replace(before, after)\n    inverse = derived\n    for before, after in reversed(transforms):\n        require(inverse.count(after) == 1, \"A metadata source inverse is not unique.\")\n        inverse = inverse.replace(after, before)\n    require(inverse == original, \"A metadata change escaped the five declared regions.\")\n    raw = derived.encode(\"utf-8\")\n    require({\"blob\": git_blob(raw), **helper.identity(raw)} == METADATA_VALIDATOR[\"derived\"],\n            \"The complete derived metadata validator differs.\")\n    namespace = dict(helper.execution_metadata.__globals__)\n    namespace[\"api_json\"] = original_api_json\n    exec(compile(raw, \"<exact-REST-and-collection-metadata-validator>\", \"exec\"), namespace)\n    return namespace[\"execution_metadata\"], raw\n\n\ndef public_input_manifest(helper, value, authority):\n",
+          "occurrences": 1
+        },
+        {
+          "label": "separate derived validator with unchanged real API documents",
+          "before": "        # Reuse the complete original execution_metadata code object and all of\n        # its predicates. Replace only its explicitly named document transport.\n        globals_for_metadata = dict(helper.execution_metadata.__globals__)\n        globals_for_metadata[\"api_json\"] = original_api_json\n        original_metadata_validator = types.FunctionType(\n            helper.execution_metadata.__code__, globals_for_metadata,\n            helper.execution_metadata.__name__, helper.execution_metadata.__defaults__,\n            helper.execution_metadata.__closure__)\n",
+          "after": "        # Original predicates remain exact; only the declared REST paths/tree view\n        # and complete-list unique artifact selection are derived. Raw documents\n        # remain whole and unchanged, including the full artifact collection.\n        original_metadata_validator, metadata_validator_raw = rest_metadata_validator(\n            helper, helper_raw, original_api_json)\n        helper.write_new(source_dir / \"execution_metadata_rest.py\", metadata_validator_raw)\n",
+          "occurrences": 1
+        },
+        {
+          "label": "retained derived source after identity",
+          "before": "        result = {\n            \"schema\": RESULT_SCHEMA, \"status\": \"DATA_ONLY_VERIFIED\", \"transport\": TRANSPORT,\n",
+          "after": "        require(helper.file_identity(source_dir / \"execution_metadata_rest.py\",\n                                     maximum=helper.MAX_RECEIPT, deadline=deadline) ==\n                    helper.identity(metadata_validator_raw), \"The retained derived metadata validator changed.\")\n        result = {\n            \"schema\": RESULT_SCHEMA, \"status\": \"DATA_ONLY_VERIFIED\", \"transport\": TRANSPORT,\n",
+          "occurrences": 1
+        },
+        {
+          "label": "truthful exact derived-source receipt",
+          "before": "            \"validator_source\": HELPER,\n",
+          "after": "            \"validator_source\": HELPER,\n            \"metadata_validator_source\": METADATA_VALIDATOR,\n",
+          "occurrences": 1
+        }
+      ]
+    },
+    "javascript": {
+      "baseline": {
+        "blob": "db02cde4d4dab6d96bfb16e123964e8a0c3e79be",
+        "bytes": 12955,
+        "sha256": "448fd57ffd283b6a50ab95fa3d15221c69a3b018591aba704714e5e8722e15ae"
+      },
+      "successor": {
+        "blob": "042d3c430f97741231bceb06d346fc65e9e0fa41",
+        "bytes": 14782,
+        "sha256": "5a354b2abc46d7d2416ceb2af8b70f24e63bf6ed72df9325d86e1a38d7c2d2ec"
+      },
+      "ordered_unique_regions": 4,
+      "forward_exact": true,
+      "inverse_exact": true,
+      "changes": [
+        {
+          "label": "final collection adapter and exact derived metadata source pins",
+          "before": "const ADAPTER={blob:\"484212bf9b32e7778dd5c98a315bf0c262fb77d1\",bytes:18655,\n sha256:\"e6fcc6c8ecde703676a9388e5552e24f17631eb263a304827b635456d5e55017\"};\n",
+          "after": "const ADAPTER={blob:\"c6d0017e305941e6da496be42d042d347b9b0721\",bytes:22929,\n sha256:\"406c788b2289e335b6d7ef79e78bfe56b53fd5a1cc3ec9a26f61b12e7815ed4b\"};\nconst METADATA_VALIDATOR={\n baseline:{blob:\"246c4d1e4c137d03d727f71650c78af8fdb175b3\",bytes:3796,\n  sha256:\"526ce4a061354c6378e153d483cdb9d06a56ccac3242f0d0a30de7be2cc2e89e\"},\n derived:{blob:\"75e8e979373336da37b95434ba8c795b4a0ab34a\",bytes:5015,\n  sha256:\"448574df3f2fd6ac75ce8aa47d2be46978d4226cc7bf830eca93983b80219db9\"}\n};\n",
+          "occurrences": 1
+        },
+        {
+          "label": "truthful derived source receipt",
+          "before": " eq(report.adapter_source,ADAPTER,\"reviewed separate local adapter\");\n",
+          "after": " eq(report.adapter_source,ADAPTER,\"reviewed separate local adapter\");\n eq(report.metadata_validator_source,METADATA_VALIDATOR,\"exact REST and artifact-collection metadata source\");\n",
+          "occurrences": 1
+        },
+        {
+          "label": "complete retained derived source rehash",
+          "before": " for(const [name,pin] of [[\"installed_owner_artifact.py\",HELPER],[\"recover_installed_owner_zip.py\",ADAPTER]]){\n",
+          "after": " for(const [name,pin] of [[\"installed_owner_artifact.py\",HELPER],[\"recover_installed_owner_zip.py\",ADAPTER],\n   [\"execution_metadata_rest.py\",METADATA_VALIDATOR.derived]]){\n",
+          "occurrences": 1
+        },
+        {
+          "label": "full real collection retained and explicit unique row selection",
+          "before": " const archivePath=path.join(root,\"Resonance-MADLAD7-V2-Qualification.zip\");\n",
+          "after": " const collection=helperViews[\"api/artifact.json\"];\n check(collection&&typeof collection===\"object\"&&!Array.isArray(collection)\n   &&Number.isSafeInteger(collection.total_count)&&collection.total_count>=1&&collection.total_count<=100\n   &&Array.isArray(collection.artifacts)&&collection.artifacts.length===collection.total_count\n   &&collection.artifacts.every(item=>item&&typeof item===\"object\"&&!Array.isArray(item)\n     &&Number.isSafeInteger(item.id)&&item.id>0)\n   &&new Set(collection.artifacts.map(item=>item.id)).size===collection.total_count,\n   \"complete unmodified run-artifacts collection\");\n const matching=collection.artifacts.filter(item=>item.id===expectedAuthority.artifact.id);\n eq(matching.length,1,\"unique admitted artifact in original collection\");\n const collectionPath=\"/actions/runs/\"+expectedAuthority.actual.run_id+\"/artifacts?per_page=100\";\n eq(report.input_provenance.api.artifact.requested_url,\n   \"https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS\"+collectionPath,\"actual collection request\");\n eq(report.api.artifact_metadata_selection,{\n   representation:\"UNCHANGED_FULL_RUN_ARTIFACTS_COLLECTION\",path:collectionPath,\n   total_count:collection.total_count,selected_artifact_id:matching[0].id,matching_count:1\n },\"separate artifact selection without replacing the original collection\");\n const archivePath=path.join(root,\"Resonance-MADLAD7-V2-Qualification.zip\");\n",
+          "occurrences": 1
+        }
+      ]
+    },
+    "metadata_validator": {
+      "baseline": {
+        "blob": "246c4d1e4c137d03d727f71650c78af8fdb175b3",
+        "bytes": 3796,
+        "sha256": "526ce4a061354c6378e153d483cdb9d06a56ccac3242f0d0a30de7be2cc2e89e",
+        "identity_scope": "Exact full function bytes extracted from immutable f088; baseline function Git identity computed, not a separately saved blob."
+      },
+      "derived": {
+        "blob": "75e8e979373336da37b95434ba8c795b4a0ab34a",
+        "bytes": 5015,
+        "sha256": "448574df3f2fd6ac75ce8aa47d2be46978d4226cc7bf830eca93983b80219db9"
+      },
+      "ordered_unique_regions": 5,
+      "forward_exact": true,
+      "inverse_exact": true,
+      "changes": [
+        {
+          "number": 1,
+          "before": "\"/git/commits/\"",
+          "after": "\"/commits/\"",
+          "occurrences": 1
+        },
+        {
+          "number": 2,
+          "before": "commit[\"tree\"][\"sha\"]",
+          "after": "commit[\"commit\"][\"tree\"][\"sha\"]",
+          "occurrences": 1
+        },
+        {
+          "number": 3,
+          "before": "\"artifact\": \"/actions/artifacts/\" + str(artifact[\"id\"]),",
+          "after": "\"artifact\": \"/actions/runs/\" + str(actual[\"run_id\"]) + \"/artifacts?per_page=100\",",
+          "occurrences": 1
+        },
+        {
+          "number": 4,
+          "before": "    run, jobs, found, commit, workflow = (values[key] for key in paths)\n",
+          "after": "    run, jobs, artifact_collection, commit, workflow = (values[key] for key in paths)\n    require(type(artifact_collection) is dict\n            and integer(artifact_collection.get(\"total_count\"), 1, 100)\n            and type(artifact_collection.get(\"artifacts\")) is list\n            and len(artifact_collection[\"artifacts\"]) == artifact_collection[\"total_count\"]\n            and all(type(item) is dict and integer(item.get(\"id\"), 1, 2**53 - 1)\n                    for item in artifact_collection[\"artifacts\"])\n            and len({item[\"id\"] for item in artifact_collection[\"artifacts\"]}) ==\n                artifact_collection[\"total_count\"],\n            \"The complete run-artifacts collection is missing, partial or ambiguous.\")\n    matching = [item for item in artifact_collection[\"artifacts\"] if item[\"id\"] == artifact[\"id\"]]\n    require(len(matching) == 1, \"The admitted artifact is not unique in the complete run collection.\")\n    found = matching[0]\n",
+          "occurrences": 1
+        },
+        {
+          "number": 5,
+          "before": "    return {\"metadata_originals\": observed,\n",
+          "after": "    return {\"metadata_originals\": observed,\n            \"artifact_metadata_selection\": {\n                \"representation\": \"UNCHANGED_FULL_RUN_ARTIFACTS_COLLECTION\",\n                \"path\": paths[\"artifact\"], \"total_count\": artifact_collection[\"total_count\"],\n                \"selected_artifact_id\": found[\"id\"], \"matching_count\": len(matching)},\n",
+          "occurrences": 1
+        }
+      ],
+      "independent_python_AST_literal_eval_and_full_inverse": true
+    }
+  },
+  "preserved_program_check": [
+    {
+      "name": "original_decoding_and_lexemes",
+      "bytes": 5338,
+      "sha256": "5b5373669439cb65bddc57e69d82b40f8aa3e2880027a4502cceedb38aea2732",
+      "complete_current_pack_source_exact": true,
+      "api_commit_artifact_or_helperViews_consumer": false
+    },
+    {
+      "name": "complete_installed_native_replay",
+      "bytes": 15071,
+      "sha256": "40b76242571fbb8e7cd5792bb2b0cdf2ba0d95ba73bd043e21e52ed054d60314",
+      "complete_current_pack_source_exact": true,
+      "api_commit_artifact_or_helperViews_consumer": false
+    },
+    {
+      "name": "complete_installed_export_reconstruction",
+      "bytes": 14543,
+      "sha256": "efdbccc494c4a3a6e021c729854e20958b2d2114089d6a3cc60c993e72679421",
+      "complete_current_pack_source_exact": true,
+      "api_commit_artifact_or_helperViews_consumer": false
+    },
+    {
+      "name": "installed_runtime_and_ownership",
+      "bytes": 19751,
+      "sha256": "e2dc8c8b9fd929be43f4f20ef404c282cf5499a7e2abf9f6d8416de1ab2e3b89",
+      "complete_current_pack_source_exact": true,
+      "api_commit_artifact_or_helperViews_consumer": false
+    }
+  ]
+}
