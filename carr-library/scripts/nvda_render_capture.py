@@ -14,6 +14,15 @@ import re
 import sys
 
 
+def vbcable_pin_category_contract():
+    """The two output categories declared by the exact original signed INF."""
+    return dict(schema=1, inf=dict(path="vbMmeCable64_win10.inf", bytes=11361,
+        sha256="cecf9181b6c85842d707330efc594824a749a1d9e01db46eba0e60e72f0a66ee"),
+        required_pin_category="b961f7fd-8c2d-4378-9da3-5a3a89511b74",
+        admitted_pin_categories=["b961f7fd-8c2d-4378-9da3-5a3a89511b74",
+                                 "b961f7fd-8c2d-4378-9da3-5a3a89511b75"])
+
+
 def require(condition, message):
     if not condition:
         raise AssertionError(message)
@@ -28,18 +37,12 @@ def _identifier(value):
     return value
 
 
-def receipt_endpoint(receipt):
-    """Only absence of the optional field retains the historical UDP capture."""
-    if "render_capture" not in receipt:
-        return None
-    selected = receipt["render_capture"]
-    require(type(selected) is dict and set(selected) == {"schema", "backend", "endpoint"}
-            and type(selected["schema"]) is int and selected["schema"] == 1
-            and selected["backend"] == "wasapi-loopback",
-            "A present render-capture selection must be the complete WASAPI contract.")
-    row = selected["endpoint"]
-    require(type(row) is dict and set(row) == {"endpoint_id", "adapter_device_id",
-            "adapter_instance_id", "state", "data_flow", "connector_count"},
+def _endpoint_record(row, *, with_pin_category):
+    fields = {"endpoint_id", "adapter_device_id", "adapter_instance_id",
+              "state", "data_flow", "connector_count"}
+    if with_pin_category:
+        fields.add("adapter_pin_category")
+    require(type(row) is dict and set(row) == fields,
             "The render endpoint must retain the complete native topology row.")
     for name in ("endpoint_id", "adapter_device_id", "adapter_instance_id"):
         _identifier(row[name])
@@ -47,11 +50,50 @@ def receipt_endpoint(receipt):
             and row["state"] == 1 and row["data_flow"] == "eRender"
             and type(row["connector_count"]) is int and row["connector_count"] == 1,
             "The selected endpoint must be one explicit active native render connector.")
+    if with_pin_category:
+        require(type(row["adapter_pin_category"]) is str
+                and row["adapter_pin_category"] == vbcable_pin_category_contract()["required_pin_category"],
+                "The selected adapter pin differs from the exact admitted INF category.")
+    return dict(row)
+
+
+def receipt_endpoint(receipt):
+    """Only absence of the optional field retains the historical UDP capture."""
+    if "render_capture" not in receipt:
+        return None
+    selected = receipt["render_capture"]
+    require(type(selected) is dict and type(selected.get("schema")) is int
+            and selected["schema"] in (1, 2) and selected.get("backend") == "wasapi-loopback",
+            "A present render-capture selection must be the complete WASAPI contract.")
+    categorized = selected["schema"] == 2
+    fields = {"schema", "backend", "endpoint"}
+    if categorized:
+        fields.add("pin_category_contract")
+    require(set(selected) == fields,
+            "A present render-capture selection must be the complete WASAPI contract.")
+    row = _endpoint_record(selected["endpoint"], with_pin_category=categorized)
     audio = receipt.get("audio_endpoint")
     devices = audio.get("device_ids") if type(audio) is dict else None
     require(type(devices) is list and len(devices) == 1
             and type(devices[0]) is str and row["adapter_instance_id"] == devices[0],
             "The selected render endpoint does not belong to the exact admitted adapter.")
+    if categorized:
+        contract = selected["pin_category_contract"]
+        expected = vbcable_pin_category_contract()
+        require(type(contract) is dict and type(contract.get("schema")) is int
+                and type(contract.get("inf")) is dict and type(contract["inf"].get("bytes")) is int
+                and type(contract.get("admitted_pin_categories")) is list and contract == expected,
+                "The render pin policy differs from the exact original signed INF contract.")
+        require(type(audio.get("schema")) is int and audio["schema"] == 2
+                and audio.get("status") == "PASS"
+                and audio.get("preparation") == "ordinary_signed_vbcable_pack46_win10_x64",
+                "A pin-category selection requires the admitted signed VB-CABLE preparation.")
+        files = audio.get("files")
+        require(type(files) is list and all(type(item) is dict for item in files),
+                "The admitted audio receipt must retain its original INF pin.")
+        inf = [item for item in files if item.get("path") == expected["inf"]["path"]]
+        require(len(inf) == 1 and type(inf[0].get("bytes")) is int and inf[0] == expected["inf"],
+                "The pin-category selection is not bound to the exact admitted original INF.")
     # Copies prevent a caller's mutable receipt from retargeting an admitted run.
     return dict(row)
 
@@ -107,9 +149,8 @@ class OwnedWasapiCapture:
     def __init__(self, endpoint, path):
         # The caller already validated the official runtime/driver receipt.
         # Reuse its complete endpoint contract rather than accept a loose ID.
-        self.endpoint = receipt_endpoint({"render_capture": dict(
-            schema=1, backend="wasapi-loopback", endpoint=endpoint),
-            "audio_endpoint": dict(device_ids=[endpoint.get("adapter_instance_id")])})
+        self.endpoint = _endpoint_record(endpoint, with_pin_category=
+            type(endpoint) is dict and "adapter_pin_category" in endpoint)
         self.path = Path(path)
         self.error = None
         self.before = self.after = None
@@ -121,10 +162,16 @@ class OwnedWasapiCapture:
 
     def _observe(self):
         rows = self._endpoints.observe_endpoints(timeout=10.0)
-        selected = self._endpoints.select_endpoint(rows, self.endpoint["adapter_instance_id"])
+        category = self.endpoint.get("adapter_pin_category")
+        selected = self._endpoints.select_endpoint(rows, self.endpoint["adapter_instance_id"],
+            **({} if category is None else {"required_pin_category": category}))
         require(selected == self.endpoint["endpoint_id"],
                 "The owned adapter now selects a different native render endpoint.")
         matches = [row for row in rows if row.get("endpoint_id") == selected]
+        # Schema 1 retains its strict unique-adapter route and original six fields.
+        # The newly observed category is not a selector for historical receipts.
+        if category is None and len(matches) == 1 and set(matches[0]) == set(self.endpoint) | {"adapter_pin_category"}:
+            matches = [{key: value for key, value in matches[0].items() if key != "adapter_pin_category"}]
         require(len(matches) == 1 and matches[0] == self.endpoint,
                 "The complete owned endpoint/adapter topology changed.")
         return dict(matches[0])

@@ -44,6 +44,15 @@ def selected_receipt():
     return receipt
 
 
+def categorized_receipt():
+    receipt = pins.VbCablePinTests().receipt()
+    contract = binding.vbcable_pin_category_contract()
+    receipt["render_capture"] = dict(schema=2, backend="wasapi-loopback",
+        endpoint=dict(ENDPOINT, adapter_pin_category=contract["required_pin_category"]),
+        pin_category_contract=contract)
+    return receipt
+
+
 class ReceiptBindingTests(unittest.TestCase):
     def test_only_absent_selection_retains_existing_scream_capture(self):
         receipt = pins.RuntimePinTests().receipt()
@@ -93,6 +102,64 @@ class ReceiptBindingTests(unittest.TestCase):
                 receipt["download_sha256"] = "0" * 64
             with self.subTest(change=change), self.assertRaises(AssertionError):
                 reader.validate_runtime_receipt(receipt)
+
+    def test_category_receipt_is_bound_to_the_exact_original_inf_before_capture_creation(self):
+        receipt = categorized_receipt()
+        reader.validate_runtime_receipt(receipt)
+        observed = binding.receipt_endpoint(receipt)
+        self.assertEqual(observed, receipt["render_capture"]["endpoint"])
+        capture = reader.create_render_capture(receipt, Path("unused.wav"))
+        self.assertEqual(capture.endpoint, observed)
+        receipt["render_capture"]["endpoint"]["adapter_pin_category"] = "changed"
+        self.assertEqual(capture.endpoint, observed)
+        self.assertEqual(binding.vbcable_pin_category_contract()["admitted_pin_categories"],
+                         list(endpoints.VBCABLE_RENDER_PIN_CATEGORIES))
+
+    def test_category_policy_rejects_retargeting_untyped_or_partial_contracts(self):
+        mutations = (
+            lambda selected: selected.update(schema=True),
+            lambda selected: selected.update(schema=1),
+            lambda selected: selected.pop("pin_category_contract"),
+            lambda selected: selected.update(extra="unreviewed"),
+            lambda selected: selected["pin_category_contract"].update(schema=True),
+            lambda selected: selected["pin_category_contract"]["inf"].update(bytes=True),
+            lambda selected: selected["pin_category_contract"]["inf"].update(sha256="0" * 64),
+            lambda selected: selected["pin_category_contract"].update(required_pin_category=
+                "b961f7fd-8c2d-4378-9da3-5a3a89511b75"),
+            lambda selected: selected["pin_category_contract"]["admitted_pin_categories"].pop(),
+            lambda selected: selected["pin_category_contract"]["admitted_pin_categories"].append("unknown"),
+            lambda selected: selected["endpoint"].pop("adapter_pin_category"),
+            lambda selected: selected["endpoint"].update(adapter_pin_category=
+                "b961f7fd-8c2d-4378-9da3-5a3a89511b75"),
+            lambda selected: selected["endpoint"].update(extra="unreviewed"),
+        )
+        for index, mutate in enumerate(mutations):
+            receipt = categorized_receipt()
+            mutate(receipt["render_capture"])
+            with self.subTest(index=index), self.assertRaises(AssertionError):
+                binding.receipt_endpoint(receipt)
+
+    def test_category_receipt_cannot_borrow_an_inf_from_another_or_incomplete_preparation(self):
+        for change in ("missing", "duplicate", "bytes", "digest", "schema", "status", "preparation"):
+            receipt = categorized_receipt()
+            audio = receipt["audio_endpoint"]
+            inf = next(row for row in audio["files"] if row["path"] == "vbMmeCable64_win10.inf")
+            if change == "missing":
+                audio["files"].remove(inf)
+            elif change == "duplicate":
+                audio["files"].append(dict(inf))
+            elif change == "bytes":
+                inf["bytes"] = True
+            elif change == "digest":
+                inf["sha256"] = "0" * 64
+            elif change == "schema":
+                audio["schema"] = True
+            elif change == "status":
+                audio["status"] = "FAIL"
+            else:
+                audio["preparation"] = "unreviewed_driver"
+            with self.subTest(change=change), self.assertRaises(AssertionError):
+                binding.receipt_endpoint(receipt)
 
 
 class ProfileBindingTests(unittest.TestCase):
@@ -255,6 +322,59 @@ class CaptureBindingTests(unittest.TestCase):
     def observe(self, options):
         self.assertEqual(options, {"timeout": 10.0})
         return self.rows()
+
+    def test_category_bound_capture_preserves_both_observations_and_the_required_output(self):
+        endpoint = categorized_receipt()["render_capture"]["endpoint"]
+        other = dict(endpoint, endpoint_id="opaque/other", adapter_pin_category=
+                     "b961f7fd-8c2d-4378-9da3-5a3a89511b75")
+        self.rows.side_effect = [[dict(other), dict(endpoint)], [dict(endpoint), dict(other)]]
+        capture = binding.OwnedWasapiCapture(endpoint, self.path)
+        with capture:
+            pass
+        evidence = capture.evidence()
+        self.assertEqual(evidence["status"], "PASS")
+        self.assertEqual(evidence["selected_endpoint"], endpoint)
+        self.assertEqual(evidence["binding_before"], endpoint)
+        self.assertEqual(evidence["binding_after"], endpoint)
+        self.assertEqual(self.rows.call_count, 2)
+        self.assertEqual(self.calls[0][1], endpoint["endpoint_id"])
+
+    def test_category_revalidation_refuses_unknown_duplicate_or_missing_mappings_before_native_capture(self):
+        endpoint = categorized_receipt()["render_capture"]["endpoint"]
+        other = dict(endpoint, endpoint_id="opaque/other", adapter_pin_category=
+                     "b961f7fd-8c2d-4378-9da3-5a3a89511b75")
+        for rows in ([other], [endpoint, dict(endpoint, endpoint_id="opaque/duplicate")],
+                     [endpoint, dict(other, adapter_pin_category="unknown")]):
+            self.rows.side_effect = lambda rows=rows: deepcopy(rows)
+            capture = binding.OwnedWasapiCapture(endpoint, self.path)
+            with self.subTest(rows=rows), self.assertRaises(endpoints.InventoryError):
+                capture.__enter__()
+            self.assertEqual(self.calls, [])
+            self.assertEqual(capture.evidence()["status"], "FAIL")
+
+    def test_changed_category_after_capture_keeps_primary_failure_and_closes_native_capture(self):
+        endpoint = categorized_receipt()["render_capture"]["endpoint"]
+        other = dict(endpoint, endpoint_id="opaque/other", adapter_pin_category=
+                     "b961f7fd-8c2d-4378-9da3-5a3a89511b75")
+        self.rows.side_effect = [[endpoint, other], [dict(endpoint, adapter_pin_category="unknown"), other]]
+        primary = RuntimeError("primary owned flow failure")
+        capture = binding.OwnedWasapiCapture(endpoint, self.path)
+        with self.assertRaises(RuntimeError) as caught, capture:
+            raise primary
+        self.assertIs(caught.exception, primary)
+        self.assertIn("unknown native pin category", " ".join(primary.__notes__))
+        self.assertEqual(self.calls[-1], ("closed", primary))
+        self.assertEqual(capture.evidence()["status"], "FAIL")
+        self.assertEqual(self.rows.call_count, 2)
+
+    def test_schema_one_still_requires_one_adapter_and_retains_its_original_six_fields(self):
+        observed = dict(ENDPOINT, adapter_pin_category="b961f7fd-8c2d-4378-9da3-5a3a89511b74")
+        self.rows.side_effect = lambda: [dict(observed)]
+        capture = binding.OwnedWasapiCapture(dict(ENDPOINT), self.path)
+        with capture:
+            pass
+        self.assertEqual(capture.evidence()["binding_before"], ENDPOINT)
+        self.assertEqual(capture.evidence()["binding_after"], ENDPOINT)
 
     def test_two_real_boundary_observations_surround_capture_and_complete_records_are_retained(self):
         capture = binding.OwnedWasapiCapture(dict(ENDPOINT), self.path)

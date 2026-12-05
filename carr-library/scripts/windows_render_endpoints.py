@@ -2,13 +2,16 @@
 
 Endpoint IDs are opaque. Mapping follows the endpoint's single connector:
 IDeviceTopology -> GetDeviceIdConnectedTo -> IMMDeviceEnumerator.GetDevice ->
-adapter IPropertyStore PKEY_Device_InstanceId. No default, volume, driver or
+adapter IPropertyStore PKEY_Device_InstanceId. The connected adapter connector's
+IPart subtype is observed only after its topology device ID agrees. No default, volume, driver or
 NVDA operation is performed. Native calls are synchronous; the finite deadline
 is checked between calls, so the caller must also impose a process deadline.
 
 Primary references:
 https://learn.microsoft.com/windows/win32/coreaudio/device-topologies
 https://learn.microsoft.com/windows/win32/api/devicetopology/nf-devicetopology-iconnector-getdeviceidconnectedto
+https://learn.microsoft.com/windows/win32/api/devicetopology/nf-devicetopology-iconnector-getconnectedto
+https://learn.microsoft.com/windows/win32/api/devicetopology/nf-devicetopology-ipart-getsubtype
 https://learn.microsoft.com/windows/win32/api/mmdeviceapi/nf-mmdeviceapi-immdeviceenumerator-enumaudioendpoints
 Chromium media/audio/win/device_enumeration_win.cc blob ef22d8b47f2e8d90f6cf70d036a44455c127d954
 SDK devicetopology.h blob 3ec62e4699c8666c88cef3a84ceb7db5cc703ef4
@@ -84,7 +87,15 @@ CLSID_ENUMERATOR = _GUID.parse("bcde0395-e52f-467c-8e3d-c4579291692e")
 IID_ENUMERATOR = _GUID.parse("a95664d2-9614-4f35-a746-de8db63617e6")
 IID_ENDPOINT = _GUID.parse("1be09788-6894-4089-8586-9a2a6c265ac5")
 IID_TOPOLOGY = _GUID.parse("2a07407e-6497-4a18-9787-32f79bd0d98f")
+IID_PART = _GUID.parse("ae2de0e4-5bca-4f2d-aa46-5d13f8fdb3a9")
 INSTANCE_ID = _PropertyKey(_GUID.parse("78c34fc8-104a-4aca-9ea4-524d52996e57"), 256)
+# Original vbMmeCable64_win10.inf (11361 bytes, SHA-256
+# cecf9181b6c85842d707330efc594824a749a1d9e01db46eba0e60e72f0a66ee)
+# declares these two output pin categories. Names and negotiated formats are not selectors.
+VBCABLE_RENDER_PIN_CATEGORIES = (
+    "b961f7fd-8c2d-4378-9da3-5a3a89511b74",
+    "b961f7fd-8c2d-4378-9da3-5a3a89511b75",
+)
 
 
 def _hr(value, operation):
@@ -236,6 +247,21 @@ class _Native:
                     lambda out: self.call(topology, 4, [DWORD, C.POINTER(PVOID)], 0, out)) as connector:
                 adapter_id = self.string("IConnector.GetDeviceIdConnectedTo",
                     lambda out: self.call(connector, 10, [C.POINTER(PVOID)], out))
+                with self.pointer("IConnector.GetConnectedTo",
+                        lambda out: self.call(connector, 8, [C.POINTER(PVOID)], out)) as connected:
+                    with self.pointer("Connected IConnector.QueryInterface(IPart)",
+                            lambda out: self.call(connected, 0, [C.POINTER(_GUID), C.POINTER(PVOID)],
+                                                  C.byref(IID_PART), out)) as part:
+                        with self.pointer("IPart.GetTopologyObject",
+                                lambda out: self.call(part, 12, [C.POINTER(PVOID)], out)) as adapter_topology:
+                            pin_adapter_id = self.string("Connected IPart topology.GetDeviceId",
+                                lambda out: self.call(adapter_topology, 8, [C.POINTER(PVOID)], out))
+                        require(pin_adapter_id == adapter_id,
+                                "The connected pin belongs to a different adapter topology.")
+                        subtype = _GUID()
+                        _hr(self.call(part, 7, [C.POINTER(_GUID)], C.byref(subtype)),
+                            "Connected IPart.GetSubType")
+                        pin_category = str(UUID(bytes_le=bytes(subtype)))
         with self.pointer("IMMDeviceEnumerator.GetDevice(adapter)",
                 lambda out: self.call(enumerator, 5, [C.c_wchar_p, C.POINTER(PVOID)], adapter_id, out)) as adapter:
             actual_id = self.string("Adapter IMMDevice.GetId",
@@ -246,7 +272,8 @@ class _Native:
                 instance_id = self.instance_id(properties)
         require(self.state(device) == state, "The endpoint state changed during observation.")
         return dict(endpoint_id=endpoint_id, adapter_device_id=adapter_id,
-                    adapter_instance_id=instance_id, state=state, data_flow="eRender", connector_count=1)
+                    adapter_instance_id=instance_id, state=state, data_flow="eRender", connector_count=1,
+                    adapter_pin_category=pin_category)
 
     def snapshot(self, enumerator):
         rows = []
@@ -331,14 +358,37 @@ def observe_endpoints(*, timeout=MAX_SECONDS):
     return outcome["rows"]
 
 
-def select_endpoint(rows, adapter_instance_id):
+def select_endpoint(rows, adapter_instance_id, *, required_pin_category=None):
     expected = _text(adapter_instance_id, "The owned adapter instance ID")
     require(type(rows) in (list, tuple) and len(rows) <= MAX_ENDPOINTS, "The endpoint selection exceeds its finite inventory bound.")
     for row in rows:
         require(type(row) is dict, "An endpoint selection row is invalid.")
         _text(row.get("endpoint_id"), "Endpoint ID")
         _text(row.get("adapter_instance_id"), "Adapter instance ID")
-    matches = [row["endpoint_id"] for row in rows if row["adapter_instance_id"] == expected]
+    identifiers = [row["endpoint_id"] for row in rows]
+    require(len(set(identifiers)) == len(identifiers),
+            "The native selection contains duplicate endpoint IDs.")
+    owned = [row for row in rows if row["adapter_instance_id"] == expected]
+    if required_pin_category is not None:
+        require(type(required_pin_category) is str
+                and required_pin_category == VBCABLE_RENDER_PIN_CATEGORIES[0],
+                "Only the exact admitted INF output pin category may be requested.")
+        categories = []
+        for row in owned:
+            category = row.get("adapter_pin_category")
+            require(type(category) is str and category in VBCABLE_RENDER_PIN_CATEGORIES,
+                    "An owned render endpoint has a missing or unknown native pin category.")
+            require(type(row.get("state")) is int and row["state"] == 1
+                    and row.get("data_flow") == "eRender"
+                    and type(row.get("connector_count")) is int and row["connector_count"] == 1
+                    and row["endpoint_id"] != "default",
+                    "The pin category must belong to one active native render connector.")
+            _text(row.get("adapter_device_id"), "Adapter topology ID")
+            categories.append(category)
+        require(len(set(categories)) == len(categories),
+                "The owned adapter has duplicate native render pin categories.")
+        owned = [row for row in owned if row["adapter_pin_category"] == required_pin_category]
+    matches = [row["endpoint_id"] for row in owned]
     require(len(matches) == 1, "Exactly one active render endpoint must match the complete owned adapter instance ID; found "
             + str(len(matches)) + ".")
     return matches[0]
@@ -362,6 +412,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--adapter-instance-id")
+    parser.add_argument("--required-pin-category")
     parser.add_argument("--timeout-seconds", type=float, default=MAX_SECONDS)
     args = parser.parse_args(argv)
     report = dict(status="FAIL", schema=1, kind="carr-render-endpoint-inventory",
@@ -374,6 +425,12 @@ def main(argv=None):
     try:
         if args.adapter_instance_id is not None:
             report["requested_adapter_instance_id"] = _text(args.adapter_instance_id, "The owned adapter instance ID")
+        if args.required_pin_category is not None:
+            require(args.adapter_instance_id is not None,
+                    "A requested pin category requires the complete owned adapter instance ID.")
+            require(args.required_pin_category == VBCABLE_RENDER_PIN_CATEGORIES[0],
+                    "Only the exact admitted INF output pin category may be requested.")
+            report["required_pin_category"] = args.required_pin_category
         if not IS_WINDOWS:
             report["status"], code = "NOT_RUN", 77
             report["reason"] = "Actual MMDevice enumeration requires Windows."
@@ -381,7 +438,8 @@ def main(argv=None):
             rows = observe_endpoints(timeout=args.timeout_seconds)
             report.update(endpoints=rows, endpoint_count=len(rows), observation_passes=2,
                           actual_native="MMDEVICE_TOPOLOGY_OBSERVED")
-            selected = select_endpoint(rows, args.adapter_instance_id) if args.adapter_instance_id is not None else None
+            selected = select_endpoint(rows, args.adapter_instance_id,
+                required_pin_category=args.required_pin_category) if args.adapter_instance_id is not None else None
             report["selected_endpoint"] = next((row for row in rows if row["endpoint_id"] == selected), None)
             report["status"], code = "PASS", 0
     except BaseException as error:

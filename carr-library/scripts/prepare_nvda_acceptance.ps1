@@ -580,6 +580,122 @@ try {
 }
 
 
+function Get-AdmittedRenderPinCategory([object]$audio) {
+    # These are pin categories from the original signed INF, not endpoint names.
+    $contract = [ordered]@{
+        schema = 1
+        inf = [ordered]@{
+            path = 'vbMmeCable64_win10.inf'; bytes = 11361
+            sha256 = 'cecf9181b6c85842d707330efc594824a749a1d9e01db46eba0e60e72f0a66ee'
+        }
+        required_pin_category = 'b961f7fd-8c2d-4378-9da3-5a3a89511b74'
+        admitted_pin_categories = @('b961f7fd-8c2d-4378-9da3-5a3a89511b74', 'b961f7fd-8c2d-4378-9da3-5a3a89511b75')
+    }
+    if ($audio.status -cne 'PASS' -or $audio.schema -ne 2 -or
+        ($audio.schema -isnot [int] -and $audio.schema -isnot [long]) -or
+        $audio.preparation -cne 'ordinary_signed_vbcable_pack46_win10_x64') {
+        throw 'A pin-category selection requires the admitted signed VB-CABLE preparation.'
+    }
+    if ($audio.files -isnot [array]) { throw 'The admitted original INF requires the complete file pin list.' }
+    $inf = @($audio.files | Where-Object { $_.path -ceq $contract.inf.path })
+    if ($inf.Count -ne 1 -or
+        (@($inf[0].PSObject.Properties.Name | Sort-Object) -join '|') -cne 'bytes|path|sha256' -or
+        $inf[0].path -isnot [string] -or $inf[0].sha256 -isnot [string] -or
+        ($inf[0].bytes -isnot [int] -and $inf[0].bytes -isnot [long]) -or
+        $inf[0].bytes -ne $contract.inf.bytes -or $inf[0].sha256 -cne $contract.inf.sha256) {
+        throw 'The render pin category is not bound to the exact admitted original INF.'
+    }
+    return $contract
+}
+
+function Assert-OwnedRenderCapture([object]$observation, [object]$audio, [string]$observerHash) {
+    $contract = Get-AdmittedRenderPinCategory $audio
+    $devices = @($audio.device_ids)
+    if ($devices.Count -ne 1 -or -not ($devices[0] -is [string]) -or
+        [string]::IsNullOrWhiteSpace($devices[0])) {
+        throw 'One admitted healthy owned audio adapter is required before endpoint observation.'
+    }
+    if ($observation.status -cne 'PASS' -or $observation.schema -ne 1 -or
+        ($observation.schema -isnot [int] -and $observation.schema -isnot [long]) -or
+        $observation.kind -cne 'carr-render-endpoint-inventory' -or
+        $observation.actual_native -cne 'MMDEVICE_TOPOLOGY_OBSERVED' -or
+        $observation.observation_passes -ne 2 -or
+        ($observation.observation_passes -isnot [int] -and $observation.observation_passes -isnot [long]) -or
+        $observation.source_script_sha256 -cne $observerHash -or
+        $observation.requested_adapter_instance_id -cne $devices[0] -or
+        $observation.required_pin_category -cne $contract.required_pin_category -or
+        $observation.default_routing_changed -isnot [bool] -or $observation.default_routing_changed -ne $false -or
+        $observation.driver_operations -cne 'NOT_RUN' -or
+        $observation.audio_capture -cne 'NOT_RUN' -or $observation.nvda -cne 'NOT_RUN') {
+        throw 'The native endpoint observation is incomplete or belongs to another source, adapter, or pin category.'
+    }
+    $rows = @($observation.endpoints)
+    $selected = $observation.selected_endpoint
+    if ($null -eq $selected -or $rows.Count -lt 1 -or $rows.Count -gt 64 -or
+        $observation.endpoint_count -ne $rows.Count -or
+        ($observation.endpoint_count -isnot [int] -and $observation.endpoint_count -isnot [long]) -or
+        $selected.adapter_instance_id -cne $devices[0] -or
+        ($selected.state -isnot [int] -and $selected.state -isnot [long]) -or
+        $selected.state -ne 1 -or $selected.data_flow -cne 'eRender' -or
+        ($selected.connector_count -isnot [int] -and $selected.connector_count -isnot [long]) -or
+        $selected.connector_count -ne 1 -or
+        $selected.adapter_pin_category -isnot [string] -or
+        $selected.adapter_pin_category -cne $contract.required_pin_category -or
+        $selected.endpoint_id -ceq 'default') {
+        throw 'Exactly one active native render endpoint must match the admitted adapter and pin category.'
+    }
+    $fields = @('endpoint_id', 'adapter_device_id', 'adapter_instance_id',
+                'state', 'data_flow', 'connector_count', 'adapter_pin_category')
+    if ((@($selected.PSObject.Properties.Name | Sort-Object) -join '|') -cne
+        (@($fields | Sort-Object) -join '|')) {
+        throw 'The selected endpoint must retain exactly the complete category-bound topology row.'
+    }
+    foreach ($field in @('endpoint_id', 'adapter_device_id', 'adapter_instance_id')) {
+        $value = $selected.$field
+        if (-not ($value -is [string]) -or [string]::IsNullOrEmpty($value) -or
+            $value.Contains([string][char]0) -or $value.Length -gt 4096) {
+            throw 'The native endpoint selection has an invalid bounded identity.'
+        }
+    }
+    $owned = @($rows | Where-Object { $_.adapter_instance_id -ceq $devices[0] })
+    $categories = @()
+    $identifiers = @()
+    foreach ($row in $owned) {
+        if ((@($row.PSObject.Properties.Name | Sort-Object) -join '|') -cne
+            (@($fields | Sort-Object) -join '|') -or
+            ($row.state -isnot [int] -and $row.state -isnot [long]) -or $row.state -ne 1 -or
+            $row.data_flow -cne 'eRender' -or
+            ($row.connector_count -isnot [int] -and $row.connector_count -isnot [long]) -or
+            $row.connector_count -ne 1 -or -not ($row.adapter_pin_category -is [string]) -or
+            $contract.admitted_pin_categories -cnotcontains $row.adapter_pin_category) {
+            throw 'An owned endpoint has an incomplete, inactive, or unknown native pin mapping.'
+        }
+        foreach ($field in @('endpoint_id', 'adapter_device_id', 'adapter_instance_id')) {
+            $value = $row.$field
+            if ($value -isnot [string] -or [string]::IsNullOrEmpty($value) -or
+                $value.Contains([string][char]0) -or $value.Length -gt 4096) {
+                throw 'An owned endpoint has an invalid bounded native identity.'
+            }
+        }
+        if ($row.endpoint_id -ceq 'default' -or $identifiers -ccontains $row.endpoint_id) {
+            throw 'The owned adapter has a default alias or duplicate native endpoint identity.'
+        }
+        $identifiers += $row.endpoint_id
+        if ($categories -ccontains $row.adapter_pin_category) {
+            throw 'The owned adapter has duplicate native render pin categories.'
+        }
+        $categories += $row.adapter_pin_category
+    }
+    $matching = @($owned | Where-Object { $_.adapter_pin_category -ceq $contract.required_pin_category })
+    if ($matching.Count -ne 1) { throw 'The admitted adapter has no unique required render pin category.' }
+    foreach ($field in $fields) {
+        if ($matching[0].$field -cne $selected.$field) {
+            throw 'The selected endpoint differs from the complete native topology row.'
+        }
+    }
+    return [ordered]@{ schema = 2; backend = 'wasapi-loopback'; endpoint = $selected; pin_category_contract = $contract }
+}
+
 function Get-OwnedRenderCapture([string]$runtimePath) {
     if ([string]::IsNullOrWhiteSpace($runtimePath)) {
         throw 'The endpoint observer requires the exact prepared source-test Python.'
@@ -590,6 +706,7 @@ function Get-OwnedRenderCapture([string]$runtimePath) {
         throw 'The endpoint observer runtime must be an existing file inside RUNNER_TEMP.'
     }
     $audio = Get-Content -LiteralPath $audioReceipt -Raw | ConvertFrom-Json
+    $contract = Get-AdmittedRenderPinCategory $audio
     $devices = @($audio.device_ids)
     if ($audio.status -cne 'PASS' -or $devices.Count -ne 1 -or
         -not ($devices[0] -is [string]) -or [string]::IsNullOrWhiteSpace($devices[0])) {
@@ -606,45 +723,10 @@ function Get-OwnedRenderCapture([string]$runtimePath) {
     }
     Invoke-OwnedProcess $python @('-I', '-B', '-X', 'utf8', ('"' + $observer + '"'),
         '--output', ('"' + $observationFile + '"'), '--adapter-instance-id',
-        ('"' + $devices[0] + '"')) (Join-Path $work 'render-endpoint-observation.log') 30 | Out-Host
+        ('"' + $devices[0] + '"'), '--required-pin-category', $contract.required_pin_category) (Join-Path $work 'render-endpoint-observation.log') 30 | Out-Host
     $observation = Get-Content -LiteralPath $observationFile -Raw | ConvertFrom-Json
     $observerHash = (Get-FileHash -LiteralPath $observer -Algorithm SHA256).Hash.ToLowerInvariant()
-    if ($observation.status -cne 'PASS' -or $observation.schema -ne 1 -or
-        $observation.kind -cne 'carr-render-endpoint-inventory' -or
-        $observation.actual_native -cne 'MMDEVICE_TOPOLOGY_OBSERVED' -or
-        $observation.observation_passes -ne 2 -or
-        $observation.source_script_sha256 -cne $observerHash -or
-        $observation.requested_adapter_instance_id -cne $devices[0] -or
-        $observation.default_routing_changed -ne $false -or
-        $observation.driver_operations -cne 'NOT_RUN' -or
-        $observation.audio_capture -cne 'NOT_RUN' -or $observation.nvda -cne 'NOT_RUN') {
-        throw 'The native endpoint observation is incomplete or belongs to another source or adapter.'
-    }
-    $rows = @($observation.endpoints)
-    $selected = $observation.selected_endpoint
-    if ($null -eq $selected -or $rows.Count -lt 1 -or $rows.Count -gt 64 -or
-        $observation.endpoint_count -ne $rows.Count -or
-        $selected.adapter_instance_id -cne $devices[0] -or
-        $selected.state -ne 1 -or $selected.data_flow -cne 'eRender' -or
-        $selected.connector_count -ne 1) {
-        throw 'Exactly one active native render endpoint must belong to the admitted adapter.'
-    }
-    foreach ($field in @('endpoint_id', 'adapter_device_id', 'adapter_instance_id')) {
-        $value = $selected.$field
-        if (-not ($value -is [string]) -or [string]::IsNullOrEmpty($value) -or
-            $value.Contains([string][char]0) -or $value.Length -gt 4096) {
-            throw 'The native endpoint selection has an invalid bounded identity.'
-        }
-    }
-    $matching = @($rows | Where-Object { $_.adapter_instance_id -ceq $devices[0] })
-    if ($matching.Count -ne 1) { throw 'The admitted adapter has an ambiguous render endpoint.' }
-    foreach ($field in @('endpoint_id', 'adapter_device_id', 'adapter_instance_id',
-                         'state', 'data_flow', 'connector_count')) {
-        if ($matching[0].$field -cne $selected.$field) {
-            throw 'The selected endpoint differs from the complete native topology row.'
-        }
-    }
-    return [ordered]@{ schema = 1; backend = 'wasapi-loopback'; endpoint = $selected }
+    return Assert-OwnedRenderCapture $observation $audio $observerHash
 }
 
 # Immutable official release asset; release API was checked on 2026-12-03.

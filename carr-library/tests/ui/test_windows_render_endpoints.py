@@ -30,7 +30,8 @@ class FakeMMDevice:
     """Only native DLL/COM boundaries are synthetic; the shipped walker runs."""
     def __init__(self, snapshots=None):
         row = dict(endpoint="opaque endpoint/Україна&{x}", adapter="opaque topology node",
-                   instance=r"ROOT\OWNED_AUDIO\0000", state=1, flow=0, connectors=1, vt=31)
+                   instance=r"ROOT\OWNED_AUDIO\0000", state=1, flow=0, connectors=1, vt=31,
+                   category="b961f7fd-8c2d-4378-9da3-5a3a89511b74")
         self.snapshots = snapshots or [[row], [dict(row)]]
         self.objects, self.buffers, self.events, self.callback_errors = [], {}, [], []
         self.names, self.references = {}, {}
@@ -58,7 +59,7 @@ class FakeMMDevice:
 
     def com(self, name, methods):
         callbacks = []
-        table = (subject.PVOID * 11)()
+        table = (subject.PVOID * 13)()
         def unknown(this):
             self.callback_errors.append("Unexpected vtable slot: " + name)
             return FAILURE
@@ -174,8 +175,31 @@ class FakeMMDevice:
         def activate(this, iid, context, parameters, out):
             if bytes(iid.contents) != bytes(subject.IID_TOPOLOGY) or context != 23 or parameters:
                 return FAILURE
-            connector = self.com("connector", {10: ([C.POINTER(subject.PVOID)],
-                lambda this, out: self.string(out, row["adapter"]))})
+            def owned(output, pointer, operation):
+                self.out(output, pointer)
+                return row.get(operation, 0)
+            def subtype(this, output):
+                output[0] = subject._GUID.parse(row["category"])
+                return row.get("subtype_result", 0)
+            pin_topology = self.com("pin-topology", {8: ([C.POINTER(subject.PVOID)],
+                lambda this, out: self.string(out, row.get("pin_adapter", row["adapter"])))})
+            part = self.com("connected-part", {
+                7: ([C.POINTER(subject._GUID)], subtype),
+                12: ([C.POINTER(subject.PVOID)],
+                     lambda this, out: owned(out, pin_topology, "pin_topology_result")),
+            })
+            def part_query(this, iid, out):
+                if bytes(iid.contents) != UUID("ae2de0e4-5bca-4f2d-aa46-5d13f8fdb3a9").bytes_le:
+                    return FAILURE
+                return owned(out, part, "part_query_result")
+            connected = self.com("connected-connector", {
+                0: ([C.POINTER(subject._GUID), C.POINTER(subject.PVOID)], part_query),
+            })
+            connector = self.com("connector", {
+                8: ([C.POINTER(subject.PVOID)],
+                    lambda this, out: owned(out, connected, "connected_result")),
+                10: ([C.POINTER(subject.PVOID)], lambda this, out: self.string(out, row["adapter"])),
+            })
             topology = self.com("topology", {
                 3: ([C.POINTER(subject.DWORD)], lambda this, out: self.number(out, row["connectors"])),
                 4: ([subject.DWORD, C.POINTER(subject.PVOID)],
@@ -190,7 +214,10 @@ class FakeMMDevice:
         })
 
     def adapter(self, this, identity, output):
-        row, = [row for row in self.current_rows if row["adapter"] == identity]
+        rows = [row for row in self.current_rows if row["adapter"] == identity]
+        # Multiple endpoints may share one adapter; that adapter's properties agree.
+        assert rows and len({(row["instance"], row["vt"]) for row in rows}) == 1
+        row = rows[0]
         def value(this, key, output):
             if bytes(key.contents) != bytes(subject.INSTANCE_ID):
                 return FAILURE
@@ -228,6 +255,7 @@ class RenderEndpointContracts(unittest.TestCase):
         self.assertEqual((C.sizeof(subject._PropVariant), subject._PropVariant.value.offset), (24, 8))
         self.assertEqual(bytes(subject.INSTANCE_ID.fmtid), UUID("78c34fc8-104a-4aca-9ea4-524d52996e57").bytes_le)
         self.assertEqual(subject.INSTANCE_ID.pid, 256)
+        self.assertEqual(bytes(subject.IID_PART), UUID("ae2de0e4-5bca-4f2d-aa46-5d13f8fdb3a9").bytes_le)
 
     def test_actual_walker_follows_topology_twice_and_frees_every_owned_result(self):
         fake = FakeMMDevice()
@@ -235,7 +263,8 @@ class RenderEndpointContracts(unittest.TestCase):
         rows = native.observe()
         self.assertEqual(rows, [dict(endpoint_id="opaque endpoint/Україна&{x}",
             adapter_device_id="opaque topology node", adapter_instance_id=r"ROOT\OWNED_AUDIO\0000",
-            state=1, data_flow="eRender", connector_count=1)])
+            state=1, data_flow="eRender", connector_count=1,
+            adapter_pin_category="b961f7fd-8c2d-4378-9da3-5a3a89511b74")])
         self.assertEqual(subject.select_endpoint(rows, r"ROOT\OWNED_AUDIO\0000"), rows[0]["endpoint_id"])
         self.assertEqual((fake.pass_number, fake.cleared), (2, 2))
         fake.assert_clean(self)
@@ -252,6 +281,110 @@ class RenderEndpointContracts(unittest.TestCase):
             subject.select_endpoint([row] * (subject.MAX_ENDPOINTS + 1), row["adapter_instance_id"])
         with self.assertRaises(subject.InventoryError):
             subject.select_endpoint([dict(row, endpoint_id=None)], row["adapter_instance_id"])
+
+    def test_two_native_output_categories_select_only_the_exact_required_adapter_pin(self):
+        fake = FakeMMDevice()
+        first = fake.snapshots[0][0]
+        second = dict(first, endpoint="opaque/second", category="b961f7fd-8c2d-4378-9da3-5a3a89511b75")
+        fake.snapshots = [[first, second], [dict(second), dict(first)]]
+        rows = subject._Native(fake.library, clock=fake.clock).observe()
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(subject.select_endpoint(rows, first["instance"],
+            required_pin_category=first["category"]), first["endpoint"])
+        with self.assertRaisesRegex(subject.InventoryError, "found 2"):
+            subject.select_endpoint(rows, first["instance"])
+        self.assertEqual((fake.pass_number, fake.cleared), (2, 4))
+        fake.assert_clean(self)
+        with TemporaryDirectory() as directory:
+            report_path = Path(directory) / "synthetic-inventory.json"
+            with patch.object(subject, "IS_WINDOWS", True), patch.object(
+                    subject, "observe_endpoints", return_value=rows), redirect_stdout(io.StringIO()):
+                code = subject.main(["--output", str(report_path), "--adapter-instance-id", first["instance"],
+                                     "--required-pin-category", first["category"]])
+            self.assertEqual(code, 0)
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            self.assertEqual(report["required_pin_category"], first["category"])
+            self.assertEqual(report["selected_endpoint"]["endpoint_id"], first["endpoint"])
+            self.assertEqual(report["endpoint_count"], 2)
+
+    def test_required_category_refuses_missing_unknown_duplicate_and_wrong_native_mappings(self):
+        fake = FakeMMDevice()
+        row = subject._Native(fake.library, clock=fake.clock).observe()[0]
+        required = "b961f7fd-8c2d-4378-9da3-5a3a89511b74"
+        other = "b961f7fd-8c2d-4378-9da3-5a3a89511b75"
+        for category in (None, "", "00000000-0000-0000-0000-000000000000", required.upper()):
+            malformed = dict(row, endpoint_id="opaque/unknown", adapter_pin_category=category)
+            with self.subTest(category=category), self.assertRaisesRegex(subject.InventoryError, "missing or unknown"):
+                subject.select_endpoint([row, malformed], row["adapter_instance_id"], required_pin_category=required)
+        missing = dict(row)
+        missing.pop("adapter_pin_category")
+        with self.assertRaisesRegex(subject.InventoryError, "missing or unknown"):
+            subject.select_endpoint([missing], row["adapter_instance_id"], required_pin_category=required)
+        for category in (required, other):
+            duplicate = dict(row, adapter_pin_category=category)
+            with self.subTest(duplicate=category), self.assertRaisesRegex(subject.InventoryError, "duplicate native"):
+                subject.select_endpoint([duplicate, dict(duplicate, endpoint_id="opaque/duplicate")],
+                    row["adapter_instance_id"], required_pin_category=required)
+        with self.assertRaisesRegex(subject.InventoryError, "found 0"):
+            subject.select_endpoint([dict(row, adapter_pin_category=other)],
+                row["adapter_instance_id"], required_pin_category=required)
+        with self.assertRaisesRegex(subject.InventoryError, "exact admitted INF"):
+            subject.select_endpoint([row], row["adapter_instance_id"], required_pin_category=other)
+        with self.assertRaisesRegex(subject.InventoryError, "duplicate endpoint IDs"):
+            subject.select_endpoint([row, dict(row, adapter_pin_category=other)],
+                row["adapter_instance_id"], required_pin_category=required)
+        for field, value in (("state", True), ("state", 2), ("data_flow", "eCapture"),
+                             ("connector_count", True), ("connector_count", 2), ("adapter_device_id", ""),
+                             ("endpoint_id", "default")):
+            with self.subTest(field=field, value=value), self.assertRaises(subject.InventoryError):
+                subject.select_endpoint([dict(row, **{field: value})],
+                    row["adapter_instance_id"], required_pin_category=required)
+        fake.assert_clean(self)
+
+    def test_connected_pin_topology_must_match_before_its_category_is_read(self):
+        fake = FakeMMDevice()
+        fake.snapshots[0][0]["pin_adapter"] = "foreign topology"
+        with self.assertRaisesRegex(subject.InventoryError, "different adapter topology"):
+            subject._Native(fake.library, clock=fake.clock).observe()
+        self.assertNotIn("connected-part:7", [name for name, _ in fake.events])
+        fake.assert_clean(self)
+
+    def test_second_observation_refuses_a_changed_connected_pin_category(self):
+        fake = FakeMMDevice()
+        fake.snapshots[1][0]["category"] = "b961f7fd-8c2d-4378-9da3-5a3a89511b75"
+        with self.assertRaisesRegex(subject.InventoryError, "changed between"):
+            subject._Native(fake.library, clock=fake.clock).observe()
+        fake.assert_clean(self)
+
+    def test_connected_interface_and_subtype_failures_release_every_acquired_reference(self):
+        for operation, label in (("connected_result", "IConnector.GetConnectedTo"),
+                                 ("part_query_result", "QueryInterface"),
+                                 ("pin_topology_result", "GetTopologyObject"),
+                                 ("subtype_result", "GetSubType")):
+            fake = FakeMMDevice()
+            fake.snapshots[0][0][operation] = FAILURE
+            with self.subTest(operation=operation), self.assertRaisesRegex(subject.InventoryError, label):
+                subject._Native(fake.library, clock=fake.clock).observe()
+            fake.assert_clean(self)
+
+    def test_subtype_primary_error_survives_connected_reference_cleanup_failures(self):
+        fake = FakeMMDevice()
+        fake.snapshots[0][0]["subtype_result"] = FAILURE
+        fake.uninitialize_error = OSError("secondary apartment cleanup")
+        native = subject._Native(fake.library, clock=fake.clock)
+        release = native.release
+        def failed_release(pointer):
+            release(pointer)
+            if fake.names[pointer.value] in ("connected-part", "connected-connector"):
+                raise OSError("secondary " + fake.names[pointer.value] + " cleanup")
+        with patch.object(native, "release", failed_release):
+            with self.assertRaisesRegex(subject.InventoryError, "GetSubType") as caught:
+                native.observe()
+        notes = "\n".join(caught.exception.__notes__)
+        self.assertIn("secondary connected-part cleanup", notes)
+        self.assertIn("secondary connected-connector cleanup", notes)
+        self.assertIn("secondary apartment cleanup", notes)
+        fake.assert_clean(self)
 
     def test_count_flow_state_property_and_topology_refusals_release_owned_com(self):
         cases = (("state", 2, "no longer active"), ("flow", 1, "not eRender"),
