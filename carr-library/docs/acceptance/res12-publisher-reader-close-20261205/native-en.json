@@ -1,0 +1,1768 @@
+{
+  "check_names": [
+    "real Windows native controls",
+    "save implementation loaded from exact source",
+    "reading editor shares the main Save All coordinator",
+    "native button handler: Save all open drafts",
+    "Save All waits for the real note transaction",
+    "note is uncommitted while the worker is held",
+    "native button handler: C&lose",
+    "native Close keeps the editor open during save",
+    "reading draft survives the complete native event flow",
+    "successful pending close follows both durable writes",
+    "closed reading editor unregisters its save participant",
+    "reading editor shares the main Save All coordinator",
+    "native button handler: Save all open drafts",
+    "Save All waits for the real note transaction",
+    "note is uncommitted while the worker is held",
+    "native button handler: C&lose",
+    "native Close keeps the editor open during save",
+    "failed note commit cancels the pending close",
+    "failed note remains editable and baseline is preserved",
+    "another valid reading draft still saves after the failure",
+    "reading draft survives the complete native event flow",
+    "closed reading editor unregisters its save participant",
+    "reading editor shares the main Save All coordinator",
+    "native button handler: Save all open drafts",
+    "native cross-draft save exposes its real completion receipt",
+    "Save All waits for the real note transaction",
+    "note is uncommitted while the worker is held",
+    "native button handler: C&lose",
+    "native Close keeps the editor open during save",
+    "cross-draft verification dispatches an actual native text event",
+    "cross-draft edit retains the confirmed note baseline",
+    "cross-draft Save All reports the actual unsaved note",
+    "cross-draft edit cancels the real pending native Close",
+    "cross-draft edit preserves the other durable reading draft",
+    "native button handler: Save all open drafts",
+    "explicit second native Save All owns the retained edit",
+    "explicit second save commits the newer native note",
+    "native button handler: C&lose",
+    "reading draft survives the complete native event flow",
+    "explicit native close follows the retained-edit commit",
+    "closed reading editor unregisters its save participant",
+    "unique native menu shortcut: Ctrl+S",
+    "native wx accelerator parses: Ctrl+S",
+    "unique native menu shortcut: Ctrl+Shift+S",
+    "native wx accelerator parses: Ctrl+Shift+S",
+    "current and all commands have distinct native identities",
+    "Ctrl+S menu event reaches the native handler",
+    "Ctrl+S durably commits the current note",
+    "Ctrl+S preserves the retained original",
+    "existing File Save All command reaches the native handler",
+    "native main close is deferred during the write",
+    "main close occurs after the note is committed",
+    "all save operations preserve immutable retained source bytes",
+    "no native callback failed"
+  ],
+  "checks": 54,
+  "ctrl_s": "PASS",
+  "deferred_close": "PASS",
+  "durable_stores": "PASS",
+  "installed_package": "NOT_RUN",
+  "language": "en",
+  "mode": "source-only",
+  "native_events": "PASS",
+  "nvda": "NOT_RUN",
+  "physical_keyboard": "NOT_RUN",
+  "source_commit": "de5fbc27c22a6692546117f1ef211ccd2540bbf4",
+  "source_modules": {
+    "carr_library": {
+      "git_blob": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+      "kind": "python-source",
+      "path": "src/carr_library/__init__.py",
+      "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+    },
+    "carr_library.application": {
+      "git_blob": "4cd41a722e08783b0ff4e6f161f9935dcdd2f2c0",
+      "kind": "python-source",
+      "path": "src/carr_library/application.py",
+      "sha256": "619c3aeffc49d5dbbd0b783d8db1dce3e03b7d659f780a46242640df08d9eb21"
+    },
+    "carr_library.assistant": {
+      "git_blob": "6686f8a0eb25f839ac8a1f9b168b942040552cf0",
+      "kind": "python-source",
+      "path": "src/carr_library/assistant/__init__.py",
+      "sha256": "acde3d94b806106d83dcc2af6713c4ab1e3e5e3b65367c44940c512b1ddd702f"
+    },
+    "carr_library.assistant.backup_receipt": {
+      "git_blob": "13b1fc0d45e180d96db2b75a73e6866094f787d7",
+      "kind": "python-source",
+      "path": "src/carr_library/assistant/backup_receipt.py",
+      "sha256": "d846853ccf9a6c8de1c5008ae8f35cc05eedd9b04d96b70142aa36a677d3b336"
+    },
+    "carr_library.assistant.local_tools": {
+      "git_blob": "03b62620afaa5b79078d7545a12c78a3f56773b3",
+      "kind": "python-source",
+      "path": "src/carr_library/assistant/local_tools.py",
+      "sha256": "80c3c2b9c22a1556e6c658e4a184bb8187602991708048db212457a8424c48a1"
+    },
+    "carr_library.assistant.models": {
+      "git_blob": "f321e72a312213e954e27449040275e994a1c5f9",
+      "kind": "python-source",
+      "path": "src/carr_library/assistant/models.py",
+      "sha256": "12d0bff498628255c61eb7d750fb67b22bca9706ff8f530558ed7d7f44d910f0"
+    },
+    "carr_library.assistant.planner": {
+      "git_blob": "75020bbd0ad9de3239e1d658432b9a13da5e7635",
+      "kind": "python-source",
+      "path": "src/carr_library/assistant/planner.py",
+      "sha256": "e8c1d3c094ccad795dded79712953e4e30995bd7d88b5cc094f469662f72fd94"
+    },
+    "carr_library.assistant.schedule_model": {
+      "git_blob": "a96e8fb8acd693165e5bc74e1870c6517477d48c",
+      "kind": "python-source",
+      "path": "src/carr_library/assistant/schedule_model.py",
+      "sha256": "f04a154cddbc860b56799be5e212e7b8603d10e4f7ddef03f6f588361625bb3e"
+    },
+    "carr_library.assistant.service": {
+      "git_blob": "226e26a99efc8fdd7740d0415a43e4b61f4549fc",
+      "kind": "python-source",
+      "path": "src/carr_library/assistant/service.py",
+      "sha256": "74d60df0a184f870760f12f977a297546da5fdd45a169f5c93bdb78f58cdcda5"
+    },
+    "carr_library.assistant.snapshots": {
+      "git_blob": "730984bdf1c51bc2f0f9175f7da28c5f1456d128",
+      "kind": "python-source",
+      "path": "src/carr_library/assistant/snapshots.py",
+      "sha256": "04264de851e9a650ece840df24ad7b1085a1130942a9f3088201d3e2a9570051"
+    },
+    "carr_library.assistant.state": {
+      "git_blob": "7475995dda031eeb8ef9eb7683ea62036150d968",
+      "kind": "python-source",
+      "path": "src/carr_library/assistant/state.py",
+      "sha256": "55143c57af8b36ee746c28ca09481288f3ef8ece68e72a1c390d65e6d4abbbec"
+    },
+    "carr_library.assistant.templates": {
+      "git_blob": "41be80dfab3c9046b16b785fca8657127cc36c8a",
+      "kind": "python-source",
+      "path": "src/carr_library/assistant/templates.py",
+      "sha256": "f71d71eab43c9e570029d5dc8997063b2a567ab8c3e889deeebdd36a47037ecf"
+    },
+    "carr_library.assistant.translation": {
+      "git_blob": "9a89b665c2b4a3911957ad1a8485094dad0d1671",
+      "kind": "python-source",
+      "path": "src/carr_library/assistant/translation.py",
+      "sha256": "075781600662e863716e6bdda2039a269fbbd4e4f243eb60fa290277576928ac"
+    },
+    "carr_library.assistant.translation_state": {
+      "git_blob": "37aacda4c2fe377074cc3c1b281e78aed2e3f231",
+      "kind": "python-source",
+      "path": "src/carr_library/assistant/translation_state.py",
+      "sha256": "2e324065468ad10456e1cf4338561970b013bb055a17c5c92c21b972471ceeb9"
+    },
+    "carr_library.assistant.translation_structure": {
+      "git_blob": "738523556b714c4cb078fca34adc62e8ed4244b3",
+      "kind": "python-source",
+      "path": "src/carr_library/assistant/translation_structure.py",
+      "sha256": "e04affb630ab55f860c3fbc07cd994a49dfc0ffe57d460b3fdbb857a141274ca"
+    },
+    "carr_library.assistant.validation": {
+      "git_blob": "696896e0d2fbd999a1557c0f1b87d1272d93afd9",
+      "kind": "python-source",
+      "path": "src/carr_library/assistant/validation.py",
+      "sha256": "cbfab92bbc7cf45d0374603ff2db6f734c48667aa272d246cb1e5b62c4c3306c"
+    },
+    "carr_library.audio": {
+      "git_blob": "fa4f87daacff1691f322fa3f67ea92bf0983dd50",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/__init__.py",
+      "sha256": "1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f"
+    },
+    "carr_library.audio.book_audio": {
+      "git_blob": "ef992eac762f0849120c685774199dd69c51038c",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/book_audio.py",
+      "sha256": "f983f0158538ed818813619cfcab3e11514332f92b28766d98edfcb994f862a9"
+    },
+    "carr_library.audio.book_batch": {
+      "git_blob": "4b260cb7257a1c011215c83ca0102acdcfcc71ca",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/book_batch.py",
+      "sha256": "c03afe86187ae5997fd4c8b5871cbc02924386d0c015104332edb4da41526035"
+    },
+    "carr_library.audio.book_export": {
+      "git_blob": "dc5c3551a5e94d84855d018711d9876d46bd3977",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/book_export.py",
+      "sha256": "97c011d51b8efa85f7ce2bd042e20ddaea0d235ac27c5453a30ed1776a1dd600"
+    },
+    "carr_library.audio.book_plan": {
+      "git_blob": "e226d35d1e253b98d37ffa297f9e18fc2da062ec",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/book_plan.py",
+      "sha256": "5d8063e4ecfdd3c8c53c1cb8e063727c9d87f23237cefea82e8897bb6d7de756"
+    },
+    "carr_library.audio.book_store": {
+      "git_blob": "c77ccb4f4f36a6dbc2992616a5ac13be8e3765e9",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/book_store.py",
+      "sha256": "fab45276aecf48e3b51dd4c4a8208db43a16781e46c754bfb6c23015ed232c07"
+    },
+    "carr_library.audio.capture_process": {
+      "git_blob": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/capture_process.py",
+      "sha256": "98caa1c84714f8699fd33fcb4226a00f95d0339b7428dd99f3cf2dd49f6b3bd6"
+    },
+    "carr_library.audio.capture_types": {
+      "git_blob": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/capture_types.py",
+      "sha256": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb"
+    },
+    "carr_library.audio.cleanup": {
+      "git_blob": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/cleanup.py",
+      "sha256": "35f76d0157bf5c67756314fd28d95fbfc88b677d419daaec3374245fa3a6768e"
+    },
+    "carr_library.audio.daisy": {
+      "git_blob": "90fb6c7cddf5dbb0ef0b1e9296db9cd61aa7dbda",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/daisy.py",
+      "sha256": "cd4caf7679d878ad1acbae6791b5293bbe3a5205ae8606f76a38fa2a452b8bf0"
+    },
+    "carr_library.audio.dordiai_discovery": {
+      "git_blob": "950cb851039120f4b2051154dfd0a837db74eac3",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/dordiai_discovery.py",
+      "sha256": "80e0570a277eb7002c1b72bec019fc998034ef73241d8264f41a5dc7431f0759"
+    },
+    "carr_library.audio.dordiai_worker": {
+      "git_blob": "da0a4bde7734fc0a2fdea98fd5a5b2080c260fdd",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/dordiai_worker.py",
+      "sha256": "d9e0185a935e38cc2e41803e10642e1714ded4a89070241123b0c1127f5aaa13"
+    },
+    "carr_library.audio.engines": {
+      "git_blob": "4b98da80eb43d703bd3babc38ff8fe3aea28ccd9",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/engines.py",
+      "sha256": "aeb69f83177d955dc9351bc924db670d2e0c24aa846c24238c70b971d33ea32a"
+    },
+    "carr_library.audio.export_measurement": {
+      "git_blob": "a28d3e502bd4a27bce278dc18be68b73f75e32e6",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/export_measurement.py",
+      "sha256": "9d986445911b70aaaa67dfb8cd1f18a4f1d0f51cfa62a03c463b7f1c8033c4b5"
+    },
+    "carr_library.audio.ffmpeg": {
+      "git_blob": "0abe30c5fc106564306cfe39cd40e242cadfb19b",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/ffmpeg.py",
+      "sha256": "8d212f64b3945efeda139f8defc7cd5687a3e6c6db4b1e823d7d299935c4198b"
+    },
+    "carr_library.audio.jobs": {
+      "git_blob": "63b7e39e9a67fdc6e60a9c2efdd2385681aec1ec",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/jobs.py",
+      "sha256": "4ceda5c44aa2e4f92a50b5c2954a290e1dc18d500c7f94ef1be0e54a3f987b22"
+    },
+    "carr_library.audio.legacy_playlist_state": {
+      "git_blob": "22672fb1005e0389d86b094e4122f56b0174b161",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/legacy_playlist_state.py",
+      "sha256": "954adc6fe50385a36ae58df0de9b7b1fa22164e1786f29a28445d60f1c015f38"
+    },
+    "carr_library.audio.loudness_measurement": {
+      "git_blob": "fa7d839e7684f8d2f5beaae3909815d3b80a852f",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/loudness_measurement.py",
+      "sha256": "03463c816fa4870358c512a02022ef817ec21325027286df1e0c33fcc8975880"
+    },
+    "carr_library.audio.managed": {
+      "git_blob": "737c922e9759bb19c192871d5c416683899e38f9",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/managed.py",
+      "sha256": "a762af041e98ff027eb9c74bde7dd1a0f064dc5fda0daec017cade9de2de0d48"
+    },
+    "carr_library.audio.media_backup": {
+      "git_blob": "68bc5828cdff3d0d4fec85abc92393da37f63b1b",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/media_backup.py",
+      "sha256": "9b7d752ccc9024aed3358ea49acb8eb3d1a66b44ae84729286d0e3358df871a8"
+    },
+    "carr_library.audio.media_conversion": {
+      "git_blob": "0122b611a8e1fae6f09c974c0d028f86266b1889",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/media_conversion.py",
+      "sha256": "c1bad6d7432c680442b2b2a801ca1a2842d8a403c92d8239e5debc6916c3352d"
+    },
+    "carr_library.audio.media_types": {
+      "git_blob": "a011d334e4bb192dd9898110ac319a40e4c09c47",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/media_types.py",
+      "sha256": "0cf95d4c1aff1e4886179d73aba365100eb09667f0ef3e67f8eb8227d6af36e9"
+    },
+    "carr_library.audio.media_worker": {
+      "git_blob": "cc50e73ac6498bfca3edc6682fdc9be9bd8587f2",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/media_worker.py",
+      "sha256": "c91ef7df128b5d3430b200f742d5958ec5022dfbc16f2726b8ba4c2a2fed522f"
+    },
+    "carr_library.audio.model_manifest": {
+      "git_blob": "10d28f37b043b046c941ad1c9f0abb625010856a",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/model_manifest.py",
+      "sha256": "f0dc043a63793abd3aec03c75843d9a8d9788c4cd6ea6080d93be800571fbf78"
+    },
+    "carr_library.audio.models": {
+      "git_blob": "b9dd06f0503444a9ee351d440ee6b4c88b2b858c",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/models.py",
+      "sha256": "67a77681a9918dc3effc925e5e7e48a6fcbd8dec77cfd45087056dccb275c9d3"
+    },
+    "carr_library.audio.mp3_gapless": {
+      "git_blob": "cacbc88cbcccc913c8ac70152fea51d514176b12",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/mp3_gapless.py",
+      "sha256": "06fc807c9de3b3d66c60a594d43a7060972e7bbdf1a187b0a8e15a1913185f11"
+    },
+    "carr_library.audio.paths": {
+      "git_blob": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/paths.py",
+      "sha256": "b49cd93ca7e85eb6ab1e5bfcd8e06d6b55fe83d5255effcc531c7c2b774f6308"
+    },
+    "carr_library.audio.peak_guard": {
+      "git_blob": "23f34e12edabb7698dbba589e5fdb74a10515bc3",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/peak_guard.py",
+      "sha256": "ca31db270a4ae5d8e138da5dfa6d558fde296d9c8b4a5d110d2a025d4720554b"
+    },
+    "carr_library.audio.playback": {
+      "git_blob": "1a1a863c8c7da085c7b7c688f6f6636eb7b9d051",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/playback.py",
+      "sha256": "5bbe15c39c0aadf1d43db38f4bc45a06f0cc9352e7632ae3002ba540f6cd1b23"
+    },
+    "carr_library.audio.playback_processing": {
+      "git_blob": "fe11bf0c53e192af4d0e828d5fe5243b84240133",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/playback_processing.py",
+      "sha256": "8206d3c3bc276e62544d6d81448003a587c8bf6db4e40eae761d2b8991129625"
+    },
+    "carr_library.audio.player": {
+      "git_blob": "6e5506ad181915cfe514f1f320fb6edf58a3f6f0",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/player.py",
+      "sha256": "bc0101a2862ad0d83dfafd92496e2744d53c22865f47ea9ef3d1ac511737f298"
+    },
+    "carr_library.audio.production": {
+      "git_blob": "7a6977a887925c4494fcf4ffdb355a1d70bfce75",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/production.py",
+      "sha256": "c5aca32d52654c5410b0c10266e3ea5b85a11b6dfb936ba19a3ae69e39a18ba8"
+    },
+    "carr_library.audio.production_markers": {
+      "git_blob": "095cee71d19bb60ed510a5f8401910421b89f762",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/production_markers.py",
+      "sha256": "f11d2e1a4bc3e21837c34c8760c388fe97e9ac5fe0a100ce79cfd06fa554cc85"
+    },
+    "carr_library.audio.publishing": {
+      "git_blob": "1d60af5e4356ea07b5fa776b935362ea5a528d21",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/publishing.py",
+      "sha256": "e7ef118c213477f3df11332445c9269b35ce6e560fab86a61e7ba6ab275f5fc3"
+    },
+    "carr_library.audio.recording": {
+      "git_blob": "459d69f2ecabc373ca829e628e9ac3b7c43f401d",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/recording.py",
+      "sha256": "b9e1205e344274b860d4e7ad19a13401e584b04c8efe21c3495a6dc43a4982cb"
+    },
+    "carr_library.audio.recording_backup": {
+      "git_blob": "2c5d9ce21fb5cc6d4bb41a0cb2460ddf1aba4040",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/recording_backup.py",
+      "sha256": "5e58a2ddd77c189f71e790bc00bc5e540bdc3a67012b4fc3eb432c5a98cc28b4"
+    },
+    "carr_library.audio.runtime": {
+      "git_blob": "4b8dd520d74375e3d9e43303fe971d5236ed44e6",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/runtime.py",
+      "sha256": "21fed0c421384166fdc47eac47ee393f1cb53e8f037bf15df856b6e0853481a9"
+    },
+    "carr_library.audio.studio_document": {
+      "git_blob": "792a5f7606d44e4550dd84d4be2aa6bacc9bbd4b",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/studio_document.py",
+      "sha256": "9856e73d4a7d3af6a5bb0931891f8349ff4167c27ee14bce887f17e2e2225414"
+    },
+    "carr_library.audio.voice_profile_backup": {
+      "git_blob": "05069e9a17d2adfb8fe8e8faa999d730045dd331",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/voice_profile_backup.py",
+      "sha256": "b3333e729f241d6fb837ad1cb2ec8f3b6772f2410ffaa6b7c99cb50114c49725"
+    },
+    "carr_library.audio.voice_profiles": {
+      "git_blob": "e04ecbeb5376bf475d18b0ceb91faa7f7289525d",
+      "kind": "python-source",
+      "path": "src/carr_library/audio/voice_profiles.py",
+      "sha256": "884bd78f2665977b57f925501bcc19aec2674ef90fc9811035d49c0d0fa16382"
+    },
+    "carr_library.backup_capacity": {
+      "git_blob": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+      "kind": "python-source",
+      "path": "src/carr_library/backup_capacity.py",
+      "sha256": "2faf75abf8b2c09935f632f6d82faed320c1c4e465ebf635fb1a65b757728ce5"
+    },
+    "carr_library.backup_files": {
+      "git_blob": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41",
+      "kind": "python-source",
+      "path": "src/carr_library/backup_files.py",
+      "sha256": "9ce3c55a88055a28a723ab9b99c52993463fa6c92972e3357aec0f325a64c8e0"
+    },
+    "carr_library.backup_historical": {
+      "git_blob": "22f867c0866f8fe132e483962bc4ca35b25de3e9",
+      "kind": "python-source",
+      "path": "src/carr_library/backup_historical.py",
+      "sha256": "860658622ea83a6d5aa7f77d856ac50a3ebb81c718ca20f28216caa261da63fa"
+    },
+    "carr_library.backup_legacy_state": {
+      "git_blob": "773d2a18400aaa9aeacdcd17190c4a8f1e3087c9",
+      "kind": "python-source",
+      "path": "src/carr_library/backup_legacy_state.py",
+      "sha256": "48653ac2d6ae93bc887bd8ef00e8e6da9de284d5ebb8f4e0f82c8b9c4dbf45e8"
+    },
+    "carr_library.catalog": {
+      "kind": "namespace-package",
+      "path": "src/carr_library/catalog"
+    },
+    "carr_library.catalog._filetype": {
+      "kind": "namespace-package",
+      "path": "src/carr_library/catalog/_filetype"
+    },
+    "carr_library.catalog._filetype.archive": {
+      "git_blob": "df7e8a66cf10b3b2b1adf4629b0f26f5aa7b8f1b",
+      "kind": "python-source",
+      "path": "src/carr_library/catalog/_filetype/archive.py",
+      "sha256": "2be41e49c62fb03c9e615c77f6f4ba32b545f850a65cdc884e347e2e8f65e0b3"
+    },
+    "carr_library.catalog._filetype.base": {
+      "git_blob": "7c0c0d26d9344907eb6d5cba107dd927c8477d5d",
+      "kind": "python-source",
+      "path": "src/carr_library/catalog/_filetype/base.py",
+      "sha256": "76fbea563b92ab0b5b876ab23fb42799e594594b1fac7c09feb384809983419f"
+    },
+    "carr_library.catalog._rispy_parser": {
+      "git_blob": "f89d29b915c590ff530cc6f3cc65f6a97245a445",
+      "kind": "python-source",
+      "path": "src/carr_library/catalog/_rispy_parser.py",
+      "sha256": "3d4f950a14c6830ff9eda9dbafc7cad91bb1814703b07dc4d0251e623bdd551d"
+    },
+    "carr_library.catalog.insights": {
+      "git_blob": "07d8337b85e82d4bd3dd81223243e76fa31e70c5",
+      "kind": "python-source",
+      "path": "src/carr_library/catalog/insights.py",
+      "sha256": "4a26b578baeb862312e7618c904338767df7c4bdaf02ae059b30592fee087ecc"
+    },
+    "carr_library.catalog.intake": {
+      "git_blob": "0b3dfff16d4b7f8e4186398aaf8d8732efa24bdd",
+      "kind": "python-source",
+      "path": "src/carr_library/catalog/intake.py",
+      "sha256": "8e36c232bafb52a46b60cb521b033f30cfe28cb7babbfc01e6987ec0f8e14d72"
+    },
+    "carr_library.catalog.membership": {
+      "git_blob": "72f73d21babfe281240b88768f3b46a8677d1a80",
+      "kind": "python-source",
+      "path": "src/carr_library/catalog/membership.py",
+      "sha256": "ba7794fded1d551c9c2fbaada7910ef122cde23d58f8acab9cbeec06dd051bc0"
+    },
+    "carr_library.catalog.office_archive": {
+      "git_blob": "8b691e643c1f7503cf636eeb085dc7ab8dcd6109",
+      "kind": "python-source",
+      "path": "src/carr_library/catalog/office_archive.py",
+      "sha256": "bec65582161ee463f2472f1216d98c8241b3e38660ae5f2c0078d5f30f36ad6b"
+    },
+    "carr_library.catalog.quality": {
+      "git_blob": "08d2dfa557455a37e50def0d6ae73b63631977f0",
+      "kind": "python-source",
+      "path": "src/carr_library/catalog/quality.py",
+      "sha256": "e770dc72c855be43bfba8095231f81fdefd3c41b02eedcbae655c91573dd5fab"
+    },
+    "carr_library.catalog.read_views": {
+      "git_blob": "ea78c56db8ad5ace49167e55789419e227b53943",
+      "kind": "python-source",
+      "path": "src/carr_library/catalog/read_views.py",
+      "sha256": "5a4a44c65b4536211cd74348da6e2b2a8bff4aff44987d1ff050380fcfc90746"
+    },
+    "carr_library.catalog.reference_exchange": {
+      "git_blob": "022b328ffb99e22d8627c32176cb53443d365193",
+      "kind": "python-source",
+      "path": "src/carr_library/catalog/reference_exchange.py",
+      "sha256": "8e39d888998cebf4811f3e1215e07514d7f7ca696cdce0dd33cc6b4af1129cdf"
+    },
+    "carr_library.catalog.registration": {
+      "git_blob": "c75cbbda43eba2e7843ce0e11119614ca523f050",
+      "kind": "python-source",
+      "path": "src/carr_library/catalog/registration.py",
+      "sha256": "d51ace5a5feba65b426ea9a2820e0f3ea852acb256b7dead1b5dabc983eb27a1"
+    },
+    "carr_library.catalog.ris_apply": {
+      "git_blob": "a23d4b076ac6d63f66a89a32664ea852aee4d1ca",
+      "kind": "python-source",
+      "path": "src/carr_library/catalog/ris_apply.py",
+      "sha256": "f34c3fa98df9fdbb7df8200032c98c37bff3d12713394a3c437f50cb1a686203"
+    },
+    "carr_library.catalog.ris_preview": {
+      "git_blob": "96c00b2a713431cd3adbe4cee3338e83c5ed6129",
+      "kind": "python-source",
+      "path": "src/carr_library/catalog/ris_preview.py",
+      "sha256": "9ecfa50652d157722063b2668229a521471990d47e772a1c2e3efe7b829320cf"
+    },
+    "carr_library.citations": {
+      "kind": "namespace-package",
+      "path": "src/carr_library/citations"
+    },
+    "carr_library.citations.anchors": {
+      "git_blob": "873d4e0f0649219055b1cf39bca116aa267b701f",
+      "kind": "python-source",
+      "path": "src/carr_library/citations/anchors.py",
+      "sha256": "8e856d30c2885b4d2bee890771ce5b57c7c66e259cda5ee9e7a27228293dafa1"
+    },
+    "carr_library.citations.csl": {
+      "git_blob": "24e3b8fdf6cd5bb3f7f388f699b4cc008cd3ea3d",
+      "kind": "python-source",
+      "path": "src/carr_library/citations/csl.py",
+      "sha256": "03407f5f78fbc2b4ff37aed4d21cd19c12336c7130a3ee571f1497276af26fcb"
+    },
+    "carr_library.citations.file_pdf_attestation": {
+      "git_blob": "cd824341ee28464869a0a2d3df4e35b2ff57a133",
+      "kind": "python-source",
+      "path": "src/carr_library/citations/file_pdf_attestation.py",
+      "sha256": "4566dd3ec5df73429f69deeda192bdc336018d05e55784eb443cbd2c9aec7037"
+    },
+    "carr_library.citations.historical": {
+      "git_blob": "4438576d15534f2f72a361e1ff3ef5d84b49f528",
+      "kind": "python-source",
+      "path": "src/carr_library/citations/historical.py",
+      "sha256": "a4421f05e5c80c614219c4b4b00456d7f1ac6b66e2cd769045a0b9c711613d9e"
+    },
+    "carr_library.citations.pdf_review_attestation": {
+      "git_blob": "a194ba6702b3bb0b4677d1dea0e47a57dd320400",
+      "kind": "python-source",
+      "path": "src/carr_library/citations/pdf_review_attestation.py",
+      "sha256": "adcd3a922a218e9aa4bf7aaebc1331bef5322f807383c37dced26dafbdbe14fd"
+    },
+    "carr_library.citations.printed_label_attestation": {
+      "git_blob": "4c9a65a79a27ad068452e2eb9cb50df4998a51c9",
+      "kind": "python-source",
+      "path": "src/carr_library/citations/printed_label_attestation.py",
+      "sha256": "55014b472cbc4bbefbd5f69bb18de8d820068649511f2dc77b8c0e4bbc3ccaab"
+    },
+    "carr_library.citations.streamed_text_attestation": {
+      "git_blob": "a5d82e441fd0d55eef539a20917880649c35a9da",
+      "kind": "python-source",
+      "path": "src/carr_library/citations/streamed_text_attestation.py",
+      "sha256": "a4b5ea7fe158f90b2a06948a910f2e9fc4e75d8ea1d72c0a7238134906b218c2"
+    },
+    "carr_library.citations.text_attestation": {
+      "git_blob": "4fa99c4dd6864af70c0631408639877a9473f1a4",
+      "kind": "python-source",
+      "path": "src/carr_library/citations/text_attestation.py",
+      "sha256": "875c9adba171156ebd8c6c8ef6a06425c3f75febac420c3ae51998d9aa1d2192"
+    },
+    "carr_library.conversion": {
+      "git_blob": "50d168925c3f9548ec6b72a234e152301ccea7e6",
+      "kind": "python-source",
+      "path": "src/carr_library/conversion/__init__.py",
+      "sha256": "f03ec241d7df3697d80f4b288fdaca70125b841410d8532665c2859f3448865f"
+    },
+    "carr_library.conversion.calibre": {
+      "git_blob": "67a42e8f200b3220d3d5d2b83f7ccd59c2f6b339",
+      "kind": "python-source",
+      "path": "src/carr_library/conversion/calibre.py",
+      "sha256": "31208ff3c3320bb6e1ce662f962ed7d35ab58667f8789de878ddf38c27ed4696"
+    },
+    "carr_library.conversion.capabilities": {
+      "git_blob": "1d0e23a98e2eee6827ec9f4f33e9eb13a314a903",
+      "kind": "python-source",
+      "path": "src/carr_library/conversion/capabilities.py",
+      "sha256": "f72969b72764c2fe9696172687b0a60974147f3938ee51f9570d872bf8ddda80"
+    },
+    "carr_library.conversion.models": {
+      "git_blob": "a46136eb89241f401591446639dbf74e5c2f0e73",
+      "kind": "python-source",
+      "path": "src/carr_library/conversion/models.py",
+      "sha256": "aeab66f4e535308ffb7b69b560c4c3af2bd2cbb491438da70c5afaa8af43bf27"
+    },
+    "carr_library.conversion.office": {
+      "git_blob": "f25a8ab70f1c07d7913bc257e3d1db554e61e804",
+      "kind": "python-source",
+      "path": "src/carr_library/conversion/office.py",
+      "sha256": "002f1df757b793a41c56e5f056107045fd803b1ae608ec1e5b31f35117336bde"
+    },
+    "carr_library.conversion.office_profile": {
+      "git_blob": "4cfa52c174ed16db4597a1380126224ae023ac2c",
+      "kind": "python-source",
+      "path": "src/carr_library/conversion/office_profile.py",
+      "sha256": "495a8fbe4530e43eec7a9c0cf94230b648c5811d4717cc28ea34256de59b1327"
+    },
+    "carr_library.conversion.service": {
+      "git_blob": "a917b5c7f2a3ddfa54d3792b250809f38525725d",
+      "kind": "python-source",
+      "path": "src/carr_library/conversion/service.py",
+      "sha256": "93a8bd3c3839add413c6dfa881f969a6e38be1a5bbe731790b692b792f1e45e0"
+    },
+    "carr_library.data_paths": {
+      "git_blob": "4eaa42c376d501f9d0f8f71e27d6a82724a00600",
+      "kind": "python-source",
+      "path": "src/carr_library/data_paths.py",
+      "sha256": "e7136a7538df7b3549c87ab1b2a260dee9677c9e4073f3d0d399dea0ced285c1"
+    },
+    "carr_library.delivery_contract": {
+      "git_blob": "2ac23d94330aacc49604f0e950a0e1109fe66a67",
+      "kind": "python-source",
+      "path": "src/carr_library/delivery_contract.py",
+      "sha256": "81e68750c679eb247e85c33adde291806202b2e7e5d1e1cf96dc4573ce9dfba9"
+    },
+    "carr_library.evidence_drafts": {
+      "git_blob": "37cd55b5839baff7835e2925263d3a95922480be",
+      "kind": "python-source",
+      "path": "src/carr_library/evidence_drafts.py",
+      "sha256": "a2ab87f9b1fca0768b6e46dbb34cbe85fd84d584638d79d70b197dd14afb2cab"
+    },
+    "carr_library.extract": {
+      "kind": "namespace-package",
+      "path": "src/carr_library/extract"
+    },
+    "carr_library.extract.document_formats": {
+      "git_blob": "d15eaecb3e16ec637b8d82015741e0953d073814",
+      "kind": "python-source",
+      "path": "src/carr_library/extract/document_formats.py",
+      "sha256": "5c147f0bd1744fb0ed25ebd872d079e4887893eb35a5ff31fee9581472da68b9"
+    },
+    "carr_library.extract.epub_ordered": {
+      "git_blob": "caad93aa285d10ad7edc801cacf27f2258224099",
+      "kind": "python-source",
+      "path": "src/carr_library/extract/epub_ordered.py",
+      "sha256": "61d1e23bf795b93e1c0e81db69c0a706f9d7543f0b0edcda1e4872385019208b"
+    },
+    "carr_library.extract.language_manager": {
+      "git_blob": "17381bcb40a7ed1fd92ee39c243c60cdd4de1b7c",
+      "kind": "python-source",
+      "path": "src/carr_library/extract/language_manager.py",
+      "sha256": "3abd63da47ce1d9dfce31fb782de9467566db490d0bddf25554f5389a7f38b5f"
+    },
+    "carr_library.extract.ocr_languages": {
+      "git_blob": "96e67cdbf78dc7ec76f8715a33c47d9f8344d8f1",
+      "kind": "python-source",
+      "path": "src/carr_library/extract/ocr_languages.py",
+      "sha256": "7fb556b124c36d38d0e627003bf32b9f71cb6ae0a92b31dfeb0b5fb093b29a04"
+    },
+    "carr_library.extract.ocr_model_catalog": {
+      "git_blob": "a7e7456206bad46345ba51bd9db86aaedbeb513a",
+      "kind": "python-source",
+      "path": "src/carr_library/extract/ocr_model_catalog.py",
+      "sha256": "2f5d7660f7aeeb8c73f5d0a92aacfac0e81374389c0b84c99eb81c53c002ac0a"
+    },
+    "carr_library.extract.ocr_process": {
+      "git_blob": "4d4827c45f7a4684879dcafe17c93d52cbbd88d3",
+      "kind": "python-source",
+      "path": "src/carr_library/extract/ocr_process.py",
+      "sha256": "9f7142d85bb8214a1e3c62bcbdab4e1cbc91a851b468e980d52bbd357860431e"
+    },
+    "carr_library.extract.ocr_runtime": {
+      "git_blob": "bc939724405ed6611e2567cc649143819baf2985",
+      "kind": "python-source",
+      "path": "src/carr_library/extract/ocr_runtime.py",
+      "sha256": "ae66e7aa566ff89410a34db4781a003b6c866a713167cae6b87f29baae5bd6b8"
+    },
+    "carr_library.extract.page_ocr": {
+      "git_blob": "e57c3f7f75d8531dc1674e5133c85af73e88bd63",
+      "kind": "python-source",
+      "path": "src/carr_library/extract/page_ocr.py",
+      "sha256": "2bd66df46fd8ca00e9507a300909af4e18c1a2ee0a953769e3c1ae24e6356aa0"
+    },
+    "carr_library.extract.pinned_tessdata": {
+      "git_blob": "b129bac6e85557e718e9ed694c57462f19c30b28",
+      "kind": "python-source",
+      "path": "src/carr_library/extract/pinned_tessdata.py",
+      "sha256": "7d249256f8912fa8778dc008999d593b6fc37baf544b3956b621827e85e8c273"
+    },
+    "carr_library.file_publication": {
+      "git_blob": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+      "kind": "python-source",
+      "path": "src/carr_library/file_publication.py",
+      "sha256": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3"
+    },
+    "carr_library.incremental_backup": {
+      "git_blob": "57fe2d9f25644fbc0cc472355e49537c2298ff7e",
+      "kind": "python-source",
+      "path": "src/carr_library/incremental_backup.py",
+      "sha256": "c6a2ab58cae52ad7deea327eb71e78f6c76c60f37b7355f8de3a180ea4f72aea"
+    },
+    "carr_library.ingest": {
+      "kind": "namespace-package",
+      "path": "src/carr_library/ingest"
+    },
+    "carr_library.ingest.batch_scan": {
+      "git_blob": "481ae483eefd5e39cbdb571b2ab8a014ef28bf63",
+      "kind": "python-source",
+      "path": "src/carr_library/ingest/batch_scan.py",
+      "sha256": "f017c66d1668faf96cabca43da649e3aa779fea40cd8e8bed8f950cde318e961"
+    },
+    "carr_library.ingest.batches": {
+      "git_blob": "fadab72df378fd521eadcd5de8df340145ac6be3",
+      "kind": "python-source",
+      "path": "src/carr_library/ingest/batches.py",
+      "sha256": "3e933d41f7c08fc8bf9fbc1d1a4600dbfaf5d5cb884d6e0aa20ffd58264f731f"
+    },
+    "carr_library.ingest.bundle": {
+      "git_blob": "8c1189647da75d78e88209686e326c85d460c818",
+      "kind": "python-source",
+      "path": "src/carr_library/ingest/bundle.py",
+      "sha256": "2a277135bf517dcd63b954e883ddb28a443232da2dc10db902aaf5bf6e2b2008"
+    },
+    "carr_library.ingest.catalog_asset_copy": {
+      "git_blob": "e7e4bd82687366dbaafb949e9dc21d0d1e082ca2",
+      "kind": "python-source",
+      "path": "src/carr_library/ingest/catalog_asset_copy.py",
+      "sha256": "6bf2c048b25176dda254f6ff53fb84d5854b4a11ebbd0cc404273dc6b18208c0"
+    },
+    "carr_library.ingest.pipeline": {
+      "git_blob": "fec10c9afd2e34a3cad8baba05e4f2f028138533",
+      "kind": "python-source",
+      "path": "src/carr_library/ingest/pipeline.py",
+      "sha256": "92baefff808a6f155bf6ba7cdd2affa11539b60bdf7cf7151f1a4d0a5710c0e9"
+    },
+    "carr_library.ingest.publication_settlement": {
+      "git_blob": "8dd5ebb8189eeb42a355ade6db67dfcee9cc6cc2",
+      "kind": "python-source",
+      "path": "src/carr_library/ingest/publication_settlement.py",
+      "sha256": "46ee504fd24302997cfe73601f9bb74c3f74a19c522032e48ef805d8571b1618"
+    },
+    "carr_library.ingest.restore": {
+      "git_blob": "2c534d0476cc109a179416bb1549f397d83aa3c4",
+      "kind": "python-source",
+      "path": "src/carr_library/ingest/restore.py",
+      "sha256": "d5c32b90c6abb1b516bb61a737c46563f109e8c05b271c97b12847ddcbbedb6d"
+    },
+    "carr_library.ingest.retained_assets": {
+      "git_blob": "503bb0d2fe553e8e89fb87cb2c22d21e3b008464",
+      "kind": "python-source",
+      "path": "src/carr_library/ingest/retained_assets.py",
+      "sha256": "a9e4ee824114981326021579d8874ea739b2f616b3e2caec1fa35aa202ea9bc7"
+    },
+    "carr_library.ingest.source_profiles": {
+      "git_blob": "545d24b04c3a086f61cc9be801ba53f5dbf37d3c",
+      "kind": "python-source",
+      "path": "src/carr_library/ingest/source_profiles.py",
+      "sha256": "f2415185135869592d689e80c2399d50e25d2709436c2a491b88559c139aaa4b"
+    },
+    "carr_library.ingest.streamed_text": {
+      "git_blob": "bd3cacd5de9e3c213f5b6e692419352e72c4e352",
+      "kind": "python-source",
+      "path": "src/carr_library/ingest/streamed_text.py",
+      "sha256": "3addaf5a07747285e0f3be60785c7b2ae01462b76f0ef0cbf94e2d11cdaf8f84"
+    },
+    "carr_library.ingest.worker": {
+      "git_blob": "e39d6514b6f99b1503472391bc1d833491985e2c",
+      "kind": "python-source",
+      "path": "src/carr_library/ingest/worker.py",
+      "sha256": "497cdaef3f00ec11c488e97a9c2c92a864abf28fb1d5f1fd651612ec02a397fa"
+    },
+    "carr_library.ingest.writer_guard": {
+      "git_blob": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+      "kind": "python-source",
+      "path": "src/carr_library/ingest/writer_guard.py",
+      "sha256": "456e04ab6105d22eabeca15ee99684e73461a6d45c47f174436bf14bc521d692"
+    },
+    "carr_library.installation_lease": {
+      "git_blob": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+      "kind": "python-source",
+      "path": "src/carr_library/installation_lease.py",
+      "sha256": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a"
+    },
+    "carr_library.keybindings": {
+      "git_blob": "cdf57b3cb0466e2cd02636fb343aa33b5db9a74d",
+      "kind": "python-source",
+      "path": "src/carr_library/keybindings.py",
+      "sha256": "85a4c837ccc9880b15c1e39ae1534ce5fec432a52b0bac710e603b0068399ef6"
+    },
+    "carr_library.keyboard_preferences": {
+      "git_blob": "27cbc621ef2147050e37f0aaaf0214364ed1e451",
+      "kind": "python-source",
+      "path": "src/carr_library/keyboard_preferences.py",
+      "sha256": "227e349100dd6bd0f78579bf7c004ef2044f54e7e2bb821e29b79171f72eeb9b"
+    },
+    "carr_library.language_qualification": {
+      "git_blob": "f51435c8cd1e5070dd0fe64323013c447991a827",
+      "kind": "python-source",
+      "path": "src/carr_library/language_qualification/__init__.py",
+      "sha256": "179c764d00373e7d0d856c22f80c2a7bc91a557cb666e79ca38b3e4faf4b0955"
+    },
+    "carr_library.language_qualification.catalog": {
+      "git_blob": "c918b98eabfe207a9ad5d42e2cab697b142e57e7",
+      "kind": "python-source",
+      "path": "src/carr_library/language_qualification/catalog.py",
+      "sha256": "55185c16306043843d0be8876bef83b95e4b9196c68d521bc4656456acfd8161"
+    },
+    "carr_library.legacy_transcription": {
+      "git_blob": "d25f60182dbfe3749c0694708ba9842d3723bc28",
+      "kind": "python-source",
+      "path": "src/carr_library/legacy_transcription.py",
+      "sha256": "72d8794c577e02a5ff9680ea7776f2ccca778514911ca0ee45b1846130e6ac54"
+    },
+    "carr_library.legacy_transcription_schema": {
+      "git_blob": "fe727156b604bde5bde8c6d256e47833d9b31b59",
+      "kind": "python-source",
+      "path": "src/carr_library/legacy_transcription_schema.py",
+      "sha256": "2e51774766e81d9396bd6d55a6dec48365a665753551f3150bb0575e7df895b4"
+    },
+    "carr_library.legacy_transcription_values": {
+      "git_blob": "7a0a20daf75e87e03eb5b98222435f73a9673b9c",
+      "kind": "python-source",
+      "path": "src/carr_library/legacy_transcription_values.py",
+      "sha256": "55503ace0d026b6b1017017d56b6668c94fb21ca33db9f0147849f224518da81"
+    },
+    "carr_library.legacy_ui_preferences": {
+      "git_blob": "afeb99c59b6633293e412f3ef1e5bfd886ebd2c9",
+      "kind": "python-source",
+      "path": "src/carr_library/legacy_ui_preferences.py",
+      "sha256": "4a75701436ac5396e4fcbf0fe12aba8dc07f546214b414e8da9eb46737194919"
+    },
+    "carr_library.library_backup": {
+      "git_blob": "1e6d4a64278807c1b863cd9e86099ca78d3ac025",
+      "kind": "python-source",
+      "path": "src/carr_library/library_backup.py",
+      "sha256": "998bd129f0a47e51c4daad065b9f7a13513a2d81a8688e55b56ab8a174ce3f24"
+    },
+    "carr_library.native_file_metadata": {
+      "git_blob": "148a20112a70b0543d14782061c83a9426246a18",
+      "kind": "python-source",
+      "path": "src/carr_library/native_file_metadata.py",
+      "sha256": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e"
+    },
+    "carr_library.native_runtime": {
+      "git_blob": "ae95261fc5d49c6df6deb3e5ca8575ee9de8beaa",
+      "kind": "python-source",
+      "path": "src/carr_library/native_runtime.py",
+      "sha256": "04d58312b8549a4ecb77d4d06c4f85f5108493480256ab8831627fa454c3644a"
+    },
+    "carr_library.offline_policy": {
+      "git_blob": "a44220bb2eb13755874d8e9d7429dbe50cdec269",
+      "kind": "python-source",
+      "path": "src/carr_library/offline_policy.py",
+      "sha256": "d185c588089aa04d102cc1e7e416723f1bc0defb3e3e21ea2b1d6f3c10162e3a"
+    },
+    "carr_library.operations": {
+      "git_blob": "93c56c0e9a9ed0ce87f9ff8a4a1f46fc1fca05f7",
+      "kind": "python-source",
+      "path": "src/carr_library/operations/__init__.py",
+      "sha256": "ebdea3c82f21127155b3be7f6823ff75292644e9abd93857cff7660543c80bf7"
+    },
+    "carr_library.operations._locks": {
+      "git_blob": "d77c55b9e7ea741351be68f3e31af62631a4c236",
+      "kind": "python-source",
+      "path": "src/carr_library/operations/_locks.py",
+      "sha256": "019b85d516446f1ffab0e3f743d8dfb78ccaec825ff18262d908e9d6ee8a9e7a"
+    },
+    "carr_library.operations._state": {
+      "git_blob": "eb550c3b067f250043c12bfa45b2e5e475cfa741",
+      "kind": "python-source",
+      "path": "src/carr_library/operations/_state.py",
+      "sha256": "1646abc27c420bcff9d6e1c2d94a6baabd1317aebd602dd5c0835e93b51d2157"
+    },
+    "carr_library.operations.admission": {
+      "git_blob": "821b046791e2d247acfce68d283be61119a7e380",
+      "kind": "python-source",
+      "path": "src/carr_library/operations/admission.py",
+      "sha256": "bd1fa54fcc3a29c661af1ecdf00b9e2c50183b2cb27fd0885f4cd1be47700627"
+    },
+    "carr_library.operations.broker": {
+      "git_blob": "5e9aa3e171aa78f0c7a48132f3aeeac59bff6eba",
+      "kind": "python-source",
+      "path": "src/carr_library/operations/broker.py",
+      "sha256": "d021542dbd710e03e974fcb22e8732ab66cb8d069c4ca4ae145abddb9f8f8a57"
+    },
+    "carr_library.operations.facade": {
+      "git_blob": "5558d7e280505788ac100d1a406e92aa5126430b",
+      "kind": "python-source",
+      "path": "src/carr_library/operations/facade.py",
+      "sha256": "b917b4080154600653bbe7b636bed20fc5464973dfd23adf95716ee4828af893"
+    },
+    "carr_library.operations.models": {
+      "git_blob": "1ab16c8dbb2cfb244d04be288f5b78d8e48b6543",
+      "kind": "python-source",
+      "path": "src/carr_library/operations/models.py",
+      "sha256": "35fe34c16dbcfb3b5764c0f537c6152d3bb145ad0304b53917e8e8a75a2198e6"
+    },
+    "carr_library.operations.policy_backup": {
+      "git_blob": "c77b32dce72afe867c852de15bbcd7a475c6947a",
+      "kind": "python-source",
+      "path": "src/carr_library/operations/policy_backup.py",
+      "sha256": "7a5b9098bfbd1c8f23c69f9df45353ccb839dcea711c388dcd6e91cd7cc72e4c"
+    },
+    "carr_library.pending_backup": {
+      "git_blob": "77920827f64971160818516f5be6c8e24134402e",
+      "kind": "python-source",
+      "path": "src/carr_library/pending_backup.py",
+      "sha256": "bbd72f17b5e2253c79c6670428ac0eaa523503a069e680cd9bd512d514c5bc4d"
+    },
+    "carr_library.progress": {
+      "git_blob": "f48403b4a62bce74a0d2b8419b3069b97de5a7d6",
+      "kind": "python-source",
+      "path": "src/carr_library/progress.py",
+      "sha256": "0205d2ef06f0b26def5dd20410f5869d908af2cfcb4b0935b9941a977bca43b4"
+    },
+    "carr_library.progress_audio": {
+      "git_blob": "293a036a332693a3b4ceedb4fbb80476e2e4dac5",
+      "kind": "python-source",
+      "path": "src/carr_library/progress_audio.py",
+      "sha256": "28f485dcfeb663327c0183a30a2b7bd3a7f21ab9b6ededfd3621182924ec515f"
+    },
+    "carr_library.providers": {
+      "git_blob": "4399730b63ae3793434555587cccdfae5a2472bf",
+      "kind": "python-source",
+      "path": "src/carr_library/providers.py",
+      "sha256": "f2ed5e414d235e95c6d175f2103b946f0f0407b71e6a40dc075a788f16490136"
+    },
+    "carr_library.reader": {
+      "kind": "namespace-package",
+      "path": "src/carr_library/reader"
+    },
+    "carr_library.reader._capture_original": {
+      "git_blob": "478121d8bc318cabcb4d581e060d615ddba6c6d6",
+      "kind": "python-source",
+      "path": "src/carr_library/reader/_capture_original.py",
+      "sha256": "28ed744d71ff8fe4eaa9a2e12a6056ceda16364c78603c5ff232244192dc1d19"
+    },
+    "carr_library.reader.appearance": {
+      "git_blob": "8e611daf8a33b3c1332aa250a9222f1dde2b144f",
+      "kind": "python-source",
+      "path": "src/carr_library/reader/appearance.py",
+      "sha256": "b157f77a420bb0640f319751378108673f77024ca00d9382d32db69f21e2b4c2"
+    },
+    "carr_library.reader.book_source": {
+      "git_blob": "063a6d7b1cc785515fb527244270204494856017",
+      "kind": "python-source",
+      "path": "src/carr_library/reader/book_source.py",
+      "sha256": "6002b7dd6bd188ca0e858e7f6e08ccad74c4bf0f9860ae0f80ebe654435c7c1b"
+    },
+    "carr_library.reader.context": {
+      "git_blob": "d185db9f86eddc98a31034422ce4e362a09e0192",
+      "kind": "python-source",
+      "path": "src/carr_library/reader/context.py",
+      "sha256": "a0f5c24d1f67348c93eb95851d839cdc79a41450b8195ae67b1819f5c0c031e9"
+    },
+    "carr_library.reader.ebook": {
+      "git_blob": "917b78f869ea4b1b59be95b461f437c20fd8a9fe",
+      "kind": "python-source",
+      "path": "src/carr_library/reader/ebook.py",
+      "sha256": "762ddc70867cddb5678789d03d21022b4a8771a768ce40add215acaabed15591"
+    },
+    "carr_library.reader.ebook_contents": {
+      "git_blob": "5e30bf0d225265b4e248c2413e35cf3dad0680de",
+      "kind": "python-source",
+      "path": "src/carr_library/reader/ebook_contents.py",
+      "sha256": "775090289588bbad23a4a1ec6700da5874e1596529e0b5826fc99caae047234d"
+    },
+    "carr_library.reader.language_routing": {
+      "git_blob": "fda06cc6e77076cba7334365ee2bd899d4ab14df",
+      "kind": "python-source",
+      "path": "src/carr_library/reader/language_routing.py",
+      "sha256": "78674f0376894ad44a20e8fa362d504ad71d339feae5c57f97ce8ce0a45cfac9"
+    },
+    "carr_library.reader.legacy_reading": {
+      "git_blob": "4febcf8f23e3f5c6d61d0aff58add7d12fcd1916",
+      "kind": "python-source",
+      "path": "src/carr_library/reader/legacy_reading.py",
+      "sha256": "cbbd321133c1656b732eeee6ab186f96c6aba4c421e3d0161524a091835e4501"
+    },
+    "carr_library.reader.live_speech": {
+      "git_blob": "4ede134bf91bfdad79e194f90c6974adfd784c2e",
+      "kind": "python-source",
+      "path": "src/carr_library/reader/live_speech.py",
+      "sha256": "9b5d4657660ef12f2641d07663f84ef96c554b42ed8868d0993af2b900eaf5bc"
+    },
+    "carr_library.reader.media_overlay": {
+      "git_blob": "d495ebf3b7761c96e104a77a712cadfaab559880",
+      "kind": "python-source",
+      "path": "src/carr_library/reader/media_overlay.py",
+      "sha256": "53b5bb70f8df3830b49f9f3f0ffaa3384602f94834863f544736eb69337ad091"
+    },
+    "carr_library.reader.narration": {
+      "git_blob": "3e3315d28900a6d1de9fbbe473e0e775eec721e5",
+      "kind": "python-source",
+      "path": "src/carr_library/reader/narration.py",
+      "sha256": "915b2b7ca7254f4bf6512815b1b9a1bac9db3078eb318488f321dc2d6d685214"
+    },
+    "carr_library.reader.narration_text": {
+      "git_blob": "78318e3ab5bb2c8eac730fd524b9eaa460ec4c34",
+      "kind": "python-source",
+      "path": "src/carr_library/reader/narration_text.py",
+      "sha256": "24688a902d2a41e1572577882b0681351b19812923e4a7056946ef2cbfd23b18"
+    },
+    "carr_library.reader.publication_state": {
+      "git_blob": "f3c3c12cc0434a2fc7071557311839c211d79e09",
+      "kind": "python-source",
+      "path": "src/carr_library/reader/publication_state.py",
+      "sha256": "b98254d80a20da3318e17be461bf3a72e45cfe7d324e6e25467772e8d18a0815"
+    },
+    "carr_library.reader.reading_desk": {
+      "git_blob": "446d27c52deccc72700cba1d836ec9ac5c9f69ff",
+      "kind": "python-source",
+      "path": "src/carr_library/reader/reading_desk.py",
+      "sha256": "43f96cce389a371cb2d7af694ad4c46525e2847335e0a79208391bb7e85ae15b"
+    },
+    "carr_library.reader.reading_state": {
+      "git_blob": "d736584413a8fe945a06ef5bc0b9a2e540b5898b",
+      "kind": "python-source",
+      "path": "src/carr_library/reader/reading_state.py",
+      "sha256": "1b891e02bf988f5ee7328b72d7e116fb9d84a3b86fba473e6cea67207d6058de"
+    },
+    "carr_library.reader.source_file": {
+      "git_blob": "a2b964dd9323e830fe4d2f9f73b18ba808864c0c",
+      "kind": "python-source",
+      "path": "src/carr_library/reader/source_file.py",
+      "sha256": "38854d62307c58be91c97a346f31a0247194444ba99d1025bcd1fb6ad654188c"
+    },
+    "carr_library.research": {
+      "kind": "namespace-package",
+      "path": "src/carr_library/research"
+    },
+    "carr_library.research._vendor_rispy": {
+      "kind": "namespace-package",
+      "path": "src/carr_library/research/_vendor_rispy"
+    },
+    "carr_library.research._vendor_rispy.config": {
+      "git_blob": "a66e088afbd88134cd49a4fe173ad080f95a5c42",
+      "kind": "python-source",
+      "path": "src/carr_library/research/_vendor_rispy/config.py",
+      "sha256": "ea3484cac636d44c03f7f9e5177bc90565b237c156166adecbaeca3eb6a79f73"
+    },
+    "carr_library.research.academic_library": {
+      "git_blob": "0d396956ec6358b12522de43b0f28a3a00a70928",
+      "kind": "python-source",
+      "path": "src/carr_library/research/academic_library.py",
+      "sha256": "2f4f7c884979e79e25a55efa4ef011c9912ea347840cc1f09308b923709bd133"
+    },
+    "carr_library.research.anchored_export": {
+      "git_blob": "728a0509394139033b06b220bfc796823ded21d1",
+      "kind": "python-source",
+      "path": "src/carr_library/research/anchored_export.py",
+      "sha256": "90bc77bc3a7966554dc1d260813dfeecc391aeedb35fc4074674b51a59c541d0"
+    },
+    "carr_library.research.bibliography_file": {
+      "git_blob": "9ed890b4f0f624ddee336761eb71ea0a62e98598",
+      "kind": "python-source",
+      "path": "src/carr_library/research/bibliography_file.py",
+      "sha256": "d1595d4c39d6c25ccae43523a334c151dc5b106e8784cd7d4ae735d9386622ec"
+    },
+    "carr_library.research.evidence_export": {
+      "git_blob": "4d29bd730ab816dc79e7208e1aacc1329c033248",
+      "kind": "python-source",
+      "path": "src/carr_library/research/evidence_export.py",
+      "sha256": "8aba067ef6fdd524fef0d53c0505b4d1f2e2d226fbc7bf3dc51fd7c19715e889"
+    },
+    "carr_library.research.export_file": {
+      "git_blob": "ece5950892142fdf48bb383ee0de0119d9ba72b3",
+      "kind": "python-source",
+      "path": "src/carr_library/research/export_file.py",
+      "sha256": "4e7a66ffe77261d82c7a85f1cb8af1109c2ef341bc5c39dd440da3940398334f"
+    },
+    "carr_library.research.outline_export": {
+      "git_blob": "f7a9fc003804a751e8f65af6d99a7f89fd86e54c",
+      "kind": "python-source",
+      "path": "src/carr_library/research/outline_export.py",
+      "sha256": "44c9791cce5b0dbcf3b17f17899eea56a1eb3d28697df57aecd613b2c275e11c"
+    },
+    "carr_library.research.query_manager": {
+      "git_blob": "927eef30c751189d65d9ea2b8f380dd3ceaff7af",
+      "kind": "python-source",
+      "path": "src/carr_library/research/query_manager.py",
+      "sha256": "f92ef0c3a354499cac438a6012eaca74eb5d2d17bc0c6e41a5418e3d08ab03ca"
+    },
+    "carr_library.research.saved_evidence": {
+      "git_blob": "584c237dd8cf0f64cbf49443ec75c5fce1472ac1",
+      "kind": "python-source",
+      "path": "src/carr_library/research/saved_evidence.py",
+      "sha256": "3af260abd9a6c69e3c2f8199162c85852bb06b95932c9f689a93f275ad9948ce"
+    },
+    "carr_library.research.saved_topic_query": {
+      "git_blob": "313646b3e1174938c5c8918932084d4b0d487021",
+      "kind": "python-source",
+      "path": "src/carr_library/research/saved_topic_query.py",
+      "sha256": "7dab20027b312c8d9413c76b92816f83737cb616e780f56dab09fa12c032dd9e"
+    },
+    "carr_library.research.span_snapshot": {
+      "git_blob": "2a3f2981e6400ab151d9497fa35e8c40cdd325e0",
+      "kind": "python-source",
+      "path": "src/carr_library/research/span_snapshot.py",
+      "sha256": "0195c33ca0e26eee475d119e9b51d070922dd2035e9320e2d417614896bcb0c3"
+    },
+    "carr_library.research.topic_literature_matrix": {
+      "git_blob": "540d06041761b8b7d69c8554f729c634b2fe2490",
+      "kind": "python-source",
+      "path": "src/carr_library/research/topic_literature_matrix.py",
+      "sha256": "5ca49d0bf68dbaba32e3a9569fe27aa5da07fd708715659dbf2cbc04e8f2f7cd"
+    },
+    "carr_library.research.topic_search": {
+      "git_blob": "344c72169fa487dcb12f6f90192913f0b68d4f67",
+      "kind": "python-source",
+      "path": "src/carr_library/research/topic_search.py",
+      "sha256": "989bce141cd2d19bfc95d41f5ff74ba6db0cb18cc9f0b60da10f7ad779feb085"
+    },
+    "carr_library.research.topic_tree": {
+      "git_blob": "fbebc227871512e9eae6a216eb8f320c6651b6db",
+      "kind": "python-source",
+      "path": "src/carr_library/research/topic_tree.py",
+      "sha256": "9a34f4c1369011c19db7f272361b5c7f840011331e0b0dc97fc1043d7f7748a7"
+    },
+    "carr_library.runtime_settings": {
+      "git_blob": "2a1fff5aab996473ef50d92a4222d71e97fc5b2c",
+      "kind": "python-source",
+      "path": "src/carr_library/runtime_settings.py",
+      "sha256": "cc970e78b68daea463ecf4217e65489c9ef0fd42c9bf5dbbbba843abc389f5c6"
+    },
+    "carr_library.search": {
+      "kind": "namespace-package",
+      "path": "src/carr_library/search"
+    },
+    "carr_library.search.federated": {
+      "git_blob": "60f62375baa72f29b1288b471bdd49ac4e7cab4d",
+      "kind": "python-source",
+      "path": "src/carr_library/search/federated.py",
+      "sha256": "302056cff36df42f58dddcef0ee89c66e17194ff0dc48f0a9f39041fe188af9d"
+    },
+    "carr_library.search.literal": {
+      "git_blob": "755817f32210b85b10b4cbe9c7190935fa75029c",
+      "kind": "python-source",
+      "path": "src/carr_library/search/literal.py",
+      "sha256": "07422ef9c3dd40c03aada47e182b20ac4faf7d3fc1b91f96744b0a04972a579a"
+    },
+    "carr_library.search.thematic": {
+      "git_blob": "c10c092dc5bca679ac08a24718f320a421aa3858",
+      "kind": "python-source",
+      "path": "src/carr_library/search/thematic.py",
+      "sha256": "f3f708e7f01de9ec0f44a6265e53dc1ecbee87f1a46c6d7c93819e14aebfff4a"
+    },
+    "carr_library.security": {
+      "git_blob": "b78a8f29038fa7c8f8f3dacd9a92084a799b13f1",
+      "kind": "python-source",
+      "path": "src/carr_library/security/__init__.py",
+      "sha256": "389f550afdf98ef55194cefa91b815f82b6fc21475bb4a0a1080ffbed1d8d32f"
+    },
+    "carr_library.security._files": {
+      "git_blob": "ff35a405367f2d1241aa2dc86ffff6b683217e79",
+      "kind": "python-source",
+      "path": "src/carr_library/security/_files.py",
+      "sha256": "254d4aadd7aa20ad178b7efee91b17b129007398c2125acb5ebe7b6c8d6ca154"
+    },
+    "carr_library.security.anchors": {
+      "git_blob": "df49603b28a3011dd7d06d599a07d6c087004fee",
+      "kind": "python-source",
+      "path": "src/carr_library/security/anchors.py",
+      "sha256": "81d59f23da6710d654e027ec26230cb603c25581771dea09ed51da584fe6cb26"
+    },
+    "carr_library.security.boundary": {
+      "git_blob": "fcc03e8fd9eb754a1991925ce9711016ec14ea39",
+      "kind": "python-source",
+      "path": "src/carr_library/security/boundary.py",
+      "sha256": "60fe38d06826ed0822d565742e2c6ce744c85dbb6ebd3b2277d6990f72a579ec"
+    },
+    "carr_library.security.controller": {
+      "git_blob": "5aedd123d6d915677e68c53408f18efeb2e47184",
+      "kind": "python-source",
+      "path": "src/carr_library/security/controller.py",
+      "sha256": "0ecc23fbae2e033595ceae7af9334566d9054115eb8f9a5cc34bf2e045955d5e"
+    },
+    "carr_library.security.credentials": {
+      "git_blob": "e38a8966d24412b2bc7e2b46801ad9ab3cc5ee96",
+      "kind": "python-source",
+      "path": "src/carr_library/security/credentials.py",
+      "sha256": "c3bda6cd7f4d0647bf663ffae8d684faf24cae23a1f8ace77636d19e10dee77e"
+    },
+    "carr_library.security.entitlements": {
+      "git_blob": "3d6b136c4d18e58bbd3e53baf0e9d45ac4a50224",
+      "kind": "python-source",
+      "path": "src/carr_library/security/entitlements.py",
+      "sha256": "45bb0c5669993bb2ffe33575092f011086f4427c5972b4e5c4495eecb8c7622e"
+    },
+    "carr_library.security.refresh": {
+      "git_blob": "0deaf234c3e591c4eda9f809025ce51e1f84103a",
+      "kind": "python-source",
+      "path": "src/carr_library/security/refresh.py",
+      "sha256": "a1634f4bd7d37f7ca56f1ae322d4e0bac361e37403475a4205d1c76d760c683e"
+    },
+    "carr_library.security.updates": {
+      "git_blob": "8fdf23674d9127cc868aabe85590c29c60218521",
+      "kind": "python-source",
+      "path": "src/carr_library/security/updates.py",
+      "sha256": "0fdde6aceac3bc7499baeb76e211e1a71c938cf395f545d6b327e9742f6b1f03"
+    },
+    "carr_library.storage": {
+      "kind": "namespace-package",
+      "path": "src/carr_library/storage"
+    },
+    "carr_library.storage.academic_schema": {
+      "git_blob": "7332699fcb62950463fcb29e5112d2afa4a238c3",
+      "kind": "python-source",
+      "path": "src/carr_library/storage/academic_schema.py",
+      "sha256": "c3fcb4b45678264ab1d1863dda974cb1fc7ef95c05158f5bd6ffbbe40a2b02c0"
+    },
+    "carr_library.storage.research_schema": {
+      "git_blob": "52d77986d00c81c498c9a86b4d01173fa34ae08b",
+      "kind": "python-source",
+      "path": "src/carr_library/storage/research_schema.py",
+      "sha256": "6aa83f731b3b85fa5da69b3edf4df410cea74ed1970d3d993e09dd9361567e90"
+    },
+    "carr_library.storage.revisions": {
+      "git_blob": "c50d4ffed0c64a1c5125b70167e47f31ec2a9201",
+      "kind": "python-source",
+      "path": "src/carr_library/storage/revisions.py",
+      "sha256": "ed23714010b64eb27cd1b8c9c69aa256e1ff46966f0a5697e7226abc744096b4"
+    },
+    "carr_library.storage.schema_identity": {
+      "git_blob": "2c72c6132969cb1076035a47ee87c4573ebd93be",
+      "kind": "python-source",
+      "path": "src/carr_library/storage/schema_identity.py",
+      "sha256": "1b695fe4e8601897d40d50b451854f0963913976b20d90726a7c7a6e161abbf0"
+    },
+    "carr_library.sync": {
+      "git_blob": "71c75685bebc6a01fc1b6c09dfe310ccbd48f659",
+      "kind": "python-source",
+      "path": "src/carr_library/sync/__init__.py",
+      "sha256": "c07c744635107ad836290ea07ac9817383cf8c1f70e4548aff678299679ec7c9"
+    },
+    "carr_library.sync.vault": {
+      "git_blob": "f43f02c9b7dddbf47313dfbb346497aedd4f3121",
+      "kind": "python-source",
+      "path": "src/carr_library/sync/vault.py",
+      "sha256": "0e391714ad1d8e88c93b8a3081e5186c36c3da8da03ffc4210c2189e5e772861"
+    },
+    "carr_library.transcription_receipt": {
+      "git_blob": "59d1099caefc936c21802d6a3fb5d23d741aba27",
+      "kind": "python-source",
+      "path": "src/carr_library/transcription_receipt.py",
+      "sha256": "8a164070f6e498ba7cef07450a63f115efc48a50dc443161b486619052398d5e"
+    },
+    "carr_library.transcription_service": {
+      "git_blob": "92bc9c060b4425bc9d417d18e4b53cde1bcad396",
+      "kind": "python-source",
+      "path": "src/carr_library/transcription_service.py",
+      "sha256": "73e13675bdb7caa668f33ebba8fd602a030bb0e16ec8276606005a7b60dc4ad8"
+    },
+    "carr_library.transcription_state": {
+      "git_blob": "d7bb4b0556f57cb6cfd552e63fb9b409d8354a45",
+      "kind": "python-source",
+      "path": "src/carr_library/transcription_state.py",
+      "sha256": "70bc0414cacb5f3d213dde8939cedc625be2c31ee381add41525698276c18e3e"
+    },
+    "carr_library.ui": {
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "carr_library.ui._vendor": {
+      "kind": "namespace-package",
+      "path": "src/carr_library/ui/_vendor"
+    },
+    "carr_library.ui._vendor.wx_grid": {
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/_vendor/wx_grid/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "carr_library.ui._vendor.wx_grid.grid": {
+      "git_blob": "d6e90ffa00712f6b8d1469b05cb6a7df4120dd95",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/_vendor/wx_grid/grid.py",
+      "sha256": "a882fbd283b30b20b139fe2e6ce7ef42f67dbabad57f9fa2f53109f4b04756ff"
+    },
+    "carr_library.ui._vendor.wx_grid.model": {
+      "git_blob": "94d3e1ea816dfbf7ffe5fc26cbc751107d95d325",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/_vendor/wx_grid/model.py",
+      "sha256": "4641a35dcaf106cf5b4b14ca5be0fe6091a57e79c98c1d2f138c052f42911ace"
+    },
+    "carr_library.ui.academic_actions": {
+      "git_blob": "5287cff82ad64798726c3b467100478c88462649",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/academic_actions.py",
+      "sha256": "1077adc06649a1eedc3df126c739bcf641dd7bc0eb4c3fd19e925bd64be2ddd3"
+    },
+    "carr_library.ui.academic_tools": {
+      "git_blob": "d9605ca4f4d85283089f7437b3494c56fdcaa70f",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/academic_tools.py",
+      "sha256": "35577518430e8062d1244b7c4887144c9f509afa708be4a677a8c816de516d40"
+    },
+    "carr_library.ui.acquisition_dialog": {
+      "git_blob": "6cc89ff4cdc9538df1f08b2b772061468a6df877",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/acquisition_dialog.py",
+      "sha256": "2447b8bf95c1e96d140ed50304f45ac82e0c40bb8bc5fc2fea64f7975c5a653d"
+    },
+    "carr_library.ui.acquisition_labels": {
+      "git_blob": "8aed6ffb7e995cbd2e25c804dd2d3ba4d284160f",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/acquisition_labels.py",
+      "sha256": "36f23156b9d3d161f0023d85a24e7d693aaaaba1c0f0f425e031a76151fbc500"
+    },
+    "carr_library.ui.api_connection_labels": {
+      "git_blob": "ae585f4d7d541224a1488df1f29bbb4fb0bed92d",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/api_connection_labels.py",
+      "sha256": "3a2ca9b5f7f9d891c3d4a878c42ceb0f8cad860269d64638dc91061f8effc37b"
+    },
+    "carr_library.ui.api_connections": {
+      "git_blob": "94ad34c4547dfc51b1e0c704feaa6d018a8ec21d",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/api_connections.py",
+      "sha256": "f901ef30a94a0af18889e23c0bff31260f78563d964e2b47fc5fdf3faa003e78"
+    },
+    "carr_library.ui.assistant_dialog": {
+      "git_blob": "bd441b8c51e4b460de74755204c8d0bc4abf3421",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/assistant_dialog.py",
+      "sha256": "9ef525133bf3e90ff746796c09641405aae63e55cc7381cdd37ecf025b9d81a3"
+    },
+    "carr_library.ui.audio_studio": {
+      "git_blob": "eabc8d7371d392b32cc0c5468dc2eecacd034286",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/audio_studio.py",
+      "sha256": "d1eedeb068362305d224f5c8a508b847cf45adfcfba5405a165758ba5a0f3091"
+    },
+    "carr_library.ui.backup_dialog_labels": {
+      "git_blob": "71619f0ff9611a4aa3c09b4a271c88eb85d4a7de",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/backup_dialog_labels.py",
+      "sha256": "8c6e7b2bff05f3f6fcfed80e1170c69a1a171cd8b42f7eb131de39e681aee7c9"
+    },
+    "carr_library.ui.bibliography_import": {
+      "git_blob": "c2b03a034c05b3d4f60faf714b22db6ed8143d7b",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/bibliography_import.py",
+      "sha256": "7697ad7565bdb2db27102a2aea94cc3c787823b50f70a2e7ca524a621d8d5b8b"
+    },
+    "carr_library.ui.book_batch_dialog": {
+      "git_blob": "dccae679c5ebbfa6e59cdfd8c89ac29585f42163",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/book_batch_dialog.py",
+      "sha256": "b8f685ee88cdd23f52de398a9eda014f745862110e412ac1476a72ffd9c173b4"
+    },
+    "carr_library.ui.builtin_keyboard_commands": {
+      "git_blob": "cba83a7f085ddf09a6b19786a83f3f9b97ca8018",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/builtin_keyboard_commands.py",
+      "sha256": "41e130ea8f677a3f28e258accb9c259a2156d5507b3905272b65169337762d0a"
+    },
+    "carr_library.ui.catalog_insights_actions": {
+      "git_blob": "39f8ad7447deea95493350e38c6a8319715b74b7",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/catalog_insights_actions.py",
+      "sha256": "e3ddb33734f4f824e4352a0e95690e90b8f377f53e08ad21688ab5fd93088ed0"
+    },
+    "carr_library.ui.catalog_metadata_dialog": {
+      "git_blob": "04a5edbfcfd6db351f4deee0baf72c4332b4e721",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/catalog_metadata_dialog.py",
+      "sha256": "5c685114241e00b16021a266f7239541d30a9abaf7b69c11c100401f67eba11f"
+    },
+    "carr_library.ui.catalog_panel": {
+      "git_blob": "76ebe21333f2d3c14b77d506bbd9e5bb4b1f1031",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/catalog_panel.py",
+      "sha256": "9782ca4502fcd9ee649ff8e9a14a550f0ed4b99829c3aec447fe475ea087e70e"
+    },
+    "carr_library.ui.catalog_quality": {
+      "git_blob": "4843f0519fa515e81b21dc73dfa873319079a87e",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/catalog_quality.py",
+      "sha256": "4c031ee7c1ece6d4a26e915a7e39d2511df026038840eab0d060002383d7cbe7"
+    },
+    "carr_library.ui.catalog_tools_dialog": {
+      "git_blob": "4cd50179973ab3d8ada698ec3108086cf11a3139",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/catalog_tools_dialog.py",
+      "sha256": "1c8f6571248c879f58faa08d50d62c7843a04f34060235dd9f6769523c5d48ce"
+    },
+    "carr_library.ui.command_registry": {
+      "git_blob": "77f02048ba8348deea271b8b13e6b18a7d1e99cc",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/command_registry.py",
+      "sha256": "a8c7f708c975a24a2fd853e68fc0c9024de2e6798845f125e30de50505be2015"
+    },
+    "carr_library.ui.desktop_app": {
+      "git_blob": "c628c5a27053ebfc8a98e1c9fcb963a4f4d3078c",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/desktop_app.py",
+      "sha256": "25710c11909cf20b3a276f8109dd63b80396eb0c0fee7ff8432ee39a64fde108"
+    },
+    "carr_library.ui.desktop_evidence_panel": {
+      "git_blob": "ba1b3e4cfe3c70435ab30243919350ab226d085c",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/desktop_evidence_panel.py",
+      "sha256": "625b36c885e78f780f84de5cd784b6c06744d22d77da1b8ae879589949ca1f54"
+    },
+    "carr_library.ui.document_conversion": {
+      "git_blob": "463ebe88d571a2bb88ad771deb71e004b500972c",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/document_conversion.py",
+      "sha256": "abb464f71b7d978794c97ead08fd1fa2330845f9f1c24fb6beecc89705b41220"
+    },
+    "carr_library.ui.ebook_actions": {
+      "git_blob": "9c067a121069e25c282b92482b29f8e4ffc13ce3",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/ebook_actions.py",
+      "sha256": "35d8ecec3bee5bbd336329593e00a4961695c4556b33ff0ffa63003be15f4af7"
+    },
+    "carr_library.ui.ebook_dialog": {
+      "git_blob": "85ede49f3da884a1dacd1ef9f91276482b5fc234",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/ebook_dialog.py",
+      "sha256": "aea57d98abbd24cd191a4f2d0199800a81b808fe6e908e5d767ca472c9d11686"
+    },
+    "carr_library.ui.ebook_locale": {
+      "git_blob": "74048392a759f02b65374385ec82d5e5e43e5d2a",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/ebook_locale.py",
+      "sha256": "a83337c151896da6bafc6118d14ef9db85ee866295675437c14942b6b14488ec"
+    },
+    "carr_library.ui.ebook_model": {
+      "git_blob": "fb48ea013eb47505334af6e87bc220c87c65b8a8",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/ebook_model.py",
+      "sha256": "f0388e505baa9e7109720f2fac96f4a5e832d8486c65d3c0946e9cec4b0bb461"
+    },
+    "carr_library.ui.ebook_reader": {
+      "git_blob": "c8c88d2dbc868eff374d0560f2b2995876d75698",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/ebook_reader.py",
+      "sha256": "a7b08161c0a4e62d72fb3040e8cd6398b9cd190dce1378b5f94a5105b8f5d91d"
+    },
+    "carr_library.ui.edition_search": {
+      "git_blob": "98d57f05a7359c36a9b884d9a3c2d9b13ca34da1",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/edition_search.py",
+      "sha256": "0084ceafab6f82168bc54f3a77e4fcecfe9cc96b21b198bd6b20f12e0988d60b"
+    },
+    "carr_library.ui.engine_settings": {
+      "git_blob": "8ecce519db7db25cca2ca60aa0fba3f94c5f5167",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/engine_settings.py",
+      "sha256": "66cee7b9b63a427a510be49dc7332e38d0e8968d0ed4a8ca4c66020aa51168e1"
+    },
+    "carr_library.ui.engine_settings_labels": {
+      "git_blob": "2a427ab5f21d93aad7bc1db1fdd30ca8738988e4",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/engine_settings_labels.py",
+      "sha256": "2dabe136657299171e46564df6141c8677c9a2c6408c099d0931be726b3797ed"
+    },
+    "carr_library.ui.evidence_panel": {
+      "git_blob": "d09f4ece276ce56fdf4908da7deb1e52afd75735",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/evidence_panel.py",
+      "sha256": "fd4896a3cfec1555129a85a76e4f64a854bc3c4ed33c1a467b42fd899b1c1b28"
+    },
+    "carr_library.ui.export_destination": {
+      "git_blob": "2cc82eff08eb95c4b7045456e6310092e1f97e2b",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/export_destination.py",
+      "sha256": "c7070aec9ef76a84c9b6b556f41e9ce07a83c5b2ee8a58c0e43162cdb0429952"
+    },
+    "carr_library.ui.federated_search": {
+      "git_blob": "068425203bc4b81b902d026db4d4ab2c1b637fa2",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/federated_search.py",
+      "sha256": "0b49a9753405b8773b2c09629078f4f6146ddd4d5085b8e267cdec4432d661e8"
+    },
+    "carr_library.ui.incremental_backup_dialog": {
+      "git_blob": "7844b379ad7f882aad006558f5a9754b5bdf05d2",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/incremental_backup_dialog.py",
+      "sha256": "25483620249b4f2c8a786d08b960c5804388d161c38f4fba60608203ccff1b4f"
+    },
+    "carr_library.ui.job_control_state": {
+      "git_blob": "e259017dcb5a9f64b13d1c64d3b79f997602659d",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/job_control_state.py",
+      "sha256": "58c2cddb62b7c5fef424cfa4ac184b1190ccc19cf3f37ffc6e0d63d43eaf720b"
+    },
+    "carr_library.ui.keyboard_labels": {
+      "git_blob": "a519ce4e1a72300be2cc9ef8ab2a9f9ff827e33b",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/keyboard_labels.py",
+      "sha256": "639c6139c604e40763f93061b5e1a0989f7d7489aae3b40f3dee52afe79d72d3"
+    },
+    "carr_library.ui.keyboard_settings": {
+      "git_blob": "9ef4544b83f512f22a500a9018848dd482413f6b",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/keyboard_settings.py",
+      "sha256": "8b8ee352d4367f678caad592838e1843480ab4c9623487b3496a389bbc213d55"
+    },
+    "carr_library.ui.language_matrix": {
+      "git_blob": "e779374c9c428d1c02ff0ab454773be1c05e32b7",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/language_matrix.py",
+      "sha256": "5e99ee32821a7f973c1bf39b0fa219953ec533c753144bfee8a8b415250fcb33"
+    },
+    "carr_library.ui.language_matrix_labels": {
+      "git_blob": "b4d46f742841934466ccf0601328c6c61f91f932",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/language_matrix_labels.py",
+      "sha256": "05384177d78512e706523e8c5febd63e608721bd426016adb68a94f49a01a44e"
+    },
+    "carr_library.ui.literal_edit_name": {
+      "git_blob": "5166da0268e1b974b4bab72869ad4eaf28d9adf9",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/literal_edit_name.py",
+      "sha256": "871c9455a6537bcd01dd41ad376e4c5141165206880e172bf03f6f778ec00ef7"
+    },
+    "carr_library.ui.literal_static_text": {
+      "git_blob": "db549c03f88e2c5fbbae9e6dcf25a558fcb051a2",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/literal_static_text.py",
+      "sha256": "f00526acda3839c3c753a9c5de6481f5badaba014eb32f2a05c8c93f3ae16197"
+    },
+    "carr_library.ui.literature_matrix": {
+      "git_blob": "c2d328e998c3a49e9186a03a00a0ce0af1787d72",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/literature_matrix.py",
+      "sha256": "70bfc59f6b082c3acd864882e353841ccde7a768797e40e40abfdf9f8e8f43a5"
+    },
+    "carr_library.ui.media_conversion": {
+      "git_blob": "76564c3bbb4900ac655484f090684084bb70dd7b",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/media_conversion.py",
+      "sha256": "0c6c9a1c3f8a83a792a867ec687ab93474bfa3727965cf366826abb7ce695cc7"
+    },
+    "carr_library.ui.media_overlay_dialog": {
+      "git_blob": "899634f31e48465a6cfea4e210cc985199913c5b",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/media_overlay_dialog.py",
+      "sha256": "75f11b976c66c6bee5c3c80e91ab0a485e6eb9398a316d00259b60f98feb2d68"
+    },
+    "carr_library.ui.menu_localization": {
+      "git_blob": "1f32010e0edafe8fac1c26f142f66bd0e482c797",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/menu_localization.py",
+      "sha256": "6d1befaee8e0c4bdec9890dcf7cebdeaef77e1a0d8157c98951cf7730a1ca861"
+    },
+    "carr_library.ui.narration_editor": {
+      "git_blob": "06fdf595b2334c83dc8c1941f5e40d4e93a840b1",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/narration_editor.py",
+      "sha256": "7938ede6fef2a698e958667b808c5a96570421c247c059a7a302b9fb5fe5c95a"
+    },
+    "carr_library.ui.notebook_search": {
+      "git_blob": "8ae6b4e34059f6145eff3a2f06207d472ddf426e",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/notebook_search.py",
+      "sha256": "e33db7cdad41674251e6f2d68d35d7b7df4cd56b805de297523afe247610782d"
+    },
+    "carr_library.ui.operation_progress": {
+      "git_blob": "2f2c35a671f88eaf9d2ff9a51e76a1c824547c8e",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/operation_progress.py",
+      "sha256": "5ba83475b20838576cdc15c36c82e92abef5ae1d5502145eeecfebc1ec504460"
+    },
+    "carr_library.ui.operations_dialog": {
+      "git_blob": "b2eff15e015bb1aeebdd544d00214475fc8ba719",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/operations_dialog.py",
+      "sha256": "c28e9d19209e06c2e2fa1c73d1a8d1d124e5d83b794b092ff83921339a6b6b74"
+    },
+    "carr_library.ui.operations_labels": {
+      "git_blob": "0b3ddd736fdc967fc8a7434b7a4e95dd22efb2c6",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/operations_labels.py",
+      "sha256": "601b7c453a99b52222a50bcd3c6603788f0596d6f9f253f5c343ce816af8ddee"
+    },
+    "carr_library.ui.page_context_dialog": {
+      "git_blob": "b1fc55fe49f5bcda65dd108810572ca0dff83714",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/page_context_dialog.py",
+      "sha256": "2c344e9eb9c7dd86b916ff851a5d57d5870c3985f0c070115cdb1882239fafd6"
+    },
+    "carr_library.ui.paged_search_panel": {
+      "git_blob": "8fa5bfe083f64c845d0788d256ab9a53e38d3be1",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/paged_search_panel.py",
+      "sha256": "57920f7e170dd43621245b856df8e60ce0519626a471da4a39db610a3aaf4db9"
+    },
+    "carr_library.ui.pdfium_credits": {
+      "git_blob": "a54e17941152da45540298fc98ee2414ca00e7ac",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/pdfium_credits.py",
+      "sha256": "b32ef9fbc9dca6b0b64e66c27c425e4c2c8080113ebe6a67adc9737b1ff9e525"
+    },
+    "carr_library.ui.portable_sync": {
+      "git_blob": "e0572e05b11cd23a391a841c828922a9bcc8f55b",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/portable_sync.py",
+      "sha256": "cdc524305d816ffe486d25ce65621a6dcd8793122709762d809f8c6b21640604"
+    },
+    "carr_library.ui.productivity": {
+      "git_blob": "4afd96f39dbea3deb23d64bd84761e2eb035218f",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/productivity.py",
+      "sha256": "14be5f74885a903c47003ec4c2912173d1cbfef8f8830ef24278f8b9e862a8da"
+    },
+    "carr_library.ui.progress_labels": {
+      "git_blob": "e4c48b617aee4511446d089e6bf8c850e3dbe898",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/progress_labels.py",
+      "sha256": "cbee83c928b05b48d47d556d50e201a489c3521f97ae42accba207c3100fbb49"
+    },
+    "carr_library.ui.publication_labels": {
+      "git_blob": "6549e00a32e095d4e52096314b77e80476087322",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/publication_labels.py",
+      "sha256": "96f0e31ea89a83705c27ed1fe72e752ebb795c9394b0cb4197ead63446465b4e"
+    },
+    "carr_library.ui.query_manager": {
+      "git_blob": "b6463eef1f35ea7edc3191a0f5c85c461760200f",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/query_manager.py",
+      "sha256": "b7c51f839f8f97217d265d28f0dd27a8a506fb69d9352282caa5eaff4ebecb02"
+    },
+    "carr_library.ui.reader_appearance": {
+      "git_blob": "297ceb3698c4cf7bd72b5af8d8da430ba5b4f418",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/reader_appearance.py",
+      "sha256": "6362d17eb686e3ac5e51dc8badabdb21496bd7ec4a0b92841dc418d40af80bff"
+    },
+    "carr_library.ui.reading_desk": {
+      "git_blob": "f5523bd10ccf6303c06e9591c59684884f91989b",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/reading_desk.py",
+      "sha256": "376a9dfbd154d0337cfd50d48d5f223ada500138cee83c4cdc09d6313d1aa936"
+    },
+    "carr_library.ui.reading_import": {
+      "git_blob": "192bbb2332a3f29cad86e0528a84b2678ce177cb",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/reading_import.py",
+      "sha256": "e27d79bd5b88161ef6710f39acc02ed6b23f43b957b270c89cb472e56c4aea21"
+    },
+    "carr_library.ui.recording_dialog": {
+      "git_blob": "f632c682a170495a91082384d734617b47603fff",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/recording_dialog.py",
+      "sha256": "538ba6670f50bb1a4f6958fb92ca6b199020d6f10e0b9c544b38e50d961c3052"
+    },
+    "carr_library.ui.research_actions": {
+      "git_blob": "42030920d26b02485851317f0ca315a5de53f085",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/research_actions.py",
+      "sha256": "a3dc3bc6189d0789c2f8a1f52b9eb0822145e58a06efc60a3ddc467e2d4f4678"
+    },
+    "carr_library.ui.save_all": {
+      "git_blob": "e202e4fbed8c907337463cf6e4e8da9add931520",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/save_all.py",
+      "sha256": "fff7f0ec9242c445aa57d46bedfe137447a3fe0e93dffab50212430fa13d5751"
+    },
+    "carr_library.ui.saved_search_labels": {
+      "git_blob": "3ba415fbdd78d1e0bce827ada60e76b73a48bacf",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/saved_search_labels.py",
+      "sha256": "01aa9237ddcf3e7192267c80aa62660244cf376ddfc67730041f0a0a47edcd7c"
+    },
+    "carr_library.ui.scope_bindings": {
+      "git_blob": "4a6a7f4dd8d590c37c448742b67c2dcfcdf9d6bb",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/scope_bindings.py",
+      "sha256": "f49c59508a7f08df4b4e8d9b898992fd1200386223cddf18a1f9c95fc96e06f8"
+    },
+    "carr_library.ui.search_labels": {
+      "git_blob": "bc0878618798cf93860fa2d2dd711ad98c558e81",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/search_labels.py",
+      "sha256": "8cc28e5191909789c57a6e93004b9c69e855c2e5617a2c10c6c07ddad1fc6de7"
+    },
+    "carr_library.ui.search_model": {
+      "git_blob": "6e2b072e3da9fbbcf364852b275dd944ae228f38",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/search_model.py",
+      "sha256": "4ea39bcc46e384b259affde54fc31439856c033d8c7681e9c76ccd11d1486c73"
+    },
+    "carr_library.ui.search_paging": {
+      "git_blob": "f680e9185683e2bde85d7b89168d9a1b8be82858",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/search_paging.py",
+      "sha256": "584afdfd43ef864d783b2b2c89bf838a8934d5e9d1df76b864ef26dd7a4888ca"
+    },
+    "carr_library.ui.search_panel": {
+      "git_blob": "5c1279b2b7e5f1df2acc9ec0517c82376a311237",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/search_panel.py",
+      "sha256": "a1d5f79c28532d9d21272744da70cbdde473606d66b784a42104ef37fcab3e1e"
+    },
+    "carr_library.ui.source_launch": {
+      "git_blob": "97a8306412a39a67a52da671642c53e582811b8a",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/source_launch.py",
+      "sha256": "8c2e87eee3a0e0437ac8518f98f1219affd4cbfea8412a6fc954bd59939dc92d"
+    },
+    "carr_library.ui.source_review": {
+      "git_blob": "c4490f9db1f167f500b23d864166a39650a6c0e7",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/source_review.py",
+      "sha256": "f383f47ce12a8cd2caab657f33494322d9242ec7ef10a0b9d0cda0384b664185"
+    },
+    "carr_library.ui.studio_dialog_language": {
+      "git_blob": "7b36b90dd7da4b5cae2bda8e794068ec53f5e066",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/studio_dialog_language.py",
+      "sha256": "755b0e966ea94a925e5aacdc73d108021345a4bbe0c27e4f8ee16d4b544ed66b"
+    },
+    "carr_library.ui.studio_labels": {
+      "git_blob": "47c968bc778d3f8598b00d113abf469e27d8044d",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/studio_labels.py",
+      "sha256": "464d1fc99b3da18c4e7277bda2f96250e83ec492ff9a0ee6a24a8da153f76ec4"
+    },
+    "carr_library.ui.topic_panel": {
+      "git_blob": "cd2f68478e8d9b724ffafb2b2b22a451a193dd2e",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/topic_panel.py",
+      "sha256": "babc00b200f0ac56d5fb14102f6fcdbf24fd931fa02fd96410a628a2ea98c9b9"
+    },
+    "carr_library.ui.transcription_dialog": {
+      "git_blob": "e50e87f95ce3b8bb779dbe9033859e5ee891c8dc",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/transcription_dialog.py",
+      "sha256": "f83bd51ded8ddc46d75a1c11065c633514c5a656ba423726379f42171069a368"
+    },
+    "carr_library.ui.transcription_labels": {
+      "git_blob": "3c9e3529a9d95cad11c7601c5c2fe222d668539a",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/transcription_labels.py",
+      "sha256": "8d19a8382eca0046bee2be7baed97bf77fdb1edadf12547dd0a0914b89e8cac8"
+    },
+    "carr_library.ui.translation_dialog": {
+      "git_blob": "eed56a0a1bb49b6418c6ed0e075f3e30b0a05d3c",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/translation_dialog.py",
+      "sha256": "ee8e8db59dca91d4cd9f4cfcdbc0fdb6c3d802433403f59a8dc5505dee334495"
+    },
+    "carr_library.ui.translation_labels": {
+      "git_blob": "88f4039088f8e5f8b92053b9262cba1680b06301",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/translation_labels.py",
+      "sha256": "721069a54cf6f5988c9f4b54427d925a00de7036c33e52196f0076d2fe6910e9"
+    },
+    "carr_library.ui.trust_status": {
+      "git_blob": "c779edde9980902a5acb135755ecb8b9d01b360b",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/trust_status.py",
+      "sha256": "997dbe79e70671621092223e404dcbce61de5ed748f818b86f665a78b9c21c7c"
+    },
+    "carr_library.ui.workspace_shell": {
+      "git_blob": "454e1986500ad9e886a22111f46613a55169e3fa",
+      "kind": "python-source",
+      "path": "src/carr_library/ui/workspace_shell.py",
+      "sha256": "36c92e95caed1a8c84c2c505040fea2b6bc816511b0f1d80e0c7e4f151bf936f"
+    }
+  },
+  "source_tree": "a689aa3972eadc86fb8fcfa9a48cee129b71c25b",
+  "status": "PASS",
+  "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+}
