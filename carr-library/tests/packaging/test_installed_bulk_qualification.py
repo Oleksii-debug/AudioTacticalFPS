@@ -60,7 +60,8 @@ class SelectionAndResults(unittest.TestCase):
     def test_partition_keeps_every_occurrence_and_both_real_duplicates(self):
         original = [*M.BASE_SELECTORS, *M.CONTENTS_SUITES]
         plans = M.partition([*M.ORIGINAL_OPTIONS, *M.BASE_SELECTORS])
-        self.assertEqual([selector for _, selector in sorted(plans['A'] + plans['B'])], original)
+        final = [*original, *M.FINAL_ADDITIONAL_SUITES]
+        self.assertEqual([selector for _, selector in sorted(plans['A'] + plans['B'])], final)
         self.assertEqual(len(original), 242)
         self.assertEqual(hashlib.sha256(('\n'.join(original[:-4]) + '\n').encode()).hexdigest(),
                          'adceb62034b2963df654e543a9bd0304a59770000d985edef00dedad3269c9f4')
@@ -77,12 +78,28 @@ class SelectionAndResults(unittest.TestCase):
                                        'tests/assistant/test_resume_control_ownership.py'])
         self.assertEqual(hashlib.sha256(('\n'.join(original) + '\n').encode()).hexdigest(),
                          'a240c779d4db3f3b6d6c66090d94f25338f181a17e0ee5b40214819c2de2073d')
-        self.assertEqual(len(plans['A']), 236)
+        self.assertEqual(M.FINAL_ADDITIONAL_SUITES,
+                         ('tests/storage/test_incremental_media_cancellation.py',))
+        self.assertEqual(len(final), 243)
+        self.assertEqual(final[:242], original)
+        self.assertEqual(hashlib.sha256(('\n'.join(final) + '\n').encode()).hexdigest(),
+                         'b6779ab1d2173454132dbf67f5176cdf043369d8a3c5d9aef21ea93a9d49d506')
+        self.assertEqual(len(plans['A']), 237)
         self.assertEqual(len(plans['B']), 6)
         self.assertEqual([selector for _, selector in plans['B']], list(M.WORKER_B))
         repeated = {key: count for key, count in Counter(original).items() if count > 1}
         self.assertEqual(len(repeated), 2)
         self.assertEqual({key: Counter(value for _, value in plans['A'])[key] for key in repeated}, repeated)
+
+    def test_final_extension_cannot_replace_duplicate_or_expand_the_retained_prefix(self):
+        arguments = [*M.ORIGINAL_OPTIONS, *M.BASE_SELECTORS]
+        required = M.FINAL_ADDITIONAL_SUITES
+        for extension in ((), (*required, *required),
+                          ('tests/audio/test_media_conversion.py',),
+                          (*required, 'tests/example.py')):
+            with self.subTest(extension=extension), mock.patch.object(M, 'FINAL_ADDITIONAL_SUITES', extension):
+                with self.assertRaises(RuntimeError):
+                    M.partition(arguments)
 
     def test_missing_reordered_extra_or_filter_argument_is_refused_before_launch(self):
         original = [*M.ORIGINAL_OPTIONS, *M.BASE_SELECTORS]

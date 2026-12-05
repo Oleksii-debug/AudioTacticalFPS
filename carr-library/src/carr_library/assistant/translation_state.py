@@ -341,7 +341,10 @@ def validate_translation_job(value, *, identity=None):
     for index, row in enumerate(receipts):
         if type(row) is not dict or set(row) != receipt_keys or type(row['index']) is not int or row['index'] != index:
             raise ValueError('Invalid translation receipt order.')
-        translated = text(row['text'], 'accepted translation text', maximum=200000, empty=True)
+        # Qwen keeps a contiguous whitespace run as one literal receipt. Its
+        # bound is the exact validated source chunk, not the provider output cap.
+        maximum = 200000 if mask[index] else len(parts[index])
+        translated = text(row['text'], 'accepted translation text', maximum=maximum, empty=True)
         if (row['source_sha256'] != text_hash(parts[index])
                 or row['translation_sha256'] != text_hash(translated)):
             raise ValueError('An accepted translation chunk failed its content check.')

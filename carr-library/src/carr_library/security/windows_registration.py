@@ -218,3 +218,19 @@ class WindowsRegistration:
                     path.unlink()
             else:
                 atomic_write(path, _binary(raw))
+
+        # Do not publish a successful wrapper recovery merely because every
+        # individual write returned. Read back the fixed registry and links
+        # while the caller still owns the installation recovery lease.
+        observed = self.snapshot(root)
+        actual = {name.casefold(): item for name, item in observed['values'].items()}
+        if (any(actual.get(key) != item for key, (_, item) in before.items())
+                or any(key not in before and (key in _OWNED_VALUES or key.startswith('inno setup:'))
+                       for key in actual)):
+            raise TrustError('Restored installer registration disagrees with the captured original.')
+        if any(actual.get(name.casefold()) != item for name, item in current.items()
+               if name.casefold() not in before and name.casefold() not in _OWNED_VALUES
+               and not name.casefold().startswith('inno setup:')):
+            raise TrustError('An unrelated registration value changed during recovery.')
+        if observed['shortcuts'] != saved['shortcuts']:
+            raise TrustError('Restored Start-menu shortcuts disagree with the captured original.')

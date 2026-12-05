@@ -1424,7 +1424,7 @@ def _preserved_source_graph(app, source, expected_manifest_sha256, *,
 
 def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
                   max_sidecar_bytes=MAX_SIDECAR_BYTES, capacity_profile=None,
-                  source_schema_version=None, cancelled=lambda: False):
+                  source_schema_version=None, cancelled=lambda: False, content_cancelled=None):
     """Back up every library to a fresh folder and return its manifest SHA256.
 
     The host's explicit Backup action authorizes all-workspace inclusion. The
@@ -1435,6 +1435,8 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
     Active audio jobs and other assistant executions are refused. The assistant
     can snapshot its own durable checkpoint using its actual native job guard.
     File and total-byte budgets are caller-controlled; audio is copied in chunks.
+    A pure content_cancelled query keeps media verification responsive without
+    invoking mutation-capable observers inside its final content fence.
     The explicit source_schema_version=5 option preserves an exact V5 source for
     the reviewed academic-edition managed transition; defaults still use CURRENT.
     """
@@ -1496,7 +1498,8 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
                 _validate_resource_policy(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_transcriptions(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_recordings(snapshot_storage.db, app.root, cancelled=cancelled)
-                _validate_media(snapshot_storage.db, app.root, cancelled=cancelled)
+                _validate_media(snapshot_storage.db, app.root, cancelled=cancelled,
+                                content_cancelled=content_cancelled)
                 _validate_books(snapshot_storage.db, app.root, cancelled=cancelled)
                 voice_profile_backup.validate_state_tree(snapshot_storage.db, app.root, cancelled=cancelled)
             # Freeze the validated catalog before capturing subsequent components.
@@ -1954,7 +1957,7 @@ def _copy_database(source, target, library_manifest, *, cancelled=lambda: False)
 
 
 def _verify_contents(source, stage, manifest, *, copy_files=False,
-                     expected_manifest_sha256=None, cancelled=lambda: False):
+                     expected_manifest_sha256=None, cancelled=lambda: False, content_cancelled=None):
     """One byte/schema/source verifier for restoration and read-only inspection."""
     limits = manifest_capacity(manifest)
     _plain(source / ORIGINALS, directory=True)
@@ -1999,7 +2002,8 @@ def _verify_contents(source, stage, manifest, *, copy_files=False,
                 _validate_resource_policy(storage.db, checked_root, cancelled=cancelled)
                 _validate_transcriptions(storage.db, checked_root, cancelled=cancelled)
                 _validate_recordings(storage.db, checked_root, cancelled=cancelled)
-                _validate_media(storage.db, checked_root, cancelled=cancelled)
+                _validate_media(storage.db, checked_root, cancelled=cancelled,
+                                content_cancelled=content_cancelled)
                 _validate_books(storage.db, checked_root, cancelled=cancelled)
                 voice_profile_backup.validate_state_tree(storage.db, checked_root, cancelled=cancelled)
         original_store = RetainedAssets(source / ORIGINALS)
@@ -2033,7 +2037,7 @@ def _verify_contents(source, stage, manifest, *, copy_files=False,
 
 
 def verify_backup(source, expected_manifest_sha256, *, max_sidecar_files=MAX_SIDECAR_FILES,
-                  max_sidecar_bytes=MAX_SIDECAR_BYTES, cancelled=lambda: False):
+                  max_sidecar_bytes=MAX_SIDECAR_BYTES, cancelled=lambda: False, content_cancelled=None):
     """Validate exact v1-v5 snapshots read-only without publishing a library.
 
     SQLite validation uses a private database copy. Audio and other sidecars
@@ -2048,13 +2052,14 @@ def verify_backup(source, expected_manifest_sha256, *, max_sidecar_files=MAX_SID
             TemporaryDirectory(prefix='carr-backup-verify-'),
             label='Library verification staging directory', close=lambda directory: directory.cleanup()) as temporary:
         _verify_contents(source, Path(temporary.name), manifest,
-                         expected_manifest_sha256=expected_manifest_sha256, cancelled=cancelled)
+                         expected_manifest_sha256=expected_manifest_sha256, cancelled=cancelled,
+                         content_cancelled=content_cancelled)
     return manifest
 
 
 def restore_backup(source, destination, expected_manifest_sha256, *,
                    max_sidecar_files=MAX_SIDECAR_FILES, max_sidecar_bytes=MAX_SIDECAR_BYTES,
-                   cancelled=lambda: False, _pending_destination=None):
+                   cancelled=lambda: False, content_cancelled=None, _pending_destination=None):
     """Restore a trusted backup into a new data root; return that root's Path.
 
     Keep the expected digest independently of the backup. The source is never
@@ -2082,7 +2087,8 @@ def restore_backup(source, destination, expected_manifest_sha256, *,
             label='Library restore staging directory', close=lambda directory: directory.cleanup()) as temporary:
         stage = Path(temporary.name)
         entries, sidecars, output_directories = _verify_contents(source, stage, manifest,
-            copy_files=True, expected_manifest_sha256=expected_manifest_sha256, cancelled=cancelled)
+            copy_files=True, expected_manifest_sha256=expected_manifest_sha256, cancelled=cancelled,
+            content_cancelled=content_cancelled)
         pending = {'assets': [], 'paths': [], 'publication_files': []}
         if manifest.get('pending') is not None:
             from .pending_backup import restore_pending

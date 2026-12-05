@@ -255,6 +255,74 @@ class FreshSpeechTests(unittest.TestCase):
 
 
 
+class LocalizedSourceSpeechTests(unittest.TestCase):
+    def setUp(self):
+        self.source = 'First exact source abcdefghijklmnopabcdefghijklmnop. Україна.'
+        self.name = 'Повна сторінка або фрагмент тексту джерела'
+        self.row = dict(sequence=8, kind='speech', target_pid=17,
+                        focus=dict(process_id=17, name=self.name, role='EDITABLETEXT',
+                                   states=['READONLY', 'FOCUSED'], value=self.source,
+                                   text_info=self.source), text=[self.source])
+
+    def find(self, row):
+        return probe.spoken([row], 7, 17, text=self.source.split('.')[0],
+                            name=self.name, native_text=self.source)
+
+    def test_actual_uk_name_and_exact_native_source_qualify_together(self):
+        self.assertIs(self.find(self.row), self.row)
+        self.assertIsNone(probe.spoken([self.row], 7, 17, text=self.source,
+            name='Full source page or text segment', native_text=self.source))
+
+    def test_spoken_phrase_never_replaces_exact_native_value_and_textinfo(self):
+        for key in ('value', 'text_info'):
+            for value in (self.source + ' ', self.source.replace('First', 'Other'), ''):
+                row = deepcopy(self.row)
+                row['focus'][key] = value
+                with self.subTest(field=key, value=value):
+                    self.assertIsNone(self.find(row))
+        row = deepcopy(self.row)
+        row['focus']['text_info'] = None
+        self.assertIsNone(self.find(row))
+
+    def test_editbase_none_value_still_requires_exact_real_textinfo(self):
+        row = deepcopy(self.row)
+        row['focus']['value'] = None
+        self.assertIs(self.find(row), row)
+        row['focus']['text_info'] = 'another source'
+        self.assertIsNone(self.find(row))
+
+    def test_mutable_non_edit_foreign_or_generated_records_cannot_qualify(self):
+        changes = ({'states': ['FOCUSED']}, {'role': 'DIALOG'}, {'process_id': 18},
+                   {'name': 'Different source control'})
+        for change in changes:
+            row = deepcopy(self.row)
+            row['focus'].update(change)
+            self.assertIsNone(self.find(row))
+        self.assertIsNone(self.find({**self.row, 'kind': 'generated_speech'}))
+        self.assertIsNone(self.find({**self.row, 'sequence': 7}))
+        self.assertIsNone(self.find({**self.row, 'text': [self.source.replace('First', 'Other')]}))
+
+    def test_original_split_hex_speech_is_not_normalized_into_a_match(self):
+        expected = 'First exact source 109a8efb1b8847feaa0a20b943a8e891'
+        row = deepcopy(self.row)
+        row['text'] = ['First exact source 109a 8efb 1b 8847feaa 0a 20b 943a 8e 891']
+        self.assertIsNone(probe.spoken([row], 7, 17, text=expected, name=self.name))
+
+    def test_explicit_voice_and_language_must_both_match_actual_observation(self):
+        for language, voice, voice_language in (('en', 'en', 'en-gb'), ('uk', 'uk', 'uk')):
+            row = dict(voice=voice, voice_language=voice_language)
+            probe.validate_voice(row, language)
+            for key, value in (('voice', None), ('voice', 'default'),
+                               ('voice_language', None), ('voice_language', 'wrong')):
+                with self.subTest(language=language, field=key), self.assertRaises(AssertionError):
+                    probe.validate_voice({**row, key: value}, language)
+        with self.assertRaises(AssertionError):
+            probe.validate_voice(dict(voice='en-gb', voice_language='en-gb'), 'en')
+        for language in ('ua', 'uk\n', None):
+            with self.assertRaises(AssertionError):
+                probe.espeak_voice(language)
+
+
 class RealPcmFormatTests(unittest.TestCase):
     def packet(self):
         return bytes((129, 16, 2, 3, 0)) + b'\x01\x00\xff\xff' * 288

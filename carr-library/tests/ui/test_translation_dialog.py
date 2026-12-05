@@ -8,6 +8,7 @@ from unittest.mock import Mock
 import pytest
 
 from carr_library.providers import ProviderProfile, GOOGLE_TRANSLATION_ENDPOINT
+from carr_library.ui import translation_dialog
 from carr_library.ui.translation_dialog import TranslationController
 from carr_library.ui.studio_dialog_language import dialog_translator
 
@@ -20,9 +21,11 @@ class Service:
     def preview(self, profile, value, source, target, *, rate_per_million=None):
         self.calls.append(('preview', profile, value, source, target, rate_per_million))
         return {'estimated_cost': '0.20' if rate_per_million else None,
-                'source_sha256': 'a' * 64, 'calls': 1, 'characters': len(value)}
+                'source_sha256': 'a' * 64, 'calls': 1, 'characters': len(value),
+                'language_catalog_sha256': 'b' * 64}
 
-    def submit(self, profile, value, source, target, *, approval, title):
+    def submit(self, profile, value, source, target, *, approval, title, expected_language_catalog_sha256):
+        assert expected_language_catalog_sha256 == 'b' * 64
         self.calls.append(('submit', profile, value, source, target, approval, title))
         return approval.job_id
 
@@ -100,7 +103,7 @@ def test_controller_rejects_service_for_another_library(tmp_path):
 
 def native_callbacks():
     """Execute the real closures with widget/job boundaries replaced."""
-    source = Path(__file__).resolve().parents[2] / 'src/carr_library/ui/translation_dialog.py'
+    source = Path(translation_dialog.__file__).resolve()
     tree = ast.parse(source.read_text(encoding='utf-8'))
     show = next(node for node in tree.body if isinstance(node, ast.FunctionDef)
                 and node.name == 'show_translation')
@@ -108,17 +111,20 @@ def native_callbacks():
     factory = ast.parse('''
 def callbacks(frame, dialog, status, controls, cancel, wx):
     alive, busy = True, False
+    scoped_library = frame.library
+    service = SimpleNamespace(root=Path(scoped_library.root).absolute())
     return begin, close, report
 ''').body[0]
-    factory.body[1:1] = [helpers['report'], helpers['begin'], helpers['close']]
-    namespace = {'t': dialog_translator(None, {})}
+    factory.body[-1:-1] = [helpers[name] for name in ('scope_current', 'report', 'begin', 'close')]
+    namespace = {'t': dialog_translator(None, {}), 'Path': Path, 'SimpleNamespace': SimpleNamespace}
     exec(compile(ast.fix_missing_locations(ast.Module(body=[factory], type_ignores=[])),
                  str(source), 'exec'), namespace)
     return namespace['callbacks']
 
 
-def test_close_is_idempotent_and_late_worker_callbacks_do_not_touch_widgets():
-    frame = SimpleNamespace(working=False, _closing=False, run_job=Mock())
+def test_close_is_idempotent_and_late_worker_callbacks_do_not_touch_widgets(tmp_path):
+    frame = SimpleNamespace(working=False, _closing=False, run_job=Mock(),
+                            library=SimpleNamespace(root=tmp_path))
     dialog, status, controls, completed = Mock(), Mock(), Mock(), Mock()
     cancel = Event()
     captured = {}
@@ -142,8 +148,9 @@ def test_close_is_idempotent_and_late_worker_callbacks_do_not_touch_widgets():
 
 
 @pytest.mark.parametrize('busy,closing', [(True, False), (False, True)])
-def test_translation_cannot_start_beside_another_shared_operation(busy, closing):
-    frame = SimpleNamespace(working=busy, _closing=closing, run_job=Mock())
+def test_translation_cannot_start_beside_another_shared_operation(tmp_path, busy, closing):
+    frame = SimpleNamespace(working=busy, _closing=closing, run_job=Mock(),
+                            library=SimpleNamespace(root=tmp_path))
     dialog, status, controls = Mock(), Mock(), Mock()
     begin, _, _ = native_callbacks()(
         frame, dialog, status, controls, Event(), SimpleNamespace(ID_CLOSE=42))
@@ -152,8 +159,9 @@ def test_translation_cannot_start_beside_another_shared_operation(busy, closing)
     assert status.ChangeValue.called
 
 
-def test_failed_worker_submission_releases_dialog_controls():
-    frame = SimpleNamespace(working=False, _closing=False, run_job=Mock(return_value=False))
+def test_failed_worker_submission_releases_dialog_controls(tmp_path):
+    frame = SimpleNamespace(working=False, _closing=False, run_job=Mock(return_value=False),
+                            library=SimpleNamespace(root=tmp_path))
     dialog, status, controls = Mock(), Mock(), Mock()
     begin, _, _ = native_callbacks()(
         frame, dialog, status, controls, Event(), SimpleNamespace(ID_CLOSE=42))

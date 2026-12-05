@@ -294,7 +294,7 @@ class NamedOpenVoiceEngine:
                         raise ValueError('OpenVoice gain changed output geometry.')
                     ready = adjusted
                     output_identity = _replacement_identity(adjusted_stat)
-                output_digest = sha256_file(ready, cancelled=cancelled,
+                output_digest = sha256_file(ready, cancelled=lambda: _cancelled(cancelled),
                                             expected_identity=output_identity[:5])
                 current, _, _, _ = self._selected(voice, cancelled)
                 if current.manifest_sha256 != manifest.manifest_sha256:

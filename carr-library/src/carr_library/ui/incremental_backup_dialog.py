@@ -150,6 +150,7 @@ def show_incremental_backup(frame, event=None):
         return current() and not getattr(frame, 'working', False)
 
     def stopped():
+        # Pure session/Stop reads also remain safe inside media content fences.
         return not current() or frame.cancel_event.is_set()
 
     frame._incremental_backup_prompt_active = True
@@ -178,7 +179,7 @@ def show_incremental_backup(frame, event=None):
                 if parent is not None:
                     repository._digest(parent)
                 operation = lambda: repository.create_snapshot(library, selected, parent=parent,
-                                                                cancelled=stopped)
+                                                                cancelled=stopped, content_cancelled=stopped)
             elif command == 'list':
                 operation = lambda: repository.list_snapshots(selected, cancelled=stopped)
             else:
@@ -190,7 +191,8 @@ def show_incremental_backup(frame, event=None):
                 checksum = checksum.strip()
                 repository._digest(checksum)
                 if command == 'verify':
-                    operation = lambda: repository.verify_snapshot(selected, checksum, cancelled=stopped)
+                    operation = lambda: repository.verify_snapshot(selected, checksum, cancelled=stopped,
+                                                                     content_cancelled=stopped)
                 else:
                     stamp = datetime.now().strftime('%Y%m%d-%H%M%S')
                     destination = _new_folder(frame, 'Choose a parent folder for the new destination',
@@ -199,10 +201,10 @@ def show_incremental_backup(frame, event=None):
                         return
                     if command == 'materialize':
                         operation = lambda: repository.materialize_snapshot(selected, checksum, destination,
-                                                                             cancelled=stopped)
+                                                                             cancelled=stopped, content_cancelled=stopped)
                     else:
                         operation = lambda: repository.restore_snapshot(selected, checksum, destination,
-                                                                        cancelled=stopped)
+                                                                        cancelled=stopped, content_cancelled=stopped)
         if not admitted():
             return
 

@@ -326,7 +326,8 @@ class PortableSyncController:
                 self.view.report('Snapshot published. Its transfer code is displayed for manual copying; nothing was placed on the clipboard.', focus=True)
 
             self._start('publish', lambda secret, status: self.service.publish(folder, label, head,
-                password=secret, cancelled=self._cancelled, on_status=status), complete, password)
+                password=secret, cancelled=self._cancelled, content_cancelled=self._cancelled,
+                on_status=status), complete, password)
         except Exception as error:
             self._error(error)
         finally:
@@ -348,7 +349,8 @@ class PortableSyncController:
                 self.view.report('Snapshot verified against the entered transfer code. Review its scope and warnings, then choose a new restore folder.', focus=True)
 
             self._start('inspect', lambda secret, status: self.service.inspect(folder, token,
-                password=secret, cancelled=self._cancelled, on_status=status), complete, password)
+                password=secret, cancelled=self._cancelled, content_cancelled=self._cancelled,
+                on_status=status), complete, password)
         except Exception as error:
             self._error(error)
         finally:
@@ -390,7 +392,8 @@ class PortableSyncController:
                 self.view.report('Restore completed into the new folder. The current library and notebook remain open.', focus=True)
 
             self._start('restore', lambda secret, status: self.service.restore(folder, token, destination,
-                password=secret, cancelled=self._cancelled, on_status=status), complete, password)
+                password=secret, cancelled=self._cancelled, content_cancelled=self._cancelled,
+                on_status=status), complete, password)
         except Exception as error:
             self._error(error)
         finally:

@@ -56,10 +56,18 @@ def valid_time_budget(value):
         return False
 
 
+def is_nonlocal_path(value):
+    """Recognize UNC/device prefixes in either separator spelling on every OS."""
+    spelling = str(value).replace('\\', '/')
+    return spelling.startswith('//') or '://' in spelling
+
+
 def local_path(value, *, must_exist=True):
     """Reject links and network paths at every action, not just plan creation."""
+    if is_nonlocal_path(value):
+        raise ValueError('Choose a local filesystem path.')
     p = Path(value).expanduser().absolute()
-    if str(value).startswith(('\\\\', '//')) or '://' in str(value):
+    if is_nonlocal_path(p):
         raise ValueError('Choose a local filesystem path.')
     for component in (p, *p.parents):
         if component.is_symlink():
