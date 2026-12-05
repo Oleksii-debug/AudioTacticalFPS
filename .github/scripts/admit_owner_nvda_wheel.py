@@ -40,6 +40,11 @@ MANDATORY_CONTRACT_MODULES = (
     'tests/storage/test_incremental_backup_cli.py',
     'tests/ui/test_incremental_backup_dialog.py',
 )
+EXACT_SCRIPT_CONTRACT_MODULES = (
+    'scripts/qualification/res07/test_product_diarization_probe.py',
+    'scripts/qualification/res07/test_product_smoke_matrix.py',
+    'scripts/qualification/res07/test_score_observation.py',
+)
 EXACT_POSIX_SKIPS = json.loads('{"tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[fifo-json]":"POSIX FIFO/symlink race","tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[fifo-payload]":"POSIX FIFO/symlink race","tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[fifo-snapshot]":"POSIX FIFO/symlink race","tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[symlink-json]":"POSIX FIFO/symlink race","tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[symlink-payload]":"POSIX FIFO/symlink race","tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[symlink-snapshot]":"POSIX FIFO/symlink race"}')
 SUBSETS = {
     'retained_audio': ('SEVEN_MODULES', 'RETAINED_AUDIO_NODE_SHA256'),
@@ -324,6 +329,12 @@ def nodes_digest(nodes):
         separators=(',', ':')).encode('ascii')).hexdigest()
 
 
+def contract_module_path(name):
+    return type(name) is str and (
+        re.fullmatch(r'tests/(?:[A-Za-z0-9_]+/)*test_[A-Za-z0-9_]+\.py', name) is not None
+        or name in EXACT_SCRIPT_CONTRACT_MODULES)
+
+
 def source_expectations(selected):
     expected = SOURCE_EXPECTATIONS
     require(type(expected) is dict, 'Reviewed source expectations are unbound.')
@@ -373,7 +384,7 @@ def source_expectations(selected):
     require(type(contract_modules) is dict and set(MANDATORY_CONTRACT_MODULES) <= set(contract_modules),
             'A mandatory paired whole module is absent.')
     for name, digest in contract_modules.items():
-        require(type(name) is str and re.fullmatch(r'tests/(?:[A-Za-z0-9_]+/)*test_[A-Za-z0-9_]+\.py', name)
+        require(contract_module_path(name)
                 and type(digest) is str and re.fullmatch('[0-9a-f]{40}', digest),
                 'Paired module source identity is unbound.')
     gates = paired['gates']
@@ -388,7 +399,7 @@ def source_expectations(selected):
                     for key in ('step_sha256', 'command_sha256')), 'Owner contract digest is unbound.')
         selectors = gate['selectors']
         require(type(selectors) is list and bool(selectors)
-                and all(type(name) is str and re.fullmatch(r'tests/(?:[A-Za-z0-9_]+/)*test_[A-Za-z0-9_]+\.py', name)
+                and all(contract_module_path(name)
                         for name in selectors)
                 and len(selectors) == len(set(selectors)) and set(contract_modules) <= set(selectors),
                 'Paired whole-module selector coverage differs.')
@@ -426,7 +437,7 @@ def owner_contract_command(step, mode):
         require(selectors[1] in ('1', '2', '3', '4'), 'Invalid source job count.')
         selectors = selectors[2:]
     require(selectors and len(selectors) == len(set(selectors))
-            and all(re.fullmatch(r'tests/(?:[A-Za-z0-9_]+/)*test_[A-Za-z0-9_]+\.py', name)
+            and all(contract_module_path(name)
                     for name in selectors), 'Contract invocation does not select complete whole modules.')
     return selectors, hashlib.sha256(command.encode('utf-8')).hexdigest()
 

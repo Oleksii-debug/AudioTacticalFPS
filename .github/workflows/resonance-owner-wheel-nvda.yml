@@ -44,7 +44,7 @@ jobs:
       run: |
         python -m pip install pytest==9.0.2
         mkdir -p ci-results
-        python -B -m pytest -q tests/ui/test_nvda_probe_contracts.py tests/ui/test_nvda_process_ownership.py tests/ui/test_nvda_portable_setup.py tests/ui/test_federated_labels.py::test_native_form_labels_precede_each_control_without_changing_focus --junitxml=ci-results/nvda-contracts.xml
+        python -B -m pytest -q tests/ui/test_nvda_probe_contracts.py tests/ui/test_nvda_process_ownership.py tests/ui/test_nvda_portable_setup.py tests/ui/test_nvda_distribution_admission.py tests/ui/test_federated_labels.py::test_native_form_labels_precede_each_control_without_changing_focus --junitxml=ci-results/nvda-contracts.xml
     - name: Preserve contract results
       if: always()
       uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -130,6 +130,10 @@ jobs:
         sources = {}
         for relative in ('scripts/windows_nvda_smoke.py', 'scripts/nvda_speech_observer.py',
                          'scripts/nvda-runtime.json', 'scripts/prepare_nvda_portable.py',
+                         'scripts/windows_nvda_reader_smoke.py',
+                         'src/carr_library/audio/capture_process.py', 'src/carr_library/audio/capture_types.py',
+                         'src/carr_library/audio/cleanup.py', 'src/carr_library/audio/windows_job.py',
+                         'src/carr_library/file_publication.py',
                          'scripts/windows_automatic_ocr_smoke.py',
                          'scripts/ci_check.py', 'packaging/source_wheel.py',
                          'packaging/windows-python.json', 'packaging/windows-semantic-cp311.lock'):
@@ -289,10 +293,43 @@ jobs:
         $installLog = Join-Path (Get-Location) 'ci-results/nvda-portable-creation.log'
         & $env:NVDA_PYTHON -I -B -X utf8 scripts/prepare_nvda_portable.py --source-commit $env:PRODUCT_SOURCE_SHA --installer $asset --portable $portable --log $installLog 2>&1 | Tee-Object 'ci-results/nvda-portable-family.txt'
         if ($LASTEXITCODE -ne 0) { throw 'Owned portable NVDA preparation failed.' }
-        $executable = Join-Path $portable 'nvda.exe'
-        if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) { throw 'The verified portable NVDA executable is absent.' }
-        "NVDA_EXE=$executable" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
-        @{ status='PASS'; version=$pin.version; url=$pin.url; bytes=$pin.bytes; sha256=$digest; use=$pin.use } | ConvertTo-Json | Set-Content -Encoding utf8 'ci-results/nvda-runtime-identity.json'
+        $verify = @'
+        import hashlib, json, os, runpy
+        from pathlib import Path
+        project = Path.cwd().resolve(strict=True)
+        selected = os.environ['PRODUCT_SOURCE_SHA']
+        preparation = runpy.run_path(str(project / 'scripts/prepare_nvda_portable.py'))
+        runtime = runpy.run_path(str(project / 'scripts/windows_nvda_reader_smoke.py'))
+        preparation['admit_source'](selected)
+        pin = preparation['release_pin']()
+        assert pin['portable_copy'] == preparation['PORTABLE_PIN'] == runtime['PORTABLE_COPY_PIN']
+        owner = runpy.run_path(str(Path(os.environ['GITHUB_WORKSPACE']) /
+                                  'qualification-control/.github/scripts/admit_owner_nvda_wheel.py'))
+        receipt_path = Path('ci-results/nvda-portable-creation.log')
+        raw = owner['read'](receipt_path, 4 * 1024 * 1024)
+        prepared = owner['decoded'](raw)
+        assert type(prepared) is dict and 'manifest' in prepared
+        manifest = prepared['manifest']
+        proof = {key:value for key,value in prepared.items() if key != 'manifest'}
+        proof.update(receipt_sha256=hashlib.sha256(raw).hexdigest(), receipt_bytes=len(raw))
+        executable = Path(os.environ['RUNNER_TEMP']).resolve(strict=True) / 'resonance-nvda-portable/nvda.exe'
+        record = {'status':'PASS', 'version':pin['version'], 'url':pin['url'],
+            'bytes':pin['bytes'], 'sha256':pin['sha256'], 'use':pin['use'],
+            'source_commit':selected, 'executable':str(executable),
+            'executable_sha256':pin['portable_copy']['executable_sha256'],
+            'preparation':'pinned_distribution_portable_copy', 'portable_preparation':proof,
+            'complete_portable_manifest':'PASS', 'runtime_acceptance':'NOT_RUN'}
+        runtime['validate_distribution_preparation'](record)
+        preparation['_require_portable_manifest'](manifest, preparation['PORTABLE_PIN'])
+        runtime['validate_distribution_files'](record, executable, selected)
+        Path('ci-results/nvda-runtime-identity.json').write_text(
+            json.dumps(record, indent=2) + '\n', encoding='utf-8')
+        with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as output:
+            output.write('NVDA_EXE=' + str(executable) + '\n')
+        print(json.dumps(record, sort_keys=True))
+        '@
+        & $env:NVDA_PYTHON -I -B -X utf8 -c $verify 2>&1 | Tee-Object 'ci-results/nvda-portable-admission.log'
+        if ($LASTEXITCODE -ne 0) { throw 'The complete pinned portable NVDA preparation was not admitted.' }
     - name: Require actual English and Ukrainian NVDA speech and ordinary keyboard workflows
       timeout-minutes: 9
       run: |
