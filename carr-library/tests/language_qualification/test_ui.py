@@ -292,3 +292,35 @@ def test_res13_language_matrix_dictionary_and_mnemonics_are_complete():
         assert all('&' not in accessible_caption(tr(label)) for label in labels)
     assert caption('uk', 'Enumerating configured local voices') == 'Перелік налаштованих локальних голосів'
     assert caption('uk', 'Reading local language execution evidence') == 'Читання локальних доказів виконання для мов'
+
+
+@pytest.mark.parametrize('stage', ['voices', 'notices', 'none'])
+def test_res15_late_inventory_cancellation(monkeypatch, stage):
+    cancel = Event()
+    calls = []
+    voice = synthetic_inventory().voices[0]
+
+    class Registry:
+        def voices(self, **kwargs):
+            calls.append('voices')
+            assert kwargs['refresh'] is True and callable(kwargs['cancelled'])
+            if stage == 'voices':
+                cancel.set()
+            return (voice,)
+
+        @property
+        def notices(self):
+            calls.append('notices')
+            if stage == 'notices':
+                cancel.set()
+            return ({'engine': 'fixture', 'reason': 'Optional pack absent'},)
+
+    monkeypatch.setattr(matrix_module, '_voice_registry', lambda library: Registry())
+    if stage == 'none':
+        result = collect_installed_voices(object(), cancelled=cancel.is_set)
+        assert result.voices == (voice,)
+        assert result.notices == ('fixture: Optional pack absent',)
+    else:
+        with pytest.raises(InterruptedError, match='cancelled'):
+            collect_installed_voices(object(), cancelled=cancel.is_set)
+    assert calls == (['voices'] if stage == 'voices' else ['voices', 'notices'])
