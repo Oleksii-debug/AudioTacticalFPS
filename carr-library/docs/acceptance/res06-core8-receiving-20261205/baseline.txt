@@ -1,0 +1,1136 @@
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..FFFFFFFFF.FFFFFFFFFFFF.... [ 32%]
+....FF.FFFFFFFFFFFF.F....FFFFF...F...................................... [ 64%]
+.....FFFFFFFFFFF.......FF.................................FFFFFFFFFFFFFF [ 97%]
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u202e] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u202e' not in '{\n  "schem...   }\n  ]\n}'
+E     
+E     '\u202e' is contained here:
+E        "Proposed‮",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (8 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u2066] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u2066' not in '{\n  "schem...   }\n  ]\n}'
+E     
+E     '\u2066' is contained here:
+E        "Proposed⁦",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (8 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u2069] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u2069' not in '{\n  "schem...   }\n  ]\n}'
+E     
+E     '\u2069' is contained here:
+E        "Proposed⁩",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (8 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u200b] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u200b' not in '{\n  "schem...   }\n  ]\n}'
+E     
+E     '\u200b' is contained here:
+E        "Proposed​",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (8 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u200d] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u200d' not in '{\n  "schem...   }\n  ]\n}'
+E     
+E     '\u200d' is contained here:
+E        "Proposed‍",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (8 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u2028] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u2028' not in '{\n  "schem...   }\n  ]\n}'
+E     
+E     '\u2028' is contained here:
+E     ?           ^^^
+E        "Proposed
+E     
+E     ?           ^
+E       ",...
+E     
+E     ...Full output truncated (15 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u2029] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u2029' not in '{\n  "schem...   }\n  ]\n}'
+E     
+E     '\u2029' is contained here:
+E     ?           ^^^
+E        "Proposed
+E     
+E     ?           ^
+E       ",...
+E     
+E     ...Full output truncated (15 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\x7f] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\x7f' not in '{\n  "schem...   }\n  ]\n}'
+E     
+E     '\x7f' is contained here:
+E        "Proposed",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (8 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\x85] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\x85' not in '{\n  "schem...   }\n  ]\n}'
+E     
+E     '\x85' is contained here:
+E     ?           ^^^
+E        "Proposed
+E     
+E     ?           ^
+E       ",...
+E     
+E     ...Full output truncated (15 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\xa0] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\xa0' not in '{\n  "schem...   }\n  ]\n}'
+E     
+E     '\xa0' is contained here:
+E        "Proposed ",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (8 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\U000e0001] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\U000e0001' not in '{\n  "schem...   }\n  ]\n}'
+E     
+E     '\U000e0001' is contained here:
+E        "Proposed󠀁",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (8 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u202e] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u202e' not in '{\n  "schem...   }\n  ]\n}'
+E     
+E     '\u202e' is contained here:
+E        "Proposed‮",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (8 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u2066] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u2066' not in '{\n  "schem...   }\n  ]\n}'
+E     
+E     '\u2066' is contained here:
+E        "Proposed⁦",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (8 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u2069] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u2069' not in '{\n  "schem...   }\n  ]\n}'
+E     
+E     '\u2069' is contained here:
+E        "Proposed⁩",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (8 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u200b] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u200b' not in '{\n  "schem...   }\n  ]\n}'
+E     
+E     '\u200b' is contained here:
+E        "Proposed​",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (8 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u200d] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u200d' not in '{\n  "schem...   }\n  ]\n}'
+E     
+E     '\u200d' is contained here:
+E        "Proposed‍",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (8 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u2028] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u2028' not in '{\n  "schem...   }\n  ]\n}'
+E     
+E     '\u2028' is contained here:
+E     ?           ^^^
+E        "Proposed
+E     
+E     ?           ^
+E       ",...
+E     
+E     ...Full output truncated (15 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u2029] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u2029' not in '{\n  "schem...   }\n  ]\n}'
+E     
+E     '\u2029' is contained here:
+E     ?           ^^^
+E        "Proposed
+E     
+E     ?           ^
+E       ",...
+E     
+E     ...Full output truncated (15 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\x7f] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\x7f' not in '{\n  "schem...   }\n  ]\n}'
+E     
+E     '\x7f' is contained here:
+E        "Proposed",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (8 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\x85] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\x85' not in '{\n  "schem...   }\n  ]\n}'
+E     
+E     '\x85' is contained here:
+E     ?           ^^^
+E        "Proposed
+E     
+E     ?           ^
+E       ",...
+E     
+E     ...Full output truncated (15 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\xa0] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\xa0' not in '{\n  "schem...   }\n  ]\n}'
+E     
+E     '\xa0' is contained here:
+E        "Proposed ",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (8 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\U000e0001] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\U000e0001' not in '{\n  "schem...   }\n  ]\n}'
+E     
+E     '\U000e0001' is contained here:
+E        "Proposed󠀁",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (8 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u202e] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u202e' not in '{\n  "schem...02e"\n  }\n}'
+E     
+E     '\u202e' is contained here:
+E        "Proposed‮",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (11 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u2066] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u2066' not in '{\n  "schem...066"\n  }\n}'
+E     
+E     '\u2066' is contained here:
+E        "Proposed⁦",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (11 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u2069] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u2069' not in '{\n  "schem...069"\n  }\n}'
+E     
+E     '\u2069' is contained here:
+E        "Proposed⁩",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (11 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u200b] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u200b' not in '{\n  "schem...00b"\n  }\n}'
+E     
+E     '\u200b' is contained here:
+E        "Proposed​",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (11 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u200d] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u200d' not in '{\n  "schem...00d"\n  }\n}'
+E     
+E     '\u200d' is contained here:
+E        "Proposed‍",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (11 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u2028] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u2028' not in '{\n  "schem...028"\n  }\n}'
+E     
+E     '\u2028' is contained here:
+E     ?           ^^^
+E        "Proposed
+E     
+E     ?           ^
+E       ",...
+E     
+E     ...Full output truncated (20 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u2029] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u2029' not in '{\n  "schem...029"\n  }\n}'
+E     
+E     '\u2029' is contained here:
+E     ?           ^^^
+E        "Proposed
+E     
+E     ?           ^
+E       ",...
+E     
+E     ...Full output truncated (20 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\x7f] __
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\x7f' not in '{\n  "schem...x7f"\n  }\n}'
+E     
+E     '\x7f' is contained here:
+E        "Proposed",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (11 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\x85] __
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\x85' not in '{\n  "schem...x85"\n  }\n}'
+E     
+E     '\x85' is contained here:
+E     ?           ^^^
+E        "Proposed
+E     
+E     ?           ^
+E       ",...
+E     
+E     ...Full output truncated (20 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\xa0] __
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\xa0' not in '{\n  "schem...xa0"\n  }\n}'
+E     
+E     '\xa0' is contained here:
+E        "Proposed ",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (11 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\U000e0001] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\U000e0001' not in '{\n  "schem...001"\n  }\n}'
+E     
+E     '\U000e0001' is contained here:
+E        "Proposed󠀁",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (11 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u202e] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u202e' not in '{\n  "schem...02e"\n  }\n}'
+E     
+E     '\u202e' is contained here:
+E        "Proposed‮",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (11 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u2066] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u2066' not in '{\n  "schem...066"\n  }\n}'
+E     
+E     '\u2066' is contained here:
+E        "Proposed⁦",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (11 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u2069] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u2069' not in '{\n  "schem...069"\n  }\n}'
+E     
+E     '\u2069' is contained here:
+E        "Proposed⁩",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (11 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u200b] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u200b' not in '{\n  "schem...00b"\n  }\n}'
+E     
+E     '\u200b' is contained here:
+E        "Proposed​",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (11 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u200d] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u200d' not in '{\n  "schem...00d"\n  }\n}'
+E     
+E     '\u200d' is contained here:
+E        "Proposed‍",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (11 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u2028] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u2028' not in '{\n  "schem...028"\n  }\n}'
+E     
+E     '\u2028' is contained here:
+E     ?           ^^^
+E        "Proposed
+E     
+E     ?           ^
+E       ",...
+E     
+E     ...Full output truncated (20 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u2029] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\u2029' not in '{\n  "schem...029"\n  }\n}'
+E     
+E     '\u2029' is contained here:
+E     ?           ^^^
+E        "Proposed
+E     
+E     ?           ^
+E       ",...
+E     
+E     ...Full output truncated (20 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\x7f] __
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\x7f' not in '{\n  "schem...x7f"\n  }\n}'
+E     
+E     '\x7f' is contained here:
+E        "Proposed",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (11 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\x85] __
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\x85' not in '{\n  "schem...x85"\n  }\n}'
+E     
+E     '\x85' is contained here:
+E     ?           ^^^
+E        "Proposed
+E     
+E     ?           ^
+E       ",...
+E     
+E     ...Full output truncated (20 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\xa0] __
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\xa0' not in '{\n  "schem...xa0"\n  }\n}'
+E     
+E     '\xa0' is contained here:
+E        "Proposed ",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (11 lines hidden), use '-vv' to show)
+_ test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\U000e0001] _
+tests/assistant/test_res06_review_display_controls.py:24: in test_model_controls_are_escaped_without_changing_decoded_plan
+    assert character not in encoded and character not in review
+E   assert ('\U000e0001' not in '{\n  "schem...001"\n  }\n}'
+E     
+E     '\U000e0001' is contained here:
+E        "Proposed󠀁",
+E     ?           +
+E         "steps": [
+E           {
+E             "tool": "audio.plan",...
+E     
+E     ...Full output truncated (11 lines hidden), use '-vv' to show)
+_ test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"shell","tool":"voice.list"}]}] _
+tests/assistant/test_res06_strict_plan_clarification_receiver.py:26: in test_direct_and_manual_plan_reject_ambiguous_json
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_ test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"audio.plan","arguments":{"text":"old","text":"new"}}]}] _
+tests/assistant/test_res06_strict_plan_clarification_receiver.py:26: in test_direct_and_manual_plan_reject_ambiguous_json
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_ test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"voice.list"}],"st\\u0065ps":[{"tool":"voice.list"}]}] _
+tests/assistant/test_res06_strict_plan_clarification_receiver.py:26: in test_direct_and_manual_plan_reject_ambiguous_json
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_ test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"voice.list"}],"summary":"old","summary":"new"}] _
+tests/assistant/test_res06_strict_plan_clarification_receiver.py:26: in test_direct_and_manual_plan_reject_ambiguous_json
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_ test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"voice.list"}],"summary":NaN,"summary":"new"}] _
+tests/assistant/test_res06_strict_plan_clarification_receiver.py:26: in test_direct_and_manual_plan_reject_ambiguous_json
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_ test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"voice.list"}],"summary":Infinity,"summary":"new"}] _
+tests/assistant/test_res06_strict_plan_clarification_receiver.py:26: in test_direct_and_manual_plan_reject_ambiguous_json
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_ test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"voice.list"}],"summary":-Infinity,"summary":"new"}] _
+tests/assistant/test_res06_strict_plan_clarification_receiver.py:26: in test_direct_and_manual_plan_reject_ambiguous_json
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_ test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"voice.list"}],"summary":1e999,"summary":"new"}] _
+tests/assistant/test_res06_strict_plan_clarification_receiver.py:26: in test_direct_and_manual_plan_reject_ambiguous_json
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_ test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"voice.list"}],"summary":-1e999,"summary":"new"}] _
+tests/assistant/test_res06_strict_plan_clarification_receiver.py:26: in test_direct_and_manual_plan_reject_ambiguous_json
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+____ test_clarification_is_inert_and_preserves_printable_text[Which voice?] ____
+tests/assistant/test_res06_strict_plan_clarification_receiver.py:54: in test_clarification_is_inert_and_preserves_printable_text
+    assert 'untrusted text' in str(exc.value)
+E   AssertionError: assert 'untrusted text' in 'Review the local model clarification: Which voice?'
+E    +  where 'Review the local model clarification: Which voice?' = str(PlanNeedsInput('Review the local model clarification: Which voice?'))
+E    +    where PlanNeedsInput('Review the local model clarification: Which voice?') = <ExceptionInfo PlanNeedsInput('Review the local model clarification: Which voice?') tblen=2>.value
+_ test_clarification_is_inert_and_preserves_printable_text[\u042f\u043a\u0438\u0439 \u0433\u043e\u043b\u043e\u0441?\n\u042f\u043a\u0430 \u043c\u043e\u0432\u0430?] _
+tests/assistant/test_res06_strict_plan_clarification_receiver.py:54: in test_clarification_is_inert_and_preserves_printable_text
+    assert 'untrusted text' in str(exc.value)
+E   AssertionError: assert 'untrusted text' in 'Review the local model clarification: Який голос?\nЯка мова?'
+E    +  where 'Review the local model clarification: Який голос?\nЯка мова?' = str(PlanNeedsInput('Review the local model clarification: Який голос?\nЯка мова?'))
+E    +    where PlanNeedsInput('Review the local model clarification: Який голос?\nЯка мова?') = <ExceptionInfo PlanNeedsInput('Review the local model clarification: Який голос?\nЯка мова?') tblen=2>.value
+___ test_clarification_is_inert_and_preserves_printable_text[Ktor\xfd hlas?] ___
+tests/assistant/test_res06_strict_plan_clarification_receiver.py:54: in test_clarification_is_inert_and_preserves_printable_text
+    assert 'untrusted text' in str(exc.value)
+E   AssertionError: assert 'untrusted text' in 'Review the local model clarification: Ktorý hlas?'
+E    +  where 'Review the local model clarification: Ktorý hlas?' = str(PlanNeedsInput('Review the local model clarification: Ktorý hlas?'))
+E    +    where PlanNeedsInput('Review the local model clarification: Ktorý hlas?') = <ExceptionInfo PlanNeedsInput('Review the local model clarification: Ktorý hlas?') tblen=2>.value
+_ test_clarification_is_inert_and_preserves_printable_text[\u0623\u064a \u0635\u0648\u062a\u061f] _
+tests/assistant/test_res06_strict_plan_clarification_receiver.py:54: in test_clarification_is_inert_and_preserves_printable_text
+    assert 'untrusted text' in str(exc.value)
+E   AssertionError: assert 'untrusted text' in 'Review the local model clarification: أي صوت؟'
+E    +  where 'Review the local model clarification: أي صوت؟' = str(PlanNeedsInput('Review the local model clarification: أي صوت؟'))
+E    +    where PlanNeedsInput('Review the local model clarification: أي صوت؟') = <ExceptionInfo PlanNeedsInput('Review the local model clarification: أي صوت؟') tblen=2>.value
+_ test_clarification_is_inert_and_preserves_printable_text[\u54ea\u4e2a\u58f0\u97f3\uff1f] _
+tests/assistant/test_res06_strict_plan_clarification_receiver.py:54: in test_clarification_is_inert_and_preserves_printable_text
+    assert 'untrusted text' in str(exc.value)
+E   AssertionError: assert 'untrusted text' in 'Review the local model clarification: 哪个声音？'
+E    +  where 'Review the local model clarification: 哪个声音？' = str(PlanNeedsInput('Review the local model clarification: 哪个声音？'))
+E    +    where PlanNeedsInput('Review the local model clarification: 哪个声音？') = <ExceptionInfo PlanNeedsInput('Review the local model clarification: 哪个声音？') tblen=2>.value
+___ test_clarification_is_inert_and_preserves_printable_text[Quelle voix ?] ____
+tests/assistant/test_res06_strict_plan_clarification_receiver.py:54: in test_clarification_is_inert_and_preserves_printable_text
+    assert 'untrusted text' in str(exc.value)
+E   AssertionError: assert 'untrusted text' in 'Review the local model clarification: Quelle voix ?'
+E    +  where 'Review the local model clarification: Quelle voix ?' = str(PlanNeedsInput('Review the local model clarification: Quelle voix ?'))
+E    +    where PlanNeedsInput('Review the local model clarification: Quelle voix ?') = <ExceptionInfo PlanNeedsInput('Review the local model clarification: Quelle voix ?') tblen=2>.value
+_ test_clarification_is_inert_and_preserves_printable_text[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx] _
+tests/assistant/test_res06_strict_plan_clarification_receiver.py:54: in test_clarification_is_inert_and_preserves_printable_text
+    assert 'untrusted text' in str(exc.value)
+E   AssertionError: assert 'untrusted text' in 'Review the local model clarification: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+E    +  where 'Review the local model clarification: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' = str(PlanNeedsInput('Review the local model clarification: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'))
+E    +    where PlanNeedsInput('Review the local model clarification: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx') = <ExceptionInfo PlanNeedsInput('Review the local model clarification: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx') tblen=2>.value
+_ test_control_or_invalid_clarification_never_becomes_displayable_question[\x1b[31m] _
+tests/assistant/test_res06_strict_plan_clarification_receiver.py:65: in test_control_or_invalid_clarification_never_becomes_displayable_question
+    assert not isinstance(exc.value, PlanNeedsInput)
+E   AssertionError: assert not True
+E    +  where True = isinstance(PlanNeedsInput('Review the local model clarification: \x1b[31m'), PlanNeedsInput)
+E    +    where PlanNeedsInput('Review the local model clarification: \x1b[31m') = <ExceptionInfo PlanNeedsInput('Review the local model clarification: \x1b[31m') tblen=2>.value
+_ test_control_or_invalid_clarification_never_becomes_displayable_question[line\rnext] _
+tests/assistant/test_res06_strict_plan_clarification_receiver.py:65: in test_control_or_invalid_clarification_never_becomes_displayable_question
+    assert not isinstance(exc.value, PlanNeedsInput)
+E   AssertionError: assert not True
+E    +  where True = isinstance(PlanNeedsInput('Review the local model clarification: line\rnext'), PlanNeedsInput)
+E    +    where PlanNeedsInput('Review the local model clarification: line\rnext') = <ExceptionInfo PlanNeedsInput('Review the local model clarification: line\rnext') tblen=2>.value
+_ test_control_or_invalid_clarification_never_becomes_displayable_question[tab\ttext] _
+tests/assistant/test_res06_strict_plan_clarification_receiver.py:65: in test_control_or_invalid_clarification_never_becomes_displayable_question
+    assert not isinstance(exc.value, PlanNeedsInput)
+E   AssertionError: assert not True
+E    +  where True = isinstance(PlanNeedsInput('Review the local model clarification: tab\ttext'), PlanNeedsInput)
+E    +    where PlanNeedsInput('Review the local model clarification: tab\ttext') = <ExceptionInfo PlanNeedsInput('Review the local model clarification: tab\ttext') tblen=2>.value
+_ test_control_or_invalid_clarification_never_becomes_displayable_question[\u202efoo] _
+tests/assistant/test_res06_strict_plan_clarification_receiver.py:65: in test_control_or_invalid_clarification_never_becomes_displayable_question
+    assert not isinstance(exc.value, PlanNeedsInput)
+E   AssertionError: assert not True
+E    +  where True = isinstance(PlanNeedsInput('Review the local model clarification: \u202efoo'), PlanNeedsInput)
+E    +    where PlanNeedsInput('Review the local model clarification: \u202efoo') = <ExceptionInfo PlanNeedsInput('Review the local model clarification: \u202efoo') tblen=2>.value
+_ test_control_or_invalid_clarification_never_becomes_displayable_question[\u200bfoo] _
+tests/assistant/test_res06_strict_plan_clarification_receiver.py:65: in test_control_or_invalid_clarification_never_becomes_displayable_question
+    assert not isinstance(exc.value, PlanNeedsInput)
+E   AssertionError: assert not True
+E    +  where True = isinstance(PlanNeedsInput('Review the local model clarification: \u200bfoo'), PlanNeedsInput)
+E    +    where PlanNeedsInput('Review the local model clarification: \u200bfoo') = <ExceptionInfo PlanNeedsInput('Review the local model clarification: \u200bfoo') tblen=2>.value
+_______________ test_catalogue_preserves_explicit_boolean[True] ________________
+tests/assistant/test_res06_voice_availability.py:24: in test_catalogue_preserves_explicit_boolean
+    assert result['voices'][0]['available'] is available
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'available'
+_______________ test_catalogue_preserves_explicit_boolean[False] _______________
+tests/assistant/test_res06_voice_availability.py:24: in test_catalogue_preserves_explicit_boolean
+    assert result['voices'][0]['available'] is available
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'available'
+__________ test_rejects_malformed_availability_before_advancing[None] __________
+tests/assistant/test_res06_voice_availability.py:44: in test_rejects_malformed_availability_before_advancing
+    with pytest.raises(ValueError, match='boolean availability'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+___________ test_rejects_malformed_availability_before_advancing[0] ____________
+tests/assistant/test_res06_voice_availability.py:44: in test_rejects_malformed_availability_before_advancing
+    with pytest.raises(ValueError, match='boolean availability'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+___________ test_rejects_malformed_availability_before_advancing[1] ____________
+tests/assistant/test_res06_voice_availability.py:44: in test_rejects_malformed_availability_before_advancing
+    with pytest.raises(ValueError, match='boolean availability'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_________ test_rejects_malformed_availability_before_advancing[false] __________
+tests/assistant/test_res06_voice_availability.py:44: in test_rejects_malformed_availability_before_advancing
+    with pytest.raises(ValueError, match='boolean availability'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_______ test_rejects_malformed_availability_before_advancing[available4] _______
+tests/assistant/test_res06_voice_availability.py:44: in test_rejects_malformed_availability_before_advancing
+    with pytest.raises(ValueError, match='boolean availability'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_______ test_rejects_malformed_availability_before_advancing[available5] _______
+tests/assistant/test_res06_voice_availability.py:44: in test_rejects_malformed_availability_before_advancing
+    with pytest.raises(ValueError, match='boolean availability'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+________________ test_mixed_inventory_and_exact_utf8_budget[1] _________________
+tests/assistant/test_res06_voice_availability.py:55: in test_mixed_inventory_and_exact_utf8_budget
+    assert [row.get('available') for row in result['voices']] == [False, True, None][:limit]
+E   assert [None] == [False]
+E     
+E     At index 0 diff: None != False
+E     Use -v to get more diff
+________________ test_mixed_inventory_and_exact_utf8_budget[2] _________________
+tests/assistant/test_res06_voice_availability.py:55: in test_mixed_inventory_and_exact_utf8_budget
+    assert [row.get('available') for row in result['voices']] == [False, True, None][:limit]
+E   assert [None, None] == [False, True]
+E     
+E     At index 0 diff: None != False
+E     Use -v to get more diff
+________________ test_mixed_inventory_and_exact_utf8_budget[3] _________________
+tests/assistant/test_res06_voice_availability.py:55: in test_mixed_inventory_and_exact_utf8_budget
+    assert [row.get('available') for row in result['voices']] == [False, True, None][:limit]
+E   assert [None, None, None] == [False, True, None]
+E     
+E     At index 0 diff: None != False
+E     Use -v to get more diff
+_____________ test_invalid_or_unavailable_voice_is_not_admitted[1] _____________
+tests/assistant/test_res06_voice_review_metadata.py:12: in test_invalid_or_unavailable_voice_is_not_admitted
+    with pytest.raises(ValueError, match='currently available'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+___________ test_invalid_or_unavailable_voice_is_not_admitted[false] ___________
+tests/assistant/test_res06_voice_review_metadata.py:12: in test_invalid_or_unavailable_voice_is_not_admitted
+    with pytest.raises(ValueError, match='currently available'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+___________ test_invalid_or_unavailable_voice_is_not_admitted[true] ____________
+tests/assistant/test_res06_voice_review_metadata.py:12: in test_invalid_or_unavailable_voice_is_not_admitted
+    with pytest.raises(ValueError, match='currently available'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_______ test_invalid_or_unavailable_voice_is_not_admitted[availability4] _______
+tests/assistant/test_res06_voice_review_metadata.py:12: in test_invalid_or_unavailable_voice_is_not_admitted
+    with pytest.raises(ValueError, match='currently available'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+______ test_malformed_advertised_language_cannot_authorize_synthesis[en-] ______
+tests/assistant/test_res06_voice_review_metadata.py:27: in test_malformed_advertised_language_cannot_authorize_synthesis
+    with pytest.raises(ValueError, match='valid language inventory'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_____ test_malformed_advertised_language_cannot_authorize_synthesis[en-!] ______
+tests/assistant/test_res06_voice_review_metadata.py:27: in test_malformed_advertised_language_cannot_authorize_synthesis
+    with pytest.raises(ValueError, match='valid language inventory'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+____ test_malformed_advertised_language_cannot_authorize_synthesis[en bad] _____
+tests/assistant/test_res06_voice_review_metadata.py:27: in test_malformed_advertised_language_cannot_authorize_synthesis
+    with pytest.raises(ValueError, match='valid language inventory'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_ test_malformed_advertised_language_cannot_authorize_synthesis[en-123456789] __
+tests/assistant/test_res06_voice_review_metadata.py:27: in test_malformed_advertised_language_cannot_authorize_synthesis
+    with pytest.raises(ValueError, match='valid language inventory'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+____ test_malformed_advertised_language_cannot_authorize_synthesis[en--US] _____
+tests/assistant/test_res06_voice_review_metadata.py:27: in test_malformed_advertised_language_cannot_authorize_synthesis
+    with pytest.raises(ValueError, match='valid language inventory'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_____________________ test_stop_during_language_inventory ______________________
+tests/assistant/test_res06_voice_review_metadata.py:40: in test_stop_during_language_inventory
+    with pytest.raises(InterruptedError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'InterruptedError'>
+_ test_private_profile_admission_rejects_identical_hardlinks[manifest.json-register] _
+tests/audio/test_res01_portable_receipt.py:253: in test_private_profile_admission_rejects_identical_hardlinks
+    with pytest.raises(ModelManifestError, match='without hard links'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+_ test_private_profile_admission_rejects_identical_hardlinks[manifest.json-reopen] _
+tests/audio/test_res01_portable_receipt.py:253: in test_private_profile_admission_rejects_identical_hardlinks
+    with pytest.raises(ModelManifestError, match='without hard links'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+_ test_private_profile_admission_rejects_identical_hardlinks[sample.wav-register] _
+tests/audio/test_res01_portable_receipt.py:253: in test_private_profile_admission_rejects_identical_hardlinks
+    with pytest.raises(ModelManifestError, match='without hard links'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+_ test_private_profile_admission_rejects_identical_hardlinks[sample.wav-reopen] _
+tests/audio/test_res01_portable_receipt.py:253: in test_private_profile_admission_rejects_identical_hardlinks
+    with pytest.raises(ModelManifestError, match='without hard links'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+_ test_private_profile_admission_rejects_identical_hardlinks[sample.txt-register] _
+tests/audio/test_res01_portable_receipt.py:253: in test_private_profile_admission_rejects_identical_hardlinks
+    with pytest.raises(ModelManifestError, match='without hard links'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+_ test_private_profile_admission_rejects_identical_hardlinks[sample.txt-reopen] _
+tests/audio/test_res01_portable_receipt.py:253: in test_private_profile_admission_rejects_identical_hardlinks
+    with pytest.raises(ModelManifestError, match='without hard links'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+_ test_private_profile_admission_bounds_asset_verification[sample.wav-register] _
+tests/audio/test_res01_portable_receipt.py:275: in test_private_profile_admission_bounds_asset_verification
+    store.register(path, expected_sha256=receipt)
+src/carr_library/runtime_settings.py:259: in register
+    reviewed = self.inspect(manifest_path, expected_sha256=expected_sha256, cancelled=cancelled)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/runtime_settings.py:222: in inspect
+    report = manifest.verify(require_complete=True, cancelled=cancelled)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/model_manifest.py:346: in verify
+    raise ModelManifestError(f'Checksum mismatch for local asset: {name}')
+E   carr_library.audio.model_manifest.ModelManifestError: Checksum mismatch for local asset: sample.wav
+
+During handling of the above exception, another exception occurred:
+tests/audio/test_res01_portable_receipt.py:273: in test_private_profile_admission_bounds_asset_verification
+    with pytest.raises(ModelManifestError, match='verification budget'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'verification budget'
+E     Actual message: 'Checksum mismatch for local asset: sample.wav'
+_ test_private_profile_admission_bounds_asset_verification[sample.wav-reopen] __
+tests/audio/test_res01_portable_receipt.py:277: in test_private_profile_admission_bounds_asset_verification
+    EngineProfileStore(library).admit(previous.id)
+src/carr_library/runtime_settings.py:313: in admit
+    reviewed = self.review(identity, cancelled=cancelled)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/runtime_settings.py:303: in review
+    reviewed = self.inspect(profile.manifest_path, expected_sha256=profile.manifest_sha256,
+src/carr_library/runtime_settings.py:222: in inspect
+    report = manifest.verify(require_complete=True, cancelled=cancelled)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/model_manifest.py:346: in verify
+    raise ModelManifestError(f'Checksum mismatch for local asset: {name}')
+E   carr_library.audio.model_manifest.ModelManifestError: Checksum mismatch for local asset: sample.wav
+
+During handling of the above exception, another exception occurred:
+tests/audio/test_res01_portable_receipt.py:273: in test_private_profile_admission_bounds_asset_verification
+    with pytest.raises(ModelManifestError, match='verification budget'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'verification budget'
+E     Actual message: 'Checksum mismatch for local asset: sample.wav'
+_ test_private_profile_admission_bounds_asset_verification[sample.txt-register] _
+tests/audio/test_res01_portable_receipt.py:275: in test_private_profile_admission_bounds_asset_verification
+    store.register(path, expected_sha256=receipt)
+src/carr_library/runtime_settings.py:259: in register
+    reviewed = self.inspect(manifest_path, expected_sha256=expected_sha256, cancelled=cancelled)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/runtime_settings.py:222: in inspect
+    report = manifest.verify(require_complete=True, cancelled=cancelled)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/model_manifest.py:346: in verify
+    raise ModelManifestError(f'Checksum mismatch for local asset: {name}')
+E   carr_library.audio.model_manifest.ModelManifestError: Checksum mismatch for local asset: sample.txt
+
+During handling of the above exception, another exception occurred:
+tests/audio/test_res01_portable_receipt.py:273: in test_private_profile_admission_bounds_asset_verification
+    with pytest.raises(ModelManifestError, match='verification budget'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'verification budget'
+E     Actual message: 'Checksum mismatch for local asset: sample.txt'
+_ test_private_profile_admission_bounds_asset_verification[sample.txt-reopen] __
+tests/audio/test_res01_portable_receipt.py:277: in test_private_profile_admission_bounds_asset_verification
+    EngineProfileStore(library).admit(previous.id)
+src/carr_library/runtime_settings.py:313: in admit
+    reviewed = self.review(identity, cancelled=cancelled)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/runtime_settings.py:303: in review
+    reviewed = self.inspect(profile.manifest_path, expected_sha256=profile.manifest_sha256,
+src/carr_library/runtime_settings.py:222: in inspect
+    report = manifest.verify(require_complete=True, cancelled=cancelled)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/model_manifest.py:346: in verify
+    raise ModelManifestError(f'Checksum mismatch for local asset: {name}')
+E   carr_library.audio.model_manifest.ModelManifestError: Checksum mismatch for local asset: sample.txt
+
+During handling of the above exception, another exception occurred:
+tests/audio/test_res01_portable_receipt.py:273: in test_private_profile_admission_bounds_asset_verification
+    with pytest.raises(ModelManifestError, match='verification budget'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'verification budget'
+E     Actual message: 'Checksum mismatch for local asset: sample.txt'
+________ test_cli_import_and_reopened_resume_keep_profile_and_original _________
+tests/e2e/test_streamed_import_cli.py:51: in test_cli_import_and_reopened_resume_keep_profile_and_original
+    assert json.loads(run.stderr.splitlines()[0]) == dict(state='prepared', request_id=result['request_id'])
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   IndexError: list index out of range
+________ test_existing_database_name_alone_does_not_authorize_creation _________
+tests/e2e/test_streamed_import_cli.py:99: in test_existing_database_name_alone_does_not_authorize_creation
+    assert database.read_bytes() == b''
+E   AssertionError: assert b'SQLite form...ERE doi<>\'\'' == b''
+E     
+E     Use -v to get more diff
+_____ test_prepared_receipt_precedes_worker_failure_and_remains_resumable ______
+tests/e2e/test_streamed_import_cli.py:127: in test_prepared_receipt_precedes_worker_failure_and_remains_resumable
+    assert len(seen) == 1
+E   assert 0 == 1
+E    +  where 0 = len([])
+___ test_parent_admits_only_request_bound_https_receipt[200-0-8-0-0-8-True] ____
+tests/security/test_update_https.py:532: in test_parent_admits_only_request_bound_https_receipt
+    from carr_library.security.update_transport import _validate_transfer_receipt
+E   ImportError: cannot import name '_validate_transfer_receipt' from 'carr_library.security.update_transport' (/home/agent/core8-qualification-5df1e17f/carr-library/src/carr_library/security/update_transport.py)
+__ test_parent_admits_only_request_bound_https_receipt[200-0-10-4-10-10-True] __
+tests/security/test_update_https.py:532: in test_parent_admits_only_request_bound_https_receipt
+    from carr_library.security.update_transport import _validate_transfer_receipt
+E   ImportError: cannot import name '_validate_transfer_receipt' from 'carr_library.security.update_transport' (/home/agent/core8-qualification-5df1e17f/carr-library/src/carr_library/security/update_transport.py)
+__ test_parent_admits_only_request_bound_https_receipt[206-4-10-4-10-10-True] __
+tests/security/test_update_https.py:532: in test_parent_admits_only_request_bound_https_receipt
+    from carr_library.security.update_transport import _validate_transfer_receipt
+E   ImportError: cannot import name '_validate_transfer_receipt' from 'carr_library.security.update_transport' (/home/agent/core8-qualification-5df1e17f/carr-library/src/carr_library/security/update_transport.py)
+___ test_parent_admits_only_request_bound_https_receipt[404-0-0-0-0-0-True] ____
+tests/security/test_update_https.py:532: in test_parent_admits_only_request_bound_https_receipt
+    from carr_library.security.update_transport import _validate_transfer_receipt
+E   ImportError: cannot import name '_validate_transfer_receipt' from 'carr_library.security.update_transport' (/home/agent/core8-qualification-5df1e17f/carr-library/src/carr_library/security/update_transport.py)
+___ test_parent_admits_only_request_bound_https_receipt[404-4-4-4-10-4-True] ___
+tests/security/test_update_https.py:532: in test_parent_admits_only_request_bound_https_receipt
+    from carr_library.security.update_transport import _validate_transfer_receipt
+E   ImportError: cannot import name '_validate_transfer_receipt' from 'carr_library.security.update_transport' (/home/agent/core8-qualification-5df1e17f/carr-library/src/carr_library/security/update_transport.py)
+_ test_parent_admits_only_request_bound_https_receipt[200-4-10-4-10-10-False] __
+tests/security/test_update_https.py:532: in test_parent_admits_only_request_bound_https_receipt
+    from carr_library.security.update_transport import _validate_transfer_receipt
+E   ImportError: cannot import name '_validate_transfer_receipt' from 'carr_library.security.update_transport' (/home/agent/core8-qualification-5df1e17f/carr-library/src/carr_library/security/update_transport.py)
+_ test_parent_admits_only_request_bound_https_receipt[206-0-10-4-10-10-False] __
+tests/security/test_update_https.py:532: in test_parent_admits_only_request_bound_https_receipt
+    from carr_library.security.update_transport import _validate_transfer_receipt
+E   ImportError: cannot import name '_validate_transfer_receipt' from 'carr_library.security.update_transport' (/home/agent/core8-qualification-5df1e17f/carr-library/src/carr_library/security/update_transport.py)
+_ test_parent_admits_only_request_bound_https_receipt[206-3-10-4-10-10-False] __
+tests/security/test_update_https.py:532: in test_parent_admits_only_request_bound_https_receipt
+    from carr_library.security.update_transport import _validate_transfer_receipt
+E   ImportError: cannot import name '_validate_transfer_receipt' from 'carr_library.security.update_transport' (/home/agent/core8-qualification-5df1e17f/carr-library/src/carr_library/security/update_transport.py)
+_ test_parent_admits_only_request_bound_https_receipt[206-0-10-0-10-10-False] __
+tests/security/test_update_https.py:532: in test_parent_admits_only_request_bound_https_receipt
+    from carr_library.security.update_transport import _validate_transfer_receipt
+E   ImportError: cannot import name '_validate_transfer_receipt' from 'carr_library.security.update_transport' (/home/agent/core8-qualification-5df1e17f/carr-library/src/carr_library/security/update_transport.py)
+___ test_parent_admits_only_request_bound_https_receipt[206-0-8-0-0-8-False] ___
+tests/security/test_update_https.py:532: in test_parent_admits_only_request_bound_https_receipt
+    from carr_library.security.update_transport import _validate_transfer_receipt
+E   ImportError: cannot import name '_validate_transfer_receipt' from 'carr_library.security.update_transport' (/home/agent/core8-qualification-5df1e17f/carr-library/src/carr_library/security/update_transport.py)
+__ test_parent_admits_only_request_bound_https_receipt[404-0-4-4-10-4-False] ___
+tests/security/test_update_https.py:532: in test_parent_admits_only_request_bound_https_receipt
+    from carr_library.security.update_transport import _validate_transfer_receipt
+E   ImportError: cannot import name '_validate_transfer_receipt' from 'carr_library.security.update_transport' (/home/agent/core8-qualification-5df1e17f/carr-library/src/carr_library/security/update_transport.py)
+__ test_parent_admits_only_request_bound_https_receipt[404-4-5-4-10-5-False] ___
+tests/security/test_update_https.py:532: in test_parent_admits_only_request_bound_https_receipt
+    from carr_library.security.update_transport import _validate_transfer_receipt
+E   ImportError: cannot import name '_validate_transfer_receipt' from 'carr_library.security.update_transport' (/home/agent/core8-qualification-5df1e17f/carr-library/src/carr_library/security/update_transport.py)
+___ test_parent_admits_only_request_bound_https_receipt[404-0-1-0-0-1-False] ___
+tests/security/test_update_https.py:532: in test_parent_admits_only_request_bound_https_receipt
+    from carr_library.security.update_transport import _validate_transfer_receipt
+E   ImportError: cannot import name '_validate_transfer_receipt' from 'carr_library.security.update_transport' (/home/agent/core8-qualification-5df1e17f/carr-library/src/carr_library/security/update_transport.py)
+___ test_parent_admits_only_request_bound_https_receipt[200-0-0-0-0-0-False] ___
+tests/security/test_update_https.py:532: in test_parent_admits_only_request_bound_https_receipt
+    from carr_library.security.update_transport import _validate_transfer_receipt
+E   ImportError: cannot import name '_validate_transfer_receipt' from 'carr_library.security.update_transport' (/home/agent/core8-qualification-5df1e17f/carr-library/src/carr_library/security/update_transport.py)
+__ test_parent_admits_only_request_bound_https_receipt[206-4-9-4-10-9-False] ___
+tests/security/test_update_https.py:532: in test_parent_admits_only_request_bound_https_receipt
+    from carr_library.security.update_transport import _validate_transfer_receipt
+E   ImportError: cannot import name '_validate_transfer_receipt' from 'carr_library.security.update_transport' (/home/agent/core8-qualification-5df1e17f/carr-library/src/carr_library/security/update_transport.py)
+__ test_parent_admits_only_request_bound_https_receipt[200-0-10-0-10-9-False] __
+tests/security/test_update_https.py:532: in test_parent_admits_only_request_bound_https_receipt
+    from carr_library.security.update_transport import _validate_transfer_receipt
+E   ImportError: cannot import name '_validate_transfer_receipt' from 'carr_library.security.update_transport' (/home/agent/core8-qualification-5df1e17f/carr-library/src/carr_library/security/update_transport.py)
+_ test_parent_admits_only_request_bound_https_receipt[200-0-11-0-10-11-False] __
+tests/security/test_update_https.py:532: in test_parent_admits_only_request_bound_https_receipt
+    from carr_library.security.update_transport import _validate_transfer_receipt
+E   ImportError: cannot import name '_validate_transfer_receipt' from 'carr_library.security.update_transport' (/home/agent/core8-qualification-5df1e17f/carr-library/src/carr_library/security/update_transport.py)
+___ test_parent_admits_only_request_bound_https_receipt[302-0-8-0-0-8-False] ___
+tests/security/test_update_https.py:532: in test_parent_admits_only_request_bound_https_receipt
+    from carr_library.security.update_transport import _validate_transfer_receipt
+E   ImportError: cannot import name '_validate_transfer_receipt' from 'carr_library.security.update_transport' (/home/agent/core8-qualification-5df1e17f/carr-library/src/carr_library/security/update_transport.py)
+_ test_parent_admits_only_request_bound_https_receipt[200-False-8-0-0-8-False] _
+tests/security/test_update_https.py:532: in test_parent_admits_only_request_bound_https_receipt
+    from carr_library.security.update_transport import _validate_transfer_receipt
+E   ImportError: cannot import name '_validate_transfer_receipt' from 'carr_library.security.update_transport' (/home/agent/core8-qualification-5df1e17f/carr-library/src/carr_library/security/update_transport.py)
+__ test_parent_admits_only_request_bound_https_receipt[200-0-8.0-0-0-8-False] __
+tests/security/test_update_https.py:532: in test_parent_admits_only_request_bound_https_receipt
+    from carr_library.security.update_transport import _validate_transfer_receipt
+E   ImportError: cannot import name '_validate_transfer_receipt' from 'carr_library.security.update_transport' (/home/agent/core8-qualification-5df1e17f/carr-library/src/carr_library/security/update_transport.py)
+=========================== short test summary info ============================
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u202e]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u2066]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u2069]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u200b]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u200d]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u2028]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u2029]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\x7f]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\x85]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\xa0]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\U000e0001]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u202e]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u2066]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u2069]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u200b]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u200d]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u2028]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u2029]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\x7f]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\x85]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\xa0]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\U000e0001]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u202e]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u2066]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u2069]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u200b]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u200d]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u2028]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u2029]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\x7f]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\x85]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\xa0]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\U000e0001]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u202e]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u2066]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u2069]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u200b]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u200d]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u2028]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u2029]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\x7f]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\x85]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\xa0]
+FAILED tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\U000e0001]
+FAILED tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"shell","tool":"voice.list"}]}]
+FAILED tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"audio.plan","arguments":{"text":"old","text":"new"}}]}]
+FAILED tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"voice.list"}],"st\\u0065ps":[{"tool":"voice.list"}]}]
+FAILED tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"voice.list"}],"summary":"old","summary":"new"}]
+FAILED tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"voice.list"}],"summary":NaN,"summary":"new"}]
+FAILED tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"voice.list"}],"summary":Infinity,"summary":"new"}]
+FAILED tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"voice.list"}],"summary":-Infinity,"summary":"new"}]
+FAILED tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"voice.list"}],"summary":1e999,"summary":"new"}]
+FAILED tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"voice.list"}],"summary":-1e999,"summary":"new"}]
+FAILED tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[Which voice?]
+FAILED tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[\u042f\u043a\u0438\u0439 \u0433\u043e\u043b\u043e\u0441?\n\u042f\u043a\u0430 \u043c\u043e\u0432\u0430?]
+FAILED tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[Ktor\xfd hlas?]
+FAILED tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[\u0623\u064a \u0635\u0648\u062a\u061f]
+FAILED tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[\u54ea\u4e2a\u58f0\u97f3\uff1f]
+FAILED tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[Quelle voix ?]
+FAILED tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]
+FAILED tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[\x1b[31m]
+FAILED tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[line\rnext]
+FAILED tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[tab\ttext]
+FAILED tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[\u202efoo]
+FAILED tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[\u200bfoo]
+FAILED tests/assistant/test_res06_voice_availability.py::test_catalogue_preserves_explicit_boolean[True]
+FAILED tests/assistant/test_res06_voice_availability.py::test_catalogue_preserves_explicit_boolean[False]
+FAILED tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[None]
+FAILED tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[0]
+FAILED tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[1]
+FAILED tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[false]
+FAILED tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[available4]
+FAILED tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[available5]
+FAILED tests/assistant/test_res06_voice_availability.py::test_mixed_inventory_and_exact_utf8_budget[1]
+FAILED tests/assistant/test_res06_voice_availability.py::test_mixed_inventory_and_exact_utf8_budget[2]
+FAILED tests/assistant/test_res06_voice_availability.py::test_mixed_inventory_and_exact_utf8_budget[3]
+FAILED tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[1]
+FAILED tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[false]
+FAILED tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[true]
+FAILED tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[availability4]
+FAILED tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en-]
+FAILED tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en-!]
+FAILED tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en bad]
+FAILED tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en-123456789]
+FAILED tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en--US]
+FAILED tests/assistant/test_res06_voice_review_metadata.py::test_stop_during_language_inventory
+FAILED tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_rejects_identical_hardlinks[manifest.json-register]
+FAILED tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_rejects_identical_hardlinks[manifest.json-reopen]
+FAILED tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_rejects_identical_hardlinks[sample.wav-register]
+FAILED tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_rejects_identical_hardlinks[sample.wav-reopen]
+FAILED tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_rejects_identical_hardlinks[sample.txt-register]
+FAILED tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_rejects_identical_hardlinks[sample.txt-reopen]
+FAILED tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_bounds_asset_verification[sample.wav-register]
+FAILED tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_bounds_asset_verification[sample.wav-reopen]
+FAILED tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_bounds_asset_verification[sample.txt-register]
+FAILED tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_bounds_asset_verification[sample.txt-reopen]
+FAILED tests/e2e/test_streamed_import_cli.py::test_cli_import_and_reopened_resume_keep_profile_and_original
+FAILED tests/e2e/test_streamed_import_cli.py::test_existing_database_name_alone_does_not_authorize_creation
+FAILED tests/e2e/test_streamed_import_cli.py::test_prepared_receipt_precedes_worker_failure_and_remains_resumable
+FAILED tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-0-8-0-0-8-True]
+FAILED tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-0-10-4-10-10-True]
+FAILED tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[206-4-10-4-10-10-True]
+FAILED tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[404-0-0-0-0-0-True]
+FAILED tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[404-4-4-4-10-4-True]
+FAILED tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-4-10-4-10-10-False]
+FAILED tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[206-0-10-4-10-10-False]
+FAILED tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[206-3-10-4-10-10-False]
+FAILED tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[206-0-10-0-10-10-False]
+FAILED tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[206-0-8-0-0-8-False]
+FAILED tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[404-0-4-4-10-4-False]
+FAILED tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[404-4-5-4-10-5-False]
+FAILED tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[404-0-1-0-0-1-False]
+FAILED tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-0-0-0-0-0-False]
+FAILED tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[206-4-9-4-10-9-False]
+FAILED tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-0-10-0-10-9-False]
+FAILED tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-0-11-0-10-11-False]
+FAILED tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[302-0-8-0-0-8-False]
+FAILED tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-False-8-0-0-8-False]
+FAILED tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-0-8.0-0-0-8-False]
+119 failed, 103 passed in 28.31s

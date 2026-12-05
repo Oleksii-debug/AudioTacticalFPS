@@ -1,0 +1,278 @@
+RUN: required suite: tests/assistant/test_res06_review_display_controls.py
+RUN: required suite: tests/assistant/test_res06_strict_plan_clarification_receiver.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /home/agent/core8-qualification-5df1e17f-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/core8-qualification-5df1e17f/carr-library
+configfile: pyproject.toml
+collecting ... collected 30 items
+
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"shell","tool":"voice.list"}]}] PASSED [  3%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"audio.plan","arguments":{"text":"old","text":"new"}}]}] PASSED [  6%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"voice.list"}],"st\\u0065ps":[{"tool":"voice.list"}]}] PASSED [ 10%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"voice.list"}],"summary":"old","summary":"new"}] PASSED [ 13%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"voice.list"}],"summary":NaN,"summary":"new"}] PASSED [ 16%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"voice.list"}],"summary":Infinity,"summary":"new"}] PASSED [ 20%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"voice.list"}],"summary":-Infinity,"summary":"new"}] PASSED [ 23%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"voice.list"}],"summary":1e999,"summary":"new"}] PASSED [ 26%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"voice.list"}],"summary":-1e999,"summary":"new"}] PASSED [ 30%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_plan_roundtrip_keeps_caller_scope_and_literal PASSED [ 33%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[Which voice?] PASSED [ 36%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[\u042f\u043a\u0438\u0439 \u0433\u043e\u043b\u043e\u0441?\n\u042f\u043a\u0430 \u043c\u043e\u0432\u0430?] PASSED [ 40%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[Ktor\xfd hlas?] PASSED [ 43%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[\u0623\u064a \u0635\u0648\u062a\u061f] PASSED [ 46%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[\u54ea\u4e2a\u58f0\u97f3\uff1f] PASSED [ 50%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[Quelle voix ?] PASSED [ 53%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx] PASSED [ 56%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[\x1b[31m] PASSED [ 60%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[line\rnext] PASSED [ 63%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[tab\ttext] PASSED [ 66%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[\u202efoo] PASSED [ 70%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[\u200bfoo] PASSED [ 73%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[\x00] PASSED [ 76%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[\ud800] PASSED [ 80%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[] PASSED [ 83%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[   ] PASSED [ 86%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[None] PASSED [ 90%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[summary10] PASSED [ 93%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[summary11] PASSED [ 96%]
+tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[2] PASSED [100%]
+
+- generated xml file: /home/agent/core8-qualification-5df-tmp/carr-ci-u_zu4jf9/junit.xml -
+============================= slowest 5 durations ==============================
+0.00s call     tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]
+0.00s call     tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_plan_roundtrip_keeps_caller_scope_and_literal
+0.00s setup    tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"shell","tool":"voice.list"}]}]
+0.00s setup    tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[None]
+0.00s call     tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{"steps":[{"tool":"shell","tool":"voice.list"}]}]
+============================== 30 passed in 0.13s ==============================
+PASS: tests/assistant/test_res06_strict_plan_clarification_receiver.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.37
+RUN: required suite: tests/assistant/test_res06_voice_availability.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /home/agent/core8-qualification-5df1e17f-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/core8-qualification-5df1e17f/carr-library
+configfile: pyproject.toml
+collecting ... collected 46 items
+
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u202e] PASSED [  2%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u2066] PASSED [  4%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u2069] PASSED [  6%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u200b] PASSED [  8%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u200d] PASSED [ 10%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u2028] PASSED [ 13%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u2029] PASSED [ 15%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\x7f] PASSED [ 17%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\x85] PASSED [ 19%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\xa0] PASSED [ 21%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\U000e0001] PASSED [ 23%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u202e] PASSED [ 26%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u2066] PASSED [ 28%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u2069] PASSED [ 30%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u200b] PASSED [ 32%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u200d] PASSED [ 34%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u2028] PASSED [ 36%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u2029] PASSED [ 39%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\x7f] PASSED [ 41%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\x85] PASSED [ 43%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\xa0] PASSED [ 45%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\U000e0001] PASSED [ 47%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u202e] PASSED [ 50%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u2066] PASSED [ 52%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u2069] PASSED [ 54%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u200b] PASSED [ 56%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u200d] PASSED [ 58%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u2028] PASSED [ 60%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u2029] PASSED [ 63%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\x7f] PASSED [ 65%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\x85] PASSED [ 67%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\xa0] PASSED [ 69%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\U000e0001] PASSED [ 71%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u202e] PASSED [ 73%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u2066] PASSED [ 76%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u2069] PASSED [ 78%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u200b] PASSED [ 80%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u200d] PASSED [ 82%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u2028] PASSED [ 84%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u2029] PASSED [ 86%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\x7f] PASSED [ 89%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\x85] PASSED [ 91%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\xa0] PASSED [ 93%]
+tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\U000e0001] PASSED [ 95%]
+tests/assistant/test_res06_review_display_controls.py::test_printable_multilingual_text_and_original_goal_remain_exact[uk] PASSED [ 97%]
+tests/assistant/test_res06_review_display_controls.py::test_printable_multilingual_text_and_original_goal_remain_exact[en] PASSED [100%]
+
+- generated xml file: /home/agent/core8-qualification-5df-tmp/carr-ci-94zmmnmr/junit.xml -
+============================= slowest 5 durations ==============================
+0.00s call     tests/assistant/test_res06_review_display_controls.py::test_printable_multilingual_text_and_original_goal_remain_exact[uk]
+0.00s setup    tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u202e]
+0.00s call     tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u202e]
+0.00s call     tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u200b]
+0.00s setup    tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u2066]
+============================== 46 passed in 0.13s ==============================
+PASS: tests/assistant/test_res06_review_display_controls.py: junit_passed=46, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.38
+RUN: required suite: tests/assistant/test_res06_voice_review_metadata.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /home/agent/core8-qualification-5df1e17f-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/core8-qualification-5df1e17f/carr-library
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+tests/assistant/test_res06_voice_availability.py::test_catalogue_preserves_explicit_boolean[True] PASSED [  8%]
+tests/assistant/test_res06_voice_availability.py::test_catalogue_preserves_explicit_boolean[False] PASSED [ 16%]
+tests/assistant/test_res06_voice_availability.py::test_legacy_adapter_does_not_invent_availability PASSED [ 25%]
+tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[None] PASSED [ 33%]
+tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[0] PASSED [ 41%]
+tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[1] PASSED [ 50%]
+tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[false] PASSED [ 58%]
+tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[available4] PASSED [ 66%]
+tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[available5] PASSED [ 75%]
+tests/assistant/test_res06_voice_availability.py::test_mixed_inventory_and_exact_utf8_budget[1] PASSED [ 83%]
+tests/assistant/test_res06_voice_availability.py::test_mixed_inventory_and_exact_utf8_budget[2] PASSED [ 91%]
+tests/assistant/test_res06_voice_availability.py::test_mixed_inventory_and_exact_utf8_budget[3] PASSED [100%]
+
+- generated xml file: /home/agent/core8-qualification-5df-tmp/carr-ci-3d9y78pg/junit.xml -
+============================= slowest 5 durations ==============================
+0.00s setup    tests/assistant/test_res06_voice_availability.py::test_catalogue_preserves_explicit_boolean[True]
+0.00s call     tests/assistant/test_res06_voice_availability.py::test_mixed_inventory_and_exact_utf8_budget[2]
+0.00s call     tests/assistant/test_res06_voice_availability.py::test_legacy_adapter_does_not_invent_availability
+0.00s call     tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[None]
+0.00s call     tests/assistant/test_res06_voice_availability.py::test_catalogue_preserves_explicit_boolean[True]
+============================== 12 passed in 0.12s ==============================
+PASS: tests/assistant/test_res06_voice_availability.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.35
+RUN: required suite: tests/audio/test_res01_portable_receipt.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /home/agent/core8-qualification-5df1e17f-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/core8-qualification-5df1e17f/carr-library
+configfile: pyproject.toml
+collecting ... collected 18 items
+
+tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[1] PASSED [  5%]
+tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[false] PASSED [ 11%]
+tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[true] PASSED [ 16%]
+tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[availability3] PASSED [ 22%]
+tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[availability4] PASSED [ 27%]
+tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[None] PASSED [ 33%]
+tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[False] PASSED [ 38%]
+tests/assistant/test_res06_voice_review_metadata.py::test_available_and_legacy_voice_remain_compatible[True] PASSED [ 44%]
+tests/assistant/test_res06_voice_review_metadata.py::test_available_and_legacy_voice_remain_compatible[False] PASSED [ 50%]
+tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en-] PASSED [ 55%]
+tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en-!] PASSED [ 61%]
+tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en bad] PASSED [ 66%]
+tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en-123456789] PASSED [ 72%]
+tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en--US] PASSED [ 77%]
+tests/assistant/test_res06_voice_review_metadata.py::test_existing_primary_language_matching_remains[en_US-en-GB] PASSED [ 83%]
+tests/assistant/test_res06_voice_review_metadata.py::test_existing_primary_language_matching_remains[UK-uk] PASSED [ 88%]
+tests/assistant/test_res06_voice_review_metadata.py::test_existing_primary_language_matching_remains[cmn-Hans-CN-cmn] PASSED [ 94%]
+tests/assistant/test_res06_voice_review_metadata.py::test_stop_during_language_inventory PASSED [100%]
+
+- generated xml file: /home/agent/core8-qualification-5df-tmp/carr-ci-fqravkav/junit.xml -
+============================= slowest 5 durations ==============================
+0.00s setup    tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[1]
+0.00s call     tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en-]
+0.00s setup    tests/assistant/test_res06_voice_review_metadata.py::test_available_and_legacy_voice_remain_compatible[True]
+0.00s call     tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[1]
+0.00s setup    tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en-!]
+============================== 18 passed in 0.21s ==============================
+PASS: tests/assistant/test_res06_voice_review_metadata.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.42
+RUN: required suite: tests/e2e/test_streamed_import_cli.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /home/agent/core8-qualification-5df1e17f-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/core8-qualification-5df1e17f/carr-library
+configfile: pyproject.toml
+collecting ... collected 10 items
+
+tests/e2e/test_streamed_import_cli.py::test_cli_import_and_reopened_resume_keep_profile_and_original PASSED [ 10%]
+tests/e2e/test_streamed_import_cli.py::test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[over-bound] PASSED [ 20%]
+tests/e2e/test_streamed_import_cli.py::test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[zero] PASSED [ 30%]
+tests/e2e/test_streamed_import_cli.py::test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[pdf] PASSED [ 40%]
+tests/e2e/test_streamed_import_cli.py::test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[non-finite] PASSED [ 50%]
+tests/e2e/test_streamed_import_cli.py::test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[rebind-resume] PASSED [ 60%]
+tests/e2e/test_streamed_import_cli.py::test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[unsafe-id] PASSED [ 70%]
+tests/e2e/test_streamed_import_cli.py::test_streamed_cli_refuses_a_saved_request_from_another_library PASSED [ 80%]
+tests/e2e/test_streamed_import_cli.py::test_existing_database_name_alone_does_not_authorize_creation PASSED [ 90%]
+tests/e2e/test_streamed_import_cli.py::test_prepared_receipt_precedes_worker_failure_and_remains_resumable PASSED [100%]
+
+- generated xml file: /home/agent/core8-qualification-5df-tmp/carr-ci-6hpbuloh/junit.xml -
+============================= slowest 5 durations ==============================
+0.86s call     tests/e2e/test_streamed_import_cli.py::test_cli_import_and_reopened_resume_keep_profile_and_original
+0.72s call     tests/e2e/test_streamed_import_cli.py::test_streamed_cli_refuses_a_saved_request_from_another_library
+0.32s call     tests/e2e/test_streamed_import_cli.py::test_prepared_receipt_precedes_worker_failure_and_remains_resumable
+0.17s call     tests/e2e/test_streamed_import_cli.py::test_existing_database_name_alone_does_not_authorize_creation
+0.08s call     tests/e2e/test_streamed_import_cli.py::test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[pdf]
+============================== 10 passed in 2.63s ==============================
+PASS: tests/e2e/test_streamed_import_cli.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.82
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /home/agent/core8-qualification-5df1e17f-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/core8-qualification-5df1e17f/carr-library
+configfile: pyproject.toml
+collecting ... collected 53 items
+
+tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[False-languages0-CPU] PASSED [  1%]
+tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[False-languages0-Vulkan0] PASSED [  3%]
+tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[False-languages1-CPU] PASSED [  5%]
+tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[False-languages1-Vulkan0] PASSED [  7%]
+tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[True-languages0-CPU] PASSED [  9%]
+tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[True-languages0-Vulkan0] PASSED [ 11%]
+tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[True-languages1-CPU] PASSED [ 13%]
+tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[True-languages1-Vulkan0] PASSED [ 15%]
+tests/audio/test_res01_portable_receipt.py::test_portable_id_does_not_replace_exact_manifest_authority[name] PASSED [ 16%]
+tests/audio/test_res01_portable_receipt.py::test_portable_id_does_not_replace_exact_manifest_authority[transcript] PASSED [ 18%]
+tests/audio/test_res01_portable_receipt.py::test_portable_id_does_not_replace_exact_manifest_authority[device] PASSED [ 20%]
+tests/audio/test_res01_portable_receipt.py::test_portable_id_does_not_replace_exact_manifest_authority[languages] PASSED [ 22%]
+tests/audio/test_res01_portable_receipt.py::test_portable_id_does_not_replace_exact_manifest_authority[whitespace] PASSED [ 24%]
+tests/audio/test_res01_portable_receipt.py::test_invalid_portable_format_fails_even_with_consistent_hashes[True] PASSED [ 26%]
+tests/audio/test_res01_portable_receipt.py::test_invalid_portable_format_fails_even_with_consistent_hashes[False] PASSED [ 28%]
+tests/audio/test_res01_portable_receipt.py::test_invalid_portable_format_fails_even_with_consistent_hashes[1] PASSED [ 30%]
+tests/audio/test_res01_portable_receipt.py::test_invalid_portable_format_fails_even_with_consistent_hashes[3] PASSED [ 32%]
+tests/audio/test_res01_portable_receipt.py::test_invalid_portable_format_fails_even_with_consistent_hashes[2.0] PASSED [ 33%]
+tests/audio/test_res01_portable_receipt.py::test_invalid_portable_format_fails_even_with_consistent_hashes[2] PASSED [ 35%]
+tests/audio/test_res01_portable_receipt.py::test_invalid_portable_format_fails_even_with_consistent_hashes[None] PASSED [ 37%]
+tests/audio/test_res01_portable_receipt.py::test_legacy_manifest_keeps_exact_manifest_identity PASSED [ 39%]
+tests/audio/test_res01_portable_receipt.py::test_relocated_runtime_mutation_cannot_activate_same_portable_voice[omnivoice-base] PASSED [ 41%]
+tests/audio/test_res01_portable_receipt.py::test_relocated_runtime_mutation_cannot_activate_same_portable_voice[omnivoice-tokenizer] PASSED [ 43%]
+tests/audio/test_res01_portable_receipt.py::test_relocated_runtime_mutation_cannot_activate_same_portable_voice[libomnivoice.dll] PASSED [ 45%]
+tests/audio/test_res01_portable_receipt.py::test_relocated_runtime_mutation_cannot_activate_same_portable_voice[libc++.dll] PASSED [ 47%]
+tests/audio/test_res01_portable_receipt.py::test_relocated_runtime_mutation_cannot_activate_same_portable_voice[libunwind.dll] PASSED [ 49%]
+tests/audio/test_res01_portable_receipt.py::test_relocated_runtime_mutation_cannot_activate_same_portable_voice[unified_model.py] PASSED [ 50%]
+tests/audio/test_res01_portable_receipt.py::test_relocated_runtime_mutation_cannot_activate_same_portable_voice[omnivoice_languages.tsv] PASSED [ 52%]
+tests/audio/test_res01_portable_receipt.py::test_native_probe_registers_real_v2_profile[CPU-languages0] PASSED [ 54%]
+tests/audio/test_res01_portable_receipt.py::test_native_probe_registers_real_v2_profile[Vulkan0-languages1] PASSED [ 56%]
+tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[name] PASSED [ 58%]
+tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[revision] PASSED [ 60%]
+tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[license] PASSED [ 62%]
+tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[trusted_weights] PASSED [ 64%]
+tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[whitespace] PASSED [ 66%]
+tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[runtime] PASSED [ 67%]
+tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[profile_format] PASSED [ 69%]
+tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[reference_hash] PASSED [ 71%]
+tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[preflight_reference] PASSED [ 73%]
+tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[preflight_interpreter] PASSED [ 75%]
+tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[late_swap] PASSED [ 77%]
+tests/audio/test_res01_portable_receipt.py::test_preflight_seals_the_selected_pack_even_with_both_installed[False] PASSED [ 79%]
+tests/audio/test_res01_portable_receipt.py::test_preflight_seals_the_selected_pack_even_with_both_installed[True] PASSED [ 81%]
+tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_rejects_identical_hardlinks[manifest.json-register] PASSED [ 83%]
+tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_rejects_identical_hardlinks[manifest.json-reopen] PASSED [ 84%]
+tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_rejects_identical_hardlinks[sample.wav-register] PASSED [ 86%]
+tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_rejects_identical_hardlinks[sample.wav-reopen] PASSED [ 88%]
+tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_rejects_identical_hardlinks[sample.txt-register] PASSED [ 90%]
+tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_rejects_identical_hardlinks[sample.txt-reopen] PASSED [ 92%]
+tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_bounds_asset_verification[sample.wav-register] PASSED [ 94%]
+tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_bounds_asset_verification[sample.wav-reopen] PASSED [ 96%]
+tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_bounds_asset_verification[sample.txt-register] PASSED [ 98%]
+tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_bounds_asset_verification[sample.txt-reopen] PASSED [100%]
+
+- generated xml file: /home/agent/core8-qualification-5df-tmp/carr-ci-7kh7tmj4/junit.xml -
+============================= slowest 5 durations ==============================
+0.33s call     tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[False-languages0-CPU]
+0.31s call     tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[True-languages1-CPU]
+0.31s call     tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[True-languages0-CPU]
+0.31s call     tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[False-languages1-CPU]
+0.31s call     tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[False-languages0-Vulkan0]
+============================== 53 passed in 6.24s ==============================
+PASS: tests/audio/test_res01_portable_receipt.py: junit_passed=53, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=6.47
+Required suites complete: 6; passed=6; failed=0

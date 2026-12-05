@@ -1,0 +1,72 @@
+RUN: required suite: tests/security/test_update_https.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /home/agent/core8-qualification-5df1e17f-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/core8-qualification-5df1e17f/carr-library
+configfile: pyproject.toml
+collecting ... collected 53 items
+
+tests/security/test_update_https.py::test_configured_ca_validation_does_not_create_or_modify_ambient_keylog[absent] PASSED [  1%]
+tests/security/test_update_https.py::test_configured_ca_validation_does_not_create_or_modify_ambient_keylog[empty-existing] PASSED [  3%]
+tests/security/test_update_https.py::test_real_tls_tuf_download_authenticates_exact_target_and_reuses_verified_cache PASSED [  5%]
+tests/security/test_update_https.py::test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification[slow] PASSED [  7%]
+tests/security/test_update_https.py::test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification[ignore-range] PASSED [  9%]
+tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[redirect] PASSED [ 11%]
+tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[compressed] PASSED [ 13%]
+tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[tamper] PASSED [ 15%]
+tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[duplicate-encoding] PASSED [ 16%]
+tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[empty-transfer] PASSED [ 18%]
+tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[empty-range] PASSED [ 20%]
+tests/security/test_update_https.py::test_actual_tls_certificate_is_required_before_any_signed_metadata PASSED [ 22%]
+tests/security/test_update_https.py::test_review_change_refuses_before_target_transfer_and_never_uses_alternate_site PASSED [ 24%]
+tests/security/test_update_https.py::test_parent_deadline_reaps_actual_tls_worker_and_preserves_unverified_prefix PASSED [ 26%]
+tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[http://localhost/] PASSED [ 28%]
+tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://localhost/] PASSED [ 30%]
+tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://name.invalid/%2e/] PASSED [ 32%]
+tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://name.invalid/path/?secret=x] PASSED [ 33%]
+tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://user:password@name.invalid/] PASSED [ 35%]
+tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://name.invalid/no-trailing-slash] PASSED [ 37%]
+tests/security/test_update_https.py::test_returning_cancellation_observer_cannot_modify_the_final_verified_candidate PASSED [ 39%]
+tests/security/test_update_https.py::test_complete_review_refuses_changed_signed_notes_for_same_package PASSED [ 41%]
+tests/security/test_update_https.py::test_wrong_tuf_root_refuses_https_even_with_valid_tls PASSED [ 43%]
+tests/security/test_update_https.py::test_retry_recovers_complete_corrupt_private_prefix PASSED [ 45%]
+tests/security/test_update_https.py::test_operation_deadline_rejects_late_observer[before-observer] PASSED [ 47%]
+tests/security/test_update_https.py::test_operation_deadline_rejects_late_observer[after-observer] PASSED [ 49%]
+tests/security/test_update_https.py::test_fetcher_does_not_restart_the_operation_clock PASSED [ 50%]
+tests/security/test_update_https.py::test_expired_cached_verification_does_not_return_receipt PASSED [ 52%]
+tests/security/test_update_https.py::test_download_does_not_reclassify_committed_result_as_timeout PASSED [ 54%]
+tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[False-False] PASSED [ 56%]
+tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[False-True] PASSED [ 58%]
+tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[True-False] PASSED [ 60%]
+tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[True-True] PASSED [ 62%]
+tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-0-8-0-0-8-True] PASSED [ 64%]
+tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-0-10-4-10-10-True] PASSED [ 66%]
+tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[206-4-10-4-10-10-True] PASSED [ 67%]
+tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[404-0-0-0-0-0-True] PASSED [ 69%]
+tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[404-4-4-4-10-4-True] PASSED [ 71%]
+tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-4-10-4-10-10-False] PASSED [ 73%]
+tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[206-0-10-4-10-10-False] PASSED [ 75%]
+tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[206-3-10-4-10-10-False] PASSED [ 77%]
+tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[206-0-10-0-10-10-False] PASSED [ 79%]
+tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[206-0-8-0-0-8-False] PASSED [ 81%]
+tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[404-0-4-4-10-4-False] PASSED [ 83%]
+tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[404-4-5-4-10-5-False] PASSED [ 84%]
+tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[404-0-1-0-0-1-False] PASSED [ 86%]
+tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-0-0-0-0-0-False] PASSED [ 88%]
+tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[206-4-9-4-10-9-False] PASSED [ 90%]
+tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-0-10-0-10-9-False] PASSED [ 92%]
+tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-0-11-0-10-11-False] PASSED [ 94%]
+tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[302-0-8-0-0-8-False] PASSED [ 96%]
+tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-False-8-0-0-8-False] PASSED [ 98%]
+tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-0-8.0-0-0-8-False] PASSED [100%]
+
+- generated xml file: /home/agent/core8-qualification-5df-tmp/carr-ci-hq0ceze5/junit.xml -
+============================= slowest 5 durations ==============================
+2.24s call     tests/security/test_update_https.py::test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification[ignore-range]
+2.22s call     tests/security/test_update_https.py::test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification[slow]
+1.65s call     tests/security/test_update_https.py::test_parent_deadline_reaps_actual_tls_worker_and_preserves_unverified_prefix
+1.14s call     tests/security/test_update_https.py::test_expired_cached_verification_does_not_return_receipt
+1.03s call     tests/security/test_update_https.py::test_retry_recovers_complete_corrupt_private_prefix
+============================= 53 passed in 17.55s ==============================
+PASS: tests/security/test_update_https.py: junit_passed=53, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=17.88
+Required suites complete: 1; passed=1; failed=0
