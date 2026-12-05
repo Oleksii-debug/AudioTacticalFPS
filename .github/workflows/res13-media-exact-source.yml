@@ -27,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 86bfaa06d060a37a0171d33017f4e654b8aa5215
+          ref: 6975d317d7ebcb1248debe626ae30fa9b955fd29
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -37,7 +37,7 @@ jobs:
         id: dependencies
         run: |
           New-Item -ItemType Directory -Force res08-source-results | Out-Null
-          if ((git rev-parse HEAD).Trim() -ne '86bfaa06d060a37a0171d33017f4e654b8aa5215') { throw 'Unexpected source SHA' }
+          if ((git rev-parse HEAD).Trim() -ne '6975d317d7ebcb1248debe626ae30fa9b955fd29') { throw 'Unexpected source SHA' }
           git rev-parse HEAD | Set-Content res08-source-results/tested-commit.txt
           if ((git rev-parse HEAD:carr-library).Trim() -ne '1e0537ac5c6de246c9f048edc7d9172a96264a1e') { throw 'RES-13 exact product tree mismatch' }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -164,7 +164,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 86bfaa06d060a37a0171d33017f4e654b8aa5215
+          ref: 6975d317d7ebcb1248debe626ae30fa9b955fd29
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -173,7 +173,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res08-linux-results
-          test "$(git rev-parse HEAD)" = 86bfaa06d060a37a0171d33017f4e654b8aa5215
+          test "$(git rev-parse HEAD)" = 6975d317d7ebcb1248debe626ae30fa9b955fd29
           git rev-parse HEAD > res08-linux-results/tested-commit.txt
           test "$(git rev-parse HEAD:carr-library)" = '1e0537ac5c6de246c9f048edc7d9172a96264a1e'
           python - <<'PY'
@@ -189,7 +189,7 @@ jobs:
           ffmpeg -version > res08-linux-results/ffmpeg-version.txt
           PYTHONPATH="$PWD/src:$PWD" python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve())"
       - name: RES-13 exact bilingual media session regressions
-        if: ${{ !cancelled() }}
+        if: ${{ success() }}
         timeout-minutes: 5
         run: |
           set -euo pipefail
