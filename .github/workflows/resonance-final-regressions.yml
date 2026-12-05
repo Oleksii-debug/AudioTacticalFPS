@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   regressions:
-    name: ${{ matrix.os }} / exact source and installed recovery
+    name: ${{ matrix.os }} / ${{ matrix.cohort }} / exact source and installed recovery
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -28,8 +28,16 @@ jobs:
         include:
           - os: ubuntu-24.04
             python: '3.11.18'
+            cohort: core
+          - os: ubuntu-24.04
+            python: '3.11.18'
+            cohort: extension
           - os: windows-2022
             python: '3.11.9'
+            cohort: core
+          - os: windows-2022
+            python: '3.11.9'
+            cohort: extension
     defaults:
       run:
         shell: bash
@@ -136,7 +144,9 @@ jobs:
         id: source
         run: |
           set -euo pipefail
-          python -X utf8 scripts/ci_check.py --jobs 2 \
+          python -B -X utf8 scripts/final_regression_selection.py \
+            --platform "$RUNNER_OS" --cohort '${{ matrix.cohort }}' \
+            --receipt final-regression-results/source-selection.json \
             tests/audio/test_publication.py \
             tests/audio/test_res03_receipt_provenance.py \
             tests/audio/test_production_integrity.py \
@@ -193,6 +203,9 @@ jobs:
             tests/storage/test_res12_library_stage_owners.py \
             tests/storage/test_res12_library_backup_reads.py \
             tests/storage/test_incremental_backup_cli.py \
+            > final-regression-results/source-selectors.txt
+          mapfile -t required < final-regression-results/source-selectors.txt
+          python -X utf8 scripts/ci_check.py --jobs 2 "${required[@]}" \
             2>&1 | tee final-regression-results/source-contracts.txt
       - name: Install the exact source wheel
         if: ${{ !cancelled() && steps.source.outcome == 'success' }}
@@ -221,7 +234,9 @@ jobs:
         if: ${{ !cancelled() && steps.installed.outcome == 'success' }}
         run: |
           set -euo pipefail
-          python -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 \
+          python -I -B -X utf8 scripts/final_regression_selection.py \
+            --platform "$RUNNER_OS" --cohort '${{ matrix.cohort }}' \
+            --receipt final-regression-results/installed-selection.json \
             tests/audio/test_publication.py \
             tests/audio/test_res03_receipt_provenance.py \
             tests/audio/test_production_integrity.py \
@@ -278,9 +293,14 @@ jobs:
             tests/storage/test_res12_library_stage_owners.py \
             tests/storage/test_res12_library_backup_reads.py \
             tests/storage/test_incremental_backup_cli.py \
+            > final-regression-results/installed-selectors.txt
+          cmp final-regression-results/source-selection.json final-regression-results/installed-selection.json
+          cmp final-regression-results/source-selectors.txt final-regression-results/installed-selectors.txt
+          mapfile -t required < final-regression-results/installed-selectors.txt
+          python -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 "${required[@]}" \
             2>&1 | tee final-regression-results/installed-contracts.txt
       - name: Prepare the exact installed native publication probe
-        if: ${{ !cancelled() && runner.os == 'Windows' && steps.installed.outcome == 'success' }}
+        if: ${{ !cancelled() && runner.os == 'Windows' && matrix.cohort == 'core' && steps.installed.outcome == 'success' }}
         id: publication_desktop
         timeout-minutes: 3
         run: |
@@ -318,7 +338,7 @@ jobs:
                             'modules': modules, 'native_gui': 'NOT_RUN'}, sort_keys=True))
           PY
       - name: Exercise the installed native publication metadata dialog
-        if: ${{ !cancelled() && runner.os == 'Windows' && steps.publication_desktop.outcome == 'success' }}
+        if: ${{ !cancelled() && runner.os == 'Windows' && matrix.cohort == 'core' && steps.publication_desktop.outcome == 'success' }}
         timeout-minutes: 3
         shell: pwsh
         run: |
@@ -329,7 +349,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: final-regressions-${{ matrix.os }}-${{ github.sha }}
+          name: final-regressions-${{ matrix.os }}-${{ matrix.cohort }}-${{ github.sha }}
           path: |
             carr-library/final-regression-results/*.txt
             carr-library/final-regression-results/*.json
