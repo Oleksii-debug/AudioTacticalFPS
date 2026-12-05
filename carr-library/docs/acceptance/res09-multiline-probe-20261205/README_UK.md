@@ -36,6 +36,7 @@
 Код і тести до та після запуску незмінні. Об'єднано явні source-селектори
 `res09-wire-literals-receiver.yml` і `res09-quality-receiver.yml` без повторів.
 [Команда, результати кожного модуля й SHA-256](local-qualification.json).
+Повні незмінені первинні журнали збережено в `originals/`, включно з початковими шістьма відмовами HTTP.
 
 До перенесення на нову канонічну базу окремо виконано **121 PASS** у трьох
 повних numeric-loopback модулях: gateway 27, локальний адаптер 46, Qwen-адаптер 48.
@@ -55,7 +56,7 @@
 
 ## Windows/Linux CI
 
-Поточний статус: **IN_PROGRESS**. Черга не означає PASS.
+Поточний статус: **IN_PROGRESS**. Linux HTTP job `145822453421` завершився **SUCCESS** на точному `dca419d`: 27 PASS, 0 FAIL/SKIP, включно з усіма шістьма новими HTTP-сценаріями. [Незмінені первинні результати та походження](ci/http-linux/provenance.json) збережено. `source-tree.txt` фіксує піддерево `carr-library`, а повне root tree зазначено окремо в provenance. Інші десять jobs ще очікують виконання; черга не означає PASS.
 
 - [Receiver](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567487143).
 - [HTTP та відновлення](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567487186).
