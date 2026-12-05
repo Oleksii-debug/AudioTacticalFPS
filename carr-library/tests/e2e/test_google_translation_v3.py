@@ -402,3 +402,61 @@ def test_native_transport_boundary_keeps_tls_and_accepts_already_sent_response(c
     contexts[0].wrap_socket.assert_called_once_with(plain_socket, server_hostname='translation.googleapis.com')
     assert contexts[0].check_hostname and contexts[0].verify_mode == ssl.CERT_REQUIRED
     connection.close.assert_called_once()
+
+
+_INVALID_EXPIRIES = [
+    pytest.param(10**1000, id='huge-positive'),
+    pytest.param(-10**1000, id='huge-negative'),
+    pytest.param(float('nan'), id='nan'),
+    pytest.param(float('inf'), id='infinity'),
+    pytest.param(-float('inf'), id='negative-infinity'),
+    pytest.param(True, id='boolean'),
+    pytest.param(None, id='missing'),
+    pytest.param(1_800_000_000.0, id='expired-exactly'),
+    pytest.param(1_799_999_999.0, id='expired-before'),
+    pytest.param(1_800_043_201.0, id='beyond-approved-window'),
+]
+
+
+@pytest.mark.parametrize('expires', _INVALID_EXPIRIES)
+def test_oauth_expiry_rejected_as_safe_provider_error(clock, expires):
+    with pytest.raises(ProviderError, match='expiry') as exc:
+        google_oauth_credential(TOKEN, expires, ENDPOINT)
+    assert TOKEN not in str(exc.value)
+
+
+@pytest.mark.parametrize('expires', _INVALID_EXPIRIES)
+@pytest.mark.parametrize('method', ['GET', 'POST'])
+def test_oauth_expiry_rejected_before_dns(clock, expires, method):
+    # clock fixture fails if DNS is reached; no provider request is made.
+    transport = DirectTransport()
+    headers = {'Authorization': 'Bearer ' + TOKEN}
+    with pytest.raises(ProviderError, match='OAuth expiry') as exc:
+        if method == 'GET':
+            route = '/supportedLanguages?' + urlencode({'displayLanguageCode': 'en', 'model': MODEL})
+            transport.get(profile(), route, headers, credential_expires_at=expires)
+        else:
+            transport.post(profile(), ':translateText', b'{}', headers, credential_expires_at=expires)
+    assert TOKEN not in str(exc.value)
+
+
+@pytest.mark.parametrize('renew_same_account', [False, True])
+def test_overflow_expiry_does_not_change_existing_profile_or_vault(ready, renew_same_account):
+    selected, store, vault, transport, ledger, gateway = ready
+    before = store.path.read_bytes()
+    saved = dict(vault.values)
+    writes = list(vault.writes)
+    with pytest.raises(ProviderError, match='expiry'):
+        store.save_google_token(selected, TOKEN + '_NEW', 10**1000,
+                                renew_same_account=renew_same_account)
+    assert store.path.read_bytes() == before
+    assert vault.values == saved and vault.writes == writes
+    assert not transport.calls
+
+
+@pytest.mark.parametrize('offset', [1, 43200])
+def test_oauth_expiry_accepts_exact_future_window_boundary(clock, offset):
+    expiry = clock[0] + offset
+    record = google_oauth_credential(TOKEN, expiry, ENDPOINT)
+    assert google_oauth_token(record, ENDPOINT) == (TOKEN, expiry)
+
