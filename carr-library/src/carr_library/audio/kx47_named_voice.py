@@ -6,6 +6,7 @@ import os
 import re
 from tempfile import TemporaryDirectory
 
+from ..native_file_metadata import stream_change_time
 from .engines import (EngineUnavailable, Voice, _apply_pcm16_gain, _cancelled,
                       _invoke, _number, _output, _wave_info)
 from .jobs import (_json_bytes, _replacement_identity, atomic_json, checked_directory,
@@ -246,7 +247,7 @@ class NamedOpenVoiceEngine:
         if openvoice_transfer_identity(toolkit, cancelled=cancelled) != manifest.settings['runtime']:
             raise EngineUnavailable('The OpenVoice model changed. Prepare and review a new voice profile revision.')
         return {**manifest.cache_identity(), 'local_profile_id': self.profile_id,
-                'adapter': 'kx47-registered-voice-5'}
+                'adapter': 'kx47-registered-voice-6'}
 
     def synthesize(self, text, output, *, voice, language='en', cancelled=lambda: False, **settings):
         _cancelled(cancelled)
@@ -277,7 +278,8 @@ class NamedOpenVoiceEngine:
             # fence used by OmniVoice until registration/runtime checks settle.
             with ExitStack() as guard:
                 raw_stat = regular_file(ready)
-                guard.enter_context(verified_reader(ready, expected_identity=file_identity(raw_stat)))
+                output_reader = guard.enter_context(verified_reader(ready, expected_identity=file_identity(raw_stat)))
+                output_change_time = stream_change_time(output_reader)
                 info = _wave_info(ready, cancelled=cancelled)
                 if info['channels'] != 1:
                     raise ValueError('Unexpected OpenVoice output geometry.')
@@ -286,7 +288,8 @@ class NamedOpenVoiceEngine:
                     adjusted = ready.with_name('gain.wav')
                     _apply_pcm16_gain(ready, adjusted, volume, cancelled)
                     adjusted_stat = regular_file(adjusted)
-                    guard.enter_context(verified_reader(adjusted, expected_identity=file_identity(adjusted_stat)))
+                    output_reader = guard.enter_context(verified_reader(adjusted, expected_identity=file_identity(adjusted_stat)))
+                    output_change_time = stream_change_time(output_reader)
                     if _wave_info(adjusted, cancelled=cancelled) != info:
                         raise ValueError('OpenVoice gain changed output geometry.')
                     ready = adjusted
@@ -297,12 +300,23 @@ class NamedOpenVoiceEngine:
                 self._verified_carrier(carriers[selected_language], selected_language, cancelled)
                 if openvoice_transfer_identity(toolkit, cancelled=cancelled) != manifest.settings['runtime']:
                     raise EngineUnavailable('The OpenVoice model changed during synthesis.')
-            # Close readers before Windows rename, but preserve their identity
-            # in the no-replace publication contract.
-            _cancelled(cancelled)
+            # Windows publication needs the readers closed for its writable
+            # flush and rename. Retain native ChangeTime across that interval:
+            # ordinary Windows stat identity contains creation time and can
+            # miss a same-size write whose mtime was restored by caller code.
+            def publication_cancelled():
+                _cancelled(cancelled)
+                if _replacement_identity(regular_file(ready)) != output_identity:
+                    raise ValueError('Publication stage changed before admission.')
+                with verified_reader(ready, expected_identity=output_identity[:5]) as stream:
+                    if stream_change_time(stream) != output_change_time:
+                        raise ValueError('OpenVoice output changed after validation.')
+                return False
+
+            publication_cancelled()
             if not os.path.samestat(parent, checked_directory(output.parent).stat()):
                 raise ValueError('The selected voice output directory changed during synthesis.')
-            publish_noreplace(ready, output, cancelled=lambda: _cancelled(cancelled),
+            publish_noreplace(ready, output, cancelled=publication_cancelled,
                               expected_stage_identity=output_identity,
                               expected_parent_identity=(parent.st_dev, parent.st_ino))
         return output

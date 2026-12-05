@@ -1,0 +1,246 @@
+{
+  "schema": "latest755-reception-independent-audio-static-review/1",
+  "status": "APPROVE_STATIC_INTEGRATION",
+  "recorded_at_utc": "2026-12-05T00:47:31.981361+00:00",
+  "reviewer": "/root/audio_audit",
+  "source_commit": "54bdf4e6344275476084744bd0c0f0a30d5e8c99",
+  "source_tree": "c0e3da07929144927082bf973d94591815d87ae2",
+  "parents": [
+    "2c8399f646290b4c9be1bf6fbc4fdf15ef8e7257",
+    "755d233addce7b4492d78a30a1f6e2bd00ac307f"
+  ],
+  "canonical_base": "755d233addce7b4492d78a30a1f6e2bd00ac307f",
+  "scope": "Read-only Git/blob/AST/pin review. No tests, builds, product execution, source changes or remote mutations.",
+  "exact_delta": {
+    "operational_paths": 9,
+    "operational_files": {
+      ".github/workflows/resonance-installed-bulk-controller-windows.yml": {
+        "git_blob": "27a5f2175c65ab4b33b0b25596577f89aae39896",
+        "bytes": 12619,
+        "sha256": "c148a438f7df293c5bff7333dc0906fbf74d0ad93f8bb7183b9b933adde2413e"
+      },
+      "carr-library/scripts/installed_bulk_qualification.py": {
+        "git_blob": "0211e1fa3f3125457c98f3b292e25835d3846ba6",
+        "bytes": 52800,
+        "sha256": "b7fefdbe79fcdbb885b0b2e00609550895ccdbe5273f916c8274c39d824f7b1b"
+      },
+      "carr-library/src/carr_library/assistant/translation_state.py": {
+        "git_blob": "039fe50edfa3d0d9b910eb2e8d03fbde7ed4e9f3",
+        "bytes": 31739,
+        "sha256": "1a3d05f45ef603b2e67378fc3ccc480e19a900eaf93b3b7314c94f59b1727c79"
+      },
+      "carr-library/src/carr_library/audio/kx47_named_voice.py": {
+        "git_blob": "84f248d818e1022197814270a25f9a22747ac0c6",
+        "bytes": 18800,
+        "sha256": "cc7d063c6f8f44d92533fb58ec93d11b2d9224bbf7da5dbd72226d30fe516d54"
+      },
+      "carr-library/tests/audio/test_openvoice_pcm_output.py": {
+        "git_blob": "b877cbbd3f171c3d84055a9c56d36cae8bab7814",
+        "bytes": 5898,
+        "sha256": "d6d29f4c2fbf404ea1a4730f99ca84341d8b83f149a0304d568035c96ac2ab25"
+      },
+      "carr-library/tests/audio/test_openvoice_reference_signal.py": {
+        "git_blob": "e2bf254eebcc1c9140ce86d0864f0125f2118614",
+        "bytes": 4015,
+        "sha256": "8f6a7b55d68e7a4f45aebafcfb0b98459ee4786f6001bd04d2a0b58fd61df4c5"
+      },
+      "carr-library/tests/audio/test_res01_named_openvoice_output_authority.py": {
+        "git_blob": "c99d7911853ae61bbcbfe12afbbbc7aff7ec15f2",
+        "bytes": 11547,
+        "sha256": "0930d35b3f9b3df085c6b5e67055cb38189ddba3eedfc44d2d56daa62535fb0b"
+      },
+      "carr-library/tests/loopback/test_translation_local_adapter.py": {
+        "git_blob": "9aef7d3a549bcb892f0f6aea20653b961cbfcb38",
+        "bytes": 34769,
+        "sha256": "164e51ebe4d9886deb26fa5c0b1f1831b2500ccbee30aed1906f26b2725d4dc4"
+      },
+      "carr-library/tests/loopback/test_translation_schema_convergence.py": {
+        "git_blob": "adcbb06320f61dfcb617058a8625f345720a458f",
+        "bytes": 13056,
+        "sha256": "bbf4efb15d79cfd7962c8be47834e2eb39a7ec9629571a3d64dc4fdf66570e2b"
+      }
+    },
+    "existing_paths_deleted": 0,
+    "other_existing_canonical_files_byte_identical": true,
+    "exception": "WORK_STATUS_UK preserves all prior bytes and appends the exact034 historical qualification; it does not transfer that result to54.",
+    "new_paths": 116,
+    "new_paths_all_acceptance_docs": true,
+    "diff_check": "PASS"
+  },
+  "translation_union": {
+    "all_schema_added_removed_lines_exact_d09": true,
+    "four_policy_function_asts_exact_d09": [
+      "_hymt_split_text",
+      "job_splitter",
+      "profile_splitter",
+      "validate_translation_job"
+    ],
+    "translation_chunk_boundaries_rendered_translation_job_parts_split_text_exact755": true,
+    "translation_service_structure_and_four_new_chunk_cases_exact755": true,
+    "coupling_assessment": "The new canonical boundary helper derives section starts through job_splitter; the accepted schema discriminator supplies the historical provider/model-specific splitter for both request parts and boundary counting. Canonical prefix/seam output accounting remains intact and uses the same missing_chunk_separator as rendering. Current writer versions and old Hy4 generic policy remain unchanged.",
+    "full_runtime_quality": "NOT_EVALUATED_BY_STATIC_REVIEW"
+  },
+  "exact_donor_files": {
+    "carr-library/tests/audio/test_openvoice_pcm_output.py": {
+      "donor": "4d2ebcfc4291616c76bebe4713ce94566f503c40",
+      "git_blob": "b877cbbd3f171c3d84055a9c56d36cae8bab7814",
+      "sha256": "d6d29f4c2fbf404ea1a4730f99ca84341d8b83f149a0304d568035c96ac2ab25"
+    },
+    "carr-library/src/carr_library/audio/kx47_named_voice.py": {
+      "donor": "4d2ebcfc4291616c76bebe4713ce94566f503c40",
+      "git_blob": "84f248d818e1022197814270a25f9a22747ac0c6",
+      "sha256": "cc7d063c6f8f44d92533fb58ec93d11b2d9224bbf7da5dbd72226d30fe516d54"
+    },
+    "carr-library/tests/audio/test_openvoice_reference_signal.py": {
+      "donor": "4d2ebcfc4291616c76bebe4713ce94566f503c40",
+      "git_blob": "e2bf254eebcc1c9140ce86d0864f0125f2118614",
+      "sha256": "8f6a7b55d68e7a4f45aebafcfb0b98459ee4786f6001bd04d2a0b58fd61df4c5"
+    },
+    "carr-library/tests/audio/test_res01_named_openvoice_output_authority.py": {
+      "donor": "4d2ebcfc4291616c76bebe4713ce94566f503c40",
+      "git_blob": "c99d7911853ae61bbcbfe12afbbbc7aff7ec15f2",
+      "sha256": "0930d35b3f9b3df085c6b5e67055cb38189ddba3eedfc44d2d56daa62535fb0b"
+    },
+    "carr-library/tests/loopback/test_translation_schema_convergence.py": {
+      "donor": "d09c460c95a373420640f4de64f7abf6218eb4ed",
+      "git_blob": "adcbb06320f61dfcb617058a8625f345720a458f",
+      "sha256": "bbf4efb15d79cfd7962c8be47834e2eb39a7ec9629571a3d64dc4fdf66570e2b"
+    },
+    "carr-library/tests/loopback/test_translation_local_adapter.py": {
+      "donor": "d09c460c95a373420640f4de64f7abf6218eb4ed",
+      "git_blob": "9aef7d3a549bcb892f0f6aea20653b961cbfcb38",
+      "sha256": "164e51ebe4d9886deb26fa5c0b1f1831b2500ccbee30aed1906f26b2725d4dc4"
+    }
+  },
+  "old_test_names": {
+    "carr-library/tests/audio/test_openvoice_pcm_output.py": {
+      "all_755_names_retained": true,
+      "all_034_names_retained": true,
+      "base_names": 6,
+      "current_names": 6
+    },
+    "carr-library/tests/audio/test_openvoice_reference_signal.py": {
+      "all_755_names_retained": true,
+      "all_034_names_retained": true,
+      "base_names": 4,
+      "current_names": 4
+    },
+    "carr-library/tests/audio/test_res01_named_openvoice_output_authority.py": {
+      "all_755_names_retained": true,
+      "all_034_names_retained": true,
+      "base_names": 5,
+      "current_names": 9
+    },
+    "carr-library/tests/loopback/test_translation_schema_convergence.py": {
+      "all_755_names_retained": true,
+      "all_034_names_retained": true,
+      "base_names": 5,
+      "current_names": 7
+    },
+    "carr-library/tests/loopback/test_translation_local_adapter.py": {
+      "all_755_names_retained": true,
+      "all_034_names_retained": true,
+      "base_names": 23,
+      "current_names": 23
+    }
+  },
+  "canonical_preserved_inputs": {
+    "carr-library/src/carr_library/assistant/translation.py": {
+      "git_blob": "5fc978ba67961b7731f870ab183b31c2c6304727",
+      "sha256": "4c6b613a817ae04f0c846e6b8a64e7cd331ce874835e182eb470979f777edb5a"
+    },
+    "carr-library/src/carr_library/assistant/translation_structure.py": {
+      "git_blob": "d50fc50676da1e982406ed3a200ccbea5bb211cb",
+      "sha256": "d1d87953d2021d1b041cdf7c2e25ecc4b396363cc37458f1907cc7a36622f7ff"
+    },
+    "carr-library/tests/assistant/test_res09_chunk_separators.py": {
+      "git_blob": "a54d8fe6f229010ff812aee5cec5451edf01ff1f",
+      "sha256": "7cb230f9350f84cdd04e54460666b0e6283c7a2972a614e8ce17224843f2e8c5"
+    },
+    "carr-library/scripts/ci_check.py": {
+      "git_blob": "daae210d5b34f516da18a874d323db65fcafeb25",
+      "sha256": "2db70d005abe65cdc9ad05cfccb64da8ac9274e85a08ce2d5d0428ea6565ba53"
+    },
+    "carr-library/src/carr_library/audio/jobs.py": {
+      "git_blob": "3bb27b87a471e2d107dfbf29e48b0ce372929c3c",
+      "sha256": "6c4a4401912a018507c2ca15e5e785bd0cdf5e7fe12a1590f21a623d1e412e41"
+    },
+    "carr-library/src/carr_library/audio/capture_process.py": {
+      "git_blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+      "sha256": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d"
+    },
+    "carr-library/src/carr_library/native_file_metadata.py": {
+      "git_blob": "148a20112a70b0543d14782061c83a9426246a18",
+      "sha256": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e"
+    },
+    "carr-library/packaging/source_wheel.py": {
+      "git_blob": "8e74ae23a7f299824dcee67c326580738be98651",
+      "sha256": "cb970e3ab12efe612dfc12e4afa168211f6a3b32a341129428108e60150e7b1c"
+    },
+    "carr-library/pyproject.toml": {
+      "git_blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+      "sha256": "dd70d763391c6cb89e8d683d5d990a0409674a9c20029d99fc0f4a1ae5dc629c"
+    },
+    ".github/workflows/resonance-owner-install.yml": {
+      "git_blob": "6c5395876b608c8e0531824d3f87b421dd6ae212",
+      "sha256": "726fe4c675d4663b262ecb7a91cf17080c962753e29aea81046871f9a63f89c7"
+    },
+    ".github/workflows/res02-source-reading.yml": {
+      "git_blob": "4c0209fe76fd59b99b6aefd30b8ed24813e38cba",
+      "sha256": "57eb88170f54ae4229166b762138f0fd2b093fc6cb2144cd5dd3f0fe7bd2d784"
+    },
+    "carr-library/scripts/final_core_selectors.py": {
+      "git_blob": "d12a1870a706befa7d0b4fb50840faa2f922b24f",
+      "sha256": "cf8eff83851416c00663959e46104dc8727dad892f5b9faaeb1906b89b558e20"
+    },
+    "carr-library/scripts/final_core_windows_selectors.json": {
+      "git_blob": "51fdcd81d6faddda1654bf14cbef0b3621602157",
+      "sha256": "9dc17f0f445b8cedf7e61c322ff333eae04f5fb95860cf49c0ab895ba468b1ff"
+    }
+  },
+  "bulk_and_gates": {
+    "controller_only_changes": "Description6789→6809, A6668→6688, total6789→6809; every other controller byte remains755.",
+    "required_cases": {
+      "A": 6688,
+      "B": 121,
+      "total": 6809
+    },
+    "case_count_scope": "Declaration only; full installed bulk NOT_RUN in this review.",
+    "ordered_selector_occurrences": 240,
+    "unique_selectors": 238,
+    "distinct_modules": 235,
+    "selector_order_and_original_prefix_hashes_preserved": true,
+    "expanded_selector_sha256": "0d1b69c208381937f0724f7ff4c3e3b9213b0356e0b50762d44d7e4fe91ff6df",
+    "worker_selector_counts": {
+      "A": 234,
+      "B": 6
+    },
+    "installed_python_count": 482,
+    "cleanup_reserve_seconds": 60,
+    "budgets_deadlines_ownership_and_all_control_logic_byte_identical": true,
+    "workflow_only_controller_pin_refreshed": true,
+    "all_six_actual_blob_pins": {
+      "carr-library/scripts/installed_bulk_qualification.py": "0211e1fa3f3125457c98f3b292e25835d3846ba6",
+      "carr-library/tests/packaging/test_installed_bulk_qualification.py": "7bfefcfc0084ec4af957b3fcecb9655ab38cd8f7",
+      "carr-library/scripts/ci_check.py": "daae210d5b34f516da18a874d323db65fcafeb25",
+      "carr-library/src/carr_library/audio/capture_process.py": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+      "carr-library/src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+    },
+    "final_core_plan_and_loader_exact755": true,
+    "final_core_actual_module_pins_verified": 109,
+    "owner_install_workflow_exact755": true,
+    "all_other_workflows_exact755": true
+  },
+  "qualification_boundary": {
+    "old034_1246_transfer": false,
+    "new_source_and_installed38": "Executed separately by reader; expected1250 is not claimed as observed by this static review.",
+    "whole_product_windows_native_installer_models": "NOT_ACCEPTED_BY_THIS_REVIEW"
+  },
+  "blocking_findings": [],
+  "root_source_metadata": {
+    "bytes": 1488,
+    "sha256": "d504cafba33aa271257214fcf0f89130f544ea8a60b09465e359eec8c85fda8b"
+  },
+  "review_driver_sha256": "fafdfa4fdb73ea4e6eb5086dcd4c007c420f2246151e79dccfe6985e113f23ba"
+}

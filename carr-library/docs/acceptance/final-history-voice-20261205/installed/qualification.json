@@ -1,0 +1,95 @@
+{
+  "schema": "current-composite-installed-qualification/1",
+  "status": "DONE_INSTALLED_UNION",
+  "created_utc": "2026-12-05T00:38:31.571178+00:00",
+  "source_commit": "034eccee395e7d586bdfe57185c547519311fea5",
+  "source_tree": "d73413411db3a7be8b2b15a8f2c2d43f6ec7831b",
+  "phases": [
+    {
+      "name": "schema-offline",
+      "jobs": 2,
+      "allow_loopback": false,
+      "whole_modules": 30,
+      "passed": 852,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "elapsed_seconds": 12.368645141999878,
+      "origin_checks": 30,
+      "receipt": "schema-offline/installed-strict.json",
+      "receipt_sha256": "131ca4c32b9b2b360dfc86b9f2489a8430feafce46d748892763fa801c07fe63"
+    },
+    {
+      "name": "schema-loopback",
+      "jobs": 2,
+      "allow_loopback": true,
+      "whole_modules": 4,
+      "passed": 148,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "elapsed_seconds": 18.306439656000293,
+      "origin_checks": 4,
+      "receipt": "schema-loopback/installed-strict.json",
+      "receipt_sha256": "db95baa9488d639c18d40c9770c0d183d4d117edecea419fc82e129af6574008"
+    },
+    {
+      "name": "audio-offline",
+      "jobs": 1,
+      "allow_loopback": false,
+      "whole_modules": 4,
+      "passed": 246,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "elapsed_seconds": 10.41844067999773,
+      "origin_checks": 4,
+      "receipt": "audio-offline/installed-strict.json",
+      "receipt_sha256": "8c5540da83e8e1bd012a116f3cdb3e36a408e2dcd002fc33d0b2434746095c84"
+    }
+  ],
+  "unique_whole_modules": 38,
+  "unique_passed_cases": 1246,
+  "failed": 0,
+  "skipped": 0,
+  "actual_exit_codes": [
+    0,
+    0,
+    0
+  ],
+  "elapsed_seconds_sum": 41.0935254779979,
+  "elapsed_scope": "Sum of three actual ordinary installed invocations",
+  "installed_origin_checks": 38,
+  "python_files_per_child": 482,
+  "source_inputs_bound_to_actual_git_and_unchanged": 606,
+  "source_input_snapshot": {
+    "path": "combined-inputs.json.gz",
+    "decoded_sha256": "07b5fa74408bc2706052d860406a6c0b96e1934d2c594e340e722513b402789a",
+    "compressed_sha256": "2518161580b0aa3be622f3a587b8945567329303fb64c842c3127d02aec1ff89"
+  },
+  "wheel": {
+    "path": "/workspace/scratch/65d05310cdc5/installed-034eccee-qualification/dist/universal_research_library-0.2.0.dev3-py3-none-any.whl",
+    "bytes": 2818108,
+    "sha256": "9eeb0f0ce8b634e3a58c76c17dfc0bf7b9977b3a34e4689a88c418ffd35df2e0",
+    "payload_files": 554,
+    "python_files": 482,
+    "exact_published_source_binding": "PASS"
+  },
+  "isolated_selected_module_origins": 14,
+  "source_rerun": "NOT_RUN; exact donor source proofs are separate; these new installed outcomes are measured independently",
+  "prior_attempt": {
+    "source": "feff0451cb277d5d5f12ec316d289d80d02bed71",
+    "session": 64728,
+    "build": "STARTED_OUTCOME_UNKNOWN",
+    "post_recovery": "Original root temporary source/env/evidence paths absent",
+    "installed_tests": "NOT_STARTED",
+    "new_source_is_distinct_current_composite": true
+  },
+  "ordinary_ci_check_unchanged": true,
+  "original_budgets_and_reserve_unchanged": true,
+  "no_test_retry": true,
+  "full_windows_bulk_6806": "DECLARED_ONLY_NOT_RUN",
+  "windows_native_models_and_final_product": "NOT_ACCEPTED_BY_THIS_SCOPED_LINUX_GATE",
+  "raw_stdout_logs_preserved_losslessly": 6,
+  "remote_mutations": 0
+}

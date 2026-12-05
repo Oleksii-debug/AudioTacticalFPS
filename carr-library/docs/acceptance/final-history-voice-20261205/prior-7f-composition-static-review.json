@@ -1,0 +1,107 @@
+{
+  "status": "DONE_STATIC_ACCEPTANCE",
+  "utc": "2026-12-05T00:19:52.283489+00:00",
+  "base": "91bdec2d76a6f314b87238a5a1bd32863c5cdec6",
+  "local_frozen_source": "feff0451cb277d5d5f12ec316d289d80d02bed71",
+  "tree": "a8a161cf87197117f9f17796bd347647928eacb7",
+  "exact_donor_blobs": {
+    ".github/workflows/resonance-installed-bulk-controller-windows.yml": {
+      "source": "4d2ebcfc4291616c76bebe4713ce94566f503c40",
+      "blob": "f3f42feb5e955a5534b5458d29f13a493dbaffe5",
+      "receiving_blob": "f3f42feb5e955a5534b5458d29f13a493dbaffe5"
+    },
+    "carr-library/scripts/installed_bulk_qualification.py": {
+      "source": "4d2ebcfc4291616c76bebe4713ce94566f503c40",
+      "blob": "cdd50bb77bef9c8c429a82d0174738951144a9f6",
+      "receiving_blob": "cdd50bb77bef9c8c429a82d0174738951144a9f6"
+    },
+    "carr-library/src/carr_library/audio/kx47_named_voice.py": {
+      "source": "4d2ebcfc4291616c76bebe4713ce94566f503c40",
+      "blob": "84f248d818e1022197814270a25f9a22747ac0c6",
+      "receiving_blob": "84f248d818e1022197814270a25f9a22747ac0c6"
+    },
+    "carr-library/tests/audio/test_openvoice_pcm_output.py": {
+      "source": "4d2ebcfc4291616c76bebe4713ce94566f503c40",
+      "blob": "b877cbbd3f171c3d84055a9c56d36cae8bab7814",
+      "receiving_blob": "b877cbbd3f171c3d84055a9c56d36cae8bab7814"
+    },
+    "carr-library/tests/audio/test_openvoice_reference_signal.py": {
+      "source": "4d2ebcfc4291616c76bebe4713ce94566f503c40",
+      "blob": "e2bf254eebcc1c9140ce86d0864f0125f2118614",
+      "receiving_blob": "e2bf254eebcc1c9140ce86d0864f0125f2118614"
+    },
+    "carr-library/tests/audio/test_res01_named_openvoice_output_authority.py": {
+      "source": "4d2ebcfc4291616c76bebe4713ce94566f503c40",
+      "blob": "c99d7911853ae61bbcbfe12afbbbc7aff7ec15f2",
+      "receiving_blob": "c99d7911853ae61bbcbfe12afbbbc7aff7ec15f2"
+    },
+    "carr-library/src/carr_library/assistant/translation_state.py": {
+      "source": "d09c460c95a373420640f4de64f7abf6218eb4ed",
+      "blob": "6c860bb97645aa5127fcfe9305403ee613de21b6",
+      "receiving_blob": "6c860bb97645aa5127fcfe9305403ee613de21b6"
+    },
+    "carr-library/tests/loopback/test_translation_local_adapter.py": {
+      "source": "d09c460c95a373420640f4de64f7abf6218eb4ed",
+      "blob": "9aef7d3a549bcb892f0f6aea20653b961cbfcb38",
+      "receiving_blob": "9aef7d3a549bcb892f0f6aea20653b961cbfcb38"
+    },
+    "carr-library/tests/loopback/test_translation_schema_convergence.py": {
+      "source": "d09c460c95a373420640f4de64f7abf6218eb4ed",
+      "blob": "adcbb06320f61dfcb617058a8625f345720a458f",
+      "receiving_blob": "adcbb06320f61dfcb617058a8625f345720a458f"
+    }
+  },
+  "prior_730_current91_operational_equality": true,
+  "changed_path_count": 9,
+  "finite_module_pins": 109,
+  "bulk_workflow_pins": 6,
+  "bulk_selector_occurrences": 240,
+  "bulk_unique_modules": 235,
+  "required_bulk_cases": {
+    "A": 6685,
+    "B": 118
+  },
+  "required_bulk_total": 6803,
+  "declared_python_files": 482,
+  "test_function_preservation": {
+    "carr-library/tests/audio/test_openvoice_pcm_output.py": {
+      "retained_test_function_names": 6,
+      "added_test_function_names": [],
+      "removed": []
+    },
+    "carr-library/tests/audio/test_openvoice_reference_signal.py": {
+      "retained_test_function_names": 4,
+      "added_test_function_names": [],
+      "removed": []
+    },
+    "carr-library/tests/audio/test_res01_named_openvoice_output_authority.py": {
+      "retained_test_function_names": 5,
+      "added_test_function_names": [
+        "test_named_keeps_primary_stop_after_output_mutation",
+        "test_named_preserves_foreign_output_at_publication_boundary",
+        "test_named_rejects_restored_mtime_after_reader_close",
+        "test_named_windows_stat_unchanged_control"
+      ],
+      "removed": []
+    },
+    "carr-library/tests/loopback/test_translation_local_adapter.py": {
+      "retained_test_function_names": 23,
+      "added_test_function_names": [],
+      "removed": []
+    },
+    "carr-library/tests/loopback/test_translation_schema_convergence.py": {
+      "retained_test_function_names": 5,
+      "added_test_function_names": [
+        "test_hymt_specific_splitter_refuses_other_checkpoint_policies",
+        "test_published_hymt_history_refuses_qwen_only_and_unknown_versions"
+      ],
+      "removed": []
+    }
+  },
+  "writer_defaults_unchanged": {
+    "qwen": "carr-translation-job/7",
+    "hymt": "carr-translation-job/6"
+  },
+  "ci_runner_and_owner_gates_unchanged": true,
+  "qualification_boundary": "Static composition only. Source runs belong to their original exact donors; fresh combined installed qualification is separate. Windows/native/model/installer not executed here."
+}

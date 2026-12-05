@@ -1,0 +1,210 @@
+{
+  "schema": "resonance.offline-recovery/1",
+  "recorded_at_utc": "2026-12-05 00:28:16 UTC",
+  "status": "DONE_SOURCE_IMPLEMENTATION_AND_REMOTE_RETENTION; INSTALLED_ACCEPTANCE_PENDING_INFRASTRUCTURE",
+  "current_composition": {
+    "commit": "034eccee395e7d586bdfe57185c547519311fea5",
+    "tree": "d73413411db3a7be8b2b15a8f2c2d43f6ec7831b",
+    "parents": [
+      "7f2895e72b017be3c3f1b51c60808ca6da3e9d04",
+      "a53e92b6363b3c52f410c32a85c2c7cab91d81e8"
+    ],
+    "execution": "NOT_RUN"
+  },
+  "prior_frozen_composition": {
+    "local_commit": "feff0451cb277d5d5f12ec316d289d80d02bed71",
+    "remote_commit": "7f2895e72b017be3c3f1b51c60808ca6da3e9d04",
+    "tree": "a8a161cf87197117f9f17796bd347647928eacb7",
+    "local_path": "/resonance-work-65d05310cdc5/final-history-voice-work"
+  },
+  "source_results": [
+    {
+      "scope": "Published Qwen/Hy history",
+      "local_commit": "d09c460c95a373420640f4de64f7abf6218eb4ed",
+      "tree": "b8f36921ec1d9f0d42ac8dd37da22cdd4491ea6a",
+      "whole_modules": 34,
+      "passed": 1000,
+      "failed": 0,
+      "skipped": 0,
+      "source_input_blobs": 2517,
+      "record": "evidence-temp/schema7-history-20261205/source-qualification.json",
+      "record_sha256": "82628aa67f4a24ba6d4cb4a168dd9fab0adbc3505295c4280e99d1019ef36042",
+      "baseline": {
+        "passed": 60,
+        "failed": 17
+      },
+      "independent_functional_review": "APPROVE",
+      "independent_full_log_and_count_closeout": "INCOMPLETE: final reader assertion and then environment outage; not recorded as PASS",
+      "local_primary_packet": "PRESENT_BEFORE_OUTAGE; compressed publication packet NOT_CREATED"
+    },
+    {
+      "scope": "Named OpenVoice final callback identity",
+      "local_commit": "4d2ebcfc4291616c76bebe4713ce94566f503c40",
+      "tree": "4bb790763a787da98c1268db5812e361e0745268",
+      "whole_modules": 4,
+      "passed": 246,
+      "failed": 0,
+      "skipped": 0,
+      "additional_subreports": 41,
+      "baseline": {
+        "failed": 6,
+        "actual_false_success_wav_files": 6,
+        "mutated_pcm_sample": 2122
+      },
+      "packet": "evidence-temp/res01-named-final-boundary-reception/publication-packet",
+      "packet_files": 26,
+      "packet_bytes": 100572,
+      "manifest_sha256": "1ce442381e3eee01e3774d39d970f2f767845eaf1ea7d5af7889c8cffc834f92",
+      "independent_functional_review": "No blocker found; full six-file/log-hash closure INCOMPLETE",
+      "primary_packet": "PRESENT_BEFORE_OUTAGE; not uploaded by this receipt"
+    }
+  ],
+  "infrastructure": {
+    "status": "EXECUTION_ENVIRONMENT_OFFLINE",
+    "error": "exec-server transport disconnected; recovery timed out after 45s",
+    "new_wheel_build": "STARTED_OUTCOME_UNKNOWN",
+    "build_session": 64728,
+    "build_exit_code": null,
+    "new_wheel_sha256": null,
+    "new_wheel_bytes": null,
+    "new_wheel_installation": "NOT_STARTED",
+    "pip_check": "NOT_STARTED",
+    "installed_origin_preflight": "NOT_STARTED",
+    "installed_38_modules": "NOT_STARTED",
+    "expected_cases_from_donor_receipts": 1246,
+    "remote_wheel_binding": "NOT_RUN",
+    "qualification_root": "/resonance-work-65d05310cdc5/reader-union-feff0451-qualification",
+    "evidence_files_written": [
+      "qualification-plan.json",
+      "donor-schema-source.json",
+      "donor-audio-source.json",
+      "donor-source-binding.json",
+      "environment-preparation.json",
+      "build_committed_wheel.py",
+      "verify_existing_wheel.py"
+    ],
+    "unknown_after_outage": [
+      "evidence/wheel-build.stdout.log",
+      "wheel-build/source-snapshot.tar",
+      "wheel-build/build-source/",
+      "wheel-build/dist/universal_research_library-0.2.0.dev3-py3-none-any.whl",
+      "evidence/wheel-source-verification.json"
+    ],
+    "verified_preflight": {
+      "clean_frozen_source": true,
+      "all_nine_changed_blobs_equal_donors": true,
+      "all_38_test_blobs_equal_donors": true,
+      "unique_modules": 38,
+      "payload_files": 554,
+      "python_files": 482,
+      "numpy": "2.3.5",
+      "temporary_mode": "0700",
+      "temporary_device": 34,
+      "last_free_bytes": 4485132288,
+      "suite_seconds": 600,
+      "resource_limits_unchanged": true,
+      "shared_environments_unchanged": true
+    },
+    "resume_steps": [
+      "Inspect the existing session, build log and possible wheel before any repeat build; do not infer failure from missing terminal collection.",
+      "Recover original source logs and inventories; complete the two unfinished independent mechanical readbacks and publish exact primary packets.",
+      "Read the current canonical and this branch before selecting the receiving source. Preserve a53 ASR changes and the two fixes.",
+      "Bind an actual wheel to the chosen exact source; perform ordinary installed selected modules with existing offline/loopback guards and actual child origins.",
+      "Retain original failures/skips/unknown outcomes. Run native Windows and model gates through their existing workflows; do not relabel local Python acceptance as full product FINAL."
+    ]
+  },
+  "preservation": {
+    "operational_changes_vs_a53": 9,
+    "exact_paths": [
+      {
+        "path": ".github/workflows/resonance-installed-bulk-controller-windows.yml",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "3055bfa2d63d520d4b2fe55aa0ffc73813dec4b0"
+      },
+      {
+        "path": "carr-library/scripts/installed_bulk_qualification.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "d63547a4cd3acbbd5526621940bd4cb623ba7420"
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/translation_state.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "6c860bb97645aa5127fcfe9305403ee613de21b6"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/kx47_named_voice.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "84f248d818e1022197814270a25f9a22747ac0c6"
+      },
+      {
+        "path": "carr-library/tests/audio/test_openvoice_pcm_output.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "b877cbbd3f171c3d84055a9c56d36cae8bab7814"
+      },
+      {
+        "path": "carr-library/tests/audio/test_openvoice_reference_signal.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e2bf254eebcc1c9140ce86d0864f0125f2118614"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res01_named_openvoice_output_authority.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "c99d7911853ae61bbcbfe12afbbbc7aff7ec15f2"
+      },
+      {
+        "path": "carr-library/tests/loopback/test_translation_local_adapter.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "9aef7d3a549bcb892f0f6aea20653b961cbfcb38"
+      },
+      {
+        "path": "carr-library/tests/loopback/test_translation_schema_convergence.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "adcbb06320f61dfcb617058a8625f345720a458f"
+      }
+    ],
+    "bulk": {
+      "A": 6688,
+      "B": 118,
+      "total": 6806,
+      "python_files": 482,
+      "selector_occurrences": 240,
+      "unique_modules": 235,
+      "execution": "NOT_RUN"
+    },
+    "owner_workflow_and_ci_runner": "UNCHANGED",
+    "current_writer_defaults": {
+      "qwen": "carr-translation-job/7",
+      "hymt": "carr-translation-job/6"
+    }
+  },
+  "historical_730_checkpoint": {
+    "branch": "resonance/reception-qualified-checkpoint-20261205",
+    "code": "f0a64bbe44beeb2b6f1314d007177564767fb85b",
+    "evidence_head": "09483c9be83e56866965097ee1f929f044f1434e",
+    "code_tree": "224082dc8c809abe743ec5d81e7487f2470bbab2",
+    "evidence_tree": "7415405f1e0fcc5824f6e4b34c08954681bf5d57",
+    "complete_files": 86,
+    "bytes": 1301209,
+    "manifest_sha256": "1be8920244f9c36f8248bedbe168cc73f888b03e9bcb2e6b0f4b246943da71fa",
+    "source_unique_cases": 4451,
+    "installed_cases": 4451,
+    "installed_modules": 65,
+    "source_initial_exit": 1,
+    "source_initial_skip_reports": 410,
+    "source_retake_only_failed_modules": 6,
+    "installed_failed": 0,
+    "installed_skipped": 0,
+    "wheel_sha256": "5a89fb2c3af413d5848a5036ebb9ba63160680f527fdb3a8b6100e952edfdf6b",
+    "independent_remote_binding_sha256": "18b0c64a13becb6bb9c3302de9df534864b9642c8d960aafb212da38e4f4e613",
+    "qualification_transfer": "NONE to changed code; historical exact scope retained"
+  }
+}
