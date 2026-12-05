@@ -249,10 +249,15 @@ class BookBatchService:
                 'notice': 'Recorded managed render state only. Run rechecks all accepted audio and requires a fresh output review.'}
 
     def run(self, identity, outputs, *, approval, cancelled=lambda: False,
-            cancel_action=lambda: 'pause', guard=lambda: None, progress=None):
+            cancel_action=lambda: 'pause', guard=lambda: None, progress=None,
+            content_cancelled=None):
         from ..operations import ResourceCancelled
         from .book_audio import _retain_book_error_receipts
         from .jobs import checked_directory, project_lock
+        from .media_conversion import _cancellation_queries
+        cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
+        def content_stopping():
+            return self.books._closed.is_set() or bool(content_cancelled())
         stopping = lambda: self.books._stopping(cancelled)
         try:
             self._check(cancelled, guard)
@@ -288,7 +293,8 @@ class BookBatchService:
                                 pass
                     try:
                         items = self.books.run(plan.id, book_review.output_parent,
-                            approval=book_review.fingerprint, cancelled=stopping, guard=current, progress=notify)
+                            approval=book_review.fingerprint, cancelled=stopping, guard=current, progress=notify,
+                            content_cancelled=content_stopping)
                     except BaseException as error:
                         # Only this invocation's current book can supply partial
                         # receipts; a batch callback may reuse an older error.

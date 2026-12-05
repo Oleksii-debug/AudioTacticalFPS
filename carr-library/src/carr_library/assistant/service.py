@@ -1,5 +1,6 @@
 """Bounded, durable execution of approved typed local assistant plans."""
 from dataclasses import asdict, is_dataclass
+import errno
 from hashlib import sha256
 import json
 import os
@@ -289,13 +290,22 @@ class AssistantService:
     def resume(self, identity, **kwargs):
         return self.run(identity, _resume=True, **kwargs)
 
-    def _artifacts(self, result, scope, cancelled):
-        from ..audio.jobs import file_identity, regular_file, sha256_file
+    def _artifacts(self, result, scope, cancelled, *, content_cancelled=None):
+        from ..audio.jobs import (RenderCancelled, _close_stage_resource, _open_payload_file,
+                                  file_identity, regular_file, sha256_file)
+        from ..audio.media_conversion import _cancellation_queries
         from ..audio.paths import filename_component
-        from ..native_file_metadata import path_change_time
+        from ..native_file_metadata import path_change_time, stream_change_time
+
+        _, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
 
         def check_stopped():
             if cancelled():
+                raise InterruptedError('Assistant artifact verification was stopped.')
+            return False
+
+        def check_content_stopped():
+            if content_cancelled():
                 raise InterruptedError('Assistant artifact verification was stopped.')
             return False
 
@@ -323,29 +333,62 @@ class AssistantService:
             # Bind the byte budget to the same file identity that is hashed.
             filename_component(path.name)
             native_before = path_change_time(path)
-            info = regular_file(path)
-            total += info.st_size
-            if total > scope.max_bytes:
-                raise ValueError('Produced artifacts exceed the approved byte budget.')
-            identity = file_identity(info)
-            checksum = sha256_file(path, cancelled=check_stopped, expected_identity=identity,
-                                   expected_change_time=native_before)
-            snapshots.append((path, identity, native_before))
+            try:
+                # Windows ChangeTime can coincide even before the budget stat.
+                # Keep one existing write-excluding reader through admission;
+                # release it before the final external observer is invoked.
+                with _close_stage_resource(_open_payload_file(path), label='Assistant artifact reader') as authority:
+                    if stream_change_time(authority) != native_before:
+                        raise RuntimeError('An assistant artifact changed before its budget was checked.')
+                    try:
+                        info = regular_file(path)
+                    except PermissionError as error:
+                        winerror = getattr(error, 'winerror', None)
+                        if os.name == 'nt' and (winerror == 5 or
+                                (winerror is None and error.errno == errno.EACCES)):
+                            raise RuntimeError('Windows denied artifact access during verification.') from error
+                        raise
+                    total += info.st_size
+                    if total > scope.max_bytes:
+                        raise ValueError('Produced artifacts exceed the approved byte budget.')
+                    identity = file_identity(info)
+                    if file_identity(os.fstat(authority.fileno())) != identity:
+                        raise RuntimeError('An assistant artifact changed while its budget was checked.')
+                    checksum = sha256_file(path, cancelled=check_stopped, expected_identity=identity,
+                                           expected_change_time=native_before)
+            except PermissionError as error:
+                if os.name == 'nt' and getattr(error, 'winerror', None) in (32, 33):
+                    raise RuntimeError('An assistant artifact writer conflicts with verification.') from error
+                raise
+            snapshots.append((path, identity, native_before, checksum))
             records.append({'path': str(path), 'size': info.st_size, 'sha256': checksum})
         check_stopped()
         # The last stop probe or verification of a later file may have changed
-        # an earlier file. Do not invoke external callbacks after this sweep.
-        for path, identity, native_before in snapshots:
+        # an earlier file without changing any timestamp. Recheck its admitted
+        # bytes with only a pure Stop query, never another external observer.
+        check_content_stopped()
+        for path, identity, native_before, checksum in snapshots:
+            check_content_stopped()
             if (file_identity(regular_file(path)) != identity
                     or path_change_time(path) != native_before):
                 raise PermissionError('A verified assistant artifact changed before acceptance.')
+            try:
+                current = sha256_file(path, cancelled=check_content_stopped, expected_identity=identity,
+                                      expected_change_time=native_before)
+            except (InterruptedError, RenderCancelled):
+                raise
+            except RuntimeError as error:
+                raise PermissionError('A verified assistant artifact changed before acceptance.') from error
+            if current != checksum:
+                raise PermissionError('A verified assistant artifact changed before acceptance.')
+        check_content_stopped()
         return records
 
-    def _verify_completed(self, result, scope, cancelled, *, checkpoint=None):
+    def _verify_completed(self, result, scope, cancelled, *, checkpoint=None, content_cancelled=None):
         if not isinstance(result, dict):
             raise ValueError('Completed tool result is damaged.')
         before = result.get('artifacts', [])
-        current = self._artifacts(result, scope, cancelled)
+        current = self._artifacts(result, scope, cancelled, content_cancelled=content_cancelled)
         if current != before:
             raise ValueError('A completed artifact changed; the job was not silently re-rendered.')
         if 'backup_receipt' in result:
@@ -383,6 +426,8 @@ class AssistantService:
                         or self.store.control(identity) != 'run')
             def stopped():
                 return bool(cancelled()) or content_stopped()
+            def collect_artifacts(result, scope, cancelled):
+                return self._artifacts(result, scope, cancelled, content_cancelled=content_stopped)
             def persist():
                 self.store.save(record)
             if record['status'] == 'complete' and record.get('schedule', {}).get('state') == 'complete':
@@ -396,7 +441,8 @@ class AssistantService:
                     if record['workspace']:
                         with self.app.read(record['workspace']):
                             pass
-                    self._verify_completed(checkpoint['result'], plan.scope, stopped, checkpoint=checkpoint)
+                    self._verify_completed(checkpoint['result'], plan.scope, stopped, checkpoint=checkpoint,
+                                           content_cancelled=content_stopped)
                 if progress:
                     progress(len(plan.steps), len(plan.steps), 'complete')
                 return self._report(record)
@@ -416,7 +462,8 @@ class AssistantService:
                         # verification stopped. Such retained results are verification-
                         # only: never dispatch them again, even after repeated Resume.
                         try:
-                            self._verify_completed(checkpoint['result'], plan.scope, stopped, checkpoint=checkpoint)
+                            self._verify_completed(checkpoint['result'], plan.scope, stopped, checkpoint=checkpoint,
+                                                   content_cancelled=content_stopped)
                         except InterruptedError:
                             raise
                         except Exception as exc:
@@ -439,8 +486,13 @@ class AssistantService:
                         progress(index, len(plan.steps), step.tool)
                     if stopped():
                         raise InterruptedError('Assistant job stopped before dispatch; completed steps are preserved.')
+                    accepts_content_query = step.tool == 'library.backup'
+                    if step.tool == 'audio.produce':
+                        from .production import LocalProduction
+                        accepts_content_query = (isinstance(self.production, LocalProduction)
+                            and type(self.production).__call__ is LocalProduction.__call__)
                     execution_options = ({'content_cancelled': content_stopped}
-                                         if step.tool == 'library.backup' else {})
+                                         if accepts_content_query else {})
                     result = self._execute(step, plan.scope, record, checkpoint, persist,
                                            stopped, progress, index, **execution_options)
                     result = _plain(result)
@@ -450,7 +502,7 @@ class AssistantService:
                         from .render_receipt import bind_render_receipts
                         expected = result.pop('_renderer_receipts')
                         result['artifacts'] = bind_render_receipts(
-                            result, expected, plan.scope, stopped, self._artifacts)
+                            result, expected, plan.scope, stopped, collect_artifacts)
                     elif (isinstance(result.get('artifacts', []), (list, tuple))
                           and not result.get('artifacts', [])):
                         # A successfully returned local operation with no files has
@@ -458,7 +510,7 @@ class AssistantService:
                         # applying Stop/deadline to admission of the next operation.
                         result['artifacts'] = []
                     else:
-                        result['artifacts'] = self._artifacts(result, plan.scope, stopped)
+                        result['artifacts'] = collect_artifacts(result, plan.scope, stopped)
                     checkpoint['result'] = result
                     checkpoint['status'] = 'complete'
                     persist()
@@ -680,8 +732,15 @@ class AssistantService:
             # can distinguish interrupted rendering from an ordinary failure.
             # At the assistant boundary retain the resumable job checkpoint.
             from ..audio.jobs import RenderCancelled
+            from .production import LocalProduction
+            # Only the built-in adapter owns the optional pure-content query.
+            # Injected legacy adapters keep their four positional arguments.
+            production_options = ({'content_cancelled': content_cancelled}
+                if isinstance(self.production, LocalProduction)
+                and type(self.production).__call__ is LocalProduction.__call__ else {})
             try:
-                result = self.production(settings, local_path(scope.output_root), cancelled, production_progress)
+                result = self.production(settings, local_path(scope.output_root), cancelled,
+                                         production_progress, **production_options)
             except RenderCancelled as exc:
                 raise InterruptedError(str(exc)) from exc
             if not isinstance(result, dict) or not result.get('artifacts'):

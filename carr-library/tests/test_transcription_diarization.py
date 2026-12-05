@@ -716,7 +716,7 @@ def test_full_attention_native_child_retains_mode_through_save_reopen_export(env
     reopened, _ = subtitles.load_project(saved)
     assert reopened == result
     subtitles.export_project(reopened, tmp_path / 'full-attention-export', private_root=env['root'])
-    assert json.loads((tmp_path / 'full-attention-export/subtitle-project.json').read_text()) == result
+    assert json.loads((tmp_path / 'full-attention-export/subtitle-project.json').read_text(encoding='utf-8')) == result
     for invalid in ('streaming', 'unknown', None, [], True):
         damaged = deepcopy(result)
         damaged['speaker_annotation']['runtime']['inference_mode'] = invalid
