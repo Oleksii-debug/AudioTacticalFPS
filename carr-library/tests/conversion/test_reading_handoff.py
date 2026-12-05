@@ -186,3 +186,47 @@ def test_document_conversion_action_hands_completed_results_to_the_reader(tmp_pa
     monkeypatch.setattr(ui, 'open_completed_documents', continue_reading)
     ui.convert_documents(frame)
     assert len(received) == 1 and received[0].report_path.is_file()
+
+
+@pytest.mark.parametrize('initial', ['en', 'uk'])
+def test_reading_handoff_uses_canonical_progress_title(converted, monkeypatch, initial):
+    from carr_library.ui.progress_labels import caption
+    frame, results, originals, messages = converted
+    frame.ui_language = initial
+    titles = []
+    monkeypatch.setattr(ui, 'choose_completed_document', lambda *args, **kwargs: 0)
+    frame.run_job = lambda title, operation, **callbacks: titles.append(title)
+    ui.open_completed_documents(frame, results, library=frame.library, active=frame.active)
+    assert titles == ['Checking completed reading text']
+    assert caption('en', titles[0]) == 'Checking completed reading text'
+    assert caption('uk', titles[0]) == 'Перевірка готового тексту для читання'
+    assert not messages
+
+
+@pytest.mark.parametrize('initial,delivery,diagnostic,expected', [
+    ('en', 'uk', 'Opening the reading copy was cancelled.',
+     'Перетворені файли збережені. Не вдалося відкрити копію для читання: Відкриття копії для читання скасовано.'),
+    ('uk', 'en', 'Opening the reading copy was cancelled.',
+     'Converted files were kept. The reading copy could not open: Opening the reading copy was cancelled.'),
+    ('en', 'uk', 'Зовнішній {literal} Ω / Knižnica',
+     'Перетворені файли збережені. Не вдалося відкрити копію для читання: Зовнішній {literal} Ω / Knižnica'),
+    ('uk', 'en', 'Зовнішній {literal} Ω / Knižnica',
+     'Converted files were kept. The reading copy could not open: Зовнішній {literal} Ω / Knižnica'),
+])
+def test_deferred_reading_handoff_error_uses_delivery_language(
+        converted, monkeypatch, initial, delivery, diagnostic, expected):
+    frame, results, originals, messages = converted
+    frame.ui_language = initial
+    pending = []
+    monkeypatch.setattr(ui, 'choose_completed_document', lambda *args, **kwargs: 0)
+    frame.run_job = lambda title, operation, **callbacks: pending.append(callbacks['failed'])
+    before = {path: path.read_bytes() for result in results
+              for path in (result.path, result.report_path)}
+    ui.open_completed_documents(frame, results, library=frame.library, active=frame.active)
+    assert len(pending) == 1 and not messages
+    frame.ui_language = delivery
+    pending[0](RuntimeError(diagnostic))
+    assert messages == [expected]
+    assert all(path.read_bytes() == raw for path, raw in before.items())
+    assert all(path.read_bytes() == raw for path, raw in originals.items())
+    assert not (frame.library.root / 'narration-projects').exists()
