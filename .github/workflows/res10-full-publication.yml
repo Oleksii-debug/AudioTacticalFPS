@@ -1,0 +1,117 @@
+name: RES-10 exact 5000-file publication and memory qualification
+on:
+  push:
+    branches:
+      - 'resonance/res10-fullpub-*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      OMP_THREAD_LIMIT: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+      - name: Identify exact source and prepare declared dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p res10-crash-results
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > res10-crash-results/tested-commit.txt
+          git rev-parse HEAD:carr-library > res10-crash-results/product-tree.txt
+          python - <<'PY'
+          import importlib.metadata as m
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tomllib
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          req = list(p['dependencies'])
+          for group in ('test', 'sync', 'ocr-language-detection'):
+              req.extend(p['optional-dependencies'][group])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *req])
+          try:
+              m.distribution(p['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Source qualification must not install the application.')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res10-crash-results/dependencies.json
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-osd tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk fonts-dejavu-core
+          tesseract --version | tee res10-crash-results/tesseract.txt
+      - name: Qualify sampled memory instrumentation
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 1 scripts/qualification/res10/test_measure_tree.py
+      - name: Qualify smaller crash and collection-search profiles first
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$PWD/src:$PWD"
+          python -B scripts/ci_check.py --jobs 1 scripts/qualification/res10/test_process_death_corpus.py
+      - name: Publish all 4994 unique documents in both independent libraries
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$PWD/src:$PWD"
+          export RES10_FULL_PUBLICATION=1
+          export RES10_CRASH_REPORT="$PWD/res10-crash-results/report.json"
+          python -B scripts/qualification/res10/measure_tree.py res10-crash-results/tree-memory.json \
+            python -B -m pytest -vv -s -o xfail_strict=true \
+            --junitxml=res10-crash-results/full-publication.xml \
+            'scripts/qualification/res10/test_process_death_corpus.py::test_process_death_mixed_corpus[1248]' \
+            2>&1 | tee res10-crash-results/full-publication.txt
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          root = Path('res10-crash-results')
+          cases = ET.parse(root / 'full-publication.xml').findall('.//testcase')
+          assert len(cases) == 1
+          assert all(case.find(tag) is None for case in cases for tag in ('error', 'failure', 'skipped'))
+          result = json.loads((root / 'report-4994.json').read_text(encoding='utf-8'))
+          assert result['status'] == 'PASS'
+          assert result['original_files'] == 5000 and result['unique_documents'] == 4994
+          assert result['formats'] == {'txt': 1250, 'pdf': 1248, 'docx': 1248, 'epub': 1248}
+          assert len(result['scopes']) == 2
+          for scope in result['scopes']:
+              assert scope['counts']['complete'] == 4994
+              assert scope['counts']['duplicate'] == 4 and scope['counts']['rejected'] == 2
+              assert scope['verified_source_markers'] == 4994 and scope['verified_txt_copies'] == 1250
+              assert scope['whole_collection_search'] == 'FAIL'
+              assert scope['search_scope'] == 'edition'
+              assert '#2374' in scope['whole_collection_search_reason']
+          rss = json.loads((root / 'tree-memory.json').read_text(encoding='utf-8'))
+          assert rss['exit_code'] == 0 and rss['peak_sampled_tree_rss_bytes'] > 0
+          assert rss['peak_process_count'] >= 2
+          PY
+      - name: Preserve exact qualification receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res10-fullpub-${{ github.sha }}
+          path: |
+            carr-library/res10-crash-results/
+            carr-library/ci-results/
+          if-no-files-found: error
+          retention-days: 7
