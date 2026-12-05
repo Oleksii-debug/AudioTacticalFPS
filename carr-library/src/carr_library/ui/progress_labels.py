@@ -2,6 +2,7 @@
 from math import ceil
 
 _UK = {
+    "Converting reading documents": "Перетворення документів для читання",
     "Registering the local OpenVoice profile": "Реєстрація локального профілю OpenVoice",
     "Finding installed carrier voices": "Пошук установлених голосів-носіїв",
     "Checking and registering the local OmniVoice GGUF profile": "Перевірка й реєстрація локального профілю OmniVoice GGUF",

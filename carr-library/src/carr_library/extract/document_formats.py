@@ -144,6 +144,11 @@ _FORMAT_HELP_UK = {
 }
 
 
+def format_help_translations():
+    """Return a copy of the shared Ukrainian document-help captions."""
+    return dict(_FORMAT_HELP_UK)
+
+
 def supported_formats_text(language='en', *, reader_shortcut='Ctrl+R'):
     """Describe the shared formats without changing their capability metadata.
 
