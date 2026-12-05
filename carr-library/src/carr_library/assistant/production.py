@@ -160,6 +160,7 @@ def _completed_renderer_marker(result, project, output, plan, cancelled):
     adapter receives the result. Reuse the renderer's public-result projection.
     """
     from ..audio.jobs import read_json, verified_reader
+    from ..audio.models import digest
     from ..audio.production import _public_result
     from .models import canonical
 
@@ -175,8 +176,17 @@ def _completed_renderer_marker(result, project, output, plan, cancelled):
     check_cancelled(cancelled)
     with verified_reader(marker, expected_identity=identity):
         published = read_json(marker, limit=16 * 1024 ** 2)
-        if (type(published) is not dict or published.get('status') != 'complete'
+        if (type(published) is not dict
+                or type(published.get('schema_version')) is not int
+                or published['schema_version'] != 1
+                or published.get('status') != 'complete'
                 or published.get('run_key') != run_key
+                # The shared renderer always binds the exact plan hash, even
+                # when it reopens a legacy receipt. Source/mode may be absent
+                # in those older receipts, but must agree if present.
+                or published.get('plan_sha256') != digest(plan.to_dict())
+                or ('source_sha256' in published and published['source_sha256'] != plan.source_sha256)
+                or ('input_kind' in published and published['input_kind'] != plan.input_kind)
                 or published.get('output_name') != output.name
                 or not isinstance(published.get('stem_names'), list)
                 or any(not isinstance(name, str) for name in published['stem_names'])
