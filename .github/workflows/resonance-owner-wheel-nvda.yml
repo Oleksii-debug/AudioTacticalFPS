@@ -77,15 +77,25 @@ jobs:
                     'test_windows_wasapi_capture.py', 'test_windows_render_endpoints.py',
                     'test_nvda_process_ownership.py', 'test_nvda_portable_setup.py',
                     'test_nvda_distribution_admission.py', 'test_windows_audio_session_observer.py',
-                    'test_nvda_installed_research.py'}
+                    'test_nvda_installed_research.py', 'test_nvda_audio_sidecar.py',
+                    'test_nvda_pcm_observer.py', 'test_nvda_feed_integration.py'}
         assert type(modules) is tuple and len(modules) == len(set(modules)) and required.issubset(modules)
         assert all(type(name) is str and Path(name).name == name and name.startswith('test_') and name.endswith('.py') for name in modules)
+        external_assignments = [node for node in tree.body if isinstance(node, ast.Assign)
+                                and any(isinstance(target, ast.Name) and target.id == 'external_modules' for target in node.targets)]
+        assert len(external_assignments) == 1
+        external_modules = ast.literal_eval(external_assignments[0].value)
+        assert type(external_modules) is tuple and len(external_modules) == len(set(external_modules))
+        assert '.github/scripts/test_windows_nvda_audio_sessions.py' in external_modules
+        assert all(type(name) is str and not Path(name).is_absolute() and '..' not in Path(name).parts
+                   and name.startswith('.github/scripts/test_') and name.endswith('.py') for name in external_modules)
         Path('nvda-source-results').mkdir()
         Path('ci-results/native-source-contract-executed.py').write_text(code, encoding='utf-8')
         exec(compile(code, str(workflow), 'exec'), {'__name__': '__main__'})
         assert workflow.read_bytes() == raw
         report = json.loads(Path('nvda-source-results/source-contracts.json').read_bytes())
         assert report['modules'] == list(modules) and report['tests'] > 0
+        assert report['external_modules'] == list(external_modules)
         assert all(report[key] == 0 for key in ('failures', 'errors', 'skipped', 'expected_failures', 'unexpected_successes'))
         report.update(source_commit=os.environ['PRODUCT_SOURCE_SHA'], source_workflow_blob=blob,
                       source_workflow_sha256=hashlib.sha256(raw).hexdigest(),
@@ -186,14 +196,25 @@ jobs:
                          'scripts/windows_nvda_reader_smoke.py', 'scripts/nvda_acceptance_observer.py',
                          'scripts/nvda_render_capture.py', 'scripts/windows_render_endpoints.py',
                          'scripts/windows_wasapi_capture.py', 'scripts/windows_audio_session_observer.py',
-                         'tests/ui/native_nvda_research_smoke.py', 'tests/ui/nvda_capture_plugin.py'):
+                         'tests/ui/native_nvda_research_smoke.py', 'tests/ui/nvda_capture_plugin.py',
+                         'scripts/nvda_audio_sidecar.py', 'scripts/nvda_pcm_observer.py'):
             raw = Path(relative).read_bytes()
             digest = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
             assert digest == git(source, 'rev-parse', 'HEAD:carr-library/' + relative)
             sources[relative] = {'git_blob':digest, 'bytes':len(raw), 'sha256':hashlib.sha256(raw).hexdigest()}
+        repository_sources = {}
+        for relative in ('.github/scripts/windows_nvda_audio_sessions.py',
+                         '.github/scripts/test_windows_nvda_audio_sessions.py',
+                         '.github/workflows/res02-nvda-source-runtime.yml'):
+            assert not Path(relative).is_absolute() and '..' not in Path(relative).parts
+            raw = (source / relative).read_bytes()
+            digest = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
+            assert digest == git(source, 'rev-parse', 'HEAD:' + relative)
+            repository_sources[relative] = {'git_blob':digest, 'bytes':len(raw), 'sha256':hashlib.sha256(raw).hexdigest()}
         report = {'schema':1, 'status':'SOURCE_BOUND', 'product_source':selected,
             'product_tree':os.environ['PRODUCT_SOURCE_TREE'], 'control_commit':os.environ['GITHUB_SHA'],
             'changed_control_paths':changed, 'preserved_inputs':sources, 'owner_producer':owner,
+            'preserved_repository_inputs':repository_sources,
             'admission_helper':{'bytes':len(raw_helper),'sha256':hashlib.sha256(raw_helper).hexdigest()},
             'source_expectations_sha256':expected_sha256,
             'application_rebuild':'NOT_RUN', 'windows_nvda':'NOT_RUN', 'manual_nvda':'NOT_RUN'}
@@ -665,6 +686,9 @@ jobs:
             assert sha(helper) == binding['admission_helper']['sha256']
             for relative, proof in binding['preserved_inputs'].items():
                 assert sha(project / relative) == proof['sha256']
+            for relative, proof in binding['preserved_repository_inputs'].items():
+                assert not Path(relative).is_absolute() and '..' not in Path(relative).parts
+                assert sha(project.parent / relative) == proof['sha256']
             onecore = json.loads((results / 'current-product-nvda-acceptance.json').read_bytes())
             assert onecore['status'] == 'PASS' and onecore['scope'] == 'ACTUAL_INSTALLED_NVDA_EN_UK_DESKTOP'
             assert onecore['installed_application'] == before
