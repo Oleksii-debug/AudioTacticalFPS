@@ -13,6 +13,7 @@ from pathlib import Path, PureWindowsPath
 import re
 import runpy
 import stat
+import subprocess
 import urllib.request
 import zipfile
 
@@ -27,6 +28,24 @@ PROFILE = {
     'job_key': 'owner-install',
     'job_name': 'Windows x64 / real owner setup and transferred base',
 }
+# Filled only from independent collection of the reviewed final producer source.
+# Neither an execution receipt nor a successful run may define these expectations.
+SOURCE_EXPECTATIONS = None
+CONTROLLER_PATH = '.github/scripts/run_canonical_focused_cohort.py'
+DRIVER_PATH = 'carr-library/scripts/ci_check.py'
+RETAINED_MODULES = tuple(json.loads('["tests/assistant/test_res06_real_studio_production.py","tests/assistant/test_res06_render_stop_contract.py","tests/audio/test_clip_crossfade.py","tests/audio/test_dordiai_native_child.py","tests/audio/test_engine_boundaries.py","tests/audio/test_engine_profiles.py","tests/audio/test_engine_registry_transaction.py","tests/audio/test_engines.py","tests/audio/test_kx47_omnivoice.py","tests/audio/test_local_setup_runtime.py","tests/audio/test_model_manifest.py","tests/audio/test_omnivoice_avx2_admission.py","tests/audio/test_omnivoice_avx2_contract.py","tests/audio/test_omnivoice_avx2_handoff.py","tests/audio/test_omnivoice_avx2_legacy_compatibility.py","tests/audio/test_omnivoice_cpu_runtime.py","tests/audio/test_omnivoice_output_signal.py","tests/audio/test_omnivoice_profile_cancel.py","tests/audio/test_omnivoice_runtime_inventory.py","tests/audio/test_production_integrity.py","tests/audio/test_production.py","tests/audio/test_res01_copy_enrollment.py","tests/audio/test_res01_dialog_manifest_authority.py","tests/audio/test_res01_omnivoice_final_admission.py","tests/audio/test_res02_engine_unavailable_status.py","tests/audio/test_res03_master_playback_preflight.py","tests/audio/test_res03_speech_boundaries.py","tests/audio/test_res04_output_inventory.py","tests/audio/test_res05_encoded_production.py","tests/audio/test_res12_audio_snapshot_reads.py","tests/audio/test_voice_profile_exchange.py","tests/audio/test_voice_profiles.py","tests/packaging/test_installer_launcher_streams.py","tests/packaging/test_prepare_omnivoice_avx2_toolkit.py","tests/reader/test_live_playback_controls.py","tests/reader/test_live_speech.py","tests/reader/test_omnivoice_avx2_lease_routing.py","tests/reader/test_res02_live_source_boundaries.py","tests/reader/test_res02_live_transport.py","tests/reader/test_res02_long_language_route.py","tests/reader/test_res02_native_newlines.py","tests/reader/test_res02_speech_commit_guard.py","tests/reader/test_utterance_boundaries.py","tests/storage/test_voice_profile_backup.py","tests/ui/test_api_connections_locale.py","tests/ui/test_api_connections.py","tests/ui/test_audio_studio.py","tests/ui/test_engine_settings.py","tests/ui/test_managed_voice_profiles.py","tests/ui/test_omnivoice_toolkit_setup.py","tests/ui/test_res13_engine_locale.py","tests/ui/test_res13_engine_projection.py","tests/ui/test_res13_studio_action_locale.py","tests/ui/test_studio_control_language.py","tests/packaging/test_local_model_setup.py","tests/test_transcription_diarization.py","tests/e2e/test_res06_local_llm_wait.py","tests/e2e/test_provider_transport_boundaries.py","tests/assistant/test_res06_prompt_studio_contract.py","tests/assistant/test_local_llm.py","tests/assistant/test_planning_handlers.py","tests/assistant/test_res06_proposal_review_source.py","tests/assistant/test_res06_final_review_admission.py","tests/assistant/test_res06_proposal_authority.py","tests/assistant/test_res09_local_header_budget.py","tests/audio/test_res01_named_openvoice_output_authority.py","tests/ui/test_res12_save_revision.py","tests/audio/test_res04_consolidation_receipt_bounds.py","tests/packaging/test_ci_check_spawn_origins.py"]'))
+MANDATORY_CONTRACT_MODULES = (
+    'tests/ui/test_media_conversion.py',
+    'tests/storage/test_incremental_media_cancellation.py',
+    'tests/storage/test_incremental_backup_cli.py',
+    'tests/ui/test_incremental_backup_dialog.py',
+)
+EXACT_POSIX_SKIPS = json.loads('{"tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[fifo-json]":"POSIX FIFO/symlink race","tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[fifo-payload]":"POSIX FIFO/symlink race","tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[fifo-snapshot]":"POSIX FIFO/symlink race","tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[symlink-json]":"POSIX FIFO/symlink race","tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[symlink-payload]":"POSIX FIFO/symlink race","tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[symlink-snapshot]":"POSIX FIFO/symlink race"}')
+SUBSETS = {
+    'retained_audio': ('SEVEN_MODULES', 'RETAINED_AUDIO_NODE_SHA256'),
+    'final_regression': ('FINAL_REGRESSION_MODULES', 'FINAL_REGRESSION_NODE_SHA256'),
+}
+
 WHEEL = 'tested-application-wheel/universal_research_library-0.2.0.dev3-py3-none-any.whl'
 MIB = 1024 * 1024
 SELECTED = {
@@ -86,6 +105,7 @@ def binding(profile=None):
         require(type(selected.get(key)) is int and selected[key] > 0, 'Producer run/job is unbound.')
     for key in ('repository', 'workflow_path', 'branch', 'job_key', 'job_name'):
         require(selected.get(key) == PROFILE[key], 'Unexpected owner producer route.')
+    source_expectations(selected)
     return selected
 
 
@@ -150,6 +170,7 @@ def admit_run(run, jobs, selected):
     require(type(job.get('steps')) is list and bool(job['steps'])
             and type(job.get('runner_id')) is int and job['runner_id'] > 0,
             'The owner job lacks actual runner execution.')
+    admit_contract_steps(job, p)
     return {'run_id': p['run_id'], 'run_attempt': p['run_attempt'],
             'workflow_id': p['workflow_id'], 'job_id': p['job_id'],
             'job_name': p['job_name'], 'status': 'SUCCESS'}
@@ -297,8 +318,257 @@ def extract_inputs(download, destination, admission, selected=None):
             'owner_installed_I_execution': 'NOT_RUN'}
 
 
+def nodes_digest(nodes):
+    require(len(nodes) == len(set(nodes)), 'Duplicate primary case identity.')
+    return hashlib.sha256(json.dumps(sorted(nodes), ensure_ascii=True,
+        separators=(',', ':')).encode('ascii')).hexdigest()
+
+
+def source_expectations(selected):
+    expected = SOURCE_EXPECTATIONS
+    require(type(expected) is dict, 'Reviewed source expectations are unbound.')
+    require(expected.get('source_commit') == selected['source_commit']
+            and expected.get('source_tree') == selected['source_tree'],
+            'Source expectations belong to another producer.')
+    for key in ('controller_blob', 'driver_blob'):
+        require(type(expected.get(key)) is str and re.fullmatch('[0-9a-f]{40}', expected[key]),
+                'Source authority blob is unbound.')
+    for key in ('collection_sha256', 'nodeids_sha256'):
+        require(type(expected.get(key)) is str and re.fullmatch('[0-9a-f]{64}', expected[key]),
+                'Independent source collection fingerprint is unbound.')
+    for key in ('collected', 'production_files', 'production_python_files',
+                'runtime_python_files', 'wheel_payload_files', 'locked_dependencies'):
+        require(type(expected.get(key)) is int and expected[key] > 0,
+                'Source inventory count is unbound.')
+    modules = expected.get('modules')
+    require(type(modules) is dict and set(RETAINED_MODULES) <= set(modules),
+            'An original whole focused source module is absent.')
+    for name, row in modules.items():
+        require(type(name) is str and re.fullmatch(r'tests/(?:[A-Za-z0-9_]+/)*test_[A-Za-z0-9_]+\.py', name)
+                and type(row) is dict and set(row) == {'blob', 'case_count', 'nodeids_sha256'},
+                'A complete source module identity is required.')
+        require(type(row['blob']) is str and re.fullmatch('[0-9a-f]{40}', row['blob'])
+                and type(row['case_count']) is int and row['case_count'] > 0
+                and type(row['nodeids_sha256']) is str and re.fullmatch('[0-9a-f]{64}', row['nodeids_sha256']),
+                'Source module expectation is unbound.')
+    require(sum(row['case_count'] for row in modules.values()) == expected['collected']
+            and expected['collected'] > len(EXACT_POSIX_SKIPS), 'Source collection total differs.')
+    subsets = expected.get('subsets')
+    require(type(subsets) is dict and set(subsets) == set(SUBSETS), 'Source subset expectations are absent.')
+    for row in subsets.values():
+        require(type(row) is dict and set(row) == {'modules', 'case_count', 'nodeids_sha256'}
+                and type(row['modules']) is list and bool(row['modules'])
+                and len(row['modules']) == len(set(row['modules']))
+                and set(row['modules']) <= set(modules), 'Invalid source subset inventory.')
+        require(type(row['case_count']) is int
+                and row['case_count'] == sum(modules[name]['case_count'] for name in row['modules'])
+                and type(row['nodeids_sha256']) is str and re.fullmatch('[0-9a-f]{64}', row['nodeids_sha256']),
+                'Invalid source subset fingerprint.')
+    paired = expected.get('paired_contracts')
+    require(type(paired) is dict and set(paired) == {'workflow_blob', 'module_blobs', 'gates'}
+            and type(paired['workflow_blob']) is str
+            and re.fullmatch('[0-9a-f]{40}', paired['workflow_blob']),
+            'Paired owner contract expectations are unbound.')
+    contract_modules = paired['module_blobs']
+    require(type(contract_modules) is dict and set(MANDATORY_CONTRACT_MODULES) <= set(contract_modules),
+            'A mandatory paired whole module is absent.')
+    for name, digest in contract_modules.items():
+        require(type(name) is str and re.fullmatch(r'tests/(?:[A-Za-z0-9_]+/)*test_[A-Za-z0-9_]+\.py', name)
+                and type(digest) is str and re.fullmatch('[0-9a-f]{40}', digest),
+                'Paired module source identity is unbound.')
+    gates = paired['gates']
+    require(type(gates) is dict and set(gates) == {'source', 'installed'},
+            'Both owner whole-module contract gates are required.')
+    for gate in gates.values():
+        require(type(gate) is dict and set(gate) == {'step_name', 'step_sha256', 'command_sha256', 'selectors'}
+                and type(gate['step_name']) is str and 0 < len(gate['step_name']) <= 256
+                and '\n' not in gate['step_name'] and '\r' not in gate['step_name'],
+                'Owner contract step identity is unbound.')
+        require(all(type(gate[key]) is str and re.fullmatch('[0-9a-f]{64}', gate[key])
+                    for key in ('step_sha256', 'command_sha256')), 'Owner contract digest is unbound.')
+        selectors = gate['selectors']
+        require(type(selectors) is list and bool(selectors)
+                and all(type(name) is str and re.fullmatch(r'tests/(?:[A-Za-z0-9_]+/)*test_[A-Za-z0-9_]+\.py', name)
+                        for name in selectors)
+                and len(selectors) == len(set(selectors)) and set(contract_modules) <= set(selectors),
+                'Paired whole-module selector coverage differs.')
+    require(gates['source']['step_name'] != gates['installed']['step_name'],
+            'Source and installed contract gates must be separate steps.')
+    return expected
+
+
+def owner_contract_step(workflow, name):
+    text = workflow.decode('utf-8')
+    header = '      - name: ' + name + '\n'
+    require(text.count(header) == 1, 'Required owner workflow step is missing or duplicated.')
+    start = text.index(header)
+    end = text.find('\n      - ', start + len(header))
+    require(end >= 0, 'Required owner contract step boundary is absent.')
+    block = text[start:end]
+    require(block.count('        run: |\n') == 1
+            and not re.search(r'^        (?:if|continue-on-error):', block, re.M),
+            'Owner contract step is conditional or permits ignored errors.')
+    return block.encode('utf-8')
+
+
+def owner_contract_command(step, mode):
+    require(mode in ('source', 'installed'), 'Unknown owner contract mode.')
+    suffix = " 2>&1 | Tee-Object 'owner-install-results/" + mode + "-contracts.txt'"
+    lines = [line.strip() for line in step.decode('utf-8').splitlines()
+             if 'scripts/ci_check.py ' in line and line.strip().endswith(suffix)]
+    require(len(lines) == 1, 'One exact original whole-module invocation is required.')
+    command = lines[0]
+    prefix = ('python -B scripts/ci_check.py ' if mode == 'source' else
+              '& $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 ')
+    require(command.startswith(prefix), 'Owner source/installed invocation mode differs.')
+    selectors = command[len(prefix):-len(suffix)].split()
+    if mode == 'source' and len(selectors) >= 2 and selectors[0] == '--jobs':
+        require(selectors[1] in ('1', '2', '3', '4'), 'Invalid source job count.')
+        selectors = selectors[2:]
+    require(selectors and len(selectors) == len(set(selectors))
+            and all(re.fullmatch(r'tests/(?:[A-Za-z0-9_]+/)*test_[A-Za-z0-9_]+\.py', name)
+                    for name in selectors), 'Contract invocation does not select complete whole modules.')
+    return selectors, hashlib.sha256(command.encode('utf-8')).hexdigest()
+
+
+def admit_contract_steps(job, selected):
+    gates = source_expectations(selected)['paired_contracts']['gates']
+    steps = job.get('steps')
+    require(type(steps) is list and all(type(step) is dict for step in steps),
+            'Original owner step metadata is absent.')
+    for gate in gates.values():
+        matches = [step for step in steps if step.get('name') == gate['step_name']]
+        require(len(matches) == 1 and matches[0].get('status') == 'completed'
+                and matches[0].get('conclusion') == 'success',
+                'A required owner contract step was missing, duplicated, skipped or unsuccessful.')
+
+
+def expectations_digest(expected):
+    return hashlib.sha256(json.dumps(expected, ensure_ascii=True, sort_keys=True,
+        separators=(',', ':')).encode('ascii')).hexdigest()
+
+
+def verify_source_expectations(project):
+    selected = binding()
+    expected = source_expectations(selected)
+    root = project.parent
+    def git(*args):
+        return subprocess.check_output(['git', '--no-replace-objects', '-C', str(root), *args], text=True).strip()
+    require(git('rev-parse', 'HEAD') == selected['source_commit']
+            and git('rev-parse', 'HEAD^{tree}') == selected['source_tree']
+            and not git('status', '--porcelain', '--untracked-files=no'), 'Final source checkout differs.')
+    def source_file(relative, wanted=None):
+        raw = read(root / relative, 2 * MIB)
+        digest = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
+        require(digest == git('rev-parse', 'HEAD:' + relative)
+                and (wanted is None or digest == wanted), 'Reviewed source bytes differ: ' + relative)
+        return raw
+    controller_raw = source_file(CONTROLLER_PATH, expected['controller_blob'])
+    source_file(DRIVER_PATH, expected['driver_blob'])
+    control = {'__name__': '_reviewed_owner_cohort', '__file__': str(root / CONTROLLER_PATH)}
+    exec(compile(controller_raw, str(root / CONTROLLER_PATH), 'exec'), control)
+    require(control['MODULES'] == {name: row['blob'] for name, row in expected['modules'].items()}
+            and control['EXPECTED_COHORT_CASES'] == expected['collected']
+            and control['EXPECTED_PRODUCTION_FILES'] == expected['production_files']
+            and control['EXPECTED_PRODUCTION_PYTHON_FILES'] == expected['production_python_files']
+            and control['EXPECTED_INSTALLED_PYTHON_FILES'] == expected['runtime_python_files']
+            and control['EXPECTED_SKIPS'] == EXACT_POSIX_SKIPS, 'Frozen expectations differ from final source controls.')
+    require(set(control['KNOWN_COUNTS']) <= set(expected['modules'])
+            and all(expected['modules'][name]['case_count'] == count
+                    for name, count in control['KNOWN_COUNTS'].items()), 'Known source module count differs.')
+    for key, (module_key, digest_key) in SUBSETS.items():
+        row = expected['subsets'][key]
+        require(row['modules'] == list(control[module_key]) and row['nodeids_sha256'] == control[digest_key],
+                'Source-owned subset expectation differs.')
+    for name, row in expected['modules'].items():
+        source_file('carr-library/' + name, row['blob'])
+    lock = source_file('carr-library/packaging/windows-semantic-cp311.lock').decode('utf-8')
+    require(len(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)', lock, re.M)) == expected['locked_dependencies'],
+            'Final source dependency count differs.')
+    paired = expected['paired_contracts']
+    workflow = source_file(selected['workflow_path'], paired['workflow_blob'])
+    for name, digest in paired['module_blobs'].items():
+        source_file('carr-library/' + name, digest)
+    for mode, gate in paired['gates'].items():
+        step = owner_contract_step(workflow, gate['step_name'])
+        require(hashlib.sha256(step).hexdigest() == gate['step_sha256'],
+                'Reviewed owner contract step bytes differ.')
+        selectors, command_sha256 = owner_contract_command(step, mode)
+        require(selectors == gate['selectors'] and command_sha256 == gate['command_sha256'],
+                'Reviewed owner contract invocation differs.')
+    source_file(selected['workflow_path'], paired['workflow_blob'])
+    source_file(CONTROLLER_PATH, expected['controller_blob'])
+    require(not git('status', '--porcelain', '--untracked-files=no'), 'Source changed during expectation admission.')
+    return expected
+
+
+def admit_cohort(cohort, mode, selected):
+    expected = source_expectations(selected)
+    modules = expected['modules']
+    require(cohort.get('status') == 'PASS' and cohort.get('mode') == mode
+            and cohort.get('producer_commit') == selected['source_commit']
+            and cohort.get('producer_tree') == selected['source_tree']
+            and cohort.get('collected') == expected['collected']
+            and cohort.get('passed') == expected['collected'] - len(EXACT_POSIX_SKIPS)
+            and cohort.get('skipped') == len(EXACT_POSIX_SKIPS)
+            and cohort.get('unchanged_production_files') == expected['production_files']
+            and cohort.get('unchanged_production_python_files') == expected['production_python_files']
+            and cohort.get('errors') == []
+            and all(type(cohort.get(key)) is int for key in ('collected', 'passed', 'skipped',
+                'unchanged_production_files', 'unchanged_production_python_files')),
+            'Exact source/installed whole focused cohort did not pass.')
+    require(cohort.get('module_blobs') == {name: row['blob'] for name, row in modules.items()},
+            'Cohort module map differs from reviewed source.')
+    records = cohort.get('records')
+    require(type(records) is list and len(records) == len(modules)
+            and all(type(row) is dict and type(row.get('module')) is str for row in records)
+            and {row['module'] for row in records} == set(modules), 'Whole source module coverage differs.')
+    all_cases, by_module = [], {}
+    for row in records:
+        name = row['module']; wanted = modules[name]
+        require(row.get('blob') == wanted['blob'] and row.get('status') == 'PASS'
+                and type(row.get('pytest_exit')) is int and row['pytest_exit'] == 0
+                and row.get('errors') == [] and row.get('failed') == row.get('case_errors') == 0
+                and all(type(row.get(key)) is int for key in ('collected', 'passed', 'skipped', 'failed', 'case_errors')),
+                'Whole source module did not pass with its exact blob.')
+        cases = row.get('cases')
+        require(type(cases) is list and len(cases) == wanted['case_count']
+                and all(type(case) is dict and type(case.get('nodeid')) is str
+                        and case['nodeid'].startswith(name + '::') for case in cases),
+                'Primary source case inventory differs.')
+        require(nodes_digest([case['nodeid'] for case in cases]) == wanted['nodeids_sha256'],
+                'Primary source case fingerprint differs.')
+        skips = {node: reason for node, reason in EXACT_POSIX_SKIPS.items() if node.startswith(name + '::')}
+        observed = {}
+        for case in cases:
+            if case['nodeid'] in skips:
+                skip = case.get('skip')
+                require(case.get('outcome') == 'SKIPPED' and type(skip) is dict
+                        and skip.get('type') == 'pytest.skip' and skip.get('message') == skips[case['nodeid']],
+                        'Exact source POSIX skip differs.')
+                observed[case['nodeid']] = skips[case['nodeid']]
+            else:
+                require(case.get('outcome') == 'PASSED' and case.get('skip') is None,
+                        'A required source case did not pass.')
+        require(observed == skips and row.get('collected') == wanted['case_count']
+                and row.get('skipped') == len(skips) and row.get('passed') == wanted['case_count'] - len(skips),
+                'Source module outcome totals differ.')
+        by_module[name] = cases; all_cases.extend(cases)
+    require(len(all_cases) == expected['collected']
+            and nodes_digest([case['nodeid'] for case in all_cases]) == expected['nodeids_sha256'],
+            'Complete source primary case inventory differs.')
+    for key, row in expected['subsets'].items():
+        nodes = [case['nodeid'] for name in row['modules'] for case in by_module[name]]
+        require(len(nodes) == row['case_count'] and nodes_digest(nodes) == row['nodeids_sha256']
+                and cohort.get(key + '_cases') == row['case_count']
+                and cohort.get(key + '_node_sha256') == row['nodeids_sha256'],
+                'Source-owned subset receipt differs.')
+    return {case['nodeid']: case for case in all_cases}
+
+
 def admit_owner_inputs(incoming, expected_proof, selected=None):
     p = binding(selected)
+    expected = source_expectations(p)
     raw = {name: read(incoming / name, limit) for name, limit in SELECTED.items()}
     rows = {name: decoded(data) for name, data in raw.items() if name != WHEEL}
     tested = rows['tested-application-wheel.json']
@@ -312,14 +582,14 @@ def admit_owner_inputs(incoming, expected_proof, selected=None):
             and tested.get('consumer_admission') == 'REQUIRES_FINAL_SUCCESS_OF_THIS_EXACT_OWNER_RUN_AND_JOB'
             and tested.get('wheel_rebuilt_for_retention') is False
             and tested.get('transferred_supplemental_runtime') is False and tested.get('transferred_ffmpeg') is False
-            and tested.get('payload_files') == 561 and tested.get('required_runtime_files') == 489,
+            and tested.get('payload_files') == expected['wheel_payload_files'] and tested.get('required_runtime_files') == expected['runtime_python_files'],
             'Tested wheel receipt belongs to a different owner job.')
     for key, name in REFERENCES.items():
         require(tested.get(key) == {'relative_path': name, **identity(raw[name])}, 'Retained input hash differs: ' + key)
     proof = expected_proof
     require(proof.get('source_commit') == p['source_commit'] and proof.get('source_tree') == p['source_tree']
-            and proof.get('payload_files') == 561 and proof.get('required_runtime_files') == 489
-            and proof.get('wheel_sha256') == identity(raw[WHEEL])['sha256'], 'Wheel is not the exact current561/489 source payload.')
+            and proof.get('payload_files') == expected['wheel_payload_files'] and proof.get('required_runtime_files') == expected['runtime_python_files']
+            and proof.get('wheel_sha256') == identity(raw[WHEEL])['sha256'], 'Wheel is not the exact reviewed source payload.')
     require(rows['source-wheel-proof.json'] == dict(status='PASS', **proof)
             and rows['application-source.json'] == proof, 'Original source-wheel proof differs.')
     base, installed = rows['transfer-base-manifest.json'], rows['installed-bundle-manifest.json']
@@ -366,12 +636,7 @@ def admit_owner_inputs(incoming, expected_proof, selected=None):
     cohorts = [rows['focused-source-cohort.json'], rows['focused-installed-cohort.json']]
     owners = []
     for mode, cohort in zip(('source', 'installed'), cohorts):
-        require(cohort.get('status') == 'PASS' and cohort.get('mode') == mode
-                and cohort.get('producer_commit') == p['source_commit'] and cohort.get('producer_tree') == p['source_tree']
-                and cohort.get('collected') == 3408 and cohort.get('passed') == 3402 and cohort.get('skipped') == 6
-                and cohort.get('unchanged_production_files') == 566 and len(cohort['records']) == 69
-                and all(row['status'] == 'PASS' for row in cohort['records']) and not cohort.get('errors'),
-                'Exact source/installed whole focused cohort did not pass.')
+        admit_cohort(cohort, mode, p)
         owner = cohort['owner_before'];owners.append(owner)
         require(owner == cohort['owner_after'] and owner.get('scope') == 'ORIGINAL_TRANSFER_B_TO_ACTUAL_OWNER_INSTALLED_I'
                 and owner.get('source_commit') == p['source_commit'] and owner.get('source_tree') == p['source_tree']
@@ -384,15 +649,15 @@ def admit_owner_inputs(incoming, expected_proof, selected=None):
     require(owners[0] == owners[1] and cohorts[0]['module_blobs'] == cohorts[1]['module_blobs']
             and cohorts[1].get('exact_source_installed_case_identity') is True
             and cohorts[1].get('installed_package_and_original_complete_seal') == 'UNCHANGED'
-            and cohorts[1]['installed_identity']['declared_python_files'] == 489,
+            and cohorts[1]['installed_identity']['declared_python_files'] == expected['runtime_python_files'],
             'Installed owner cohort has no exact source parity and unchanged seal.')
     source_cases = [case for row in cohorts[0]['records'] for case in row['cases']]
     installed_cases = [case for row in cohorts[1]['records'] for case in row['cases']]
     left = {row['nodeid']: row for row in source_cases}
     right = {row['nodeid']: row for row in installed_cases}
-    require(len(left) == len(right) == len(source_cases) == len(installed_cases) == 3408
-            and left == right and sum(row['outcome'] == 'PASSED' for row in source_cases) == 3402
-            and sum(row['outcome'] == 'SKIPPED' for row in source_cases) == 6,
+    require(len(left) == len(right) == len(source_cases) == len(installed_cases) == expected['collected']
+            and left == right and sum(row['outcome'] == 'PASSED' for row in source_cases) == expected['collected'] - len(EXACT_POSIX_SKIPS)
+            and sum(row['outcome'] == 'SKIPPED' for row in source_cases) == len(EXACT_POSIX_SKIPS),
             'Retained source and installed case identities/outcomes differ.')
     command = rows['actual-owner-cmd/receipt.json']
     require(command.get('schema') == 'resonance.owner-command/1' and command.get('status') == 'PASS'
@@ -406,6 +671,7 @@ def admit_owner_inputs(incoming, expected_proof, selected=None):
     for name, data in raw.items():
         require(read(incoming / name, SELECTED[name]) == data, 'Owner input changed after provenance admission.')
     return {'schema': 1, 'status': 'EXACT_OWNER_TESTED_WHEEL_ADMITTED', 'binding': p,
+            'source_expectations_sha256': expectations_digest(expected),
             'application_wheel': proof, 'base_manifest_sha256': bsha, 'installed_manifest_sha256': isha,
             'retained_inputs': {name: identity(data) for name, data in raw.items()},
             'owner_job_evidence': 'ORIGINAL_B_TO_ACTUAL_I_RECEIPTS',
@@ -415,6 +681,7 @@ def admit_owner_inputs(incoming, expected_proof, selected=None):
 
 def verify_owner_wheel(incoming, project):
     p = binding()
+    verify_source_expectations(project)
     verifier = runpy.run_path(str(project / 'packaging/source_wheel.py'))
     proof = verifier['verify_application_wheel'](incoming / WHEEL, project.parent, p['source_commit'])
     return admit_owner_inputs(incoming, proof, p)

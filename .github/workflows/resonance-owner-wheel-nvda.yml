@@ -31,6 +31,7 @@ jobs:
             assert re.fullmatch('[0-9a-f]{40}', os.environ[key]), 'Actual owner source is unbound'
         for key in ('PRODUCT_PRODUCER_RUN', 'PRODUCT_PRODUCER_ATTEMPT', 'PRODUCT_PRODUCER_JOB', 'PRODUCT_PRODUCER_WORKFLOW'):
             assert os.environ[key].isdigit() and int(os.environ[key]) > 0, 'Actual successful owner run/job is unbound'
+        assert re.fullmatch('[0-9a-f]{64}', os.environ['PRODUCT_SOURCE_COHORT_SHA256']), 'Reviewed source expectations are unbound'
         PYBOUND
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:
@@ -108,12 +109,17 @@ jobs:
         assert git(source, 'rev-parse', 'HEAD^{tree}') == os.environ['PRODUCT_SOURCE_TREE']
         assert git(control, 'rev-parse', 'HEAD') == os.environ['GITHUB_SHA']
         assert git(control, 'rev-parse', 'HEAD^') == selected
+        assert git(control, 'show', '-s', '--format=%P', 'HEAD').split() == [selected]
         changed = git(control, 'diff', '--name-only', 'HEAD^', 'HEAD', '--').splitlines()
         assert changed == ['.github/scripts/admit_owner_nvda_wheel.py', '.github/workflows/resonance-owner-wheel-nvda.yml'], changed
         helper = control / '.github/scripts/admit_owner_nvda_wheel.py'
         raw_helper = helper.read_bytes()
         assert hashlib.sha1(b'blob ' + str(len(raw_helper)).encode() + b'\0' + raw_helper).hexdigest() == git(control, 'rev-parse', 'HEAD:.github/scripts/admit_owner_nvda_wheel.py')
-        owner = runpy.run_path(str(helper))['binding']()
+        owner_helper = runpy.run_path(str(helper))
+        owner = owner_helper['binding']()
+        expected = owner_helper['verify_source_expectations'](source / 'carr-library')
+        expected_sha256 = owner_helper['expectations_digest'](expected)
+        assert expected_sha256 == os.environ['PRODUCT_SOURCE_COHORT_SHA256']
         assert owner['source_commit'] == selected and owner['source_tree'] == os.environ['PRODUCT_SOURCE_TREE']
         for field, key in [('run_id','PRODUCT_PRODUCER_RUN'), ('run_attempt','PRODUCT_PRODUCER_ATTEMPT'), ('job_id','PRODUCT_PRODUCER_JOB'), ('workflow_id','PRODUCT_PRODUCER_WORKFLOW')]:
             assert owner[field] == int(os.environ[key])
@@ -135,6 +141,7 @@ jobs:
             'product_tree':os.environ['PRODUCT_SOURCE_TREE'], 'control_commit':os.environ['GITHUB_SHA'],
             'changed_control_paths':changed, 'preserved_inputs':sources, 'owner_producer':owner,
             'admission_helper':{'bytes':len(raw_helper),'sha256':hashlib.sha256(raw_helper).hexdigest()},
+            'source_expectations_sha256':expected_sha256,
             'application_rebuild':'NOT_RUN', 'windows_nvda':'NOT_RUN', 'manual_nvda':'NOT_RUN'}
         (evidence / 'source-binding.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
         print(json.dumps(report, sort_keys=True))
@@ -228,6 +235,7 @@ jobs:
         source_tree = os.environ['PRODUCT_SOURCE_TREE']
         helper = Path(os.environ['GITHUB_WORKSPACE']) / 'qualification-control/.github/scripts/admit_owner_nvda_wheel.py'
         owner = runpy.run_path(str(helper))
+        expected = owner['source_expectations'](owner['binding']())
         provenance = owner['verify_owner_wheel'](incoming, project)
         proof = provenance['application_wheel']
         wheel = incoming / owner['WHEEL']
@@ -245,12 +253,12 @@ jobs:
             assert not origin.is_relative_to(project)
             selected[name] = origin.parent
         checked = identity['verify_packaged_python'](project, selected)
-        assert checked == 489
+        assert checked == expected['runtime_python_files']
         import importlib.metadata as metadata
         lock = Path('packaging/windows-semantic-cp311.lock').read_text()
         pins = dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)', lock, re.M))
         actual = {name:metadata.version(name) for name in pins}
-        assert len(pins) == 55 and actual == pins
+        assert len(pins) == expected['locked_dependencies'] and actual == pins
         record = {'schema':1,'status':'PASS','source_commit':commit,'source_tree':source_tree,
             'application_wheel':proof,'wheel_path':str(wheel),
             'producer_run_id':int(os.environ['PRODUCT_PRODUCER_RUN']),
@@ -311,6 +319,7 @@ jobs:
         before = json.loads(Path('ci-results/installed-application.json').read_bytes())
         helper = Path(os.environ['GITHUB_WORKSPACE']) / 'qualification-control/.github/scripts/admit_owner_nvda_wheel.py'
         owner = runpy.run_path(str(helper))
+        expected = owner['source_expectations'](owner['binding']())
         incoming = Path(os.environ['RUNNER_TEMP']) / 'nvda-producer-evidence'
         assert owner['verify_owner_wheel'](incoming, project) == before['owner_provenance']
         identity = {}
@@ -319,7 +328,7 @@ jobs:
                     for name in ('carr_library','bootstrap')}
         assert {k:str(v)for k,v in selected.items()} == before['installed_package_roots']
         assert all(path.is_relative_to(Path(sys.prefix).resolve(strict=True)) for path in selected.values())
-        assert identity['verify_packaged_python'](project, selected) == before['installed_python_files'] == 489
+        assert identity['verify_packaged_python'](project, selected) == before['installed_python_files'] == expected['runtime_python_files']
         assert hashlib.sha256(Path(before['wheel_path']).read_bytes()).hexdigest() == before['application_wheel']['wheel_sha256']
         assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip() == os.environ['PRODUCT_SOURCE_SHA']
         assert not subprocess.check_output(['git','status','--porcelain','--untracked-files=no']).strip()
@@ -337,7 +346,7 @@ jobs:
             'product_source':os.environ['PRODUCT_SOURCE_SHA'],'product_tree':os.environ['PRODUCT_SOURCE_TREE'],
             'control_commit':os.environ['GITHUB_SHA'],'producer':json.loads(Path('ci-results/producer-artifact.json').read_bytes()),
             'installed_application':before,'nvda_result_sha256':hashlib.sha256(Path('ci-results/nvda/result.json').read_bytes()).hexdigest(),
-            'unchanged_installed_python_files':489,'actual_nvda_queued_speech':'PASS','native_keyboard':'PASS',
+            'unchanged_installed_python_files':expected['runtime_python_files'],'actual_nvda_queued_speech':'PASS','native_keyboard':'PASS',
             'ordinary_app_and_nvda_shutdown':'PASS','application_rebuild':'NOT_RUN',
             'manual_nvda':'NOT_RUN','auditory_quality':'NOT_RUN','physical_braille':'NOT_RUN',
             'final_download_receiver':'SEPARATE_REQUIRED_GATE','private_components':'NOT_USED',
@@ -373,3 +382,4 @@ env:
   PRODUCT_PRODUCER_ATTEMPT: '0'
   PRODUCT_PRODUCER_JOB: '0'
   PRODUCT_PRODUCER_WORKFLOW: '0'
+  PRODUCT_SOURCE_COHORT_SHA256: ''
