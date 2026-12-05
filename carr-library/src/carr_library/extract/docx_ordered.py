@@ -65,6 +65,10 @@ def extract_docx(data: bytes):
         # Table cell revisions are not w:ins/w:del wrappers. The row/cell
         # iterators do not choose an accepted or rejected revision view.
         'w:cellIns', 'w:cellDel', 'w:cellMerge',
+        # Property revisions retain a prior view that the preview does not
+        # resolve. In particular table/grid revisions affect logical locators.
+        'w:pPrChange', 'w:rPrChange', 'w:tblPrChange', 'w:tblGridChange',
+        'w:trPrChange', 'w:tcPrChange', 'w:tblPrExChange', 'w:sectPrChange',
         'w:drawing', 'w:pict', 'w:object', 'w:fldSimple', 'w:fldChar',
         'w:footnoteReference', 'w:endnoteReference', 'w:vanish',
         'w:webHidden', 'w:specVanish',
@@ -115,7 +119,7 @@ def extract_docx(data: bytes):
         if isinstance(block, Paragraph):
             add(block, [i])
         elif isinstance(block, Table):
-            if block._tbl.xpath('.//w:gridSpan | .//w:vMerge | .//w:tbl'):
+            if block._tbl.xpath('.//w:gridSpan | .//w:vMerge | .//w:hMerge | .//w:tbl'):
                 raise ValueError('complex table requires review')
             # A row's cell iterator does not enforce the declared table grid.
             # Without this check a ragged row can acquire misleading locators.
