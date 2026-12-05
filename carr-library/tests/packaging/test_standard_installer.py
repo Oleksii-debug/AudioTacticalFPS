@@ -62,6 +62,12 @@ def payload(tmp_path):
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(('SYNTHETIC, NOT EXECUTABLE: ' + name).encode())
+    for name, source in (
+            ('Setup.cmd', ROOT / 'packaging/Setup.cmd'),
+            ('tools/native-setup/setup_local_native.py', ROOT / 'packaging/setup_local_native.py')):
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(source.read_bytes())
     (root / 'install_windows.py').write_bytes((ROOT / 'packaging/install_windows.py').read_bytes())
     wheels = root / 'wheelhouse'
     wheels.mkdir()
@@ -1180,3 +1186,56 @@ def test_generated_standard_setup_registration_matches_strict_update_health(tmp_
     native.snapshot = lambda selected: dict(values=values, shortcuts=shortcuts)
     assert native.health(root, SimpleNamespace(version=prepared['application_version'])) is (changed is None)
     assert native.health_failure == (None if changed is None else 'registration-' + changed)
+
+
+@pytest.mark.parametrize('change', ['missing-helper', 'missing-setup', 'older-helper'])
+def test_builder_requires_current_prerequisite_entry_before_creating_setup_output(tmp_path, payload, change):
+    root, _ = payload
+    helper = root / 'tools/native-setup/setup_local_native.py'
+    if change == 'missing-helper':
+        helper.unlink()
+    elif change == 'missing-setup':
+        (root / 'Setup.cmd').unlink()
+    else:
+        helper.write_bytes(b'# Explicit inert older helper without check-only admission.\n')
+    expected = reseal(root)
+    output = tmp_path / 'refused-prerequisite-setup'
+    with pytest.raises(ValueError, match='current verified native prerequisite setup'):
+        build.prepare(root, output, manifest_sha256=expected)
+    assert not output.exists()
+    assert not (root / '.venv').exists()
+
+
+def test_generated_setup_admits_prerequisite_before_both_owned_bootstraps(tmp_path, payload):
+    root, expected = payload
+    output = tmp_path / 'prerequisite-generated-source'
+    build.prepare(root, output, manifest_sha256=expected)
+    source = (output / 'ResonanceSetup.iss').read_text(encoding='utf-8-sig')
+    gate = source.split('function PrepareNativePrerequisite', 1)[1].split('function CacheNeeded', 1)[0]
+    assert "BundleHash = '" + expected + "';" in source
+    assert gate.index('GetSHA256OfFile(ManifestPath)') < gate.index('Started := Exec')
+    assert gate.count('GetSHA256OfFile(ManifestPath)') == 2
+    assert gate.index('if ExitCode = 0 then begin') < gate.rindex('GetSHA256OfFile(ManifestPath)')
+    silent, visible = gate.split('if Silent then begin', 1)[1].split('end else begin', 1)
+    assert ' --check-only --language uk --details' in silent
+    assert 'ExecAndLogOutput' in silent and '--interactive' not in silent
+    assert ' --interactive --language uk' in visible
+    assert "Started := Exec(Bootstrap + '\\payload\\runtime\\python.exe'" in visible
+    assert 'SW_SHOWNORMAL, ewWaitUntilTerminated, ExitCode)' in visible
+    assert '\\payload\\tools\\native-setup\\setup_local_native.py' in gate
+    assert 'if ExitCode = 130 then' in gate and 'else if ExitCode = 3010 then begin' in gate
+    assert 'if not Silent then NeedsRestart := True;' in gate
+    assert '--help' not in gate and ' /quiet' not in gate and 'echo YES' not in gate
+
+    prepare = source.split('function PrepareToInstall', 1)[1].split('procedure CurStepChanged', 1)[0]
+    upgrade, ordinary = prepare.split("if not RunHelper('preflight', False) then begin", 1)
+    admitted = 'Result := PrepareNativePrerequisite(NeedsRestart);'
+    assert upgrade.index("RunHelper('upgrade-check', True)") < upgrade.index(admitted)
+    assert upgrade.index(admitted) < upgrade.index("RunHelper('upgrade', True)")
+    assert ordinary.index("RunHelper('check', True)") < ordinary.index(admitted)
+    assert ordinary.index(admitted) < ordinary.index("RunHelper('install', True)")
+    for branch in (upgrade, ordinary):
+        refusal = branch.split(admitted, 1)[1].split('WizardForm.PreparingLabel.Caption', 1)[0]
+        assert "if Result <> '' then begin" in refusal and 'ReleaseLease;' in refusal and 'Exit;' in refusal
+        assert branch.count('Prepared := True;') == 1
+    assert not (root / '.venv').exists()
