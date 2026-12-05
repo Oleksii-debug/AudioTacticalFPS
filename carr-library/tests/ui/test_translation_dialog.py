@@ -110,17 +110,20 @@ def native_callbacks():
     factory = ast.parse('''
 def callbacks(frame, dialog, status, controls, cancel, wx):
     alive, busy = True, False
+    scoped_library = frame.library
+    service = SimpleNamespace(root=Path(scoped_library.root).absolute())
     return begin, close, report
 ''').body[0]
-    factory.body[1:1] = [helpers['report'], helpers['begin'], helpers['close']]
-    namespace = {'t': dialog_translator(None, {})}
+    factory.body[-1:-1] = [helpers[name] for name in ('report', 'scope_current', 'begin', 'close')]
+    namespace = {'t': dialog_translator(None, {}), 'Path': Path, 'SimpleNamespace': SimpleNamespace}
     exec(compile(ast.fix_missing_locations(ast.Module(body=[factory], type_ignores=[])),
                  str(source), 'exec'), namespace)
     return namespace['callbacks']
 
 
-def test_close_is_idempotent_and_late_worker_callbacks_do_not_touch_widgets():
-    frame = SimpleNamespace(working=False, _closing=False, run_job=Mock())
+def test_close_is_idempotent_and_late_worker_callbacks_do_not_touch_widgets(tmp_path):
+    frame = SimpleNamespace(working=False, _closing=False, run_job=Mock(),
+                            library=SimpleNamespace(root=tmp_path))
     dialog, status, controls, completed = Mock(), Mock(), Mock(), Mock()
     cancel = Event()
     captured = {}
@@ -144,8 +147,9 @@ def test_close_is_idempotent_and_late_worker_callbacks_do_not_touch_widgets():
 
 
 @pytest.mark.parametrize('busy,closing', [(True, False), (False, True)])
-def test_translation_cannot_start_beside_another_shared_operation(busy, closing):
-    frame = SimpleNamespace(working=busy, _closing=closing, run_job=Mock())
+def test_translation_cannot_start_beside_another_shared_operation(tmp_path, busy, closing):
+    frame = SimpleNamespace(working=busy, _closing=closing, run_job=Mock(),
+                            library=SimpleNamespace(root=tmp_path))
     dialog, status, controls = Mock(), Mock(), Mock()
     begin, _, _ = native_callbacks()(
         frame, dialog, status, controls, Event(), SimpleNamespace(ID_CLOSE=42))
@@ -154,8 +158,9 @@ def test_translation_cannot_start_beside_another_shared_operation(busy, closing)
     assert status.ChangeValue.called
 
 
-def test_failed_worker_submission_releases_dialog_controls():
-    frame = SimpleNamespace(working=False, _closing=False, run_job=Mock(return_value=False))
+def test_failed_worker_submission_releases_dialog_controls(tmp_path):
+    frame = SimpleNamespace(working=False, _closing=False, run_job=Mock(return_value=False),
+                            library=SimpleNamespace(root=tmp_path))
     dialog, status, controls = Mock(), Mock(), Mock()
     begin, _, _ = native_callbacks()(
         frame, dialog, status, controls, Event(), SimpleNamespace(ID_CLOSE=42))
