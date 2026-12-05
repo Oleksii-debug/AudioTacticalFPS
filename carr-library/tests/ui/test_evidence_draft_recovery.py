@@ -248,3 +248,83 @@ def test_declined_or_failed_discard_keeps_scope_open(recovery):
     panel._recovery_store.discard = Mock(side_effect=OSError('Disk unavailable'))
     assert not env['_confirm'](frame)
     assert panel.note.GetValue() == 'Keep unless explicitly discarded'
+
+
+@pytest.mark.parametrize('language,choices,title,statuses', [
+    ('en', ('Recover unsaved draft', 'Discard this recovery copy', 'Keep recovery copy for later'),
+     'Recover research note', ('Research note draft recovered.', 'Recovery copy discarded.', 'Recovery copy kept.')),
+    ('uk', ('Відновити незбережену чернетку', 'Відкинути цю копію для відновлення', 'Залишити копію для відновлення на потім'),
+     'Відновити дослідницьку нотатку', ('Чернетку дослідницької нотатки відновлено.', 'Копію для відновлення відкинуто.', 'Копію для відновлення залишено.')),
+])
+@pytest.mark.parametrize('choice', [0, 1, 2])
+def test_recovery_language_keeps_choices_and_note_identity(recovery, language, choices, title, statuses, choice):
+    panel, app, chooser, wx, _ = recovery
+    panel.frame.ui_language = language
+    original = panel.displayed
+    text = 'Не перекладати {note} & English'
+    draft = panel._recovery_store.checkpoint(original, text)
+    chooser.GetSelection.return_value = choice
+    panel.recover_draft()
+    _, _, caption, options = wx.SingleChoiceDialog.call_args.args
+    assert caption == title
+    assert tuple(options) == choices
+    chooser.SetSelection.assert_called_once_with(2)
+    assert panel.status.GetValue().startswith(statuses[choice])
+    assert panel.note.GetValue() == (text if choice == 0 else original.note)
+    assert app.evidence(panel.workspace, panel.topic)[0] == original
+    assert panel._recovery_store.get(*draft.key) == (None if choice == 1 else draft)
+
+
+@pytest.mark.parametrize('language,expected', [
+    ('en', 'Review earlier recovery copy (read only)'),
+    ('uk', 'Переглянути попередню копію для відновлення (лише читання)'),
+])
+def test_earlier_recovery_choice_is_read_only_in_both_languages(recovery, language, expected):
+    panel, app, _, wx, _ = recovery
+    panel.frame.ui_language = language
+    draft = panel._recovery_store.checkpoint(panel.displayed, 'Original {draft}')
+    with app.evidence_transaction(panel.workspace) as service:
+        service.edit_note(panel.topic, panel.displayed.evidence_id, 'Інший текст {note}')
+    panel.rows = app.evidence(panel.workspace, panel.topic)
+    panel.displayed = panel.rows[0]
+    panel.note.SetValue(panel.displayed.note)
+    panel.recover_draft()
+    assert wx.SingleChoiceDialog.call_args.args[3][0] == expected
+    panel._review_recovery_copy.assert_called_once_with(draft)
+    assert panel.note.GetValue() == 'Інший текст {note}'
+    assert panel._recovery_store.get(*draft.key) == draft
+
+
+@pytest.mark.parametrize('language,load_title,count,save_title,saved', [
+    ('en', 'Loading saved evidence', '1 saved evidence items.', 'Saving research note', 'Note saved.'),
+    ('uk', 'Завантаження збережених доказів', 'Кількість збережених доказів: 1.',
+     'Збереження дослідницької нотатки', 'Нотатку збережено.'),
+])
+def test_evidence_refresh_and_save_feedback_follows_interface_locale(recovery, language, load_title, count, save_title, saved):
+    panel, app, _, _, _ = recovery
+    panel.frame.ui_language = language
+    original = panel.displayed
+    assert panel.refresh()
+    assert panel.frame.run_job.call_args.args[0] == load_title
+    assert execute(panel)
+    assert panel.status.GetValue() == count
+    assert panel.quote.GetValue() == original.anchor.quote
+    assert panel.citation.GetValue() == format_citation(original.anchor)
+    panel.note.SetValue('Untranslated {note} & Нотатка')
+    assert panel.save_note()
+    assert panel.frame.run_job.call_args.args[0] == save_title
+    assert execute(panel)
+    assert panel.status.GetValue() == saved
+    assert panel.note.focused
+    assert app.evidence(panel.workspace, panel.topic)[0].note == 'Untranslated {note} & Нотатка'
+
+
+def test_recovery_fixed_diagnostic_is_localized_without_formatting_error_text(recovery):
+    panel, _, _, _, _ = recovery
+    panel.frame.ui_language = 'uk'
+    panel._authorized_recovery_row = Mock(side_effect=RuntimeError('detail {raw} & unchanged'))
+    panel.recover_draft()
+    assert panel.status.GetValue().startswith('Відновлення недоступне;')
+    assert panel.status.GetValue().endswith('detail {raw} & unchanged')
+    assert panel.status.focused
+    assert panel.note.GetValue() == 'Saved note'
