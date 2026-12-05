@@ -271,4 +271,11 @@ def execute(service, step, scope, *, workspace, cancelled):
     else:
         raise ValueError('Unknown finite local assistant tool.')
     _check(cancelled)
+    if tool == 'player.inspect':
+        # The last cooperative cancellation probe can return False while the
+        # source changes after verified_reader has closed. Bind the receipt to
+        # the admitted path once more, with no external callback afterwards.
+        current = regular_file(path)
+        if current.st_nlink != 1 or file_identity(current) != identity:
+            raise RuntimeError('The selected PCM source changed before acceptance.')
     return bounded_result(result, scope)

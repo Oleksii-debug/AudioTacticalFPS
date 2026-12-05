@@ -44,6 +44,8 @@ Local core operations work without external inference. Optional official Google 
 
 ## Verification and durable completion
 
+For the 15 ChatGPT tasks, use the [task index](../docs/cloud-tasks/README.md) and its shared [results format](../docs/cloud-tasks/RESULTS_UK.md).
+
 Start from the [eight release plans](../docs/RELEASE_PLAN_UK.md). Use their links to
 the current evidence, incomplete acceptance criteria and final matrix.
 
