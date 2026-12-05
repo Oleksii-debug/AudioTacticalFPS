@@ -84,6 +84,48 @@ def run_native(source=None, output_format='flac', video=False, stereo=False, ui_
         prepared_status = 'Prepared originals and settings are frozen.'
         verified_status = 'Verified 1/1 outputs'
         close_name = 'Close'
+    # Each expectation is keyed by the semantic control, not an unordered
+    # set. A swapped caption or mnemonic must fail even if all names survive.
+    field_keys = ('format', 'sample_rate', 'channels', 'pcm_bits',
+                  'bitrate_kbps', 'title', 'artist', 'album')
+    expected_fields = dict(zip(field_keys, field_names))
+    button_contract = (
+        ("files", "Add files", "Додати файли", "f"),
+        ("folder", "Add folder", "Додати папку", ""),
+        ("remove", "Remove input", "Видалити вхідний файл", ""),
+        ("runtime", "Choose installed FFmpeg", "Вибрати встановлений FFmpeg", ""),
+        ("inspect", "Inspect streams", "Перевірити потоки", "i"),
+        ("apply", "Apply to selected input", "Застосувати до вибраного файла", "a"),
+        ("all_single", "Apply to all single-track inputs", "Застосувати до всіх файлів з одним аудіопотоком", ""),
+        ("preset_load", "Use saved preset", "Використати збережений профіль", ""),
+        ("preset_save", "Save named preset", "Зберегти іменований профіль", ""),
+        ("new", "New job", "Нове завдання", "n"),
+        ("refresh", "Refresh saved jobs", "Оновити збережені завдання", "j"),
+        ("load", "Review saved job", "Переглянути збережене завдання", ""),
+        ("prepare", "Prepare retained originals", "Підготувати збережені оригінали", "p"),
+        ("start", "Start or resume", "Запустити або продовжити", "s"),
+        ("pause", "Pause", "Призупинити", "u"),
+        ("stop", "Stop", "Зупинити", "t"),
+        ("verify", "Verify outputs", "Перевірити вихідні файли", "v"),
+        ("export", "Export new folder", "Експортувати в нову папку", "e"),
+        ("close", "Close", "Закрити", "c"),
+    )
+    other_contract = (
+        ("title", "Job title", "Назва завдання"),
+        ("runtime", "Selected installed FFmpeg; empty uses the current local runtime", "Вибраний установлений FFmpeg; порожнє поле означає поточний локальний рушій"),
+        ("identity", "Prepared processor identity; Resume requires the same bytes", "Ідентичність підготовленого рушія; продовження потребує тих самих байтів"),
+        ("frozen_allowance", "Exact prepared resource allowance", "Точні підготовлені ліміти ресурсів"),
+        ("source_list", "Selected media inputs and explicit stream choices", "Вибрані медіафайли й явно визначені потоки"),
+        ("stream", "Explicit audio stream; video streams cannot be selected", "Явно вибраний аудіопотік; відеопотоки вибирати не можна"),
+        ("preset_list", "Saved named media conversion presets", "Збережені іменовані профілі перетворення медіа"),
+        ("disk", "Job disk allowance, MiB", "Ліміт диска для завдання, МіБ"),
+        ("timeout", "Per-item encode and verification time, seconds", "Час кодування й перевірки одного файла, секунди"),
+        ("threads", "FFmpeg worker threads", "Робочі потоки FFmpeg"),
+        ("jobs_list", "Saved prepared media conversion jobs", "Збережені підготовлені завдання перетворення медіа"),
+        ("outputs", "Verified converted audio output files", "Перевірені вихідні аудіофайли"),
+        ("status", "Media conversion status and file progress", "Стан перетворення медіа й перебіг обробки файлів"),
+    )
+    language_index = 2 if ui_language == 'uk' else 1
     if output_format not in NATIVE_FORMATS:
         raise ValueError('Unsupported native smoke format.')
     if video and output_format != 'flac':
@@ -248,9 +290,20 @@ def run_native(source=None, output_format='flac', video=False, stereo=False, ui_
                           view.dialog.GetParent() is frame and view.dialog.IsModal()
                           and view.dialog.GetName() == dialog_name
                           and view.dialog.GetTitle() == dialog_title)
+                    # Preserve the existing CI receipt contract as a real check;
+                    # exact identity is additionally required below.
                     check('all eight output settings have distinct localized accessible names',
                           len(view.fields) == 8 and
                           {control.GetName() for control in view.fields.values()} == set(field_names))
+                    check('all eight output settings have exact localized names by field identity',
+                          {name: control.GetName() for name, control in view.fields.items()}
+                          == expected_fields)
+                    check('all nineteen native media buttons have exact localized names by action',
+                          {name: control.GetName() for name, control in view.buttons.items()}
+                          == {row[0]: row[language_index] for row in button_contract})
+                    check('all thirteen other controls have exact localized names by identity',
+                          all(getattr(view, row[0]).GetName() == row[language_index]
+                              for row in other_contract))
                     check('localized status and close controls retain accessible names',
                           view.status.GetName() == status_name
                           and view.buttons['close'].GetName() == close_name)
@@ -258,10 +311,12 @@ def run_native(source=None, output_format='flac', video=False, stereo=False, ui_
                           all(isinstance(view.fields[name], wx.Choice) for name in ui._CHOICES)
                           and isinstance(view.fields['bitrate_kbps'], wx.SpinCtrl)
                           and isinstance(view.timeout, wx.SpinCtrlDouble))
-                    keys = [button.GetLabel().split('&', 1)[1][0].casefold()
-                            for button in view.buttons.values() if '&' in button.GetLabel()]
+                    keys = {name: button.GetLabel().split('&', 1)[1][0].casefold()
+                            if '&' in button.GetLabel() else ''
+                            for name, button in view.buttons.items()}
                     check('distinct native media action mnemonics',
-                          len(keys) == len(set(keys)) and set(keys) == set('fianjpsutvec'))
+                          keys == {row[0]: row[3] for row in button_contract}
+                          and len(set(key for key in keys.values() if key)) == 12)
                     view.add_paths((original,))
                     view.title.ChangeValue('Конвертація Україна Ω')
                     view.disk.SetValue(32)
