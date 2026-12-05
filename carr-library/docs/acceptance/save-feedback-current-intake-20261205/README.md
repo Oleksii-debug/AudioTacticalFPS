@@ -1,0 +1,9 @@
+# Qualified Save / Save All feedback and current-source receiving delta
+
+PR2270 is merged as `d5614a27b483c5e02357ca2fa1eef99c2e6d7b76`, with exact tested root `9bbaf0b8dc554ea82b8510a391f5c7ca278c8114` and parents4bef/6ffd. The original source6ffd passed61 cases on both Linux and Windows and54 actual native Save/close checks per English/Ukrainian locale in run47508974429. The complete original job logs and their emitted native reports remain separately attributable. The actual merged tree passed96 cases in four whole modules under CPython3.11.18.
+
+The later complete product has newer revision-token and edit-generation protections absent from that older handoff donor. The safe additive receiving commit is `e65fbf19b605e7e4354b084f2a365cbfd716e5fa`, direct child of public source108b, root `47a9a7333a5c34ae59a55b90932f3f047ac46778`. Its full tree equals tested local8e5b3ada. All three preimage blobs are also identical on composed53c. Receive its three changed files or the retained current-union patch, never replace current files with older6ffd whole blobs.
+
+The current receiving tree preserves the complete current SaveCoordinator/revision-token/participant/current-draft implementation and all32 prior top-level test definitions. Six qualified functions add13 cases. The entire four-module96-case scope passed with zero failures/skips. Both independent source reviews, both composed executions, merge and code readbacks, original donor logs and exact patches are retained. The source and native executions are not combined or relabeled as one final platform outcome.
+
+This documents completion of localized feedback and its safe current-source integration input. Full final product/source/install/NVDA/audio acceptance remains separate. No active owner control or endpoint policy changes in this evidence child.
