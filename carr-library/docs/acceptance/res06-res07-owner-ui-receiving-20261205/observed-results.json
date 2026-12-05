@@ -1,0 +1,182 @@
+{
+  "record_kind": "observed-results-and-remote-source-readback",
+  "provenance": "Prepared after the executor became unavailable from retained source contents, GitHub API values, and results actually observed before the outage. This is not a reconstruction or archive of the original raw logs.",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "pull_request": 2492,
+  "source_commit": "b2692597d4199b8a516e93af5971d01058939034",
+  "source_parent": "ead5586f6b3a7cb904fe3bc502df76712cf8924c",
+  "source_tree": "7fba654a1cc03eed8663de9e9ba7e2b9845850b4",
+  "merge_commit": "ac0a74fb18b3fb194be54821a7c8a7fc51a3fafa",
+  "claim_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227#issuecomment-7445658233",
+  "accepted_sources": [
+    {
+      "pull_request": 2298,
+      "commit": "cb3a623b8855a818af9870a019e0489df979aed5",
+      "received_in": 2335,
+      "acceptance_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2298#issuecomment-7440366771"
+    },
+    {
+      "pull_request": 2272,
+      "commit": "ae14b5cb25967fe757bae6c4c735a027833238c2",
+      "received_in": 2337,
+      "acceptance_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2272#issuecomment-7441135531"
+    }
+  ],
+  "qualification": {
+    "platform": "Linux",
+    "python": "CPython 3.12.16",
+    "runner": "carr-library/scripts/ci_check.py",
+    "runner_blob": "daae210d5b34f516da18a874d323db65fcafeb25",
+    "original_owner_with_received_regressions": {
+      "unique_cases": 88,
+      "passed": 66,
+      "failed": 22,
+      "skipped": 0,
+      "exit_code": 1,
+      "modules": [
+        {
+          "path": "tests/assistant/test_res06_modal_proposal_authority.py",
+          "passed": 4,
+          "failed": 18
+        },
+        {
+          "path": "tests/ui/test_transcription_subtitle_editor.py",
+          "passed": 23,
+          "failed": 3
+        },
+        {
+          "path": "tests/test_transcription_subtitles.py",
+          "passed": 39,
+          "failed": 1
+        }
+      ]
+    },
+    "corrected_source": {
+      "unique_cases": 152,
+      "passed": 152,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "modules": [
+        {
+          "path": "tests/assistant/test_res06_modal_proposal_authority.py",
+          "passed": 22
+        },
+        {
+          "path": "tests/ui/test_transcription_subtitle_editor.py",
+          "passed": 26
+        },
+        {
+          "path": "tests/test_transcription_subtitles.py",
+          "passed": 40
+        },
+        {
+          "path": "tests/assistant/test_dialog_lifecycle.py",
+          "passed": 1
+        },
+        {
+          "path": "tests/ui/test_res13_assistant_shell_locale.py",
+          "passed": 23
+        },
+        {
+          "path": "tests/assistant/test_res06_proposal_review_source.py",
+          "passed": 33
+        },
+        {
+          "path": "tests/assistant/test_res06_final_review_admission.py",
+          "passed": 7
+        }
+      ]
+    },
+    "result_scope": "Focused local source regression verification only; no new native Windows, installed-wheel, final-owner gate, or release claim.",
+    "corrected_unique_node_ids_sha256": "d773af939a9a3bec3446a063fa821fd256949eab2c68d8967d7e43db1718a95d"
+  },
+  "observed_raw_log_hashes": [
+    {
+      "file": "owner-before.log",
+      "sha256": "9727616306e88abc81f1a09c99672793ab632538af44913d09bcf6ab342a4aba"
+    },
+    {
+      "file": "received-after.log",
+      "sha256": "a59adecfe47f6d049f647e08b06dd682cc055916c801f046c6f65a63f2901b21"
+    }
+  ],
+  "raw_logs": {
+    "status": "unavailable_after_executor_outage",
+    "archived": false,
+    "last_local_directory": "/tmp/resonance-9e5c-ui-evidence",
+    "note": "Raw logs were not retained in functions state before the outage. The hashes identify the originally observed files; no replacement logs were generated and no tests were rerun."
+  },
+  "receiving_case_impact": {
+    "modal_authority": {
+      "old": 0,
+      "new": 22,
+      "added": 22
+    },
+    "subtitle_ui": {
+      "old": 22,
+      "new": 26,
+      "added": 4
+    },
+    "subtitle_model": {
+      "old": 37,
+      "new": 40,
+      "added": 3
+    },
+    "total_added": 29,
+    "added_node_ids_sha256": "d5c9326b2e5098441c90e447870de6dfeb50ab41a78922d7bc17dd7bdaf628af",
+    "focused69_delta": 0,
+    "existing_source_and_installed_model_selector_delta": 3,
+    "model_added_ids": [
+      "tests/test_transcription_subtitles.py::test_search_without_selection_starts_at_the_correct_end[False-0]",
+      "tests/test_transcription_subtitles.py::test_search_without_selection_starts_at_the_correct_end[True-2]",
+      "tests/test_transcription_subtitles.py::test_reverse_search_wraps_and_accepts_empty_project"
+    ]
+  },
+  "observed_preservation_checks": [
+    "All original 37 subtitle model cases and 22 subtitle UI cases retained unchanged test-function/assertion ASTs.",
+    "All 22 accepted modal regression cases retained unchanged test-function/assertion ASTs; only the harness supplied newer owner AudioDraftSelection-related locals and keyword support.",
+    "Assistant owner bytes outside propose() retained; newer AudioDraftSelection request/approval/provenance handling inside propose() retained.",
+    "The existing #2446 queued subtitle apply/undo/redo guards retained.",
+    "Subtitle UI/model source and their two test files match the accepted cloud blobs."
+  ],
+  "remote_source_readback": [
+    {
+      "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+      "sha": "ca73769b5992c9a229a0fbd28539e0df3173c250",
+      "exactContent": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_subtitle_editor.py",
+      "sha": "a5180b97914e028ef064600c4142824daf77a031",
+      "exactContent": true
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_subtitles.py",
+      "sha": "131a3d0b8b98e6729dcd77d6184bc283cb04281b",
+      "exactContent": true
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_modal_proposal_authority.py",
+      "sha": "10fbeaf7930de59f16be1f433a11c3363520bb2f",
+      "exactContent": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_transcription_subtitle_editor.py",
+      "sha": "54828818cbb6756408ee51cc850ae74da96691ad",
+      "exactContent": true
+    },
+    {
+      "path": "carr-library/tests/test_transcription_subtitles.py",
+      "sha": "1a8b854b7e6a85cfcdecfa1194baf2ee84fd40b0",
+      "exactContent": true
+    }
+  ],
+  "original_artifacts_not_archived": [
+    "owner-before.log",
+    "received-after.log",
+    "receiving-review.json",
+    "receiver.diff",
+    "added-nodeids.json"
+  ]
+}
