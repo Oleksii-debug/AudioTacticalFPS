@@ -17,6 +17,7 @@ def _command(root, target, report, runner):
             '-p', selection['PLUGIN_NAME'],
             '--sync-platform-report', str(report.with_suffix('.platform.json')),
             '-c', str(target / 'pytest.ini'), '-o', 'addopts=',
+            '-o', 'pythonpath=.', '--import-mode=importlib',
             '-o', 'xfail_strict=true', '--junitxml', str(report),
             '--', str(target / 'tests' / 'sync')]
 
@@ -35,8 +36,11 @@ def main():
                         ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
         # Preserve common fixtures and the composed graph's exact sibling paths
         # without staging application source or collecting helper suites.
-        for relative in ('conftest.py', 'audio/test_res12_media_graph.py',
-                         'storage/test_voice_backup_native_graph.py'):
+        for relative in ('__init__.py', 'storage/__init__.py', 'conftest.py',
+                         'audio/test_res12_media_graph.py',
+                         'storage/test_voice_backup_native_graph.py',
+                         'storage/test_incremental_media_cancellation.py',
+                         'ui/test_portable_sync.py'):
             helper = target / 'tests' / relative
             helper.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(root / 'tests' / relative, helper)
