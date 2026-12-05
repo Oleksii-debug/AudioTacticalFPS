@@ -185,7 +185,8 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         target_codes = [row['language'] for row in target_rows]
         source.SetItems(([t('auto — detect source language')] if auto else []) +
                         [row['language'] + ' — ' + row['name'] for row in source_rows])
-        source.SetSelection(0)
+        if source_codes:
+            source.SetSelection(0)
         target.SetItems([row['language'] + ' — ' + row['name'] for row in target_rows])
         if target_codes:
             target.SetSelection(target_codes.index('uk') if 'uk' in target_codes else 0)
@@ -463,27 +464,39 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                 if frame.library is not scoped_library or Path(frame.library.root).absolute() != service.root:
                     raise ValueError('The selected library changed. Reopen translation before selecting saved jobs.')
                 job = service.jobs.load(result['id'])
+                # Rendering can reject an old oversized derivative even after
+                # checkpoint loading succeeds. Prepare every fallible value
+                # before changing the displayed inputs or the selected job.
+                derivative = rendered_translation(job)
+                reservation = str(Decimal(job['approval']['budget_micros']) / 1000000)
+                provider_index = next((i for i, p in enumerate(profiles)
+                                       if p.fingerprint == job['approval']['profile_fingerprint']), wx.NOT_FOUND)
+                saved_source, saved_target = job['source_language'], job['target_language']
+                saved_title, saved_text = job['title'], job['source_text']
+                saved_glossary = job.get('glossary', '')
+                message = json.dumps(result, ensure_ascii=False, indent=2) + t(
+                    '\nApproved account: {account}; {endpoint}.\nSaved inputs are read-only. '
+                    'Resume uses the original account, pair and reservation. '
+                    'Moved libraries, changed profiles and unresolved charges cannot borrow old permission.',
+                    account=job['profile']['name'], endpoint=job['profile']['endpoint'])
+                if frame.library is not scoped_library or Path(frame.library.root).absolute() != service.root:
+                    raise ValueError('The selected library changed. Reopen translation before selecting saved jobs.')
                 structured_source = job.get('structure')
-                source_codes, target_codes = [job['source_language']], [job['target_language']]
+                source_codes, target_codes = [saved_source], [saved_target]
                 source.SetItems(source_codes)
                 source.SetSelection(0)
                 target.SetItems(target_codes)
                 target.SetSelection(0)
-                provider.SetSelection(next((i for i, p in enumerate(profiles)
-                                            if p.fingerprint == job['approval']['profile_fingerprint']), wx.NOT_FOUND))
-                job_title.ChangeValue(job['title'])
-                glossary.ChangeValue(job.get('glossary', ''))
-                selected.ChangeValue(job['source_text'])
-                result_view.ChangeValue(rendered_translation(job))
-                budget.ChangeValue(str(Decimal(job['approval']['budget_micros']) / 1000000))
+                provider.SetSelection(provider_index)
+                job_title.ChangeValue(saved_title)
+                glossary.ChangeValue(saved_glossary)
+                selected.ChangeValue(saved_text)
+                result_view.ChangeValue(derivative)
+                budget.ChangeValue(reservation)
                 rate.ChangeValue('')
                 current_job = result['id']
                 controller.reviewed = None
-                report(json.dumps(result, ensure_ascii=False, indent=2) +
-                       t('\nApproved account: {account}; {endpoint}.\nSaved inputs are read-only. '
-                         'Resume uses the original account, pair and reservation. '
-                         'Moved libraries, changed profiles and unresolved charges cannot borrow old permission.',
-                         account=job['profile']['name'], endpoint=job['profile']['endpoint']))
+                report(message)
                 controls()
             finally:
                 chooser.Destroy()
