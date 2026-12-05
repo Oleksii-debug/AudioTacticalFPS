@@ -1,0 +1,53 @@
+[
+  {
+    "label": "baseline",
+    "phase": "offline",
+    "modules": [
+      "tests/assistant/test_res06_strict_plan_clarification_receiver.py",
+      "tests/assistant/test_res06_review_display_controls.py",
+      "tests/assistant/test_res06_voice_availability.py",
+      "tests/assistant/test_res06_voice_review_metadata.py",
+      "tests/audio/test_res01_portable_receipt.py",
+      "tests/e2e/test_streamed_import_cli.py"
+    ],
+    "command": [
+      "/workspace/scratch/638a3b4903a2/test-env/bin/python",
+      "-B",
+      "scripts/ci_check.py",
+      "--jobs",
+      "1",
+      "tests/assistant/test_res06_strict_plan_clarification_receiver.py",
+      "tests/assistant/test_res06_review_display_controls.py",
+      "tests/assistant/test_res06_voice_availability.py",
+      "tests/assistant/test_res06_voice_review_metadata.py",
+      "tests/audio/test_res01_portable_receipt.py",
+      "tests/e2e/test_streamed_import_cli.py"
+    ],
+    "cwd": "/workspace/scratch/9e5c846cbbde/core-receive/carr-library",
+    "log": "/workspace/scratch/9e5c846cbbde/core-evidence/baseline-offline.log",
+    "started_utc": 1796507017.740297,
+    "returncode": 1,
+    "elapsed_seconds": 12.0604829788208
+  },
+  {
+    "label": "baseline",
+    "phase": "numeric-loopback",
+    "modules": [
+      "tests/security/test_update_https.py"
+    ],
+    "command": [
+      "/workspace/scratch/638a3b4903a2/test-env/bin/python",
+      "-B",
+      "scripts/ci_check.py",
+      "--jobs",
+      "1",
+      "--allow-loopback",
+      "tests/security/test_update_https.py"
+    ],
+    "cwd": "/workspace/scratch/9e5c846cbbde/core-receive/carr-library",
+    "log": "/workspace/scratch/9e5c846cbbde/core-evidence/baseline-numeric-loopback.log",
+    "started_utc": 1796507029.801433,
+    "returncode": 1,
+    "elapsed_seconds": 18.995900869369507
+  }
+]

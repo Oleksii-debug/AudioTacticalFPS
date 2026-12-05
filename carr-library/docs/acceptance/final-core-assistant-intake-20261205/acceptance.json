@@ -1,0 +1,2067 @@
+{
+  "runtime_parent": "df7591b4bd3b3b554fc59b6c91542fbac2031f88",
+  "fixed_source": "5a0bed295d974e22881183c7a3d09a2ee057e2df",
+  "test_source": "5a0bed295d974e22881183c7a3d09a2ee057e2df",
+  "strict_runner": "daae210d5b34f516da18a874d323db65fcafeb25",
+  "scope": "Linux source only; same seven whole modules; original JUnit counts admitted by unchanged ci_check; raw JUnit files were cleaned by the unchanged runner",
+  "files_sealed_before_after": 799,
+  "identical_ordered_ids": true,
+  "baseline_failures_now_passed": 119,
+  "results": {
+    "baseline": {
+      "phases": [
+        {
+          "label": "baseline",
+          "phase": "offline",
+          "modules": [
+            "tests/assistant/test_res06_strict_plan_clarification_receiver.py",
+            "tests/assistant/test_res06_review_display_controls.py",
+            "tests/assistant/test_res06_voice_availability.py",
+            "tests/assistant/test_res06_voice_review_metadata.py",
+            "tests/audio/test_res01_portable_receipt.py",
+            "tests/e2e/test_streamed_import_cli.py"
+          ],
+          "command": [
+            "/workspace/scratch/638a3b4903a2/test-env/bin/python",
+            "-B",
+            "scripts/ci_check.py",
+            "--jobs",
+            "1",
+            "tests/assistant/test_res06_strict_plan_clarification_receiver.py",
+            "tests/assistant/test_res06_review_display_controls.py",
+            "tests/assistant/test_res06_voice_availability.py",
+            "tests/assistant/test_res06_voice_review_metadata.py",
+            "tests/audio/test_res01_portable_receipt.py",
+            "tests/e2e/test_streamed_import_cli.py"
+          ],
+          "cwd": "/workspace/scratch/9e5c846cbbde/core-receive/carr-library",
+          "log": "/workspace/scratch/9e5c846cbbde/core-evidence/baseline-offline.log",
+          "started_utc": 1796507017.740297,
+          "returncode": 1,
+          "elapsed_seconds": 12.0604829788208
+        },
+        {
+          "label": "baseline",
+          "phase": "numeric-loopback",
+          "modules": [
+            "tests/security/test_update_https.py"
+          ],
+          "command": [
+            "/workspace/scratch/638a3b4903a2/test-env/bin/python",
+            "-B",
+            "scripts/ci_check.py",
+            "--jobs",
+            "1",
+            "--allow-loopback",
+            "tests/security/test_update_https.py"
+          ],
+          "cwd": "/workspace/scratch/9e5c846cbbde/core-receive/carr-library",
+          "log": "/workspace/scratch/9e5c846cbbde/core-evidence/baseline-numeric-loopback.log",
+          "started_utc": 1796507029.801433,
+          "returncode": 1,
+          "elapsed_seconds": 18.995900869369507
+        }
+      ],
+      "modules": [
+        {
+          "module": "tests/assistant/test_res06_strict_plan_clarification_receiver.py",
+          "verdict": "FAIL",
+          "passed": 9,
+          "failed": 21,
+          "skipped": 0,
+          "pytest_exit": 1,
+          "elapsed_seconds": 0.45
+        },
+        {
+          "module": "tests/assistant/test_res06_review_display_controls.py",
+          "verdict": "FAIL",
+          "passed": 2,
+          "failed": 44,
+          "skipped": 0,
+          "pytest_exit": 1,
+          "elapsed_seconds": 0.41
+        },
+        {
+          "module": "tests/assistant/test_res06_voice_availability.py",
+          "verdict": "FAIL",
+          "passed": 1,
+          "failed": 11,
+          "skipped": 0,
+          "pytest_exit": 1,
+          "elapsed_seconds": 0.3
+        },
+        {
+          "module": "tests/assistant/test_res06_voice_review_metadata.py",
+          "verdict": "FAIL",
+          "passed": 8,
+          "failed": 10,
+          "skipped": 0,
+          "pytest_exit": 1,
+          "elapsed_seconds": 0.4
+        },
+        {
+          "module": "tests/audio/test_res01_portable_receipt.py",
+          "verdict": "FAIL",
+          "passed": 43,
+          "failed": 10,
+          "skipped": 0,
+          "pytest_exit": 1,
+          "elapsed_seconds": 7.56
+        },
+        {
+          "module": "tests/e2e/test_streamed_import_cli.py",
+          "verdict": "FAIL",
+          "passed": 7,
+          "failed": 3,
+          "skipped": 0,
+          "pytest_exit": 1,
+          "elapsed_seconds": 2.88
+        },
+        {
+          "module": "tests/security/test_update_https.py",
+          "verdict": "FAIL",
+          "passed": 33,
+          "failed": 20,
+          "skipped": 0,
+          "pytest_exit": 1,
+          "elapsed_seconds": 18.94
+        }
+      ],
+      "counts": {
+        "FAILED": 119,
+        "PASSED": 103
+      },
+      "cases": [
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{\"steps\":[{\"tool\":\"shell\",\"tool\":\"voice.list\"}]}]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{\"steps\":[{\"tool\":\"audio.plan\",\"arguments\":{\"text\":\"old\",\"text\":\"new\"}}]}]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{\"steps\":[{\"tool\":\"voice.list\"}],\"st\\\\u0065ps\":[{\"tool\":\"voice.list\"}]}]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{\"steps\":[{\"tool\":\"voice.list\"}],\"summary\":\"old\",\"summary\":\"new\"}]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{\"steps\":[{\"tool\":\"voice.list\"}],\"summary\":NaN,\"summary\":\"new\"}]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{\"steps\":[{\"tool\":\"voice.list\"}],\"summary\":Infinity,\"summary\":\"new\"}]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{\"steps\":[{\"tool\":\"voice.list\"}],\"summary\":-Infinity,\"summary\":\"new\"}]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{\"steps\":[{\"tool\":\"voice.list\"}],\"summary\":1e999,\"summary\":\"new\"}]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{\"steps\":[{\"tool\":\"voice.list\"}],\"summary\":-1e999,\"summary\":\"new\"}]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_plan_roundtrip_keeps_caller_scope_and_literal",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[Which voice?]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[\\u042f\\u043a\\u0438\\u0439 \\u0433\\u043e\\u043b\\u043e\\u0441?\\n\\u042f\\u043a\\u0430 \\u043c\\u043e\\u0432\\u0430?]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[Ktor\\xfd hlas?]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[\\u0623\\u064a \\u0635\\u0648\\u062a\\u061f]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[\\u54ea\\u4e2a\\u58f0\\u97f3\\uff1f]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[Quelle voix ?]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[\\x1b[31m]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[line\\rnext]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[tab\\ttext]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[\\u202efoo]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[\\u200bfoo]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[\\x00]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[\\ud800]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[   ]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[None]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[summary10]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[summary11]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[2]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\\u202e]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\\u2066]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\\u2069]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\\u200b]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\\u200d]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\\u2028]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\\u2029]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\\x7f]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\\x85]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\\xa0]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\\U000e0001]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\\u202e]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\\u2066]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\\u2069]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\\u200b]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\\u200d]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\\u2028]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\\u2029]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\\x7f]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\\x85]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\\xa0]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\\U000e0001]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\\u202e]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\\u2066]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\\u2069]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\\u200b]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\\u200d]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\\u2028]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\\u2029]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\\x7f]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\\x85]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\\xa0]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\\U000e0001]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\\u202e]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\\u2066]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\\u2069]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\\u200b]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\\u200d]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\\u2028]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\\u2029]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\\x7f]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\\x85]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\\xa0]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\\U000e0001]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_printable_multilingual_text_and_original_goal_remain_exact[uk]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_printable_multilingual_text_and_original_goal_remain_exact[en]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_availability.py::test_catalogue_preserves_explicit_boolean[True]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_availability.py::test_catalogue_preserves_explicit_boolean[False]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_availability.py::test_legacy_adapter_does_not_invent_availability",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[None]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[0]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[1]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[false]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[available4]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[available5]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_availability.py::test_mixed_inventory_and_exact_utf8_budget[1]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_availability.py::test_mixed_inventory_and_exact_utf8_budget[2]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_availability.py::test_mixed_inventory_and_exact_utf8_budget[3]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[1]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[false]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[true]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[availability3]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[availability4]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[None]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_available_and_legacy_voice_remain_compatible[True]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_available_and_legacy_voice_remain_compatible[False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en-]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en-!]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en bad]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en-123456789]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en--US]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_existing_primary_language_matching_remains[en_US-en-GB]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_existing_primary_language_matching_remains[UK-uk]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_existing_primary_language_matching_remains[cmn-Hans-CN-cmn]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_stop_during_language_inventory",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[False-languages0-CPU]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[False-languages0-Vulkan0]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[False-languages1-CPU]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[False-languages1-Vulkan0]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[True-languages0-CPU]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[True-languages0-Vulkan0]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[True-languages1-CPU]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[True-languages1-Vulkan0]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_portable_id_does_not_replace_exact_manifest_authority[name]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_portable_id_does_not_replace_exact_manifest_authority[transcript]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_portable_id_does_not_replace_exact_manifest_authority[device]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_portable_id_does_not_replace_exact_manifest_authority[languages]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_portable_id_does_not_replace_exact_manifest_authority[whitespace]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_invalid_portable_format_fails_even_with_consistent_hashes[True]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_invalid_portable_format_fails_even_with_consistent_hashes[False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_invalid_portable_format_fails_even_with_consistent_hashes[1]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_invalid_portable_format_fails_even_with_consistent_hashes[3]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_invalid_portable_format_fails_even_with_consistent_hashes[2.0]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_invalid_portable_format_fails_even_with_consistent_hashes[2]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_invalid_portable_format_fails_even_with_consistent_hashes[None]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_legacy_manifest_keeps_exact_manifest_identity",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocated_runtime_mutation_cannot_activate_same_portable_voice[omnivoice-base]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocated_runtime_mutation_cannot_activate_same_portable_voice[omnivoice-tokenizer]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocated_runtime_mutation_cannot_activate_same_portable_voice[libomnivoice.dll]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocated_runtime_mutation_cannot_activate_same_portable_voice[libc++.dll]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocated_runtime_mutation_cannot_activate_same_portable_voice[libunwind.dll]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocated_runtime_mutation_cannot_activate_same_portable_voice[unified_model.py]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocated_runtime_mutation_cannot_activate_same_portable_voice[omnivoice_languages.tsv]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_native_probe_registers_real_v2_profile[CPU-languages0]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_native_probe_registers_real_v2_profile[Vulkan0-languages1]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[name]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[revision]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[license]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[trusted_weights]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[whitespace]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[runtime]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[profile_format]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[reference_hash]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[preflight_reference]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[preflight_interpreter]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[late_swap]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_preflight_seals_the_selected_pack_even_with_both_installed[False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_preflight_seals_the_selected_pack_even_with_both_installed[True]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_rejects_identical_hardlinks[manifest.json-register]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_rejects_identical_hardlinks[manifest.json-reopen]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_rejects_identical_hardlinks[sample.wav-register]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_rejects_identical_hardlinks[sample.wav-reopen]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_rejects_identical_hardlinks[sample.txt-register]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_rejects_identical_hardlinks[sample.txt-reopen]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_bounds_asset_verification[sample.wav-register]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_bounds_asset_verification[sample.wav-reopen]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_bounds_asset_verification[sample.txt-register]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_bounds_asset_verification[sample.txt-reopen]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/e2e/test_streamed_import_cli.py::test_cli_import_and_reopened_resume_keep_profile_and_original",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/e2e/test_streamed_import_cli.py::test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[over-bound]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/e2e/test_streamed_import_cli.py::test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[zero]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/e2e/test_streamed_import_cli.py::test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[pdf]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/e2e/test_streamed_import_cli.py::test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[non-finite]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/e2e/test_streamed_import_cli.py::test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[rebind-resume]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/e2e/test_streamed_import_cli.py::test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[unsafe-id]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/e2e/test_streamed_import_cli.py::test_streamed_cli_refuses_a_saved_request_from_another_library",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/e2e/test_streamed_import_cli.py::test_existing_database_name_alone_does_not_authorize_creation",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/e2e/test_streamed_import_cli.py::test_prepared_receipt_precedes_worker_failure_and_remains_resumable",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_configured_ca_validation_does_not_create_or_modify_ambient_keylog[absent]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_configured_ca_validation_does_not_create_or_modify_ambient_keylog[empty-existing]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_real_tls_tuf_download_authenticates_exact_target_and_reuses_verified_cache",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification[slow]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification[ignore-range]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[redirect]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[compressed]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[tamper]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[duplicate-encoding]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[empty-transfer]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[empty-range]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_actual_tls_certificate_is_required_before_any_signed_metadata",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_review_change_refuses_before_target_transfer_and_never_uses_alternate_site",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_deadline_reaps_actual_tls_worker_and_preserves_unverified_prefix",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[http://localhost/]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://localhost/]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://name.invalid/%2e/]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://name.invalid/path/?secret=x]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://user:password@name.invalid/]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://name.invalid/no-trailing-slash]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_returning_cancellation_observer_cannot_modify_the_final_verified_candidate",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_complete_review_refuses_changed_signed_notes_for_same_package",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_wrong_tuf_root_refuses_https_even_with_valid_tls",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_retry_recovers_complete_corrupt_private_prefix",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_operation_deadline_rejects_late_observer[before-observer]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_operation_deadline_rejects_late_observer[after-observer]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_fetcher_does_not_restart_the_operation_clock",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_expired_cached_verification_does_not_return_receipt",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_download_does_not_reclassify_committed_result_as_timeout",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[False-False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[False-True]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[True-False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[True-True]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-0-8-0-0-8-True]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-0-10-4-10-10-True]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[206-4-10-4-10-10-True]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[404-0-0-0-0-0-True]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[404-4-4-4-10-4-True]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-4-10-4-10-10-False]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[206-0-10-4-10-10-False]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[206-3-10-4-10-10-False]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[206-0-10-0-10-10-False]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[206-0-8-0-0-8-False]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[404-0-4-4-10-4-False]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[404-4-5-4-10-5-False]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[404-0-1-0-0-1-False]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-0-0-0-0-0-False]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[206-4-9-4-10-9-False]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-0-10-0-10-9-False]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-0-11-0-10-11-False]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[302-0-8-0-0-8-False]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-False-8-0-0-8-False]",
+          "outcome": "FAILED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-0-8.0-0-0-8-False]",
+          "outcome": "FAILED"
+        }
+      ],
+      "logs": [
+        {
+          "path": "baseline-offline.log",
+          "bytes": 4584958,
+          "sha256": "f76cafb2ab345918b10e452cd2607ac6e7929678ac91c970d0d3e2ac868dd2df",
+          "returncode": 1
+        },
+        {
+          "path": "baseline-numeric-loopback.log",
+          "bytes": 47341,
+          "sha256": "4047a0b2c38f66f079b37c8d3b8daddfd4b2d7f95f337a5f6a603923305943c8",
+          "returncode": 1
+        }
+      ]
+    },
+    "fixed": {
+      "phases": [
+        {
+          "label": "fixed",
+          "phase": "offline",
+          "modules": [
+            "tests/assistant/test_res06_strict_plan_clarification_receiver.py",
+            "tests/assistant/test_res06_review_display_controls.py",
+            "tests/assistant/test_res06_voice_availability.py",
+            "tests/assistant/test_res06_voice_review_metadata.py",
+            "tests/audio/test_res01_portable_receipt.py",
+            "tests/e2e/test_streamed_import_cli.py"
+          ],
+          "command": [
+            "/workspace/scratch/638a3b4903a2/test-env/bin/python",
+            "-B",
+            "scripts/ci_check.py",
+            "--jobs",
+            "1",
+            "tests/assistant/test_res06_strict_plan_clarification_receiver.py",
+            "tests/assistant/test_res06_review_display_controls.py",
+            "tests/assistant/test_res06_voice_availability.py",
+            "tests/assistant/test_res06_voice_review_metadata.py",
+            "tests/audio/test_res01_portable_receipt.py",
+            "tests/e2e/test_streamed_import_cli.py"
+          ],
+          "cwd": "/workspace/scratch/9e5c846cbbde/core-receive/carr-library",
+          "log": "/workspace/scratch/9e5c846cbbde/core-evidence/fixed-offline.log",
+          "started_utc": 1796507069.4501245,
+          "returncode": 0,
+          "elapsed_seconds": 10.660882234573364
+        },
+        {
+          "label": "fixed",
+          "phase": "numeric-loopback",
+          "modules": [
+            "tests/security/test_update_https.py"
+          ],
+          "command": [
+            "/workspace/scratch/638a3b4903a2/test-env/bin/python",
+            "-B",
+            "scripts/ci_check.py",
+            "--jobs",
+            "1",
+            "--allow-loopback",
+            "tests/security/test_update_https.py"
+          ],
+          "cwd": "/workspace/scratch/9e5c846cbbde/core-receive/carr-library",
+          "log": "/workspace/scratch/9e5c846cbbde/core-evidence/fixed-numeric-loopback.log",
+          "started_utc": 1796507080.1114964,
+          "returncode": 0,
+          "elapsed_seconds": 17.86216378211975
+        }
+      ],
+      "modules": [
+        {
+          "module": "tests/assistant/test_res06_strict_plan_clarification_receiver.py",
+          "verdict": "PASS",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.32
+        },
+        {
+          "module": "tests/assistant/test_res06_review_display_controls.py",
+          "verdict": "PASS",
+          "passed": 46,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.27
+        },
+        {
+          "module": "tests/assistant/test_res06_voice_availability.py",
+          "verdict": "PASS",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.25
+        },
+        {
+          "module": "tests/assistant/test_res06_voice_review_metadata.py",
+          "verdict": "PASS",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.4
+        },
+        {
+          "module": "tests/audio/test_res01_portable_receipt.py",
+          "verdict": "PASS",
+          "passed": 53,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.54
+        },
+        {
+          "module": "tests/e2e/test_streamed_import_cli.py",
+          "verdict": "PASS",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.82
+        },
+        {
+          "module": "tests/security/test_update_https.py",
+          "verdict": "PASS",
+          "passed": 53,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 17.82
+        }
+      ],
+      "counts": {
+        "PASSED": 222
+      },
+      "cases": [
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{\"steps\":[{\"tool\":\"shell\",\"tool\":\"voice.list\"}]}]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{\"steps\":[{\"tool\":\"audio.plan\",\"arguments\":{\"text\":\"old\",\"text\":\"new\"}}]}]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{\"steps\":[{\"tool\":\"voice.list\"}],\"st\\\\u0065ps\":[{\"tool\":\"voice.list\"}]}]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{\"steps\":[{\"tool\":\"voice.list\"}],\"summary\":\"old\",\"summary\":\"new\"}]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{\"steps\":[{\"tool\":\"voice.list\"}],\"summary\":NaN,\"summary\":\"new\"}]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{\"steps\":[{\"tool\":\"voice.list\"}],\"summary\":Infinity,\"summary\":\"new\"}]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{\"steps\":[{\"tool\":\"voice.list\"}],\"summary\":-Infinity,\"summary\":\"new\"}]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{\"steps\":[{\"tool\":\"voice.list\"}],\"summary\":1e999,\"summary\":\"new\"}]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_and_manual_plan_reject_ambiguous_json[{\"steps\":[{\"tool\":\"voice.list\"}],\"summary\":-1e999,\"summary\":\"new\"}]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_direct_plan_roundtrip_keeps_caller_scope_and_literal",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[Which voice?]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[\\u042f\\u043a\\u0438\\u0439 \\u0433\\u043e\\u043b\\u043e\\u0441?\\n\\u042f\\u043a\\u0430 \\u043c\\u043e\\u0432\\u0430?]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[Ktor\\xfd hlas?]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[\\u0623\\u064a \\u0635\\u0648\\u062a\\u061f]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[\\u54ea\\u4e2a\\u58f0\\u97f3\\uff1f]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[Quelle voix ?]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_clarification_is_inert_and_preserves_printable_text[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[\\x1b[31m]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[line\\rnext]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[tab\\ttext]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[\\u202efoo]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[\\u200bfoo]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[\\x00]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[\\ud800]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[   ]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[None]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[summary10]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[summary11]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_strict_plan_clarification_receiver.py::test_control_or_invalid_clarification_never_becomes_displayable_question[2]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\\u202e]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\\u2066]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\\u2069]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\\u200b]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\\u200d]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\\u2028]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\\u2029]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\\x7f]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\\x85]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\\xa0]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\\U000e0001]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\\u202e]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\\u2066]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\\u2069]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\\u200b]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\\u200d]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\\u2028]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\\u2029]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\\x7f]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\\x85]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\\xa0]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\\U000e0001]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\\u202e]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\\u2066]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\\u2069]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\\u200b]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\\u200d]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\\u2028]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\\u2029]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\\x7f]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\\x85]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\\xa0]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\\U000e0001]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\\u202e]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\\u2066]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\\u2069]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\\u200b]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\\u200d]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\\u2028]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\\u2029]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\\x7f]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\\x85]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\\xa0]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\\U000e0001]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_printable_multilingual_text_and_original_goal_remain_exact[uk]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_review_display_controls.py::test_printable_multilingual_text_and_original_goal_remain_exact[en]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_availability.py::test_catalogue_preserves_explicit_boolean[True]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_availability.py::test_catalogue_preserves_explicit_boolean[False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_availability.py::test_legacy_adapter_does_not_invent_availability",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[None]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[0]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[1]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[false]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[available4]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[available5]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_availability.py::test_mixed_inventory_and_exact_utf8_budget[1]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_availability.py::test_mixed_inventory_and_exact_utf8_budget[2]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_availability.py::test_mixed_inventory_and_exact_utf8_budget[3]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[1]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[false]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[true]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[availability3]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[availability4]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[None]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_available_and_legacy_voice_remain_compatible[True]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_available_and_legacy_voice_remain_compatible[False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en-]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en-!]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en bad]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en-123456789]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en--US]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_existing_primary_language_matching_remains[en_US-en-GB]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_existing_primary_language_matching_remains[UK-uk]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_existing_primary_language_matching_remains[cmn-Hans-CN-cmn]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/assistant/test_res06_voice_review_metadata.py::test_stop_during_language_inventory",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[False-languages0-CPU]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[False-languages0-Vulkan0]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[False-languages1-CPU]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[False-languages1-Vulkan0]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[True-languages0-CPU]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[True-languages0-Vulkan0]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[True-languages1-CPU]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocation_retains_voice_and_receipt_changes[True-languages1-Vulkan0]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_portable_id_does_not_replace_exact_manifest_authority[name]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_portable_id_does_not_replace_exact_manifest_authority[transcript]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_portable_id_does_not_replace_exact_manifest_authority[device]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_portable_id_does_not_replace_exact_manifest_authority[languages]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_portable_id_does_not_replace_exact_manifest_authority[whitespace]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_invalid_portable_format_fails_even_with_consistent_hashes[True]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_invalid_portable_format_fails_even_with_consistent_hashes[False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_invalid_portable_format_fails_even_with_consistent_hashes[1]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_invalid_portable_format_fails_even_with_consistent_hashes[3]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_invalid_portable_format_fails_even_with_consistent_hashes[2.0]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_invalid_portable_format_fails_even_with_consistent_hashes[2]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_invalid_portable_format_fails_even_with_consistent_hashes[None]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_legacy_manifest_keeps_exact_manifest_identity",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocated_runtime_mutation_cannot_activate_same_portable_voice[omnivoice-base]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocated_runtime_mutation_cannot_activate_same_portable_voice[omnivoice-tokenizer]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocated_runtime_mutation_cannot_activate_same_portable_voice[libomnivoice.dll]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocated_runtime_mutation_cannot_activate_same_portable_voice[libc++.dll]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocated_runtime_mutation_cannot_activate_same_portable_voice[libunwind.dll]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocated_runtime_mutation_cannot_activate_same_portable_voice[unified_model.py]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_relocated_runtime_mutation_cannot_activate_same_portable_voice[omnivoice_languages.tsv]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_native_probe_registers_real_v2_profile[CPU-languages0]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_native_probe_registers_real_v2_profile[Vulkan0-languages1]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[name]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[revision]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[license]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[trusted_weights]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[whitespace]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[runtime]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[profile_format]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[reference_hash]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[preflight_reference]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[preflight_interpreter]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_native_probe_refuses_profile_drift[late_swap]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_preflight_seals_the_selected_pack_even_with_both_installed[False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_preflight_seals_the_selected_pack_even_with_both_installed[True]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_rejects_identical_hardlinks[manifest.json-register]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_rejects_identical_hardlinks[manifest.json-reopen]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_rejects_identical_hardlinks[sample.wav-register]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_rejects_identical_hardlinks[sample.wav-reopen]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_rejects_identical_hardlinks[sample.txt-register]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_rejects_identical_hardlinks[sample.txt-reopen]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_bounds_asset_verification[sample.wav-register]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_bounds_asset_verification[sample.wav-reopen]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_bounds_asset_verification[sample.txt-register]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/audio/test_res01_portable_receipt.py::test_private_profile_admission_bounds_asset_verification[sample.txt-reopen]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/e2e/test_streamed_import_cli.py::test_cli_import_and_reopened_resume_keep_profile_and_original",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/e2e/test_streamed_import_cli.py::test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[over-bound]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/e2e/test_streamed_import_cli.py::test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[zero]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/e2e/test_streamed_import_cli.py::test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[pdf]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/e2e/test_streamed_import_cli.py::test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[non-finite]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/e2e/test_streamed_import_cli.py::test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[rebind-resume]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/e2e/test_streamed_import_cli.py::test_invalid_cli_choices_do_not_create_a_library_or_read_a_source[unsafe-id]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/e2e/test_streamed_import_cli.py::test_streamed_cli_refuses_a_saved_request_from_another_library",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/e2e/test_streamed_import_cli.py::test_existing_database_name_alone_does_not_authorize_creation",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/e2e/test_streamed_import_cli.py::test_prepared_receipt_precedes_worker_failure_and_remains_resumable",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_configured_ca_validation_does_not_create_or_modify_ambient_keylog[absent]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_configured_ca_validation_does_not_create_or_modify_ambient_keylog[empty-existing]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_real_tls_tuf_download_authenticates_exact_target_and_reuses_verified_cache",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification[slow]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification[ignore-range]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[redirect]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[compressed]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[tamper]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[duplicate-encoding]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[empty-transfer]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[empty-range]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_actual_tls_certificate_is_required_before_any_signed_metadata",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_review_change_refuses_before_target_transfer_and_never_uses_alternate_site",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_deadline_reaps_actual_tls_worker_and_preserves_unverified_prefix",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[http://localhost/]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://localhost/]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://name.invalid/%2e/]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://name.invalid/path/?secret=x]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://user:password@name.invalid/]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://name.invalid/no-trailing-slash]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_returning_cancellation_observer_cannot_modify_the_final_verified_candidate",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_complete_review_refuses_changed_signed_notes_for_same_package",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_wrong_tuf_root_refuses_https_even_with_valid_tls",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_retry_recovers_complete_corrupt_private_prefix",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_operation_deadline_rejects_late_observer[before-observer]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_operation_deadline_rejects_late_observer[after-observer]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_fetcher_does_not_restart_the_operation_clock",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_expired_cached_verification_does_not_return_receipt",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_download_does_not_reclassify_committed_result_as_timeout",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[False-False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[False-True]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[True-False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[True-True]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-0-8-0-0-8-True]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-0-10-4-10-10-True]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[206-4-10-4-10-10-True]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[404-0-0-0-0-0-True]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[404-4-4-4-10-4-True]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-4-10-4-10-10-False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[206-0-10-4-10-10-False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[206-3-10-4-10-10-False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[206-0-10-0-10-10-False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[206-0-8-0-0-8-False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[404-0-4-4-10-4-False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[404-4-5-4-10-5-False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[404-0-1-0-0-1-False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-0-0-0-0-0-False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[206-4-9-4-10-9-False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-0-10-0-10-9-False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-0-11-0-10-11-False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[302-0-8-0-0-8-False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-False-8-0-0-8-False]",
+          "outcome": "PASSED"
+        },
+        {
+          "id": "tests/security/test_update_https.py::test_parent_admits_only_request_bound_https_receipt[200-0-8.0-0-0-8-False]",
+          "outcome": "PASSED"
+        }
+      ],
+      "logs": [
+        {
+          "path": "fixed-offline.log",
+          "bytes": 36699,
+          "sha256": "5c877f4dfd85ae97fa705864a7f53e91dd704ebcae8a080306bc8895807c7ea3",
+          "returncode": 0
+        },
+        {
+          "path": "fixed-numeric-loopback.log",
+          "bytes": 8356,
+          "sha256": "dd04256de9471dc40357d581af1d266c8a519be8c20593e8b1134a43b87399e7",
+          "returncode": 0
+        }
+      ]
+    }
+  }
+}
