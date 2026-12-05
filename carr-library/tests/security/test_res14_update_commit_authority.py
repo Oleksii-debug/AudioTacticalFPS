@@ -339,6 +339,74 @@ def test_pending_protected_commit_is_recovered_without_second_activation(tmp_pat
     assert s.adapter.activated == 1 and s.anchor.commits == 1
 
 
+@pytest.mark.parametrize('route', ['apply', 'recover'])
+@pytest.mark.parametrize('effect,message', [
+    ('payload', 'payload changed'),
+    ('resealed', 'terminal update identity'),
+    ('proof', 'captured managed update identity changed'),
+    ('anchor', 'Protected update state changed after managed completion'),
+    ('anchor-during-verification', 'Protected update state changed after managed completion'),
+])
+def test_managed_refuses_changed_completion_authority(tmp_path, monkeypatch, route, effect, message):
+    s = Scenario(tmp_path, monkeypatch, 'managed')
+    original_journal = None
+    if route == 'recover':
+        def crash(event):
+            if event == 'anchor-committed':
+                raise OSError('fixture: committed before managed completion')
+        s.effect = crash
+        with pytest.raises(OSError, match='committed before managed completion'):
+            s.apply()
+        original_journal = s.transaction.journal.read_bytes()
+        assert read_record(s.transaction)['phase'] == 'health-checked'
+
+    changed_anchor = Anchor(3, digest(b'archive-C'), 1200)
+    finish_seen = False
+
+    def mutate(event):
+        nonlocal finish_seen
+        if event == 'finish-upgrade':
+            finish_seen = True
+            if effect == 'payload':
+                (s.installed / 'version.txt').write_bytes(b'X')
+            elif effect == 'resealed':
+                new = write_program(s.installed, 'X')
+                path = s.root / 'marker.json'
+                marker = json.loads(path.read_bytes())
+                marker['bundle_sha256'] = new
+                path.write_bytes(json_bytes(marker))
+            elif effect == 'proof':
+                _, previous, _ = s.transaction._paths(read_record(s.transaction))
+                path = previous / proof_protocol.PROOF_FILE
+                path.write_bytes(path.read_bytes() + b' ')
+            elif effect == 'anchor':
+                s.anchor.value = changed_anchor
+        elif event == 'verify:B' and finish_seen and effect == 'anchor-during-verification':
+            s.anchor.value = changed_anchor
+
+    s.effect = mutate
+    operation = s.apply if route == 'apply' else s.transaction.recover
+    error = ValueError if effect == 'proof' else TrustError
+    with pytest.raises(error, match=message):
+        operation()
+
+    assert finish_seen
+    record = read_record(s.transaction)
+    assert record['phase'] == 'health-checked'
+    if original_journal is not None:
+        assert s.transaction.journal.read_bytes() == original_journal
+    _, previous, _ = s.transaction._paths(record)
+    assert (previous / 'app' / 'version.txt').read_bytes() == b'A'
+    assert s.data.read_bytes() == b'owner research untouched'
+    assert (s.transaction.work / record['backup'] / s.data.name).read_bytes() == s.data.read_bytes()
+    assert s.adapter.activated == 1 and s.anchor.commits == 1
+    assert 'restore' not in s.events
+    if effect in ('anchor', 'anchor-during-verification'):
+        assert s.anchor.value == changed_anchor
+    else:
+        assert s.anchor.value.sequence == 2 and s.anchor.value.digest == s.release.sha256
+
+
 @pytest.mark.parametrize('kind', ['portable', 'managed'])
 def test_valid_two_sequential_updates_keep_research(tmp_path, monkeypatch, kind):
     s = Scenario(tmp_path, monkeypatch, kind)
