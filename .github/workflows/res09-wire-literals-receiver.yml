@@ -29,6 +29,7 @@ on:
       - 'carr-library/tests/ui/test_res09_dialog_admission.py'
       - 'carr-library/tests/ui/test_translation_dialog.py'
       - 'carr-library/tests/ui/test_translation_advanced.py'
+      - 'carr-library/tests/ui/test_translation_structure.py'
       - 'carr-library/tests/loopback/test_translation_local_adapter.py'
       - 'carr-library/tests/loopback/test_translation_qwen_adapter.py'
 permissions:
@@ -124,6 +125,7 @@ jobs:
             tests/ui/test_res09_dialog_admission.py \
             tests/ui/test_translation_dialog.py \
             tests/ui/test_translation_advanced.py \
+            tests/ui/test_translation_structure.py \
             2>&1 | tee res09-receiver-results/strict-source.txt
       - name: Verify reviewed catalog admission through synthetic numeric-loopback HTTP
         run: |
