@@ -333,3 +333,41 @@ def test_pinned_export_multiblock_escaped_metadata(exports):
     padding = b'x' * (65535 - len(prefix))
     path.write_bytes(prefix + padding + b'\\"' + b'[' * 64 + ' Україна English'.encode() + b'"}')
     assert verify(exports)['formats']['srt']['cues'] == 2
+
+
+@pytest.mark.parametrize('operation', ['edit', 'remove', 'replace-identical'])
+def test_earlier_export_cannot_change_during_final_json_digest(exports, monkeypatch, operation):
+    import os
+    import verify_subtitle_exports as module
+    files = exports[1]
+    original = module.read_bound
+
+    def modified(path, limit, cancelled, **kwargs):
+        result = original(path, limit, cancelled, **kwargs)
+        if path == files['json'] and not kwargs.get('retain', False):
+            if operation == 'edit':
+                files['txt'].write_bytes(b'changed after its final digest')
+            elif operation == 'remove':
+                files['txt'].unlink()
+            else:
+                replacement = files['txt'].with_suffix('.replacement')
+                replacement.write_bytes(files['txt'].read_bytes())
+                os.replace(replacement, files['txt'])
+        return result
+
+    monkeypatch.setattr(module, 'read_bound', modified)
+    with pytest.raises(ValueError, match='changed during export qualification: txt'):
+        verify(exports)
+
+
+def test_unchanged_separate_empty_silence_exports_remain_valid(exports):
+    files = exports[1]
+    files['json'].write_text(json.dumps(dict(duration=2, text='', segments=[])))
+    files['txt'].write_bytes(b'')
+    files['srt'].write_bytes(b'')
+    files['vtt'].write_bytes(b'WEBVTT\n\n')
+    assert not files['txt'].samefile(files['srt'])
+    report = verify(exports)
+    assert report['formats']['txt']['status'] == 'MATCH'
+    assert report['formats']['srt']['cues'] == report['formats']['vtt']['cues'] == 0
+    assert report['acceptance'] == 'NOT_CERTIFIED'
