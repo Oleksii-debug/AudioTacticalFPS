@@ -1,0 +1,148 @@
+name: RES-15 language cancellation source diagnostic
+
+on:
+  push:
+    branches: [resonance/res15-language-cancel-source-20261205]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res15-language-cancel-source-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: candidate/carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      RES15_CANDIDATE_SHA: '546694d391b4beb2041b9dc4d7ee966a3f4f8312'
+      RES15_BASELINE_SHA: '875763ae5ca2b933a186538057d32a49921565d3'
+    steps:
+      - name: Check out the exact candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '546694d391b4beb2041b9dc4d7ee966a3f4f8312'
+          path: candidate
+          persist-credentials: false
+      - name: Check out the exact unchanged-source negative control
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '875763ae5ca2b933a186538057d32a49921565d3'
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Admit source identities and install dependencies only
+        id: admission
+        run: |
+          set -euo pipefail
+          mkdir -p res15-language-results
+          test "$(git rev-parse HEAD)" = "$RES15_CANDIDATE_SHA"
+          test "$(git -C ../../baseline rev-parse HEAD)" = "$RES15_BASELINE_SHA"
+          git rev-parse HEAD > res15-language-results/candidate-commit.txt
+          git rev-parse HEAD:carr-library/src > res15-language-results/candidate-source-tree.txt
+          git -C ../../baseline rev-parse HEAD > res15-language-results/baseline-commit.txt
+          python - <<'PY'
+          import importlib.metadata as metadata
+          import json, platform, subprocess, sys, tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--only-binary=:all:',
+              *project['dependencies'], 'pytest==9.0.2'])
+          try:
+              metadata.distribution('universal-research-library')
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('This diagnostic requires uninstalled application source.')
+          Path('res15-language-results/runtime.json').write_text(json.dumps({
+              'python': sys.version, 'platform': platform.platform(),
+              'scope': 'three whole source language modules and original late-cancellation control',
+              'application_installation': 'NOT_RUN', 'native_installed_dialog': 'NOT_RUN',
+              'nvda': 'NOT_RUN', 'speech_synthesis': 'NOT_RUN'
+          }, indent=2) + '\n', encoding='utf-8')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res15-language-results/dependencies.json
+      - name: Require the two original cancellation failures and successful control
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, subprocess, sys
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          baseline = Path('../../baseline/carr-library').resolve()
+          output = Path('res15-language-results').resolve()
+          env = dict(os.environ, PYTHONPATH=os.pathsep.join((str(baseline / 'src'), str(baseline))))
+          command = [sys.executable, '-B', '-m', 'pytest', '-q', '-p', 'no:cacheprovider',
+              'tests/language_qualification/test_ui.py::test_res15_late_inventory_cancellation',
+              '--junitxml=' + str(output / 'baseline.xml'), '--tb=short']
+          result = subprocess.run(command, cwd=baseline, env=env, stdout=subprocess.PIPE,
+                                  stderr=subprocess.STDOUT)
+          (output / 'baseline.txt').write_bytes(result.stdout)
+          sys.stdout.buffer.write(result.stdout)
+          cases = list(ET.parse(output / 'baseline.xml').getroot().iter('testcase'))
+          names = {case.attrib['name'] for case in cases}
+          failed = {case.attrib['name'] for case in cases if case.find('failure') is not None}
+          expected = {'test_res15_late_inventory_cancellation[voices]',
+                      'test_res15_late_inventory_cancellation[notices]'}
+          assert result.returncode == 1 and len(cases) == 3
+          assert names == expected | {'test_res15_late_inventory_cancellation[none]'}
+          assert failed == expected
+          assert not any(case.find('error') is not None or case.find('skipped') is not None for case in cases)
+          for case in cases:
+              failure = case.find('failure')
+              if failure is not None:
+                  message = failure.attrib.get('message', '')
+                  assert 'DID NOT RAISE' in message and 'InterruptedError' in message
+          (output / 'baseline-verdict.json').write_text(json.dumps({
+              'source': os.environ['RES15_BASELINE_SHA'], 'command': command,
+              'exit': result.returncode, 'expected_failures': sorted(failed),
+              'passed_control': 'test_res15_late_inventory_cancellation[none]'
+          }, indent=2) + '\n', encoding='utf-8')
+          print('PASS: exact baseline reproduces 2 cancellation failures and 1 successful control.')
+          PY
+      - name: Require every case in all three current language source modules
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/language_qualification/test_catalog.py \
+            tests/language_qualification/test_ui.py \
+            tests/language_qualification/test_res15_language_boundary.py \
+            2>&1 | tee res15-language-results/candidate.txt
+      - name: Require both checked-out sources to remain unchanged
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RES15_CANDIDATE_SHA"
+          test "$(git -C ../../baseline rev-parse HEAD)" = "$RES15_BASELINE_SHA"
+          git diff --exit-code -- src tests scripts
+          git -C ../../baseline diff --exit-code -- carr-library/src carr-library/tests carr-library/scripts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res15-language-cancel-${{ matrix.os }}-546694d391b4beb2041b9dc4d7ee966a3f4f8312
+          path: candidate/carr-library/res15-language-results/
+          if-no-files-found: error
+          retention-days: 30
