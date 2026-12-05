@@ -92,6 +92,9 @@ jobs:
       - name: Test declared fixture voice admission and transactional publication
         run: |
           python -m pytest -q -rs -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_fixture_voice_admission.py
+      - name: Verify public ASR stress identity and speech-span decoding contracts
+        run: |
+          python -m pytest -q -rs scripts/qualification/res07/test_public_asr_quality_matrix.py scripts/qualification/res07/test_public_windows_asr_robustness.py scripts/qualification/res07/test_vad_split_decode.py
       - name: Prepare independent Linux test decoder and synthesizer (not the product runtime)
         if: runner.os == 'Linux'
         run: |
