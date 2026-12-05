@@ -1,4 +1,4 @@
-"""Historical Qwen and Hy receipts share /6, but never a provider or partition."""
+"""Qwen and Hy histories share /6 and /7, but never a provider or partition."""
 from copy import deepcopy
 from hashlib import sha256
 import json
@@ -14,7 +14,8 @@ from carr_library.assistant.translation_structure import capture_text, source_te
 from carr_library.library_backup import create_backup, restore_backup, verify_backup
 from carr_library.providers import translation_request
 from tests.loopback.test_translation_qwen_adapter import local as qwen_local
-from tests.loopback.test_translation_local_adapter import local as libre_local, select_hymt
+from tests.loopback.test_translation_local_adapter import (
+    local as libre_local, select_hymt, submit_hymt_version)
 
 
 # These were the actual partitions at the pinned, unchanged ChatML wire budget:
@@ -89,7 +90,8 @@ def restore_without_authority(local, complete, queued, target):
 @pytest.mark.parametrize('schema,parts', [
     ('carr-translation-job/5', QWEN_OLD_PARTS),
     ('carr-translation-job/6', QWEN_NEW_PARTS),
-], ids=['qwen-original-v5', 'qwen-shared-v6'])
+    ('carr-translation-job/7', QWEN_NEW_PARTS),
+], ids=['qwen-original-v5', 'qwen-shared-v6', 'qwen-shared-v7'])
 @pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
 def test_historical_qwen_partition_survives_resume_export_and_backup(
         qwen_local, tmp_path, schema, parts, source, target):
@@ -145,10 +147,11 @@ def test_new_qwen_jobs_use_unshared_schema_and_intact_identifier(qwen_local, sou
     assert sum('QX-17' in part for part in qwen_posts(local)) == 1
 
 
+@pytest.mark.parametrize('schema', ['carr-translation-job/6', 'carr-translation-job/7'])
 @pytest.mark.parametrize('damage', ['local-provider', 'hymt-profile', 'model', 'old-partition'])
-def test_shared_schema_does_not_rebind_historical_qwen_approval(qwen_local, damage):
+def test_shared_schema_does_not_rebind_historical_qwen_approval(qwen_local, schema, damage):
     local = qwen_local
-    identity = historical_job(local, QWEN_SOURCE, 'carr-translation-job/6', QWEN_NEW_PARTS)
+    identity = historical_job(local, QWEN_SOURCE, schema, QWEN_NEW_PARTS)
     original = local.service.jobs.path(identity).read_bytes()
     job = local.service.jobs.load(identity)
     if damage == 'local-provider':
@@ -192,7 +195,8 @@ def test_historical_hymt_v4_keeps_wide_requests_and_restore_bytes(libre_local, t
     assert posts() == list(parts)
 
 
-@pytest.mark.parametrize('schema', ['carr-translation-job/5', 'carr-translation-job/6'])
+@pytest.mark.parametrize('schema', [
+    'carr-translation-job/5', 'carr-translation-job/6', 'carr-translation-job/7'])
 def test_historical_qwen_backup_still_checks_database_lineage(qwen_local, tmp_path, schema):
     from tests.storage.test_translation_structure_backup import selection
     local = qwen_local
@@ -211,3 +215,31 @@ def test_historical_qwen_backup_still_checks_database_lineage(qwen_local, tmp_pa
         create_backup(app, target)
     assert not target.exists() and not qwen_posts(local)
     assert sha256(local.service.jobs.path(identity).read_bytes()).digest() == sha256(before).digest()
+
+
+@pytest.mark.parametrize('published_schema', ['carr-translation-job/6', 'carr-translation-job/7'])
+@pytest.mark.parametrize('unsupported_schema', ['carr-translation-job/5', 'carr-translation-job/8'])
+def test_published_hymt_history_refuses_qwen_only_and_unknown_versions(
+        libre_local, monkeypatch, published_schema, unsupported_schema):
+    local = libre_local
+    select_hymt(local)
+    original = 'Exact published Hy history. ' * 60
+    permit = translation_approval(local.profile, original, 'en', 'uk', 0)
+    identity = submit_hymt_version(monkeypatch, published_schema, local.service.submit,
+        local.profile, original, 'en', 'uk', approval=permit)
+    before = local.service.jobs.path(identity).read_bytes()
+    job = local.service.jobs.load(identity)
+    assert job['schema'] == published_schema
+    job['schema'] = unsupported_schema
+    with pytest.raises(ValueError):
+        validate_translation_job(job)
+    assert local.service.jobs.path(identity).read_bytes() == before
+    assert not any(call[0] == 'POST' for call in local.state.calls)
+
+
+@pytest.mark.parametrize('schema', [
+    'carr-translation-job/4', 'carr-translation-job/5', 'carr-translation-job/8'])
+def test_hymt_specific_splitter_refuses_other_checkpoint_policies(schema):
+    from carr_library.assistant.translation_state import HYMT_MODEL, profile_splitter
+    with pytest.raises(ValueError, match='checkpoint version'):
+        profile_splitter('libretranslate-local', HYMT_MODEL, schema=schema)
