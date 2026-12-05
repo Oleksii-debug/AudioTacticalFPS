@@ -1,4 +1,4 @@
-"""Collect exact full332 phase JSON originals after both fixed source artifacts are bound."""
+"""Collect exact full375 phase JSON originals after both fixed source artifacts are bound."""
 from __future__ import annotations
 import base64
 import hashlib
@@ -17,15 +17,15 @@ import zipfile
 REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
 RUN = "UNBOUND"
 ATTEMPT = "UNBOUND"
-CONTROL = "6c82abfbaba4113d0df4410766e7ca23c50ac8b6"
-CONTROL_TREE = "08a8fead51370bb559f5c8f35aa80cea240f4816"
-BRANCH = "verification/current-product-hymt3-startup-source-20261204"
+CONTROL = "721d787dfeaff60b7b9cb1189b295f44672e1bcd"
+CONTROL_TREE = "95dbe75ac4c8de84dda0ca4e892c2d6c20cf10dd"
+BRANCH = "verification/current-product-final-source375-20261204"
 WORKFLOW = ".github/workflows/current-product-hymt3-source.yml"
-CASE_BLOB = "5512b51e8294297684272da11140c7febbdce81d"
+CASE_BLOB = "ded98b1fb3557852c510557d45fad54bd375851d"
 PRODUCT = {
-    "commit": "63670d182602b483459502374ef18d1ed9462008",
-    "tree": "8f6a99c4b903b9069273444b305eaac7862d9073",
-    "source_tree": "307796fc149854b62762fb712e56494d1f5c4b4e",
+    "commit": "4406cd27de1f3542a93e8ea3d3c23589d66494cb",
+    "tree": "3f554041da0af82824e59a1a69699e2e9f347fcc",
+    "source_tree": "72540a1a97228a15372ede1b8fe297c129b7d318",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
     "ci_check_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39",
 }
