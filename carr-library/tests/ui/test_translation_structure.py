@@ -206,7 +206,9 @@ def callbacks(frame, controller, service, chosen, document, wx, completed):
     factory.body[-1:-1] = [helpers[name] for name in ('report', 'stopped', 'begin', 'run', 'close')]
     namespace = dict(Decimal=Decimal, Path=Path, Event=Event, Control=Control,
                      SimpleNamespace=SimpleNamespace,
-                     t=translation_dialog.dialog_translator(None, translation_dialog.UK))
+                     t=translation_dialog.dialog_translator(None, translation_dialog.UK),
+                     HYMT3_TRANSLATION_PROVIDER=translation_dialog.HYMT3_TRANSLATION_PROVIDER,
+                     hymt3_view=translation_dialog.hymt3_view)
     from threading import get_ident
     namespace['get_ident'] = get_ident
     exec(compile(ast.fix_missing_locations(ast.Module(body=[factory], type_ignores=[])),
@@ -300,3 +302,204 @@ def test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identi
         frame.cancel_event.set()
         executor.shutdown(wait=True, cancel_futures=True)
         close()
+
+
+@pytest.fixture
+def constructed_source_picker(picker, monkeypatch):
+    """Construct the real picker over the existing actual-library/worker fixture."""
+    import sys
+    from types import ModuleType
+    old_view, app, workspace, drain, disposed = picker
+    frame = old_view.frame
+    frame.jobs = []
+    original_run = frame.run_job
+    def run_job(label, operation, done, failed):
+        frame.jobs.append(label)
+        return original_run(label, operation, done, failed)
+    frame.run_job = run_job
+    wx = ModuleType('wx')
+    for index, name in enumerate((
+            'DEFAULT_DIALOG_STYLE', 'RESIZE_BORDER', 'VERTICAL', 'HORIZONTAL',
+            'ALL', 'EXPAND', 'LB_SINGLE', 'TE_READONLY', 'TE_MULTILINE',
+            'ID_CLOSE', 'ID_ANY', 'ID_OK', 'EVT_BUTTON', 'EVT_CLOSE')):
+        setattr(wx, name, 1 << index)
+    widgets, views = [], []
+
+    class Widget(Control):
+        def __init__(self, parent=None, *args, **kwargs):
+            super().__init__(kwargs.get('value', ''), selected=-1)
+            self.parent, self.title = parent, kwargs.get('title', '')
+            self.label, self.name = kwargs.get('label', ''), ''
+            self.items = list(kwargs.get('choices', ()))
+            self.bindings, self.modal_result, self.destroyed = {}, None, False
+            widgets.append(self)
+        def Add(self, *args): pass
+        def SetName(self, value): self.name = value
+        def GetName(self): return self.name
+        def GetParent(self): return self.parent
+        def SetSizer(self, value): pass
+        def SetEscapeId(self, value): self.escape_id = value
+        def Bind(self, event, callback): self.bindings[event] = callback
+        def EndModal(self, value): self.modal_result = value
+        def Destroy(self): self.destroyed = True
+
+    class CheckBox(Widget):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self.value = False
+
+    for name in ('Dialog', 'BoxSizer', 'WrapSizer', 'StaticText', 'TextCtrl',
+                 'ListBox', 'Choice', 'Button'):
+        setattr(wx, name, Widget)
+    wx.CheckBox = CheckBox
+    monkeypatch.setitem(sys.modules, 'wx', wx)
+
+    def create(language):
+        frame.ui_language = language
+        parent = SimpleNamespace(GetParent=lambda: frame)
+        view = TranslationSourcesDialog(frame, parent)
+        views.append(view)
+        def click(key):
+            button = view.buttons[key]
+            assert button.enabled
+            button.bindings[wx.EVT_BUTTON](None)
+        return SimpleNamespace(view=view, frame=frame, app=app, workspace=workspace,
+                               drain=drain, click=click, wx=wx, widgets=widgets)
+
+    yield create
+    for view in views:
+        view.close()
+    drain()
+    for view in views:
+        view.dialog.Destroy()
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_constructed_source_picker_localizes_chrome_and_captures_literal_originals(
+        constructed_source_picker, language):
+    scene = constructed_source_picker(language)
+    view = scene.view
+    title, author, raw = 'Book {title} & Україна', 'Author {kind} & literal', 'Exact {kind} & джерело.'
+    book = scene.app.add_text(scene.workspace, title, raw, authors=(author,))
+    assert view.dialog.title == ('Choose translation documents and chapters' if language == 'en'
+                                 else 'Вибір документів і розділів для перекладу')
+    assert view.dialog.name == ('Translation document selection' if language == 'en'
+                                else 'Вибір документів для перекладу')
+    assert view.kind.items == (
+        ['Whole document', 'Inclusive source-location range', 'One actual EPUB chapter']
+        if language == 'en' else
+        ['Увесь документ', 'Діапазон позицій у джерелі включно з межами', 'Один наявний розділ EPUB'])
+    assert view.first.value == '1' and view.last.value == '' and view.markdown.value is False
+    scene.click('search')
+    scene.drain()
+    assert len(view.rows) == 1
+    assert view.books.items == [title + ' — ' + author + ' — ' + book['edition']]
+    assert view.status.value == ('1 editions on this page. End of the current title selection.'
+        if language == 'en' else 'Видань на цій сторінці: 1. Кінець поточного переліку назв.')
+    scene.click('add')
+    assert view.selections == [{'workspace': scene.workspace, 'edition': book['edition'],
+        'kind': 'document', 'first': 1, 'last': None, 'title': title, 'topic': None}]
+    assert view.selected.items == [
+        '1. ' + title + (' — document — 1..end' if language == 'en' else ' — документ — 1..кінець')]
+    scene.click('prepare')
+    scene.drain()
+    assert view.dialog.modal_result == scene.wx.ID_OK and not view.alive
+    document, = view.result['documents']
+    assert document['title'] == title and document['kind'] == 'document'
+    assert ''.join(section['text'] for section in document['sections']) == raw
+    assert document['context']['source_anchor']['quotation_authority'] is False
+    assert scene.frame.jobs == (
+        ['Loading translation source choices', 'Capturing exact ordered translation sources']
+        if language == 'en' else
+        ['Завантаження джерел для перекладу', 'Підготовка точних упорядкованих джерел для перекладу'])
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('kind,index,last', [('range', 1, 3), ('chapter', 2, None)])
+def test_localized_source_type_display_keeps_exact_selection_values_and_order(
+        constructed_source_picker, language, kind, index, last):
+    scene = constructed_source_picker(language)
+    view = scene.view
+    title = 'Authored range {chapter} & end'
+    book = scene.app.add_text(scene.workspace, title, 'First.\fSecond.\fThird.')
+    scene.click('search')
+    scene.drain()
+    view.kind.SetSelection(index)
+    view.first.ChangeValue('2')
+    view.last.ChangeValue('3')
+    scene.click('add')
+    selection = dict(view.selections[0])
+    assert selection == {'workspace': scene.workspace, 'edition': book['edition'],
+        'kind': kind, 'first': 2, 'last': last, 'title': title, 'topic': None}
+    display_kind = kind if language == 'en' else {'range': 'діапазон', 'chapter': 'розділ'}[kind]
+    ending = str(last) if last is not None else ('end' if language == 'en' else 'кінець')
+    assert view.selected.items == ['1. ' + title + ' — ' + display_kind + ' — 2..' + ending]
+    view.kind.SetSelection(0)
+    scene.click('add')
+    whole = dict(view.selections[1])
+    scene.click('up')
+    assert view.selections == [whole, selection]
+    scene.click('remove')
+    assert view.selections == [selection]
+    assert view.selections[0]['kind'] == kind and view.result is None
+    assert view.dialog.modal_result is None
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('changed', ['library-object', 'workspace'])
+def test_localized_source_picker_refuses_changed_scope_before_capture(
+        constructed_source_picker, language, changed):
+    scene = constructed_source_picker(language)
+    view = scene.view
+    scene.app.add_text(scene.workspace, 'Exact source', 'Original unchanged.')
+    scene.click('search')
+    scene.drain()
+    scene.click('add')
+    selections = deepcopy(view.selections)
+    jobs = list(scene.frame.jobs)
+    if changed == 'library-object':
+        scene.frame.library = SimpleNamespace(root=scene.app.root)
+    else:
+        scene.frame.active = ('other-workspace', None)
+    scene.click('prepare')
+    assert view.status.value == ('The source library changed. Open document selection again.'
+        if language == 'en' else 'Бібліотека джерел змінилася. Повторно відкрийте вибір документів.')
+    assert view.selections == selections and view.result is None
+    assert scene.frame.jobs == jobs and view.dialog.modal_result is None
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_localized_source_cancel_keeps_no_result_and_ignores_late_handler(
+        constructed_source_picker, language):
+    scene = constructed_source_picker(language)
+    view = scene.view
+    scene.app.add_text(scene.workspace, 'Cancelled source', 'Exact source.')
+    scene.click('search')
+    scene.drain()
+    scene.click('add')
+    jobs = list(scene.frame.jobs)
+    scene.frame.cancel_event.set()
+    scene.click('prepare')
+    assert view.status.value == ('Translation source selection cancelled.' if language == 'en'
+                                else 'Вибір джерел для перекладу скасовано.')
+    scene.click('close')
+    message = view.status.value
+    view.buttons['prepare'].bindings[scene.wx.EVT_BUTTON](None)
+    assert view.result is None and not view.alive and view.cancel.is_set()
+    assert view.status.value == message and scene.frame.jobs == jobs
+    assert view.dialog.modal_result == scene.wx.ID_CLOSE
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_localized_source_picker_preserves_unknown_worker_diagnostic(
+        constructed_source_picker, monkeypatch, language):
+    scene = constructed_source_picker(language)
+    diagnostic = 'Backend {title}: literal & Ångström — Україна'
+    def fail(*args, **kwargs):
+        raise RuntimeError(diagnostic)
+    monkeypatch.setattr(scene.app, 'browse', fail)
+    scene.click('search')
+    scene.drain()
+    assert scene.view.status.value == diagnostic
+    assert scene.view.rows == () and scene.view.result is None and not scene.view.busy
+    assert scene.view.dialog.modal_result is None

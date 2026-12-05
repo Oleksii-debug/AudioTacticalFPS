@@ -631,7 +631,7 @@ def test_actual_namespace_import_uses_only_catalog_directory_and_refuses_foreign
     declared = json.loads((SCRIPT.parent / probe.INPUT_NAME).read_text(encoding="utf-8"))["payloads"]
     actual_rows = [dict(row, path=str(PROJECT.parent / row["source_relative"])) for row in declared]
     files, namespaces = probe.origin_catalog(actual_rows)
-    assert len(files) == 494 and len(namespaces) == 13
+    assert len(files) == 498 and len(namespaces) == 13
     assert namespaces["carr_library.ingest"] == str(PROJECT / "src/carr_library/ingest")
 
 

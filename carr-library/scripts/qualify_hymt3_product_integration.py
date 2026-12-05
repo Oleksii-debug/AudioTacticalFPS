@@ -25,12 +25,12 @@ from uuid import uuid4
 import threading
 from time import monotonic_ns, get_clock_info
 
-PRODUCT_COMMIT = "63670d182602b483459502374ef18d1ed9462008"
-PRODUCT_TREE = "8f6a99c4b903b9069273444b305eaac7862d9073"
-SOURCE_TREE = "307796fc149854b62762fb712e56494d1f5c4b4e"
+PRODUCT_COMMIT = "4406cd27de1f3542a93e8ea3d3c23589d66494cb"
+PRODUCT_TREE = "3f554041da0af82824e59a1a69699e2e9f347fcc"
+SOURCE_TREE = "72540a1a97228a15372ede1b8fe297c129b7d318"
 SCOPE = "PORTABLE_INSTALLED_BASE18_HY3_ONLY"
-SOURCE_BRANCH = "verification/hymt3-installed-product-source-20261204"
-NATIVE_BRANCH = "verification/hymt3-installed-product-native-20261204"
+SOURCE_BRANCH = "verification/hymt3-installed-final-product-source-20261204"
+NATIVE_BRANCH = "verification/hymt3-installed-final-product-native-20261204"
 TOTAL_SECONDS = 14400
 INFERENCE_SECONDS = 10800
 MAX_JOB_BYTES = 64 * 1024**2
@@ -806,7 +806,7 @@ class OwnedCommands:
         return record
 
 
-CARRIER_BLOB = "20a70783dfeca5ae445d7a755475bc0cc93dcf59"
+CARRIER_BLOB = "9bcb37eb2710437f35669b32ef70f8007c4d0458"
 PHYSICAL_BLOB = "8c6d97b1e9e38ce445226f92607a2146c4d05c9a"
 CARRIER_NAME = "prepare_hymt3_integration_carrier.py"
 INPUT_NAME = "hymt3_integration_carrier_inputs.json"
@@ -936,7 +936,7 @@ def installed_rows(program, authority):
                      bytes=0, sha256=sha256(b"").hexdigest()))
     rows.extend(dict(path=str(program / name), **row)
                 for name, row in authority["sealed_text"].items())
-    require(len(rows) == 593, "The exact585 payload and eight installed witnesses changed.")
+    require(len(rows) == 597, "The exact589 payload and eight installed witnesses changed.")
     return rows
 
 
@@ -1431,7 +1431,7 @@ def verify_worker(request, raw_request, owner, root, window):
             and all(result[name] is True for name in (
                 "input_readers_closed", "application_lease_closed", "control_helper_closed",
                 "actual_installed_before", "actual_installed_after"))
-            and result["held_inputs"]["files"] == 598
+            and result["held_inputs"]["files"] == 602
             and result["semantic_approval"] is False and result["quotation_authority"] is False,
             "The installed worker result lacks its actual closed inputs, identity or exact direct PID.")
     finished = result["completed_observation"]
@@ -1447,13 +1447,13 @@ def verify_worker(request, raw_request, owner, root, window):
     before, after = decode(raw["installed.before.json"]), decode(raw["installed.after.json"])
     require(before == after and before["pid"] == owner["owned_pid"]
             and before["product_commit"] == PRODUCT_COMMIT and before["product_tree"] == PRODUCT_TREE
-            and before["payload_files"] == 585 and before["runtime_files"] == 494
-            and len(before["payloads"]) == 585,
+            and before["payload_files"] == 589 and before["runtime_files"] == 498
+            and len(before["payloads"]) == 589,
             "The actual installed source/origin identity changed.")
     expected_payload = request["authority"]["payloads"]
     require([{key: row[key] for key in expected_payload[index]}
              for index, row in enumerate(before["payloads"])] == expected_payload,
-            "The actual installed payload differs from the sealed585 source authority.")
+            "The actual installed payload differs from the sealed589 source authority.")
     catalog, namespaces = origin_catalog([
         dict(row, path=row["installed_path"]) for row in before["payloads"]])
     prior = {}
@@ -1639,7 +1639,7 @@ def current_source_capture(product, plan, window):
         if row["required_runtime"]:
             expected[str(path)] = observed
         catalog_rows.append(dict(row, path=str(path), sha256=observed["sha256"]))
-    require(len(rows) == 585 and len(expected) == 494, "The full source owner catalog changed.")
+    require(len(rows) == 589 and len(expected) == 498, "The full source owner catalog changed.")
     before_path, first = list(sys.path), None
     source_path = [str(product / "src"), str(product)]
     sys.path[:0] = source_path

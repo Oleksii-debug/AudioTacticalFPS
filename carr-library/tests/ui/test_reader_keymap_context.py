@@ -205,3 +205,48 @@ def test_reader_launcher_and_settings_do_not_open_from_an_unavailable_context(co
     reader.keyboard.commands()
     reader.keyboard.settings()
     assert reader.calls == []
+
+@pytest.mark.parametrize('owner, expected', [
+    ('en', 'en'), ('uk', 'uk'), ('nested-uk', 'uk'), ('cycle', 'en'),
+])
+def test_standalone_reader_captures_language_without_main_window_authority(contexts, owner, expected):
+    from carr_library.ui.keyboard_labels import interface_language
+
+    parent = SimpleNamespace(ui_language='uk' if owner == 'nested-uk' else owner)
+    if owner == 'nested-uk':
+        frame = parent
+        parent = SimpleNamespace(GetParent=lambda: frame)
+    elif owner == 'cycle':
+        parent.GetParent = lambda: parent
+    standalone = SimpleNamespace(
+        parent=parent, closed=False, busy=False, dialog=_Window(), command_buttons={},
+        controller=contexts.readers[0].controller, calls=[])
+    for command in contexts.manager.registry.commands('reader'):
+        standalone.command_buttons[command.command_id] = (
+            _Button(command.label),
+            lambda event, identity=command.command_id: standalone.calls.append(identity))
+    adapter = reading_shortcuts.ReaderKeyboardAdapter(standalone)
+    shared_before = dict(contexts.manager.overrides)
+    ids_before = tuple(command.command_id for command in adapter.manager.registry.commands())
+    try:
+        assert adapter.manager is not contexts.manager
+        assert adapter.manager.frame is None and adapter.manager.store is None
+        assert adapter.manager.private_root == contexts.store.path.parent
+        assert interface_language(adapter.manager) == expected
+        label = 'Наступна позиція джерела' if expected == 'uk' else 'Next source location'
+        assert label in adapter.guide()
+        assert not adapter.manager.available('academic.open')
+        adapter.apply_overrides({'reader.next': 'Ctrl+Shift+J'})
+        assert 'Ctrl+Shift+J: ' + label + '.' in adapter.guide()
+        assert standalone.dialog.key('Ctrl+PageDown') is False
+        assert standalone.dialog.key('Ctrl+Shift+J') is True
+        assert standalone.calls == ['reader.next']
+        assert contexts.manager.overrides == shared_before
+        assert tuple(command.command_id for command in adapter.manager.registry.commands()) == ids_before
+        assert interface_language(contexts.manager) == 'en'
+        # Language is captured when this standalone adapter is created.
+        parent.ui_language = 'en' if expected == 'uk' else 'uk'
+        assert interface_language(adapter.manager) == expected
+    finally:
+        adapter.close()
+    assert standalone.dialog.events == {}

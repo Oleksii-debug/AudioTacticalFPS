@@ -1,7 +1,7 @@
 """Prepare one ephemeral public base18 portable installation for Hy3 integration.
 
 This helper never publishes binaries. The caller owns every process through one
-positively settled family runner and authenticates the complete source332 proof
+positively settled family runner and authenticates the complete source375 proof
 before this helper receives its exact admitted original. This is not the
 private full57 installer, managed maintenance, or a translation quality claim.
 """
@@ -28,9 +28,9 @@ import urllib.request
 import zipfile
 from uuid import uuid4
 
-PRODUCT = "63670d182602b483459502374ef18d1ed9462008"
-TREE = "8f6a99c4b903b9069273444b305eaac7862d9073"
-INPUT_BLOB = "625905c6c2398cd19b66fdec0df01aa34d2186b3"
+PRODUCT = "4406cd27de1f3542a93e8ea3d3c23589d66494cb"
+TREE = "3f554041da0af82824e59a1a69699e2e9f347fcc"
+INPUT_BLOB = "2d01a57ea222cc4a00dcaf12fc56577adb820fa6"
 IMAGE_HELPER_BLOB = "8c6d97b1e9e38ce445226f92607a2146c4d05c9a"
 SCOPE = "PORTABLE_INSTALLED_BASE18_HY3_ONLY"
 MAX_TEXT = 8 * 1024**2
@@ -252,11 +252,11 @@ def inputs(path):
     require(value["schema"] == "hymt3-portable-integration-carrier-inputs/1"
             and value["scope"] == SCOPE
             and value["product"]["commit"] == PRODUCT and value["product"]["tree"] == TREE
-            and len(value["payloads"]) == value["expected_payloads"] == 585
+            and len(value["payloads"]) == value["expected_payloads"] == 589
             and sum(row["required_runtime"] is True for row in value["payloads"])
-                == value["expected_runtime"] == 494
+                == value["expected_runtime"] == 498
             and value["expected_dependencies"] == 18,
-            "The exact public base18 and complete585/494 source declaration are required.")
+            "The exact public base18 and complete589/498 source declaration are required.")
     names = [row["installed_relative"] for row in value["payloads"]]
     require(names == sorted(set(names)), "The complete carrier payload order or uniqueness changed.")
     return value
@@ -273,7 +273,7 @@ def require_source_admission(plan, raw):
             and type(pin["admission_bytes"]) is int and 0 < pin["admission_bytes"] <= MAX_TEXT
             and type(pin["admission_sha256"]) is str
             and re.fullmatch("[0-9a-f]{64}", pin["admission_sha256"]),
-            "The complete current source332 originals are still UNBOUND.")
+            "The complete current source375 originals are still UNBOUND.")
     require(type(raw) is bytes and len(raw) == pin["admission_bytes"]
             and sha256(raw).hexdigest() == pin["admission_sha256"],
             "The independently reviewed current source admission original changed.")
@@ -283,9 +283,9 @@ def require_source_admission(plan, raw):
             and value["source_tree"] == TREE and value["control_commit"] == pin["control"]
             and value["run_id"] == pin["run_id"] and value["run_attempt"] == 1
             and value["proof_commit"] == pin["proof_commit"]
-            and value["source_scope"] == "DECLARED_332_MODULE_COMPOSITION"
+            and value["source_scope"] == "DECLARED_375_MODULE_COMPOSITION"
             and value["complete_repository_scope"] is False,
-            "The exact current source332 proof is required before any carrier build.")
+            "The exact current source375 proof is required before any carrier build.")
     for platform, count in pin["platform_modules"].items():
         row = value["original_totals"][platform]
         require(row["modules"] == count and type(row["passed"]) is int and row["passed"] > 0
@@ -305,7 +305,7 @@ def installed_identity(program, authority, physical_donor):
     """Run only in the actual isolated installed child; never add source packages."""
     require(authority["schema"] == "hymt3-portable-installed-authority/1"
             and authority["scope"] == SCOPE and authority["product_commit"] == PRODUCT
-            and authority["product_tree"] == TREE and len(authority["payloads"]) == 585,
+            and authority["product_tree"] == TREE and len(authority["payloads"]) == 589,
             "The current closed installed payload authority is required.")
     program = directory(program)
     logical = program / ".venv/Scripts/python.exe"
@@ -367,7 +367,7 @@ def installed_identity(program, authority, physical_donor):
                     plain(path)
                     actual_python.add(path.relative_to(package).as_posix())
             expected_python = {row["installed_relative"] for row in rows if row["required_runtime"]}
-            require(actual_python == expected_python and len(actual_python) == 494,
+            require(actual_python == expected_python and len(actual_python) == 498,
                     "The installed package contains missing or unexpected Python code.")
             require(donor.runtime_snapshot() == snapshot, "The installed interpreter changed during readmission.")
         return dict(schema="hymt3-portable-installed-identity/1",
@@ -735,7 +735,7 @@ def source_payloads(product, plan, run, environment):
         expected = {row["installed_relative"]: row["source_relative"] for row in plan["payloads"]}
         require(admitted == expected
                 and required == {row["installed_relative"] for row in plan["payloads"] if row["required_runtime"]},
-                "The actual fixed setuptools recipe differs from the complete585/494 payload inventory.")
+                "The actual fixed setuptools recipe differs from the complete589/498 payload inventory.")
         result = []
         for row in plan["payloads"]:
             require(entries.get(row["source_relative"]) == ("100644", "blob", row["git_blob"]),
@@ -868,7 +868,7 @@ def prepare(product, work, evidence, *, call, source_admission, physical_donor,
         save("source-before.json", original)
         payloads = source_payloads(product, plan, run, environment)
         save("payload-authority.json", dict(schema="hymt3-carrier-source-payloads/1",
-            product=plan["product"], payloads=payloads, payload_files=585, runtime_files=494))
+            product=plan["product"], payloads=payloads, payload_files=589, runtime_files=498))
         def worker(mode, *, timeout, executable=None, extra_environment=None, extra=()):
             selected = dict(environment)
             if extra_environment:
@@ -899,7 +899,7 @@ def prepare(product, work, evidence, *, call, source_admission, physical_donor,
             cwd=product, environment=environment, timeout=180)
         wheel_proof, _ = worker("verify-wheel", timeout=180)
         require(wheel_proof["source_commit"] == PRODUCT and wheel_proof["source_tree"] == TREE
-                and wheel_proof["payload_files"] == 585 and wheel_proof["required_runtime_files"] == 494,
+                and wheel_proof["payload_files"] == 589 and wheel_proof["required_runtime_files"] == 498,
                 "The actual first-party wheel is not the complete source-bound current payload.")
         save("source-wheel-proof.json", wheel_proof)
         entry = ("import runpy,sys; sys.path.insert(0,sys.argv[1]); "
@@ -960,7 +960,7 @@ def prepare(product, work, evidence, *, call, source_admission, physical_donor,
         require(actual["status"] == "INSTALLED_PAYLOAD_OBSERVED"
                 and actual["pid"] == identity_process["owned_pid"]
                 and actual["scope"] == SCOPE and actual["product_commit"] == PRODUCT
-                and actual["payload_files"] == 585 and actual["runtime_files"] == 494
+                and actual["payload_files"] == 589 and actual["runtime_files"] == 498
                 and actual["payload_sha256"] == sha256(encoded(payloads)).hexdigest(),
                 "The actual installed child identity is not the positively owned current installed process.")
         save("installed-identity.json", actual)

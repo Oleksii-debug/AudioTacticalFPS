@@ -63,7 +63,8 @@ _MENU_LABELS_UK = {plain_caption(key): value.rstrip('.…') for key, value in _A
 
 
 def interface_language(manager):
-    language = getattr(getattr(manager, 'frame', None), 'ui_language', 'en')
+    language = getattr(getattr(manager, 'frame', None), 'ui_language',
+                       getattr(manager, 'ui_language', 'en'))
     return language if language in UI_LANGUAGES else 'en'
 
 

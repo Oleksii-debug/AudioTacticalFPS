@@ -132,7 +132,10 @@ def factory(controller, values, job_title, rate, glossary, wx, begin, report, co
     factory.body.insert(1, run)
     from decimal import Decimal
     namespace = {'Decimal': Decimal,
-                 't': translation_dialog.dialog_translator(None, translation_dialog.UK)}
+                 't': translation_dialog.dialog_translator(None, translation_dialog.UK),
+                 'HYMT3_TRANSLATION_PROVIDER': translation_dialog.HYMT3_TRANSLATION_PROVIDER,
+                 'hymt3_view': translation_dialog.hymt3_view,
+                 'ht': translation_dialog.hymt3_view.translator(None)}
     exec(compile(ast.fix_missing_locations(ast.Module(body=[factory], type_ignores=[])), str(source), 'exec'), namespace)
     return namespace['factory']
 

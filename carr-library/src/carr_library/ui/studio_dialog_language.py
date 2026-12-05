@@ -1,8 +1,8 @@
 """Use the desktop's selected interface language in nested Studio dialogs."""
 
 
-def dialog_translator(parent, translations):
-    """Capture the owning frame's language without changing any saved setting."""
+def dialog_language(parent):
+    """Read the owning interface language without changing native ownership."""
     seen = set()
     while parent is not None and id(parent) not in seen:
         seen.add(id(parent))
@@ -13,6 +13,13 @@ def dialog_translator(parent, translations):
         parent = getter() if callable(getter) else None
     else:
         language = 'en'
+
+    return language
+
+
+def dialog_translator(parent, translations):
+    """Capture the owning frame's language without changing any saved setting."""
+    language = dialog_language(parent)
 
     def translate(message, **values):
         caption = translations.get(message, message) if language == 'uk' else message

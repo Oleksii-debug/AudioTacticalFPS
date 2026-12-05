@@ -1,0 +1,100 @@
+"""Fixed Library-action chrome; authored values and service diagnostics stay literal."""
+
+UK = {
+    "Open a library first.": "Спочатку відкрийте бібліотеку.",
+    "Open a research topic using Library and research topic first.": "Спочатку відкрийте тему дослідження через вибір бібліотеки й теми.",
+    "Search collections unavailable: {error}": "Колекції для пошуку недоступні: {error}",
+    "An operation is already running. Wait or choose Cancel current operation.": "Операція вже виконується. Зачекайте або виберіть «Скасувати поточну операцію».",
+    "Choose an existing research-library data folder containing library.sqlite.": "Виберіть наявну папку даних дослідницької бібліотеки, що містить library.sqlite.",
+    "The current library folder changed. Choose the folder again.": "Поточна папка бібліотеки змінилася. Виберіть папку ще раз.",
+    "The selected library folder or catalog changed. Choose the folder again.": "Вибрана папка бібліотеки або каталог змінилися. Виберіть папку ще раз.",
+    "Opening the library folder was cancelled before validation.": "Відкриття папки бібліотеки скасовано до перевірки.",
+    "Library validation finished; opening was cancelled. Any completed schema upgrade was retained.": "Перевірку бібліотеки завершено; відкриття скасовано. Виконані оновлення схеми збережено.",
+    "Opened library folder: {path}": "Відкрито папку бібліотеки: {path}",
+    "Choose an existing research-library data folder": "Виберіть наявну папку даних дослідницької бібліотеки",
+    "Library folder was not opened: {error}": "Папку бібліотеки не відкрито: {error}",
+    "Rename library": "Перейменувати бібліотеку",
+    "Library name": "Назва бібліотеки",
+    "Describe library": "Опис бібліотеки",
+    "Library description (optional)": "Опис бібліотеки (необов’язково)",
+    "Archive library \"{name}\"? Its sources and notes will be preserved.": "Архівувати бібліотеку «{name}»? Її джерела й нотатки буде збережено.",
+    "Archive library": "Архівувати бібліотеку",
+    "There are no archived libraries.": "Архівованих бібліотек немає.",
+    "Choose a library to restore.": "Виберіть бібліотеку для відновлення.",
+    "Archived libraries": "Архівовані бібліотеки",
+    "Import locally owned books": "Імпортувати власні локальні книжки",
+    "Import not started: {error}": "Імпорт не розпочато: {error}",
+    "Import cancelled.": "Імпорт скасовано.",
+    "{completed} of {total} books imported. ": "Імпортовано книжок: {completed} із {total}. ",
+    " Choose Library, Review pending imported page to check quarantined OCR text.": " Щоб перевірити текст OCR, який очікує перегляду, виберіть «Бібліотека», потім «Перевірити імпортовану сторінку».",
+    "Import details": "Відомості про імпорт",
+    "Add original text": "Додати оригінальний текст",
+    "Source title": "Назва джерела",
+    "Original source text": "Оригінальний текст джерела",
+    "Enter the original text exactly. Notes belong in Evidence and Notes.": "Введіть оригінальний текст без змін. Для нотаток призначено розділ «Джерельні свідчення й нотатки».",
+    "There are no interrupted imports in this library.": "У цій бібліотеці немає перерваних імпортів.",
+    "Choose an import to resume from its retained original.": "Виберіть імпорт для продовження зі збереженого оригіналу.",
+    "Resume import": "Продовжити імпорт",
+    "Import {state}. ": "Імпорт: {state}. ",
+    " Choose Library, Review pending imported page to check this page.": " Щоб перевірити цю сторінку, виберіть «Бібліотека», потім «Перевірити імпортовану сторінку».",
+    "There are no pending imported pages in this library.": "У цій бібліотеці немає імпортованих сторінок, що очікують перевірки.",
+    "Choose the import whose current page you want to review.": "Виберіть імпорт, поточну сторінку якого хочете перевірити.",
+    "Review imported page": "Перевірити імпортовану сторінку",
+    "This import has no page awaiting review. Choose Resume interrupted import to continue it.": "У цьому імпорті немає сторінки, що очікує перевірки. Для продовження виберіть «Продовжити перерваний імпорт».",
+    "Imported page to compare with the original": "Імпортована сторінка для порівняння з оригіналом",
+    "{file}\nPhysical PDF page {physical}\n\nCompare the entire extracted text below with the same physical page of the original PDF.\n\n": "{file}\nФізична сторінка PDF: {physical}\n\nПорівняйте весь наведений нижче витягнутий текст із тією самою фізичною сторінкою оригінального PDF.\n\n",
+    "Have you independently compared all the extracted text with this original PDF page? Confirm only after that comparison. Printed page numbers remain unverified.": "Ви самостійно порівняли весь витягнутий текст із цією сторінкою оригінального PDF? Підтвердьте лише після такого порівняння. Друковані номери сторінок залишаються неперевіреними.",
+    "Confirm independent imported-page review": "Підтвердити самостійну перевірку імпортованої сторінки",
+    "Independent page review": "Самостійна перевірка сторінки",
+    "Reviewer name": "Ім’я особи, яка перевірила сторінку",
+    "Page review saved. The imported book is ready to search.": "Перевірку сторінки збережено. Імпортована книжка готова до пошуку.",
+    "Page review saved. Another page needs independent review. Choose Library, Review pending imported page again.": "Перевірку сторінки збережено. Інша сторінка потребує самостійної перевірки. Знову виберіть «Бібліотека», потім «Перевірити імпортовану сторінку».",
+    "Page review saved. Import {state}. ": "Перевірку сторінки збережено. Імпорт: {state}. ",
+    " Choose Resume interrupted import when ready.": " Коли будете готові, виберіть «Продовжити перерваний імпорт».",
+    "Imported page review was not started: {error}": "Перевірку імпортованої сторінки не розпочато: {error}",
+    "Open Evidence and Notes and select the evidence to tag.": "Відкрийте «Джерельні свідчення й нотатки» й виберіть свідчення, до якого хочете додати мітки.",
+    "Select a saved evidence item first.": "Спочатку виберіть збережене джерельне свідчення.",
+    "Evidence tags": "Мітки джерельного свідчення",
+    "One tag per line. Leave empty to remove tags.": "Одна мітка в рядку. Залиште поле порожнім, щоб вилучити мітки.",
+    "Evidence tags saved. Your research note is unchanged.": "Мітки джерельного свідчення збережено. Вашу дослідницьку нотатку не змінено.",
+    "Export topic": "Експортувати тему",
+    "Markdown (*.md)|*.md|Plain text (*.txt)|*.txt|RIS (*.ris)|*.ris|BibTeX (*.bib)|*.bib|CSV (*.csv)|*.csv|Word document (*.docx)|*.docx|HTML document (*.html)|*.html": "Markdown (*.md)|*.md|Звичайний текст (*.txt)|*.txt|RIS (*.ris)|*.ris|BibTeX (*.bib)|*.bib|CSV (*.csv)|*.csv|Документ Word (*.docx)|*.docx|Документ HTML (*.html)|*.html",
+    "Choose an export format.": "Виберіть формат експорту.",
+    "The selected format needs a {extension} filename. Export again with the matching filename or file type.": "Для вибраного формату потрібен файл із розширенням {extension}. Повторіть експорт із відповідною назвою або типом файла.",
+    "The selected library or topic changed. Export again from the intended topic.": "Вибрана бібліотека або тема змінилася. Повторіть експорт із потрібної теми.",
+    "Export cancelled; the destination was not changed.": "Експорт скасовано; файл призначення не змінено.",
+    "Bibliography exported. Quotations and research notes are not included.": "Бібліографію експортовано. Цитати й дослідницькі нотатки не включено.",
+    "Research document exported with navigable headings, source citations, and quotations kept separate from research notes.": "Дослідницький документ експортовано із заголовками для навігації, посиланнями на джерела й цитатами, відокремленими від дослідницьких нотаток.",
+    "Topic exported with quotations and research notes kept separate.": "Тему експортовано; цитати відокремлено від дослідницьких нотаток.",
+    "Export not completed: {error}": "Експорт не завершено: {error}",
+    "The library folder changed. Choose the backup again.": "Папка бібліотеки змінилася. Виберіть резервну копію ще раз.",
+    "Choose a parent folder for a backup of libraries and retained import jobs": "Виберіть батьківську папку для резервної копії бібліотек і збережених завдань імпорту",
+    "Backup complete": "Резервне копіювання завершено",
+    "Backup folder: {destination}\n\nAll completed libraries, original files, saved evidence, notes, tags, searches, reading positions, bookmarks and saved reading-copy projects are included. Retained import jobs, required source snapshots and pending reviews are included. External model packs and credentials require separate recovery; inspect the manifest.\n\nKeep this checksum separately; it is needed to verify a restore:\n{checksum}": "Папка резервної копії: {destination}\n\nВключено всі завершені бібліотеки, оригінальні файли, збережені джерельні свідчення, нотатки, мітки, пошуки, позиції читання, закладки та збережені проєкти копій для читання. Також включено збережені завдання імпорту, потрібні знімки джерел і незавершені перевірки. Зовнішні пакети моделей та облікові дані потрібно відновлювати окремо; перевірте маніфест.\n\nЗберігайте цю контрольну суму окремо: вона потрібна для перевірки відновлення.\n{checksum}",
+    "The library folder changed before backup started.": "Папка бібліотеки змінилася до початку резервного копіювання.",
+    "Select the backup folder": "Виберіть папку резервної копії",
+    "Verify backup": "Перевірити резервну копію",
+    "Paste the manifest checksum saved when this backup was created.": "Вставте контрольну суму маніфесту, збережену під час створення цієї резервної копії.",
+    "Choose a parent folder for the restored libraries": "Виберіть батьківську папку для відновлених бібліотек",
+    "Backup restored successfully. Open the restored libraries now?": "Резервну копію успішно відновлено. Відкрити відновлені бібліотеки зараз?",
+    "Restore complete": "Відновлення завершено",
+    "Restored library folder: {path}\n\nYou can open it later through Library, Open existing library folder.": "Відновлена папка бібліотеки: {path}\n\nЇї можна відкрити пізніше: виберіть «Бібліотека», потім «Відкрити папку наявної бібліотеки».",
+    "Installation check": "Перевірка встановленої програми",
+    "\n\nAll checks passed.": "\n\nУсі перевірки пройдено.",
+    "An operation is running. Cancel it or wait before closing.": "Операція виконується. Скасуйте її або дочекайтеся завершення перед закриттям.",
+}
+
+
+def caption(language, message, **values):
+    text = UK.get(message, message) if language == 'uk' else message
+    return text.format(**values) if values else text
+
+
+def library_translator(frame):
+    """Capture the desktop's language before a worker or queued result is created."""
+    language = getattr(frame, 'ui_language', 'en')
+
+    def translate(message, **values):
+        return caption(language, message, **values)
+
+    return translate

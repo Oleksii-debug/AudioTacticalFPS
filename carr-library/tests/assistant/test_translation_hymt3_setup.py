@@ -748,3 +748,177 @@ def test_late_application_close_failure_retains_exact_pair_and_recovery_path(sce
     scene.assert_closed()
     scene.no_download()
     assert scene.recover()['runtime_profile_id'] == engine.id
+
+
+def _reservation_policy_fixture(tmp_path):
+    library = tmp_path / 'reservation-library'
+    library.mkdir()
+    broker = ResourceBroker.for_app(library, limits=ResourceLimits(
+        cpu_slots=2, memory_bytes=assets.MIN_MEMORY_BYTES, disk_bytes=16 * 1024**3,
+        min_free_disk_bytes=0))
+    return library, broker
+
+
+def test_reservation_uses_one_fresh_actual_policy_read_for_each_checkpoint(tmp_path, monkeypatch):
+    library, broker = _reservation_policy_fixture(tmp_path)
+    cancellations = []
+
+    def cancelled():
+        cancellations.append(None)
+        return False
+
+    with assets.reservation(library, cancelled=cancelled) as (check, receipt):
+        original, reads = ResourceBroker.limits.fget, []
+
+        def observed(current):
+            value = original(current)
+            reads.append((current.policy_path, value))
+            return value
+
+        with monkeypatch.context() as patch:
+            patch.setattr(ResourceBroker, 'limits', property(observed))
+            for _ in range(2):
+                reads.clear()
+                before = len(cancellations)
+                assert check() is False
+                assert len(cancellations) == before + 1
+                assert len(reads) == 1
+                assert reads[0][0] == broker.policy_path
+                assert reads[0][1].memory_bytes == receipt['request']['memory_bytes']
+                assert reads[0][1].cpu_slots >= assets.CPU_SLOTS
+        assert len(broker.snapshot()['leases']) == 1
+    assert broker.snapshot()['leases'] == []
+
+
+@pytest.mark.parametrize('change', ('memory', 'cpu', 'malformed'))
+def test_reservation_reloads_changed_complete_policy_before_further_work(tmp_path, change):
+    from dataclasses import replace
+    from carr_library.operations._state import atomic_json
+    library, broker = _reservation_policy_fixture(tmp_path)
+    original = broker.limits
+    saved = {'schema': 'carr-resource-policy/1', 'limits': original.to_dict()}
+    with assets.reservation(library) as (check, receipt):
+        assert check() is False
+        try:
+            if change == 'memory':
+                # A real allowed policy increase no longer matches the exact
+                # full configured pool already retained by this reservation.
+                broker.configure(replace(original, memory_bytes=original.memory_bytes + 1024))
+            else:
+                # Simulate a complete external policy publication; do not
+                # patch the reader or weaken the real snapshot/lease paths.
+                limits = replace(original, cpu_slots=1).to_dict() if change == 'cpu' else True
+                atomic_json(broker.policy_path, {'schema': 'carr-resource-policy/1', 'limits': limits},
+                            replace=True)
+            error = ResourceStateError if change == 'malformed' else ResourceUnavailable
+            with pytest.raises(error):
+                check()
+        finally:
+            atomic_json(broker.policy_path, saved, replace=True)
+        assert check() is False
+        assert len(broker.snapshot()['leases']) == 1
+    assert broker.snapshot()['leases'] == []
+
+
+def test_reservation_stop_allowance_still_rechecks_retained_policy(tmp_path, monkeypatch):
+    from dataclasses import replace
+    library, broker = _reservation_policy_fixture(tmp_path)
+    saved = broker.limits
+    stopped, checkpoints, reads = [False], [], []
+    original_checkpoint, original_limits = ResourceLease.checkpoint, ResourceBroker.limits.fget
+
+    def checkpoint(lease):
+        checkpoints.append(lease)
+        return original_checkpoint(lease)
+
+    def limits(current):
+        value = original_limits(current)
+        reads.append(value)
+        return value
+
+    monkeypatch.setattr(ResourceLease, 'checkpoint', checkpoint)
+    with assets.reservation(library, cancelled=lambda: stopped[0]) as (check, receipt):
+        with monkeypatch.context() as patch:
+            patch.setattr(ResourceBroker, 'limits', property(limits))
+            stopped[0] = True
+            checkpoints.clear()
+            reads.clear()
+            with pytest.raises(assets.ResourceCancelled):
+                check()
+            assert len(checkpoints) == 1 and reads == []
+            assert checkpoints[0]._lock.held
+            checkpoints.clear()
+            assert check(allow_stopped=True) is False
+            assert len(checkpoints) == 1 and len(reads) == 1
+            assert checkpoints[0]._lock.held
+        try:
+            broker.configure(replace(saved, memory_bytes=saved.memory_bytes + 1024))
+            with pytest.raises(ResourceUnavailable):
+                check(allow_stopped=True)
+        finally:
+            broker.configure(saved)
+        assert len(broker.snapshot()['leases']) == 1
+    assert broker.snapshot()['leases'] == []
+
+
+def test_reservation_allow_stopped_never_swallows_actual_lease_deadline(tmp_path, monkeypatch):
+    from carr_library.operations.models import ResourceTimeout
+    library, broker = _reservation_policy_fixture(tmp_path)
+    original, leases = ResourceLease.checkpoint, []
+
+    def checkpoint(lease):
+        leases.append(lease)
+        return original(lease)
+
+    monkeypatch.setattr(ResourceLease, 'checkpoint', checkpoint)
+    with assets.reservation(library) as (check, receipt):
+        lease = leases[-1]
+        started = lease._started
+        lease._started -= assets.TOTAL_SECONDS + 1
+        try:
+            with pytest.raises(ResourceTimeout):
+                check(allow_stopped=True)
+            assert lease._lock.held
+        finally:
+            lease._started = started
+        assert check() is False
+    assert broker.snapshot()['leases'] == []
+
+
+@pytest.mark.parametrize('changed', ('record', 'request'))
+def test_reservation_identity_refusal_precedes_later_policy_io(tmp_path, monkeypatch, changed):
+    from dataclasses import replace
+    library, broker = _reservation_policy_fixture(tmp_path)
+    original_checkpoint, leases = ResourceLease.checkpoint, []
+
+    def checkpoint(lease):
+        leases.append(lease)
+        return original_checkpoint(lease)
+
+    monkeypatch.setattr(ResourceLease, 'checkpoint', checkpoint)
+    with assets.reservation(library) as (check, receipt):
+        lease = leases[-1]
+        record, request = deepcopy(lease.record), lease.request
+        if changed == 'record':
+            lease.record['operation_id'] += '-changed'
+        else:
+            lease.request = replace(request, cpu_slots=1)
+        reads = []
+
+        def forbidden(current):
+            reads.append(current)
+            raise OSError('A later policy read must not replace the earlier identity refusal.')
+
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(ResourceBroker, 'limits', property(forbidden))
+                with pytest.raises(ResourceUnavailable, match='reservation or policy changed'):
+                    check()
+                assert reads == []
+                assert lease._lock.held
+        finally:
+            lease.record.clear()
+            lease.record.update(record)
+            lease.request = request
+        assert check() is False
+    assert broker.snapshot()['leases'] == []
