@@ -174,6 +174,9 @@ class ModalHarness:
                 result = dict(language=language_tag(self.fields['language'].value),
                               creator=_text(self.fields['creator'].value, 'Creator', empty=True))
                 if self.book_format == 'daisy-2.02':
+                    # Mirror the dialog's blank-publisher branch before XML validation.
+                    if not self.fields['publisher'].value.strip():
+                        raise ValueError('Enter a publisher for DAISY 2.02.')
                     result['publisher'] = _text(self.fields['publisher'].value, 'Publisher')
             except ValueError as error:
                 self.status.value = str(error)
