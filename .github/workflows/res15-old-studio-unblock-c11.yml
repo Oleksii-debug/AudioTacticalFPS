@@ -1,0 +1,22 @@
+# One reviewed cancellation handoff for old Studio47557173458 only.
+# Fresh preflight proved that its exact SHA group has no other live run;
+# replacement47565347018 uses its distinct3045 group and remains protected.
+# This changes no existing workflow and contains no API token or checkout.
+name: RES15 exact old Studio slot handoff
+on:
+  push:
+    branches: ['diagnostics/res15-old-studio-unblock-20261205-c11']
+    paths: ['.github/workflows/res15-old-studio-unblock-c11.yml']
+permissions: {}
+concurrency:
+  group: ${{ (github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.ref == 'refs/heads/diagnostics/res15-old-studio-unblock-20261205-c11' && github.event_name == 'push' && github.event.before == 'f691576af97c697f2a89c815d002038939aeb4af' && github.run_attempt == 1 && github.run_number == 1) && 'carr-audio-7acd8a97b8ca0a0e3fc51ca42e3be1c02c9eec6e' || format('res15-studio-unblock-noop-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.ref == 'refs/heads/diagnostics/res15-old-studio-unblock-20261205-c11' && github.event_name == 'push' && github.event.before == 'f691576af97c697f2a89c815d002038939aeb4af' && github.run_attempt == 1 && github.run_number == 1 }}
+jobs:
+  record:
+    if: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.ref == 'refs/heads/diagnostics/res15-old-studio-unblock-20261205-c11' && github.event_name == 'push' && github.event.before == 'f691576af97c697f2a89c815d002038939aeb4af' && github.run_attempt == 1 && github.run_number == 1 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: Record the exact reviewed concurrency handoff
+        run: echo 'Requested the one obsolete Studio concurrency handoff; actual cancellation is verified separately through Actions.'
+
