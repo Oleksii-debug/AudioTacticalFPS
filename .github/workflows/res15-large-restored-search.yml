@@ -108,6 +108,7 @@ jobs:
           env['PYTHONPATH'] = os.pathsep.join((str(root / 'src'), str(root)))
           env['RES_SEARCH_BACKUP_REPORT'] = str(results / 'phases')
           temporary = Path(os.environ['RUNNER_TEMP']) / 'res15-restore' / os.environ['GITHUB_RUN_ID'] / os.environ['GITHUB_RUN_ATTEMPT']
+          temporary.parent.mkdir(parents=True, exist_ok=True)
           command = [sys.executable, '-B', '-m', 'pytest', '-q', '-s',
               '-o', 'xfail_strict=true', '-o', 'faulthandler_timeout=120',
               '--basetemp=' + str(temporary), '--junitxml=' + str(results / 'junit.xml'),

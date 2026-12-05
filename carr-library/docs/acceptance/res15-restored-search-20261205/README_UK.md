@@ -47,3 +47,15 @@ workspace-enospc.log містить справжню відмову запису
 production/test/bootstrap дерев, не встановлює застосунок і вимагає рівно
 один успішний JUnit-сценарій без пропусків. Його результат має власні receipts;
 локальний PASS не переноситься автоматично.
+
+## Первинний Windows CI і виправлення підготовки каталогу
+
+Run 47566624921, Windows job 145819735336, control 0f9b057: setup/dependencies
+пройшли, але pytest tmp_path отримав FileNotFoundError WinError 3, бо workflow
+не створив батьківські каталоги вкладеного --basetemp. Фактичний результат:
+0 PASS, 0 FAIL, 1 ERROR, 0 SKIP за 1.09 s; тіло сценарію NOT_RUN.
+Повний original log і точний діагноз збережено у windows-initial-job.log та
+windows-initial-failure.json. Виправлення додає лише mkdir для приватного
+run-specific parent перед pytest. Probe, production source, усі assertions та
+ліміти незмінні. Новий Windows/Linux результат має окремий run і не успадковує
+локальний PASS.
