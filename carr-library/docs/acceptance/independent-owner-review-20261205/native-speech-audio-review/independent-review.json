@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "review_scope": "Independent read-only review of passive native audio observer and native speech probe correction",
+  "native_execution": "NOT_RUN_BY_REVIEWER",
+  "audio_acceptance": "NOT_ESTABLISHED",
+  "observer": {
+    "source_sha256": "df89af69ce1ca522f487569b1645f9b78285fde8796ad1841563dfb60541933e",
+    "test_sha256": "fe2d2b8e5b3dbd5d12bd8e977b96ddbab5f571b248e2c6d246728e82f0f6d217",
+    "original_defect_sha256": "9907e5b839176073b0ea212f4f7370d5a7926ad656663fe40247327d06a0e69b",
+    "finding": "A cleanup KeyboardInterrupt or SystemExit was downgraded to an ordinary getter error note.",
+    "resolution": "Fixed. Both original synthetic boundary cases independently replayed: exact interruption propagates, ordinary primary remains __cause__, all acquired references release.",
+    "sdk_commit": "d31cac6680cadbaf39045301128048baccec92d2",
+    "sdk_headers": {
+      "audiopolicy.h": "f6495aedc7c72fb7ae56eba49e3f81aa7cdc6c7a",
+      "endpointvolume.h": "5c3c214e8afbd747dcc5504a682222c2c627cc49",
+      "Audioclient.h": "e93bcfd8f3bb3db63903a5451e96fb61d35a433d",
+      "mmdeviceapi.h": "2fe4436bad47e3a6b8700186a2af7528eaced617"
+    },
+    "confirmed": [
+      "All invoked GUIDs and vtable slots match the pinned Microsoft SDK.",
+      "HRESULT, DWORD, BOOL and enum widths are 32-bit; GUID is 16-byte and bytes_le encoded.",
+      "S_OK/S_FALSE own one balanced COM initialization; RPC_E_CHANGED_MODE owns none.",
+      "Counted interface references release in reverse order on the owner thread; endpoint ID allocation is freed.",
+      "GetProcessId nonzero successes remain recorded and cannot prove an expected single-process owner.",
+      "Bounded endpoint-ID scan and maximum 64 sessions fail closed.",
+      "No audio setters, default-endpoint selection, stream creation or speech-success inference."
+    ]
+  },
+  "speech": {
+    "commit": "7f2f0347f94b1dbe3c977b2cd169c03e28696c13",
+    "tree": "37d96ab1d1491444f505129775373738ca08c0e0",
+    "changed_paths": 7,
+    "existing_test_methods_in_changed_modules": 49,
+    "changed_or_removed_existing_test_methods": 0,
+    "added_test_methods": 26,
+    "nvda_primary_commit": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42",
+    "confirmed": [
+      "Actual desktop NVDA+Down gesture matches pinned globalCommands.py.",
+      "Explicit en/uk voice IDs and en-gb/uk language values match pinned eSpeak implementation and actual extracted voice data.",
+      "Global-plugin termination precedes speech teardown in pinned NVDA core.py, supporting observed shutdown voice checks.",
+      "Ukrainian native reader labels match production reader_labels.py.",
+      "NativeReadAll retains immutable text, exact HWND and foreground ownership checks, emits real key edges on separate event-loop turns and releases attempted owned keys.",
+      "Original 12-second speech checkpoint and 180-second watchdog remain.",
+      "Outer modal unwind schedules the outer loop, ends actual modals and retains the original failure.",
+      "Strict PCM, transcript identity/order, source, process and owned runtime gates remain.",
+      "Passive session diagnostics do not establish spoken audio."
+    ],
+    "outstanding": "Actual combined Windows native execution and non-silent PCM acceptance."
+  },
+  "conclusion": "No remaining concrete blocker found in the reviewed exact sources. Review is not Windows/audio execution evidence.",
+  "composition": {
+    "commit": "f53e5e780923f774bc4871e3f2490c154d50d38c",
+    "tree": "a29b3cef9d00300d4d4e642ae07ec0b87c2dcbb0",
+    "retained_exact_donor_files": [
+      {
+        "path": "carr-library/scripts/nvda_acceptance_observer.py",
+        "source": "7f2f0347f94b1dbe3c977b2cd169c03e28696c13",
+        "exact": true
+      },
+      {
+        "path": "carr-library/scripts/windows_nvda_reader_smoke.py",
+        "source": "7f2f0347f94b1dbe3c977b2cd169c03e28696c13",
+        "exact": true
+      },
+      {
+        "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+        "source": "7f2f0347f94b1dbe3c977b2cd169c03e28696c13",
+        "exact": true
+      },
+      {
+        "path": "carr-library/tests/ui/nvda_capture_plugin.py",
+        "source": "7f2f0347f94b1dbe3c977b2cd169c03e28696c13",
+        "exact": true
+      },
+      {
+        "path": "carr-library/tests/ui/test_nvda_acceptance_evidence.py",
+        "source": "7f2f0347f94b1dbe3c977b2cd169c03e28696c13",
+        "exact": true
+      },
+      {
+        "path": "carr-library/tests/ui/test_nvda_owned_research.py",
+        "source": "7f2f0347f94b1dbe3c977b2cd169c03e28696c13",
+        "exact": true
+      },
+      {
+        "path": "carr-library/scripts/windows_audio_session_observer.py",
+        "source": "e8aebe79e598517677ed41274b54d25dc15886f4",
+        "exact": true
+      },
+      {
+        "path": "carr-library/tests/ui/test_windows_audio_session_observer.py",
+        "source": "e8aebe79e598517677ed41274b54d25dc15886f4",
+        "exact": true
+      }
+    ],
+    "workflow_delta": "Adds the whole observer contract module and raises exact count 232 to 263. Other workflow bytes retained.",
+    "runtime_tests": "263 PASS reported by composing agent; not rerun by reviewer.",
+    "native_audio": "NOT_ESTABLISHED"
+  }
+}
