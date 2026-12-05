@@ -245,3 +245,91 @@ def test_reviewed_model_inventory_preserves_fallback_converter(toolkit, tmp_path
     assert result['runtime_model'] == {
         'weights': expected['weights'], 'offline_optimized': optimized}
     assert out.exists() and not list(tmp_path.glob('.kx47-*'))
+
+@pytest.mark.parametrize('action', ['enroll', 'transfer'])
+@pytest.mark.parametrize('fault', ['replace', 'rewrite', 'stop', 'none'])
+def test_publication_first_probe_preserves_reviewed_result(toolkit, tmp_path, monkeypatch, action, fault):
+    # The real publisher calls the cancellation callback before it admits its
+    # source. A valid but different output at that point must not acquire the
+    # digest computed for the original stage by the adapter.
+    monkeypatch.setattr(adapter, 'run_engine', lambda *a, output, **k: worker(action, output))
+    original_publish = adapter.publish_noreplace
+    stage = None
+    fired = False
+
+    def cancelled():
+        nonlocal fired
+        if stage is None or fired:
+            return False
+        fired = True
+        if fault == 'stop':
+            return True
+        if fault in ('replace', 'rewrite'):
+            alternate = stage.with_suffix('.alternate')
+            if action == 'enroll':
+                profile(alternate, schema=2)
+            else:
+                pcm(alternate, value=200)
+            if fault == 'replace':
+                os.replace(alternate, stage)
+            else:
+                before = stage.stat()
+                stage.write_bytes(alternate.read_bytes())
+                # Ensure a distinct timestamp even on coarse filesystems.
+                os.utime(stage, ns=(before.st_atime_ns, before.st_mtime_ns + 2_000_000_000))
+        return False
+
+    def publish(source, destination, **kwargs):
+        nonlocal stage
+        stage = source
+        return original_publish(source, destination, **kwargs)
+
+    monkeypatch.setattr(adapter, 'publish_noreplace', publish)
+    call, out, recording, source = operation(toolkit, tmp_path, action, cancelled=cancelled)
+    originals = recording.read_bytes(), source.read_bytes()
+    if fault == 'none':
+        receipt = call()
+        assert receipt['sha256'] == sha256(out.read_bytes()).hexdigest()
+    else:
+        expected = InterruptedError if fault == 'stop' else ValueError
+        with pytest.raises(expected):
+            call()
+        assert not out.exists()
+    assert fired
+    assert (recording.read_bytes(), source.read_bytes()) == originals
+    assert not list(tmp_path.glob('.kx47-*'))
+
+
+@pytest.mark.parametrize('action', ['enroll', 'transfer'])
+def test_publication_first_probe_cannot_redirect_parent(toolkit, tmp_path, monkeypatch, action):
+    monkeypatch.setattr(adapter, 'run_engine', lambda *a, output, **k: worker(action, output))
+    directory = tmp_path / 'selected-output'
+    directory.mkdir()
+    original_publish = adapter.publish_noreplace
+    stage = None
+    fired = False
+    saved = tmp_path / 'original-parent'
+
+    def cancelled():
+        nonlocal fired
+        if stage is not None and not fired:
+            fired = True
+            directory.rename(saved)
+            directory.mkdir()
+            # Preserve the reviewed stage inode but substitute its parent.
+            (saved / stage.parent.name).rename(stage.parent)
+        return False
+
+    def publish(source, destination, **kwargs):
+        nonlocal stage
+        stage = source
+        return original_publish(source, destination, **kwargs)
+
+    monkeypatch.setattr(adapter, 'publish_noreplace', publish)
+    call, out, recording, source = operation(toolkit, directory, action, cancelled=cancelled)
+    originals = recording.read_bytes(), source.read_bytes()
+    with pytest.raises(ValueError, match='parent changed'):
+        call()
+    assert fired and not out.exists() and not (saved / out.name).exists()
+    assert (recording.read_bytes(), (saved / source.name).read_bytes()) == originals
+    assert not list(directory.glob('.kx47-*'))
