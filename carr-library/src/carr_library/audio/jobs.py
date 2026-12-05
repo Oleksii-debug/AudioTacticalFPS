@@ -1,7 +1,7 @@
 """Crash-safe local checkpoints and content-addressed audio cache."""
 from __future__ import annotations
 
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 import ctypes
 import hashlib
 import json
@@ -836,6 +836,11 @@ def project_lock(root, *, lock_name='.render.lock'):
         yield root
 
 
+def _needs_final_cache_digest():
+    """Native Windows timestamps can coincide for distinct payload bytes."""
+    return os.name == 'nt'
+
+
 class ChunkCache:
     def __init__(self, root, *, cancelled=lambda: False, disk_budget_bytes=32 * 1024 ** 3, budget_root=None):
         if type(disk_budget_bytes) is not int or disk_budget_bytes < 0:
@@ -967,6 +972,29 @@ class ChunkCache:
             # companions, after every callback and before returning a hit.
             if any(entry_snapshot(path) != admitted[path] for path in paths):
                 raise RuntimeError('A cached audio component changed during verification; retry.')
+            if _needs_final_cache_digest():
+                # Keep at most four immutable read leases for this one cache
+                # key. Timestamps can coincide after a late NTFS write even
+                # when the first verified reader itself was protected.
+                # All caller callbacks are complete before this phase.
+                try:
+                    with ExitStack() as held:
+                        for path, identity in identities.items():
+                            held.enter_context(verified_reader(path, expected_identity=identity))
+                        if _json_bytes(read_json(meta, limit=65536)) != _json_bytes(info):
+                            raise RuntimeError('A cached audio component changed during verification; retry.')
+                        if sha256_file(audio, expected_identity=identities[audio]) != info['sha256']:
+                            raise RuntimeError('A cached audio component changed during verification; retry.')
+                        for companion in companions:
+                            path = self.root / companion['name']
+                            if sha256_file(path, expected_identity=identities[path]) != companion['sha256']:
+                                raise RuntimeError('A cached audio component changed during verification; retry.')
+                        if any(entry_snapshot(path) != admitted[path] for path in paths):
+                            raise RuntimeError('A cached audio component changed during verification; retry.')
+                except (FileNotFoundError, ValueError, KeyError, TypeError) as exc:
+                    # An initially admitted member changed or became
+                    # unreadable. Never quarantine a newly observed version.
+                    raise RuntimeError('A cached audio component changed during verification; retry.') from exc
             return audio, info
         except (ValueError, OSError, KeyError, TypeError, json.JSONDecodeError) as exc:
             # Stop or an unreadable component is not proof of corruption.
