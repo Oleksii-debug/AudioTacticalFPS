@@ -1,0 +1,498 @@
+diff --git a/carr-library/docs/TYPED_LOCAL_ASSISTANT_TOOLS.md b/carr-library/docs/TYPED_LOCAL_ASSISTANT_TOOLS.md
+index cec20b6f9a..e7c42e1fd0 100644
+--- a/carr-library/docs/TYPED_LOCAL_ASSISTANT_TOOLS.md
++++ b/carr-library/docs/TYPED_LOCAL_ASSISTANT_TOOLS.md
+@@ -5,6 +5,32 @@ The plan schema stays `carr-assistant-plan/1`. Existing tools, original
+ permissions and checkpoint behavior remain unchanged. A model proposal still
+ needs a separate review and Run action.
+ 
++## Search in large libraries
++
++`library.search` uses the existing `LibraryApp.search_page` route. Each approved
++step returns one bounded page from the selected library, including catalogs
++larger than 500 editions. The optional `cursor` argument continues the exact
++query, mode, metadata filters and library selection. It is structurally checked
++before approval and reauthorized against the current source catalog at execution;
++it cannot select a different library or approve a quotation.
++
++The existing `results` and `notice` fields are retained. New results also report
++`next_cursor`, `complete`, `scanned_segments`, `scope_editions` and `ordering`.
++An empty page with a continuation does not establish that the query has no
++matches. Review a new step with the returned `next_cursor` as its `cursor`, keeping
++the other options unchanged. Only `complete: true` means that no source windows
++remain. Thematic and semantic relevance is local to each bounded window; these
++pages do not claim a globally ranked result set. Completed historical jobs keep
++their original result records without rewriting or repeating their searches.
++
++The ordinary limit of 100 results, 500 scanned source segments, five million
++source characters and the smaller of 60 seconds or the approved time budget
++apply to each assistant search step. Cancellation retains the previous completed
++source handles and publishes no partially materialized page. No unlimited loop
++or remote search is introduced.
++
++## Additional tools
++
+ | Tool | Required arguments | Actual current service | Result and authority |
+ | --- | --- | --- | --- |
+ | `reader.page` | edition, exact revision, 1-based page; optional topic | `ReadingDesk.page` | Exact raw text/location/metadata and its verification label. No quotation approval or search selection. A changed active revision fails. |
+diff --git a/carr-library/docs/language_qualification.md b/carr-library/docs/language_qualification.md
+index 3073c49824..b5414bf3d6 100644
+--- a/carr-library/docs/language_qualification.md
++++ b/carr-library/docs/language_qualification.md
+@@ -97,9 +97,9 @@ is inferred from structural validity.
+ 
+ ## Qualification states
+ 
+-Every entry has 24 capability rows covering UI/menu/help translation, Unicode
++Every entry has 25 capability rows covering UI/menu/help translation, Unicode
+ text, RTL and vertical layout, OCR, TTS, voice cloning, speech transcription,
+-phonemization, stress, tone, punctuation, segmentation, lexical and semantic
++phonemization, stress, tone, punctuation, segmentation, indexing, lexical and semantic
+ retrieval, translation, accessible reading, keyboard input, number/date rules,
+ model availability and voice availability.
+ 
+@@ -137,7 +137,12 @@ selected `language_id`, `capability`, precise `locale`, `engine`,
+ `result` (`passed` or `failed`) and concise `detail`.
+ 
+ The **Execution recorded** filter shows both outcomes under the tested
+-capability. Refreshing installed voices preserves loaded observations.
++capability. The separate `indexing` capability records creation/recreation of
++an index for identified language-specific material; lexical and semantic
++retrieval record queries and their results. None implies another. Existing
++version-1 execution reports retain their original capability IDs and remain
++readable; no indexing evidence is inferred from older reports. Refreshing
++installed voices preserves loaded observations.
+ Independent language qualification and distribution decisions remain separate.
+ 
+ Package `carr_library.language_qualification` with `data/*.md`. Repository
+diff --git a/carr-library/scripts/windows_language_matrix_smoke.py b/carr-library/scripts/windows_language_matrix_smoke.py
+index 9ce5fd7373..a9bde2784d 100644
+--- a/carr-library/scripts/windows_language_matrix_smoke.py
++++ b/carr-library/scripts/windows_language_matrix_smoke.py
+@@ -59,7 +59,9 @@ def main():
+             dialog.filter()
+             gui.Yield()
+             assert len(dialog.rows) == 1 and dialog.rows[0].language.label_uk == 'Українська'
+-            assert 'Capability evidence: 24 categories' in dialog.details.GetValue()
++            assert 'Capability evidence: 25 categories' in dialog.details.GetValue()
++            assert 'Indexing: Untested' in dialog.details.GetValue()
++            assert 'indexing' in dialog.capability_ids
+             assert wx.Window.FindFocus() is dialog.search
+             dialog.status_filter.SetSelection(dialog.status_ids.index('verified') + 1)
+             dialog.filter()
+@@ -75,7 +77,7 @@ def main():
+             assert controller.matrix.summary()['qualified_entries'] == 0
+             assert controller.matrix.summary()['entries_with_declared_voice_matches'] == 0
+             assert 'No automatic language bindings' in dialog.inventory.GetValue()
+-            print(json.dumps({'status': 'PASS', 'catalog_entries': 135, 'capabilities_per_entry': 24,
++            print(json.dumps({'status': 'PASS', 'catalog_entries': 135, 'capabilities_per_entry': 25,
+                 'installed_voices_enumerated': len(controller.inventory.voices),
+                 'qualified_languages': 0, 'registry': 'existing Audio Studio adapters',
+                 'native_controls': 'PASS', 'explicit_background_refresh': 'PASS',
+diff --git a/carr-library/src/carr_library/assistant/llm.py b/carr-library/src/carr_library/assistant/llm.py
+index 2c9135b1a1..261139be03 100644
+--- a/carr-library/src/carr_library/assistant/llm.py
++++ b/carr-library/src/carr_library/assistant/llm.py
+@@ -32,7 +32,7 @@ Every step closes its arguments object AND its own object before the steps array
+ Allowed tools:
+ library.create(name), library.list(), library.catalog(after?,limit?),
+ library.import(path), library.import_folder(path),
+-library.search(query,mode?,limit?), library.extract(edition,name),
++library.search(query,mode?,limit?,title?,author?,language?,cursor?), library.extract(edition,name),
+ library.backup(name), audio.produce(text OR script),
+ reader.page(edition,revision,page,topic?), evidence.search(query,field?,tag?,limit?,include_archived?),
+ document.convert(path,name), voice.list(limit?), audio.plan(text OR script),
+@@ -52,6 +52,12 @@ sample rate in the output directive or typed project, not an extra argument.
+ For transcription, use only the exact user-provided reviewed manifest hash and
+ all seventeen explicit settings. Ask for missing values; never invent runtime authority.
+ reader.page needs the exact known revision. document.convert writes a new TXT plus provenance.
++library.search returns one bounded source page, including for large libraries.
++A next_cursor means more sources remain even if results is empty. Continue only
++with an actual returned cursor and the same query, mode, filters and selected
++library in a separately reviewed plan; never invent or modify a cursor.
++Only complete=true establishes exhaustion. Thematic/semantic relevance is local
++to each bounded source window, not a global ranking of all library sources.
+ audio.effects returns an isolated script proposal; player.inspect never starts playback.
+ For audio.plan/audio.produce with arguments.text, set arguments.input_kind to
+ exactly one of the JSON strings "narration" or "script". Never use "text" as
+diff --git a/carr-library/src/carr_library/assistant/planner.py b/carr-library/src/carr_library/assistant/planner.py
+index 75020bbd0a..4b99f59bc7 100644
+--- a/carr-library/src/carr_library/assistant/planner.py
++++ b/carr-library/src/carr_library/assistant/planner.py
+@@ -9,6 +9,10 @@ Create library "History" / Створи бібліотеку "Історія"
+ Import "C:/Books/source.txt" / Імпортуй "C:/Books/source.txt"
+ Import folder "C:/Books" / Імпортуй папку "C:/Books"
+ Search "railway transport" / Знайди "залізничний транспорт"
++Search returns one bounded source page. If next_cursor is present, more sources remain,
++even for an empty page. Use a reviewed JSON library.search step with that value as cursor
++and the same query, mode, filters and selected library to continue. Only complete=true
++means the search is exhausted; thematic/semantic relevance is local to each source window.
+ List books / Покажи книги
+ List libraries / Покажи бібліотеки
+ Extract "EDITION_ID" as "reading.txt" / Експортуй текст "EDITION_ID" як "reading.txt"
+diff --git a/carr-library/src/carr_library/assistant/service.py b/carr-library/src/carr_library/assistant/service.py
+index 860e553edd..90c43aee8a 100644
+--- a/carr-library/src/carr_library/assistant/service.py
++++ b/carr-library/src/carr_library/assistant/service.py
+@@ -643,9 +643,26 @@ class AssistantService:
+             return {'batch_id': intent['batch'], 'counts': batch['counts'],
+                     'editions': [r['edition_id'] for r in batch['rows'] if r['state'] == 'complete']}
+         if step.tool == 'library.search':
+-            return {'results': _plain(self.app.search(workspace, cancelled=cancelled,
+-                                                      timeout=min(60.0, scope.max_seconds), **args)),
+-                    'notice': 'Search excerpts retain source verification status; assistant output does not approve quotations.'}
++            try:
++                page = self.app.search_page(workspace, cancelled=cancelled,
++                                            timeout=min(60.0, scope.max_seconds), **args)
++            except TimeoutError as exc:
++                # The shared search service reports its cooperative Stop and
++                # deadline with TimeoutError. Preserve the assistant's durable
++                # pause/Cancel state only when its own stop signal is active.
++                if cancelled():
++                    raise InterruptedError('Search stopped before its page was published.') from exc
++                raise
++            notice = ('Search excerpts retain source verification status; '
++                      'assistant output does not approve quotations. ')
++            notice += ('More sources remain. An empty page does not mean there are no matches. '
++                       'To continue, review another library.search step with the same query, '
++                       'mode and filters and the returned next_cursor as cursor.'
++                       if not page.complete else 'The selected source search is complete.')
++            return {'results': _plain(page.results), 'next_cursor': page.next_cursor,
++                    'complete': page.complete, 'scanned_segments': page.scanned_segments,
++                    'scope_editions': page.scope_editions, 'ordering': page.ordering,
++                    'notice': notice}
+         if step.tool == 'library.extract':
+             from ..reader.reading_desk import ReadingDesk
+             desk = ReadingDesk(self.app, workspace, args['edition'], cancelled=cancelled)
+diff --git a/carr-library/src/carr_library/assistant/validation.py b/carr-library/src/carr_library/assistant/validation.py
+index 696896e0d2..95905e6898 100644
+--- a/carr-library/src/carr_library/assistant/validation.py
++++ b/carr-library/src/carr_library/assistant/validation.py
+@@ -19,7 +19,7 @@ _KEYS = {
+     'library.catalog': (set(), {'after', 'limit', 'title', 'author', 'language'}),
+     'library.import': ({'path'}, set()),
+     'library.import_folder': ({'path'}, set()),
+-    'library.search': ({'query'}, {'mode', 'limit', 'title', 'author', 'language'}),
++    'library.search': ({'query'}, {'mode', 'limit', 'title', 'author', 'language', 'cursor'}),
+     'library.extract': ({'edition', 'name'}, set()),
+     'library.backup': ({'name'}, set()),
+     'audio.produce': (set(), {'text', 'script', 'voice_ids', 'title', 'format', 'stems', 'language', 'input_kind'}),
+@@ -59,6 +59,11 @@ def validate_arguments(step):
+         raise ValueError('Choose literal narration or an explicit structured script.')
+     if 'mode' in step.arguments and step.arguments['mode'] not in ('word', 'phrase', 'terms', 'thematic', 'semantic'):
+         raise ValueError('Unsupported search mode.')
++    if step.tool == 'library.search' and 'cursor' in step.arguments:
++        # A continuation is bounded inert metadata, never a library selection
++        # or permission. The service rechecks its binding and current sources.
++        from ..search.pagination import decode_cursor
++        decode_cursor(step.arguments['cursor'])
+ 
+ 
+ def _path(value):
+diff --git a/carr-library/src/carr_library/language_qualification/catalog.py b/carr-library/src/carr_library/language_qualification/catalog.py
+index c918b98eab..eb6f9bdf56 100644
+--- a/carr-library/src/carr_library/language_qualification/catalog.py
++++ b/carr-library/src/carr_library/language_qualification/catalog.py
+@@ -30,7 +30,7 @@ _REGION_KEYS = (
+ _CAPABILITIES = (
+     'ui_translation', 'menu_translation', 'help_translation', 'unicode_text',
+     'rtl_layout', 'vertical_layout', 'ocr', 'tts', 'voice_cloning', 'asr', 'phonemization', 'stress',
+-    'tone', 'punctuation', 'segmentation', 'lexical_retrieval',
++    'tone', 'punctuation', 'segmentation', 'indexing', 'lexical_retrieval',
+     'semantic_retrieval', 'translation', 'accessible_reading', 'keyboard_input',
+     'number_rules', 'date_rules', 'model_availability', 'voice_availability',
+ )
+diff --git a/carr-library/src/carr_library/ui/language_matrix.py b/carr-library/src/carr_library/ui/language_matrix.py
+index e779374c9c..e8489b219e 100644
+--- a/carr-library/src/carr_library/ui/language_matrix.py
++++ b/carr-library/src/carr_library/ui/language_matrix.py
+@@ -16,6 +16,7 @@ CAPABILITY_LABELS = {
+     "voice_cloning": "Voice cloning", "asr": "Speech transcription",
+     "phonemization": "Phonemization", "stress": "Word stress", "tone": "Tone",
+     "punctuation": "Punctuation", "segmentation": "Text segmentation",
++    "indexing": "Indexing",
+     "lexical_retrieval": "Lexical retrieval", "semantic_retrieval": "Semantic retrieval",
+     "translation": "Translation", "accessible_reading": "Accessible reading",
+     "keyboard_input": "Keyboard input", "number_rules": "Number rules",
+diff --git a/carr-library/src/carr_library/ui/language_matrix_labels.py b/carr-library/src/carr_library/ui/language_matrix_labels.py
+index b4d46f7428..56a690934b 100644
+--- a/carr-library/src/carr_library/ui/language_matrix_labels.py
++++ b/carr-library/src/carr_library/ui/language_matrix_labels.py
+@@ -16,6 +16,7 @@ MATRIX_UK = {
+     "Tone": "Тон",
+     "Punctuation": "Пунктуація",
+     "Text segmentation": "Сегментація тексту",
++    "Indexing": "Індексація",
+     "Lexical retrieval": "Лексичний пошук",
+     "Semantic retrieval": "Семантичний пошук",
+     "Translation": "Переклад",
+diff --git a/carr-library/tests/assistant/test_library_search_pages.py b/carr-library/tests/assistant/test_library_search_pages.py
+new file mode 100644
+index 0000000000..b871f6475d
+--- /dev/null
++++ b/carr-library/tests/assistant/test_library_search_pages.py
+@@ -0,0 +1,195 @@
++"""Approved assistant search uses the existing bounded source continuation.
++
++The large catalog reuses real sealed SQLite records and retained TXT originals;
++this is an assistant-route qualification, not a bulk import qualification.
++"""
++from threading import Event
++
++import pytest
++
++from carr_library.application import LibraryApp
++from carr_library.assistant import AssistantService, Plan, Scope, Step
++from carr_library.assistant.validation import validate_arguments
++from tests.search.test_source_pagination import seed
++
++
++def run_search(app, workspace, query='Railway', **arguments):
++    service = AssistantService(app)
++    plan = Plan(Scope(workspace), (Step('library.search', {'query': query, **arguments}),))
++    identity = service.submit(service.review(plan))
++    return service, identity, service.run(identity)
++
++
++def test_assistant_reaches_all_501_editions_with_exact_scope_and_durable_pages(tmp_path):
++    app = LibraryApp(tmp_path / 'library')
++    workspace = app.create_workspace('Large selected library')
++    other = app.create_workspace('Other private library')
++    editions = set(seed(app, workspace, 501))
++    seed(app, other, 2)
++    cursor, seen, pages = None, set(), []
++    for _ in range(10):
++        current = LibraryApp(app.root)
++        options = {'cursor': cursor} if cursor is not None else {}
++        service, identity, report = run_search(current, workspace, **options)
++        assert report.status == 'complete', report.message
++        result, = report.results
++        assert result['scope_editions'] == 501
++        assert result['scanned_segments'] <= 500
++        assert len(result['results']) <= 100
++        assert 'source verification status' in result['notice']
++        assert result['complete'] is (result['next_cursor'] is None)
++        assert result['ordering'] == 'Source edition, segment and raw offset.'
++        for row in result['results']:
++            assert row['workspace'] == workspace and row['verified'] is True
++            assert row['quote'] == 'Railway' and row['edition_id'] in editions
++            assert row['edition_id'] not in seen
++            seen.add(row['edition_id'])
++        first = result['results'][0]
++        assert current.copy(workspace, first['ref'], first['revision'], 'quote') == 'Railway'
++        reopened = AssistantService(LibraryApp(app.root))
++        assert reopened.get(identity).results == report.results
++        assert reopened.resume(identity).results == report.results
++        pages.append(result)
++        cursor = result['next_cursor']
++        if cursor is None:
++            break
++    assert cursor is None and seen == editions and len(pages) > 1
++    assert all(not page['complete'] for page in pages[:-1])
++
++
++def test_empty_first_page_remains_resumable_after_reopen(tmp_path):
++    app = LibraryApp(tmp_path / 'library')
++    workspace = app.create_workspace('Late match')
++    seed(app, workspace, 1, text=lambda _: '\f'.join(['Unrelated source.'] * 500 + ['Railway evidence.']))
++    _, _, report = run_search(app, workspace)
++    assert report.status == 'complete', report.message
++    first, = report.results
++    assert first['results'] == []
++    assert first['scanned_segments'] == 500
++    assert first['complete'] is False and first['next_cursor']
++    assert 'More sources remain' in first['notice']
++    assert 'empty page' in first['notice']
++    _, _, following = run_search(LibraryApp(app.root), workspace, cursor=first['next_cursor'])
++    assert following.status == 'complete', following.message
++    last, = following.results
++    assert last['complete'] is True and last['next_cursor'] is None
++    hit, = last['results']
++    assert hit['quote'] == 'Railway' and hit['workspace'] == workspace
++
++
++@pytest.mark.parametrize('change', ['workspace', 'query', 'mode', 'title', 'catalog'])
++def test_continuation_rejects_changed_authority_or_source_scope(tmp_path, change):
++    app = LibraryApp(tmp_path / 'library')
++    workspace = app.create_workspace('Selected')
++    other = app.create_workspace('Private')
++    seed(app, workspace, 2)
++    seed(app, other, 1)
++    _, _, first = run_search(app, workspace, limit=1)
++    assert first.status == 'complete', first.message
++    cursor = first.results[0]['next_cursor']
++    assert cursor
++    options = dict(cursor=cursor, limit=1)
++    target, query = workspace, 'Railway'
++    if change == 'workspace':
++        target = other
++    elif change == 'query':
++        query = 'Original'
++    elif change == 'mode':
++        options['mode'] = 'word'
++    elif change == 'title':
++        options['title'] = 'Different selection'
++    else:
++        seed(app, workspace, 1, text=lambda _: 'A newly added Railway source.')
++    _, _, report = run_search(LibraryApp(app.root), target, query, **options)
++    assert report.status == 'failed' and report.completed == 0
++    assert report.results == ()
++
++
++@pytest.mark.parametrize('command', ['cancel', 'external_pause'])
++def test_search_cancellation_publishes_neither_page_nor_new_selections(tmp_path, monkeypatch, command):
++    from carr_library.search import pagination
++    app = LibraryApp(tmp_path / 'library')
++    workspace = app.create_workspace('Selected')
++    seed(app, workspace, 3)
++    preserved = app.search_page(workspace, 'Railway', limit=1)
++    prior = dict(app._selections)
++    stop = Event()
++    service = AssistantService(app)
++    plan = Plan(Scope(workspace), (Step('library.search', {'query': 'Railway'}),))
++    identity = service.submit(service.review(plan))
++    candidates = pagination.candidates
++
++    def stop_after_scan(*args, **kwargs):
++        value = candidates(*args, **kwargs)
++        if command == 'cancel':
++            service.cancel(identity)
++        else:
++            stop.set()
++        return value
++
++    monkeypatch.setattr(pagination, 'candidates', stop_after_scan)
++    report = service.run(identity, cancelled=stop.is_set)
++    assert report.status == ('cancelled' if command == 'cancel' else 'paused')
++    assert report.completed == 0
++    assert report.results == () and app._selections == prior
++    row, = preserved.results
++    assert app.copy(workspace, row.ref, row.revision, 'quote') == 'Railway'
++    assert service.store.load(identity)['steps'][0]['result'] is None
++
++
++def test_genuine_search_deadline_is_not_mislabeled_as_user_cancellation(tmp_path, monkeypatch):
++    app = LibraryApp(tmp_path / 'library')
++    workspace = app.create_workspace('Selected')
++
++    def expired(*args, **kwargs):
++        raise TimeoutError('The source search deadline expired.')
++
++    monkeypatch.setattr(app, 'search_page', expired)
++    _, _, report = run_search(app, workspace)
++    assert report.status == 'failed' and report.completed == 0
++    assert report.message == 'The source search deadline expired.'
++
++
++def test_historical_completed_search_result_is_retained_without_reexecution(tmp_path, monkeypatch):
++    app = LibraryApp(tmp_path / 'library')
++    workspace = app.create_workspace('Selected')
++    seed(app, workspace, 1)
++    service, identity, report = run_search(app, workspace)
++    assert report.status == 'complete', report.message
++    record = service.store.load(identity)
++    result = record['steps'][0]['result']
++    for key in ('next_cursor', 'complete', 'scanned_segments', 'scope_editions', 'ordering'):
++        result.pop(key)
++    result['notice'] = ('Search excerpts retain source verification status; '
++                        'assistant output does not approve quotations.')
++    service.store.save(record)
++
++    def forbidden(*args, **kwargs):
++        pytest.fail('A completed historical search must not be executed again.')
++
++    monkeypatch.setattr(app, 'search_page', forbidden)
++    resumed = service.resume(identity)
++    assert resumed.status == 'complete' and resumed.results == (result,)
++
++
++@pytest.mark.parametrize(
++    'cursor', [None, '', True, 17, {}, [], 'not a cursor', 'A' * 32769],
++    ids=['none', 'empty', 'boolean', 'integer', 'mapping', 'sequence', 'malformed', 'oversized'],
++)
++def test_cursor_is_bounded_structural_metadata_before_approval(cursor):
++    with pytest.raises((ValueError, TypeError)):
++        validate_arguments(Step('library.search', {'query': 'Railway', 'cursor': cursor}))
++
++
++@pytest.mark.parametrize('mode', ['thematic', 'semantic'])
++def test_ranked_search_reports_local_window_order_without_global_claim(tmp_path, mode):
++    app = LibraryApp(tmp_path / 'library')
++    workspace = app.create_workspace('Selected')
++    seed(app, workspace, 2)
++    _, _, report = run_search(app, workspace, mode=mode, limit=1)
++    assert report.status == 'complete', report.message
++    result, = report.results
++    assert result['next_cursor'] and not result['complete']
++    assert result['ordering'] == (
++        'Source windows in edition/segment order; relevance is local to each window.')
++    assert len(result['results']) <= 1
+diff --git a/carr-library/tests/language_qualification/test_res15_language_boundary.py b/carr-library/tests/language_qualification/test_res15_language_boundary.py
+index c90ff7ae17..36622a2d34 100644
+--- a/carr-library/tests/language_qualification/test_res15_language_boundary.py
++++ b/carr-library/tests/language_qualification/test_res15_language_boundary.py
+@@ -85,3 +85,25 @@ def test_controller_shows_declaration_and_execution_without_auto_binding():
+     assert controller.matrix.summary()['qualified_entries'] == 0
+     assert all(c.declaration_status is not None and c.declaration_detail is not None
+                for entry in controller.matrix.entries for c in entry.capabilities)
++
++@pytest.mark.parametrize('capability', ['indexing', 'lexical_retrieval', 'semantic_retrieval'])
++def test_indexing_and_retrieval_observations_do_not_qualify_each_other(capability):
++    controller = LanguageMatrixController()
++    english = controller.catalog.search('Англійська')[0]
++    assert len(controller.filter(capability='indexing', status='untested')) == 135
++    assert controller.filter(capability='indexing', status='verified') == ()
++    reports = _reports(controller.catalog, english.id, capability)
++    controller.set_evidence(reports)
++    row, = controller.filter(capability=capability, status='executed')
++    assert row.language.id == english.id
++    assert row.capability(capability).observations == reports
++    assert row.capability(capability).declaration_status == 'untested'
++    for other in {'indexing', 'lexical_retrieval', 'semantic_retrieval'} - {capability}:
++        assert row.capability(other).status == 'untested'
++        assert row.capability(other).observations == ()
++        assert controller.filter(capability=other, status='executed') == ()
++    controller.set_inventory(InstalledVoiceInventory((_voice(646),), (), 'synthetic'))
++    row, = controller.filter(capability=capability, status='executed')
++    assert row.capability(capability).observations == reports
++    assert controller.matrix.summary()['qualified_entries'] == 0
++    assert controller.matrix.summary()['execution_observations'] == 2
+diff --git a/carr-library/tests/language_qualification/test_ui.py b/carr-library/tests/language_qualification/test_ui.py
+index 816dcd631d..b32d51ac8f 100644
+--- a/carr-library/tests/language_qualification/test_ui.py
++++ b/carr-library/tests/language_qualification/test_ui.py
+@@ -38,12 +38,12 @@ def test_initial_view_and_filters_never_discover_voices(monkeypatch):
+     assert "Not enumerated" in summary
+ 
+ 
+-def test_all_24_capabilities_full_source_labels_and_geography_are_readable():
++def test_all_25_capabilities_full_source_labels_and_geography_are_readable():
+     controller = LanguageMatrixController()
+     selected, = controller.filter("Китайська — стандартна мандаринська")
+     detail = controller.details(selected)
+     assert selected.language.label_uk in detail
+-    assert len(selected.capabilities) == len(CAPABILITY_LABELS) == 24
++    assert len(selected.capabilities) == len(CAPABILITY_LABELS) == 25
+     assert all(label in detail for label in CAPABILITY_LABELS.values())
+     assert "Canonical locale: not supplied" in detail
+     assert "Canonical voice ID: not supplied" in detail
+@@ -210,9 +210,9 @@ def _matrix_translator(language):
+ 
+ 
+ @pytest.mark.parametrize('language,summary,detail,inventory', [
+-    ('en', 'Canonical selected entries: 135', 'Capability evidence: 24 categories',
++    ('en', 'Canonical selected entries: 135', 'Capability evidence: 25 categories',
+      'Installed voices have not been enumerated'),
+-    ('uk', 'Канонічні вибрані записи: 135', 'Докази можливостей: категорій — 24',
++    ('uk', 'Канонічні вибрані записи: 135', 'Докази можливостей: категорій — 25',
+      'Установлені голоси ще не перелічено'),
+ ])
+ def test_res13_language_matrix_localized_presentation_keeps_catalog_source(language, summary, detail, inventory, monkeypatch):
+@@ -224,6 +224,7 @@ def test_res13_language_matrix_localized_presentation_keeps_catalog_source(langu
+     row, = controller.filter('Українська')
+     assert summary in controller.summary(tr)
+     assert detail in controller.details(row, tr)
++    assert ('Indexing: Untested' if language == 'en' else 'Індексація: Не перевірено') in controller.details(row, tr)
+     assert inventory in controller.inventory_text(tr)
+     assert row.language.label_uk in controller.details(row, tr)
+     assert controller.catalog.source.url in controller.details(row, tr)
