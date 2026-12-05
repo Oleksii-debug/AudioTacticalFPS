@@ -473,3 +473,88 @@ def test_completion_observer_registration_change_precedes_failed_focus():
     assert summaries[0].remaining == (('First', 'first failed'), ('Second', 'second failed'))
     assert focused == ['second'] and not coordinator.busy
     assert not coordinator._completion_observers
+
+
+@pytest.mark.parametrize('language, expected', [
+    ('en', 'No unsaved drafts. Completed changes are already stored.'),
+    ('uk', 'Незбережених чернеток немає. Завершені зміни вже збережено.'),
+])
+def test_save_summary_no_drafts_locale(language, expected):
+    from types import SimpleNamespace
+    from carr_library.ui.save_all import SaveSummary, save_translator
+    summary = SaveSummary((), ())
+    assert summary.message(translate=save_translator(SimpleNamespace(ui_language=language))) == expected
+    assert summary.complete
+
+
+@pytest.mark.parametrize('language, expected', [
+    ('en', 'All 2 open drafts saved.'),
+    ('uk', 'Збережено всі відкриті чернетки: 2.'),
+])
+def test_save_summary_completed_count_locale(language, expected):
+    from types import SimpleNamespace
+    from carr_library.ui.save_all import SaveSummary, save_translator
+    summary = SaveSummary(('A', 'B'), ())
+    assert summary.message(translate=save_translator(SimpleNamespace(ui_language=language))) == expected
+    assert summary.saved == ('A', 'B')
+
+
+@pytest.mark.parametrize('language, prefix', [
+    ('en', '1 drafts saved. Save All cancelled. Unsaved changes remain: '),
+    ('uk', 'Збережено чернеток: 1. Команду «Зберегти все» скасовано. Залишилися незбережені зміни: '),
+])
+def test_save_summary_preserves_external_unicode_diagnostics(language, prefix):
+    from types import SimpleNamespace
+    from carr_library.ui.save_all import SaveSummary, save_translator
+    label, reason = 'Draft {name} / 漢字', 'raw {error} / Кирилиця'
+    summary = SaveSummary(('A',), ((label, reason),), True)
+    owner = SimpleNamespace(GetParent=lambda: SimpleNamespace(ui_language=language))
+    assert summary.message(translate=save_translator(owner)) == prefix + label + ': ' + reason
+    assert summary.remaining == ((label, reason),)
+    assert not summary.complete
+
+
+def test_deferred_close_uses_current_locale_when_save_finishes():
+    from types import SimpleNamespace
+    from carr_library.ui.save_all import defer_close
+    owner = SimpleNamespace(ui_language='en')
+    callbacks, reports, posted, closed = [], [], [], []
+    coordinator = SaveCoordinator()
+    coordinator.register('note', 'Research note', dirty=lambda: True, save=callbacks.append)
+    assert coordinator.save_all(lambda summary: None)
+    assert defer_close(owner, coordinator, close=lambda: closed.append(True),
+                       report=reports.append, alive=lambda: True, post=posted.append)
+    assert reports[-1].startswith('Waiting for the current saves')
+    owner.ui_language = 'uk'
+    callbacks[0](SaveResult(False, 'raw {error}'))
+    assert reports[-1] == ('Вікно залишається відкритим. Збережено чернеток: 0. '
+                           'Залишилися незбережені зміни: Дослідницька нотатка: raw {error}')
+    assert not closed and not posted and not coordinator.busy
+
+
+@pytest.mark.parametrize('language, busy, expected', [
+    ('en', False, 'All changes in the main window are already saved. Open editors have their own Save command.'),
+    ('en', True, 'An operation is running. Wait for completion or cancel it before saving.'),
+    ('uk', False, 'Усі зміни в головному вікні вже збережено. Відкриті редактори мають власну команду збереження.'),
+    ('uk', True, 'Операція триває. Дочекайтеся її завершення або скасуйте її, перш ніж зберігати зміни.'),
+])
+def test_save_current_reports_selected_locale(language, busy, expected):
+    from types import SimpleNamespace
+    from carr_library.ui.productivity import save_current
+    reports = []
+    owner = SimpleNamespace(ui_language=language, working=busy, report=reports.append)
+    assert save_current(owner) is not busy
+    assert reports == [expected]
+
+
+@pytest.mark.parametrize('language, expected', [
+    ('en', 'No unsaved drafts. Completed changes are already stored.'),
+    ('uk', 'Незбережених чернеток немає. Завершені зміни вже збережено.'),
+])
+def test_save_all_command_uses_selected_locale(language, expected):
+    from types import SimpleNamespace
+    from carr_library.ui.productivity import save_all
+    reports = []
+    owner = SimpleNamespace(ui_language=language, report=reports.append)
+    assert save_all(owner)
+    assert reports == [expected]
