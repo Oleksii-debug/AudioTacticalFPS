@@ -45,7 +45,7 @@ def recovery(tmp_path):
     chooser = Mock()
     chooser.ShowModal.return_value = 1
     chooser.GetSelection.return_value = 0
-    wx = SimpleNamespace(Panel=object, YES=1, ID_OK=1, YES_NO=2, NO_DEFAULT=4, ICON_QUESTION=8,
+    wx = SimpleNamespace(Panel=object, YES=1, ID_OK=1, ID_CANCEL=0, YES_NO=2, NO_DEFAULT=4, ICON_QUESTION=8,
                          MessageBox=Mock(return_value=1), SingleChoiceDialog=Mock(return_value=chooser),
                          CallAfter=queued.append)
     env = dict(wx=wx, replace=replace, format_citation=format_citation)
@@ -305,14 +305,17 @@ def test_evidence_refresh_and_save_feedback_follows_interface_locale(recovery, l
     panel.frame.ui_language = language
     original = panel.displayed
     assert panel.refresh()
-    assert panel.frame.run_job.call_args.args[0] == load_title
+    from carr_library.ui.progress_labels import caption
+    assert panel.frame.run_job.call_args.args[0] == 'Loading saved evidence'
+    assert caption(language, panel.frame.run_job.call_args.args[0]) == load_title
     assert execute(panel)
     assert panel.status.GetValue() == count
     assert panel.quote.GetValue() == original.anchor.quote
     assert panel.citation.GetValue() == format_citation(original.anchor)
     panel.note.SetValue('Untranslated {note} & Нотатка')
     assert panel.save_note()
-    assert panel.frame.run_job.call_args.args[0] == save_title
+    assert panel.frame.run_job.call_args.args[0] == 'Saving research note'
+    assert caption(language, panel.frame.run_job.call_args.args[0]) == save_title
     assert execute(panel)
     assert panel.status.GetValue() == saved
     assert panel.note.focused
@@ -328,3 +331,33 @@ def test_recovery_fixed_diagnostic_is_localized_without_formatting_error_text(re
     assert panel.status.GetValue().endswith('detail {raw} & unchanged')
     assert panel.status.focused
     assert panel.note.GetValue() == 'Saved note'
+
+
+
+@pytest.mark.parametrize('language,expected_name,expected_part', [
+    ('en', 'Research note (editable)', 'Source part 1 of 1; '),
+    ('uk', 'Дослідницька нотатка (редагування)', 'Частина джерела 1 з 1; '),
+])
+def test_relabel_does_not_reload_evidence_or_replace_unsaved_text(recovery, language, expected_name, expected_part):
+    panel, _, _, _, _ = recovery
+    panel.frame.ui_language = language
+    original = panel.displayed
+    panel.note.SetValue('Unsaved {note}')
+    named, labelled = Mock(), Mock()
+    panel._language_names = [(named, 'Research note (editable)')]
+    panel._language_labels = [(labelled, 'Research note (editable)')]
+    choice = Mock()
+    choice.GetCount.return_value = 1
+    choice.GetSelection.return_value = 0
+    choice.GetString.return_value = 'Old caption'
+    panel.page_choice = choice
+    panel.Layout = Mock()
+    panel.apply_catalog_language()
+    named.SetName.assert_called_once_with(expected_name)
+    labelled.SetLabel.assert_called_once_with(expected_name)
+    assert choice.SetString.call_args.args == (0, expected_part + original.anchor.locator.display())
+    choice.SetSelection.assert_not_called()
+    panel.frame.run_job.assert_not_called()
+    assert panel.note.GetValue() == 'Unsaved {note}'
+    assert panel.displayed is original
+    assert not panel.note.focused
