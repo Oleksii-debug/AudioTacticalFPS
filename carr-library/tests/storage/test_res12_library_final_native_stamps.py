@@ -88,9 +88,10 @@ def test_no_callback_between_final_member_admissions(library, tmp_path, monkeypa
         digest = backup.create_backup(app, source)
     real_verify = backup._verify_published_payloads
     real_tree = backup._verify_sidecar_tree
+    real_identity = backup._identity
     active = False
     tree_done = False
-    callbacks = 0
+    database_checked = False
     touched = False
 
     def final_verify(*args, **kwargs):
@@ -108,17 +109,28 @@ def test_no_callback_between_final_member_admissions(library, tmp_path, monkeypa
             tree_done = True
         return result
 
-    def cancelled():
-        nonlocal callbacks, touched
+    def identity(info):
+        nonlocal database_checked
+        result = real_identity(info)
+        # A managed archive has additional root-listing callbacks after the
+        # first sidecar walk. Bind the injection to actual final DB admission,
+        # not to a guessed count of callbacks.
         if active and tree_done:
-            callbacks += 1
-            if callbacks == 2:
-                _mutate(target / backup.DATABASE)
-                touched = True
+            current = (target / backup.DATABASE).stat()
+            if (info.st_dev, info.st_ino) == (current.st_dev, current.st_ino):
+                database_checked = True
+        return result
+
+    def cancelled():
+        nonlocal touched
+        if active and database_checked and not touched:
+            _mutate(target / backup.DATABASE)
+            touched = True
         return False
 
     monkeypatch.setattr(backup, '_verify_published_payloads', final_verify)
     monkeypatch.setattr(backup, '_verify_sidecar_tree', tree)
+    monkeypatch.setattr(backup, '_identity', identity)
     if route == 'backup':
         result = backup.create_backup(app, target, cancelled=cancelled)
         assert not touched
@@ -127,4 +139,4 @@ def test_no_callback_between_final_member_admissions(library, tmp_path, monkeypa
         backup.restore_backup(source, target, digest, cancelled=cancelled)
         assert not touched
         assert not (target / backup.INCOMPLETE).exists()
-    assert tree_done
+    assert tree_done and database_checked
