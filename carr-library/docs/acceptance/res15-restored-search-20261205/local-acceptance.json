@@ -1,0 +1,99 @@
+{
+  "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+  "ci_probe_sha256": "1f8fe530bb8b5e9ee51fa21c0afd3c5a0b104316b0575b2ea6a978f204befa0e",
+  "claims_not_made": [
+    "Windows before CI",
+    "installed application",
+    "NVDA",
+    "real corpus or model quality",
+    "final platform acceptance"
+  ],
+  "command": [
+    "/workspace/scratch/638a3b4903a2/test-env/bin/python",
+    "-B",
+    "-m",
+    "pytest",
+    "-q",
+    "-s",
+    "/workspace/scratch/d240a4d3d537/search-proof/test_large_backup_pages.py",
+    "--basetemp=/dev/shm/resonance-search-backup-d240/run-data",
+    "-o",
+    "cache_dir=/dev/shm/resonance-search-backup-d240/pytest-cache"
+  ],
+  "dependencies": {
+    "Pillow": "13.0.0",
+    "cryptography": "50.0.0",
+    "pypdf": "7.1.1",
+    "pypdfium2": "5.13.0",
+    "pytest": "9.0.2",
+    "python-docx": "1.2.0",
+    "reportlab": "4.4.9"
+  },
+  "earlier_attempts": [
+    {
+      "log": "fixture-argument-failure.log",
+      "reason": "Unsupported second_text argument removed before qualification",
+      "sha256": "c81355a4daabac7abebe7cdc12632f88632834a8ea6114de2cec901436be69fd",
+      "status": "FIXTURE_ERROR"
+    },
+    {
+      "log": "workspace-enospc.log",
+      "reason": "Host workspace disk exhausted; subsequent tmpfs attempt lost on host reset after496TXT imports",
+      "sha256": "29c2758f2fcb651471b08afd23af6c95566fd074b7464511096e43dd8ad45c19",
+      "status": "NOT_COMPLETED"
+    }
+  ],
+  "elapsed_seconds_pytest": 40.83,
+  "environment": {
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONPATH": "/workspace/scratch/d240a4d3d537/search-proof/source/carr-library/src:/workspace/scratch/d240a4d3d537/search-proof/source/carr-library",
+    "RES_SEARCH_BACKUP_REPORT": "/workspace/scratch/d240a4d3d537/search-proof/receipts"
+  },
+  "failed": 0,
+  "local_executed_probe_sha256": "f1634af9c1265994b710602942e090c093a284218046986aa61a08a67da3b000",
+  "log": {
+    "bytes": 3012,
+    "sha256": "9b4e019618501c88923fa0a9efd3a73da64c16c3046142459fb61852b58b63ab"
+  },
+  "phases": {
+    "backup.json": {
+      "bytes": 210,
+      "sha256": "69c43ec0394129904094b738a13b30ac7bbfd22a505702df432cbb28524e4436"
+    },
+    "complete.json": {
+      "bytes": 556,
+      "sha256": "a53a68aee5f47506a780f38b0e16fcbf85ec06c37aae7fd493c8c97ca6008b3d"
+    },
+    "import.json": {
+      "bytes": 344,
+      "sha256": "36458937585828ea3d5b32d3d146892190334a5e787a9516dd04842e40fbbd5e"
+    },
+    "restore.json": {
+      "bytes": 235,
+      "sha256": "cda6ffc9e2545be01d5ba72f66e13f9665db96449a91e8a6e03cf2ad9b49b231"
+    },
+    "restored-collection-search.json": {
+      "bytes": 652,
+      "sha256": "76a31c8491629adb8bff87290765d34d894fe3796d078c9fcce974866d9f4271"
+    },
+    "restored-library-search.json": {
+      "bytes": 649,
+      "sha256": "626a8ff22e9dfbfc3a2732d389b31d8af394525c7068ea5e3134cc89973166ff"
+    },
+    "source-search.json": {
+      "bytes": 639,
+      "sha256": "870b335a6e4294a7f254c68e0b3d8dc581d52ec04ac419c1d13e2d368813b2b5"
+    }
+  },
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "probe_difference": "Only Linux scope wording generalized; no executable code change",
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "schema": "res15-large-restored-search-local/1",
+  "skipped": 0,
+  "source_commit": "5e7d57179bb034206fc2fef14c4e3b676940ac79",
+  "source_tree": "aa247375aecd924b05d2cb8ca38501012ba710f1",
+  "source_unchanged": true,
+  "status": "PASS",
+  "strict_parent_cases": 1,
+  "tests_tree": "73ea634e12ad8b07f5b1bb1839958742e73fd158"
+}
