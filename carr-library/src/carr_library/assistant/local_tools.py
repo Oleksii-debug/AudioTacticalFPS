@@ -124,6 +124,7 @@ def _editable_effects(arguments, *, cancelled):
     defaults = dict(voice=arguments.get('voice', 'sapi5:default'),
                     language=arguments.get('language', 'en'))
     plan = parse_script(script, **defaults)
+    _check(cancelled)
     for _, language in _synthesis_lines(plan, cancelled):
         speech_language(language)
     reconstruct_studio_settings(plan, studio_defaults=defaults, cancelled=cancelled)
