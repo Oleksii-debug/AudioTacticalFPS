@@ -1,0 +1,78 @@
+{
+  "exact_vendor_inputs": {
+    "VBCABLE_ControlPanel.exe": {
+      "bytes": 930848,
+      "sha256": "057d0965a633924acbb6bf6f74f3920e7abc65920f56976bb1d8d1e9fb8c43a1"
+    },
+    "VBCABLE_Setup_x64.exe": {
+      "bytes": 937728,
+      "sha256": "734c35dfa6d98f48782a451633ceb471166ec70d60482fd89a1123d0ee3c4f41"
+    },
+    "vbMmeCable64_win10.inf": {
+      "bytes": 11361,
+      "sha256": "cecf9181b6c85842d707330efc594824a749a1d9e01db46eba0e60e72f0a66ee"
+    },
+    "vbaudio_cable64_win10.sys": {
+      "bytes": 144632,
+      "sha256": "7ebcbbe7004d185f7b29613cd27fdc2dd71c1712224b767a74d2f66bdc33a7ef"
+    }
+  },
+  "independent_D4_public_triage": {
+    "both_speakers_and_line_calibrations": "ZERO_PCM",
+    "boundary": "This is original 485 evidence published on ad10, not the result of the later ad10 run and not acceptance of our 1d6 source.",
+    "documents_at": "ad10ab38b0cf1a57feb11b96dd45ea99f2022b0e",
+    "loopback_checked_state": "NOT_OBSERVED",
+    "original_run_id": 47522593076,
+    "original_source": "485ed0b870319eaa233bc132d093824b3f32df49",
+    "original_triage_blob": "e28e7a2a1af82c6a5720927756e9ca72d0241649",
+    "panel_before_and_after": "FAILED_EXACT_TITLE_ADMISSION_BEFORE_SNAPSHOT",
+    "registry_absence": "NOT_OBSERVED",
+    "settings_changed": false,
+    "signature_before_and_after": "EXIT0_TRUST_ACCEPTED",
+    "static_panel_review_blob": "4c616084a0f1999829c31b897bcc39fe189ea3b8"
+  },
+  "limits": [
+    "No raw logs, disassembly, native packet dumps, vendor binaries or private absolute paths are included.",
+    "Static review and code acceptance do not establish native nonzero PCM.",
+    "Earlier failed runs retain their exact identities and failure status.",
+    "Actual registry admission/readback, native PCM and owned cleanup must be supplied by the new original Windows result."
+  ],
+  "original_be437": {
+    "all_three_original_PCM_payloads": "ALL_ZERO",
+    "artifact_bytes": 2152339,
+    "artifact_id": 15933305871,
+    "artifact_sha256": "e9a9c5117d125a87d6206130c73bb766b7adce9b7c627951acda59c900f3b78e",
+    "calibration_boundary": "Exact submitted tone has 143998 nonzero sample values and matching original digest; same-endpoint capture remained all zero. Submitted frames are not proof of output.",
+    "gain_boundary": "Endpoint and all 16 channels were near 1 then set to 1; all three captured payloads remained zero.",
+    "native_registry_state": "NOT_RECORDED",
+    "root_tree": "bd76760c57c6d1bb34031ba677f5b5fbd6882641",
+    "run_id": 47519815115,
+    "source": "be437e0e7014781933d1ce45a5af4773e53c3fbb",
+    "source_tree_txt_means": "HEAD:carr-library/src",
+    "src_subtree": "470f9bd86a6f924ccabbe550fb00a772c9954832"
+  },
+  "package": {
+    "bytes": 1324680,
+    "sha256": "bc44e8974191a5a2427d6c979e2dab08dbb09925f3f435dfa2f0ba3e45b6eb90",
+    "url": "https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack46.zip"
+  },
+  "primary_document": {
+    "boundary": "Documented enabled-by-default behavior is not a registry or menu observation of a particular hosted run.",
+    "relevant_pages": [
+      7,
+      13
+    ],
+    "revision": "October 2024 revision 3",
+    "url": "https://vb-audio.com/Cable/VBCABLE_ReferenceManual.pdf"
+  },
+  "schema": "resonance.native-loopback-mechanism-boundaries/1",
+  "static_findings": [
+    "The x64 driver queries the native preferred Software Cable key, then the vendor fallback Services\\VB-Cable configuration key, during initialization.",
+    "The absent-value driver default is 0; the official installer writes the loopback DWORD as 1.",
+    "The actual driver service is VBAudioVACMME; Services\\VB-Cable is a separate vendor configuration location.",
+    "The chosen correction supplies 1 before our first DevCon install. Full official-installer write-versus-driver-start ordering is not claimed.",
+    "The panel command 99 writes persistent configuration and displays a modal message; a menu check alone does not establish a newly applied driver state."
+  ],
+  "static_review_receipt_sha256": "bcceff0975df1599829786f31e9c17ce6085ab45379489cac8beccf26912bf7c",
+  "status": "STATIC_MECHANISM_AND_ORIGINAL_FAILURE_BOUNDARIES"
+}

@@ -1,0 +1,56 @@
+{
+  "changed_paths": [
+    "carr-library/scripts/prepare_nvda_acceptance.ps1"
+  ],
+  "changes_to_gain_panel_ui_capture_probes_or_PCM_acceptance": false,
+  "date": "2026-12-05",
+  "file": {
+    "blob": "3b00cfe68ce7302b2366e2cbb6648a7d34c8661c",
+    "bytes": 51496,
+    "sha256": "6dc8f253722eb9aba1ddf0893f40b4fb0287b8d3b75c5442d0b9b46c59ef38ec"
+  },
+  "native_execution": {
+    "result": "AWAITING_ORIGINAL_PROVIDER_RESULT",
+    "run_id": 47524579786,
+    "source": "1d6a9190f1b7dcbbec0b37fec18b8b9c6046e6c8",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47524579786"
+  },
+  "ownership_contract": [
+    "Require absent exact driver/device and absent preferred/fallback Cable configuration keys.",
+    "Atomically distinguish newly created keys from keys opened after another creator.",
+    "Record and flush intent before each registry mutation; persist confirmed parent/leaf ownership separately.",
+    "Flush and strictly read back the prepared native DWORD before installation.",
+    "After device removal, wait at most five seconds only for exact stale owned CIM rows; refuse foreign rows immediately.",
+    "Require zero devices before deleting only unchanged owned values and empty confirmed-owned keys.",
+    "Preserve pre-existing/shared parents; refuse unexpected contents and ambiguous pending creation.",
+    "Retain the preparation failure and independent cleanup failures; handle pre-install failure too."
+  ],
+  "preparation": {
+    "fallback_absence_guard": "SYSTEM\\CurrentControlSet\\Services\\VB-Cable",
+    "hive": "LocalMachine",
+    "kind": "DWord",
+    "ordering": "After held package, matching kernel-catalog checks and DevCon identity; before the first device install.",
+    "preferred_key": "SOFTWARE\\VB-Audio\\Cable",
+    "value": 1,
+    "value_name": "VBAudioCableWDM_LoopBack",
+    "view": "Registry64"
+  },
+  "published_identity_verification": "GitHub git-commit readback confirms source, tree and sole parent; published tree equals independently reviewed final local tree.",
+  "published_source": "1d6a9190f1b7dcbbec0b37fec18b8b9c6046e6c8",
+  "published_tree": "bc60685f9b71b8ebfbc8fed29700a149e3101730",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "review": {
+    "all_other_tree_paths_unchanged": true,
+    "diff_check": "PASS",
+    "independent_peer": "ACCEPTED_FINAL_ONE_FILE_AND_BOUNDED_CIM_CHILD",
+    "local_PowerShell_execution": "NOT_RUN",
+    "native_execution_original_result_received": false,
+    "python_contract_inventory": 433,
+    "python_contract_source": "UNCHANGED_NOT_RERUN_FOR_THIS_POWERSHELL_ONLY_CHANGE",
+    "root": "ACCEPTED"
+  },
+  "schema": "resonance.native-loopback-source-review/1",
+  "sole_parent": "4394278f7b1788307b1bde385cbbc1eec63caccc",
+  "source_review_receipt_sha256": "9dd6c765495e8fb3cf8fb04a76c2fe9632f00e5e51cf46b6d82170da6e702c24",
+  "status": "CODE_AND_INDEPENDENT_REVIEW_ACCEPTED_NATIVE_RESULT_PENDING"
+}
