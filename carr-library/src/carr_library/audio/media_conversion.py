@@ -20,7 +20,7 @@ from ..native_file_metadata import stream_change_time
 from ..operations.broker import ResourceBroker
 from ..operations.models import ResourceCancelled, ResourceRequest, ResourceStateError
 from .capture_types import AudioBudget, AudioCancelled
-from .jobs import (RenderCancelled, atomic_json, checked_directory, file_identity, project_lock,
+from .jobs import (RenderCancelled, atomic_json, checked_directory, decode_json_bytes, file_identity, project_lock,
                    publish_new, publish_noreplace, read_json, verified_reader, _sync_directory)
 from . import media_worker
 from .media_types import (ConversionAllowance, ConversionPreset, DIRECTORY, MAX_ITEMS, MAX_JOBS,
@@ -194,11 +194,14 @@ def verified_results(job, definition, *, cancelled=lambda: False, content_cancel
         receipt_path = directory / 'receipt.json'
         receipt_identity = file_identity(regular(receipt_path))
         with verified_reader(receipt_path, expected_identity=receipt_identity) as stream:
-            receipt = validate_receipt(read_json(receipt_path, limit=MAX_RECEIPT_BYTES), definition, row)
-            # Parsing and hashing stay inside the same strict reader fence;
-            # later callbacks cannot authorize different raw receipt bytes.
-            checksum = _content_hash(stream, receipt_identity[2], content_cancelled)
-            files.append((receipt_path, receipt_identity, stream_change_time(stream), checksum))
+            raw_receipt = stream.read(MAX_RECEIPT_BYTES + 1)
+            media_worker.check(content_cancelled)
+            if len(raw_receipt) > MAX_RECEIPT_BYTES:
+                raise ValueError('Audio project manifest is too large.')
+            # Decode and bind exactly the same bytes from the held reader.
+            receipt = validate_receipt(decode_json_bytes(raw_receipt), definition, row)
+            files.append((receipt_path, receipt_identity, stream_change_time(stream),
+                          sha256(raw_receipt).hexdigest()))
         if found != {'receipt.json', receipt['output']['path']}:
             raise ValueError('A completed media item differs from its verified receipt.')
         _hash(directory / receipt['output']['path'], receipt['output'], cancelled, observed=files)

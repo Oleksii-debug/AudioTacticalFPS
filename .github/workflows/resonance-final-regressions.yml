@@ -171,6 +171,28 @@ jobs:
             tests/ui/test_audio_publication.py \
             tests/test_res13_publication_dialog.py \
             tests/ui/test_audio_native_probe_policy.py \
+            tests/audio/test_job_integrity.py \
+            tests/audio/test_kx47_omnivoice.py \
+            tests/audio/test_omnivoice_avx2_legacy_compatibility.py \
+            tests/audio/test_omnivoice_cpu_runtime.py \
+            tests/audio/test_omnivoice_output_authority.py \
+            tests/audio/test_omnivoice_output_signal.py \
+            tests/audio/test_omnivoice_runtime_union.py \
+            tests/audio/test_openvoice_pcm_output.py \
+            tests/audio/test_openvoice_reference_signal.py \
+            tests/audio/test_res01_portable_receipt.py \
+            tests/audio/test_res12_audio_snapshot_reads.py \
+            tests/audio/test_res12_media_admission.py \
+            tests/audio/test_res12_media_processor_admission.py \
+            tests/audio/test_res12_reader_close.py \
+            tests/storage/test_incremental_media_cancellation.py \
+            tests/ui/test_incremental_backup_dialog.py \
+            tests/storage/test_incremental_backup.py \
+            tests/storage/test_library_backup.py \
+            tests/storage/test_library_restore_cancel_boundary.py \
+            tests/storage/test_res12_library_stage_owners.py \
+            tests/storage/test_res12_library_backup_reads.py \
+            tests/storage/test_incremental_backup_cli.py \
             2>&1 | tee final-regression-results/source-contracts.txt
       - name: Install the exact source wheel
         if: ${{ !cancelled() && steps.source.outcome == 'success' }}
@@ -234,6 +256,28 @@ jobs:
             tests/ui/test_audio_publication.py \
             tests/test_res13_publication_dialog.py \
             tests/ui/test_audio_native_probe_policy.py \
+            tests/audio/test_job_integrity.py \
+            tests/audio/test_kx47_omnivoice.py \
+            tests/audio/test_omnivoice_avx2_legacy_compatibility.py \
+            tests/audio/test_omnivoice_cpu_runtime.py \
+            tests/audio/test_omnivoice_output_authority.py \
+            tests/audio/test_omnivoice_output_signal.py \
+            tests/audio/test_omnivoice_runtime_union.py \
+            tests/audio/test_openvoice_pcm_output.py \
+            tests/audio/test_openvoice_reference_signal.py \
+            tests/audio/test_res01_portable_receipt.py \
+            tests/audio/test_res12_audio_snapshot_reads.py \
+            tests/audio/test_res12_media_admission.py \
+            tests/audio/test_res12_media_processor_admission.py \
+            tests/audio/test_res12_reader_close.py \
+            tests/storage/test_incremental_media_cancellation.py \
+            tests/ui/test_incremental_backup_dialog.py \
+            tests/storage/test_incremental_backup.py \
+            tests/storage/test_library_backup.py \
+            tests/storage/test_library_restore_cancel_boundary.py \
+            tests/storage/test_res12_library_stage_owners.py \
+            tests/storage/test_res12_library_backup_reads.py \
+            tests/storage/test_incremental_backup_cli.py \
             2>&1 | tee final-regression-results/installed-contracts.txt
       - name: Prepare the exact installed native publication probe
         if: ${{ !cancelled() && runner.os == 'Windows' && steps.installed.outcome == 'success' }}

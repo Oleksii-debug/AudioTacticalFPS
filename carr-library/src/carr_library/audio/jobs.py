@@ -91,17 +91,32 @@ def verified_reader(path, *, expected_identity=None):
 
 def sha256_file(path, *, cancelled=lambda: False, expected_identity=None):
     check_cancelled(cancelled)
-    result = hashlib.sha256()
     with verified_reader(path, expected_identity=expected_identity) as stream:
-        remaining = os.fstat(stream.fileno()).st_size
-        while remaining:
-            check_cancelled(cancelled)
-            block = stream.read(min(1024 * 1024, remaining))
-            if not block:
-                raise RuntimeError('An audio input was truncated during verification.')
-            result.update(block)
-            remaining -= len(block)
+        # A later fstat must not enlarge an already admitted read allowance.
+        size = expected_identity[2] if expected_identity is not None else os.fstat(stream.fileno()).st_size
+        result = _sha256_stream(stream, size, cancelled=cancelled)
+    check_cancelled(cancelled)
+    return result
+
+
+def _sha256_stream(stream, size, *, cancelled=lambda: False):
+    """Hash exactly the admitted bytes, with a single trailing-byte sentinel."""
+    if type(size) is not int or size < 0:
+        raise ValueError('Invalid audio input byte allowance.')
+    result = hashlib.sha256()
+    remaining = size
+    while remaining:
         check_cancelled(cancelled)
+        block = stream.read(min(1024 * 1024, remaining))
+        if not block:
+            raise RuntimeError('An audio input was truncated during verification.')
+        result.update(block)
+        remaining -= len(block)
+    # Preserve the primary Stop at the old post-payload boundary before any
+    # newly introduced EOF probe can fail or block.
+    check_cancelled(cancelled)
+    if stream.read(1):
+        raise RuntimeError('An audio input changed size during verification.')
     check_cancelled(cancelled)
     return result.hexdigest()
 
@@ -233,7 +248,11 @@ def read_json_bytes(path, *, limit=65536):
 
 def read_json(path, *, limit=65536):
     """Read at most the declared budget, rejecting ambiguous JSON objects."""
-    data = read_json_bytes(path, limit=limit)
+    return decode_json_bytes(read_json_bytes(path, limit=limit))
+
+
+def decode_json_bytes(data):
+    """Decode an already bounded snapshot with the shared strict JSON rules."""
 
     def unique(pairs):
         result = {}

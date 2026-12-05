@@ -1,5 +1,6 @@
 """A verified media prefix must still match after later observer callbacks."""
 from contextlib import contextmanager
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -348,3 +349,152 @@ def test_resume_final_content_pass_honors_current_control_and_stop(
     state = json.loads((job / 'job.json').read_bytes())
     assert state['status'] == ('paused' if action == 'pause' else 'cancelled')
     assert state['completed'] == 2 and committed_hashes(job) == before
+
+
+@pytest.mark.parametrize('operation', ['helper', 'service'])
+def test_only_one_final_content_sweep_follows_the_last_observer(completed, monkeypatch, operation):
+    service, job, definition, _, _ = completed
+    recheck = conversion._recheck_results
+    callbacks, sweeps = [], []
+
+    def cancelled():
+        # A caller cannot invalidate already admitted content after this point.
+        assert not sweeps
+        callbacks.append(True)
+        return False
+
+    def final_sweep(*args, **kwargs):
+        assert callbacks
+        sweeps.append(len(callbacks))
+        return recheck(*args, **kwargs)
+
+    monkeypatch.setattr(conversion, '_recheck_results', final_sweep)
+    if operation == 'helper':
+        assert len(conversion.verified_results(job, definition, cancelled=cancelled)) == 3
+    else:
+        assert service.verify(job.name, cancelled=cancelled)['completed'] == 3
+    assert sweeps == [len(callbacks)]
+
+
+@pytest.mark.parametrize('size', [0, 64, 1024**2 + 17])
+@pytest.mark.parametrize('change', ['unchanged', 'appended', 'truncated'])
+def test_content_hash_keeps_the_retained_byte_bound(tmp_path, size, change):
+    original = b'\x11' * size
+    actual = original
+    if change == 'appended':
+        actual += b'\x22' * (1024**2)
+    elif change == 'truncated':
+        actual = original[:-1]
+    path = tmp_path / 'retained.media'
+    path.write_bytes(actual)
+    requested, received = [], []
+    with path.open('rb') as stream:
+        class Observed:
+            def read(self, count):
+                requested.append(count)
+                block = stream.read(count)
+                received.append(len(block))
+                return block
+
+        if change == 'unchanged' or change == 'truncated' and size == 0:
+            assert jobs._sha256_stream(Observed(), size) == sha256(original).hexdigest()
+        else:
+            with pytest.raises(RuntimeError, match='changed size|truncated'):
+                jobs._sha256_stream(Observed(), size)
+    assert sum(received) <= size + 1
+    assert all(1 <= count <= 1024**2 for count in requested)
+    if change != 'truncated' or size == 0:
+        assert requested[-1] == 1
+
+
+@pytest.mark.parametrize('mode', ['requested', 'raised'])
+def test_hash_preserves_pending_stop_before_the_eof_probe(tmp_path, monkeypatch, mode):
+    path = tmp_path / 'retained.media'
+    path.write_bytes(b'A' * 64)
+    original = jobs._open_payload_file
+    requested = []
+    stopped = InterruptedError('Primary Stop after the last payload read.')
+
+    class Observed:
+        def __init__(self, stream):
+            self.stream = stream
+
+        def __getattr__(self, name):
+            return getattr(self.stream, name)
+
+        def read(self, size):
+            requested.append(size)
+            if size == 1:
+                raise OSError('A later EOF observation must not mask pending Stop.')
+            return self.stream.read(size)
+
+    def cancelled():
+        if requested:
+            if mode == 'raised':
+                raise stopped
+            return True
+        return False
+
+    monkeypatch.setattr(jobs, '_open_payload_file', lambda value: Observed(original(value)))
+    with pytest.raises(InterruptedError if mode == 'raised' else jobs.RenderCancelled) as caught:
+        jobs.sha256_file(path, cancelled=cancelled, expected_identity=jobs.file_identity(path.stat()))
+    if mode == 'raised':
+        assert caught.value is stopped
+    assert requested == [64]
+
+
+@pytest.mark.parametrize('operation', ['helper', 'service'])
+def test_receipt_decode_and_digest_use_the_same_held_raw_bytes(completed, monkeypatch, operation):
+    service, job, definition, _, paths = completed
+    raw = b' \n' + paths['receipt'].read_bytes() + b'\n '
+    paths['receipt'].write_bytes(raw)
+    open_snapshot, decode, digest = jobs._open_json_file, conversion.decode_json_bytes, conversion.sha256
+    decoded, digested = [], []
+
+    def snapshot(path):
+        assert Path(path).name != 'receipt.json', 'Immutable receipt reopened as a mutable JSON snapshot.'
+        return open_snapshot(path)
+
+    def decode_receipt(data):
+        decoded.append(data)
+        return decode(data)
+
+    def hash_receipt(data=b''):
+        if data:
+            digested.append(data)
+        return digest(data)
+
+    monkeypatch.setattr(jobs, '_open_json_file', snapshot)
+    monkeypatch.setattr(conversion, 'decode_json_bytes', decode_receipt)
+    monkeypatch.setattr(conversion, 'sha256', hash_receipt)
+    if operation == 'helper':
+        assert len(conversion.verified_results(job, definition)) == 3
+    else:
+        assert service.verify(job.name)['completed'] == 3
+    assert decoded[0] == raw and len(decoded) == 3
+    assert digested == decoded
+
+
+@pytest.mark.parametrize('damage,match', [
+    ('duplicate', 'Duplicate audio project field'),
+    ('nonfinite', 'Nonfinite audio project value'),
+    ('overflow', 'Nonfinite audio project value'),
+    ('oversized', 'too large'),
+])
+def test_held_receipt_keeps_strict_json_and_size_admission(completed, damage, match):
+    service, job, _, _, paths = completed
+    raw = paths['receipt'].read_bytes()
+    if damage == 'duplicate':
+        raw = raw[:-1] + b', "index": 1}'
+    elif damage in ('nonfinite', 'overflow'):
+        original = b'"decoded_frames": 80'
+        assert original in raw
+        raw = raw.replace(original, b'"decoded_frames": ' +
+                          (b'NaN' if damage == 'nonfinite' else b'1e309'))
+    else:
+        raw += b' ' * conversion.MAX_RECEIPT_BYTES
+    paths['receipt'].write_bytes(raw)
+    before = (job / 'job.json').read_bytes()
+    with pytest.raises(ValueError, match=match):
+        service.verify(job.name)
+    assert (job / 'job.json').read_bytes() == before

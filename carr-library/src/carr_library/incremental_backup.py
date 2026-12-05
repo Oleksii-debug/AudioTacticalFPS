@@ -61,7 +61,7 @@ def _manifest_bytes(folder):
     return _read(path, library_backup.MAX_MANIFEST)
 
 
-def _full(vault, token, destination, cancelled):
+def _full(vault, token, destination, cancelled, *, content_cancelled=None):
     """Authenticate transport bytes, then the exact canonical complete snapshot."""
     _digest(token)
     _check(cancelled)
@@ -75,7 +75,8 @@ def _full(vault, token, destination, cancelled):
     digest = sha256(_manifest_bytes(destination)).hexdigest()
     # The existing validator owns format migration and every typed state namespace.
     # Do not narrow this to a donor branch's format or bypass retained-input checks.
-    library_backup.verify_backup(destination, digest, cancelled=cancelled)
+    library_backup.verify_backup(destination, digest, cancelled=cancelled,
+                                 content_cancelled=content_cancelled)
     return digest
 
 
@@ -150,12 +151,13 @@ def _admitted(app, cancelled):
 
 
 def create_snapshot(app, repository, *, parent=None, max_bytes=None,
-                    cancelled=lambda: False):
+                    cancelled=lambda: False, content_cancelled=None):
+    """Keep the pure content Stop query separate from resource checkpoints."""
     result = None
     try:
         with _admitted(app, cancelled) as stopped:
             result = _create_snapshot(app, repository, parent=parent, max_bytes=max_bytes,
-                                      cancelled=stopped)
+                                      cancelled=stopped, content_cancelled=content_cancelled)
     except Exception:
         if result is None:
             raise
@@ -167,7 +169,7 @@ def create_snapshot(app, repository, *, parent=None, max_bytes=None,
 
 
 def _create_snapshot(app, repository, *, parent=None, max_bytes=None,
-                     cancelled=lambda: False):
+                     cancelled=lambda: False, content_cancelled=None):
     """Publish a verified complete directory through the shared chunk transport."""
     _check(cancelled)
     if parent is not None:
@@ -181,10 +183,13 @@ def _create_snapshot(app, repository, *, parent=None, max_bytes=None,
         stage = Path(temporary.name)
         if parent is not None:
             with TemporaryDirectory(prefix='parent-', dir=stage) as parent_stage:
-                _full(vault, parent, Path(parent_stage) / 'full', cancelled)
+                _full(vault, parent, Path(parent_stage) / 'full', cancelled,
+                      content_cancelled=content_cancelled)
         full = stage / 'full'
-        canonical_digest = library_backup.create_backup(app, full, cancelled=cancelled)
-        library_backup.verify_backup(full, canonical_digest, cancelled=cancelled)
+        canonical_digest = library_backup.create_backup(app, full, cancelled=cancelled,
+                                                       content_cancelled=content_cancelled)
+        library_backup.verify_backup(full, canonical_digest, cancelled=cancelled,
+                                     content_cancelled=content_cancelled)
         stats = dict(new_chunks=0, reused_chunks=0, new_bytes=0, reused_bytes=0)
         completed = 0
         def observe(value):
@@ -248,18 +253,20 @@ def list_snapshots(repository, *, cancelled=lambda: False):
     return rows
 
 
-def verify_snapshot(repository, snapshot_sha256, *, cancelled=lambda: False):
+def verify_snapshot(repository, snapshot_sha256, *, cancelled=lambda: False, content_cancelled=None):
     _check(cancelled)
     vault = _vault(repository)
     with TemporaryDirectory(prefix='.carr-incremental-', dir=vault.root.parent) as temporary:
-        digest = _full(vault, snapshot_sha256, Path(temporary) / 'full', cancelled)
+        digest = _full(vault, snapshot_sha256, Path(temporary) / 'full', cancelled,
+                       content_cancelled=content_cancelled)
         value = vault._manifest(snapshot_sha256, snapshot_sha256)
     return {'snapshot_sha256': snapshot_sha256, 'backup_manifest_sha256': digest,
             'files': len(value['files']), 'payload_bytes': value['total_bytes'],
             'payloads_verified': True, 'status': 'verified'}
 
 
-def materialize_snapshot(repository, snapshot_sha256, destination, *, cancelled=lambda: False):
+def materialize_snapshot(repository, snapshot_sha256, destination, *, cancelled=lambda: False,
+                         content_cancelled=None):
     """Publish the validated ordinary backup through the shared exclusive rename."""
     _check(cancelled)
     vault = _vault(repository)
@@ -267,7 +274,7 @@ def materialize_snapshot(repository, snapshot_sha256, destination, *, cancelled=
     temporary = TemporaryDirectory(prefix='.carr-incremental-', dir=destination.parent)
     try:
         full = Path(temporary.name) / 'full'
-        digest = _full(vault, snapshot_sha256, full, cancelled)
+        digest = _full(vault, snapshot_sha256, full, cancelled, content_cancelled=content_cancelled)
         _check(cancelled)
         vault._check_root()
         publish_directory_no_replace(full, destination)
@@ -286,7 +293,8 @@ def materialize_snapshot(repository, snapshot_sha256, destination, *, cancelled=
     return result
 
 
-def restore_snapshot(repository, snapshot_sha256, destination, *, cancelled=lambda: False):
+def restore_snapshot(repository, snapshot_sha256, destination, *, cancelled=lambda: False,
+                     content_cancelled=None):
     """Restore only through canonical restore_backup; never open or resume jobs."""
     _check(cancelled)
     vault = _vault(repository)
@@ -294,9 +302,10 @@ def restore_snapshot(repository, snapshot_sha256, destination, *, cancelled=lamb
     temporary = TemporaryDirectory(prefix='.carr-incremental-', dir=vault.root.parent)
     try:
         full = Path(temporary.name) / 'full'
-        digest = _full(vault, snapshot_sha256, full, cancelled)
+        digest = _full(vault, snapshot_sha256, full, cancelled, content_cancelled=content_cancelled)
         vault._check_root()
-        restored = library_backup.restore_backup(full, destination, digest, cancelled=cancelled)
+        restored = library_backup.restore_backup(full, destination, digest, cancelled=cancelled,
+                                                 content_cancelled=content_cancelled)
     except BaseException:
         _cleanup(temporary)
         raise
