@@ -764,18 +764,33 @@ class MediaConversionDialog:
                     completed=summary['completed'], total=summary['total']) +
                     _duration_note((row.get('codec') for row in summary['outputs']), self._t))
 
+    def _submit_output_check(self, title, work, *, kind, total=None):
+        # A refused dispatch must not erase the last verified result. An
+        # admitted operation invalidates it, unless its completion already
+        # published fresh evidence synchronously.
+        completed = False
+
+        def complete(summary):
+            nonlocal completed
+            self._verified(summary)
+            completed = True
+
+        if self.session.submit(title, work, complete, kind=kind, total=total):
+            if not completed and self.session.current():
+                self.summary = None
+                self.outputs.SetItems([])
+                self.controls()
+
     def start(self, event=None):
         if self.current_job is None:
             return
         identity = self.current_job
-        self.summary = None
-        self.outputs.SetItems([])
         def work():
             self.service.run(identity, cancelled=self.session.stopped, progress=self.progress())
             # Completion has been published. A late stop cannot replace that
             # truthful result; final read-only verification still checks bytes.
             return self.service.verify(identity, cancelled=lambda: not self.session.current())
-        self.session.submit(self._t('Converting reviewed local media'), work, self._verified,
+        self._submit_output_check(self._t('Converting reviewed local media'), work,
             kind='run', total=len(self.definition['inputs']))
 
     def pause(self, event=None):
@@ -800,11 +815,9 @@ class MediaConversionDialog:
         if self.current_job is None:
             return
         identity = self.current_job
-        self.summary = None
-        self.outputs.SetItems([])
-        self.session.submit(self._t('Verifying saved media outputs'),
+        self._submit_output_check(self._t('Verifying saved media outputs'),
             lambda: self.service.verify(identity, cancelled=self.session.stopped),
-            self._verified, kind='verify')
+            kind='verify')
 
     def export(self, event=None):
         if self.current_job is None or self.summary is None:
