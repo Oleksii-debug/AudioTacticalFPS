@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "scope": "Real Linux FFmpeg output with strict CP1252 decoder emulation; not Windows execution",
+  "source_base": "a7324d2d2a0009b189a382d00334ad1307686675",
+  "original_fixture_blob": "3fe7c566b8278d7c93e59b66acefec39f3762772",
+  "producer_command": [
+    "/usr/bin/ffmpeg",
+    "-hide_banner",
+    "-nostats",
+    "-i",
+    "/tmp/res15-loudness-fixture/evidence/\u043c\u0430\u0439\u0441\u0442\u0435\u0440.wav",
+    "-af",
+    "loudnorm=I=-18:TP=-1:LRA=11:print_format=json",
+    "-f",
+    "null",
+    "-"
+  ],
+  "ffmpeg_sha256": "e8a8d46f5225f3062cec7c07fb145d58ae73c603cb740dcd5bad34bfb54e455a",
+  "ffmpeg_version": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "exit": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "6b5b651a562a8f0e64aee4c7097a309d10bbd4a7dd968d869fe81df2320b84b5",
+  "stderr_bytes": 1091,
+  "strict_cp1252_failure": {
+    "type": "UnicodeDecodeError",
+    "encoding": "charmap",
+    "start": 134,
+    "end": 135,
+    "reason": "character maps to <undefined>",
+    "offending_hex": "81"
+  },
+  "strict_utf8_decode": "PASS",
+  "unchanged_report_parser_measurement": {
+    "integrated_lufs": -15.45,
+    "true_peak_dbfs": -14.75,
+    "loudness_range_lu": 0.0
+  }
+}

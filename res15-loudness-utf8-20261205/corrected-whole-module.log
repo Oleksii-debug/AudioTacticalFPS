@@ -1,0 +1,61 @@
+RUN: required suite: tests/audio/test_res04_loudness_measurement.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/638a3b4903a2/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/res15-loudness-fixture/source/carr-library
+configfile: pyproject.toml
+collecting ... collected 42 items
+
+tests/audio/test_res04_loudness_measurement.py::test_invalid_report[] PASSED [  2%]
+tests/audio/test_res04_loudness_measurement.py::test_invalid_report[{}] PASSED [  4%]
+tests/audio/test_res04_loudness_measurement.py::test_invalid_report[{"input_i":"-18.01","input_tp":"0.30","input_lra":"2.0"}{"input_i":"-18.01","input_tp":"0.30","input_lra":"2.0"}] PASSED [  7%]
+tests/audio/test_res04_loudness_measurement.py::test_invalid_report[{"input_i":"-18"}] PASSED [  9%]
+tests/audio/test_res04_loudness_measurement.py::test_invalid_report[{"input_i":true,"input_tp":"0.30","input_lra":"2.0"}] PASSED [ 11%]
+tests/audio/test_res04_loudness_measurement.py::test_invalid_report[{"input_i":"-18.01","input_tp":false,"input_lra":"2.0"}] PASSED [ 14%]
+tests/audio/test_res04_loudness_measurement.py::test_invalid_report[{"input_i":"-18.01","input_tp":"0.30","input_lra":null}] PASSED [ 16%]
+tests/audio/test_res04_loudness_measurement.py::test_invalid_report[{"input_i":"nan","input_tp":"0.30","input_lra":"2.0"}] PASSED [ 19%]
+tests/audio/test_res04_loudness_measurement.py::test_invalid_report[{"input_i":"-18.01","input_tp":"inf","input_lra":"2.0"}] PASSED [ 21%]
+tests/audio/test_res04_loudness_measurement.py::test_invalid_report[{"input_i":"-18.01","input_tp":"0.30","input_lra":"-inf"}] PASSED [ 23%]
+tests/audio/test_res04_loudness_measurement.py::test_invalid_report[{"input_i":"-18.01","input_tp":"0.30","input_lra":"-0.01"}] PASSED [ 26%]
+tests/audio/test_res04_loudness_measurement.py::test_invalid_report[{"input_i":"-18.01","input_tp":1e999,"input_lra":"2.0"}] PASSED [ 28%]
+tests/audio/test_res04_loudness_measurement.py::test_invalid_report[{"input_i":"-1e999","input_tp":"0.30","input_lra":"2.0"}] PASSED [ 30%]
+tests/audio/test_res04_loudness_measurement.py::test_invalid_report[{"input_i":"-18.01","input_tp":"0.30","input_lra":"2.0","input_lra":"4.0"}] PASSED [ 33%]
+tests/audio/test_res04_loudness_measurement.py::test_invalid_report[{"input_i":"-18.01","input_i":"-10","input_tp":"0.30","input_lra":"2.0"}] PASSED [ 35%]
+tests/audio/test_res04_loudness_measurement.py::test_valid_report[{"input_i":"-18.01","input_tp":"0.30","input_lra":"2.0"}-expected0] PASSED [ 38%]
+tests/audio/test_res04_loudness_measurement.py::test_valid_report[{"input_i":"-inf","input_tp":"-inf","input_lra":"0.00"}-expected1] PASSED [ 40%]
+tests/audio/test_res04_loudness_measurement.py::test_valid_report[{"input_i":"-inf","input_tp":"-3.00","input_lra":"0.00"}-expected2] PASSED [ 42%]
+tests/audio/test_res04_loudness_measurement.py::test_valid_report[{"input_i":-18,"input_tp":-1,"input_lra":0}-expected3] PASSED [ 45%]
+tests/audio/test_res04_loudness_measurement.py::test_real_pcm_and_lossless_decoder[tone-2-8000] PASSED [ 47%]
+tests/audio/test_res04_loudness_measurement.py::test_real_pcm_and_lossless_decoder[tone-2-24000] PASSED [ 50%]
+tests/audio/test_res04_loudness_measurement.py::test_real_pcm_and_lossless_decoder[tone-2-48000] PASSED [ 52%]
+tests/audio/test_res04_loudness_measurement.py::test_real_pcm_and_lossless_decoder[silence-2-8000] PASSED [ 54%]
+tests/audio/test_res04_loudness_measurement.py::test_real_pcm_and_lossless_decoder[silence-2-24000] PASSED [ 57%]
+tests/audio/test_res04_loudness_measurement.py::test_real_pcm_and_lossless_decoder[silence-2-48000] PASSED [ 59%]
+tests/audio/test_res04_loudness_measurement.py::test_real_pcm_and_lossless_decoder[tone-0.2-8000] PASSED [ 61%]
+tests/audio/test_res04_loudness_measurement.py::test_real_pcm_and_lossless_decoder[tone-0.2-24000] PASSED [ 64%]
+tests/audio/test_res04_loudness_measurement.py::test_real_pcm_and_lossless_decoder[tone-0.2-48000] PASSED [ 66%]
+tests/audio/test_res04_loudness_measurement.py::test_report_order[order0] PASSED [ 69%]
+tests/audio/test_res04_loudness_measurement.py::test_report_order[order1] PASSED [ 71%]
+tests/audio/test_res04_loudness_measurement.py::test_report_order[order2] PASSED [ 73%]
+tests/audio/test_res04_loudness_measurement.py::test_report_order[order3] PASSED [ 76%]
+tests/audio/test_res04_loudness_measurement.py::test_report_order[order4] PASSED [ 78%]
+tests/audio/test_res04_loudness_measurement.py::test_report_order[order5] PASSED [ 80%]
+tests/audio/test_res04_loudness_measurement.py::test_multiple_reports_are_rejected[False-{"input_tp":"-9","input_lra":"0","input_i":"-30"}] PASSED [ 83%]
+tests/audio/test_res04_loudness_measurement.py::test_multiple_reports_are_rejected[False-{"input_lra":"0","input_i":"-30","input_tp":"-9"}] PASSED [ 85%]
+tests/audio/test_res04_loudness_measurement.py::test_multiple_reports_are_rejected[False-{"input_tp":"-9"}] PASSED [ 88%]
+tests/audio/test_res04_loudness_measurement.py::test_multiple_reports_are_rejected[False-{"input_lra":"0","input_i":"-30","input_i":"-31","input_tp":"-9"}] PASSED [ 90%]
+tests/audio/test_res04_loudness_measurement.py::test_multiple_reports_are_rejected[True-{"input_tp":"-9","input_lra":"0","input_i":"-30"}] PASSED [ 92%]
+tests/audio/test_res04_loudness_measurement.py::test_multiple_reports_are_rejected[True-{"input_lra":"0","input_i":"-30","input_tp":"-9"}] PASSED [ 95%]
+tests/audio/test_res04_loudness_measurement.py::test_multiple_reports_are_rejected[True-{"input_tp":"-9"}] PASSED [ 97%]
+tests/audio/test_res04_loudness_measurement.py::test_multiple_reports_are_rejected[True-{"input_lra":"0","input_i":"-30","input_i":"-31","input_tp":"-9"}] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-9sf0ach8/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.48s call     tests/audio/test_res04_loudness_measurement.py::test_real_pcm_and_lossless_decoder[tone-2-8000]
+0.46s call     tests/audio/test_res04_loudness_measurement.py::test_real_pcm_and_lossless_decoder[tone-2-48000]
+0.42s call     tests/audio/test_res04_loudness_measurement.py::test_real_pcm_and_lossless_decoder[tone-2-24000]
+0.36s call     tests/audio/test_res04_loudness_measurement.py::test_real_pcm_and_lossless_decoder[silence-2-48000]
+0.31s call     tests/audio/test_res04_loudness_measurement.py::test_real_pcm_and_lossless_decoder[silence-2-8000]
+============================== 42 passed in 3.06s ==============================
+PASS: tests/audio/test_res04_loudness_measurement.py: junit_passed=42, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.29
+Required suites complete: 1; passed=1; failed=0

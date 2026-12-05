@@ -1,0 +1,75 @@
+{
+  "source_base": "a7324d2d2a0009b189a382d00334ad1307686675",
+  "source_candidate": "5f7910bfc8583f26b823a7e4aa4dcb39f96a04eb",
+  "pull_request": 2505,
+  "path": "carr-library/tests/audio/test_res04_loudness_measurement.py",
+  "original_blob": "3fe7c566b8278d7c93e59b66acefec39f3762772",
+  "corrected_blob": "829b5241812db0b9b43520e2e396255e760bcd02",
+  "correction": "Only encoding='utf-8' on the existing captured FFmpeg subprocess",
+  "inverse_is_exact_original": true,
+  "production_ffmpeg_blob": "0abe30c5fc106564306cfe39cd40e242cadfb19b",
+  "production_log_decode": "UTF-8 at line221; unchanged",
+  "baseline": {
+    "status": "PASS",
+    "scope": "Real Linux FFmpeg output with strict CP1252 decoder emulation; not Windows execution",
+    "source_base": "a7324d2d2a0009b189a382d00334ad1307686675",
+    "original_fixture_blob": "3fe7c566b8278d7c93e59b66acefec39f3762772",
+    "producer_command": [
+      "/usr/bin/ffmpeg",
+      "-hide_banner",
+      "-nostats",
+      "-i",
+      "/tmp/res15-loudness-fixture/evidence/майстер.wav",
+      "-af",
+      "loudnorm=I=-18:TP=-1:LRA=11:print_format=json",
+      "-f",
+      "null",
+      "-"
+    ],
+    "ffmpeg_sha256": "e8a8d46f5225f3062cec7c07fb145d58ae73c603cb740dcd5bad34bfb54e455a",
+    "ffmpeg_version": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "exit": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "6b5b651a562a8f0e64aee4c7097a309d10bbd4a7dd968d869fe81df2320b84b5",
+    "stderr_bytes": 1091,
+    "strict_cp1252_failure": {
+      "type": "UnicodeDecodeError",
+      "encoding": "charmap",
+      "start": 134,
+      "end": 135,
+      "reason": "character maps to <undefined>",
+      "offending_hex": "81"
+    },
+    "strict_utf8_decode": "PASS",
+    "unchanged_report_parser_measurement": {
+      "integrated_lufs": -15.45,
+      "true_peak_dbfs": -14.75,
+      "loudness_range_lu": 0
+    }
+  },
+  "whole_module": {
+    "command": [
+      "/workspace/scratch/638a3b4903a2/test-env/bin/python",
+      "-B",
+      "-X",
+      "utf8",
+      "scripts/ci_check.py",
+      "tests/audio/test_res04_loudness_measurement.py"
+    ],
+    "exit": 0,
+    "seconds": 3.385,
+    "log_bytes": 6738,
+    "log_sha256": "44c977b66e07aeeb9ef76acc4c746f867bf443e08f5e31650f0a95e3e759e436",
+    "scope": "One complete corrected-module run on Linux Python3.12.16/pytest9.0.2 with actual FFmpeg; not native Windows"
+  },
+  "cases": 42,
+  "passed": 42,
+  "failed": 0,
+  "skipped": 0,
+  "distinct_original_ids": 42,
+  "native_windows": "NOT_RUN",
+  "new_test_cases": 0,
+  "new_workflows": 0,
+  "owner_activation": "UNCHANGED",
+  "selectors_and_counts": "UNCHANGED"
+}
