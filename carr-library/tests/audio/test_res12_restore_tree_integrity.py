@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import time
 import wave
 
 import pytest
@@ -237,3 +238,118 @@ def test_restore_revalidates_nested_tree_after_publication_stop_probe(
     assert snapshot.read_bytes() == before
     assert all(path.read_bytes() == data for path, data in originals.items())
     assert not list(tmp_path.glob('.audio-restore-*'))
+
+
+
+def _mutate_preserving_ordinary_identity(path):
+    identity = jobs._replacement_identity(path.lstat())
+    # NTFS ChangeTime must differ even on a coarse system timer.
+    if os.name == 'nt':
+        time.sleep(0.06)
+    _mutate(path)
+    if os.name == 'nt':
+        assert jobs._replacement_identity(path.lstat()) == identity
+
+
+def _assert_rejected_restore(tmp_path, snapshot, before, originals, target):
+    assert not target.exists()
+    assert snapshot.read_bytes() == before
+    assert all(path.read_bytes() == data for path, data in originals.items())
+    assert not list(tmp_path.glob('.audio-restore-*'))
+
+
+@pytest.mark.parametrize('point', [PROJECT, RECOVERY, CACHE, RENDER, 'restore-manifest.json'])
+def test_restore_rejects_timestamp_preserving_file_after_hash(tmp_path, monkeypatch, point):
+    snapshot, originals = _snapshot(tmp_path, 23)
+    before = snapshot.read_bytes()
+    target = tmp_path / 'restored'
+    real_hash = backup.sha256_file
+    changed = False
+
+    def readback(path, **kwargs):
+        nonlocal changed
+        digest = real_hash(path, **kwargs)
+        stage = next(tmp_path.glob('.audio-restore-*')) / 'project'
+        if path == stage / point and not changed:
+            changed = True
+            _mutate_preserving_ordinary_identity(path)
+        return digest
+
+    monkeypatch.setattr(backup, 'sha256_file', readback)
+    with pytest.raises(ValueError, match='Restored snapshot tree changed'):
+        backup.restore_project(snapshot, target)
+    assert changed
+    _assert_rejected_restore(tmp_path, snapshot, before, originals, target)
+
+
+@pytest.mark.parametrize('point', [PROJECT, RECOVERY, CACHE, RENDER, 'restore-manifest.json'])
+@pytest.mark.parametrize('probe', [1, 2])
+def test_restore_rejects_timestamp_preserving_file_at_publication(tmp_path, monkeypatch, point, probe):
+    snapshot, originals = _snapshot(tmp_path, 23)
+    before = snapshot.read_bytes()
+    target = tmp_path / 'restored'
+    real_publish = backup.publish_noreplace
+    active = False
+    checks = 0
+
+    def publish(source, destination, **kwargs):
+        nonlocal active
+        active = True
+        try:
+            return real_publish(source, destination, **kwargs)
+        finally:
+            active = False
+
+    def stop():
+        nonlocal checks
+        if active:
+            checks += 1
+            if checks == probe:
+                stage = next(tmp_path.glob('.audio-restore-*')) / 'project'
+                _mutate_preserving_ordinary_identity(stage / point)
+        return False
+
+    monkeypatch.setattr(backup, 'publish_noreplace', publish)
+    with pytest.raises(ValueError, match='Restored snapshot tree changed'):
+        backup.restore_project(snapshot, target, cancelled=stop)
+    assert checks == probe
+    _assert_rejected_restore(tmp_path, snapshot, before, originals, target)
+
+
+@pytest.mark.parametrize('kind', ['file', 'directory'])
+@pytest.mark.parametrize('probe', [1, 2])
+def test_restore_rejects_timestamp_preserving_directory_change(tmp_path, monkeypatch, kind, probe):
+    snapshot, originals = _snapshot(tmp_path, 23)
+    before = snapshot.read_bytes()
+    target = tmp_path / 'restored'
+    real_publish = backup.publish_noreplace
+    active = False
+    checks = 0
+
+    def publish(source, destination, **kwargs):
+        nonlocal active
+        active = True
+        try:
+            return real_publish(source, destination, **kwargs)
+        finally:
+            active = False
+
+    def stop():
+        nonlocal checks
+        if active:
+            checks += 1
+            if checks == probe:
+                directory = next(tmp_path.glob('.audio-restore-*')) / 'project' / 'audio'
+                stamp = directory.stat()
+                if kind == 'directory':
+                    (directory / 'foreign').mkdir()
+                else:
+                    (directory / 'foreign.txt').write_bytes(b'foreign')
+                os.utime(directory, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+        return False
+
+    monkeypatch.setattr(backup, 'publish_noreplace', publish)
+    with pytest.raises(ValueError, match='Restored snapshot tree changed'):
+        backup.restore_project(snapshot, target, cancelled=stop)
+    assert checks == probe
+    _assert_rejected_restore(tmp_path, snapshot, before, originals, target)
