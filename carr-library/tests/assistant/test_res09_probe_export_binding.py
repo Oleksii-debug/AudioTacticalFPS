@@ -26,12 +26,17 @@ def section_parts(section):
 
 
 def render_html(documents):
-    result = '<!doctype html><html><head><meta charset="utf-8"><title>Translation derivative</title></head><body><p>Machine translation derivative; original source retained.</p>'
+    # Independently spell the language contract of these EN-to-UK fixtures.
+    result = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Translation derivative</title></head><body><p>Machine translation derivative; original source retained.</p>'
     for document in documents:
-        result += '\n<article><h1>' + escape(document['title']) + '</h1>'
+        result += '\n<article><h1 lang="">' + escape(document['title']) + '</h1>'
         for section in document['sections']:
             tag = {'heading': 'h2', 'paragraph': 'p', 'literal': 'pre'}[section['kind']]
-            result += f'\n<section><{tag}>{escape(section["translated"])}</{tag}><details><summary>Original</summary><pre>{escape(section["text"])}</pre></details></section>'
+            translated_language = '' if section['kind'] == 'literal' else 'uk'
+            original_language = '' if section['kind'] == 'literal' else 'en'
+            result += (f'\n<section lang="{translated_language}"><{tag}>{escape(section["translated"])}</{tag}>'
+                       f'<details lang="en"><summary>Original</summary><pre lang="{original_language}">'
+                       f'{escape(section["text"])}</pre></details></section>')
         result += '\n</article>'
     return result + '\n</body></html>'
 
