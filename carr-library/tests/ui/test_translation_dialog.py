@@ -20,9 +20,11 @@ class Service:
     def preview(self, profile, value, source, target, *, rate_per_million=None):
         self.calls.append(('preview', profile, value, source, target, rate_per_million))
         return {'estimated_cost': '0.20' if rate_per_million else None,
-                'source_sha256': 'a' * 64, 'calls': 1, 'characters': len(value)}
+                'source_sha256': 'a' * 64, 'calls': 1, 'characters': len(value),
+                'language_catalog_sha256': 'b' * 64}
 
-    def submit(self, profile, value, source, target, *, approval, title):
+    def submit(self, profile, value, source, target, *, approval, title, expected_language_catalog_sha256):
+        assert expected_language_catalog_sha256 == 'b' * 64
         self.calls.append(('submit', profile, value, source, target, approval, title))
         return approval.job_id
 
