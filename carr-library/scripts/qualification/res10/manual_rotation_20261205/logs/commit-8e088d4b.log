@@ -1,0 +1,140 @@
+..................FF                                                     [100%]
+=================================== FAILURES ===================================
+_ test_manual_rotation_request_review_and_publication_survive_two_restores[full] _
+
+app = <carr_library.application.LibraryApp object at 0x7f8ef4e0cc50>
+tmp_path = PosixPath('/workspace/scratch/9f892dd08f7e/verification/manual-rotation/commit-8e088d4b/test_manual_rotation_request_r0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8ef4e35700>
+family = 'full'
+
+    @pytest.mark.parametrize('family', ['full', 'pending'])
+    def test_manual_rotation_request_review_and_publication_survive_two_restores(app, tmp_path, monkeypatch, family):
+        path = tmp_path / 'sideways-original.pdf'
+        original = source(path, kind='ukr', source_clockwise=90)
+        workspace = app.create_workspace('Explicit rotation recovery')
+        selected = Config(languages='ukr', dpi=150, timeout=120, model_policy=POLICY, rotation_clockwise=270)
+        ocr_languages.store_preset(app.root, 'Ручний поворот 270', selected)
+        saved_presets = (app.root / ocr_languages.FILENAME).read_bytes()
+        assert json.loads(saved_presets)['version'] == 5
+>       pending = app.import_file(workspace, path, config=selected)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/storage/test_manual_ocr_rotation_replay.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/application.py:572: in import_file
+    return run_request(self.root, workspace, path, metadata, config or Config(),
+src/carr_library/ingest/worker.py:642: in run_request
+    return _run_request(root, workspace, source, metadata, config,
+src/carr_library/ingest/worker.py:708: in _run_request
+    with selected.reserve(request, operation_id='document:' + request_id,
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.operations.broker.ResourceBroker object at 0x7f8ef4713b30>
+request = ResourceRequest(cpu_slots=4, memory_bytes=3221225472, gpu_device=None, gpu_memory_bytes=0, disk_bytes=1073741824, disk...88d4b/test_manual_rotation_request_r0/source-library'), devices=(), additional_disks=((PosixPath('/tmp'), 536870912),))
+
+    @contextmanager
+    def reserve(self, request, *, operation_id, cancelled=lambda: False, timeout=60, run_timeout=None):
+        if not isinstance(request, ResourceRequest) or not callable(cancelled):
+            raise TypeError('Admission requires a typed request and a cancellation callback.')
+        _token(operation_id, 'operation identity')
+        timeout = _seconds(timeout, 'Admission wait timeout')
+        run_timeout = _seconds(run_timeout, 'Execution timeout', allow_none=True)
+        if cancelled():
+            raise ResourceCancelled('Resource admission was cancelled before starting heavy work.')
+        disks, volumes = [], []
+        for incoming, amount in request.disks:
+            path = local_path(incoming, exists=True)
+            regular(path, directory=True)
+            disks.append((path, amount))
+            volumes.append(str(path.stat().st_dev))
+        if disks:
+            offset = int(request.disk_path is not None)
+            request = replace(request, disk_path=disks[0][0] if offset else None,
+                              additional_disks=tuple(disks[offset:]))
+        deadline, lease, attempted = time.monotonic() + timeout, None, False
+        # Cover the admission gate exit too: a release error after publication
+        # must not strand a reservation before the first checkpoint.
+        with _close_stage_resource(None, label='Resource reservation',
+                                   close=lambda _: lease.release() if lease is not None else None):
+            while lease is None:
+                if cancelled():
+                    raise ResourceCancelled('Resource admission was cancelled while waiting.')
+                if attempted and time.monotonic() >= deadline:
+>                   raise ResourceTimeout('Timed out waiting for shared resources; heavy work was not started.')
+E                   carr_library.operations.models.ResourceTimeout: Timed out waiting for shared resources; heavy work was not started.
+
+src/carr_library/operations/broker.py:550: ResourceTimeout
+_ test_manual_rotation_request_review_and_publication_survive_two_restores[pending] _
+
+app = <carr_library.application.LibraryApp object at 0x7f8ef4713860>
+tmp_path = PosixPath('/workspace/scratch/9f892dd08f7e/verification/manual-rotation/commit-8e088d4b/test_manual_rotation_request_r1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8ef4712e70>
+family = 'pending'
+
+    @pytest.mark.parametrize('family', ['full', 'pending'])
+    def test_manual_rotation_request_review_and_publication_survive_two_restores(app, tmp_path, monkeypatch, family):
+        path = tmp_path / 'sideways-original.pdf'
+        original = source(path, kind='ukr', source_clockwise=90)
+        workspace = app.create_workspace('Explicit rotation recovery')
+        selected = Config(languages='ukr', dpi=150, timeout=120, model_policy=POLICY, rotation_clockwise=270)
+        ocr_languages.store_preset(app.root, 'Ручний поворот 270', selected)
+        saved_presets = (app.root / ocr_languages.FILENAME).read_bytes()
+        assert json.loads(saved_presets)['version'] == 5
+>       pending = app.import_file(workspace, path, config=selected)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/storage/test_manual_ocr_rotation_replay.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/application.py:572: in import_file
+    return run_request(self.root, workspace, path, metadata, config or Config(),
+src/carr_library/ingest/worker.py:642: in run_request
+    return _run_request(root, workspace, source, metadata, config,
+src/carr_library/ingest/worker.py:708: in _run_request
+    with selected.reserve(request, operation_id='document:' + request_id,
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.operations.broker.ResourceBroker object at 0x7f8ef65fbb30>
+request = ResourceRequest(cpu_slots=4, memory_bytes=3221225472, gpu_device=None, gpu_memory_bytes=0, disk_bytes=1073741824, disk...88d4b/test_manual_rotation_request_r1/source-library'), devices=(), additional_disks=((PosixPath('/tmp'), 536870912),))
+
+    @contextmanager
+    def reserve(self, request, *, operation_id, cancelled=lambda: False, timeout=60, run_timeout=None):
+        if not isinstance(request, ResourceRequest) or not callable(cancelled):
+            raise TypeError('Admission requires a typed request and a cancellation callback.')
+        _token(operation_id, 'operation identity')
+        timeout = _seconds(timeout, 'Admission wait timeout')
+        run_timeout = _seconds(run_timeout, 'Execution timeout', allow_none=True)
+        if cancelled():
+            raise ResourceCancelled('Resource admission was cancelled before starting heavy work.')
+        disks, volumes = [], []
+        for incoming, amount in request.disks:
+            path = local_path(incoming, exists=True)
+            regular(path, directory=True)
+            disks.append((path, amount))
+            volumes.append(str(path.stat().st_dev))
+        if disks:
+            offset = int(request.disk_path is not None)
+            request = replace(request, disk_path=disks[0][0] if offset else None,
+                              additional_disks=tuple(disks[offset:]))
+        deadline, lease, attempted = time.monotonic() + timeout, None, False
+        # Cover the admission gate exit too: a release error after publication
+        # must not strand a reservation before the first checkpoint.
+        with _close_stage_resource(None, label='Resource reservation',
+                                   close=lambda _: lease.release() if lease is not None else None):
+            while lease is None:
+                if cancelled():
+                    raise ResourceCancelled('Resource admission was cancelled while waiting.')
+                if attempted and time.monotonic() >= deadline:
+>                   raise ResourceTimeout('Timed out waiting for shared resources; heavy work was not started.')
+E                   carr_library.operations.models.ResourceTimeout: Timed out waiting for shared resources; heavy work was not started.
+
+src/carr_library/operations/broker.py:550: ResourceTimeout
+=========================== short test summary info ============================
+FAILED tests/storage/test_manual_ocr_rotation_replay.py::test_manual_rotation_request_review_and_publication_survive_two_restores[full]
+FAILED tests/storage/test_manual_ocr_rotation_replay.py::test_manual_rotation_request_review_and_publication_survive_two_restores[pending]
+2 failed, 18 passed, 2 deselected in 130.90s (0:02:10)

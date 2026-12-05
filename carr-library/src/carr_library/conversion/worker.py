@@ -62,7 +62,14 @@ def _extract_records(source, data, suffix, config, budget, deadline):
                 if unsupported:
                     raise ConversionError('PDF page ' + str(index) +
                         ' needs the existing reviewed import workflow: ' + ', '.join(sorted(unsupported)))
-                yield dict(record, logical_locator={'physical_page': index})
+                locator = {'physical_page': index}
+                provenance = record.get('provenance', {})
+                if 'manual_rotation' in provenance:
+                    locator.update(manual_rotation=provenance['manual_rotation'],
+                        ocr_coordinate_frame=provenance['ocr_coordinate_frame'],
+                        ocr_config={key: value for key, value in config_dict(selected).items()
+                                    if key != 'model_pack_path'})
+                yield dict(record, logical_locator=locator)
         return 'existing-page-ocr-v1', '\n\f\n', pages(), ['reading_preview_not_verified_for_quotation']
     raise ConversionError('This suffix is not present in the existing reader registry.')
 
@@ -73,11 +80,15 @@ def convert_request(message):
     if message['timeout'] != budget.timeout:
         raise ConversionError('Conversion worker time limits disagree.')
     manual_fields = set(config_dict(Config()))
+    current_shapes = (manual_fields, manual_fields | {'automatic_languages'})
+    allowed = (*current_shapes, *(shape | {'rotation_clockwise'} for shape in current_shapes))
     if (not isinstance(message['ocr_config'], dict)
-            or set(message['ocr_config']) not in (manual_fields,
-                                                  manual_fields | {'automatic_languages'})
+            or set(message['ocr_config']) not in allowed
             or 'automatic_languages' in message['ocr_config']
-            and message['ocr_config']['automatic_languages'] is not True):
+            and message['ocr_config']['automatic_languages'] is not True
+            or 'rotation_clockwise' in message['ocr_config']
+            and (type(message['ocr_config']['rotation_clockwise']) is not int
+                 or message['ocr_config']['rotation_clockwise'] not in (90, 180, 270))):
         raise ConversionError('Invalid conversion OCR configuration.')
     config = Config(**message['ocr_config'])
     source = Path(message['source'])

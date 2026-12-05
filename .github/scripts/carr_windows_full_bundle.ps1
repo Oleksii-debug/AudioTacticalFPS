@@ -314,6 +314,33 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & $installedPython -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 tests/audio/test_clip_consolidation.py tests/audio/test_res04_consolidation_receipt_bounds.py tests/audio/test_pcm_windows_source.py tests/test_supplied_asr_v43_bridge.py tests/audio/test_omnivoice_output_authority.py tests/audio/test_native_stream_cleanup.py 2>&1 | Tee-Object 'ci-results/full-bundle-consolidation-contracts.txt'
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+# The existing bulk retains the language catalogue and dialog modules. Run the
+# seven new OCR selectors sequentially against this installed bundle as well.
+$manualOcrSuites = @(
+    'tests/extract/test_manual_ocr_rotation.py',
+    'tests/extract/test_ocr_language_detection.py',
+    'tests/ui/test_res13_ocr_selector_locale.py',
+    'tests/conversion/test_automatic_ocr.py',
+    'tests/extract/test_manual_ocr_rotation_native.py',
+    'tests/conversion/test_manual_rotation_conversion.py',
+    'tests/storage/test_manual_ocr_rotation_replay.py'
+)
+$previousOcrPath = $env:PATH
+$previousOcrDirectory = $env:CARR_OCR_DIR
+$previousOcrTessdata = $env:TESSDATA_PREFIX
+try {
+    $env:CARR_OCR_DIR = Join-Path $bundle 'ocr'
+    $env:PATH = $env:CARR_OCR_DIR + [IO.Path]::PathSeparator + $previousOcrPath
+    $env:TESSDATA_PREFIX = Join-Path $env:CARR_OCR_DIR 'tessdata'
+    & $installedPython -I -B -X utf8 -c "import importlib.metadata as m,os,pathlib; from carr_library.extract.ocr_runtime import verify_ocr_bundle; runtime=verify_ocr_bundle(pathlib.Path(os.environ['CARR_OCR_DIR'])); runtime.require_languages('eng+ukr',orientation=True); assert m.version('py3langid')=='0.4.0'; print('Verified installed OCR runtime and pinned language detector admitted for strict manual rotation cases.')"
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    & $installedPython -I -B -X utf8 scripts/ci_check.py --installed --jobs 1 @manualOcrSuites 2>&1 | Tee-Object 'ci-results/full-bundle-manual-ocr-rotation.txt'
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+} finally {
+    $env:PATH = $previousOcrPath
+    $env:CARR_OCR_DIR = $previousOcrDirectory
+    $env:TESSDATA_PREFIX = $previousOcrTessdata
+}
 & $installedPython -I -B -X utf8 scripts/ci_check.py --installed --allow-loopback tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/loopback/test_translation_schema_convergence.py tests/packaging/test_local_model_setup.py 2>&1 | Tee-Object 'ci-results/full-bundle-local-translation-http.txt'
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & (Join-Path $bundle 'runtime/python.exe') -I -B -c "import importlib.util,pathlib,sys; root=pathlib.Path(sys.argv[1]); spec=importlib.util.spec_from_file_location('bundle_verifier',root/'install_windows.py'); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module); module.verify(root); print('PASS: sealed bundle unchanged after installed loopback and setup contracts')" $bundle 2>&1 | Tee-Object 'ci-results/full-bundle-after-local-translation-seal.txt'

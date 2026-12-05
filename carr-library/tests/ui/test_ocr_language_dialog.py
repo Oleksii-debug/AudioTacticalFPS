@@ -44,6 +44,7 @@ def dialog(monkeypatch, tmp_path):
     view.filter, view.available, view.chosen = Control(), Control(), Control()
     view.profile, view.orientation, view.presets = Control(selection=0), Control(False), Control()
     view.automatic = Control(False)
+    view.rotation = Control(selection=0)
     view.status, view.ok, view.rescan_button = Control(), Control(), Control()
     view.preset_root = tmp_path
     view.EndModal = Mock()
@@ -71,6 +72,45 @@ def test_filter_does_not_drop_hidden_selected_models_and_order_reaches_real_conf
     dialog.accept()
     assert dialog.result == Config(languages='fra+eng', dpi=200, timeout=45, orientation=True)
     dialog.EndModal.assert_called_once_with(1)
+
+
+@pytest.mark.parametrize('angle', [0, 90, 180, 270])
+def test_explicit_clockwise_choice_is_saved_applied_and_accepted_without_auto_recovery(dialog, angle):
+    dialog.rotation.SetSelection((0, 90, 180, 270).index(angle))
+    selected = dialog.current_config()
+    assert selected.rotation_clockwise == angle and not selected.orientation
+    assert not selected.automatic_languages
+    store_preset(dialog.preset_root, 'Turned scan', selected)
+    store_preset(dialog.preset_root, 'Earlier upright', Config())
+    dialog._presets()
+    for name, expected in [('Turned scan', angle), ('Earlier upright', 0), ('Turned scan', angle)]:
+        dialog.presets.SetSelection(next(i for i, row in enumerate(dialog.preset_items) if row[2] == name))
+        dialog.apply_preset()
+        assert dialog.current_config().rotation_clockwise == expected
+    dialog.accept()
+    assert dialog.result == selected
+    dialog.EndModal.assert_called_once_with(1)
+
+
+@pytest.mark.parametrize('selection', [-1, 4])
+def test_invalid_manual_rotation_keeps_current_dialog_open(dialog, selection):
+    dialog.rotation.SetSelection(selection)
+    dialog.accept()
+    assert dialog.result is None and dialog.initial.rotation_clockwise == 0
+    assert 'clockwise degrees' in dialog.status.value and dialog.status.focused
+    dialog.EndModal.assert_not_called()
+
+
+def test_async_model_check_keeps_rotation_selection_without_premature_accept(dialog):
+    dialog.rotation.SetSelection(3)
+    dialog.rescan()
+    assert not dialog.rotation.enabled
+    dialog.accept()
+    assert dialog.result is None and dialog.initial.rotation_clockwise == 0
+    dialog.future.set_result(dialog.catalog)
+    dialog.pending.pop(0)()
+    assert dialog.rotation.enabled and dialog.rotation.GetSelection() == 3
+    assert dialog.current_config().rotation_clockwise == 270
 
 
 @pytest.mark.parametrize('profile', ['fast', 'best'])
