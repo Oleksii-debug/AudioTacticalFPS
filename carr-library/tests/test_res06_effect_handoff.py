@@ -9,6 +9,12 @@ from carr_library.assistant.models import Scope, Step
 
 @pytest.fixture
 def route(monkeypatch):
+    # This component suite deliberately uses opaque parser sentinels. Patch
+    # the new shared gates explicitly, rather than passing fake plans into
+    # the actual production model. Real gate tests use the typed-tools suite.
+    from carr_library.assistant import production as adapter
+    from carr_library.audio import studio_document
+
     calls = []
     source = 'Narrator: Привіт!\n[pause 1]\nNarrator: Hello.'
     edited = '[effect Narrator gain gain_db=-3]\n' + source
@@ -19,6 +25,13 @@ def route(monkeypatch):
         calls.append(('parse', script, voice, language))
         return SimpleNamespace(to_dict=lambda: {'original_script': script,
                                'voice': voice, 'language': language})
+    def reconstruct(plan, *, studio_defaults, cancelled):
+        if cancelled():
+            raise InterruptedError('Studio plan reconstruction stopped.')
+        calls.append(('reconstruct', studio_defaults['voice'], studio_defaults['language']))
+
+    monkeypatch.setattr(adapter, '_synthesis_lines', lambda plan, cancelled: ())
+    monkeypatch.setattr(studio_document, 'reconstruct_studio_settings', reconstruct)
     module = ModuleType('carr_library.audio.production')
     module.parse_script = parse
     monkeypatch.setitem(sys.modules, module.__name__, module)
@@ -39,7 +52,8 @@ def test_exact_studio_plan(route, voice, language):
     result = run(source, voice=voice, language=language)
     assert result['production_plan'] == {'original_script': edited, 'voice': voice, 'language': language}
     assert result['studio_defaults'] == {'voice': voice, 'language': language}
-    assert calls == [('edit', source), ('parse', edited, voice, language)]
+    assert calls == [('edit', source), ('parse', edited, voice, language),
+                     ('reconstruct', voice, language)]
     assert result['script'] == edited
     assert result['original_sha256'] == sha256(source.encode()).hexdigest()
     assert result['target'] == 'Narrator'
@@ -49,7 +63,8 @@ def test_exact_studio_plan(route, voice, language):
 def test_defaults(route):
     source, edited, calls, _ = route
     assert run(source)['production_plan']['voice'] == 'sapi5:default'
-    assert calls[-1] == ('parse', edited, 'sapi5:default', 'en')
+    assert calls[-2:] == [('parse', edited, 'sapi5:default', 'en'),
+                          ('reconstruct', 'sapi5:default', 'en')]
 
 
 def test_master_target(route):

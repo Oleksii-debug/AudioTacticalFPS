@@ -635,3 +635,87 @@ def test_hymt_full_ordinary_probe_uses_saved_policy_for_strict_export_validation
     posts = [call for call in local.state.calls if call[0] == 'POST']
     assert len(posts) == sum(row['posts'] for row in result['directions'])
     assert all(0 < len(call[2]['q'].encode('utf-8')) <= 512 for call in posts)
+
+
+@pytest.mark.parametrize('local', [True], indirect=True)
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('change', ['rename', 'add', 'same'])
+def test_local_controller_reviews_exact_catalog_before_commit(local, source, target, change):
+    from carr_library.ui.translation_dialog import TranslationController
+    service, selected, state = local.service, local.profile, local.state
+    controller = TranslationController(service.root, service=service)
+    chosen = (selected, 'Олена, 17 — bank / берег.', source, target, '0')
+    first = controller.preview(*chosen)
+    rows = [{'code': row['language'], 'name': row['name'], 'targets': row['targets']}
+            for row in service.languages(selected)]
+    if change == 'rename':
+        rows[0]['name'] = 'English revised'
+    elif change == 'add':
+        rows.append({'code': 'de', 'name': 'German', 'targets': []})
+    state.raw = json.dumps(rows, ensure_ascii=False).encode('utf-8')
+    try:
+        service.refresh_languages(selected, approval=language_approval(selected))
+    finally:
+        state.raw = None
+    current = service.preview(selected, chosen[1], source, target)
+    assert [row[0] for row in state.calls] == ['GET', 'GET']
+    if change != 'same':
+        assert first['language_catalog_sha256'] != current['language_catalog_sha256']
+        with pytest.raises(PermissionError, match='inventory changed'):
+            controller.submit(*chosen, approved=True)
+        assert service.list() == () and controller.reviewed is None
+        with pytest.raises(PermissionError, match='Preview'):
+            controller.submit(*chosen, approved=True)
+        assert [row[0] for row in state.calls] == ['GET', 'GET']
+        controller.preview(*chosen)
+    else:
+        assert first['language_catalog_sha256'] == current['language_catalog_sha256']
+    identity = controller.submit(*chosen, approved=True)
+    job = service.jobs.load(identity)
+    assert job['language_catalog_sha256'] == current['language_catalog_sha256']
+    assert job['source_text'] == chosen[1] and sum(job['allocations']) == 0
+    assert [row[0] for row in state.calls] == ['GET', 'GET']
+    assert service.resume(identity)['status'] == 'complete'
+    assert [row[0] for row in state.calls] == ['GET', 'GET', 'POST']
+    assert service.resume(identity)['status'] == 'complete'
+    assert [row[0] for row in state.calls] == ['GET', 'GET', 'POST']
+
+
+@pytest.mark.parametrize('local', [True], indirect=True)
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('change', ['document', 'translated', 'original', 'literal', 'title'])
+def test_runtime_observer_rejects_relabelled_structured_language(local, tmp_path, source, target, change):
+    import importlib.util
+    from carr_library.assistant.translation_state import job_parts, job_splitter
+    from carr_library.assistant.translation_structure import capture_text, section_parts
+
+    path = Path(__file__).resolve().parents[2] / 'scripts/res09_local_runtime_probe.py'
+    spec = importlib.util.spec_from_file_location('language_tag_probe', path)
+    probe = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(probe)
+    value = 'Read `QX-17` now.'
+    document = capture_text(value, markdown=True)
+    service, selected = local.service, local.profile
+    identity = service.submit(selected, value, source, target, structure=document,
+        approval=translation_approval(selected, value, source, target, 0, structure=document))
+    assert service.resume(identity)['status'] == 'complete'
+    job = service.jobs.load(identity)
+    folder = tmp_path / 'language-export'
+    service.export(identity, folder)
+    parts, _ = job_parts(job)
+    split_section = lambda section: section_parts(section, splitter=job_splitter(job))
+    probe.verify_export_details(folder, job, parts, split_section)
+
+    old, new = {
+        'document': ('<html lang="en">', '<html>'),
+        'translated': ('<section lang="' + target + '">', '<section lang="de">'),
+        'original': ('<pre lang="' + source + '">', '<pre lang="de">'),
+        'literal': ('<section lang="">', '<section lang="' + target + '">'),
+        'title': ('<h1 lang="">', '<h1 lang="' + target + '">'),
+    }[change]
+    html = folder / 'structured-bilingual.html'
+    raw = html.read_text(encoding='utf-8')
+    assert old in raw
+    html.write_text(raw.replace(old, new, 1), encoding='utf-8')
+    with pytest.raises(RuntimeError, match='Structured HTML derivative changed'):
+        probe.verify_export_details(folder, job, parts, split_section)

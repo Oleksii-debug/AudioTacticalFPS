@@ -1,9 +1,11 @@
 """A verified media prefix must still match after later observer callbacks."""
 from contextlib import contextmanager
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
 import shutil
+from threading import Event
 
 import pytest
 
@@ -95,9 +97,44 @@ def test_restored_mtime_cannot_hide_same_size_media_changes(completed, target):
         return False
 
     # CPython 3.11 on Windows exposes creation time through ordinary stat;
-    # native change time must detect this write when its mtime is restored.
+    # content binding must detect this write even when native time coincides.
     with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
         service.verify(job.name, cancelled=cancelled)
+    assert changed == [paths[target]]
+
+
+@pytest.mark.parametrize('target', ['input', 'output', 'receipt'])
+@pytest.mark.parametrize('operation', ['helper', 'service'])
+@pytest.mark.parametrize('phase', ['later-item', 'final-observer'])
+def test_changed_media_is_rejected_when_all_timestamps_coincide(
+        completed, monkeypatch, target, operation, phase):
+    service, job, definition, hashed, paths = completed
+    creation_times = {}
+    monkeypatch.setattr(jobs, 'identity_timestamp_ns', lambda info:
+                        creation_times.setdefault((info.st_dev, info.st_ino), info.st_ctime_ns))
+    monkeypatch.setattr(native_file_metadata, 'stream_change_time', lambda stream: 1)
+    monkeypatch.setattr(conversion, 'stream_change_time', native_file_metadata.stream_change_time)
+    changed = []
+
+    def cancelled():
+        ready = paths['output'] in hashed if phase == 'later-item' else len(hashed) == 6
+        if ready and not changed:
+            path = paths[target]
+            before = path.stat()
+            expected_identity = jobs.file_identity(before)
+            original = path.read_bytes()
+            path.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
+            os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+            assert path.read_bytes() != original
+            assert jobs.file_identity(path.stat()) == expected_identity
+            changed.append(path)
+        return False
+
+    with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
+        if operation == 'helper':
+            conversion.verified_results(job, definition, cancelled=cancelled)
+        else:
+            service.verify(job.name, cancelled=cancelled)
     assert changed == [paths[target]]
 
 
@@ -235,3 +272,316 @@ def test_equal_change_time_cannot_hide_verified_media_mutation(completed, monkey
             service.verify(job.name, cancelled=cancelled)
     assert changed == [paths[target]]
     assert (job / 'job.json').read_bytes() == state
+
+
+@pytest.mark.parametrize('operation', ['helper', 'service'])
+def test_only_one_final_content_sweep_follows_the_last_observer(completed, monkeypatch, operation):
+    service, job, definition, _, _ = completed
+    recheck = conversion._recheck_results
+    callbacks, sweeps = [], []
+
+    def cancelled():
+        # A caller cannot invalidate already admitted content after this point.
+        assert not sweeps
+        callbacks.append(True)
+        return False
+
+    def final_sweep(*args, **kwargs):
+        assert callbacks
+        sweeps.append(len(callbacks))
+        return recheck(*args, **kwargs)
+
+    monkeypatch.setattr(conversion, '_recheck_results', final_sweep)
+    if operation == 'helper':
+        assert len(conversion.verified_results(job, definition, cancelled=cancelled)) == 3
+    else:
+        assert service.verify(job.name, cancelled=cancelled)['completed'] == 3
+    assert sweeps == [len(callbacks)]
+
+
+@pytest.mark.parametrize('size', [0, 64, 1024**2 + 17])
+@pytest.mark.parametrize('change', ['unchanged', 'appended', 'truncated'])
+def test_content_hash_keeps_the_retained_byte_bound(tmp_path, size, change):
+    original = b'\x11' * size
+    actual = original
+    if change == 'appended':
+        actual += b'\x22' * (1024**2)
+    elif change == 'truncated':
+        actual = original[:-1]
+    path = tmp_path / 'retained.media'
+    path.write_bytes(actual)
+    requested, received = [], []
+    with path.open('rb') as stream:
+        class Observed:
+            def read(self, count):
+                requested.append(count)
+                block = stream.read(count)
+                received.append(len(block))
+                return block
+
+        if change == 'unchanged' or change == 'truncated' and size == 0:
+            assert jobs._sha256_stream(Observed(), size) == sha256(original).hexdigest()
+        else:
+            with pytest.raises(RuntimeError, match='changed size|truncated'):
+                jobs._sha256_stream(Observed(), size)
+    assert sum(received) <= size + 1
+    assert all(1 <= count <= 1024**2 for count in requested)
+    if change != 'truncated' or size == 0:
+        assert requested[-1] == 1
+
+
+@pytest.mark.parametrize('mode', ['requested', 'raised'])
+def test_hash_preserves_pending_stop_before_the_eof_probe(tmp_path, monkeypatch, mode):
+    path = tmp_path / 'retained.media'
+    path.write_bytes(b'A' * 64)
+    original = jobs._open_payload_file
+    requested = []
+    stopped = InterruptedError('Primary Stop after the last payload read.')
+
+    class Observed:
+        def __init__(self, stream):
+            self.stream = stream
+
+        def __getattr__(self, name):
+            return getattr(self.stream, name)
+
+        def read(self, size):
+            requested.append(size)
+            if size == 1:
+                raise OSError('A later EOF observation must not mask pending Stop.')
+            return self.stream.read(size)
+
+    def cancelled():
+        if requested:
+            if mode == 'raised':
+                raise stopped
+            return True
+        return False
+
+    monkeypatch.setattr(jobs, '_open_payload_file', lambda value: Observed(original(value)))
+    with pytest.raises(InterruptedError if mode == 'raised' else jobs.RenderCancelled) as caught:
+        jobs.sha256_file(path, cancelled=cancelled, expected_identity=jobs.file_identity(path.stat()))
+    if mode == 'raised':
+        assert caught.value is stopped
+    assert requested == [64]
+
+
+@pytest.mark.parametrize('target', ['input', 'output', 'receipt'])
+@pytest.mark.parametrize('boundary', ['helper', 'service', 'final-observer', 'lock-exit'])
+def test_unchanged_timestamps_cannot_authorize_changed_media(
+        completed, monkeypatch, target, boundary):
+    """Windows can preserve both ordinary and native times after a write.
+
+    Model that observation on either OS without changing inode, length or
+    contents seen by the real readers. Acceptance must depend on the bytes.
+    """
+    service, job, definition, hashed, paths = completed
+    monkeypatch.setattr(jobs, 'identity_timestamp_ns', lambda info: 1)
+    monkeypatch.setattr(native_file_metadata, 'stream_change_time', lambda stream: 1)
+    monkeypatch.setattr(conversion, 'stream_change_time', lambda stream: 1)
+    changed = []
+    native_lock = conversion.project_lock
+    released = []
+
+    def mutate():
+        path = paths[target]
+        before = path.stat()
+        original = path.read_bytes()
+        path.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
+        os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+        assert conversion.file_identity(path.stat()) == conversion.file_identity(before)
+        assert path.read_bytes() != original
+        changed.append(path)
+
+    @contextmanager
+    def observed_lock(*args, **kwargs):
+        with native_lock(*args, **kwargs):
+            yield
+        released.append(True)
+        if boundary == 'lock-exit':
+            mutate()
+
+    def cancelled():
+        ready = bool(released) if boundary == 'final-observer' else paths['output'] in hashed
+        if boundary != 'lock-exit' and ready and not changed:
+            mutate()
+        return False
+
+    monkeypatch.setattr(conversion, 'project_lock', observed_lock)
+    with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
+        if boundary == 'helper':
+            conversion.verified_results(job, definition, cancelled=cancelled)
+        else:
+            service.verify(job.name, cancelled=cancelled)
+    assert changed == [paths[target]]
+
+
+@pytest.mark.parametrize('operation', ['helper', 'service'])
+@pytest.mark.parametrize('channel', ['direct-event', 'explicit-pure-query'])
+@pytest.mark.parametrize('phase', ['initial', 'final-read', 'final-close'])
+def test_real_stop_is_observed_through_final_content_acceptance(
+        completed, monkeypatch, operation, channel, phase):
+    service, job, definition, _, _ = completed
+    stop, in_final = Event(), Event()
+    last_path, reached = [], []
+    native_recheck, native_reader = conversion._recheck_results, conversion.verified_reader
+    before = (job / 'job.json').read_bytes()
+
+    def recheck(files, directories, **options):
+        last_path[:] = [files[-1][0]]
+        in_final.set()
+        try:
+            return native_recheck(files, directories, **options)
+        finally:
+            in_final.clear()
+
+    class ObservedReader:
+        def __init__(self, stream):
+            self.stream = stream
+
+        def __getattr__(self, name):
+            return getattr(self.stream, name)
+
+        def read(self, size):
+            data = self.stream.read(size)
+            if phase == 'final-read' and data and not reached:
+                reached.append('read')
+                stop.set()
+            return data
+
+    @contextmanager
+    def reader(path, **options):
+        with native_reader(path, **options) as stream:
+            yield ObservedReader(stream) if in_final.is_set() else stream
+        if in_final.is_set() and phase == 'final-close' and Path(path) == last_path[0]:
+            reached.append('close')
+            stop.set()
+
+    monkeypatch.setattr(conversion, '_recheck_results', recheck)
+    monkeypatch.setattr(conversion, 'verified_reader', reader)
+    if phase == 'initial':
+        stop.set()
+    queries = ({'cancelled': stop.is_set} if channel == 'direct-event' else
+               {'cancelled': lambda: False, 'content_cancelled': stop.is_set})
+    with pytest.raises(InterruptedError, match='stopped'):
+        if operation == 'helper':
+            conversion.verified_results(job, definition, **queries)
+        else:
+            service.verify(job.name, **queries)
+    assert reached == ([] if phase == 'initial' else [phase.removeprefix('final-')])
+    assert (job / 'job.json').read_bytes() == before
+
+
+def test_final_content_read_cannot_expand_its_admitted_byte_budget(tmp_path):
+    path = tmp_path / 'growing.media'
+    admitted = b'x' * 64
+    path.write_bytes(admitted)
+    with path.open('ab') as writer:
+        writer.write(b'y' * 1024**2)
+    read_sizes = []
+    with path.open('rb') as stream:
+        class ObservedReader:
+            def read(self, size):
+                data = stream.read(size)
+                read_sizes.append(len(data))
+                return data
+        with pytest.raises(ValueError, match='changed'):
+            conversion._content_hash(ObservedReader(), len(admitted), Event().is_set)
+    # The independent admitted size is binding even if later fstat is larger.
+    assert read_sizes == [len(admitted), 1]
+
+
+@pytest.mark.parametrize('action', ['pause', 'cancel', 'event'])
+def test_resume_final_content_pass_honors_current_control_and_stop(
+        tmp_path, monkeypatch, action):
+    from tests.audio.test_res12_media_recovery import Harness, committed_hashes
+
+    job, _ = fixture(tmp_path / 'library', committed=2, acknowledged=2, status='paused')
+    service, stop = Harness(job), Event()
+    original, hash_content = conversion._recheck_results, conversion._content_hash
+    active, reached = Event(), []
+    before = committed_hashes(job)
+
+    def recheck(*args, **options):
+        active.set()
+        try:
+            return original(*args, **options)
+        finally:
+            active.clear()
+
+    def content_hash(*args, **options):
+        if active.is_set() and not reached:
+            reached.append(action)
+            if action == 'event':
+                stop.set()
+            else:
+                service.control(job.name, action)
+        return hash_content(*args, **options)
+
+    monkeypatch.setattr(conversion, '_recheck_results', recheck)
+    monkeypatch.setattr(conversion, '_content_hash', content_hash)
+    monkeypatch.setattr(conversion.media_worker, 'convert_item',
+                        lambda *args, **options: pytest.fail('Stopped verification launched conversion.'))
+    with pytest.raises(InterruptedError, match='stopped'):
+        service.run(job.name, cancelled=stop.is_set)
+    assert reached == [action]
+    state = json.loads((job / 'job.json').read_bytes())
+    assert state['status'] == ('paused' if action == 'pause' else 'cancelled')
+    assert state['completed'] == 2 and committed_hashes(job) == before
+
+
+@pytest.mark.parametrize('operation', ['helper', 'service'])
+def test_receipt_decode_and_digest_use_the_same_held_raw_bytes(completed, monkeypatch, operation):
+    service, job, definition, _, paths = completed
+    raw = b' \n' + paths['receipt'].read_bytes() + b'\n '
+    paths['receipt'].write_bytes(raw)
+    open_snapshot, decode, digest = jobs._open_json_file, conversion.decode_json_bytes, conversion.sha256
+    decoded, digested = [], []
+
+    def snapshot(path):
+        assert Path(path).name != 'receipt.json', 'Immutable receipt reopened as a mutable JSON snapshot.'
+        return open_snapshot(path)
+
+    def decode_receipt(data):
+        decoded.append(data)
+        return decode(data)
+
+    def hash_receipt(data=b''):
+        if data:
+            digested.append(data)
+        return digest(data)
+
+    monkeypatch.setattr(jobs, '_open_json_file', snapshot)
+    monkeypatch.setattr(conversion, 'decode_json_bytes', decode_receipt)
+    monkeypatch.setattr(conversion, 'sha256', hash_receipt)
+    if operation == 'helper':
+        assert len(conversion.verified_results(job, definition)) == 3
+    else:
+        assert service.verify(job.name)['completed'] == 3
+    assert decoded[0] == raw and len(decoded) == 3
+    assert digested == decoded
+
+
+@pytest.mark.parametrize('damage,match', [
+    ('duplicate', 'Duplicate audio project field'),
+    ('nonfinite', 'Nonfinite audio project value'),
+    ('overflow', 'Nonfinite audio project value'),
+    ('oversized', 'too large'),
+])
+def test_held_receipt_keeps_strict_json_and_size_admission(completed, damage, match):
+    service, job, _, _, paths = completed
+    raw = paths['receipt'].read_bytes()
+    if damage == 'duplicate':
+        raw = raw[:-1] + b', "index": 1}'
+    elif damage in ('nonfinite', 'overflow'):
+        original = b'"decoded_frames": 80'
+        assert original in raw
+        raw = raw.replace(original, b'"decoded_frames": ' +
+                          (b'NaN' if damage == 'nonfinite' else b'1e309'))
+    else:
+        raw += b' ' * conversion.MAX_RECEIPT_BYTES
+    paths['receipt'].write_bytes(raw)
+    before = (job / 'job.json').read_bytes()
+    with pytest.raises(ValueError, match=match):
+        service.verify(job.name)
+    assert (job / 'job.json').read_bytes() == before

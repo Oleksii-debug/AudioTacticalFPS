@@ -29,8 +29,10 @@ class Service:
         self.root, self.calls = root, []
     def preview(self, profile, text, source, target, *, rate_per_million=None, glossary=''):
         self.calls.append(('preview', glossary))
-        return {'estimated_cost': None, 'characters': len(text), 'glossary': glossary}
-    def submit(self, profile, text, source, target, *, approval, title, glossary=''):
+        return {'estimated_cost': None, 'characters': len(text), 'glossary': glossary,
+                'language_catalog_sha256': 'b' * 64}
+    def submit(self, profile, text, source, target, *, approval, title, glossary='', expected_language_catalog_sha256):
+        assert expected_language_catalog_sha256 == 'b' * 64
         self.calls.append(('submit', glossary, approval))
         return approval.job_id
 

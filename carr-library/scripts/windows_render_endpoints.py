@@ -10,6 +10,8 @@ Primary references:
 https://learn.microsoft.com/windows/win32/coreaudio/device-topologies
 https://learn.microsoft.com/windows/win32/api/devicetopology/nf-devicetopology-iconnector-getdeviceidconnectedto
 https://learn.microsoft.com/windows/win32/api/mmdeviceapi/nf-mmdeviceapi-immdeviceenumerator-enumaudioendpoints
+https://learn.microsoft.com/windows/win32/coreaudio/pkey-audioendpoint-formfactor
+https://learn.microsoft.com/windows/win32/api/mmdeviceapi/ne-mmdeviceapi-endpointformfactor
 Chromium media/audio/win/device_enumeration_win.cc blob ef22d8b47f2e8d90f6cf70d036a44455c127d954
 SDK devicetopology.h blob 3ec62e4699c8666c88cef3a84ceb7db5cc703ef4
 SDK functiondiscoverykeys_devpkey.h blob 6122f3102398235fc0d1a5743fe0115d356ad4e5
@@ -71,7 +73,8 @@ class _Blob(C.Structure):
 
 
 class _VariantValue(C.Union):
-    _fields_ = [("pointer", PVOID), ("blob", _Blob), ("integer", C.c_uint64)]
+    _fields_ = [("pointer", PVOID), ("blob", _Blob), ("integer", C.c_uint64),
+                ("uint", DWORD)]
 
 
 class _PropVariant(C.Structure):
@@ -85,6 +88,8 @@ IID_ENUMERATOR = _GUID.parse("a95664d2-9614-4f35-a746-de8db63617e6")
 IID_ENDPOINT = _GUID.parse("1be09788-6894-4089-8586-9a2a6c265ac5")
 IID_TOPOLOGY = _GUID.parse("2a07407e-6497-4a18-9787-32f79bd0d98f")
 INSTANCE_ID = _PropertyKey(_GUID.parse("78c34fc8-104a-4aca-9ea4-524d52996e57"), 256)
+FORM_FACTOR = _PropertyKey(_GUID.parse("1da5d803-d492-4edd-8c23-e0c0ffee7f0e"), 0)
+SPEAKERS = 1
 
 
 def _hr(value, operation):
@@ -216,6 +221,24 @@ class _Native:
         require(value.value == 1, "An enumerated render endpoint is no longer active.")
         return value.value
 
+    def form_factor(self, properties):
+        value, primary = _PropVariant(), None
+        try:
+            _hr(self.call(properties, 5, [C.POINTER(_PropertyKey), C.POINTER(_PropVariant)],
+                          C.byref(FORM_FACTOR), C.byref(value)), "GetValue(PKEY_AudioEndpoint_FormFactor)")
+            require(value.vt == 19, "The endpoint form factor is not a VT_UI4 property.")
+            factor = value.value.uint
+            require(0 <= factor <= 10, "The endpoint form factor is outside the native enumeration.")
+            return factor
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            def dispose():
+                self.thread_check()
+                _hr(self.library.PropVariantClear(C.byref(value)), "PropVariantClear")
+            _cleanup(primary, "Endpoint property cleanup", dispose)
+
     def row(self, enumerator, device):
         state = self.state(device)
         endpoint_id = self.string("IMMDevice.GetId",
@@ -244,9 +267,13 @@ class _Native:
             with self.pointer("IMMDevice.OpenPropertyStore(STGM_READ)",
                     lambda out: self.call(adapter, 4, [DWORD, C.POINTER(PVOID)], 0, out)) as properties:
                 instance_id = self.instance_id(properties)
+        with self.pointer("Endpoint IMMDevice.OpenPropertyStore(STGM_READ)",
+                lambda out: self.call(device, 4, [DWORD, C.POINTER(PVOID)], 0, out)) as properties:
+            form_factor = self.form_factor(properties)
         require(self.state(device) == state, "The endpoint state changed during observation.")
         return dict(endpoint_id=endpoint_id, adapter_device_id=adapter_id,
-                    adapter_instance_id=instance_id, state=state, data_flow="eRender", connector_count=1)
+                    adapter_instance_id=instance_id, state=state, data_flow="eRender",
+                    connector_count=1, form_factor=form_factor)
 
     def snapshot(self, enumerator):
         rows = []
@@ -331,15 +358,24 @@ def observe_endpoints(*, timeout=MAX_SECONDS):
     return outcome["rows"]
 
 
-def select_endpoint(rows, adapter_instance_id):
+def select_endpoint(rows, adapter_instance_id, *, form_factor=None):
     expected = _text(adapter_instance_id, "The owned adapter instance ID")
+    require(form_factor is None or type(form_factor) is int and 0 <= form_factor <= 10,
+            "The requested form factor must be a native enumeration value.")
     require(type(rows) in (list, tuple) and len(rows) <= MAX_ENDPOINTS, "The endpoint selection exceeds its finite inventory bound.")
     for row in rows:
         require(type(row) is dict, "An endpoint selection row is invalid.")
         _text(row.get("endpoint_id"), "Endpoint ID")
         _text(row.get("adapter_instance_id"), "Adapter instance ID")
-    matches = [row["endpoint_id"] for row in rows if row["adapter_instance_id"] == expected]
-    require(len(matches) == 1, "Exactly one active render endpoint must match the complete owned adapter instance ID; found "
+        if "form_factor" in row or form_factor is not None:
+            require(type(row.get("form_factor")) is int and 0 <= row["form_factor"] <= 10,
+                    "An endpoint selection row has no valid native form factor.")
+    require(len({row["endpoint_id"] for row in rows}) == len(rows),
+            "The endpoint selection contains duplicate endpoint IDs.")
+    matches = [row["endpoint_id"] for row in rows if row["adapter_instance_id"] == expected
+               and (form_factor is None or row["form_factor"] == form_factor)]
+    require(len(matches) == 1, "Exactly one active render endpoint must match the complete owned adapter instance ID"
+            + (" and requested native form factor" if form_factor is not None else "") + "; found "
             + str(len(matches)) + ".")
     return matches[0]
 
@@ -362,6 +398,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--adapter-instance-id")
+    parser.add_argument("--form-factor", choices=("speakers",))
     parser.add_argument("--timeout-seconds", type=float, default=MAX_SECONDS)
     args = parser.parse_args(argv)
     report = dict(status="FAIL", schema=1, kind="carr-render-endpoint-inventory",
@@ -372,6 +409,11 @@ def main(argv=None):
                   audio_capture="NOT_RUN", nvda="NOT_RUN")
     code = 1
     try:
+        require(args.form_factor is None or args.adapter_instance_id is not None,
+                "A form-factor selection requires the complete owned adapter instance ID.")
+        factor = SPEAKERS if args.form_factor == "speakers" else None
+        if factor is not None:
+            report["requested_form_factor"] = factor
         if args.adapter_instance_id is not None:
             report["requested_adapter_instance_id"] = _text(args.adapter_instance_id, "The owned adapter instance ID")
         if not IS_WINDOWS:
@@ -381,7 +423,7 @@ def main(argv=None):
             rows = observe_endpoints(timeout=args.timeout_seconds)
             report.update(endpoints=rows, endpoint_count=len(rows), observation_passes=2,
                           actual_native="MMDEVICE_TOPOLOGY_OBSERVED")
-            selected = select_endpoint(rows, args.adapter_instance_id) if args.adapter_instance_id is not None else None
+            selected = select_endpoint(rows, args.adapter_instance_id, form_factor=factor) if args.adapter_instance_id is not None else None
             report["selected_endpoint"] = next((row for row in rows if row["endpoint_id"] == selected), None)
             report["status"], code = "PASS", 0
     except BaseException as error:

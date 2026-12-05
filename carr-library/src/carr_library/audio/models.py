@@ -28,6 +28,8 @@ def text(value, name, maximum=4096, *, empty=False, allow_formfeed=False):
     controls = '\n\r\t\f' if allow_formfeed else '\n\r\t'
     if any(ord(c) < 32 and c not in controls for c in value):
         raise ValueError(f'{name} contains a control character.')
+    if re.search(r'[\ud800-\udfff]', value):
+        raise ValueError(f'{name} must contain valid Unicode characters.')
     return value
 
 

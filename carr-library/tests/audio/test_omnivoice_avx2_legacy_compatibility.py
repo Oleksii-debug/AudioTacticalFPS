@@ -95,7 +95,7 @@ def test_existing_cpu_saved_profile_and_runtime_remain_separate_from_new_family(
     assert reopened.snapshot().profile(profile.id) == profile
     registry = configured_voice_registry(library)
     identity = registry.cache_identity('local-' + profile.id + ':voice')
-    assert identity['adapter'] == 'kx47-omnivoice-cpu-avx2-2'
+    assert identity['adapter'] == 'kx47-omnivoice-cpu-avx2-3'
     assert identity['local_profile_id'] == profile.id
     assert identity['manifest_sha256'] == manifest.manifest_sha256
     assert 'runtime_family' not in identity
@@ -166,7 +166,7 @@ def test_original_default_and_vulkan_profiles_keep_their_own_runtime(
         assert signature == sha256(python.read_bytes()).hexdigest()
         assert codes == {'en', 'uk'}
     engine = omni.OmniVoiceEngine(store, profile)
-    assert engine.cache_identity(engine.voice_id)['adapter'] == 'kx47-omnivoice-5'
+    assert engine.cache_identity(engine.voice_id)['adapter'] == 'kx47-omnivoice-6'
     calls = []
 
     def inert_worker(argv, **options):
@@ -216,7 +216,7 @@ def test_explicit_new_family_coexists_without_rekeying_the_existing_cpu_voice(
     registry = configured_voice_registry(library)
     assert registry.cache_identity(old_voice) == before
     new_identity = registry.cache_identity('local-' + new_profile.id + ':voice')
-    assert new_identity['adapter'] == 'omnivoice-avx2-fma-2'
+    assert new_identity['adapter'] == 'omnivoice-avx2-fma-3'
     assert new_identity['runtime_family'] == contract.FAMILY
     assert new_identity['runtime'] == avx2.runtime_id()
     assert (_files(root), old_path.read_bytes()) == old_files
