@@ -386,7 +386,9 @@ class LocalProduction:
         _cancelled(cancelled)
         return plan
 
-    def __call__(self, arguments, output_directory, cancelled, progress):
+    def __call__(self, arguments, output_directory, cancelled, progress, *, content_cancelled=None):
+        from ..audio.media_conversion import _cancellation_queries
+        cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
         check_cancelled(cancelled)
         identity = arguments.get('operation_id')
         if not isinstance(identity, str) or re.fullmatch('[0-9a-f]{32}', identity) is None:
@@ -413,6 +415,8 @@ class LocalProduction:
         if binary is None:
             raise ValueError('Install or configure the reviewed local FFmpeg runtime before production.')
         options = {}
+        if self.renderer is render_project:
+            options['content_cancelled'] = content_cancelled
         if self._default_renderer:
             from ..operations import ResourceBroker
             from ..runtime_settings import EngineProfileStore

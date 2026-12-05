@@ -76,11 +76,14 @@ def test_only_default_renderer_uses_shared_resource_and_music_admission(tmp_path
     binary = tmp_path / 'ffmpeg-fixture'
     binary.write_text('Never executed in this handler fixture.', encoding='utf-8')
     identity = uuid4().hex
-    cancelled = lambda: False
+    cancelled_calls = []
+    def cancelled():
+        cancelled_calls.append(None)
+        return False
     progress = lambda message: None
     registry = SimpleNamespace(voices=lambda: ())
     admitted, model = object(), object()
-    admissions, resolutions = [], []
+    admissions, resolutions, rendered_cancellations = [], [], []
     def admit(root, *, cancelled):
         assert default, 'An explicit custom renderer unexpectedly acquired a second admission.'
         assert root == app.root
@@ -113,9 +116,16 @@ def test_only_default_renderer_uses_shared_resource_and_music_admission(tmp_path
         atomic_json(folder / 'complete.json', published)
         return _public_result(published, folder)
     def managed(plan, folder, *, engine, ffmpeg, cancelled, on_status,
-                broker, operation_id, music_manifest_resolver):
+                broker, operation_id, music_manifest_resolver, content_cancelled=None):
         assert broker is admitted and operation_id == 'assistant:' + identity
         assert engine is registry and ffmpeg == binary and on_status is progress
+        assert callable(content_cancelled)
+        before = len(cancelled_calls)
+        assert not content_cancelled()
+        assert len(cancelled_calls) == before
+        assert not cancelled()
+        assert len(cancelled_calls) == before + 1
+        rendered_cancellations.append(cancelled)
         assert music_manifest_resolver('profiles/' + 'a' * 32 + '.json', 'fluidsynth',
                                        cancelled=cancelled) is model
         return publish(folder, plan)
@@ -129,6 +139,11 @@ def test_only_default_renderer_uses_shared_resource_and_music_admission(tmp_path
     result = producer({'operation_id': identity, '_artifact_budget_bytes': 2 * 1024**2,
                        'text': 'Literal fixture', 'language': 'en', 'voice_ids': ['fixture:voice']}, output, cancelled, progress)
     assert result['operation_id'] == identity and len(result['artifacts']) == 1
+    if default:
+        assert len(rendered_cancellations) == 1
+        cancelled = rendered_cancellations[0]
+    else:
+        assert rendered_cancellations == []
     assert admissions == ([cancelled] if default else [])
     assert resolutions == ([('profiles/' + 'a' * 32 + '.json', 'fluidsynth', cancelled)] if default else [])
 

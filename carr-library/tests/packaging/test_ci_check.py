@@ -68,7 +68,7 @@ class CIEntrypointTests(unittest.TestCase):
             env = dict(os.environ)
             env.update(extra_env or {})
             return subprocess.run([sys.executable, str(root / 'scripts' / SCRIPT.name), *suites],
-                                  cwd=root, env=env, capture_output=True, text=True, timeout=60)
+                                  cwd=root, env=env, capture_output=True, text=True, encoding='utf-8', timeout=60)
 
     def test_explicit_function_runs_all_parameters_without_collecting_other_functions(self):
         source = '''import pytest

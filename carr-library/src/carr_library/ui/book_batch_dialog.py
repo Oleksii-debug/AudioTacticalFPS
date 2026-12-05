@@ -547,7 +547,8 @@ class BookBatchDialog:
         if run:
             token = self.operation_token + 1
             operation = lambda: self.groups.run(batch.id, outputs, approval=approved.fingerprint,
-                cancelled=self.stopped, cancel_action=lambda: self.action, guard=self.guard,
+                cancelled=self.stopped, content_cancelled=self.stopped,
+                cancel_action=lambda: self.action, guard=self.guard,
                 progress=lambda message: self.wx.CallAfter(self._progress, token, message))
         elif prepare:
             operation = lambda: self.groups.prepare(batch, outputs, plans=plans, approval=approved.fingerprint,

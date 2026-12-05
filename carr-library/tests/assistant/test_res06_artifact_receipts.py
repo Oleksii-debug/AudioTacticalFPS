@@ -28,15 +28,42 @@ def setup(tmp_path):
     return service, Scope(output_root=output, max_bytes=1024**3), output, private
 
 
-def collect(setup, items, *, scope=None, cancelled=lambda: False):
+def collect(setup, items, *, scope=None, cancelled=lambda: False, content_cancelled=None):
     service, selected, _, _ = setup
-    return service._artifacts({'artifacts': items}, scope or selected, cancelled)
+    return service._artifacts({'artifacts': items}, scope or selected, cancelled,
+                              content_cancelled=content_cancelled)
 
 
 def create(root, name='master.wav', data=b'original bytes'):
     path = root / name
     path.write_bytes(data)
     return path
+
+
+def stop_during_final_read(monkeypatch, stop):
+    """Use actual bounded file reads; trigger Stop after the first final block."""
+    opened, hashed = jobs._open_payload_file, jobs.sha256_file
+    observed = {'hashes': 0, 'reads': []}
+
+    class Reader:
+        def __init__(self, stream):
+            self.stream = stream
+        def __getattr__(self, name):
+            return getattr(self.stream, name)
+        def read(self, size=-1):
+            raw = self.stream.read(size)
+            if observed['hashes'] == 2:
+                observed['reads'].append(size)
+                stop()
+            return raw
+
+    def hash_file(*args, **kwargs):
+        observed['hashes'] += 1
+        return hashed(*args, **kwargs)
+
+    monkeypatch.setattr(jobs, '_open_payload_file', lambda path: Reader(opened(path)))
+    monkeypatch.setattr(jobs, 'sha256_file', hash_file)
+    return observed
 
 
 @pytest.mark.parametrize('representation', ['string', 'path', 'path-object', 'tuple', 'unicode', 'empty-file', 'nested'])
@@ -213,6 +240,21 @@ def test_bind_budget_and_digest_to_one_file_identity(setup, monkeypatch, mutatio
     assert changed
 
     if mutation == 'overwrite-restored-mtime':
+        if os.name == 'nt':
+            # Native ChangeTime can coincide. The actual Windows read authority
+            # must already exclude a writer at the first budget-stat boundary.
+            from carr_library import native_file_metadata
+            path.write_bytes(b'1234')
+            changed = False
+            with monkeypatch.context() as fixed:
+                fixed.setattr(jobs, 'identity_timestamp_ns', lambda info: 1)
+                fixed.setattr(native_file_metadata, 'path_change_time', lambda path: 1)
+                fixed.setattr(native_file_metadata, 'stream_change_time', lambda stream: 1)
+                with pytest.raises((RuntimeError, ValueError)):
+                    collect(setup, [str(path)], scope=Scope(output_root=output, max_bytes=4))
+                assert changed
+                assert path.read_bytes() == b'1234'
+
         # A final Stop query can mutate a file after its digest was returned.
         # Keep the original file identity and byte budget unchanged here too.
         monkeypatch.setattr(jobs, 'regular_file', real)
@@ -240,15 +282,49 @@ def test_bind_budget_and_digest_to_one_file_identity(setup, monkeypatch, mutatio
             collect(setup, [str(path)], cancelled=mutate_at_final_stop)
         assert changed
 
+        # A final receipt must bind actual bytes even if every ordinary/native
+        # timestamp is unchanged. Keep the real mutation and both earlier cases.
+        from carr_library import native_file_metadata
+        monkeypatch.setattr(jobs, 'identity_timestamp_ns', lambda info: 1)
+        monkeypatch.setattr(native_file_metadata, 'path_change_time', lambda path: 1)
+        monkeypatch.setattr(native_file_metadata, 'stream_change_time', lambda stream: 1)
+        path.write_bytes(b'1234')
+        changed = digest_returned = False
+        with pytest.raises(PermissionError, match='changed before acceptance'):
+            collect(setup, [str(path)], scope=Scope(output_root=output, max_bytes=4),
+                    cancelled=mutate_at_final_stop)
+        assert changed
+        assert path.read_bytes() == b'5678'
+
 
 @pytest.mark.parametrize('kind', ['no-files','empty-file','nonempty','two-files'])
-def test_cancelled_verification_even_without_payload_bytes(setup, kind):
+def test_cancelled_verification_even_without_payload_bytes(setup, monkeypatch, kind):
     _, _, output, _ = setup
     items = [] if kind == 'no-files' else [str(create(output, data=b'' if kind == 'empty-file' else b'content'))]
     if kind == 'two-files':
         items.append(str(create(output, 'stem.wav')))
     with pytest.raises(InterruptedError):
         collect(setup, items, cancelled=lambda: True)
+
+    if kind == 'nonempty':
+        from threading import Event
+        path = create(output, data=b'x' * (2 * 1024**2 + 3))
+        for mode in ('direct-event', 'explicit-pure-query'):
+            event = Event()
+            with monkeypatch.context() as patch:
+                observed = stop_during_final_read(patch, event.set)
+                observer_calls = []
+                def observer():
+                    observer_calls.append(observed['hashes'])
+                    return False
+                options = ({'cancelled': event.is_set} if mode == 'direct-event' else
+                           {'cancelled': observer, 'content_cancelled': event.is_set})
+                with pytest.raises(InterruptedError, match='artifact verification was stopped'):
+                    collect(setup, [str(path)], **options)
+                assert observed['hashes'] == 2
+                assert observed['reads'] == [1024**2]
+                assert all(number < 2 for number in observer_calls)
+                assert path.stat().st_size == 2 * 1024**2 + 3
 
 
 class StoreFixture:
@@ -327,7 +403,7 @@ def test_repeated_resume_never_dispatches_changed_completed_artifact(setup, muta
 
 
 @pytest.mark.parametrize('control', ['pause','cancel','external'])
-def test_interruption_inside_completed_verification_preserves_receipt(setup, control):
+def test_interruption_inside_completed_verification_preserves_receipt(setup, monkeypatch, control):
     service, store, path, receipt, calls = job_fixture(setup, pending=True)
     original = service._verify_completed
     fired = False
@@ -349,6 +425,24 @@ def test_interruption_inside_completed_verification_preserves_receipt(setup, con
     assert snapshot['steps'][0]['status'] == 'complete'
     assert snapshot['steps'][0]['result'] == receipt
     assert second.status == 'complete'
+    assert calls == [1]
+
+    # The actual new final content read must observe the existing durable
+    # pause/cancel and direct Event query without dispatching completed work.
+    from threading import Event
+    event = Event()
+    def stop_final():
+        if control == 'external':
+            event.set()
+        else:
+            store.command = control
+    observed = stop_during_final_read(monkeypatch, stop_final)
+    report = service.run('0'*32, cancelled=event.is_set)
+    assert report.status == ('cancelled' if control == 'cancel' else 'paused')
+    assert observed['hashes'] == 2
+    assert observed['reads'] == [len(path.read_bytes())]
+    assert store.load()['steps'][0]['status'] == 'complete'
+    assert store.load()['steps'][0]['result'] == receipt
     assert calls == [1]
 
 
