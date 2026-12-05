@@ -34,7 +34,9 @@ PANEL_BYTES = 930848
 PANEL_SHA256 = '057d0965a633924acbb6bf6f74f3920e7abc65920f56976bb1d8d1e9fb8c43a1'
 SIGNER = '762B6D6B2958E709F24C8DEA080150E2D4FB5889'
 WINDOW_CLASS = 'VBCABLE0ControlPanel0MainWindow0'
-WINDOW_TITLE = 'VB-Audio Virtual Cable Control Panel'
+# The pinned pack46 binary formats these exact two embedded strings through
+# "%s (Version %s)" immediately before CreateWindowExA (VA 0x4096c7..0x4096e7).
+WINDOW_TITLE = 'VB-Audio Virtual Cable Control Panel (Version 3.3.2.0)'
 LOOPBACK_ID = 99
 VOLUME_ID = 98
 SOURCE_INPUTS = (
@@ -329,8 +331,9 @@ def png_from_bgra(width, height, pixels):
 
 
 class NativePanel:
-    def __init__(self):
+    def __init__(self, *, evidence=None):
         require(sys.platform == 'win32', 'Native panel observation requires Windows.')
+        self.evidence = evidence if evidence is not None else {}
         self.user = ctypes.WinDLL('user32', use_last_error=True)
         self.kernel = ctypes.WinDLL('kernel32', use_last_error=True)
         self.gdi = ctypes.WinDLL('gdi32', use_last_error=True)
@@ -417,9 +420,28 @@ class NativePanel:
         return windows
 
     def require_window(self, hwnd, pid):
-        require(self.pid(hwnd) == pid and self.text(hwnd, class_name=True) == WINDOW_CLASS,
+        observed = dict(hwnd=int(hwnd), expected_pid=pid)
+        try:
+            observed['pid'] = self.pid(hwnd)
+            observed['class_name'] = self.text(hwnd, class_name=True)
+            observed['title'] = self.text(hwnd)
+        except BaseException as error:
+            observed['read_error'] = str(error)[:512]
+            self.record_window(observed)
+            raise
+        self.record_window(observed)
+        require(observed['pid'] == pid and observed['class_name'] == WINDOW_CLASS,
                 'Refuse a foreign or changed native panel window.')
-        require(self.text(hwnd) == WINDOW_TITLE, 'The pinned panel window title differs.')
+        require(observed['title'] == WINDOW_TITLE, 'The pinned panel window title differs.')
+
+    def record_window(self, observed):
+        records = self.evidence.setdefault('window_observations', [])
+        if observed not in records:
+            if len(records) < 32:
+                records.append(observed)
+            else:
+                records[-1] = observed
+                self.evidence['window_observations_truncated'] = True
 
     def message(self, hwnd, message, wparam=0, lparam=0):
         require(message in (0x0010, 0x0116, 0x0117),
@@ -720,7 +742,7 @@ def main(argv=None):
             result['binary'] = dict(path=str(panel), bytes=PANEL_BYTES, sha256=PANEL_SHA256)
             result['signature'] = verify_signature(panel, evidence=result)
             capture = load('windows_wasapi_capture')
-            observe(panel, endpoint, image, native=NativePanel(),
+            observe(panel, endpoint, image, native=NativePanel(evidence=result),
                 owner=load('prepare_nvda_portable').process_owner(),
                 endpoints=load('windows_render_endpoints'),
                 levels=lambda row: passive_levels(row, capture), evidence=result,

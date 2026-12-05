@@ -200,6 +200,52 @@ class PanelTests(unittest.TestCase):
             GetMenuState=Mock(side_effect=lambda menu, ident, flags: 8 if ident == 99 and checked else 0))
         return native
 
+    def test_exact_pinned_versioned_caption_is_required_and_observed_before_refusal(self):
+        self.assertEqual(panel.WINDOW_TITLE,
+                         'VB-Audio Virtual Cable Control Panel (Version 3.3.2.0)')
+        native = object.__new__(panel.NativePanel)
+        native.evidence = {}
+        native.pid = Mock(return_value=4321)
+        native.text = Mock(side_effect=lambda hwnd, class_name=False:
+                           panel.WINDOW_CLASS if class_name else panel.WINDOW_TITLE)
+        native.require_window(42, 4321)
+        self.assertEqual(native.evidence['window_observations'], [dict(hwnd=42,
+            expected_pid=4321, pid=4321, class_name=panel.WINDOW_CLASS, title=panel.WINDOW_TITLE)])
+        native.require_window(42, 4321)
+        self.assertEqual(len(native.evidence['window_observations']), 1)
+        for field, value in (('pid', 99), ('class_name', 'ForeignClass'),
+                             ('title', 'VB-Audio Virtual Cable Control Panel'),
+                             ('title', panel.WINDOW_TITLE + ' foreign'),
+                             ('title', 'VB-Audio Virtual Cable Control Panel (Version 3.3.2.1)')):
+            with self.subTest(field=field, value=value):
+                observed = dict(pid=4321, class_name=panel.WINDOW_CLASS, title=panel.WINDOW_TITLE)
+                observed[field] = value
+                native.pid.return_value = observed['pid']
+                native.text.side_effect = lambda hwnd, class_name=False: observed[
+                    'class_name' if class_name else 'title']
+                with self.assertRaises(RuntimeError):
+                    native.require_window(42, 4321)
+                self.assertEqual(native.evidence['window_observations'][-1],
+                                 dict(hwnd=42, expected_pid=4321, **observed))
+
+    def test_window_read_failure_and_bounded_latest_identity_are_preserved(self):
+        native = object.__new__(panel.NativePanel)
+        native.evidence = {}
+        native.pid = Mock(return_value=4321)
+        failure = OSError('original native title read failure')
+        native.text = Mock(side_effect=[panel.WINDOW_CLASS, failure])
+        with self.assertRaises(OSError) as caught:
+            native.require_window(42, 4321)
+        self.assertIs(caught.exception, failure)
+        self.assertEqual(native.evidence['window_observations'][0], dict(hwnd=42,
+            expected_pid=4321, pid=4321, class_name=panel.WINDOW_CLASS, read_error=str(failure)))
+        for number in range(40):
+            native.record_window(dict(hwnd=number, expected_pid=4321, pid=4321,
+                                      class_name=panel.WINDOW_CLASS, title=panel.WINDOW_TITLE))
+        self.assertEqual(len(native.evidence['window_observations']), 32)
+        self.assertTrue(native.evidence['window_observations_truncated'])
+        self.assertEqual(native.evidence['window_observations'][-1]['hwnd'], 39)
+
     def test_actual_menu_check_flag_is_read_without_any_command_or_toggle(self):
         for checked in (False, True):
             native = self.native_menu(checked)

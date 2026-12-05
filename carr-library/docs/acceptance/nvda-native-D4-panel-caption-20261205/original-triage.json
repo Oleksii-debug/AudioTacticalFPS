@@ -1,0 +1,1804 @@
+{
+  "schema": 1,
+  "status": "NATIVE_ACCEPTANCE_FAILED",
+  "source_commit": "485ed0b870319eaa233bc132d093824b3f32df49",
+  "source_tree": "ae8b672e1a1e5595b03904e1b6d1bf514058aa65",
+  "workflow_run": {
+    "id": 47522593076,
+    "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47522593076",
+    "head_sha": "485ed0b870319eaa233bc132d093824b3f32df49",
+    "head_branch": "verification/res02-nvda-source-final-product-20261205",
+    "event": "push",
+    "run_attempt": 1,
+    "status": "completed",
+    "conclusion": "failure",
+    "created_at": "2026-12-05T13:00:07Z",
+    "run_started_at": "2026-12-05T13:00:07Z",
+    "updated_at": "2026-12-05T13:05:03Z"
+  },
+  "original_api_artifact": {
+    "id": 15933103911,
+    "name": "res02-nvda-source-485ed0b870319eaa233bc132d093824b3f32df49-1",
+    "size_in_bytes": 2163882,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15933103911",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15933103911/zip",
+    "expired": false,
+    "created_at": "2026-12-05T13:04:59Z",
+    "expires_at": "2026-12-12T13:04:58Z",
+    "updated_at": "2026-12-05T13:04:59Z",
+    "digest": "sha256:e403c5144d4e9695e72467f2708b9396229e5f49128ea5a528bba31677ae30f3",
+    "workflow_run": {
+      "id": 47522593076,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "verification/res02-nvda-source-final-product-20261205",
+      "head_sha": "485ed0b870319eaa233bc132d093824b3f32df49"
+    }
+  },
+  "original_archive": {
+    "file": "nvda-d4-original-evidence.zip",
+    "bytes": 2163882,
+    "sha256": "e403c5144d4e9695e72467f2708b9396229e5f49128ea5a528bba31677ae30f3",
+    "crc_validation": "ALL_MEMBERS_PASSED",
+    "members": 70,
+    "uncompressed_bytes": 62951893
+  },
+  "original_decoded_job_log": {
+    "file": "nvda-d4-original-job.log",
+    "bytes": 750736,
+    "sha256": "61472e2556bf51b757ea653c190c80361920dcf82e52b68ad6361c336b2ff014"
+  },
+  "job_log_representation": "Exact UTF-8 of original GitHub decoded job-log text; original CRLF retained",
+  "job_log_crlf_count": 2453,
+  "original_api_metadata": {
+    "file": "nvda-d4-original-api-metadata.json",
+    "bytes": 5922,
+    "sha256": "e5be6500271e5a6194724c52284c6e3c88ab08fff0c5f44fa90f37dca5782a58"
+  },
+  "source_contracts": {
+    "modules": [
+      "test_nvda_acceptance_evidence.py",
+      "test_nvda_source_origin.py",
+      "test_nvda_owned_research.py",
+      "test_nvda_wasapi_binding.py",
+      "test_windows_wasapi_capture.py",
+      "test_windows_render_endpoints.py",
+      "test_nvda_process_ownership.py",
+      "test_nvda_portable_setup.py",
+      "test_nvda_distribution_admission.py",
+      "test_nvda_native_speech_fixtures.py",
+      "test_windows_owned_audio_gain.py",
+      "test_owned_render_diagnostic.py",
+      "test_owned_vbcable_control_panel.py"
+    ],
+    "tests": 303,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "expected_failures": 0,
+    "unexpected_successes": 0,
+    "native_nvda_acceptance": "NOT_RUN"
+  },
+  "job_steps": {
+    "Set up job": "success",
+    "Preserve source line endings": "success",
+    "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "Identify exact source and absent owned directories": "success",
+    "Prepare pinned third party dependencies without building or installing the application": "success",
+    "Require complete receipt and source origin refusal tests": "success",
+    "Require complete source reader and search regressions": "success",
+    "Require actual reader UIA and MSAA labels values and native keys": "success",
+    "Require actual research search providers independently in both locales": "success",
+    "Qualify the actual installed signed WDK tool and held copy": "success",
+    "Prepare owned signed audio and official portable NVDA": "success",
+    "Prepare documented loopback on the newly owned audio adapter": "success",
+    "Require real NVDA speech native keys focus and non-silent render output": "failure",
+    "Require existing real research NVDA keyboard and eSpeak flows in both locales": "failure",
+    "Observe original driver settings after a failed native scenario": "success",
+    "Diagnose the isolated render path only after all owned NVDA processes exited": "success",
+    "Remove only the temporary audio endpoint owned by this runner attempt": "success",
+    "Preserve every outcome and require the full source scenario with owned cleanup": "failure",
+    "Expose bounded diagnostics from the owned synthetic scenario": "success",
+    "Retain exact source synthetic speech and render evidence": "success",
+    "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "skipped",
+    "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "Complete job": "success"
+  },
+  "native": {
+    "source": {
+      "status": "FAIL",
+      "result_file": "source/result.json",
+      "result_identity": {
+        "file": "result.json",
+        "bytes": 304871,
+        "sha256": "8f6306c0524c7eb28708c37233d0709f6fec56d87fd7abaf0c90235e821f346a"
+      },
+      "application_installed": false,
+      "check_count": 16,
+      "completed_checks": [
+        "owned official NVDA and actual eSpeak driver started in fresh profile",
+        "Ukrainian main window announced by real NVDA",
+        "localized library chooser announced by real NVDA",
+        "exact localized library chooser HWND, value and focus state",
+        "first source text announced",
+        "real NVDA source-control focus provider",
+        "next exact source announced after native shortcut",
+        "source location name announced after native shortcut",
+        "exact current location exposed by NVDA provider",
+        "previous exact source announced after native shortcut",
+        "Tab reaches an announced native navigation button",
+        "Shift Tab returns to announced exact source",
+        "actual Escape closes the production reader",
+        "original source bytes unchanged",
+        "actual page resume persisted",
+        "only the owned NVDA process shut down normally"
+      ],
+      "ordinary_owned_nvda_shutdown": {
+        "status": "PASS",
+        "owned_pid": 7912,
+        "forced_termination": false,
+        "window_handle": 590326,
+        "request": "WM_QUIT to owned PID window",
+        "exit_code": 0
+      },
+      "actual_voice": {
+        "sequence": 1,
+        "kind": "ready",
+        "monotonic_ns": 315377900400,
+        "nvda_pid": 7912,
+        "target_pid": 5848,
+        "version": "2026.3.2",
+        "synthesizer": "espeak",
+        "voice": "uk",
+        "config_path": "D:\\a\\_temp\\resonance-nvda-reader-gq3equ9g\\nvda-profile",
+        "configured_output_device": "{0.0.0.00000000}.{8baa10ac-992f-43f2-944e-a9d59fde1070}",
+        "observer_path": "D:\\a\\_temp\\resonance-nvda-reader-gq3equ9g\\nvda-profile\\scratchpad\\globalPlugins\\resonanceAcceptanceObserver.py"
+      },
+      "transcript": {
+        "file": "nvda-events.ndjson",
+        "bytes": 14301,
+        "sha256": "7215138697eb0bd552ad60470c7525134b017dc83647d3d7b534c687ca16a0d8"
+      },
+      "transcript_records": 22,
+      "event_counts": {
+        "ready": 1,
+        "speech": 12,
+        "focus": 8,
+        "stopped": 1
+      },
+      "audio": {
+        "status": "FAIL",
+        "capture_seconds": 7.2029999999999745,
+        "packet_count": 718,
+        "nonzero_samples": 0,
+        "nonzero_packets": 0,
+        "signal_packets": 0,
+        "captured_bytes": 2757120
+      },
+      "packet_flags": {
+        "1": 1,
+        "0": 717
+      },
+      "non_pcm_workflow": "ALL_16_CHECKS_AND_8_OWNED_SPEECH_OBSERVATIONS_COMPLETED",
+      "failure_boundary": "Only nonzero selected-endpoint PCM and its dependent capture-completion gate failed",
+      "actual_button_events": [
+        {
+          "sequence": 16,
+          "kind": "focus",
+          "monotonic_ns": 321850463000,
+          "nvda_pid": 7912,
+          "target_pid": 5848,
+          "focus": {
+            "process_id": 5848,
+            "hwnd": 197370,
+            "name": "Попередня позиція джерела (Ctrl+PageUp)",
+            "value": null,
+            "text_info": null,
+            "role": "BUTTON",
+            "states": [
+              "FOCUSABLE",
+              "FOCUSED"
+            ]
+          }
+        },
+        {
+          "sequence": 17,
+          "kind": "speech",
+          "monotonic_ns": 321893974400,
+          "nvda_pid": 7912,
+          "target_pid": 5848,
+          "focus": {
+            "process_id": 5848,
+            "hwnd": 197370,
+            "name": "Попередня позиція джерела (Ctrl+PageUp)",
+            "value": null,
+            "text_info": null,
+            "role": "BUTTON",
+            "states": [
+              "FOCUSABLE",
+              "FOCUSED"
+            ]
+          },
+          "text": [
+            "Попередня позиція джерела (Ctrl плюс Page Up)  ",
+            "button  "
+          ],
+          "command_types": [
+            "LangChangeCommand",
+            "FocusLossCancellableSpeechCommand"
+          ]
+        }
+      ],
+      "observed_speech": [
+        {
+          "check": "Ukrainian main window announced by real NVDA",
+          "sequence": 2,
+          "focus": {
+            "process_id": 5848,
+            "hwnd": 197176,
+            "name": "Бібліотека й тема дослідження",
+            "value": "Synthetic NVDA acceptance library",
+            "text_info": null,
+            "role": "COMBOBOX",
+            "states": [
+              "COLLAPSED",
+              "FOCUSABLE",
+              "FOCUSED"
+            ]
+          },
+          "text": [
+            "Резонанс  "
+          ]
+        },
+        {
+          "check": "localized library chooser announced by real NVDA",
+          "sequence": 4,
+          "focus": {
+            "process_id": 5848,
+            "hwnd": 197176,
+            "name": "Бібліотека й тема дослідження",
+            "value": "Synthetic NVDA acceptance library",
+            "text_info": null,
+            "role": "COMBOBOX",
+            "states": [
+              "COLLAPSED",
+              "FOCUSABLE",
+              "FOCUSED"
+            ]
+          },
+          "text": [
+            "Бібліотека й тема дослідження  ",
+            "combo box  ",
+            "Synthetic NVDA acceptance library  ",
+            "collapsed  "
+          ]
+        },
+        {
+          "check": "first source text announced",
+          "sequence": 8,
+          "focus": {
+            "process_id": 5848,
+            "hwnd": 197366,
+            "name": "Повна сторінка або фрагмент тексту джерела",
+            "value": "First exact source fjfnjckhoalfkocabbmlpjdnhbjeifml. Україна.",
+            "text_info": "First exact source fjfnjckhoalfkocabbmlpjdnhbjeifml. Україна.",
+            "role": "EDITABLETEXT",
+            "states": [
+              "FOCUSABLE",
+              "FOCUSED",
+              "MULTILINE",
+              "READONLY"
+            ]
+          },
+          "text": [
+            "Повна сторінка або фрагмент тексту джерела  ",
+            "edit  ",
+            "read only  ",
+            "multi line  ",
+            "First exact source fjfnjckhoalfkocabbmlpjdnhbjeifml. Україна.  "
+          ]
+        },
+        {
+          "check": "next exact source announced after native shortcut",
+          "sequence": 9,
+          "focus": {
+            "process_id": 5848,
+            "hwnd": 197366,
+            "name": "Повна сторінка або фрагмент тексту джерела",
+            "value": "Second exact source fjfnjckhoalfkocabbmlpjdnhbjeifml. Slovenská citácia.",
+            "text_info": "Second exact source fjfnjckhoalfkocabbmlpjdnhbjeifml. Slovenská citácia.",
+            "role": "EDITABLETEXT",
+            "states": [
+              "FOCUSABLE",
+              "FOCUSED",
+              "MULTILINE",
+              "READONLY"
+            ]
+          },
+          "text": [
+            "Second exact source fjfnjckhoalfkocabbmlpjdnhbjeifml.  "
+          ]
+        },
+        {
+          "check": "source location name announced after native shortcut",
+          "sequence": 11,
+          "focus": {
+            "process_id": 5848,
+            "hwnd": 197364,
+            "name": "Поточне місце в джерелі та стан перевірки",
+            "value": "Synthetic screen reader source; автор: Unknown author.\r\nПозиція читання 2 з 2. Segment 2 (unpaginated).\r\nТекст джерела перевірено. Читання не створює та не змінює цитат.\r\nПродовження читання та закладки зберігають цю сторінку або фрагмент джерела, а не курсор програми екранного доступу.",
+            "text_info": "Synthetic screen reader source; автор: Unknown author.\r\nПозиція читання 2 з 2. Segment 2 (unpaginated).\r\nТекст джерела перевірено. Читання не створює та не змінює цитат.\r\nПродовження читання та закладки зберігають цю сторінку або фрагмент джерела, а не курсор програми екранного доступу.",
+            "role": "EDITABLETEXT",
+            "states": [
+              "FOCUSABLE",
+              "FOCUSED",
+              "MULTILINE",
+              "READONLY"
+            ]
+          },
+          "text": [
+            "Поточне місце в джерелі та стан перевірки  ",
+            "edit  ",
+            "read only  ",
+            "multi line  ",
+            "Synthetic screen reader source; автор: Unknown author.  "
+          ]
+        },
+        {
+          "check": "previous exact source announced after native shortcut",
+          "sequence": 15,
+          "focus": {
+            "process_id": 5848,
+            "hwnd": 197366,
+            "name": "Повна сторінка або фрагмент тексту джерела",
+            "value": "First exact source fjfnjckhoalfkocabbmlpjdnhbjeifml. Україна.",
+            "text_info": "First exact source fjfnjckhoalfkocabbmlpjdnhbjeifml. Україна.",
+            "role": "EDITABLETEXT",
+            "states": [
+              "FOCUSABLE",
+              "FOCUSED",
+              "MULTILINE",
+              "READONLY"
+            ]
+          },
+          "text": [
+            "Повна сторінка або фрагмент тексту джерела  ",
+            "edit  ",
+            "read only  ",
+            "multi line  ",
+            "First exact source fjfnjckhoalfkocabbmlpjdnhbjeifml. Україна.  "
+          ]
+        },
+        {
+          "check": "Tab reaches an announced native navigation button",
+          "sequence": 17,
+          "focus": {
+            "process_id": 5848,
+            "hwnd": 197370,
+            "name": "Попередня позиція джерела (Ctrl+PageUp)",
+            "value": null,
+            "text_info": null,
+            "role": "BUTTON",
+            "states": [
+              "FOCUSABLE",
+              "FOCUSED"
+            ]
+          },
+          "text": [
+            "Попередня позиція джерела (Ctrl плюс Page Up)  ",
+            "button  "
+          ]
+        },
+        {
+          "check": "Shift Tab returns to announced exact source",
+          "sequence": 19,
+          "focus": {
+            "process_id": 5848,
+            "hwnd": 197366,
+            "name": "Повна сторінка або фрагмент тексту джерела",
+            "value": "First exact source fjfnjckhoalfkocabbmlpjdnhbjeifml. Україна.",
+            "text_info": "First exact source fjfnjckhoalfkocabbmlpjdnhbjeifml. Україна.",
+            "role": "EDITABLETEXT",
+            "states": [
+              "FOCUSABLE",
+              "FOCUSED",
+              "MULTILINE",
+              "READONLY"
+            ]
+          },
+          "text": [
+            "Повна сторінка або фрагмент тексту джерела  ",
+            "edit  ",
+            "read only  ",
+            "multi line  ",
+            "First exact source fjfnjckhoalfkocabbmlpjdnhbjeifml. Україна.  "
+          ]
+        }
+      ],
+      "native_reading_gestures": [
+        {
+          "command": "NVDA+Down / Say All",
+          "hwnd": 197366,
+          "source_sha256": "8c2a0f12ed38b2a1b0821aa6fe7f3d8cc08db7ffab05cf09ae5de416412f0aaf",
+          "edges": [
+            {
+              "native_key_edge": "down",
+              "key": 322,
+              "tick": 1,
+              "cleanup": false,
+              "wx_accepted": true
+            },
+            {
+              "native_key_edge": "down",
+              "key": 317,
+              "tick": 2,
+              "cleanup": false,
+              "wx_accepted": true
+            },
+            {
+              "native_key_edge": "up",
+              "key": 317,
+              "tick": 3,
+              "cleanup": false,
+              "wx_accepted": true
+            },
+            {
+              "native_key_edge": "up",
+              "key": 322,
+              "tick": 4,
+              "cleanup": false,
+              "wx_accepted": true
+            }
+          ]
+        },
+        {
+          "command": "NVDA+Down / Say All",
+          "hwnd": 197366,
+          "source_sha256": "7e0afb7beea6bba7cafe622f0e0aa360ee0ad3361c1dd3a685bd2d79323570e3",
+          "edges": [
+            {
+              "native_key_edge": "down",
+              "key": 322,
+              "tick": 1,
+              "cleanup": false,
+              "wx_accepted": true
+            },
+            {
+              "native_key_edge": "down",
+              "key": 317,
+              "tick": 2,
+              "cleanup": false,
+              "wx_accepted": true
+            },
+            {
+              "native_key_edge": "up",
+              "key": 317,
+              "tick": 3,
+              "cleanup": false,
+              "wx_accepted": true
+            },
+            {
+              "native_key_edge": "up",
+              "key": 322,
+              "tick": 4,
+              "cleanup": false,
+              "wx_accepted": true
+            }
+          ]
+        }
+      ],
+      "application_module_hashes_reverified": 279
+    },
+    "research-en": {
+      "status": "FAIL",
+      "result_file": "research-en/result.json",
+      "result_identity": {
+        "file": "result.json",
+        "bytes": 1328610,
+        "sha256": "1973be00b0798b73ef394a443a8d29e20cd33e9c31b9f3832017c85c51c5157e"
+      },
+      "application_installed": false,
+      "check_count": 53,
+      "completed_checks": [
+        "initial evidence load",
+        "initial unsaved research note",
+        "Search Center accelerator",
+        "native accelerator opens the production Search Center",
+        "initial query focus",
+        "NVDA speech: dialog and search input",
+        "Shift+Tab to libraries",
+        "NVDA speech: selected source library",
+        "the current library alone starts checked",
+        "Space unchecks source",
+        "NVDA speech: unchecked source state",
+        "Space checks source",
+        "NVDA speech: checked source state",
+        "Tab returns to query",
+        "typed query",
+        "source search and result focus",
+        "NVDA speech: source result identity",
+        "Tab to source details",
+        "NVDA speech: read-only details name",
+        "details contain the exact immutable quotation",
+        "source details are native read-only text",
+        "native Ctrl+A in details",
+        "Ctrl+A selects the exact native details",
+        "native Ctrl+Home in details",
+        "Ctrl+Home anchors native details reading",
+        "native NVDA Say All in details",
+        "NVDA speech: exact quotation in native details",
+        "Tab to source context",
+        "fresh original context",
+        "context reading focus",
+        "NVDA speech: original context window",
+        "original context is unmodified and read-only",
+        "native Ctrl+A in original context",
+        "Ctrl+A selects the exact native original context",
+        "native Ctrl+Home in original context",
+        "Ctrl+Home anchors native original reading",
+        "native NVDA Say All in original context",
+        "NVDA speech: original English and Ukrainian source text",
+        "context closes to exact result",
+        "NVDA speech: result after context dismissal",
+        "native Tab delivery",
+        "native Tab delivery",
+        "native Tab delivery",
+        "three Tab keys reach the verified quotation action",
+        "verified copy completes and restores selected result",
+        "native copy publishes the exact source quotation",
+        "NVDA speech: result after copying source",
+        "Escape restores the original unsaved editor",
+        "unsaved note and active source scope are preserved",
+        "source bytes and saved evidence remain exact",
+        "NVDA speech: original unsaved research note",
+        "observed text came from the owned NVDA and the requested bundled driver",
+        "NVDA observed the application's actual native focus objects"
+      ],
+      "ordinary_owned_nvda_shutdown": {
+        "status": "PASS",
+        "owned_pid": 5440,
+        "forced_termination": false,
+        "window_handle": 1049026,
+        "request": "WM_QUIT to owned PID window",
+        "exit_code": 0
+      },
+      "actual_voice": {
+        "sequence": 2,
+        "kind": "ready",
+        "pid": 5440,
+        "monotonic": 332.7869434,
+        "nvda_version": "2026.3.2",
+        "synth": "espeak",
+        "voice": "en",
+        "config_path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\nvda-source-results\\research-en\\profile",
+        "configured_output_device": "{0.0.0.00000000}.{8baa10ac-992f-43f2-944e-a9d59fde1070}",
+        "observer_path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\nvda-source-results\\research-en\\profile\\scratchpad\\globalPlugins\\resonanceAcceptance.py",
+        "executable_path": "D:\\a\\_temp\\res02-nvda-source-47522593076-1\\portable\\nvda.exe"
+      },
+      "transcript": {
+        "file": "resonance-speech.jsonl",
+        "bytes": 49993,
+        "sha256": "395dcb3f0a5eaeb453d8e734ecf71407bf744bff98d9a4d17889ff9f3308f7e0"
+      },
+      "transcript_records": 130,
+      "event_counts": {
+        "observer_loaded": 1,
+        "ready": 1,
+        "focus": 23,
+        "generated_speech": 49,
+        "synth_speech": 39,
+        "synth_done": 16,
+        "observer_stopped": 1
+      },
+      "audio": {
+        "status": "FAIL",
+        "capture_seconds": 41.952999999999975,
+        "packet_count": 4193,
+        "nonzero_samples": 0,
+        "nonzero_packets": 0,
+        "signal_packets": 0,
+        "captured_bytes": 16101120
+      },
+      "packet_flags": {
+        "1": 1,
+        "0": 4192
+      },
+      "non_pcm_workflow": "ALL_53_CHECKS_AND_12_EXACT_SYNTH_SPEECH_ASSERTIONS_COMPLETED",
+      "speech_assertion_count": 12,
+      "speech_assertions": [
+        {
+          "name": "dialog and search input",
+          "required_text": [
+            "Research Search Center",
+            "Search query (Enter starts search)"
+          ],
+          "sequences": [
+            15,
+            18
+          ],
+          "actual_text": [
+            "Research Search Center   dialog   Check the libraries to search. Space checks or unchecks a focused library. Results retain their source library; quotations can be saved only to its topics.  ",
+            "Search query (Enter starts search)   edit   blank  "
+          ]
+        },
+        {
+          "name": "selected source library",
+          "required_text": [
+            "NVDA synthetic library"
+          ],
+          "sequences": [
+            21,
+            28
+          ],
+          "actual_text": [
+            "Libraries to search (Space selects)   list  ",
+            "NVDA synthetic library   check box   checked  "
+          ]
+        },
+        {
+          "name": "unchecked source state",
+          "required_text": [
+            "not checked"
+          ],
+          "sequences": [
+            30
+          ],
+          "actual_text": [
+            "not checked  "
+          ]
+        },
+        {
+          "name": "checked source state",
+          "required_text": [
+            "checked"
+          ],
+          "sequences": [
+            33
+          ],
+          "actual_text": [
+            "checked  "
+          ]
+        },
+        {
+          "name": "source result identity",
+          "required_text": [
+            "NVDA source title",
+            "NVDA synthetic author"
+          ],
+          "sequences": [
+            40,
+            42,
+            46
+          ],
+          "actual_text": [
+            "Search Center status   edit   read only   multi line   1 results. NVDA synthetic library: 1. Up to 50 results per library. Results are grouped by selected library, not ranked across libraries. This request inspected 1 segments in 1 of 1  ",
+            "Search results with library and verification status   list  ",
+            "1. NVDA synthetic library   NVDA source title   NVDA synthetic author   Unknown edition   Segment 1 (unpaginated)   Verified source  "
+          ]
+        },
+        {
+          "name": "read-only details name",
+          "required_text": [
+            "Selected source details, excerpt and verification status"
+          ],
+          "sequences": [
+            49
+          ],
+          "actual_text": [
+            "Selected source details, excerpt and verification status   edit   read only   multi line   Library: NVDA synthetic library  "
+          ]
+        },
+        {
+          "name": "exact quotation in native details",
+          "required_text": [
+            "Railway libraries support academic research."
+          ],
+          "sequences": [
+            56,
+            58,
+            62,
+            65,
+            67
+          ],
+          "actual_text": [
+            "Library: NVDA synthetic library   Library identifier: 9d 4c 2f 4522d 84a 49ab 8af 413705f 3263   Verified source text.  ",
+            "Quote and citation actions recheck the original.  ",
+            "Factual support: not assessed.  ",
+            "A search match or verified quotation does not establish that the source answers the query or that its claims are correct.  ",
+            "Title: NVDA source title   Author: NVDA synthetic author   Edition: Unknown edition   Source location: Segment 1 (unpaginated)   Source excerpt:   Railway libraries support academic research.  "
+          ]
+        },
+        {
+          "name": "original context window",
+          "required_text": [
+            "Verified original source context"
+          ],
+          "sequences": [
+            74
+          ],
+          "actual_text": [
+            "Verified original source context   dialog  "
+          ]
+        },
+        {
+          "name": "original English and Ukrainian source text",
+          "required_text": [
+            "Railway libraries support academic research.",
+            "Український оригінал"
+          ],
+          "sequences": [
+            83,
+            85
+          ],
+          "actual_text": [
+            "Library: NVDA synthetic library   Library identifier: 9d 4c 2f 4522d 84a 49ab 8af 413705f 3263   Original context page 1   NVDA synthetic author, NVDA source title, edition unknown, Segment 1 (unpaginated)   Railway libraries support academic research.  ",
+            "Український оригінал залишається незмінним.  "
+          ]
+        },
+        {
+          "name": "result after context dismissal",
+          "required_text": [
+            "NVDA source title"
+          ],
+          "sequences": [
+            91,
+            95,
+            98
+          ],
+          "actual_text": [
+            "Research Search Center   dialog   Check the libraries to search. Space checks or unchecks a focused library. Results retain their source library; quotations can be saved only to its topics.  ",
+            "Search results with library and verification status   list  ",
+            "1. NVDA synthetic library   NVDA source title   NVDA synthetic author   Unknown edition   Segment 1 (unpaginated)   Verified source  "
+          ]
+        },
+        {
+          "name": "result after copying source",
+          "required_text": [
+            "NVDA source title"
+          ],
+          "sequences": [
+            109,
+            114,
+            116
+          ],
+          "actual_text": [
+            "unavailable  ",
+            "Search results with library and verification status   list  ",
+            "1. NVDA synthetic library   NVDA source title   NVDA synthetic author   Unknown edition   Segment 1 (unpaginated)   Verified source  "
+          ]
+        },
+        {
+          "name": "original unsaved research note",
+          "required_text": [
+            "Unsaved NVDA research note remains separate."
+          ],
+          "sequences": [
+            119,
+            124,
+            126
+          ],
+          "actual_text": [
+            "Resonance  ",
+            "tab control  ",
+            "edit   multi line   Unsaved NVDA research note remains separate.  "
+          ]
+        }
+      ],
+      "quotation_clipboard": {
+        "received": true,
+        "expected": "Railway libraries support academic research.",
+        "actual": "Railway libraries support academic research.",
+        "source_revision": "5b5a0711b710dff2cf3da9efd7e1170a092c9f80f4b8c60f378de5c3f3721c35",
+        "source_edition": "49461a60398745b2b6d69ebd31be49b5"
+      },
+      "failure_count": 2,
+      "failure_boundary": "Only nonzero selected-endpoint PCM and its dependent capture-completion gate failed",
+      "application_module_hashes_reverified": 283,
+      "exact_probe_support_and_observer_hashes_reverified": true
+    },
+    "research-uk": {
+      "status": "FAIL",
+      "result_file": "research-uk/result.json",
+      "result_identity": {
+        "file": "result.json",
+        "bytes": 1532534,
+        "sha256": "3afb0a722648a47b9befd8989be27dcccbb11e787e9f65148519a148d1d2ede4"
+      },
+      "application_installed": false,
+      "check_count": 53,
+      "completed_checks": [
+        "initial evidence load",
+        "initial unsaved research note",
+        "Search Center accelerator",
+        "native accelerator opens the production Search Center",
+        "initial query focus",
+        "NVDA speech: dialog and search input",
+        "Shift+Tab to libraries",
+        "NVDA speech: selected source library",
+        "the current library alone starts checked",
+        "Space unchecks source",
+        "NVDA speech: unchecked source state",
+        "Space checks source",
+        "NVDA speech: checked source state",
+        "Tab returns to query",
+        "typed query",
+        "source search and result focus",
+        "NVDA speech: source result identity",
+        "Tab to source details",
+        "NVDA speech: read-only details name",
+        "details contain the exact immutable quotation",
+        "source details are native read-only text",
+        "native Ctrl+A in details",
+        "Ctrl+A selects the exact native details",
+        "native Ctrl+Home in details",
+        "Ctrl+Home anchors native details reading",
+        "native NVDA Say All in details",
+        "NVDA speech: exact quotation in native details",
+        "Tab to source context",
+        "fresh original context",
+        "context reading focus",
+        "NVDA speech: original context window",
+        "original context is unmodified and read-only",
+        "native Ctrl+A in original context",
+        "Ctrl+A selects the exact native original context",
+        "native Ctrl+Home in original context",
+        "Ctrl+Home anchors native original reading",
+        "native NVDA Say All in original context",
+        "NVDA speech: original English and Ukrainian source text",
+        "context closes to exact result",
+        "NVDA speech: result after context dismissal",
+        "native Tab delivery",
+        "native Tab delivery",
+        "native Tab delivery",
+        "three Tab keys reach the verified quotation action",
+        "verified copy completes and restores selected result",
+        "native copy publishes the exact source quotation",
+        "NVDA speech: result after copying source",
+        "Escape restores the original unsaved editor",
+        "unsaved note and active source scope are preserved",
+        "source bytes and saved evidence remain exact",
+        "NVDA speech: original unsaved research note",
+        "observed text came from the owned NVDA and the requested bundled driver",
+        "NVDA observed the application's actual native focus objects"
+      ],
+      "ordinary_owned_nvda_shutdown": {
+        "status": "PASS",
+        "owned_pid": 7240,
+        "forced_termination": false,
+        "window_handle": 917592,
+        "request": "WM_QUIT to owned PID window",
+        "exit_code": 0
+      },
+      "actual_voice": {
+        "sequence": 2,
+        "kind": "ready",
+        "pid": 7240,
+        "monotonic": 384.6122739,
+        "nvda_version": "2026.3.2",
+        "synth": "espeak",
+        "voice": "uk",
+        "config_path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\nvda-source-results\\research-uk\\profile",
+        "configured_output_device": "{0.0.0.00000000}.{8baa10ac-992f-43f2-944e-a9d59fde1070}",
+        "observer_path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\nvda-source-results\\research-uk\\profile\\scratchpad\\globalPlugins\\resonanceAcceptance.py",
+        "executable_path": "D:\\a\\_temp\\res02-nvda-source-47522593076-1\\portable\\nvda.exe"
+      },
+      "transcript": {
+        "file": "resonance-speech.jsonl",
+        "bytes": 55679,
+        "sha256": "b4abace44bf78fb1c169e44b4119dad520730393befc0b4b18c663f4dab7fa9e"
+      },
+      "transcript_records": 131,
+      "event_counts": {
+        "observer_loaded": 1,
+        "ready": 1,
+        "focus": 23,
+        "generated_speech": 49,
+        "synth_speech": 40,
+        "synth_done": 16,
+        "observer_stopped": 1
+      },
+      "audio": {
+        "status": "FAIL",
+        "capture_seconds": 48.85999999999996,
+        "packet_count": 4884,
+        "nonzero_samples": 0,
+        "nonzero_packets": 0,
+        "signal_packets": 0,
+        "captured_bytes": 18754560
+      },
+      "packet_flags": {
+        "1": 1,
+        "0": 4883
+      },
+      "non_pcm_workflow": "ALL_53_CHECKS_AND_12_EXACT_SYNTH_SPEECH_ASSERTIONS_COMPLETED",
+      "speech_assertion_count": 12,
+      "speech_assertions": [
+        {
+          "name": "dialog and search input",
+          "required_text": [
+            "Центр наукового пошуку",
+            "Пошуковий запит (Enter запускає пошук)"
+          ],
+          "sequences": [
+            14,
+            16,
+            20
+          ],
+          "actual_text": [
+            "tab control  ",
+            "Центр наукового пошуку   dialog   Позначте бібліотеки для пошуку. Пробіл вмикає або вимикає позначку вибраної бібліотеки. Результати зберігають зв’язок із джерельною бібліотекою; цитати можна зберігати лише в її темах.  ",
+            "Пошуковий запит (Enter запускає пошук)   edit   blank  "
+          ]
+        },
+        {
+          "name": "selected source library",
+          "required_text": [
+            "NVDA synthetic library"
+          ],
+          "sequences": [
+            22,
+            29
+          ],
+          "actual_text": [
+            "Бібліотеки для пошуку (пробіл позначає)   list  ",
+            "NVDA synthetic library   check box   checked  "
+          ]
+        },
+        {
+          "name": "unchecked source state",
+          "required_text": [
+            "not checked"
+          ],
+          "sequences": [
+            31
+          ],
+          "actual_text": [
+            "not checked  "
+          ]
+        },
+        {
+          "name": "checked source state",
+          "required_text": [
+            "checked"
+          ],
+          "sequences": [
+            34
+          ],
+          "actual_text": [
+            "checked  "
+          ]
+        },
+        {
+          "name": "source result identity",
+          "required_text": [
+            "NVDA source title",
+            "NVDA synthetic author"
+          ],
+          "sequences": [
+            41,
+            43,
+            46
+          ],
+          "actual_text": [
+            "Стан центру пошуку   edit   read only   multi line   Результатів: 1. NVDA synthetic library: 1. До 50 результатів на бібліотеку. Результати згруповано за вибраними бібліотеками, а не ранжовано між ними. Цей запит  ",
+            "Результати пошуку з бібліотекою та станом перевірки   list  ",
+            "1. NVDA synthetic library   NVDA source title   NVDA synthetic author   Невідоме видання   Segment 1 (unpaginated)   Перевірене джерело  "
+          ]
+        },
+        {
+          "name": "read-only details name",
+          "required_text": [
+            "Відомості про джерело, уривок і стан перевірки"
+          ],
+          "sequences": [
+            50
+          ],
+          "actual_text": [
+            "Відомості про джерело, уривок і стан перевірки   edit   read only   multi line   Бібліотека: NVDA synthetic library  "
+          ]
+        },
+        {
+          "name": "exact quotation in native details",
+          "required_text": [
+            "Railway libraries support academic research."
+          ],
+          "sequences": [
+            57,
+            59,
+            62,
+            66,
+            69
+          ],
+          "actual_text": [
+            "Бібліотека: NVDA synthetic library   Ідентифікатор бібліотеки: b 4639ff 6eeb 142beb 6a 9ff 8e 930c 5c 02   Текст джерела перевірено.  ",
+            "Дії з цитатою повторно перевіряють оригінал.  ",
+            "Підтвердження твердження: не оцінювалося.  ",
+            "Збіг пошуку або перевірена цитата не доводять, що джерело відповідає на запит чи його твердження правильні.  ",
+            "Назва: NVDA source title   Автор: NVDA synthetic author   Видання: Невідоме видання   Місце в джерелі: Segment 1 (unpaginated)   Уривок джерела:   Railway libraries support academic research.  "
+          ]
+        },
+        {
+          "name": "original context window",
+          "required_text": [
+            "Перевірений контекст оригінального джерела"
+          ],
+          "sequences": [
+            75
+          ],
+          "actual_text": [
+            "Перевірений контекст оригінального джерела   dialog  "
+          ]
+        },
+        {
+          "name": "original English and Ukrainian source text",
+          "required_text": [
+            "Railway libraries support academic research.",
+            "Український оригінал"
+          ],
+          "sequences": [
+            84,
+            86
+          ],
+          "actual_text": [
+            "Бібліотека: NVDA synthetic library   Ідентифікатор бібліотеки: b 4639ff 6eeb 142beb 6a 9ff 8e 930c 5c 02   Сторінка оригінального контексту 1   NVDA synthetic author, NVDA source title, edition unknown, Segment 1 (unpaginated)   Railway libraries support academic research.  ",
+            "Український оригінал залишається незмінним.  "
+          ]
+        },
+        {
+          "name": "result after context dismissal",
+          "required_text": [
+            "NVDA source title"
+          ],
+          "sequences": [
+            92,
+            96,
+            99
+          ],
+          "actual_text": [
+            "Центр наукового пошуку   dialog   Позначте бібліотеки для пошуку. Пробіл вмикає або вимикає позначку вибраної бібліотеки. Результати зберігають зв’язок із джерельною бібліотекою; цитати можна зберігати лише в її темах.  ",
+            "Результати пошуку з бібліотекою та станом перевірки   list  ",
+            "1. NVDA synthetic library   NVDA source title   NVDA synthetic author   Невідоме видання   Segment 1 (unpaginated)   Перевірене джерело  "
+          ]
+        },
+        {
+          "name": "result after copying source",
+          "required_text": [
+            "NVDA source title"
+          ],
+          "sequences": [
+            110,
+            115,
+            117
+          ],
+          "actual_text": [
+            "unavailable  ",
+            "Результати пошуку з бібліотекою та станом перевірки   list  ",
+            "1. NVDA synthetic library   NVDA source title   NVDA synthetic author   Невідоме видання   Segment 1 (unpaginated)   Перевірене джерело  "
+          ]
+        },
+        {
+          "name": "original unsaved research note",
+          "required_text": [
+            "Unsaved NVDA research note remains separate."
+          ],
+          "sequences": [
+            120,
+            125,
+            127
+          ],
+          "actual_text": [
+            "Резонанс  ",
+            "tab control  ",
+            "edit   multi line   Unsaved NVDA research note remains separate.  "
+          ]
+        }
+      ],
+      "quotation_clipboard": {
+        "received": true,
+        "expected": "Railway libraries support academic research.",
+        "actual": "Railway libraries support academic research.",
+        "source_revision": "c06d087619e755a60a4bf635df04d4556ca3b48c54fbc32935974436ebbca2fb",
+        "source_edition": "9b57a9c6cdd948549d7d6b8ff5bb6fd8"
+      },
+      "failure_count": 2,
+      "failure_boundary": "Only nonzero selected-endpoint PCM and its dependent capture-completion gate failed",
+      "application_module_hashes_reverified": 283,
+      "exact_probe_support_and_observer_hashes_reverified": true
+    }
+  },
+  "control_panel": {
+    "before": {
+      "receipt_identity": {
+        "file": "vbcable-before.json",
+        "bytes": 6954,
+        "sha256": "67e9c3d60a9e99dfb326e032f93046854390bd4f0a0784ce507a68fb90b30781"
+      },
+      "receipt": {
+        "schema": 1,
+        "status": "DIAGNOSTIC_FAILED",
+        "mode": "OWNED_LOOPBACK_PREPARATION",
+        "nvda_acceptance": "NOT_RUN",
+        "sound_acceptance": "NOT_RUN",
+        "settings_changed": false,
+        "default_route_changed": false,
+        "audio_streams_opened": false,
+        "phase": "before-nvda",
+        "source_commit": "485ed0b870319eaa233bc132d093824b3f32df49",
+        "run_id": "47522593076",
+        "run_attempt": "1",
+        "binary": {
+          "path": "D:\\a\\_temp\\res02-nvda-source-47522593076-1\\audio\\package\\VBCABLE_ControlPanel.exe",
+          "bytes": 930848,
+          "sha256": "057d0965a633924acbb6bf6f74f3920e7abc65920f56976bb1d8d1e9fb8c43a1"
+        },
+        "signature_probe": {
+          "shell": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "literal_path": "D:\\a\\_temp\\res02-nvda-source-47522593076-1\\audio\\package\\VBCABLE_ControlPanel.exe",
+          "command_encoding": "BASE64_UTF16LE",
+          "command_sha256": "172763259dc7f13e0b51e5c655acd57fb94f080f54d077abd17aae834ada9ff9",
+          "module_path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules",
+          "process_status": "EXITED",
+          "trust_admission": "ACCEPTED",
+          "returncode": 0,
+          "stdout": {
+            "bytes": 423,
+            "sha256": "9b805e034695479b869399ea6fa881eaa9c3b34ac62ec9ae51581bad0b7e83c9",
+            "base64": "eyJzdGF0dXMiOiJWYWxpZCIsInNpZ25hdHVyZV90eXBlIjoiQXV0aGVudGljb2RlIiwidGh1bWJwcmludCI6Ijc2MkI2RDZCMjk1OEU3MDlGMjRDOERFQTA4MDE1MEUyRDRGQjU4ODkiLCJzdWJqZWN0IjoiQ049QlVSRUwgVklOQ0VOVCBFbnRyZXByZW5ldXIgaW5kaXZpZHVlbCwgTz1CVVJFTCBWSU5DRU5UIEVudHJlcHJlbmV1ciBpbmRpdmlkdWVsLCBTVFJFRVQ9MjEgYXZlbnVlIGRlcyBNYXJndWVyaXRlcywgTD1FeW1ldCwgUz1Eb3Jkb2duZSwgQz1GUiwgT0lELjEuMy42LjEuNC4xLjMxMS42MC4yLjEuMz1GUiwgU0VSSUFMTlVNQkVSPTQyMyA3MzQgMTc3LCBPSUQuMi41LjQuMTU9UHJpdmF0ZSBPcmdhbml6YXRpb24iLCJ0aW1lc3RhbXBfdGh1bWJwcmludCI6IjhGMjRENUE3REU4MUQzNTZENkFCRUVBQjQzOEEyRDFFM0NFMzg1RUUifQ0K",
+            "utf8_preview": "{\"status\":\"Valid\",\"signature_type\":\"Authenticode\",\"thumbprint\":\"762B6D6B2958E709F24C8DEA080150E2D4FB5889\",\"subject\":\"CN=BUREL VINCENT Entrepreneur individuel, O=BUREL VINCENT Entrepreneur individuel, STREET=21 avenue des Marguerites, L=Eymet, S=Dordogne, C=FR, OID.1.3.6.1.4.1.311.60.2.1.3=FR, SERIALNUMBER=423 734 177, OID.2.5.4.15=Private Organization\",\"timestamp_thumbprint\":\"8F24D5A7DE81D356D6ABEEAB438A2D1E3CE385EE\"}\r\n",
+            "truncated": false
+          },
+          "stderr": {
+            "bytes": 616,
+            "sha256": "2ce70d6c8c9ad6726c794690c8b14a2b83673648cac88edf4ff1acc50ec46348",
+            "base64": "IzwgQ0xJWE1MDQo8T2JqcyBWZXJzaW9uPSIxLjEuMC4xIiB4bWxucz0iaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS9wb3dlcnNoZWxsLzIwMDQvMDQiPjxPYmogUz0icHJvZ3Jlc3MiIFJlZklkPSIwIj48VE4gUmVmSWQ9IjAiPjxUPlN5c3RlbS5NYW5hZ2VtZW50LkF1dG9tYXRpb24uUFNDdXN0b21PYmplY3Q8L1Q+PFQ+U3lzdGVtLk9iamVjdDwvVD48L1ROPjxNUz48STY0IE49IlNvdXJjZUlkIj4xPC9JNjQ+PFBSIE49IlJlY29yZCI+PEFWPlByZXBhcmluZyBtb2R1bGVzIGZvciBmaXJzdCB1c2UuPC9BVj48QUk+MDwvQUk+PE5pbCAvPjxQST4tMTwvUEk+PFBDPi0xPC9QQz48VD5Db21wbGV0ZWQ8L1Q+PFNSPi0xPC9TUj48U0Q+IDwvU0Q+PC9QUj48L01TPjwvT2JqPjxPYmogUz0icHJvZ3Jlc3MiIFJlZklkPSIxIj48VE5SZWYgUmVmSWQ9IjAiIC8+PE1TPjxJNjQgTj0iU291cmNlSWQiPjE8L0k2ND48UFIgTj0iUmVjb3JkIj48QVY+UHJlcGFyaW5nIG1vZHVsZXMgZm9yIGZpcnN0IHVzZS48L0FWPjxBST4wPC9BST48TmlsIC8+PFBJPi0xPC9QST48UEM+LTE8L1BDPjxUPkNvbXBsZXRlZDwvVD48U1I+LTE8L1NSPjxTRD4gPC9TRD48L1BSPjwvTVM+PC9PYmo+PC9PYmpzPg==",
+            "utf8_preview": "#< CLIXML\r\n<Objs Version=\"1.1.0.1\" xmlns=\"http://schemas.microsoft.com/powershell/2004/04\"><Obj S=\"progress\" RefId=\"0\"><TN RefId=\"0\"><T>System.Management.Automation.PSCustomObject</T><T>System.Object</T></TN><MS><I64 N=\"SourceId\">1</I64><PR N=\"Record\"><AV>Preparing modules for first use.</AV><AI>0</AI><Nil /><PI>-1</PI><PC>-1</PC><T>Completed</T><SR>-1</SR><SD> </SD></PR></MS></Obj><Obj S=\"progress\" RefId=\"1\"><TNRef RefId=\"0\" /><MS><I64 N=\"SourceId\">1</I64><PR N=\"Record\"><AV>Preparing modules for first use.</AV><AI>0</AI><Nil /><PI>-1</PI><PC>-1</PC><T>Completed</T><SR>-1</SR><SD> </SD></PR></MS></Obj></Objs>",
+            "truncated": false
+          }
+        },
+        "signature": {
+          "status": "Valid",
+          "signature_type": "Authenticode",
+          "thumbprint": "762B6D6B2958E709F24C8DEA080150E2D4FB5889",
+          "subject": "CN=BUREL VINCENT Entrepreneur individuel, O=BUREL VINCENT Entrepreneur individuel, STREET=21 avenue des Marguerites, L=Eymet, S=Dordogne, C=FR, OID.1.3.6.1.4.1.311.60.2.1.3=FR, SERIALNUMBER=423 734 177, OID.2.5.4.15=Private Organization",
+          "timestamp_thumbprint": "8F24D5A7DE81D356D6ABEEAB438A2D1E3CE385EE"
+        },
+        "endpoints_before": [
+          {
+            "endpoint": {
+              "endpoint_id": "{0.0.0.00000000}.{8baa10ac-992f-43f2-944e-a9d59fde1070}",
+              "adapter_device_id": "{2}.\\\\?\\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\vbaudiovacwdm2022_out1_topo_e51a78a01fb100001",
+              "adapter_instance_id": "ROOT\\MEDIA\\0000",
+              "state": 1,
+              "data_flow": "eRender",
+              "connector_count": 1,
+              "form_factor": 1
+            },
+            "levels": {
+              "endpoint_id": "{0.0.0.00000000}.{8baa10ac-992f-43f2-944e-a9d59fde1070}",
+              "volume": 1.0,
+              "muted": false,
+              "channels": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "sessions": [
+                {
+                  "pid": 0,
+                  "single_process": false,
+                  "process_status": 143196173,
+                  "state": 0,
+                  "volume": 1.0,
+                  "muted": false
+                }
+              ]
+            }
+          },
+          {
+            "endpoint": {
+              "endpoint_id": "{0.0.0.00000000}.{8ee6c532-5c4d-4a1f-8b9b-59d14b8f5ac3}",
+              "adapter_device_id": "{2}.\\\\?\\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\vbaudiovacwdm2022_out1_topo_e51a78a01fb100001",
+              "adapter_instance_id": "ROOT\\MEDIA\\0000",
+              "state": 1,
+              "data_flow": "eRender",
+              "connector_count": 1,
+              "form_factor": 2
+            },
+            "levels": {
+              "endpoint_id": "{0.0.0.00000000}.{8ee6c532-5c4d-4a1f-8b9b-59d14b8f5ac3}",
+              "volume": 1.0,
+              "muted": false,
+              "channels": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "sessions": [
+                {
+                  "pid": 0,
+                  "single_process": false,
+                  "process_status": 143196173,
+                  "state": 0,
+                  "volume": 1.0,
+                  "muted": false
+                }
+              ]
+            }
+          }
+        ],
+        "owned_pid": 3752,
+        "owned_family": "SETTLED",
+        "cleanup_errors": [
+          "The pinned panel window title differs."
+        ],
+        "error": "The pinned panel window title differs.",
+        "error_notes": [
+          "Owned panel cleanup also failed: The pinned panel window title differs."
+        ]
+      },
+      "workflow_step_conclusion": "success",
+      "native_panel_snapshot": "NOT_PRODUCED",
+      "distinction": "Step preserved DIAGNOSTIC_FAILED: signature admitted, exact title rejected before menu or snapshot; loopback preparation was not performed"
+    },
+    "after": {
+      "receipt_identity": {
+        "file": "vbcable-after.json",
+        "bytes": 6947,
+        "sha256": "d2fa8d6e5892c4c723c8200b7b2bfec68ebcf717cf044b5eff1178948271bf50"
+      },
+      "receipt": {
+        "schema": 1,
+        "status": "DIAGNOSTIC_FAILED",
+        "mode": "READ_ONLY_DIAGNOSTIC",
+        "nvda_acceptance": "NOT_RUN",
+        "sound_acceptance": "NOT_RUN",
+        "settings_changed": false,
+        "default_route_changed": false,
+        "audio_streams_opened": false,
+        "phase": "after-nvda",
+        "source_commit": "485ed0b870319eaa233bc132d093824b3f32df49",
+        "run_id": "47522593076",
+        "run_attempt": "1",
+        "binary": {
+          "path": "D:\\a\\_temp\\res02-nvda-source-47522593076-1\\audio\\package\\VBCABLE_ControlPanel.exe",
+          "bytes": 930848,
+          "sha256": "057d0965a633924acbb6bf6f74f3920e7abc65920f56976bb1d8d1e9fb8c43a1"
+        },
+        "signature_probe": {
+          "shell": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "literal_path": "D:\\a\\_temp\\res02-nvda-source-47522593076-1\\audio\\package\\VBCABLE_ControlPanel.exe",
+          "command_encoding": "BASE64_UTF16LE",
+          "command_sha256": "172763259dc7f13e0b51e5c655acd57fb94f080f54d077abd17aae834ada9ff9",
+          "module_path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules",
+          "process_status": "EXITED",
+          "trust_admission": "ACCEPTED",
+          "returncode": 0,
+          "stdout": {
+            "bytes": 423,
+            "sha256": "9b805e034695479b869399ea6fa881eaa9c3b34ac62ec9ae51581bad0b7e83c9",
+            "base64": "eyJzdGF0dXMiOiJWYWxpZCIsInNpZ25hdHVyZV90eXBlIjoiQXV0aGVudGljb2RlIiwidGh1bWJwcmludCI6Ijc2MkI2RDZCMjk1OEU3MDlGMjRDOERFQTA4MDE1MEUyRDRGQjU4ODkiLCJzdWJqZWN0IjoiQ049QlVSRUwgVklOQ0VOVCBFbnRyZXByZW5ldXIgaW5kaXZpZHVlbCwgTz1CVVJFTCBWSU5DRU5UIEVudHJlcHJlbmV1ciBpbmRpdmlkdWVsLCBTVFJFRVQ9MjEgYXZlbnVlIGRlcyBNYXJndWVyaXRlcywgTD1FeW1ldCwgUz1Eb3Jkb2duZSwgQz1GUiwgT0lELjEuMy42LjEuNC4xLjMxMS42MC4yLjEuMz1GUiwgU0VSSUFMTlVNQkVSPTQyMyA3MzQgMTc3LCBPSUQuMi41LjQuMTU9UHJpdmF0ZSBPcmdhbml6YXRpb24iLCJ0aW1lc3RhbXBfdGh1bWJwcmludCI6IjhGMjRENUE3REU4MUQzNTZENkFCRUVBQjQzOEEyRDFFM0NFMzg1RUUifQ0K",
+            "utf8_preview": "{\"status\":\"Valid\",\"signature_type\":\"Authenticode\",\"thumbprint\":\"762B6D6B2958E709F24C8DEA080150E2D4FB5889\",\"subject\":\"CN=BUREL VINCENT Entrepreneur individuel, O=BUREL VINCENT Entrepreneur individuel, STREET=21 avenue des Marguerites, L=Eymet, S=Dordogne, C=FR, OID.1.3.6.1.4.1.311.60.2.1.3=FR, SERIALNUMBER=423 734 177, OID.2.5.4.15=Private Organization\",\"timestamp_thumbprint\":\"8F24D5A7DE81D356D6ABEEAB438A2D1E3CE385EE\"}\r\n",
+            "truncated": false
+          },
+          "stderr": {
+            "bytes": 616,
+            "sha256": "2ce70d6c8c9ad6726c794690c8b14a2b83673648cac88edf4ff1acc50ec46348",
+            "base64": "IzwgQ0xJWE1MDQo8T2JqcyBWZXJzaW9uPSIxLjEuMC4xIiB4bWxucz0iaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS9wb3dlcnNoZWxsLzIwMDQvMDQiPjxPYmogUz0icHJvZ3Jlc3MiIFJlZklkPSIwIj48VE4gUmVmSWQ9IjAiPjxUPlN5c3RlbS5NYW5hZ2VtZW50LkF1dG9tYXRpb24uUFNDdXN0b21PYmplY3Q8L1Q+PFQ+U3lzdGVtLk9iamVjdDwvVD48L1ROPjxNUz48STY0IE49IlNvdXJjZUlkIj4xPC9JNjQ+PFBSIE49IlJlY29yZCI+PEFWPlByZXBhcmluZyBtb2R1bGVzIGZvciBmaXJzdCB1c2UuPC9BVj48QUk+MDwvQUk+PE5pbCAvPjxQST4tMTwvUEk+PFBDPi0xPC9QQz48VD5Db21wbGV0ZWQ8L1Q+PFNSPi0xPC9TUj48U0Q+IDwvU0Q+PC9QUj48L01TPjwvT2JqPjxPYmogUz0icHJvZ3Jlc3MiIFJlZklkPSIxIj48VE5SZWYgUmVmSWQ9IjAiIC8+PE1TPjxJNjQgTj0iU291cmNlSWQiPjE8L0k2ND48UFIgTj0iUmVjb3JkIj48QVY+UHJlcGFyaW5nIG1vZHVsZXMgZm9yIGZpcnN0IHVzZS48L0FWPjxBST4wPC9BST48TmlsIC8+PFBJPi0xPC9QST48UEM+LTE8L1BDPjxUPkNvbXBsZXRlZDwvVD48U1I+LTE8L1NSPjxTRD4gPC9TRD48L1BSPjwvTVM+PC9PYmo+PC9PYmpzPg==",
+            "utf8_preview": "#< CLIXML\r\n<Objs Version=\"1.1.0.1\" xmlns=\"http://schemas.microsoft.com/powershell/2004/04\"><Obj S=\"progress\" RefId=\"0\"><TN RefId=\"0\"><T>System.Management.Automation.PSCustomObject</T><T>System.Object</T></TN><MS><I64 N=\"SourceId\">1</I64><PR N=\"Record\"><AV>Preparing modules for first use.</AV><AI>0</AI><Nil /><PI>-1</PI><PC>-1</PC><T>Completed</T><SR>-1</SR><SD> </SD></PR></MS></Obj><Obj S=\"progress\" RefId=\"1\"><TNRef RefId=\"0\" /><MS><I64 N=\"SourceId\">1</I64><PR N=\"Record\"><AV>Preparing modules for first use.</AV><AI>0</AI><Nil /><PI>-1</PI><PC>-1</PC><T>Completed</T><SR>-1</SR><SD> </SD></PR></MS></Obj></Objs>",
+            "truncated": false
+          }
+        },
+        "signature": {
+          "status": "Valid",
+          "signature_type": "Authenticode",
+          "thumbprint": "762B6D6B2958E709F24C8DEA080150E2D4FB5889",
+          "subject": "CN=BUREL VINCENT Entrepreneur individuel, O=BUREL VINCENT Entrepreneur individuel, STREET=21 avenue des Marguerites, L=Eymet, S=Dordogne, C=FR, OID.1.3.6.1.4.1.311.60.2.1.3=FR, SERIALNUMBER=423 734 177, OID.2.5.4.15=Private Organization",
+          "timestamp_thumbprint": "8F24D5A7DE81D356D6ABEEAB438A2D1E3CE385EE"
+        },
+        "endpoints_before": [
+          {
+            "endpoint": {
+              "endpoint_id": "{0.0.0.00000000}.{8baa10ac-992f-43f2-944e-a9d59fde1070}",
+              "adapter_device_id": "{2}.\\\\?\\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\vbaudiovacwdm2022_out1_topo_e51a78a01fb100001",
+              "adapter_instance_id": "ROOT\\MEDIA\\0000",
+              "state": 1,
+              "data_flow": "eRender",
+              "connector_count": 1,
+              "form_factor": 1
+            },
+            "levels": {
+              "endpoint_id": "{0.0.0.00000000}.{8baa10ac-992f-43f2-944e-a9d59fde1070}",
+              "volume": 1.0,
+              "muted": false,
+              "channels": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "sessions": [
+                {
+                  "pid": 0,
+                  "single_process": false,
+                  "process_status": 143196173,
+                  "state": 0,
+                  "volume": 1.0,
+                  "muted": false
+                }
+              ]
+            }
+          },
+          {
+            "endpoint": {
+              "endpoint_id": "{0.0.0.00000000}.{8ee6c532-5c4d-4a1f-8b9b-59d14b8f5ac3}",
+              "adapter_device_id": "{2}.\\\\?\\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\vbaudiovacwdm2022_out1_topo_e51a78a01fb100001",
+              "adapter_instance_id": "ROOT\\MEDIA\\0000",
+              "state": 1,
+              "data_flow": "eRender",
+              "connector_count": 1,
+              "form_factor": 2
+            },
+            "levels": {
+              "endpoint_id": "{0.0.0.00000000}.{8ee6c532-5c4d-4a1f-8b9b-59d14b8f5ac3}",
+              "volume": 1.0,
+              "muted": false,
+              "channels": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "sessions": [
+                {
+                  "pid": 0,
+                  "single_process": false,
+                  "process_status": 143196173,
+                  "state": 0,
+                  "volume": 1.0,
+                  "muted": false
+                }
+              ]
+            }
+          }
+        ],
+        "owned_pid": 6768,
+        "owned_family": "SETTLED",
+        "cleanup_errors": [
+          "The pinned panel window title differs."
+        ],
+        "error": "The pinned panel window title differs.",
+        "error_notes": [
+          "Owned panel cleanup also failed: The pinned panel window title differs."
+        ]
+      },
+      "workflow_step_conclusion": "success",
+      "native_panel_snapshot": "NOT_PRODUCED",
+      "distinction": "Step preserved DIAGNOSTIC_FAILED: signature admitted, exact title rejected before menu or snapshot; loopback preparation was not performed"
+    },
+    "panel_images_in_original_archive": []
+  },
+  "product_source_regressions": {
+    "whole_modules": 7,
+    "passed": 356,
+    "failed": 0,
+    "skipped": 0,
+    "module_counts": {
+      "tests/ui/test_reading_desk_accessibility.py": 4,
+      "tests/ui/test_reader_keymap_context.py": 11,
+      "tests/ui/test_reader_command_dispatch.py": 17,
+      "tests/ui/test_reading_desk_actions.py": 33,
+      "tests/ui/test_federated_labels.py": 63,
+      "tests/ui/test_literal_static_text.py": 30,
+      "tests/ui/test_federated_search.py": 198
+    }
+  },
+  "post_nvda_calibration": {
+    "render-calibration": {
+      "receipt_identity": {
+        "file": "diagnostic-only.json",
+        "bytes": 93326,
+        "sha256": "5ab18c38d13bfc6acecbd097efee2532fd66f10fa2f4dcf48b0f113c94039548"
+      },
+      "workflow_step_conclusion": "success",
+      "status": "CALIBRATION_DID_NOT_QUALIFY",
+      "scope": "NON_NVDA_DIAGNOSTIC_ONLY",
+      "nvda_acceptance": "NOT_RUN",
+      "physical_hearing": "NOT_RUN",
+      "prior_nvda_processes_exited": [
+        7912,
+        5440,
+        7240
+      ],
+      "endpoint": {
+        "endpoint_id": "{0.0.0.00000000}.{8baa10ac-992f-43f2-944e-a9d59fde1070}",
+        "adapter_device_id": "{2}.\\\\?\\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\vbaudiovacwdm2022_out1_topo_e51a78a01fb100001",
+        "adapter_instance_id": "ROOT\\MEDIA\\0000",
+        "state": 1,
+        "data_flow": "eRender",
+        "connector_count": 1,
+        "form_factor": 1
+      },
+      "owned_topology_unchanged": true,
+      "render_capture_closed": true,
+      "native_speech_endpoint": {
+        "endpoint_id": "{0.0.0.00000000}.{8baa10ac-992f-43f2-944e-a9d59fde1070}",
+        "adapter_device_id": "{2}.\\\\?\\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\vbaudiovacwdm2022_out1_topo_e51a78a01fb100001",
+        "adapter_instance_id": "ROOT\\MEDIA\\0000",
+        "state": 1,
+        "data_flow": "eRender",
+        "connector_count": 1,
+        "form_factor": 1
+      },
+      "waveform_hz": 440,
+      "waveform_seconds": 1.5,
+      "waveform_peak": 0.125,
+      "rendered_frames": 72000,
+      "rendered_sha256": "28eaf64df8d49839754cb8ee71b2e8fdfdfb984bed0985efada4e8adc7e9c3a1",
+      "observation": {
+        "status": "FAIL",
+        "capture_api": "WASAPI IAudioCaptureClient LOOPBACK",
+        "endpoint_id": "{0.0.0.00000000}.{8baa10ac-992f-43f2-944e-a9d59fde1070}",
+        "output": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\nvda-source-results\\render-calibration\\calibration-only.wav",
+        "maximum_seconds": 3.0,
+        "maximum_audio_bytes": 2097152,
+        "actual_native": "NOT_ASSERTED_BY_PROTOCOL_CORE",
+        "physical_hearing": "NOT_RUN",
+        "speaker_or_process_identity": "NOT_ESTABLISHED",
+        "frames": 143520,
+        "audio_bytes": 1148160,
+        "nonzero_samples": 0,
+        "signal_packets": 0,
+        "silent_packets": 0,
+        "discontinuities": 1,
+        "timestamp_errors": 0,
+        "peak_normalized": 0.0,
+        "format": {
+          "kind": "float",
+          "channels": 2,
+          "sample_rate": 48000,
+          "container_bits": 32,
+          "valid_bits": 32,
+          "block_align": 8,
+          "channel_mask": 3,
+          "waveformat_hex": "feff020080bb000000dc05000800200016002000030000000300000000001000800000aa00389b71",
+          "waveformat_sha256": "481563cc3d5ff86edd468590cb40a84f756bb38aded20f124cd95bb3d05f8aca"
+        },
+        "render_levels_before": {
+          "endpoint_id": "{0.0.0.00000000}.{8baa10ac-992f-43f2-944e-a9d59fde1070}",
+          "volume": 1.0,
+          "muted": false,
+          "channels": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "sessions": [
+            {
+              "pid": 3800,
+              "single_process": true,
+              "process_status": 0,
+              "state": 0,
+              "volume": 1.0,
+              "muted": false
+            },
+            {
+              "pid": 0,
+              "single_process": false,
+              "process_status": 143196173,
+              "state": 0,
+              "volume": 1.0,
+              "muted": false
+            }
+          ]
+        },
+        "ended_by": "duration",
+        "capture_seconds": 3.0,
+        "render_levels_after": {
+          "endpoint_id": "{0.0.0.00000000}.{8baa10ac-992f-43f2-944e-a9d59fde1070}",
+          "volume": 1.0,
+          "muted": false,
+          "channels": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "sessions": [
+            {
+              "pid": 3800,
+              "single_process": true,
+              "process_status": 0,
+              "state": 1,
+              "volume": 1.0,
+              "muted": false
+            },
+            {
+              "pid": 0,
+              "single_process": false,
+              "process_status": 143196173,
+              "state": 0,
+              "volume": 1.0,
+              "muted": false
+            }
+          ]
+        },
+        "error": "CaptureError: The endpoint produced no non-silent sample evidence.",
+        "error_notes": [],
+        "partial_audio_bytes": 1148160
+      },
+      "packet_count": 299,
+      "packet_flags": {
+        "1": 1,
+        "0": 298
+      },
+      "distinction": "Diagnostic command executed and preserved a failed all-zero calibration; it did not qualify NVDA or sound"
+    },
+    "line-render-calibration": {
+      "receipt_identity": {
+        "file": "diagnostic-only.json",
+        "bytes": 93331,
+        "sha256": "62460fab50d54a3d3e4214121a6d4382b7335c07439aff6bc62de29b71e6ffde"
+      },
+      "workflow_step_conclusion": "success",
+      "status": "CALIBRATION_DID_NOT_QUALIFY",
+      "scope": "NON_NVDA_DIAGNOSTIC_ONLY",
+      "nvda_acceptance": "NOT_RUN",
+      "physical_hearing": "NOT_RUN",
+      "prior_nvda_processes_exited": [
+        7912,
+        5440,
+        7240
+      ],
+      "endpoint": {
+        "endpoint_id": "{0.0.0.00000000}.{8ee6c532-5c4d-4a1f-8b9b-59d14b8f5ac3}",
+        "adapter_device_id": "{2}.\\\\?\\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\vbaudiovacwdm2022_out1_topo_e51a78a01fb100001",
+        "adapter_instance_id": "ROOT\\MEDIA\\0000",
+        "state": 1,
+        "data_flow": "eRender",
+        "connector_count": 1,
+        "form_factor": 2
+      },
+      "owned_topology_unchanged": true,
+      "render_capture_closed": true,
+      "native_speech_endpoint": {
+        "endpoint_id": "{0.0.0.00000000}.{8baa10ac-992f-43f2-944e-a9d59fde1070}",
+        "adapter_device_id": "{2}.\\\\?\\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\vbaudiovacwdm2022_out1_topo_e51a78a01fb100001",
+        "adapter_instance_id": "ROOT\\MEDIA\\0000",
+        "state": 1,
+        "data_flow": "eRender",
+        "connector_count": 1,
+        "form_factor": 1
+      },
+      "waveform_hz": 440,
+      "waveform_seconds": 1.5,
+      "waveform_peak": 0.125,
+      "rendered_frames": 72000,
+      "rendered_sha256": "28eaf64df8d49839754cb8ee71b2e8fdfdfb984bed0985efada4e8adc7e9c3a1",
+      "observation": {
+        "status": "FAIL",
+        "capture_api": "WASAPI IAudioCaptureClient LOOPBACK",
+        "endpoint_id": "{0.0.0.00000000}.{8ee6c532-5c4d-4a1f-8b9b-59d14b8f5ac3}",
+        "output": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\nvda-source-results\\line-render-calibration\\calibration-only.wav",
+        "maximum_seconds": 3.0,
+        "maximum_audio_bytes": 2097152,
+        "actual_native": "NOT_ASSERTED_BY_PROTOCOL_CORE",
+        "physical_hearing": "NOT_RUN",
+        "speaker_or_process_identity": "NOT_ESTABLISHED",
+        "frames": 143520,
+        "audio_bytes": 1148160,
+        "nonzero_samples": 0,
+        "signal_packets": 0,
+        "silent_packets": 0,
+        "discontinuities": 1,
+        "timestamp_errors": 0,
+        "peak_normalized": 0.0,
+        "format": {
+          "kind": "float",
+          "channels": 2,
+          "sample_rate": 48000,
+          "container_bits": 32,
+          "valid_bits": 32,
+          "block_align": 8,
+          "channel_mask": 3,
+          "waveformat_hex": "feff020080bb000000dc05000800200016002000030000000300000000001000800000aa00389b71",
+          "waveformat_sha256": "481563cc3d5ff86edd468590cb40a84f756bb38aded20f124cd95bb3d05f8aca"
+        },
+        "render_levels_before": {
+          "endpoint_id": "{0.0.0.00000000}.{8ee6c532-5c4d-4a1f-8b9b-59d14b8f5ac3}",
+          "volume": 1.0,
+          "muted": false,
+          "channels": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "sessions": [
+            {
+              "pid": 3800,
+              "single_process": true,
+              "process_status": 0,
+              "state": 0,
+              "volume": 1.0,
+              "muted": false
+            },
+            {
+              "pid": 0,
+              "single_process": false,
+              "process_status": 143196173,
+              "state": 0,
+              "volume": 1.0,
+              "muted": false
+            }
+          ]
+        },
+        "ended_by": "duration",
+        "capture_seconds": 3.0,
+        "render_levels_after": {
+          "endpoint_id": "{0.0.0.00000000}.{8ee6c532-5c4d-4a1f-8b9b-59d14b8f5ac3}",
+          "volume": 1.0,
+          "muted": false,
+          "channels": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "sessions": [
+            {
+              "pid": 3800,
+              "single_process": true,
+              "process_status": 0,
+              "state": 1,
+              "volume": 1.0,
+              "muted": false
+            },
+            {
+              "pid": 0,
+              "single_process": false,
+              "process_status": 143196173,
+              "state": 0,
+              "volume": 1.0,
+              "muted": false
+            }
+          ]
+        },
+        "error": "CaptureError: The endpoint produced no non-silent sample evidence.",
+        "error_notes": [],
+        "partial_audio_bytes": 1148160
+      },
+      "packet_count": 299,
+      "packet_flags": {
+        "1": 1,
+        "0": 298
+      },
+      "distinction": "Diagnostic command executed and preserved a failed all-zero calibration; it did not qualify NVDA or sound"
+    }
+  },
+  "original_native_outcomes_preserved": {
+    "source_commit": "485ed0b870319eaa233bc132d093824b3f32df49",
+    "source_identity": "success",
+    "dependency_runtime": "success",
+    "source_contracts": "success",
+    "product_source_regressions": "success",
+    "native_devcon_contracts": "success",
+    "actual_reader_providers": "success",
+    "actual_research_providers": "success",
+    "actual_research_nvda_both_locales": "failure",
+    "signed_prerequisites": "success",
+    "actual_source_nvda": "failure",
+    "owned_audio_cleanup": "success",
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN",
+    "installed_application_nvda": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "physical_hearing": "NOT_RUN",
+    "language_quality": "NOT_RUN"
+  },
+  "remaining_work": [
+    "Repair exact native panel title admission before relying on documented owned loopback preparation",
+    "Resolve the all-zero native render/capture path on both owned endpoints; retain original nonzero PCM gate"
+  ],
+  "no_further_reader_or_research_assertion_failure_observed": true
+}
