@@ -1,0 +1,372 @@
+{
+  "schema": 1,
+  "kind": "authored_source_qualification_summary",
+  "date": "2026-12-05",
+  "scope": "Portable source contracts and exact retained test-method syntax trees; native Windows acceptance is separate.",
+  "public_source_commit": "67c399c828c088b893376026912a021e5260bc0f",
+  "public_source_parent": "371c9cf9b89940791f22d4b5650126d924a1bf88",
+  "executed_commit": "95914afcbd9668696422242f316ff5e5b598816a",
+  "executed_tree": "5da605196d49ad60cc4f717e2dbd95af9a3fbd05",
+  "publication_binding": {
+    "matching_complete_tree": true,
+    "changed_files_read_back_and_matched": 13,
+    "verification_authority": "Independent coordinating reviewer"
+  },
+  "execution": {
+    "python": "Python 3.11.18",
+    "platform": "Linux",
+    "flags": [
+      "-I",
+      "-B",
+      "-S",
+      "-X",
+      "utf8"
+    ],
+    "site_packages_enabled": false,
+    "application_distribution_visible": false,
+    "source_module_origins_checked": true,
+    "runner": "unittest.TestLoader and unittest.TextTestRunner",
+    "workflow": ".github/workflows/res02-nvda-source-runtime.yml",
+    "step": "Require complete receipt and source origin refusal tests",
+    "python_block_executed_without_modification": true,
+    "python_block_sha256": "3578e8c9586554fba74432bdac671f39cc7d8782097e05bdd474e047705ad452",
+    "primary_execution_sha256": "b0762256c0607db3c2e05d78bbca14454e618428d9af92eb3fa222cb9869c02e",
+    "tests": 421,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "expected_failures": 0,
+    "unexpected_successes": 0,
+    "elapsed_test_seconds": 3.057,
+    "module_counts": [
+      {
+        "path": "carr-library/tests/ui/test_nvda_acceptance_evidence.py",
+        "tests": 47
+      },
+      {
+        "path": "carr-library/tests/ui/test_nvda_source_origin.py",
+        "tests": 10
+      },
+      {
+        "path": "carr-library/tests/ui/test_nvda_owned_research.py",
+        "tests": 53
+      },
+      {
+        "path": "carr-library/tests/ui/test_nvda_wasapi_binding.py",
+        "tests": 30
+      },
+      {
+        "path": "carr-library/tests/ui/test_windows_wasapi_capture.py",
+        "tests": 23
+      },
+      {
+        "path": "carr-library/tests/ui/test_windows_render_endpoints.py",
+        "tests": 24
+      },
+      {
+        "path": "carr-library/tests/ui/test_nvda_process_ownership.py",
+        "tests": 9
+      },
+      {
+        "path": "carr-library/tests/ui/test_nvda_portable_setup.py",
+        "tests": 49
+      },
+      {
+        "path": "carr-library/tests/ui/test_nvda_distribution_admission.py",
+        "tests": 12
+      },
+      {
+        "path": "carr-library/tests/ui/test_windows_audio_session_observer.py",
+        "tests": 31
+      },
+      {
+        "path": "carr-library/tests/ui/test_nvda_installed_research.py",
+        "tests": 20
+      },
+      {
+        "path": "carr-library/tests/ui/test_nvda_audio_sidecar.py",
+        "tests": 31
+      },
+      {
+        "path": "carr-library/tests/ui/test_nvda_pcm_observer.py",
+        "tests": 32
+      },
+      {
+        "path": "carr-library/tests/ui/test_nvda_feed_integration.py",
+        "tests": 17
+      },
+      {
+        "path": ".github/scripts/test_windows_nvda_audio_sessions.py",
+        "tests": 33
+      }
+    ],
+    "flat_modules": [
+      "test_nvda_acceptance_evidence.py",
+      "test_nvda_source_origin.py",
+      "test_nvda_owned_research.py",
+      "test_nvda_wasapi_binding.py",
+      "test_windows_wasapi_capture.py",
+      "test_windows_render_endpoints.py",
+      "test_nvda_process_ownership.py",
+      "test_nvda_portable_setup.py",
+      "test_nvda_distribution_admission.py",
+      "test_windows_audio_session_observer.py",
+      "test_nvda_installed_research.py",
+      "test_nvda_audio_sidecar.py",
+      "test_nvda_pcm_observer.py",
+      "test_nvda_feed_integration.py"
+    ],
+    "external_modules": [
+      ".github/scripts/test_windows_nvda_audio_sessions.py"
+    ]
+  },
+  "donors": {
+    "native_feed": {
+      "commit": "3db48a374a815d0f3bd80446da73a03a3ba6e9da",
+      "files_retained_byte_for_byte": [
+        "carr-library/scripts/nvda_pcm_observer.py",
+        "carr-library/tests/ui/test_nvda_pcm_observer.py"
+      ],
+      "complete_module_tests": 32
+    },
+    "lifecycle_correction": {
+      "commit": "73102e7ac4996e13fdcfd99de44cceb041feba15",
+      "received_commit": "c3684d2f9238f89ad5474da55f2b507a36a193e3",
+      "complete_module_tests": 31,
+      "preceding_b286_cleanup_failure": "PRESERVED"
+    }
+  },
+  "test_retention": {
+    "method": "Compare ast.dump(function_node, include_attributes=False) for every original test_ method, keyed by repository-relative file and class-qualified name.",
+    "canonical_digest": "SHA256 of UTF-8 JSON with ensure_ascii=False, sort_keys=True, separators=(comma, colon).",
+    "baselines": [
+      {
+        "base_commit": "11d794379f843ccf4703e82e641e8d70352b2f94",
+        "base_tree": "a29b3cef9d00300d4d4e642ae07ec0b87c2dcbb0",
+        "original_methods": 263,
+        "unchanged_methods": 263,
+        "changed_or_missing_methods": 0,
+        "original_asts_sha256": "467587171f9d2bad46b6b2480d18bf5f83ecd106cdfd1823b857650f9e65cf42",
+        "retained_asts_sha256": "467587171f9d2bad46b6b2480d18bf5f83ecd106cdfd1823b857650f9e65cf42",
+        "files": [
+          {
+            "path": "carr-library/tests/ui/test_nvda_acceptance_evidence.py",
+            "original_methods": 41,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_nvda_source_origin.py",
+            "original_methods": 10,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_nvda_owned_research.py",
+            "original_methods": 34,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_nvda_wasapi_binding.py",
+            "original_methods": 30,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_windows_wasapi_capture.py",
+            "original_methods": 23,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_windows_render_endpoints.py",
+            "original_methods": 24,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_nvda_process_ownership.py",
+            "original_methods": 9,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_nvda_portable_setup.py",
+            "original_methods": 49,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_nvda_distribution_admission.py",
+            "original_methods": 12,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_windows_audio_session_observer.py",
+            "original_methods": 31,
+            "all_original_method_asts_retained": true
+          }
+        ]
+      },
+      {
+        "base_commit": "2fc896588ad5475dcfbb5a3ab00ddfc456e56364",
+        "base_tree": "d479b357320248f85aaee68652028832497a21dd",
+        "original_methods": 308,
+        "unchanged_methods": 308,
+        "changed_or_missing_methods": 0,
+        "original_asts_sha256": "ec7140e05e3bc17aa348e3aa2ebdf866a01327768584dd380e8bbae5a657b3b8",
+        "retained_asts_sha256": "ec7140e05e3bc17aa348e3aa2ebdf866a01327768584dd380e8bbae5a657b3b8",
+        "files": [
+          {
+            "path": "carr-library/tests/ui/test_nvda_acceptance_evidence.py",
+            "original_methods": 47,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_nvda_source_origin.py",
+            "original_methods": 10,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_nvda_owned_research.py",
+            "original_methods": 53,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_nvda_wasapi_binding.py",
+            "original_methods": 30,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_windows_wasapi_capture.py",
+            "original_methods": 23,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_windows_render_endpoints.py",
+            "original_methods": 24,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_nvda_process_ownership.py",
+            "original_methods": 9,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_nvda_portable_setup.py",
+            "original_methods": 49,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_nvda_distribution_admission.py",
+            "original_methods": 12,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_windows_audio_session_observer.py",
+            "original_methods": 31,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_nvda_installed_research.py",
+            "original_methods": 20,
+            "all_original_method_asts_retained": true
+          }
+        ]
+      },
+      {
+        "base_commit": "b286cdf6a7f0d2861254f8fd7a2c97f6db6963e0",
+        "base_tree": "02c096ac6b3c41ecaf51ee2be23072b564da27f2",
+        "original_methods": 371,
+        "unchanged_methods": 371,
+        "changed_or_missing_methods": 0,
+        "original_asts_sha256": "39dff7e2f12cf844169af45dd591db98678e206747f3b2b803cbe23b87710f7e",
+        "retained_asts_sha256": "39dff7e2f12cf844169af45dd591db98678e206747f3b2b803cbe23b87710f7e",
+        "files": [
+          {
+            "path": "carr-library/tests/ui/test_nvda_acceptance_evidence.py",
+            "original_methods": 47,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_nvda_source_origin.py",
+            "original_methods": 10,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_nvda_owned_research.py",
+            "original_methods": 53,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_nvda_wasapi_binding.py",
+            "original_methods": 30,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_windows_wasapi_capture.py",
+            "original_methods": 23,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_windows_render_endpoints.py",
+            "original_methods": 24,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_nvda_process_ownership.py",
+            "original_methods": 9,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_nvda_portable_setup.py",
+            "original_methods": 49,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_nvda_distribution_admission.py",
+            "original_methods": 12,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_windows_audio_session_observer.py",
+            "original_methods": 31,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_nvda_installed_research.py",
+            "original_methods": 20,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": "carr-library/tests/ui/test_nvda_audio_sidecar.py",
+            "original_methods": 30,
+            "all_original_method_asts_retained": true
+          },
+          {
+            "path": ".github/scripts/test_windows_nvda_audio_sessions.py",
+            "original_methods": 33,
+            "all_original_method_asts_retained": true
+          }
+        ]
+      }
+    ]
+  },
+  "diagnostic_guards": [
+    "Exact donor helper copied outside globalPlugins auto-load.",
+    "Already-loaded live eSpeak player is resolved dynamically; legacy No speech stays NOT_RUN.",
+    "Ready baseline and closing counters include helper identity; no per-call log callback.",
+    "Original feed arguments, call count, result and exception stay authoritative.",
+    "Independent capture PCM gates, silence checks and finite budgets remain unchanged.",
+    "Parent capture scope records perf_counter_ns and monotonic_ns separately; no clock mixing or rendering claim."
+  ],
+  "qualification_limits": {
+    "native_nvda_during_this_portable_execution": "NOT_RUN",
+    "native_audio_rendering": "NOT_ESTABLISHED",
+    "physical_listening": "NOT_RUN",
+    "installed_windows_product": "NOT_RUN",
+    "manual_accessibility_and_braille": "NOT_RUN",
+    "prior_native_11d_run47515852059": "FAIL_PRESERVED"
+  },
+  "separate_native_execution": {
+    "workflow_run_id": 47519625689,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47519625689",
+    "source_commit": "67c399c828c088b893376026912a021e5260bc0f",
+    "activation": "INITIATED",
+    "acceptance_in_this_document": "PENDING_SEPARATE_TERMINAL_EVIDENCE"
+  },
+  "artifact_policy": "Authored source summary and repository-relative identities only; raw logs and machine paths are not included."
+}
