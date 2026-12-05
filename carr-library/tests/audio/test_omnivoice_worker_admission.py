@@ -160,3 +160,33 @@ def test_windows_worker_cpu_affinity_contract(monkeypatch, device, slots, before
     assert sets == expected
     expected_queries = 2 if device == 'CPU' and expected and set_ok else 1
     assert queries == [17] * expected_queries
+
+
+@pytest.mark.parametrize('separator', ['\n', '\r', '\r\n', '\x85', '\u2028', '\u2029', '\x0b', '\x0c'])
+def test_catalog_does_not_remove_embedded_language_id_separators(separator):
+    with pytest.raises(ValueError):
+        _catalog(io.BytesIO(f'language_id\n"u{separator}k"\n'.encode('utf-8')))
+
+
+@pytest.mark.parametrize('separator', ['\n', '\r', '\r\n'])
+def test_catalog_preserves_standard_line_endings(separator):
+    raw = separator.join(['\ufefflanguage_id\tname', 'uk\tУкраїнська', 'en\tEnglish', ''])
+    assert _catalog(io.BytesIO(raw.encode('utf-8'))) == {'uk', 'en'}
+
+
+@pytest.mark.parametrize('separator', ['\x85', '\u2028', '\u2029', '\x0b', '\x0c'])
+def test_catalog_rejects_non_tsv_record_separators(separator):
+    with pytest.raises(ValueError):
+        _catalog(io.BytesIO(f'language_id{separator}uk{separator}'.encode('utf-8')))
+
+
+@pytest.mark.parametrize('count', [646, 1024, 1025])
+def test_catalog_respects_profile_language_limit(count):
+    from itertools import product
+    codes = [''.join(chars) for chars in product('abcdefghijklmnopqrstuvwxyz', repeat=3)][:count]
+    raw = ('language_id\n' + '\n'.join(codes) + '\n').encode('ascii')
+    if count > 1024:
+        with pytest.raises(ValueError, match='language count'):
+            _catalog(io.BytesIO(raw))
+    else:
+        assert _catalog(io.BytesIO(raw)) == set(codes)
