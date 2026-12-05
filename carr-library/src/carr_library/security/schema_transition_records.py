@@ -58,9 +58,26 @@ def _absolute_root(value):
 
 
 def _separate(*roots):
-    for index, first in enumerate(roots):
-        for second in roots[index + 1:]:
-            if first.is_relative_to(second) or second.is_relative_to(first):
+    # Windows short/long spellings (or alternative volume paths) may name
+    # the same directory without a lexical ancestor relationship. The caller
+    # has already admitted ordinary local directories; bind their identities
+    # and those of their ancestors before trusting their separation.
+    def identity(path):
+        try:
+            info = path.stat()
+        except OSError:
+            raise TrustError('Cannot establish transition root separation.') from None
+        if not info.st_ino:
+            raise TrustError('Cannot establish transition root separation.')
+        return info.st_dev, info.st_ino
+
+    locations = [(root, identity(root), {identity(parent) for parent in root.parents})
+                 for root in roots]
+    for index, (first, first_id, first_parents) in enumerate(locations):
+        for second, second_id, second_parents in locations[index + 1:]:
+            if (first.is_relative_to(second) or second.is_relative_to(first)
+                    or first_id == second_id or first_id in second_parents
+                    or second_id in first_parents):
                 raise TrustError('Program, update work, live data and data staging must be separate.')
 
 
