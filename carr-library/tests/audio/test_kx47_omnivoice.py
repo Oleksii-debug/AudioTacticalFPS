@@ -440,3 +440,71 @@ def test_cpu_lease_scope_rejects_released_copied_context(tmp_path):
     with pytest.raises(ResourceStateError, match='not held'):
         captured.run(current_cpu_allowance)
     assert current_cpu_allowance() is None
+
+
+@pytest.mark.parametrize('name', ['manifest.json', 'sample.wav', 'sample.txt'])
+def test_private_omnivoice_profile_rejects_external_hardlink(enrolled, tmp_path, monkeypatch, name):
+    import os
+
+    _, _, toolkit = enrolled
+    source = tmp_path / 'reference.wav'
+    target = tmp_path / 'linked-profile'
+    external = tmp_path / 'external-asset'
+    original_write = omni.atomic_json
+
+    def link_after_manifest(path, value):
+        original_write(path, value)
+        asset = path.parent / name
+        external.write_bytes(asset.read_bytes())
+        asset.unlink()
+        os.link(external, asset)
+        assert asset.stat().st_nlink == 2
+
+    monkeypatch.setattr(omni, 'atomic_json', link_after_manifest)
+    with pytest.raises(ModelManifestError, match='without hard links'):
+        omni.prepare_profile(source, 'Private exact transcript.', toolkit, target,
+            name='Private profile name', languages=('ja', 'pl'), device='CPU', authorized=True)
+    assert not target.exists()
+    assert external.is_file()
+    assert external.stat().st_nlink == 1
+    assert not list(tmp_path.glob('.omnivoice-profile-*'))
+
+
+@pytest.mark.parametrize('name', ['sample.wav', 'sample.txt'])
+def test_private_omnivoice_profile_bounds_final_asset_verification(enrolled, tmp_path, monkeypatch, name):
+    _, _, toolkit = enrolled
+    target = tmp_path / 'oversized-profile'
+    original_write = omni.atomic_json
+
+    def inflate_after_manifest(path, value):
+        original_write(path, value)
+        with (path.parent / name).open('r+b') as stream:
+            stream.truncate(omni._REF_BYTES + 16001)
+
+    monkeypatch.setattr(omni, 'atomic_json', inflate_after_manifest)
+    with pytest.raises(ModelManifestError, match='verification budget'):
+        omni.prepare_profile(tmp_path / 'reference.wav', 'Private exact transcript.', toolkit,
+            target, name='Private profile name', languages=('ja', 'pl'), device='CPU', authorized=True)
+    assert not target.exists()
+    assert not list(tmp_path.glob('.omnivoice-profile-*'))
+
+
+def test_private_omnivoice_profile_passes_original_parent_identity_to_publication(
+        enrolled, tmp_path, monkeypatch):
+    _, _, toolkit = enrolled
+    target = tmp_path / 'parent-bound-profile'
+    original_parent = tmp_path.stat()
+    original_publish = omni.publish_noreplace
+    calls = []
+
+    def publish(source, destination, **kwargs):
+        calls.append(kwargs.get('expected_parent_identity'))
+        return original_publish(source, destination, **kwargs)
+
+    monkeypatch.setattr(omni, 'publish_noreplace', publish)
+    path, checksum = omni.prepare_profile(tmp_path / 'reference.wav', 'Private exact transcript.',
+        toolkit, target, name='Private profile name', languages=('ja', 'pl'), device='CPU',
+        authorized=True, return_manifest_sha=True)
+    assert calls == [(original_parent.st_dev, original_parent.st_ino)]
+    assert path == target / 'manifest.json'
+    assert sha256(path.read_bytes()).hexdigest() == checksum

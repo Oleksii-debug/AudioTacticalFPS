@@ -103,10 +103,13 @@ def test_dialog_registration_binds_prepared_bytes(tmp_path, inputs, monkeypatch,
               'languages': ', '.join(languages), 'device': 'CPU'}
     monkeypatch.setattr(dialog, 'NativeDialogs', lambda: SimpleNamespace(fields=lambda *args: fields))
     original_publish = omni.publish_noreplace
-    def publish(stage, destination, *, cancelled):
+    def publish(stage, destination, *, cancelled, expected_parent_identity):
+        parent = tmp_path.stat()
+        assert expected_parent_identity == (parent.st_dev, parent.st_ino)
         if fault and timing == 'before-publication':
             substitute(stage / 'manifest.json', fault)
-        original_publish(stage, destination, cancelled=cancelled)
+        original_publish(stage, destination, cancelled=cancelled,
+                         expected_parent_identity=expected_parent_identity)
         if fault and timing == 'after-publication':
             substitute(destination / 'manifest.json', fault)
     monkeypatch.setattr(omni, 'publish_noreplace', publish)
