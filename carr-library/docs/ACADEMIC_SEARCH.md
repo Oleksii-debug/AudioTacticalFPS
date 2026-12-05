@@ -176,7 +176,7 @@ callers should refresh after a concurrent-change error.
 | Selected libraries | Explicit nonempty list/tuple; at most 20 distinct IDs |
 | Source-search query | Nonblank text, at most 500 characters; prohibited control characters and surrogates rejected |
 | Results | 1–100 per library; service/UI default 50; UI choices 10, 25, 50, 100 |
-| Catalog scope | Existing host limit of 500 editions per library after filters |
+| Complete-search catalog scope | Literal modes resolve all filtered editions within the existing page, character and time budgets; thematic/semantic modes and explicit edition-ID filters retain their 500-edition cap |
 | Search deadline | One total cooperative budget, greater than 0 and at most 60 seconds |
 | Saved topic queries | Query up to 500 characters; 1–100 results; manager pages up to 100 definitions |
 

@@ -254,14 +254,29 @@ def test_foreign_library_and_changed_collection_cannot_rebind_cursor(corpus):
         changed_collection_rejected=True, empty_collection_complete=True))
 
 
-def test_legacy_guard_remains_and_exact_edition_search_still_works(corpus):
+def test_complete_literal_and_remaining_guards_preserve_exact_source(corpus):
+    from carr_library.search import literal
+
     app, scope = corpus['app'], corpus['workspace']
-    with pytest.raises(ValueError, match='Narrow the search to at most 500 editions'):
-        app.search(scope, QUERY, collection=corpus['collection'])
     edition = max(corpus['publications'])
     expected = corpus['publications'][edition]
-    hit, = app.search(scope, expected['marker'], collection=corpus['collection'], edition_id=edition)
-    assert (hit.edition_id, hit.revision, hit.quote) == (
-        edition, expected['revision'], expected['marker'])
-    report('legacy-boundary', dict(status='PASS', legacy_whole_query='guard preserved',
-        bounded_exact_edition='PASS', large_library_route='search_page continuation'))
+    hit, = app.search(scope, expected['marker'], collection=corpus['collection'])
+    assert (hit.workspace, hit.edition_id, hit.revision, hit.quote) == (
+        scope, edition, expected['revision'], expected['marker'])
+    assert expected['marker'] in app.preview(scope, hit.ref, hit.revision)
+    before = dict(app._selections)
+    for mode in ('thematic', 'semantic'):
+        with pytest.raises(ValueError, match='Narrow the search to at most 500 editions'):
+            app.search(scope, QUERY, collection=corpus['collection'], mode=mode)
+    with app.read(scope) as db:
+        with pytest.raises(ValueError, match='invalid edition filter'):
+            literal.search(db, scope, QUERY, edition_ids=tuple(sorted(corpus['publications'])))
+    assert app._selections == before
+    exact, = app.search(scope, expected['marker'], collection=corpus['collection'], edition_id=edition)
+    assert (exact.workspace, exact.edition_id, exact.revision, exact.quote) == (
+        scope, edition, expected['revision'], expected['marker'])
+    # Keep the existing receipt filename used by the five-scenario CI wrapper.
+    report('legacy-boundary', dict(status='PASS', complete_literal_last_source='PASS',
+        ranked_modes_guarded=['thematic', 'semantic'], explicit_edition_ids_guarded=True,
+        bounded_exact_edition='PASS', large_library_routes=['complete literal search',
+                                                          'search_page continuation']))
