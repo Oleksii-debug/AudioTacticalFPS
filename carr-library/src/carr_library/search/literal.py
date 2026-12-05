@@ -165,7 +165,8 @@ def _identity(value):
 
 
 def search(db, workspace, query, *, mode='phrase', edition_ids=None,
-           limit=50, offset=0, timeout=5.0, cancelled=lambda: False):
+           limit=50, offset=0, timeout=5.0, cancelled=lambda: False,
+           _catalog_filters=None):
     """One active workspace only; edition_ids is the catalog-resolved filter.
 
     phrase: literal punctuation and whitespace-equivalent contiguous phrase;
@@ -176,7 +177,11 @@ def search(db, workspace, query, *, mode='phrase', edition_ids=None,
     edition, segment ordinal, page id, raw offset. Results never cross pages.
     Only active_page rows from PR #21 are accepted; no persistent second index.
     Scope/offset caps fail explicitly, not silently with incomplete results.
+    The internal catalog route is constructed only from validated catalog
+    filters; callers needing it use search_catalog in their read snapshot.
     """
+    if _catalog_filters is not None and edition_ids is not None:
+        raise ValueError('catalog search resolves edition IDs in its own snapshot')
     if not _identity(workspace):
         raise ValueError('explicit workspace required')
     if mode not in ('word', 'phrase', 'terms', 'advanced'):
@@ -217,6 +222,16 @@ def search(db, workspace, query, *, mode='phrase', edition_ids=None,
             raise TimeoutError('literal search cancelled or timed out')
 
     check()
+    catalog_selection = None
+    if _catalog_filters is not None:
+        from ..catalog.membership import Catalog
+        from ..catalog.read_views import _selection
+        # The existing catalog contract requires an authorized workspace,
+        # active collection and caller-owned read transaction. No arbitrary
+        # SQL or previously cached edition IDs are accepted.
+        _, catalog_selection, catalog_params = _selection(
+            Catalog(db, workspace), **_catalog_filters)
+        check()
     q = _fold(query).strip()
     check()
     if not q:
@@ -251,9 +266,21 @@ def search(db, workspace, query, *, mode='phrase', edition_ids=None,
             return []
         where += ' AND edition IN (' + ','.join('?' for _ in ids) + ')'
         params.extend(ids)
-    sql = ('SELECT id,workspace,edition,revision,asset,ordinal,physical,printed,'
-           'verified,raw,digest FROM active_page WHERE ' + where +
-           ' ORDER BY edition,ordinal,id')
+    if catalog_selection is None:
+        sql = ('SELECT id,workspace,edition,revision,asset,ordinal,physical,printed,'
+               'verified,raw,digest FROM active_page WHERE ' + where +
+               ' ORDER BY edition,ordinal,id')
+    else:
+        params = catalog_params
+        # Keep the existing global literal order and complete-scope admission.
+        # Do not filter an inconsistent active asset out of the result stream:
+        # reject it below even when the query would not match its text.
+        sql = ('WITH selected AS (' + catalog_selection + ') '
+               'SELECT p.id,p.workspace,p.edition,p.revision,p.asset,p.ordinal,'
+               'p.physical,p.printed,p.verified,p.raw,p.digest,s.asset '
+               'FROM active_page p JOIN selected s '
+               'ON s.workspace=p.workspace AND s.id=p.edition '
+               'WHERE p.workspace=:scope ORDER BY p.edition,p.ordinal,p.id')
     index = sqlite3.connect(':memory:')
     rows, result = [], []
     size = seen = 0
@@ -265,6 +292,10 @@ def search(db, workspace, query, *, mode='phrase', edition_ids=None,
             check()
             if row[1] != workspace:
                 raise ValueError('foreign workspace row')
+            if catalog_selection is not None:
+                if row[4] != row[11]:
+                    raise ValueError('Active source asset differs from its catalog identity.')
+                row = row[:11]
             ordinal, physical, printed, verified = row[5:9]
             if type(verified) is not int or verified not in (0, 1):
                 raise ValueError('invalid active source label state')
@@ -341,6 +372,23 @@ def search(db, workspace, query, *, mode='phrase', edition_ids=None,
         raise
     finally:
         _close_owned(index, primary, 'literal index')
+
+
+def search_catalog(db, workspace, query, *, collection=None, title=None, author=None,
+                   language=None, edition=None, edition_id=None, mode='phrase',
+                   limit=50, offset=0, timeout=5.0, cancelled=lambda: False):
+    """Complete literal search of a catalog in the caller's read snapshot.
+
+    Resolve every selected edition in SQL, avoiding the explicit-ID parameter
+    ceiling. The same literal page, character, result, time, cancellation and
+    source-integrity checks still govern the entire scope before any result is
+    returned. This is not a paginated or independently ranked search.
+    """
+    return search(db, workspace, query, mode=mode, limit=limit, offset=offset,
+                  timeout=timeout, cancelled=cancelled,
+                  _catalog_filters=dict(collection=collection, title=title,
+                      author=author, language=language, edition=edition,
+                      edition_id=edition_id))
 
 
 def search_file(path, workspace, query, *, timeout=5.0,
