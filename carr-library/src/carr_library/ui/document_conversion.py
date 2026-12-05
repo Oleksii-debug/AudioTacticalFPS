@@ -35,6 +35,31 @@ _HANDOFF_UK = {
 }
 
 
+_CONVERSION_UK = {
+    **_HANDOFF_UK,
+    "Select installed Pandoc executable for sandboxed RTF reading": "Виберіть установлений виконуваний файл Pandoc для ізольованого читання RTF",
+    "Local executable|*.exe;*|All files|*": "Локальний виконуваний файл|*.exe;*|Усі файли|*",
+    "Select installed LibreOffice program/soffice executable": "Виберіть установлений виконуваний файл LibreOffice program/soffice",
+    "LibreOffice program executable|soffice.exe;soffice.com;soffice|All files|*": "Виконуваний файл LibreOffice|soffice.exe;soffice.com;soffice|Усі файли|*",
+    "Select installed Calibre ebook-convert executable": "Виберіть установлений виконуваний файл Calibre ebook-convert",
+    "Calibre book converter|ebook-convert.exe;ebook-convert|All files|*": "Конвертер книжок Calibre|ebook-convert.exe;ebook-convert|Усі файли|*",
+    "An operation is already running. Wait or choose Cancel current operation.": "Операція вже виконується. Зачекайте або виберіть «Скасувати поточну операцію».",
+    "Choose documents for new reading text": "Виберіть документи для нового тексту читання",
+    "Selected legacy documents and raster images": "Вибрані документи старих форматів і растрові зображення",
+    "Supported documents": "Підтримувані документи",
+    "Choose at most 1,000 documents in one conversion batch.": "Виберіть не більше 1 000 документів на один пакет перетворення.",
+    "Choose the folder for new reading files and provenance reports": "Виберіть папку для нових файлів читання та звітів про походження",
+    "Choose an output folder outside the research library. Import a finished reading copy explicitly if needed.": "Виберіть вихідну папку за межами дослідницької бібліотеки. За потреби явно імпортуйте готову копію для читання.",
+    "Document conversion could not start. {error}": "Не вдалося розпочати перетворення документів. {error}",
+    "Created {count} reading file(s).": "Створено файлів для читання: {count}.",
+    "Text is a reading derivative and remains unverified for quotation.": "Текст є похідною копією для читання й залишається неперевіреним для цитування.",
+    "Original documents were preserved. Review each source-hash report for limitations.": "Оригінальні документи збережено. Перегляньте обмеження в кожному звіті з хешем джерела.",
+    "Document conversion stopped: {error}": "Перетворення документів зупинено: {error}",
+    "Already completed: {count} file/report pair(s) in {destination}": "Уже завершено пар файл/звіт: {count}, у папці {destination}",
+    "No file/report pairs were confirmed complete in this batch.": "У цьому пакеті не підтверджено завершення жодної пари файл/звіт.",
+}
+
+
 def completed_reading_project(result, *, cancelled=lambda: False):
     """Reuse the reading-copy owner without importing a derivative as evidence."""
     from ..conversion.service import read_completed_text
@@ -156,8 +181,9 @@ def show_formats(frame):
 def choose_pandoc(frame):
     """Selecting a document never activates an executable from its contents."""
     import wx
-    dialog = wx.FileDialog(frame, 'Select installed Pandoc executable for sandboxed RTF reading',
-        wildcard='Local executable|*.exe;*|All files|*', style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+    tr = dialog_translator(frame, _CONVERSION_UK)
+    dialog = wx.FileDialog(frame, tr('Select installed Pandoc executable for sandboxed RTF reading'),
+        wildcard=tr('Local executable|*.exe;*|All files|*'), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
     try:
         if dialog.ShowModal() != wx.ID_OK:
             return None
@@ -168,8 +194,9 @@ def choose_pandoc(frame):
 
 def choose_office(frame):
     import wx
-    dialog = wx.FileDialog(frame, 'Select installed LibreOffice program/soffice executable',
-        wildcard='LibreOffice program executable|soffice.exe;soffice.com;soffice|All files|*',
+    tr = dialog_translator(frame, _CONVERSION_UK)
+    dialog = wx.FileDialog(frame, tr('Select installed LibreOffice program/soffice executable'),
+        wildcard=tr('LibreOffice program executable|soffice.exe;soffice.com;soffice|All files|*'),
         style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
     try:
         if dialog.ShowModal() != wx.ID_OK:
@@ -181,8 +208,9 @@ def choose_office(frame):
 
 def choose_calibre(frame):
     import wx
-    dialog = wx.FileDialog(frame, 'Select installed Calibre ebook-convert executable',
-        wildcard='Calibre book converter|ebook-convert.exe;ebook-convert|All files|*',
+    tr = dialog_translator(frame, _CONVERSION_UK)
+    dialog = wx.FileDialog(frame, tr('Select installed Calibre ebook-convert executable'),
+        wildcard=tr('Calibre book converter|ebook-convert.exe;ebook-convert|All files|*'),
         style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
     try:
         if dialog.ShowModal() != wx.ID_OK:
@@ -197,14 +225,15 @@ def convert_documents(frame):
     from .desktop_app import show_text
     from .ocr_options import choose_model_config, choose_ocr_config
 
+    tr = dialog_translator(frame, _CONVERSION_UK)
     if getattr(frame, '_closing', False):
         return
     if getattr(frame, 'working', False):
-        frame.report('An operation is already running. Wait or choose Cancel current operation.')
+        frame.report(tr('An operation is already running. Wait or choose Cancel current operation.'))
         return
-    dialog = wx.FileDialog(frame, 'Choose documents for new reading text',
-                           wildcard=('Selected legacy documents and raster images|*.azw;*.azw3;*.chm;*.djvu;*.lit;*.mobi;*.prc;*.tcr;*.doc;*.ppt;*.xls;*.wpd;*.pdb;*.rtf;*.png;*.jpg;*.jpeg;*.bmp;*.tif;*.tiff;*.webp|'
-                                     + file_dialog_wildcard()),
+    dialog = wx.FileDialog(frame, tr('Choose documents for new reading text'),
+                           wildcard=(tr('Selected legacy documents and raster images') + '|*.azw;*.azw3;*.chm;*.djvu;*.lit;*.mobi;*.prc;*.tcr;*.doc;*.ppt;*.xls;*.wpd;*.pdb;*.rtf;*.png;*.jpg;*.jpeg;*.bmp;*.tif;*.tiff;*.webp|'
+                                     + file_dialog_wildcard().replace('Supported documents', tr('Supported documents'), 1)),
                            style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST | wx.FD_MULTIPLE)
     try:
         if dialog.ShowModal() != wx.ID_OK:
@@ -215,9 +244,9 @@ def convert_documents(frame):
     if not sources:
         return
     if len(sources) > ConversionBudget().max_files:
-        frame.report('Choose at most 1,000 documents in one conversion batch.')
+        frame.report(tr('Choose at most 1,000 documents in one conversion batch.'))
         return
-    output_dialog = wx.DirDialog(frame, 'Choose the folder for new reading files and provenance reports')
+    output_dialog = wx.DirDialog(frame, tr('Choose the folder for new reading files and provenance reports'))
     try:
         if output_dialog.ShowModal() != wx.ID_OK:
             return
@@ -252,7 +281,8 @@ def convert_documents(frame):
         converter = ConversionService(destination, input_roots=sources, ocr_config=config,
                                       pandoc=pandoc, image_ocr=image_ocr, office=office, calibre=calibre)
     except Exception as error:
-        frame.report('Document conversion could not start. ' + str(error))
+        translate = dialog_translator(frame, _CONVERSION_UK)
+        frame.report(translate('Document conversion could not start. {error}', error=translate(str(error))))
         return
 
     completed = []
@@ -269,17 +299,20 @@ def convert_documents(frame):
         if results and library is not None:
             open_completed_documents(frame, results, library=library, active=active)
             return
-        lines = ['Created ' + str(len(results)) + ' reading file(s).', '',
-                 'Text is a reading derivative and remains unverified for quotation.',
-                 'Original documents were preserved. Review each source-hash report for limitations.', '']
+        translate = dialog_translator(frame, _CONVERSION_UK)
+        lines = [translate('Created {count} reading file(s).', count=len(results)), '',
+                 translate('Text is a reading derivative and remains unverified for quotation.'),
+                 translate('Original documents were preserved. Review each source-hash report for limitations.'), '']
         for result in results:
             lines.extend((str(result.path), str(result.report_path), ''))
-        show_text(frame, 'Document conversion complete', '\n'.join(lines))
+        show_text(frame, translate('Document conversion complete'), '\n'.join(lines))
 
     def failed(error):
-        frame.report('Document conversion stopped: ' + str(error) +
-                     ('\nAlready completed: ' + str(len(completed)) + ' file/report pair(s) in ' + str(destination)
-                      if completed else '\nNo file/report pairs were confirmed complete in this batch.'))
+        translate = dialog_translator(frame, _CONVERSION_UK)
+        summary = (translate('Already completed: {count} file/report pair(s) in {destination}',
+                             count=len(completed), destination=destination) if completed else
+                   translate('No file/report pairs were confirmed complete in this batch.'))
+        frame.report(translate('Document conversion stopped: {error}', error=translate(str(error))) + '\n' + summary)
 
     # DesktopFrame owns the worker, Cancel event and close-safe callback guards.
     frame.run_job('Converting reading documents', operation, done=done, failed=failed)
