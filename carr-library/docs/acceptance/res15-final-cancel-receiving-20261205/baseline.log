@@ -1,0 +1,194 @@
+RUN: required suite: tests/language_qualification/test_catalog.py
+RUN: required suite: tests/language_qualification/test_ui.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/638a3b4903a2/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/res15-voice-cancel-on-5fe-20261205/carr-library
+configfile: pyproject.toml
+collecting ... collected 32 items
+
+tests/language_qualification/test_catalog.py::test_exact_pinned_source_bytes_and_135_stable_unique_entries PASSED [  3%]
+tests/language_qualification/test_catalog.py::test_geographic_order_and_overlaps_are_preserved_without_double_counting PASSED [  6%]
+tests/language_qualification/test_catalog.py::test_source_lines_reconstruct_every_selected_geographic_row PASSED [  9%]
+tests/language_qualification/test_catalog.py::test_ambiguous_groups_named_standards_and_ndebele_remain_distinct PASSED [ 12%]
+tests/language_qualification/test_catalog.py::test_upstream_inventory_is_never_claimed_as_installed_or_acoustically_verified PASSED [ 15%]
+tests/language_qualification/test_catalog.py::test_canonical_catalog_is_immutable_and_generated_snapshots_are_independent PASSED [ 18%]
+tests/language_qualification/test_catalog.py::test_search_uses_unicode_names_countries_and_fixed_region PASSED [ 21%]
+tests/language_qualification/test_catalog.py::test_tampered_selection_or_audit_is_rejected PASSED [ 25%]
+tests/language_qualification/test_catalog.py::test_structural_tags_preserve_script_region_variants_and_extensions[EN-us-en-US] PASSED [ 28%]
+tests/language_qualification/test_catalog.py::test_structural_tags_preserve_script_region_variants_and_extensions[zh-hans-cn-zh-Hans-CN] PASSED [ 31%]
+tests/language_qualification/test_catalog.py::test_structural_tags_preserve_script_region_variants_and_extensions[cmn-Hant-TW-cmn-Hant-TW] PASSED [ 34%]
+tests/language_qualification/test_catalog.py::test_structural_tags_preserve_script_region_variants_and_extensions[sr-Latn-sr-Latn] PASSED [ 37%]
+tests/language_qualification/test_catalog.py::test_structural_tags_preserve_script_region_variants_and_extensions[fil-PH-fil-PH] PASSED [ 40%]
+tests/language_qualification/test_catalog.py::test_structural_tags_preserve_script_region_variants_and_extensions[nb-nb] PASSED [ 43%]
+tests/language_qualification/test_catalog.py::test_structural_tags_preserve_script_region_variants_and_extensions[sl-rozaj-biske-sl-rozaj-biske] PASSED [ 46%]
+tests/language_qualification/test_catalog.py::test_structural_tags_preserve_script_region_variants_and_extensions[de-u-co-phonebk-de-u-co-phonebk] PASSED [ 50%]
+tests/language_qualification/test_catalog.py::test_structural_tags_preserve_script_region_variants_and_extensions[en-US-x-local-en-US-x-local] PASSED [ 53%]
+tests/language_qualification/test_catalog.py::test_unsafe_or_malformed_tags_are_rejected[] PASSED [ 56%]
+tests/language_qualification/test_catalog.py::test_unsafe_or_malformed_tags_are_rejected[e] PASSED [ 59%]
+tests/language_qualification/test_catalog.py::test_unsafe_or_malformed_tags_are_rejected[en_US] PASSED [ 62%]
+tests/language_qualification/test_catalog.py::test_unsafe_or_malformed_tags_are_rejected[en--US] PASSED [ 65%]
+tests/language_qualification/test_catalog.py::test_unsafe_or_malformed_tags_are_rejected[en-../../file] PASSED [ 68%]
+tests/language_qualification/test_catalog.py::test_unsafe_or_malformed_tags_are_rejected[en-a] PASSED [ 71%]
+tests/language_qualification/test_catalog.py::test_unsafe_or_malformed_tags_are_rejected[en-a-abc-a-def] PASSED [ 75%]
+tests/language_qualification/test_catalog.py::test_unsafe_or_malformed_tags_are_rejected[sl-rozaj-rozaj] PASSED [ 78%]
+tests/language_qualification/test_catalog.py::test_unsafe_or_malformed_tags_are_rejected[en-\U0001f1fa\U0001f1f8] PASSED [ 81%]
+tests/language_qualification/test_catalog.py::test_unsafe_or_malformed_tags_are_rejected[en-US\n] PASSED [ 84%]
+tests/language_qualification/test_catalog.py::test_explicit_exact_tag_match_never_falls_back_to_parent_locale_or_voice_name PASSED [ 87%]
+tests/language_qualification/test_catalog.py::test_partial_group_resource_does_not_qualify_every_variety PASSED [ 90%]
+tests/language_qualification/test_catalog.py::test_binding_is_explicit_and_cannot_be_a_verification_certificate PASSED [ 93%]
+tests/language_qualification/test_catalog.py::test_catalog_and_matrix_do_not_launch_processes_or_discover_resources PASSED [ 96%]
+tests/language_qualification/test_catalog.py::test_current_multilingual_registry_preserves_exact_tags_and_unavailable_voices PASSED [100%]
+
+- generated xml file: /tmp/res15-voice-cancel-qualification/carr-ci-16gselu5/junit.xml -
+============================= slowest 5 durations ==============================
+0.02s call     tests/language_qualification/test_catalog.py::test_current_multilingual_registry_preserves_exact_tags_and_unavailable_voices
+0.02s call     tests/language_qualification/test_catalog.py::test_catalog_and_matrix_do_not_launch_processes_or_discover_resources
+0.01s call     tests/language_qualification/test_catalog.py::test_upstream_inventory_is_never_claimed_as_installed_or_acoustically_verified
+0.01s call     tests/language_qualification/test_catalog.py::test_explicit_exact_tag_match_never_falls_back_to_parent_locale_or_voice_name
+0.01s call     tests/language_qualification/test_catalog.py::test_partial_group_resource_does_not_qualify_every_variety
+============================== 32 passed in 0.22s ==============================
+PASS: tests/language_qualification/test_catalog.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.45
+RUN: required suite: tests/language_qualification/test_res15_language_boundary.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/638a3b4903a2/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/res15-voice-cancel-on-5fe-20261205/carr-library
+configfile: pyproject.toml
+collecting ... collected 17 items
+
+tests/language_qualification/test_ui.py::test_initial_view_and_filters_never_discover_voices PASSED [  5%]
+tests/language_qualification/test_ui.py::test_all_25_capabilities_full_source_labels_and_geography_are_readable PASSED [ 11%]
+tests/language_qualification/test_ui.py::test_execution_records_keep_asr_and_cloning_separate_without_qualifying_the_language PASSED [ 17%]
+tests/language_qualification/test_ui.py::test_filter_preserves_canonical_order_and_preferred_selection_when_hidden PASSED [ 23%]
+tests/language_qualification/test_ui.py::test_inventory_counts_stay_separate_and_never_infer_language_bindings PASSED [ 29%]
+tests/language_qualification/test_ui.py::test_explicit_refresh_schedules_configured_registry_on_existing_frame_worker PASSED [ 35%]
+tests/language_qualification/test_ui.py::test_cancelled_enumeration_retains_previous_inventory PASSED [ 41%]
+tests/language_qualification/test_ui.py::test_changed_library_or_busy_frame_cannot_apply_an_old_inventory PASSED [ 47%]
+tests/language_qualification/test_ui.py::test_existing_registry_notice_records_are_readable_without_language_inference PASSED [ 52%]
+tests/language_qualification/test_ui.py::test_res13_language_matrix_localized_presentation_keeps_catalog_source[en-Canonical selected entries: 135-Capability evidence: 25 categories-Installed voices have not been enumerated] PASSED [ 58%]
+tests/language_qualification/test_ui.py::test_res13_language_matrix_localized_presentation_keeps_catalog_source[uk-\u041a\u0430\u043d\u043e\u043d\u0456\u0447\u043d\u0456 \u0432\u0438\u0431\u0440\u0430\u043d\u0456 \u0437\u0430\u043f\u0438\u0441\u0438: 135-\u0414\u043e\u043a\u0430\u0437\u0438 \u043c\u043e\u0436\u043b\u0438\u0432\u043e\u0441\u0442\u0435\u0439: \u043a\u0430\u0442\u0435\u0433\u043e\u0440\u0456\u0439 \u2014 25-\u0423\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u0456 \u0433\u043e\u043b\u043e\u0441\u0438 \u0449\u0435 \u043d\u0435 \u043f\u0435\u0440\u0435\u043b\u0456\u0447\u0435\u043d\u043e] PASSED [ 64%]
+tests/language_qualification/test_ui.py::test_res13_language_matrix_uk_inventory_retains_raw_adapter_identity_and_unmatched_voices PASSED [ 70%]
+tests/language_qualification/test_ui.py::test_res13_language_matrix_uk_execution_details_preserve_proof_and_raw_diagnostics PASSED [ 76%]
+tests/language_qualification/test_ui.py::test_res13_language_matrix_dictionary_and_mnemonics_are_complete PASSED [ 82%]
+tests/language_qualification/test_ui.py::test_res15_late_inventory_cancellation[voices] FAILED [ 88%]
+tests/language_qualification/test_ui.py::test_res15_late_inventory_cancellation[notices] FAILED [ 94%]
+tests/language_qualification/test_ui.py::test_res15_late_inventory_cancellation[none] PASSED [100%]
+
+=================================== FAILURES ===================================
+________________ test_res15_late_inventory_cancellation[voices] ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f565e4e0770>
+stage = 'voices'
+
+    @pytest.mark.parametrize('stage', ['voices', 'notices', 'none'])
+    def test_res15_late_inventory_cancellation(monkeypatch, stage):
+        cancel = Event()
+        calls = []
+        voice = synthetic_inventory().voices[0]
+    
+        class Registry:
+            def voices(self, **kwargs):
+                calls.append('voices')
+                assert kwargs['refresh'] is True and callable(kwargs['cancelled'])
+                if stage == 'voices':
+                    cancel.set()
+                return (voice,)
+    
+            @property
+            def notices(self):
+                calls.append('notices')
+                if stage == 'notices':
+                    cancel.set()
+                return ({'engine': 'fixture', 'reason': 'Optional pack absent'},)
+    
+        monkeypatch.setattr(matrix_module, '_voice_registry', lambda library: Registry())
+        if stage == 'none':
+            result = collect_installed_voices(object(), cancelled=cancel.is_set)
+            assert result.voices == (voice,)
+            assert result.notices == ('fixture: Optional pack absent',)
+        else:
+>           with pytest.raises(InterruptedError, match='cancelled'):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE <class 'InterruptedError'>
+
+tests/language_qualification/test_ui.py:325: Failed
+_______________ test_res15_late_inventory_cancellation[notices] ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f565e4e9d60>
+stage = 'notices'
+
+    @pytest.mark.parametrize('stage', ['voices', 'notices', 'none'])
+    def test_res15_late_inventory_cancellation(monkeypatch, stage):
+        cancel = Event()
+        calls = []
+        voice = synthetic_inventory().voices[0]
+    
+        class Registry:
+            def voices(self, **kwargs):
+                calls.append('voices')
+                assert kwargs['refresh'] is True and callable(kwargs['cancelled'])
+                if stage == 'voices':
+                    cancel.set()
+                return (voice,)
+    
+            @property
+            def notices(self):
+                calls.append('notices')
+                if stage == 'notices':
+                    cancel.set()
+                return ({'engine': 'fixture', 'reason': 'Optional pack absent'},)
+    
+        monkeypatch.setattr(matrix_module, '_voice_registry', lambda library: Registry())
+        if stage == 'none':
+            result = collect_installed_voices(object(), cancelled=cancel.is_set)
+            assert result.voices == (voice,)
+            assert result.notices == ('fixture: Optional pack absent',)
+        else:
+>           with pytest.raises(InterruptedError, match='cancelled'):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE <class 'InterruptedError'>
+
+tests/language_qualification/test_ui.py:325: Failed
+- generated xml file: /tmp/res15-voice-cancel-qualification/carr-ci-l747jrwm/junit.xml -
+============================= slowest 5 durations ==============================
+0.04s call     tests/language_qualification/test_ui.py::test_execution_records_keep_asr_and_cloning_separate_without_qualifying_the_language
+0.03s call     tests/language_qualification/test_ui.py::test_res13_language_matrix_uk_inventory_retains_raw_adapter_identity_and_unmatched_voices
+0.02s call     tests/language_qualification/test_ui.py::test_inventory_counts_stay_separate_and_never_infer_language_bindings
+0.02s call     tests/language_qualification/test_ui.py::test_res13_language_matrix_uk_execution_details_preserve_proof_and_raw_diagnostics
+0.02s call     tests/language_qualification/test_ui.py::test_cancelled_enumeration_retains_previous_inventory
+=========================== short test summary info ============================
+FAILED tests/language_qualification/test_ui.py::test_res15_late_inventory_cancellation[voices] - Failed: DID NOT RAISE <class 'InterruptedError'>
+FAILED tests/language_qualification/test_ui.py::test_res15_late_inventory_cancellation[notices] - Failed: DID NOT RAISE <class 'InterruptedError'>
+========================= 2 failed, 15 passed in 0.39s =========================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/language_qualification/test_ui.py: junit_passed=15, failed=2, skipped=0, pytest_exit=1, elapsed_seconds=0.62
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/638a3b4903a2/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/res15-voice-cancel-on-5fe-20261205/carr-library
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+tests/language_qualification/test_res15_language_boundary.py::test_registry_inventory_boundary_preserves_exact_binding[256] PASSED [  9%]
+tests/language_qualification/test_res15_language_boundary.py::test_registry_inventory_boundary_preserves_exact_binding[257] PASSED [ 18%]
+tests/language_qualification/test_res15_language_boundary.py::test_registry_inventory_boundary_preserves_exact_binding[512] PASSED [ 27%]
+tests/language_qualification/test_res15_language_boundary.py::test_registry_inventory_boundary_preserves_exact_binding[646] PASSED [ 36%]
+tests/language_qualification/test_res15_language_boundary.py::test_registry_inventory_boundary_preserves_exact_binding[1024] PASSED [ 45%]
+tests/language_qualification/test_res15_language_boundary.py::test_reject_inventory_over_existing_profile_bound PASSED [ 54%]
+tests/language_qualification/test_res15_language_boundary.py::test_recorded_execution_retains_exact_declared_voice_and_status PASSED [ 63%]
+tests/language_qualification/test_res15_language_boundary.py::test_controller_shows_declaration_and_execution_without_auto_binding PASSED [ 72%]
+tests/language_qualification/test_res15_language_boundary.py::test_indexing_and_retrieval_observations_do_not_qualify_each_other[indexing] PASSED [ 81%]
+tests/language_qualification/test_res15_language_boundary.py::test_indexing_and_retrieval_observations_do_not_qualify_each_other[lexical_retrieval] PASSED [ 90%]
+tests/language_qualification/test_res15_language_boundary.py::test_indexing_and_retrieval_observations_do_not_qualify_each_other[semantic_retrieval] PASSED [100%]
+
+- generated xml file: /tmp/res15-voice-cancel-qualification/carr-ci-t1fb_u3g/junit.xml -
+============================= slowest 5 durations ==============================
+0.04s call     tests/language_qualification/test_res15_language_boundary.py::test_indexing_and_retrieval_observations_do_not_qualify_each_other[semantic_retrieval]
+0.03s call     tests/language_qualification/test_res15_language_boundary.py::test_controller_shows_declaration_and_execution_without_auto_binding
+0.03s call     tests/language_qualification/test_res15_language_boundary.py::test_indexing_and_retrieval_observations_do_not_qualify_each_other[indexing]
+0.03s call     tests/language_qualification/test_res15_language_boundary.py::test_recorded_execution_retains_exact_declared_voice_and_status
+0.03s call     tests/language_qualification/test_res15_language_boundary.py::test_indexing_and_retrieval_observations_do_not_qualify_each_other[lexical_retrieval]
+============================== 11 passed in 0.34s ==============================
+PASS: tests/language_qualification/test_res15_language_boundary.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.55
+Required suites complete: 3; passed=2; failed=1
