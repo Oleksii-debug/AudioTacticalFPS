@@ -1,0 +1,81 @@
+{
+  "actual_owner_or_source_checkout_mutation": false,
+  "changed_scope": [
+    "EXACT_EMPTY_PRODUCTION_FILES",
+    "freeze.source_file"
+  ],
+  "check_count": 10,
+  "checks": [
+    {
+      "bytes": 0,
+      "name": "exact_empty:carr-library/src/carr_library/ui/__init__.py",
+      "status": "PASS"
+    },
+    {
+      "bytes": 0,
+      "name": "exact_empty:carr-library/src/carr_library/ui/_vendor/wx_grid/__init__.py",
+      "status": "PASS"
+    },
+    {
+      "error": "An exact empty source marker is required: carr-library/src/carr_library/ui/__init__.py",
+      "error_type": "ValueError",
+      "name": "allowlisted_nonempty_refused",
+      "status": "EXPECTED_REFUSAL"
+    },
+    {
+      "error": "An exact empty source marker is required: carr-library/src/carr_library/ui/__init__.py",
+      "error_type": "ValueError",
+      "name": "allowlisted_symlink_refused",
+      "status": "EXPECTED_REFUSAL"
+    },
+    {
+      "error": "An exact empty source marker is required: carr-library/src/carr_library/ui/__init__.py",
+      "error_type": "ValueError",
+      "name": "allowlisted_hardlink_refused",
+      "status": "EXPECTED_REFUSAL"
+    },
+    {
+      "error": "An exact empty source marker is required: carr-library/src/carr_library/ui/__init__.py",
+      "error_type": "ValueError",
+      "name": "allowlisted_wrong_git_identity_refused",
+      "status": "EXPECTED_REFUSAL"
+    },
+    {
+      "error": "An exact empty source marker is required: carr-library/src/carr_library/ui/__init__.py",
+      "error_type": "ValueError",
+      "name": "allowlisted_directory_refused",
+      "status": "EXPECTED_REFUSAL"
+    },
+    {
+      "error": "Input exceeds its finite byte limit.",
+      "error_type": "ValueError",
+      "name": "other_empty_source_still_refused",
+      "status": "EXPECTED_REFUSAL"
+    },
+    {
+      "bytes": 24,
+      "name": "other_nonempty_source_same_reader",
+      "status": "PASS"
+    },
+    {
+      "error": "Checkout bytes differ: carr-library/src/carr_library/independent_review_only.py",
+      "error_type": "ValueError",
+      "name": "other_git_byte_mismatch_refused",
+      "status": "EXPECTED_REFUSAL"
+    }
+  ],
+  "exact_ast_inverse": true,
+  "exact_empty_paths": [
+    "carr-library/src/carr_library/ui/__init__.py",
+    "carr-library/src/carr_library/ui/_vendor/wx_grid/__init__.py"
+  ],
+  "exact_function_ast_compiled_without_reimplementation": true,
+  "full_actual_freeze": "OWNED_SEPARATELY_BY_ROOT",
+  "helper_sha256": "c91f4d1503c66dc3f80dec128a2a758e6a9be19c24a88b6e4e2199d613779ec1",
+  "new_utility_sha256": "9d8020f8ab2fd5ee7441a3c93e36bae672137dc36233319522b6a26a5375cce5",
+  "old_utility_sha256": "a995ad27fca909cc77da10f303328e54a208eaaad8d49f9e852d62dc9df7fa0a",
+  "product_execution": "NOT_RUN",
+  "receipt_reader_changes": false,
+  "schema": "independent-empty-production-freezer-review/1",
+  "status": "ACCEPT_FINITE_UTILITY_ONLY_CORRECTION"
+}

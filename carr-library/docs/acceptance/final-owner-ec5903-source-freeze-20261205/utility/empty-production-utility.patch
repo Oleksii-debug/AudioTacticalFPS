@@ -1,0 +1,41 @@
+--- a/prepare_consumer_binding.py
++++ b/prepare_consumer_binding.py
+@@ -37,6 +37,12 @@
+ EXTERNAL_HELPER = ".github/scripts/windows_nvda_audio_sessions.py"
+ # Collection provenance only; the consumer's paired-contract grammar stays unchanged.
+ EXACT_PRODUCT_COLLECTION_PROBES = ("tests/ui/probe_workspace_shell.py",)
++# These two committed package markers are intentionally empty. Receipts and all
++# other source inputs still use the unchanged nonempty bounded reader.
++EXACT_EMPTY_PRODUCTION_FILES = frozenset({
++    "carr-library/src/carr_library/ui/__init__.py",
++    "carr-library/src/carr_library/ui/_vendor/wx_grid/__init__.py",
++})
+ FROZEN_SCHEMA = "resonance.source-owned-consumer-expectations/1"
+ ENV_FIELDS = {
+     "PRODUCT_SOURCE_SHA": ("source_commit", "UNBOUND_FINAL_PRODUCER_SOURCE"),
+@@ -239,7 +245,24 @@
+     def source_file(path):
+         require(ot.get(path, ())[:2] in (("100644", "blob"), ("100755", "blob")),
+                 "A regular immutable source blob is required: " + path)
+-        data = helper["read"](root / path, 2 * helper["MIB"])
++        if path in EXACT_EMPTY_PRODUCTION_FILES:
++            named = root / path
++            before = named.lstat()
++            require(ot[path][2] == "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
++                    and helper["stat"].S_ISREG(before.st_mode) and before.st_nlink == 1
++                    and not getattr(before, "st_file_attributes", 0) & 0x400
++                    and before.st_size == 0, "An exact empty source marker is required: " + path)
++            with named.open("rb", buffering=0) as stream:
++                require(helper["stamp"](os.fstat(stream.fileno())) == helper["stamp"](before),
++                        "Empty source marker changed before read: " + path)
++                data = stream.read(1)
++                stream.seek(0)
++                require(data == stream.read(1) == b""
++                        and helper["stamp"](os.fstat(stream.fileno())) == helper["stamp"](before)
++                        and helper["stamp"](named.lstat()) == helper["stamp"](before),
++                        "Held empty source marker changed: " + path)
++        else:
++            data = helper["read"](root / path, 2 * helper["MIB"])
+         require(identity(data)["git_blob"] == ot[path][2], "Checkout bytes differ: " + path)
+         return data
+ 

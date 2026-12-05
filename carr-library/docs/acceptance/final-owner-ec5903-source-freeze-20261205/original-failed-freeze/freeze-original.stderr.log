@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/40ce2d5a1198/nvda-source-expectation-probe-preparation/prepare_consumer_binding.py", line 536, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/workspace/scratch/40ce2d5a1198/nvda-source-expectation-probe-preparation/prepare_consumer_binding.py", line 506, in main
+    record = freeze(root, args.owner, args.source_inventory.resolve(strict=True), originals, helper,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/40ce2d5a1198/nvda-source-expectation-probe-preparation/prepare_consumer_binding.py", line 294, in freeze
+    source_file(path)
+  File "/workspace/scratch/40ce2d5a1198/nvda-source-expectation-probe-preparation/prepare_consumer_binding.py", line 242, in source_file
+    data = helper["read"](root / path, 2 * helper["MIB"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/40ce2d5a1198/nvda-loopback-consumer-preparation/control/.github/scripts/admit_owner_nvda_wheel.py", line 128, in read
+    require(0 < before.st_size <= limit, 'Input exceeds its finite byte limit.')
+  File "/workspace/scratch/40ce2d5a1198/nvda-loopback-consumer-preparation/control/.github/scripts/admit_owner_nvda_wheel.py", line 85, in require
+    raise ValueError(message)
+ValueError: Input exceeds its finite byte limit.
