@@ -4,11 +4,23 @@
 
 ## Результат і підстава для закриття PR
 
-| PR | Точний перевірений commit | Завершений запуск | Підсумок експерименту |
-| --- | --- | --- | --- |
-| [#1978](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/1978) | `cf7e21370c7c8b57139144bba77d77406c608454` | [47324634604](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47324634604), `failure` | Початкова перевірка відповіді завершилась `FAIL`; її замінив виправлений діагностичний експеримент #1992. Закриття без злиття: `SUPERSEDED`. |
-| [#1992](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/1992) | `9e7fe30a1d5c647cc33afd8949d79e6fbc1335ce` | [47333600799](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47333600799), `success` | Виправлена точна перевірка tokenizer echo виконала діагностичний корпус. Якість `NOT_ACCEPTED`; закриття без злиття як завершеного негативного експерименту. |
-| [#2019](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2019) | `309f125c191d70caa61bbe6bf7233cb1ee676f1c` | [47353445663](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47353445663), `success` | Системну інструкцію перевірено; гіпотезу покращення відхилено, якість `NOT_ACCEPTED`. Закриття без злиття як завершеного негативного експерименту. |
+### PR [#1978](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/1978)
+
+Точний перевірений commit: `cf7e21370c7c8b57139144bba77d77406c608454`. Завершений запуск: [47324634604](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47324634604), `failure`.
+
+Початкова перевірка відповіді завершилась `FAIL`; її замінив виправлений діагностичний експеримент #1992. Закриття без злиття: `SUPERSEDED`.
+
+### PR [#1992](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/1992)
+
+Точний перевірений commit: `9e7fe30a1d5c647cc33afd8949d79e6fbc1335ce`. Завершений запуск: [47333600799](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47333600799), `success`.
+
+Виправлена точна перевірка tokenizer echo виконала діагностичний корпус. Якість `NOT_ACCEPTED`; закриття без злиття як завершеного негативного експерименту.
+
+### PR [#2019](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2019)
+
+Точний перевірений commit: `309f125c191d70caa61bbe6bf7233cb1ee676f1c`. Завершений запуск: [47353445663](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47353445663), `success`.
+
+Системну інструкцію перевірено; гіпотезу покращення відхилено, якість `NOT_ACCEPTED`. Закриття без злиття як завершеного негативного експерименту.
 
 Підстави — збережені [остаточний коментар #1978](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/1978#issuecomment-7411392692), [остаточний коментар #1992](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/1992#issuecomment-7412873647) і [остаточний коментар #2019](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2019#issuecomment-7415790633). Їхні точні тексти та попередні коментарі містяться у відповідних `github-record.json`. Поля стану PR у цих файлах є знімком до закриття; цей пакет сам не змінює стан PR.
 
@@ -18,11 +30,23 @@
 
 Усі три архіви завантажено через GitHub 2026-12-05. Їхні фактичні розміри та обчислені SHA-256 точно збіглися з метаданими GitHub:
 
-| PR / artifact ID | Назва артефакту | ZIP, байтів | Оригінальний SHA-256 |
-| --- | --- | ---: | --- |
-| #1978 / `15837194105` | `res09-eurollm9b-direct-evidence` | 123867 | `6eaa952cd01df464966f255a1b0bcb327448d9a2ef91878f978623a04a5897e1` |
-| #1992 / `15840182196` | `res09-eurollm9b-corrected-echo-evidence` | 130406 | `c49db199654e78a11e1e00a24a44d7b03caca5b31b568b809b4173493d3e14ca` |
-| #2019 / `15851313519` | `res09-eurollm9b-system-arm-evidence` | 151231 | `341cf1e5edd053a86322d9e6f2e06b939f336fc98edc73d12b8939ba4662e225` |
+### Артефакт PR #1978
+
+Ідентифікатор: `15837194105`. Назва: `res09-eurollm9b-direct-evidence`.
+
+Розмір оригінального ZIP: 123867 байтів. Оригінальний SHA-256: `6eaa952cd01df464966f255a1b0bcb327448d9a2ef91878f978623a04a5897e1`.
+
+### Артефакт PR #1992
+
+Ідентифікатор: `15840182196`. Назва: `res09-eurollm9b-corrected-echo-evidence`.
+
+Розмір оригінального ZIP: 130406 байтів. Оригінальний SHA-256: `c49db199654e78a11e1e00a24a44d7b03caca5b31b568b809b4173493d3e14ca`.
+
+### Артефакт PR #2019
+
+Ідентифікатор: `15851313519`. Назва: `res09-eurollm9b-system-arm-evidence`.
+
+Розмір оригінального ZIP: 151231 байтів. Оригінальний SHA-256: `341cf1e5edd053a86322d9e6f2e06b939f336fc98edc73d12b8939ba4662e225`.
 
 Кожен архів містив рівно 133 текстові файли: 64 запити, 64 сирі відповіді, `actual/result.json`, `actual/server.log`, `run.txt`, `tested-commit.txt` і `tests.txt`. Збережено всі **399 файлів / 914464 оригінальні байти**. Перевірено унікальні безпечні відносні імена, звичайний тип файлу, обмеження розміру, CRC ZIP і SHA-256 кожного файлу. Незалежний перегляд підтвердив синтетичний публічний корпус, відсутність приватних вхідних даних, значень облікових даних і тимчасових підписаних URL.
 
