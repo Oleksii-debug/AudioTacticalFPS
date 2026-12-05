@@ -1,0 +1,21 @@
+# Retire only the reviewed obsolete source group; no product execution.
+name: Retire obsolete owned run 47446476987
+
+on:
+  push:
+    branches: [docs/resonance-retire-obsolete-source-20261205]
+    paths: [.github/workflows/resonance-retire-owned-47446476987.yml]
+
+permissions: {}
+
+concurrency:
+  group: res12-recovery-source-bc07425f33c366f40dd63f84608cece7b10b961d
+  cancel-in-progress: true
+
+jobs:
+  supersession-record:
+    name: No execution and no product qualification
+    if: ${{ false }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: exit 1
