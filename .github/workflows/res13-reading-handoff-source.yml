@@ -1,0 +1,110 @@
+name: RES-13 exact reading handoff current-language regression
+on:
+  push:
+    branches: ['res13/ci-reading-handoff-4302ece']
+permissions:
+  contents: read
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: '4302ece40dd28db0b39e78457adb2d34986fb7ed'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: '662ebdfa55b9417508763c526e64495b217993d1'
+          path: res13-baseline
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ runner.os == 'Windows' && '3.11.9' || '3.11.18' }}
+      - name: Verify the exact product tree and record source
+        run: |
+          set -euo pipefail
+          mkdir -p res13-document-results
+          git rev-parse HEAD | tee res13-document-results/tested-commit.txt
+          git rev-parse HEAD:carr-library | tee res13-document-results/product-tree.txt
+          test "$(git rev-parse HEAD)" = "4302ece40dd28db0b39e78457adb2d34986fb7ed"
+          test "$(git rev-parse HEAD:carr-library)" = "c56c85bc017c6edca5b27cdfc7c2ffc084593ff6"
+      - name: Prepare pinned Windows dependencies only
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+      - name: Prepare Linux declared dependencies only
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess, sys, tomllib
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          req = list(p['dependencies'])
+          for group in ('test', 'sync', 'ocr-language-detection'):
+              req.extend(p['optional-dependencies'][group])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *req])
+          PY
+      - name: Check source authority and dependency consistency
+        run: |
+          set -euo pipefail
+          python -m pip check
+          python -m pip list --format=json > res13-document-results/dependencies.json
+          python - <<'PY'
+          from importlib.metadata import distributions
+          assert not list(distributions(name='universal-research-library')), 'Application must not be installed'
+          PY
+      - name: Reproduce six defects on the untouched baseline source
+        run: |
+          set -euo pipefail
+          test "$(git -C ../res13-baseline rev-parse HEAD)" = "662ebdfa55b9417508763c526e64495b217993d1"
+          test "$(git -C ../res13-baseline rev-parse HEAD:carr-library)" = "9e1d1e44533fbe3d4fb7e21e75f46aff58bfad80"
+          cp tests/conversion/test_reading_handoff.py ../res13-baseline/carr-library/tests/conversion/test_reading_handoff.py
+          cd ../res13-baseline/carr-library
+          set +e
+          python -B -m pytest -q tests/conversion/test_reading_handoff.py -k 'test_reading_handoff_uses_canonical_progress_title or test_deferred_reading_handoff_error_uses_delivery_language' --junitxml ../../carr-library/res13-document-results/baseline-junit.xml > ../../carr-library/res13-document-results/baseline-tests.txt 2>&1
+          rc=$?
+          set -e
+          cat ../../carr-library/res13-document-results/baseline-tests.txt
+          test "$rc" = 1
+          python - <<'PY'
+          from xml.etree import ElementTree as ET
+          root = ET.parse('../../carr-library/res13-document-results/baseline-junit.xml')
+          cases = root.findall('.//testcase')
+          assert len(cases) == 6, len(cases)
+          assert all(case.find('failure') is not None and case.find('error') is None and case.find('skipped') is None for case in cases)
+          print('Baseline: six expected regression failures, zero errors or skips.')
+          PY
+      - name: Run existing and new locale, handoff and progress contracts
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 tests/conversion/test_conversion_ui.py tests/conversion/test_reading_handoff.py tests/ui/test_res13_braille_dialog.py tests/ui/test_res13_job_status_locale.py 2>&1 | tee res13-document-results/source-tests.txt
+      - name: Preserve receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-document-source-${{ matrix.os }}-${{ github.sha }}
+          path: |
+            carr-library/res13-document-results/
+            carr-library/ci-results/
+          if-no-files-found: warn
+          retention-days: 7
