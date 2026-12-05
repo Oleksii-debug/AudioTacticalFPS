@@ -20,14 +20,31 @@ def stage_output(tmp_path):
 
 
 @pytest.mark.parametrize('target', TARGETS)
-@pytest.mark.parametrize('mode', ['overwrite', 'replace'])
+@pytest.mark.parametrize('mode', ['overwrite', 'replace', 'overwrite_metadata_collision'])
 @pytest.mark.parametrize('boundary', ['first_guard', 'second_guard', 'directory_sync'])
 def test_mutated_stage_never_reaches_native_rename(tmp_path, monkeypatch, target, mode, boundary):
+    if mode == 'overwrite_metadata_collision':
+        # Reproduce a timestamp collision deterministically, including the
+        # first_guard/complete.json case missed by the Windows source run.
+        from carr_library import native_file_metadata
+
+        def observed_identity(info):
+            return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, 0
+
+        monkeypatch.setattr(jobs, 'file_identity', observed_identity)
+        monkeypatch.setattr(production, 'file_identity', observed_identity)
+        monkeypatch.setattr(native_file_metadata, 'stream_change_time', lambda stream: 0)
+        monkeypatch.setattr(production, 'stream_change_time', lambda stream: 0)
     stage, output, _, _, snapshots = stage_output(tmp_path)
     changes = []
     calls = 0
     def corrupt():
-        change(stage/target, mode)
+        if mode == 'overwrite_metadata_collision':
+            before = production.file_identity((stage/target).stat())
+            change(stage/target, 'overwrite')
+            assert production.file_identity((stage/target).stat()) == before
+        else:
+            change(stage/target, mode)
         changes.append(target)
     def source_guard():
         nonlocal calls
