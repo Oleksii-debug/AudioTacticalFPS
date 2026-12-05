@@ -94,14 +94,15 @@ class Service:
     def definition(self, identity):
         assert identity == self.prepared['id']
         return self.prepared
-    def run(self, identity, *, cancelled, progress):
+    def run(self, identity, *, cancelled, content_cancelled, progress):
         self.calls.append(('run', identity))
-        if cancelled():
+        if cancelled() or content_cancelled():
             raise InterruptedError('Synthetic acknowledged stop')
         return dict(id=identity, status='complete', completed=1, total=1)
-    def verify(self, identity, *, cancelled):
+    def verify(self, identity, *, cancelled, content_cancelled):
         self.calls.append(('verify', identity))
         assert not cancelled()
+        assert not content_cancelled()
         return dict(id=identity, status='complete', completed=1, total=1,
                     outputs=[dict(path='000001-Україна.flac', bytes=100, decoded_frames=24000)])
     def jobs(self, *, cancelled):
@@ -310,6 +311,126 @@ def test_readonly_output_verification_never_requires_runtime_selection(tmp_path)
     finish()
     assert view.service.ffmpeg is None and view.service.calls == [('verify', 'a' * 32)]
     assert view.summary['outputs'][0]['path'] == '000001-Україна.flac'
+
+
+@pytest.mark.parametrize('operation', ['verify', 'run', 'export'])
+@pytest.mark.parametrize('signal', ['session-stop', 'frame-stop', 'library-change'])
+def test_native_handlers_keep_final_content_checks_cancellable(
+        tmp_path, monkeypatch, operation, signal):
+    from carr_library.audio import media_conversion as conversion
+    from tests.audio.test_res12_media_graph import fixture
+    from tests.audio.test_res12_media_recovery import Harness
+
+    root = tmp_path / 'library'
+    count = 2 if operation == 'run' else 3
+    job, definition = fixture(root, committed=count, acknowledged=count,
+                              status='paused' if operation == 'run' else 'complete')
+    view, finish = view_fixture(root)
+    view.service = Harness(job) if operation == 'run' else conversion.MediaConversionService(root)
+    view.current_job, view.definition = job.name, definition
+    destination = tmp_path / 'exported-audio'
+    if operation == 'export':
+        view.summary = dict(completed=3, total=3)
+        view.dialog = object()
+
+        class Choice:
+            def __init__(self, value):
+                self.value = value
+            def ShowModal(self):
+                return 1
+            def GetPath(self):
+                return self.value
+            def GetValue(self):
+                return self.value
+            def Destroy(self):
+                pass
+
+        view.wx.ID_OK = 1
+        view.wx.DD_DEFAULT_STYLE, view.wx.DD_DIR_MUST_EXIST = 0, 1
+        view.wx.DirDialog = lambda *a, **k: Choice(str(tmp_path))
+        view.wx.TextEntryDialog = lambda *a, **k: Choice(destination.name)
+
+    recheck, content_hash = conversion._recheck_results, conversion._content_hash
+    active, reached = Event(), []
+
+    def final_check(*args, **options):
+        active.set()
+        try:
+            return recheck(*args, **options)
+        finally:
+            active.clear()
+
+    def interrupted_content(*args, **options):
+        if active.is_set() and not reached:
+            reached.append(signal)
+            if signal == 'session-stop':
+                view.session.stop()
+            elif signal == 'frame-stop':
+                view.frame.cancel_event.set()
+            else:
+                view.frame.library = SimpleNamespace(root=tmp_path / 'different')
+        return content_hash(*args, **options)
+
+    monkeypatch.setattr(conversion, '_recheck_results', final_check)
+    monkeypatch.setattr(conversion, '_content_hash', interrupted_content)
+    monkeypatch.setattr(conversion.media_worker, 'convert_item',
+                        lambda *a, **k: pytest.fail('A stopped final check started conversion.'))
+    (view.start if operation == 'run' else getattr(view, operation))()
+    finish()
+    assert reached == [signal]
+    assert not destination.exists()
+    if operation != 'export':
+        assert view.summary is None
+    if signal == 'library-change':
+        assert view.session.closed
+    else:
+        assert 'Stopped' in view.status.value
+    assert not view.session.busy
+
+
+@pytest.mark.parametrize('signal', ['late-stop', 'library-change'])
+def test_finished_conversion_keeps_completion_but_still_guards_postcheck_session(
+        tmp_path, monkeypatch, signal):
+    from carr_library.audio import media_conversion as conversion
+    from tests.audio.test_res12_media_graph import fixture
+    from tests.audio.test_res12_media_recovery import Harness
+
+    root = tmp_path / 'library'
+    job, definition = fixture(root, committed=3, acknowledged=3, status='complete')
+    view, finish = view_fixture(root)
+    view.service = Harness(job)
+    view.current_job, view.definition = job.name, definition
+    native_recheck, native_hash = conversion._recheck_results, conversion._content_hash
+    passes, active, reached = [], Event(), []
+
+    def recheck(*args, **options):
+        passes.append(True)
+        active.set()
+        try:
+            return native_recheck(*args, **options)
+        finally:
+            active.clear()
+
+    def content_hash(*args, **options):
+        if active.is_set() and len(passes) == 2 and not reached:
+            reached.append(signal)
+            if signal == 'late-stop':
+                view.session.stop()
+            else:
+                view.frame.library = SimpleNamespace(root=tmp_path / 'different')
+        return native_hash(*args, **options)
+
+    monkeypatch.setattr(conversion, '_recheck_results', recheck)
+    monkeypatch.setattr(conversion, '_content_hash', content_hash)
+    view.start()
+    finish()
+    assert reached == [signal]
+    if signal == 'late-stop':
+        assert view.summary['status'] == 'complete' and view.summary['completed'] == 3
+        assert 'Verified 3/3' in view.status.value
+    else:
+        assert view.summary is None and view.session.closed
+    assert conversion.validate_job(conversion.read_json(job / 'job.json'), definition)['status'] == 'complete'
 
 
 def test_stale_progress_cannot_touch_settled_or_replaced_operation(tmp_path):

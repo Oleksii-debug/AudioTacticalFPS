@@ -5,10 +5,13 @@ FFmpeg; only an explicit run uses the current admitted processor and resources.
 """
 from contextlib import contextmanager
 from datetime import datetime, timezone
+from hashlib import sha256
 import os
 from pathlib import Path
 import shutil
 import tempfile
+from threading import Event
+from types import MethodType
 from uuid import uuid4
 
 from ..backup_files import local_path, optional_present, regular
@@ -38,6 +41,27 @@ def _notify(callback, done, total, state):
             pass
 
 
+def _cancellation_queries(cancelled, content_cancelled):
+    """Keep arbitrary observers outside the final content-validation fence.
+
+    ``content_cancelled`` is an explicit pure cancellation query: it may read
+    stop/session state, but must not mutate media or library files. It remains
+    responsive throughout final streaming reads. A direct, unmodified
+    threading.Event.is_set is also safe without a separate query. Other legacy
+    callbacks run before that fence; their side effects require the final
+    content pass, so they cannot themselves be polled during it.
+    """
+    if content_cancelled is None:
+        if (type(cancelled) is MethodType and type(cancelled.__self__) is Event
+                and cancelled.__func__ is Event.is_set):
+            content_cancelled = cancelled
+        else:
+            content_cancelled = lambda: False
+    if not callable(content_cancelled):
+        raise TypeError('Content cancellation must be a pure callable query.')
+    return lambda: content_cancelled() or cancelled(), content_cancelled
+
+
 def read_definition(job):
     job = local_path(job, exists=True)
     regular(job, directory=True)
@@ -53,18 +77,42 @@ def _hash(path, expected, cancelled, *, observed=None):
         if media_worker.stream_hash(stream, cancelled) != expected['sha256']:
             raise ValueError('Retained media bytes differ from their verified checksum.')
         if observed is not None:
-            observed.append((path, identity, stream_change_time(stream)))
+            observed.append((path, identity, stream_change_time(stream), expected['sha256']))
     return info
 
 
-def _recheck_results(files, directories):
-    """Recheck the observed prefix after its last external stop callback.
+def _content_hash(stream, size, content_cancelled):
+    """Read only the admitted length and one EOF byte, with pure Stop polls."""
+    checksum, remaining = sha256(), size
+    while remaining:
+        media_worker.check(content_cancelled)
+        block = stream.read(min(1024**2, remaining))
+        media_worker.check(content_cancelled)
+        if not block:
+            raise ValueError('A verified media file changed before acceptance.')
+        checksum.update(block)
+        remaining -= len(block)
+    media_worker.check(content_cancelled)
+    trailing = stream.read(1)
+    media_worker.check(content_cancelled)
+    if trailing:
+        raise ValueError('A verified media file changed before acceptance.')
+    return checksum.hexdigest()
 
-    Files are hashed once, with bounded metadata retained for at most MAX_ITEMS
-    inputs/results/receipts. Reopen one reader at a time for Windows change time;
-    no multi-thousand-handle lease or second full audio read is required.
+
+def _recheck_results(files, directories, *, content_cancelled):
+    """Recheck the prefix after its last mutation-capable observer callback.
+
+    Windows may preserve ordinary and native change times after a same-size
+    write. Bind the final acceptance to content as well as file identity.
+    Reopen one reader at a time, retaining only a digest per observed file and
+    using fixed-size reads bounded by each admitted length. This final pass has
+    no observer callbacks that could invalidate an earlier checked file. The
+    separate pure cancellation query remains active between streamed blocks.
     """
+    media_worker.check(content_cancelled)
     for path, (owner, names) in directories.items():
+        media_worker.check(content_cancelled)
         if owner is None:
             if optional_present(path):
                 raise ValueError('The verified media result inventory changed.')
@@ -80,15 +128,27 @@ def _recheck_results(files, directories):
                 current.add(entry.name)
         if current != names:
             raise ValueError('The verified media result inventory changed.')
-    for path, identity, native_change in files:
+    for path, identity, native_change, checksum in files:
+        media_worker.check(content_cancelled)
         if file_identity(regular(path)) != identity:
             raise ValueError('A verified media file changed before acceptance.')
         with verified_reader(path, expected_identity=identity) as stream:
             if stream_change_time(stream) != native_change:
                 raise ValueError('A verified media file changed before acceptance.')
+            if _content_hash(stream, identity[2], content_cancelled) != checksum:
+                raise ValueError('A verified media file changed before acceptance.')
+        media_worker.check(content_cancelled)
+    media_worker.check(content_cancelled)
 
 
-def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=True, _observed=None):
+def verified_results(job, definition, *, cancelled=lambda: False, content_cancelled=None,
+                     verify_inputs=True, _observed=None):
+    """Verify a retained prefix; use a pure content query for late Stop.
+
+    See _cancellation_queries for the distinction from arbitrary observers.
+    """
+    cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
+    media_worker.check(cancelled)
     job = local_path(job, exists=True)
     results = job / 'results'
     expected = {f"{row['index']:06d}" for row in definition['inputs']}
@@ -135,7 +195,10 @@ def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=
         receipt_identity = file_identity(regular(receipt_path))
         with verified_reader(receipt_path, expected_identity=receipt_identity) as stream:
             receipt = validate_receipt(read_json(receipt_path, limit=MAX_RECEIPT_BYTES), definition, row)
-            files.append((receipt_path, receipt_identity, stream_change_time(stream)))
+            # Parsing and hashing stay inside the same strict reader fence;
+            # later callbacks cannot authorize different raw receipt bytes.
+            checksum = _content_hash(stream, receipt_identity[2], content_cancelled)
+            files.append((receipt_path, receipt_identity, stream_change_time(stream), checksum))
         if found != {'receipt.json', receipt['output']['path']}:
             raise ValueError('A completed media item differs from its verified receipt.')
         _hash(directory / receipt['output']['path'], receipt['output'], cancelled, observed=files)
@@ -145,12 +208,14 @@ def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=
         answer.append(receipt)
     media_worker.check(cancelled)
     # A non-stopping observer can change an earlier file while a later input
-    # is being checked. No external callbacks may follow this final sweep.
-    _recheck_results(files, directories)
+    # is being checked. No mutation-capable observers may follow this sweep.
     if _observed is not None:
         # Owning services with later cleanup/observation boundaries retain the
-        # same identities for a final metadata recheck, without hashing again.
+        # same observations for one final content fence after those boundaries.
+        # Do not perform two full final sweeps for the same verification.
         _observed.append((files, directories))
+    else:
+        _recheck_results(files, directories, content_cancelled=content_cancelled)
     return tuple(answer)
 
 
@@ -333,7 +398,8 @@ class MediaConversionService:
                                           run_id=state['run_id'], action=action), job_id)
             atomic_json(job / 'control.json', value)
 
-    def run(self, job_id, *, cancelled=lambda: False, progress=None):
+    def run(self, job_id, *, cancelled=lambda: False, content_cancelled=None, progress=None):
+        cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
         job = self._job(job_id)
         with project_lock(job):
             definition = read_definition(job)
@@ -346,9 +412,9 @@ class MediaConversionService:
             run_id, requested = uuid4().hex, [None]
             count = state['completed']
             self._save(job, definition, 'running', count, run_id, 'Waiting for shared resources')
-            def stopped():
+            def stopped(*, observe=True):
                 self._current()
-                if cancelled():
+                if (cancelled if observe else content_cancelled)():
                     requested[0] = 'cancel'
                     return True
                 if optional_present(job / 'control.json'):
@@ -364,7 +430,8 @@ class MediaConversionService:
                     def check():
                         lease.checkpoint()
                         return stopped()
-                    completed = verified_results(job, definition, cancelled=check)
+                    completed = verified_results(job, definition, cancelled=check,
+                        content_cancelled=lambda: stopped(observe=False))
                     if len(completed) < state['completed']:
                         raise ValueError('A previously acknowledged media output is missing.')
                     count = len(completed)
@@ -415,7 +482,8 @@ class MediaConversionService:
                     raise InterruptedError('Media job stopped; Resume reuses verified completed items.') from error
                 raise
 
-    def verify(self, job_id, *, cancelled=lambda: False):
+    def verify(self, job_id, *, cancelled=lambda: False, content_cancelled=None):
+        cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
         media_worker.check(cancelled)
         job = self._job(job_id)
         observed = []
@@ -424,7 +492,8 @@ class MediaConversionService:
             self._current()
             definition = read_definition(job)
             state = validate_job(read_json(job / 'job.json', limit=MAX_METADATA_BYTES), definition)
-            results = verified_results(job, definition, cancelled=cancelled, _observed=observed)
+            results = verified_results(job, definition, cancelled=cancelled,
+                                       content_cancelled=content_cancelled, _observed=observed)
             if state['completed'] > len(results) or state['status'] == 'complete' and len(results) != state['total']:
                 raise ValueError('The media checkpoint has an incomplete verified result inventory.')
             summary = dict(id=job_id, status=state['status'], completed=len(results), total=state['total'],
@@ -433,9 +502,9 @@ class MediaConversionService:
         media_worker.check(cancelled)
         # Preserve Stop after inventory verification and lock cleanup. Its last
         # observer may change accepted files, so recheck the same observations
-        # after it returns, without another callback or full audio hash pass.
+        # after it returns, without another observer callback.
         for files, directories in observed:
-            _recheck_results(files, directories)
+            _recheck_results(files, directories, content_cancelled=content_cancelled)
         return summary
 
     def presets(self):
@@ -459,7 +528,9 @@ class MediaConversionService:
                 values[name] = preset.to_dict()
                 atomic_json(self.root / 'presets.json', validate_presets(dict(schema='carr-media-presets/1', presets=values)))
 
-    def export(self, job_id, destination, *, cancelled=lambda: False, parent_identity=None):
+    def export(self, job_id, destination, *, cancelled=lambda: False, content_cancelled=None,
+               parent_identity=None):
+        cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
         media_worker.check(cancelled)
         job = self._job(job_id)
         media_worker.check(cancelled)
@@ -481,7 +552,8 @@ class MediaConversionService:
             self._current()
             media_worker.check(cancelled)
             definition = read_definition(job)
-            results = verified_results(job, definition, cancelled=cancelled)
+            results = verified_results(job, definition, cancelled=cancelled,
+                                       content_cancelled=content_cancelled)
             media_worker.check(cancelled)
             if len(results) != len(definition['inputs']):
                 raise ValueError('Finish the media batch before exporting its complete results.')
