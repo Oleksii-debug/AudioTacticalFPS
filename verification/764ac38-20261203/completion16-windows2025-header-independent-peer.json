@@ -1,0 +1,78 @@
+{
+  "schema": "resonance-madlad7-v2-windows2025-header-independent-peer/1",
+  "status": "CLEAR_SOURCE_ONLY_CONDITIONAL_ON_ROOT_PRE_REF_GUARD",
+  "reviewer": "product_failures",
+  "baseline": {
+    "blob": "40991c7ccbfa0e6a144ba449c22e1dcb3198cd23",
+    "bytes": 53910,
+    "sha256": "0b661f54c1966227a466116633141903a925a24317928dab41e2133ce070a216",
+    "prior_source46_peer": "d54e48cdf08b45f9c945d3a28696f8c5528847ee"
+  },
+  "successor": {
+    "blob": "448162b33e44671704d8599fd76ff5f4ac2af881",
+    "bytes": 53964,
+    "sha256": "0611582ca91112000fe57f2e6f0d66fa2115308a323538f8e82381f1e247c85a"
+  },
+  "complete_unique_transformations": [
+    {
+      "label": "isolated replacement push branch",
+      "before": "    branches: [\"resonance/madlad7-v2-installed-owner-20261204-764ac38\"]",
+      "after": "    branches: [\"resonance/madlad7-v2-installed-owner-win2025-20261205-764ac38\"]",
+      "occurrences": 1
+    },
+    {
+      "label": "same exact existing native concurrency group",
+      "before": "  group: resonance-madlad7-v2-installed-owner-${{ github.ref }}",
+      "after": "  group: resonance-madlad7-v2-installed-owner-refs/heads/resonance/madlad7-v2-installed-owner-20261204-764ac38",
+      "occurrences": 1
+    },
+    {
+      "label": "cancel superseded members of that same group",
+      "before": "  cancel-in-progress: false",
+      "after": "  cancel-in-progress: true",
+      "occurrences": 1
+    },
+    {
+      "label": "documented Windows2025 x64 hosted label",
+      "before": "    runs-on: windows-2022",
+      "after": "    runs-on: windows-2025",
+      "occurrences": 1
+    }
+  ],
+  "verification": {
+    "full_forward_exact": true,
+    "full_reverse_exact": true,
+    "only_four_header_regions_change": true,
+    "whole_execution_tail_from_timeout_minutes_360": {
+      "bytes": 53440,
+      "sha256": "ec2abb088ce3fa5985f26d5403775134f125e1e35463409ecdf0daba802617a1",
+      "byte_exact": true
+    },
+    "all52_source_pins_and_full148_contract_scope_byte_exact": true,
+    "source46_before_acquisition_150s_each_12min_step_exact": true,
+    "all93_requests_64cases_464parts_328generation_2624scores_14exports_exact": true,
+    "Setup_CORE_model_runtime_recipe_owned_cleanup_after_audits_and_retention_exact": true
+  },
+  "conditional_cancellation_scope": {
+    "old_run": 47477527019,
+    "old_job": 145540438098,
+    "old_head": "f3bbe2e91e75fb68761a276db0e793fa75f1c629",
+    "old_ref": "refs/heads/resonance/madlad7-v2-installed-owner-20261204-764ac38",
+    "exact_resolved_group": "resonance-madlad7-v2-installed-owner-refs/heads/resonance/madlad7-v2-installed-owner-20261204-764ac38",
+    "group_matches_original_expression_at_old_ref": true,
+    "semantics": "Repository-wide matching concurrency group; this is not an individual run-ID cancellation selector. The new true setting may cancel pending or running members of precisely this group.",
+    "root_owned_immediate_guard": "Before creating the replacement ref, root must freshly confirm the old exact run/head/branch is still queued with runner0 and zero steps, only one run belongs to that head, and the intended group membership remains limited to the superseded scope. If the old run has allocated or started, abort the replacement.",
+    "this_peer_observed_fresh_run_or_membership": false,
+    "source": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency"
+  },
+  "limits": {
+    "candidate_full_tree_sole_parent_and_membership": "Root-owned independent proof; no tree or run API calls in this peer.",
+    "Windows2025_actual_tests_or_native_success": "PENDING",
+    "capacity_independence_or_start_time": "NOT_INFERRED",
+    "source_test_or_model_execution": false,
+    "workflow_polling": false,
+    "ref_or_branch_creation": false,
+    "cancellation": false
+  },
+  "conclusion": "No concrete blocker in the exact four-header successor. Its unchanged execution body keeps every prior gate and effect boundary; source clearance remains conditional on the separately observed pre-ref guard."
+}
