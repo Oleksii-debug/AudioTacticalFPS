@@ -1,0 +1,473 @@
+name: Named profile native source qualification
+
+# Qualification only, not a release build or a model download.
+on:
+  push:
+    branches:
+      - 'resonance/res01-named-profile-qualification-*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: named-profile-source-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    name: ${{ matrix.os }} / exact named profile source
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Attest the source and prepare existing test dependencies
+        id: prepare
+        run: |
+          set -euo pipefail
+          mkdir -p named-profile-source-results
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > named-profile-source-results/tested-commit.txt
+          git rev-parse 'HEAD^{tree}' > named-profile-source-results/tested-tree.txt
+          if [ "$RUNNER_OS" = Windows ]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          else
+            python - <<'PY'
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tomllib
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'], 'pytest==9.0.2'])
+          PY
+          fi
+          python -m pip check
+          python -m pip list --format=json > named-profile-source-results/dependencies.json
+          python - <<'PY'
+          import importlib.metadata as metadata
+          import os
+          from pathlib import Path
+          import sys
+          root = Path.cwd()
+          try:
+              metadata.distribution('universal-research-library')
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Source qualification must not use an installed application.')
+          sys.path.insert(0, str(root / 'src'))
+          import carr_library
+          if not Path(carr_library.__file__).resolve().is_relative_to(root / 'src'):
+              raise SystemExit('Wrong source import.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(root / 'src'), str(root))) + '\n')
+          PY
+      - name: Require both whole named profile modules on Windows
+        timeout-minutes: 8
+        run: |
+          python -B - <<'PY'
+          """Finite native qualification; rendered only from an admitted immutable source."""
+          import hashlib
+          import importlib
+          import importlib.metadata
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import subprocess
+          import sys
+          
+          BINDING = {'accepted_source': '4b9867a891b35ab5e9e3f47bedf8ee3ed116b743',
+           'accepted_source_tree': 'a062063a15668a43fa87126fd6239b4ddfef8734',
+           'actual_collection_sha256': '5c615103a796d4f7a8189479e2b72078ba507bf9fdad92798b57d570fa38b818',
+           'expected_nodes': {'tests/audio/test_res01_named_manifest_authority.py': ['tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-None-npz-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-None-npz-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-None-wav-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-None-wav-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-carrier-npz-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-carrier-npz-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-carrier-wav-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-carrier-wav-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-embedding-npz-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-embedding-npz-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-embedding-wav-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-embedding-wav-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-license-npz-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-license-npz-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-license-wav-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-license-wav-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-name-npz-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-name-npz-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-name-wav-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-name-wav-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-runtime-npz-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-runtime-npz-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-runtime-wav-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-runtime-wav-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-whitespace-npz-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-whitespace-npz-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-whitespace-wav-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-whitespace-wav-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-None-npz-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-None-npz-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-None-wav-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-None-wav-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-carrier-npz-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-carrier-npz-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-carrier-wav-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-carrier-wav-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-embedding-npz-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-embedding-npz-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-embedding-wav-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-embedding-wav-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-license-npz-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-license-npz-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-license-wav-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-license-wav-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-name-npz-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-name-npz-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-name-wav-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-name-wav-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-runtime-npz-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-runtime-npz-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-runtime-wav-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-runtime-wav-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-whitespace-npz-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-whitespace-npz-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-whitespace-wav-languages0]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-whitespace-wav-languages1]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_prepare_keeps_legacy_path_and_opt_in_receipt[npz-languages0-False]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_prepare_keeps_legacy_path_and_opt_in_receipt[npz-languages0-True]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_prepare_keeps_legacy_path_and_opt_in_receipt[npz-languages1-False]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_prepare_keeps_legacy_path_and_opt_in_receipt[npz-languages1-True]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_prepare_keeps_legacy_path_and_opt_in_receipt[wav-languages0-False]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_prepare_keeps_legacy_path_and_opt_in_receipt[wav-languages0-True]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_prepare_keeps_legacy_path_and_opt_in_receipt[wav-languages1-False]',
+                                                                                     'tests/audio/test_res01_named_manifest_authority.py::test_named_prepare_keeps_legacy_path_and_opt_in_receipt[wav-languages1-True]'],
+                              'tests/audio/test_res01_named_publication.py': ['tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[extra-file-create]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[extra-file-import]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[license-create]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[license-import]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[linked-embedding-create]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[linked-embedding-import]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[linked-manifest-create]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[linked-manifest-import]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[name-create]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[name-import]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[whitespace-create]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[whitespace-import]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_late_cancel_never_dispatches_publication',
+                                                                              'tests/audio/test_res01_named_publication.py::test_pre_cancel_has_no_review_or_staging[create]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_pre_cancel_has_no_review_or_staging[import]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_private_profile_cancellation_at_commit_preserves_source[1]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_private_profile_cancellation_at_commit_preserves_source[2]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_private_profile_rejects_replaced_stage_directory[create]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_private_profile_rejects_replaced_stage_directory[import]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_private_profile_revalidated_at_each_publication_probe[embedding-1-create]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_private_profile_revalidated_at_each_publication_probe[embedding-1-import]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_private_profile_revalidated_at_each_publication_probe[embedding-2-create]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_private_profile_revalidated_at_each_publication_probe[embedding-2-import]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_private_profile_revalidated_at_each_publication_probe[extra-1-create]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_private_profile_revalidated_at_each_publication_probe[extra-1-import]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_private_profile_revalidated_at_each_publication_probe[extra-2-create]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_private_profile_revalidated_at_each_publication_probe[extra-2-import]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_private_profile_revalidated_at_each_publication_probe[hardlink-1-create]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_private_profile_revalidated_at_each_publication_probe[hardlink-1-import]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_private_profile_revalidated_at_each_publication_probe[hardlink-2-create]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_private_profile_revalidated_at_each_publication_probe[hardlink-2-import]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_private_profile_revalidated_at_each_publication_probe[manifest-1-create]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_private_profile_revalidated_at_each_publication_probe[manifest-1-import]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_private_profile_revalidated_at_each_publication_probe[manifest-2-create]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_private_profile_revalidated_at_each_publication_probe[manifest-2-import]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_reject_changed_review_before_publication[embedding-create]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_reject_changed_review_before_publication[embedding-import]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_reject_changed_review_before_publication[en-create]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_reject_changed_review_before_publication[en-import]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_reject_changed_review_before_publication[runtime-create]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_reject_changed_review_before_publication[runtime-import]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_reject_changed_review_before_publication[uk-create]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_reject_changed_review_before_publication[uk-import]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_unchanged_profile_publishes_exact_embedding[languages0-create]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_unchanged_profile_publishes_exact_embedding[languages0-import]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_unchanged_profile_publishes_exact_embedding[languages1-create]',
+                                                                              'tests/audio/test_res01_named_publication.py::test_unchanged_profile_publishes_exact_embedding[languages1-import]']},
+           'input_pins': {'carr-library/packaging/windows-cp311.lock': {'blob': '70203838a49053d37fb3f3edc79bcdf223a40f4b',
+                                                                        'bytes': 34447,
+                                                                        'sha256': '6d1363b3bd1d29ef9433c7679addc5eff058b1ae0369e2b5c943199d75789b8c'},
+                          'carr-library/packaging/windows-sync-test-cp311.lock': {'blob': 'e3f6eda5976e867abe7267c04e0b867b1fd16f7a',
+                                                                                  'bytes': 961,
+                                                                                  'sha256': 'ea8bab4a5fc3b7e579f75244439ddc1a38872070a46867f9f18719bec7af69fc'},
+                          'carr-library/pyproject.toml': {'blob': 'af9a5c2571cb9577740fdaacc2d67e560893ecf0',
+                                                          'bytes': 4005,
+                                                          'sha256': 'dd70d763391c6cb89e8d683d5d990a0409674a9c20029d99fc0f4a1ae5dc629c'},
+                          'carr-library/scripts/ci_check.py': {'blob': 'daae210d5b34f516da18a874d323db65fcafeb25',
+                                                               'bytes': 25463,
+                                                               'sha256': '2db70d005abe65cdc9ad05cfccb64da8ac9274e85a08ce2d5d0428ea6565ba53'},
+                          'carr-library/scripts/final_core_selectors.py': {'blob': '4573cf3b803e4fcd0076e86cb82d74f719866ad4',
+                                                                           'bytes': 5416,
+                                                                           'sha256': '1de5564234a3dc88d4243fbbcb2a4735ae1df3b7dfb1e01dc89f9f92f4bb581a'},
+                          'carr-library/scripts/final_core_windows_selectors.json': {'blob': '6b573ed440edc29c8dc4cba043e3ab9768b88c4e',
+                                                                                     'bytes': 30621,
+                                                                                     'sha256': '559764b50677fffbdad7af15d53ed5f70bf7546083f59fb5a5ce223419f16cdf'},
+                          'carr-library/src/carr_library/audio/capture_process.py': {'blob': 'ab51ef39e38ef55577d4c631ef22f66b0cff67f8',
+                                                                                     'bytes': 19714,
+                                                                                     'sha256': '4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d'},
+                          'carr-library/src/carr_library/audio/capture_types.py': {'blob': 'a94b63e644f800b80b0cb507d52377c8416052bb',
+                                                                                   'bytes': 3069,
+                                                                                   'sha256': 'fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb'},
+                          'carr-library/src/carr_library/audio/engines.py': {'blob': 'b8be804f1654580fd434c90bee715fd452596519',
+                                                                             'bytes': 69141,
+                                                                             'sha256': '327b79b99158e83f969086c0c05c327d8419fa779fb67d61c9638482f00b33a9'},
+                          'carr-library/src/carr_library/audio/jobs.py': {'blob': '1464400cb888b7ea538e49db0ff6036a9ac0c008',
+                                                                          'bytes': 58430,
+                                                                          'sha256': '77d8c8a83a144b1f533d7501f1e4c09f8af316db036648d46fe1b87b04a6f917'},
+                          'carr-library/src/carr_library/audio/kx47_named_voice.py': {'blob': '4d984da11ec603a65a73a8c656a9676b0f399268',
+                                                                                      'bytes': 20099,
+                                                                                      'sha256': '34fa7becd89b9941aa6a53738dbd14e06583b484376f74493cb16030b4b95473'},
+                          'carr-library/src/carr_library/audio/kx47_voice_profile.py': {'blob': '57150c9249b293caac8ee1ce28dbf44a049dc167',
+                                                                                        'bytes': 22552,
+                                                                                        'sha256': 'c151a77b539b0fea7af5c8346033f61cb21e54b25b6fd55ada34b328cf1dccb1'},
+                          'carr-library/src/carr_library/audio/model_manifest.py': {'blob': 'dd9e4f52e09ceffa4b4d0c1cbf874d5780a76c9c',
+                                                                                    'bytes': 18805,
+                                                                                    'sha256': 'df9fbdaf07da5b7265555b894404318e4938e7a928a5b4f1f985b3932dd1d9d4'},
+                          'carr-library/src/carr_library/audio/models.py': {'blob': 'b9dd06f0503444a9ee351d440ee6b4c88b2b858c',
+                                                                            'bytes': 34116,
+                                                                            'sha256': '67a77681a9918dc3effc925e5e7e48a6fcbd8dec77cfd45087056dccb275c9d3'},
+                          'carr-library/src/carr_library/audio/openvoice_npz.py': {'blob': '00e867910fcb4e1dfbd815ac661220afe16f1a5b',
+                                                                                   'bytes': 5852,
+                                                                                   'sha256': '9d87521962dedd7c5190955ea700068ea0603e5d20dedf41ff5b24c2e4e4efa4'},
+                          'carr-library/src/carr_library/audio/paths.py': {'blob': '232c3ab4368962433fa17c4cc2487776cbf76c8f',
+                                                                           'bytes': 1191,
+                                                                           'sha256': 'b49cd93ca7e85eb6ab1e5bfcd8e06d6b55fe83d5255effcc531c7c2b774f6308'},
+                          'carr-library/src/carr_library/audio/windows_job.py': {'blob': '64953a31f6949c9f85ff5a2c6426f6126715e473',
+                                                                                 'bytes': 22256,
+                                                                                 'sha256': '3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f'},
+                          'carr-library/src/carr_library/native_file_metadata.py': {'blob': 'a7280f8b0975c99d7ed6e8beccdda5451c187f65',
+                                                                                    'bytes': 3267,
+                                                                                    'sha256': '72fe4a63c0f45ae6917d1fd278f22b896fd5f2fcfc70934195802f18419d386b'},
+                          'carr-library/src/carr_library/operations/broker.py': {'blob': '7c09eaf6f12cfb4de28faf696f90d0c6007e7db8',
+                                                                                 'bytes': 35121,
+                                                                                 'sha256': 'd794c68b115d185e04ca40490c24c63cfdd7bda8cabf8aad5539835ccec615ab'},
+                          'carr-library/src/carr_library/progress.py': {'blob': 'f48403b4a62bce74a0d2b8419b3069b97de5a7d6',
+                                                                        'bytes': 23211,
+                                                                        'sha256': '0205d2ef06f0b26def5dd20410f5869d908af2cfcb4b0935b9941a977bca43b4'},
+                          'carr-library/src/carr_library/runtime_settings.py': {'blob': 'bd895941033b26dcaee3226a491ec205d6fae2e2',
+                                                                                'bytes': 24697,
+                                                                                'sha256': '3aa71173e5994025069a63ee41d7adcf2b102df9cb56296379cc03e3ea58cc73'},
+                          'carr-library/src/carr_library/ui/kx47_named_voice_dialog.py': {'blob': 'a5333c34a7d2c7fcbb1e20531d7205c55a1b458b',
+                                                                                          'bytes': 6589,
+                                                                                          'sha256': '6fd5e09fbb06a74d0697715ffeb1e6686983a9082313a08a19eeb64bd0961450'},
+                          'carr-library/src/carr_library/ui/research_actions.py': {'blob': '42030920d26b02485851317f0ca315a5de53f085',
+                                                                                   'bytes': 31728,
+                                                                                   'sha256': 'a3dc3bc6189d0789c2f8a1f52b9eb0822145e58a06efc60a3ddc467e2d4f4678'},
+                          'carr-library/tests/audio/test_res01_named_manifest_authority.py': {'blob': 'af1d8498cc74516c0e260dc695872925981cafa8',
+                                                                                              'bytes': 7573,
+                                                                                              'sha256': '3c92241518ff211208998c12ba9e065428faeef9cdbfe1a556391b81d4bb54f9'},
+                          'carr-library/tests/audio/test_res01_named_publication.py': {'blob': '3370479c90a969ca6babf6c5788928cf3c3552d5',
+                                                                                       'bytes': 9392,
+                                                                                       'sha256': '2098bf802587b0004ef61bc3c545cee97be015da363f37038443b5327a968ba0'},
+                          'carr-library/tests/conftest.py': {'blob': '2251b28b216497cf8a4b31a0bbef50d3c09ae58e',
+                                                             'bytes': 1231,
+                                                             'sha256': '6871b070c62b1139393caec029c81caea8e15b0f9565433ce3befd60d8b1f7cb'}},
+           'modules': {'tests/audio/test_res01_named_manifest_authority.py': 64,
+                       'tests/audio/test_res01_named_publication.py': 47},
+           'origin_modules': ['carr_library.audio.kx47_named_voice',
+                              'carr_library.audio.kx47_voice_profile',
+                              'carr_library.audio.jobs',
+                              'carr_library.native_file_metadata',
+                              'carr_library.audio.model_manifest',
+                              'carr_library.audio.openvoice_npz',
+                              'carr_library.ui.kx47_named_voice_dialog',
+                              'carr_library.runtime_settings'],
+           'prior_audio599_not_reexecuted_or_relabelled': True,
+           'prior_donor_node_receipt_sha256': 'a98806899849ba3535486c61718e76132817f1b236cdd2a63e48d0b5ecaa3008',
+           'prior_donor_result_not_substituted_for_current_execution': True,
+           'prior_donor_source': 'eaf33c26da395d51de6a239d60afe08d1fa058c1',
+           'product_tree': 'd9584b8065180bfd35eb04725257ea838eeece5c',
+           'retained_helper_pins_sha256': 'c0e8ed76846760c0a29bbc24bbb40897d7c40986519f45c33e6cd604fec686e7',
+           'retained_prior_audio599_source': '4b9867a891b35ab5e9e3f47bedf8ee3ed116b743',
+           'reviewed_function_intake_sha256': 'e9599a6053ae737fc76783a242e8041d1b41636afb968213456f6604874ee0f5',
+           'schema': 'audio-publication-native-binding/1',
+           'scope': 'EXACT_COMPOSED_SOURCE_WHOLE_NAMED_PROFILE_111_SOURCE_ONLY',
+           'source': '81137205780ec6dd7892229c28b4eea633828b63',
+           'source_delta': {'carr-library/scripts/final_core_selectors.py': {'after_sha256': '1de5564234a3dc88d4243fbbcb2a4735ae1df3b7dfb1e01dc89f9f92f4bb581a',
+                                                                             'before_sha256': 'dcca260f6c2a338eeacc4bf1745084d32b1055fdb77a2dd391487be671a7d84c'},
+                            'carr-library/scripts/final_core_windows_selectors.json': {'after_sha256': '559764b50677fffbdad7af15d53ed5f70bf7546083f59fb5a5ce223419f16cdf',
+                                                                                       'before_sha256': 'ce34876d87afa338883cb14312cde42b168330c50c2508fd63a1ac21f3e57db7'},
+                            'carr-library/src/carr_library/audio/kx47_named_voice.py': {'after_sha256': '34fa7becd89b9941aa6a53738dbd14e06583b484376f74493cb16030b4b95473',
+                                                                                        'before_sha256': 'ba52b028270e42a801537f14dd55b95728ce3e8d1eea3b576cbf3993638e353d'},
+                            'carr-library/tests/audio/test_res01_named_manifest_authority.py': {'after_sha256': '3c92241518ff211208998c12ba9e065428faeef9cdbfe1a556391b81d4bb54f9',
+                                                                                                'before_sha256': '4cf94f851ccfd942a7c3c3e4ea797a6cfed0a88ee4e37c3f18db27bd8776b620'},
+                            'carr-library/tests/audio/test_res01_named_publication.py': {'after_sha256': '2098bf802587b0004ef61bc3c545cee97be015da363f37038443b5327a968ba0',
+                                                                                         'before_sha256': 'b36ebef0c679d71a69864046070bff29a8a3628360a52a390f197d02be7ca12c'}},
+           'source_parent': '70fb26ae2cac8bca0a3583f19dc70c360cf1db37',
+           'source_review_sha256': '0466118215cceb5f81f74f6fa7e91ce9d538e3525f76c623475da49b80b88b7f',
+           'source_tree': 'd9dcd37ef88e19251ae061fc8cf15ec47467ad1d',
+           'workflow': '.github/workflows/res01-named-profile-source.yml'}
+          project = Path.cwd().resolve()
+          repository = project.parent
+          evidence = project / 'named-profile-source-results'
+          evidence.mkdir(exist_ok=True)
+          
+          
+          def sha(raw):
+              return hashlib.sha256(raw).hexdigest()
+          
+          
+          def save(name, value):
+              (evidence / name).write_text(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          
+          
+          def git(*args):
+              return subprocess.check_output(['git', *args], cwd=repository, timeout=60)
+          
+          
+          def text_git(*args):
+              return git(*args).decode('utf-8').strip()
+          
+          
+          def verify_inputs():
+              subprocess.check_call(['git', 'diff', '--quiet', 'HEAD', '--'], cwd=repository, timeout=60)
+              verified = []
+              for path, expected in BINDING['input_pins'].items():
+                  raw = (repository / path).read_bytes()
+                  committed = git('show', BINDING['source'] + ':' + path)
+                  assert raw == committed and sha(raw) == expected['sha256'] and len(raw) == expected['bytes'], path
+                  assert text_git('rev-parse', BINDING['source'] + ':' + path) == expected['blob'], path
+                  verified.append(path)
+              return verified
+          
+          
+          assert BINDING['schema'] == 'audio-publication-native-binding/1'
+          assert sys.platform == 'win32' and sys.version_info[:2] == (3, 11)
+          assert importlib.metadata.version('pytest') == '9.0.2'
+          control = os.environ['GITHUB_SHA']
+          assert text_git('rev-parse', 'HEAD') == control
+          assert text_git('show', '-s', '--format=%P', control).split() == [BINDING['source']]
+          assert text_git('show', '-s', '--format=%P', BINDING['source']).split() == [BINDING['source_parent']]
+          assert text_git('rev-parse', BINDING['source'] + '^{tree}') == BINDING['source_tree']
+          assert text_git('rev-parse', BINDING['source'] + ':carr-library') == BINDING['product_tree']
+          assert text_git('diff', '--name-only', BINDING['source'], control).splitlines() == [BINDING['workflow']]
+          
+          # The accepted source is a sibling, so fetch exactly that immutable object.
+          fetch = ['git', 'fetch', '--no-tags', '--depth=1', 'origin', BINDING['accepted_source']]
+          subprocess.check_call(fetch, cwd=repository, timeout=60)
+          assert text_git('rev-parse', BINDING['accepted_source'] + '^{commit}') == BINDING['accepted_source']
+          assert text_git('rev-parse', BINDING['accepted_source'] + '^{tree}') == BINDING['accepted_source_tree']
+          save('accepted-source-fetch.json', {'command': fetch, 'timeout_seconds': 60, 'source': BINDING['accepted_source'], 'tree': BINDING['accepted_source_tree']})
+          assert sorted(text_git('diff', '--name-only', BINDING['accepted_source'], BINDING['source']).splitlines()) == sorted(BINDING['source_delta'])
+          for path, delta in BINDING['source_delta'].items():
+              after = git('show', BINDING['source'] + ':' + path)
+              assert sha(after) == delta['after_sha256']
+              if delta['before_sha256'] is None:
+                  assert not text_git('ls-tree', '--name-only', BINDING['accepted_source'], '--', path)
+              else:
+                  before = git('show', BINDING['accepted_source'] + ':' + path)
+                  assert sha(before) == delta['before_sha256']
+          
+          input_before = verify_inputs()
+          sys.path[:0] = [str(project / 'src'), str(project)]
+          origins = {}
+          for name in BINDING['origin_modules']:
+              module = importlib.import_module(name)
+              origin = Path(module.__file__).resolve()
+              assert origin.is_relative_to(project / 'src')
+              origins[name] = {'path': str(origin), 'sha256': sha(origin.read_bytes())}
+          save('source-origins.json', origins)
+          identity = {
+              'schema': 'audio-publication-native-identity/1', 'binding': BINDING,
+              'control': control, 'control_tree': text_git('rev-parse', control + '^{tree}'),
+              'run_id': os.environ['GITHUB_RUN_ID'], 'run_attempt': os.environ['GITHUB_RUN_ATTEMPT'],
+              'actual_native_result': 'NOT_RUN', 'historical_failure_reexecuted': False,
+          }
+          save('native-identity.json', identity)
+          
+          modules = BINDING['modules']
+          expected_nodes = BINDING['expected_nodes']
+          assert set(modules) == set(expected_nodes) and modules
+          assert all(len(expected_nodes[m]) == modules[m] for m in modules)
+          assert len({n for rows in expected_nodes.values() for n in rows}) == sum(modules.values())
+          command = [sys.executable, '-B', str(project / 'scripts/ci_check.py'), '--jobs', '1', *modules]
+          log = evidence / 'native-original.log'
+          with log.open('wb') as stream:
+              result = subprocess.run(command, cwd=project, stdout=stream, stderr=subprocess.STDOUT, timeout=360)
+          raw = log.read_bytes()
+          assert 0 < len(raw) <= 1024 * 1024
+          output = raw.decode('utf-8')
+          records = {}
+          for module, count in modules.items():
+              rows = []
+              for line in output.splitlines():
+                  if not line.startswith(module + '::'):
+                      continue
+                  match = re.fullmatch(r'(.+?) (PASSED|FAILED|SKIPPED)\s+\[.*\]', line)
+                  assert match is not None, 'Unexpected case outcome line.'
+                  rows.append(match.groups())
+              counts = {key: sum(status == key for _, status in rows) for key in ('PASSED', 'FAILED', 'SKIPPED')}
+              summaries = re.findall(r'(?:PASS|FAIL): ' + re.escape(module) + r': junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(\d+), elapsed_seconds=([0-9.]+)', output)
+              records[module] = {
+                  'counts': counts, 'node_ids': [n for n, _ in rows],
+                  'outcomes': [{'node': n, 'status': status} for n, status in rows],
+                  'driver_junit_summaries': summaries,
+              }
+              save('native-partial-receipt.json', records)
+              assert len(rows) == len({n for n, _ in rows}) == count
+              # Keep literal pytest IDs, including backslashes inside parameter values.
+              assert sorted(n for n, _ in rows) == sorted(expected_nodes[module])
+              assert counts == {'PASSED': count, 'FAILED': 0, 'SKIPPED': 0}
+              assert len(summaries) == 1 and tuple(map(int, summaries[0][:4])) == (count, 0, 0, 0)
+          record = {
+              'command': command, 'timeout_seconds': 360, 'returncode': result.returncode,
+              'modules': records, 'unique_cases': sum(modules.values()),
+              'log': {'name': log.name, 'bytes': len(raw), 'sha256': sha(raw)},
+          }
+          save('native-receipt.json', record)
+          assert result.returncode == 0
+          assert ('Required suites complete: ' + str(len(modules)) + '; passed=' + str(len(modules)) + '; failed=0') in output
+          assert input_before == verify_inputs()
+          save('native-result.json', {
+              **identity, 'actual_native_result': 'PASS', 'receipt': record,
+              'all_admitted_input_bytes_unchanged': True,
+              'all_admitted_collection_case_ids_retained': True,
+              'installed_wheel_acceptance': 'NOT_RUN', 'full_studio_workflow': 'NOT_CLAIMED',
+              'owner_installation': 'NOT_RUN',
+          })
+          print('NATIVE_NAMED_PROFILE_WHOLE_MODULES_PASS:', sum(modules.values()))
+          PY
+      - name: Retain native receipts including failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: named-profile-native-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            carr-library/named-profile-source-results/
+            carr-library/ci-results/
+          if-no-files-found: error
+          retention-days: 7
