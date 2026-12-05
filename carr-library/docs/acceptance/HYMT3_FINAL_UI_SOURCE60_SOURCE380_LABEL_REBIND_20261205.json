@@ -1,0 +1,96 @@
+{
+  "schema": "resonance-source380-label-authority-rebind/1",
+  "status": "SOURCE_PREPARATION_HOLD_NOT_EXECUTED",
+  "scope": "source60",
+  "prior_candidate": {
+    "commit": "18decb8cd3ee843e35472cb928e37671943794bb",
+    "tree": "4888c238298d898cf35a792030058a8abd31b178",
+    "prior_source380_control": "e57d096a00706df3857acb7e83e01886e06fbdf8",
+    "prior_source380_tree": "023ccb1bddc3a5e99bfb8aed694ca17728cdf378",
+    "historical_audit_blob": "4c0b823a08df1d75e3efcaef5d0d6230217eaf73",
+    "historical_audit_preserved": true
+  },
+  "current_source380": {
+    "commit": "f45b215b033ab6729aa019519b3773680f6966ec",
+    "tree": "167f67f1b25d576c083e0f759574671e209aa87e",
+    "driver": "198c92ea074f2aaf2a9bf40a03c87afbfcef68fa",
+    "manifest": "1f53ea32ce7c929c4184079370a1f4b35da02547",
+    "workflow": "18822d958eb4200177a12db546e659b331ba21c8",
+    "change": "Only one obsolete numeric common-count display label was corrected; manifest, driver and product bytes unchanged.",
+    "actual_run": "UNBOUND",
+    "proof": "UNBOUND"
+  },
+  "derived_changes": [
+    {
+      "scope": "60",
+      "name": "inputs",
+      "path": "carr-library/scripts/hymt3_integration_carrier_inputs.json",
+      "git_blob": "3f24685853a24a387334ade05ff625738b9c6138",
+      "bytes": 172358,
+      "sha256": "922072daaf585c8b9d9d1f83e60ec77a3cd29d353e18390c8b9d7a0d52b68782"
+    },
+    {
+      "scope": "60",
+      "name": "carrier",
+      "path": "carr-library/scripts/prepare_hymt3_integration_carrier.py",
+      "git_blob": "f969d317426cb415f14c61a9d4e294ecfd7a5b0c",
+      "bytes": 56410,
+      "sha256": "d6702565433676e9c125c0c2d0bfe506ec36507d7fef4673df7c74b186165f30"
+    },
+    {
+      "scope": "60",
+      "name": "oracle",
+      "path": "carr-library/scripts/qualify_hymt3_product_integration.py",
+      "git_blob": "fc6e73e7490e7df45b406bbcca74f3dac52eb76e",
+      "bytes": 116704,
+      "sha256": "f5e96ece32a2704bc0cb3fa02b5f7c7049e50896cbf06519851815c3a790a011"
+    },
+    {
+      "scope": "60",
+      "name": "cases",
+      "path": "carr-library/tests/hymt3_integration_source_cases.json",
+      "git_blob": "ab4761846ceea9663a6df4eecd054e988c35d091",
+      "bytes": 12303,
+      "sha256": "2059e9778eba358c0c93e9071250a9314f0e9597778fcd17aa7b8b36e90c18de"
+    },
+    {
+      "scope": "60",
+      "name": "gate",
+      "path": "carr-library/scripts/qualify_hymt3_integration_source.py",
+      "git_blob": "456d0bbca78f466ebdfe9ef28bfc094a2d723024",
+      "bytes": 36069,
+      "sha256": "9dc97cb1f1660d911431c07785c895f2db31164092c0b986adcc4a8fce855ea0"
+    },
+    {
+      "scope": "60",
+      "name": "admission",
+      "path": "carr-library/docs/acceptance/hymt3-integration-source-admission.json",
+      "git_blob": "e8183f22bfda379209cb7d8f01fe405f95e46a89",
+      "bytes": 858,
+      "sha256": "fc00a5ab507a455c2bbfd537b1f0366830f9c7cb141a7acf36d1b8070145c2b8"
+    }
+  ],
+  "complete_catalog_derivation": {
+    "git_blob": "e1a0442e4cc40f889483e99326add557bf0ede8c",
+    "bytes": 307741,
+    "sha256": "8a723a43bf897eaa1858d73d4dbcd1d8b3b29feebba70653b9b969648eb0dca6",
+    "path": "carr-library/docs/acceptance/FINAL_UI_SOURCE_PAYLOAD_CATALOG_20261205.json",
+    "reachable_in": "THIS_CANDIDATE"
+  },
+  "unchanged": {
+    "product": {
+      "commit": "c3df7ef157cc132f607ffe2fec68a2432aa13457",
+      "tree": "87e9c778072aaed72f059cf93aa20d9ac0d64310",
+      "source_tree": "9e2d381fa8d26d5a1a050a0b8c24f6d48c848c12",
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "ci_check_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39"
+    },
+    "whole_method_ids": 60,
+    "complete_test_bodies": "UNCHANGED_FROM_PRIOR_CANDIDATE",
+    "workflow_blobs": "UNCHANGED_FROM_PRIOR_CANDIDATE",
+    "budgets": "UNCHANGED",
+    "source_or_native_execution": "NOT_RUN",
+    "reference_publication": "NOT_RUN"
+  },
+  "reason": "Bind the exact final source380 control identity without transferring an older candidate or run result. Previous preparation documents remain immutable historical evidence."
+}

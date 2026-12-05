@@ -806,7 +806,7 @@ class OwnedCommands:
         return record
 
 
-CARRIER_BLOB = "4891789b4c5aac32df10f63a85b9d1a2cd25d1fe"
+CARRIER_BLOB = "f969d317426cb415f14c61a9d4e294ecfd7a5b0c"
 PHYSICAL_BLOB = "8c6d97b1e9e38ce445226f92607a2146c4d05c9a"
 CARRIER_NAME = "prepare_hymt3_integration_carrier.py"
 INPUT_NAME = "hymt3_integration_carrier_inputs.json"

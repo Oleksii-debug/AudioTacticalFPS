@@ -22,8 +22,8 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "tests/hymt3_integration_source_cases.json"
-MANIFEST_BLOB = "164067fe4fb42722046f1a26e9187dc3b8f291c9"
-PROBE_BLOB = "dbe66fba29421e4a0967f3dbac60f2356e0c8357"
+MANIFEST_BLOB = "ab4761846ceea9663a6df4eecd054e988c35d091"
+PROBE_BLOB = "fc6e73e7490e7df45b406bbcca74f3dac52eb76e"
 SOURCE_BRANCH = "verification/hymt3-installed-final-ui-source-20261205"
 NATIVE_BRANCH = "verification/hymt3-installed-final-ui-native-20261205"
 TOTAL_SECONDS = 1800
