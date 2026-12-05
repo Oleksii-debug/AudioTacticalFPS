@@ -1,0 +1,19 @@
+name: Retire prior aacc RES07 47578124939
+
+on:
+  push:
+    branches: ['ops/retire-prior-aacc-source-20261205-68']
+
+permissions: {}
+
+concurrency:
+  # Retire only the reviewed obsolete run; later events use a unique inert group.
+  group: ${{ (github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/ops/retire-prior-aacc-source-20261205-68' && github.event.before == '0000000000000000000000000000000000000000' && github.run_attempt == 1 && github.run_number == 1) && 'res07-source-aaccdd5f63ea6331143737bdf7e7168035bfd9b9' || format('inactive-prior-aacc-res07-retirement-68-{0}-{1}', github.run_id, github.run_attempt) }}
+  cancel-in-progress: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/ops/retire-prior-aacc-source-20261205-68' && github.event.before == '0000000000000000000000000000000000000000' && github.run_attempt == 1 && github.run_number == 1 }}
+
+jobs:
+  retired:
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'Operational retirement records no product qualification.'
