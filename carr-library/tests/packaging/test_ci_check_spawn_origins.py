@@ -40,8 +40,10 @@ def test_spawn_keeps_package_origins_and_checkout_helpers(tmp_path, installed, s
     # into that shared environment. Both small application roots live here.
     # CPython 3.11 reads .pth files with the Windows locale even in UTF-8 mode.
     # Keep the exact dependency path and append order using an ASCII literal.
+    # The venv startup can process this file twice, so retain path deduplication.
     (site / 'test_dependencies.pth').write_text(
-        'import sys; sys.path.append(' + ascii(sysconfig.get_path('purelib')) + ')\n',
+        'import sys; dependency_path = ' + ascii(sysconfig.get_path('purelib')) + '; '
+        'sys.path.append(dependency_path) if dependency_path not in sys.path else None\n',
         encoding='ascii')
     for package, source in [('carr_library', root / 'src/carr_library'),
                             ('bootstrap', root / 'bootstrap')]:
