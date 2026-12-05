@@ -66,7 +66,11 @@ def context(tmp_path, monkeypatch):
             stream.writeframes(bytes([index, 0]) * 240)
         return {'run_key': str(index), 'sha256': sha256((audio / 'master.wav').read_bytes()).hexdigest()}
 
-    def export(plan, index, result, audio, destination, parent_identity, *, broker, cancelled, source_guard):
+    def export(plan, index, result, audio, destination, parent_identity, *,
+               broker, cancelled, source_guard, _acknowledgement=None):
+        if _acknowledgement is not None:
+            assert type(_acknowledgement) is module._ExportAcknowledgement
+            _acknowledgement._begin()
         inject('export', index, cancelled)
         target = destination / str(index)
         target.mkdir(exist_ok=True)
@@ -75,7 +79,10 @@ def context(tmp_path, monkeypatch):
         if not reused:
             file.write_bytes((audio / 'master.wav').read_bytes())
         assert sha256(file.read_bytes()).hexdigest() == result['sha256']
-        return {'status': 'complete', 'destination': str(target), 'reused': reused}
+        completed = {'status': 'complete', 'destination': str(target), 'reused': reused}
+        if _acknowledgement is not None:
+            _acknowledgement._confirm(completed)
+        return completed
 
     service.managed = SimpleNamespace(paths=paths)
     service._saved_completion = saved

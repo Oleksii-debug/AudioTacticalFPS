@@ -66,6 +66,10 @@ def _payload(root, version, commit):
         path.write_bytes(('SYNTHETIC NONEXECUTABLE ' + version + ': ' + name).encode())
     (root / 'version.txt').write_text(version)
     (root / 'install_windows.py').write_bytes((ROOT / 'packaging/install_windows.py').read_bytes())
+    (root / 'Setup.cmd').write_bytes((ROOT / 'packaging/Setup.cmd').read_bytes())
+    native_setup = root / 'tools/native-setup'
+    native_setup.mkdir(parents=True)
+    (native_setup / 'setup_local_native.py').write_bytes((ROOT / 'packaging/setup_local_native.py').read_bytes())
     wheels = root / 'wheelhouse'
     wheels.mkdir()
     with ZipFile(wheels / ('universal_research_library-' + version + '-py3-none-any.whl'), 'w') as archive:
