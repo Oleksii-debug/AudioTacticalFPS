@@ -883,8 +883,18 @@ class ChunkCache:
                 entry = path.lstat()
             except FileNotFoundError:
                 return None
-            return (file_identity(entry), entry.st_mode, entry.st_nlink,
-                    getattr(entry, 'st_file_attributes', 0))
+            identity = file_identity(entry)
+            attributes = getattr(entry, 'st_file_attributes', 0)
+            native_time = None
+            # A Windows stat identity may retain its creation time and mtime
+            # after an in-place write. Bind every ordinary cache member to its
+            # native change time before any receipt or payload verification.
+            # Invalid links/reparse points remain inert quarantine candidates.
+            if os.name == 'nt' and stat.S_ISREG(entry.st_mode) and not attributes & 0x400:
+                from ..native_file_metadata import stream_change_time
+                with verified_reader(path, expected_identity=identity) as stream:
+                    native_time = stream_change_time(stream)
+            return (identity, entry.st_mode, entry.st_nlink, attributes, native_time)
 
         def require_empty_inventory():
             # A Stop callback can dispatch a publisher. Do not authorize a new
