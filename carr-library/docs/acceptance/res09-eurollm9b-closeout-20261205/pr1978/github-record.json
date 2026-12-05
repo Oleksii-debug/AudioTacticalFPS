@@ -1,0 +1,32 @@
+{
+  "pr": 1978,
+  "pr_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/1978",
+  "pr_title": "RES-09: qualify pinned EuroLLM-9B Q4_K_M against frozen bilingual corpus",
+  "head_sha": "cf7e21370c7c8b57139144bba77d77406c608454",
+  "head_branch": "res09/eurollm9b-46ce062",
+  "state_at_read": "open",
+  "draft_at_read": true,
+  "merged_at_read": false,
+  "updated_at": "2026-12-04T12:24:12Z",
+  "run": {
+    "id": 47324634604,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47324634604",
+    "head_sha": "cf7e21370c7c8b57139144bba77d77406c608454",
+    "path": ".github/workflows/res09-eurollm9b-20261204.yml",
+    "run_attempt": 1,
+    "event": "push",
+    "status": "completed",
+    "conclusion": "failure",
+    "created_at": "2026-12-04T11:22:27Z",
+    "updated_at": "2026-12-04T11:38:38Z"
+  },
+  "comments": [
+    {
+      "id": 7411392692,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/1978#issuecomment-7411392692",
+      "created_at": "2026-12-04T12:24:12Z",
+      "updated_at": "2026-12-04T12:24:12Z",
+      "body": "Initial run 47324634604 FAIL preserved. 64 raw 9B responses all have exact BOS + original prompt, consistent with tokenizer.ggml.add_space_prefix=false. Corrected exact candidate-specific echo and regression on fresh work-branch base are in #1992, which supersedes this diagnostic. Do not merge this original draft or treat failed post-run verification as accepted."
+    }
+  ]
+}
