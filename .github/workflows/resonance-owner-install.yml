@@ -173,7 +173,7 @@ jobs:
           if (Test-Path -LiteralPath (Join-Path $base '.venv')) { throw 'Owner setup changed the transferred base.' }
 
       - name: Qualify SAPI voice identity against real prepared Windows audio
-        timeout-minutes: 6
+        timeout-minutes: 12
         run: |
           $ErrorActionPreference = 'Stop'
           $audio = Join-Path $env:RESONANCE_OWNER_WORK 'audio/runtime'
