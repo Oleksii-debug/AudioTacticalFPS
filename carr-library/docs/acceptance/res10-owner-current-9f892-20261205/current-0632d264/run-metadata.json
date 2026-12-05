@@ -1,0 +1,54 @@
+{
+  "source_commit": "0632d264124d44fd30abaa75d4a0199f55dcf614",
+  "source_tree": "4b7d48bea184460eaa57416a0d8ca9e582e17de0",
+  "started_at": "2026-12-05T21:54:26.109154+00:00",
+  "actual_windows_status": "NOT_RUN",
+  "actual_installed_bundle_status": "NOT_RUN",
+  "runs": [
+    {
+      "log": "source-strict.log",
+      "command": [
+        "/workspace/scratch/9f892dd08f7e/ocr-test-env/bin/python",
+        "-B",
+        "scripts/ci_check.py",
+        "--jobs",
+        "1",
+        "tests/conversion/test_automatic_ocr.py",
+        "tests/extract/test_manual_ocr_rotation_native.py",
+        "tests/conversion/test_manual_rotation_conversion.py",
+        "tests/storage/test_manual_ocr_rotation_replay.py"
+      ],
+      "cwd": "/workspace/scratch/9f892dd08f7e/verification/ocr-owner-public/source/carr-library",
+      "started_at": "2026-12-05T21:54:26.109162+00:00",
+      "status": "COMPLETED",
+      "ended_at": "2026-12-05T21:54:54.030038+00:00",
+      "exit_code": 0,
+      "wall_seconds": 27.92084,
+      "path": "/workspace/scratch/9f892dd08f7e/verification/ocr-owner-current/source-strict.log",
+      "size": 10272,
+      "sha256": "3d111a78e6cf0d326f52bc66d12f219b94146860cbd5b846779550b195762db7"
+    },
+    {
+      "log": "bulk-policy.log",
+      "command": [
+        "/workspace/scratch/9f892dd08f7e/ocr-test-env/bin/python",
+        "-B",
+        "scripts/ci_check.py",
+        "--jobs",
+        "1",
+        "tests/packaging/test_installed_bulk_qualification.py"
+      ],
+      "cwd": "/workspace/scratch/9f892dd08f7e/verification/ocr-owner-public/source/carr-library",
+      "started_at": "2026-12-05T21:54:54.030509+00:00",
+      "status": "COMPLETED",
+      "ended_at": "2026-12-05T21:54:57.566551+00:00",
+      "exit_code": 0,
+      "wall_seconds": 3.535616,
+      "path": "/workspace/scratch/9f892dd08f7e/verification/ocr-owner-current/bulk-policy.log",
+      "size": 7305,
+      "sha256": "07f49ad258be393e32da2439e9ee7ba2b7044079404658578014327f99f541a8"
+    }
+  ],
+  "ended_at": "2026-12-05T21:54:57.567013+00:00",
+  "tracked_clean_after": true
+}
