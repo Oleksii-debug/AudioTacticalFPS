@@ -344,6 +344,14 @@ def parts_and_mask(value, document=None, *, splitter=None):
     return tuple(parts), tuple(mask)
 
 
+def missing_chunk_separator(previous, part, previous_result, result):
+    """Return only the exact whitespace missing at an artificial chunk seam."""
+    if (previous_result and result and not previous_result[-1].isspace()
+            and not result[0].isspace()):
+        return previous[len(previous.rstrip()):] + part[:len(part) - len(part.lstrip())]
+    return ''
+
+
 def join_translation_chunks(parts, translated, *, boundaries=(), cancelled=lambda: False):
     """Keep a source separator lost at an artificial translation chunk seam.
 
@@ -360,10 +368,9 @@ def join_translation_chunks(parts, translated, *, boundaries=(), cancelled=lambd
     for index, (part, result) in enumerate(zip(parts, translated)):
         _structure_stop(cancelled)
         separator = ''
-        if (index and index not in boundaries and translated[index - 1] and result
-                and not translated[index - 1][-1].isspace() and not result[0].isspace()):
-            previous = parts[index - 1]
-            separator = previous[len(previous.rstrip()):] + part[:len(part) - len(part.lstrip())]
+        if index and index not in boundaries:
+            separator = missing_chunk_separator(parts[index - 1], part,
+                                                translated[index - 1], result)
         size += len(separator) + len(result)
         if size > MAX_OUTPUT_CHARACTERS:
             raise ValueError('Translation output exceeds its storage budget.')

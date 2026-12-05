@@ -10,6 +10,7 @@ on:
       - 'carr-library/tests/e2e/test_google_translation*.py'
       - 'carr-library/tests/assistant/test_res06_local*.py'
       - 'carr-library/tests/security/test_*vault*.py'
+      - 'carr-library/scripts/res15_check_junit.py'
       - 'carr-library/packaging/trusted-client.lock'
 permissions:
   contents: read
@@ -99,12 +100,14 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           set -euo pipefail
-          python -m pytest --noconftest -ra -q tests/security/test_res14_vault_blob_admission.py --junitxml=res14-provider-results/vault.xml 2>&1 | tee res14-provider-results/vault.txt
+          python -B scripts/res15_check_junit.py --pytest --noconftest -ra -q tests/security/test_res14_vault_blob_admission.py --junitxml=res14-provider-results/vault.xml 2>&1 | tee res14-provider-results/vault.txt
+          python -B scripts/res15_check_junit.py res14-provider-results/vault.xml
       - name: Native Windows credential manager roundtrip
         if: ${{ runner.os == 'Windows' && !cancelled() }}
         run: |
           set -euo pipefail
-          python -m pytest --noconftest -ra -q tests/security/test_windows_vault.py --junitxml=res14-provider-results/native-vault.xml 2>&1 | tee res14-provider-results/native-vault.txt
+          python -B scripts/res15_check_junit.py --pytest --noconftest -ra -q tests/security/test_windows_vault.py tests/security/test_res14_native_vault_admission.py --junitxml=res14-provider-results/native-vault.xml 2>&1 | tee res14-provider-results/native-vault.txt
+          python -B scripts/res15_check_junit.py res14-provider-results/native-vault.xml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
