@@ -35,8 +35,14 @@ def test_equivalent_cursor_does_not_count_as_progress(tmp_path, encoding):
                           separators=(',', ':')).encode('utf-8')
     alias = urlsafe_b64encode(data).decode('ascii')
     assert alias != first
-    assert sp.validate_cursor(alias) == state
+    # Alternate serialized identities must be refused before progress comparison.
+    with pytest.raises(ValueError, match='Invalid import scan continuation'):
+        sp.validate_cursor(alias)
     batch_id, value = _saved(roots, first, alias)
+    with pytest.raises(ValueError, match='Invalid import scan continuation'):
+        sp.validate_batch_scan(value, batch_id=batch_id, recursive=True)
+    # The canonical identical position still reaches the monotonicity guard.
+    batch_id, value = _saved(roots, first, first)
     with pytest.raises(ValueError, match='did not make forward progress'):
         sp.validate_batch_scan(value, batch_id=batch_id, recursive=True)
 
