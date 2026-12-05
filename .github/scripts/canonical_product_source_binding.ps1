@@ -820,59 +820,130 @@ def verify_pr_successor_history():
             'product_tree': fixture_record['product_tree']}, 'budget_integration_delta': budget_delta}
 
 
-history = verify_pr_successor_history()
+def verify_named_owner_history():
+    history = verify_pr_successor_history()
+    current = '7acd8a97b8ca0a0e3fc51ca42e3be1c02c9eec6e'
+    source = CONFIG['source_commit']
+    assert re.fullmatch('[0-9a-f]{40}', current) and git('rev-parse', current + '^{tree}') == 'eaacdea9a1c146c7750df4200d652de81af2a355'
+    assert isinstance(source, str) and re.fullmatch('[0-9a-f]{40}', source)
+    assert git('rev-parse', current + '^') == source
+    assert git('show', '-s', '--format=%P', current).split() == [source]
+    assert git('rev-parse', source + '^{tree}') == CONFIG['source_tree']
+    assert git('show', '-s', '--format=%P', source).split() == CONFIG['source_parents']
+    previous_owner = CONFIG['previous_owner']
+    assert previous_owner['commit'] == FAILED995_COMMIT and previous_owner['tree'] == FAILED995_TREE
+    assert CONFIG['source_parents'] == [BUDGET_CHILD]
+    assert CONFIG['source_predecessor'] == history['budget_integration_child']
+    assert len(CONFIG['source_chain']) == 14
+    assert CONFIG['source_chain'] == HISTORICAL_995_CONFIG['source_chain'] + [
+        {'commit': FAILED995_COMMIT, 'tree': FAILED995_TREE, 'parents': [HISTORICAL_995_CONFIG['source_commit']]},
+        {'commit': FIXTURE_CHILD, 'tree': FIXTURE_CHILD_TREE, 'parents': [FAILED995_COMMIT]},
+        {'commit': BUDGET_CHILD, 'tree': BUDGET_CHILD_TREE, 'parents': [FIXTURE_CHILD]},
+        {'commit': source, 'tree': CONFIG['source_tree'], 'parents': [BUDGET_CHILD]}]
+    assert CONFIG['lineage_anchor'] == HISTORICAL_995_CONFIG['lineage_anchor']
+    source_predecessor = CONFIG['lineage_anchor']['commit']
+    for revision in CONFIG['source_chain']:
+        assert revision['parents'] == [source_predecessor]
+        assert git('show', '-s', '--format=%P', revision['commit']).split() == revision['parents']
+        assert git('rev-parse', revision['commit'] + '^{tree}') == revision['tree']
+        source_predecessor = revision['commit']
+    assert source_predecessor == source
+    assert git('rev-parse', previous_owner['commit'] + ':carr-library') == previous_owner['product_tree']
+    assert git('rev-parse', source + ':carr-library') == CONFIG['product_tree']
+    predecessor = tree(BUDGET_CHILD)
+    actual, original = tree(current), tree(source)
+    assert set(predecessor) <= set(original) and len(predecessor) == 6023
+    assert set(original) - set(predecessor) == set(FINITE_CURRENT_NEW_SOURCE_FILES)
+    assert {name: original[name] for name in FINITE_CURRENT_NEW_SOURCE_FILES} == FINITE_CURRENT_NEW_SOURCE_FILES
+    source_correction_delta = {name: {'before': predecessor.get(name), 'after': original[name]}
+        for name in sorted(original) if original[name] != predecessor.get(name)}
+    assert source_correction_delta == CONFIG['source_correction_delta']
+    assert set(source_correction_delta) == set(FINITE_CURRENT_SOURCE_PATHS)
+    assert not set(source_correction_delta) & set(CONTROL_PATHS)
+    assert {path: original[path] for path in CONTROL_PATHS} == FAILED995_CONTROL_BLOBS
+    assert len(actual) == len(original) == CONFIG['source_file_count']
+    assert set(actual) == set(original)
+    assert {path for path in actual if actual[path] != original[path]} == set(CONTROL_PATHS)
+    unchanged = [[path, actual[path]] for path in sorted(actual) if path not in CONTROL_PATHS]
+    assert unchanged == [[path, original[path]] for path in sorted(original) if path not in CONTROL_PATHS]
+    unchanged_digest = hashlib.sha256(json.dumps(unchanged, ensure_ascii=True,
+        separators=(',', ':')).encode('ascii')).hexdigest()
+    assert unchanged_digest == CONFIG['noncontrol_source_map_sha256']
+    owner_original = subprocess.check_output(['git', 'show', source + ':' + WORKFLOW_PATH], cwd=root).decode('utf-8')
+    predecessor_workflow = subprocess.check_output(['git', 'show', FAILED995_COMMIT + ':' + WORKFLOW_PATH], cwd=root).decode('utf-8')
+    assert owner_original == predecessor_workflow
+    owner_expected = transform_995_successor_workflow(owner_original)
+    assert transform_995_successor_workflow(owner_expected, reverse=True) == owner_original
+    owner_actual = subprocess.check_output(['git', 'show', current + ':' + WORKFLOW_PATH], cwd=root).decode('utf-8')
+    assert owner_actual == owner_expected
+    assert sum(line.startswith('      - ') for line in owner_actual.splitlines()) == 23
+    assert len(owner_actual.encode('utf-8')) < 500000
+    successor_delta = history['source_successor_delta']
+    correction_delta = history['observed_ci_correction_delta']
+    previous_product = history['previous_qualified_product']
+    previous_source_correction_delta = history['ec_source_correction_delta']
+    prior_control = previous_owner
+
+    return {**history, 'named_owner': dict(commit=current, tree='eaacdea9a1c146c7750df4200d652de81af2a355', product_tree=CONFIG['product_tree']),
+        'named_source': dict(commit=source, tree=CONFIG['source_tree'], parents=CONFIG['source_parents']),
+        'named_source_correction_delta': source_correction_delta,
+        'named_control_blobs': {path: actual[path] for path in CONTROL_PATHS},
+        'named_noncontrol_source_map_sha256': unchanged_digest,
+        'named_source_collection': CONFIG['source_collection'],
+        'named_original_workflow_inverse': 'EXACT'}
+
+ENCODING_SUCCESSOR = json.loads('{"source_commit":"b352edc7c2623c03a8a10ca11d6e0654b2575053","source_tree":"2a4411000fe8730ccd17de58a40fcdf4773c223b","product_tree":"22f24ac61d93543212f707321ef981e9fb109ede","source_parents":["7acd8a97b8ca0a0e3fc51ca42e3be1c02c9eec6e"],"previous_owner":{"commit":"7acd8a97b8ca0a0e3fc51ca42e3be1c02c9eec6e","tree":"eaacdea9a1c146c7750df4200d652de81af2a355","product_tree":"d9584b8065180bfd35eb04725257ea838eeece5c"},"previous_control_blobs":{".github/scripts/canonical_product_source_binding.ps1":"bd91707ec7846700561793b6fcc0ac7855e024fb",".github/scripts/run_canonical_focused_cohort.py":"3c9d294f4ae371c1dbd2082d9cf2e0d1785032b5",".github/workflows/resonance-owner-install.yml":"0ef786e70f25f78083173453f9a0c4d47e217367"},"source_chain":[{"commit":"035464b4189bc50d167fd52db8d920ccaf0745ea","tree":"d1287b185645f0be8a2404b1a3514afc8ef2c0d6","parents":["00b801c1a3340e00122d53a3b952e18ef55fd5e7"]},{"commit":"6b672532e2d128794dffdf8f9f1bc5623e6122da","tree":"6f41b7326322c5c5089f06ef829fbd41b109b87f","parents":["035464b4189bc50d167fd52db8d920ccaf0745ea"]},{"commit":"3bf9b817f3f6fc998c5fab1f9ffec11358737219","tree":"760b05996dfa44e9cd1a597d44e24c536485c91f","parents":["6b672532e2d128794dffdf8f9f1bc5623e6122da"]},{"commit":"3b1885cb0d090fc4a0cb1844c6235397af1c1694","tree":"b2df663a44ceb71af0660b6abe2633b4a241bcc3","parents":["3bf9b817f3f6fc998c5fab1f9ffec11358737219"]},{"commit":"a1a673d165efe63bc2c8995de2f4bc0398bb985e","tree":"209fa79b7552416a8dbd783dfc249e6ef18a3079","parents":["3b1885cb0d090fc4a0cb1844c6235397af1c1694"]},{"commit":"fd94a0d98d417f5b1a9a64748ac0b802b9e7ae3f","tree":"e63644a56ff6f25c4627b234d2e7576003377acf","parents":["a1a673d165efe63bc2c8995de2f4bc0398bb985e"]},{"commit":"2eddc3e96118b06758ee24a91d76ed70565a289e","tree":"a2aa21783119cdf52e2ad65226724772dd0bbeef","parents":["fd94a0d98d417f5b1a9a64748ac0b802b9e7ae3f"]},{"commit":"ec5903c2f8613d1c1b4c3f55ad05784ec645731f","tree":"721b46cae1076a529223983162077cf61ece1f98","parents":["2eddc3e96118b06758ee24a91d76ed70565a289e"]},{"commit":"0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba","tree":"c2b37f6691e37bb495683a735c99d62e09c9fb7c","parents":["ec5903c2f8613d1c1b4c3f55ad05784ec645731f"]},{"commit":"64bbc03bdecf9461c4376dfb1c5540489fb3c1c5","tree":"b5c6bd9d48679c78bb154c91497cf2d71dc5b471","parents":["0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba"]},{"commit":"995dfdb74761146a0601be25c520ddd82dd0987b","tree":"0b4890ec8ac9c20f775f5ca030e3ea9c9bb91f7b","parents":["64bbc03bdecf9461c4376dfb1c5540489fb3c1c5"]},{"commit":"980addec8fd351c1b2bb7957b5e9a402676b35c0","tree":"f9c4405cae1dfd3fd416c9e172e9522447af8d4b","parents":["995dfdb74761146a0601be25c520ddd82dd0987b"]},{"commit":"70fb26ae2cac8bca0a3583f19dc70c360cf1db37","tree":"0249b8a76da2177e10cd73dad617995e38e742a3","parents":["980addec8fd351c1b2bb7957b5e9a402676b35c0"]},{"commit":"81137205780ec6dd7892229c28b4eea633828b63","tree":"d9dcd37ef88e19251ae061fc8cf15ec47467ad1d","parents":["70fb26ae2cac8bca0a3583f19dc70c360cf1db37"]},{"commit":"7acd8a97b8ca0a0e3fc51ca42e3be1c02c9eec6e","tree":"eaacdea9a1c146c7750df4200d652de81af2a355","parents":["81137205780ec6dd7892229c28b4eea633828b63"]},{"commit":"b352edc7c2623c03a8a10ca11d6e0654b2575053","tree":"2a4411000fe8730ccd17de58a40fcdf4773c223b","parents":["7acd8a97b8ca0a0e3fc51ca42e3be1c02c9eec6e"]}],"source_predecessor":{"commit":"7acd8a97b8ca0a0e3fc51ca42e3be1c02c9eec6e","tree":"eaacdea9a1c146c7750df4200d652de81af2a355","parents":["81137205780ec6dd7892229c28b4eea633828b63"],"product_tree":"d9584b8065180bfd35eb04725257ea838eeece5c","role":"FAILED_OWNER_WITH_EXACT_TEST_FIXTURE_SUCCESSOR"},"source_correction_delta":{"carr-library/tests/packaging/test_ci_check.py":{"before":"6214737ae9a9ff3467203429e2d69c1d2a204884","after":"cc0e9bac9d157e74f87de4279e251037bfb2f9d7"}},"added_files":[],"noncontrol_source_map_sha256":"5cd457692aa0cbe7e0edf8f188b4e6c5a98024ec98dc3070dd2c8a2b9c9500f9","checkout_depth":22,"source_collection":{"sha256":"6220f71ff80ed4ad26d381526f160dd4c54f787e2fdb6101a2a9415abd9c21d5","nodes_sha256":"aa30da2ef0234caec111476dbb6d4c8ded93c332cc8c03ff8e76d33be8d615e8","focused_nodes_sha256":"dcf4a50bca9041d33a977059148d1b48e0489837617524cf26dd6d0c3bc80fc3","phase":"COLLECT_ONLY","source":"b352edc7c2623c03a8a10ca11d6e0654b2575053","source_tree":"2a4411000fe8730ccd17de58a40fcdf4773c223b","modules":328,"cases":13093,"external_collection_sha256":"2a7cacf00225f5af151cd584718b76ac530978bed717578081fc40bf6ff6ac76","external_cases":33,"test_execution":"NOT_RUN","all_prior_case_identities_retained":true,"prior_source_collection":{"sha256":"176ce7f73ee3a643105e1b32aa7e1f62506ae941ffe3709a2db786ed718c66ae","nodes_sha256":"8033fea816a442e6ce426f86eb3e290f5718d1bc9d9748b058e894bd116ff836","focused_nodes_sha256":"dcf4a50bca9041d33a977059148d1b48e0489837617524cf26dd6d0c3bc80fc3","phase":"COLLECT_ONLY","retained_ec_inventory_sha256":"7eed823de53019f12d1dac4a96e3c351113fa08fc0fcbc386d7bd6fc13f12b5b","retained_995_inventory_sha256":"ed2598e8c5cea7788216971ebd29d81d06f9544dcd031cf6342a8cb2b8cdedd3"}},"failed_owner_run":47557165886,"failed_owner_job":145789934154,"prior_fixture_outcome":{"passed":42,"failed":28,"skipped":0},"source_correction_manifest_sha256":"7e9e749939e2de9ed3c452f8e9ef0e092a3a2aa7ec9b8ecde668dfcb1ab90897"}')
+
+history = verify_named_owner_history()
 current = os.environ['GITHUB_SHA']
-source = CONFIG['source_commit']
+source = ENCODING_SUCCESSOR['source_commit']
 assert re.fullmatch('[0-9a-f]{40}', current) and git('rev-parse', 'HEAD') == current
 assert isinstance(source, str) and re.fullmatch('[0-9a-f]{40}', source)
 assert git('rev-parse', 'HEAD^') == source
 assert git('show', '-s', '--format=%P', 'HEAD').split() == [source]
-assert git('rev-parse', source + '^{tree}') == CONFIG['source_tree']
-assert git('show', '-s', '--format=%P', source).split() == CONFIG['source_parents']
-previous_owner = CONFIG['previous_owner']
-assert previous_owner['commit'] == FAILED995_COMMIT and previous_owner['tree'] == FAILED995_TREE
-assert CONFIG['source_parents'] == [BUDGET_CHILD]
-assert CONFIG['source_predecessor'] == history['budget_integration_child']
-assert len(CONFIG['source_chain']) == 14
-assert CONFIG['source_chain'] == HISTORICAL_995_CONFIG['source_chain'] + [
-    {'commit': FAILED995_COMMIT, 'tree': FAILED995_TREE, 'parents': [HISTORICAL_995_CONFIG['source_commit']]},
-    {'commit': FIXTURE_CHILD, 'tree': FIXTURE_CHILD_TREE, 'parents': [FAILED995_COMMIT]},
-    {'commit': BUDGET_CHILD, 'tree': BUDGET_CHILD_TREE, 'parents': [FIXTURE_CHILD]},
-    {'commit': source, 'tree': CONFIG['source_tree'], 'parents': [BUDGET_CHILD]}]
-assert CONFIG['lineage_anchor'] == HISTORICAL_995_CONFIG['lineage_anchor']
+assert git('rev-parse', source + '^{tree}') == ENCODING_SUCCESSOR['source_tree']
+assert git('show', '-s', '--format=%P', source).split() == ENCODING_SUCCESSOR['source_parents']
+previous_owner = history['named_owner']
+assert previous_owner == ENCODING_SUCCESSOR['previous_owner']
+assert ENCODING_SUCCESSOR['source_parents'] == [previous_owner['commit']]
+assert git('rev-parse', source + ':carr-library') == ENCODING_SUCCESSOR['product_tree']
+assert ENCODING_SUCCESSOR['source_predecessor']['parents'] == [CONFIG['source_commit']]
+assert ENCODING_SUCCESSOR['source_predecessor']['commit'] == previous_owner['commit']
+assert len(ENCODING_SUCCESSOR['source_chain']) == 16
+assert ENCODING_SUCCESSOR['source_chain'] == CONFIG['source_chain'] + [
+    dict(commit=previous_owner['commit'], tree=previous_owner['tree'], parents=[CONFIG['source_commit']]),
+    dict(commit=source, tree=ENCODING_SUCCESSOR['source_tree'], parents=[previous_owner['commit']])]
 source_predecessor = CONFIG['lineage_anchor']['commit']
-for revision in CONFIG['source_chain']:
+for revision in ENCODING_SUCCESSOR['source_chain']:
     assert revision['parents'] == [source_predecessor]
     assert git('show', '-s', '--format=%P', revision['commit']).split() == revision['parents']
     assert git('rev-parse', revision['commit'] + '^{tree}') == revision['tree']
     source_predecessor = revision['commit']
 assert source_predecessor == source
-assert git('rev-parse', previous_owner['commit'] + ':carr-library') == previous_owner['product_tree']
-assert git('rev-parse', source + ':carr-library') == CONFIG['product_tree']
-predecessor = tree(BUDGET_CHILD)
+predecessor = tree(previous_owner['commit'])
 actual, original = tree('HEAD'), tree(source)
-assert set(predecessor) <= set(original) and len(predecessor) == 6023
-assert set(original) - set(predecessor) == set(FINITE_CURRENT_NEW_SOURCE_FILES)
-assert {name: original[name] for name in FINITE_CURRENT_NEW_SOURCE_FILES} == FINITE_CURRENT_NEW_SOURCE_FILES
-source_correction_delta = {name: {'before': predecessor.get(name), 'after': original[name]}
-    for name in sorted(original) if original[name] != predecessor.get(name)}
-assert source_correction_delta == CONFIG['source_correction_delta']
-assert set(source_correction_delta) == set(FINITE_CURRENT_SOURCE_PATHS)
+assert set(predecessor) == set(original) == set(actual)
+assert len(actual) == len(original) == len(predecessor) == CONFIG['source_file_count'] == 6025
+source_correction_delta = {name: {'before': predecessor[name], 'after': original[name]}
+    for name in sorted(original) if original[name] != predecessor[name]}
+assert source_correction_delta == ENCODING_SUCCESSOR['source_correction_delta'] == {
+    'carr-library/tests/packaging/test_ci_check.py': {
+        'before': '6214737ae9a9ff3467203429e2d69c1d2a204884',
+        'after': 'cc0e9bac9d157e74f87de4279e251037bfb2f9d7'}}
 assert not set(source_correction_delta) & set(CONTROL_PATHS)
-assert {path: original[path] for path in CONTROL_PATHS} == FAILED995_CONTROL_BLOBS
-assert len(actual) == len(original) == CONFIG['source_file_count']
-assert set(actual) == set(original)
+assert {path: original[path] for path in CONTROL_PATHS} == history['named_control_blobs'] == ENCODING_SUCCESSOR['previous_control_blobs']
 assert {path for path in actual if actual[path] != original[path]} == set(CONTROL_PATHS)
 unchanged = [[path, actual[path]] for path in sorted(actual) if path not in CONTROL_PATHS]
 assert unchanged == [[path, original[path]] for path in sorted(original) if path not in CONTROL_PATHS]
 unchanged_digest = hashlib.sha256(json.dumps(unchanged, ensure_ascii=True,
     separators=(',', ':')).encode('ascii')).hexdigest()
-assert unchanged_digest == CONFIG['noncontrol_source_map_sha256']
+assert unchanged_digest == ENCODING_SUCCESSOR['noncontrol_source_map_sha256']
 owner_original = subprocess.check_output(['git', 'show', source + ':' + WORKFLOW_PATH], cwd=root).decode('utf-8')
-predecessor_workflow = subprocess.check_output(['git', 'show', FAILED995_COMMIT + ':' + WORKFLOW_PATH], cwd=root).decode('utf-8')
+predecessor_workflow = subprocess.check_output(['git', 'show', previous_owner['commit'] + ':' + WORKFLOW_PATH], cwd=root).decode('utf-8')
 assert owner_original == predecessor_workflow
-owner_expected = transform_995_successor_workflow(owner_original)
-assert transform_995_successor_workflow(owner_expected, reverse=True) == owner_original
+assert CONFIG['checkout_depth'] == 20 and ENCODING_SUCCESSOR['checkout_depth'] == 22
+owner_expected = once(owner_original, '          fetch-depth: 20\n', '          fetch-depth: 22\n')
+assert once(owner_expected, '          fetch-depth: 22\n', '          fetch-depth: 20\n') == owner_original
 owner_actual = source_bytes(root / WORKFLOW_PATH).decode('utf-8')
 assert owner_actual == owner_expected
 assert sum(line.startswith('      - ') for line in owner_actual.splitlines()) == 23
@@ -880,13 +951,14 @@ assert len(owner_actual.encode('utf-8')) < 500000
 successor_delta = history['source_successor_delta']
 correction_delta = history['observed_ci_correction_delta']
 previous_product = history['previous_qualified_product']
-previous_source_correction_delta = history['ec_source_correction_delta']
+previous_source_correction_delta = history['named_source_correction_delta']
 prior_control = previous_owner
+CURRENT_CONFIG = dict(CONFIG, **ENCODING_SUCCESSOR)
 
 prefixes = ('carr-library/src/carr_library/', 'carr-library/bootstrap/')
 production = {path: digest for path, digest in actual.items() if path.startswith(prefixes)}
-assert len(production) == CONFIG['production_files']
-assert sum(path.endswith('.py') for path in production) == CONFIG['production_python_files']
+assert len(production) == CURRENT_CONFIG['production_files']
+assert sum(path.endswith('.py') for path in production) == CURRENT_CONFIG['production_python_files']
 product_files = {}
 for relative, expected in sorted(production.items()):
     raw = source_bytes(root / relative)
@@ -898,7 +970,7 @@ pin_suffixes = ('.py', '.json', '.lock', '.toml', '.in', '.c', '.h', '.rc', '.cm
 pins = {path: digest for path, digest in actual.items()
         if path in CONTROL_PATHS or path in ('carr-library/pyproject.toml', 'carr-library/MANIFEST.in')
         or (path.startswith(pin_prefixes) and path.endswith(pin_suffixes))}
-assert len(pins) == CONFIG['source_pin_count']
+assert len(pins) == CURRENT_CONFIG['source_pin_count']
 for relative, expected in sorted(pins.items()):
     raw = source_bytes(root / relative)
     assert blob(raw) == expected, relative
@@ -913,8 +985,8 @@ record = {
     'current_control_correction_delta': {path: {'before': original[path], 'after': actual[path]}
         for path in CONTROL_PATHS},
     'aggregate_timeout_observation': CONTROL_SUCCESSOR['observed_timeout'],
-    'composed_parent': source, 'composed_tree': CONFIG['source_tree'],
-    'source_parents': CONFIG['source_parents'], 'product_tree': CONFIG['product_tree'],
+    'composed_parent': source, 'composed_tree': CURRENT_CONFIG['source_tree'],
+    'source_parents': CURRENT_CONFIG['source_parents'], 'product_tree': CURRENT_CONFIG['product_tree'],
     'integration_base': {'commit': INTEGRATION_BASE, 'tree': INTEGRATION_TREE,
                          'parents': list(INTEGRATION_PARENTS)},
     'source_successor_delta': successor_delta,
@@ -924,45 +996,47 @@ record = {
     'current_source_correction_delta': source_correction_delta,
     'previous_source_chain': PREDECESSOR_CONFIG['source_chain'],
     'previous_fixture_source_chain': SUCCESSOR['source_chain'],
-    'current_source_chain': CONFIG['source_chain'],
+    'current_source_chain': CURRENT_CONFIG['source_chain'],
     'immediate_previous_owner': prior_control,
     'previous_carr_failed_run': SUCCESSOR['original_failed_carr_run'],
     'previous_carr_failed_job': SUCCESSOR['original_failed_carr_job'],
     'historical_owner_failed_run': PREDECESSOR_CONFIG['original_failed_owner_run'],
     'historical_failed_owner_commit': PREDECESSOR_CONFIG['previous_owner']['commit'],
     'predecessor_history_reverified': history,
-    'source_collection': CONFIG['source_collection'],
+    'source_collection': CURRENT_CONFIG['source_collection'],
     'retained_predecessor_contract_modules': PREDECESSOR_CONFIG['added_contract_modules'],
-    'retained_owner_steps': 23, 'added_contract_modules': CONFIG['added_contract_modules'],
-    'retained_ec_contract_modules': CONFIG['retained_ec_contract_modules'],
-    'windows_posix_only_modules': CONFIG['windows_posix_only_modules'],
+    'retained_owner_steps': 23, 'added_contract_modules': CURRENT_CONFIG['added_contract_modules'],
+    'retained_ec_contract_modules': CURRENT_CONFIG['retained_ec_contract_modules'],
+    'windows_posix_only_modules': CURRENT_CONFIG['windows_posix_only_modules'],
     'posix_execution': 'NOT_CLAIMED_BY_OWNER_BINDING',
-    'source_predecessor': CONFIG['source_predecessor'],
+    'source_predecessor': CURRENT_CONFIG['source_predecessor'],
+    'failed_named_owner': {'commit': previous_owner['commit'], 'run_id': ENCODING_SUCCESSOR['failed_owner_run'],
+        'job_id': ENCODING_SUCCESSOR['failed_owner_job'], 'fixture_outcome': ENCODING_SUCCESSOR['prior_fixture_outcome']},
     'failed_ec_run': 47526141949,
     'failed_ec_job': 145693005138,
     'failed_995_run': 47535188244, 'failed_995_job': 145720912146,
     'failed_995_history': history['failed995_source_correction_delta'],
     'fixture_integration_child': history['fixture_integration_child'],
     'budget_integration_child': history['budget_integration_child'],
-    'contract_additions': CONFIG['contract_additions'],
-    'loopback_contract_additions': CONFIG['loopback_contract_additions'],
-    'external_native_modules': CONFIG['external_native_modules'],
+    'contract_additions': CURRENT_CONFIG['contract_additions'],
+    'loopback_contract_additions': CURRENT_CONFIG['loopback_contract_additions'],
+    'external_native_modules': CURRENT_CONFIG['external_native_modules'],
     'external_native_execution': 'NOT_CLAIMED_BY_OWNER_BINDING',
-    'reviewed_installed_aggregate': CONFIG['reviewed_installed_aggregate'],
-    'separate_source_only_probes': CONFIG['separate_source_only_probes'],
-    'source_only_contracts': CONFIG['source_only_contracts'],
-    'source_only_input_blobs': CONFIG['source_only_input_blobs'],
+    'reviewed_installed_aggregate': CURRENT_CONFIG['reviewed_installed_aggregate'],
+    'separate_source_only_probes': CURRENT_CONFIG['separate_source_only_probes'],
+    'source_only_contracts': CURRENT_CONFIG['source_only_contracts'],
+    'source_only_input_blobs': CURRENT_CONFIG['source_only_input_blobs'],
     'control_paths': list(CONTROL_PATHS), 'source_pins': pins,
     'production_files': product_files, 'production_count': len(product_files),
-    'production_python_count': CONFIG['production_python_files'],
-    'installed_python_files': CONFIG['installed_python_files'],
+    'production_python_count': CURRENT_CONFIG['production_python_files'],
+    'installed_python_files': CURRENT_CONFIG['installed_python_files'],
     'noncontrol_source_files': len(unchanged), 'noncontrol_source_map_sha256': unchanged_digest,
     'owner_original_workflow': {'blob': original[WORKFLOW_PATH], 'bytes': len(owner_original.encode('utf-8')),
         'sha256': hashlib.sha256(owner_original.encode('utf-8')).hexdigest()},
     'owner_control_workflow': {'blob': actual[WORKFLOW_PATH], 'bytes': len(owner_actual.encode('utf-8')),
         'sha256': hashlib.sha256(owner_actual.encode('utf-8')).hexdigest()},
     'preserved_original_steps': 19, 'original_workflow_inverse': 'EXACT',
-    'focused_modules': 69, 'focused_expected_cases': CONFIG['cohort_cases'],
+    'focused_modules': 69, 'focused_expected_cases': CURRENT_CONFIG['cohort_cases'],
     'original_module_deadline_seconds': 600, 'original_module_log_limit_bytes': 16777216,
     'historical_execution': 'NOT_TRANSFERRED', 'current_native_execution': 'NOT_RUN',
     'python': sys.version, 'platform': platform.platform(),
