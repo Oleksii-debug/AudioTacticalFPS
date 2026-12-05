@@ -19,7 +19,7 @@ import time
 import types
 
 REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
-BRANCH = "verification/current-windows-host-cpp-20261205"
+BRANCH = "verification/current-windows-host-cpp-py3119-20261205"
 WORKFLOW = ".github/workflows/current-windows-host-cpp.yml"
 JOB = "Windows 2022 / observe existing C++ prerequisite"
 HELPER = "carr-library/packaging/setup_local_native.py"
@@ -148,7 +148,7 @@ def main():
     if (os.environ.get("GITHUB_REPOSITORY") != REPOSITORY or os.environ.get("GITHUB_EVENT_NAME") != "push"
             or os.environ.get("GITHUB_REF") != "refs/heads/" + BRANCH
             or os.environ.get("RUNNER_OS") != "Windows" or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted"
-            or sys.version_info[:3] != (3, 11, 18)):
+            or sys.version_info[:3] != (3, 11, 9)):
         raise ValueError("This observation requires its exact public Windows job.")
     root = Path(__file__).absolute().parents[2]
     paths = (Path(__file__).absolute(), root / HELPER, root / WORKFLOW)

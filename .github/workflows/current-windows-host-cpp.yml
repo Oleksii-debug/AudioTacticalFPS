@@ -3,7 +3,7 @@ name: Observe the existing Windows host C++ prerequisite
 on:
   push:
     branches:
-      - verification/current-windows-host-cpp-20261205
+      - verification/current-windows-host-cpp-py3119-20261205
 
 permissions:
   contents: read
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   observe:
     name: Windows 2022 / observe existing C++ prerequisite
-    if: github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/verification/current-windows-host-cpp-20261205'
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/verification/current-windows-host-cpp-py3119-20261205'
     runs-on: windows-2022
     timeout-minutes: 8
     defaults:
@@ -40,14 +40,14 @@ jobs:
       - name: Select the exact Python observer
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: '3.11.18'
+          python-version: '3.11.9'
           architecture: x64
       - name: Observe the existing registry and System32 prerequisite
         timeout-minutes: 3
         run: |
           $ErrorActionPreference = 'Stop'
           $driver = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/observe_windows_host_cpp.py'
-          if ((Get-FileHash -LiteralPath $driver -Algorithm SHA256).Hash.ToLowerInvariant() -cne '50a0e0cf5a854ae59de5484ade04562fdd84899bf790c226a6aecc889082ce69') {
+          if ((Get-FileHash -LiteralPath $driver -Algorithm SHA256).Hash.ToLowerInvariant() -cne '33308512b41d6d35e356045ac3f87600907034cd661383cc4465352025d501ea') {
             throw 'The exact observation source changed.'
           }
           $output = Join-Path $env:RUNNER_TEMP 'host-cpp-observation.json'
