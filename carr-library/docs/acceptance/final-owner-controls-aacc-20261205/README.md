@@ -1,0 +1,11 @@
+# Corrected final owner controls: source aacc, candidate c362
+
+DONE: the reviewed generator produced the exact three control files in inactive owner candidate `c36269a6d02db726fda0b03150ab6b9961c232fd` (tree `ef8e9ef34bf6999a8db1a7567a81c9d9898c1d86`), whose sole parent is elected source `aaccdd5f63ea6331143737bdf7e7168035bfd9b9` (tree `ab38f6e79ef6889b04c75256119e42a1484bf98b`). This documentation child is not the producer.
+
+The archive retains exact preparation inputs and output receipts, the unmodified generator stdout, the independently accepted ordered-parent source-join receipt, and the assembly script. Its index records the decoded archive SHA256 and every member's size and SHA256. The generator is durably pinned at `19bc2288b082f042d3018d502f9ba92a1029eb27`, SHA256 `b33b4d66ecab8c7356cf2bf3d2827ba0f99aec84258dad3696c75bfe737c8dd9`.
+
+The actual designated collection contains 368 requested product modules and 14718 unique cases, plus the separate 33-case external inventory. The focused 69 modules retain the original 3441 cases and the reviewed 103+22 additions, totaling 3566. Ordinary source/installed selections contain 299/330 whole modules, with every original ordered prefix preserved. The current source packet binds all 6130 leaves, 2667 declared pins, 77 changed production postimages, and all 40 first-parent source revisions. Checkout depth is 61. The actual collection originals remain with the designated collector; this archive includes their verified join and hashes without duplicating them.
+
+The preparation receipt's GENERATED_NOT_PUBLISHED_NOT_EXECUTED and NOT_RUN fields are original observations made before candidate publication. They have been retained unchanged. Publishing this archive does not assert SOURCE_BOUND, producer execution, native Windows success, consumer success, or delivery completion. The existing designated worker must qualify actual candidate c362 through the original bounded binding proof and the one exact positive-plus-six-refusal freezer qualifier before activation.
+
+Historical source 41287 and held producer 8da receipts remain historical. The corrected join retains 8da as an ancestor for a forward-only owner transition while preserving the original 7acd historical binding anchor and all original source control preimages. The withdrawn 8da producer must not be used for final delivery.
