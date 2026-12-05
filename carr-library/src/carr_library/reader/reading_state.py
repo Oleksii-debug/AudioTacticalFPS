@@ -357,12 +357,20 @@ class ReadingState:
             positions[key] = (location, _now())
             self._publish(positions, bookmarks, previous, cancelled=cancelled)
 
-    def bookmarks(self, workspace, edition):
+    def bookmarks(self, workspace, edition, *, cancelled=lambda: False):
+        _check_cancelled(cancelled)
         key = self._scope(workspace, edition)
-        _, bookmarks, _ = self._read()
-        return tuple(sorted((b for b in bookmarks.values()
-                             if (b.location.workspace, b.location.edition) == key),
-                            key=lambda b: (b.location.revision, b.location.index, b.label.casefold(), b.id)))
+        _, bookmarks, _ = self._read(cancelled=cancelled)
+        selected = []
+        for bookmark in bookmarks.values():
+            _check_cancelled(cancelled)
+            if (bookmark.location.workspace, bookmark.location.edition) == key:
+                selected.append(bookmark)
+        _check_cancelled(cancelled)
+        ordered = tuple(sorted(selected, key=lambda b: (
+            b.location.revision, b.location.index, b.label.casefold(), b.id)))
+        _check_cancelled(cancelled)
+        return ordered
 
     def add_bookmark(self, location, label, *, cancelled=lambda: False):
         _check_cancelled(cancelled)
