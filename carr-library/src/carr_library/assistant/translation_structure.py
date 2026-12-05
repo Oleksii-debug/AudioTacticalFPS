@@ -463,16 +463,68 @@ def _heading_body(value, *, cancelled):
     return value[:body_end], value[body_end:]
 
 
+def _html_edge_paragraph(sections, start, *, cancelled):
+    """Recover a single physical paragraph only when capture reproduces its spans.
+
+    Retained sections have no capture-mode field. Test both supported modes,
+    without modifying saved structure or interpreting an unproven literal as prose.
+    A standalone line-ending slice (or document edge) is required on each side.
+    """
+    from .translation_literals import LINE_BREAK_CHARACTERS, inline_parts
+
+    breaks = tuple(LINE_BREAK_CHARACTERS)
+    if start and (sections[start - 1]['kind'] != 'literal'
+                  or not sections[start - 1]['text'].endswith(breaks)):
+        return None
+    end = start
+    while end < len(sections):
+        _structure_stop(cancelled)
+        item = sections[end]
+        if (item['kind'] not in ('paragraph', 'literal')
+                or any(char in item['text'] for char in breaks)):
+            break
+        end += 1
+    if end <= start + 1:
+        return None
+    if end < len(sections):
+        boundary = sections[end]
+        if (boundary['kind'] != 'literal'
+                or boundary['text'].strip(LINE_BREAK_CHARACTERS)):
+            return None
+    pieces = sections[start:end]
+    if (pieces[0]['kind'] != 'literal' and pieces[-1]['kind'] != 'literal'
+            or not any(item['kind'] == 'paragraph' for item in pieces)):
+        return None
+    expected = tuple((item['kind'] == 'literal', item['text']) for item in pieces)
+    source = ''.join(item['text'] for item in pieces)
+    for markdown in (False, True):
+        try:
+            actual = inline_parts(source, cancelled=cancelled, markdown=markdown)
+        except ValueError:
+            # Historical receipts can exceed a newer scanner allowance.
+            # Keep their original export layout rather than reject the export.
+            continue
+        if actual == expected:
+            _structure_stop(cancelled)
+            return end, {'kind': 'paragraph', 'level': 0, 'text': source,
+                         'translated': ''.join(item['translated'] for item in pieces)}
+    return None
+
+
 def _html_sections(sections, *, cancelled):
     """Rejoin proven inline prose and ATX heading slices for HTML only."""
     cursor = 0
     while cursor < len(sections):
         _structure_stop(cancelled)
         row = sections[cursor]
+        edge = _html_edge_paragraph(sections, cursor, cancelled=cancelled)
+        if edge is not None:
+            cursor, combined = edge
+            yield combined
+            continue
         # An exact literal protected inside one paragraph is not a block.
-        # Rejoin only literal runs bracketed by prose on the same physical
-        # line boundary; do not infer layout for leading/trailing literals,
-        # fences, headings, or retained page separators.
+        # Rejoin internal literal runs bracketed by prose on the same
+        # physical line; do not cross fences, headings, or page separators.
         if row['kind'] == 'paragraph':
             breaks = tuple('\r\n\v\f\x1c\x1d\x1e\x85\u2028\u2029')
             end = cursor + 1
