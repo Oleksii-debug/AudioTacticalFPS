@@ -1,0 +1,60 @@
+name: RES-11 exact RIS date source qualification (do not merge)
+on:
+  push:
+    branches:
+      - resonance/res11-ris-date-ci-3342b55
+permissions:
+  contents: read
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3342b55045d6bfd735785e63ed707d37068a19a9
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify checkout and source dependencies
+        working-directory: carr-library
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 3342b55045d6bfd735785e63ed707d37068a19a9
+          python -c "import sys,tomllib,subprocess; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test']])"
+      - name: Candidate exact date and existing academic library regression
+        working-directory: carr-library
+        shell: bash
+        run: |
+          python -m pytest -ra -q tests/research/test_res11_ris_date_interchange.py tests/research/test_academic_library.py tests/research/test_academic_editions.py tests/research/test_res11_csl_metadata_roundtrip.py
+          git diff --exit-code HEAD
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        if: runner.os == 'Linux'
+        with:
+          ref: 2396cd7ce0f5dd3e15ba0a4e35eb6ac65726de95
+          path: exact-baseline
+          persist-credentials: false
+          sparse-checkout: carr-library/src/carr_library/research/academic_library.py
+          sparse-checkout-cone-mode: false
+      - name: Baseline reproducer with identical tests (expected failures)
+        if: runner.os == 'Linux'
+        working-directory: carr-library
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C ../exact-baseline rev-parse HEAD)" = 2396cd7ce0f5dd3e15ba0a4e35eb6ac65726de95
+          cp ../exact-baseline/carr-library/src/carr_library/research/academic_library.py src/carr_library/research/academic_library.py
+          set +e
+          python -m pytest -ra -q tests/research/test_res11_ris_date_interchange.py -k 'lossy_ris_date_refused or mixed_export_refused' --junitxml=baseline.xml
+          result=$?
+          set -e
+          test "$result" = 1
+          python -c "import xml.etree.ElementTree as E; cases=E.parse('baseline.xml').findall('.//testcase'); assert len(cases)==12; assert all(c.find('failure') is not None and 'DID NOT RAISE' in c.find('failure').get('message','') for c in cases); print('BASELINE_REPRODUCED_12')"
+          git restore -- src/carr_library/research/academic_library.py
+          git diff --exit-code HEAD
