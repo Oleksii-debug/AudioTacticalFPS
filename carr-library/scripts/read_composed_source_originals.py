@@ -1,4 +1,4 @@
-"""Collect exact full375 phase JSON originals after both fixed source artifacts are bound."""
+"""Collect exact full380 phase JSON originals after both fixed source artifacts are bound."""
 from __future__ import annotations
 import base64
 import hashlib
@@ -15,31 +15,31 @@ import urllib.request
 import zipfile
 
 REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
-RUN = "UNBOUND"
-ATTEMPT = "UNBOUND"
-CONTROL = "721d787dfeaff60b7b9cb1189b295f44672e1bcd"
-CONTROL_TREE = "95dbe75ac4c8de84dda0ca4e892c2d6c20cf10dd"
-BRANCH = "verification/current-product-final-source375-20261204"
+RUN = 47476776128
+ATTEMPT = 1
+CONTROL = "f45b215b033ab6729aa019519b3773680f6966ec"
+CONTROL_TREE = "167f67f1b25d576c083e0f759574671e209aa87e"
+BRANCH = "verification/current-product-final-source380-20261205"
 WORKFLOW = ".github/workflows/current-product-hymt3-source.yml"
-CASE_BLOB = "ded98b1fb3557852c510557d45fad54bd375851d"
+CASE_BLOB = "1f53ea32ce7c929c4184079370a1f4b35da02547"
 PRODUCT = {
-    "commit": "4406cd27de1f3542a93e8ea3d3c23589d66494cb",
-    "tree": "3f554041da0af82824e59a1a69699e2e9f347fcc",
-    "source_tree": "72540a1a97228a15372ede1b8fe297c129b7d318",
+    "commit": "c3df7ef157cc132f607ffe2fec68a2432aa13457",
+    "tree": "87e9c778072aaed72f059cf93aa20d9ac0d64310",
+    "source_tree": "9e2d381fa8d26d5a1a050a0b8c24f6d48c848c12",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
     "ci_check_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39",
 }
 PHASES = ("identity", "common", "platform", "media", "loopback", "mixed", "final")
 PINS = {
     "linux": {
-        "job_id": "UNBOUND", "job_name": "Composed source / ubuntu-24.04",
+        "job_id": 145537983417, "job_name": "Composed source / ubuntu-24.04",
         "id": "UNBOUND",
         "name": "UNBOUND",
         "bytes": "UNBOUND",
         "sha256": "UNBOUND",
     },
     "windows": {
-        "job_id": "UNBOUND", "job_name": "Composed source / windows-2022",
+        "job_id": 145537983758, "job_name": "Composed source / windows-2022",
         "id": "UNBOUND",
         "name": "UNBOUND",
         "bytes": "UNBOUND",
