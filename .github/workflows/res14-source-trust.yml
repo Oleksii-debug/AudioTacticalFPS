@@ -104,6 +104,22 @@ jobs:
           assert all(not any(case.find(tag) is not None for tag in ('skipped', 'failure', 'error')) for case in cases)
           print(f'Signed renewal: {len(cases)} passed, 0 failed, 0 skipped.')
           PY
+      - name: Require all nine reconciled regressions on exact integrated source
+        run: |
+          set -euo pipefail
+          python -B scripts/res15_check_junit.py --pytest -ra -q \
+            tests/packaging/test_res14_spelling_sbom_composition.py \
+            tests/security/test_res14_installation_snapshot_admission.py \
+            tests/security/test_res14_target_final_checkpoint.py \
+            tests/test_res14_delivery_text_types.py \
+            tests/security/test_res14_snapshot_final_check.py \
+            tests/security/test_res14_transition_root_separation.py \
+            tests/security/test_res14_renewal_publication_review.py \
+            tests/security/test_res14_oauth_record_type.py \
+            tests/packaging/test_offline_runtime_policy.py \
+            --junitxml=res14-source-results/reconciled-nine.xml \
+            2>&1 | tee res14-source-results/reconciled-nine.txt
+          python -B scripts/res15_check_junit.py res14-source-results/reconciled-nine.xml
       - name: Required actual TUF and signed source contracts
         run: |
           set -euo pipefail
