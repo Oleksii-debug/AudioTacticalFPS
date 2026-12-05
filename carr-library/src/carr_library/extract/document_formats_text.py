@@ -458,7 +458,7 @@ def _mail(data, budget):
             if item.defects:
                 raise ValueError('Email structure is malformed.')
             for name in ('Content-Type', 'Content-Transfer-Encoding',
-                         'Content-Disposition', 'MIME-Version'):
+                         'Content-Disposition', 'MIME-Version', 'Content-ID'):
                 headers = item.get_all(name, [])
                 if len(headers) > 1 or any(getattr(v, 'defects', ()) for v in headers):
                     raise ValueError('Email structural headers are ambiguous or malformed.')
@@ -566,7 +566,9 @@ def _mail_parts(part, budget, path):
             raise ValueError('Email base64 payload has invalid padding.')
         raw = base64.b64decode(encoded, validate=True)
     elif transfer == 'quoted-printable':
-        if re.search(br'=(?![0-9A-Fa-f]{2}|\r?\n|\r)', raw):
+        # quopri silently discards bytes after a bare CR soft break.
+        # Admit LF/CRLF only, or an explicit hex escape such as =0D.
+        if re.search(br'=(?![0-9A-Fa-f]{2}|\r?\n)', raw):
             raise ValueError('Email quoted-printable payload is malformed.')
         raw = quopri.decodestring(raw)
     elif transfer == '7bit':
@@ -636,6 +638,8 @@ def extract_text_document(data: bytes, suffix: str, *, max_bytes=64 * 1024 * 102
     if suffix == '.eml':
         # MIME HTML now validates declarations against each part's actual BOM.
         provenance['html_preview_revision'] = 3
+        # Bind the MIME admission contract separately from embedded HTML.
+        provenance['mime_preview_revision'] = 1
     elif suffix in ('.html', '.htm', '.xhtml'):
         provenance['html_preview_revision'] = 2
     return dict(status='review_required', records=budget.records,
