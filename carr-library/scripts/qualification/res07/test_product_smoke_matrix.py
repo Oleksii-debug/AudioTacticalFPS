@@ -1,9 +1,14 @@
 """Matrix orchestration with a controlled smoke dependency; no model inference."""
 import hashlib
 import json
+from pathlib import Path
+import sys
+from unittest import mock
 
 import pytest
-import run_product_smoke_matrix as matrix
+# Keep sibling script admission local to these fixture imports.
+with mock.patch.object(sys, 'path', [str(Path(__file__).resolve().parent), *sys.path]):
+    import run_product_smoke_matrix as matrix
 
 RUNTIME = 'a' * 64
 FIXTURE = 'b' * 64

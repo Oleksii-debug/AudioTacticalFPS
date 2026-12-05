@@ -1,8 +1,13 @@
 import hashlib
 import json
+from pathlib import Path
+import sys
+from unittest import mock
 import wave
 import pytest
-from score_observation import score, SCHEMA
+# Keep sibling script admission local to these fixture imports.
+with mock.patch.object(sys, 'path', [str(Path(__file__).resolve().parent), *sys.path]):
+    from score_observation import score, SCHEMA
 
 
 @pytest.fixture

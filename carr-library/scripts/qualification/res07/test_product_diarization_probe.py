@@ -3,9 +3,11 @@
 Only model execution is replaced in the storage tests. Native neural execution
 belongs to the separate explicit Windows workflow step, never this unit suite.
 """
+from contextlib import contextmanager
 from copy import deepcopy
 import hashlib
 import json
+import sys
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
@@ -13,8 +15,10 @@ import unittest
 from unittest import mock
 import wave
 
-import product_diarization_probe as probe
-from compare_native_product import compare
+# Keep sibling script admission local to these fixture imports.
+with mock.patch.object(sys, 'path', [str(Path(__file__).resolve().parent), *sys.path]):
+    import product_diarization_probe as probe
+    from compare_native_product import compare
 
 
 class ProductProbeContracts(unittest.TestCase):
@@ -235,6 +239,20 @@ class ProductProbeContracts(unittest.TestCase):
                 probe.observe_case('changed', self.media, 5000, reviewed,
                                    self.private, self.evidence)
 
+    @contextmanager
+    def source_module_fixture(self):
+        # Source-identity policy uses source descriptors without rebinding the
+        # installed runtime modules exercised by the other probe contracts.
+        def descriptor(module):
+            return SimpleNamespace(__name__=module.__name__, __file__=str(
+                probe.SOURCE / 'src' / (module.__name__.replace('.', '/') + '.py')))
+        modules = {name: descriptor(getattr(probe, name))
+                   for name in ('native', 'subtitles', 'capture_process', 'model_manifest')}
+        modules['native'].media_worker = descriptor(probe.native.media_worker)
+        modules['capture_process'].run_process = probe.capture_process.run_process
+        with mock.patch.multiple(probe, **modules):
+            yield
+
     def source_responses(self, *, wrong=False):
         entries = []
         for module in (probe.native, probe.subtitles, probe.capture_process,
@@ -248,7 +266,8 @@ class ProductProbeContracts(unittest.TestCase):
                 SimpleNamespace(stdout=('\n'.join(entries) + '\n').encode())]
 
     def test_source_identity_uses_exact_committed_blobs_and_source_mode(self):
-        with mock.patch.object(probe.shutil, 'which', return_value=str(self.root / 'git')), \
+        with self.source_module_fixture(), \
+                mock.patch.object(probe.shutil, 'which', return_value=str(self.root / 'git')), \
                 mock.patch.object(probe.capture_process, 'run_process',
                     side_effect=self.source_responses()) as run:
             result = probe.source_identity('a' * 40)
@@ -258,7 +277,8 @@ class ProductProbeContracts(unittest.TestCase):
         self.assertEqual(len(result['modules']), 5)
 
     def test_changed_committed_module_is_refused(self):
-        with mock.patch.object(probe.shutil, 'which', return_value=str(self.root / 'git')), \
+        with self.source_module_fixture(), \
+                mock.patch.object(probe.shutil, 'which', return_value=str(self.root / 'git')), \
                 mock.patch.object(probe.capture_process, 'run_process',
                     side_effect=self.source_responses(wrong=True)):
             with self.assertRaisesRegex(ValueError, 'differ from'):
