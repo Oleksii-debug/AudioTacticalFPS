@@ -138,6 +138,14 @@ jobs:
           '@ | python - 2>&1 | Tee-Object res02-source-results/source-identity.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Require Braille line and native boundary source contracts before audio preparation
+        id: braille_contracts
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          python -B scripts/ci_check.py --jobs 1 tests/reader/test_res02_braille_logical_lines.py tests/reader/test_res02_braille_admission.py tests/reader/test_res13_braille_abi.py 2>&1 | Tee-Object res02-source-results/braille-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Prepare the existing hash-pinned FFmpeg test runtime
         id: runtime
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}

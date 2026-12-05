@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from io import StringIO
 import os
 from pathlib import Path
+import re
 from threading import Lock
 
 from ..audio.jobs import checked_directory, regular_file, verified_reader
@@ -109,6 +110,20 @@ def _translator_lock(cancelled):
         _TRANSLATOR.release()
 
 
+# Match the retained reader's splitlines() boundaries without materializing
+# a list of potentially millions of empty lines. CRLF counts as one break.
+_LINE_BREAK = re.compile(r'\r\n|[\r\n\v\f\x1c\x1d\x1e\x85\u2028\u2029]')
+
+
+def _logical_lines(text):
+    start = 0
+    for boundary in _LINE_BREAK.finditer(text):
+        yield text[start:boundary.start()], True
+        start = boundary.end()
+    if start < len(text):
+        yield text[start:], False
+
+
 def translate_text(text, table, *, cancelled=lambda: False):
     """Translate logical lines to Braille cells using one explicitly selected table."""
     _check_cancelled(cancelled)
@@ -129,13 +144,13 @@ def translate_text(text, table, *, cancelled=lambda: False):
     with _translator_lock(cancelled):
         translator = _Liblouis(binary, selected_table)
         try:
-            with StringIO(text, newline=None) as original, StringIO() as output:
-                for number, line in enumerate(original, 1):
+            with StringIO() as output:
+                for number, (line, terminated) in enumerate(_logical_lines(text), 1):
                     _check_cancelled(cancelled)
-                    translated = translator.line(line.removesuffix('\n'), number)
+                    translated = translator.line(line, number)
                     _check_cancelled(cancelled)
                     output.write(translated)
-                    if line.endswith('\n'):
+                    if terminated:
                         output.write('\n')
                     if output.tell() > MAX_OUTPUT_CHARACTERS:
                         raise ValueError('Braille export exceeded its output size limit.')
