@@ -23,10 +23,10 @@ def _verify(workspace, anchors, load_page, attest_metadata):
         raise ValueError('trusted readers required')
     if not 1 <= len(anchors) <= MAX_PAGES:
         raise ValueError('invalid span size')
-    if any(not isinstance(a, Anchor) or a.identity.workspace != workspace for a in anchors):
-        raise ValueError('cross-workspace or invalid evidence')
-    # Reject malformed geometry before consulting historical metadata or pages.
+    # Reject every malformed envelope before consulting historical metadata or pages.
     validate_span(anchors)
+    if any(a.identity.workspace != workspace for a in anchors):
+        raise ValueError('cross-workspace or invalid evidence')
     if any(attest_metadata(a.identity, a.metadata) is not True for a in anchors):
         raise ValueError('unattested metadata')
     return open_context(workspace, anchors, load_page)
