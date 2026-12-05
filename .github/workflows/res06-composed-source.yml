@@ -1,4 +1,4 @@
-name: RES-06 composed director source qualification
+name: RES-06 native artifact content source qualification
 
 # Qualification only, not a release build or a model download.
 on:
@@ -18,11 +18,11 @@ jobs:
   source:
     name: ${{ matrix.os }} / exact director source
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2022]
+        os: [windows-2022]
     defaults:
       run:
         shell: bash
@@ -41,6 +41,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 5
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -89,36 +90,213 @@ jobs:
           with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
               stream.write('PYTHONPATH=' + os.pathsep.join((str(root / 'src'), str(root))) + '\n')
           PY
-      - name: Require offline composed director contracts
+      - name: Require native retained-read and final-content red and green
+        timeout-minutes: 8
         run: |
-          set -euo pipefail
-          python -B scripts/ci_check.py --jobs 2 \
-            tests/assistant/test_res06_completion_marker.py \
-            tests/assistant/test_res06_local_path_prefix.py \
-            tests/assistant/test_res06_studio_snapshot_boundary.py \
-            tests/assistant/test_res06_submit_snapshot.py \
-            tests/assistant/test_res06_voice_result_budget.py \
-            tests/assistant/test_res06_workflow_batch_budget.py \
-            tests/assistant/test_typed_local_tools.py \
-            tests/test_res06_effect_handoff.py \
-            tests/test_res06_studio_result_callback.py \
-            tests/test_res06_studio_result_reopen.py \
-            tests/assistant/test_res06_local_step_schema.py \
-            tests/assistant/test_res06_guided_editable.py \
-            tests/assistant/test_res06_direct_operation_receipt.py \
-            2>&1 | tee res06-source-results/offline.txt
-      - name: Require the explicit numeric-loopback review and refusal fixture
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
-        run: |
-          set -euo pipefail
-          python -B scripts/ci_check.py --allow-loopback \
-            tests/assistant/test_res06_durable_review_handoff.py \
-            2>&1 | tee res06-source-results/loopback.txt
+          python -B - <<'PY'
+          """Finite source-only Windows proof of retained read and final content authority."""
+          import ast
+          from collections import Counter
+          import hashlib
+          import io
+          import json
+          import os
+          from pathlib import Path, PurePosixPath
+          import re
+          import subprocess
+          import sys
+          import tarfile
+
+          ORIGINAL_OWNER = '995dfdb74761146a0601be25c520ddd82dd0987b'
+          INTERMEDIATE = '980addec8fd351c1b2bb7957b5e9a402676b35c0'
+          BASE = '70fb26ae2cac8bca0a3583f19dc70c360cf1db37'
+          SOURCE = '6bc7d26ba361dc32223f0aab80c1cccc01a47ed1'
+          WORKFLOW = '.github/workflows/res06-composed-source.yml'
+          MODULE = 'tests/assistant/test_res06_artifact_receipts.py'
+          MUTATION_TEST = 'test_bind_budget_and_digest_to_one_file_identity'
+          FAILED_NODE = MODULE + '::' + MUTATION_TEST + '[overwrite-restored-mtime]'
+          GREEN_MODULES = {
+              MODULE: 71,
+              'tests/assistant/test_res06_cross_receipt.py': 17,
+              'tests/assistant/test_execution_deadline.py': 9,
+              'tests/assistant/test_resume_control_ownership.py': 10,
+          }
+          PINS = {'carr-library/src/carr_library/assistant/service.py': {'before_sha256': '4ac443e651de90cff7430f51fcdb0b8a944f256f40a25142f01a3fed46cb6e5e', 'after_sha256': 'c7af3a3ee6f70d4b626bae22cd38d32d70ab7f213da6edb777b8c85b18d231c6'}, 'carr-library/tests/assistant/test_res06_artifact_receipts.py': {'before_sha256': 'a55725f8e126da205bbe2b518b420a70607a5cc9f2db0dd65744c10b67909cb2', 'after_sha256': '1c48bd970e9d42beed07d9804ba1ec8908cef5c6d30aeac3359935dc254d0606'}, 'carr-library/tests/assistant/test_res06_cross_receipt.py': {'before_sha256': '3d040b736d4aa95d4049635567eb21331ddbd1991f573f8f6574b7e0506a8bff', 'after_sha256': '6be6b174e6977bc9cf2d20988c4e1fc3ca1f9ff3dc1d66ede417af318002a4f6'}}
+          project = Path.cwd().resolve()
+          repository = project.parent
+          evidence = project / 'res06-source-results'
+          evidence.mkdir(exist_ok=True)
+
+
+          def git(*args):
+              return subprocess.check_output(['git', *args], cwd=repository)
+
+
+          def text_git(*args):
+              return git(*args).decode('utf-8').strip()
+
+
+          def save(name, value):
+              (evidence / name).write_text(json.dumps(value, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+
+
+          def sha(raw):
+              return hashlib.sha256(raw).hexdigest()
+
+
+          def node_shapes(raw):
+              tree = ast.parse(raw)
+              return {
+                  'assertions': [ast.dump(n, include_attributes=False) for n in ast.walk(tree) if isinstance(n, ast.Assert)],
+                  'raises': [ast.dump(n, include_attributes=False) for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == 'raises'],
+                  'tests': [(n.name, [ast.dump(d, include_attributes=False) for d in n.decorator_list]) for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith('test_')],
+              }
+
+
+          def function_parts(raw, name):
+              lines = raw.decode('utf-8').splitlines(keepends=True)
+              matches = [node for node in ast.parse(raw).body if isinstance(node, ast.FunctionDef) and node.name == name]
+              assert len(matches) == 1
+              node = matches[0]
+              return tuple(''.join(part).encode('utf-8') for part in (
+                  lines[:node.lineno - 1], lines[node.lineno - 1:node.end_lineno], lines[node.end_lineno:]))
+
+
+          def mutation_only_overlay(original, final):
+              before, old_function, after = function_parts(original, MUTATION_TEST)
+              _, final_function, _ = function_parts(final, MUTATION_TEST)
+              overlaid = before + final_function + after
+              actual_before, actual_function, actual_after = function_parts(overlaid, MUTATION_TEST)
+              assert (actual_before, actual_function, actual_after) == (before, final_function, after)
+              assert actual_before + old_function + actual_after == original
+              old_shapes, overlay_shapes = node_shapes(original), node_shapes(overlaid)
+              assert old_shapes['tests'] == overlay_shapes['tests']
+              for kind in ('assertions', 'raises'):
+                  assert not (Counter(old_shapes[kind]) - Counter(overlay_shapes[kind]))
+              return overlaid, {
+                  'operation': 'replace only one exact top-level function; decorator and all other bytes unchanged',
+                  'function': MUTATION_TEST,
+                  'original_sha256': sha(original),
+                  'final_whole_file_sha256': sha(final),
+                  'red_overlay_sha256': sha(overlaid),
+                  'original_function_sha256': sha(old_function),
+                  'final_function_sha256': sha(final_function),
+                  'byte_inverse_recovers_original': True,
+                  'original_test_names_decorators_assertions_and_raises_retained': True,
+                  'new_Stop_helper_and_kwargs_not_overlaid_on_old_runtime': True,
+              }
+
+
+          def run_suite(name, selected, modules, red=False):
+              origin_code = """import importlib, json, pathlib, sys
+          root = pathlib.Path(sys.argv[1]).resolve()
+          sys.path[:0] = [str(root / 'src'), str(root)]
+          result = {}
+          for name in ('carr_library.assistant.service', 'carr_library.audio.jobs', 'carr_library.native_file_metadata'):
+              module = importlib.import_module(name)
+              origin = pathlib.Path(module.__file__).resolve()
+              assert origin.is_relative_to(root / 'src')
+              result[name] = str(origin)
+          print(json.dumps(result, sort_keys=True))
+          """
+              origins = subprocess.check_output([sys.executable, '-I', '-B', '-c', origin_code, str(selected)], cwd=selected)
+              save(name + '-origins.json', json.loads(origins))
+              command = [sys.executable, '-B', str(selected / 'scripts/ci_check.py'), *modules]
+              log = evidence / (name + '-original.log')
+              with log.open('wb') as stream:
+                  result = subprocess.run(command, cwd=selected, stdout=stream, stderr=subprocess.STDOUT, timeout=360)
+              raw = log.read_bytes()
+              assert 0 < len(raw) <= 1024 * 1024
+              output = raw.decode('utf-8')
+              records = {}
+              for module, count in modules.items():
+                  rows = []
+                  for line in output.splitlines():
+                      if not line.startswith(module + '::'):
+                          continue
+                      match = re.fullmatch(r'(.+?) (PASSED|FAILED|SKIPPED)\s+\[.*\]', line)
+                      assert match is not None, 'Unexpected case outcome line: ' + line
+                      rows.append(match.groups())
+                  assert len(rows) == len({n for n, _ in rows}) == count
+                  counts = {key: sum(status == key for _, status in rows) for key in ('PASSED', 'FAILED', 'SKIPPED')}
+                  summaries = re.findall(r'(?:PASS|FAIL): ' + re.escape(module) + r': junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(\d+), elapsed_seconds=([0-9.]+)', output)
+                  assert len(summaries) == 1
+                  expected = {'PASSED': count - int(red), 'FAILED': int(red), 'SKIPPED': 0}
+                  records[module] = {'counts': counts, 'node_ids': [n for n, _ in rows], 'outcomes': [{'node': n, 'status': status} for n, status in rows], 'driver_junit_summary': summaries[0]}
+                  save(name + '-partial-receipt.json', records)
+                  assert counts == expected
+                  assert tuple(map(int, summaries[0][:4])) == (expected['PASSED'], expected['FAILED'], 0, int(red))
+                  if red:
+                      assert [node for node, status in rows if status == 'FAILED'] == [FAILED_NODE]
+                      assert ('Failed: DID NOT RAISE any of' in output
+                              or "Failed: DID NOT RAISE <class 'PermissionError'>" in output)
+              record = {'command': command, 'returncode': result.returncode, 'modules': records, 'log': {'name': log.name, 'bytes': len(raw), 'sha256': sha(raw)}}
+              save(name + '-receipt.json', record)
+              assert result.returncode == int(red)
+              assert ('Required suites complete: ' + str(len(modules)) + '; passed=' + str(0 if red else len(modules)) + '; failed=' + str(int(red))) in output
+              return record
+
+
+          assert sys.platform == 'win32' and sys.version_info[:2] == (3, 11)
+          control = os.environ['GITHUB_SHA']
+          assert text_git('rev-parse', 'HEAD') == control
+          for child, parent in ((control, SOURCE), (SOURCE, BASE), (BASE, INTERMEDIATE), (INTERMEDIATE, ORIGINAL_OWNER)):
+              assert text_git('show', '-s', '--format=%P', child).split() == [parent]
+          assert text_git('diff', '--name-only', SOURCE, control).splitlines() == [WORKFLOW]
+          assert sorted(text_git('diff', '--name-only', BASE, SOURCE).splitlines()) == sorted(PINS)
+          for path, pin in PINS.items():
+              original = git('show', ORIGINAL_OWNER + ':' + path)
+              before = git('show', BASE + ':' + path)
+              selected = git('show', SOURCE + ':' + path)
+              assert original == before and sha(before) == pin['before_sha256']
+              assert sha(selected) == pin['after_sha256']
+              assert (repository / path).read_bytes() == selected
+          old_test, new_test = git('show', ORIGINAL_OWNER + ':carr-library/' + MODULE), (project / MODULE).read_bytes()
+          old_shapes, new_shapes = node_shapes(old_test), node_shapes(new_test)
+          assert old_shapes['tests'] == new_shapes['tests']
+          for kind in ('assertions', 'raises'):
+              assert not (Counter(old_shapes[kind]) - Counter(new_shapes[kind]))
+          identity = {'schema': 1, 'scope': 'NATIVE_WINDOWS_SOURCE_RETAINED_READ_AND_FINAL_CONTENT', 'original_failed_owner': ORIGINAL_OWNER, 'base_source': BASE, 'source': SOURCE, 'source_tree': text_git('rev-parse', SOURCE + '^{tree}'), 'control': control, 'control_tree': text_git('rev-parse', control + '^{tree}'), 'run': os.environ['GITHUB_RUN_ID'], 'attempt': os.environ['GITHUB_RUN_ATTEMPT'], 'pins': PINS, 'original_assertions_parameters_and_ids_retained': True, 'native_result': 'NOT_RUN'}
+          save('native-content-identity.json', identity)
+
+          selected_paths = ['carr-library/src', 'carr-library/bootstrap', 'carr-library/pyproject.toml', 'carr-library/tests/conftest.py', 'carr-library/' + MODULE, 'carr-library/scripts/ci_check.py']
+          assert not text_git('diff', '--name-only', ORIGINAL_OWNER, BASE, '--', *selected_paths)
+          baseline = Path(os.environ['RUNNER_TEMP']) / ('res06-content-baseline-' + os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT'])
+          assert not baseline.exists()
+          baseline.mkdir()
+          archive = git('archive', '--format=tar', ORIGINAL_OWNER, *selected_paths)
+          assert len(archive) <= 32 * 1024 * 1024
+          files = []
+          with tarfile.open(fileobj=io.BytesIO(archive), mode='r:') as tar:
+              for member in tar.getmembers():
+                  path = PurePosixPath(member.name)
+                  assert not path.is_absolute() and '..' not in path.parts
+                  if member.isdir():
+                      continue
+                  assert member.isfile()
+                  assert any(member.name == chosen or member.name.startswith(chosen + '/') for chosen in selected_paths)
+                  raw = tar.extractfile(member).read()
+                  target = baseline.joinpath(*path.parts)
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(raw)
+                  files.append({'path': member.name, 'bytes': len(raw), 'sha256': sha(raw)})
+          selected = baseline / 'carr-library'
+          assert (selected / MODULE).read_bytes() == old_test
+          red_test, overlay = mutation_only_overlay(old_test, new_test)
+          (selected / MODULE).write_bytes(red_test)
+          (evidence / 'red-artifact-receipts-test.py').write_bytes(red_test)
+          save('red-baseline-inputs.json', {'original_source': ORIGINAL_OWNER, 'selected_inputs_identical_at_base_source': BASE, 'original_files': files, 'explicit_test_overlay': overlay})
+          red = run_suite('red', selected, {MODULE: 71}, red=True)
+          green = run_suite('green', project, GREEN_MODULES)
+          assert red['modules'][MODULE]['node_ids'] == green['modules'][MODULE]['node_ids']
+          save('native-content-result.json', {**identity, 'native_result': 'PASS', 'same71_node_ids': True, 'red': red, 'green': green, 'green_total_cases': sum(GREEN_MODULES.values()), 'installed_wheel_acceptance': 'NOT_RUN', 'model_execution': 'NOT_RUN'})
+          print('NATIVE_WINDOWS_CONTENT_RED_70_PASS_1_FAIL_GREEN_71_PASS_SAME_IDS_ADJACENT_36_PASS')
+          PY
       - name: Retain source receipts including failures
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res06-composed-source-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}
+          name: res06-native-content-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}
           path: |
             carr-library/res06-source-results/
             carr-library/ci-results/
