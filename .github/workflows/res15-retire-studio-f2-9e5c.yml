@@ -1,0 +1,19 @@
+name: Retire obsolete Studio f2
+
+on:
+  push:
+    branches: ['ops/retire-obsolete-studio-three-20261205-9e5c']
+
+permissions: {}
+
+concurrency:
+  # Retire only the reviewed obsolete run; later events use a unique inert group.
+  group: ${{ (github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/ops/retire-obsolete-studio-three-20261205-9e5c' && github.event.before == '0000000000000000000000000000000000000000' && github.run_attempt == 1 && github.run_number == 1) && 'carr-audio-f2caf365e6586d9272a439c2433dee4f0cf0ca5f' || format('inactive-studio-retirement-f2-9e5c-{0}-{1}', github.run_id, github.run_attempt) }}
+  cancel-in-progress: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/ops/retire-obsolete-studio-three-20261205-9e5c' && github.event.before == '0000000000000000000000000000000000000000' && github.run_attempt == 1 && github.run_number == 1 }}
+
+jobs:
+  retired:
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'Operational retirement records no product qualification.'
