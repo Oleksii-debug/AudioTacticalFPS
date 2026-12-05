@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - verification/current-product-installer-source383-current-20261205
+      - verification/current-product-managed-fixtures-source383-20261205
 
 permissions:
   contents: read
@@ -15,7 +15,7 @@ concurrency:
 
 env:
   PRODUCT_SHA: '4fbf6ead8c7d9d531e9a4fb5b91c88fef5732525'
-  QUALIFICATION_SHA: '03353f3cf595a8462077ae4ea65b971856719bc5'
+  QUALIFICATION_SHA: '0a4a4fbd6794a7c79087d78bcc6f910cad260e54'
   PYTHONDONTWRITEBYTECODE: '1'
   PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
   PYTHONUNBUFFERED: '1'
@@ -71,7 +71,7 @@ jobs:
       - name: Check out the complete reviewed fixture revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: '03353f3cf595a8462077ae4ea65b971856719bc5'
+          ref: '0a4a4fbd6794a7c79087d78bcc6f910cad260e54'
           path: product
           fetch-depth: 1
           persist-credentials: false

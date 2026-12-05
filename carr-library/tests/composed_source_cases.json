@@ -548,7 +548,8 @@
     "reviewed_three_fixture_revision": "03353f3cf595a8462077ae4ea65b971856719bc5",
     "prior_final380_product": "c3df7ef157cc132f607ffe2fec68a2432aa13457",
     "prior_final380_source_control": "48ad16d569e5378dd4fc6da8fd788e3268f9b042",
-    "prior_final380_fixture_revision": "8f4d950925c90a58308b482fb381f2845dc7a9e9"
+    "prior_final380_fixture_revision": "8f4d950925c90a58308b482fb381f2845dc7a9e9",
+    "reviewed_four_fixture_revision": "0a4a4fbd6794a7c79087d78bcc6f910cad260e54"
   },
   "claims": {
     "application_build": "NOT_RUN",
@@ -1351,7 +1352,7 @@
         "execution": "NOT_RUN",
         "methods": 22,
         "declared_cases": 26,
-        "qualification_checkout": "03353f3cf595a8462077ae4ea65b971856719bc5"
+        "qualification_checkout": "0a4a4fbd6794a7c79087d78bcc6f910cad260e54"
       },
       {
         "path": "tests/audio/test_audio_boundaries.py",
@@ -1776,12 +1777,25 @@
         "execution": "NOT_RUN",
         "methods": 17,
         "declared_cases": 52
+      },
+      {
+        "path": "tests/security/test_managed_installation.py",
+        "git_blob": "801c18c4e908f6b2712b249f3903e873573ffe1c",
+        "bytes": 28949,
+        "group": "common",
+        "previous_product_blob": "a41a25378d77aaa059f5e4b220fb0c491b0cb0a3",
+        "already_scheduled_in_prior380": true,
+        "changed_from_previous_product": true,
+        "execution": "NOT_RUN",
+        "methods": 17,
+        "declared_cases": 37,
+        "qualification_checkout": "0a4a4fbd6794a7c79087d78bcc6f910cad260e54"
       }
     ],
-    "complete_changed_test_blob_inventory_scope": "Current exact Git identities for 70 complete modules: all 67 prior reviewed component/affected modules plus the three appended whole installer-related modules. Only the two appended installer modules changed; the complete authority module is unchanged. The actual release and separate qualification checkout are identified by each row; actual collection/results remain required.",
+    "complete_changed_test_blob_inventory_scope": "Current exact Git identities for 71 complete modules: all 70 prior reviewed component/affected modules plus the changed shared managed-installation fixture module. The release remains unchanged; only the four declared whole fixture paths differ in the qualification checkout. All 383 group memberships, order and policies are preserved; actual collection and results remain required.",
     "focused_totals": {
-      "whole_modules": 70,
-      "reviewed_declared_counts_available_for": 45,
+      "whole_modules": 71,
+      "reviewed_declared_counts_available_for": 46,
       "aggregate_methods": "NOT_RECOUNTED",
       "aggregate_declared_cases": "NOT_RECOUNTED",
       "actual_collected_nodes": "NOT_RUN",
@@ -1791,8 +1805,10 @@
     "prior_suite_byte_preservation": {
       "baseline_product": "c3df7ef157cc132f607ffe2fec68a2432aa13457",
       "baseline_control": "48ad16d569e5378dd4fc6da8fd788e3268f9b042",
-      "unchanged": 380,
-      "changed": [],
+      "unchanged": 379,
+      "changed": [
+        "tests/security/test_managed_installation.py"
+      ],
       "added": [
         "tests/packaging/test_standard_installer.py",
         "tests/packaging/test_local_native_setup.py",
@@ -1883,9 +1899,9 @@
         "original_proof": "UNBOUND",
         "source_acceptance": "NOT_RUN"
       },
-      "required_before_publication": "Root must review the exact 4fbf release, separate 03353 qualification checkout, current 383 control and reachable workflow closure. Root alone publishes the fresh branch and obtains actual originals. This preparation creates no ref and provides no execution acceptance."
+      "required_before_publication": "Root must review the exact 4fbf release, separate 0a4a4fbd6794a7c79087d78bcc6f910cad260e54 four-fixture qualification checkout, current 383 control and reachable workflow closure. Root alone publishes the fresh branch and obtains actual originals. This preparation creates no ref and provides no execution acceptance."
     },
-    "fixture_revision_scope": "The exact three prior reviewed whole fixture patches are retained in qualification_checkout 03353f3cf595a8462077ae4ea65b971856719bc5 derived directly from release 4fbf6ead8c7d9d531e9a4fb5b91c88fef5732525. All other 3691 tracked release leaves remain byte-identical. Actual before/after checkout equivalence is checked by the unchanged driver.",
+    "fixture_revision_scope": "The exact three prior reviewed whole fixture patches are retained and the shared managed-installation fixture now contains genuine current Setup.cmd and native setup helper bytes before its original manifest calculation. The four explicit fixture changes are in qualification_checkout 0a4a4fbd6794a7c79087d78bcc6f910cad260e54 derived directly from release 4fbf6ead8c7d9d531e9a4fb5b91c88fef5732525. All other 3690 tracked release leaves remain byte-identical. The driver requires this exact four-path inventory and observes both closed-file originals before and after each phase.",
     "new_linux_modules": [
       "tests/packaging/test_res14_installer_authority.py"
     ]
@@ -3201,8 +3217,8 @@
     }
   },
   "qualification_checkout": {
-    "commit": "03353f3cf595a8462077ae4ea65b971856719bc5",
-    "tree": "08381a5f19525dff05df58886e1bbcad1ffe5557",
+    "commit": "0a4a4fbd6794a7c79087d78bcc6f910cad260e54",
+    "tree": "05afa68561b82f620527ed97c328f02cc3394402",
     "source_tree": "9e2d381fa8d26d5a1a050a0b8c24f6d48c848c12",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
     "ci_check_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39"
@@ -3240,6 +3256,21 @@
       }
     },
     {
+      "path": "carr-library/tests/security/test_managed_installation.py",
+      "before": {
+        "mode": "100644",
+        "bytes": 28669,
+        "git_blob": "a41a25378d77aaa059f5e4b220fb0c491b0cb0a3",
+        "sha256": "1fe27f7dae15a1cd16ade2abe1963d306447ba4fa79fe05ce81d2c03b2a1fb67"
+      },
+      "after": {
+        "mode": "100644",
+        "bytes": 28949,
+        "git_blob": "801c18c4e908f6b2712b249f3903e873573ffe1c",
+        "sha256": "d019d43eb6bcd137ab0de35544d76308fc574edc48716ccca6bcc56f3069cd5a"
+      }
+    },
+    {
       "path": "carr-library/tests/ui/test_academic_export_handler.py",
       "before": {
         "mode": "100644",
@@ -3255,5 +3286,5 @@
       }
     }
   ],
-  "fixture_scope": "Two separate clean checkouts, fully compared before and after each phase. Only three declared whole test fixtures differ; all other tracked leaves and executable release source are identical. Both actual checkout identities are retained."
+  "fixture_scope": "Two separate clean checkouts, fully compared before and after each phase. Only four declared whole test fixtures differ; all other tracked leaves and executable release source are identical. Both actual checkout identities are retained."
 }

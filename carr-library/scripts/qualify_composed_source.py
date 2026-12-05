@@ -214,6 +214,7 @@ def clean_source(project):
 FIXTURE_PATHS = (
     "carr-library/tests/audio/test_job_integrity.py",
     "carr-library/tests/audio/test_res03_render_stop.py",
+    "carr-library/tests/security/test_managed_installation.py",
     "carr-library/tests/ui/test_academic_export_handler.py",
 )
 
@@ -251,7 +252,7 @@ def fixture_map_equivalence(release, qualification, changes, total):
     if (type(changes) is not list or len(changes) != len(FIXTURE_PATHS)
             or any(type(row) is not dict or set(row) != {"path", "before", "after"} for row in changes)
             or tuple(row["path"] for row in changes) != FIXTURE_PATHS):
-        raise AssertionError("Only the three complete reviewed test fixtures may differ.")
+        raise AssertionError("Only the four complete reviewed test fixtures may differ.")
     changed = sorted(name for name in release if release[name] != qualification[name])
     if tuple(changed) != FIXTURE_PATHS:
         raise AssertionError("A nonfixture tracked file changed, or a declared fixture change is missing.")
@@ -296,7 +297,7 @@ def fixture_original(project, relative, expected):
 
 
 def identity(project, manifest, control_commit):
-    # Both clean checkout identities are observed. Only three reviewed whole
+    # Both clean checkout identities are observed. Only four reviewed whole
     # test fixtures differ; executable release source remains byte-identical.
     release = (CONTROL.parents[1] / "release" / "carr-library").resolve(strict=True)
     observed_release = checkout_identity(release)
