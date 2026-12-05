@@ -60,9 +60,9 @@
 
 **DONE — окремий HTTP-модуль на обох ОС.** Run `47567487186`, jobs `145822453421` і `145822453753`: по **27 PASS, 0 FAIL/SKIP**, включно з усіма шістьма новими HTTP-сценаріями. [Linux](ci/http-linux/provenance.json), [Windows](ci/http-windows/provenance.json).
 
-**DONE лише у названому Linux source-обсязі.** Run `47567487101`, job `145822453220`: **20 повних модулів / 1 393 PASS**, 0 FAIL/SKIP. Окремий валідатор доказів Argos виконав **460 PASS / 460 collected**, нуль платформних виключень. [Первинні докази](ci/quality-linux/provenance.json). Це перевірки коду й доказів, а не приймання мовної якості моделі.
+**DONE — source-перевірки корпусу й доказів на обох ОС.** Run `47567487101`, jobs `145822453220` і `145822453485`: по **20 повних модулів / 1 393 PASS**, 0 FAIL/SKIP. Окремий валідатор доказів Argos виконав у Linux **460 PASS / 460 collected**, нуль платформних виключень; у Windows — **416 PASS + 44 явно дозволені платформні виключення / 460 collected**. Усі 44 ідентифікатори й причини звірено з чинним allowlist. [Linux originals](ci/quality-linux/provenance.json), [Windows original job excerpts](ci/quality-windows/provenance.json). Windows-пакет містить точні суцільні фрагменти первинного timestamped job log; він не видається за декодовані оригінальні ZIP-members. Це source-перевірки й валідатор доказів, а не приймання мовної якості чи реальне inference.
 
-**IN_PROGRESS — решта шість jobs** на останньому зафіксованому спостереженні: Windows counterpart run `47567487101` і п'ять jobs [RES-07 run `47567487141`](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567487141). Черга не означає PASS. Їх не скасовували й не перезапускали для цього запису.
+**Усі шість jobs трьох RES-09 workflow завершилися SUCCESS.** Суміжні п'ять jobs [RES-07 run `47567487141`](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567487141) на останньому спостереженні ще не завершені. Їх не скасовували й не перезапускали для цього запису; незавершені результати не позначаються PASS.
 
 Наведені набори частково перетинаються з локальною кваліфікацією. Їх не додають як нові унікальні випадки. Платформні виключення Argos і RES-07 обліковуються окремо від суворих тестів перекладу. `source-tree.txt` в оригінальних артефактах фіксує піддерево `carr-library`; повне root tree записано окремо в provenance.
 
