@@ -3,7 +3,7 @@ name: RES-02 current product Reader and immutable NVDA helper source contracts
 on:
   push:
     branches:
-      - verification/res02-final-product-physical-worker-source-20261204
+      - verification/res02-final-ui-physical-worker-source-20261205
 
 permissions:
   contents: read
@@ -59,7 +59,7 @@ jobs:
       - name: Check out the exact current product
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 4406cd27de1f3542a93e8ea3d3c23589d66494cb
+          ref: c3df7ef157cc132f607ffe2fec68a2432aa13457
           path: product
           fetch-depth: 1
           persist-credentials: false

@@ -42,9 +42,9 @@ OWNED_SERVICE_BLOB = "8c6d97b1e9e38ce445226f92607a2146c4d05c9a"
 OWNED_SERVICE_CLEANUP_PATH = "carr-library/scripts/cleanup_current_product_vbcable.ps1"
 OWNED_SERVICE_CLEANUP_BLOB = "13cd686ba859d780f09f42ed84cc89255016cebc"
 MANIFEST_PATH = "carr-library/tests/current_product_nvda_source_cases.json"
-DRIVER_BLOB = "4daaea3c1fd05f9eae5d6865c5c78f72223aa8d6"
+DRIVER_BLOB = "768b3bc416d9573917b8b6e325a100ade75868bb"
 DIAGNOSTIC_BLOB = "ee5d30ecf35b5debf359e0d780f77c15f731f694"
-MANIFEST_BLOB = "3775b678b2a865515010ef839a488e13044ebd0f"
+MANIFEST_BLOB = "49c7f452509f2d28ea3dc360a10c0405970d7bbd"
 SUPPORT_BLOB = "021aae187fb401c925abb80724737f90def8e393"
 METHOD_COUNT = 266
 PRIOR_PRODUCT_GATE = {
@@ -68,24 +68,24 @@ CURRENT_PRODUCT_SOURCE_GATE_REFERENCE = {
     "source_repository": "Oleksii-debug/AudioTacticalFPS",
     "execution_repository": "Oleksii-debug/AudioTacticalFPS",
     "product": {
-        "commit": "4406cd27de1f3542a93e8ea3d3c23589d66494cb",
-        "tree": "3f554041da0af82824e59a1a69699e2e9f347fcc",
-        "source_tree": "72540a1a97228a15372ede1b8fe297c129b7d318",
+        "commit": "c3df7ef157cc132f607ffe2fec68a2432aa13457",
+        "tree": "87e9c778072aaed72f059cf93aa20d9ac0d64310",
+        "source_tree": "9e2d381fa8d26d5a1a050a0b8c24f6d48c848c12",
         "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212"
     },
-    "control": "721d787dfeaff60b7b9cb1189b295f44672e1bcd",
-    "control_tree": "95dbe75ac4c8de84dda0ca4e892c2d6c20cf10dd",
+    "control": "e57d096a00706df3857acb7e83e01886e06fbdf8",
+    "control_tree": "023ccb1bddc3a5e99bfb8aed694ca17728cdf378",
     "workflow_path": ".github/workflows/current-product-hymt3-source.yml",
-    "controller_git_blob": "f4941df2fd1399c67ec399354ecf8b04ffe53de7",
-    "manifest_git_blob": "ded98b1fb3557852c510557d45fad54bd375851d",
+    "controller_git_blob": "198c92ea074f2aaf2a9bf40a03c87afbfcef68fa",
+    "manifest_git_blob": "1f53ea32ce7c929c4184079370a1f4b35da02547",
     "run_id": "UNBOUND",
     "run_attempt": "UNBOUND",
     "original_proof_commit": "UNBOUND",
     "original_proof_tree": "UNBOUND",
-    "scope": "SEPARATE_FULL375_FINAL_PRODUCT_SOURCE",
+    "scope": "SEPARATE_FULL380_FINAL_PRODUCT_SOURCE",
     "status": "UNBOUND_NOT_ACCEPTED",
     "proof_readmission_in_this_run": "NOT_RUN",
-    "native_publication_authority": "SEPARATE_ROOT_REVIEW_OF_FULL375_AND_CURRENT429_ORIGINALS",
+    "native_publication_authority": "SEPARATE_ROOT_REVIEW_OF_FULL380_AND_CURRENT429_ORIGINALS",
     "native_execution_repository": "UNBOUND",
     "native_execution_visibility": "PRIVATE_REQUIRED",
     "native_execution_workflow": "UNBOUND",
