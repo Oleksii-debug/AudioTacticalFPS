@@ -301,3 +301,78 @@ def test_bilingual_html_rejects_invalid_language_attribute(source, target):
     from carr_library.assistant.translation_structure import export_structure
     with pytest.raises(ValueError):
         export_structure({}, [], source_language=source, target_language=target)
+
+
+@pytest.mark.parametrize('source,target,value,markdown', [
+    ('en', 'uk', 'Keep QX-17 and continue.', False),
+    ('uk', 'en', 'Збережіть A_B-09 і продовжте.', False),
+    ('en', 'uk', 'Read ' + chr(96) + 'code' + chr(96) + ' then finish.', True),
+    ('uk', 'en', 'Читайте <https://example.test/a> і далі.', True),
+    ('en', 'uk', 'Click [label](https://example.test/a) now.', True),
+    ('uk', 'en', 'Збережіть QX-17 та A_B-09 без змін.', True),
+])
+def test_html_rejoins_protected_inline_literals_without_changing_json(source, target, value, markdown):
+    import html
+    from carr_library.assistant.translation_structure import export_structure
+    from carr_library.assistant.translation_state import text_hash
+    original = value + '\n\nSecond paragraph.'
+    document = capture_text(original, markdown=markdown)
+    parts, mask = parts_and_mask(original, document)
+    receipts = []
+    for index, (part, remote) in enumerate(zip(parts, mask)):
+        derivative = 'Derivative: ' + part if remote else part
+        receipts.append(dict(index=index, source_sha256=text_hash(part), text=derivative,
+            translation_sha256=text_hash(derivative), detected_source=None,
+            operation_id=f'job_{index}' if remote else None,
+            request_hash='a'*64 if remote else None, response_sha256='b'*64 if remote else None))
+    before = deepcopy((document, receipts))
+    result = export_structure(document, receipts, source_language=source, target_language=target)
+    plain = export_structure(document, receipts)
+    assert (document, receipts) == before
+    assert result['structured-translation.json'] == plain['structured-translation.json']
+    sections = json.loads(result['structured-translation.json'])['documents'][0]['sections']
+    assert ''.join(row['text'] for row in sections) == original
+    first = []
+    for row in sections:
+        if '\n' in row['text'] or '\r' in row['text']:
+            break
+        first.append(row)
+    assert ''.join(row['text'] for row in first) == value
+    assert sum(row['kind'] == 'paragraph' for row in first) >= 2
+    assert any(row['kind'] == 'literal' for row in first)
+    derivative = ''.join(row['translated'] for row in first)
+    page = result['structured-bilingual.html']
+    assert page.count(f'<section lang="{target}"><p>') == 2
+    assert f'<section lang="{target}"><p>{html.escape(derivative)}</p>' in page
+    assert f'<pre lang="{source}">{html.escape(value)}</pre>' in page
+    assert '<section lang=""><pre>\n' in page
+    assert '<https://' not in page
+
+
+@pytest.mark.parametrize('separator', ['\n', '\r', '\r\n', '\n\n', '\v', '\f',
+    '\x1c', '\x1d', '\x1e', '\x85', '\u2028', '\u2029'])
+@pytest.mark.parametrize('where', ['left', 'literal', 'right'])
+def test_html_inline_rejoin_never_crosses_source_line_boundary(separator, where):
+    from carr_library.assistant.translation_structure import _html_sections
+    rows = [dict(kind='paragraph', level=0, text='Left', translated='Ліворуч'),
+            dict(kind='literal', level=0, text=' QX-17 ', translated=' QX-17 '),
+            dict(kind='paragraph', level=0, text='Right', translated='Праворуч')]
+    index = {'left': 0, 'literal': 1, 'right': 2}[where]
+    rows[index]['text'] = (separator + rows[index]['text'] if where == 'right'
+                           else rows[index]['text'] + separator)
+    before = deepcopy(rows)
+    assert list(_html_sections(rows, cancelled=lambda: False)) == before
+    assert rows == before
+
+
+def test_html_inline_rejoin_checks_cancellation_before_publishing_combined_prose():
+    from carr_library.assistant.translation_structure import _html_sections
+    rows = [dict(kind='paragraph', level=0, text='Left', translated='Ліворуч')]
+    rows += [dict(kind='literal', level=0, text=' QX-17 ', translated=' QX-17 ')] * 20
+    rows += [dict(kind='paragraph', level=0, text='Right', translated='Праворуч')]
+    calls = [0]
+    def cancelled():
+        calls[0] += 1
+        return calls[0] >= 5
+    with pytest.raises(InterruptedError):
+        next(_html_sections(rows, cancelled=cancelled))
