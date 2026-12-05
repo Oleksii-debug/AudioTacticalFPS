@@ -20,7 +20,7 @@ def _review_voice(inventory, identity):
         # Preserve the historical alias for editable plans only. Direct
         # production requires the selected concrete voice identity.
         return None
-    if len(matches) != 1 or not getattr(matches[0], 'available', True):
+    if len(matches) != 1 or getattr(matches[0], 'available', True) is not True:
         raise ValueError('Choose a currently available, unambiguous local voice: ' + identity)
     return matches[0]
 
@@ -81,11 +81,17 @@ def _review_synthesis_languages(plan, selected, cancelled):
         if voice is None:  # Legacy SAPI default is resolved by its engine.
             continue
         languages = getattr(voice, 'languages', None)
-        if (not isinstance(languages, (tuple, list)) or not languages
-                or any(not isinstance(value, str) or not _primary_language(value)
-                       for value in languages)):
+        if not isinstance(languages, (tuple, list)) or not languages:
             raise ValueError('The selected local voice does not advertise a valid language inventory: ' + identity)
-        supported[identity] = {_primary_language(value) for value in languages}
+        codes = set()
+        for value in languages:
+            _cancelled(cancelled)
+            try:
+                speech_language(value)
+            except ValueError as exc:
+                raise ValueError('The selected local voice does not advertise a valid language inventory: ' + identity) from exc
+            codes.add(_primary_language(value))
+        supported[identity] = codes
     for identity, language in _synthesis_lines(plan, cancelled):
         if identity in supported and _primary_language(language) not in supported[identity]:
             raise ValueError('The selected local voice does not advertise this language: '
