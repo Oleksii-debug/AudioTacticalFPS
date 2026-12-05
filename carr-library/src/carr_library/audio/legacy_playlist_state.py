@@ -200,6 +200,7 @@ def verify_pcm(path, item, *, cancelled=lambda: False):
     pin = file_identity(before) + (change_time,)
     if native_identity(path) != pin:
         raise ValueError('A historical recording changed before verification was acknowledged.')
+    _cancel(cancelled)
     # The first immutable reader has now closed. Timestamps are not content
     # identities: a rewrite with restored mtime can fall within one filesystem
     # timestamp quantum. Reopen under the same immutable ownership contract and
@@ -225,6 +226,7 @@ def verify_pcm(path, item, *, cancelled=lambda: False):
         raise ValueError('A historical recording changed before verification was acknowledged.') from error
     if native_identity(path) != pin:
         raise ValueError('A historical recording changed before verification was acknowledged.')
+    _cancel(cancelled)
     return pin
 
 
@@ -260,6 +262,7 @@ def validate_historical(entries, resolve, *, cancelled=lambda: False):
         selected[item['filename']] = item
     for name, item in selected.items():
         verify_pcm(resolve(name), item, cancelled=cancelled)
+    _cancel(cancelled)
     return frozenset(selected)
 
 
@@ -309,6 +312,7 @@ def provenance_assets(audio, project_id, *, cancelled=lambda: False):
     _cancel(cancelled)
     path = Path(audio) / PROVENANCE_NAME
     if not optional_present(path):
+        _cancel(cancelled)
         return {}
     value = _decode(read_bytes(path, MAX_PROVENANCE_BYTES, cancelled=cancelled),
                     MAX_PROVENANCE_BYTES)
@@ -321,4 +325,5 @@ def provenance_assets(audio, project_id, *, cancelled=lambda: False):
             continue
         verify_pcm(Path(audio) / name, item, cancelled=cancelled)
         result[name] = Path(audio) / name
+    _cancel(cancelled)
     return result
