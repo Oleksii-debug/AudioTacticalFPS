@@ -81,3 +81,96 @@ def test_rewrite_never_strips_id_like_text_from_quoted_asset(tmp_path):
     result = editor._replace([(0, 1, [clip_directive(changed) + '\n'])])
     actual = ClipEditor(result, tmp_path).plan.scenes[0].clips
     assert actual == (changed, second)
+
+
+@pytest.mark.parametrize('action', ['edit', 'move', 'split', 'join', 'copy', 'cut', 'paste', 'crossfade'])
+def test_retained_clip_edit_cannot_acknowledge_failed_final_reader(tmp_path, monkeypatch, action):
+    """The actual retained reader remains owned by the edit, not just its hash/header helper."""
+    from contextlib import contextmanager
+    from carr_library.audio import clips as clip_module
+
+    assets = tmp_path / 'assets'
+    assets.mkdir()
+    source = assets / 'clip.wav'
+    with wave.open(str(source), 'wb') as stream:
+        stream.setparams((1, 2, 8000, 32000, 'NONE', 'PCM'))
+        stream.writeframes(struct.pack('<h', 1234) * 32000)
+    original = source.read_bytes()
+    script = ('[output sample_rate=8000]\n# First\n'
+              '[clip clip.wav id=first start=0 duration=1]\n'
+              '[clip clip.wav id=second start=1 trim_start=1 duration=1]\n'
+              '# Later\n[duration 1]\n')
+    editor = ClipEditor(script, tmp_path)
+    request = {'action': action, 'clip_id': 'first'}
+    if action == 'edit':
+        request['values'] = {'gain_db': -6}
+    elif action == 'move':
+        request['scene_id'] = editor.plan.scenes[1].id
+    elif action == 'split':
+        request['split_at'] = .5
+    elif action == 'join':
+        request['other_id'] = 'second'
+    elif action == 'crossfade':
+        request.update(other_id='second', crossfade_seconds=.25)
+    elif action == 'paste':
+        copied = editor.apply({'action': 'copy', 'clip_id': 'first'})
+        request.update(clipboard=copied['clipboard'], position=0,
+                       scene_id=editor.plan.scenes[1].id)
+
+    actual_reader = clip_module.verified_reader
+    entered, released = [], []
+
+    @contextmanager
+    def final_refusal(path, *, expected_identity=None):
+        with actual_reader(path, expected_identity=expected_identity) as stream:
+            entered.append(path)
+            try:
+                yield stream
+            finally:
+                released.append(path)
+        raise RuntimeError('simulated final retained reader refusal')
+
+    monkeypatch.setattr(clip_module, 'verified_reader', final_refusal)
+    with pytest.raises(RuntimeError, match='simulated final retained reader refusal'):
+        editor.apply(request)
+    assert entered and entered == released
+    assert source.read_bytes() == original
+    assert editor.original == script
+
+
+def test_clip_edit_detects_mutation_after_script_validation(tmp_path, monkeypatch):
+    """POSIX detects late writes; Windows may deny the same write while leased."""
+    assets = tmp_path / 'assets'
+    assets.mkdir()
+    source = assets / 'clip.wav'
+    with wave.open(str(source), 'wb') as stream:
+        stream.setparams((1, 2, 8000, 8000, 'NONE', 'PCM'))
+        stream.writeframes(struct.pack('<h', 1234) * 8000)
+    original = source.read_bytes()
+    editor = ClipEditor('[output sample_rate=8000]\n[clip clip.wav id=first duration=1]\n', tmp_path)
+    actual_replace = editor._replace
+    attempted, denied = [], []
+
+    def replace_and_write(edits):
+        result = actual_replace(edits)
+        attempted.append(True)
+        try:
+            with source.open('r+b') as stream:
+                stream.seek(-2, 2)
+                stream.write(struct.pack('<h', -1234))
+        except PermissionError:
+            denied.append(True)
+        return result
+
+    monkeypatch.setattr(editor, '_replace', replace_and_write)
+    request = {'action': 'edit', 'clip_id': 'first', 'values': {'gain_db': -6}}
+    try:
+        result = editor.apply(request)
+    except RuntimeError as exc:
+        assert 'changed' in str(exc)
+        assert not denied and source.read_bytes() != original
+    else:
+        assert denied, 'edit acknowledged despite a successful late source write'
+        assert source.read_bytes() == original
+        assert result['clip_id'] == 'first'
+    assert attempted == [True]

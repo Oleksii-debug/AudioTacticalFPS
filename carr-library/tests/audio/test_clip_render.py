@@ -229,3 +229,62 @@ def test_clip_dsp_revision_invalidates_completed_master_not_clip_free_render(ffm
     assert speech_old['run_key'] == speech_new['run_key']
     assert len(voice.calls) == 1
     assert render_project(plan, root, engine=voice, ffmpeg=ffmpeg)['run_key'] == new['run_key']
+
+
+@pytest.mark.parametrize('operation', ['final-refusal', 'late-write'])
+def test_cached_clip_preview_retains_pcm_until_acknowledgement(ffmpeg, tmp_path, monkeypatch, operation):
+    """Warm preview reuse cannot acknowledge a stale or unverified PCM source."""
+    from contextlib import contextmanager
+    from carr_library.audio import clips as clip_module
+
+    root = tmp_path / 'project'
+    (root / 'assets').mkdir(parents=True)
+    source = root / 'assets' / 'source.wav'
+    tone(source, seconds=.3)
+    editor = ClipEditor('[output sample_rate=8000]\n[clip source.wav id=c1 duration=.2]', root)
+    preview = editor.preview('c1', ffmpeg=ffmpeg)
+    assert wav_info(preview).frames == 1600
+    original = source.read_bytes()
+    preview_bytes = preview.read_bytes()
+    original_get = clip_module.ChunkCache.get
+    actual_reader = clip_module.verified_reader
+    hits, denied = [], []
+
+    def get_and_attempt(cache, key):
+        ready = original_get(cache, key)
+        if ready is not None:
+            hits.append(ready[0])
+            if operation == 'late-write':
+                try:
+                    with source.open('r+b') as stream:
+                        stream.seek(-2, 2)
+                        stream.write(struct.pack('<h', 1234))
+                except PermissionError:
+                    denied.append(True)
+        return ready
+
+    @contextmanager
+    def final_refusal(path, *, expected_identity=None):
+        with actual_reader(path, expected_identity=expected_identity) as stream:
+            yield stream
+        if path == source and hits:
+            raise RuntimeError('simulated final preview reader refusal')
+
+    monkeypatch.setattr(clip_module.ChunkCache, 'get', get_and_attempt)
+    monkeypatch.setattr(clip_module, 'process_clip', lambda *a, **k: pytest.fail('A warm preview must not rerender.'))
+    if operation == 'final-refusal':
+        monkeypatch.setattr(clip_module, 'verified_reader', final_refusal)
+        with pytest.raises(RuntimeError, match='simulated final preview reader refusal'):
+            editor.preview('c1', ffmpeg=ffmpeg)
+        assert source.read_bytes() == original
+    else:
+        try:
+            actual = editor.preview('c1', ffmpeg=ffmpeg)
+        except RuntimeError as exc:
+            assert 'changed' in str(exc)
+            assert not denied and source.read_bytes() != original
+        else:
+            assert denied, 'warm preview acknowledged despite a successful late source write'
+            assert actual == preview and source.read_bytes() == original
+    assert hits == [preview]
+    assert preview.read_bytes() == preview_bytes
