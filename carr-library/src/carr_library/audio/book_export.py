@@ -132,8 +132,15 @@ def export_part(plan, index, result, root, parent, parent_identity, *,
         raise InterruptedError('Book export cancelled before copying.')
     source, receipt = _source(plan, index, result, root, stopping)
     provenance = _provenance(plan, index, receipt)
+    def review_source():
+        # Compare typed canonical content, not Python bool/int/float equality.
+        # Review after destination/stage validation, before acknowledgement.
+        if encode(_source(plan, index, result, root, stopping)[1]) != encode(receipt):
+            raise ValueError('The accepted production changed during export.')
+
     if optional_present(target):
         _existing(target, receipt, provenance, stopping, project=plan.project(index))
+        review_source()
         if final_guard():
             raise InterruptedError('Book export reuse cancelled before acknowledgement.')
         return {'status': 'complete', 'destination': str(target), 'reused': True,
@@ -158,9 +165,8 @@ def export_part(plan, index, result, root, parent, parent_identity, *,
                 from .jobs import atomic_json
                 atomic_json(stage / 'complete.json', receipt)
                 atomic_json(stage / 'book-source.json', provenance)
-                if _source(plan, index, result, root, stopping)[1] != receipt:
-                    raise ValueError('The accepted production changed during export.')
                 _existing(stage, receipt, provenance, stopping, project=plan.project(index))
+                review_source()
                 try:
                     publish_noreplace(stage, target, cancelled=final_guard)
                     committed = True
