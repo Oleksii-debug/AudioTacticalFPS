@@ -231,6 +231,7 @@ def execute(service, step, scope, *, workspace, cancelled):
         minimum_bytes = len(canonical(dict(voices=[], truncated=True, notice=notice)).encode('utf-8'))
         if minimum_bytes > budget:
             raise ValueError('The assistant result exceeds its reviewed byte budget.')
+        unknown_availability = object()
         for voice in service.production.voices(cancelled=cancelled):
             _check(cancelled)
             if len(rows) >= limit:
@@ -249,6 +250,13 @@ def execute(service, step, scope, *, workspace, cancelled):
                 text(language, 'voice language', maximum=128)
             row = dict(id=identity, name=text(getattr(voice, 'name', identity),
                 'voice name', maximum=4096), languages=list(languages))
+            # Do not let a registered but unavailable voice look usable in
+            # a proposal. Legacy adapters without the flag remain unknown.
+            available = getattr(voice, 'available', unknown_availability)
+            if available is not unknown_availability:
+                if type(available) is not bool:
+                    raise ValueError('The configured voice must advertise boolean availability.')
+                row['available'] = available
             # Count the exact JSON row and its comma before retaining it or
             # requesting further catalogue entries. Final bounded_result still
             # verifies the complete envelope, including the actual flag.
