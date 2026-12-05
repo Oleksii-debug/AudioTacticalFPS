@@ -136,9 +136,24 @@ jobs:
           RES11_MIXED_SEARCH_REPORT: res06-source-results/mixed-search
         run: |
           set -euo pipefail
-          python -B scripts/ci_check.py --jobs 1 \
-            scripts/qualification/res11/test_large_mixed_search_pages.py \
-            2>&1 | tee res06-source-results/mixed-search.txt
+          # Real 508-file setup takes over 120 seconds. Keep the 600-second
+          # hard deadline and schedule diagnostics within that same budget.
+          python -B - --jobs 1 scripts/qualification/res11/test_large_mixed_search_pages.py <<'PY' 2>&1 | tee res06-source-results/mixed-search.txt
+          import sys
+          from scripts import ci_check
+          assert sys.argv[1:] == ['--jobs', '1', 'scripts/qualification/res11/test_large_mixed_search_pages.py']
+          assert ci_check.SUITE_TIMEOUT_SECONDS == 600
+          ci_check.PYTEST_CHILD = (
+              "import sys\n"
+              "_res11_old = 'faulthandler_timeout=120'\n"
+              "assert sys.argv.count(_res11_old) == 1, 'Expected one canonical diagnostic timeout'\n"
+              "_res11_index = sys.argv.index(_res11_old)\n"
+              "assert sys.argv[_res11_index - 1] == '-o' and _res11_index < sys.argv.index('--')\n"
+              "sys.argv[_res11_index] = 'faulthandler_timeout=540'\n"
+          ) + ci_check.PYTEST_CHILD
+          print('Mixed qualifier: diagnostic timeout=540s; owned-process deadline=600s; strict runner unchanged.', flush=True)
+          raise SystemExit(ci_check.main())
+          PY
           python - <<'PY'
           import json
           from pathlib import Path

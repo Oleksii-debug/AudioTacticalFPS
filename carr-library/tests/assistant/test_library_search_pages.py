@@ -172,7 +172,10 @@ def test_historical_completed_search_result_is_retained_without_reexecution(tmp_
     assert resumed.status == 'complete' and resumed.results == (result,)
 
 
-@pytest.mark.parametrize('cursor', [None, '', True, 17, {}, [], 'not a cursor', 'A' * 32769])
+@pytest.mark.parametrize(
+    'cursor', [None, '', True, 17, {}, [], 'not a cursor', 'A' * 32769],
+    ids=['none', 'empty', 'boolean', 'integer', 'mapping', 'sequence', 'malformed', 'oversized'],
+)
 def test_cursor_is_bounded_structural_metadata_before_approval(cursor):
     with pytest.raises((ValueError, TypeError)):
         validate_arguments(Step('library.search', {'query': 'Railway', 'cursor': cursor}))

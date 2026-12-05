@@ -66,7 +66,7 @@ def corpus(tmp_path_factory):
     started = time.monotonic()
     root = tmp_path_factory.mktemp('mixed-search')
     source = root / 'Матеріали-č'
-    authority, originals = generate(source, PER_FORMAT)
+    authority, originals = generate(source, PER_FORMAT, common_marker=QUERY)
     paths = sorted(path for path in source.rglob('*')
                    if path.is_file() and path.parent.name.startswith('Джерела-'))
     assert len(paths) == len(authority) == 504
