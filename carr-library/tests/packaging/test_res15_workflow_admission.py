@@ -13,6 +13,7 @@ PREFIXES = (
     'resonance/res15-pr-',
     'resonance/res15-qualification-',
     'resonance/res03-stem-label-authority-',
+    'resonance/product-completion-',
 )
 REPO_GUARD = (
     "github.event_name != 'pull_request' || "
@@ -285,5 +286,28 @@ def test_exact_checkout_rejects_mutated_input(tmp_path, monkeypatch, job, case):
     path = tmp_path / 'workflow.yml'
     path.write_text(source[:pos] + modified + source[pos + len(section):], encoding='utf-8')
     monkeypatch.setitem(globals(), 'WORKFLOW', path)
+    with pytest.raises(AssertionError):
+        test_exact_source_pr_admission(job)
+
+
+@pytest.mark.parametrize('job', ['windows-source', 'linux-retention'])
+@pytest.mark.parametrize('case', ['missing-product-prefix', 'missing-repository-guard'])
+def test_product_completion_pr_guard_cannot_be_weakened(tmp_path, monkeypatch, job, case):
+    source = WORKFLOW.read_text(encoding='utf-8')
+    match = re.search(r'^  ' + re.escape(job) + r':\n    if: (.+)$',
+                      source, flags=re.MULTILINE)
+    assert match is not None
+    original = match.group(1)
+    if case == 'missing-product-prefix':
+        changed = original.replace(
+            " || startsWith(github.head_ref, 'resonance/product-completion-')", '', 1)
+    else:
+        changed = original.replace(
+            'github.event.pull_request.head.repo.full_name == github.repository && ', '', 1)
+    assert changed != original
+    target = tmp_path / 'workflow.yml'
+    target.write_text(source[:match.start(1)] + changed + source[match.end(1):],
+                      encoding='utf-8')
+    monkeypatch.setitem(globals(), 'WORKFLOW', target)
     with pytest.raises(AssertionError):
         test_exact_source_pr_admission(job)
