@@ -1,0 +1,1418 @@
+...............FFFF.FFFF..FF...........F...................FF........... [ 14%]
+.................FFFFFFF.F..............................FFFFFFFFFFFFFFFF [ 29%]
+FFFFFFFFFF...F.......................................................... [ 43%]
+...............................................................FF....... [ 58%]
+......................FFFFFFFFFFFFFFFFFFFFF..........................FFF [ 72%]
+FF................FFFFFFFFFFF...FFFFFFFFFFFFFFFFFFFFFFFFFF...........FFF [ 87%]
+FFFF..FFFFFF........FFFFFFFFFFFFFFFFF.FFFFFFFFF.............FFFF         [100%]
+=================================== FAILURES ===================================
+____ test_new_export_rejects_source_receipt_type_change_during_copy[1-True] ____
+tests/audio/test_res03_export_receipt_identity.py:214: in test_new_export_rejects_source_receipt_type_change_during_copy
+    with pytest.raises(ValueError, match='accepted production changed during export'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+____ test_new_export_rejects_source_receipt_type_change_during_copy[1-1.0] _____
+tests/audio/test_res03_export_receipt_identity.py:214: in test_new_export_rejects_source_receipt_type_change_during_copy
+    with pytest.raises(ValueError, match='accepted production changed during export'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+___ test_new_export_rejects_source_receipt_type_change_during_copy[0-False] ____
+tests/audio/test_res03_export_receipt_identity.py:214: in test_new_export_rejects_source_receipt_type_change_during_copy
+    with pytest.raises(ValueError, match='accepted production changed during export'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+____ test_new_export_rejects_source_receipt_type_change_during_copy[0-0.0] _____
+tests/audio/test_res03_export_receipt_identity.py:214: in test_new_export_rejects_source_receipt_type_change_during_copy
+    with pytest.raises(ValueError, match='accepted production changed during export'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+____ test_book_export_rechecks_source_after_destination_review[type-False] _____
+tests/audio/test_res03_export_receipt_identity.py:292: in test_book_export_rechecks_source_after_destination_review
+    with pytest.raises(ValueError, match='accepted production changed|completed managed audio differs'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_____ test_book_export_rechecks_source_after_destination_review[type-True] _____
+tests/audio/test_res03_export_receipt_identity.py:292: in test_book_export_rechecks_source_after_destination_review
+    with pytest.raises(ValueError, match='accepted production changed|completed managed audio differs'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+____ test_book_export_rechecks_source_after_destination_review[value-False] ____
+tests/audio/test_res03_export_receipt_identity.py:292: in test_book_export_rechecks_source_after_destination_review
+    with pytest.raises(ValueError, match='accepted production changed|completed managed audio differs'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+____ test_book_export_rechecks_source_after_destination_review[value-True] _____
+tests/audio/test_res03_export_receipt_identity.py:292: in test_book_export_rechecks_source_after_destination_review
+    with pytest.raises(ValueError, match='accepted production changed|completed managed audio differs'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_____ test_book_export_rechecks_source_after_destination_review[pcm-False] _____
+tests/audio/test_res03_export_receipt_identity.py:292: in test_book_export_rechecks_source_after_destination_review
+    with pytest.raises(ValueError, match='accepted production changed|completed managed audio differs'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_____ test_book_export_rechecks_source_after_destination_review[pcm-True] ______
+tests/audio/test_res03_export_receipt_identity.py:292: in test_book_export_rechecks_source_after_destination_review
+    with pytest.raises(ValueError, match='accepted production changed|completed managed audio differs'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_____ test_final_atomic_directory_rejects_unsealed_output[wrong-checksum] ______
+tests/audio/test_res03_retained_asset_review.py:197: in test_final_atomic_directory_rejects_unsealed_output
+    production._publish_verified_output(directory, destination, snapshots,
+src/carr_library/audio/production.py:939: in _publish_verified_output
+    publish_noreplace(staged_output, output_dir, cancelled=publication_guard)
+src/carr_library/audio/jobs.py:551: in publish_noreplace
+    check_cancelled(cancelled)
+src/carr_library/audio/jobs.py:26: in check_cancelled
+    if cancelled():
+       ^^^^^^^^^^^
+src/carr_library/audio/production.py:919: in publication_guard
+    _verify_output_snapshots(snapshots, cancelled=cancelled, content_cancelled=content_cancelled)
+src/carr_library/audio/production.py:778: in _verify_output_snapshots
+    raise RuntimeError('A completed production artifact changed during verification.')
+E   RuntimeError: A completed production artifact changed during verification.
+
+During handling of the above exception, another exception occurred:
+tests/audio/test_res03_retained_asset_review.py:196: in test_final_atomic_directory_rejects_unsealed_output
+    with pytest.raises(RuntimeError, match='staged production artifact'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'staged production artifact'
+E     Actual message: 'A completed production artifact changed during verification.'
+__ test_cached_clip_preview_retains_pcm_until_acknowledgement[final-refusal] ___
+tests/audio/test_clip_render.py:277: in test_cached_clip_preview_retains_pcm_until_acknowledgement
+    with pytest.raises(RuntimeError, match='simulated final preview reader refusal'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'RuntimeError'>
+____ test_cached_clip_preview_retains_pcm_until_acknowledgement[late-write] ____
+tests/audio/test_clip_render.py:287: in test_cached_clip_preview_retains_pcm_until_acknowledgement
+    assert denied, 'warm preview acknowledged despite a successful late source write'
+E   AssertionError: warm preview acknowledged despite a successful late source write
+E   assert []
+_____ test_retained_clip_edit_cannot_acknowledge_failed_final_reader[edit] _____
+tests/audio/test_res04_implicit_clip_identity.py:134: in test_retained_clip_edit_cannot_acknowledge_failed_final_reader
+    with pytest.raises(RuntimeError, match='simulated final retained reader refusal'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'RuntimeError'>
+_____ test_retained_clip_edit_cannot_acknowledge_failed_final_reader[move] _____
+tests/audio/test_res04_implicit_clip_identity.py:134: in test_retained_clip_edit_cannot_acknowledge_failed_final_reader
+    with pytest.raises(RuntimeError, match='simulated final retained reader refusal'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'RuntimeError'>
+____ test_retained_clip_edit_cannot_acknowledge_failed_final_reader[split] _____
+tests/audio/test_res04_implicit_clip_identity.py:134: in test_retained_clip_edit_cannot_acknowledge_failed_final_reader
+    with pytest.raises(RuntimeError, match='simulated final retained reader refusal'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'RuntimeError'>
+_____ test_retained_clip_edit_cannot_acknowledge_failed_final_reader[join] _____
+tests/audio/test_res04_implicit_clip_identity.py:134: in test_retained_clip_edit_cannot_acknowledge_failed_final_reader
+    with pytest.raises(RuntimeError, match='simulated final retained reader refusal'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'RuntimeError'>
+_____ test_retained_clip_edit_cannot_acknowledge_failed_final_reader[copy] _____
+tests/audio/test_res04_implicit_clip_identity.py:134: in test_retained_clip_edit_cannot_acknowledge_failed_final_reader
+    with pytest.raises(RuntimeError, match='simulated final retained reader refusal'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'RuntimeError'>
+_____ test_retained_clip_edit_cannot_acknowledge_failed_final_reader[cut] ______
+tests/audio/test_res04_implicit_clip_identity.py:134: in test_retained_clip_edit_cannot_acknowledge_failed_final_reader
+    with pytest.raises(RuntimeError, match='simulated final retained reader refusal'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'RuntimeError'>
+____ test_retained_clip_edit_cannot_acknowledge_failed_final_reader[paste] _____
+tests/audio/test_res04_implicit_clip_identity.py:134: in test_retained_clip_edit_cannot_acknowledge_failed_final_reader
+    with pytest.raises(RuntimeError, match='simulated final retained reader refusal'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'RuntimeError'>
+___________ test_clip_edit_detects_mutation_after_script_validation ____________
+tests/audio/test_res04_implicit_clip_identity.py:173: in test_clip_edit_detects_mutation_after_script_validation
+    assert denied, 'edit acknowledged despite a successful late source write'
+E   AssertionError: edit acknowledged despite a successful late source write
+E   assert []
+__________________________ test_report_order[order2] ___________________________
+tests/audio/test_res04_loudness_measurement.py:93: in test_report_order
+    assert tuple(parse_loudnorm_input('unrelated {"tag":"fixture"}\n' + raw).values()) == (-18.01, .30, 2.)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/loudness_measurement.py:11: in parse_loudnorm_input
+    raise RuntimeError('FFmpeg did not return one loudness measurement.')
+E   RuntimeError: FFmpeg did not return one loudness measurement.
+__________________________ test_report_order[order3] ___________________________
+tests/audio/test_res04_loudness_measurement.py:93: in test_report_order
+    assert tuple(parse_loudnorm_input('unrelated {"tag":"fixture"}\n' + raw).values()) == (-18.01, .30, 2.)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/loudness_measurement.py:11: in parse_loudnorm_input
+    raise RuntimeError('FFmpeg did not return one loudness measurement.')
+E   RuntimeError: FFmpeg did not return one loudness measurement.
+__________________________ test_report_order[order4] ___________________________
+tests/audio/test_res04_loudness_measurement.py:93: in test_report_order
+    assert tuple(parse_loudnorm_input('unrelated {"tag":"fixture"}\n' + raw).values()) == (-18.01, .30, 2.)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/loudness_measurement.py:11: in parse_loudnorm_input
+    raise RuntimeError('FFmpeg did not return one loudness measurement.')
+E   RuntimeError: FFmpeg did not return one loudness measurement.
+__________________________ test_report_order[order5] ___________________________
+tests/audio/test_res04_loudness_measurement.py:93: in test_report_order
+    assert tuple(parse_loudnorm_input('unrelated {"tag":"fixture"}\n' + raw).values()) == (-18.01, .30, 2.)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/loudness_measurement.py:11: in parse_loudnorm_input
+    raise RuntimeError('FFmpeg did not return one loudness measurement.')
+E   RuntimeError: FFmpeg did not return one loudness measurement.
+_ test_multiple_reports_are_rejected[False-{"input_tp":"-9","input_lra":"0","input_i":"-30"}] _
+tests/audio/test_res04_loudness_measurement.py:107: in test_multiple_reports_are_rejected
+    with pytest.raises(RuntimeError, match='measurement'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'RuntimeError'>
+_ test_multiple_reports_are_rejected[False-{"input_lra":"0","input_i":"-30","input_tp":"-9"}] _
+tests/audio/test_res04_loudness_measurement.py:107: in test_multiple_reports_are_rejected
+    with pytest.raises(RuntimeError, match='measurement'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'RuntimeError'>
+_________ test_multiple_reports_are_rejected[False-{"input_tp":"-9"}] __________
+tests/audio/test_res04_loudness_measurement.py:107: in test_multiple_reports_are_rejected
+    with pytest.raises(RuntimeError, match='measurement'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'RuntimeError'>
+_ test_multiple_reports_are_rejected[False-{"input_lra":"0","input_i":"-30","input_i":"-31","input_tp":"-9"}] _
+tests/audio/test_res04_loudness_measurement.py:107: in test_multiple_reports_are_rejected
+    with pytest.raises(RuntimeError, match='measurement'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'RuntimeError'>
+_ test_multiple_reports_are_rejected[True-{"input_tp":"-9","input_lra":"0","input_i":"-30"}] _
+tests/audio/test_res04_loudness_measurement.py:107: in test_multiple_reports_are_rejected
+    with pytest.raises(RuntimeError, match='measurement'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'RuntimeError'>
+_ test_multiple_reports_are_rejected[True-{"input_lra":"0","input_i":"-30","input_tp":"-9"}] _
+tests/audio/test_res04_loudness_measurement.py:107: in test_multiple_reports_are_rejected
+    with pytest.raises(RuntimeError, match='measurement'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'RuntimeError'>
+__________ test_multiple_reports_are_rejected[True-{"input_tp":"-9"}] __________
+tests/audio/test_res04_loudness_measurement.py:107: in test_multiple_reports_are_rejected
+    with pytest.raises(RuntimeError, match='measurement'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'RuntimeError'>
+_ test_multiple_reports_are_rejected[True-{"input_lra":"0","input_i":"-30","input_i":"-31","input_tp":"-9"}] _
+tests/audio/test_res04_loudness_measurement.py:107: in test_multiple_reports_are_rejected
+    with pytest.raises(RuntimeError, match='measurement'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'RuntimeError'>
+_________________ test_recognized_partial_id3_header[start-3] __________________
+tests/audio/test_res08_adts_partial_id3.py:25: in test_recognized_partial_id3_header
+    with pytest.raises(AudioError, match='declared ADTS frame or tag'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'carr_library.audio.capture_types.AudioError'>
+_________________ test_recognized_partial_id3_header[start-4] __________________
+tests/audio/test_res08_adts_partial_id3.py:25: in test_recognized_partial_id3_header
+    with pytest.raises(AudioError, match='declared ADTS frame or tag'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'carr_library.audio.capture_types.AudioError'>
+_________________ test_recognized_partial_id3_header[start-5] __________________
+tests/audio/test_res08_adts_partial_id3.py:25: in test_recognized_partial_id3_header
+    with pytest.raises(AudioError, match='declared ADTS frame or tag'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'carr_library.audio.capture_types.AudioError'>
+_________________ test_recognized_partial_id3_header[start-6] __________________
+tests/audio/test_res08_adts_partial_id3.py:25: in test_recognized_partial_id3_header
+    with pytest.raises(AudioError, match='declared ADTS frame or tag'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'carr_library.audio.capture_types.AudioError'>
+_________________ test_recognized_partial_id3_header[start-7] __________________
+tests/audio/test_res08_adts_partial_id3.py:25: in test_recognized_partial_id3_header
+    with pytest.raises(AudioError, match='declared ADTS frame or tag'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'carr_library.audio.capture_types.AudioError'>
+_________________ test_recognized_partial_id3_header[start-8] __________________
+tests/audio/test_res08_adts_partial_id3.py:25: in test_recognized_partial_id3_header
+    with pytest.raises(AudioError, match='declared ADTS frame or tag'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'carr_library.audio.capture_types.AudioError'>
+_________________ test_recognized_partial_id3_header[start-9] __________________
+tests/audio/test_res08_adts_partial_id3.py:25: in test_recognized_partial_id3_header
+    with pytest.raises(AudioError, match='declared ADTS frame or tag'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'carr_library.audio.capture_types.AudioError'>
+______________ test_recognized_partial_id3_header[after-frame-3] _______________
+tests/audio/test_res08_adts_partial_id3.py:25: in test_recognized_partial_id3_header
+    with pytest.raises(AudioError, match='declared ADTS frame or tag'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'carr_library.audio.capture_types.AudioError'>
+______________ test_recognized_partial_id3_header[after-frame-4] _______________
+tests/audio/test_res08_adts_partial_id3.py:25: in test_recognized_partial_id3_header
+    with pytest.raises(AudioError, match='declared ADTS frame or tag'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'carr_library.audio.capture_types.AudioError'>
+______________ test_recognized_partial_id3_header[after-frame-5] _______________
+tests/audio/test_res08_adts_partial_id3.py:25: in test_recognized_partial_id3_header
+    with pytest.raises(AudioError, match='declared ADTS frame or tag'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'carr_library.audio.capture_types.AudioError'>
+______________ test_recognized_partial_id3_header[after-frame-6] _______________
+tests/audio/test_res08_adts_partial_id3.py:25: in test_recognized_partial_id3_header
+    with pytest.raises(AudioError, match='declared ADTS frame or tag'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'carr_library.audio.capture_types.AudioError'>
+______________ test_recognized_partial_id3_header[after-frame-7] _______________
+tests/audio/test_res08_adts_partial_id3.py:25: in test_recognized_partial_id3_header
+    with pytest.raises(AudioError, match='declared ADTS frame or tag'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'carr_library.audio.capture_types.AudioError'>
+______________ test_recognized_partial_id3_header[after-frame-8] _______________
+tests/audio/test_res08_adts_partial_id3.py:25: in test_recognized_partial_id3_header
+    with pytest.raises(AudioError, match='declared ADTS frame or tag'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'carr_library.audio.capture_types.AudioError'>
+______________ test_recognized_partial_id3_header[after-frame-9] _______________
+tests/audio/test_res08_adts_partial_id3.py:25: in test_recognized_partial_id3_header
+    with pytest.raises(AudioError, match='declared ADTS frame or tag'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'carr_library.audio.capture_types.AudioError'>
+__________________________ test_real_adts_partial_tag __________________________
+tests/audio/test_res08_adts_partial_id3.py:56: in test_real_adts_partial_tag
+    with pytest.raises(AudioError, match='declared ADTS frame or tag'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'carr_library.audio.capture_types.AudioError'>
+________ test_repeat_seek_subframe_rounds_to_same_boundary[0.19999-0.2] ________
+tests/audio/test_bounded_seek.py:70: in test_repeat_seek_subframe_rounds_to_same_boundary
+    player.seek(position)
+src/carr_library/audio/player.py:221: in seek
+    raise ValueError('Choose a position within A–B, or clear the repeat range first.')
+E   ValueError: Choose a position within A–B, or clear the repeat range first.
+________ test_repeat_seek_subframe_rounds_to_same_boundary[0.70001-0.7] ________
+tests/audio/test_bounded_seek.py:70: in test_repeat_seek_subframe_rounds_to_same_boundary
+    player.seek(position)
+src/carr_library/audio/player.py:221: in seek
+    raise ValueError('Choose a position within A–B, or clear the repeat range first.')
+E   ValueError: Choose a position within A–B, or clear the repeat range first.
+____ test_subframe_loop_boundaries_share_native_frame_geometry[False-8000] _____
+tests/audio/test_res08_repeat_arming.py:180: in test_subframe_loop_boundaries_share_native_frame_geometry
+    assert player.ab_loop == (a / rate, b / rate)
+E   assert (0.20005, 0.70005) == (0.2, 0.7)
+E     
+E     At index 0 diff: 0.20005 != 0.2
+E     Use -v to get more diff
+____ test_subframe_loop_boundaries_share_native_frame_geometry[False-11025] ____
+tests/audio/test_res08_repeat_arming.py:180: in test_subframe_loop_boundaries_share_native_frame_geometry
+    assert player.ab_loop == (a / rate, b / rate)
+E   assert (0.2000362811...9909297052154) == (0.2, 0.6999546485260771)
+E     
+E     At index 0 diff: 0.20003628117913833 != 0.2
+E     Use -v to get more diff
+____ test_subframe_loop_boundaries_share_native_frame_geometry[False-22050] ____
+tests/audio/test_res08_repeat_arming.py:180: in test_subframe_loop_boundaries_share_native_frame_geometry
+    assert player.ab_loop == (a / rate, b / rate)
+E   assert (0.2000181405...0181405895691) == (0.2, 0.7)
+E     
+E     At index 0 diff: 0.20001814058956915 != 0.2
+E     Use -v to get more diff
+____ test_subframe_loop_boundaries_share_native_frame_geometry[False-44100] ____
+tests/audio/test_res08_repeat_arming.py:180: in test_subframe_loop_boundaries_share_native_frame_geometry
+    assert player.ab_loop == (a / rate, b / rate)
+E   assert (0.2000090702...0090702947847) == (0.2, 0.7)
+E     
+E     At index 0 diff: 0.20000907029478457 != 0.2
+E     Use -v to get more diff
+____ test_subframe_loop_boundaries_share_native_frame_geometry[False-48000] ____
+tests/audio/test_res08_repeat_arming.py:180: in test_subframe_loop_boundaries_share_native_frame_geometry
+    assert player.ab_loop == (a / rate, b / rate)
+E   assert (0.2000083333...0083333333333) == (0.2, 0.7)
+E     
+E     At index 0 diff: 0.20000833333333332 != 0.2
+E     Use -v to get more diff
+____ test_subframe_loop_boundaries_share_native_frame_geometry[False-96000] ____
+tests/audio/test_res08_repeat_arming.py:180: in test_subframe_loop_boundaries_share_native_frame_geometry
+    assert player.ab_loop == (a / rate, b / rate)
+E   assert (0.2000041666...0041666666666) == (0.2, 0.7)
+E     
+E     At index 0 diff: 0.20000416666666668 != 0.2
+E     Use -v to get more diff
+___ test_subframe_loop_boundaries_share_native_frame_geometry[False-192000] ____
+tests/audio/test_res08_repeat_arming.py:180: in test_subframe_loop_boundaries_share_native_frame_geometry
+    assert player.ab_loop == (a / rate, b / rate)
+E   assert (0.2000020833...0020833333334) == (0.2, 0.7)
+E     
+E     At index 0 diff: 0.20000208333333333 != 0.2
+E     Use -v to get more diff
+_____ test_subframe_loop_boundaries_share_native_frame_geometry[True-8000] _____
+tests/audio/test_res08_repeat_arming.py:180: in test_subframe_loop_boundaries_share_native_frame_geometry
+    assert player.ab_loop == (a / rate, b / rate)
+E   assert (0.20005, 0.70005) == (0.2, 0.7)
+E     
+E     At index 0 diff: 0.20005 != 0.2
+E     Use -v to get more diff
+____ test_subframe_loop_boundaries_share_native_frame_geometry[True-11025] _____
+tests/audio/test_res08_repeat_arming.py:180: in test_subframe_loop_boundaries_share_native_frame_geometry
+    assert player.ab_loop == (a / rate, b / rate)
+E   assert (0.2000362811...9909297052154) == (0.2, 0.6999546485260771)
+E     
+E     At index 0 diff: 0.20003628117913833 != 0.2
+E     Use -v to get more diff
+____ test_subframe_loop_boundaries_share_native_frame_geometry[True-22050] _____
+tests/audio/test_res08_repeat_arming.py:180: in test_subframe_loop_boundaries_share_native_frame_geometry
+    assert player.ab_loop == (a / rate, b / rate)
+E   assert (0.2000181405...0181405895691) == (0.2, 0.7)
+E     
+E     At index 0 diff: 0.20001814058956915 != 0.2
+E     Use -v to get more diff
+____ test_subframe_loop_boundaries_share_native_frame_geometry[True-44100] _____
+tests/audio/test_res08_repeat_arming.py:180: in test_subframe_loop_boundaries_share_native_frame_geometry
+    assert player.ab_loop == (a / rate, b / rate)
+E   assert (0.2000090702...0090702947847) == (0.2, 0.7)
+E     
+E     At index 0 diff: 0.20000907029478457 != 0.2
+E     Use -v to get more diff
+____ test_subframe_loop_boundaries_share_native_frame_geometry[True-48000] _____
+tests/audio/test_res08_repeat_arming.py:180: in test_subframe_loop_boundaries_share_native_frame_geometry
+    assert player.ab_loop == (a / rate, b / rate)
+E   assert (0.2000083333...0083333333333) == (0.2, 0.7)
+E     
+E     At index 0 diff: 0.20000833333333332 != 0.2
+E     Use -v to get more diff
+____ test_subframe_loop_boundaries_share_native_frame_geometry[True-96000] _____
+tests/audio/test_res08_repeat_arming.py:180: in test_subframe_loop_boundaries_share_native_frame_geometry
+    assert player.ab_loop == (a / rate, b / rate)
+E   assert (0.2000041666...0041666666666) == (0.2, 0.7)
+E     
+E     At index 0 diff: 0.20000416666666668 != 0.2
+E     Use -v to get more diff
+____ test_subframe_loop_boundaries_share_native_frame_geometry[True-192000] ____
+tests/audio/test_res08_repeat_arming.py:180: in test_subframe_loop_boundaries_share_native_frame_geometry
+    assert player.ab_loop == (a / rate, b / rate)
+E   assert (0.2000020833...0020833333334) == (0.2, 0.7)
+E     
+E     At index 0 diff: 0.20000208333333333 != 0.2
+E     Use -v to get more diff
+______________ test_minimum_ab_extent_is_measured_in_frames[8000] ______________
+tests/audio/test_res08_repeat_arming.py:212: in test_minimum_ab_extent_is_measured_in_frames
+    player.set_ab_loop(a / rate, (a + minimum) / rate)
+src/carr_library/audio/player.py:412: in set_ab_loop
+    raise ValueError('Choose A and B inside the opened recording, at least 0.05 seconds apart.')
+E   ValueError: Choose A and B inside the opened recording, at least 0.05 seconds apart.
+_____________ test_minimum_ab_extent_is_measured_in_frames[11025] ______________
+tests/audio/test_res08_repeat_arming.py:221: in test_minimum_ab_extent_is_measured_in_frames
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_____________ test_minimum_ab_extent_is_measured_in_frames[22050] ______________
+tests/audio/test_res08_repeat_arming.py:221: in test_minimum_ab_extent_is_measured_in_frames
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_____________ test_minimum_ab_extent_is_measured_in_frames[44100] ______________
+tests/audio/test_res08_repeat_arming.py:212: in test_minimum_ab_extent_is_measured_in_frames
+    player.set_ab_loop(a / rate, (a + minimum) / rate)
+src/carr_library/audio/player.py:412: in set_ab_loop
+    raise ValueError('Choose A and B inside the opened recording, at least 0.05 seconds apart.')
+E   ValueError: Choose A and B inside the opened recording, at least 0.05 seconds apart.
+_____________ test_minimum_ab_extent_is_measured_in_frames[48000] ______________
+tests/audio/test_res08_repeat_arming.py:212: in test_minimum_ab_extent_is_measured_in_frames
+    player.set_ab_loop(a / rate, (a + minimum) / rate)
+src/carr_library/audio/player.py:412: in set_ab_loop
+    raise ValueError('Choose A and B inside the opened recording, at least 0.05 seconds apart.')
+E   ValueError: Choose A and B inside the opened recording, at least 0.05 seconds apart.
+_____________ test_minimum_ab_extent_is_measured_in_frames[96000] ______________
+tests/audio/test_res08_repeat_arming.py:212: in test_minimum_ab_extent_is_measured_in_frames
+    player.set_ab_loop(a / rate, (a + minimum) / rate)
+src/carr_library/audio/player.py:412: in set_ab_loop
+    raise ValueError('Choose A and B inside the opened recording, at least 0.05 seconds apart.')
+E   ValueError: Choose A and B inside the opened recording, at least 0.05 seconds apart.
+_____________ test_minimum_ab_extent_is_measured_in_frames[192000] _____________
+tests/audio/test_res08_repeat_arming.py:212: in test_minimum_ab_extent_is_measured_in_frames
+    player.set_ab_loop(a / rate, (a + minimum) / rate)
+src/carr_library/audio/player.py:412: in set_ab_loop
+    raise ValueError('Choose A and B inside the opened recording, at least 0.05 seconds apart.')
+E   ValueError: Choose A and B inside the opened recording, at least 0.05 seconds apart.
+___ test_ace_step_parent_excludes_space_environment[SPACE_ID-owner/project] ____
+tests/audio/test_music_adapters.py:346: in test_ace_step_parent_excludes_space_environment
+    music._render_acestep_chunk(target, frame_count=8000, sample_rate=8000, mood='calm',
+src/carr_library/audio/music.py:1010: in _render_acestep_chunk
+    result = _run([_binary(manifest.asset(options['python'])), '-I', '-S', '-B', '-u', '-c', _ACESTEP_WORKER],
+tests/audio/test_music_adapters.py:334: in checked_run
+    assert Path(env[key]) == cache / 'hub'
+E   AssertionError: assert PosixPath('/tmp/resonance-9e5c-audio-baseline/test_ace_step_parent_excludes_0/outside-cache') == (PosixPath('/tmp/resonance-9e5c-audio-baseline/test_ace_step_parent_excludes_0/.ace-step-pnzwx2dx/hf-cache') / 'hub')
+E    +  where PosixPath('/tmp/resonance-9e5c-audio-baseline/test_ace_step_parent_excludes_0/outside-cache') = Path('/tmp/resonance-9e5c-audio-baseline/test_ace_step_parent_excludes_0/outside-cache')
+__________ test_ace_step_parent_excludes_space_environment[SPACE_ID-] __________
+tests/audio/test_music_adapters.py:346: in test_ace_step_parent_excludes_space_environment
+    music._render_acestep_chunk(target, frame_count=8000, sample_rate=8000, mood='calm',
+src/carr_library/audio/music.py:1010: in _render_acestep_chunk
+    result = _run([_binary(manifest.asset(options['python'])), '-I', '-S', '-B', '-u', '-c', _ACESTEP_WORKER],
+tests/audio/test_music_adapters.py:334: in checked_run
+    assert Path(env[key]) == cache / 'hub'
+E   AssertionError: assert PosixPath('/tmp/resonance-9e5c-audio-baseline/test_ace_step_parent_excludes_1/outside-cache') == (PosixPath('/tmp/resonance-9e5c-audio-baseline/test_ace_step_parent_excludes_1/.ace-step-7dq1fsho/hf-cache') / 'hub')
+E    +  where PosixPath('/tmp/resonance-9e5c-audio-baseline/test_ace_step_parent_excludes_1/outside-cache') = Path('/tmp/resonance-9e5c-audio-baseline/test_ace_step_parent_excludes_1/outside-cache')
+___ test_ace_step_parent_excludes_space_environment[space_id-owner/project] ____
+tests/audio/test_music_adapters.py:346: in test_ace_step_parent_excludes_space_environment
+    music._render_acestep_chunk(target, frame_count=8000, sample_rate=8000, mood='calm',
+src/carr_library/audio/music.py:1010: in _render_acestep_chunk
+    result = _run([_binary(manifest.asset(options['python'])), '-I', '-S', '-B', '-u', '-c', _ACESTEP_WORKER],
+tests/audio/test_music_adapters.py:334: in checked_run
+    assert Path(env[key]) == cache / 'hub'
+E   AssertionError: assert PosixPath('/tmp/resonance-9e5c-audio-baseline/test_ace_step_parent_excludes_2/outside-cache') == (PosixPath('/tmp/resonance-9e5c-audio-baseline/test_ace_step_parent_excludes_2/.ace-step-rhrcva35/hf-cache') / 'hub')
+E    +  where PosixPath('/tmp/resonance-9e5c-audio-baseline/test_ace_step_parent_excludes_2/outside-cache') = Path('/tmp/resonance-9e5c-audio-baseline/test_ace_step_parent_excludes_2/outside-cache')
+__________ test_ace_step_parent_excludes_space_environment[SpAcE_Id-] __________
+tests/audio/test_music_adapters.py:346: in test_ace_step_parent_excludes_space_environment
+    music._render_acestep_chunk(target, frame_count=8000, sample_rate=8000, mood='calm',
+src/carr_library/audio/music.py:1010: in _render_acestep_chunk
+    result = _run([_binary(manifest.asset(options['python'])), '-I', '-S', '-B', '-u', '-c', _ACESTEP_WORKER],
+tests/audio/test_music_adapters.py:334: in checked_run
+    assert Path(env[key]) == cache / 'hub'
+E   AssertionError: assert PosixPath('/tmp/resonance-9e5c-audio-baseline/test_ace_step_parent_excludes_3/outside-cache') == (PosixPath('/tmp/resonance-9e5c-audio-baseline/test_ace_step_parent_excludes_3/.ace-step-gyyevuac/hf-cache') / 'hub')
+E    +  where PosixPath('/tmp/resonance-9e5c-audio-baseline/test_ace_step_parent_excludes_3/outside-cache') = Path('/tmp/resonance-9e5c-audio-baseline/test_ace_step_parent_excludes_3/outside-cache')
+__________ test_ace_step_parent_excludes_space_environment[None-None] __________
+tests/audio/test_music_adapters.py:346: in test_ace_step_parent_excludes_space_environment
+    music._render_acestep_chunk(target, frame_count=8000, sample_rate=8000, mood='calm',
+src/carr_library/audio/music.py:1010: in _render_acestep_chunk
+    result = _run([_binary(manifest.asset(options['python'])), '-I', '-S', '-B', '-u', '-c', _ACESTEP_WORKER],
+tests/audio/test_music_adapters.py:334: in checked_run
+    assert Path(env[key]) == cache / 'hub'
+E   AssertionError: assert PosixPath('/tmp/resonance-9e5c-audio-baseline/test_ace_step_parent_excludes_4/outside-cache') == (PosixPath('/tmp/resonance-9e5c-audio-baseline/test_ace_step_parent_excludes_4/.ace-step-p8jcd2dt/hf-cache') / 'hub')
+E    +  where PosixPath('/tmp/resonance-9e5c-audio-baseline/test_ace_step_parent_excludes_4/outside-cache') = Path('/tmp/resonance-9e5c-audio-baseline/test_ace_step_parent_excludes_4/outside-cache')
+_ test_neural_cache_selectors_are_case_insensitive_and_do_not_mutate_parent[False] _
+tests/audio/test_res05_musicgen_preflight.py:124: in test_neural_cache_selectors_are_case_insensitive_and_do_not_mutate_parent
+    result = music._neural_cache_environment(parent, cache, transformers_cache=separate)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'carr_library.audio.music' has no attribute '_neural_cache_environment'
+_ test_neural_cache_selectors_are_case_insensitive_and_do_not_mutate_parent[True] _
+tests/audio/test_res05_musicgen_preflight.py:124: in test_neural_cache_selectors_are_case_insensitive_and_do_not_mutate_parent
+    result = music._neural_cache_environment(parent, cache, transformers_cache=separate)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'carr_library.audio.music' has no attribute '_neural_cache_environment'
+_ test_reviewed_small_rejects_incomplete_encoder_before_score_ownership[empty] _
+tests/audio/test_res05_musicgen_preflight.py:221: in test_reviewed_small_rejects_incomplete_encoder_before_score_ownership
+    _small_render_until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_musicgen_preflight.py:205: in _small_render_until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_musicgen_preflight.py:204: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_musicgen_preflight._ReachedBinary
+_ test_reviewed_small_rejects_incomplete_encoder_before_score_ownership[missing_ref] _
+tests/audio/test_res05_musicgen_preflight.py:221: in test_reviewed_small_rejects_incomplete_encoder_before_score_ownership
+    _small_render_until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_musicgen_preflight.py:205: in _small_render_until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_musicgen_preflight.py:204: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_musicgen_preflight._ReachedBinary
+_ test_reviewed_small_rejects_incomplete_encoder_before_score_ownership[bad_ref] _
+tests/audio/test_res05_musicgen_preflight.py:221: in test_reviewed_small_rejects_incomplete_encoder_before_score_ownership
+    _small_render_until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_musicgen_preflight.py:205: in _small_render_until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_musicgen_preflight.py:204: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_musicgen_preflight._ReachedBinary
+_ test_reviewed_small_rejects_incomplete_encoder_before_score_ownership[stale_ref] _
+tests/audio/test_res05_musicgen_preflight.py:221: in test_reviewed_small_rejects_incomplete_encoder_before_score_ownership
+    _small_render_until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_musicgen_preflight.py:205: in _small_render_until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_musicgen_preflight.py:204: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_musicgen_preflight._ReachedBinary
+_ test_reviewed_small_rejects_incomplete_encoder_before_score_ownership[missing_config] _
+tests/audio/test_res05_musicgen_preflight.py:221: in test_reviewed_small_rejects_incomplete_encoder_before_score_ownership
+    _small_render_until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_musicgen_preflight.py:205: in _small_render_until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_musicgen_preflight.py:204: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_musicgen_preflight._ReachedBinary
+_ test_reviewed_small_rejects_incomplete_encoder_before_score_ownership[missing_weights] _
+tests/audio/test_res05_musicgen_preflight.py:221: in test_reviewed_small_rejects_incomplete_encoder_before_score_ownership
+    _small_render_until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_musicgen_preflight.py:205: in _small_render_until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_musicgen_preflight.py:204: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_musicgen_preflight._ReachedBinary
+_ test_reviewed_small_rejects_incomplete_encoder_before_score_ownership[empty_weights] _
+tests/audio/test_res05_musicgen_preflight.py:221: in test_reviewed_small_rejects_incomplete_encoder_before_score_ownership
+    _small_render_until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_musicgen_preflight.py:205: in _small_render_until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_musicgen_preflight.py:204: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_musicgen_preflight._ReachedBinary
+_ test_reviewed_small_rejects_incomplete_encoder_before_score_ownership[missing_tokenizer] _
+tests/audio/test_res05_musicgen_preflight.py:221: in test_reviewed_small_rejects_incomplete_encoder_before_score_ownership
+    _small_render_until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_musicgen_preflight.py:205: in _small_render_until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_musicgen_preflight.py:204: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_musicgen_preflight._ReachedBinary
+_ test_reviewed_small_rejects_incomplete_encoder_before_score_ownership[empty_optional_tokenizer] _
+tests/audio/test_res05_musicgen_preflight.py:221: in test_reviewed_small_rejects_incomplete_encoder_before_score_ownership
+    _small_render_until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_musicgen_preflight.py:205: in _small_render_until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_musicgen_preflight.py:204: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_musicgen_preflight._ReachedBinary
+_______ test_reviewed_small_checks_cancellation_during_encoder_preflight _______
+tests/audio/test_res05_musicgen_preflight.py:246: in test_reviewed_small_checks_cancellation_during_encoder_preflight
+    music._music_profile(manifest, 'musicgen', cancelled)
+E   TypeError: _music_profile() takes 2 positional arguments but 3 were given
+_________ test_reviewed_small_ref_changed_to_other_installed_snapshot __________
+tests/audio/test_res05_musicgen_preflight.py:255: in test_reviewed_small_ref_changed_to_other_installed_snapshot
+    with pytest.raises(music.ModelManifestError, match='reference changed after verification'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'carr_library.audio.model_manifest.ModelManifestError'>
+________________ test_reviewed_small_cancel_after_selector_read ________________
+tests/audio/test_res05_musicgen_preflight.py:273: in test_reviewed_small_cancel_after_selector_read
+    music._musicgen_small_text_encoder(manifest, cancelled)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'carr_library.audio.music' has no attribute '_musicgen_small_text_encoder'
+_ test_invalid_receipt[{"engine":"wrong","engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1}] _
+tests/audio/test_res05_musicgen_strict_receipt.py:31: in test_invalid_receipt
+    run_chunk(monkeypatch,tmp_path,reply)
+tests/audio/test_res05_musicgen_strict_receipt.py:94: in run_chunk
+    music._render_musicgen_chunk(out,frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=17,gain=.5,ffmpeg=ffmpeg,manifest=profile,previous=None,cancelled=lambda:stopped)
+src/carr_library/audio/music.py:464: in _render_musicgen_chunk
+    result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+tests/audio/test_res05_musicgen_strict_receipt.py:78: in run
+    assert env[key] == str(cache / 'hub')
+E   AssertionError: assert '/tmp/resonan...outside-cache' == '/tmp/resonan.../hf-cache/hub'
+E     
+E     Skipping 57 identical leading characters in diff, use -v to show
+E     - _engine_0/model/hf-cache/hub
+E     + _engine_0/outside-cache
+_ test_invalid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1,"frames":8000}] _
+tests/audio/test_res05_musicgen_strict_receipt.py:31: in test_invalid_receipt
+    run_chunk(monkeypatch,tmp_path,reply)
+tests/audio/test_res05_musicgen_strict_receipt.py:94: in run_chunk
+    music._render_musicgen_chunk(out,frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=17,gain=.5,ffmpeg=ffmpeg,manifest=profile,previous=None,cancelled=lambda:stopped)
+src/carr_library/audio/music.py:464: in _render_musicgen_chunk
+    result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+tests/audio/test_res05_musicgen_strict_receipt.py:78: in run
+    assert env[key] == str(cache / 'hub')
+E   AssertionError: assert '/tmp/resonan...outside-cache' == '/tmp/resonan.../hf-cache/hub'
+E     
+E     Skipping 57 identical leading characters in diff, use -v to show
+E     - _engine_1/model/hf-cache/hub
+E     + _engine_1/outside-cache
+_ test_invalid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1,"sample_rate":8000}] _
+tests/audio/test_res05_musicgen_strict_receipt.py:31: in test_invalid_receipt
+    run_chunk(monkeypatch,tmp_path,reply)
+tests/audio/test_res05_musicgen_strict_receipt.py:94: in run_chunk
+    music._render_musicgen_chunk(out,frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=17,gain=.5,ffmpeg=ffmpeg,manifest=profile,previous=None,cancelled=lambda:stopped)
+src/carr_library/audio/music.py:464: in _render_musicgen_chunk
+    result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+tests/audio/test_res05_musicgen_strict_receipt.py:78: in run
+    assert env[key] == str(cache / 'hub')
+E   AssertionError: assert '/tmp/resonan...outside-cache' == '/tmp/resonan.../hf-cache/hub'
+E     
+E     Skipping 57 identical leading characters in diff, use -v to show
+E     - _engine_2/model/hf-cache/hub
+E     + _engine_2/outside-cache
+_ test_invalid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1,"channels":1}] _
+tests/audio/test_res05_musicgen_strict_receipt.py:31: in test_invalid_receipt
+    run_chunk(monkeypatch,tmp_path,reply)
+tests/audio/test_res05_musicgen_strict_receipt.py:94: in run_chunk
+    music._render_musicgen_chunk(out,frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=17,gain=.5,ffmpeg=ffmpeg,manifest=profile,previous=None,cancelled=lambda:stopped)
+src/carr_library/audio/music.py:464: in _render_musicgen_chunk
+    result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+tests/audio/test_res05_musicgen_strict_receipt.py:78: in run
+    assert env[key] == str(cache / 'hub')
+E   AssertionError: assert '/tmp/resonan...outside-cache' == '/tmp/resonan.../hf-cache/hub'
+E     
+E     Skipping 57 identical leading characters in diff, use -v to show
+E     - _engine_3/model/hf-cache/hub
+E     + _engine_3/outside-cache
+_ test_invalid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ] _
+tests/audio/test_res05_musicgen_strict_receipt.py:31: in test_invalid_receipt
+    run_chunk(monkeypatch,tmp_path,reply)
+tests/audio/test_res05_musicgen_strict_receipt.py:94: in run_chunk
+    music._render_musicgen_chunk(out,frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=17,gain=.5,ffmpeg=ffmpeg,manifest=profile,previous=None,cancelled=lambda:stopped)
+src/carr_library/audio/music.py:464: in _render_musicgen_chunk
+    result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+tests/audio/test_res05_musicgen_strict_receipt.py:78: in run
+    assert env[key] == str(cache / 'hub')
+E   AssertionError: assert '/tmp/resonan...outside-cache' == '/tmp/resonan.../hf-cache/hub'
+E     
+E     Skipping 57 identical leading characters in diff, use -v to show
+E     - _engine_4/model/hf-cache/hub
+E     + _engine_4/outside-cache
+_ test_invalid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1}] _
+tests/audio/test_res05_musicgen_strict_receipt.py:31: in test_invalid_receipt
+    run_chunk(monkeypatch,tmp_path,reply)
+tests/audio/test_res05_musicgen_strict_receipt.py:94: in run_chunk
+    music._render_musicgen_chunk(out,frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=17,gain=.5,ffmpeg=ffmpeg,manifest=profile,previous=None,cancelled=lambda:stopped)
+src/carr_library/audio/music.py:464: in _render_musicgen_chunk
+    result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+tests/audio/test_res05_musicgen_strict_receipt.py:78: in run
+    assert env[key] == str(cache / 'hub')
+E   AssertionError: assert '/tmp/resonan...outside-cache' == '/tmp/resonan.../hf-cache/hub'
+E     
+E     Skipping 57 identical leading characters in diff, use -v to show
+E     - _engine_5/model/hf-cache/hub
+E     + _engine_5/outside-cache
+_________________________ test_invalid_receipt[reply6] _________________________
+tests/audio/test_res05_musicgen_strict_receipt.py:31: in test_invalid_receipt
+    run_chunk(monkeypatch,tmp_path,reply)
+tests/audio/test_res05_musicgen_strict_receipt.py:94: in run_chunk
+    music._render_musicgen_chunk(out,frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=17,gain=.5,ffmpeg=ffmpeg,manifest=profile,previous=None,cancelled=lambda:stopped)
+src/carr_library/audio/music.py:464: in _render_musicgen_chunk
+    result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+tests/audio/test_res05_musicgen_strict_receipt.py:78: in run
+    assert env[key] == str(cache / 'hub')
+E   AssertionError: assert '/tmp/resonan...outside-cache' == '/tmp/resonan.../hf-cache/hub'
+E     
+E     Skipping 55 identical leading characters in diff, use -v to show
+E     - _reply6_0/model/hf-cache/hub
+E     + _reply6_0/outside-cache
+_ test_invalid_receipt[{"engine":"musicgen","frames":8000.0,"sample_rate":8000,"channels":1}] _
+tests/audio/test_res05_musicgen_strict_receipt.py:31: in test_invalid_receipt
+    run_chunk(monkeypatch,tmp_path,reply)
+tests/audio/test_res05_musicgen_strict_receipt.py:94: in run_chunk
+    music._render_musicgen_chunk(out,frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=17,gain=.5,ffmpeg=ffmpeg,manifest=profile,previous=None,cancelled=lambda:stopped)
+src/carr_library/audio/music.py:464: in _render_musicgen_chunk
+    result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+tests/audio/test_res05_musicgen_strict_receipt.py:78: in run
+    assert env[key] == str(cache / 'hub')
+E   AssertionError: assert '/tmp/resonan...outside-cache' == '/tmp/resonan.../hf-cache/hub'
+E     
+E     Skipping 57 identical leading characters in diff, use -v to show
+E     - _engine_6/model/hf-cache/hub
+E     + _engine_6/outside-cache
+_ test_invalid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":true}] _
+tests/audio/test_res05_musicgen_strict_receipt.py:31: in test_invalid_receipt
+    run_chunk(monkeypatch,tmp_path,reply)
+tests/audio/test_res05_musicgen_strict_receipt.py:94: in run_chunk
+    music._render_musicgen_chunk(out,frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=17,gain=.5,ffmpeg=ffmpeg,manifest=profile,previous=None,cancelled=lambda:stopped)
+src/carr_library/audio/music.py:464: in _render_musicgen_chunk
+    result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+tests/audio/test_res05_musicgen_strict_receipt.py:78: in run
+    assert env[key] == str(cache / 'hub')
+E   AssertionError: assert '/tmp/resonan...outside-cache' == '/tmp/resonan.../hf-cache/hub'
+E     
+E     Skipping 57 identical leading characters in diff, use -v to show
+E     - _engine_7/model/hf-cache/hub
+E     + _engine_7/outside-cache
+_ test_invalid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":2}] _
+tests/audio/test_res05_musicgen_strict_receipt.py:31: in test_invalid_receipt
+    run_chunk(monkeypatch,tmp_path,reply)
+tests/audio/test_res05_musicgen_strict_receipt.py:94: in run_chunk
+    music._render_musicgen_chunk(out,frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=17,gain=.5,ffmpeg=ffmpeg,manifest=profile,previous=None,cancelled=lambda:stopped)
+src/carr_library/audio/music.py:464: in _render_musicgen_chunk
+    result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+tests/audio/test_res05_musicgen_strict_receipt.py:78: in run
+    assert env[key] == str(cache / 'hub')
+E   AssertionError: assert '/tmp/resonan...outside-cache' == '/tmp/resonan.../hf-cache/hub'
+E     
+E     Skipping 57 identical leading characters in diff, use -v to show
+E     - _engine_8/model/hf-cache/hub
+E     + _engine_8/outside-cache
+_ test_invalid_receipt[{"engine":"ace-step","frames":8000,"sample_rate":8000,"channels":1}] _
+tests/audio/test_res05_musicgen_strict_receipt.py:31: in test_invalid_receipt
+    run_chunk(monkeypatch,tmp_path,reply)
+tests/audio/test_res05_musicgen_strict_receipt.py:94: in run_chunk
+    music._render_musicgen_chunk(out,frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=17,gain=.5,ffmpeg=ffmpeg,manifest=profile,previous=None,cancelled=lambda:stopped)
+src/carr_library/audio/music.py:464: in _render_musicgen_chunk
+    result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+tests/audio/test_res05_musicgen_strict_receipt.py:78: in run
+    assert env[key] == str(cache / 'hub')
+E   AssertionError: assert '/tmp/resonan...outside-cache' == '/tmp/resonan.../hf-cache/hub'
+E     
+E     Skipping 57 identical leading characters in diff, use -v to show
+E     - _engine_9/model/hf-cache/hub
+E     + _engine_9/outside-cache
+_ test_invalid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1,"extra":1}] _
+tests/audio/test_res05_musicgen_strict_receipt.py:31: in test_invalid_receipt
+    run_chunk(monkeypatch,tmp_path,reply)
+tests/audio/test_res05_musicgen_strict_receipt.py:94: in run_chunk
+    music._render_musicgen_chunk(out,frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=17,gain=.5,ffmpeg=ffmpeg,manifest=profile,previous=None,cancelled=lambda:stopped)
+src/carr_library/audio/music.py:464: in _render_musicgen_chunk
+    result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+tests/audio/test_res05_musicgen_strict_receipt.py:78: in run
+    assert env[key] == str(cache / 'hub')
+E   AssertionError: assert '/tmp/resonan...outside-cache' == '/tmp/resonan.../hf-cache/hub'
+E     
+E     Skipping 58 identical leading characters in diff, use -v to show
+E     - engine_10/model/hf-cache/hub
+E     + engine_10/outside-cache
+___________________________ test_invalid_receipt[[]] ___________________________
+tests/audio/test_res05_musicgen_strict_receipt.py:31: in test_invalid_receipt
+    run_chunk(monkeypatch,tmp_path,reply)
+tests/audio/test_res05_musicgen_strict_receipt.py:94: in run_chunk
+    music._render_musicgen_chunk(out,frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=17,gain=.5,ffmpeg=ffmpeg,manifest=profile,previous=None,cancelled=lambda:stopped)
+src/carr_library/audio/music.py:464: in _render_musicgen_chunk
+    result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+tests/audio/test_res05_musicgen_strict_receipt.py:78: in run
+    assert env[key] == str(cache / 'hub')
+E   AssertionError: assert '/tmp/resonan...outside-cache' == '/tmp/resonan.../hf-cache/hub'
+E     
+E     Skipping 51 identical leading characters in diff, use -v to show
+E     - eipt____0/model/hf-cache/hub
+E     + eipt____0/outside-cache
+__________________________ test_invalid_receipt[\xff] __________________________
+tests/audio/test_res05_musicgen_strict_receipt.py:31: in test_invalid_receipt
+    run_chunk(monkeypatch,tmp_path,reply)
+tests/audio/test_res05_musicgen_strict_receipt.py:94: in run_chunk
+    music._render_musicgen_chunk(out,frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=17,gain=.5,ffmpeg=ffmpeg,manifest=profile,previous=None,cancelled=lambda:stopped)
+src/carr_library/audio/music.py:464: in _render_musicgen_chunk
+    result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+tests/audio/test_res05_musicgen_strict_receipt.py:78: in run
+    assert env[key] == str(cache / 'hub')
+E   AssertionError: assert '/tmp/resonan...outside-cache' == '/tmp/resonan.../hf-cache/hub'
+E     
+E     Skipping 53 identical leading characters in diff, use -v to show
+E     - pt__xff_0/model/hf-cache/hub
+E     + pt__xff_0/outside-cache
+____________________________ test_invalid_receipt[] ____________________________
+tests/audio/test_res05_musicgen_strict_receipt.py:31: in test_invalid_receipt
+    run_chunk(monkeypatch,tmp_path,reply)
+tests/audio/test_res05_musicgen_strict_receipt.py:94: in run_chunk
+    music._render_musicgen_chunk(out,frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=17,gain=.5,ffmpeg=ffmpeg,manifest=profile,previous=None,cancelled=lambda:stopped)
+src/carr_library/audio/music.py:464: in _render_musicgen_chunk
+    result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+tests/audio/test_res05_musicgen_strict_receipt.py:78: in run
+    assert env[key] == str(cache / 'hub')
+E   AssertionError: assert '/tmp/resonan...outside-cache' == '/tmp/resonan.../hf-cache/hub'
+E     
+E     Skipping 49 identical leading characters in diff, use -v to show
+E     - eceipt__0/model/hf-cache/hub
+E     + eceipt__0/outside-cache
+_ test_invalid_receipt[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]] _
+tests/audio/test_res05_musicgen_strict_receipt.py:31: in test_invalid_receipt
+    run_chunk(monkeypatch,tmp_path,reply)
+tests/audio/test_res05_musicgen_strict_receipt.py:94: in run_chunk
+    music._render_musicgen_chunk(out,frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=17,gain=.5,ffmpeg=ffmpeg,manifest=profile,previous=None,cancelled=lambda:stopped)
+src/carr_library/audio/music.py:464: in _render_musicgen_chunk
+    result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+tests/audio/test_res05_musicgen_strict_receipt.py:78: in run
+    assert env[key] == str(cache / 'hub')
+E   AssertionError: assert '/tmp/resonan...outside-cache' == '/tmp/resonan.../hf-cache/hub'
+E     
+E     Skipping 57 identical leading characters in diff, use -v to show
+E     - ________0/model/hf-cache/hub
+E     + ________0/outside-cache
+__________________________ test_invalid_receipt[None] __________________________
+tests/audio/test_res05_musicgen_strict_receipt.py:31: in test_invalid_receipt
+    run_chunk(monkeypatch,tmp_path,reply)
+tests/audio/test_res05_musicgen_strict_receipt.py:94: in run_chunk
+    music._render_musicgen_chunk(out,frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=17,gain=.5,ffmpeg=ffmpeg,manifest=profile,previous=None,cancelled=lambda:stopped)
+src/carr_library/audio/music.py:464: in _render_musicgen_chunk
+    result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+tests/audio/test_res05_musicgen_strict_receipt.py:78: in run
+    assert env[key] == str(cache / 'hub')
+E   AssertionError: assert '/tmp/resonan...outside-cache' == '/tmp/resonan.../hf-cache/hub'
+E     
+E     Skipping 53 identical leading characters in diff, use -v to show
+E     - pt_None_0/model/hf-cache/hub
+E     + pt_None_0/outside-cache
+_ test_valid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1}] _
+tests/audio/test_res05_musicgen_strict_receipt.py:38: in test_valid_receipt
+    out,calls=run_chunk(monkeypatch,tmp_path,reply)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/audio/test_res05_musicgen_strict_receipt.py:94: in run_chunk
+    music._render_musicgen_chunk(out,frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=17,gain=.5,ffmpeg=ffmpeg,manifest=profile,previous=None,cancelled=lambda:stopped)
+src/carr_library/audio/music.py:464: in _render_musicgen_chunk
+    result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+tests/audio/test_res05_musicgen_strict_receipt.py:78: in run
+    assert env[key] == str(cache / 'hub')
+E   AssertionError: assert '/tmp/resonan...outside-cache' == '/tmp/resonan.../hf-cache/hub'
+E     
+E     Skipping 57 identical leading characters in diff, use -v to show
+E     - ngine___0/model/hf-cache/hub
+E     + ngine___0/outside-cache
+_ test_valid_receipt[\n{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1}\n] _
+tests/audio/test_res05_musicgen_strict_receipt.py:38: in test_valid_receipt
+    out,calls=run_chunk(monkeypatch,tmp_path,reply)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/audio/test_res05_musicgen_strict_receipt.py:94: in run_chunk
+    music._render_musicgen_chunk(out,frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=17,gain=.5,ffmpeg=ffmpeg,manifest=profile,previous=None,cancelled=lambda:stopped)
+src/carr_library/audio/music.py:464: in _render_musicgen_chunk
+    result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+tests/audio/test_res05_musicgen_strict_receipt.py:78: in run
+    assert env[key] == str(cache / 'hub')
+E   AssertionError: assert '/tmp/resonan...outside-cache' == '/tmp/resonan.../hf-cache/hub'
+E     
+E     Skipping 57 identical leading characters in diff, use -v to show
+E     - _engine_0/model/hf-cache/hub
+E     + _engine_0/outside-cache
+_ test_valid_receipt[{"channels":1,"sample_rate":8000,"frames":8000,"engine":"musicgen"}] _
+tests/audio/test_res05_musicgen_strict_receipt.py:38: in test_valid_receipt
+    out,calls=run_chunk(monkeypatch,tmp_path,reply)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/audio/test_res05_musicgen_strict_receipt.py:94: in run_chunk
+    music._render_musicgen_chunk(out,frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=17,gain=.5,ffmpeg=ffmpeg,manifest=profile,previous=None,cancelled=lambda:stopped)
+src/carr_library/audio/music.py:464: in _render_musicgen_chunk
+    result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+tests/audio/test_res05_musicgen_strict_receipt.py:78: in run
+    assert env[key] == str(cache / 'hub')
+E   AssertionError: assert '/tmp/resonan...outside-cache' == '/tmp/resonan.../hf-cache/hub'
+E     
+E     Skipping 57 identical leading characters in diff, use -v to show
+E     - hannels_0/model/hf-cache/hub
+E     + hannels_0/outside-cache
+________________________ test_worker_boundaries[cancel] ________________________
+tests/audio/test_res05_musicgen_strict_receipt.py:49: in test_worker_boundaries
+    run_chunk(monkeypatch,tmp_path,GOOD if case!='too_short' else GOOD.replace(b'"frames":8000',b'"frames":100'),case=case)
+tests/audio/test_res05_musicgen_strict_receipt.py:94: in run_chunk
+    music._render_musicgen_chunk(out,frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=17,gain=.5,ffmpeg=ffmpeg,manifest=profile,previous=None,cancelled=lambda:stopped)
+src/carr_library/audio/music.py:464: in _render_musicgen_chunk
+    result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+tests/audio/test_res05_musicgen_strict_receipt.py:78: in run
+    assert env[key] == str(cache / 'hub')
+E   AssertionError: assert '/tmp/resonan...outside-cache' == '/tmp/resonan.../hf-cache/hub'
+E     
+E     Skipping 57 identical leading characters in diff, use -v to show
+E     - _cancel_0/model/hf-cache/hub
+E     + _cancel_0/outside-cache
+______________________ test_worker_boundaries[truncated] _______________________
+tests/audio/test_res05_musicgen_strict_receipt.py:49: in test_worker_boundaries
+    run_chunk(monkeypatch,tmp_path,GOOD if case!='too_short' else GOOD.replace(b'"frames":8000',b'"frames":100'),case=case)
+tests/audio/test_res05_musicgen_strict_receipt.py:94: in run_chunk
+    music._render_musicgen_chunk(out,frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=17,gain=.5,ffmpeg=ffmpeg,manifest=profile,previous=None,cancelled=lambda:stopped)
+src/carr_library/audio/music.py:464: in _render_musicgen_chunk
+    result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+tests/audio/test_res05_musicgen_strict_receipt.py:78: in run
+    assert env[key] == str(cache / 'hub')
+E   AssertionError: assert '/tmp/resonan...outside-cache' == '/tmp/resonan.../hf-cache/hub'
+E     
+E     Skipping 57 identical leading characters in diff, use -v to show
+E     - _truncat0/model/hf-cache/hub
+E     + _truncat0/outside-cache
+______________________ test_worker_boundaries[too_short] _______________________
+tests/audio/test_res05_musicgen_strict_receipt.py:49: in test_worker_boundaries
+    run_chunk(monkeypatch,tmp_path,GOOD if case!='too_short' else GOOD.replace(b'"frames":8000',b'"frames":100'),case=case)
+tests/audio/test_res05_musicgen_strict_receipt.py:94: in run_chunk
+    music._render_musicgen_chunk(out,frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=17,gain=.5,ffmpeg=ffmpeg,manifest=profile,previous=None,cancelled=lambda:stopped)
+src/carr_library/audio/music.py:464: in _render_musicgen_chunk
+    result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+tests/audio/test_res05_musicgen_strict_receipt.py:78: in run
+    assert env[key] == str(cache / 'hub')
+E   AssertionError: assert '/tmp/resonan...outside-cache' == '/tmp/resonan.../hf-cache/hub'
+E     
+E     Skipping 57 identical leading characters in diff, use -v to show
+E     - _too_sho0/model/hf-cache/hub
+E     + _too_sho0/outside-cache
+__________ test_receipt_revision_and_continuation[musicgen-None-cpu] ___________
+tests/audio/test_res05_neural_checkpoint_revision.py:53: in test_receipt_revision_and_continuation
+    assert state['settings']['neural_cache_environment_revision'] == 1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'neural_cache_environment_revision'
+____________ test_receipt_revision_and_continuation[musicgen-1-cpu] ____________
+tests/audio/test_res05_neural_checkpoint_revision.py:53: in test_receipt_revision_and_continuation
+    assert state['settings']['neural_cache_environment_revision'] == 1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'neural_cache_environment_revision'
+____________ test_receipt_revision_and_continuation[musicgen-2-cpu] ____________
+tests/audio/test_res05_neural_checkpoint_revision.py:53: in test_receipt_revision_and_continuation
+    assert state['settings']['neural_cache_environment_revision'] == 1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'neural_cache_environment_revision'
+__________ test_receipt_revision_and_continuation[ace-step-None-cpu] ___________
+tests/audio/test_res05_neural_checkpoint_revision.py:53: in test_receipt_revision_and_continuation
+    assert state['settings']['neural_cache_environment_revision'] == 1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'neural_cache_environment_revision'
+____________ test_receipt_revision_and_continuation[ace-step-0-cpu] ____________
+tests/audio/test_res05_neural_checkpoint_revision.py:53: in test_receipt_revision_and_continuation
+    assert state['settings']['neural_cache_environment_revision'] == 1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'neural_cache_environment_revision'
+__________ test_receipt_revision_and_continuation[ace-step-None-cuda] __________
+tests/audio/test_res05_neural_checkpoint_revision.py:53: in test_receipt_revision_and_continuation
+    assert state['settings']['neural_cache_environment_revision'] == 1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'neural_cache_environment_revision'
+___________ test_receipt_revision_and_continuation[ace-step-0-cuda] ____________
+tests/audio/test_res05_neural_checkpoint_revision.py:53: in test_receipt_revision_and_continuation
+    assert state['settings']['neural_cache_environment_revision'] == 1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'neural_cache_environment_revision'
+________ test_bad_component_refused_before_score_ownership[missing-vae] ________
+tests/audio/test_res05_acestep_weight_preflight.py:78: in test_bad_component_refused_before_score_ownership
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+_ test_bad_component_refused_before_score_ownership[missing-Qwen3-Embedding-0.6B] _
+tests/audio/test_res05_acestep_weight_preflight.py:78: in test_bad_component_refused_before_score_ownership
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+_ test_bad_component_refused_before_score_ownership[missing-acestep-v15-turbo] _
+tests/audio/test_res05_acestep_weight_preflight.py:78: in test_bad_component_refused_before_score_ownership
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+_________ test_bad_component_refused_before_score_ownership[empty-vae] _________
+tests/audio/test_res05_acestep_weight_preflight.py:78: in test_bad_component_refused_before_score_ownership
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+_ test_bad_component_refused_before_score_ownership[empty-Qwen3-Embedding-0.6B] _
+tests/audio/test_res05_acestep_weight_preflight.py:78: in test_bad_component_refused_before_score_ownership
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+__ test_bad_component_refused_before_score_ownership[empty-acestep-v15-turbo] __
+tests/audio/test_res05_acestep_weight_preflight.py:78: in test_bad_component_refused_before_score_ownership
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+____________________ test_checkpoint_preflight_cancellation ____________________
+tests/audio/test_res05_acestep_weight_preflight.py:102: in test_checkpoint_preflight_cancellation
+    music._acestep_component_weights(manifest, COMPONENTS[0], cancelled)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'carr_library.audio.music' has no attribute '_acestep_component_weights'
+________ test_bad_shard_index_refused_before_score_ownership[not-json] _________
+tests/audio/test_res05_acestep_weight_preflight.py:149: in test_bad_shard_index_refused_before_score_ownership
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+_______ test_bad_shard_index_refused_before_score_ownership[non-object] ________
+tests/audio/test_res05_acestep_weight_preflight.py:149: in test_bad_shard_index_refused_before_score_ownership
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+_______ test_bad_shard_index_refused_before_score_ownership[missing-map] _______
+tests/audio/test_res05_acestep_weight_preflight.py:149: in test_bad_shard_index_refused_before_score_ownership
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+________ test_bad_shard_index_refused_before_score_ownership[empty-map] ________
+tests/audio/test_res05_acestep_weight_preflight.py:149: in test_bad_shard_index_refused_before_score_ownership
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+_____ test_bad_shard_index_refused_before_score_ownership[non-object-map] ______
+tests/audio/test_res05_acestep_weight_preflight.py:149: in test_bad_shard_index_refused_before_score_ownership
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+____ test_bad_shard_index_refused_before_score_ownership[duplicate-tensor] _____
+tests/audio/test_res05_acestep_weight_preflight.py:149: in test_bad_shard_index_refused_before_score_ownership
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+____ test_bad_shard_index_refused_before_score_ownership[non-string-shard] _____
+tests/audio/test_res05_acestep_weight_preflight.py:149: in test_bad_shard_index_refused_before_score_ownership
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+______ test_bad_shard_index_refused_before_score_ownership[empty-tensor] _______
+tests/audio/test_res05_acestep_weight_preflight.py:149: in test_bad_shard_index_refused_before_score_ownership
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+_______ test_bad_shard_index_refused_before_score_ownership[parent-path] _______
+tests/audio/test_res05_acestep_weight_preflight.py:149: in test_bad_shard_index_refused_before_score_ownership
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+_______ test_bad_shard_index_refused_before_score_ownership[nested-path] _______
+tests/audio/test_res05_acestep_weight_preflight.py:149: in test_bad_shard_index_refused_before_score_ownership
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+_______ test_bad_shard_index_refused_before_score_ownership[drive-path] ________
+tests/audio/test_res05_acestep_weight_preflight.py:149: in test_bad_shard_index_refused_before_score_ownership
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+______ test_bad_shard_index_refused_before_score_ownership[wrong-suffix] _______
+tests/audio/test_res05_acestep_weight_preflight.py:149: in test_bad_shard_index_refused_before_score_ownership
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+______ test_bad_shard_index_refused_before_score_ownership[missing-shard] ______
+tests/audio/test_res05_acestep_weight_preflight.py:149: in test_bad_shard_index_refused_before_score_ownership
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+_______ test_bad_shard_index_refused_before_score_ownership[empty-shard] _______
+tests/audio/test_res05_acestep_weight_preflight.py:149: in test_bad_shard_index_refused_before_score_ownership
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+________ test_bad_shard_index_refused_before_score_ownership[deep-json] ________
+tests/audio/test_res05_acestep_weight_preflight.py:149: in test_bad_shard_index_refused_before_score_ownership
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+_____ test_bad_shard_index_refused_before_score_ownership[oversize-index] ______
+tests/audio/test_res05_acestep_weight_preflight.py:149: in test_bad_shard_index_refused_before_score_ownership
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+______________ test_index_replacement_after_manifest_verification ______________
+tests/audio/test_res05_acestep_weight_preflight.py:172: in test_index_replacement_after_manifest_verification
+    music._acestep_component_weights(manifest, COMPONENTS[0], lambda: False)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'carr_library.audio.music' has no attribute '_acestep_component_weights'
+___________________ test_shard_index_iteration_cancellation ____________________
+tests/audio/test_res05_acestep_weight_preflight.py:185: in test_shard_index_iteration_cancellation
+    music._acestep_index_shards(manifest, 'checkpoints/' + COMPONENTS[0], NAMES[1],
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'carr_library.audio.music' has no attribute '_acestep_index_shards'
+_ test_ace_step_hardlink_refused_before_score_and_production_admission[manifest.json] _
+tests/audio/test_res05_acestep_weight_preflight.py:207: in test_ace_step_hardlink_refused_before_score_and_production_admission
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+_ test_ace_step_hardlink_refused_before_score_and_production_admission[python] _
+tests/audio/test_res05_acestep_weight_preflight.py:207: in test_ace_step_hardlink_refused_before_score_and_production_admission
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+_ test_ace_step_hardlink_refused_before_score_and_production_admission[checkpoints/vae/model.safetensors] _
+tests/audio/test_res05_acestep_weight_preflight.py:207: in test_ace_step_hardlink_refused_before_score_and_production_admission
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+_ test_ace_step_hardlink_refused_before_score_and_production_admission[checkpoints/Qwen3-Embedding-0.6B/model.safetensors] _
+tests/audio/test_res05_acestep_weight_preflight.py:207: in test_ace_step_hardlink_refused_before_score_and_production_admission
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+_ test_ace_step_hardlink_refused_before_score_and_production_admission[checkpoints/acestep-v15-turbo/model.safetensors] _
+tests/audio/test_res05_acestep_weight_preflight.py:207: in test_ace_step_hardlink_refused_before_score_and_production_admission
+    until_binary(target, manifest, monkeypatch)
+tests/audio/test_res05_acestep_weight_preflight.py:64: in until_binary
+    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
+src/carr_library/audio/music.py:1155: in _render_music_bound
+    check_binary()
+tests/audio/test_res05_acestep_weight_preflight.py:63: in reached_binary
+    raise _ReachedBinary()
+E   test_res05_acestep_weight_preflight._ReachedBinary
+__________ test_ace_step_late_hardlink_refused_after_clean_admission ___________
+tests/audio/test_res05_acestep_weight_preflight.py:226: in test_ace_step_late_hardlink_refused_after_clean_admission
+    music._verify_music_manifest(manifest, lambda: False)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'carr_library.audio.music' has no attribute '_verify_music_manifest'
+____________________ test_real_pinned_multilingual_and_osd _____________________
+tests/extract/test_runtime_identity.py:36: in test_real_pinned_multilingual_and_osd
+    a = ri.runtime_identity(cfg)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/extract/runtime_identity.py:133: in runtime_identity
+    raise IdentityError('OCR runtime fingerprint unavailable') from None
+E   carr_library.extract.runtime_identity.IdentityError: OCR runtime fingerprint unavailable
+_____ test_automatic_page_coverage_is_bound_to_resume_identity[True-True] ______
+tests/extract/test_runtime_identity.py:172: in test_automatic_page_coverage_is_bound_to_resume_identity
+    assert before['source_sha256']['ocr_page_coverage.py'] == sha256(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'ocr_page_coverage.py'
+_____ test_automatic_page_coverage_is_bound_to_resume_identity[True-False] _____
+tests/extract/test_runtime_identity.py:172: in test_automatic_page_coverage_is_bound_to_resume_identity
+    assert before['source_sha256']['ocr_page_coverage.py'] == sha256(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'ocr_page_coverage.py'
+_____ test_automatic_page_coverage_is_bound_to_resume_identity[False-True] _____
+tests/extract/test_runtime_identity.py:172: in test_automatic_page_coverage_is_bound_to_resume_identity
+    assert before['source_sha256']['ocr_page_coverage.py'] == sha256(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'ocr_page_coverage.py'
+____ test_automatic_page_coverage_is_bound_to_resume_identity[False-False] _____
+tests/extract/test_runtime_identity.py:172: in test_automatic_page_coverage_is_bound_to_resume_identity
+    assert before['source_sha256']['ocr_page_coverage.py'] == sha256(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'ocr_page_coverage.py'
+=========================== short test summary info ============================
+FAILED tests/audio/test_res03_export_receipt_identity.py::test_new_export_rejects_source_receipt_type_change_during_copy[1-True]
+FAILED tests/audio/test_res03_export_receipt_identity.py::test_new_export_rejects_source_receipt_type_change_during_copy[1-1.0]
+FAILED tests/audio/test_res03_export_receipt_identity.py::test_new_export_rejects_source_receipt_type_change_during_copy[0-False]
+FAILED tests/audio/test_res03_export_receipt_identity.py::test_new_export_rejects_source_receipt_type_change_during_copy[0-0.0]
+FAILED tests/audio/test_res03_export_receipt_identity.py::test_book_export_rechecks_source_after_destination_review[type-False]
+FAILED tests/audio/test_res03_export_receipt_identity.py::test_book_export_rechecks_source_after_destination_review[type-True]
+FAILED tests/audio/test_res03_export_receipt_identity.py::test_book_export_rechecks_source_after_destination_review[value-False]
+FAILED tests/audio/test_res03_export_receipt_identity.py::test_book_export_rechecks_source_after_destination_review[value-True]
+FAILED tests/audio/test_res03_export_receipt_identity.py::test_book_export_rechecks_source_after_destination_review[pcm-False]
+FAILED tests/audio/test_res03_export_receipt_identity.py::test_book_export_rechecks_source_after_destination_review[pcm-True]
+FAILED tests/audio/test_res03_retained_asset_review.py::test_final_atomic_directory_rejects_unsealed_output[wrong-checksum]
+FAILED tests/audio/test_clip_render.py::test_cached_clip_preview_retains_pcm_until_acknowledgement[final-refusal]
+FAILED tests/audio/test_clip_render.py::test_cached_clip_preview_retains_pcm_until_acknowledgement[late-write]
+FAILED tests/audio/test_res04_implicit_clip_identity.py::test_retained_clip_edit_cannot_acknowledge_failed_final_reader[edit]
+FAILED tests/audio/test_res04_implicit_clip_identity.py::test_retained_clip_edit_cannot_acknowledge_failed_final_reader[move]
+FAILED tests/audio/test_res04_implicit_clip_identity.py::test_retained_clip_edit_cannot_acknowledge_failed_final_reader[split]
+FAILED tests/audio/test_res04_implicit_clip_identity.py::test_retained_clip_edit_cannot_acknowledge_failed_final_reader[join]
+FAILED tests/audio/test_res04_implicit_clip_identity.py::test_retained_clip_edit_cannot_acknowledge_failed_final_reader[copy]
+FAILED tests/audio/test_res04_implicit_clip_identity.py::test_retained_clip_edit_cannot_acknowledge_failed_final_reader[cut]
+FAILED tests/audio/test_res04_implicit_clip_identity.py::test_retained_clip_edit_cannot_acknowledge_failed_final_reader[paste]
+FAILED tests/audio/test_res04_implicit_clip_identity.py::test_clip_edit_detects_mutation_after_script_validation
+FAILED tests/audio/test_res04_loudness_measurement.py::test_report_order[order2]
+FAILED tests/audio/test_res04_loudness_measurement.py::test_report_order[order3]
+FAILED tests/audio/test_res04_loudness_measurement.py::test_report_order[order4]
+FAILED tests/audio/test_res04_loudness_measurement.py::test_report_order[order5]
+FAILED tests/audio/test_res04_loudness_measurement.py::test_multiple_reports_are_rejected[False-{"input_tp":"-9","input_lra":"0","input_i":"-30"}]
+FAILED tests/audio/test_res04_loudness_measurement.py::test_multiple_reports_are_rejected[False-{"input_lra":"0","input_i":"-30","input_tp":"-9"}]
+FAILED tests/audio/test_res04_loudness_measurement.py::test_multiple_reports_are_rejected[False-{"input_tp":"-9"}]
+FAILED tests/audio/test_res04_loudness_measurement.py::test_multiple_reports_are_rejected[False-{"input_lra":"0","input_i":"-30","input_i":"-31","input_tp":"-9"}]
+FAILED tests/audio/test_res04_loudness_measurement.py::test_multiple_reports_are_rejected[True-{"input_tp":"-9","input_lra":"0","input_i":"-30"}]
+FAILED tests/audio/test_res04_loudness_measurement.py::test_multiple_reports_are_rejected[True-{"input_lra":"0","input_i":"-30","input_tp":"-9"}]
+FAILED tests/audio/test_res04_loudness_measurement.py::test_multiple_reports_are_rejected[True-{"input_tp":"-9"}]
+FAILED tests/audio/test_res04_loudness_measurement.py::test_multiple_reports_are_rejected[True-{"input_lra":"0","input_i":"-30","input_i":"-31","input_tp":"-9"}]
+FAILED tests/audio/test_res08_adts_partial_id3.py::test_recognized_partial_id3_header[start-3]
+FAILED tests/audio/test_res08_adts_partial_id3.py::test_recognized_partial_id3_header[start-4]
+FAILED tests/audio/test_res08_adts_partial_id3.py::test_recognized_partial_id3_header[start-5]
+FAILED tests/audio/test_res08_adts_partial_id3.py::test_recognized_partial_id3_header[start-6]
+FAILED tests/audio/test_res08_adts_partial_id3.py::test_recognized_partial_id3_header[start-7]
+FAILED tests/audio/test_res08_adts_partial_id3.py::test_recognized_partial_id3_header[start-8]
+FAILED tests/audio/test_res08_adts_partial_id3.py::test_recognized_partial_id3_header[start-9]
+FAILED tests/audio/test_res08_adts_partial_id3.py::test_recognized_partial_id3_header[after-frame-3]
+FAILED tests/audio/test_res08_adts_partial_id3.py::test_recognized_partial_id3_header[after-frame-4]
+FAILED tests/audio/test_res08_adts_partial_id3.py::test_recognized_partial_id3_header[after-frame-5]
+FAILED tests/audio/test_res08_adts_partial_id3.py::test_recognized_partial_id3_header[after-frame-6]
+FAILED tests/audio/test_res08_adts_partial_id3.py::test_recognized_partial_id3_header[after-frame-7]
+FAILED tests/audio/test_res08_adts_partial_id3.py::test_recognized_partial_id3_header[after-frame-8]
+FAILED tests/audio/test_res08_adts_partial_id3.py::test_recognized_partial_id3_header[after-frame-9]
+FAILED tests/audio/test_res08_adts_partial_id3.py::test_real_adts_partial_tag
+FAILED tests/audio/test_bounded_seek.py::test_repeat_seek_subframe_rounds_to_same_boundary[0.19999-0.2]
+FAILED tests/audio/test_bounded_seek.py::test_repeat_seek_subframe_rounds_to_same_boundary[0.70001-0.7]
+FAILED tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[False-8000]
+FAILED tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[False-11025]
+FAILED tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[False-22050]
+FAILED tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[False-44100]
+FAILED tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[False-48000]
+FAILED tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[False-96000]
+FAILED tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[False-192000]
+FAILED tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[True-8000]
+FAILED tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[True-11025]
+FAILED tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[True-22050]
+FAILED tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[True-44100]
+FAILED tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[True-48000]
+FAILED tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[True-96000]
+FAILED tests/audio/test_res08_repeat_arming.py::test_subframe_loop_boundaries_share_native_frame_geometry[True-192000]
+FAILED tests/audio/test_res08_repeat_arming.py::test_minimum_ab_extent_is_measured_in_frames[8000]
+FAILED tests/audio/test_res08_repeat_arming.py::test_minimum_ab_extent_is_measured_in_frames[11025]
+FAILED tests/audio/test_res08_repeat_arming.py::test_minimum_ab_extent_is_measured_in_frames[22050]
+FAILED tests/audio/test_res08_repeat_arming.py::test_minimum_ab_extent_is_measured_in_frames[44100]
+FAILED tests/audio/test_res08_repeat_arming.py::test_minimum_ab_extent_is_measured_in_frames[48000]
+FAILED tests/audio/test_res08_repeat_arming.py::test_minimum_ab_extent_is_measured_in_frames[96000]
+FAILED tests/audio/test_res08_repeat_arming.py::test_minimum_ab_extent_is_measured_in_frames[192000]
+FAILED tests/audio/test_music_adapters.py::test_ace_step_parent_excludes_space_environment[SPACE_ID-owner/project]
+FAILED tests/audio/test_music_adapters.py::test_ace_step_parent_excludes_space_environment[SPACE_ID-]
+FAILED tests/audio/test_music_adapters.py::test_ace_step_parent_excludes_space_environment[space_id-owner/project]
+FAILED tests/audio/test_music_adapters.py::test_ace_step_parent_excludes_space_environment[SpAcE_Id-]
+FAILED tests/audio/test_music_adapters.py::test_ace_step_parent_excludes_space_environment[None-None]
+FAILED tests/audio/test_res05_musicgen_preflight.py::test_neural_cache_selectors_are_case_insensitive_and_do_not_mutate_parent[False]
+FAILED tests/audio/test_res05_musicgen_preflight.py::test_neural_cache_selectors_are_case_insensitive_and_do_not_mutate_parent[True]
+FAILED tests/audio/test_res05_musicgen_preflight.py::test_reviewed_small_rejects_incomplete_encoder_before_score_ownership[empty]
+FAILED tests/audio/test_res05_musicgen_preflight.py::test_reviewed_small_rejects_incomplete_encoder_before_score_ownership[missing_ref]
+FAILED tests/audio/test_res05_musicgen_preflight.py::test_reviewed_small_rejects_incomplete_encoder_before_score_ownership[bad_ref]
+FAILED tests/audio/test_res05_musicgen_preflight.py::test_reviewed_small_rejects_incomplete_encoder_before_score_ownership[stale_ref]
+FAILED tests/audio/test_res05_musicgen_preflight.py::test_reviewed_small_rejects_incomplete_encoder_before_score_ownership[missing_config]
+FAILED tests/audio/test_res05_musicgen_preflight.py::test_reviewed_small_rejects_incomplete_encoder_before_score_ownership[missing_weights]
+FAILED tests/audio/test_res05_musicgen_preflight.py::test_reviewed_small_rejects_incomplete_encoder_before_score_ownership[empty_weights]
+FAILED tests/audio/test_res05_musicgen_preflight.py::test_reviewed_small_rejects_incomplete_encoder_before_score_ownership[missing_tokenizer]
+FAILED tests/audio/test_res05_musicgen_preflight.py::test_reviewed_small_rejects_incomplete_encoder_before_score_ownership[empty_optional_tokenizer]
+FAILED tests/audio/test_res05_musicgen_preflight.py::test_reviewed_small_checks_cancellation_during_encoder_preflight
+FAILED tests/audio/test_res05_musicgen_preflight.py::test_reviewed_small_ref_changed_to_other_installed_snapshot
+FAILED tests/audio/test_res05_musicgen_preflight.py::test_reviewed_small_cancel_after_selector_read
+FAILED tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[{"engine":"wrong","engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1}]
+FAILED tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1,"frames":8000}]
+FAILED tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1,"sample_rate":8000}]
+FAILED tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1,"channels":1}]
+FAILED tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ]
+FAILED tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1}]
+FAILED tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[reply6]
+FAILED tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[{"engine":"musicgen","frames":8000.0,"sample_rate":8000,"channels":1}]
+FAILED tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":true}]
+FAILED tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":2}]
+FAILED tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[{"engine":"ace-step","frames":8000,"sample_rate":8000,"channels":1}]
+FAILED tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1,"extra":1}]
+FAILED tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[[]]
+FAILED tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[\xff]
+FAILED tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[]
+FAILED tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]
+FAILED tests/audio/test_res05_musicgen_strict_receipt.py::test_invalid_receipt[None]
+FAILED tests/audio/test_res05_musicgen_strict_receipt.py::test_valid_receipt[{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1}]
+FAILED tests/audio/test_res05_musicgen_strict_receipt.py::test_valid_receipt[\n{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1}\n]
+FAILED tests/audio/test_res05_musicgen_strict_receipt.py::test_valid_receipt[{"channels":1,"sample_rate":8000,"frames":8000,"engine":"musicgen"}]
+FAILED tests/audio/test_res05_musicgen_strict_receipt.py::test_worker_boundaries[cancel]
+FAILED tests/audio/test_res05_musicgen_strict_receipt.py::test_worker_boundaries[truncated]
+FAILED tests/audio/test_res05_musicgen_strict_receipt.py::test_worker_boundaries[too_short]
+FAILED tests/audio/test_res05_neural_checkpoint_revision.py::test_receipt_revision_and_continuation[musicgen-None-cpu]
+FAILED tests/audio/test_res05_neural_checkpoint_revision.py::test_receipt_revision_and_continuation[musicgen-1-cpu]
+FAILED tests/audio/test_res05_neural_checkpoint_revision.py::test_receipt_revision_and_continuation[musicgen-2-cpu]
+FAILED tests/audio/test_res05_neural_checkpoint_revision.py::test_receipt_revision_and_continuation[ace-step-None-cpu]
+FAILED tests/audio/test_res05_neural_checkpoint_revision.py::test_receipt_revision_and_continuation[ace-step-0-cpu]
+FAILED tests/audio/test_res05_neural_checkpoint_revision.py::test_receipt_revision_and_continuation[ace-step-None-cuda]
+FAILED tests/audio/test_res05_neural_checkpoint_revision.py::test_receipt_revision_and_continuation[ace-step-0-cuda]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_bad_component_refused_before_score_ownership[missing-vae]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_bad_component_refused_before_score_ownership[missing-Qwen3-Embedding-0.6B]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_bad_component_refused_before_score_ownership[missing-acestep-v15-turbo]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_bad_component_refused_before_score_ownership[empty-vae]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_bad_component_refused_before_score_ownership[empty-Qwen3-Embedding-0.6B]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_bad_component_refused_before_score_ownership[empty-acestep-v15-turbo]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_checkpoint_preflight_cancellation
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_bad_shard_index_refused_before_score_ownership[not-json]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_bad_shard_index_refused_before_score_ownership[non-object]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_bad_shard_index_refused_before_score_ownership[missing-map]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_bad_shard_index_refused_before_score_ownership[empty-map]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_bad_shard_index_refused_before_score_ownership[non-object-map]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_bad_shard_index_refused_before_score_ownership[duplicate-tensor]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_bad_shard_index_refused_before_score_ownership[non-string-shard]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_bad_shard_index_refused_before_score_ownership[empty-tensor]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_bad_shard_index_refused_before_score_ownership[parent-path]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_bad_shard_index_refused_before_score_ownership[nested-path]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_bad_shard_index_refused_before_score_ownership[drive-path]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_bad_shard_index_refused_before_score_ownership[wrong-suffix]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_bad_shard_index_refused_before_score_ownership[missing-shard]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_bad_shard_index_refused_before_score_ownership[empty-shard]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_bad_shard_index_refused_before_score_ownership[deep-json]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_bad_shard_index_refused_before_score_ownership[oversize-index]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_index_replacement_after_manifest_verification
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_shard_index_iteration_cancellation
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_ace_step_hardlink_refused_before_score_and_production_admission[manifest.json]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_ace_step_hardlink_refused_before_score_and_production_admission[python]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_ace_step_hardlink_refused_before_score_and_production_admission[checkpoints/vae/model.safetensors]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_ace_step_hardlink_refused_before_score_and_production_admission[checkpoints/Qwen3-Embedding-0.6B/model.safetensors]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_ace_step_hardlink_refused_before_score_and_production_admission[checkpoints/acestep-v15-turbo/model.safetensors]
+FAILED tests/audio/test_res05_acestep_weight_preflight.py::test_ace_step_late_hardlink_refused_after_clean_admission
+FAILED tests/extract/test_runtime_identity.py::test_real_pinned_multilingual_and_osd
+FAILED tests/extract/test_runtime_identity.py::test_automatic_page_coverage_is_bound_to_resume_identity[True-True]
+FAILED tests/extract/test_runtime_identity.py::test_automatic_page_coverage_is_bound_to_resume_identity[True-False]
+FAILED tests/extract/test_runtime_identity.py::test_automatic_page_coverage_is_bound_to_resume_identity[False-True]
+FAILED tests/extract/test_runtime_identity.py::test_automatic_page_coverage_is_bound_to_resume_identity[False-False]
+156 failed, 340 passed in 26.71s

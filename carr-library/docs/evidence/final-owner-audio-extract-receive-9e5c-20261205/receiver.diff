@@ -1,0 +1,1677 @@
+--- a/carr-library/src/carr_library/audio/book_export.py
++++ b/carr-library/src/carr_library/audio/book_export.py
+@@ -141,9 +141,17 @@
+     source, receipt = _source(plan, index, result, root, stopping,
+                               content_cancelled=content_stopped)
+     provenance = _provenance(plan, index, receipt)
++    def review_source():
++        # Compare typed canonical content, not Python bool/int/float equality.
++        # Review after destination/stage validation, before acknowledgement.
++        if encode(_source(plan, index, result, root, stopping,
++                          content_cancelled=content_stopped)[1]) != encode(receipt):
++            raise ValueError('The accepted production changed during export.')
++
+     if optional_present(target):
+         _existing(target, receipt, provenance, stopping, project=plan.project(index),
+                   content_cancelled=content_stopped)
++        review_source()
+         if final_guard():
+             raise InterruptedError('Book export reuse cancelled before acknowledgement.')
+         return {'status': 'complete', 'destination': str(target), 'reused': True,
+@@ -169,11 +177,9 @@
+                 from .jobs import atomic_json
+                 atomic_json(stage / 'complete.json', receipt)
+                 atomic_json(stage / 'book-source.json', provenance)
+-                if _source(plan, index, result, root, stopping,
+-                           content_cancelled=content_stopped)[1] != receipt:
+-                    raise ValueError('The accepted production changed during export.')
+                 _existing(stage, receipt, provenance, stopping, project=plan.project(index),
+                           content_cancelled=content_stopped)
++                review_source()
+                 try:
+                     publish_noreplace(stage, target, cancelled=final_guard)
+                     committed = True
+--- a/carr-library/src/carr_library/audio/clips.py
++++ b/carr-library/src/carr_library/audio/clips.py
+@@ -275,8 +275,8 @@
+             expected_sha256=expected_sha256, disk_budget_bytes=self.plan.disk_budget_bytes,
+             validate_pcm=validate_pcm)
+ 
+-    def _copy(self, clip, *, cancelled):
+-        path, stamp, _ = self._retained(clip, cancelled=cancelled)
++    def _copy(self, clip, *, cancelled, readers=None):
++        path, stamp, _ = self._retained(clip, cancelled=cancelled, readers=readers)
+         if regular_file(path).st_size > MAX_SOURCE_BYTES:
+             raise ValueError('A copied clip exceeds the retained source budget.')
+         source_sha = sha256_file(path, cancelled=cancelled, expected_identity=stamp)
+@@ -285,7 +285,7 @@
+         return ClipClipboard(str(self.root), (root.st_dev, root.st_ino), clip, stamp, source_sha,
+                              scope=self.scope)
+ 
+-    def _pasted(self, clipboard, *, start, cancelled):
++    def _pasted(self, clipboard, *, start, cancelled, readers=None):
+         root = checked_directory(self.root).stat()
+         if (not isinstance(clipboard, ClipClipboard) or clipboard.root != str(self.root)
+                 or clipboard.root_identity != (root.st_dev, root.st_ino)
+@@ -293,7 +293,7 @@
+             raise ValueError('Copy a retained clip in this project before pasting.')
+         candidate = replace(clipboard.clip, id=uuid4().hex,
+                             start=number(start, 0, MAX_CLIP_SECONDS, 'Pasted clip start'))
+-        path, stamp, _ = self._retained(candidate, cancelled=cancelled)
++        path, stamp, _ = self._retained(candidate, cancelled=cancelled, readers=readers)
+         if regular_file(path).st_size > MAX_SOURCE_BYTES:
+             raise ValueError('A pasted clip exceeds the retained source budget.')
+         if stamp != clipboard.source_identity:
+@@ -302,8 +302,8 @@
+             raise ValueError('The copied audio changed. Review it and copy the clip again.')
+         return candidate
+ 
+-    def _split(self, clip, at, *, cancelled):
+-        _, _, info = self._retained(clip, cancelled=cancelled)
++    def _split(self, clip, at, *, cancelled, readers=None):
++        _, _, info = self._retained(clip, cancelled=cancelled, readers=readers)
+         window = clip_window(clip, info, self.plan.sample_rate)
+         number(at, 0, MAX_CLIP_SECONDS, 'Split position from clip start')
+         count = round(at * info.rate)
+@@ -324,11 +324,11 @@
+             raise ValueError('Choose a split position aligned with both source and project samples.')
+         return first, second
+ 
+-    def _joined(self, first, second, *, cancelled):
++    def _joined(self, first, second, *, cancelled, readers=None):
+         if first.id == second.id:
+             raise ValueError('Choose two different clips to join.')
+-        _, _, info = self._retained(first, cancelled=cancelled)
+-        self._retained(second, cancelled=cancelled)
++        _, _, info = self._retained(first, cancelled=cancelled, readers=readers)
++        self._retained(second, cancelled=cancelled, readers=readers)
+         if first.asset != second.asset:
+             raise ValueError('Join consecutive selections of the same retained audio source.')
+         a = clip_window(first, info, self.plan.sample_rate)
+@@ -399,7 +399,10 @@
+             raise ValueError('Unknown clip control.')
+         check_cancelled(cancelled)
+         copied = None
+-        with project_lock(self.root):
++        # Keep admitted PCM immutable through script validation and the final
++        # cancellation/return boundary, as in the crossfade route. A late
++        # lease failure must not acknowledge an edit or clipboard receipt.
++        with project_lock(self.root), ExitStack() as edit_readers:
+             if action == 'add':
+                 index, scene = self._scene(request['scene_id'])
+                 if len(scene.clips) >= 32:
+@@ -413,7 +416,7 @@
+                 selected = candidate.id
+             elif action == 'copy':
+                 _, _, original = self._clip(request['clip_id'])
+-                copied = self._copy(original, cancelled=cancelled)
++                copied = self._copy(original, cancelled=cancelled, readers=edit_readers)
+                 check_cancelled(cancelled)
+                 return {'clipboard': copied, 'fingerprint': self.fingerprint, 'clip_id': original.id}
+             elif action == 'paste':
+@@ -421,14 +424,14 @@
+                 if len(scene.clips) >= 32:
+                     raise ValueError('A chapter supports at most thirty-two clips.')
+                 candidate = self._pasted(request.get('clipboard'), start=request.get('position'),
+-                                         cancelled=cancelled)
++                                         cancelled=cancelled, readers=edit_readers)
+                 updated = self._replace([self._append(index, clip_directive(candidate))])
+                 selected = candidate.id
+             elif action == 'split':
+                 _, scene, original = self._clip(request['clip_id'])
+                 if len(scene.clips) >= 32:
+                     raise ValueError('A chapter supports at most thirty-two clips.')
+-                first, second = self._split(original, request.get('split_at'), cancelled=cancelled)
++                first, second = self._split(original, request.get('split_at'), cancelled=cancelled, readers=edit_readers)
+                 line = self._clip_line(original.id)
+                 ending = _line_ending(self.lines[line])
+                 updated = self._replace([(line, line + 1,
+@@ -439,7 +442,7 @@
+                 other_index, _, other = self._clip(request['other_id'])
+                 if index != other_index:
+                     raise ValueError('Choose both clips from the same chapter.')
+-                first, second, combined = self._joined(original, other, cancelled=cancelled)
++                first, second, combined = self._joined(original, other, cancelled=cancelled, readers=edit_readers)
+                 first_line, second_line = self._clip_line(first.id), self._clip_line(second.id)
+                 ending = _line_ending(self.lines[first_line])
+                 updated = self._replace([(first_line, first_line + 1, [clip_directive(combined) + ending]),
+@@ -473,13 +476,13 @@
+                 line = self._clip_line(original.id)
+                 if action == 'edit':
+                     candidate = replace(original, **values)
+-                    self._retained(candidate, cancelled=cancelled)
++                    self._retained(candidate, cancelled=cancelled, readers=edit_readers)
+                     ending = _line_ending(self.lines[line])
+                     updated = self._replace([(line, line + 1, [clip_directive(candidate) + ending])])
+                     selected = candidate.id
+                 else:
+                     if action == 'cut':
+-                        copied = self._copy(original, cancelled=cancelled)
++                        copied = self._copy(original, cancelled=cancelled, readers=edit_readers)
+                     replacement = []
+                     if len(scene.clips) == 1 and not scene.events and not scene.minimum_duration:
+                         replacement = ['[duration 1]' + _line_ending(self.lines[line])]
+@@ -490,7 +493,7 @@
+                             raise ValueError('Choose another chapter for this clip.')
+                         if len(target.clips) >= 32:
+                             raise ValueError('The destination chapter already has thirty-two clips.')
+-                        self._retained(original, cancelled=cancelled)
++                        self._retained(original, cancelled=cancelled, readers=edit_readers)
+                         edits.append(self._append(destination, clip_directive(original)))
+                     updated = self._replace(edits)
+                     selected = original.id if action == 'move' else None
+@@ -544,24 +547,27 @@
+                 'sample_rate': self.plan.sample_rate, 'processor': audio.ffmpeg_identity(ffmpeg, cancelled=cancelled),
+                 'clip_revision': CLIP_MIX_REVISION}
+             def render(stopping):
+-                if sha256_file(source, cancelled=stopping, expected_identity=stamp) != source_hash:
+-                    raise ValueError('The retained clip changed while waiting for resources.')
+-                cache = ChunkCache(self.root / 'cache', cancelled=stopping,
+-                    budget_root=self.root, disk_budget_bytes=self.plan.disk_budget_bytes)
+-                cache.reserve(0)
+-                ready = cache.get(digest(settings))
+-                if ready is None:
+-                    cache.reserve(window.frames * 8 + 65536)
+-                    with tempfile.TemporaryDirectory(prefix='.clip-preview-', dir=self.root) as temporary:
+-                        target = Path(temporary) / 'clip.wav'
+-                        process_clip(source, target, clip, ffmpeg=ffmpeg, sample_rate=self.plan.sample_rate,
+-                                     cancelled=stopping, expected_identity=stamp)
+-                        if sha256_file(source, cancelled=stopping, expected_identity=stamp) != source_hash:
+-                            raise ValueError('The retained input changed during clip preview.')
+-                        ready = cache.seal(digest(settings), target, provenance={'kind': 'clip_preview',
+-                                                                              'source_sha256': source_hash})
+-                check_cancelled(stopping)
+-                return ready[0]
++                # A warm cache hit is also an admission boundary. Keep the
++                # source immutable until the checked preview is returned.
++                with verified_reader(source, expected_identity=stamp):
++                    if sha256_file(source, cancelled=stopping, expected_identity=stamp) != source_hash:
++                        raise ValueError('The retained clip changed while waiting for resources.')
++                    cache = ChunkCache(self.root / 'cache', cancelled=stopping,
++                        budget_root=self.root, disk_budget_bytes=self.plan.disk_budget_bytes)
++                    cache.reserve(0)
++                    ready = cache.get(digest(settings))
++                    if ready is None:
++                        cache.reserve(window.frames * 8 + 65536)
++                        with tempfile.TemporaryDirectory(prefix='.clip-preview-', dir=self.root) as temporary:
++                            target = Path(temporary) / 'clip.wav'
++                            process_clip(source, target, clip, ffmpeg=ffmpeg, sample_rate=self.plan.sample_rate,
++                                         cancelled=stopping, expected_identity=stamp)
++                            if sha256_file(source, cancelled=stopping, expected_identity=stamp) != source_hash:
++                                raise ValueError('The retained input changed during clip preview.')
++                            ready = cache.seal(digest(settings), target, provenance={'kind': 'clip_preview',
++                                                                                  'source_sha256': source_hash})
++                    check_cancelled(stopping)
++                    return ready[0]
+ 
+             if broker is None:
+                 return render(cancelled)
+--- a/carr-library/src/carr_library/audio/loudness_measurement.py
++++ b/carr-library/src/carr_library/audio/loudness_measurement.py
+@@ -6,7 +6,10 @@
+ 
+ def parse_loudnorm_input(log):
+     """Only negative infinity in input level/peak denotes an undefined value."""
+-    matches = re.findall(r'\{\s*"input_i".*?\}', log, re.DOTALL)
++    # JSON object members have no required order. Count even incomplete input
++    # reports so a second diagnostic cannot be hidden behind another first key.
++    matches = [block for block in re.findall(r'\{[^{}]*\}', log)
++               if re.search(r'"input_(?:i|tp|lra)"\s*:', block)]
+     if len(matches) != 1:
+         raise RuntimeError('FFmpeg did not return one loudness measurement.')
+ 
+--- a/carr-library/src/carr_library/audio/media_worker.py
++++ b/carr-library/src/carr_library/audio/media_worker.py
+@@ -769,7 +769,9 @@
+             stream.seek(offset)
+             head = stream.read(10)
+             if head[:3] == b'ID3':
+-                if (len(head) != 10 or head[3] not in (2, 3, 4)
++                if len(head) != 10:
++                    raise AudioError(error)
++                if (head[3] not in (2, 3, 4)
+                         or any(b & 128 for b in head[6:10])):
+                     return
+                 size = 0
+--- a/carr-library/src/carr_library/audio/player.py
++++ b/carr-library/src/carr_library/audio/player.py
+@@ -217,6 +217,10 @@
+         end = None
+         if self._ab is not None:
+             start, end = self._ab
++            from .playback import PCMPlayer
++            info = wav_info(self.path)
++            # Navigation and native endpoints use the same rounded PCM frames.
++            seconds = PCMPlayer._frame(seconds, info.rate, info.frames) / info.rate
+             if not start <= seconds <= end:
+                 raise ValueError('Choose a position within A–B, or clear the repeat range first.')
+         elif not self._selection_cleared and self._end_seconds < self.duration_seconds:
+@@ -328,11 +332,16 @@
+                     or not 0 <= saved.index < len(checked) or checked[saved.index] != current)):
+             raise ValueError('Invalid saved playback selection.')
+         duration = current[0].duration if current is not None else 0
+-        if saved.loop is not None and (not isinstance(saved.loop, tuple) or len(saved.loop) != 2
+-                or any(not _finite_number(v) for v in saved.loop)
+-                or not 0 <= saved.loop[0] < saved.loop[1] <= duration
+-                or saved.loop[1] - saved.loop[0] < .05):
+-            raise ValueError('Invalid saved A–B range.')
++        info = wav_info(current[0].path) if current is not None else None
++        if saved.loop is not None:
++            if info is None or not isinstance(saved.loop, tuple) or len(saved.loop) != 2:
++                raise ValueError('Invalid saved A–B range.')
++            try:
++                loop = self._checked_ab_loop(*saved.loop, info)
++            except ValueError as exc:
++                raise ValueError('Invalid saved A–B range.') from exc
++            if loop != saved.loop:
++                raise ValueError('Invalid saved A–B frame mapping.')
+         if (type(saved.segments) is not tuple or len(saved.segments) > self.MAX_SEGMENTS
+                 or saved.sleep_deadline is not None and (
+                     not _finite_number(saved.sleep_deadline))):
+@@ -342,7 +351,7 @@
+                 raise ValueError('Invalid saved playback segment.')
+             segments = ()
+         else:
+-            segments = self._checked_segments(saved.segments, wav_info(current[0].path))
++            segments = self._checked_segments(saved.segments, info)
+             if segments != saved.segments:
+                 raise ValueError('Invalid saved playback segment frame mapping.')
+         if saved.device is not None and (type(saved.device) is not int or not 0 <= saved.device <= 4095):
+@@ -406,11 +415,26 @@
+         index = 0 if self.playlist_index is None else self.playlist_index - 1
+         return self.play_index(index) if self._queue and index >= 0 else False
+ 
++    @staticmethod
++    def _checked_ab_loop(start, end, info):
++        from .playback import PCMPlayer
++        if (any(not _finite_number(v) for v in (start, end))
++                or not 0 <= start < end <= info.seconds):
++            raise ValueError('Choose A and B inside the opened recording, at least 0.05 seconds apart.')
++        first = PCMPlayer._frame(start, info.rate, info.frames)
++        last = PCMPlayer._frame(end, info.rate, info.frames)
++        # Compare integer frames, not a subtraction of binary floats. The
++        # effective range must last at least 50 ms, even at odd sample rates.
++        if last - first < (info.rate + 19) // 20:
++            raise ValueError('Choose A and B inside the opened recording, at least 0.05 seconds apart.')
++        return first / info.rate, last / info.rate
++
+     def set_ab_loop(self, start, end):
+-        if (self.path is None or any(type(v) not in (int, float) for v in (start, end))
+-                or not 0 <= start < end <= self.duration_seconds or end - start < .05):
++        if (self.path is None or any(not _finite_number(v) for v in (start, end))
++                or not 0 <= start < end <= self.duration_seconds):
+             raise ValueError('Choose A and B inside the opened recording, at least 0.05 seconds apart.')
+         self._check_current_recording()
++        start, end = self._checked_ab_loop(start, end, wav_info(self.path))
+         state, position = self.state, self.position_seconds
+         if state in ('starting', 'playing', 'paused'):
+             self._start(self.path, start_seconds=position if start <= position < end else start, end_seconds=end,
+--- a/carr-library/src/carr_library/audio/music.py
++++ b/carr-library/src/carr_library/audio/music.py
+@@ -24,7 +24,7 @@
+ from .engines import EngineUnavailable, _binary, _number, _output, _publish, _run
+ from .jobs import atomic_json, publish_noreplace, regular_file
+ from .models import MUSIC_KEYS, MusicDirection
+-from .model_manifest import LocalModelManifest, ModelManifestError, digest_file, local_path, offline_environment, read_json
++from .model_manifest import LocalModelManifest, ModelManifestError, digest_file, local_path, offline_environment, read_json, _read_json_snapshot
+ 
+ 
+ COMPOSER_VERSION = 'procedural-score-2'
+@@ -409,6 +409,49 @@
+         yield context
+ 
+ 
++def _musicgen_small_text_encoder(manifest, cancelled):
++    """Check the exact previously qualified MusicGen-small cache layout."""
++    # Other model revisions may name a different encoder in their checkpoint.
++    if (getattr(manifest, 'model_id', None), getattr(manifest, 'revision', None)) != (
++            'facebook/musicgen-small', '4c8334b02c6ec4e8664a91979669a501ec497792'):
++        return
++    inventory = dict(manifest.files)
++    prefix = 'hf-cache/hub/models--t5-base/'
++
++    def required(name):
++        if cancelled():
++            raise InterruptedError('Music generation cancelled during text-encoder preflight.')
++        if name not in inventory:
++            raise ModelManifestError('The reviewed MusicGen text-encoder cache is incomplete: ' + name)
++        asset = manifest.asset(name)
++        if not asset.is_file() or asset.stat().st_size == 0:
++            raise ModelManifestError('The reviewed MusicGen text-encoder cache asset is empty or invalid: ' + name)
++        return asset
++
++    # Bind the actual selector bytes used below to the reviewed inventory,
++    # even if a different installed snapshot would also pass structural checks.
++    ref_name = prefix + 'refs/main'
++    ref = required(ref_name)
++    with ref.open('rb') as stream:
++        revision = stream.read(64)
++    if cancelled():
++        raise InterruptedError('Music generation cancelled during text-encoder preflight.')
++    if not re.fullmatch(rb'[0-9a-f]{40}', revision):
++        raise ModelManifestError('The reviewed MusicGen text-encoder cache reference is invalid.')
++    if hashlib.sha256(revision).hexdigest() != inventory[ref_name]:
++        raise ModelManifestError('The reviewed MusicGen text-encoder cache reference changed after verification.')
++    snapshot = prefix + 'snapshots/' + revision.decode('ascii') + '/'
++    required(snapshot + 'config.json')
++    for choices in (('model.safetensors', 'pytorch_model.bin'), ('tokenizer.json', 'spiece.model')):
++        present = [snapshot + name for name in choices if snapshot + name in inventory]
++        if not present:
++            raise ModelManifestError('The reviewed MusicGen text-encoder cache is incomplete: ' + ' or '.join(choices))
++        for name in present:
++            required(name)
++    if cancelled():
++        raise InterruptedError('Music generation cancelled during text-encoder preflight.')
++
++
+ def _musicgen_profile(manifest, cancelled=lambda: False):
+     """Reject an invalid local profile before creating a score checkpoint."""
+     options = manifest.settings
+@@ -427,7 +470,30 @@
+     if not cache.is_dir():
+         raise ModelManifestError('Install the required local text-encoder cache before using MusicGen.')
+     local_path(cache)
++    _musicgen_small_text_encoder(manifest, cancelled)
+     return executable, device, cache
++
++
++def _neural_cache_environment(environment, cache, *, transformers_cache=None):
++    """Bind new and legacy Hugging Face model cache selectors to this job."""
++    hub = cache / 'hub'
++    transformers_cache = hub if transformers_cache is None else transformers_cache
++    selected = {
++        'HF_HOME': str(cache),
++        'HF_HUB_CACHE': str(hub),
++        'HUGGINGFACE_HUB_CACHE': str(hub),
++        'TRANSFORMERS_CACHE': str(transformers_cache),
++        'PYTORCH_TRANSFORMERS_CACHE': str(transformers_cache),
++        'PYTORCH_PRETRAINED_BERT_CACHE': str(transformers_cache),
++        'HF_MODULES_CACHE': str(cache / 'modules'),
++        'HF_ASSETS_CACHE': str(cache / 'assets'),
++        'HUGGINGFACE_ASSETS_CACHE': str(cache / 'assets'),
++        'HF_XET_CACHE': str(cache / 'xet'),
++    }
++    # Case-insensitive removal also avoids ambiguous Windows process variables.
++    result = {key: value for key, value in environment.items() if key.upper() not in selected}
++    result.update(selected)
++    return result
+ 
+ 
+ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, gain, ffmpeg,
+@@ -443,9 +509,8 @@
+             raise ModelManifestError('Every text-encoder cache asset must be listed in the verified manifest.')
+     if cancelled():
+         raise InterruptedError('Music generation cancelled before worker preparation.')
+-    environment = offline_environment()
+-    environment.update(HF_HOME=str(cache), HUGGINGFACE_HUB_CACHE=str(cache / 'hub'),
+-                       AUDIOCRAFT_CACHE_DIR=str(manifest.root), TORCH_HOME=str(manifest.root / 'torch-cache'))
++    environment = _neural_cache_environment(offline_environment(), cache)
++    environment.update(AUDIOCRAFT_CACHE_DIR=str(manifest.root), TORCH_HOME=str(manifest.root / 'torch-cache'))
+     prompt = _prompt(mood, tempo, direction)
+     if description:
+         prompt += ' ' + description
+@@ -517,7 +582,84 @@
+         raise ModelManifestError('FluidSynth CLI configuration isolation requires a reviewed pre-2.5 runtime; use the library backend.')
+ 
+ 
+-def _music_profile(manifest, engine):
++# Match the pinned ACE-Step model_downloader._contains_model_weights names.
++# A complete inventory proves identity, not that it contains model weights.
++_ACESTEP_WEIGHT_NAMES = (
++    'model.safetensors', 'model.safetensors.index.json',
++    'pytorch_model.bin', 'pytorch_model.bin.index.json',
++    'diffusion_pytorch_model.safetensors', 'diffusion_pytorch_model.safetensors.index.json',
++    'diffusion_pytorch_model.bin', 'diffusion_pytorch_model.bin.index.json',
++)
++
++
++def _acestep_index_shards(manifest, prefix, name, inventory, cancelled):
++    """Check a bounded, reviewed index without deserializing any weights."""
++    relative = prefix + '/' + name
++    asset = manifest.asset(relative)
++    try:
++        index, digest = _read_json_snapshot(asset, max_bytes=16 * 1024**2)
++    except (ValueError, OSError, RecursionError) as exc:
++        raise ModelManifestError('ACE-Step weights artifact index is unreadable or invalid.') from exc
++    if cancelled():
++        raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
++    if digest != inventory[relative]:
++        raise ModelManifestError('ACE-Step weights artifact index changed after verification.')
++    mapping = index.get('weight_map') if isinstance(index, dict) else None
++    if not isinstance(mapping, dict) or not mapping:
++        raise ModelManifestError('ACE-Step weights artifact index requires a nonempty weight_map.')
++    suffix = '.safetensors' if name.endswith('.safetensors.index.json') else '.bin'
++    seen = set()
++    for tensor, shard in mapping.items():
++        if cancelled():
++            raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
++        if (not isinstance(tensor, str) or not tensor.strip()
++                or not isinstance(shard, str) or not shard.endswith(suffix)
++                or any(c in shard for c in ('/', '\\', ':', '\x00'))):
++            raise ModelManifestError('ACE-Step weights artifact index contains an invalid shard reference.')
++        if shard in seen:
++            continue
++        seen.add(shard)
++        shard_relative = prefix + '/' + shard
++        if shard_relative not in inventory:
++            raise ModelManifestError('ACE-Step weights artifact index references an unlisted shard.')
++        shard_path = manifest._asset(shard_relative, inventory)
++        if not shard_path.is_file() or shard_path.stat().st_size == 0:
++            raise ModelManifestError('ACE-Step weights artifact index references an empty or invalid shard.')
++
++
++def _acestep_component_weights(manifest, component, cancelled):
++    if cancelled():
++        raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
++    prefix = 'checkpoints/' + component
++    manifest.directory(prefix)
++    inventory = dict(manifest.files)
++    found = False
++    for name in _ACESTEP_WEIGHT_NAMES:
++        if cancelled():
++            raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
++        relative = prefix + '/' + name
++        if relative in inventory:
++            asset = manifest.asset(relative)
++            if not asset.is_file() or asset.stat().st_size == 0:
++                raise ModelManifestError(f'ACE-Step checkpoint contains an empty or invalid weights artifact: {component}.')
++            if name.endswith('.index.json'):
++                _acestep_index_shards(manifest, prefix, name, inventory, cancelled)
++            found = True
++    if not found:
++        raise ModelManifestError(f'ACE-Step checkpoint has no recognized weights artifact: {component}.')
++    if cancelled():
++        raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
++
++
++def _verify_music_manifest(model, cancelled):
++    """Apply the independent-file policy at every music admission boundary."""
++    if model.engine == 'ace-step':
++        model.verify(cancelled=cancelled, require_complete=True, require_unlinked=True)
++    else:
++        model.verify(cancelled=cancelled, require_complete=True)
++
++
++def _music_profile(manifest, engine, cancelled=lambda: False):
+     options = manifest.settings
+     _number(options.get('timeout_seconds', 3600), 1, 86400, 'Music worker time budget')
+     if engine == 'fluidsynth':
+@@ -540,7 +682,7 @@
+         else:
+             raise ModelManifestError('Choose the FluidSynth CLI or shared-library backend explicitly.')
+     elif engine == 'musicgen':
+-        _musicgen_profile(manifest)
++        _musicgen_profile(manifest, cancelled)
+     elif engine == 'ace-step':
+         if options.get('source_revision') != ACESTEP_SOURCE:
+             raise ModelManifestError('Pin the reviewed ACE-Step 1.5 source revision.')
+@@ -557,7 +699,7 @@
+         if not isinstance(name, str) or not re.fullmatch(r'acestep-v15-(turbo|base|sft)', name):
+             raise ModelManifestError('Choose a reviewed ACE-Step 1.5 turbo, base or SFT checkpoint.')
+         for component in ('vae', 'Qwen3-Embedding-0.6B', name):
+-            manifest.directory('checkpoints/' + component)
++            _acestep_component_weights(manifest, component, cancelled)
+         _number(options.get('chunk_seconds', 30), 10, 120, 'ACE-Step chunk seconds')
+         threads = options.get('threads', 2)
+         steps = options.get('inference_steps', 8 if name.endswith('turbo') else 32)
+@@ -1003,9 +1145,11 @@
+         # hosted Hugging Face Space and selects its optional GPU decorator.
+         environment = {k: v for k, v in environment.items()
+                        if not k.upper().startswith('ACESTEP_') and k.upper() != 'SPACE_ID'}
++        environment = _neural_cache_environment(environment, stage / 'hf-cache',
++                                               transformers_cache=stage / 'transformers-cache')
+         environment.update(ACESTEP_CHECKPOINTS_DIR=str(manifest.root / 'checkpoints'),
+-            ACESTEP_DISABLE_TQDM='1', HF_HOME=str(stage / 'hf-cache'), TORCH_HOME=str(stage / 'torch-cache'),
+-            TRANSFORMERS_CACHE=str(stage / 'transformers-cache'), TMPDIR=str(stage), TEMP=str(stage), TMP=str(stage))
++            ACESTEP_DISABLE_TQDM='1', TORCH_HOME=str(stage / 'torch-cache'),
++            TMPDIR=str(stage), TEMP=str(stage), TMP=str(stage))
+         check = lambda: _stage_budget(stage, cancelled)
+         result = _run([_binary(manifest.asset(options['python'])), '-I', '-S', '-B', '-u', '-c', _ACESTEP_WORKER],
+                       data=json.dumps(request, ensure_ascii=True).encode('utf-8'),
+@@ -1148,8 +1292,8 @@
+         model = manifest if isinstance(manifest, LocalModelManifest) else LocalModelManifest.load(manifest, engine=engine)
+         if model.engine != engine:
+             raise ModelManifestError('Wrong local music model engine.')
+-        model.verify(cancelled=cancelled, require_complete=True)
+-        _music_profile(model, engine)
++        _verify_music_manifest(model, cancelled)
++        _music_profile(model, engine, cancelled)
+     elif manifest is not None:
+         raise ValueError('Procedural music does not use an installed asset manifest.')
+     check_binary()
+@@ -1177,6 +1321,10 @@
+                                                model.settings.get('backend', 'cli'))
+         if revision is not None:
+             settings['fluidsynth_preroll_revision'] = revision
++    # Earlier neural chunks could have used an inherited model cache outside
++    # the verified installation. Preserve them, but do not resume them.
++    if engine in ('musicgen', 'ace-step'):
++        settings['neural_cache_environment_revision'] = 1
+     # MusicGen checkpoints admitted before bounded, unambiguous receipts
+     # were not qualified under the current worker contract.
+     if engine == 'musicgen':
+@@ -1288,7 +1436,7 @@
+             # A status callback or another process may have changed installed
+             # weights, runtime code or the SoundFont since the initial review.
+             if model is not None:
+-                model.verify(cancelled=cancelled, require_complete=True)
++                _verify_music_manifest(model, cancelled)
+             # Only the deterministic generated cache filename is replaced. Source
+             # audio, other files and any linked paths are never removed.
+             if chunk.exists():
+@@ -1333,7 +1481,7 @@
+                         if cancelled():
+                             return True
+                         if model is not None:
+-                            model.verify(cancelled=cancelled, require_complete=True)
++                            _verify_music_manifest(model, cancelled)
+                         check_binary()
+                         if sha256_file(partial, cancelled=cancelled, expected_identity=partial_identity) != digest:
+                             raise ValueError('Music chunk changed during checkpoint publication.')
+@@ -1494,7 +1642,7 @@
+             # Recheck the reviewed installation before companions and on both
+             # sides of the final WAV flush, including cached-only resumes.
+             if model is not None:
+-                model.verify(cancelled=cancelled, require_complete=True)
++                _verify_music_manifest(model, cancelled)
+             if reuse_midi:
+                 check_midi(midi_identity)
+             if reuse_metadata:
+--- a/carr-library/src/carr_library/audio/production.py
++++ b/carr-library/src/carr_library/audio/production.py
+@@ -1158,6 +1158,7 @@
+ 
+ def _production_music_manifest(root, reference, engine_name, *, resolver, cancelled):
+     from .model_manifest import LocalModelManifest
++    from .music import _verify_music_manifest
+     if resolver is None:
+         location = checked_directory(root / 'models').joinpath(*reference.split('/'))
+         model = LocalModelManifest.load(location, engine=engine_name)
+@@ -1165,7 +1166,7 @@
+         model = resolver(reference, engine_name, cancelled=cancelled)
+         if not isinstance(model, LocalModelManifest) or model.engine != engine_name:
+             raise ValueError('The selected music profile belongs to another engine.')
+-    model.verify(cancelled=cancelled, require_complete=True)
++    _verify_music_manifest(model, cancelled)
+     return model
+ 
+ 
+--- a/carr-library/src/carr_library/extract/runtime_identity.py
++++ b/carr-library/src/carr_library/extract/runtime_identity.py
+@@ -74,7 +74,7 @@
+             root = Path(__file__).parent
+             identity['source_sha256'].update({
+                 name: _hash(root / name, remaining=remaining)
+-                for name in ('language_detection.py', 'ocr_regions.py')})
++                for name in ('language_detection.py', 'ocr_regions.py', 'ocr_page_coverage.py')})
+             try:
+                 identity['language_detection'] = {'state': 'present', **detector_identity(remaining)}
+             except DetectorUnavailable:
+--- a/carr-library/tests/audio/test_res03_export_receipt_identity.py
++++ b/carr-library/tests/audio/test_res03_export_receipt_identity.py
+@@ -44,7 +44,7 @@
+ class Broker:
+     @contextmanager
+     def reserve(self, request, *, operation_id, cancelled, timeout):
+-        yield SimpleNamespace(cancelled=cancelled)
++        yield SimpleNamespace(cancelled=cancelled, checkpoint=lambda: None)
+ 
+ 
+ def fixture(tmp_path, chapters=2, fmt='wav'):
+@@ -187,3 +187,115 @@
+     with pytest.raises(InterruptedError):
+         reuse(f, lambda: flag[0])
+     assert not synced
++
++
++@pytest.mark.parametrize('original_value,changed_value', [(1, True), (1, 1.0), (0, False), (0, 0.0)])
++def test_new_export_rejects_source_receipt_type_change_during_copy(
++        tmp_path, monkeypatch, original_value, changed_value):
++    f = fixture(tmp_path)
++    plan, root, source, parent, identity, target, receipt, _ = f
++    shutil.rmtree(target)
++    receipt['extra']['count'] = original_value
++    marker = source / 'complete.json'
++    marker.write_bytes(encode(receipt))
++    original = book_export._source
++    calls = []
++
++    def source_review(*args, **kwargs):
++        calls.append(True)
++        if len(calls) == 2:
++            changed = copy.deepcopy(receipt)
++            changed['extra']['count'] = changed_value
++            assert changed == receipt and encode(changed) != encode(receipt)
++            marker.write_bytes(encode(changed))
++        return original(*args, **kwargs)
++
++    monkeypatch.setattr(book_export, '_source', source_review)
++    with pytest.raises(ValueError, match='accepted production changed during export'):
++        reuse(f)
++    assert len(calls) == 2
++    assert not target.exists()
++    assert not list(parent.glob('.book-export-*'))
++    assert type(json.loads(marker.read_bytes())['extra']['count']) is type(changed_value)
++    for row in receipt['files']:
++        assert sha256((source / row['name']).read_bytes()).hexdigest() == row['sha256']
++
++
++def test_new_export_accepts_source_receipt_formatting_only(tmp_path, monkeypatch):
++    f = fixture(tmp_path)
++    _, _, source, parent, _, target, receipt, provenance = f
++    shutil.rmtree(target)
++    original = book_export._source
++    calls = []
++
++    def source_review(*args, **kwargs):
++        calls.append(True)
++        if len(calls) == 2:
++            (source / 'complete.json').write_text(
++                json.dumps(receipt, indent=2, ensure_ascii=True), encoding='utf-8')
++        return original(*args, **kwargs)
++
++    monkeypatch.setattr(book_export, '_source', source_review)
++    result = reuse(f)
++    assert result['status'] == 'complete' and result['reused'] is False
++    assert len(calls) == 2
++    assert not list(parent.glob('.book-export-*'))
++    assert encode(json.loads((target / 'complete.json').read_bytes())) == encode(receipt)
++    assert encode(json.loads((target / 'book-source.json').read_bytes())) == encode(provenance)
++    for row in receipt['files']:
++        assert sha256((target / row['name']).read_bytes()).hexdigest() == row['sha256']
++    assert reuse(f)['reused'] is True
++
++
++@pytest.mark.parametrize('existing', [False, True])
++@pytest.mark.parametrize('change', ['type', 'value', 'format', 'pcm'])
++def test_book_export_rechecks_source_after_destination_review(
++        tmp_path, monkeypatch, existing, change):
++    f = fixture(tmp_path)
++    _, _, source, parent, _, target, receipt, provenance = f
++    if not existing:
++        shutil.rmtree(target)
++    marker = source / 'complete.json'
++    original = book_export._existing
++    calls = []
++
++    def snapshot(directory):
++        return {p.name: sha256(p.read_bytes()).hexdigest() for p in directory.iterdir()}
++
++    before = snapshot(target) if existing else None
++
++    def review(*args, **kwargs):
++        original(*args, **kwargs)
++        calls.append(True)
++        changed = copy.deepcopy(receipt)
++        if change == 'type':
++            changed['extra']['count'] = True
++        elif change == 'value':
++            changed['extra']['count'] = 2
++        elif change == 'pcm':
++            path = source / 'master.wav'
++            data = bytearray(path.read_bytes())
++            data[-1] ^= 1
++            path.write_bytes(data)
++        if change == 'format':
++            marker.write_text(json.dumps(changed, indent=3), encoding='utf-8')
++        else:
++            marker.write_bytes(encode(changed))
++
++    monkeypatch.setattr(book_export, '_existing', review)
++    if change == 'format':
++        result = reuse(f)
++        assert result['status'] == 'complete' and result['reused'] is existing
++        assert encode(json.loads((target / 'complete.json').read_bytes())) == encode(receipt)
++        assert encode(json.loads((target / 'book-source.json').read_bytes())) == encode(provenance)
++    else:
++        with pytest.raises(ValueError, match='accepted production changed|completed managed audio differs'):
++            reuse(f)
++        assert target.exists() is existing
++    assert len(calls) == 1
++    assert not list(parent.glob('.book-export-*'))
++    if existing:
++        assert snapshot(target) == before
++    for row in receipt['files']:
++        actual = sha256((source / row['name']).read_bytes()).hexdigest()
++        assert (actual != row['sha256']) is (change == 'pcm' and row['name'] == 'master.wav')
+--- a/carr-library/tests/audio/test_res03_retained_asset_review.py
++++ b/carr-library/tests/audio/test_res03_retained_asset_review.py
+@@ -180,3 +180,21 @@
+         assert not destination.exists()
+         assert directory.is_dir()
+     assert calls == 1
++
++
++@pytest.mark.parametrize('fault', ['wrong-checksum', 'extra-file'])
++def test_final_atomic_directory_rejects_unsealed_output(tmp_path, fault):
++    root = tmp_path.resolve()
++    directory, output, snapshots = stage(root)
++    destination = root / 'published'
++    original = output.read_bytes()
++    if fault == 'wrong-checksum':
++        path, identity, native_time, _ = snapshots[0]
++        snapshots[0] = (path, identity, native_time, '0' * 64)
++    else:
++        pcm(directory / 'unexpected.wav', 5)
++    with pytest.raises(RuntimeError, match='(?:staged|completed) production artifact'):
++        production._publish_verified_output(directory, destination, snapshots,
++            cancelled=lambda: False, source_guard=lambda: None)
++    assert not destination.exists()
++    assert output.read_bytes() == original
+--- a/carr-library/tests/audio/test_clip_render.py
++++ b/carr-library/tests/audio/test_clip_render.py
+@@ -229,3 +229,62 @@
+     assert speech_old['run_key'] == speech_new['run_key']
+     assert len(voice.calls) == 1
+     assert render_project(plan, root, engine=voice, ffmpeg=ffmpeg)['run_key'] == new['run_key']
++
++
++@pytest.mark.parametrize('operation', ['final-refusal', 'late-write'])
++def test_cached_clip_preview_retains_pcm_until_acknowledgement(ffmpeg, tmp_path, monkeypatch, operation):
++    """Warm preview reuse cannot acknowledge a stale or unverified PCM source."""
++    from contextlib import contextmanager
++    from carr_library.audio import clips as clip_module
++
++    root = tmp_path / 'project'
++    (root / 'assets').mkdir(parents=True)
++    source = root / 'assets' / 'source.wav'
++    tone(source, seconds=.3)
++    editor = ClipEditor('[output sample_rate=8000]\n[clip source.wav id=c1 duration=.2]', root)
++    preview = editor.preview('c1', ffmpeg=ffmpeg)
++    assert wav_info(preview).frames == 1600
++    original = source.read_bytes()
++    preview_bytes = preview.read_bytes()
++    original_get = clip_module.ChunkCache.get
++    actual_reader = clip_module.verified_reader
++    hits, denied = [], []
++
++    def get_and_attempt(cache, key):
++        ready = original_get(cache, key)
++        if ready is not None:
++            hits.append(ready[0])
++            if operation == 'late-write':
++                try:
++                    with source.open('r+b') as stream:
++                        stream.seek(-2, 2)
++                        stream.write(struct.pack('<h', 1234))
++                except PermissionError:
++                    denied.append(True)
++        return ready
++
++    @contextmanager
++    def final_refusal(path, *, expected_identity=None):
++        with actual_reader(path, expected_identity=expected_identity) as stream:
++            yield stream
++        if path == source and hits:
++            raise RuntimeError('simulated final preview reader refusal')
++
++    monkeypatch.setattr(clip_module.ChunkCache, 'get', get_and_attempt)
++    monkeypatch.setattr(clip_module, 'process_clip', lambda *a, **k: pytest.fail('A warm preview must not rerender.'))
++    if operation == 'final-refusal':
++        monkeypatch.setattr(clip_module, 'verified_reader', final_refusal)
++        with pytest.raises(RuntimeError, match='simulated final preview reader refusal'):
++            editor.preview('c1', ffmpeg=ffmpeg)
++        assert source.read_bytes() == original
++    else:
++        try:
++            actual = editor.preview('c1', ffmpeg=ffmpeg)
++        except RuntimeError as exc:
++            assert 'changed' in str(exc)
++            assert not denied and source.read_bytes() != original
++        else:
++            assert denied, 'warm preview acknowledged despite a successful late source write'
++            assert actual == preview and source.read_bytes() == original
++    assert hits == [preview]
++    assert preview.read_bytes() == preview_bytes
+--- a/carr-library/tests/audio/test_res04_implicit_clip_identity.py
++++ b/carr-library/tests/audio/test_res04_implicit_clip_identity.py
+@@ -81,3 +81,96 @@
+     result = editor._replace([(0, 1, [clip_directive(changed) + '\n'])])
+     actual = ClipEditor(result, tmp_path).plan.scenes[0].clips
+     assert actual == (changed, second)
++
++
++@pytest.mark.parametrize('action', ['edit', 'move', 'split', 'join', 'copy', 'cut', 'paste', 'crossfade'])
++def test_retained_clip_edit_cannot_acknowledge_failed_final_reader(tmp_path, monkeypatch, action):
++    """The actual retained reader remains owned by the edit, not just its hash/header helper."""
++    from contextlib import contextmanager
++    from carr_library.audio import clips as clip_module
++
++    assets = tmp_path / 'assets'
++    assets.mkdir()
++    source = assets / 'clip.wav'
++    with wave.open(str(source), 'wb') as stream:
++        stream.setparams((1, 2, 8000, 32000, 'NONE', 'PCM'))
++        stream.writeframes(struct.pack('<h', 1234) * 32000)
++    original = source.read_bytes()
++    script = ('[output sample_rate=8000]\n# First\n'
++              '[clip clip.wav id=first start=0 duration=1]\n'
++              '[clip clip.wav id=second start=1 trim_start=1 duration=1]\n'
++              '# Later\n[duration 1]\n')
++    editor = ClipEditor(script, tmp_path)
++    request = {'action': action, 'clip_id': 'first'}
++    if action == 'edit':
++        request['values'] = {'gain_db': -6}
++    elif action == 'move':
++        request['scene_id'] = editor.plan.scenes[1].id
++    elif action == 'split':
++        request['split_at'] = .5
++    elif action == 'join':
++        request['other_id'] = 'second'
++    elif action == 'crossfade':
++        request.update(other_id='second', crossfade_seconds=.25)
++    elif action == 'paste':
++        copied = editor.apply({'action': 'copy', 'clip_id': 'first'})
++        request.update(clipboard=copied['clipboard'], position=0,
++                       scene_id=editor.plan.scenes[1].id)
++
++    actual_reader = clip_module.verified_reader
++    entered, released = [], []
++
++    @contextmanager
++    def final_refusal(path, *, expected_identity=None):
++        with actual_reader(path, expected_identity=expected_identity) as stream:
++            entered.append(path)
++            try:
++                yield stream
++            finally:
++                released.append(path)
++        raise RuntimeError('simulated final retained reader refusal')
++
++    monkeypatch.setattr(clip_module, 'verified_reader', final_refusal)
++    with pytest.raises(RuntimeError, match='simulated final retained reader refusal'):
++        editor.apply(request)
++    assert entered and entered == released
++    assert source.read_bytes() == original
++    assert editor.original == script
++
++
++def test_clip_edit_detects_mutation_after_script_validation(tmp_path, monkeypatch):
++    """POSIX detects late writes; Windows may deny the same write while leased."""
++    assets = tmp_path / 'assets'
++    assets.mkdir()
++    source = assets / 'clip.wav'
++    with wave.open(str(source), 'wb') as stream:
++        stream.setparams((1, 2, 8000, 8000, 'NONE', 'PCM'))
++        stream.writeframes(struct.pack('<h', 1234) * 8000)
++    original = source.read_bytes()
++    editor = ClipEditor('[output sample_rate=8000]\n[clip clip.wav id=first duration=1]\n', tmp_path)
++    actual_replace = editor._replace
++    attempted, denied = [], []
++
++    def replace_and_write(edits):
++        result = actual_replace(edits)
++        attempted.append(True)
++        try:
++            with source.open('r+b') as stream:
++                stream.seek(-2, 2)
++                stream.write(struct.pack('<h', -1234))
++        except PermissionError:
++            denied.append(True)
++        return result
++
++    monkeypatch.setattr(editor, '_replace', replace_and_write)
++    request = {'action': 'edit', 'clip_id': 'first', 'values': {'gain_db': -6}}
++    try:
++        result = editor.apply(request)
++    except RuntimeError as exc:
++        assert 'changed' in str(exc)
++        assert not denied and source.read_bytes() != original
++    else:
++        assert denied, 'edit acknowledged despite a successful late source write'
++        assert source.read_bytes() == original
++        assert result['clip_id'] == 'first'
++    assert attempted == [True]
+--- a/carr-library/tests/audio/test_res04_loudness_measurement.py
++++ b/carr-library/tests/audio/test_res04_loudness_measurement.py
+@@ -1,5 +1,6 @@
+ """Strict loudnorm report validation and actual FFmpeg PCM/encoded measurements."""
+ from array import array
++import itertools
+ import json
+ import math
+ import shutil
+@@ -81,3 +82,27 @@
+         assert result['true_peak_dbfs'] < 0
+     assert source.read_bytes() == original and target.read_bytes() == encoded
+     print(rate, material, seconds, json.dumps(result))
++
++
++FIELDS = {'input_i': '-18.01', 'input_tp': '0.30', 'input_lra': '2.0'}
++
++
++@pytest.mark.parametrize('order', list(itertools.permutations(FIELDS)))
++def test_report_order(order):
++    raw = json.dumps({key: FIELDS[key] for key in order})
++    assert tuple(parse_loudnorm_input('unrelated {"tag":"fixture"}\n' + raw).values()) == (-18.01, .30, 2.)
++
++
++@pytest.mark.parametrize('second', [
++    '{"input_tp":"-9","input_lra":"0","input_i":"-30"}',
++    '{"input_lra":"0","input_i":"-30","input_tp":"-9"}',
++    '{"input_tp":"-9"}',
++    '{"input_lra":"0","input_i":"-30","input_i":"-31","input_tp":"-9"}',
++])
++@pytest.mark.parametrize('reverse', [False, True])
++def test_multiple_reports_are_rejected(second, reverse):
++    blocks = [GOOD, second]
++    if reverse:
++        blocks.reverse()
++    with pytest.raises(RuntimeError, match='measurement'):
++        parse_loudnorm_input('\n'.join(blocks))
+--- /dev/null
++++ b/carr-library/tests/audio/test_res08_adts_partial_id3.py
+@@ -0,0 +1,58 @@
++"""Recognized ID3 magic with an incomplete header must not bypass ADTS extent checks."""
++import shutil
++import subprocess
++import pytest
++from carr_library.audio import media_worker as worker
++from carr_library.audio.capture_types import AudioError
++
++
++def _tag(version=4):
++    return b'ID3' + bytes((version, 0, 0, 0, 0, 0, 3)) + b'\0' * 3
++
++
++def _frame():
++    return bytes((0xff, 0xf1, 0x4c, 0x40, 2, 31, 0xfc)) + b'\0' * 9
++
++
++@pytest.mark.parametrize('length', range(3, 10))
++@pytest.mark.parametrize('prefix', [b'', _frame()], ids=['start', 'after-frame'])
++def test_recognized_partial_id3_header(tmp_path, length, prefix):
++    path = tmp_path / 'незавершений.aac'
++    data = prefix + _tag()[:length]
++    path.write_bytes(data)
++    with path.open('rb') as stream:
++        stream.seek(1)
++        with pytest.raises(AudioError, match='declared ADTS frame or tag'):
++            worker.check_adts_extent(stream, cancelled=lambda: False)
++        assert stream.tell() == 1
++    assert path.read_bytes() == data
++
++
++@pytest.mark.parametrize('version', [2, 3, 4])
++def test_complete_tag_and_unknown_suffix_are_preserved(tmp_path, version):
++    path = tmp_path / 'повний.aac'
++    path.write_bytes(_frame() + _tag(version) + _frame() + b'unknown')
++    with path.open('rb') as stream:
++        stream.seek(2)
++        worker.check_adts_extent(stream, cancelled=lambda: False)
++        assert stream.tell() == 2
++
++
++def test_real_adts_partial_tag(tmp_path):
++    binary = shutil.which('ffmpeg')
++    if not binary:
++        pytest.skip('local FFmpeg unavailable')
++    path = tmp_path / 'джерело.aac'
++    subprocess.run([binary, '-v', 'error', '-f', 'lavfi', '-i',
++                    'sine=sample_rate=48000:duration=1', '-c:a', 'aac',
++                    '-f', 'adts', str(path)], check=True, capture_output=True, timeout=30)
++    original = path.read_bytes()
++    with path.open('rb') as stream:
++        worker.check_adts_extent(stream, cancelled=lambda: False)
++    for length in range(3, 10):
++        damaged = tmp_path / 'обрізано.aac'
++        damaged.write_bytes(original + _tag()[:length])
++        with damaged.open('rb') as stream:
++            with pytest.raises(AudioError, match='declared ADTS frame or tag'):
++                worker.check_adts_extent(stream, cancelled=lambda: False)
++    assert path.read_bytes() == original
+--- a/carr-library/tests/audio/test_bounded_seek.py
++++ b/carr-library/tests/audio/test_bounded_seek.py
+@@ -1,5 +1,5 @@
+ """Facade-only seek admission: no native audio device is opened."""
+-from pathlib import Path
++import wave
+ from types import SimpleNamespace
+ 
+ import pytest
+@@ -7,9 +7,13 @@
+ 
+ 
+ @pytest.fixture
+-def selected(monkeypatch):
++def selected(monkeypatch, tmp_path):
+     player = WavePlayer.__new__(WavePlayer)
+-    player._path = Path('synthetic.wav')
++    # The repeat geometry is derived from real PCM metadata, not a fictional path.
++    player._path = tmp_path / 'synthetic.wav'
++    with wave.open(str(player._path), 'wb') as stream:
++        stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
++        stream.writeframes(b'\0\0' * 8000)
+     player._duration = 1.0
+     player._end_seconds = .6
+     player._selection_cleared = False
+@@ -40,7 +44,7 @@
+     assert calls == []
+ 
+ 
+-@pytest.mark.parametrize('position', [0, .19999, .70001, 1])
++@pytest.mark.parametrize('position', [0, 1599 / 8000, 5601 / 8000, 1])
+ def test_repeat_seek_outside_range_requires_explicit_clear(selected, position):
+     player, calls, _ = selected
+     player._ab = (.2, .7)
+@@ -56,6 +60,16 @@
+     mode['state'] = 'paused'
+     player.seek(position)
+     assert calls == [('check',), ('start', player.path, {'start_seconds': position, 'end_seconds': .7, 'start_paused': True})]
++
++
++@pytest.mark.parametrize(('position', 'expected'), [(.19999, .2), (.70001, .7)])
++def test_repeat_seek_subframe_rounds_to_same_boundary(selected, position, expected):
++    player, calls, mode = selected
++    player._ab = (.2, .7)
++    mode['state'] = 'paused'
++    player.seek(position)
++    assert calls == [('check',), ('start', player.path, {'start_seconds': expected, 'end_seconds': .7, 'start_paused': True})]
++    assert player._ab == (.2, .7)
+ 
+ 
+ def test_restored_selection_does_not_inherit_borrowed_endpoint(selected):
+--- a/carr-library/tests/audio/test_res08_repeat_arming.py
++++ b/carr-library/tests/audio/test_res08_repeat_arming.py
+@@ -164,3 +164,60 @@
+     native.complete(1)
+     assert player.poll() == 'next' and player.path == second
+     assert player.ab_loop is None
++
++
++@pytest.mark.parametrize('rate', [8000, 11025, 22050, 44100, 48000, 96000, 192000])
++@pytest.mark.parametrize('paused', [False, True])
++def test_subframe_loop_boundaries_share_native_frame_geometry(tmp_path, facade, rate, paused):
++    player, native, _ = facade
++    player.play(recording(tmp_path / 'Межі Ω.wav', rate), device_id=3)
++    a, b = rate // 5, rate * 7 // 10
++    requested_a, requested_b = (a + .4) / rate, (b + .4) / rate
++    player.set_segments([(a / rate, 'A'), (b / rate, 'B')])
++    if paused:
++        player.pause()
++    player.set_ab_loop(requested_a, requested_b)
++    assert player.ab_loop == (a / rate, b / rate)
++    assert player.status().position_frames == a
++    assert player.seek_segment(0) == 'A'
++    player.seek(requested_a)
++    assert player.status().position_frames == a
++    with pytest.raises(ValueError):
++        player.seek((a - 1) / rate)
++    with pytest.raises(ValueError):
++        player.seek((b + 1) / rate)
++    assert player.state == ('paused' if paused else 'playing')
++    # Moving the range when the actual cursor already equals its rounded B
++    # must restart at A instead of launching a zero-frame playback.
++    player.seek_segment(1)
++    player.set_ab_loop(requested_a, requested_b)
++    assert player.status().position_frames == a
++    saved = player.capture_configuration()
++    player.restore_configuration(saved)
++    assert player.ab_loop == (a / rate, b / rate)
++    assert player.state == 'stopped'
++    player.play_index(0)
++    native.complete(b / rate)
++    assert player.poll() == 'repeat'
++    assert player.status().position_frames == a
++
++
++@pytest.mark.parametrize('rate', [8000, 11025, 22050, 44100, 48000, 96000, 192000])
++def test_minimum_ab_extent_is_measured_in_frames(tmp_path, facade, rate):
++    player, native, _ = facade
++    player.play(recording(tmp_path / 'minimum.wav', rate))
++    a = rate // 4
++    minimum = (rate + 19) // 20
++    # For 8 kHz, .3 - .25 is slightly less than .05 in binary floating point.
++    player.set_ab_loop(a / rate, (a + minimum) / rate)
++    before = player.ab_loop
++    calls = list(native.calls)
++    with pytest.raises(ValueError):
++        player.set_ab_loop(a / rate, (a + minimum - 1) / rate)
++    assert player.ab_loop == before and native.calls == calls
++    saved = player.capture_configuration()
++    player.restore_configuration(saved)
++    assert player.ab_loop == before
++    with pytest.raises(ValueError):
++        player.restore_configuration(replace(saved, loop=((a + .1) / rate, before[1])))
++    assert player.ab_loop == before
+--- a/carr-library/tests/audio/test_music_adapters.py
++++ b/carr-library/tests/audio/test_music_adapters.py
+@@ -303,6 +303,11 @@
+         monkeypatch.setenv(name, value)
+     monkeypatch.setenv('ACESTEP_PROJECT_ROOT', 'unreviewed')
+     monkeypatch.setenv('EXAMPLE_API_KEY', 'synthetic-only')
++    aliases = ('HF_HOME', 'HF_HUB_CACHE', 'HUGGINGFACE_HUB_CACHE', 'TRANSFORMERS_CACHE',
++               'PYTORCH_TRANSFORMERS_CACHE', 'PYTORCH_PRETRAINED_BERT_CACHE',
++               'HF_MODULES_CACHE', 'HF_ASSETS_CACHE', 'HUGGINGFACE_ASSETS_CACHE', 'HF_XET_CACHE')
++    for key in aliases:
++        monkeypatch.setenv(key, str(tmp_path / 'outside-cache'))
+     package = fake_ace_package(tmp_path)
+     module = package / 'acestep/inference.py'
+     module.write_text(
+@@ -322,7 +327,17 @@
+             assert env['HF_HUB_OFFLINE'] == env['TRANSFORMERS_OFFLINE'] == env['HF_DATASETS_OFFLINE'] == '1'
+             assert 'ACESTEP_PROJECT_ROOT' not in env and 'EXAMPLE_API_KEY' not in env
+             assert env['ACESTEP_CHECKPOINTS_DIR'] == str(tmp_path / 'checkpoints')
+-            assert Path(env['HF_HOME']).parent == Path(kwargs['cwd'])
++            stage = Path(kwargs['cwd'])
++            cache = stage / 'hf-cache'
++            assert Path(env['HF_HOME']) == cache
++            for key in ('HF_HUB_CACHE', 'HUGGINGFACE_HUB_CACHE'):
++                assert Path(env[key]) == cache / 'hub'
++            for key in ('TRANSFORMERS_CACHE', 'PYTORCH_TRANSFORMERS_CACHE', 'PYTORCH_PRETRAINED_BERT_CACHE'):
++                assert Path(env[key]) == stage / 'transformers-cache'
++            for key, leaf in (('HF_MODULES_CACHE', 'modules'), ('HF_ASSETS_CACHE', 'assets'),
++                              ('HUGGINGFACE_ASSETS_CACHE', 'assets'), ('HF_XET_CACHE', 'xet')):
++                assert Path(env[key]) == cache / leaf
++            assert os.environ['HF_HUB_CACHE'] == str(tmp_path / 'outside-cache')
+             environments.append(env)
+         return original_run(command, **kwargs)
+ 
+--- a/carr-library/tests/audio/test_res05_musicgen_preflight.py
++++ b/carr-library/tests/audio/test_res05_musicgen_preflight.py
+@@ -107,3 +107,168 @@
+             mood='calm', tempo=90, seed=0, gain=.18, ffmpeg='not-launched',
+             manifest=manifest, previous=None, cancelled=lambda: True)
+     assert not (tmp_path / 'out.wav').exists()
++
++
++@pytest.mark.parametrize('separate_transformers', [False, True])
++def test_neural_cache_selectors_are_case_insensitive_and_do_not_mutate_parent(tmp_path, separate_transformers):
++    cache = tmp_path / 'hf-cache'
++    separate = tmp_path / 'transformers-cache' if separate_transformers else None
++    aliases = ('HF_HOME', 'HF_HUB_CACHE', 'HUGGINGFACE_HUB_CACHE', 'TRANSFORMERS_CACHE',
++               'PYTORCH_TRANSFORMERS_CACHE', 'PYTORCH_PRETRAINED_BERT_CACHE',
++               'HF_MODULES_CACHE', 'HF_ASSETS_CACHE', 'HUGGINGFACE_ASSETS_CACHE', 'HF_XET_CACHE')
++    parent = {key.lower(): 'outside' for key in aliases}
++    parent.update({key: 'outside-uppercase' for key in aliases})
++    parent['PATH'] = 'kept'
++    parent['HF_HUB_OFFLINE'] = '1'
++    before = parent.copy()
++    result = music._neural_cache_environment(parent, cache, transformers_cache=separate)
++    assert parent == before
++    assert result['PATH'] == 'kept' and result['HF_HUB_OFFLINE'] == '1'
++    assert all(key.lower() not in result for key in aliases)
++    assert result['HF_HOME'] == str(cache)
++    assert result['HF_HUB_CACHE'] == result['HUGGINGFACE_HUB_CACHE'] == str(cache / 'hub')
++    assert result['TRANSFORMERS_CACHE'] == result['PYTORCH_TRANSFORMERS_CACHE'] == (
++        result['PYTORCH_PRETRAINED_BERT_CACHE']) == str(separate or cache / 'hub')
++    assert result['HF_MODULES_CACHE'] == str(cache / 'modules')
++    assert result['HF_ASSETS_CACHE'] == result['HUGGINGFACE_ASSETS_CACHE'] == str(cache / 'assets')
++    assert result['HF_XET_CACHE'] == str(cache / 'xet')
++
++
++# The exact small checkpoint requests t5-base (see scripts/musicgen_qualification.py).
++# These are deliberately tiny synthetic assets: no actual inference or model quality.
++_T5_REVISION = 'a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1'
++_T5_PREFIX = 'hf-cache/hub/models--t5-base/'
++_T5_SNAPSHOT = _T5_PREFIX + 'snapshots/' + _T5_REVISION + '/'
++
++
++def _small_manifest(root, case):
++    import hashlib
++    import json
++    payloads = {
++        'python': b'synthetic interpreter; never launched',
++        'state_dict.bin': b'synthetic model',
++        'compression_state_dict.bin': b'synthetic codec',
++        _T5_PREFIX + 'refs/main': _T5_REVISION.encode('ascii'),
++        _T5_SNAPSHOT + 'config.json': b'{}',
++        _T5_SNAPSHOT + 'model.safetensors': b'synthetic weights',
++        _T5_SNAPSHOT + 'tokenizer.json': b'synthetic tokenizer',
++        _T5_SNAPSHOT + 'spiece.model': b'synthetic tokenizer alternative',
++    }
++    if case == 'empty':
++        payloads = {name: data for name, data in payloads.items() if not name.startswith('hf-cache/')}
++    elif case == 'missing_ref':
++        del payloads[_T5_PREFIX + 'refs/main']
++    elif case == 'bad_ref':
++        payloads[_T5_PREFIX + 'refs/main'] = b'../outside'
++    elif case == 'stale_ref':
++        payloads[_T5_PREFIX + 'refs/main'] = b'a' * 40
++    elif case == 'missing_config':
++        del payloads[_T5_SNAPSHOT + 'config.json']
++    elif case == 'missing_weights':
++        del payloads[_T5_SNAPSHOT + 'model.safetensors']
++    elif case == 'empty_weights':
++        payloads[_T5_SNAPSHOT + 'model.safetensors'] = b''
++    elif case == 'missing_tokenizer':
++        del payloads[_T5_SNAPSHOT + 'tokenizer.json']
++        del payloads[_T5_SNAPSHOT + 'spiece.model']
++    elif case == 'empty_optional_tokenizer':
++        payloads[_T5_SNAPSHOT + 'spiece.model'] = b''
++    elif case == 'legacy_weights':
++        payloads[_T5_SNAPSHOT + 'pytorch_model.bin'] = payloads.pop(_T5_SNAPSHOT + 'model.safetensors')
++    elif case == 'legacy_tokenizer':
++        del payloads[_T5_SNAPSHOT + 'tokenizer.json']
++    elif case == 'two_snapshots':
++        second = _T5_PREFIX + 'snapshots/' + 'a' * 40 + '/'
++        for name, data in list(payloads.items()):
++            if name.startswith(_T5_SNAPSHOT):
++                payloads[second + name[len(_T5_SNAPSHOT):]] = data
++    (root / 'hf-cache').mkdir(parents=True, exist_ok=True)
++    for name, data in payloads.items():
++        path = root / name
++        path.parent.mkdir(parents=True, exist_ok=True)
++        path.write_bytes(data)
++    path = root / 'manifest.json'
++    path.write_text(json.dumps({
++        'schema_version': 1, 'engine': 'musicgen', 'model_id': 'facebook/musicgen-small',
++        'revision': '4c8334b02c6ec4e8664a91979669a501ec497792', 'license': 'CC-BY-NC-4.0',
++        'license_accepted': True, 'trusted_weights': True, 'personal_noncommercial': True,
++        'settings': {'source_revision': music.MUSICGEN_SOURCE, 'python': 'python'},
++        'files': {name: hashlib.sha256(data).hexdigest() for name, data in payloads.items()},
++    }), encoding='utf-8')
++    return music.LocalModelManifest.load(path, engine='musicgen')
++
++
++def _small_render_until_binary(target, manifest, monkeypatch):
++    monkeypatch.setattr(music, '_binary', lambda path: path)
++    def reached_binary():
++        raise _ReachedBinary()
++    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
++        check_binary=reached_binary, finish_binary=reached_binary, frames=8000,
++        mood='calm', tempo=90, seed=7, engine='musicgen', gain=.18, sample_rate=8000,
++        manifest=manifest, cancelled=lambda: False, on_status=lambda phase: None,
++        description='', direction=None, direction_options={}, fade_in_frames=0,
++        fade_out_frames=0, max_output_bytes=1024**3)
++
++
++@pytest.mark.parametrize('bad', [
++    'empty', 'missing_ref', 'bad_ref', 'stale_ref', 'missing_config',
++    'missing_weights', 'empty_weights', 'missing_tokenizer', 'empty_optional_tokenizer',
++])
++def test_reviewed_small_rejects_incomplete_encoder_before_score_ownership(tmp_path, monkeypatch, bad):
++    root, target = tmp_path / 'model', tmp_path / 'score.wav'
++    manifest = _small_manifest(root, bad)
++    with pytest.raises(music.ModelManifestError, match='text-encoder cache'):
++        _small_render_until_binary(target, manifest, monkeypatch)
++    assert not target.exists()
++    assert not (tmp_path / 'score.music-work').exists()
++    repaired = _small_manifest(root, 'valid')
++    with pytest.raises(_ReachedBinary):
++        _small_render_until_binary(target, repaired, monkeypatch)
++    assert not (tmp_path / 'score.music-work').exists()
++
++
++@pytest.mark.parametrize('kind', ['valid', 'legacy_weights', 'legacy_tokenizer'])
++def test_reviewed_small_structurally_complete_cache_reaches_binary(tmp_path, monkeypatch, kind):
++    manifest = _small_manifest(tmp_path / 'model', kind)
++    with pytest.raises(_ReachedBinary):
++        _small_render_until_binary(tmp_path / 'score.wav', manifest, monkeypatch)
++
++
++def test_reviewed_small_checks_cancellation_during_encoder_preflight(tmp_path, monkeypatch):
++    manifest = _small_manifest(tmp_path / 'model', 'valid')
++    monkeypatch.setattr(music, '_binary', lambda path: path)
++    calls = 0
++    def cancelled():
++        nonlocal calls
++        calls += 1
++        return calls >= 3
++    with pytest.raises(InterruptedError, match='text-encoder preflight'):
++        music._music_profile(manifest, 'musicgen', cancelled)
++
++
++def test_reviewed_small_ref_changed_to_other_installed_snapshot(tmp_path, monkeypatch):
++    manifest = _small_manifest(tmp_path / 'model', 'two_snapshots')
++    manifest.verify(require_complete=True)
++    ref = manifest.asset(_T5_PREFIX + 'refs/main')
++    ref.write_bytes(b'a' * 40)
++    monkeypatch.setattr(music, '_binary', lambda path: path)
++    with pytest.raises(music.ModelManifestError, match='reference changed after verification'):
++        music._music_profile(manifest, 'musicgen')
++    ref.write_bytes(_T5_REVISION.encode('ascii'))
++    music._music_profile(manifest, 'musicgen')
++
++
++def test_reviewed_small_cancel_after_selector_read(tmp_path):
++    manifest = _small_manifest(tmp_path / 'model', 'valid')
++    # If the read callback reports cancellation and the selector has become
++    # invalid, cancellation must win over the structural validation error.
++    ref = manifest.asset(_T5_PREFIX + 'refs/main')
++    ref.write_bytes(b'bad selector')
++    calls = 0
++    def cancelled():
++        nonlocal calls
++        calls += 1
++        return calls >= 2
++    with pytest.raises(InterruptedError, match='text-encoder preflight'):
++        music._musicgen_small_text_encoder(manifest, cancelled)
++    assert calls == 2
+--- a/carr-library/tests/audio/test_res05_musicgen_strict_receipt.py
++++ b/carr-library/tests/audio/test_res05_musicgen_strict_receipt.py
+@@ -57,6 +57,12 @@
+     out=tmp_path/'out.wav';(tmp_path/'out.neural.wav').write_bytes(b'untouched sibling')
+     profile=SimpleNamespace(root=root,files=(),settings={'source_revision':music.MUSICGEN_SOURCE,'python':'python.exe','device':'cpu'},asset=lambda name:root/name)
+     (root/'python.exe').write_bytes(b'synthetic worker placeholder')
++    # A caller's cache selectors must not redirect the verified model worker.
++    aliases = ('HF_HOME', 'HF_HUB_CACHE', 'HUGGINGFACE_HUB_CACHE', 'TRANSFORMERS_CACHE',
++               'PYTORCH_TRANSFORMERS_CACHE', 'PYTORCH_PRETRAINED_BERT_CACHE',
++               'HF_MODULES_CACHE', 'HF_ASSETS_CACHE', 'HUGGINGFACE_ASSETS_CACHE', 'HF_XET_CACHE')
++    for key in aliases:
++        monkeypatch.setenv(key, str(tmp_path / 'outside-cache'))
+     calls=[];stopped=False
+     def run(command,**kwargs):
+         nonlocal stopped
+@@ -64,7 +70,17 @@
+         if 'data' in kwargs:
+             request=json.loads(kwargs['data']);raw=Path(request['output'])
+             assert raw.parent!=tmp_path and request['previous'] is None
+-            assert kwargs['env']['HF_HOME']==str(root/'hf-cache')
++            env = kwargs['env']
++            cache = root / 'hf-cache'
++            assert env['HF_HOME'] == str(cache)
++            for key in ('HF_HUB_CACHE', 'HUGGINGFACE_HUB_CACHE', 'TRANSFORMERS_CACHE',
++                        'PYTORCH_TRANSFORMERS_CACHE', 'PYTORCH_PRETRAINED_BERT_CACHE'):
++                assert env[key] == str(cache / 'hub')
++            for key, leaf in (('HF_MODULES_CACHE', 'modules'), ('HF_ASSETS_CACHE', 'assets'),
++                              ('HUGGINGFACE_ASSETS_CACHE', 'assets'), ('HF_XET_CACHE', 'xet')):
++                assert env[key] == str(cache / leaf)
++            assert all(env[key] != str(tmp_path / 'outside-cache') for key in aliases)
++            assert __import__('os').environ['HF_HUB_CACHE'] == str(tmp_path / 'outside-cache')
+             assert request['duration']==1.0 and request['seed']==17
+             with wave.open(str(raw),'wb') as stream:
+                 stream.setparams((1,2,8000,0,'NONE','not compressed'))
+--- a/carr-library/tests/audio/test_res05_neural_checkpoint_revision.py
++++ b/carr-library/tests/audio/test_res05_neural_checkpoint_revision.py
+@@ -49,6 +49,20 @@
+     assert state['settings_sha256']==settings_hash(state['settings'])
+     assert state['chunks']['0']['sha256']==original_digest
+     assert len(calls)==1 and calls[0][1] is None
++    if engine in ('musicgen', 'ace-step'):
++        assert state['settings']['neural_cache_environment_revision'] == 1
++        legacy = json.loads(original)
++        del legacy['settings']['neural_cache_environment_revision']
++        legacy['settings_sha256'] = settings_hash(legacy['settings'])
++        state_path.write_text(json.dumps(legacy), encoding='utf-8')
++        old_bytes = state_path.read_bytes()
++        with pytest.raises(ValueError, match='another score'):
++            music._render_music(target, **options)
++        assert not target.exists() and len(calls) == 1
++        assert digest(part) == original_digest and state_path.read_bytes() == old_bytes
++        state_path.write_bytes(original)
++    else:
++        assert 'neural_cache_environment_revision' not in state['settings']
+     if engine=='musicgen':
+         assert state['settings']['musicgen_context_revision']==1
+         legacy=json.loads(original)
+--- /dev/null
++++ b/carr-library/tests/audio/test_res05_acestep_weight_preflight.py
+@@ -0,0 +1,234 @@
++"""Exact pinned ACE-Step weight-name preflight; synthetic files, never inference."""
++import hashlib
++import json
++import os
++
++import pytest
++
++from carr_library.audio import music
++
++COMPONENTS = ('vae', 'Qwen3-Embedding-0.6B', 'acestep-v15-turbo')
++NAMES = (
++    'model.safetensors', 'model.safetensors.index.json',
++    'pytorch_model.bin', 'pytorch_model.bin.index.json',
++    'diffusion_pytorch_model.safetensors', 'diffusion_pytorch_model.safetensors.index.json',
++    'diffusion_pytorch_model.bin', 'diffusion_pytorch_model.bin.index.json',
++)
++
++
++class _ReachedBinary(Exception):
++    pass
++
++
++def profile(root, monkeypatch, *, component=None, bad=None, name=NAMES[0]):
++    payloads = {'python': b'never executed'}
++    entrypoints = {}
++    for entry in music._ACESTEP_ENTRYPOINTS:
++        data = b'synthetic reviewed source'
++        payloads['packages/acestep/' + entry] = data
++        entrypoints[entry] = hashlib.sha256(data).hexdigest()
++    monkeypatch.setattr(music, '_ACESTEP_ENTRYPOINTS', entrypoints)
++    for selected in COMPONENTS:
++        prefix = 'checkpoints/' + selected + '/'
++        payloads[prefix + 'config.json'] = b'{}'
++        if selected != component or bad != 'missing':
++            if name.endswith('.index.json'):
++                suffix = '.safetensors' if name.endswith('.safetensors.index.json') else '.bin'
++                shard = 'model-00001-of-00001' + suffix
++                payloads[prefix + name] = json.dumps({'weight_map': {'tensor': shard}}).encode()
++                payloads[prefix + shard] = b'synthetic'
++            else:
++                payloads[prefix + name] = b'' if selected == component and bad == 'empty' else b'synthetic'
++    for relative, data in payloads.items():
++        path = root / relative
++        path.parent.mkdir(parents=True, exist_ok=True)
++        path.write_bytes(data)
++    path = root / 'manifest.json'
++    path.write_text(json.dumps({
++        'schema_version': 1, 'engine': 'ace-step', 'model_id': 'synthetic-ace-step',
++        'revision': 'a' * 40, 'license': 'synthetic test only',
++        'license_accepted': True, 'trusted_weights': True,
++        'settings': {'source_revision': music.ACESTEP_SOURCE, 'python': 'python',
++                     'package_dir': 'packages', 'model_name': COMPONENTS[2],
++                     'output_rights_notice': 'synthetic only'},
++        'files': {relative: hashlib.sha256(data).hexdigest()
++                  for relative, data in payloads.items()},
++    }), encoding='utf-8')
++    return music.LocalModelManifest.load(path, engine='ace-step')
++
++
++def until_binary(target, manifest, monkeypatch):
++    monkeypatch.setattr(music, '_binary', lambda path: path)
++    def reached_binary():
++        raise _ReachedBinary()
++    return music._render_music_bound(target, binary='not-launched', binary_digest='not-used',
++        check_binary=reached_binary, finish_binary=reached_binary, frames=8000,
++        mood='calm', tempo=90, seed=7, engine='ace-step', gain=.18, sample_rate=8000,
++        manifest=manifest, cancelled=lambda: False, on_status=lambda phase: None,
++        description='', direction=None, direction_options={}, fade_in_frames=0,
++        fade_out_frames=0, max_output_bytes=1024**3)
++
++
++@pytest.mark.parametrize('component', COMPONENTS)
++@pytest.mark.parametrize('bad', ['missing', 'empty'])
++def test_bad_component_refused_before_score_ownership(tmp_path, monkeypatch, component, bad):
++    manifest = profile(tmp_path / 'model', monkeypatch, component=component, bad=bad)
++    target = tmp_path / 'score.wav'
++    with pytest.raises(music.ModelManifestError, match='weights artifact'):
++        until_binary(target, manifest, monkeypatch)
++    assert not target.exists()
++    assert not (tmp_path / 'score.music-work').exists()
++    repaired = profile(tmp_path / 'model', monkeypatch)
++    with pytest.raises(_ReachedBinary):
++        until_binary(target, repaired, monkeypatch)
++    assert not (tmp_path / 'score.music-work').exists()
++
++
++@pytest.mark.parametrize('name', NAMES)
++def test_supported_weight_artifact_names_reach_binary(tmp_path, monkeypatch, name):
++    manifest = profile(tmp_path / 'model', monkeypatch, name=name)
++    with pytest.raises(_ReachedBinary):
++        until_binary(tmp_path / 'score.wav', manifest, monkeypatch)
++
++
++def test_checkpoint_preflight_cancellation(tmp_path, monkeypatch):
++    manifest = profile(tmp_path / 'model', monkeypatch)
++    calls = 0
++    def cancelled():
++        nonlocal calls
++        calls += 1
++        return calls >= 3
++    with pytest.raises(InterruptedError, match='checkpoint preflight'):
++        music._acestep_component_weights(manifest, COMPONENTS[0], cancelled)
++
++def indexed_profile(root, monkeypatch, raw, shards):
++    manifest = profile(root, monkeypatch)
++    prefix = 'checkpoints/' + COMPONENTS[0] + '/'
++    (root / (prefix + NAMES[0])).unlink()
++    (root / (prefix + NAMES[1])).write_bytes(raw)
++    for name, payload in shards.items():
++        (root / (prefix + name)).write_bytes(payload)
++    document = json.loads(manifest.path.read_text(encoding='utf-8'))
++    document['files'] = {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
++                         for p in root.rglob('*') if p.is_file() and p != manifest.path}
++    manifest.path.write_text(json.dumps(document), encoding='utf-8')
++    return music.LocalModelManifest.load(manifest.path, engine='ace-step')
++
++
++def index_map(mapping):
++    return json.dumps({'weight_map': mapping}).encode()
++
++
++@pytest.mark.parametrize('raw,shards', [
++    (b'not json', {}),
++    (b'[]', {}),
++    (b'{}', {}),
++    (b'{"weight_map":{}}', {}),
++    (b'{"weight_map":[]}', {}),
++    (b'{"weight_map":{"x":"part.safetensors","x":"other.safetensors"}}', {}),
++    (index_map({'x': 1}), {}),
++    (index_map({'': 'part.safetensors'}), {'part.safetensors': b'fixture'}),
++    (index_map({'x': '../part.safetensors'}), {}),
++    (index_map({'x': 'sub/part.safetensors'}), {}),
++    (index_map({'x': 'C:part.safetensors'}), {}),
++    (index_map({'x': 'part.bin'}), {'part.bin': b'fixture'}),
++    (index_map({'x': 'part.safetensors'}), {}),
++    (index_map({'x': 'part.safetensors'}), {'part.safetensors': b''}),
++    (b'[' * 2000 + b']' * 2000, {}),
++    (b' ' * (16 * 1024**2 + 1), {}),
++], ids=[
++    'not-json', 'non-object', 'missing-map', 'empty-map', 'non-object-map',
++    'duplicate-tensor', 'non-string-shard', 'empty-tensor', 'parent-path',
++    'nested-path', 'drive-path', 'wrong-suffix', 'missing-shard',
++    'empty-shard', 'deep-json', 'oversize-index',
++])
++def test_bad_shard_index_refused_before_score_ownership(tmp_path, monkeypatch, raw, shards):
++    manifest = indexed_profile(tmp_path / 'model', monkeypatch, raw, shards)
++    target = tmp_path / 'score.wav'
++    with pytest.raises(music.ModelManifestError, match='weights artifact index'):
++        until_binary(target, manifest, monkeypatch)
++    assert not target.exists()
++    assert not (tmp_path / 'score.music-work').exists()
++    repaired = profile(tmp_path / 'repaired', monkeypatch)
++    with pytest.raises(_ReachedBinary):
++        until_binary(target, repaired, monkeypatch)
++
++
++def test_two_shards_shared_by_multiple_tensors(tmp_path, monkeypatch):
++    manifest = indexed_profile(tmp_path / 'model', monkeypatch,
++        index_map({'x': 'part1.safetensors', 'y': 'part1.safetensors', 'z': 'part2.safetensors'}),
++        {'part1.safetensors': b'first', 'part2.safetensors': b'second'})
++    with pytest.raises(_ReachedBinary):
++        until_binary(tmp_path / 'score.wav', manifest, monkeypatch)
++
++
++def test_index_replacement_after_manifest_verification(tmp_path, monkeypatch):
++    manifest = indexed_profile(tmp_path / 'model', monkeypatch,
++        index_map({'x': 'part.safetensors'}), {'part.safetensors': b'fixture'})
++    manifest.verify(require_complete=True)
++    asset = manifest.asset('checkpoints/' + COMPONENTS[0] + '/' + NAMES[1])
++    asset.write_bytes(index_map({'y': 'part.safetensors'}))
++    with pytest.raises(music.ModelManifestError, match='index changed'):
++        music._acestep_component_weights(manifest, COMPONENTS[0], lambda: False)
++
++
++def test_shard_index_iteration_cancellation(tmp_path, monkeypatch):
++    manifest = indexed_profile(tmp_path / 'model', monkeypatch,
++        index_map({'x': 'part.safetensors', 'y': 'part.safetensors'}),
++        {'part.safetensors': b'fixture'})
++    calls = 0
++    def cancelled():
++        nonlocal calls
++        calls += 1
++        return calls >= 3
++    with pytest.raises(InterruptedError, match='checkpoint preflight'):
++        music._acestep_index_shards(manifest, 'checkpoints/' + COMPONENTS[0], NAMES[1],
++                                   dict(manifest.files), cancelled)
++
++
++@pytest.mark.parametrize('relative', [
++    'manifest.json', 'python', 'checkpoints/vae/model.safetensors',
++    'checkpoints/Qwen3-Embedding-0.6B/model.safetensors',
++    'checkpoints/acestep-v15-turbo/model.safetensors',
++])
++def test_ace_step_hardlink_refused_before_score_and_production_admission(tmp_path, monkeypatch, relative):
++    from carr_library.audio.production import _production_music_manifest
++
++    manifest = profile(tmp_path / 'model', monkeypatch)
++    original = manifest.root / relative
++    alias = tmp_path / 'outside-runtime'
++    before = original.read_bytes()
++    os.link(original, alias)
++    assert original.stat().st_nlink == 2
++    # A complete, byte-identical inventory is not proof of independent files.
++    manifest.verify(require_complete=True)
++    target = tmp_path / 'score.wav'
++    with pytest.raises(music.ModelManifestError, match='independent files without hard links'):
++        until_binary(target, manifest, monkeypatch)
++    assert not target.exists()
++    assert not (tmp_path / 'score.music-work').exists()
++    def resolve(reference, engine_name, *, cancelled):
++        return manifest
++    with pytest.raises(music.ModelManifestError, match='independent files without hard links'):
++        _production_music_manifest(tmp_path, 'manifest.json', 'ace-step',
++                                   resolver=resolve, cancelled=lambda: False)
++    assert alias.read_bytes() == original.read_bytes() == before
++    alias.unlink()
++    with pytest.raises(_ReachedBinary):
++        until_binary(target, manifest, monkeypatch)
++    assert _production_music_manifest(tmp_path, 'manifest.json', 'ace-step',
++        resolver=resolve, cancelled=lambda: False) is manifest
++
++
++def test_ace_step_late_hardlink_refused_after_clean_admission(tmp_path, monkeypatch):
++    manifest = indexed_profile(tmp_path / 'model', monkeypatch,
++        index_map({'x': 'part.safetensors'}), {'part.safetensors': b'synthetic shard'})
++    music._verify_music_manifest(manifest, lambda: False)
++    original = manifest.root / 'checkpoints/vae/part.safetensors'
++    alias = tmp_path / 'late-alias'
++    os.link(original, alias)
++    with pytest.raises(music.ModelManifestError, match='independent files without hard links'):
++        music._verify_music_manifest(manifest, lambda: False)
++    assert alias.read_bytes() == original.read_bytes() == b'synthetic shard'
++    alias.unlink()
++    music._verify_music_manifest(manifest, lambda: False)
+--- a/carr-library/tests/extract/test_runtime_identity.py
++++ b/carr-library/tests/extract/test_runtime_identity.py
+@@ -144,3 +144,40 @@
+             ri.runtime_identity(SimpleNamespace(languages='eng', timeout=30,
+                                                 orientation=False, model_policy='default'))
+         discover.assert_not_called()
++
++
++@pytest.mark.parametrize('detector_available', [True, False])
++@pytest.mark.parametrize('remove_geometry', [True, False])
++def test_automatic_page_coverage_is_bound_to_resume_identity(
++        source_fixture, monkeypatch, detector_available, remove_geometry):
++    from carr_library.extract import language_detection
++    from hashlib import sha256
++
++    for name in ('language_detection.py', 'ocr_regions.py', 'ocr_page_coverage.py'):
++        (source_fixture / name).write_bytes(name.encode())
++
++    def detector(remaining):
++        remaining()
++        if not detector_available:
++            raise language_detection.DetectorUnavailable('synthetic unavailable detector')
++        return {'synthetic': True}
++
++    monkeypatch.setattr(language_detection, 'detector_identity', detector)
++    monkeypatch.setattr(ri.ocr_runtime, 'discover_ocr_runtime', lambda *a, **k: None)
++    automatic = Config(automatic_languages=True)
++    manual = Config()
++    before = ri.runtime_identity(automatic)
++    manual_before = ri.runtime_identity(manual)
++    assert before == ri.runtime_identity(automatic)
++    assert before['source_sha256']['ocr_page_coverage.py'] == sha256(
++        b'ocr_page_coverage.py').hexdigest()
++    assert 'ocr_page_coverage.py' not in manual_before['source_sha256']
++    geometry = source_fixture / 'ocr_page_coverage.py'
++    if remove_geometry:
++        geometry.unlink()
++        with pytest.raises(ri.IdentityError):
++            ri.runtime_identity(automatic)
++    else:
++        geometry.write_bytes(b'changed geometry decision')
++        assert before != ri.runtime_identity(automatic)
++    assert manual_before == ri.runtime_identity(manual)
