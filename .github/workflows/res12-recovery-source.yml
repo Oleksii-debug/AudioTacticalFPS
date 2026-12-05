@@ -31,8 +31,9 @@ on:
 permissions:
   contents: read
 
+# PR2227 keeps its active proof and one pending run; other groups are unchanged.
 concurrency:
-  group: res12-recovery-source-${{ github.event.pull_request.head.sha || github.sha }}
+  group: res12-recovery-source-${{ github.event_name == 'pull_request' && github.event.pull_request.number == 2227 && 'pr-2227' || (github.event.pull_request.head.sha || github.sha) }}
   cancel-in-progress: false
 
 jobs:
