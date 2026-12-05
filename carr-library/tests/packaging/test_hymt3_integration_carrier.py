@@ -112,10 +112,11 @@ class DelegatingFile:
 def opened_wrapper(monkeypatch, path, mode, **kwargs):
     actual_open = Path.open
     captured = []
+    expected_mode = mode
 
-    def replacement(selected, selected_mode="r", *args, **options):
-        value = actual_open(selected, selected_mode, *args, **options)
-        if Path(selected) == path and selected_mode == mode:
+    def replacement(selected, mode="r", *args, **options):
+        value = actual_open(selected, mode, *args, **options)
+        if Path(selected) == path and mode == expected_mode:
             value = DelegatingFile(value, **kwargs)
             captured.append(value)
         return value
@@ -675,11 +676,15 @@ def test_compiler_zip_refuses_unsafe_aliases_types_and_finite_bounds(carrier, tm
     symlink = zipfile.ZipInfo(root + "/linked")
     symlink.create_system = 3
     symlink.external_attr = (stat.S_IFLNK | 0o777) << 16
+    # ZipInfo normalizes os.sep in its constructor on Windows. Set the actual
+    # header name afterwards so both platforms receive the same unsafe bytes.
+    backslash = zipfile.ZipInfo(root + "/elsewhere")
+    backslash.filename = backslash.orig_filename = root + "\\elsewhere"
     variants = [
         ("parent", [(root + "/../outside", b"x")], {}),
         ("absolute", [("/outside", b"x")], {}),
         ("drive", [(root + "/C:stream", b"x")], {}),
-        ("backslash", [(root + "\\elsewhere", b"x")], {}),
+        ("backslash", [(backslash, b"x")], {}),
         ("reserved", [(root + "/CON", b"x")], {}),
         ("trailing", [(root + "/name.", b"x")], {}),
         ("wrong-root", [("different/file", b"x")], {}),
@@ -693,6 +698,8 @@ def test_compiler_zip_refuses_unsafe_aliases_types_and_finite_bounds(carrier, tm
     for label, other, change in variants:
         archive = tmp_path / (label + ".zip")
         pin = make_zip(archive, [(root + "/zig.exe", b"base"), *other])
+        if label == "backslash":
+            assert (root + "\\elsewhere").encode("utf-8") in archive.read_bytes()
         pin.update(change)
         with pytest.raises((ValueError, FileExistsError)):
             carrier.extract_zig(archive, tmp_path / ("output-" + label), pin)

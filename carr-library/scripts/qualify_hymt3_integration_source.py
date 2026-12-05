@@ -22,9 +22,9 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "tests/hymt3_integration_source_cases.json"
-MANIFEST_BLOB = "ab4761846ceea9663a6df4eecd054e988c35d091"
+MANIFEST_BLOB = "29adc60288d3af6360bd224743c9f88808fd1e65"
 PROBE_BLOB = "fc6e73e7490e7df45b406bbcca74f3dac52eb76e"
-SOURCE_BRANCH = "verification/hymt3-installed-final-ui-source-20261205"
+SOURCE_BRANCH = "verification/hymt3-installed-final-ui-source-repair-20261205"
 NATIVE_BRANCH = "verification/hymt3-installed-final-ui-native-20261205"
 TOTAL_SECONDS = 1800
 MAX_FRAME = 16384
@@ -415,7 +415,9 @@ def run_group(probe, owner, ci, public, work, row, catalog, physical, environmen
     env = dict(environment, HY3_SOURCE_CONTRACT=str(contract_path),
         HY3_SOURCE_CONTRACT_SHA256=sha256(raw).hexdigest(),
         HY3_PHYSICAL_DONOR=str(physical), HYMT3_PRODUCT_PROJECT=str(ROOT))
-    command = [str(Path(sys.executable).resolve(strict=True)), "-I", "-B", "-X", "utf8", str(child),
+    # Keep the exact logical venv entry: resolving its POSIX symlink selects the
+    # base interpreter and silently loses this gate's pinned source dependencies.
+    command = [sys.executable, "-I", "-B", "-X", "utf8", str(child),
         row["network"], "source", str(ROOT), "-o", "addopts=", "-o", "xfail_strict=true",
         "-o", "faulthandler_timeout=120", "-o", "cache_dir=" + str(work / (name + ".cache")),
         "-vv", "--durations=5", "--junitxml", str(junit), "--basetemp", str(work / (name + ".pytest")),
@@ -447,6 +449,10 @@ def run_group(probe, owner, ci, public, work, row, catalog, physical, environmen
                 and value["selected"] == row["node_ids"] and value["passed_phases"] == expected_phases
                 and value["original_pytest_exit"] == 0 and value["original_policy_refused"] is False
                 and value["error"] is None, "The complete actual source lifecycle did not pass.")
+        require(value["runtime"] == dict(version=sys.version, executable=sys.executable,
+                    base_executable=sys._base_executable, prefix=sys.prefix,
+                    isolated=sys.flags.isolated, utf8_mode=sys.flags.utf8_mode),
+                "The actual source child escaped its exact parent interpreter or virtual environment.")
         origin_files, origin_namespaces = probe.origin_catalog(catalog)
         probe.require_origin_rows(value["origins_before"], origin_files, origin_namespaces)
         probe.require_origin_rows(value["origins"], origin_files, origin_namespaces)

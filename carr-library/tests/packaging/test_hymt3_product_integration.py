@@ -219,14 +219,30 @@ def test_loaded_role_or_pending_family_cannot_be_reclassified_as_closed(tmp_path
             probe.closed_runtime(changed, "STOPPED", job["runtime_binding"])
 
 
+def append_opaque_stdout(record, suffix):
+    """Keep real loaded-role observations coherent with finite opaque log bytes."""
+    before = deepcopy(record["metadata"]["loaded_before"])
+    previous = deepcopy(record["metadata"]["loaded_after"])
+    final = evidence.bytes_from(record["streams"]["stdout"]) + suffix
+    record["streams"]["stdout"] = evidence.original(final, complete=True)
+    loaded = EXISTING["SUPPORT"]["model"].loaded_tokens(
+        evidence.bytes_from(record["streams"]["stderr"]) + b"\n" + final,
+        record["metadata"]["token_plan"])
+    assert all(loaded[key] == previous[key] for key in ("roles", "eog", "authority"))
+    assert loaded["original_log_bytes"] == previous["original_log_bytes"] + len(suffix)
+    assert loaded["original_log_sha256"] != previous["original_log_sha256"]
+    record["metadata"]["loaded_after"] = loaded
+    assert record["metadata"]["loaded_before"] == before
+    evidence.validate(record)
+
+
 def test_nested_binary_original_refuses_before_enclosing_job_enters_public_inventory(tmp_path, monkeypatch):
     scene = Scene(tmp_path, monkeypatch)
     result = scene.run()
     job = scene.service.jobs.load(result["id"])
     changed = deepcopy(job)
     record = changed["runtime_attempts"][0]["originals"]
-    raw = evidence.bytes_from(record["streams"]["stdout"]) + b"\xff\x00binary-test-only"
-    record["streams"]["stdout"] = evidence.original(raw, complete=True)
+    append_opaque_stdout(record, b"\xff\x00binary-test-only")
     # Existing runtime validator permits lossless opaque logs. The public text
     # boundary is stricter and must check nested raw bytes before its job copy.
     state.validate_translation_job(changed)
@@ -827,8 +843,7 @@ def test_failed_job_retention_uses_actual_submitted_ids_and_never_promotes_or_re
     assert scene.inventory.rows["diagnostic/en-uk.job.json"]["origin"] == "EXACT_FAILED_ATTEMPT_ORIGINAL_NOT_NATIVE_ACCEPTANCE"
     changed = deepcopy(probe.decode(original))
     record = changed["runtime_attempts"][0]["originals"]
-    record["streams"]["stdout"] = evidence.original(
-        evidence.bytes_from(record["streams"]["stdout"]) + b"\xff\x00finite-opaque-original", complete=True)
+    append_opaque_stdout(record, b"\xff\x00finite-opaque-original")
     state.validate_translation_job(changed)
     with pytest.raises((ValueError, UnicodeError)):
         probe.safe_job_envelope(canonical(changed).encode("utf-8"))
