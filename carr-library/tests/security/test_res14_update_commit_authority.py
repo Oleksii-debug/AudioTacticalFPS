@@ -343,6 +343,7 @@ def test_pending_protected_commit_is_recovered_without_second_activation(tmp_pat
 @pytest.mark.parametrize('effect,message', [
     ('payload', 'payload changed'),
     ('resealed', 'terminal update identity'),
+    ('proof', 'captured managed update identity changed'),
     ('anchor', 'Protected update state changed after managed completion'),
     ('anchor-during-verification', 'Protected update state changed after managed completion'),
 ])
@@ -374,6 +375,10 @@ def test_managed_refuses_changed_completion_authority(tmp_path, monkeypatch, rou
                 marker = json.loads(path.read_bytes())
                 marker['bundle_sha256'] = new
                 path.write_bytes(json_bytes(marker))
+            elif effect == 'proof':
+                _, previous, _ = s.transaction._paths(read_record(s.transaction))
+                path = previous / proof_protocol.PROOF_FILE
+                path.write_bytes(path.read_bytes() + b' ')
             elif effect == 'anchor':
                 s.anchor.value = changed_anchor
         elif event == 'verify:B' and finish_seen and effect == 'anchor-during-verification':
@@ -381,7 +386,8 @@ def test_managed_refuses_changed_completion_authority(tmp_path, monkeypatch, rou
 
     s.effect = mutate
     operation = s.apply if route == 'apply' else s.transaction.recover
-    with pytest.raises(TrustError, match=message):
+    error = ValueError if effect == 'proof' else TrustError
+    with pytest.raises(error, match=message):
         operation()
 
     assert finish_seen
