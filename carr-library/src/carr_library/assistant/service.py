@@ -290,7 +290,7 @@ class AssistantService:
         return self.run(identity, _resume=True, **kwargs)
 
     def _artifacts(self, result, scope, cancelled):
-        from ..audio.jobs import file_identity, regular_file, sha256_file
+        from ..audio.jobs import checked_directory, file_identity, regular_file, sha256_file
         from ..audio.paths import filename_component
         from ..native_file_metadata import path_change_time
 
@@ -322,6 +322,7 @@ class AssistantService:
             # Distinct read-only render/cache artifacts may be intentional hard links.
             # Bind the byte budget to the same file identity that is hashed.
             filename_component(path.name)
+            checked_directory(path.parent)
             native_before = path_change_time(path)
             info = regular_file(path)
             total += info.st_size
