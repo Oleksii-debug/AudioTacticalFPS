@@ -66,6 +66,14 @@
       "sha256": "00bec39000e4dbf49c42ff3d0cf6d74d341090a3905555796869732df11c8af2"
     },
     {
+      "path": "check_media_final_read_bound_v2.py",
+      "sha256": "caadc8ac695b0f7817a8d825e2e5f79eae9f0a44981e3b10cce3d0b56fac7f57"
+    },
+    {
+      "path": "check_media_final_stop.py",
+      "sha256": "67a6e41e86d804596f249566f2211ba12b9b275d1e5984385ff6af6dc4bc8705"
+    },
+    {
       "path": "reproduce_checkout_depth.py",
       "sha256": "e5bbeed2b9cfd977049d7bebea92400f63072077e45b1ce1d4d6b4cd077d5551"
     },
@@ -76,6 +84,72 @@
     {
       "path": "test_named_voice_collision.py",
       "sha256": "1da042a53956deaff58de9c6ce24b6b5ddf690d1da8b4304a2460d7746493108"
+    },
+    {
+      "path": "test_omnivoice_collision.py",
+      "sha256": "f5e2909f82c5e14ae5844e36b6cfda2fb63d58dd7021828a5beb7f7164193a67"
     }
-  ]
+  ],
+  "current_3bf9": {
+    "commit": "3bf9b817f3f6fc998c5fab1f9ffec11358737219",
+    "tree": "760b05996dfa44e9cd1a597d44e24c536485c91f",
+    "named_and_media_collision_cases": {
+      "passed": 60,
+      "failed": 0
+    },
+    "three_omnivoice_routes": {
+      "passed": 24,
+      "failed": 18,
+      "reason": "Changed real WAV accepted with colliding metadata"
+    },
+    "final_media_read_bound": {
+      "admitted_bytes": 64,
+      "actually_read_bytes": 1048640,
+      "eventual_rejection": true,
+      "bound_status": "FAIL"
+    },
+    "actual_event_stop": {
+      "cases": 4,
+      "ignored_stop": 4,
+      "returned_completion": 4
+    },
+    "control_collection": {
+      "modules": 69,
+      "unique_case_ids": 3420,
+      "final_regression_ids": 124,
+      "retained_audio_ids": 1006,
+      "stable_source_pins": 2578,
+      "execution": "COLLECTION_ONLY"
+    }
+  },
+  "refined_snapshot2": {
+    "jobs_sha256": "b558a44c824eaf9900606a3ab527a14603ff3e193ca11db33d0de770309b4779",
+    "media_sha256": "9107dcc5c3e8fd81cca449e34b8f720d1b8dc7faa55452a5ce01bfbdce4e5ee9",
+    "media_independent_passed": 46,
+    "media_donor_module_passed": 49,
+    "named_independent_passed": 14,
+    "omnivoice_independent_passed": 42,
+    "final_media_read_bound": {
+      "admitted_bytes": 64,
+      "actually_read_bytes": 65,
+      "rejected": true,
+      "status": "PASS"
+    },
+    "note": "These overlapping suites are separate. Snapshot2 is not current producer3bf9 and does not include later pure-Stop donor."
+  },
+  "later_stop_donor": {
+    "commit": "555cfbb66b3cd8929266f13f9d0f11065a8a10bb",
+    "actual_event_stop_cases": 4,
+    "all_raised_interrupted_error": true,
+    "media_independent_passed": 46,
+    "donor_media_module_passed": 54,
+    "donor_ui_module_passed": 30,
+    "final_read_bound_pass": true,
+    "composition_status": "REQUIRED",
+    "must_retain": [
+      "Owner cumulative input allowance for unfinished suffixes",
+      "Refined fixed-length shared hash and exact raw receipt snapshot",
+      "All previous regression assertions and new keyword forwarding"
+    ]
+  }
 }

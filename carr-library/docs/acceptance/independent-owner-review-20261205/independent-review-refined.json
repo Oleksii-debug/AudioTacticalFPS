@@ -1,0 +1,96 @@
+{
+  "scope": "Independent Linux verification of corrected media content binding, original-length final read bound and deferred service acceptance.",
+  "decision": "ACCEPT_SCOPED_CONTENT_AND_READ_BOUND",
+  "donor_base_commit": "00b801c1a3340e00122d53a3b952e18ef55fd5e7",
+  "donor_state": "Uncommitted source snapshot, complete source byte equality verified before execution. Exact final public revision must match these bytes or be requalified.",
+  "public_review_scripts_commit": "3b937bf6197e6c1b409c07ed4500373176cf3966",
+  "source_file_count": 544,
+  "modified_test_files_frozen": 10,
+  "production_identities": {
+    "carr-library/src/carr_library/audio/jobs.py": {
+      "sha256": "b558a44c824eaf9900606a3ab527a14603ff3e193ca11db33d0de770309b4779",
+      "git_blob": "e6b459876862b746de175bb91a0187807effe64f",
+      "bytes": 57974
+    },
+    "carr-library/src/carr_library/audio/media_conversion.py": {
+      "sha256": "9107dcc5c3e8fd81cca449e34b8f720d1b8dc7faa55452a5ce01bfbdce4e5ee9",
+      "git_blob": "22e3ae328f0a132fdc1ec60e1c97701f5aedfaec",
+      "bytes": 29485
+    },
+    "carr-library/src/carr_library/audio/kx47_named_voice.py": {
+      "sha256": "dbbfbdc84981f4ccc470870ae8a32293ab6adc7804a3cc67bbafcad5a27b8bd5",
+      "git_blob": "1d419c89ec7563de12886323f4d61967be6878e1",
+      "bytes": 19255
+    },
+    "carr-library/src/carr_library/audio/kx47_omnivoice.py": {
+      "sha256": "af51b32495f7aaf2723faf365ac139ee6b8cc58ddb279d68530f7074085e990c",
+      "git_blob": "96876364d5d5453497b3c8dbb67ec94f96816dc8",
+      "bytes": 42902
+    },
+    "carr-library/src/carr_library/audio/omnivoice_avx2.py": {
+      "sha256": "796aea3d45cb3973b44c05b01551bc844d02ae6d25b3f78c0918fb5faed233aa",
+      "git_blob": "62d7c70f9a2a2f693a421f735586769ec4fccf42",
+      "bytes": 23903
+    }
+  },
+  "independent_test_sha256": "ff7deeff9725f9c23cc16bff08525532aa39783e8e24debca0da6367eb02eeff",
+  "bound_harness_sha256": "00bec39000e4dbf49c42ff3d0cf6d74d341090a3905555796869732df11c8af2",
+  "executed_results": {
+    "independent_adversarial_suite": {
+      "passed": 46,
+      "failed": 0,
+      "skipped": 0,
+      "execution": "Fresh run against refined source snapshot"
+    },
+    "complete_current_donor_media_suite": {
+      "passed": 49,
+      "failed": 0,
+      "skipped": 0,
+      "execution": "Fresh run against refined source snapshot"
+    },
+    "read_bound": {
+      "status": "PASS",
+      "admitted_bytes": 64,
+      "appended_bytes": 1048576,
+      "read_bytes": 65,
+      "reads": [
+        64,
+        1
+      ],
+      "rejected": true,
+      "exception_type": "RuntimeError",
+      "expected": "bounded"
+    },
+    "counting_note": "The 46-case independent suite and 49-case donor suite overlap; they are not added as independent cases. Prior snapshot PASS is not transferred."
+  },
+  "verified_changes": [
+    "Final media content checks use retained identity length and accepted SHA256; equal ordinary and native timestamps cannot replace content comparison.",
+    "Shared fixed-length SHA256 reader uses chunks no larger than 1MiB and one extra byte to detect growth; the concrete earlier overshoot is corrected.",
+    "Raw receipt bytes are hashed and decoded through the shared strict JSON decoder from the same retained reader.",
+    "The service private observation handoff defers the final content sweep until after lock exit and the last caller callback; no user-visible result is returned first.",
+    "Direct helper and service each execute one final content sweep. Primary Stop and saved checkpoint preservation remain accepted in the independent scenarios."
+  ],
+  "prior_evidence_retained": {
+    "unchanged_owner_L_same_independent_suite": {
+      "passed": 32,
+      "failed": 14
+    },
+    "first_donor_same_independent_suite": {
+      "passed": 46,
+      "failed": 0
+    },
+    "first_donor_read_bound": {
+      "admitted_bytes": 64,
+      "read_bytes": 1048640,
+      "eventual_rejection": true
+    },
+    "rule": "Original failures are retained locally and are not rewritten as PASS."
+  },
+  "limitations": [
+    "Linux CPython3.11 execution; actual native Windows acceptance NOT_RUN in this review.",
+    "The final caller-free read phase has data-dependent latency. No prompt Stop-latency guarantee is claimed.",
+    "Sequential file verification is not an atomic multi-file snapshot.",
+    "No full unrelated sha256_file caller qualification, package build, installed execution, model inference, NVDA or final-product completion is inferred.",
+    "This authored summary contains no raw execution logs or local absolute paths."
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "scope": "Independent exact-source review of final media cancellation, fixed-length content checks and UI wiring.",
+  "decision": "ACCEPT_DONOR_SCOPE_PENDING_COMPOSITION",
+  "producer_commit": "3bf9b817f3f6fc998c5fab1f9ffec11358737219",
+  "donor_commit": "555cfbb66b3cd8929266f13f9d0f11065a8a10bb",
+  "donor_parent": "b9ceaf17",
+  "exact_identities": {
+    "carr-library/src/carr_library/audio/media_conversion.py": {
+      "sha256": "aad766fae272c67196976b6c68c614f3487d83478b59805c10689b750052dd34",
+      "git_blob": "67b6f1156d0ea1fe58184245b4e7cbe6f33bf7d6"
+    },
+    "carr-library/src/carr_library/ui/media_conversion.py": {
+      "sha256": "66c40aac33061513b525fecaf608c2ca90a6628c690c7bb33998efcb8288f493",
+      "git_blob": "0caabd2a7d626dcdae798dc73c13029fd191feff"
+    },
+    "carr-library/tests/audio/test_media_verification_coherence.py": {
+      "sha256": "3e0d36c03a4be6338ce6f8d81e212080d14a9f21245c3e2a8a739aea7c37ddf8",
+      "git_blob": "4a9711020c57d177065e9d26f54e2e4159d9f6d2"
+    },
+    "carr-library/tests/ui/test_media_conversion.py": {
+      "sha256": "75c046ae5dd55fb58e26ecdecbf818c5cf08d6d555247735af1a8edadb67f5cb",
+      "git_blob": "b37ade5a22362d930d714dde2b58ccdbdf9c1487"
+    }
+  },
+  "observed_results": {
+    "producer_real_Event_Stop": {
+      "cases": 4,
+      "ignored": 4,
+      "classification": "FAIL_FOR_STOP",
+      "routes": [
+        "helper",
+        "service"
+      ],
+      "phases": [
+        "after_first_final_read",
+        "after_last_final_close"
+      ],
+      "durable_job_unchanged": true
+    },
+    "donor_real_Event_Stop": {
+      "cases": 4,
+      "InterruptedError": 4,
+      "classification": "PASS",
+      "routes": [
+        "helper",
+        "service"
+      ],
+      "phases": [
+        "after_first_final_read",
+        "after_last_final_close"
+      ],
+      "durable_job_unchanged": true
+    },
+    "donor_independent_collision_suite": {
+      "passed": 46,
+      "failed": 0,
+      "skipped": 0
+    },
+    "donor_complete_media_coherence_suite": {
+      "passed": 54,
+      "failed": 0,
+      "skipped": 0
+    },
+    "donor_complete_media_UI_suite": {
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0
+    },
+    "donor_original_length_bound": {
+      "status": "PASS",
+      "admitted_bytes": 64,
+      "appended_bytes": 1048576,
+      "read_bytes": 65,
+      "rejected": true
+    },
+    "counting_note": "Suites overlap; counts are separate executions, not a summed feature count. Producer and donor were separately frozen from exact Git commits."
+  },
+  "accepted_behavior": [
+    "Pure content cancellation remains active before/after final streamed reads and after reader cleanup, while arbitrary mutation-capable observers stay outside final sweep.",
+    "Direct exact threading.Event.is_set is recognized; explicit content_cancelled supports UI session/frame/root checks.",
+    "UI Verify, Resume and Export supply the pure query. Completed-batch postcheck retains truthful durable completion while still refusing a changed session/library.",
+    "Current-run pause and cancel are observed during retained-prefix verification without starting later conversion or erasing acknowledged outputs.",
+    "Retained content hashes, same-size timestamp-collision rejection, raw receipt-byte mutation rejection, primary Stop identity and fixed-length+sentinel read remain accepted."
+  ],
+  "composition_required": [
+    "Do not replace owner media_conversion.py wholesale: donor parent lacks the owner cumulative retained-input disk allowance check for unfinished suffixes.",
+    "Preserve the refined owner strict raw receipt decoding from its accepted retained bytes and shared decode_json_bytes rules.",
+    "Preserve the refined owner jobs._sha256_stream and sha256_file admitted-length behavior; raw donor is based on another branch without those helpers.",
+    "Retain the complete prior49 media cases and independent46 collision cases. The prior final_sweep wrapper must forward the new keyword-only content_cancelled argument without relaxing its assertions.",
+    "Re-run exact composed source; donor PASS does not qualify the active producer or a future composition."
+  ],
+  "harness_correction": {
+    "initial_result": "The first independent Stop harness compared complete job inventories before ordinary native lock-file creation and failed its setup assertion on both source versions.",
+    "actual_cause": "Normal Verify created its native project lock; all preexisting file bytes were unchanged.",
+    "correction": "Prime the actual project lock before capturing the immutable baseline. All job-byte comparisons remain enabled; no production code was changed.",
+    "original_harness_retained": true
+  },
+  "reproduction_harnesses": {
+    "check_media_final_stop.py": "67a6e41e86d804596f249566f2211ba12b9b275d1e5984385ff6af6dc4bc8705",
+    "check_media_final_read_bound_v2.py": "caadc8ac695b0f7817a8d825e2e5f79eae9f0a44981e3b10cce3d0b56fac7f57",
+    "test_media_coherence_independent.py": "ff7deeff9725f9c23cc16bff08525532aa39783e8e24debca0da6367eb02eeff"
+  },
+  "limitations": [
+    "Linux CPython3.11.18; no Windows native or actual GUI/NVDA execution claim.",
+    "No fixed response-time guarantee: an operating-system read must return before its following pure Stop poll.",
+    "Legacy arbitrary callbacks remain outside final streaming unless an explicit pure cancellation query is supplied; this is not blanket acceptance of every unrelated caller.",
+    "Sequential content verification is not an atomic multi-file snapshot.",
+    "No donor edits, external publication, competing owner build or release acceptance by this reviewer.",
+    "This authored summary contains no raw execution logs or local absolute paths."
+  ]
+}
