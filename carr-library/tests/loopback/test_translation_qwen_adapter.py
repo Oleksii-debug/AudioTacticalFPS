@@ -416,9 +416,13 @@ def test_long_exact_whitespace_receipt_survives_reopen_and_export(
     identity = local.service.submit(local.profile, original, source, target,
                                     approval=permit, structure=document)
     queued = local.service.jobs.load(identity)
-    assert job_parts(queued) == ((left, gap, right), (True, False, True))
+    # Plain capture also protects the exact identifier and adjacent punctuation;
+    # only the two prose chunks may admit provider requests.
+    assert job_parts(queued) == (
+        (left, gap, right.removesuffix(' QX-17.'), ' QX-17', '.'),
+        (True, False, True, False, False))
     assert queued['approval']['max_calls'] == 2
-    assert queued['allocations'] == [0, None, 0]
+    assert queued['allocations'] == [0, None, 0, None, None]
 
     stopped = Event()
     assert local.service.resume(identity, cancelled=stopped.is_set,

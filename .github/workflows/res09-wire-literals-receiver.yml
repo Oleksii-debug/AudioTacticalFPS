@@ -30,6 +30,7 @@ on:
       - 'carr-library/tests/ui/test_translation_dialog.py'
       - 'carr-library/tests/ui/test_translation_advanced.py'
       - 'carr-library/tests/loopback/test_translation_local_adapter.py'
+      - 'carr-library/tests/loopback/test_translation_qwen_adapter.py'
 permissions:
   contents: read
 jobs:
@@ -127,7 +128,9 @@ jobs:
       - name: Verify reviewed catalog admission through synthetic numeric-loopback HTTP
         run: |
           set -euo pipefail
-          python scripts/ci_check.py --jobs 1 --allow-loopback tests/loopback/test_translation_local_adapter.py \
+          python scripts/ci_check.py --jobs 1 --allow-loopback \
+            tests/loopback/test_translation_local_adapter.py \
+            tests/loopback/test_translation_qwen_adapter.py \
             2>&1 | tee res09-receiver-results/local-adapter-loopback.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
