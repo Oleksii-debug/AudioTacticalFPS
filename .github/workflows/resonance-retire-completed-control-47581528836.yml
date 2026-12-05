@@ -1,0 +1,16 @@
+name: Retire completed cleanup control 47581528836
+on:
+  push:
+    branches: ['ops/resonance-retire-completed-controls-a464-20261205']
+permissions: {}
+# Only the exact obsolete recorder workflow group is addressed.
+concurrency:
+  group: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/ops/resonance-retire-completed-controls-a464-20261205' && github.run_attempt == 1 && github.event.created == true && 'resonance-finite-native94-retirement-47581528836-1' || format('resonance-completed-control-inert-{0}-{1}', github.run_id, github.run_attempt) }}
+  cancel-in-progress: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/ops/resonance-retire-completed-controls-a464-20261205' && github.run_attempt == 1 && github.event.created == true }}
+jobs:
+  no_execution:
+    if: ${{ false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - run: exit 0
