@@ -271,7 +271,8 @@ def test_checkpoint_publication_failure_retains_original(context, monkeypatch):
     record = c.service.store.load(identity)
     record['message'] = 'Unpublished review message'
 
-    def fail_publish(source, destination):
+    def fail_publish(source, destination, *, expected_stage_identity,
+                     expected_parent_identity, expected_target_identity):
         raise OSError('synthetic publication failure')
 
     with monkeypatch.context() as patch:
