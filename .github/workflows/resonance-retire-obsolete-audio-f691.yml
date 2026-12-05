@@ -1,0 +1,44 @@
+name: Retire obsolete audio run 47568265623
+
+on:
+  push:
+    branches:
+      - 'evidence/bootstrap-retire-obsolete-audio-f691-20261205'
+
+permissions:
+  contents: read
+
+# Finite one-off retirement of the superseded source f691576.
+# Target run47568265623: workflow432135074, final-product PR2227 branch.
+# Public exact-group readback must contain only that in-progress run.
+# Preserve reviewed descendant 41287d861d2d4c62085d4d04096d5d8a7d818eef, audio run47574731057.
+# Exact merge base is f691576af97c697f2a89c815d002038939aeb4af; ahead_by63.
+# Protected old Studio run47565347018 (3045) is outside this exact group.
+# Ordinary cancellation request only; never a qualification PASS.
+# Only first new-branch push can request retirement. Reruns/later pushes
+# use an inert per-run group and cannot cancel the old source group.
+concurrency:
+  group: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref_name == 'evidence/bootstrap-retire-obsolete-audio-f691-20261205' && github.run_attempt == 1 && github.event.created == true && 'carr-audio-f691576af97c697f2a89c815d002038939aeb4af' || format('resonance-retirement-inert-{0}-{1}', github.run_id, github.run_attempt) }}
+  cancel-in-progress: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref_name == 'evidence/bootstrap-retire-obsolete-audio-f691-20261205' && github.run_attempt == 1 && github.event.created == true }}
+
+jobs:
+  record:
+    if: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref_name == 'evidence/bootstrap-retire-obsolete-audio-f691-20261205' && github.run_attempt == 1 && github.event.created == true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Record the finite ordinary retirement request
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          print(json.dumps({
+              "operation": "ordinary concurrency cancellation request",
+              "target_run": 47568265623,
+              "target_source": "f691576af97c697f2a89c815d002038939aeb4af",
+              "preserved_source": "41287d861d2d4c62085d4d04096d5d8a7d818eef",
+              "preserved_runs": [47574731057, 47565347018],
+              "qualification_claim": "none",
+              "completion": "requires independent target-run status readback"
+          }), flush=True)
+          PY
