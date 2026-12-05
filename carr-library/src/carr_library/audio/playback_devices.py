@@ -110,7 +110,8 @@ def _inventory(library, *, check=lambda: None):
         if status != 0:
             raise RuntimeError('A playback device changed or could not be inspected. Reload devices.')
         name = _text(bytes(value.name), 'playback device name')
-        size = ctypes.c_uint32()
+        # Zero is a valid explicit size, not evidence that the driver wrote it.
+        size = ctypes.c_uint32(0xffffffff)
         check()
         status = message(ctypes.c_void_p(index), DRV_QUERYDEVICEINTERFACESIZE, ctypes.addressof(size), 0)
         check()
