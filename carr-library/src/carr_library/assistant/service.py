@@ -643,9 +643,26 @@ class AssistantService:
             return {'batch_id': intent['batch'], 'counts': batch['counts'],
                     'editions': [r['edition_id'] for r in batch['rows'] if r['state'] == 'complete']}
         if step.tool == 'library.search':
-            return {'results': _plain(self.app.search(workspace, cancelled=cancelled,
-                                                      timeout=min(60.0, scope.max_seconds), **args)),
-                    'notice': 'Search excerpts retain source verification status; assistant output does not approve quotations.'}
+            try:
+                page = self.app.search_page(workspace, cancelled=cancelled,
+                                            timeout=min(60.0, scope.max_seconds), **args)
+            except TimeoutError as exc:
+                # The shared search service reports its cooperative Stop and
+                # deadline with TimeoutError. Preserve the assistant's durable
+                # pause/Cancel state only when its own stop signal is active.
+                if cancelled():
+                    raise InterruptedError('Search stopped before its page was published.') from exc
+                raise
+            notice = ('Search excerpts retain source verification status; '
+                      'assistant output does not approve quotations. ')
+            notice += ('More sources remain. An empty page does not mean there are no matches. '
+                       'To continue, review another library.search step with the same query, '
+                       'mode and filters and the returned next_cursor as cursor.'
+                       if not page.complete else 'The selected source search is complete.')
+            return {'results': _plain(page.results), 'next_cursor': page.next_cursor,
+                    'complete': page.complete, 'scanned_segments': page.scanned_segments,
+                    'scope_editions': page.scope_editions, 'ordering': page.ordering,
+                    'notice': notice}
         if step.tool == 'library.extract':
             from ..reader.reading_desk import ReadingDesk
             desk = ReadingDesk(self.app, workspace, args['edition'], cancelled=cancelled)
