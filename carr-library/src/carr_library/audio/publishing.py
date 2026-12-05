@@ -1593,12 +1593,15 @@ class PublicationService:
             if (provenance.get('publication_id') != publication_id
                     or canonical(provenance.get('source')) != canonical(record['source'])):
                 raise ValueError('Publication provenance differs from the saved source receipt.')
-            if _digest(selected, check, self.max_bytes) != record['artifact']:
-                raise ValueError('The publication changed during structural verification.')
-            check()
             # Recover a move whose directory fsync failed before its receipt
             # could be completed. Verification never rewrites the book itself.
+            check()
             _sync_directory(selected.parent)
+            check()
+            # The sync can outlive a concurrently changed external archive.
+            # Rehash after it, immediately before accepting the receipt.
+            if _digest(selected, check, self.max_bytes) != record['artifact']:
+                raise ValueError('The publication changed during structural verification or directory sync.')
             check()
             record.update(status='complete', project_root=str(self.root), output=str(selected))
             atomic_json(path, record)
