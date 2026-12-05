@@ -3,7 +3,7 @@ from pathlib import Path
 
 from ..conversion import ConversionBudget, ConversionService, capabilities
 from ..conversion.capabilities import CALIBRE_SUFFIXES, IMAGES, OFFICE_SUFFIXES
-from ..extract.document_formats import file_dialog_wildcard
+from ..extract.document_formats import file_dialog_wildcard, format_help_translations
 from .studio_dialog_language import dialog_translator, accessible_caption
 
 
@@ -32,6 +32,31 @@ _HANDOFF_UK = {
         'Готовий документ для читання та його звіт мають залишатися разом.',
     'The completed reading document or its provenance report changed.':
         'Готовий документ для читання або його звіт про походження змінився.',
+}
+
+
+_CONVERSION_UK = {
+    **_HANDOFF_UK,
+    "Select installed Pandoc executable for sandboxed RTF reading": "Виберіть установлений виконуваний файл Pandoc для ізольованого читання RTF",
+    "Local executable|*.exe;*|All files|*": "Локальний виконуваний файл|*.exe;*|Усі файли|*",
+    "Select installed LibreOffice program/soffice executable": "Виберіть установлений виконуваний файл LibreOffice program/soffice",
+    "LibreOffice program executable|soffice.exe;soffice.com;soffice|All files|*": "Виконуваний файл LibreOffice|soffice.exe;soffice.com;soffice|Усі файли|*",
+    "Select installed Calibre ebook-convert executable": "Виберіть установлений виконуваний файл Calibre ebook-convert",
+    "Calibre book converter|ebook-convert.exe;ebook-convert|All files|*": "Конвертер книжок Calibre|ebook-convert.exe;ebook-convert|Усі файли|*",
+    "An operation is already running. Wait or choose Cancel current operation.": "Операція вже виконується. Зачекайте або виберіть «Скасувати поточну операцію».",
+    "Choose documents for new reading text": "Виберіть документи для нового тексту читання",
+    "Selected legacy documents and raster images": "Вибрані документи старих форматів і растрові зображення",
+    "Supported documents": "Підтримувані документи",
+    "Choose at most 1,000 documents in one conversion batch.": "Виберіть не більше 1 000 документів на один пакет перетворення.",
+    "Choose the folder for new reading files and provenance reports": "Виберіть папку для нових файлів читання та звітів про походження",
+    "Choose an output folder outside the research library. Import a finished reading copy explicitly if needed.": "Виберіть вихідну папку за межами дослідницької бібліотеки. За потреби явно імпортуйте готову копію для читання.",
+    "Document conversion could not start. {error}": "Не вдалося розпочати перетворення документів. {error}",
+    "Created {count} reading file(s).": "Створено файлів для читання: {count}.",
+    "Text is a reading derivative and remains unverified for quotation.": "Текст є похідною копією для читання й залишається неперевіреним для цитування.",
+    "Original documents were preserved. Review each source-hash report for limitations.": "Оригінальні документи збережено. Перегляньте обмеження в кожному звіті з хешем джерела.",
+    "Document conversion stopped: {error}": "Перетворення документів зупинено: {error}",
+    "Already completed: {count} file/report pair(s) in {destination}": "Уже завершено пар файл/звіт: {count}, у папці {destination}",
+    "No file/report pairs were confirmed complete in this batch.": "У цьому пакеті не підтверджено завершення жодної пари файл/звіт.",
 }
 
 
@@ -119,7 +144,40 @@ def open_completed_documents(frame, results, *, library, active,
         failed(error)
 
 
-def formats_text():
+_CONVERSION_FORMATS_UK = {
+    **format_help_translations(),
+    "Reading document formats": "Формати документів для читання",
+    "Reading document conversion": "Перетворення документів для читання",
+    "Create new UTF-8 text plus a source-hash provenance report. Original documents remain unchanged.": "Створюється новий текст UTF-8 і звіт про походження з хешем джерела. Оригінали залишаються незмінними.",
+    "Logical positions and physical PDF pages are retained separately from printed pagination.": "Логічні позиції та фізичні сторінки PDF зберігаються окремо від друкованої нумерації.",
+    "OCR and converted text require review before quotation; installed dependencies alone do not prove fidelity.": "OCR і перетворений текст потребують перевірки перед цитуванням; наявність залежностей сама по собі не підтверджує точність.",
+    "No model, converter or remote content is downloaded.": "Моделі, конвертери та віддалений вміст не завантажуються.",
+    "Explicit local tool/model selection required": "Потрібно явно вибрати локальний засіб або модель",
+    "Reader dependencies present": "Залежності засобу читання наявні",
+    "Unavailable": "Недоступно",
+    "Required: {packages}": "Потрібно: {packages}",
+    "Strict UTF-8 reading text; a UTF-8 BOM is omitted. Form-feed boundaries and other characters remain.": "Текст для читання у строгому UTF-8; позначку BOM UTF-8 пропущено. Межі розривів сторінок та інші символи зберігаються.",
+    "Physical page order through the existing PDF/OCR reader. OCR is unverified; missing or failed OCR and mixed native/image pages need the existing reviewed import workflow.": "Порядок фізичних сторінок через наявний засіб читання PDF/OCR. OCR не перевірено; відсутній або невдалий OCR та змішані текстові й графічні сторінки потребують наявного процесу імпорту з перевіркою.",
+    "Existing ordered body paragraphs and simple tables. Unsupported structures fail; no printed page numbers are invented.": "Абзаци основного тексту та прості таблиці в початковому порядку. Непідтримувані структури відхиляються; номери друкованих сторінок не вигадуються.",
+    "Existing static XHTML/spine reader. Logical locations remain separate from printed pagination.": "Наявний засіб читання статичного XHTML у порядку spine. Логічні позиції залишаються окремими від друкованої нумерації.",
+    "Select an installed compatible Pandoc executable explicitly. Only fixed RTF-to-plain-text arguments are used; no custom filters, templates, external resources or exact layout.": "Явно виберіть установлений сумісний виконуваний файл Pandoc. Використовуються лише фіксовані аргументи перетворення RTF на простий текст; без власних фільтрів, шаблонів, зовнішніх ресурсів і точного оформлення.",
+    "Explicit OCR language/profile or verified model-pack selection is required. Every bounded image/TIFF frame becomes unverified reading text; printed pagination and exact layout are not invented.": "Потрібно явно вибрати мову або профіль OCR чи перевірений пакет моделей. Кожен кадр зображення/TIFF у межах обмежень стає неперевіреним текстом для читання; друкована нумерація й точне оформлення не вигадуються.",
+    "Unprotected books only, fixed plain UTF-8 output and a private configuration. DjVu requires an existing text layer; PRC requires Mobipocket or PalmDoc. No recipes, custom plugins, DRM removal, new OCR, exact layout or printed pagination are supplied.": "Лише незахищені книжки, фіксований простий текст UTF-8 і приватна конфігурація. DjVu потребує наявного текстового шару; PRC — Mobipocket або PalmDoc. Рецепти, власні плагіни, зняття DRM, новий OCR, точне оформлення та друкована нумерація не надаються.",
+    "Selected binary Word/PowerPoint/Excel, WordPerfect header family or PalmDoc TEXt/REAd PDB only. Fixed verified installed filters create ODF for the existing guarded reader; no macros, external-link updates, exact layout or printed pagination are admitted. Unsupported content remains an explicit error.": "Лише вибрані двійкові Word/PowerPoint/Excel, сімейство заголовків WordPerfect або PalmDoc TEXt/REAd PDB. Фіксовані перевірені встановлені фільтри створюють ODF для наявного захищеного засобу читання; макроси, оновлення зовнішніх посилань, точне оформлення та друкована нумерація не допускаються. Непідтримуваний вміст залишається явною помилкою.",
+    "Use a separately reviewed conversion tool and import the resulting supported copy. No converter, model, decryption or DRM bypass is supplied.": "Скористайтеся окремо перевіреним засобом перетворення та імпортуйте отриману підтримувану копію. Конвертер, модель, розшифрування або обхід DRM не надаються.",
+    "Budgets: 64 MiB input, 32 MiB reading text, 10,000 logical segments or 1,000 PDF pages/image frames per file; 20 million pixels per frame and 80 million per image file.": "Обмеження: 64 MiB вхідних даних, 32 MiB тексту для читання, 10 000 логічних сегментів або 1 000 сторінок PDF/кадрів зображення на файл; 20 мільйонів пікселів на кадр і 80 мільйонів на файл зображення.",
+    "Each isolated worker has a 120-second default deadline. Cancel current operation also stops that worker.": "Кожен ізольований процес має стандартне обмеження часу 120 секунд. Скасування поточної операції також зупиняє цей процес.",
+    "PDFs and images use the existing local OCR model chooser. Image OCR requires explicit selection and preserves image-frame boundaries. Unreadable or mixed native/image PDF pages require the reviewed import workflow.": "PDF і зображення використовують наявний локальний вибір моделі OCR. OCR зображень потребує явного вибору та зберігає межі кадрів. Нечитабельні або змішані текстові й графічні сторінки PDF потребують процесу імпорту з перевіркою.",
+    "RTF requires explicit selection of an installed Pandoc executable. The worker checks its exact bytes and uses fixed --sandbox RTF-to-plain-text options.": "RTF потребує явного вибору встановленого виконуваного файла Pandoc. Процес перевіряє його точні байти й використовує фіксовані параметри --sandbox для перетворення RTF на простий текст.",
+    "DOC/PPT/XLS, supported WordPerfect and PalmDoc PDB require selection of the actual installed LibreOffice program/soffice executable. Each worker uses a new profile with macros, active content and untrusted links disabled; converted ODF passes the existing reader checks.": "DOC/PPT/XLS, підтримувані WordPerfect і PalmDoc PDB потребують вибору фактично встановленого файла LibreOffice program/soffice. Кожен процес використовує новий профіль із вимкненими макросами, активним вмістом і недовіреними посиланнями; перетворений ODF проходить наявні перевірки читання.",
+    "AZW/AZW3/CHM/DjVu/LIT/MOBI/PRC/TCR require an explicitly selected self-contained Calibre ebook-convert installation. A fresh private configuration excludes user plugins and recipes. Only unprotected documents are admitted; DjVu needs an existing text layer, with no new OCR.": "AZW/AZW3/CHM/DjVu/LIT/MOBI/PRC/TCR потребують явно вибраної самодостатньої інсталяції Calibre ebook-convert. Нова приватна конфігурація виключає користувацькі плагіни й рецепти. Допускаються лише незахищені документи; DjVu потребує наявного текстового шару, без нового OCR.",
+    "A batch keeps already completed file/report pairs if a later input fails or is cancelled.": "Пакет зберігає вже завершені пари файл/звіт, якщо наступний вхідний документ спричиняє помилку або операцію скасовано.",
+    "A report is the completion marker. A publication error is reported even if a moved file remains for inspection.": "Звіт є ознакою завершення. Помилка публікації повідомляється, навіть якщо переміщений файл залишився для перевірки.",
+}
+
+
+def formats_text(frame=None):
+    tr = dialog_translator(frame, _CONVERSION_FORMATS_UK)
     lines = [
         'Reading document conversion', '',
         'Create new UTF-8 text plus a source-hash provenance report. Original documents remain unchanged.',
@@ -127,15 +185,16 @@ def formats_text():
         'OCR and converted text require review before quotation; installed dependencies alone do not prove fidelity.',
         'No model, converter or remote content is downloaded.', '',
     ]
+    lines = [tr(line) for line in lines]
     for row in capabilities():
         status = ('Explicit local tool/model selection required'
                   if row['qualification'] == 'explicit_selection_required'
                   else 'Reader dependencies present' if row['available'] else 'Unavailable')
-        lines.extend((row['extension'] + ': ' + status, row['limitation']))
+        lines.extend((row['extension'] + ': ' + tr(status), tr(row['limitation'])))
         if row['missing']:
-            lines.append('Required: ' + ', '.join(row['missing']))
+            lines.append(tr('Required: {packages}', packages=', '.join(row['missing'])))
         lines.append('')
-    lines.extend((
+    lines.extend(tr(line) for line in (
         'Budgets: 64 MiB input, 32 MiB reading text, 10,000 logical segments or 1,000 PDF pages/image frames per file; 20 million pixels per frame and 80 million per image file.',
         'Each isolated worker has a 120-second default deadline. Cancel current operation also stops that worker.',
         'PDFs and images use the existing local OCR model chooser. Image OCR requires explicit selection and preserves image-frame boundaries. Unreadable or mixed native/image PDF pages require the reviewed import workflow.',
@@ -150,14 +209,16 @@ def formats_text():
 
 def show_formats(frame):
     from .desktop_app import show_text
-    show_text(frame, 'Reading document formats', formats_text())
+    tr = dialog_translator(frame, _CONVERSION_FORMATS_UK)
+    show_text(frame, tr('Reading document formats'), formats_text(frame))
 
 
 def choose_pandoc(frame):
     """Selecting a document never activates an executable from its contents."""
     import wx
-    dialog = wx.FileDialog(frame, 'Select installed Pandoc executable for sandboxed RTF reading',
-        wildcard='Local executable|*.exe;*|All files|*', style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+    tr = dialog_translator(frame, _CONVERSION_UK)
+    dialog = wx.FileDialog(frame, tr('Select installed Pandoc executable for sandboxed RTF reading'),
+        wildcard=tr('Local executable|*.exe;*|All files|*'), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
     try:
         if dialog.ShowModal() != wx.ID_OK:
             return None
@@ -168,8 +229,9 @@ def choose_pandoc(frame):
 
 def choose_office(frame):
     import wx
-    dialog = wx.FileDialog(frame, 'Select installed LibreOffice program/soffice executable',
-        wildcard='LibreOffice program executable|soffice.exe;soffice.com;soffice|All files|*',
+    tr = dialog_translator(frame, _CONVERSION_UK)
+    dialog = wx.FileDialog(frame, tr('Select installed LibreOffice program/soffice executable'),
+        wildcard=tr('LibreOffice program executable|soffice.exe;soffice.com;soffice|All files|*'),
         style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
     try:
         if dialog.ShowModal() != wx.ID_OK:
@@ -181,8 +243,9 @@ def choose_office(frame):
 
 def choose_calibre(frame):
     import wx
-    dialog = wx.FileDialog(frame, 'Select installed Calibre ebook-convert executable',
-        wildcard='Calibre book converter|ebook-convert.exe;ebook-convert|All files|*',
+    tr = dialog_translator(frame, _CONVERSION_UK)
+    dialog = wx.FileDialog(frame, tr('Select installed Calibre ebook-convert executable'),
+        wildcard=tr('Calibre book converter|ebook-convert.exe;ebook-convert|All files|*'),
         style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
     try:
         if dialog.ShowModal() != wx.ID_OK:
@@ -197,14 +260,15 @@ def convert_documents(frame):
     from .desktop_app import show_text
     from .ocr_options import choose_model_config, choose_ocr_config
 
+    tr = dialog_translator(frame, _CONVERSION_UK)
     if getattr(frame, '_closing', False):
         return
     if getattr(frame, 'working', False):
-        frame.report('An operation is already running. Wait or choose Cancel current operation.')
+        frame.report(tr('An operation is already running. Wait or choose Cancel current operation.'))
         return
-    dialog = wx.FileDialog(frame, 'Choose documents for new reading text',
-                           wildcard=('Selected legacy documents and raster images|*.azw;*.azw3;*.chm;*.djvu;*.lit;*.mobi;*.prc;*.tcr;*.doc;*.ppt;*.xls;*.wpd;*.pdb;*.rtf;*.png;*.jpg;*.jpeg;*.bmp;*.tif;*.tiff;*.webp|'
-                                     + file_dialog_wildcard()),
+    dialog = wx.FileDialog(frame, tr('Choose documents for new reading text'),
+                           wildcard=(tr('Selected legacy documents and raster images') + '|*.azw;*.azw3;*.chm;*.djvu;*.lit;*.mobi;*.prc;*.tcr;*.doc;*.ppt;*.xls;*.wpd;*.pdb;*.rtf;*.png;*.jpg;*.jpeg;*.bmp;*.tif;*.tiff;*.webp|'
+                                     + file_dialog_wildcard().replace('Supported documents', tr('Supported documents'), 1)),
                            style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST | wx.FD_MULTIPLE)
     try:
         if dialog.ShowModal() != wx.ID_OK:
@@ -215,9 +279,9 @@ def convert_documents(frame):
     if not sources:
         return
     if len(sources) > ConversionBudget().max_files:
-        frame.report('Choose at most 1,000 documents in one conversion batch.')
+        frame.report(tr('Choose at most 1,000 documents in one conversion batch.'))
         return
-    output_dialog = wx.DirDialog(frame, 'Choose the folder for new reading files and provenance reports')
+    output_dialog = wx.DirDialog(frame, tr('Choose the folder for new reading files and provenance reports'))
     try:
         if output_dialog.ShowModal() != wx.ID_OK:
             return
@@ -252,7 +316,8 @@ def convert_documents(frame):
         converter = ConversionService(destination, input_roots=sources, ocr_config=config,
                                       pandoc=pandoc, image_ocr=image_ocr, office=office, calibre=calibre)
     except Exception as error:
-        frame.report('Document conversion could not start. ' + str(error))
+        translate = dialog_translator(frame, _CONVERSION_UK)
+        frame.report(translate('Document conversion could not start. {error}', error=translate(str(error))))
         return
 
     completed = []
@@ -269,17 +334,20 @@ def convert_documents(frame):
         if results and library is not None:
             open_completed_documents(frame, results, library=library, active=active)
             return
-        lines = ['Created ' + str(len(results)) + ' reading file(s).', '',
-                 'Text is a reading derivative and remains unverified for quotation.',
-                 'Original documents were preserved. Review each source-hash report for limitations.', '']
+        translate = dialog_translator(frame, _CONVERSION_UK)
+        lines = [translate('Created {count} reading file(s).', count=len(results)), '',
+                 translate('Text is a reading derivative and remains unverified for quotation.'),
+                 translate('Original documents were preserved. Review each source-hash report for limitations.'), '']
         for result in results:
             lines.extend((str(result.path), str(result.report_path), ''))
-        show_text(frame, 'Document conversion complete', '\n'.join(lines))
+        show_text(frame, translate('Document conversion complete'), '\n'.join(lines))
 
     def failed(error):
-        frame.report('Document conversion stopped: ' + str(error) +
-                     ('\nAlready completed: ' + str(len(completed)) + ' file/report pair(s) in ' + str(destination)
-                      if completed else '\nNo file/report pairs were confirmed complete in this batch.'))
+        translate = dialog_translator(frame, _CONVERSION_UK)
+        summary = (translate('Already completed: {count} file/report pair(s) in {destination}',
+                             count=len(completed), destination=destination) if completed else
+                   translate('No file/report pairs were confirmed complete in this batch.'))
+        frame.report(translate('Document conversion stopped: {error}', error=translate(str(error))) + '\n' + summary)
 
     # DesktopFrame owns the worker, Cancel event and close-safe callback guards.
     frame.run_job('Converting reading documents', operation, done=done, failed=failed)
