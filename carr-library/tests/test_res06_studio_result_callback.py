@@ -82,7 +82,7 @@ def harness(monkeypatch):
     buttons = {'studio': SimpleNamespace(Enable=lambda enabled: None)}
     env = {'__name__': 'carr_library.ui.assistant_dialog', '__package__': 'carr_library.ui',
            'studio_result_snapshot': studio_results, 'current_studio_result': current_studio_result,
-           'wx': wx, 'dialog': object()}
+           'wx': wx, 'dialog': object(), '_': lambda message: message}
     exec(compile(source, str(path), 'exec'), env)
     cancel = threading.Event()
     offer, start, close, busy = env['build'](frame, service, submit, posts.append, messages.append,
@@ -96,7 +96,7 @@ def test_open_waits_for_worker_and_keeps_exact_defaults(harness):
     h.start()
     assert h.busy() and not h.opened and not h.reads
     h.run_worker()
-    assert h.reads == ['job'] and not h.opened
+    assert h.reads == ['job', 'job'] and not h.opened
     h.posts.pop(0)()
     assert not h.busy() and h.opened == [(h.plan, {'studio_defaults': h.row['studio_defaults']})]
     assert h.state.focused == 1
@@ -123,6 +123,41 @@ def test_stale_or_cancelled_callbacks_do_not_open(harness, when):
     assert not h.opened
     if when != 'closed':
         assert not h.busy() and h.messages
+
+
+def test_checkpoint_changes_after_first_worker_read(harness):
+    h = harness
+
+    def get(identity):
+        value = h.get(identity)
+        if len(h.reads) == 1:
+            h.service.value = SimpleNamespace(status='attention', id='job',
+                completed=1, total=1, results=(h.row,))
+        return value
+
+    h.service.get = get
+    h.start()
+    h.run_worker()
+    h.posts.pop(0)()
+    assert h.reads == ['job', 'job']
+    assert not h.opened and not h.busy() and h.messages
+
+
+def test_stop_during_final_recheck_is_refused_by_ui(harness):
+    h = harness
+
+    def get(identity):
+        value = h.get(identity)
+        if len(h.reads) == 2:
+            h.cancel.set()
+        return value
+
+    h.service.get = get
+    h.start()
+    h.run_worker()
+    h.posts.pop(0)()
+    assert h.cancel.is_set() and h.reads == ['job', 'job']
+    assert not h.opened and not h.busy() and h.messages
 
 
 def test_worker_admission_failure_does_not_open(harness):
