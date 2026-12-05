@@ -48,6 +48,22 @@ def _error(error):
     return (type(error).__name__ + ': ' + str(error))[:2048]
 
 
+def _sampler_executable():
+    # A Windows venv's python.exe redirects to a second process. This helper
+    # uses only the standard library and the explicitly bound endpoint module,
+    # so use the current runtime's base interpreter directly and retain the
+    # exact created-process PID as the observer identity.
+    selected = (getattr(sys, '_base_executable', None)
+                if sys.platform == 'win32' else sys.executable)
+    if (type(selected) is not str or not selected or '\x00' in selected
+            or not Path(selected).is_absolute()):
+        raise ValueError('The sampler requires the current absolute base interpreter.')
+    executable = Path(selected).resolve(strict=True)
+    if not stat.S_ISREG(executable.stat().st_mode):
+        raise ValueError('The sampler interpreter must be a regular executable file.')
+    return str(executable)
+
+
 class AudioSessionSampler:
     """One worker owns launch, deadline enforcement and native-family cleanup."""
 
@@ -60,6 +76,7 @@ class AudioSessionSampler:
             raise ValueError('The sampler requires the live owned NVDA process.')
         self.nvda, self.pid = nvda, nvda.pid
         self.endpoint_id, self.evidence = endpoint_id, evidence
+        self.executable = _sampler_executable()
         self.report_directory = Path(report_directory).resolve(strict=True)
         private = Path(private).resolve(strict=True)
         self.directory = private / 'audio-session-sampler'
@@ -70,7 +87,7 @@ class AudioSessionSampler:
             raise ValueError('The private sampler output and stop paths must be absent.')
         self.sources = {name: sha256(_regular_bytes(ROOT / name, MAX_REPORT_BYTES)).hexdigest()
                         for name in SOURCES}
-        self.command = [str(Path(sys.executable).resolve(strict=True)), '-I', '-B', '-X', 'utf8',
+        self.command = [self.executable, '-I', '-B', '-X', 'utf8',
                         str(ROOT / SOURCES[0]), '--selected-endpoint-id', endpoint_id,
                         '--nvda-pid', str(self.pid), '--output', str(self.output),
                         '--stop-file', str(self.stop_file), '--seconds', '12',
@@ -83,6 +100,8 @@ class AudioSessionSampler:
         self.started = time.monotonic()
         self.deadline = self.started + DEADLINE_SECONDS
         self.evidence.update(status='STARTING', nvda_pid=self.pid, selected_endpoint_id=endpoint_id,
+                             observer_executable=self.executable,
+                             invoking_python_executable=sys.executable,
                              seconds=12, interval_seconds=.25, snapshot_timeout_seconds=2,
                              external_deadline_seconds=DEADLINE_SECONDS,
                              source_files_sha256=self.sources, family_quiescent=False)
@@ -203,6 +222,25 @@ class AudioSessionSampler:
                         or payload.get('audio_generated') is not False
                         or payload.get('source_script_sha256') != self.sources[SOURCES[0]]
                         or payload.get('endpoint_helper_sha256') != self.sources[SOURCES[1]]):
+                    bindings = dict(schema=1, kind='carr-nvda-audio-session-samples',
+                                    selected_endpoint_id=self.endpoint_id, nvda_pid=self.pid,
+                                    observer_pid=self.evidence.get('diagnostic_pid'),
+                                    routing_changed=False, volume_changed=False, audio_generated=False,
+                                    source_script_sha256=self.sources[SOURCES[0]],
+                                    endpoint_helper_sha256=self.sources[SOURCES[1]])
+                    self.evidence['rejected_binding_fields'] = (
+                        ['payload_type'] if type(payload) is not dict else
+                        [key for key, value in bindings.items()
+                         if type(payload.get(key)) is not type(value) or payload.get(key) != value])
+                    # Preserve the bounded original as rejected evidence only.
+                    # No invalid report reaches the OBSERVED publication path.
+                    rejected = self.report_directory / 'audio-session-samples-rejected.json'
+                    with rejected.open('xb') as stream:
+                        if stream.write(raw) != len(raw):
+                            raise OSError('Incomplete retained rejected diagnostic write.')
+                    self.evidence.update(rejected_report_file=rejected.name,
+                                         rejected_report_bytes=len(raw),
+                                         rejected_report_sha256=sha256(raw).hexdigest())
                     raise ValueError('The diagnostic payload does not bind the owned PID and endpoint.')
                 destination = self.report_directory / 'audio-session-samples.json'
                 with destination.open('xb') as stream:

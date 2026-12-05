@@ -434,6 +434,81 @@ class SamplerTests(unittest.TestCase):
         self.assertIs(caught.exception, interrupt)
         self.assertEqual(order, ['collect', 'shutdown', 'stop'])
 
+    def test_windows_venv_redirector_does_not_replace_the_owned_observer_pid(self):
+        wrapper = self.root / 'venv-python.exe'
+        wrapper.write_bytes(b'Synthetic Windows venv redirector; never executed.')
+        base = Path(subject.sys.executable).resolve(strict=True)
+        runtime = SimpleNamespace(platform='win32', executable=str(wrapper),
+                                  _base_executable=str(base))
+        def redirected(argv, **kwargs):
+            # The Windows redirector waits for a distinct interpreter process.
+            self.payload_changes['observer_pid'] = self.child.pid + (argv[0] == str(wrapper))
+            return self.launch(argv, **kwargs)
+        self.start.side_effect = redirected
+        with patch.object(subject, 'sys', runtime):
+            result = self.execute()
+        self.assertEqual(self.start.call_args.args[0][0], str(base))
+        self.assertEqual(result['observer_executable'], str(base))
+        self.assertEqual(result['invoking_python_executable'], str(wrapper))
+        self.assertEqual(result['diagnostic_pid'], self.child.pid)
+        self.assertEqual(result['status'], 'OBSERVED')
+        self.assertEqual(result['audio_acceptance'], 'NOT_ESTABLISHED')
+        self.assertTrue(self.child.closed)
+
+    def test_windows_invalid_base_interpreter_refuses_before_creating_sampler(self):
+        executable = subject.sys.executable
+        for selected in (None, '', 'relative-python.exe', 'bad\x00python.exe',
+                         str(self.root), str(self.root / 'missing-python.exe')):
+            runtime = SimpleNamespace(platform='win32', executable=executable,
+                                      _base_executable=selected)
+            with self.subTest(base=selected), patch.object(subject, 'sys', runtime):
+                with self.assertRaises((ValueError, OSError)):
+                    self.make()
+            self.assertFalse((self.private / 'audio-session-sampler').exists())
+        self.start.assert_not_called()
+
+    def test_windows_missing_base_interpreter_cannot_fall_back_to_redirector(self):
+        runtime = SimpleNamespace(platform='win32', executable=subject.sys.executable)
+        with patch.object(subject, 'sys', runtime):
+            with self.assertRaisesRegex(ValueError, 'absolute base interpreter'):
+                self.make()
+        self.start.assert_not_called()
+
+    def test_non_windows_sampler_keeps_its_current_interpreter(self):
+        executable = subject.sys.executable
+        runtime = SimpleNamespace(platform='linux', executable=executable,
+                                  _base_executable='unused-relative-base')
+        with patch.object(subject, 'sys', runtime):
+            result = self.execute()
+        self.assertEqual(self.start.call_args.args[0][0], str(Path(executable).resolve(strict=True)))
+        self.assertEqual(result['status'], 'OBSERVED')
+
+    def test_rejected_identity_retains_original_bytes_without_qualifying_the_report(self):
+        self.payload_changes['observer_pid'] = self.child.pid + 1
+        result = self.execute()
+        rejected = self.output / 'audio-session-samples-rejected.json'
+        self.assertEqual(rejected.read_bytes(), self.sampler.output.read_bytes())
+        self.assertEqual(result['rejected_report_file'], rejected.name)
+        self.assertEqual(result['rejected_report_bytes'], rejected.stat().st_size)
+        self.assertEqual(result['rejected_report_sha256'], sha256(rejected.read_bytes()).hexdigest())
+        self.assertEqual(result['rejected_binding_fields'], ['observer_pid'])
+        self.assertEqual(result['status'], 'DIAGNOSTIC_ERROR')
+        self.assertEqual(result['audio_acceptance'], 'NOT_ESTABLISHED')
+        self.assertNotIn('report_file', result)
+        self.assertNotIn('sampler_status', result)
+        self.assertFalse((self.output / 'audio-session-samples.json').exists())
+
+    def test_rejected_diagnostic_never_overwrites_earlier_evidence(self):
+        rejected = self.output / 'audio-session-samples-rejected.json'
+        rejected.write_bytes(b'Earlier rejected diagnostic.')
+        self.payload_changes['observer_pid'] = self.child.pid + 1
+        result = self.execute()
+        self.assertEqual(rejected.read_bytes(), b'Earlier rejected diagnostic.')
+        self.assertEqual(result['status'], 'DIAGNOSTIC_ERROR')
+        self.assertEqual(result['rejected_binding_fields'], ['observer_pid'])
+        self.assertIn('FileExistsError', result['collection_error'])
+        self.assertNotIn('report_file', result)
+
 
 if __name__ == '__main__':
     unittest.main()
