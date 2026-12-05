@@ -89,6 +89,19 @@ def planned_snapshot(path):
     return asset
 
 
+def _existing_asset_digests(existing_assets, check):
+    """Bound consumed entries, not only distinct hashes, before reading sources."""
+    existing = set()
+    for count, digest in enumerate(existing_assets, 1):
+        check()
+        if count > MAX_EXISTING_ASSETS:
+            raise ValueError('Too many existing assets for one import scan; use a scoped asset lookup.')
+        if not isinstance(digest, str) or not _DIGEST.fullmatch(digest):
+            raise ValueError('Existing assets must be SHA256 digests from the selected library.')
+        existing.add(digest)
+    return existing
+
+
 def scan_paths(paths, *, recursive=True, existing_assets=(), cancelled=lambda: False):
     """Return a bounded, deterministic import plan without changing any files.
 
@@ -96,7 +109,8 @@ def scan_paths(paths, *, recursive=True, existing_assets=(), cancelled=lambda: F
     library only. An existing duplicate points to ``existing:<digest>``; a
     duplicate within this plan points to the first queued absolute source path.
     Equal bytes do not merge bibliographic identities. Repeated selected paths
-    are scanned once. Rejections beyond the first 100 are counted in one row.
+    are scanned once. The existing-assets input is capped by entries consumed,
+    including repeated digests. Rejections beyond the first 100 are counted in one row.
 
     Cancellation raises InterruptedError, discarding this unfinished plan. The
     caller must revalidate bytes when importing: a preflight is not authority to
@@ -111,14 +125,7 @@ def scan_paths(paths, *, recursive=True, existing_assets=(), cancelled=lambda: F
             raise InterruptedError('Import scan cancelled.')
 
     check()
-    existing = set()
-    for digest in existing_assets:
-        check()
-        if not isinstance(digest, str) or not _DIGEST.fullmatch(digest):
-            raise ValueError('Existing assets must be SHA256 digests from the selected library.')
-        existing.add(digest)
-        if len(existing) > MAX_EXISTING_ASSETS:
-            raise ValueError('Too many existing assets for one import scan.')
+    existing = _existing_asset_digests(existing_assets, check)
 
     selected = {}
     for count, value in enumerate(paths, 1):

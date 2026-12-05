@@ -152,21 +152,26 @@ def test_evaluator_emits_actual_rank_order_without_text(monkeypatch, tmp_path):
         def create_workspace(self, title):
             return 'selected'
 
-        def add_text(self, workspace, title, text):
-            self.docs[title] = text
-            return {'edition': title, 'id': 'r1', 'asset': sha256(text.encode('utf-8')).hexdigest()}
+        def add_text(self, workspace, title, text, *, work_id, edition_id):
+            assert workspace == 'selected'
+            assert work_id == sha256(('res11-gold-work\0' + title).encode('utf-8')).hexdigest()[:32]
+            assert edition_id == sha256(('res11-gold-edition\0' + title).encode('utf-8')).hexdigest()[:32]
+            assert work_id != edition_id and edition_id not in self.docs
+            self.docs[edition_id] = (work_id, title, text)
+            return {'edition': edition_id, 'id': 'r1', 'asset': sha256(text.encode('utf-8')).hexdigest()}
 
         def search(self, workspace, query, *, mode, limit, on_status):
             assert mode == 'thematic'
-            passages = [Passage(workspace, key, key, 'r1', key, 1, 0, len(text),
+            passages = [Passage(workspace, work_id, edition, 'r1', edition, 1, 0, len(text),
                                 text, sha256(text.encode()).hexdigest())
-                        for key, text in self.docs.items()]
+                        for edition, (work_id, title, text) in self.docs.items()]
             results = []
             self.contexts = {}
             for h in search(workspace, passages, query, limit):
                 edition = h['edition_id']
-                hit, page = bound_source(workspace, edition, 'r1', edition,
-                                         self.docs[edition], h['start'], h['end'])
+                _, title, text = self.docs[edition]
+                hit, page = bound_source(workspace, edition, 'r1', title,
+                                         text, h['start'], h['end'])
                 hit.ref = f"{edition}:{h['start']}:{h['end']}"
                 assert hit.quote == h['raw_quote']
                 self.contexts[hit.ref] = page

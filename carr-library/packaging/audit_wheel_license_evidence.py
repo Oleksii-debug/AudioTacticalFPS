@@ -6,6 +6,7 @@ installation, execution or redistribution of downloaded wheel contents.
 from __future__ import annotations
 
 import argparse
+from email.header import Header, decode_header
 from hashlib import sha256
 import json
 from pathlib import Path, PurePosixPath
@@ -41,15 +42,34 @@ REVIEWED_NOTICE_ENCODINGS = {
 
 def _safe_notice_path(name):
     """Admit an ordinary relative path representable by Windows file APIs."""
-    if (not name or PurePosixPath(name).is_absolute()
-            or any(ord(c) < 32 or ord(c) == 127 or c in '\\:<>"|?*' for c in name)):
+    if (not isinstance(name, str) or not name or PurePosixPath(name).is_absolute()
+            or any(ord(c) < 32 or 127 <= ord(c) <= 159 or 0xd800 <= ord(c) <= 0xdfff
+                   or c in '\\:<>"|?*' for c in name)):
         return False
     reserved = {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"}
     reserved.update(prefix + digit for prefix in ("COM", "LPT")
                     for digit in "123456789¹²³")
     return all(part not in ("", ".", "..") and not part.endswith((" ", "."))
+               and len(part.encode("utf-16-le")) <= 510
                and part.split(".", 1)[0].rstrip(" ").upper() not in reserved
                for part in name.split("/"))
+
+
+def _declared_notice_path(value):
+    # The shared wheel parser uses email's compat32 policy. Its Header object
+    # preserves non-ASCII raw header bytes; str(value) would replace them.
+    if isinstance(value, Header):
+        chunks = decode_header(value)
+        if (len(chunks) != 1 or chunks[0][1] != "unknown-8bit"
+                or not isinstance(chunks[0][0], bytes)):
+            raise ValueError("unsafe declared license path encoding")
+        try:
+            value = chunks[0][0].decode("utf-8", errors="strict")
+        except UnicodeDecodeError as exc:
+            raise ValueError("unsafe declared license path encoding") from exc
+    if not _safe_notice_path(value):
+        raise ValueError("unsafe declared license path")
+    return value
 
 
 def _bounded_bytes(path, maximum):
@@ -72,12 +92,18 @@ def _copy_wheel_snapshot(path, snapshot):
             block = source.read(min(1024 * 1024, remaining))
             if not block:
                 raise ValueError("wheel was truncated during the evidence audit")
-            target.write(block)
+            if target.write(block) != len(block):
+                raise OSError("short wheel snapshot write")
             digest.update(block)
             remaining -= len(block)
         if source.read(1):
             raise ValueError("wheel grew during the evidence audit")
-    return digest.hexdigest(), info.st_size
+    expected = digest.hexdigest()
+    # The source digest alone cannot establish what the parser will read.
+    # Verify the completed private snapshot after the writer has closed.
+    if snapshot.stat().st_size != info.st_size or bundle.sha256(bundle.regular(snapshot)) != expected:
+        raise OSError("wheel snapshot differs from copied bytes")
+    return expected, info.st_size
 
 
 def _notice_text_candidate(raw):
@@ -118,6 +144,7 @@ def _license_members(path, metadata):
     declared = metadata.get_all("License-File", [])
     if len(declared) > MAX_LICENSE_FILES:
         raise ValueError("license declaration exceeds file-count budget")
+    declared = [_declared_notice_path(value) for value in declared]
     if len({name.casefold() for name in declared}) != len(declared):
         raise ValueError("ambiguous declared license path")
     with ZipFile(path) as archive:
@@ -159,8 +186,6 @@ def _license_members(path, metadata):
                 by_name[name] = info
         missing = []
         for name in declared:
-            if not _safe_notice_path(name):
-                raise ValueError("unsafe declared license path")
             matches = [candidate for candidate in (prefix + "licenses/" + name, prefix + name)
                        if candidate in archive.namelist()]
             if len(matches) > 1:
@@ -357,6 +382,42 @@ _REVIEWED_EMBEDDED_LEGACY_FIELDS = {
 }
 
 
+# Exact supplemental LAPACK notices, distinct from wheel metadata and embedded
+# notices. Native binary matches: Actions 47316072094 and 47324642943.
+# Retain original publisher bytes and do not infer redistribution clearance.
+_REVIEWED_NATIVE_SUPPLEMENTAL_NOTICES = {
+    ("numpy", "2.3.5",
+     "a414504bef8945eae5f2d7cb7be2d4af77c5d1cb5e20b296c2c25b61dff2900c"): {
+        "component": "numpy",
+        "version": "2.3.5",
+        "commit": "b5456c1b41ea88d4e0041778aa8ec09ee2a111a0",
+        "source": "https://github.com/OpenMathLib/OpenBLAS/blob/b5456c1b41ea88d4e0041778aa8ec09ee2a111a0/lapack-netlib/LICENSE",
+        "file": "numpy-2_3_5-LAPACK-LICENSE.txt",
+        "sha256": "978539245c405775bf347b1256c36df4daf8b69a64b099e94b1d53742201621e",
+    },
+    ("numpy", "2.4.6",
+     "1e254a00cdf42b1e4d5b3d68d33af63268d41340d8885df2ab6470f2e1500147"): {
+        "component": "numpy",
+        "version": "2.4.6",
+        "commit": "4956446ca26d365f209bf729123349f19dd820b6",
+        "source": "https://github.com/OpenMathLib/OpenBLAS/blob/4956446ca26d365f209bf729123349f19dd820b6/lapack-netlib/LICENSE",
+        "file": "numpy-2_4_6-LAPACK-LICENSE.txt",
+        "sha256": "978539245c405775bf347b1256c36df4daf8b69a64b099e94b1d53742201621e",
+    },
+}
+
+
+def _validate_native_supplemental_notice(identity, notices, *, required=False):
+    expected = _REVIEWED_NATIVE_SUPPLEMENTAL_NOTICES.get(identity)
+    if identity[0] != "numpy":
+        return
+    if expected is None:
+        if notices or (required and identity[1] in ("2.3.5", "2.4.6")):
+            raise ValueError("unreviewed native supplemental notice identity")
+    elif (notices or required) and notices != [expected]:
+        raise ValueError("native supplemental notice differs from exact reviewed provenance")
+
+
 def _validate_reviewed_embedded_license(component, metadata, digest, notices, files, missing):
     identity = (component.get("name"), component.get("version"), digest)
     reviewed = _REVIEWED_EMBEDDED_LICENSES.get(identity)
@@ -372,7 +433,9 @@ def _validate_reviewed_embedded_license(component, metadata, digest, notices, fi
             raise ValueError("embedded license source conflicts with wheel declaration")
     elif len(legacy) != 1 or sha256(str(legacy[0]).encode("utf-8")).hexdigest() != expected_legacy:
         raise ValueError("embedded license legacy declaration differs from reviewed source")
-    if notices or missing or files is None:
+    supplemental = _REVIEWED_NATIVE_SUPPLEMENTAL_NOTICES.get(identity)
+    if (missing or files is None
+            or (notices and (supplemental is None or notices != [supplemental]))):
         raise ValueError("embedded license notice inventory is incomplete or conflicting")
     actual = tuple((row["path"], row["sha256"]) for row in files
                    if row.get("text_candidate") is True and row.get("nonblank") is True)
@@ -386,7 +449,8 @@ def _validate_reviewed_embedded_license(component, metadata, digest, notices, fi
         raise ValueError("SBOM embedded license source is not bound to exact selected digest")
 
 
-def _validate_wheel_license_declaration(component, metadata, digest, notices=None, files=None, missing=None):
+def _validate_wheel_license_declaration(component, metadata, digest, notices=None, files=None, missing=None,
+                                        *, require_native_supplemental=False):
     """Check selected-wheel declarations or exact reviewed source notices; not clearance."""
     properties = component.get("properties", [])
     if not isinstance(properties, list) or any(not isinstance(row, dict) for row in properties):
@@ -395,6 +459,7 @@ def _validate_wheel_license_declaration(component, metadata, digest, notices=Non
     name = component.get("name")
     identity = (bundle.canonicalize_name(name) if isinstance(name, str) else name,
                 component.get("version"), digest)
+    _validate_native_supplemental_notice(identity, notices, required=require_native_supplemental)
     required_source = next((source for records, source in (
         (_REVIEWED_LEGACY_LICENSE_ALIASES, "wheel-metadata:License-reviewed-alias"),
         (_REVIEWED_UPSTREAM_LICENSES, "reviewed-upstream:LICENSE"),
@@ -459,27 +524,99 @@ def _validate_wheel_license_declaration(component, metadata, digest, notices=Non
         raise ValueError("SBOM wheel license source is not bound to the exact selected digest")
 
 
+def _license_metadata_text(value, field):
+    """Recover exact UTF-8 header text without replacement or MIME reinterpretation."""
+    if isinstance(value, Header):
+        chunks = decode_header(value)
+        if (len(chunks) != 1 or chunks[0][1] != "unknown-8bit"
+                or not isinstance(chunks[0][0], bytes)):
+            raise ValueError(f"invalid wheel {field} encoding")
+        try:
+            return chunks[0][0].decode("utf-8", errors="strict")
+        except UnicodeDecodeError as exc:
+            raise ValueError(f"invalid wheel {field} encoding") from exc
+    if not isinstance(value, str):
+        raise ValueError(f"invalid wheel {field} type")
+    try:
+        value.encode("utf-8", errors="strict")
+    except UnicodeEncodeError as exc:
+        raise ValueError(f"invalid wheel {field} encoding") from exc
+    return value
+
+
+def _report_license_metadata(metadata):
+    old_license = metadata.get("License")
+    legacy = None if old_license is None else _license_metadata_text(old_license, "License")
+    modern = metadata.get("License-Expression")
+    modern = None if modern is None else _license_metadata_text(modern, "License-Expression")
+    classifiers = [_license_metadata_text(value, "Classifier")
+                   for value in metadata.get_all("Classifier", [])]
+    return dict(license_expression=modern,
+                legacy_license=legacy[:4096] if legacy is not None else None,
+                legacy_license_sha256=sha256(legacy.encode("utf-8")).hexdigest() if legacy is not None else None,
+                license_classifiers=[value for value in classifiers if value.startswith("License ::")])
+
+
+def _preflight_wheelhouse(wheelhouse, pins):
+    """Reject wrong inventory before copying any unadmitted wheel bytes."""
+    planned, seen = [], set()
+    for path in sorted(wheelhouse.iterdir()):
+        bundle.regular(path)
+        if path.suffix != ".whl":
+            raise ValueError("unexpected wheelhouse entry")
+        name, version, _build, tags = bundle.parse_wheel_filename(path.name)
+        if name in seen or name not in pins or str(version) != pins[name][0]:
+            raise ValueError("wheelhouse identity differs from dependency lock")
+        if not tags.intersection(bundle.TAGS):
+            raise ValueError(f"wheel does not target {bundle.TARGET}: {path.name}")
+        seen.add(name)
+        planned.append((path, name, version))
+    if seen != set(pins):
+        raise ValueError("wheelhouse inventory is incomplete")
+    return planned
+
+
+def _verify_selected_wheel(path, expected_size, expected_digest):
+    """Revalidate the selected file without reading beyond its admitted size."""
+    try:
+        with bundle.regular(path).open("rb") as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_size != expected_size:
+                raise ValueError("wheel bytes changed during the evidence audit")
+            remaining = expected_size
+            digest = sha256()
+            while remaining:
+                block = stream.read(min(1024 * 1024, remaining))
+                if not block:
+                    raise ValueError("wheel bytes changed during the evidence audit")
+                digest.update(block)
+                remaining -= len(block)
+            if stream.read(1) or digest.hexdigest() != expected_digest:
+                raise ValueError("wheel bytes changed during the evidence audit")
+    except FileNotFoundError as exc:
+        raise ValueError("wheel inputs changed during the evidence audit (selected wheel disappeared)") from exc
+
+
 def audit(lock, sbom, wheelhouse, notices=None):
     lock, sbom, wheelhouse = map(Path, (lock, sbom, wheelhouse))
     lock_raw = _bounded_bytes(lock, 1024 * 1024)
     # Parse precisely the same bytes whose digest is reported; retain the shared parser.
     with tempfile.TemporaryDirectory(prefix="carr-lock-audit-") as directory:
         snapshot = Path(directory) / "runtime.lock"
-        snapshot.write_bytes(lock_raw)
+        if snapshot.write_bytes(lock_raw) != len(lock_raw):
+            raise OSError("short lock snapshot write")
+        if _bounded_bytes(snapshot, 1024 * 1024) != lock_raw:
+            raise OSError("lock snapshot differs from admitted bytes")
         pins = bundle.read_lock(snapshot)
     raw = _bounded_bytes(sbom, 4 * 1024 * 1024)
     bom = bundle.load_runtime_sbom(raw)
     bundle.validate_runtime_sbom(bom, pins)
     selected, inventory, license_details = {}, {}, {}
-    for path in sorted(wheelhouse.iterdir()):
-        bundle.regular(path)
-        if path.suffix != ".whl":
-            raise ValueError("unexpected wheelhouse entry")
-        name, version, _build, _tags = bundle.parse_wheel_filename(path.name)
+    for path, name, version in _preflight_wheelhouse(wheelhouse, pins):
         with tempfile.TemporaryDirectory(prefix="carr-wheel-audit-") as directory:
             snapshot = Path(directory) / path.name
             digest, size = _copy_wheel_snapshot(path, snapshot)
-            if name in selected or name not in pins or str(version) != pins[name][0] or digest not in pins[name][1]:
+            if digest not in pins[name][1]:
                 raise ValueError("wheelhouse identity differs from dependency lock")
             actual_name, actual_version, metadata = bundle.wheel_metadata(snapshot)
             if actual_name != name or actual_version != version:
@@ -505,28 +642,21 @@ def audit(lock, sbom, wheelhouse, notices=None):
     for name, (path, version, metadata) in sorted(selected.items()):
         size, declared, missing, files = license_details[name]
         _validate_wheel_license_declaration(sbom_components[name], metadata, inventory[path.name],
-                                            extra_notices.get(name, []), files, missing)
-        old_license = metadata.get("License")
-        legacy = None if old_license is None else str(old_license)
+                                            extra_notices.get(name, []), files, missing,
+                                            require_native_supplemental=notices is not None)
         row = dict(name=name, version=str(version), wheel=path.name, bytes=size,
-                   sha256=inventory[path.name], license_expression=metadata.get("License-Expression"),
-                   legacy_license=legacy[:4096] if legacy is not None else None,
-                   legacy_license_sha256=sha256(legacy.encode("utf-8")).hexdigest() if legacy is not None else None,
-                   license_classifiers=[c for c in metadata.get_all("Classifier", []) if c.startswith("License ::")],
+                   sha256=inventory[path.name], **_report_license_metadata(metadata),
                    declared_license_files=declared, missing_declared_files=missing,
                    license_members=files, reviewed_supplemental_notices=extra_notices.get(name, []),
                    source_sbom_licenses=sbom_components[name].get('licenses', []))
         row["notice_review_required"] = bool(missing or any(not item["text_candidate"] for item in files)
-                                             or not (files or extra_notices.get(name)))
+                                             or not (files or extra_notices.get(name))
+                                             or ((name, str(version), inventory[path.name])
+                                                 in _REVIEWED_NATIVE_SUPPLEMENTAL_NOTICES
+                                                 and not extra_notices.get(name)))
         records.append(row)
-    for path, _version, _metadata in selected.values():
-        try:
-            digest = bundle.sha256(bundle.regular(path))
-        except FileNotFoundError as exc:
-            # Keep the admission error independent of OS-localized errno text.
-            raise ValueError("wheel inputs changed during the evidence audit (selected wheel disappeared)") from exc
-        if digest != inventory[path.name]:
-            raise ValueError("wheel bytes changed during the evidence audit")
+    for name, (path, _version, _metadata) in selected.items():
+        _verify_selected_wheel(path, license_details[name][0], inventory[path.name])
     if (_bounded_bytes(lock, 1024 * 1024) != lock_raw
             or _bounded_bytes(sbom, 4 * 1024 * 1024) != raw
             or {path.name for path in wheelhouse.iterdir()} != set(inventory)):
@@ -534,6 +664,27 @@ def audit(lock, sbom, wheelhouse, notices=None):
     return dict(schema=1, target=bundle.TARGET, lock=lock.name, lock_sha256=sha256(lock_raw).hexdigest(),
                 source_sbom=sbom.name, source_sbom_sha256=sha256(raw).hexdigest(),
                 redistribution_clearance="NOT_ESTABLISHED", components=records)
+
+
+def _publish_evidence(output, evidence):
+    """Publish a complete strict JSON report without replacing any destination."""
+    # Serialize before publication; failure cannot leave a partial receipt.
+    raw = (json.dumps(evidence, indent=2, ensure_ascii=False, sort_keys=True,
+                      allow_nan=False) + "\n").encode("utf-8")
+    with tempfile.TemporaryDirectory(prefix=".carr-evidence-", dir=output.parent) as directory:
+        staged = Path(directory) / "report.json"
+        with staged.open("xb") as stream:
+            if stream.write(raw) != len(raw):
+                raise OSError("short evidence report write")
+            stream.flush()
+            os.fsync(stream.fileno())
+        # A successful write/fsync does not prove that the persisted bytes match.
+        with staged.open("rb") as stream:
+            if stream.read(len(raw) + 1) != raw:
+                raise OSError("evidence report differs from approved bytes")
+        # Same-filesystem exclusive publication, including a competing writer.
+        # Fail closed on filesystems without hard-link support.
+        os.link(staged, output)
 
 
 def main():
@@ -545,9 +696,7 @@ def main():
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     evidence = audit(args.lock, args.sbom, args.wheelhouse, args.notices)
-    with args.output.open("x", encoding="utf-8") as stream:
-        json.dump(evidence, stream, indent=2, ensure_ascii=False, sort_keys=True)
-        stream.write("\n")
+    _publish_evidence(args.output, evidence)
     print("Selected wheel evidence:", len(evidence["components"]),
           "notice review required:", sum(row["notice_review_required"] for row in evidence["components"]))
 

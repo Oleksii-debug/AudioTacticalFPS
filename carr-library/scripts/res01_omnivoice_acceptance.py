@@ -40,16 +40,19 @@ def clean_source(repo):
             'Product checkout has assume-unchanged or skip-worktree files.')
     require(not git('status', '--porcelain', '--untracked-files=no'), 'Tracked checkout is dirty.')
     # Include ignored files: local Python/native modules can alter imports
-    # without appearing in normal Git status. Ordinary __pycache__ artifacts
-    # and non-code notes are not source changes.
-    names = git('ls-files', '--others', '-z', '--', 'carr-library/src',
-                'carr-library/scripts').split('\0')
+    # without appearing in normal Git status. Even -B allows CPython to read
+    # cached bytecode, including a cache whose header matches tracked source.
+    # Acceptance therefore requires a cache-free product checkout. Non-code
+    # notes remain allowed; this diagnostic never removes local files.
+    # The director CI runs Python from carr-library itself; an untracked
+    # module or package there can shadow an import even outside src/scripts.
+    names = git('ls-files', '--others', '-z', '--', 'carr-library').split('\0')
     for name in filter(None, names):
         path = Path(name)
         suffix = path.suffix.lower()
-        require(suffix not in {'.py', '.pyw', '.pyd', '.so', '.dll'}
-                and (suffix != '.pyc' or '__pycache__' in path.parts),
-                'Product checkout has untracked executable source or modules.')
+        require(suffix not in {'.py', '.pyw', '.pyd', '.so', '.dll', '.pyc'},
+                'Product checkout has untracked executable source or modules. '
+                'Use a fresh cache-free checkout and run Python with -B.')
     return git('rev-parse', 'HEAD')
 
 
@@ -95,23 +98,44 @@ def _verify_export_pcm(path, frames, intervals, *, master=None):
             require(audible, 'A stem or chapter interval is digitally silent.')
 
 
+def _completion_names(folder, records):
+    """Admit portable file identities before touching any listed payload."""
+    from carr_library.audio.paths import filename_component
+
+    require(type(records) is list, 'Invalid completion inventory.')
+    names, folded = set(), {'complete.json'}
+    for row in records:
+        require(type(row) is dict, 'Invalid completion entry.')
+        name = filename_component(row.get('name'))
+        key = name.casefold()
+        require(key not in folded, 'Unsafe or duplicate completion entry.')
+        require(type(row.get('size')) is int and row['size'] >= 0
+                and type(row.get('sha256')) is str
+                and re.fullmatch(r'[0-9a-f]{64}', row['sha256']),
+                'Invalid completion file identity.')
+        names.add(name)
+        folded.add(key)
+    require({path.name for path in folder.iterdir()} == names | {'complete.json'},
+            'Completion directory inventory mismatch.')
+    return names
+
+
 def verify_render(result, expected, *, stem_label='Narrator'):
     # The existing dry-stem probe keeps its strict default. Callers with a
     # typed pre-master plan must supply that plan's exact expected label.
     require(result['status'] == 'complete', 'Incomplete render.')
     folder = Path(result['output']).parent
     require(Path(result['output']).name == 'master.mp3', 'Unexpected output format.')
-    manifest = read_json(folder / 'complete.json')
-    names = set()
+    from carr_library.audio.jobs import verified_reader
+
+    with verified_reader(folder / 'complete.json') as stream:
+        manifest = json.load(stream)
+    names = _completion_names(folder, manifest['files'])
     for row in manifest['files']:
-        name = row['name']
-        require(type(name) is str and Path(name).name == name and name not in {'.', '..'}
-                and name not in names and '/' not in name and '\\' not in name,
-                'Unsafe or duplicate completion entry.')
-        names.add(name)
-        path = folder / name
-        require(path.is_file() and not path.is_symlink() and path.stat().st_size == row['size']
-                and sha(path) == row['sha256'], 'Completion file mismatch.')
+        with verified_reader(folder / row['name']) as stream:
+            require(os.fstat(stream.fileno()).st_size == row['size']
+                    and hashlib.file_digest(stream, 'sha256').hexdigest() == row['sha256'],
+                    'Completion file mismatch.')
     require({'master.wav', 'master.mp3', 'timeline.json', 'subtitles.srt'} <= names,
             'Missing master or timeline files.')
     with wave.open(str(folder / 'master.wav'), 'rb') as audio:
@@ -179,6 +203,101 @@ def verify_render(result, expected, *, stem_label='Narrator'):
     _verify_export_pcm(folder / stem, result['frames'],
                        [(line['start_frame'], line['end_frame']) for line in lines])
     return [event['sha256'] for event in events]
+
+
+def dialogue_pcm_metrics(audio, intervals, frames):
+    """Measure signal geometry, not speaker similarity or intelligibility."""
+    import math
+    import struct
+
+    require(type(frames) is int and frames > 0 and
+            (audio.getframerate(), audio.getnchannels(), audio.getsampwidth(), audio.getnframes())
+            == (24000, 2, 2, frames), 'Invalid dialogue measurement PCM geometry.')
+    rows = []
+    cursor = 0
+    for start, end in intervals:
+        require(type(start) is int and type(end) is int and cursor <= start < end <= frames,
+                'Invalid dialogue measurement interval.')
+        audio.setpos(start)
+        peak = [0, 0]
+        energy = [0, 0]
+        total = [0, 0]
+        rail = [0, 0]
+        silent = run = longest = leading = 0
+        seen_signal = False
+        remaining = end - start
+        while remaining:
+            count = min(remaining, 16384)
+            raw = audio.readframes(count)
+            require(len(raw) == count * 4, 'Incomplete dialogue measurement PCM.')
+            for left, right in struct.iter_unpack('<hh', raw):
+                for channel, sample in enumerate((left, right)):
+                    peak[channel] = max(peak[channel], abs(sample))
+                    energy[channel] += sample * sample
+                    total[channel] += sample
+                    rail[channel] += sample in (-32768, 32767)
+                if left == right == 0:
+                    silent += 1
+                    run += 1
+                    longest = max(longest, run)
+                    if not seen_signal:
+                        leading += 1
+                else:
+                    seen_signal = True
+                    run = 0
+            remaining -= count
+        length = end - start
+        rows.append({'start_frame': start, 'end_frame': end,
+                     'frames': length, 'seconds': length / 24000,
+                     'peak_abs_pcm16': peak,
+                     'rms_pcm16': [math.sqrt(x / length) for x in energy],
+                     'mean_pcm16': [x / length for x in total],
+                     'rail_samples': rail, 'digital_zero_frames': silent,
+                     'longest_digital_zero_run_frames': longest,
+                     'leading_digital_zero_frames': leading,
+                     'trailing_digital_zero_frames': run})
+        cursor = end
+    require(bool(rows), 'No dialogue intervals to measure.')
+    return rows
+
+
+def measure_scene_signal(result):
+    """Bind diagnostics to the completed master/stem/timeline byte receipts."""
+    from contextlib import contextmanager
+    from carr_library.audio.jobs import verified_reader
+
+    folder = Path(result['output']).parent
+    with verified_reader(folder / 'complete.json') as stream:
+        manifest = json.load(stream)
+    _completion_names(folder, manifest['files'])
+    files = {row['name']: row for row in manifest['files']}
+
+    @contextmanager
+    def admitted(name):
+        require(name in files, 'Missing dialogue measurement artifact.')
+        row = files[name]
+        with verified_reader(folder / name) as stream:
+            def check():
+                stream.seek(0)
+                require(os.fstat(stream.fileno()).st_size == row['size'] and
+                        hashlib.file_digest(stream, 'sha256').hexdigest() == row['sha256'],
+                        'Dialogue measurement artifact differs from completion receipt.')
+                stream.seek(0)
+            check()
+            yield stream
+            check()
+
+    with admitted('timeline.json') as stream:
+        timeline = json.load(stream)
+    require(timeline['sample_rate'] == 24000, 'Invalid dialogue measurement timeline rate.')
+    intervals = [(line['start_frame'], line['end_frame']) for line in timeline['lines']]
+    result_metrics = {'algorithm': 'dialogue-pcm16-v1', 'sample_rate': 24000,
+                      'timeline_sha256': files['timeline.json']['sha256']}
+    for key, name in (('master', 'master.wav'), ('dry_stem', 'stem-001.wav')):
+        with admitted(name) as stream, wave.open(stream, 'rb') as audio:
+            rows = dialogue_pcm_metrics(audio, intervals, result['frames'])
+        result_metrics[key] = {'sha256': files[name]['sha256'], 'lines': rows}
+    return result_metrics
 
 
 def verify_requested_timeline(result, plan):
@@ -320,13 +439,22 @@ def verify_pcm_correspondence(master, decoded, frames, gain_db):
             remaining -= count
 
 
-def verify_dry_stem(result, ffmpeg, project):
-    """Reconstruct the dry fixture's chapter mix from its actual narrator stem."""
+def verify_dry_stem(result, ffmpeg, project, *, pre_master=False):
+    """Reconstruct the dry fixture, including the programme limiter for v3+."""
     from tempfile import TemporaryDirectory
 
     folder = Path(result['output']).parent
-    require(result.get('stem_labels') == {'stem-001.wav': 'Narrator'},
-            'The dry probe must not claim pre-master processing.')
+    label = 'Narrator (pre-master)' if pre_master else 'Narrator'
+    require(result.get('stem_labels') == {'stem-001.wav': label},
+            'The dry probe stem label differs from the requested render schema.')
+    if pre_master:
+        report = result.get('master_processing')
+        require(isinstance(report, dict) and report.get('effects') == []
+                and type(report.get('mix')) in (int, float) and report['mix'] == 1
+                and report.get('frames') == result['frames']
+                and report.get('sample_rate') == 24000
+                and report.get('output_sha256') == sha(folder / 'master.wav'),
+                'Unexpected master processing for the dry probe.')
     def geometry(audio, frames):
         require((audio.getframerate(), audio.getnchannels(), audio.getsampwidth(), audio.getnframes())
                 == (24000, 2, 2, frames), 'Unexpected dry-stem reconstruction geometry.')
@@ -334,6 +462,7 @@ def verify_dry_stem(result, ffmpeg, project):
     with TemporaryDirectory(prefix='.res01-stem-', dir=project) as temp:
         source = Path(temp) / 'stem-chapter.wav'
         decoded = Path(temp) / 'limited-chapter.wav'
+        limited = []
         with wave.open(str(folder / 'stem-001.wav'), 'rb') as stem:
             geometry(stem, result['frames'])
             cursor = 0
@@ -360,21 +489,79 @@ def verify_dry_stem(result, ffmpeg, project):
                     '-filter_complex', graph, '-map', '[out]', '-ar', '24000', '-ac', '2',
                     '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', str(decoded)],
                     check=True, timeout=300, capture_output=True)
-                with wave.open(str(decoded), 'rb') as reconstructed, wave.open(
-                        str(folder / f'chapter-{index:06d}.wav'), 'rb') as actual:
-                    geometry(reconstructed, frames)
-                    geometry(actual, frames)
-                    remaining = frames
-                    while remaining:
-                        count = min(remaining, 16384)
-                        raw = reconstructed.readframes(count)
-                        require(len(raw) == count * 4 and raw == actual.readframes(count),
-                                'Narrator stem does not reconstruct the dry chapter PCM.')
-                        remaining -= count
+                if pre_master:
+                    part = Path(temp) / f'limited-{index:06d}.wav'
+                    decoded.rename(part)
+                    limited.append((part, frames))
+                else:
+                    with wave.open(str(decoded), 'rb') as reconstructed, wave.open(
+                            str(folder / f'chapter-{index:06d}.wav'), 'rb') as actual:
+                        geometry(reconstructed, frames)
+                        geometry(actual, frames)
+                        remaining = frames
+                        while remaining:
+                            count = min(remaining, 16384)
+                            raw = reconstructed.readframes(count)
+                            require(len(raw) == count * 4 and raw == actual.readframes(count),
+                                    'Narrator stem does not reconstruct the dry chapter PCM.')
+                            remaining -= count
+                    decoded.unlink()
                 source.unlink()
-                decoded.unlink()
                 cursor = end
             require(cursor == result['frames'], 'Incomplete dry-stem chapter partition.')
+        if pre_master:
+            # Schema v3+ chapters are slices of the programme after a second,
+            # whole-programme limiter. Resetting that limiter at a chapter
+            # boundary would certify the wrong signal when its state carries.
+            assembled = Path(temp) / 'assembled.wav'
+            with wave.open(str(assembled), 'wb') as audio:
+                audio.setparams((2, 2, 24000, result['frames'], 'NONE', 'not compressed'))
+                for part, frames in limited:
+                    with wave.open(str(part), 'rb') as chapter:
+                        geometry(chapter, frames)
+                        remaining = frames
+                        while remaining:
+                            count = min(remaining, 16384)
+                            raw = chapter.readframes(count)
+                            require(len(raw) == count * 4, 'Incomplete reconstructed scene PCM.')
+                            audio.writeframesraw(raw)
+                            remaining -= count
+                    part.unlink()
+            frames = result['frames']
+            graph = ('[0:a]aformat=sample_fmts=fltp:channel_layouts=stereo,'
+                     'alimiter=limit=0.95:level=0:latency=1,'
+                     f'aresample=24000,apad=whole_len={frames},atrim=end_sample={frames}[out]')
+            subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-xerror',
+                '-protocol_whitelist', 'file', '-f', 'wav', '-i', str(assembled),
+                '-filter_complex', graph, '-map', '[out]', '-ar', '24000', '-ac', '2',
+                '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', str(decoded)],
+                check=True, timeout=300, capture_output=True)
+            with wave.open(str(decoded), 'rb') as reconstructed, wave.open(
+                    str(folder / 'master.wav'), 'rb') as actual:
+                geometry(reconstructed, frames)
+                geometry(actual, frames)
+                remaining = frames
+                while remaining:
+                    count = min(remaining, 16384)
+                    raw = reconstructed.readframes(count)
+                    require(len(raw) == count * 4 and raw == actual.readframes(count),
+                            'Narrator stem does not reconstruct the dry programme PCM.')
+                    remaining -= count
+
+
+def verify_scene_render(result, expected, plan, ffmpeg, project):
+    """Use the requested schema, never an untrusted label, to select the verifier."""
+    pre_master = plan.render_schema_version >= 3
+    require(not plan.master_effects and plan.master_mix == 1,
+            'The fixed dry probe must not request master effects.')
+    label = 'Narrator (pre-master)' if pre_master else 'Narrator'
+    events = verify_render(result, expected, stem_label=label)
+    verify_requested_timeline(result, plan)
+    verify_chapter_metadata(result, plan)
+    verify_embedded_chapters(result, ffmpeg)
+    verify_dry_stem(result, ffmpeg, project, pre_master=pre_master)
+    verify_listening_copy(result, ffmpeg, project)
+    return events
 
 
 def verify_listening_copy(result, ffmpeg, project):
@@ -428,16 +615,18 @@ def prepared_manifest_sha(path, *, engine, files, settings):
 
 
 def register_preflight_profile(omni, store, reference, transcript, toolkit, destination, *,
-                               languages, device, reference_sha, interpreter_sha):
+                               languages, device, reference_sha, interpreter_sha, runtime_sha=None):
     """Register only the exact v2 profile prepared from the preflight inputs."""
+    _, assets = omni._runtime_spec(device, runtime_sha=runtime_sha, root=toolkit)
+    runtime_sha = omni.digest(assets)
     manifest, intended_sha = omni.prepare_profile(reference, transcript, toolkit, destination,
         name='Local qualification', languages=languages, device=device, authorized=True,
-        return_manifest_sha=True)
+        return_manifest_sha=True, runtime_sha=runtime_sha)
     manifest_sha = prepared_manifest_sha(manifest, engine=omni.ENGINE,
         files={omni._WAV: reference_sha, omni._TRANSCRIPT: hashlib.sha256(transcript.encode('utf-8')).hexdigest()},
         settings={'profile_format': 2, 'toolkit_root': str(toolkit), 'owner_authorized': True, 'device': device,
                   'languages': list(languages), 'interpreter_sha256': interpreter_sha,
-                  'runtime': omni.digest(omni._ASSETS)})
+                  'runtime': runtime_sha})
     require(manifest_sha == intended_sha, 'Prepared profile differs from the intended manifest.')
     profile = store.register(manifest, expected_sha256=manifest_sha)
     require(profile.manifest_sha256 == manifest_sha, 'Registered profile differs from reviewed manifest.')
@@ -453,8 +642,9 @@ class CountingRegistry:
     def cache_identity(self, *args, **kwargs):
         return self.registry.cache_identity(*args, **kwargs)
 
-    def segment_limit(self, voice):
-        return self.registry.segment_limit(voice)
+    def segment_limit(self, voice, *, cancelled=lambda: False):
+        from carr_library.audio.engines import speech_segment_limit
+        return speech_segment_limit(self.registry, voice, cancelled=cancelled)
 
     def synthesize(self, text, output, *, voice, language, **kwargs):
         result = self.registry.synthesize(text, output, voice=voice, language=language, **kwargs)
@@ -462,9 +652,25 @@ class CountingRegistry:
         return result
 
 
+def select_runtime_pack(omni, device, toolkit, *, require_cpu_pack=False, require_avx2_pack=False):
+    """Require an exact dedicated CPU variant without changing product selection."""
+    require(not (require_cpu_pack and require_avx2_pack),
+            'Choose only one required OmniVoice CPU pack.')
+    if require_cpu_pack or require_avx2_pack:
+        require(device == 'CPU', 'The dedicated CPU pack requires --device CPU.')
+    native, assets = omni._runtime_spec(device, root=toolkit)
+    if require_cpu_pack:
+        require(native == omni._CPU_NATIVE, 'The dedicated OmniVoice CPU pack is not installed.')
+    if require_avx2_pack:
+        require(native == omni._AVX2_NATIVE,
+                'The dedicated OmniVoice AVX2 CPU pack is not selected; use an AVX2-only toolkit.')
+    return native, assets
+
+
 def run(args):
     from carr_library.audio import kx47_omnivoice as omni
     from carr_library.audio.jobs import RenderCancelled
+    from carr_library.audio.model_manifest import local_path
     from carr_library.audio.production import render_project, speech_segments
     from carr_library.operations import ResourceBroker
     from carr_library.runtime_settings import EngineProfileStore, configured_voice_registry
@@ -484,15 +690,15 @@ def run(args):
     require(Path(omni.__file__).resolve().is_relative_to(repo / 'carr-library' / 'src'),
             'Use the source package from this checkout, not an installed copy.')
     source_sha = clean_source(repo)
-    for p in (args.toolkit, args.reference, args.transcript, args.ffmpeg, args.output):
-        require(not str(p).startswith(('\\\\', '//')), 'Network paths are not permitted.')
-    toolkit = args.toolkit.resolve(strict=True)
-    reference = args.reference.resolve(strict=True)
-    ffmpeg = args.ffmpeg.resolve(strict=True)
-    output = args.output.resolve()
+    # Apply the same local-only path contract as the production engine before
+    # resolving aliases, opening inputs or creating the private output tree.
+    toolkit = local_path(args.toolkit)
+    reference = local_path(args.reference)
+    ffmpeg = local_path(args.ffmpeg)
+    output = local_path(args.output, must_exist=False)
     require(not output.is_relative_to(repo) and not output.is_relative_to(toolkit),
             'Choose a new private output folder outside the checkout and toolkit.')
-    transcript_path = args.transcript.resolve(strict=True)
+    transcript_path = local_path(args.transcript)
     with transcript_path.open('rb') as stream:
         raw = stream.read(16001)
     require(0 < len(raw) <= 16000, 'Reference transcript exceeds its byte budget.')
@@ -503,14 +709,21 @@ def run(args):
             'Choose a bounded local reference WAV.')
     reference_sha = sha(reference)
     ffmpeg_sha = sha(ffmpeg)
+    input_hashes = {'reference_sha256': reference_sha,
+                    'reference_transcript_sha256': transcript_sha,
+                    'profile_transcript_sha256': hashlib.sha256(transcript.encode('utf-8')).hexdigest()}
     started = time.monotonic()
+    native, assets = select_runtime_pack(omni, args.device, toolkit,
+                                         require_cpu_pack=getattr(args, 'require_cpu_pack', False),
+                                         require_avx2_pack=getattr(args, 'require_avx2_pack', False))
+    runtime_sha = omni.digest(assets)
     output.mkdir(exist_ok=False)
     private = output / 'library'
     project = output / 'scene'
     private.mkdir()
     project.mkdir()
     (project / 'assets').mkdir()
-    with omni._runtime(toolkit, lambda: False) as (_, _, interpreter_sha, declared):
+    with omni._runtime(toolkit, lambda: False, device=args.device, runtime_sha=runtime_sha) as (_, _, interpreter_sha, declared):
         require(args.reference_language in declared, 'Reference language absent from pinned catalogue.')
         require(set(languages) <= declared, 'Target language absent from pinned catalogue.')
         omni._reference(reference)
@@ -518,8 +731,9 @@ def run(args):
                  'reference_language_attested': args.reference_language,
                  'requested_languages': list(languages),
                  'declared_languages': sorted(declared), 'rendered_languages': [],
-                 'runtime_hashes': dict(omni._ASSETS), 'interpreter_sha256': interpreter_sha,
-                 'ffmpeg_sha256': ffmpeg_sha, 'inference': 'NOT_RUN'}
+                 'runtime_pack': native, 'runtime_sha256': runtime_sha,
+                 'runtime_hashes': dict(assets), 'interpreter_sha256': interpreter_sha,
+                 'ffmpeg_sha256': ffmpeg_sha, **input_hashes, 'inference': 'NOT_RUN'}
     require(clean_source(repo) == source_sha and sha(reference) == reference_sha
             and sha(ffmpeg) == ffmpeg_sha and sha(transcript_path) == transcript_sha,
             'An input changed during preflight.')
@@ -531,7 +745,7 @@ def run(args):
         return
     profile = register_preflight_profile(omni, EngineProfileStore(private), reference, transcript,
         toolkit, output / 'profile', languages=languages, device=args.device,
-        reference_sha=reference_sha, interpreter_sha=interpreter_sha)
+        reference_sha=reference_sha, interpreter_sha=interpreter_sha, runtime_sha=runtime_sha)
     voice = 'local-' + profile.id + ':voice'
 
     def open_registry():
@@ -575,12 +789,7 @@ def run(args):
     if args.extended:
         expected.append(' '.join(f'{i}. {CASES[languages[1]][0]}' for i in range(1, 41)))
     first = render()
-    old = verify_render(first, expected)
-    verify_requested_timeline(first, studio.plan())
-    verify_chapter_metadata(first, studio.plan())
-    verify_embedded_chapters(first, ffmpeg)
-    verify_dry_stem(first, ffmpeg, project)
-    verify_listening_copy(first, ffmpeg, project)
+    old = verify_scene_render(first, expected, studio.plan(), ffmpeg, project)
     pieces = [expected[1]]
     if args.extended:
         pieces.extend(speech_segments(expected[2], 400))
@@ -592,33 +801,26 @@ def run(args):
     studio.open(saved)
     expected[1] = CASES[languages[1]][1]
     second = render()
-    new = verify_render(second, expected)
-    verify_requested_timeline(second, studio.plan())
-    verify_chapter_metadata(second, studio.plan())
-    verify_embedded_chapters(second, ffmpeg)
-    verify_dry_stem(second, ffmpeg, project)
-    verify_listening_copy(second, ffmpeg, project)
+    new = verify_scene_render(second, expected, studio.plan(), ffmpeg, project)
     require(len(registry.calls) == resume_calls + 1 and registry.calls[-1] == (voice, languages[1], expected[1]),
             'Text edit did not synthesize exactly the edited line.')
     require(old[1] != new[1] and all(a == b for i, (a, b) in enumerate(zip(old, new)) if i != 1),
             'Selective PCM reuse failed.')
     replay = render()
-    verify_requested_timeline(replay, studio.plan())
-    verify_chapter_metadata(replay, studio.plan())
-    verify_embedded_chapters(replay, ffmpeg)
-    verify_dry_stem(replay, ffmpeg, project)
-    require(verify_render(replay, expected) == new, 'Completed replay differs from verified render.')
-    verify_listening_copy(replay, ffmpeg, project)
+    require(verify_scene_render(replay, expected, studio.plan(), ffmpeg, project) == new,
+            'Completed replay differs from verified render.')
     require(replay['run_key'] == second['run_key'] and len(registry.calls) == resume_calls + 1,
             'Exact replay did not use the completed render.')
     require(studio.draft.source_text == script and sha(reference) == reference_sha
             and sha(transcript_path) == transcript_sha, 'Original source, reference or transcript changed.')
     require(clean_source(repo) == source_sha and sha(ffmpeg) == ffmpeg_sha,
             'Checkout or FFmpeg changed during acceptance.')
+    signal_diagnostics = measure_scene_signal(second)
     receipt = {'status': 'PASS', 'source_sha': source_sha, 'engine': omni.ENGINE,
         'device': args.device, 'declared_languages': sorted(declared), 'rendered_languages': list(languages),
-        'reference_language_attested': args.reference_language, 'runtime_hashes': dict(omni._ASSETS),
-        'interpreter_sha256': interpreter_sha, 'ffmpeg_sha256': ffmpeg_sha,
+        'reference_language_attested': args.reference_language, 'runtime_pack': native,
+        'runtime_sha256': runtime_sha, 'runtime_hashes': dict(assets),
+        'interpreter_sha256': interpreter_sha, 'ffmpeg_sha256': ffmpeg_sha, **input_hashes,
         'profile_reopened': True, 'checkpoint_cancelled': True, 'first_chapter_calls': 1,
         'resume_calls': resume_calls, 'edited_calls': 1, 'exact_replay_calls': 0,
         'extended': args.extended, 'frames': second['frames'], 'elapsed_seconds': round(time.monotonic()-started, 3),
@@ -627,6 +829,7 @@ def run(args):
         'dry_stem_correspondence': 'PASS',
         'decoded_mp3_geometry_and_signal': 'PASS',
         'decoded_mp3_waveform_correspondence': 'PASS',
+        'signal_diagnostics': signal_diagnostics,
         'listening_quality': 'NOT_RUN', 'network_isolation': 'NOT_RUN', 'native_keyboard': 'NOT_RUN', 'NVDA': 'NOT_RUN',
         'LoRA': 'NOT_RUN', 'distribution_clearance': 'NOT_RUN'}
     with (output / 'acceptance.json').open('x', encoding='utf-8') as stream:
@@ -642,6 +845,11 @@ def main():
     parser.add_argument('--reference-language', required=True)
     parser.add_argument('--languages', nargs=2, choices=tuple(CASES), default=('ja', 'pl'))
     parser.add_argument('--device', required=True)
+    packs = parser.add_mutually_exclusive_group()
+    packs.add_argument('--require-cpu-pack', action='store_true',
+                       help='Require the dedicated baseline CPU runtime pack.')
+    packs.add_argument('--require-avx2-pack', action='store_true',
+                       help='Require the dedicated AVX2/FMA CPU runtime pack; reject other packs.')
     parser.add_argument('--authorized', action='store_true')
     parser.add_argument('--personal-noncommercial', action='store_true')
     parser.add_argument('--reference-is-monolingual', action='store_true')

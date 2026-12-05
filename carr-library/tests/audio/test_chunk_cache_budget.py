@@ -189,8 +189,8 @@ def test_failed_checkpoint_durability_still_accounts_retained_payload(tmp_path, 
     cache = ChunkCache(tmp_path / 'cache')
     write_json = jobs.atomic_json
 
-    def write_then_fail(path, value):
-        write_json(path, value)
+    def write_then_fail(path, value, **kwargs):
+        write_json(path, value, **kwargs)
         raise OSError('Synthetic checkpoint durability failure')
 
     monkeypatch.setattr(jobs, 'atomic_json', write_then_fail)

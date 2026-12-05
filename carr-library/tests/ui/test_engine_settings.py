@@ -323,6 +323,20 @@ def test_audio_action_preserves_unavailable_busy_and_closing_states(monkeypatch)
     frame.report.assert_not_called()
 
 
+def test_sapi4_setup_is_explicit_and_reuses_current_store(tmp_path, monkeypatch):
+    from carr_library.ui import sapi4_setup
+    view, finish = view_fixture(tmp_path)
+    view.dialog = object()
+    show = Mock()
+    monkeypatch.setattr(sapi4_setup, 'show_sapi4_setup', show)
+    view.refresh()
+    show.assert_not_called()
+    view.sapi4()
+    show.assert_called_once_with(view.frame, parent=view.dialog, store=view.store)
+    view.session.busy = True
+    view.sapi4()
+    assert show.call_count == 1
+
 @pytest.mark.parametrize('language', ['en', 'uk'])
 @pytest.mark.parametrize('action, caption, uk_caption', [
     ('setup', 'Set up local translator', 'Налаштувати локальний перекладач'),

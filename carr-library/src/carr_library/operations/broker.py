@@ -4,6 +4,7 @@ Reservations are estimates declared by trusted adapters. No process is killed,
 no PID is taken as proof of liveness, and elapsed time never revokes a live lock.
 """
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import replace
 import os
 from pathlib import Path
@@ -36,6 +37,21 @@ _MAX_RECORD_BYTES = 32768
 _PROCESS_ID, _PROCESS_TOKEN = os.getpid(), uuid4().hex
 # Nested current-owner snapshot validation may borrow only this thread's gate.
 _GATES = threading.local()
+# Synchronous adapters may borrow only the innermost reservation in their own
+# execution context and thread; a copied context cannot authorize another thread.
+_ACTIVE_LEASE = ContextVar('carr_active_resource_lease', default=None)
+
+
+def current_cpu_allowance():
+    """Return the active checked lease's CPU slots, or None without a lease."""
+    active = _ACTIVE_LEASE.get()
+    if active is None:
+        return None
+    lease, thread = active
+    if thread != threading.get_ident():
+        raise ResourceStateError('A resource reservation cannot authorize another thread.')
+    lease.checkpoint()
+    return lease.request.cpu_slots
 
 
 def _process_token():
@@ -376,8 +392,14 @@ class ResourceBroker:
                 _check_stop(cancelled)
                 if value['lock_identity'] != before:
                     raise ResourceStateError('A retained reservation slot was replaced.')
-            probe = NativeLock(slot_path, retain_path=True)
-            if probe.acquire():
+            # Recovery observes an existing slot; creating a new inode here
+            # would destroy the evidence that the observed slot disappeared.
+            probe = NativeLock(slot_path, retain_path=True, existing_only=True)
+            try:
+                acquired = probe.acquire()
+            except FileNotFoundError as exc:
+                raise ResourceStateError('A retained resource slot disappeared during recovery.') from exc
+            if acquired:
                 with _close_stage_resource(probe, label='Stale retained resource lock',
                                            close=lambda item: item.release()):
                     _check_stop(cancelled)
@@ -396,29 +418,45 @@ class ResourceBroker:
             if _slot_identity(slot_path) != before:
                 raise ResourceStateError('A retained reservation slot changed during admission.')
             result.append(value)
-        # V1 live receipts still count toward the same resource limits. Keep
-        # their now-unowned empty native leaves instead of deleting by pathname:
-        # a late replacement after the final observation must survive closing.
-        # The legacy namespace retains its original finite inventory bound;
-        # all new reservations use V2 slots, so completed work adds no UUIDs.
+        # V1 receipts do not bind a native inode. Never unlink either legacy
+        # leaf during admission, including stale recovery. Retire only a
+        # positively observed unlocked lock, retaining its original bytes.
+        # A receipt without its lock is ambiguous and requires offline review.
         for identity in sorted(identities):
             _check_stop(cancelled)
             path = self.leases_root / (identity + '.json')
-            probe = NativeLock(path.with_suffix('.lock'), retain_path=True)
-            if probe.acquire():
-                with _close_stage_resource(probe, label='Stale resource lock',
+            lock_path = path.with_suffix('.lock')
+            try:
+                before = _slot_identity(lock_path)
+            except FileNotFoundError:
+                if os.path.lexists(path):
+                    raise ResourceStateError('Legacy resource receipt has no native lock; stop old workers and resolve it offline.')
+                continue
+            probe = NativeLock(lock_path, retain_path=True, existing_only=True)
+            try:
+                acquired = probe.acquire()
+            except FileNotFoundError as exc:
+                raise ResourceStateError('A legacy resource lock disappeared during retirement.') from exc
+            if acquired:
+                with _close_stage_resource(probe, label='Retired legacy resource lock',
                                            close=lambda item: item.release()):
                     _check_stop(cancelled)
-                    if os.path.lexists(path):
-                        regular(path)
-                        _check_stop(cancelled)
-                        path.unlink()
+                    held = os.fstat(probe.lock._context.lock_file_fd)
+                    if [held.st_dev, held.st_ino] != before or _slot_identity(lock_path) != before:
+                        raise ResourceStateError('A legacy resource lock changed during retirement.')
+                _check_stop(cancelled)
+                if _slot_identity(lock_path) != before:
+                    raise ResourceStateError('A legacy resource lock changed during release.')
                 continue
             _check_stop(cancelled)
+            if _slot_identity(lock_path) != before:
+                raise ResourceStateError('A live legacy resource lock changed during admission.')
             if not os.path.lexists(path):
                 raise ResourceStateError('A live resource lock has no valid reservation record.')
             value = _read(path)
             _validate_record(value, identity)
+            if _slot_identity(lock_path) != before:
+                raise ResourceStateError('A live legacy resource lock changed during validation.')
             result.append(value)
         _check_stop(cancelled)
         return result
@@ -526,6 +564,10 @@ class ResourceBroker:
                     if any(item['operation_id'] == operation_id for item in active):
                         raise ResourceConflict('This operation already holds a resource reservation.')
                     reason = self._reason(request, volumes, active, limits)
+                    # Do not introduce the V2 namespace while old workers own
+                    # V1 reservations. Their final release still follows V1.
+                    if reason is None and any(item['schema'] == 'carr-resource-lease/1' for item in active):
+                        reason = 'legacy resource reservations to finish'
                     if reason is None:
                         used_slots = {item['slot'] for item in active if item['schema'] == 'carr-resource-lease/2'}
                         slot = next((index for index in range(limits.max_leases)
@@ -558,7 +600,11 @@ class ResourceBroker:
                         raise ResourceTimeout('Timed out waiting for ' + reason + '; heavy work was not started.')
                     time.sleep(min(_POLL_SECONDS, max(0, deadline - time.monotonic())))
             lease.checkpoint()
-            yield lease
+            token = _ACTIVE_LEASE.set((lease, threading.get_ident()))
+            try:
+                yield lease
+            finally:
+                _ACTIVE_LEASE.reset(token)
 
     def snapshot(self, *, timeout=5, cancelled=lambda: False):
         with self._gate(time.monotonic() + _seconds(timeout, 'Snapshot timeout'), cancelled):

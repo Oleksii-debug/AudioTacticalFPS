@@ -291,6 +291,9 @@ def _timestamp(ms):
 
 
 def crop_reference(rows, *, start_ms=30000, end_ms=60000):
+    if (type(start_ms) is not int or type(end_ms) is not int
+            or not 0 <= start_ms < end_ms <= 60000):
+        raise ValueError("Invalid reference crop boundaries.")
     if type(rows) is not list or len(rows) > 10000:
         raise ValueError("Expected bounded reference intervals.")
     result = []
@@ -307,7 +310,38 @@ def crop_reference(rows, *, start_ms=30000, end_ms=60000):
     return result
 
 
-def derive_fixture(pack):
+def fixture_for(name):
+    """Fixed slices and whole excerpt of one pinned recording, not independent meetings."""
+    if name == "baseline":
+        return dict(FIXTURE)
+    if name == "first-half":
+        return dict(FIXTURE, crop_ms=[0, 30000], reference_speakers=4,
+            recording_id="ami_en2002d_2132_5", pcm="fixture/ami_en2002d_2132_5.wav",
+            reference="fixture/ami_en2002d_2132_5.rttm")
+    if name == "full-recording":
+        return dict(FIXTURE, crop_ms=[0, 60000], duration_ms=60000, reference_speakers=4,
+            recording_id="ami_en2002d_2132_full", pcm="fixture/ami_en2002d_2132_full.wav",
+            reference="fixture/ami_en2002d_2132_full.rttm")
+    raise ValueError("Unknown public qualification fixture.")
+
+
+def attribution_for(name):
+    fixture_for(name)
+    if name == "baseline":
+        return ATTRIBUTION
+    if name == "full-recording":
+        return ATTRIBUTION.replace(
+            "30.0--60.0 s PCM frames, equivalent to original meeting 2162.5--2192.5 s.",
+            "0.0--60.0 s PCM frames, equivalent to original meeting 2132.5--2192.5 s."
+        ).replace("has three reference speakers.", "has four reference speakers.")
+    return ATTRIBUTION.replace(
+        "30.0--60.0 s PCM frames, equivalent to original meeting 2162.5--2192.5 s.",
+        "0.0--30.0 s PCM frames, equivalent to original meeting 2132.5--2162.5 s."
+    ).replace("has three reference speakers.", "has four reference speakers.")
+
+
+def derive_fixture(pack, *, fixture_name="baseline"):
+    fixture = fixture_for(fixture_name)
     source, annotation = pack / "fixture/source.wav", pack / "fixture/source.rttm"
     media_sha, reference_sha = _digest(source), _digest(annotation)
     info = verify_pcm_observation(source, media_sha, 60000)
@@ -319,14 +353,16 @@ def derive_fixture(pack):
         recording_id="ami_en2002d_2132", role="reference", origin="independent_review")
     if len({r["speaker"] for r in original["speakers"]}) != 4:
         raise ValueError("Published original reference must contain its fourth speaker.")
-    rows = crop_reference(original["speakers"])
-    if len({r["speaker"] for r in rows}) != 3:
-        raise ValueError("The fixed crop must contain exactly three reference speakers.")
+    start_ms, end_ms = fixture["crop_ms"]
+    rows = crop_reference(original["speakers"], start_ms=start_ms, end_ms=end_ms)
+    if len({r["speaker"] for r in rows}) != fixture["reference_speakers"]:
+        raise ValueError("The fixed crop speaker count differs from the reviewed reference.")
     _, raw = read_bound(source, 2 * 1024**2, lambda: False, retain=True)
     with wave.open(io.BytesIO(raw), "rb") as incoming:
-        incoming.setpos(480000)
-        pcm = incoming.readframes(480000)
-    if len(pcm) != 960000:
+        incoming.setpos(start_ms * 16)
+        frames = (end_ms - start_ms) * 16
+        pcm = incoming.readframes(frames)
+    if len(pcm) != frames * 2:
         raise ValueError("The fixed PCM crop was truncated.")
     output = io.BytesIO()
     with wave.open(output, "wb") as target:
@@ -334,17 +370,18 @@ def derive_fixture(pack):
         target.setsampwidth(2)
         target.setframerate(16000)
         target.writeframes(pcm)
-    _publish(pack / PCM_FILE, output.getvalue())
-    text = "".join("SPEAKER " + RECORDING_ID + " 1 " + _timestamp(row["start_ms"]) +
+    _publish(pack / fixture["pcm"], output.getvalue())
+    text = "".join("SPEAKER " + fixture["recording_id"] + " 1 " + _timestamp(row["start_ms"]) +
         " " + _timestamp(row["end_ms"]-row["start_ms"]) + " <NA> <NA> " +
         row["speaker"] + " <NA> <NA>\n" for row in rows)
-    _publish(pack / REFERENCE_FILE, text.encode("ascii"))
+    _publish(pack / fixture["reference"], text.encode("ascii"))
     return dict(original_media_sha256=media_sha, original_rttm_sha256=reference_sha,
-                cropped_media_sha256=_digest(pack / PCM_FILE),
-                cropped_rttm_sha256=_digest(pack / REFERENCE_FILE))
+                cropped_media_sha256=_digest(pack / fixture["pcm"]),
+                cropped_rttm_sha256=_digest(pack / fixture["reference"]))
 
 
-def prepare(work, evidence, source_commit):
+def prepare(work, evidence, source_commit, *, fixture_name="baseline"):
+    fixture_for(fixture_name)
     if re.fullmatch("[0-9a-f]{40}", source_commit) is None:
         raise ValueError("Require the exact checked-out source commit.")
     work, evidence = Path(work).absolute(), Path(evidence).absolute()
@@ -355,7 +392,7 @@ def prepare(work, evidence, source_commit):
     work.mkdir(mode=0o700)
     evidence.mkdir(mode=0o700)
     try:
-        return _prepare_private(work, evidence, source_commit)
+        return _prepare_private(work, evidence, source_commit, fixture_name=fixture_name)
     except BaseException as error:
         try:
             _json(evidence / "prepare-failure.json", dict(
@@ -367,7 +404,8 @@ def prepare(work, evidence, source_commit):
         raise
 
 
-def _prepare_private(work, evidence, source_commit):
+def _prepare_private(work, evidence, source_commit, *, fixture_name="baseline"):
+    fixture = fixture_for(fixture_name)
     pack = work / "pack"
     pack.mkdir()
     for name, url, size, digest, git_blob in ASSETS:
@@ -380,27 +418,28 @@ def _prepare_private(work, evidence, source_commit):
     with (pack / MODEL_FILE).open("rb") as model_stream:
         if model_stream.read(4) != b"GGUF":
             raise ValueError("Expected a materialized GGUF model.")
-    derived = derive_fixture(pack)
-    _publish(pack / "licenses/ATTRIBUTION.txt", ATTRIBUTION.encode("utf-8"))
+    derived = derive_fixture(pack, fixture_name=fixture_name)
+    _publish(pack / "licenses/ATTRIBUTION.txt", attribution_for(fixture_name).encode("utf-8"))
     files = inventory(pack)
     manifest = dict(schema=SCHEMA, source_commit=source_commit, runtime=RUNTIME,
-                    model=MODEL, fixture=FIXTURE, files=files)
+                    model=MODEL, fixture=fixture, files=files)
     _json(work / "pack-manifest.json", manifest)
     manifest_sha = _digest(work / "pack-manifest.json", 1024**2)
     for name in sorted(p for p in files if p.startswith("licenses/")):
         target = evidence / Path(name).name
         _publish(target, (pack / name).read_bytes())
-    _publish(evidence / "public-input.wav", (pack / PCM_FILE).read_bytes())
-    _publish(evidence / "reference.rttm", (pack / REFERENCE_FILE).read_bytes())
+    _publish(evidence / "public-input.wav", (pack / fixture["pcm"]).read_bytes())
+    _publish(evidence / "reference.rttm", (pack / fixture["reference"]).read_bytes())
     result = dict(schema="res07-native-diarization-prepare-v1", source_commit=source_commit,
-        manifest_sha256=manifest_sha, runtime=RUNTIME, model=MODEL, fixture=FIXTURE,
+        manifest_sha256=manifest_sha, runtime=RUNTIME, model=MODEL, fixture=fixture,
         derived=derived, inventory=files, status="PREPARED", inference="NOT_RUN",
         quality="NOT_RUN", acceptance="NOT_CERTIFIED")
     _json(evidence / "prepare-report.json", result)
     return dict(manifest_sha256=manifest_sha, executable=str(pack / EXE))
 
 
-def review_pack(work, expected_sha, source_commit):
+def review_pack(work, expected_sha, source_commit, *, fixture_name="baseline"):
+    fixture = fixture_for(fixture_name)
     work = Path(work).absolute()
     _ordinary(work, directory=True)
     manifest = work / "pack-manifest.json"
@@ -413,7 +452,7 @@ def review_pack(work, expected_sha, source_commit):
     if (type(meta) is not dict or set(meta) !=
             {"schema", "source_commit", "runtime", "model", "fixture", "files"}
             or meta["schema"] != SCHEMA or meta["source_commit"] != source_commit
-            or meta["runtime"] != RUNTIME or meta["model"] != MODEL or meta["fixture"] != FIXTURE):
+            or meta["runtime"] != RUNTIME or meta["model"] != MODEL or meta["fixture"] != fixture):
         raise ValueError("Expected the exact reviewed native qualification pack.")
     if (type(meta["files"]) is not dict
             or meta["files"].get("runtime.zip") != dict(bytes=RUNTIME["archive_bytes"], sha256=RUNTIME["archive_sha256"])
@@ -487,46 +526,87 @@ def observe_firewall(rule, executable):
         return dict(enforced=False, reason="RULE_OBSERVATION_UNAVAILABLE", error_type=type(error).__name__)
 
 
-def admit_output(pack, evidence, data):
+def admit_output(pack, evidence, data, *, fixture_name="baseline"):
+    fixture = fixture_for(fixture_name)
     if type(data) is not bytes or not 0 < len(data) <= MAX_RTTM:
         raise ValueError("Expected bounded nonempty RTTM from the observed native process.")
     path = evidence / "hypothesis.rttm"
     _publish(path, data)
-    media, reference = pack / PCM_FILE, pack / REFERENCE_FILE
+    media, reference = pack / fixture["pcm"], pack / fixture["reference"]
     media_sha = _digest(media)
     ref = rttm_observation(media, reference, expected_media_sha256=media_sha,
-        expected_rttm_sha256=_digest(reference), duration_ms=DURATION_MS,
-        recording_id=RECORDING_ID, role="reference", origin="independent_review")
+        expected_rttm_sha256=_digest(reference), duration_ms=fixture["duration_ms"],
+        recording_id=fixture["recording_id"], role="reference", origin="independent_review")
     hyp = rttm_observation(media, path, expected_media_sha256=media_sha,
-        expected_rttm_sha256=hashlib.sha256(data).hexdigest(), duration_ms=DURATION_MS,
-        recording_id=RECORDING_ID, role="hypothesis", origin="observed_output")
+        expected_rttm_sha256=hashlib.sha256(data).hexdigest(), duration_ms=fixture["duration_ms"],
+        recording_id=fixture["recording_id"], role="hypothesis", origin="observed_output")
     if not hyp["speakers"]:
         raise ValueError("The speech fixture produced no admitted speaker intervals.")
     _json(evidence / "reference.observation.json", ref)
     _json(evidence / "hypothesis.observation.json", hyp)
     scored = score_pcm(media, evidence / "reference.observation.json",
-                        evidence / "hypothesis.observation.json")
+                        evidence / "hypothesis.observation.json", speaker_diagnostics=True)
     _json(evidence / "score.json", scored)
     return scored
 
 
-def qualify(work, evidence, manifest_sha256, source_commit, firewall_rule=None):
+# Exact pinned upstream DiarSegmentationCfg defaults, not inferred from a model name.
+# NVIDIA/NeMo-Speech.cpp abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8 src/asr/diar/diar_pipeline.h
+# blob 70b24bcd254af145a1290c521ffe0b6894e3cf60; development only.
+SEGMENTATION_DEFAULTS = dict(onset=0.641, offset=0.561, pad_onset=0.229,
+    pad_offset=0.079, min_duration_on=0.511, min_duration_off=0.296)
+SEGMENTATION_PROFILES = {
+    "default": (),
+    "short-turns": ("--min-duration-on", "0.1"),
+    "lower-threshold": ("--onset", "0.5", "--offset", "0.5"),
+}
+
+
+def segmentation_args(mode, profile):
+    if (type(profile) is not str or profile not in SEGMENTATION_PROFILES
+            or (profile != "default" and mode != "full-attention")):
+        raise ValueError("Unknown or incompatible development segmentation profile.")
+    return list(SEGMENTATION_PROFILES[profile])
+
+
+def inference_args(executable, media, model, mode, *, segmentation_profile="default", fixture_name="baseline"):
+    """Keep mode and experimental postprocessing independent; default stays identical."""
+    fixture = fixture_for(fixture_name)
+    if mode == "streaming":
+        options = ["--preset", "v3-offline"]
+    elif mode == "full-attention":
+        if fixture["duration_ms"] > DURATION_MS:
+            raise ValueError("Full-attention is limited to the reviewed 30-second public fixture.")
+        options = ["--offline"]
+    else:
+        raise ValueError("Unknown native diarization inference mode.")
+    return [str(executable), "diarize", str(media), "--model", str(model),
+            "--backend", "cpu", *options, *segmentation_args(mode, segmentation_profile), "--no-batching",
+            "--format", "rttm", "--recording-id", fixture_for(fixture_name)["recording_id"]]
+
+
+def qualify(work, evidence, manifest_sha256, source_commit, firewall_rule=None,
+            *, inference_mode="streaming", segmentation_profile="default", fixture_name="baseline"):
+    fixture = fixture_for(fixture_name)
     work, evidence = Path(work).absolute(), Path(evidence).absolute()
     _ordinary(evidence, directory=True)
     report = dict(schema="res07-native-diarization-run-v1", source_commit=source_commit,
-        status="FAIL", phase="preflight", runtime=RUNTIME, model=MODEL, fixture=FIXTURE,
+        status="FAIL", phase="preflight", runtime=RUNTIME, model=MODEL, fixture=fixture,
         environment=dict(system=platform.system(), release=platform.release(),
                          version=platform.version(), machine=platform.machine(),
                          python=platform.python_version()),
-        manifest_sha256=manifest_sha256, inference="NOT_RUN", quality="NOT_RUN",
+        manifest_sha256=manifest_sha256, inference_mode=inference_mode,
+        segmentation_profile=segmentation_profile, segmentation_defaults=SEGMENTATION_DEFAULTS,
+        development_only=segmentation_profile != "default", inference="NOT_RUN", quality="NOT_RUN",
         os_network_isolation=False, child_exit_code=None, listening="NOT_RUN",
         ukrainian_quality="NOT_RUN", distribution="NOT_CERTIFIED", acceptance="NOT_CERTIFIED")
     started = time.monotonic()
     try:
-        meta = review_pack(work, manifest_sha256, source_commit)
+        report["segmentation_options"] = segmentation_args(inference_mode, segmentation_profile)
+        meta = review_pack(work, manifest_sha256, source_commit, fixture_name=fixture_name)
         report["cpu_preflight"] = cpu_preflight()
         pack, executable = work / "pack", work / "pack" / EXE
-        model, media = pack / MODEL_FILE, pack / PCM_FILE
+        model, media = pack / MODEL_FILE, pack / fixture["pcm"]
         report["firewall_before"] = observe_firewall(firewall_rule, executable)
         run_dir = work / "execution"
         run_dir.mkdir()
@@ -537,9 +617,8 @@ def qualify(work, evidence, manifest_sha256, source_commit, firewall_rule=None):
         env.update(PATH=str(executable.parent), NEMO_SPEECH_MODEL_DIR=str(run_dir / "cache"),
             HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1", DO_NOT_TRACK="1",
             OMP_NUM_THREADS="2", MKL_NUM_THREADS="2", OPENBLAS_NUM_THREADS="2")
-        args = [str(executable), "diarize", str(media), "--model", str(model),
-                "--backend", "cpu", "--preset", "v3-offline", "--no-batching",
-                "--format", "rttm", "--recording-id", RECORDING_ID]
+        args = inference_args(executable, media, model, inference_mode,
+                              segmentation_profile=segmentation_profile, fixture_name=fixture_name)
         report["phase"] = "native_inference"
         try:
             result = run_process(args, cwd=run_dir, env=env, owned_tree=True, allow_failure=True,
@@ -565,14 +644,15 @@ def qualify(work, evidence, manifest_sha256, source_commit, firewall_rule=None):
         if result.returncode != 0:
             raise RuntimeError("The observed native diarizer did not exit successfully.")
         report["phase"] = "observation_admission"
-        scored = admit_output(pack, evidence, result.stdout)
-        if review_pack(work, manifest_sha256, source_commit) != meta:
+        scored = admit_output(pack, evidence, result.stdout, fixture_name=fixture_name)
+        if review_pack(work, manifest_sha256, source_commit, fixture_name=fixture_name) != meta:
             raise ValueError("Prepared pack changed during native inference.")
         report["firewall_after"] = observe_firewall(firewall_rule, executable)
         report["os_network_isolation"] = bool(report["firewall_before"].get("enforced") and
                                                report["firewall_after"].get("enforced"))
         report.update(status="PASS", phase="complete", inference="NATIVE_PIPELINE_RETURNED",
-            quality="MEASURED_SINGLE_PUBLIC_ENGLISH_CROP", quality_gate="NOT_DEFINED",
+            quality=("MEASURED_SINGLE_PUBLIC_ENGLISH_EXCERPT" if fixture_name == "full-recording"
+                     else "MEASURED_SINGLE_PUBLIC_ENGLISH_CROP"), quality_gate="NOT_DEFINED",
             media_sha256=scored["media_sha256"], duration_ms=scored["duration_ms"],
             reference_sha256=scored["reference_sha256"], hypothesis_sha256=scored["hypothesis_sha256"],
             metrics=scored["metrics"], output_formats=["rttm", "res07-observation-v1"])
@@ -600,14 +680,19 @@ def main():
     parser.add_argument("--source-commit", required=True)
     parser.add_argument("--manifest-sha256")
     parser.add_argument("--firewall-rule")
+    parser.add_argument("--inference-mode", choices=("streaming", "full-attention"), default="streaming")
+    parser.add_argument("--segmentation-profile", choices=tuple(SEGMENTATION_PROFILES), default="default")
+    parser.add_argument("--fixture", choices=("baseline", "first-half", "full-recording"), default="baseline")
     args = parser.parse_args()
     if args.mode == "prepare":
-        result = prepare(args.work_dir, args.evidence_dir, args.source_commit)
+        result = prepare(args.work_dir, args.evidence_dir, args.source_commit, fixture_name=args.fixture)
     else:
         if not args.manifest_sha256:
             parser.error("--manifest-sha256 is required for qualification.")
         result = qualify(args.work_dir, args.evidence_dir, args.manifest_sha256,
-                         args.source_commit, args.firewall_rule)
+                         args.source_commit, args.firewall_rule,
+                         inference_mode=args.inference_mode, segmentation_profile=args.segmentation_profile,
+                         fixture_name=args.fixture)
     print(json.dumps(result, ensure_ascii=True, allow_nan=False, sort_keys=True))
 
 

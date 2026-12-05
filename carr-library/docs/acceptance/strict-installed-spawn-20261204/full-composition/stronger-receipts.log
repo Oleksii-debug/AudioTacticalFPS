@@ -1,0 +1,107 @@
+RUN: required suite: tests/packaging/test_res15_nested_outcome_receipts.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-product-7096a59715ad/carr-library
+configfile: pyproject.toml
+collecting ... collected 16 items
+
+tests/packaging/test_res15_nested_outcome_receipts.py::test_nested_outcome_receipt[normal-True-direct] PASSED [  6%]
+tests/packaging/test_res15_nested_outcome_receipts.py::test_nested_outcome_receipt[normal-True-outer] PASSED [ 12%]
+tests/packaging/test_res15_nested_outcome_receipts.py::test_nested_outcome_receipt[subtest_count-True-direct] PASSED [ 18%]
+tests/packaging/test_res15_nested_outcome_receipts.py::test_nested_outcome_receipt[subtest_count-True-outer] PASSED [ 25%]
+tests/packaging/test_res15_nested_outcome_receipts.py::test_nested_outcome_receipt[metadata-True-direct] PASSED [ 31%]
+tests/packaging/test_res15_nested_outcome_receipts.py::test_nested_outcome_receipt[metadata-True-outer] PASSED [ 37%]
+tests/packaging/test_res15_nested_outcome_receipts.py::test_nested_outcome_receipt[suite_error-False-direct] PASSED [ 43%]
+tests/packaging/test_res15_nested_outcome_receipts.py::test_nested_outcome_receipt[suite_error-False-outer] PASSED [ 50%]
+tests/packaging/test_res15_nested_outcome_receipts.py::test_nested_outcome_receipt[nested_failure-False-direct] PASSED [ 56%]
+tests/packaging/test_res15_nested_outcome_receipts.py::test_nested_outcome_receipt[nested_failure-False-outer] PASSED [ 62%]
+tests/packaging/test_res15_nested_outcome_receipts.py::test_nested_outcome_receipt[nested_skip-False-direct] PASSED [ 68%]
+tests/packaging/test_res15_nested_outcome_receipts.py::test_nested_outcome_receipt[nested_skip-False-outer] PASSED [ 75%]
+tests/packaging/test_res15_nested_outcome_receipts.py::test_nested_outcome_receipt[nested_extra_case-False-direct] PASSED [ 81%]
+tests/packaging/test_res15_nested_outcome_receipts.py::test_nested_outcome_receipt[nested_extra_case-False-outer] PASSED [ 87%]
+tests/packaging/test_res15_nested_outcome_receipts.py::test_nested_outcome_receipt[nested_empty_suite-False-direct] PASSED [ 93%]
+tests/packaging/test_res15_nested_outcome_receipts.py::test_nested_outcome_receipt[nested_empty_suite-False-outer] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-bgo1ta8a/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/packaging/test_res15_nested_outcome_receipts.py::test_nested_outcome_receipt[normal-True-outer]
+0.00s call     tests/packaging/test_res15_nested_outcome_receipts.py::test_nested_outcome_receipt[subtest_count-True-outer]
+0.00s call     tests/packaging/test_res15_nested_outcome_receipts.py::test_nested_outcome_receipt[nested_skip-False-outer]
+0.00s call     tests/packaging/test_res15_nested_outcome_receipts.py::test_nested_outcome_receipt[nested_failure-False-outer]
+0.00s call     tests/packaging/test_res15_nested_outcome_receipts.py::test_nested_outcome_receipt[metadata-True-outer]
+============================== 16 passed in 0.08s ==============================
+PASS: tests/packaging/test_res15_nested_outcome_receipts.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.36
+RUN: required suite: tests/packaging/test_res15_runner_receipt_structure.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-product-7096a59715ad/carr-library
+configfile: pyproject.toml
+collecting ... collected 25 items
+
+tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_structure[normal-True] PASSED [  4%]
+tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_structure[subtests-True] PASSED [  8%]
+tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_structure[single_suite-True] PASSED [ 12%]
+tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_structure[wrong_root-False] PASSED [ 16%]
+tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_structure[foreign_suite-False] PASSED [ 20%]
+tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_structure[empty_suite-False] PASSED [ 24%]
+tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_structure[missing_counter-False] PASSED [ 28%]
+tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_structure[invalid_counter-False] PASSED [ 32%]
+tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_structure[negative_counter-False] PASSED [ 36%]
+tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_structure[undercount-False] PASSED [ 40%]
+tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_structure[hidden_error-False] PASSED [ 44%]
+tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_structure[hidden_failure-False] PASSED [ 48%]
+tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_structure[hidden_skip-False] PASSED [ 52%]
+tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_structure[nested_case-False] PASSED [ 56%]
+tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_structure[actual_failure-False] PASSED [ 60%]
+tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_case_identity[normal-True] PASSED [ 64%]
+tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_case_identity[parametrized-True] PASSED [ 68%]
+tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_case_identity[distinct_class-True] PASSED [ 72%]
+tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_case_identity[distinct_suites-True] PASSED [ 76%]
+tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_case_identity[subtests-True] PASSED [ 80%]
+tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_case_identity[duplicate-False] PASSED [ 84%]
+tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_case_identity[duplicate_across_suites-False] PASSED [ 88%]
+tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_case_identity[missing_name-False] PASSED [ 92%]
+tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_case_identity[empty_name-False] PASSED [ 96%]
+tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_case_identity[blank_name-False] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-s4vljmzp/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.46s call     tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_structure[undercount-False]
+0.33s call     tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_case_identity[missing_name-False]
+0.19s call     tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_structure[normal-True]
+0.17s call     tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_structure[negative_counter-False]
+0.16s call     tests/packaging/test_res15_runner_receipt_structure.py::test_required_receipt_structure[actual_failure-False]
+============================== 25 passed in 4.43s ==============================
+PASS: tests/packaging/test_res15_runner_receipt_structure.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.62
+RUN: required suite: tests/packaging/test_res15_strict_lifecycle.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-product-7096a59715ad/carr-library
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+tests/packaging/test_res15_strict_lifecycle.py::test_strict_requires_complete_lifecycle[normal-0] PASSED [  9%]
+tests/packaging/test_res15_strict_lifecycle.py::test_strict_requires_complete_lifecycle[subtests-0] PASSED [ 18%]
+tests/packaging/test_res15_strict_lifecycle.py::test_strict_requires_complete_lifecycle[reordered-0] PASSED [ 27%]
+tests/packaging/test_res15_strict_lifecycle.py::test_strict_requires_complete_lifecycle[missing_setup-1] PASSED [ 36%]
+tests/packaging/test_res15_strict_lifecycle.py::test_strict_requires_complete_lifecycle[missing_teardown-1] PASSED [ 45%]
+tests/packaging/test_res15_strict_lifecycle.py::test_strict_requires_complete_lifecycle[duplicate_setup-1] PASSED [ 54%]
+tests/packaging/test_res15_strict_lifecycle.py::test_strict_requires_complete_lifecycle[duplicate_teardown-1] PASSED [ 63%]
+tests/packaging/test_res15_strict_lifecycle.py::test_strict_requires_complete_lifecycle[missing_call-1] PASSED [ 72%]
+tests/packaging/test_res15_strict_lifecycle.py::test_strict_requires_complete_lifecycle[duplicate_call-1] PASSED [ 81%]
+tests/packaging/test_res15_strict_lifecycle.py::test_strict_requires_complete_lifecycle[failed_teardown_exit_masked-1] PASSED [ 90%]
+tests/packaging/test_res15_strict_lifecycle.py::test_strict_requires_complete_lifecycle[failed_collection_exit_masked-1] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-2t2pogb4/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.52s call     tests/packaging/test_res15_strict_lifecycle.py::test_strict_requires_complete_lifecycle[failed_teardown_exit_masked-1]
+0.17s call     tests/packaging/test_res15_strict_lifecycle.py::test_strict_requires_complete_lifecycle[duplicate_call-1]
+0.17s call     tests/packaging/test_res15_strict_lifecycle.py::test_strict_requires_complete_lifecycle[failed_collection_exit_masked-1]
+0.16s call     tests/packaging/test_res15_strict_lifecycle.py::test_strict_requires_complete_lifecycle[missing_setup-1]
+0.16s call     tests/packaging/test_res15_strict_lifecycle.py::test_strict_requires_complete_lifecycle[missing_call-1]
+============================== 11 passed in 2.14s ==============================
+PASS: tests/packaging/test_res15_strict_lifecycle.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.31
+Required suites complete: 3; passed=3; failed=0

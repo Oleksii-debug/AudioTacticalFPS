@@ -1,0 +1,72 @@
+{
+  "verdict": "ACCEPT_CURRENT_CHANGE_PRESERVATION_AND_DONOR_CONVERGENCE",
+  "current": "3881044b629d2367dc186933890f97a2330ae539",
+  "donor": "e1d03a189ee6f2fdd8e9f8c67a35de3f8a7f8baf",
+  "baseline": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+  "all_current_runtime_files_retained": true,
+  "runtime_files_current": 534,
+  "runtime_files_final": 544,
+  "byte_exact_current_files": 448,
+  "function_population": 7587,
+  "current_function_states": {
+    "identical": 7295,
+    "changed": 288,
+    "missing": 4
+  },
+  "modified_function_lineage": {
+    "exact_donor": 287,
+    "merged_current_plus_localized_label": 1
+  },
+  "post_baseline_canonical_functions": {
+    "total": 159,
+    "ast_exact_current": 156,
+    "semantically_reviewed_extensions": 3,
+    "missing": 0
+  },
+  "only_merged_function_normalizes_to_current_ast": true,
+  "reviewed_current_extensions": [
+    {
+      "function": "LocalModelManifest.load",
+      "decision": "ACCEPT",
+      "reason": "Adds an optional lower positive integer byte budget capped at the existing maximum; default and remaining parsing/identity checks are retained. No caller may raise the bound."
+    },
+    {
+      "function": "EngineProfileStore.inspect",
+      "decision": "ACCEPT",
+      "reason": "Uses the explicit saved runtime family through profile_runtime; AVX2 validates profile parameters and exact toolkit/interpreter manifest, legacy verifies selected runtime/device. Library separation, cancellation and language checks remain."
+    },
+    {
+      "function": "StudioQueue.register",
+      "decision": "ACCEPT",
+      "reason": "Only the participant display label gains localization. Replacing that one expression reproduces the current method AST exactly, including immutable revision snapshot and Save All registration."
+    }
+  ],
+  "private_callback_replacements": [
+    {
+      "old": "_render_locked.publication_guard",
+      "new": "_publish_verified_output.publication_guard",
+      "reason": "Retains cancellation/source guard and adds exact staged inventory, snapshot and directory identity checks before no-replace publication."
+    },
+    {
+      "old": "choose_schedule.selected",
+      "new": "choose_schedule.refresh / act",
+      "reason": "Selection validation remains; actions now bind the displayed reviewed row and refuse a queued event after selection changed. Settlement prevents repeated actions."
+    },
+    {
+      "old": "AudioStudioDialog.apply_sleep.apply",
+      "new": "captured player lambda with require_current",
+      "reason": "Sleep timer retains its value semantics and now binds the current playback session across deferred action."
+    },
+    {
+      "old": "StudioQueue.restore.selected_device",
+      "new": "selected_output",
+      "reason": "Retains index validity and binds selector object, IDs container/inventory and selected index, plus exact player/session before resume."
+    }
+  ],
+  "scope": "Structural provenance and reconciliation review.287 older changed functions match the existing donor exactly; this does not invent Windows/native/licensed voice or full-product execution acceptance.",
+  "inputs": [
+    "independent-current388-function-inventory.json",
+    "independent-current388-function-rows.json",
+    "independent-current388-donor-lineage.json"
+  ]
+}

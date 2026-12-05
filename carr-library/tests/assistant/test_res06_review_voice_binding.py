@@ -9,6 +9,7 @@ from carr_library.assistant.models import Plan, Scope, Step
 from carr_library.assistant.service import AssistantService
 from carr_library.assistant import production as p
 from carr_library.audio.engines import Voice, VoiceRegistry
+from carr_library.audio.models import Role
 
 
 MIB = 1024 ** 2
@@ -16,8 +17,8 @@ VOICE = 'fixture:voice'
 
 
 def voice(identity=VOICE, languages=('uk', 'en'), available=True):
-    return Voice(id=identity, name=identity, engine='fixture',
-                 languages=languages, available=available)
+    return Voice(id=identity, name='Fixture voice', languages=languages,
+                 engine='fixture', available=available)
 
 
 class Catalogue:
@@ -45,15 +46,16 @@ class ReviewService(AssistantService):
         pytest.fail('A review must not submit or render a job.')
 
 
-def fixture_plan(*, selected=VOICE, events=(), clips=(), speech=True):
-    return SimpleNamespace(roles=(SimpleNamespace(name='Narrator', voice=selected, rate=0, pitch=0, volume=1),
-                                  SimpleNamespace(name='Unused', voice='fixture:unused', rate=0, pitch=0, volume=1)),
+def fixture_plan(*, selected=VOICE, events=(), clips=(), speech=True, role_controls=None):
+    return SimpleNamespace(roles=(Role('Narrator', selected, **(role_controls or {})),
+                                  Role('Unused', 'fixture:unused', pitch=2)),
         synthesis_roles=frozenset({'Narrator'} if speech else ()),
         scenes=(SimpleNamespace(events=events, clips=clips),),
         source_sha256='f' * 64, input_kind='script')
 
 
-def setup(tmp_path, monkeypatch, rows, *, selected=VOICE, events=(), clips=(), speech=True):
+def setup(tmp_path, monkeypatch, rows, *, selected=VOICE, events=(), clips=(), speech=True,
+          role_controls=None):
     private = tmp_path / 'private'
     private.mkdir()
     output = tmp_path / 'output'
@@ -66,7 +68,8 @@ def setup(tmp_path, monkeypatch, rows, *, selected=VOICE, events=(), clips=(), s
     calls = []
     def planner(arguments, **kwargs):
         calls.append(dict(arguments))
-        return fixture_plan(selected=selected, events=events, clips=clips, speech=speech)
+        return fixture_plan(selected=selected, events=events, clips=clips, speech=speech,
+                            role_controls=role_controls)
     monkeypatch.setattr(adapter, 'plan', planner)
     monkeypatch.setattr(p, 'resolve_ffmpeg', lambda _: Path('fixture-ffmpeg'))
     return adapter, engine, registry, output, calls
@@ -104,9 +107,25 @@ def test_direct_production_rejects_missing_unavailable_or_ambiguous_voice(tmp_pa
 
 @pytest.mark.parametrize('languages', [(), 'uk', None])
 def test_no_invented_language_for_explicit_voice(tmp_path, monkeypatch, languages):
-    adapter, _, _, output, _ = setup(tmp_path, monkeypatch, [voice(languages=languages)])
+    adapter, engine, registry, output, calls = setup(
+        tmp_path, monkeypatch, [voice(languages=languages)])
+    # The canonical registry now rejects a malformed available voice before
+    # assistant review can interpret its advertised language list.
+    assert registry.voices() == ()
+    with pytest.raises(ValueError, match='available, unambiguous local voice'):
+        review(adapter, output, 'audio.plan', {'text': 'Text', 'voice_ids': [VOICE]})
+    assert engine.reads == 2 and not calls and not list(output.iterdir())
+
+
+@pytest.mark.parametrize('languages', [(), 'uk', None])
+def test_legacy_catalogue_cannot_invent_language_for_explicit_voice(tmp_path, monkeypatch, languages):
+    adapter, _, _, output, calls = setup(tmp_path, monkeypatch, [])
+    # Retain independent coverage of the lower-level review guard for custom
+    # catalogues that do not pass through the canonical inventory validator.
+    monkeypatch.setattr(adapter, 'voices', lambda **kwargs: (voice(languages=languages),))
     with pytest.raises(ValueError, match='explicit language'):
         review(adapter, output, 'audio.plan', {'text': 'Text', 'voice_ids': [VOICE]})
+    assert not calls and not list(output.iterdir())
 
 
 def test_detached_explicit_plan_can_be_edited_without_installed_voice(tmp_path, monkeypatch):
@@ -203,3 +222,207 @@ def test_valid_dispatch_preserves_existing_renderer_and_voice_free_path(tmp_path
     result = adapter(args, output, lambda: False, lambda _: None)
     assert Path(result['output']).is_file() and calls[0]['language'] == 'uk'
     assert engine.reads == int(speech)
+
+
+@pytest.mark.parametrize('bad', [
+    SimpleNamespace(id=VOICE, languages=('uk',), available=True),
+    Voice(VOICE, 'Wrong engine', ('uk',), 'other'),
+    Voice('other:voice', 'Wrong identity', ('uk',), 'fixture'),
+])
+def test_invalid_engine_inventory_is_not_review_authority(tmp_path, monkeypatch, bad):
+    adapter, engine, registry, output, _ = setup(tmp_path, monkeypatch, [voice(), bad])
+    assert registry.voices() == ()  # Reject the entire malformed inventory, not only the bad row.
+    assert engine.reads == 1
+    with pytest.raises(ValueError, match='available, unambiguous local voice'):
+        review(adapter, output, 'audio.plan', {'text': 'Text', 'voice_ids': [VOICE]})
+    assert not list(output.iterdir())
+
+
+@pytest.mark.parametrize('boundary', ['review', 'submit', 'dispatch'])
+def test_unsupported_native_pitch_is_rejected_before_publication(tmp_path, monkeypatch, boundary):
+    adapter, _, _, output, _ = setup(tmp_path, monkeypatch, [voice()],
+                                     role_controls={'pitch': 2})
+    args = {'script': {'synthetic': True}}
+    with pytest.raises(ValueError, match='native control: fixture:voice / pitch'):
+        if boundary == 'review':
+            review(adapter, output, 'audio.produce', args)
+        elif boundary == 'submit':
+            adapter.require_render_authority(args, max_bytes=2*MIB, cancelled=lambda: False)
+        else:
+            adapter({**args, 'operation_id': 'a'*32, '_artifact_budget_bytes': 2*MIB},
+                    output, lambda: False, lambda _: None)
+    assert not list(output.iterdir())
+
+
+@pytest.mark.parametrize('role_controls', [{'rate': 2}, {'volume': 0.5}, {'rate': -2, 'volume': 0.8}])
+def test_supported_native_controls_survive_review_and_submit(tmp_path, monkeypatch, role_controls):
+    adapter, _, _, output, _ = setup(tmp_path, monkeypatch, [voice()],
+                                     role_controls=role_controls)
+    args = {'script': {'synthetic': True}}
+    _, original, approved = review(adapter, output, 'audio.produce', args)
+    assert approved is original
+    plan = adapter.require_render_authority(args, max_bytes=2*MIB, cancelled=lambda: False)
+    assert all(getattr(plan.roles[0], k) == v for k, v in role_controls.items())
+    assert not list(output.iterdir())
+
+
+
+@pytest.mark.parametrize('boundary', ['receipt', 'production'])
+@pytest.mark.parametrize('kind,when', [
+    ('replace', 1), ('replace', 2), ('rewrite', 1), ('rewrite', 2),
+    ('remove', 1), ('remove', 2), ('stop', 2), ('none', 2),
+])
+def test_final_receipt_callback_cannot_invalidate_earlier_artifact(tmp_path, monkeypatch, boundary, kind, when):
+    from carr_library.assistant import render_receipt as receipt
+    from carr_library.audio.jobs import RenderCancelled
+
+    adapter, _, _, output, _ = setup(tmp_path, monkeypatch, [], speech=False)
+    paths = [output / 'audio-' / name for name in ('master.wav', 'stem.wav')]
+    settled = False
+    reads = 0
+    fired = False
+
+    def rows():
+        return [dict(path=str(path), size=3, sha256=sha256(b'old').hexdigest())
+                for path in paths]
+
+    def prepare(directory):
+        # Receipt-only synthetic bytes; neither engine nor decoder is exercised.
+        directory.mkdir()
+        for path in paths:
+            path.write_bytes(b'old')
+
+    def cancelled():
+        nonlocal fired
+        if settled and reads == when and not fired:
+            fired = True
+            if kind == 'replace':
+                replacement = paths[0].with_name('replacement')
+                replacement.write_bytes(b'new')
+                replacement.replace(paths[0])
+            elif kind == 'rewrite':
+                paths[0].write_bytes(b'new-longer')
+            elif kind == 'remove':
+                paths[0].unlink()
+            elif kind == 'stop':
+                return True
+        return False
+
+    owner = receipt if boundary == 'receipt' else p
+    real_regular = owner.regular_file
+
+    def regular(path):
+        nonlocal reads
+        info = real_regular(path)
+        if settled:
+            reads += 1
+        return info
+
+    monkeypatch.setattr(owner, 'regular_file', regular)
+
+    if boundary == 'receipt':
+        prepare(paths[0].parent)
+        expected = rows()
+        result = {'artifacts': [row['path'] for row in expected]}
+
+        def collect(*args):
+            nonlocal settled
+            settled = True
+            return [dict(row) for row in expected]
+
+        def run():
+            return receipt.bind_render_receipts(result, expected, Scope(output_root=output),
+                                                cancelled, collect)
+    else:
+        def renderer(plan, directory, **kwargs):
+            paths[:] = [directory / path.name for path in paths]
+            prepare(directory)
+            return {'status': 'complete', 'output': str(paths[0]), 'files': [
+                {'name': Path(row['path']).name, 'size': row['size'], 'sha256': row['sha256']}
+                for row in rows()]}
+
+        monkeypatch.setattr(adapter, 'renderer', renderer)
+        real_hash = p.sha256_file
+        hashes = 0
+
+        def hash_file(*args, **kwargs):
+            nonlocal hashes, settled
+            value = real_hash(*args, **kwargs)
+            hashes += 1
+            if hashes == 2:
+                settled = True
+            return value
+
+        monkeypatch.setattr(p, 'sha256_file', hash_file)
+
+        def run():
+            return adapter({'operation_id': 'a'*32, '_artifact_budget_bytes': 2*MIB},
+                           output, cancelled, lambda _: None)
+
+    if kind == 'none':
+        assert run()
+        assert all(path.read_bytes() == b'old' for path in paths)
+    else:
+        error = (InterruptedError, RenderCancelled) if kind == 'stop' else (
+            FileNotFoundError, PermissionError, RuntimeError)
+        with pytest.raises(error):
+            run()
+    assert fired
+
+
+@pytest.mark.parametrize('when', ['next', 'final'])
+@pytest.mark.parametrize('kind', ['replace', 'rewrite', 'remove', 'stop', 'none'])
+def test_generic_artifact_receipt_rechecks_earlier_files(tmp_path, monkeypatch, when, kind):
+    from carr_library.audio import jobs
+
+    private = tmp_path / 'private'
+    private.mkdir()
+    output = tmp_path / 'output'
+    output.mkdir()
+    paths = [output / name for name in ('master.wav', 'stem.wav')]
+    for path in paths:
+        path.write_bytes(b'old')
+    scope = Scope(output_root=output)
+    service = object.__new__(AssistantService)
+    service.app = SimpleNamespace(root=private)
+    hashes = 0
+    fired = False
+    real_hash = jobs.sha256_file
+
+    def hash_file(*args, **kwargs):
+        nonlocal hashes
+        digest = real_hash(*args, **kwargs)
+        hashes += 1
+        return digest
+
+    def cancelled():
+        nonlocal fired
+        if not fired and hashes == (1 if when == 'next' else 2):
+            fired = True
+            if kind == 'replace':
+                replacement = output / 'replacement'
+                replacement.write_bytes(b'new')
+                replacement.replace(paths[0])
+            elif kind == 'rewrite':
+                paths[0].write_bytes(b'new-longer')
+            elif kind == 'remove':
+                paths[0].unlink()
+            elif kind == 'stop':
+                return True
+        return False
+
+    monkeypatch.setattr(jobs, 'sha256_file', hash_file)
+
+    def run():
+        return service._artifacts({'artifacts': list(paths)}, scope, cancelled)
+
+    if kind == 'none':
+        assert run() == [dict(path=str(path), size=3, sha256=sha256(b'old').hexdigest())
+                         for path in paths]
+    elif kind == 'stop':
+        with pytest.raises(InterruptedError):
+            run()
+    else:
+        with pytest.raises((PermissionError, FileNotFoundError)):
+            run()
+    assert fired

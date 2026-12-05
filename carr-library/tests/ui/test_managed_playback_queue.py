@@ -2,6 +2,7 @@
 from concurrent.futures import Future
 from dataclasses import replace
 from types import MethodType, SimpleNamespace
+from threading import RLock
 
 import pytest
 
@@ -60,6 +61,9 @@ class Device:
     def __init__(self):
         self.snapshot = PlaybackStatus()
         self.plays = []
+        self._lock = RLock()
+        self._thread = None
+        self._stop_generation = 0
 
     def status(self):
         return self.snapshot
@@ -89,6 +93,7 @@ def window(project):
         _cancel_content_request=lambda: None, _refresh_playback_choices=lambda: None,
         _message=lambda text, **kwargs: reports.append(text), _error=errors.append)
     owner._run = MethodType(AudioStudioDialog._run, owner)
+    owner._selected_playback_context = MethodType(AudioStudioDialog._selected_playback_context, owner)
     owner._playback_action = lambda action: action()
     queue = owner.queue_state = StudioQueue(owner)
     queue.bind()

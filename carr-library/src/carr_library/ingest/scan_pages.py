@@ -180,7 +180,8 @@ def scan_page(paths, *, recursive=True, cursor=None, existing_assets=(),
 
     Directory order is not a portable offset: enumeration streams into a bounded
     lexical heap under the same cooperative deadline. Duplicate checks cover
-    this page and the caller's authorized existing-asset lookup. Saved imports
+    this page and the caller's authorized existing-asset lookup. Explicit asset
+    inventories have the same consumed-entry cap as ordinary scans. Saved imports
     still revalidate originals before retaining or publishing them.
     """
     if (type(file_budget) is not int or not 1 <= file_budget <= base.MAX_FILES
@@ -199,14 +200,7 @@ def scan_page(paths, *, recursive=True, cursor=None, existing_assets=(),
     binding = sha256(_canonical([list(map(str, roots)), recursive])).hexdigest()
     state = validate_cursor(cursor, root_count=len(roots), binding=binding)
     index, stack = (state['root'], state['stack']) if state else (0, [])
-    existing = set()
-    for digest in existing_assets:
-        check()
-        if not isinstance(digest, str) or not base._DIGEST.fullmatch(digest):
-            raise ValueError('Existing assets must be authorized SHA256 digests.')
-        existing.add(digest)
-        if len(existing) > base.MAX_EXISTING_ASSETS:
-            raise ValueError('Use a scoped asset lookup for a larger existing library.')
+    existing = base._existing_asset_digests(existing_assets, check)
     rows, digests = [], {}
     metadata_bytes = 0
     entries = examined = rejections = omitted = 0

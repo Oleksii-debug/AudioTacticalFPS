@@ -7,7 +7,7 @@ from dataclasses import replace
 
 import pytest
 
-from carr_library.citations.anchors import Identity, Locator, Metadata, make_anchor
+from carr_library.citations.anchors import Identity, Locator, Metadata, make_anchor, format_citation
 from carr_library.research.anchored_export import SavedEvidence, export_saved
 
 FORMATS = ('text', 'markdown', 'csv', 'ris', 'bibtex')
@@ -102,3 +102,102 @@ def test_export_rejects_stale_revision_and_cross_scope(format):
     pages[anchor.identity, anchor.locator] += ' changed'
     with pytest.raises(ValueError, match='digest'):
         export_saved('a', 'topic', rows, load, format=format)
+
+
+# Explicit uncertainty is a display contract, not a change to stored metadata.
+_EDITION_CASES = [(None, 'unknown'), ('', 'unknown'), (' \t', 'unknown'),
+                  ('\u00a0', 'unknown'), ('2', '2'), (' 2 ', ' 2 ')]
+_LOCATION_CASES = [
+    (Locator('physical_page', 1, 'iv', True),
+     'p. iv (PDF page 1)', 'PDF page 1; printed page iv'),
+    (Locator('physical_page', 2, '99', False),
+     'PDF page 2 (printed page unverified)', 'PDF page 2; printed page unknown'),
+    (Locator('logical_segment', 1),
+     'Segment 1 (unpaginated)', 'Segment 1 (unpaginated)'),
+]
+
+
+@pytest.mark.parametrize('edition,expected', _EDITION_CASES)
+@pytest.mark.parametrize('locator,copy_location,export_location', _LOCATION_CASES)
+def test_copied_citation_states_unknown_edition(edition, expected, locator, copy_location, export_location):
+    identity = Identity('a', 'edition-a', 'a' * 64, 'revision-1')
+    metadata = Metadata('Автор', 'Prameň', volume='1', edition=edition)
+    raw = 'Ґрунт та citácia'
+    anchor = make_anchor(identity, locator, raw, 0, len(raw), metadata, text_verified=True)
+    assert format_citation(anchor) == f'Автор, Prameň, vol. 1, edition {expected}, {copy_location}'
+    assert anchor.metadata.edition == edition and anchor.quote == raw
+
+
+@pytest.mark.parametrize('edition,expected', _EDITION_CASES)
+@pytest.mark.parametrize('locator,copy_location,export_location', _LOCATION_CASES)
+def test_exported_citation_states_unknown_edition(edition, expected, locator, copy_location, export_location):
+    identity = Identity('a', 'edition-a', 'a' * 64, 'revision-1')
+    metadata = Metadata('Автор', 'Prameň', volume='1', edition=edition)
+    raw = 'Ґрунт та citácia'
+    anchor = make_anchor(identity, locator, raw, 0, len(raw), metadata, text_verified=True)
+    row = SavedEvidence('topic', 'evidence-1', anchor, 'separate note')
+
+    def load(source, location):
+        assert source == identity and location == locator
+        return source, location, raw, True
+
+    citation = f'Автор, Prameň, edition {expected}, volume 1, {export_location}'
+    result = export_saved('a', 'topic', [row], load, format='csv')
+    record, = csv.DictReader(io.StringIO(result))
+    assert json.loads(record['citation_json']) == citation
+    assert json.loads(record['quotation_json']) == raw
+    assert json.loads(record['edition_json']) == (edition or '')
+    assert json.loads(record['revision_id_json']) == 'revision-1'
+    for format in ('text', 'markdown'):
+        result = export_saved('a', 'topic', [row], load, format=format)
+        assert json.dumps(citation, ensure_ascii=False) in result
+    assert anchor.metadata.edition == edition
+
+
+
+@pytest.mark.parametrize('edition', [None, '', ' ', '\u00a0', '\u2003', '2', ' 2 '])
+@pytest.mark.parametrize('format', ['ris', 'bibtex'])
+def test_interchange_explicit_edition_uncertainty(edition, format):
+    rows, pages, load = fixture()
+    original = rows[0]
+    anchors = tuple(replace(a, metadata=replace(a.metadata, edition=edition))
+                    for a in original.anchors)
+    row = replace(original, anchor=anchors[0], span=anchors)
+    snapshot = pages.copy()
+    result = export_saved('a', 'topic', [row], load, format=format)
+    known = bool(edition and edition.strip())
+    locator = 'Source locator: PDF page 1; printed page iv; PDF page 2; printed page unknown'
+    if not known:
+        locator += '; edition unknown'
+    if format == 'ris':
+        lines = result.splitlines()
+        assert 'N1  - ' + locator in lines
+        assert [line for line in lines if line.startswith('ET  - ')] == (
+            ['ET  - ' + edition] if known else [])
+        assert sum(line.startswith('TY  - ') for line in lines) == 1
+        assert not any(line.startswith(('SP  - ', 'EP  - ')) for line in lines)
+    else:
+        assert 'note = {' + locator + '}' in result
+        assert result.count('edition = ') == int(known)
+        if known:
+            assert 'edition = {' + edition + '}' in result
+        assert result.count('@misc{') == 1
+    assert 'PRIVATE-NOTE' not in result and 'exact ' + chr(96) * 3 + ' passage' not in result
+    assert 'printed page 99' not in result
+    assert pages == snapshot and row.anchor.metadata.edition == edition
+
+
+@pytest.mark.parametrize('format,edition,error', [
+    ('ris', '\t', 'unsafe multiline RIS metadata'),
+    ('ris', '\n', 'unsafe multiline RIS metadata'),
+    ('bibtex', '\x85', 'unsafe control character'),
+    ('bibtex', '\x1c', 'unsafe control character'),
+])
+def test_interchange_unknown_edition_does_not_bypass_control_validation(format, edition, error):
+    rows, _, load = fixture()
+    row = rows[0]
+    anchors = tuple(replace(a, metadata=replace(a.metadata, edition=edition))
+                    for a in row.anchors)
+    row = replace(row, anchor=anchors[0], span=anchors)
+    with pytest.raises(ValueError, match=error):
+        export_saved('a', 'topic', [row], load, format=format)

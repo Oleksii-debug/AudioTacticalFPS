@@ -37,6 +37,15 @@ class Locator:
             raise ValueError('unpaginated source cannot have printed page')
         if self.verified and not (isinstance(self.printed, str) and self.printed.strip()):
             raise ValueError('verified label required')
+        # Whitespace, format controls, nonspacing/enclosing marks and known
+        # blank placeholders (Hangul fillers and blank Braille) alone cannot
+        # establish a printed page label. Preserve original candidate text and
+        # legitimate labels containing these characters alongside a base.
+        if self.verified and not any(
+                not ch.isspace() and unicodedata.category(ch) not in ('Cf', 'Mn', 'Me')
+                and ch not in '\u115f\u1160\u3164\uffa0\u2800'
+                for ch in self.printed):
+            raise ValueError('invalid printed label: no base character')
 
     def display(self):
         if self.kind == 'logical_segment':
@@ -146,8 +155,8 @@ def format_citation(anchor):
     fields = [m.author or 'Unknown author', m.title or 'Unknown title']
     if m.volume:
         fields.append(f'vol. {m.volume}')
-    if m.edition:
-        fields.append(f'edition {m.edition}')
+    edition = m.edition if m.edition and m.edition.strip() else 'unknown'
+    fields.append(f'edition {edition}')
     return ', '.join([*fields, anchor.locator.display()])
 
 

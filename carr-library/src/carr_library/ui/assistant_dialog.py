@@ -4,21 +4,220 @@ import json
 from pathlib import Path
 import threading
 
+from .studio_dialog_language import dialog_translator, accessible_caption
+
+
+_UK = {
+    "Local assistant — review and run a bounded plan": "Локальний асистент — перегляд і виконання обмеженого плану",
+    "&Library scope": "Область бібліотеки (&L)",
+    "Create a new library / list libraries only": "Створити нову бібліотеку / лише перелічити бібліотеки",
+    "Allowed &input folder (optional; no other folders are readable)": "Дозволена вхідна папка (необов’язково; інші папки не читаються) (&I)",
+    "Chosen &output folder (required for audio, extraction or backup)": "Вибрана вихідна папка (обов’язково для аудіо, вилучення даних або резервування) (&O)",
+    "Choose input folder": "Вибрати вхідну папку",
+    "Choose output folder": "Вибрати вихідну папку",
+    "Choose a local folder": "Виберіть локальну папку",
+    "Allow a complete backup of all my libraries for this plan": "Дозволити повну резервну копію всіх моїх бібліотек для цього плану",
+    "Allow a complete backup of all libraries for this plan": "Дозволити повну резервну копію всіх бібліотек для цього плану",
+    "Per-operation output and audio working-disk budget (MiB)": "Ліміт дискового простору для результатів і робочих аудіофайлів на операцію (МіБ)",
+    "Maximum files per operation": "Максимум файлів на операцію",
+    "Time budget for each run or resume (seconds)": "Ліміт часу кожного запуску або продовження (секунди)",
+    "&Goal — guided English/Ukrainian commands or typed JSON plan": "Мета — команди англійською чи українською або типізований план JSON (&G)",
+    "Plan pre&view and actual results": "Перегляд плану та фактичні результати (&V)",
+    "LOCAL ONLY. Nothing executes until you review the plan and choose Run.": "ЛИШЕ ЛОКАЛЬНО. Нічого не виконується, доки ви не переглянете план і не виберете «Запустити».",
+    "&Preview plan": "Переглянути план (&P)",
+    "Propose with local &model": "Запропонувати план локальною моделлю (&M)",
+    "&Run / resume": "Запустити / продовжити (&R)",
+    "P&ause": "Призупинити (&A)",
+    "Saved &jobs": "Збережені завдання (&J)",
+    "&Help": "Довідка (&H)",
+    "&Close": "Закрити (&C)",
+    "Schedule reviewed plan...": "Запланувати переглянутий план...",
+    "Local schedules...": "Локальні розклади...",
+    "Disarm this window": "Вимкнути автоматичний запуск у цьому вікні",
+    "Workflow templates...": "Шаблони робочих процесів...",
+    "Open result in Audio Studio...": "Відкрити результат в аудіостудії...",
+    "Choose a completed audio plan.": "Виберіть завершений аудіоплан.",
+    "Open result in Audio Studio": "Відкрити результат в аудіостудії",
+    "Choose the default local voice for this production.": "Виберіть типовий локальний голос для цієї постановки.",
+    "Production voice": "Голос постановки",
+    "Choose the local service that may receive this goal. Only a proposal is requested.": "Виберіть локальний сервіс, якому дозволено передати цю мету. Запитується лише пропозиція плану.",
+    "Local model proposal": "Пропозиція локальної моделі",
+    "Request a local proposal": "Запитати локальну пропозицію",
+    "Send this goal to {endpoint} using {model}?\n\nOnly the goal, fixed planning instructions and any explicitly selected draft settings are sent. No library or source document is attached. Returned steps remain unapproved until you preview and run them.": "Передати цю мету до {endpoint}, використовуючи модель {model}?\n\nПередаються лише мета, фіксовані інструкції планування та явно вибрані налаштування чернетки. Бібліотека або вихідний документ не додаються. Повернуті кроки залишаються незатвердженими, доки ви не переглянете й не запустите їх.",
+    "Choose a saved local plan.": "Виберіть збережений локальний план.",
+    "Assistant jobs": "Завдання асистента",
+    "Local assistant commands": "Команди локального асистента",
+    "Checking the proposed operations and configured local voices. Nothing has run.": "Перевіряються запропоновані операції й налаштовані локальні голоси. Нічого не виконано.",
+    "Preview cancelled or discarded because the goal, scope or library changed. Preview again.": "Перегляд скасовано або відкинуто через зміну мети, області дозволів чи бібліотеки. Перегляньте план повторно.",
+    "Preview cancelled before choosing a voice. Nothing has run.": "Перегляд скасовано до вибору голосу. Нічого не виконано.",
+    "Waiting for the selected local model. No assistant operation has been approved.": "Очікування вибраної локальної моделі. Жодну операцію асистента не затверджено.",
+    "Local proposal cancelled or discarded because the goal, scope or library changed. Nothing was submitted.": "Локальну пропозицію скасовано або відкинуто через зміну мети, області дозволів чи бібліотеки. Нічого не подано на виконання.",
+    "The library changed. Reopen the assistant to review schedules.": "Бібліотека змінилася. Відкрийте асистента повторно, щоб переглянути розклади.",
+    "The library changed. Saved schedules remain unarmed.": "Бібліотека змінилася. Автоматичний запуск збережених розкладів не активовано.",
+    "Schedule action stopped. Inspect the retained job before another action.": "Дію розкладу зупинено. Перегляньте збережене завдання перед наступною дією.",
+    "Preview the current exact goal and scope before saving a time.": "Перегляньте поточну мету й точну область дозволів перед збереженням часу.",
+    "The selected job or plan changed. Review its time again.": "Вибране завдання або план змінилися. Перегляньте час повторно.",
+    "The selected job or scope changed during review. Nothing was scheduled.": "Вибране завдання або область дозволів змінилися під час перегляду. Нічого не заплановано.",
+    "The library changed. All foreground schedules were disarmed.": "Бібліотека змінилася. Автоматичний запуск усіх розкладів цього вікна вимкнено.",
+    "The library location changed. Reopen the assistant.": "Розташування бібліотеки змінилося. Відкрийте асистента повторно.",
+    "The current plan changed. Preview it again before opening workflow templates.": "Поточний план змінився. Перегляньте його повторно перед відкриттям шаблонів.",
+}
+
+
+
+_AUDIO_DRAFT_UK = {
+    '&Draft settings...': 'Параметри &чернетки...',
+    'Audio draft settings': 'Параметри аудіочернетки',
+    'Audio settings for next model proposal': 'Параметри аудіо для наступної пропозиції моделі',
+    'No audio settings selected.': 'Параметри аудіо не вибрано.',
+    'Not selected': 'Не вибрано',
+    'Use my exact narration text': 'Використати мій точний текст озвучки',
+    'Exact narration text (narration mode)': 'Точний текст озвучки (режим озвучки)',
+    'When checked, this exact text is used in narration mode. Otherwise the model supplies the text.':
+        'Якщо вибрано, цей точний текст використовується в режимі озвучки. Інакше текст пропонує модель.',
+    'Exact user-authored narration text': 'Точний авторський текст озвучки',
+    'characters': 'символів',
+    'Narration mode': 'Режим озвучки',
+    'Leave title or language blank to leave it unselected. These choices apply only to one audio draft from the next model proposal.':
+        'Залиште назву або мову порожньою, якщо її не вибрано. Ці параметри стосуються лише однієї аудіочернетки з наступної пропозиції моделі.',
+    'Invalid audio draft settings': 'Некоректні параметри аудіочернетки',
+    'Choose a listed format and stems option.': 'Виберіть формат і варіант доріжок зі списків.',
+    'Assistant inputs changed while the settings dialog was open. Open Draft settings again.':
+        'Дані помічника змінилися, поки було відкрито параметри. Відкрийте параметри чернетки ще раз.',
+    'Settings changed for the next model proposal. The existing draft was not changed. Request a new proposal to apply these choices; Preview uses the current editable plan.':
+        'Параметри змінено для наступної пропозиції моделі. Наявну чернетку не змінено. Запитайте нову пропозицію, щоб застосувати цей вибір; попередній перегляд використовує поточний редагований план.',
+}
+
+
+def _audio_draft_text(language, message):
+    from .studio_labels import studio_text
+    return (_AUDIO_DRAFT_UK.get(message, studio_text(language, message))
+            if language == 'uk' else message)
+
+
+def _audio_selection_summary(selection, language):
+    values = {} if selection is None else selection.to_dict()
+    heading = _audio_draft_text(language, 'Audio settings for next model proposal')
+    if not values:
+        return heading + ': ' + _audio_draft_text(language, 'No audio settings selected.')
+    labels = {'title': 'Project title', 'language': 'Language code, for example uk, sk or en',
+              'format': 'Audio output format', 'stems': 'Separate WAV stems'}
+    rows = []
+    for key, value in values.items():
+        if key == 'narration_text':
+            rows.append(_audio_draft_text(language, 'Exact user-authored narration text') + ': '
+                        + str(len(value)) + ' ' + _audio_draft_text(language, 'characters') + '; '
+                        + _audio_draft_text(language, 'Narration mode'))
+            continue
+        shown = (_audio_draft_text(language, 'Keep separate WAV stems' if value else 'Master only')
+                 if key == 'stems' else json.dumps(value, ensure_ascii=False))
+        rows.append(_audio_draft_text(language, labels[key]) + ': ' + shown)
+    return heading + ': ' + '; '.join(rows)
+
+
+def _choose_audio_draft_settings(parent, previous, *, language='en'):
+    """Return an accepted immutable selection, or the untouched previous value."""
+    import wx
+    from ..assistant.llm import AudioDraftSelection
+    from ..audio.models import FORMATS
+    label = lambda message: _audio_draft_text(language, message)
+    initial = {} if previous is None else previous.to_dict()
+    dialog = wx.Dialog(parent, title=label('Audio draft settings'))
+    try:
+        layout = wx.BoxSizer(wx.VERTICAL)
+        hint = wx.StaticText(dialog, label=label(
+            'Leave title or language blank to leave it unselected. These choices apply only to one audio draft from the next model proposal.'))
+        hint.Wrap(500)
+        layout.Add(hint, 0, wx.ALL, 8)
+        fields = {}
+        for key, title in (('title', 'Project title'),
+                           ('language', 'Language code, for example uk, sk or en')):
+            name = label(title)
+            layout.Add(wx.StaticText(dialog, label=name), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+            control = wx.TextCtrl(dialog, value=initial.get(key, ''))
+            control.SetName(name)
+            layout.Add(control, 0, wx.EXPAND | wx.ALL, 8)
+            fields[key] = control
+        choices = (
+            ('format', 'Audio output format', (None, *FORMATS),
+             ('Not selected', *(value.upper() for value in FORMATS))),
+            ('stems', 'Separate WAV stems', (None, True, False),
+             ('Not selected', 'Keep separate WAV stems', 'Master only')),
+        )
+        for key, title, values, names in choices:
+            name = label(title)
+            layout.Add(wx.StaticText(dialog, label=name), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+            control = wx.Choice(dialog, choices=[label(item) for item in names])
+            control.SetName(name)
+            control.SetSelection(values.index(initial.get(key)))
+            layout.Add(control, 0, wx.EXPAND | wx.ALL, 8)
+            fields[key] = control
+        narration_enabled = wx.CheckBox(dialog, label=label('Use my exact narration text'))
+        narration_enabled.SetName(label('Use my exact narration text'))
+        narration_enabled.SetValue('narration_text' in initial)
+        layout.Add(narration_enabled, 0, wx.ALL, 8)
+        narration_hint = wx.StaticText(dialog, label=label(
+            'When checked, this exact text is used in narration mode. Otherwise the model supplies the text.'))
+        narration_hint.Wrap(480)
+        layout.Add(narration_hint, 0, wx.LEFT | wx.RIGHT, 8)
+        narration_name = label('Exact narration text (narration mode)')
+        layout.Add(wx.StaticText(dialog, label=narration_name), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        narration = wx.TextCtrl(dialog, value=initial.get('narration_text', ''),
+                                style=wx.TE_MULTILINE, size=(500, 120))
+        narration.SetName(narration_name)
+        narration.Enable(narration_enabled.GetValue())
+        layout.Add(narration, 0, wx.EXPAND | wx.ALL, 8)
+        def change_narration(event):
+            narration.Enable(narration_enabled.GetValue())
+            if narration_enabled.GetValue():
+                narration.SetFocus()
+        narration_enabled.Bind(wx.EVT_CHECKBOX, change_narration)
+        layout.Add(dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 8)
+        dialog.SetSizerAndFit(layout)
+        dialog.SetEscapeId(wx.ID_CANCEL)
+        fields['title'].SetFocus()
+        while dialog.ShowModal() == wx.ID_OK:
+            try:
+                values = {}
+                for key in ('title', 'language'):
+                    value = fields[key].GetValue()
+                    values[key] = value if value.strip() else None
+                for key, _, options, _ in choices:
+                    index = fields[key].GetSelection()
+                    if not 0 <= index < len(options):
+                        raise ValueError(label('Choose a listed format and stems option.'))
+                    values[key] = options[index]
+                # An enabled passage is exact user authority, including whitespace.
+                values['narration_text'] = narration.GetValue() if narration_enabled.GetValue() else None
+                selected = AudioDraftSelection(**values)
+                return True, selected if selected.to_dict() else None
+            except (TypeError, ValueError) as error:
+                wx.MessageBox(str(error), label('Invalid audio draft settings'),
+                              style=wx.OK | wx.ICON_ERROR, parent=dialog)
+                fields['title'].SetFocus()
+        return False, previous
+    finally:
+        dialog.Destroy()
+
 
 def show_assistant(frame, *, production=None, on_ready=None):
     import wx
     from ..assistant import AssistantService, Scope, HELP, Plan, Step
     from ..assistant.production import LocalProduction
     from ..assistant.studio_handoff import studio_results as studio_result_snapshot, current_studio_result
+    _ = dialog_translator(frame, _UK)
     cancel = threading.Event()
-    dialog = wx.Dialog(frame, title='Local assistant — review and run a bounded plan', size=(900, 850),
+    dialog = wx.Dialog(frame, title=_('Local assistant — review and run a bounded plan'), size=(900, 850),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+    dialog.SetName(_('Local assistant — review and run a bounded plan'))
     layout = wx.BoxSizer(wx.VERTICAL)
     executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='local-assistant')
     alive, busy, plan, job_id = True, False, None, None
     busy_kind, revision, approved_inputs = None, 0, None
     studio_results = ()
     model_goal = None  # Session-only source; never added to execution scope or persisted.
+    audio_selection = model_selection = None  # Next request choices and captured draft provenance.
+    ui_language = getattr(frame, 'ui_language', 'en')
     progress = getattr(frame, 'operation_progress', None)
     progress_token = None
     bound_library = frame.library
@@ -28,14 +227,15 @@ def show_assistant(frame, *, production=None, on_ready=None):
     workspaces = frame.library.workspaces()
 
     def field(label, cls=wx.TextCtrl, proportion=0, **kwargs):
+        label = _(label)
         layout.Add(wx.StaticText(dialog, label=label), 0, wx.LEFT | wx.TOP, 5)
         control = cls(dialog, **kwargs)
-        control.SetName(label.replace('&', ''))
+        control.SetName(accessible_caption(label))
         layout.Add(control, proportion, wx.ALL | wx.EXPAND, 5)
         return control
 
     scope_choice = field('&Library scope', wx.Choice,
-        choices=['Create a new library / list libraries only'] + [row.name for row in workspaces])
+        choices=[_('Create a new library / list libraries only')] + [row.name for row in workspaces])
     current = frame.active[0] if frame.active else None
     scope_choice.SetSelection(next((i + 1 for i, row in enumerate(workspaces) if row.id == current), 0))
     input_folder = field('Allowed &input folder (optional; no other folders are readable)')
@@ -43,9 +243,11 @@ def show_assistant(frame, *, production=None, on_ready=None):
     choose_row = wx.BoxSizer(wx.HORIZONTAL)
     folder_buttons = []
     for label, target in [('Choose input folder', input_folder), ('Choose output folder', output_folder)]:
+        label = _(label)
         button = wx.Button(dialog, label=label)
+        button.SetName(accessible_caption(label))
         def choose(event, target=target):
-            picker = wx.DirDialog(dialog, 'Choose a local folder')
+            picker = wx.DirDialog(dialog, _('Choose a local folder'))
             try:
                 if picker.ShowModal() == wx.ID_OK:
                     target.SetValue(picker.GetPath())
@@ -55,23 +257,33 @@ def show_assistant(frame, *, production=None, on_ready=None):
         choose_row.Add(button, 0, wx.ALL, 4)
         folder_buttons.append(button)
     layout.Add(choose_row)
-    full_backup = wx.CheckBox(dialog, label='Allow a complete backup of all my libraries for this plan')
-    full_backup.SetName('Allow a complete backup of all libraries for this plan')
+    full_backup = wx.CheckBox(dialog, label=_('Allow a complete backup of all my libraries for this plan'))
+    full_backup.SetName(_('Allow a complete backup of all libraries for this plan'))
     layout.Add(full_backup, 0, wx.ALL, 5)
     budget = field('Per-operation output and audio working-disk budget (MiB)', value='1024')
     file_budget = field('Maximum files per operation', value='5000')
     deadline = field('Time budget for each run or resume (seconds)', value='3600')
+    settings_row = wx.BoxSizer(wx.HORIZONTAL)
+    settings_button = wx.Button(dialog, label=_audio_draft_text(ui_language, '&Draft settings...'))
+    settings_button.SetName(_audio_draft_text(ui_language, '&Draft settings...').replace('&', ''))
+    settings_summary = wx.TextCtrl(dialog, value=_audio_selection_summary(None, ui_language),
+                                   style=wx.TE_READONLY)
+    settings_summary.SetName(_audio_draft_text(ui_language, 'Audio settings for next model proposal'))
+    settings_row.Add(settings_button, 0, wx.ALL, 5)
+    settings_row.Add(settings_summary, 1, wx.ALL | wx.EXPAND, 5)
+    layout.Add(settings_row, 0, wx.EXPAND)
     instruction = field('&Goal — guided English/Ukrainian commands or typed JSON plan', proportion=1,
                         style=wx.TE_MULTILINE, value='Покажи бібліотеки')
-    review = field('Plan &preview and actual results', proportion=1, style=wx.TE_MULTILINE | wx.TE_READONLY,
-                   value='LOCAL ONLY. Nothing executes until you review the plan and choose Run.')
+    review = field('Plan pre&view and actual results', proportion=1, style=wx.TE_MULTILINE | wx.TE_READONLY,
+                   value=_('LOCAL ONLY. Nothing executes until you review the plan and choose Run.'))
     row = wx.BoxSizer(wx.HORIZONTAL)
     buttons = {}
     for identity, label in [('preview', '&Preview plan'), ('model', 'Propose with local &model'),
-                             ('run', '&Run / resume'), ('pause', '&Pause'),
+                             ('run', '&Run / resume'), ('pause', 'P&ause'),
                              ('jobs', 'Saved &jobs'), ('help', '&Help'), ('close', '&Close')]:
+        label = _(label)
         button = wx.Button(dialog, label=label)
-        button.SetName(label.replace('&', ''))
+        button.SetName(accessible_caption(label))
         buttons[identity] = button
         row.Add(button, 0, wx.ALL, 4)
     layout.Add(row)
@@ -81,8 +293,9 @@ def show_assistant(frame, *, production=None, on_ready=None):
                             ('disarm', 'Disarm this window'),
                             ('templates', 'Workflow templates...'),
                             ('studio', 'Open result in Audio Studio...')):
+        label = _(label)
         button = wx.Button(dialog, label=label)
-        button.SetName(label)
+        button.SetName(accessible_caption(label))
         buttons[identity] = button
         schedule_row.Add(button, 0, wx.ALL, 4)
     layout.Add(schedule_row)
@@ -119,7 +332,8 @@ def show_assistant(frame, *, production=None, on_ready=None):
     def input_identity():
         return (scope_choice.GetSelection(), input_folder.GetValue(), output_folder.GetValue(),
                 full_backup.GetValue(), instruction.GetValue(), budget.GetValue(),
-                file_budget.GetValue(), deadline.GetValue())
+                file_budget.GetValue(), deadline.GetValue(),
+                tuple(sorted(audio_selection.to_dict().items())) if audio_selection is not None else ())
 
     def invalidate(event=None):
         nonlocal plan, job_id, approved_inputs, revision, studio_results
@@ -133,6 +347,32 @@ def show_assistant(frame, *, production=None, on_ready=None):
         buttons['studio'].Disable()
         if event is not None:
             event.Skip()
+
+    def draft_settings(event=None):
+        nonlocal audio_selection
+        if busy or not alive or not library_current():
+            return
+        captured_inputs, captured_revision = input_identity(), revision
+        try:
+            accepted, selected = _choose_audio_draft_settings(dialog, audio_selection, language=ui_language)
+            if not alive or busy:
+                return
+            if (not library_current() or captured_revision != revision
+                    or captured_inputs != input_identity()):
+                raise ValueError(_audio_draft_text(ui_language,
+                    'Assistant inputs changed while the settings dialog was open. Open Draft settings again.'))
+            if accepted and selected != audio_selection:
+                audio_selection = selected
+                invalidate()
+                settings_summary.ChangeValue(_audio_selection_summary(audio_selection, ui_language))
+                report(_audio_draft_text(ui_language,
+                    'Settings changed for the next model proposal. The existing draft was not changed. Request a new proposal to apply these choices; Preview uses the current editable plan.'))
+        except (TypeError, ValueError, OSError) as error:
+            if alive:
+                report(error)
+        finally:
+            if alive and not busy and library_current():
+                settings_button.SetFocus()
 
     def change_busy(kind):
         nonlocal busy, busy_kind
@@ -149,7 +389,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
         buttons['pause'].SetLabel(label)
         buttons['pause'].SetName(label.replace('&', ''))
         for control in (scope_choice, instruction, input_folder, output_folder, full_backup,
-                        budget, file_budget, deadline, *folder_buttons):
+                        budget, file_budget, deadline, settings_button, *folder_buttons):
             control.Enable(not busy)
 
     def offer_studio_results(result):
@@ -164,8 +404,8 @@ def show_assistant(frame, *, production=None, on_ready=None):
         try:
             selected = 0
             if len(captured) > 1:
-                picker = wx.SingleChoiceDialog(dialog, 'Choose a completed audio plan.',
-                    'Open result in Audio Studio', [f'Plan from result {index}' for index, _, _ in captured])
+                picker = wx.SingleChoiceDialog(dialog, _('Choose a completed audio plan.'),
+                    _('Open result in Audio Studio'), [f'Plan from result {index}' for index, _, _ in captured])
                 try:
                     selected = picker.GetSelection() if picker.ShowModal() == wx.ID_OK else None
                 finally:
@@ -260,7 +500,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                      max_seconds=float(deadline.GetValue()))
 
     def preview(event=None):
-        nonlocal plan, job_id, approved_inputs, model_goal
+        nonlocal plan, job_id, approved_inputs, model_goal, model_selection
         if busy:
             return
         invalidate()
@@ -268,12 +508,12 @@ def show_assistant(frame, *, production=None, on_ready=None):
             scope = selected_scope()
             goal = instruction.GetValue()
             if not goal.lstrip().startswith('{'):
-                model_goal = None  # A new guided/manual command is not a model draft.
-            source_goal = model_goal
+                model_goal = model_selection = None  # A new guided/manual command is not a model draft.
+            source_goal, source_selection = model_goal, model_selection
             selected_inputs, selected_revision = input_identity(), revision
             cancel.clear()
             change_busy('preview')
-            report('Checking the proposed operations and configured local voices. Nothing has run.')
+            report(_('Checking the proposed operations and configured local voices. Nothing has run.'))
             def work():
                 if stopped():
                     raise InterruptedError('Plan preview cancelled.')
@@ -308,7 +548,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                         or selected_inputs != input_identity()):
                     change_busy(None)
                     invalidate()
-                    report('Preview cancelled or discarded because the goal, scope or library changed. Preview again.')
+                    report(_('Preview cancelled or discarded because the goal, scope or library changed. Preview again.'))
                     return
                 try:
                     candidate, voices = done.result()
@@ -316,12 +556,12 @@ def show_assistant(frame, *, production=None, on_ready=None):
                         if not voices:
                             raise ValueError('Install and choose a local voice before narration.')
                         choice = wx.SingleChoiceDialog(dialog,
-                            'Choose the default local voice for this production.', 'Production voice',
+                            _('Choose the default local voice for this production.'), _('Production voice'),
                             [v.name + '; ' + ', '.join(v.languages) for v in voices])
                         try:
                             if choice.ShowModal() != wx.ID_OK:
                                 change_busy(None)
-                                report('Preview cancelled before choosing a voice. Nothing has run.')
+                                report(_('Preview cancelled before choosing a voice. Nothing has run.'))
                                 return
                             selected = choice.GetSelection()
                         finally:
@@ -365,8 +605,9 @@ def show_assistant(frame, *, production=None, on_ready=None):
                     document = candidate.to_dict()
                     if source_goal is not None:
                         from ..assistant.proposal_review import format_model_proposal_review
-                        _, review_text = format_model_proposal_review(
-                            source_goal, document, language=getattr(frame, 'ui_language', 'en'), reviewed=True)
+                        _review_kind, review_text = format_model_proposal_review(
+                            source_goal, document, language=getattr(frame, 'ui_language', 'en'), reviewed=True,
+                            audio_selection=source_selection)
                     else:
                         review_text = ('LOCAL ONLY — no remote services or charges.\n\n' +
                                        json.dumps(document, ensure_ascii=False, indent=2) +
@@ -388,7 +629,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
         future.add_done_callback(finish)
 
     def propose(event=None):
-        nonlocal model_goal
+        nonlocal model_goal, model_selection
         if busy:
             return
         from uuid import uuid4
@@ -398,7 +639,8 @@ def show_assistant(frame, *, production=None, on_ready=None):
             scope = selected_scope()
             goal = instruction.GetValue()
             selected_inputs = input_identity()
-            request = local_plan_request(goal)
+            captured_selection = audio_selection
+            request = local_plan_request(goal, audio_selection=captured_selection)
             store = ProfileStore(bound_root / 'api-connections.json')
             profiles = tuple(profile for profile in store.profiles()
                              if profile.local and profile.provider == 'openai-compatible'
@@ -407,8 +649,8 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 raise ValueError('Add an explicit loopback language-model profile in AI and API connections first. '
                                  'No model or service is started automatically.')
             picker = wx.SingleChoiceDialog(dialog,
-                'Choose the local service that may receive this goal. Only a proposal is requested.',
-                'Local model proposal', [profile.name + '; ' + profile.endpoint + '; ' + profile.model
+                _('Choose the local service that may receive this goal. Only a proposal is requested.'),
+                _('Local model proposal'), [profile.name + '; ' + profile.endpoint + '; ' + profile.model
                                          for profile in profiles])
             try:
                 if picker.ShowModal() != wx.ID_OK:
@@ -420,10 +662,11 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 raise ValueError('Choose an available local model profile.')
             profile = profiles[index]
             confirmation = wx.MessageDialog(dialog,
-                'Send this goal to ' + profile.endpoint + ' using ' + profile.model + '?\n\n'
-                'Only the goal and fixed planning instructions are sent. No library or source document is attached. '
-                'Returned steps remain unapproved until you preview and run them.',
-                'Request a local proposal', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
+                _("Send this goal to {endpoint} using {model}?\n\nOnly the goal, fixed planning instructions and any explicitly selected draft settings are sent. No library or source document is attached. Returned steps remain unapproved until you preview and run them.",
+                  endpoint=profile.endpoint, model=profile.model)
+                + ('\n\n' + _audio_selection_summary(captured_selection, ui_language)
+                   if captured_selection is not None else ''),
+                _('Request a local proposal'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
             try:
                 if confirmation.ShowModal() != wx.ID_YES:
                     return
@@ -434,18 +677,19 @@ def show_assistant(frame, *, production=None, on_ready=None):
             approval = JobApproval(uuid4().hex, profile.fingerprint,
                 (request.fingerprint(profile),), allow_loopback=True)
             invalidate()
-            model_goal = None
+            model_goal = model_selection = None
             selected_revision = revision
             cancel.clear()
             change_busy('model')
-            report('Waiting for the selected local model. No assistant operation has been approved.')
+            report(_('Waiting for the selected local model. No assistant operation has been approved.'))
             operation_id = uuid4().hex
             def work():
                 if stopped():
                     raise InterruptedError('Local proposal cancelled before contacting the selected service.')
                 gateway = ProviderGateway(BudgetLedger(bound_root / 'api-operations.sqlite'))
                 return propose_local_plan(service, gateway, profile, goal, scope,
-                    approval=approval, operation_id=operation_id, cancelled=stopped, profile_store=store)
+                    approval=approval, operation_id=operation_id, cancelled=stopped, profile_store=store,
+                    audio_selection=captured_selection)
             future = submit_checked(work)
         except Exception as exc:
             change_busy(None)
@@ -455,14 +699,14 @@ def show_assistant(frame, *, production=None, on_ready=None):
 
         def finish(done):
             def apply():
-                nonlocal model_goal
+                nonlocal model_goal, model_selection
                 if not alive:
                     return
                 change_busy(None)
                 if (stopped() or selected_revision != revision
                         or selected_inputs != input_identity()):
                     invalidate()
-                    report('Local proposal cancelled or discarded because the goal, scope or library changed. Nothing was submitted.')
+                    report(_('Local proposal cancelled or discarded because the goal, scope or library changed. Nothing was submitted.'))
                     return
                 invalidate()
                 try:
@@ -470,10 +714,11 @@ def show_assistant(frame, *, production=None, on_ready=None):
                     draft = {key: value for key, value in candidate.to_dict().items() if key != 'scope'}
                     from ..assistant.proposal_review import format_model_proposal_review
                     editable, review_text = format_model_proposal_review(
-                        goal, draft, language=getattr(frame, 'ui_language', 'en'))
+                        goal, draft, language=getattr(frame, 'ui_language', 'en'),
+                        audio_selection=captured_selection)
                     instruction.ChangeValue(editable)
                     report(review_text)
-                    model_goal = goal
+                    model_goal, model_selection = goal, captured_selection
                 except Exception as exc:
                     report(str(exc))
                 review.SetFocus()
@@ -565,7 +810,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
         if busy or not alive:
             return False
         if not library_current():
-            report('The library changed. Reopen the assistant to review schedules.')
+            report(_('The library changed. Reopen the assistant to review schedules.'))
             return False
         cancel.clear()
         change_busy('schedule-review')
@@ -588,7 +833,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 if not library_current():
                     schedule_session.disarm()
                     change_busy(None)
-                    report('The library changed. Saved schedules remain unarmed.')
+                    report(_('The library changed. Saved schedules remain unarmed.'))
                     return
                 try:
                     result = done.result()
@@ -597,7 +842,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                         if schedule_timer is not None:
                             schedule_timer.Stop()
                         change_busy(None)
-                        report('Schedule action stopped. Inspect the retained job before another action.')
+                        report(_('Schedule action stopped. Inspect the retained job before another action.'))
                         return
                     complete(result)
                 except Exception as error:
@@ -619,7 +864,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
         selected_inputs, selected_revision = input_identity(), revision
         if selected_plan is not None and approved_inputs != (selected_inputs, selected_revision):
             invalidate()
-            report('Preview the current exact goal and scope before saving a time.')
+            report(_('Preview the current exact goal and scope before saving a time.'))
             return
         def read_review():
             if selected_id is None:
@@ -633,7 +878,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
         def reviewed(captured):
             if (selected_revision != revision or selected_inputs != input_identity()
                     or selected_id != job_id or selected_plan is not plan):
-                report('The selected job or plan changed. Review its time again.')
+                report(_('The selected job or plan changed. Review its time again.'))
                 return
             from .assistant_schedule import choose_time
             value, plan_sha, previous_sha = captured
@@ -643,7 +888,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
             if (not alive or not library_current() or selected_revision != revision
                     or selected_inputs != input_identity()
                     or selected_id != job_id or selected_plan is not plan):
-                report('The selected job or scope changed during review. Nothing was scheduled.')
+                report(_('The selected job or scope changed during review. Nothing was scheduled.'))
                 return
             due, lateness = selected_time
             def save():
@@ -674,7 +919,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
             if schedule_timer is not None:
                 schedule_timer.Stop()
             change_busy(None)
-            report('The library changed. All foreground schedules were disarmed.')
+            report(_('The library changed. All foreground schedules were disarmed.'))
             return
         try:
             if schedule_session.has_due():
@@ -724,7 +969,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                'inspect its saved checkpoint before ordinary Resume.')
 
     def jobs(event=None):
-        nonlocal job_id, plan, approved_inputs, studio_results, model_goal
+        nonlocal job_id, plan, approved_inputs, studio_results, model_goal, model_selection
         if busy or not alive:
             return
         try:
@@ -739,7 +984,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
             return
         if not alive or busy:
             return
-        choice = wx.SingleChoiceDialog(dialog, 'Choose a saved local plan.', 'Assistant jobs',
+        choice = wx.SingleChoiceDialog(dialog, _('Choose a saved local plan.'), _('Assistant jobs'),
             [f'{row.id}; {row.status}; {row.completed}/{row.total}' for row in rows])
         try:
             answer = choice.ShowModal()
@@ -747,7 +992,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 return
             if not library_current():
                 invalidate()
-                report('The library location changed. Reopen the assistant.')
+                report(_('The library location changed. Reopen the assistant.'))
                 review.SetFocus()
                 return
             selected = choice.GetSelection() if answer == wx.ID_OK else -1
@@ -755,7 +1000,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 # Selection is not authority: the modal event loop and other
                 # local workers may have changed the owner or saved job.
                 invalidate()
-                model_goal = None
+                model_goal = model_selection = None
                 row = rows[selected]
                 try:
                     record = service.store.load(row.id)
@@ -798,7 +1043,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
             choice.Destroy()
 
     def templates(event=None):
-        nonlocal model_goal
+        nonlocal model_goal, model_selection
         if busy or not alive:
             return
         selected_plan, selected_job = plan, job_id
@@ -812,7 +1057,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
             return (alive and library_current() and selected_revision == revision
                     and selected_plan is plan and selected_job == job_id)
         if not current():
-            report('The current plan changed. Preview it again before opening workflow templates.')
+            report(_('The current plan changed. Preview it again before opening workflow templates.'))
             return
         from .assistant_templates import create_templates_dialog
         picker = None
@@ -826,7 +1071,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 if not current() or selected_inputs != input_identity():
                     raise ValueError('The workflow owner changed before its draft was accepted.')
                 invalidate()
-                model_goal = None
+                model_goal = model_selection = None
                 instruction.ChangeValue(draft)
                 report('Workflow draft loaded. Saved scope, schedule and execution permission were not copied. '
                        'Choose current library and folders, edit literal paths if needed, then Preview and Run.')
@@ -868,13 +1113,14 @@ def show_assistant(frame, *, production=None, on_ready=None):
 
     def help_text(event):
         from .desktop_app import show_text
-        show_text(dialog, 'Local assistant commands', HELP)
+        show_text(dialog, _('Local assistant commands'), HELP)
 
     for identity, callback in {'preview': preview, 'model': propose, 'run': run, 'pause': pause,
                                'jobs': jobs, 'help': help_text, 'close': close,
                                'schedule': schedule_current, 'schedules': schedules, 'disarm': disarm,
                                'templates': templates, 'studio': open_studio_result}.items():
         buttons[identity].Bind(wx.EVT_BUTTON, callback)
+    settings_button.Bind(wx.EVT_BUTTON, draft_settings)
     for control in (input_folder, output_folder, instruction, budget, file_budget, deadline):
         control.Bind(wx.EVT_TEXT, invalidate)
     scope_choice.Bind(wx.EVT_CHOICE, invalidate)
@@ -888,6 +1134,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 'scope': scope_choice, 'input': input_folder, 'full_backup': full_backup,
                 'file_budget': file_budget, 'pause': buttons['pause'], 'jobs': buttons['jobs'],
                 'folder_buttons': tuple(folder_buttons),
+                'draft_settings': settings_button, 'draft_settings_summary': settings_summary,
                 'schedule': buttons['schedule'], 'schedules': buttons['schedules'],
                 'disarm': buttons['disarm'], 'templates': buttons['templates'], 'studio': buttons['studio']})
         dialog.ShowModal()

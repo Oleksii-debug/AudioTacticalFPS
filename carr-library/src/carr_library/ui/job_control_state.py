@@ -18,15 +18,32 @@ class JobControlState:
         self.help_menu = help_menus[0] if len(help_menus) == 1 else None
 
     def lock(self, owner, *, keep_help):
+        if not _same_native(owner.menu_bar, self.bar):
+            raise RuntimeError('Desktop menu changed before job admission.')
         for name, control, _ in self.controls:
+            if not _same_native(getattr(owner, name, None), control):
+                raise RuntimeError('Desktop control changed before job admission.')
             if name == 'cancel_button':
                 control.Enable()
             else:
                 control.Disable()
-        for i, (menu, enabled) in enumerate(self.menus):
-            allowed = (keep_help and enabled and self.help_menu is not None
+        # Native control updates can change the menu order. Resolve current
+        # positions by identity and refuse an unowned menu rather than leaving
+        # an unknown command enabled during the job.
+        if not _same_native(owner.menu_bar, self.bar):
+            raise RuntimeError('Desktop menu changed before job admission.')
+        plan = []
+        for i in range(self.bar.GetMenuCount()):
+            menu = self.bar.GetMenu(i)
+            states = [enabled for captured, enabled in self.menus
+                      if _same_native(menu, captured)]
+            if len(states) != 1:
+                raise RuntimeError('Desktop menu changed before job admission.')
+            allowed = (keep_help and states[0] and self.help_menu is not None
                        and _same_native(menu, self.help_menu))
-            self.bar.EnableTop(i, bool(allowed))
+            plan.append(bool(allowed))
+        for i, allowed in enumerate(plan):
+            self.bar.EnableTop(i, allowed)
 
     def restore(self, owner):
         # A rebuilt panel/menu is not owned by this operation's snapshot.
@@ -41,9 +58,19 @@ class JobControlState:
         bar = owner.menu_bar
         if not _same_native(bar, self.bar):
             return
-        for i in range(bar.GetMenuCount()):
-            menu = bar.GetMenu(i)
-            states = [enabled for captured, enabled in self.menus
-                      if _same_native(menu, captured)]
-            if len(states) == 1:
-                bar.EnableTop(i, states[0])
+        try:
+            count = bar.GetMenuCount()
+        except RuntimeError:
+            # A destroyed bar cannot be restored; still deliver the job result.
+            return
+        for i in range(count):
+            try:
+                menu = bar.GetMenu(i)
+                states = [enabled for captured, enabled in self.menus
+                          if _same_native(menu, captured)]
+                if len(states) == 1:
+                    bar.EnableTop(i, states[0])
+            except RuntimeError:
+                # Match the destroyed-control policy above: one dead wrapper
+                # must not suppress restoration of the remaining live menus.
+                continue

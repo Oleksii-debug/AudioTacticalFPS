@@ -3,6 +3,9 @@ name: RES-15 integrated source qualification
 on:
   push:
     branches:
+      - 'resonance/res15-qualification-*'
+      - resonance/res15-pr-6b89e8e-combined-qualification
+      - resonance/res15-7185e98-converged-receipts
       - resonance/res15-res11-res13-909-6a400ab
       - resonance/res15-957-939-vault-ebae42e
       - resonance/res15-reconcile-50c9fc8
@@ -31,6 +34,9 @@ on:
       - resonance/cloud-handoff
     paths:
       - '.github/workflows/res15-integrated-source.yml'
+      - 'carr-library/scripts/ci_check.py'
+      - 'carr-library/scripts/res15_check_junit.py'
+      - 'carr-library/tests/packaging/test_res15_*.py'
 
 permissions:
   contents: read
@@ -44,7 +50,7 @@ concurrency:
 
 jobs:
   windows-source:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (startsWith(github.head_ref, 'resonance/res15-pr-') || startsWith(github.head_ref, 'resonance/res03-stem-label-authority-')))
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (startsWith(github.head_ref, 'resonance/res15-pr-') || startsWith(github.head_ref, 'resonance/res15-qualification-') || startsWith(github.head_ref, 'resonance/res03-stem-label-authority-')))
     name: Windows / exact source / academic, translation, reader and production
     runs-on: windows-2022
     timeout-minutes: 90
@@ -135,7 +141,7 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 12
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/e2e/test_academic_workflow.py tests/e2e/test_academic_workflows.py tests/e2e/test_research_workflows.py tests/ingest/test_retained_assets_recovery.py tests/research/test_saved_evidence_read_bounds.py tests/search/test_res11_model_free_evaluation.py tests/search/test_res11_retrieval_metrics.py 2>&1 | Tee-Object res15-source-results/academic.txt
+          python -B scripts/ci_check.py --jobs 2 tests/e2e/test_academic_workflow.py tests/e2e/test_academic_workflows.py tests/e2e/test_research_workflows.py tests/ingest/test_retained_assets_recovery.py tests/research/test_saved_evidence_read_bounds.py tests/search/test_res11_model_free_evaluation.py tests/search/test_res11_retrieval_metrics.py tests/search/test_thematic_catalog_handoff.py 2>&1 | Tee-Object res15-source-results/academic.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Translation and UI projection
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
@@ -147,7 +153,7 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 12
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_production.py tests/e2e/test_audio_cli.py tests/audio/test_production_integrity.py tests/audio/test_project_backup.py tests/audio/test_audio_backup.py tests/audio/test_res04_neutral_timing.py 2>&1 | Tee-Object res15-source-results/production.txt
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_production.py tests/e2e/test_audio_cli.py tests/audio/test_production_integrity.py tests/audio/test_project_backup.py tests/audio/test_audio_backup.py tests/audio/test_res04_neutral_timing.py tests/audio/test_res03_measured_mapping_cancel.py 2>&1 | Tee-Object res15-source-results/production.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Reader lifecycle
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -180,13 +186,13 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 12
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/packaging/test_res15_check_junit.py tests/packaging/test_res15_required_execution.py tests/language_qualification/test_catalog.py tests/language_qualification/test_ui.py tests/language_qualification/test_res15_language_boundary.py 2>&1 | Tee-Object res15-source-results/language-receipt.txt
+          python -B scripts/ci_check.py --jobs 2 tests/packaging/test_res15_check_junit.py tests/packaging/test_res15_required_execution.py tests/packaging/test_res15_workflow_admission.py tests/packaging/test_res15_strict_lifecycle.py tests/packaging/test_res15_unique_selection.py tests/packaging/test_res15_runner_receipt_structure.py tests/packaging/test_res15_nested_outcome_receipts.py tests/language_qualification/test_catalog.py tests/language_qualification/test_ui.py tests/language_qualification/test_res15_language_boundary.py 2>&1 | Tee-Object res15-source-results/language-receipt.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Current OmniVoice profile and PCM source boundaries
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 12
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_omnivoice_output_signal.py tests/audio/test_omnivoice_runtime_inventory.py tests/audio/test_res01_dialog_manifest_authority.py tests/audio/test_res01_portable_receipt.py 2>&1 | Tee-Object res15-source-results/voice-receiver.txt
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_omnivoice_output_signal.py tests/audio/test_omnivoice_runtime_inventory.py tests/audio/test_res01_dialog_manifest_authority.py tests/audio/test_res01_portable_receipt.py tests/audio/test_dordiai_output_identity.py 2>&1 | Tee-Object res15-source-results/voice-receiver.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Current restore admission and localized search
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
@@ -198,7 +204,7 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 12
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/packaging/test_res14_delivery_shared_admission.py tests/packaging/test_res14_update_metadata_admission.py tests/security/test_res14_update_path_identity.py 2>&1 | Tee-Object res15-source-results/delivery-receiver.txt
+          python -B scripts/ci_check.py --jobs 2 tests/packaging/test_res14_delivery_shared_admission.py tests/packaging/test_res14_update_metadata_admission.py tests/security/test_res14_update_path_identity.py tests/packaging/test_res14_pdfium_sbom_identity.py tests/ui/test_res14_pdfium_credits.py 2>&1 | Tee-Object res15-source-results/delivery-receiver.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Actual Flite and FFmpeg production through local synthetic HTTP
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -228,7 +234,7 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 18
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/reader/test_res02_preview_boundaries.py tests/reader/test_res02_unicode_structure.py tests/test_res07_bridge_integrity.py 2>&1 | Tee-Object res15-source-results/reader-asr-current.txt
+          python -B scripts/ci_check.py --jobs 2 tests/reader/test_res02_preview_boundaries.py tests/reader/test_res02_piper_reader_probe.py tests/reader/test_res02_unicode_structure.py tests/test_res07_bridge_integrity.py 2>&1 | Tee-Object res15-source-results/reader-asr-current.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Current voice PCM and recording settlement
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -276,7 +282,7 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 20
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/e2e/test_res10_mixed_corpus.py tests/citations/test_res10_same_edition_revision_snapshot.py tests/citations/test_res11_underline_exports.py tests/e2e/test_res11_topic_export_cancellation.py tests/research/test_res11_export_preflight.py 2>&1 | Tee-Object res15-source-results/mixed-import-citation-current.txt
+          python -B scripts/ci_check.py --jobs 2 tests/e2e/test_res10_mixed_corpus.py tests/e2e/test_res10_batch_result_binding.py tests/citations/test_res10_same_edition_revision_snapshot.py tests/citations/test_res11_underline_exports.py tests/e2e/test_res11_topic_export_cancellation.py tests/research/test_res11_export_preflight.py 2>&1 | Tee-Object res15-source-results/mixed-import-citation-current.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Current chapter identity, cursor and speech preparation
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -362,7 +368,7 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 18
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_res06_json_object_planning.py tests/assistant/test_res06_complex_model_replay.py tests/search/test_res11_hybrid_terminal_admission.py tests/search/test_res11_source_evidence_admission.py tests/search/test_hybrid_clock_budget.py tests/search/test_thematic_hybrid_handoff.py tests/search/test_thematic_hybrid_fusion.py 2>&1 | Tee-Object res15-source-results/planning-hybrid-current.txt
+          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_res06_json_object_planning.py tests/assistant/test_res06_local_step_schema.py tests/assistant/test_res06_complex_model_replay.py tests/search/test_res11_hybrid_terminal_admission.py tests/search/test_res11_source_evidence_admission.py tests/search/test_hybrid_clock_budget.py tests/search/test_thematic_hybrid_handoff.py tests/search/test_thematic_hybrid_fusion.py 2>&1 | Tee-Object res15-source-results/planning-hybrid-current.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Current exact music clocks and generation intent
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -420,7 +426,7 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 18
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_res09_escaped_backticks.py tests/assistant/test_res09_escaped_shared_index.py tests/assistant/test_res12_translation_preflight.py 2>&1 | Tee-Object res15-source-results/translation-literal-preflight.txt
+          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_res09_escaped_backticks.py tests/assistant/test_res09_autolink_literals.py tests/assistant/test_res09_escaped_shared_index.py tests/assistant/test_res12_translation_preflight.py 2>&1 | Tee-Object res15-source-results/translation-literal-preflight.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Current production role-effect boundaries and ASR finalization
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -438,7 +444,7 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 18
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/catalog/test_res10_archive_streaming_matrix.py tests/catalog/test_archive_portability.py tests/e2e/test_res10_archive_directory_import.py tests/e2e/test_epub_import.py tests/audio/test_res03_narration_planner_compat.py tests/audio/test_res03_speech_boundaries.py tests/ui/test_audio_playback_controls.py tests/ui/test_res07_session_guards.py tests/ui/test_transcription_dialog.py tests/assistant/test_res09_local_header_budget.py tests/e2e/test_res06_local_llm_wait.py 2>&1 | Tee-Object res15-source-results/finalization.txt
+          python -B scripts/ci_check.py --jobs 2 tests/catalog/test_res10_archive_streaming_matrix.py tests/catalog/test_archive_portability.py tests/e2e/test_res10_archive_directory_import.py tests/e2e/test_epub_import.py tests/extract/test_epub_ordered.py tests/extract/test_epub_navigation.py tests/audio/test_res03_narration_planner_compat.py tests/audio/test_res03_speech_boundaries.py tests/ui/test_audio_playback_controls.py tests/ui/test_res07_session_guards.py tests/ui/test_transcription_dialog.py tests/assistant/test_res09_local_header_budget.py tests/e2e/test_res06_local_llm_wait.py 2>&1 | Tee-Object res15-source-results/finalization.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -B scripts/ci_check.py --allow-loopback tests/assistant/test_res09_gateway_loopback.py 2>&1 | Tee-Object res15-source-results/translation-loopback.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -447,6 +453,59 @@ jobs:
         timeout-minutes: 3
         run: |
           python -B scripts/windows_transcription_smoke.py --native --source 2>&1 | Tee-Object res15-source-results/transcription-native.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Current publication close and exact citation metadata
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res12_publication_flush_close.py tests/search/test_res11_gold_metadata_binding.py 2>&1 | Tee-Object res15-source-results/publication-citation-current.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Current reader voice inventory and SAPI request admission
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res02_registry_atomic_inventory.py tests/audio/test_res02_voice_inventory.py tests/audio/test_res02_engine_unavailable_status.py tests/audio/test_sapi_native_worker_admission.py 2>&1 | Tee-Object res15-source-results/reader-voice-inventory-current.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Current OmniVoice runtime admission, language evidence and DAISY chapter export
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_kx47_omnivoice.py tests/audio/test_res01_omnivoice_final_admission.py tests/audio/test_res01_preflight_language_evidence.py tests/audio/test_res03_chapter_metadata.py 2>&1 | Tee-Object res15-source-results/voice-daisy-current.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Current voice/DAISY qualification failed.' }
+
+      - name: Current OCR text authority, isolated restore, schedule review and Braille ABI
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/extract/test_res10_tsv_text_authority.py tests/storage/test_res12_ambiguous_runtime_restore.py tests/assistant/test_res13_schedule_review.py tests/reader/test_res13_braille_abi.py 2>&1 | Tee-Object res15-source-results/ocr-recovery-access-current.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Current utterance, ASR numeric, exact-edition and OCR replacement contracts
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/reader/test_utterance_boundaries.py tests/test_res07_numeric_admission.py tests/search/test_res11_exact_edition_holdout.py tests/extract/test_ocr_page_coverage.py 2>&1 | Tee-Object res15-source-results/current-cross-module.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Current portable trust and registered voice profile handoff
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/security/test_trust_file_boundaries.py tests/assistant/test_res06_registered_profile_handoff.py 2>&1 | Tee-Object res15-source-results/current-trust-profile.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Current cross-module recording, voice admission, PCM and citation recovery
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 18
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res04_pcm_partitions.py tests/audio/test_res12_project_restore_close.py tests/citations/test_finish_label_integrity.py tests/citations/test_res11_visible_printed_label.py tests/storage/test_pending_backup.py tests/audio/test_recording.py tests/audio/test_res01_omnivoice_avx2_guard.py 2>&1 | Tee-Object res15-source-results/current-cross-module-recovery.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Current bounded import, pronunciation worker and speaker progress
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/ingest/test_res10_existing_asset_inventory_bound.py tests/reader/test_pronunciation_worker_contract.py tests/ui/test_transcription_diarization.py tests/storage/test_res12_pending_sqlite_close.py tests/audio/test_res06_working_directory_provenance.py tests/reader/test_res02_langid_startup.py tests/storage/test_res12_sqlite_snapshot_owners.py tests/storage/test_res12_graph_owner_close.py tests/storage/test_res12_library_stage_owners.py tests/assistant/test_res06_direct_operation_receipt.py tests/storage/test_res12_storage_transaction_owners.py tests/storage/test_res12_v2_migration_owners.py tests/extract/test_res10_docx_root_coverage.py tests/extract/test_res10_docx_text_paths.py 2>&1 | Tee-Object res15-source-results/current-import-pronunciation-speaker.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Current signed update TLS loopback only
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          python -B scripts/ci_check.py --allow-loopback tests/security/test_update_https.py 2>&1 | Tee-Object res15-source-results/current-update-tls.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Preserve source qualification evidence
         if: always()
@@ -458,7 +517,7 @@ jobs:
           retention-days: 7
 
   linux-retention:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (startsWith(github.head_ref, 'resonance/res15-pr-') || startsWith(github.head_ref, 'resonance/res03-stem-label-authority-')))
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (startsWith(github.head_ref, 'resonance/res15-pr-') || startsWith(github.head_ref, 'resonance/res15-qualification-') || startsWith(github.head_ref, 'resonance/res03-stem-label-authority-')))
     name: Linux / exact retained source and POSIX permissions
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -505,7 +564,7 @@ jobs:
       - name: Direct receipt gate and POSIX storage recheck
         run: |
           set -euo pipefail
-          PYTHONPATH="$PWD/src:$PWD" python -B scripts/res15_check_junit.py --pytest --noconftest -q tests/packaging/test_res15_check_junit.py tests/packaging/test_res15_required_execution.py --junitxml=res15-linux-results/receipt-gate.xml 2>&1 | tee res15-linux-results/receipt-gate.txt
+          PYTHONPATH="$PWD/src:$PWD" python -B scripts/res15_check_junit.py --pytest --noconftest -q tests/packaging/test_res15_check_junit.py tests/packaging/test_res15_required_execution.py tests/packaging/test_res15_workflow_admission.py tests/packaging/test_res15_strict_lifecycle.py tests/packaging/test_res15_unique_selection.py tests/packaging/test_res15_runner_receipt_structure.py tests/packaging/test_res15_nested_outcome_receipts.py --junitxml=res15-linux-results/receipt-gate.xml 2>&1 | tee res15-linux-results/receipt-gate.txt
           python -B scripts/res15_check_junit.py res15-linux-results/receipt-gate.xml
           python -B scripts/ci_check.py tests/audio/test_res12_storage_recheck.py 2>&1 | tee res15-linux-results/storage-recheck.txt
       - name: Linux publication mutation cases including Windows-inapplicable open-stage replacement
@@ -551,8 +610,56 @@ jobs:
           python -m pip check
           python -m pip list --format=json > res15-linux-results/finalization-dependencies.json
           PYTHONPATH="$PWD/src:$PWD" python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve()); import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
-          python -B scripts/ci_check.py --jobs 2 tests/catalog/test_res10_archive_streaming_matrix.py tests/catalog/test_archive_portability.py tests/e2e/test_res10_archive_directory_import.py tests/e2e/test_epub_import.py tests/audio/test_res03_narration_planner_compat.py tests/audio/test_res03_speech_boundaries.py tests/ui/test_audio_playback_controls.py tests/ui/test_res07_session_guards.py tests/ui/test_transcription_dialog.py tests/assistant/test_res09_local_header_budget.py tests/e2e/test_res06_local_llm_wait.py 2>&1 | tee res15-linux-results/finalization.txt
+          python -B scripts/ci_check.py --jobs 2 tests/catalog/test_res10_archive_streaming_matrix.py tests/catalog/test_archive_portability.py tests/e2e/test_res10_archive_directory_import.py tests/e2e/test_epub_import.py tests/extract/test_epub_ordered.py tests/extract/test_epub_navigation.py tests/audio/test_res03_narration_planner_compat.py tests/audio/test_res03_speech_boundaries.py tests/ui/test_audio_playback_controls.py tests/ui/test_res07_session_guards.py tests/ui/test_transcription_dialog.py tests/assistant/test_res09_local_header_budget.py tests/e2e/test_res06_local_llm_wait.py tests/audio/test_res03_measured_mapping_cancel.py tests/packaging/test_res14_pdfium_sbom_identity.py tests/ui/test_res14_pdfium_credits.py tests/reader/test_res02_piper_reader_probe.py tests/assistant/test_res06_local_step_schema.py tests/assistant/test_res09_autolink_literals.py tests/e2e/test_res10_batch_result_binding.py 2>&1 | tee res15-linux-results/finalization.txt
           python -B scripts/ci_check.py --allow-loopback tests/assistant/test_res09_gateway_loopback.py 2>&1 | tee res15-linux-results/translation-loopback.txt
+      - name: Current portable reader voice inventory admission
+        if: ${{ !cancelled() }}
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res02_registry_atomic_inventory.py tests/audio/test_res02_voice_inventory.py tests/audio/test_res02_engine_unavailable_status.py 2>&1 | tee res15-linux-results/reader-voice-inventory-current.txt
+      - name: Current publication close, citation metadata and native POSIX lease lifecycle
+        if: ${{ !cancelled() }}
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res12_publication_flush_close.py tests/search/test_res11_gold_metadata_binding.py tests/test_res12_legacy_lease_retirement.py tests/test_res12_per_lease_release_race.py tests/test_res12_retained_lease_slots.py 2>&1 | tee res15-linux-results/publication-citation-lease-current.txt
+      - name: Current portable OCR text authority, isolated restore, schedule review and Braille ABI
+        if: ${{ !cancelled() }}
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 tests/extract/test_res10_tsv_text_authority.py tests/storage/test_res12_ambiguous_runtime_restore.py tests/assistant/test_res13_schedule_review.py tests/reader/test_res13_braille_abi.py 2>&1 | tee res15-linux-results/ocr-recovery-access-current.txt
+      - name: Current portable utterance, ASR numeric, exact-edition and OCR replacement contracts
+        if: ${{ !cancelled() }}
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 tests/reader/test_utterance_boundaries.py tests/test_res07_numeric_admission.py tests/search/test_res11_exact_edition_holdout.py tests/extract/test_ocr_page_coverage.py 2>&1 | tee res15-linux-results/current-cross-module.txt
+      - name: Current portable trusted file boundaries
+        if: ${{ !cancelled() }}
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 tests/security/test_trust_file_boundaries.py 2>&1 | tee res15-linux-results/current-trust.txt
+      - name: Current portable PCM, citation and pending recovery
+        if: ${{ !cancelled() }}
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res04_pcm_partitions.py tests/audio/test_res12_project_restore_close.py tests/citations/test_finish_label_integrity.py tests/citations/test_res11_visible_printed_label.py tests/storage/test_pending_backup.py 2>&1 | tee res15-linux-results/current-cross-module-recovery.txt
+      - name: Current portable bounded import, pronunciation worker and speaker progress
+        if: ${{ !cancelled() }}
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 tests/ingest/test_res10_existing_asset_inventory_bound.py tests/reader/test_pronunciation_worker_contract.py tests/ui/test_transcription_diarization.py tests/storage/test_res12_pending_sqlite_close.py tests/audio/test_res06_working_directory_provenance.py tests/reader/test_res02_langid_startup.py tests/storage/test_res12_sqlite_snapshot_owners.py tests/storage/test_res12_graph_owner_close.py tests/storage/test_res12_library_stage_owners.py tests/assistant/test_res06_direct_operation_receipt.py tests/storage/test_res12_storage_transaction_owners.py tests/storage/test_res12_v2_migration_owners.py 2>&1 | tee res15-linux-results/current-import-pronunciation-speaker.txt
+      - name: Current portable signed update TLS loopback only
+        if: ${{ !cancelled() }}
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --allow-loopback tests/security/test_update_https.py 2>&1 | tee res15-linux-results/current-update-tls.txt
       - name: Preserve POSIX evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

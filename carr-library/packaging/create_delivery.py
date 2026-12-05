@@ -2,6 +2,8 @@
 
 The default uses two archives. --single-archive includes the complete bundle
 and its corresponding sources in one ZIP. Extract completely before setup.
+--installation-route owner-local explicitly selects the sealed SetupOnThisPC
+entrypoint, even when the ordinary System32 Setup.cmd is also included.
 The unchanged bundle manifest requires their union. No supplied Python code,
 native executable or model is loaded. Use private local build directories.
 The currently reviewed FFmpeg packs and supplemental Microsoft runtime are
@@ -42,6 +44,19 @@ MAX_TOTAL = 2 * 1024 ** 3 - 1
 INSTRUCTIONS = ("Extract both archives into the same destination so their shared "
                 "Universal-Research-Library folder contains the complete manifest inventory. "
                 "Only then run Install.cmd. The application ZIP alone is incomplete.")
+OWNER_LOCAL_SETUP_SOURCES = {
+    "SetupOnThisPC.cmd": "SetupOnThisPC.cmd",
+    "SetupLocalAudio.cmd": "SetupLocalAudio.cmd",
+    "Install.cmd": "Install.cmd",
+    "install_windows.py": "install_windows.py",
+    **{"tools/install-setup/" + name: name for name in (
+        "setup_local_install.py", "local-install-helper.lock.json",
+        "prepare_native_runtime.py", "add_native_runtime.py", "install_windows.py",
+        "native-runtime/source-lock.json", "native-runtime/pe-compatibility.json",
+        "native-runtime/README.txt")},
+    **{"tools/audio-setup/" + name: name for name in (
+        "setup_local_audio.py", "prepare_ffmpeg_runtime.py", "audio-runtime/source-lock.json")},
+}
 
 
 def _check(cancelled):
@@ -525,12 +540,32 @@ def _write_verified_bytes(path, expected, cancelled):
     return stamp
 
 
+def _require_owner_local_setup(data, cancelled=lambda: False):
+    """Bind the explicit download/with-audio entrypoint to these trusted sources.
+
+    Read only repository-owned source bytes. Never import or execute a helper
+    from the bundle. The complete sealed payload is verified by the caller.
+    """
+    files = data["files"]
+    if (data.get("bundled_python") is not True or "runtime/python.exe" not in files
+            or not set(OWNER_LOCAL_SETUP_SOURCES).issubset(files)):
+        raise ValueError("The owner-local route requires included Python and the complete sealed setup/audio helpers.")
+    for bundled, source in OWNER_LOCAL_SETUP_SOURCES.items():
+        _check(cancelled)
+        with _file(HERE / source) as stream:
+            digest, _ = _stream(stream, cancelled, limit=2 * CHUNK)
+        if files[bundled] != digest:
+            raise ValueError("The owner-local setup helper differs from the exact trusted source: " + bundled)
+
+
 def create_delivery(bundle, expected_source_commit, output, *, source_companion=None,
-                    single_archive=False, cancelled=lambda: False):
+                    single_archive=False, installation_route="default", cancelled=lambda: False):
     """Publish a new verified delivery directory; reuse a companion without copying it."""
     _check(cancelled)
     if type(single_archive) is not bool:
         raise ValueError("The complete archive selection must be a boolean.")
+    if type(installation_route) is not str or installation_route not in ("default", "owner-local"):
+        raise ValueError("Choose the default or explicit owner-local installation route.")
     if single_archive and source_companion is not None:
         raise ValueError("A complete archive includes its sources; a separate companion cannot be reused.")
     bundle, output = _absolute(bundle), _absolute(output)
@@ -547,6 +582,8 @@ def create_delivery(bundle, expected_source_commit, output, *, source_companion=
     if max(sizes) > MAX_FILE or sum(sizes) > MAX_TOTAL:
         raise ValueError("Bundle exceeds the delivery size limit.")
     _trusted_verify(bundle, manifest_bytes=raw)
+    if installation_route == "owner-local":
+        _require_owner_local_setup(data, cancelled)
     _check(cancelled)
     if _read_manifest(bundle, cancelled) != raw:
         raise ValueError("Bundle manifest changed during verification.")
@@ -582,27 +619,33 @@ def create_delivery(bundle, expected_source_commit, output, *, source_companion=
             archives["application"].update(path=app_name, reused=False)
             archives["sources"].update(path=str(companion) if source_companion is not None else source_name,
                                        reused=source_companion is not None)
-        setup = "Setup.cmd" in data["files"]
-        local_setup = (not setup and data.get("bundled_python") is True
+        setup = installation_route == "default" and "Setup.cmd" in data["files"]
+        local_setup = (installation_route == "owner-local" or
+                      (not setup and data.get("bundled_python") is True
                        and {"SetupOnThisPC.cmd", "runtime/python.exe",
                             "tools/install-setup/setup_local_install.py",
-                            "tools/install-setup/local-install-helper.lock.json"}.issubset(data["files"]))
+                            "tools/install-setup/local-install-helper.lock.json"}.issubset(data["files"])))
         local_audio = {"SetupLocalAudio.cmd", "tools/audio-setup/setup_local_audio.py",
                        "tools/audio-setup/prepare_ffmpeg_runtime.py",
                        "tools/audio-setup/audio-runtime/source-lock.json"}.issubset(data["files"])
+        entrypoint = "Setup.cmd" if setup else "SetupOnThisPC.cmd" if local_setup else "Install.cmd"
         instructions = (INSTRUCTIONS.replace("Only then run Install.cmd.", "Only then run Setup.cmd.")
                         if setup else INSTRUCTIONS.replace("Only then run Install.cmd.",
                         "Only then run SetupOnThisPC.cmd to prepare and install on this computer.")
                         if local_setup else INSTRUCTIONS)
+        if installation_route == "owner-local":
+            instructions = INSTRUCTIONS.replace("Only then run Install.cmd.", "Only then run " + entrypoint + ".")
         if single_archive:
             instructions = ("Extract the complete ZIP into a new destination. "
                             "All required corresponding sources are included. Only then run "
-                            + ("Setup.cmd" if setup else "SetupOnThisPC.cmd" if local_setup else "Install.cmd") + ".")
+                            + entrypoint + ".")
         report = {"schema": 1, "kind": "private-local-complete-delivery" if single_archive else "private-local-delivery",
                   "source_commit": expected_source_commit,
                   "source_tree": _tree(expected_source_commit), "manifest_sha256": hashlib.sha256(raw).hexdigest(),
                   "manifest_bytes": len(raw), "manifest_payload_files": len(data["files"]),
                   "archive_prefix": PREFIX, "archives": archives, "instructions": instructions,
+                  "installation_route": "owner-local" if local_setup else "standard" if setup else "direct-offline",
+                  "setup_entrypoint": entrypoint,
                   "boundaries": {"manifest_unchanged": True, "both_archives_required": not single_archive,
                                  "inventory": "Only sealed files plus the exact bundle manifest",
                                  "source_claim": "Matches the expected commit; upstream canonical builder verifies wheel source",
@@ -653,10 +696,13 @@ def main(argv=None):
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--source-companion", type=Path, help="Reuse an existing verified single-entry Sources ZIP without copying it")
     parser.add_argument("--single-archive", action="store_true", help="Include the complete sealed bundle and sources in one verified ZIP")
+    parser.add_argument("--installation-route", choices=("default", "owner-local"), default="default",
+                        help="Explicitly select the complete sealed owner-local setup; the default preserves standard Setup.cmd priority")
     args = parser.parse_args(argv)
     print(json.dumps(create_delivery(args.bundle, args.source_commit, args.output,
                                     source_companion=args.source_companion,
-                                    single_archive=args.single_archive), indent=2))
+                                    single_archive=args.single_archive,
+                                    installation_route=args.installation_route), indent=2))
 
 
 if __name__ == "__main__":

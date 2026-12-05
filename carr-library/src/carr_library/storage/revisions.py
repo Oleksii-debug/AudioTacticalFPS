@@ -541,10 +541,13 @@ class Storage:
         path = Path(path)
         if os.path.lexists(path) or _sidecars(path):
             raise FileExistsError(path)
-        with TemporaryDirectory(prefix='.carr-backup-', dir=path.parent) as work:
-            staged = Path(work) / 'snapshot.db'
-            dst = sqlite3.connect(staged)
-            try:
+        from ..audio.jobs import _close_stage_resource, publish_noreplace
+        with _close_stage_resource(
+                TemporaryDirectory(prefix='.carr-backup-', dir=path.parent),
+                label='SQLite snapshot stage', close=lambda directory: directory.cleanup()) as directory:
+            staged = Path(directory.name) / 'snapshot.db'
+            with _close_stage_resource(sqlite3.connect(staged), label='SQLite snapshot writer',
+                                       close_errors=(OSError, sqlite3.Error)) as dst:
                 page_size = self.db.execute('PRAGMA page_size').fetchone()[0]
                 def progress(status, remaining, total):
                     check()
@@ -555,33 +558,30 @@ class Storage:
                 # Convert only the private snapshot to a standalone database.
                 if dst.execute('PRAGMA journal_mode=DELETE').fetchone()[0] != 'delete':
                     raise ValueError('snapshot journal mode is not DELETE')
-            finally:
-                dst.close()
             check()
             if maximum_bytes is not None and staged.stat().st_size > maximum_bytes:
                 raise ValueError('database exceeds the selected backup byte budget')
-            copy = Storage(staged)
-            try:
+            with _close_stage_resource(Storage(staged), label='SQLite snapshot verifier',
+                                       close_errors=(OSError, sqlite3.Error)) as copy:
                 copy.db.set_progress_handler(lambda: int(bool(cancelled())), 10000)
-                try:
-                    copy.check()
-                except sqlite3.Error:
+                with _close_stage_resource(copy.db, label='SQLite snapshot progress handler',
+                                           close=lambda db: db.set_progress_handler(None, 0),
+                                           close_errors=(OSError, sqlite3.Error)):
+                    try:
+                        copy.check()
+                    except sqlite3.Error:
+                        check()
+                        raise
                     check()
-                    raise
-                check()
-            finally:
-                copy.db.set_progress_handler(None, 0)
-                copy.close()
             if _sidecars(staged):
                 raise ValueError('snapshot has sidecars')
-            with staged.open('r+b') as file:
+            with _close_stage_resource(staged.open('r+b'), label='SQLite snapshot flush file') as file:
                 os.fsync(file.fileno())
             # Atomic no-replace publication, including a competing writer.
             # Unsupported filesystems fail closed; no overwrite/copy fallback.
             if _sidecars(path):
                 raise FileExistsError(path)
             check()
-            from ..audio.jobs import publish_noreplace
             publish_noreplace(staged, path, cancelled=cancelled)
 
 
@@ -597,14 +597,16 @@ def migrate_v2_snapshot(source, destination):
         raise FileNotFoundError(source)
     if os.path.lexists(destination) or _sidecars(destination):
         raise FileExistsError(destination)
-    with TemporaryDirectory(prefix='.carr-migrate-', dir=destination.parent) as work:
-        staged = Path(work) / 'library.db'
-        original = Storage(source, schema_version=2)
-        try:
+    from ..audio.jobs import _close_stage_resource
+    with _close_stage_resource(
+            TemporaryDirectory(prefix='.carr-migrate-', dir=destination.parent),
+            label='V2 migration stage', close=lambda stage: stage.cleanup()) as stage:
+        staged = Path(stage.name) / 'library.db'
+        with _close_stage_resource(Storage(source, schema_version=2),
+                label='V2 migration source', close_errors=(OSError, sqlite3.Error)) as original:
             original.backup(staged)
-        finally:
-            original.close()
-        with closing(sqlite3.connect(staged, isolation_level=None)) as db:
+        with _close_stage_resource(sqlite3.connect(staged, isolation_level=None),
+                label='V2 migration writer', close_errors=(OSError, sqlite3.Error)) as db:
             db.execute('PRAGMA foreign_keys=ON')
             db.execute('PRAGMA recursive_triggers=ON')
             db.execute('BEGIN IMMEDIATE')
@@ -619,11 +621,11 @@ def migrate_v2_snapshot(source, destination):
                 db.execute('PRAGMA user_version=3')
                 db.commit()
             except BaseException:
-                db.rollback()
-                raise
-        upgraded = Storage(staged, schema_version=3)
-        try:
+                with _close_stage_resource(db, label='V2 migration rollback',
+                        close=lambda connection: connection.rollback(),
+                        close_errors=(OSError, sqlite3.Error)):
+                    raise
+        with _close_stage_resource(Storage(staged, schema_version=3),
+                label='V2 migration verifier', close_errors=(OSError, sqlite3.Error)) as upgraded:
             upgraded.backup(destination)
-        finally:
-            upgraded.close()
     return destination

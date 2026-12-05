@@ -148,3 +148,99 @@ def test_multilingual_interval_labels_roundtrip_utf8_json(review, interval):
     else:
         assert result['matched_cues'] == 1
         assert result['mean_absolute_boundary_error_ms'] == 0
+
+
+def row(speaker, start, end):
+    return dict(speaker=speaker, start_ms=start, end_ms=end)
+
+
+def evaluate(ref, hyp, duration=100):
+    return review_speaker_timing(ref, hyp, duration_ms=duration, include_diagnostics=True)
+
+
+def test_legacy_result_shape_is_unchanged():
+    ref, hyp = [row('a', 0, 100)], [row('x', 0, 100)]
+    detailed = evaluate(ref, hyp)
+    assert detailed.pop('diagnostics')
+    assert detailed == review_speaker_timing(ref, hyp, duration_ms=100)
+
+
+def test_overlap_does_not_hide_unrecognized_speaker():
+    result = evaluate([row('a', 0, 100), row('b', 50, 100)], [row('x', 0, 100)])
+    diag = result['diagnostics']
+    assert diag['reference_strata']['single']['der'] == 0
+    overlap = diag['reference_strata']['overlap']
+    assert (overlap['wall_ms'], overlap['reference_speaker_ms'], overlap['missed_speaker_ms'], overlap['der']) == (50, 100, 50, .5)
+    assert diag['per_reference_speaker']['a'] == dict(reference_ms=100, correct_ms=100, recall=1, hypothesis_label='x')
+    assert diag['per_reference_speaker']['b'] == dict(reference_ms=50, correct_ms=0, recall=0, hypothesis_label=None)
+
+
+def test_silence_has_false_alarm_but_no_der_denominator():
+    result = evaluate([], [row('x', 10, 90)])
+    diag = result['diagnostics']
+    silence = diag['reference_strata']['silence']
+    assert silence['wall_ms'] == 100 and silence['false_alarm_speaker_ms'] == 80
+    assert silence['der'] is None and diag['per_reference_speaker'] == {}
+    assert all(v['der'] is None for v in diag['reference_strata'].values())
+
+
+def test_global_mapping_not_reoptimized_in_overlap_stratum():
+    # x is globally assigned to a, even where b is the only active reference.
+    ref = [row('a', 0, 70), row('b', 60, 100)]
+    result = evaluate(ref, [row('x', 0, 100)])
+    diag = result['diagnostics']
+    assert result['hypothesis_to_reference'] == {'x': 'a'}
+    assert diag['reference_strata']['single']['confusion_speaker_ms'] == 30
+    assert diag['per_reference_speaker']['b']['recall'] == 0
+
+
+def test_repeated_same_label_is_not_double_counted():
+    ref = [row('a', 0, 80), row('a', 20, 100)]
+    diag = evaluate(ref, [row('x', 0, 100)])['diagnostics']
+    assert diag['reference_strata']['overlap']['wall_ms'] == 0
+    assert diag['per_reference_speaker']['a']['reference_ms'] == 100
+
+
+def test_diagnostic_strata_match_independent_random_frame_oracle():
+    rng = random.Random(72)
+    keys = ('reference_speaker_ms', 'hypothesis_speaker_ms', 'missed_speaker_ms',
+            'false_alarm_speaker_ms', 'confusion_speaker_ms', 'correct_speaker_ms')
+    for _ in range(60):
+        def generate(labels):
+            return [row(rng.choice(labels), a, rng.randrange(a+1, 21))
+                    for a in (rng.randrange(20) for _ in range(rng.randrange(8)))]
+        ref, hyp = generate('abc'), generate('xyz')
+        result = evaluate(ref, hyp, 20)
+        diag, mapping = result['diagnostics'], result['hypothesis_to_reference']
+        oracle = {k:dict.fromkeys(('wall_ms', *keys), 0) for k in ('silence', 'single', 'overlap')}
+        for t in range(20):
+            r = {v['speaker'] for v in ref if v['start_ms'] <= t < v['end_ms']}
+            h = {v['speaker'] for v in hyp if v['start_ms'] <= t < v['end_ms']}
+            n, m = len(r), len(h)
+            name = 'silence' if not n else 'single' if n == 1 else 'overlap'
+            correct = len(r & {mapping[x] for x in h if x in mapping})
+            values = (1, n, m, max(n-m, 0), max(m-n, 0), min(n,m)-correct, correct)
+            for key, value in zip(('wall_ms', *keys), values):
+                oracle[name][key] += value
+        for name, expected in oracle.items():
+            observed = diag['reference_strata'][name]
+            assert all(observed[k] == v for k,v in expected.items())
+        assert all(sum(v[k] for v in diag['reference_strata'].values()) == result[k] for k in keys)
+        assert sum(v['correct_ms'] for v in diag['per_reference_speaker'].values()) == result['correct_speaker_ms']
+
+
+def test_diagnostics_cancelled_before_return():
+    calls = []
+    def cancel():
+        calls.append(None)
+        return False
+    ref, hyp = [row('a', 0, 100)], [row('x', 0, 100)]
+    evaluate(ref, hyp)
+    review_speaker_timing(ref, hyp, duration_ms=100, include_diagnostics=True, cancelled=cancel)
+    target = len(calls)
+    calls.clear()
+    def stop():
+        calls.append(None)
+        return len(calls) == target
+    with pytest.raises(InterruptedError):
+        review_speaker_timing(ref, hyp, duration_ms=100, include_diagnostics=True, cancelled=stop)

@@ -1,0 +1,401 @@
+RUN: required suite: tests/assistant/test_res09_chunk_separators.py
+RUN: required suite: tests/assistant/test_res09_export_folder_binding.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-product-7096a59715ad/carr-library
+configfile: pyproject.toml
+collecting ... collected 20 items
+
+tests/assistant/test_res09_export_folder_binding.py::test_render_failure_does_not_create_folder[draft] PASSED [  5%]
+tests/assistant/test_res09_export_folder_binding.py::test_render_failure_does_not_create_folder[structured] PASSED [ 10%]
+tests/assistant/test_res09_export_folder_binding.py::test_render_failure_does_not_create_folder[report] PASSED [ 15%]
+tests/assistant/test_res09_export_folder_binding.py::test_cancelled_during_preparation_does_not_create_folder PASSED [ 20%]
+tests/assistant/test_res09_export_folder_binding.py::test_parent_replaced_during_preparation PASSED [ 25%]
+tests/assistant/test_res09_export_folder_binding.py::test_folder_replaced_between_publications[1] PASSED [ 30%]
+tests/assistant/test_res09_export_folder_binding.py::test_folder_replaced_between_publications[3] PASSED [ 35%]
+tests/assistant/test_res09_export_folder_binding.py::test_folder_replaced_between_publications[6] PASSED [ 40%]
+tests/assistant/test_res09_export_folder_binding.py::test_folder_replaced_after_capture_before_write[1] PASSED [ 45%]
+tests/assistant/test_res09_export_folder_binding.py::test_folder_replaced_after_capture_before_write[7] PASSED [ 50%]
+tests/assistant/test_res09_export_folder_binding.py::test_complete_exact_bytes_and_marker[1-uk-en] PASSED [ 55%]
+tests/assistant/test_res09_export_folder_binding.py::test_complete_exact_bytes_and_marker[1-en-uk] PASSED [ 60%]
+tests/assistant/test_res09_export_folder_binding.py::test_complete_exact_bytes_and_marker[4000-uk-en] PASSED [ 65%]
+tests/assistant/test_res09_export_folder_binding.py::test_complete_exact_bytes_and_marker[4000-en-uk] PASSED [ 70%]
+tests/assistant/test_res09_export_folder_binding.py::test_existing_folder_not_reused PASSED [ 75%]
+tests/assistant/test_res09_export_folder_binding.py::test_conflicting_file_not_overwritten PASSED [ 80%]
+tests/assistant/test_res09_export_folder_binding.py::test_cancellation_after_publication_leaves_no_marker[1] PASSED [ 85%]
+tests/assistant/test_res09_export_folder_binding.py::test_cancellation_after_publication_leaves_no_marker[6] PASSED [ 90%]
+tests/assistant/test_res09_export_folder_binding.py::test_write_failure_no_marker_and_no_temp PASSED [ 95%]
+tests/assistant/test_res09_export_folder_binding.py::test_create_only_conflict_is_never_read PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-evo4z5nm/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.05s call     tests/assistant/test_res09_export_folder_binding.py::test_complete_exact_bytes_and_marker[4000-uk-en]
+0.03s call     tests/assistant/test_res09_export_folder_binding.py::test_complete_exact_bytes_and_marker[1-en-uk]
+0.03s call     tests/assistant/test_res09_export_folder_binding.py::test_complete_exact_bytes_and_marker[1-uk-en]
+0.03s call     tests/assistant/test_res09_export_folder_binding.py::test_complete_exact_bytes_and_marker[4000-en-uk]
+0.00s call     tests/assistant/test_res09_export_folder_binding.py::test_cancellation_after_publication_leaves_no_marker[6]
+============================== 20 passed in 0.32s ==============================
+PASS: tests/assistant/test_res09_export_folder_binding.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.53
+RUN: required suite: tests/assistant/test_res09_export_payload_integrity.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-product-7096a59715ad/carr-library
+configfile: pyproject.toml
+collecting ... collected 26 items
+
+tests/assistant/test_res09_chunk_separators.py::test_complete_saved_job_exports_missing_separator_without_rewriting_receipts[basic-v2] PASSED [  3%]
+tests/assistant/test_res09_chunk_separators.py::test_complete_saved_job_exports_missing_separator_without_rewriting_receipts[advanced-v3] PASSED [  7%]
+tests/assistant/test_res09_chunk_separators.py::test_complete_saved_job_exports_missing_separator_without_rewriting_receipts[local] PASSED [ 11%]
+tests/assistant/test_res09_chunk_separators.py::test_resume_preserves_accepted_prefix_and_does_not_repeat_provider_calls[basic-v2] PASSED [ 15%]
+tests/assistant/test_res09_chunk_separators.py::test_resume_preserves_accepted_prefix_and_does_not_repeat_provider_calls[advanced-v3] PASSED [ 19%]
+tests/assistant/test_res09_chunk_separators.py::test_resume_preserves_accepted_prefix_and_does_not_repeat_provider_calls[local] PASSED [ 23%]
+tests/assistant/test_res09_chunk_separators.py::test_structured_join_retains_markdown_literals_and_exact_source_sections[basic-v2] PASSED [ 26%]
+tests/assistant/test_res09_chunk_separators.py::test_structured_join_retains_markdown_literals_and_exact_source_sections[advanced-v3] PASSED [ 30%]
+tests/assistant/test_res09_chunk_separators.py::test_structured_join_retains_markdown_literals_and_exact_source_sections[local] PASSED [ 34%]
+tests/assistant/test_res09_chunk_separators.py::test_join_uses_exact_missing_source_whitespace[ ] PASSED [ 38%]
+tests/assistant/test_res09_chunk_separators.py::test_join_uses_exact_missing_source_whitespace[\t] PASSED [ 42%]
+tests/assistant/test_res09_chunk_separators.py::test_join_uses_exact_missing_source_whitespace[\r\n] PASSED [ 46%]
+tests/assistant/test_res09_chunk_separators.py::test_join_uses_exact_missing_source_whitespace[\xa0] PASSED [ 50%]
+tests/assistant/test_res09_chunk_separators.py::test_join_uses_exact_missing_source_whitespace[\u2028] PASSED [ 53%]
+tests/assistant/test_res09_chunk_separators.py::test_join_uses_exact_missing_source_whitespace[\t\r\n  ] PASSED [ 57%]
+tests/assistant/test_res09_chunk_separators.py::test_existing_provider_whitespace_is_never_changed_or_duplicated[translated0] PASSED [ 61%]
+tests/assistant/test_res09_chunk_separators.py::test_existing_provider_whitespace_is_never_changed_or_duplicated[translated1] PASSED [ 65%]
+tests/assistant/test_res09_chunk_separators.py::test_existing_provider_whitespace_is_never_changed_or_duplicated[translated2] PASSED [ 69%]
+tests/assistant/test_res09_chunk_separators.py::test_unbroken_source_token_and_explicit_section_boundary_are_not_new_separators PASSED [ 73%]
+tests/assistant/test_res09_chunk_separators.py::test_structured_sections_are_not_mistaken_for_artificial_chunk_seams PASSED [ 76%]
+tests/assistant/test_res09_chunk_separators.py::test_accepted_prefix_preserves_literal_separator_between_documents PASSED [ 80%]
+tests/assistant/test_res09_chunk_separators.py::test_added_separator_counts_toward_output_budget_and_cancellation PASSED [ 84%]
+tests/assistant/test_res09_chunk_separators.py::test_added_separators_count_across_multiple_sections PASSED [ 88%]
+tests/assistant/test_res09_chunk_separators.py::test_saved_job_ui_uses_the_same_accepted_prefix PASSED [ 92%]
+tests/assistant/test_res09_chunk_separators.py::test_hy_rendering_uses_saved_schema_for_prefix_resume_and_export[hy-schema6] PASSED [ 96%]
+tests/assistant/test_res09_chunk_separators.py::test_hy_rendering_uses_saved_schema_for_prefix_resume_and_export[historical-hy-schema4] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-s0y_ff0q/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.54s call     tests/assistant/test_res09_chunk_separators.py::test_hy_rendering_uses_saved_schema_for_prefix_resume_and_export[hy-schema6]
+0.11s call     tests/assistant/test_res09_chunk_separators.py::test_structured_join_retains_markdown_literals_and_exact_source_sections[local]
+0.09s call     tests/assistant/test_res09_chunk_separators.py::test_structured_join_retains_markdown_literals_and_exact_source_sections[basic-v2]
+0.09s call     tests/assistant/test_res09_chunk_separators.py::test_hy_rendering_uses_saved_schema_for_prefix_resume_and_export[historical-hy-schema4]
+0.08s call     tests/assistant/test_res09_chunk_separators.py::test_structured_join_retains_markdown_literals_and_exact_source_sections[advanced-v3]
+============================== 26 passed in 1.97s ==============================
+PASS: tests/assistant/test_res09_chunk_separators.py: junit_passed=26, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.23
+RUN: required suite: tests/assistant/test_res09_join_consumers.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-product-7096a59715ad/carr-library
+configfile: pyproject.toml
+collecting ... collected 32 items
+
+tests/assistant/test_res09_export_payload_integrity.py::test_changed_payload_cannot_receive_completion_marker[same-size-restored-mtime-translation.narration.json] PASSED [  3%]
+tests/assistant/test_res09_export_payload_integrity.py::test_changed_payload_cannot_receive_completion_marker[same-size-restored-mtime-translated.txt] PASSED [  6%]
+tests/assistant/test_res09_export_payload_integrity.py::test_changed_payload_cannot_receive_completion_marker[same-size-restored-mtime-original.txt] PASSED [  9%]
+tests/assistant/test_res09_export_payload_integrity.py::test_changed_payload_cannot_receive_completion_marker[same-size-restored-mtime-bilingual.txt] PASSED [ 12%]
+tests/assistant/test_res09_export_payload_integrity.py::test_changed_payload_cannot_receive_completion_marker[same-size-restored-mtime-structured-translation.json] PASSED [ 15%]
+tests/assistant/test_res09_export_payload_integrity.py::test_changed_payload_cannot_receive_completion_marker[same-size-restored-mtime-structured-bilingual.html] PASSED [ 18%]
+tests/assistant/test_res09_export_payload_integrity.py::test_changed_payload_cannot_receive_completion_marker[missing-translation.narration.json] PASSED [ 21%]
+tests/assistant/test_res09_export_payload_integrity.py::test_changed_payload_cannot_receive_completion_marker[missing-translated.txt] PASSED [ 25%]
+tests/assistant/test_res09_export_payload_integrity.py::test_changed_payload_cannot_receive_completion_marker[missing-original.txt] PASSED [ 28%]
+tests/assistant/test_res09_export_payload_integrity.py::test_changed_payload_cannot_receive_completion_marker[missing-bilingual.txt] PASSED [ 31%]
+tests/assistant/test_res09_export_payload_integrity.py::test_changed_payload_cannot_receive_completion_marker[missing-structured-translation.json] PASSED [ 34%]
+tests/assistant/test_res09_export_payload_integrity.py::test_changed_payload_cannot_receive_completion_marker[missing-structured-bilingual.html] PASSED [ 37%]
+tests/assistant/test_res09_export_payload_integrity.py::test_changed_payload_cannot_receive_completion_marker[same-bytes-new-inode-translation.narration.json] PASSED [ 40%]
+tests/assistant/test_res09_export_payload_integrity.py::test_changed_payload_cannot_receive_completion_marker[same-bytes-new-inode-translated.txt] PASSED [ 43%]
+tests/assistant/test_res09_export_payload_integrity.py::test_changed_payload_cannot_receive_completion_marker[same-bytes-new-inode-original.txt] PASSED [ 46%]
+tests/assistant/test_res09_export_payload_integrity.py::test_changed_payload_cannot_receive_completion_marker[same-bytes-new-inode-bilingual.txt] PASSED [ 50%]
+tests/assistant/test_res09_export_payload_integrity.py::test_changed_payload_cannot_receive_completion_marker[same-bytes-new-inode-structured-translation.json] PASSED [ 53%]
+tests/assistant/test_res09_export_payload_integrity.py::test_changed_payload_cannot_receive_completion_marker[same-bytes-new-inode-structured-bilingual.html] PASSED [ 56%]
+tests/assistant/test_res09_export_payload_integrity.py::test_corruption_before_first_identity_capture_is_still_hashed PASSED [ 59%]
+tests/assistant/test_res09_export_payload_integrity.py::test_marker_cancellation_callback_cannot_change_prior_payload[1] PASSED [ 62%]
+tests/assistant/test_res09_export_payload_integrity.py::test_marker_cancellation_callback_cannot_change_prior_payload[2] PASSED [ 65%]
+tests/assistant/test_res09_export_payload_integrity.py::test_marker_cancellation_callback_cannot_change_prior_payload[3] PASSED [ 68%]
+tests/assistant/test_res09_export_payload_integrity.py::test_marker_cancellation_callback_cannot_change_prior_payload[4] PASSED [ 71%]
+tests/assistant/test_res09_export_payload_integrity.py::test_last_marker_callback_rejects_missing_or_replaced_payload[missing] PASSED [ 75%]
+tests/assistant/test_res09_export_payload_integrity.py::test_last_marker_callback_rejects_missing_or_replaced_payload[same-bytes-new-inode] PASSED [ 78%]
+tests/assistant/test_res09_export_payload_integrity.py::test_unexpected_hardlink_cannot_be_admitted_as_a_payload PASSED [ 81%]
+tests/assistant/test_res09_export_payload_integrity.py::test_final_stop_retains_payloads_without_completion_marker PASSED [ 84%]
+tests/assistant/test_res09_export_payload_integrity.py::test_stop_after_manifest_commit_keeps_completed_result PASSED [ 87%]
+tests/assistant/test_res09_export_payload_integrity.py::test_ordinary_structured_export_keeps_all_exact_payloads PASSED [ 90%]
+tests/assistant/test_res09_export_payload_integrity.py::test_ordinary_unstructured_export_keeps_existing_format PASSED [ 93%]
+tests/assistant/test_res09_export_payload_integrity.py::test_new_export_does_not_inherit_existing_file_overwrite_limits PASSED [ 96%]
+tests/assistant/test_res09_export_payload_integrity.py::test_known_publication_cleanup_warning_does_not_invalidate_saved_payload PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-h9klffqa/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.06s setup    tests/assistant/test_res09_export_payload_integrity.py::test_changed_payload_cannot_receive_completion_marker[same-bytes-new-inode-structured-bilingual.html]
+0.06s setup    tests/assistant/test_res09_export_payload_integrity.py::test_known_publication_cleanup_warning_does_not_invalidate_saved_payload
+0.06s setup    tests/assistant/test_res09_export_payload_integrity.py::test_changed_payload_cannot_receive_completion_marker[same-size-restored-mtime-original.txt]
+0.06s setup    tests/assistant/test_res09_export_payload_integrity.py::test_changed_payload_cannot_receive_completion_marker[same-bytes-new-inode-bilingual.txt]
+0.06s call     tests/assistant/test_res09_export_payload_integrity.py::test_ordinary_structured_export_keeps_all_exact_payloads
+============================== 32 passed in 2.08s ==============================
+PASS: tests/assistant/test_res09_export_payload_integrity.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.27
+RUN: required suite: tests/assistant/test_res09_section_receipts.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-product-7096a59715ad/carr-library
+configfile: pyproject.toml
+collecting ... collected 32 items
+
+tests/assistant/test_res09_join_consumers.py::test_cli_read_translation_preserves_missing_artificial_seam[False] PASSED [  3%]
+tests/assistant/test_res09_join_consumers.py::test_cli_read_translation_preserves_missing_artificial_seam[True] PASSED [  6%]
+tests/assistant/test_res09_join_consumers.py::test_cli_passes_cancellation_to_shared_renderer PASSED [  9%]
+tests/assistant/test_res09_join_consumers.py::test_probe_accepts_only_exact_declared_source_seams[Source -text-outputs0-\u041f\u0435\u0440\u0448\u0438\u0439 \u0434\u0440\u0443\u0433\u0438\u0439] PASSED [ 12%]
+tests/assistant/test_res09_join_consumers.py::test_probe_accepts_only_exact_declared_source_seams[Source\r\n-\ttext-outputs1-\u0410\r\n\t\u0411] PASSED [ 15%]
+tests/assistant/test_res09_join_consumers.py::test_probe_accepts_only_exact_declared_source_seams[Source\xa0-text-outputs2-\u0410\xa0\u0411] PASSED [ 18%]
+tests/assistant/test_res09_join_consumers.py::test_probe_accepts_only_exact_declared_source_seams[Source-\u202ftext-outputs3-\u0410\u202f\u0411] PASSED [ 21%]
+tests/assistant/test_res09_join_consumers.py::test_probe_accepts_only_exact_declared_source_seams[forced-split-outputs4-\u043d\u0435\u0434\u0456\u043b\u0438\u0442\u0438] PASSED [ 25%]
+tests/assistant/test_res09_join_consumers.py::test_probe_accepts_only_exact_declared_source_seams[Source -text-outputs5-\u0410 \u0411] PASSED [ 28%]
+tests/assistant/test_res09_join_consumers.py::test_probe_accepts_only_exact_declared_source_seams[Source -text-outputs6-\u0410\t\u0411] PASSED [ 31%]
+tests/assistant/test_res09_join_consumers.py::test_probe_does_not_restore_whitespace_between_explicit_sections PASSED [ 34%]
+tests/assistant/test_res09_join_consumers.py::test_probe_requires_independent_source_chunks_for_new_policy PASSED [ 37%]
+tests/assistant/test_res09_join_consumers.py::test_probe_keeps_legacy_missing_policy_raw_concatenation PASSED [ 40%]
+tests/assistant/test_res09_join_consumers.py::test_probe_rejects_unknown_join_policy[None-basic] PASSED [ 43%]
+tests/assistant/test_res09_join_consumers.py::test_probe_rejects_unknown_join_policy[None-details] PASSED [ 46%]
+tests/assistant/test_res09_join_consumers.py::test_probe_rejects_unknown_join_policy[-basic] PASSED [ 50%]
+tests/assistant/test_res09_join_consumers.py::test_probe_rejects_unknown_join_policy[-details] PASSED [ 53%]
+tests/assistant/test_res09_join_consumers.py::test_probe_rejects_unknown_join_policy[future-policy-basic] PASSED [ 56%]
+tests/assistant/test_res09_join_consumers.py::test_probe_rejects_unknown_join_policy[future-policy-details] PASSED [ 59%]
+tests/assistant/test_res09_join_consumers.py::test_probe_rejects_unknown_join_policy[True-basic] PASSED [ 62%]
+tests/assistant/test_res09_join_consumers.py::test_probe_rejects_unknown_join_policy[True-details] PASSED [ 65%]
+tests/assistant/test_res09_join_consumers.py::test_probe_rejects_unknown_join_policy[policy4-basic] PASSED [ 68%]
+tests/assistant/test_res09_join_consumers.py::test_probe_rejects_unknown_join_policy[policy4-details] PASSED [ 71%]
+tests/assistant/test_res09_join_consumers.py::test_policy_does_not_allow_alternative_rehashed_derivative[restore missing source whitespace at artificial chunk seams; stored receipts unchanged-\u0410\u0411] PASSED [ 75%]
+tests/assistant/test_res09_join_consumers.py::test_policy_does_not_allow_alternative_rehashed_derivative[missing-\u0410 \u0411] PASSED [ 78%]
+tests/assistant/test_res09_join_consumers.py::test_policy_does_not_allow_alternative_rehashed_derivative[restore missing source whitespace at artificial chunk seams; stored receipts unchanged-\u0410  \u0411] PASSED [ 81%]
+tests/assistant/test_res09_join_consumers.py::test_join_policy_retains_exact_receipt_and_source_binding[receipt_order] PASSED [ 84%]
+tests/assistant/test_res09_join_consumers.py::test_join_policy_retains_exact_receipt_and_source_binding[source_hash] PASSED [ 87%]
+tests/assistant/test_res09_join_consumers.py::test_join_policy_retains_exact_receipt_and_source_binding[output_hash] PASSED [ 90%]
+tests/assistant/test_res09_join_consumers.py::test_join_policy_retains_exact_receipt_and_source_binding[source_parts] PASSED [ 93%]
+tests/assistant/test_res09_join_consumers.py::test_join_policy_keeps_raw_bilingual_receipts PASSED [ 96%]
+tests/assistant/test_res09_join_consumers.py::test_join_policy_counts_restored_separators_in_output_budget PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-51fep95j/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.04s call     tests/assistant/test_res09_join_consumers.py::test_cli_read_translation_preserves_missing_artificial_seam[True]
+0.04s call     tests/assistant/test_res09_join_consumers.py::test_cli_read_translation_preserves_missing_artificial_seam[False]
+0.02s call     tests/assistant/test_res09_join_consumers.py::test_cli_passes_cancellation_to_shared_renderer
+0.02s call     tests/assistant/test_res09_join_consumers.py::test_join_policy_counts_restored_separators_in_output_budget
+0.01s setup    tests/assistant/test_res09_join_consumers.py::test_cli_read_translation_preserves_missing_artificial_seam[False]
+============================== 32 passed in 0.48s ==============================
+PASS: tests/assistant/test_res09_join_consumers.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.70
+RUN: required suite: tests/reader/test_res02_capture_original.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-product-7096a59715ad/carr-library
+configfile: pyproject.toml
+collecting ... collected 28 items
+
+tests/assistant/test_res09_section_receipts.py::test_exact_order_immutable_source_and_escaped_output PASSED [  3%]
+tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[index-bool] PASSED [  7%]
+tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[index-float] PASSED [ 10%]
+tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[wrong-index] PASSED [ 14%]
+tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[source-hash] PASSED [ 17%]
+tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[output-hash] PASSED [ 21%]
+tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[swapped] PASSED [ 25%]
+tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[missing] PASSED [ 28%]
+tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[extra] PASSED [ 32%]
+tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[blank] PASSED [ 35%]
+tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[surrogate] PASSED [ 39%]
+tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[nul] PASSED [ 42%]
+tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[oversize] PASSED [ 46%]
+tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[not-text] PASSED [ 50%]
+tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[not-row] PASSED [ 53%]
+tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[changed-text-separator] PASSED [ 57%]
+tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[changed-text-literal] PASSED [ 60%]
+tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[operation_id-separator] PASSED [ 64%]
+tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[operation_id-literal] PASSED [ 67%]
+tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[request_hash-separator] PASSED [ 71%]
+tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[request_hash-literal] PASSED [ 75%]
+tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[response_sha256-separator] PASSED [ 78%]
+tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[response_sha256-literal] PASSED [ 82%]
+tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[detected_source-separator] PASSED [ 85%]
+tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[detected_source-literal] PASSED [ 89%]
+tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[missing-field-separator] PASSED [ 92%]
+tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[missing-field-literal] PASSED [ 96%]
+tests/assistant/test_res09_section_receipts.py::test_aggregate_output_budget PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-2lgf2nhd/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/assistant/test_res09_section_receipts.py::test_exact_order_immutable_source_and_escaped_output
+0.00s call     tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[changed-text-literal]
+0.00s call     tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[response_sha256-literal]
+0.00s call     tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[missing-field-separator]
+0.00s call     tests/assistant/test_res09_section_receipts.py::test_aggregate_output_budget
+============================== 28 passed in 0.16s ==============================
+PASS: tests/assistant/test_res09_section_receipts.py: junit_passed=28, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.37
+RUN: required suite: tests/ui/test_res15_translation_lifecycle.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-product-7096a59715ad/carr-library
+configfile: pyproject.toml
+collecting ... collected 16 items
+
+tests/ui/test_res15_translation_lifecycle.py::test_old_callbacks_cannot_settle_new_job[done] PASSED [  6%]
+tests/ui/test_res15_translation_lifecycle.py::test_old_callbacks_cannot_settle_new_job[failed] PASSED [ 12%]
+tests/ui/test_res15_translation_lifecycle.py::test_submission_guard[reject] PASSED [ 18%]
+tests/ui/test_res15_translation_lifecycle.py::test_submission_guard[exception] PASSED [ 25%]
+tests/ui/test_res15_translation_lifecycle.py::test_submission_guard[cancel] PASSED [ 31%]
+tests/ui/test_res15_translation_lifecycle.py::test_submission_guard[close] PASSED [ 37%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[busy] PASSED [ 43%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[closed] PASSED [ 50%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[library-before] PASSED [ 56%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[library-modal] PASSED [ 62%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[busy-modal] PASSED [ 68%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[closed-modal] PASSED [ 75%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[cancel] PASSED [ 81%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[invalid] PASSED [ 87%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_load_error_preserves_old_identity PASSED [ 93%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_success_preserves_text_and_invalidates_approval PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-vxmyya3r/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s setup    tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[invalid]
+0.02s setup    tests/ui/test_res15_translation_lifecycle.py::test_old_callbacks_cannot_settle_new_job[failed]
+0.02s setup    tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[closed]
+0.02s call     tests/ui/test_res15_translation_lifecycle.py::test_saved_job_success_preserves_text_and_invalidates_approval
+0.02s setup    tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[library-modal]
+============================== 16 passed in 0.36s ==============================
+PASS: tests/ui/test_res15_translation_lifecycle.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.56
+RUN: required suite: tests/ui/test_translation_locale.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-product-7096a59715ad/carr-library
+configfile: pyproject.toml
+collecting ... collected 8 items
+
+tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[en-Translation \u2014 selected text derivatives-Selected text; originals remain unchanged-Preview] PASSED [ 12%]
+tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[uk-\u041f\u0435\u0440\u0435\u043a\u043b\u0430\u0434 \u2014 \u043f\u043e\u0445\u0456\u0434\u043d\u0456 \u0432\u0435\u0440\u0441\u0456\u0457 \u0432\u0438\u0431\u0440\u0430\u043d\u043e\u0433\u043e \u0442\u0435\u043a\u0441\u0442\u0443-\u0412\u0438\u0431\u0440\u0430\u043d\u0438\u0439 \u0442\u0435\u043a\u0441\u0442; \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u0438 \u0437\u0430\u043b\u0438\u0448\u0430\u044e\u0442\u044c\u0441\u044f \u0431\u0435\u0437 \u0437\u043c\u0456\u043d-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u043d\u0443\u0442\u0438] PASSED [ 25%]
+tests/ui/test_translation_locale.py::test_ukrainian_approval_preserves_exact_profile_text_pair_budget_and_title PASSED [ 37%]
+tests/ui/test_translation_locale.py::test_ukrainian_declined_approval_never_submits_or_resumes PASSED [ 50%]
+tests/ui/test_translation_locale.py::test_ukrainian_changed_source_during_consent_requires_new_preview PASSED [ 62%]
+tests/ui/test_translation_locale.py::test_unknown_provider_diagnostic_is_preserved_literally_in_ukrainian_ui PASSED [ 75%]
+tests/ui/test_translation_locale.py::test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness[en-Source language-Maximum approved reservation in USD; no default price-Fetch languages-Preview, language inventory and charge status] PASSED [ 87%]
+tests/ui/test_translation_locale.py::test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness[uk-\u041c\u043e\u0432\u0430 \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u0443-\u041c\u0430\u043a\u0441\u0438\u043c\u0430\u043b\u044c\u043d\u0435 \u043f\u043e\u0433\u043e\u0434\u0436\u0435\u043d\u0435 \u0440\u0435\u0437\u0435\u0440\u0432\u0443\u0432\u0430\u043d\u043d\u044f \u0432 \u0434\u043e\u043b\u0430\u0440\u0430\u0445 \u0421\u0428\u0410; \u0431\u0435\u0437 \u0446\u0456\u043d\u0438 \u0437\u0430 \u0437\u0430\u043c\u043e\u0432\u0447\u0443\u0432\u0430\u043d\u043d\u044f\u043c-\u041e\u0442\u0440\u0438\u043c\u0430\u0442\u0438 \u043f\u0435\u0440\u0435\u043b\u0456\u043a \u043c\u043e\u0432-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u0434, \u043f\u0435\u0440\u0435\u043b\u0456\u043a \u043c\u043e\u0432 \u0456 \u0441\u0442\u0430\u043d \u043e\u043f\u043b\u0430\u0442\u0438] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-7fjq_7n3/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/ui/test_translation_locale.py::test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness[en-Source language-Maximum approved reservation in USD; no default price-Fetch languages-Preview, language inventory and charge status]
+0.00s call     tests/ui/test_translation_locale.py::test_ukrainian_approval_preserves_exact_profile_text_pair_budget_and_title
+0.00s setup    tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[en-Translation \u2014 selected text derivatives-Selected text; originals remain unchanged-Preview]
+0.00s call     tests/ui/test_translation_locale.py::test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness[uk-\u041c\u043e\u0432\u0430 \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u0443-\u041c\u0430\u043a\u0441\u0438\u043c\u0430\u043b\u044c\u043d\u0435 \u043f\u043e\u0433\u043e\u0434\u0436\u0435\u043d\u0435 \u0440\u0435\u0437\u0435\u0440\u0432\u0443\u0432\u0430\u043d\u043d\u044f \u0432 \u0434\u043e\u043b\u0430\u0440\u0430\u0445 \u0421\u0428\u0410; \u0431\u0435\u0437 \u0446\u0456\u043d\u0438 \u0437\u0430 \u0437\u0430\u043c\u043e\u0432\u0447\u0443\u0432\u0430\u043d\u043d\u044f\u043c-\u041e\u0442\u0440\u0438\u043c\u0430\u0442\u0438 \u043f\u0435\u0440\u0435\u043b\u0456\u043a \u043c\u043e\u0432-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u0434, \u043f\u0435\u0440\u0435\u043b\u0456\u043a \u043c\u043e\u0432 \u0456 \u0441\u0442\u0430\u043d \u043e\u043f\u043b\u0430\u0442\u0438]
+0.00s call     tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[en-Translation \u2014 selected text derivatives-Selected text; originals remain unchanged-Preview]
+============================== 8 passed in 0.25s ===============================
+PASS: tests/ui/test_translation_locale.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.47
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-product-7096a59715ad/carr-library
+configfile: pyproject.toml
+collecting ... collected 27 items
+
+tests/reader/test_res02_capture_original.py::test_real_capture_default_deadline_has_bounded_full_original_work[1] PASSED [  3%]
+tests/reader/test_res02_capture_original.py::test_real_capture_default_deadline_has_bounded_full_original_work[25] PASSED [  7%]
+tests/reader/test_res02_capture_original.py::test_real_capture_default_deadline_has_bounded_full_original_work[330] PASSED [ 11%]
+tests/reader/test_res02_capture_original.py::test_exact_unicode_bom_crlf_and_empty_segments[\u0417\u0430\u0301\u043c\u043e\u043a\r\nEnglish.\x0c\x0c\u5b57 \U0001f4da.\r\n] PASSED [ 14%]
+tests/reader/test_res02_capture_original.py::test_exact_unicode_bom_crlf_and_empty_segments[\ufeff\u041a\u0438\u0457\u0432\r\n\x0c\x0cEnglish.\x0c] PASSED [ 18%]
+tests/reader/test_res02_capture_original.py::test_exact_unicode_bom_crlf_and_empty_segments[\x0c\x0cA\x0c\x0c] PASSED [ 22%]
+tests/reader/test_res02_capture_original.py::test_live_original_mutation_cannot_be_accepted[same-size-restored-mtime] PASSED [ 25%]
+tests/reader/test_res02_capture_original.py::test_live_original_mutation_cannot_be_accepted[replacement] PASSED [ 29%]
+tests/reader/test_res02_capture_original.py::test_live_original_mutation_cannot_be_accepted[hardlink] PASSED [ 33%]
+tests/reader/test_res02_capture_original.py::test_live_original_mutation_cannot_be_accepted[alternate-suffix] PASSED [ 37%]
+tests/reader/test_res02_capture_original.py::test_live_original_mutation_cannot_be_accepted[missing] PASSED [ 40%]
+tests/reader/test_res02_capture_original.py::test_each_page_keeps_fresh_authorization_and_revision[workspace] PASSED [ 44%]
+tests/reader/test_res02_capture_original.py::test_each_page_keeps_fresh_authorization_and_revision[topic] PASSED [ 48%]
+tests/reader/test_res02_capture_original.py::test_each_page_keeps_fresh_authorization_and_revision[metadata] PASSED [ 51%]
+tests/reader/test_res02_capture_original.py::test_matching_forged_page_and_stored_hash_do_not_override_original PASSED [ 55%]
+tests/reader/test_res02_capture_original.py::test_index_does_not_approve_printed_label PASSED [ 59%]
+tests/reader/test_res02_capture_original.py::test_cancellation_releases_all_owned_readers[first-index] PASSED [ 62%]
+tests/reader/test_res02_capture_original.py::test_cancellation_releases_all_owned_readers[last-index] PASSED [ 66%]
+tests/reader/test_res02_capture_original.py::test_cancellation_releases_all_owned_readers[page] PASSED [ 70%]
+tests/reader/test_res02_capture_original.py::test_cancelled_preflight_starts_no_original_reader PASSED [ 74%]
+tests/reader/test_res02_capture_original.py::test_new_validation_cannot_reuse_previous_calls_index PASSED [ 77%]
+tests/reader/test_res02_capture_original.py::test_final_phase_rechecks_original_after_first_owner_closed PASSED [ 81%]
+tests/reader/test_res02_capture_original.py::test_earlier_ordered_source_is_rechecked_after_later_capture PASSED [ 85%]
+tests/reader/test_res02_capture_original.py::test_ordinary_single_page_reader_does_not_open_capture_owner PASSED [ 88%]
+tests/reader/test_res02_capture_original.py::test_streamed_text_keeps_its_existing_independent_attestor FAILED [ 92%]
+tests/reader/test_res02_capture_original.py::test_capture_owner_cannot_be_reused_after_its_phase PASSED [ 96%]
+tests/reader/test_res02_capture_original.py::test_final_guard_mutation_is_checked_before_capture_return PASSED [100%]
+
+=================================== FAILURES ===================================
+__________ test_streamed_text_keeps_its_existing_independent_attestor __________
+
+tmp_path = PosixPath('/tmp/carr-ci-e7v78gxt/pytest/test_streamed_text_keeps_its_e0')
+held_readers = [], source_child_path = None
+
+    def test_streamed_text_keeps_its_existing_independent_attestor(tmp_path, held_readers, source_child_path):
+        from carr_library.ingest.streamed_text import TextProfile
+        app = LibraryApp(tmp_path / 'library')
+        workspace = app.create_workspace('Streamed source')
+        text = 'За́мок\r\nFirst field.\f\fSecond exact field.'
+        path = tmp_path / 'source.txt'
+        path.write_bytes(text.encode('utf-8'))
+>       book = app.import_file(workspace, path, source_profile=TextProfile(), title='Streamed source')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/reader/test_res02_capture_original.py:296: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/application.py:572: in import_file
+    return run_request(self.root, workspace, path, metadata, config or Config(),
+src/carr_library/ingest/worker.py:642: in run_request
+    return _run_request(root, workspace, source, metadata, config,
+src/carr_library/ingest/worker.py:708: in _run_request
+    with selected.reserve(request, operation_id='document:' + request_id,
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.operations.broker.ResourceBroker object at 0x7f5f6880a610>
+request = ResourceRequest(cpu_slots=4, memory_bytes=3221225472, gpu_device=None, gpu_memory_bytes=0, disk_bytes=1476395008, disk...78gxt/pytest/test_streamed_text_keeps_its_e0/library'), devices=(), additional_disks=((PosixPath('/tmp'), 536870912),))
+
+    @contextmanager
+    def reserve(self, request, *, operation_id, cancelled=lambda: False, timeout=60, run_timeout=None):
+        if not isinstance(request, ResourceRequest) or not callable(cancelled):
+            raise TypeError('Admission requires a typed request and a cancellation callback.')
+        _token(operation_id, 'operation identity')
+        timeout = _seconds(timeout, 'Admission wait timeout')
+        run_timeout = _seconds(run_timeout, 'Execution timeout', allow_none=True)
+        if cancelled():
+            raise ResourceCancelled('Resource admission was cancelled before starting heavy work.')
+        disks, volumes = [], []
+        for incoming, amount in request.disks:
+            path = local_path(incoming, exists=True)
+            regular(path, directory=True)
+            disks.append((path, amount))
+            volumes.append(str(path.stat().st_dev))
+        if disks:
+            offset = int(request.disk_path is not None)
+            request = replace(request, disk_path=disks[0][0] if offset else None,
+                              additional_disks=tuple(disks[offset:]))
+        deadline, lease, attempted = time.monotonic() + timeout, None, False
+        # Cover the admission gate exit too: a release error after publication
+        # must not strand a reservation before the first checkpoint.
+        with _close_stage_resource(None, label='Resource reservation',
+                                   close=lambda _: lease.release() if lease is not None else None):
+            while lease is None:
+                if cancelled():
+                    raise ResourceCancelled('Resource admission was cancelled while waiting.')
+                if attempted and time.monotonic() >= deadline:
+>                   raise ResourceTimeout('Timed out waiting for shared resources; heavy work was not started.')
+E                   carr_library.operations.models.ResourceTimeout: Timed out waiting for shared resources; heavy work was not started.
+
+src/carr_library/operations/broker.py:559: ResourceTimeout
+------------- generated xml file: /tmp/carr-ci-e7v78gxt/junit.xml --------------
+============================= slowest 5 durations ==============================
+60.04s call     tests/reader/test_res02_capture_original.py::test_streamed_text_keeps_its_existing_independent_attestor
+11.39s call     tests/reader/test_res02_capture_original.py::test_real_capture_default_deadline_has_bounded_full_original_work[330]
+0.48s call     tests/reader/test_res02_capture_original.py::test_real_capture_default_deadline_has_bounded_full_original_work[25]
+0.09s call     tests/reader/test_res02_capture_original.py::test_real_capture_default_deadline_has_bounded_full_original_work[1]
+0.08s call     tests/reader/test_res02_capture_original.py::test_exact_unicode_bom_crlf_and_empty_segments[\x0c\x0cA\x0c\x0c]
+=========================== short test summary info ============================
+FAILED tests/reader/test_res02_capture_original.py::test_streamed_text_keeps_its_existing_independent_attestor - carr_library.operations.models.ResourceTimeout: Timed out waiting for shared resources; heavy work was not started.
+=================== 1 failed, 26 passed in 73.10s (0:01:13) ====================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/reader/test_res02_capture_original.py: junit_passed=26, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=73.30
+Required suites complete: 8; passed=7; failed=1

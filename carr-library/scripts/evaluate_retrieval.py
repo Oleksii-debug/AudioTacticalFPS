@@ -133,7 +133,7 @@ def verify_hit_sources(app, workspace, docs, by_edition, hits):
     # Gold documents are single, unpaginated UTF-8 originals, not just strings
     # that happen to contain the returned quote. Reopen the exact reference and
     # independently bind its source, offsets, display locator and citation.
-    from carr_library.citations.anchors import Identity, Locator, format_citation, resolve
+    from carr_library.citations.anchors import Identity, Locator, Metadata, format_citation, resolve
 
     ranked = []
     for hit in hits:
@@ -153,7 +153,8 @@ def verify_hit_sources(app, workspace, docs, by_edition, hits):
             anchor = page.anchor
             resolve(anchor, expected, locator, raw)
             if (page.raw_text != raw or anchor.quote != hit.quote
-                    or anchor.metadata.title != identity or hit.title != identity
+                    or anchor.metadata != Metadata(None, identity) or hit.title != identity
+                    or hit.author != 'Unknown author' or hit.edition != ''
                     or hit.page != locator.display()
                     or page.citation != format_citation(anchor) or hit.citation != page.citation):
                 raise ValueError('Reopened gold source or citation differs.')
@@ -223,8 +224,17 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
         by_edition = {}
         revisions = {}
         for identity, original in docs.items():
-            imported = app.add_text(workspace, identity, original)
+            # Independent projections must use identical tie-break identities.
+            # Domain-separated fixture IDs are stable without leaking relevance labels
+            # or imposing order by the fixture's title/edition numbering. Only the
+            # disposable evaluation workspace uses these explicit catalog IDs.
+            work_id = sha256(('res11-gold-work\0' + identity).encode('utf-8')).hexdigest()[:32]
+            edition_id = sha256(('res11-gold-edition\0' + identity).encode('utf-8')).hexdigest()[:32]
+            imported = app.add_text(workspace, identity, original,
+                                    work_id=work_id, edition_id=edition_id)
             edition = imported['edition']
+            if edition != edition_id:
+                raise RuntimeError('Gold import did not preserve explicit edition identity.')
             if edition in by_edition:
                 raise ValueError('Gold documents collapsed into the same edition.')
             if (type(imported.get('id')) is not str or not imported['id'].strip()
@@ -307,14 +317,20 @@ def main():
     parser.add_argument('--k', type=int, default=5, choices=range(1, 21))
     parser.add_argument('--minimum-similarity', type=float,
                         help='Diagnostic model threshold only; never changes the application default')
+    parser.add_argument('--minimum-prominence', type=float,
+                        help='Diagnostic query prominence only (0 to 2); never changes the application default')
     args = parser.parse_args()
     if args.minimum_similarity is not None and (args.thematic_only
             or not math.isfinite(args.minimum_similarity) or not 0 <= args.minimum_similarity <= 1):
         parser.error('--minimum-similarity requires --model-dir and a finite number from 0 to 1')
+    if args.minimum_prominence is not None and (args.thematic_only
+            or not 0 <= args.minimum_prominence <= 2):
+        parser.error('--minimum-prominence requires --model-dir and a finite number from 0 to 2')
+    diagnostic = {} if args.minimum_prominence is None else {'minimum_prominence': args.minimum_prominence}
     with args.fixture.open('rb') as stream:
         raw = stream.read(1024 * 1024 + 1)
     print(json.dumps(evaluate(raw, args.model_dir, args.k, thematic_only=args.thematic_only,
-                              minimum_similarity=args.minimum_similarity),
+                              minimum_similarity=args.minimum_similarity, **diagnostic),
                      ensure_ascii=False, allow_nan=False))
 
 

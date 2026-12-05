@@ -37,6 +37,14 @@ from .capture_process import start_owned_process, stop_owned_process
 from .models import speech_language
 
 
+def synthesize_with_resources(engine, text, output, *, resource_lease, **settings):
+    """Forward one existing lease only to adapters that explicitly accept it."""
+    admitted = getattr(engine, 'synthesize_admitted', None)
+    if callable(admitted):
+        return admitted(text, output, resource_lease=resource_lease, **settings)
+    return engine.synthesize(text, output, **settings)
+
+
 ADAPTER_VERSION = 'local-speech-2'
 DORDIAI_ADAPTER_VERSION = 'dordiai-speech-3'
 MAX_TEXT = 8000  # per worker request; long books are scheduled as many requests
@@ -1109,12 +1117,32 @@ class VoiceRegistry:
                 staged, seen = [], set()
                 for voice in _invoke(engine.voices, cancelled=cancelled):
                     _cancelled(cancelled)
+                    # Match the existing SAPI catalogue ceiling and reject the
+                    # entire adapter snapshot, never truncate voice choices.
+                    if len(staged) >= 4096:
+                        raise ValueError('The local engine voice inventory exceeds its budget.')
                     if (not isinstance(voice, Voice) or voice.engine != engine.id
                             or not isinstance(voice.id, str)
                             or not voice.id.startswith(engine.id + ':')
                             or not voice.id.split(':', 1)[1].strip()
                             or voice.id in seen):
                         raise ValueError('The local engine returned an invalid voice identity.')
+                    # Voice is frozen, but its annotations do not validate adapter data.
+                    # Reject malformed or mutable fields before any UI/CLI sees the snapshot.
+                    if (not isinstance(voice.name, str) or not voice.name.strip()
+                            or type(voice.available) is not bool
+                            or not isinstance(voice.languages, tuple)
+                            or (voice.available and not voice.languages)
+                            or any(not isinstance(code, str) or not code.strip() for code in voice.languages)
+                            or not isinstance(voice.controls, tuple)
+                            or any(not isinstance(control, str) or not control.strip() for control in voice.controls)
+                            or not all(isinstance(value, str) for value in (voice.reason, voice.license, voice.revision))):
+                        raise ValueError('The local engine returned invalid voice metadata.')
+                    # Reject unpaired UTF-16 surrogates before publishing UI or
+                    # JSON metadata. Keep valid supplementary and combining text.
+                    for field in (voice.id, voice.name, voice.reason, voice.license,
+                                  voice.revision, *voice.languages, *voice.controls):
+                        field.encode('utf-8')
                     seen.add(voice.id)
                     staged.append(voice)
                 _cancelled(cancelled)
@@ -1135,8 +1163,15 @@ class VoiceRegistry:
 
     def capabilities(self):
         voices = self.voices()
-        return tuple([{'engine': identity, 'available': any(v.engine == identity for v in voices),
-                       'voices': sum(v.engine == identity for v in voices)} for identity in self.engines] + self.notices)
+        rows = []
+        for identity in self.engines:
+            listed = [voice for voice in voices if voice.engine == identity]
+            usable = sum(voice.available for voice in listed)
+            row = {'engine': identity, 'available': bool(usable), 'voices': usable}
+            if listed and not usable:
+                row['reason'] = 'No usable installed voices were enumerated.'
+            rows.append(row)
+        return tuple(rows + self.notices)
 
     def _engine(self, voice):
         if not isinstance(voice, str) or ':' not in voice:
@@ -1162,6 +1197,14 @@ class VoiceRegistry:
 
     def cache_identity(self, voice, *, cancelled=lambda: False):
         return _invoke(self._engine(voice).cache_identity, voice, cancelled=cancelled)
+
+    def synthesize_admitted(self, text, output, *, resource_lease, voice, language='en',
+                            rate=0, pitch=0, volume=1, cancelled=lambda: False):
+        _cancelled(cancelled)
+        _request(text, language, rate, pitch, volume)
+        return synthesize_with_resources(self._engine(voice), text, output,
+            resource_lease=resource_lease, voice=voice, language=language, rate=rate,
+            pitch=pitch, volume=volume, cancelled=cancelled)
 
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1,
                    cancelled=lambda: False):

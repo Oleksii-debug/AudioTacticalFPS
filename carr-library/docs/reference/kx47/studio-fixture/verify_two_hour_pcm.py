@@ -16,6 +16,7 @@ from carr_library.audio.ffmpeg import wav_info
 from carr_library.audio.jobs import RenderCancelled
 from carr_library.audio.production import render_project
 from carr_library.ui.audio_studio import StudioController
+from verify_role_pcm import verify_role_pcm
 
 RATE = 8000
 CHAPTERS = 12
@@ -67,6 +68,23 @@ def srt_stamp(frame, rate):
     minutes, seconds = divmod(seconds, 60)
     hours, minutes = divmod(minutes, 60)
     return f'{hours:02}:{minutes:02}:{seconds:02},{ms:03}'
+
+def pcm_payload_sha256(paths):
+    """Hash concatenated measured PCM bytes, without allocating a second master."""
+    digest = hashlib.sha256()
+    for path in paths:
+        info = wav_info(path)
+        require(info.data_size == info.frames * 4, 'Expected stereo PCM16: ' + path.name)
+        with path.open('rb') as stream:
+            stream.seek(info.data_offset)
+            remaining = info.data_size
+            while remaining:
+                block = stream.read(min(1024 * 1024, remaining))
+                require(bool(block), 'Truncated PCM: ' + path.name)
+                digest.update(block)
+                remaining -= len(block)
+    return digest.hexdigest()
+
 
 def assert_native_pcm(path, ffmpeg):
     # Compare independently decoded PCM with the payload validated by the
@@ -166,7 +184,10 @@ def main():
     result = render(on_status=lambda message: usage(message)
                     if message.startswith('Chapter ') and ' is complete' in message else None)
     resume_seconds = time.monotonic() - started
-    require([call[2] for call in engine.calls] == expected, 'Unexpected synthesis or repeated calls')
+    expected_requests = [
+        ('fixture:guide', 'en', text) if i % 2 == 0 else
+        ('fixture:guest', 'uk', text) for i, text in enumerate(expected)]
+    require(engine.calls == expected_requests, 'Unexpected synthesis, voice, language or repeated calls')
     usage('complete')
     require(result['status'] == 'complete', 'No complete output')
     require(result['frames'] == MIN_FRAMES, 'Master frame count differs from the exact synthetic programme')
@@ -189,11 +210,19 @@ def main():
     master = wav_info(folder / 'master.wav')
     require((master.rate, master.channels, master.frames) == (RATE, 2, cursor)
             and cursor == result['frames'], 'Master PCM geometry mismatch')
+    # The unprocessed master is the ordered concatenation of the chapters.
+    # This catches a swapped/repeated chapter even when every duration agrees.
+    chapter_pcm_sha = pcm_payload_sha256(
+        folder / f'chapter-{i:06d}.wav' for i in range(1, CHAPTERS + 1))
+    master_pcm_sha = pcm_payload_sha256([folder / 'master.wav'])
+    require(chapter_pcm_sha == master_pcm_sha, 'Master PCM differs from ordered chapters')
     require(len(result['stem_names']) >= 2, 'Role stems missing')
     for name in result['stem_names']:
         info = wav_info(folder / name)
         require((info.rate, info.channels, info.frames) == (RATE, 2, cursor),
                 'Stem geometry mismatch')
+    role_pcm = verify_role_pcm(folder, result, expected_requests, RATE, LINE_SECONDS,
+                               wav_info=wav_info)
     containers = {}
     pcm_hashes = {}
     if mode == 'rf64':
@@ -205,6 +234,12 @@ def main():
             pcm_hashes[name] = assert_native_pcm(path, ffmpeg)
     lines = timeline['lines']
     require([line['text'] for line in lines] == expected, 'Subtitle text changed')
+    require([line['role'] for line in lines] == ['Guide', 'Guest'] * CHAPTERS,
+            'Measured dialogue role changed')
+    for index, line in enumerate(lines):
+        require((line['start_frame'], line['end_frame']) ==
+                (index * RATE * LINE_SECONDS, (index + 1) * RATE * LINE_SECONDS),
+                f'Incorrect exact line interval: {index + 1}')
     require(all(line['end_frame'] - line['start_frame'] >= RATE * LINE_SECONDS
                 and 0 <= line['start_frame'] < line['end_frame'] <= cursor for line in lines),
             'Line interval truncated or invalid')
@@ -230,8 +265,8 @@ def main():
     decoded_frames = None
     if RATE == 48000:
         with (root / 'mp3-decode-errors.txt').open('wb') as errors:
-            with subprocess.Popen([str(ffmpeg), '-nostdin', '-v', 'error', '-i',
-                                   str(folder / 'master.mp3'), '-f', 's16le',
+            with subprocess.Popen([str(ffmpeg), '-nostdin', '-v', 'error', '-xerror', '-i',
+                                   str(folder / 'master.mp3'), '-map', '0:a:0', '-f', 's16le',
                                    '-acodec', 'pcm_s16le', '-'], stdout=subprocess.PIPE,
                                   stderr=errors) as decoder:
                 count = 0
@@ -257,6 +292,10 @@ def main():
     usage('replay')
     receipt = {'source_sha': source_sha, 'status': 'PASS', 'synthetic_pcm_only': True,
                'mode': mode, 'containers': containers, 'native_pcm_sha256': pcm_hashes,
+               **role_pcm,
+               'ordered_chapter_pcm_sha256': chapter_pcm_sha,
+               'master_pcm_sha256': master_pcm_sha, 'exact_voice_language_requests': len(expected_requests),
+               'exact_line_intervals': len(lines),
                'exact_srt_cues': len(cues),
                'sample_rate': RATE, 'chapters': CHAPTERS, 'lines': len(lines),
                'frames': cursor, 'duration_seconds': cursor / RATE,

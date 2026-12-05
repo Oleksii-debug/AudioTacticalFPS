@@ -26,15 +26,21 @@ class Catalogue:
 
     def voices(self, *, cancelled=lambda: False):
         self.reads += 1
-        return (Voice(id=VOICE, name=VOICE, engine=self.id,
-                      languages=self.languages, available=True),)
+        return (Voice(id=VOICE, name='Fixture voice', languages=self.languages, engine=self.id),)
 
-    def legacy_sapi_voices(self, *, cancelled=lambda: False):
-        # Keep the legacy alias in its own engine-bound synthetic catalogue.
-        if self.default:
-            return (Voice(id='sapi5:default', name='Legacy SAPI default', engine='sapi5',
-                          languages=(self.default,), available=True),)
-        return ()
+
+class SapiCatalogue:
+    id = 'sapi5'
+
+    def __init__(self, owner):
+        self.owner = owner
+
+    def voices(self, *, cancelled=lambda: False):
+        self.owner.reads += 1
+        if not self.owner.default:
+            return ()
+        return (Voice(id='sapi5:default', name='Fixture default',
+                      languages=(self.owner.default,), engine=self.id),)
 
 
 @pytest.fixture
@@ -55,8 +61,7 @@ def context(tmp_path, monkeypatch):
             {'name': master.name, 'size': len(data), 'sha256': sha256(data).hexdigest()}]}
 
     monkeypatch.setattr(p, 'resolve_ffmpeg', lambda _: Path('fixture-ffmpeg'))
-    registry = VoiceRegistry([engine, SimpleNamespace(id='sapi5', voices=engine.legacy_sapi_voices)])
-    adapter = p.LocalProduction(root, registry=registry, renderer=renderer)
+    adapter = p.LocalProduction(root, registry=VoiceRegistry([engine, SapiCatalogue(engine)]), renderer=renderer)
     service = AssistantService(SimpleNamespace(root=root), production=adapter)
     scope = Scope(output_root=output, max_bytes=2*MIB)
     return SimpleNamespace(adapter=adapter, engine=engine, calls=calls, service=service,

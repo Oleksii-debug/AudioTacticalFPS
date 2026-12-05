@@ -204,3 +204,176 @@ def test_new_music_engines_are_typed_explicit_and_round_trip():
         assert ProductionPlan.from_dict(plan.to_dict()) == plan
         with pytest.raises(ValueError, match='manifest'):
             parse_script(f'[music engine={engine}]\n[pause 2]')
+
+
+# Actual isolated Python worker subprocesses, not neural inference. The
+# installed model stand-ins must survive path mutations outside staging.
+@pytest.mark.parametrize('operation,allowed', [
+    ('outside.unlink()', False),
+    ('(root / "empty").rmdir()', False),
+    ('(root / "new-dir").mkdir()', False),
+    ('outside.rename(stage / "moved")', False),
+    ('scratch.write_bytes(b"new"); scratch.rename(root / "new-name")', False),
+    ('scratch.write_bytes(b"new"); scratch.replace(outside)', False),
+    ('os.truncate(outside, 1)', False),
+    ('os.utime(outside, (1, 1))', False),
+    ('os.chmod(outside, 0o400)', False),
+    ('os.link(outside, stage / "alias")', False),
+    ('os.symlink(outside, stage / "alias")', False),
+    ('pathlib.Path("../outside.bin").unlink()', False),
+    ('outside.write_bytes(b"new")', False),  # existing open guard control
+    ('assert outside.read_bytes() == b"reviewed fixture"', True),
+    ('scratch.write_bytes(b"new"); scratch.rename(stage / "renamed"); '
+     '(stage / "renamed").unlink()', True),
+    ('(stage / "child").mkdir(); (stage / "child" / "file").write_bytes(b"new"); '
+     'shutil.rmtree(stage / "child")', True),
+    ('pathlib.Path("relative").mkdir(); pathlib.Path("relative").rmdir()', True),
+    ('fd = os.open(root, os.O_RDONLY); os.unlink("outside.bin", dir_fd=fd); os.close(fd)', False),
+])
+def test_ace_step_worker_path_mutations(tmp_path, operation, allowed):
+    import os
+    import stat
+    import subprocess
+
+    if 'dir_fd=fd' in operation and (os.unlink not in os.supports_dir_fd or not Path('/proc/self/fd').is_dir()):
+        pytest.skip('Explicit directory descriptor fixture requires Linux procfs.')
+    outside = tmp_path / 'outside.bin'
+    outside.write_bytes(b'reviewed fixture')
+    (tmp_path / 'empty').mkdir()
+    before = outside.stat()
+    package = fake_ace_package(tmp_path)
+    request = request_for_worker(tmp_path, package)
+    module = package / 'acestep/inference.py'
+    needle = " path = pathlib.Path(save_dir) / 'synthetic.wav'\n"
+    body = module.read_text(encoding='utf-8')
+    injection = (' import os, shutil\n stage = pathlib.Path(save_dir)\n root = stage.parent\n'
+                 ' outside = root / "outside.bin"\n scratch = stage / "scratch"\n '
+                 + operation + '\n')
+    assert body.count(needle) == 1
+    module.write_text(body.replace(needle, injection + needle), encoding='utf-8')
+    process = subprocess.run([sys.executable, '-I', '-S', '-B', '-c', music._ACESTEP_WORKER],
+        input=json.dumps(request).encode(), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        cwd=request['stage'], timeout=10, check=False)
+    try:
+        if allowed:
+            assert process.returncode == 0, process.stderr.decode(errors='replace')
+            assert json.loads(process.stdout) == {'engine':'ace-step', 'frames':80000,
+                'sample_rate':8000, 'channels':1}
+            with wave.open(request['output'], 'rb') as result:
+                assert result.getnframes() == 80000
+                assert result.getsampwidth() == 2
+        else:
+            assert process.returncode != 0
+            assert any(message in process.stderr for message in (
+                b'ACE-Step worker may only mutate its staging directory',
+                b'ACE-Step worker denies filesystem links',
+                b'ACE-Step worker may only write its staging directory'))
+            assert not Path(request['output']).exists()
+        assert outside.read_bytes() == b'reviewed fixture'
+        after = outside.stat()
+        assert after.st_mtime_ns == before.st_mtime_ns
+        assert stat.S_IMODE(after.st_mode) == stat.S_IMODE(before.st_mode)
+        assert (tmp_path / 'empty').is_dir()
+        assert not (tmp_path / 'new-dir').exists()
+        assert not (tmp_path / 'new-name').exists()
+        assert not (Path(request['stage']) / 'alias').exists()
+    finally:
+        # A failed baseline chmod test must not leave a read-only test file.
+        if outside.exists():
+            outside.chmod(stat.S_IMODE(before.st_mode))
+
+
+@pytest.mark.parametrize('name,value', [
+    ('SPACE_ID', 'owner/project'), ('SPACE_ID', ''),
+    ('space_id', 'owner/project'), ('SpAcE_Id', ''), (None, None),
+])
+def test_ace_step_parent_excludes_space_environment(tmp_path, monkeypatch, ffmpeg, name, value):
+    """Pinned upstream chooses the Spaces GPU decorator on SPACE_ID presence.
+
+    Run the normal parent dispatch and isolated Python worker with synthetic
+    modules, then convert actual PCM with FFmpeg. This is not model inference.
+    """
+    import os
+    from types import SimpleNamespace
+
+    for key in list(os.environ):
+        if key.upper() == 'SPACE_ID':
+            monkeypatch.delenv(key)
+    if name is not None:
+        monkeypatch.setenv(name, value)
+    monkeypatch.setenv('ACESTEP_PROJECT_ROOT', 'unreviewed')
+    monkeypatch.setenv('EXAMPLE_API_KEY', 'synthetic-only')
+    package = fake_ace_package(tmp_path)
+    module = package / 'acestep/inference.py'
+    module.write_text(
+        'import os\nassert os.environ.get("SPACE_ID") is None\n'
+        + module.read_text(encoding='utf-8'), encoding='utf-8')
+    manifest = SimpleNamespace(
+        root=tmp_path, settings={'package_dir': 'packages', 'python': 'python',
+            'model_name': 'acestep-v15-turbo', 'device': 'cpu'},
+        asset=lambda name: Path(sys.executable).resolve(), directory=lambda name: package)
+    original_run = music._run
+    environments = []
+
+    def checked_run(command, **kwargs):
+        env = kwargs['env']
+        if '-I' in command:
+            assert not any(key.upper() == 'SPACE_ID' for key in env)
+            assert env['HF_HUB_OFFLINE'] == env['TRANSFORMERS_OFFLINE'] == env['HF_DATASETS_OFFLINE'] == '1'
+            assert 'ACESTEP_PROJECT_ROOT' not in env and 'EXAMPLE_API_KEY' not in env
+            assert env['ACESTEP_CHECKPOINTS_DIR'] == str(tmp_path / 'checkpoints')
+            assert Path(env['HF_HOME']).parent == Path(kwargs['cwd'])
+            environments.append(env)
+        return original_run(command, **kwargs)
+
+    monkeypatch.setattr(music, '_run', checked_run)
+    target = tmp_path / 'result.wav'
+    music._render_acestep_chunk(target, frame_count=8000, sample_rate=8000, mood='calm',
+        tempo=90, seed=42, gain=.2, ffmpeg=ffmpeg, manifest=manifest, cancelled=lambda: False)
+    assert len(environments) == 1
+    with wave.open(str(target), 'rb') as result:
+        assert (result.getnframes(), result.getframerate(), result.getnchannels(),
+                result.getsampwidth()) == (8000, 8000, 1, 2)
+        assert any(result.readframes(8000))
+    if name is not None:
+        assert os.environ[name] == value
+    assert not list(tmp_path.glob('.ace-step-*'))
+
+
+@pytest.mark.parametrize('requested,resolved,accepted', [
+    ('cpu', 'cpu', True), ('cuda', 'cuda', True),
+    ('cuda', 'cpu', False), ('cuda', 'mps', False),
+    ('cuda', 'xpu', False), ('cpu', 'cuda', False),
+])
+def test_ace_step_worker_refuses_implicit_device_fallback(tmp_path, requested, resolved, accepted):
+    """The upstream initializer resolves its device before loading any weights."""
+    import subprocess
+
+    package = fake_ace_package(tmp_path)
+    request = request_for_worker(tmp_path, package)
+    request['device'] = requested
+    stage = Path(request['stage'])
+    (package / 'acestep/handler.py').write_text(
+        'from pathlib import Path\n'
+        'class AceStepHandler:\n'
+        ' def _resolve_initialize_device(self, requested_device):\n'
+        f'  return {resolved!r}\n'
+        ' def initialize_service(self, **kwargs):\n'
+        '  self.device = self._resolve_initialize_device(kwargs["device"])\n'
+        '  Path("model-load-marker").write_text(self.device)\n'
+        '  return "ready", True\n', encoding='utf-8')
+    result = subprocess.run(
+        [sys.executable, '-I', '-S', '-B', '-c', music._ACESTEP_WORKER],
+        input=json.dumps(request).encode(), capture_output=True,
+        cwd=stage, timeout=10, check=False)
+    marker = stage / 'model-load-marker'
+    if accepted:
+        assert result.returncode == 0, result.stderr.decode(errors='replace')
+        assert marker.read_text() == requested
+        assert json.loads(result.stdout)['frames'] == 80000
+        assert Path(request['output']).is_file()
+    else:
+        assert result.returncode != 0
+        assert b'automatic fallback is disabled' in result.stderr
+        assert not marker.exists()
+        assert not Path(request['output']).exists()

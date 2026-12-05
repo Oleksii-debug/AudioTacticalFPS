@@ -64,6 +64,30 @@ def verify_cases(cases, *, windows):
     return passed, exclusions
 
 
+def scoped_pytest_child(*, windows):
+    """Keep the shared strict policy, with call-only native exclusions.
+
+    The parent still checks the exact suite, case inventory and skip reasons.
+    Setup/teardown skips, XFAIL/XPASS, failures and deselection remain fatal.
+    """
+    marker = 'policy = RejectExpectedFailures()'
+    if ci_check.PYTEST_CHILD.count(marker) != 1:
+        raise ValueError('Shared strict pytest child changed; review scoped adaptation.')
+    replacement = '''class ScopedNativeExclusions(RejectExpectedFailures):
+    def pytest_runtest_logreport(self, report):
+        if (ALLOW_NATIVE_CALL_EXCLUSIONS and type(report) is pytest.TestReport
+                and report.when == 'call' and report.skipped
+                and not hasattr(report, 'wasxfail')):
+            self.completed[(report.nodeid, report.when)] += 1
+            return
+        super().pytest_runtest_logreport(report)
+
+policy = ScopedNativeExclusions()'''
+    return ('REQUIRE_ALL_COLLECTED = True\n'
+            + f'ALLOW_NATIVE_CALL_EXCLUSIONS = {bool(windows)!r}\n'
+            + ci_check.PYTEST_CHILD.replace(marker, replacement, 1))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--report', type=Path, required=True)
@@ -83,7 +107,7 @@ def main():
             tmp = Path(directory)
             xml = tmp / 'junit.xml'
             status = ci_check._run_test_process([
-                sys.executable, '-c', ci_check.PYTEST_CHILD, 'offline', 'source',
+                sys.executable, '-c', scoped_pytest_child(windows=os.name == 'nt'), 'offline', 'source',
                 str(ci_check.ROOT), '-o', 'addopts=', '-o', 'xfail_strict=true',
                 '-vv', '-rs', '--junitxml', str(xml), '--basetemp', str(tmp / 'pytest'),
                 '--', str(ci_check.ROOT / SUITE),

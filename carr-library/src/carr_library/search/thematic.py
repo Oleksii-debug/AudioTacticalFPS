@@ -15,6 +15,7 @@ from ..citations.anchors import Locator
 
 
 _MAX_SCOPE_CHARS = 10_000_000
+_EMPTY_PAGE_SHA256 = sha256(b'').hexdigest()
 
 
 def _source_id(value):
@@ -143,6 +144,8 @@ def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambd
             tokenize="unicode61 remove_diacritics 0 categories 'L* N* Co M*'")""")
         for p in passages:
             check()
+            if type(p) is not Passage:
+                raise ValueError("expected immutable Passage")
             if p.workspace != workspace:
                 raise ValueError("foreign workspace passage")
             if (not all(_source_id(value) for value in
@@ -150,21 +153,30 @@ def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambd
                     or not ((type(p.physical_index) is int and p.physical_index >= 1 and p.segment_index is None)
                             or (p.physical_index is None and type(p.segment_index) is int and p.segment_index >= 1))
                     or type(p.start) is not int or type(p.end) is not int
-                    or not isinstance(p.raw_page, str) or '\x00' in p.raw_page
+                    or not isinstance(p.raw_page, str)
                     or not 0 <= p.start < p.end <= len(p.raw_page)):
                 raise ValueError("unverified passage anchor")
             size += len(p.raw_page)
             if len(refs) >= 20000 or size > _MAX_SCOPE_CHARS:
                 raise ValueError("scope exceeds temporary ranking budget")
-            if sha256(p.raw_page.encode('utf-8')).hexdigest() != p.page_sha256:
-                raise ValueError("unverified passage anchor")
             identity = (p.edition_id, p.revision_id, p.passage_id)
             if identity in seen:
                 raise ValueError("duplicate passage identity")
             seen.add(identity)
-            quote = p.raw_page[p.start:p.end]
             refs.append(p)
-            db.execute("INSERT INTO scoped(rowid,text) VALUES (?,?)", (len(refs), normalize("NFC", quote)))
+        # Admit the complete immutable scope before hashing or indexing any
+        # source. A late invalid entry must not incur earlier source work.
+        for rowid, p in enumerate(refs, 1):
+            check()
+            if '\x00' in p.raw_page:
+                raise ValueError("unverified passage anchor")
+            digest = sha256(p.raw_page.encode('utf-8')).hexdigest()
+            check()
+            if digest != p.page_sha256:
+                raise ValueError("unverified passage anchor")
+            quote = normalize("NFC", p.raw_page[p.start:p.end])
+            check()
+            db.execute("INSERT INTO scoped(rowid,text) VALUES (?,?)", (rowid, quote))
         check()
         # Native SQLite BM25: lower is better. All concepts must occur in the
         # same contiguous span, with OR only for controlled spelling variants.
@@ -281,7 +293,7 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
                         or (verified and (not isinstance(printed, str) or not printed.strip()))
                         or not isinstance(raw, str) or '\x00' in raw
                         or len(raw) > _MAX_SCOPE_CHARS
-                        or sha256(raw.encode('utf-8')).hexdigest() != digest):
+                        or not isinstance(digest, str) or not re.fullmatch('[0-9a-f]{64}', digest)):
                     raise ValueError('invalid active source locator or digest')
                 # The same authoritative page-label boundary as citation export.
                 Locator('logical_segment' if physical is None else 'physical_page',
@@ -290,7 +302,12 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
                     raise ValueError('duplicate active page')
                 seen_page_ids.add(page_id)
                 if not raw:
+                    # Empty pages have no Passage, so verify their fixed digest here.
+                    if digest != _EMPTY_PAGE_SHA256:
+                        raise ValueError('invalid active source locator or digest')
                     continue
+                # Nonempty pages are hashed exactly once by search(), after it
+                # admits the complete structural scope and checks cancellation.
                 key = str(page_id)
                 metadata[key] = (page_id, asset, printed if verified else None, bool(verified))
                 passage = Passage(ws, allowed[edition], edition, revision, key, physical,

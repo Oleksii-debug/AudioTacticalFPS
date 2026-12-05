@@ -383,13 +383,25 @@ def select_hymt(local):
     return selected
 
 
+def submit_hymt_version(monkeypatch, schema, submit_job, *args, **kwargs):
+    """Use the historical writer only while creating its exact checkpoint."""
+    from carr_library.assistant import translation as service_module
+    assert service_module.HYMT_SCHEMA == 'carr-translation-job/7'
+    with monkeypatch.context() as writer:
+        writer.setattr(service_module, 'HYMT_SCHEMA', schema)
+        identity = submit_job(*args, **kwargs)
+    assert service_module.HYMT_SCHEMA == 'carr-translation-job/7'
+    return identity
+
+
 @pytest.mark.parametrize('local', [True], indirect=True)
+@pytest.mark.parametrize('checkpoint_schema', ['carr-translation-job/6', 'carr-translation-job/7'])
 @pytest.mark.parametrize('source,target,paragraph', [
     ('en', 'uk', 'Olena keeps 42 names, source boundaries and exact words. '),
     ('uk', 'en', 'Олена зберігає 42 назви, межі оригіналу й точні слова. 🙂 '),
 ])
 def test_hymt_new_jobs_bound_wire_bytes_and_keep_pause_reopen_export(
-        local, tmp_path, source, target, paragraph):
+        local, tmp_path, monkeypatch, checkpoint_schema, source, target, paragraph):
     from carr_library.assistant.translation_state import job_parts
     service, state = local.service, local.state
     selected = select_hymt(local)
@@ -397,14 +409,15 @@ def test_hymt_new_jobs_bound_wire_bytes_and_keep_pause_reopen_export(
     document = capture_text(value, markdown=True)
     preview = service.preview(selected, value, source, target, structure=document)
     permit = translation_approval(selected, value, source, target, 0, structure=document)
-    identity = service.submit(selected, value, source, target, approval=permit, structure=document)
+    identity = submit_hymt_version(monkeypatch, checkpoint_schema, service.submit,
+        selected, value, source, target, approval=permit, structure=document)
     job = service.jobs.load(identity)
     parts, mask = job_parts(job)
     requests = [part for part, send in zip(parts, mask) if send]
     # This assertion fails on genuine schema4 Hy jobs before the policy change.
     assert all(0 < len(part.encode('utf-8')) <= 512 for part in requests)
     assert all(part == part.strip() for part in requests)
-    assert job['schema'] == 'carr-translation-job/6'
+    assert job['schema'] == checkpoint_schema
     assert ''.join(parts) == value and len(requests) > 3
     assert preview['calls'] == permit.max_calls == len(requests)
     assert preview['chunks'] == len(parts)
@@ -444,14 +457,15 @@ def test_hymt_new_jobs_bound_wire_bytes_and_keep_pause_reopen_export(
     assert len([call for call in state.calls if call[0] == 'POST']) == len(requests)
 
 
+@pytest.mark.parametrize('checkpoint_schema', ['carr-translation-job/6', 'carr-translation-job/7'])
 @pytest.mark.parametrize('value', [
     '🙂' * 300, 'Ж' * 700, 'A' * 1200,
     'word' + ' \t\u2003\r\n' * 400 + 'next',
     '\u2003' * 1200, 'a' * 509 + ' 🙂 ' + 'b' * 700,
 ])
-def test_hymt_unicode_and_boundary_whitespace_pieces_are_bounded(value):
+def test_hymt_unicode_and_boundary_whitespace_pieces_are_bounded(value, checkpoint_schema):
     from carr_library.assistant.translation_state import job_parts
-    job = {'schema': 'carr-translation-job/6', 'source_text': value,
+    job = {'schema': checkpoint_schema, 'source_text': value,
         'profile': {'provider': 'libretranslate-local', 'model': 'hy-mt3-7b-q8_0-llama-cpu-1'}}
     parts, mask = job_parts(job)
     assert ''.join(parts) == value
@@ -471,10 +485,12 @@ def test_hymt_legacy_schema4_keeps_the_original_partition():
     assert all(mask) and ''.join(parts) == value
 
 
+@pytest.mark.parametrize('checkpoint_schema', ['carr-translation-job/6', 'carr-translation-job/7'])
 @pytest.mark.parametrize('damage', ['old_schema', 'model', 'provider', 'approval_calls', 'allocation'])
-def test_hymt_job_policy_cannot_reinterpret_approved_requests(local, damage):
+def test_hymt_job_policy_cannot_reinterpret_approved_requests(local, monkeypatch, checkpoint_schema, damage):
     select_hymt(local)
-    identity = submit(local, 'Exact approved Hy source. ' * 140)
+    identity = submit_hymt_version(monkeypatch, checkpoint_schema, submit,
+                                  local, 'Exact approved Hy source. ' * 140)
     job = deepcopy(local.service.jobs.load(identity))
     if damage == 'old_schema':
         job['schema'] = 'carr-translation-job/4'
@@ -507,7 +523,9 @@ def test_hymt_uncertain_local_request_keeps_intent_and_is_not_retried(local):
     assert len([call for call in local.state.calls if call[0] == 'POST']) == 1
 
 
-def test_hymt_schema6_complete_backup_preserves_exact_jobs_and_offline_exports(local, tmp_path):
+@pytest.mark.parametrize('checkpoint_schema', ['carr-translation-job/6', 'carr-translation-job/7'])
+def test_hymt_versioned_complete_backup_preserves_exact_jobs_and_offline_exports(
+        local, tmp_path, monkeypatch, checkpoint_schema):
     from carr_library.library_backup import create_backup, restore_backup, verify_backup
     select_hymt(local)
     workspace = local.app.create_workspace('Hy historical source')
@@ -516,11 +534,13 @@ def test_hymt_schema6_complete_backup_preserves_exact_jobs_and_offline_exports(l
     document = capture_library(local.app, [{'workspace': workspace, 'edition': book['edition'],
         'kind': 'document', 'first': 1, 'last': None}], markdown=True)
     original = source_text(document)
-    complete = submit(local, original, document=document)
+    complete = submit_hymt_version(monkeypatch, checkpoint_schema, submit,
+                                  local, original, document=document)
     assert local.service.resume(complete)['status'] == 'complete'
-    queued = submit(local, original, document=document)
+    queued = submit_hymt_version(monkeypatch, checkpoint_schema, submit,
+                                local, original, document=document)
     before = {identity: local.service.jobs.path(identity).read_bytes() for identity in (complete, queued)}
-    assert all(json.loads(raw)['schema'] == 'carr-translation-job/6' for raw in before.values())
+    assert all(json.loads(raw)['schema'] == checkpoint_schema for raw in before.values())
     baseline = tmp_path / 'hy-baseline-export'
     local.service.export(complete, baseline)
     exports = {path.name: path.read_bytes() for path in baseline.iterdir()}
@@ -548,16 +568,19 @@ def test_hymt_schema6_complete_backup_preserves_exact_jobs_and_offline_exports(l
     verify_backup(rebackup, create_backup(LibraryApp(target), rebackup))
 
 
+@pytest.mark.parametrize('checkpoint_schema', ['carr-translation-job/6', 'carr-translation-job/7'])
 @pytest.mark.parametrize('change', ['metadata', 'workspace'])
-def test_hymt_schema6_backup_checks_historical_database_lineage(local, tmp_path, change):
+def test_hymt_versioned_backup_checks_historical_database_lineage(
+        local, tmp_path, monkeypatch, checkpoint_schema, change):
     from carr_library.library_backup import create_backup
     from carr_library.assistant.state import atomic_json
     from tests.storage.test_translation_structure_backup import selection
     select_hymt(local)
     app, workspace, book, document = selection(local.service)
-    identity = submit(local, source_text(document), document=document)
+    identity = submit_hymt_version(monkeypatch, checkpoint_schema, submit,
+                                  local, source_text(document), document=document)
     job = deepcopy(local.service.jobs.load(identity))
-    assert job['schema'] == 'carr-translation-job/6'
+    assert job['schema'] == checkpoint_schema
     context = job['structure']['documents'][0]['context']
     if change == 'metadata':
         context['source_metadata']['author'] = 'Invented historical Hy author'
@@ -575,15 +598,18 @@ def test_hymt_schema6_backup_checks_historical_database_lineage(local, tmp_path,
     assert not any(call[0] == 'POST' for call in local.state.calls)
 
 
-def test_hymt_dashboard_counts_saved_schema6_parts_without_provider_construction(local, monkeypatch):
+@pytest.mark.parametrize('checkpoint_schema', ['carr-translation-job/6', 'carr-translation-job/7'])
+def test_hymt_dashboard_counts_saved_versioned_parts_without_provider_construction(
+        local, monkeypatch, checkpoint_schema):
     from carr_library.operations import OperationFacade
     import carr_library.providers as providers
     from carr_library.assistant.translation_state import job_parts, split_text
     select_hymt(local)
-    identity = submit(local, 'A long Hy paragraph preserves each boundary. ' * 90)
+    identity = submit_hymt_version(monkeypatch, checkpoint_schema, submit,
+                                  local, 'A long Hy paragraph preserves each boundary. ' * 90)
     job = local.service.jobs.load(identity)
     parts, mask = job_parts(job)
-    assert job['schema'] == 'carr-translation-job/6'
+    assert job['schema'] == checkpoint_schema
     assert len(parts) > len(split_text(job['source_text']))
     def forbidden(*args, **kwargs):
         pytest.fail('Dashboard constructed a provider gateway or credential vault.')

@@ -36,11 +36,17 @@ def app_adapter(monkeypatch, tmp_path):
         def __init__(self, path, *, semantic_ranker):
             assert semantic_ranker is None
             self.docs = {}
+            self.titles = {}
         def create_workspace(self, title):
             return 'selected'
-        def add_text(self, workspace, title, text):
-            self.docs[title] = text
-            return {'edition': title, 'id': 'r1', 'asset': sha256(text.encode('utf-8')).hexdigest()}
+        def add_text(self, workspace, title, text, *, work_id, edition_id):
+            assert workspace == 'selected'
+            assert work_id == sha256(('res11-gold-work\0' + title).encode('utf-8')).hexdigest()[:32]
+            assert edition_id == sha256(('res11-gold-edition\0' + title).encode('utf-8')).hexdigest()[:32]
+            assert edition_id not in self.docs
+            self.docs[edition_id] = text
+            self.titles[edition_id] = title
+            return {'edition': edition_id, 'id': 'r1', 'asset': sha256(text.encode('utf-8')).hexdigest()}
         def search(self, workspace, query, *, mode, limit, on_status):
             assert mode == 'thematic'
             calls.append(query)
@@ -53,7 +59,7 @@ def app_adapter(monkeypatch, tmp_path):
             self.contexts = {}
             for h in search(workspace, passages, query, limit):
                 edition = h['edition_id']
-                hit, page = bound_source(workspace, edition, 'r1', edition,
+                hit, page = bound_source(workspace, edition, 'r1', self.titles[edition],
                                          self.docs[edition], h['start'], h['end'])
                 hit.ref = f"{edition}:{h['start']}:{h['end']}"
                 assert hit.quote == h['raw_quote']
@@ -184,8 +190,8 @@ def test_original_two_mode_route_still_requires_real_rank_call_and_bundle_rechec
     class TwoModeApp(base_app):
         def __init__(self, path, *, semantic_ranker):
             assert isinstance(semantic_ranker, Ranker)
+            super().__init__(path, semantic_ranker=None)
             self.ranker = semantic_ranker
-            self.docs = {}
         def search(self, workspace, query, *, mode, limit, on_status):
             if mode == 'semantic':
                 self.ranker.rank(query, tuple(self.docs.items()))
@@ -228,7 +234,7 @@ def test_cli_rejects_invalid_diagnostic_threshold(monkeypatch, args):
     assert exc.value.code == 2
 
 
-@pytest.mark.parametrize('field,value', [('id', None), ('id', ''), ('asset', '0' * 64)])
+@pytest.mark.parametrize('field,value', [('id', None), ('id', ''), ('asset', '0' * 64), ('edition', 'wrong-edition')])
 def test_gold_import_identity_must_be_sealed(app_adapter, monkeypatch, field, value):
     module, _ = app_adapter
     original = module.LibraryApp.add_text

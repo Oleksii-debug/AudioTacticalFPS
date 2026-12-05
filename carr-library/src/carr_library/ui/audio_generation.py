@@ -6,6 +6,7 @@ from ..audio.model_manifest import LocalModelManifest
 from ..audio.models import MUSIC_GENRES, MUSIC_INSTRUMENTS, MUSIC_KEYS, MUSIC_METERS, MusicDirection
 from ..audio.music import MOODS, SOUND_CUES, render_music, render_sound_cue
 from ..audio.runtime import resolve_ffmpeg
+from ..audio.paths import filename_component
 from ..operations.admission import generation_request
 from ..progress import report_progress
 from .research_actions import NativeDialogs
@@ -72,7 +73,11 @@ def show_generation(studio):
     def choose_file(title, wildcard, style, default=''):
         picker = wx.FileDialog(parent, text(title), wildcard=wildcard, style=style, defaultFile=default)
         try:
-            return Path(picker.GetPath()) if picker.ShowModal() == wx.ID_OK and current() else None
+            if picker.ShowModal() != wx.ID_OK or not current():
+                return None
+            raw = picker.GetPath()
+            filename_component(raw.replace('\\', '/').rsplit('/', 1)[-1])
+            return Path(raw)
         finally:
             picker.Destroy()
 
@@ -143,11 +148,21 @@ def show_generation(studio):
         stopped = studio.cancelled.is_set
 
         def work():
+            if stopped():
+                raise InterruptedError('Local audio generation cancelled.')
             manifest = LocalModelManifest.load(manifest_path, engine=engine) if manifest_path else None
+            if stopped():
+                raise InterruptedError('Local audio generation cancelled.')
             device = manifest.settings.get('device', 'cpu') if engine in ('musicgen', 'ace-step') else None
             broker = controller._resource_broker(cancelled=stopped)
+            if stopped():
+                raise InterruptedError('Local audio generation cancelled.')
             request = generation_request(duration, target.parent, broker.limits, music_device=device)
+            if stopped():
+                raise InterruptedError('Local audio generation cancelled.')
             with broker.reserve(request, operation_id='studio-generation:' + uuid4().hex, cancelled=stopped) as lease:
+                if lease.cancelled():
+                    raise InterruptedError('Local audio generation cancelled.')
                 if sound:
                     return render_sound_cue(target, ffmpeg=binary, cancelled=lease.cancelled, **settings)
                 return render_music(target, ffmpeg=binary, cancelled=lease.cancelled, manifest=manifest,

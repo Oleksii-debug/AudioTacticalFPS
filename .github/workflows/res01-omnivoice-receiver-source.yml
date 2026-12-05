@@ -6,11 +6,13 @@ on:
       - '.github/workflows/res01-omnivoice-receiver-source.yml'
       - 'carr-library/docs/reference/kx47/unified_model.py'
       - 'carr-library/src/carr_library/audio/kx47_omnivoice.py'
+      - 'carr-library/src/carr_library/operations/broker.py'
       - 'carr-library/tests/audio/test_kx47_pinned_loader_abi.py'
       - 'carr-library/pyproject.toml'
       - 'carr-library/src/carr_library/runtime_settings.py'
       - 'carr-library/src/carr_library/audio/engines.py'
       - 'carr-library/src/carr_library/audio/jobs.py'
+      - 'carr-library/src/carr_library/audio/paths.py'
       - 'carr-library/src/carr_library/audio/models.py'
       - 'carr-library/src/carr_library/audio/model_manifest.py'
       - 'carr-library/src/carr_library/audio/voice_profiles.py'
@@ -21,6 +23,9 @@ on:
       - 'carr-library/src/carr_library/audio/production.py'
       - 'carr-library/src/carr_library/ui/audio_studio.py'
       - 'carr-library/tests/audio/test_kx47_omnivoice.py'
+      - 'carr-library/tests/audio/test_omnivoice_worker_admission.py'
+      - 'carr-library/tests/audio/test_res01_omnivoice_avx2_guard.py'
+      - 'carr-library/tests/audio/test_res01_omnivoice_final_admission.py'
       - 'carr-library/tests/audio/test_omnivoice_output_signal.py'
       - 'carr-library/tests/audio/test_omnivoice_profile_cancel.py'
       - 'carr-library/tests/audio/test_omnivoice_runtime_inventory.py'
@@ -109,7 +114,7 @@ jobs:
           set -euo pipefail
           command -v ffmpeg
           ffmpeg -version > res01-source-results/ffmpeg.txt
-          python -m pytest -q -rs tests/audio/test_kx47_pinned_loader_abi.py tests/audio/test_kx47_omnivoice.py tests/audio/test_omnivoice_output_signal.py tests/audio/test_omnivoice_profile_cancel.py tests/audio/test_omnivoice_runtime_inventory.py tests/audio/test_res01_dialog_manifest_authority.py tests/audio/test_res01_portable_receipt.py tests/audio/test_omnivoice_silence.py tests/audio/test_res01_omnivoice_acceptance_probe.py tests/audio/test_res01_omnivoice_reference_runtime_matrix.py tests/audio/test_res01_source_provenance.py tests/audio/test_res01_preflight_language_evidence.py tests/audio/test_res01_timeline_authority.py tests/audio/test_res01_dry_stem.py tests/audio/test_voice_reference_pcm_quality.py tests/audio/test_voice_reference_admission.py tests/audio/test_openvoice_reference_container.py tests/audio/test_engine_registry_transaction.py tests/audio/test_engine_profiles.py tests/audio/test_res01_ci_scope.py --junitxml=res01-source-results/source.xml 2>&1 | tee res01-source-results/source.txt
+          python -m pytest -q -rs tests/audio/test_kx47_pinned_loader_abi.py tests/audio/test_kx47_omnivoice.py tests/audio/test_omnivoice_worker_admission.py tests/audio/test_res01_omnivoice_avx2_guard.py tests/audio/test_res01_omnivoice_final_admission.py tests/audio/test_omnivoice_output_signal.py tests/audio/test_omnivoice_profile_cancel.py tests/audio/test_omnivoice_runtime_inventory.py tests/audio/test_res01_dialog_manifest_authority.py tests/audio/test_res01_portable_receipt.py tests/audio/test_omnivoice_silence.py tests/audio/test_res01_omnivoice_acceptance_probe.py tests/audio/test_res01_omnivoice_reference_runtime_matrix.py tests/audio/test_res01_source_provenance.py tests/audio/test_res01_preflight_language_evidence.py tests/audio/test_res01_timeline_authority.py tests/audio/test_res01_dry_stem.py tests/audio/test_voice_reference_pcm_quality.py tests/audio/test_voice_reference_admission.py tests/audio/test_openvoice_reference_container.py tests/audio/test_engine_registry_transaction.py tests/audio/test_engine_profiles.py tests/audio/test_res01_ci_scope.py --junitxml=res01-source-results/source.xml 2>&1 | tee res01-source-results/source.txt
           python - <<'PY'
           import xml.etree.ElementTree as ET
           root = ET.parse('res01-source-results/source.xml')
@@ -117,7 +122,9 @@ jobs:
                    if case.get('classname', '').endswith('test_res01_dry_stem')]
           for function, expected in (('test_actual_stem_reconstruction', 64),
                                      ('test_actual_listening_copy', 15),
-                                     ('test_actual_embedded_chapters', 14)):
+                                     ('test_actual_embedded_chapters', 14),
+                                     ('test_pre_master_stem_reconstruction', 27),
+                                     ('test_actual_current_script_render_receipt', 2)):
               selected = [case for case in cases if case.get('name', '').startswith(function + '[')]
               if (len(selected) != expected or len({case.get('name') for case in selected}) != expected
                       or any(case.find(tag) is not None

@@ -824,3 +824,13 @@ DONE: 21 повний модуль/1073 parentPASS окремо source та fres
 DONE: усі109 finite-plan bindings,6 consumer pins, попередні239 bulk selector occurrences та mandatory owner gates збережені. Нова11-case вибірка дає requiredA6532+B117=6649; повнийbulk тут NOT_RUN. Новий Windows package, real model/voice, фізичне прослуховування й ручне приймання лишаються окремими відкритими умовами. Наявний815 owner run47441798226 не перезапускався й не оголошувався PASS.
 
 Канонічний PR #2190 фактично merged peer якcc22fef9315ac8a9abf3b98f3e0dd0dcdbed0250. Незалежний повний diff з виконанимbc1fd254 містить лише14 peer evidence-файлів; усі product/test/workflow/packaging та інші байти однакові. Новий receipt додає лише докази1073/1073, зберігаючи обидва пакети й чинну канонічну реалізацію.
+
+## 5 грудня 2026 — поточний продукт зведено та перевірено
+
+**DONE — повна інтеграція коду.** Поточний canonical зведено з feature donor #2141 та перевірками доставки #2188. Збережено всі актуальні import/recovery, Save All, SAPI, Stop/Resume й медіагарантії; додано прийняті CPU/AVX2, UI, аудіо та translation можливості. Незалежний аудит підтвердив збереження всіх534 поточних runtime-файлів та159 нових/змінених канонічних функцій.
+
+**DONE — свіжа встановлена збірка.** 151 окремий модуль /5772 перевірки, 0FAIL/SKIP; кожен модуль звіряє489 установлених Python-файлів. Source recovery/runtime78/2534, translation21/884, packaging/UI6/270, controller119 і bulk-controller27 також завершені; ці набори перетинаються й не підсумовуються. Первинні невдачі та точні успішні повтори збережені. [Повне приймання та оригінали](acceptance/product-completion-current-20261204/README.md).
+
+**DONE — склад і обов’язкові перевірки.** 109 finite pins, шість active bulk pins і561 payload-файл відповідають фактичній збірці. Усі240 selector occurrences збережені; collection6879=6761+118, це ще не виконаний Windows bulk. Owner recipe зберігає42 recovery/Save All, всі49 поточних модулів у source та installed, native EN/UK epochs, installer й owned NVDA. Усі13 PowerShell scripts розібрані без помилок.
+
+**IN_PROGRESS — новий готовий Windows-комплект.** Тільки фактичний новий workflow result та його архів можуть завершити цей етап; queued/cancelled не є PASS. Попередні завершені Windows-квитанції збережені під власними source commits. Версія0.2.0.dev3 і правила ліцензування збережені.

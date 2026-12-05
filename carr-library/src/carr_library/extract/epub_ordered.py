@@ -209,6 +209,17 @@ def _one(parent, name, message):
     return found[0]
 
 
+def _flat_package_descriptors(root, parent, tag, message):
+    # These descriptors have empty content models. Descendant-only lookups
+    # must not conceal a second rendition, resource or reading occurrence.
+    if (sum(1 for _ in root.iter(parent.tag)) != 1
+            or sum(1 for _ in root.iter(tag)) != len(parent)
+            or (parent.text or '').strip()
+            or any(child.tag != tag or len(child) or (child.text or '').strip()
+                   or (child.tail or '').strip() for child in parent)):
+        raise EpubError(message)
+
+
 def _package(archive, budget, warnings):
     container = _xml(archive, 'META-INF/container.xml', budget)
     if container.tag != OCF + 'container':
@@ -217,12 +228,18 @@ def _package(archive, budget, warnings):
     roots = rootfiles.findall(OCF + 'rootfile')
     if len(roots) != 1 or roots[0].get('media-type') != 'application/oebps-package+xml':
         raise EpubError('Multiple or unsupported EPUB renditions require review.')
+    _flat_package_descriptors(container, rootfiles, OCF + 'rootfile',
+                              'EPUB rootfiles structure is unsupported.')
     package_name = _resource('', roots[0].get('full-path', ''))
     package = _xml(archive, package_name, budget)
     if package.tag != OPF + 'package' or package.get('version') not in ('2.0', '3.0'):
         raise EpubError('EPUB package version or namespace is unsupported.')
     manifest = _one(package, OPF + 'manifest', 'EPUB manifest is missing or ambiguous.')
     spine = _one(package, OPF + 'spine', 'EPUB spine is missing or ambiguous.')
+    _flat_package_descriptors(package, manifest, OPF + 'item',
+                              'EPUB manifest contains an unsupported structure.')
+    _flat_package_descriptors(package, spine, OPF + 'itemref',
+                              'EPUB spine structure or size is unsupported.')
     items = {}
     for item in manifest:
         if item.tag != OPF + 'item':
@@ -278,7 +295,9 @@ def _encryption(archive, package_name, items, order, budget, warnings):
     if 'META-INF/encryption.xml' not in names:
         return
     document = _xml(archive, 'META-INF/encryption.xml', budget)
-    if document.tag != OCF + 'encryption' or not len(document):
+    if (document.tag != OCF + 'encryption' or not len(document)
+            or (document.text or '').strip()
+            or any((child.tail or '').strip() for child in document)):
         raise EpubError('EPUB encryption declaration is unsupported.')
     required = {'META-INF/container.xml', package_name, *(path for _, path, _ in order)}
     types_by_path = {}
@@ -291,6 +310,14 @@ def _encryption(archive, package_name, items, order, budget, warnings):
         method = _one(encrypted, ENC + 'EncryptionMethod', 'EPUB encryption method is ambiguous.')
         data = _one(encrypted, ENC + 'CipherData', 'EPUB encryption target is ambiguous.')
         target = _one(data, ENC + 'CipherReference', 'EPUB encryption target is ambiguous.')
+        # Only the simple, local font-obfuscation declaration is supported.
+        # Do not silently ignore alternate ciphertext, transforms or nested
+        # encryption records that the direct-child lookups cannot represent.
+        if (list(encrypted) != [method, data] or list(data) != [target]
+                or len(method) or len(target)
+                or any((node.text or '').strip() for node in (encrypted, method, data, target))
+                or any((node.tail or '').strip() for node in (method, data, target))):
+            raise EpubError('EPUB encryption declaration is unsupported.')
         path = _resource('', target.get('URI', ''))
         if path in required:
             raise EpubError('Encrypted EPUB content is not supported.')
@@ -372,18 +399,50 @@ def _hidden(node):
             and node.get('hidden', '').strip().casefold() != 'until-found')
 
 
-def _chapter(archive, path, budget, warnings):
-    document = _xml(archive, path, budget, chapter=True)
+def _xhtml_parts(document):
+    """Use one unambiguous reading body; never ignore misplaced XHTML prose."""
     if document.tag != XHTML + 'html':
-        raise EpubError('EPUB spine content is not XHTML.')
-    if (document.text and document.text.strip()
+        raise EpubError('EPUB spine or navigation content is not XHTML.')
+    if ((document.text or '').strip()
             or any(child.tag not in (XHTML + 'head', XHTML + 'body')
-                   or child.tail and child.tail.strip() for child in document)):
+                   or (child.tail or '').strip() for child in document)):
         raise EpubError('EPUB XHTML document structure is unsupported.')
     body = _one(document, XHTML + 'body', 'EPUB XHTML body is missing or ambiguous.')
     heads = document.findall(XHTML + 'head')
     if len(heads) > 1:
         raise EpubError('EPUB XHTML head is ambiguous.')
+    if (sum(1 for _ in document.iter(XHTML + 'html')) != 1
+            or sum(1 for _ in document.iter(XHTML + 'body')) != 1
+            or sum(1 for _ in document.iter(XHTML + 'head')) != len(heads)):
+        raise EpubError('EPUB XHTML document structure is unsupported.')
+    if heads:
+        head = heads[0]
+        if (document[0] is not head or (head.text or '').strip()
+                or any((child.tail or '').strip() for child in head)):
+            raise EpubError('EPUB XHTML head structure is unsupported.')
+        allowed = {XHTML + name for name in
+                   ('title', 'meta', 'link', 'style', 'script', 'noscript', 'template')}
+        for child in head:
+            if child.tag not in allowed:
+                raise EpubError('EPUB XHTML head structure is unsupported.')
+            if child.tag in (XHTML + 'meta', XHTML + 'link') and (
+                    len(child) or (child.text or '').strip()):
+                raise EpubError('EPUB XHTML head structure is unsupported.')
+            if child.tag == XHTML + 'title' and len(child):
+                raise EpubError('EPUB XHTML title structure is unsupported.')
+            if child.tag == XHTML + 'noscript':
+                if ((child.text or '').strip()
+                        or any(node.tag not in (XHTML + 'meta', XHTML + 'link', XHTML + 'style')
+                               or (node.tail or '').strip() or len(node)
+                               or (node.tag != XHTML + 'style' and (node.text or '').strip())
+                               for node in child)):
+                    raise EpubError('EPUB XHTML head structure is unsupported.')
+    return body, heads
+
+
+def _chapter(archive, path, budget, warnings):
+    document = _xml(archive, path, budget, chapter=True)
+    body, heads = _xhtml_parts(document)
     title = ''
     if heads:
         titles = heads[0].findall(XHTML + 'title')
@@ -497,6 +556,18 @@ def _chapter(archive, path, budget, warnings):
         if label:
             locations.append(dict(title=label, offset=start[0], level=level))
     locations.sort(key=lambda row: row['offset'])
+    # A skipped subtree, head or root may still declare the same fragment ID.
+    # Only track IDs already in the bounded visible anchor map; never invent
+    # an offset for omitted content. Each parsed node contributes at most once
+    # per identifier, including identical id/xml:id on a single element.
+    seen = set()
+    for node in document.iter():
+        for identifier in {node.get('id'), node.get(XML + 'id')} - {None}:
+            if identifier in anchors:
+                if identifier in seen:
+                    anchors[identifier] = None
+                else:
+                    seen.add(identifier)
     anchors = {key: None if value is None else value[0] for key, value in anchors.items()}
     return raw, title or (headings[0] if headings else ''), alternatives, locations, anchors
 
@@ -528,6 +599,9 @@ def _navigation_label(node):
         if (not element.tag.startswith(XHTML) or _hidden(element)
                 or element.tag in (XHTML + 'script', XHTML + 'style', XHTML + 'template')):
             raise EpubError('EPUB navigation label contains unsupported content.')
+        if element is not node and element.tag in (
+                XHTML + 'a', XHTML + 'nav', XHTML + 'ol', XHTML + 'ul', XHTML + 'li'):
+            raise EpubError('EPUB navigation label contains nested navigation structure.')
         if element.tag == XHTML + 'img':
             if len(element) or (element.text or '').strip():
                 raise EpubError('EPUB navigation image contains unexpected text.')
@@ -548,6 +622,20 @@ def _navigation_label(node):
     if not label:
         raise EpubError('EPUB navigation label is empty or unsupported.')
     return label
+
+
+def _navigation_list(nav, message):
+    ordered = _one(nav, XHTML + 'ol', message)
+    # EPUB navigation admits one optional heading followed by one list.
+    # A second list hidden inside a wrapper must not disappear from contents.
+    heading_tags = {XHTML + 'h' + str(level) for level in range(1, 7)}
+    if ((nav.text or '').strip() or any((child.tail or '').strip() for child in nav)
+            or (list(nav) != [ordered] and not (
+                len(nav) == 2 and nav[0].tag in heading_tags and nav[1] is ordered))
+            or any(element.tag in (XHTML + 'ol', XHTML + 'nav', XHTML + 'li')
+                   for child in nav if child is not ordered for element in child.iter())):
+        raise EpubError('EPUB navigation list structure is unsupported.')
+    return ordered
 
 
 def _navigation(archive, items, ncx_id, order, parsed, budget, warnings, *, navigation_budget):
@@ -585,12 +673,7 @@ def _navigation(archive, items, ncx_id, order, parsed, budget, warnings, *, navi
         if archive.getinfo(member).file_size > MAX_PACKAGE_XML:
             raise EpubError('EPUB navigation XML size limit exceeded.')
         root = _xml(archive, member, budget, chapter=True)
-        if (root.tag != XHTML + 'html' or (root.text or '').strip()
-                or any(child.tag not in (XHTML + 'head', XHTML + 'body')
-                       or (child.tail or '').strip() for child in root)
-                or len(root.findall(XHTML + 'head')) > 1):
-            raise EpubError('EPUB navigation XHTML structure is unsupported.')
-        body = _one(root, XHTML + 'body', 'EPUB navigation body is missing or ambiguous.')
+        body, _ = _xhtml_parts(root)
         navs = [node for node in body.iter(XHTML + 'nav')
                 if 'toc' in (node.get(EPUB_TYPE) or '').split()]
         if len(navs) != 1:
@@ -623,13 +706,13 @@ def _navigation(archive, items, ncx_id, order, parsed, budget, warnings, *, navi
                 if nested:
                     read_list(nested[0], depth + 1, output, grouping=grouping)
 
-        read_list(_one(navs[0], XHTML + 'ol', 'EPUB contents list is missing or ambiguous.'), 0, toc)
+        read_list(_navigation_list(navs[0], 'EPUB contents list is missing or ambiguous.'), 0, toc)
         page_lists = [node for node in body.iter(XHTML + 'nav')
                       if 'page-list' in (node.get(EPUB_TYPE) or '').split()]
         if len(page_lists) > 1:
             raise EpubError('EPUB has ambiguous page-hint lists.')
         if page_lists:
-            read_list(_one(page_lists[0], XHTML + 'ol', 'EPUB page-hint list is missing or ambiguous.'),
+            read_list(_navigation_list(page_lists[0], 'EPUB page-hint list is missing or ambiguous.'),
                       0, pages, grouping=False)
     elif ncx_id:
         ncx = items.get(ncx_id)
@@ -640,9 +723,16 @@ def _navigation(archive, items, ncx_id, order, parsed, budget, warnings, *, navi
         if root.tag != NCX + 'ncx':
             raise EpubError('EPUB NCX navigation root is unsupported.')
 
+        def require_no_unmapped_text(node):
+            if ((node.text or '').strip()
+                    or any((child.tail or '').strip() for child in node)):
+                raise EpubError('EPUB NCX navigation contains unrepresented text.')
+
         def ncx_row(node, depth):
-            label_node = _one(_one(node, NCX + 'navLabel', 'EPUB NCX label is ambiguous.'),
-                              NCX + 'text', 'EPUB NCX label text is ambiguous.')
+            require_no_unmapped_text(node)
+            label = _one(node, NCX + 'navLabel', 'EPUB NCX label is ambiguous.')
+            require_no_unmapped_text(label)
+            label_node = _one(label, NCX + 'text', 'EPUB NCX label text is ambiguous.')
             if len(label_node):
                 raise EpubError('EPUB NCX label text contains unsupported markup.')
             label = _display(label_node.text or '', MAX_NAV_LABEL)
@@ -661,13 +751,23 @@ def _navigation(archive, items, ncx_id, order, parsed, budget, warnings, *, navi
                 append(toc, ncx_row(node, depth))
                 read_points(node, depth + 1)
 
-        read_points(_one(root, NCX + 'navMap', 'EPUB NCX contents are missing or ambiguous.'), 0)
+        nav_map = _one(root, NCX + 'navMap', 'EPUB NCX contents are missing or ambiguous.')
+        require_no_unmapped_text(nav_map)
+        read_points(nav_map, 0)
         page_lists = root.findall(NCX + 'pageList')
-        if len(page_lists) > 1:
-            raise EpubError('EPUB NCX page-hint lists are ambiguous.')
+        if (len(page_lists) > 1
+                or sum(1 for _ in root.iter(NCX + 'pageList')) != len(page_lists)
+                or sum(1 for _ in root.iter(NCX + 'navMap')) != 1):
+            raise EpubError('EPUB NCX navigation containers are ambiguous.')
         if page_lists:
+            require_no_unmapped_text(page_lists[0])
             for node in page_lists[0].findall(NCX + 'pageTarget'):
                 append(pages, ncx_row(node, 0))
+        # Reject misplaced descriptors rather than silently publishing only
+        # the directly reachable subset. Auxiliary NCX navTarget is distinct.
+        if (sum(1 for _ in root.iter(NCX + 'navPoint')) != len(toc)
+                or sum(1 for _ in root.iter(NCX + 'pageTarget')) != len(pages)):
+            raise EpubError('EPUB NCX navigation descriptors are misplaced.')
     if ambiguous:
         warnings.add('embedded_contents_ambiguous_spine')
         return [], []

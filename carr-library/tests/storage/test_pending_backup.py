@@ -737,3 +737,158 @@ def test_read_only_pending_verifier_rebinds_exact_record_after_initial_hash(app,
         pending_backup.verify_pending(component, stage, metadata)
     assert changed == [True] and path.read_bytes() == replacement
     assert {item.name for item in stage.iterdir()} == {'library.sqlite'}
+
+
+@pytest.mark.parametrize('kind', ['stop', 'disk', 'digest', 'success'])
+@pytest.mark.parametrize('cleanup_fails', [True, False])
+def test_pending_verify_preserves_primary_on_cleanup_failure(app, tmp_path, monkeypatch, kind, cleanup_fails):
+    import errno
+
+    _partial(app, tmp_path)
+    backup, metadata = _snapshot(app, tmp_path)
+    component = backup / 'pending'
+    stage = tmp_path / 'verify-cleanup-stage'
+    stage.mkdir()
+    shutil.copyfile(backup / 'library.sqlite', stage / 'library.sqlite')
+    expected_bytes = {entry['filename']: (component / entry['filename']).read_bytes()
+                      for entry in metadata['files']}
+    verified = stage / '.pending-import-verify'
+    primary = {'stop': InterruptedError('Controlled verification Stop'),
+               'disk': OSError(errno.ENOSPC, 'Controlled disk-full'),
+               'digest': ValueError('Controlled verification digest failure'),
+               'success': None}[kind]
+    cleanup = PermissionError(errno.EACCES, 'Controlled cleanup denial')
+    original_validate = pending_backup._validated_contents
+    original_remove = shutil.rmtree
+    calls = []
+
+    def validate(*args, **kwargs):
+        result = original_validate(*args, **kwargs)
+        assert (verified / 'imports.sqlite').is_file()
+        if primary is not None:
+            raise primary
+        return result
+
+    def remove(path, *args, **kwargs):
+        if Path(path) != verified:
+            return original_remove(path, *args, **kwargs)
+        calls.append(Path(path))
+        if cleanup_fails:
+            raise cleanup
+        return original_remove(path, *args, **kwargs)
+
+    monkeypatch.setattr(pending_backup, '_validated_contents', validate)
+    monkeypatch.setattr(shutil, 'rmtree', remove)
+    expected = primary if primary is not None else cleanup if cleanup_fails else None
+    if expected is None:
+        pending_backup.verify_pending(component, stage, metadata)
+    else:
+        with pytest.raises(type(expected)) as caught:
+            pending_backup.verify_pending(component, stage, metadata)
+        assert caught.value is expected
+        if primary is not None and cleanup_fails:
+            assert any('Pending verification stage' in note and f'errno={errno.EACCES}' in note
+                       for note in primary.__notes__)
+    assert calls == [verified]
+    assert verified.exists() == cleanup_fails
+    assert {name: (component / name).read_bytes() for name in expected_bytes} == expected_bytes
+    assert (stage / 'library.sqlite').read_bytes() == (backup / 'library.sqlite').read_bytes()
+
+
+@pytest.mark.parametrize('kind', ['sqlite', 'io'])
+def test_res12_pending_journal_adopts_before_progress_setup(app, tmp_path, monkeypatch, kind):
+    _partial(app, tmp_path)
+    live = app.root / 'imports.sqlite'
+    real_connect = sqlite3.connect
+    error = (sqlite3.OperationalError('Controlled progress-handler failure') if kind == 'sqlite'
+             else OSError('Controlled progress-handler failure'))
+    opened = []
+
+    class TrackingConnection(sqlite3.Connection):
+        close_calls = 0
+
+        def set_progress_handler(self, *args):
+            raise error
+
+        def close(self):
+            self.close_calls += 1
+            super().close()
+
+    def connect(database, *args, **kwargs):
+        assert database == live.as_uri() + '?mode=ro'
+        connection = real_connect(database, *args, factory=TrackingConnection, **kwargs)
+        opened.append(connection)
+        return connection
+
+    with closing(pending_backup._catalog(app.database)) as catalog:
+        with monkeypatch.context() as patch:
+            patch.setattr(sqlite3, 'connect', connect)
+            try:
+                with pytest.raises(type(error)) as caught:
+                    pending_backup._journal(live, catalog, lambda: False)
+                assert caught.value is error
+                assert len(opened) == 1
+                assert opened[0].close_calls == 1
+                with pytest.raises(sqlite3.ProgrammingError):
+                    opened[0].execute('SELECT 1')
+            finally:
+                for connection in opened:
+                    if connection.close_calls == 0:
+                        connection.close()
+
+
+@pytest.mark.parametrize('point', ['execute', 'fetchone'])
+def test_res12_pending_snapshot_adopts_before_page_size(app, tmp_path, monkeypatch, point):
+    _partial(app, tmp_path)
+    live = app.root / 'imports.sqlite'
+    original = pending_backup._journal
+    opened = []
+    error = sqlite3.OperationalError('Controlled page-size probe failure')
+
+    class FailingCursor:
+        def fetchone(self):
+            raise error
+
+    class TrackingConnection:
+        def __init__(self, connection):
+            self.connection = connection
+            self.close_calls = 0
+
+        def execute(self, sql, *args):
+            if sql == 'PRAGMA page_size':
+                if point == 'execute':
+                    raise error
+                return FailingCursor()
+            return self.connection.execute(sql, *args)
+
+        def close(self):
+            self.close_calls += 1
+            self.connection.close()
+
+        def __getattr__(self, name):
+            return getattr(self.connection, name)
+
+    def journal(path, *args, **kwargs):
+        connection, jobs = original(path, *args, **kwargs)
+        if Path(path) != live:
+            return connection, jobs
+        wrapped = TrackingConnection(connection)
+        opened.append(wrapped)
+        return wrapped, jobs
+
+    monkeypatch.setattr(pending_backup, '_journal', journal)
+    try:
+        with pytest.raises(sqlite3.OperationalError) as caught:
+            _snapshot(app, tmp_path, name='page-size-fault')
+        assert caught.value is error
+        assert len(opened) == 1
+        assert opened[0].close_calls == 1
+        with pytest.raises(sqlite3.ProgrammingError):
+            opened[0].connection.execute('SELECT 1')
+        assert not (tmp_path / 'page-size-fault' / 'pending' / 'imports.sqlite').exists()
+    finally:
+        for connection in opened:
+            if connection.close_calls == 0:
+                connection.close()
+    with closing(sqlite3.connect(live.as_uri() + '?mode=ro', uri=True)) as reopened:
+        assert reopened.execute('SELECT count(*) FROM checkpoint').fetchone()[0] == 1

@@ -10,6 +10,8 @@ import json
 import re
 from xml.etree import ElementTree as ET
 
+from .csl import _LABELS
+
 NAMESPACE = 'urn:resonance:word-citations:1'
 LEGACY_NAMESPACE = 'urn:carr:citations:1'
 SCHEMA = 'resonance-word-citations/1'
@@ -170,9 +172,11 @@ def validate_interchange(value):
             require(proof['reference_id'] == item['id'], 'Locator reference differs.')
             if 'locator' in item:
                 text(item['locator'], 'verified locator', 200)
-                text(item.get('label'), 'locator label', 40)
+                label = text(item.get('label'), 'locator label', 40)
+                require(label in _LABELS, 'Unsupported CSL locator label.')
                 require(proof['locator_verified'] is True, 'A pinpoint needs explicit source verification.')
             else:
+                require('label' not in item, 'A locator label needs an explicit locator.')
                 require(proof['locator_verified'] is None, 'Unexpected locator evidence.')
             for key in ('prefix', 'suffix'):
                 if key in item:

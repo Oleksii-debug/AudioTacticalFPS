@@ -23,6 +23,13 @@ _SCRIPT = 'Багатомовне ядро/Runtime/unified_model.py'
 _CATALOG = 'Багатомовне ядро/omnivoice_languages.tsv'
 _MODELS = 'Моделі/GGUF'
 _NATIVE = 'Інструменти/OmniVoiceVulkan'
+_CPU_NATIVE = 'Інструменти/OmniVoiceCPU'
+_AVX2_NATIVE = 'Інструменти/OmniVoiceCPUAVX2'
+# RES-02 reproducible producer 47221659574; guarded inference 47232455561.
+_AVX2_DLL_SHA256 = '6b230d7dcdcbcb2cbef01bd340a62d544c4a17a40d91be35be07036db9a15f65'
+_AVX2_OBSERVER_SHA256 = '653ffbfbf3b43dbb613a7483a149707642fd10c335333ddf6d2b2da95773849e'
+# Two reproducible Windows builds and native ABI acceptance: run 47145374195.
+_CPU_DLL_SHA256 = 'b119b3335bb17a4d16971ccf6165e32b7981a7f3f01b6a44210817d4c7765665'
 _ASSETS = {
     _SCRIPT: 'cbb8c5bcaab838b5a53c6a2662e81e19be71b93149e2302d83bb24a40fe311dc',
     _CATALOG: '0dd1fe85553a32c7b303740065186e64941ea7571ad49c2708ca8c0aaa603a27',
@@ -39,6 +46,208 @@ _PROFILE_FIELDS = {'toolkit_root', 'owner_authorized', 'device', 'languages', 'i
 
 
 _WORKER = r'''
+from hashlib import sha256
+from pathlib import Path
+import ctypes
+import sys
+import wave
+
+script, expected, models, native, device, language, slots, output = sys.argv[1:]
+with Path(script).open('rb') as stream:
+    source = stream.read(512 * 1024 + 1)
+if len(source) > 512 * 1024 or sha256(source).hexdigest() != expected:
+    raise RuntimeError('The reviewed OmniVoice loader changed.')
+
+def offline(event, args):
+    if event.startswith('socket.') or event in ('os.system', 'subprocess.Popen'):
+        raise PermissionError('The OmniVoice worker uses local inputs and no subprocesses.')
+
+
+# The pure receipt contract is received from the exact RES-02 reviewed
+# res02_omnivoice_avx2.py at 4658ac9ef4ced69ac942e8ba5a32c1686402711c.
+REQUIRED_LEAF1 = sum(1 << bit for bit in (0, 9, 12, 19, 20, 26, 27, 28))
+REQUIRED_LEAF7 = 1 << 5
+AVX2_OBSERVER_SHA256 = '@AVX2_OBSERVER_SHA256@'
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def validate_capabilities(value, *, expected_process_mask=None):
+    keys = {'schema', 'kind', 'pid', 'processor_group', 'process_mask', 'system_mask',
+            'process_mask_after', 'system_mask_after', 'thread_mask_before',
+            'thread_mask_after', 'processors'}
+    require(type(value) is dict and set(value) == keys
+            and value['schema'] == 1 and type(value['schema']) is int
+            and value['kind'] == 'windows-avx2-os-state', 'Wrong native capability receipt.')
+    for key in ('pid', 'process_mask', 'system_mask', 'process_mask_after',
+                'system_mask_after', 'thread_mask_before', 'thread_mask_after'):
+        require(type(value[key]) is int and 0 < value[key] < 2**64,
+                'Malformed native CPU observation: ' + key)
+    require(type(value['processor_group']) is int and 0 <= value['processor_group'] < 64,
+            'Unsupported processor group observation.')
+    mask, system = value['process_mask'], value['system_mask']
+    require(not mask & ~system and value['process_mask_after'] == mask
+            and value['system_mask_after'] == system
+            and value['thread_mask_before'] == value['thread_mask_after']
+            and not value['thread_mask_before'] & ~mask,
+            'Capability observation changed actual affinity.')
+    if expected_process_mask is not None:
+        require(type(expected_process_mask) is int and expected_process_mask == mask,
+                'The capability child did not inspect its actual loading process affinity.')
+    rows = value['processors']
+    bits = [i for i in range(64) if mask & (1 << i)]
+    require(type(rows) is list and len(rows) == len(bits), 'Missing permitted processor observations.')
+    for bit, row in zip(bits, rows):
+        require(type(row) is dict and set(row) ==
+                {'bit', 'maximum_leaf', 'leaf1_ecx', 'leaf7_ebx', 'xgetbv_called', 'xcr0'},
+                'Malformed per-processor capability evidence.')
+        require(type(row['bit']) is int and row['bit'] == bit
+                and type(row['maximum_leaf']) is int and 7 <= row['maximum_leaf'] < 2**32,
+                'The CPUID observation is missing or belongs to another processor.')
+        for key in ('leaf1_ecx', 'leaf7_ebx'):
+            require(type(row[key]) is int and 0 <= row[key] < 2**32, 'Malformed CPUID register.')
+        require(row['leaf1_ecx'] & REQUIRED_LEAF1 == REQUIRED_LEAF1
+                and row['leaf7_ebx'] & REQUIRED_LEAF7 == REQUIRED_LEAF7,
+                'A permitted processor lacks the explicit AVX2/FMA instruction capability.')
+        require(row['xgetbv_called'] is True and type(row['xcr0']) is int
+                and 0 <= row['xcr0'] < 2**64 and row['xcr0'] & 6 == 6,
+                'Windows has not enabled both XMM and YMM state for this processor.')
+    return value
+
+
+def _avx2_affinity(kernel, process):
+    from ctypes import wintypes
+    allowed, system = ctypes.c_size_t(), ctypes.c_size_t()
+    require(kernel.GetProcessAffinityMask(process, ctypes.byref(allowed), ctypes.byref(system)),
+            'Cannot recheck the optimized worker CPU mask.')
+    count = wintypes.USHORT(64)
+    groups = (wintypes.USHORT * 64)()
+    kernel.GetProcessGroupAffinity.argtypes = (wintypes.HANDLE,
+        ctypes.POINTER(wintypes.USHORT), ctypes.POINTER(wintypes.USHORT))
+    kernel.GetProcessGroupAffinity.restype = wintypes.BOOL
+    require(kernel.GetProcessGroupAffinity(process, ctypes.byref(count), groups)
+            and count.value == 1 and 0 <= groups[0] < 64,
+            'The optimized worker requires a single observed processor group.')
+    require(allowed.value and not allowed.value & ~system.value,
+            'The optimized worker has an invalid CPU mask.')
+    return allowed.value, system.value, groups[0]
+
+
+def _avx2_pairs(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result, 'Duplicate key in native capability observation.')
+        result[key] = value
+    return result
+
+
+def _avx2_guard(native, kernel, process, expected_mask):
+    import json
+    import subprocess
+    before = _avx2_affinity(kernel, process)
+    require(before[0] == expected_mask, 'The optimized worker CPU mask changed before inspection.')
+    observer = Path(native) / 'capability.exe'
+    require(observer.is_absolute(), 'Use the authenticated local capability executable.')
+    with observer.open('rb') as stream:
+        raw = stream.read(23041)
+    require(len(raw) == 23040 and sha256(raw).hexdigest() == AVX2_OBSERVER_SHA256,
+            'The reviewed baseline capability executable changed.')
+    # The parent runtime retains exact readers for both executable and DLL.
+    # This one fixed child is launched before any third-party code and remains
+    # inside the existing owned Windows job. No breakaway or shell is allowed.
+    result = subprocess.run([str(observer)], stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=False,
+        cwd=str(Path.cwd()), timeout=15, check=False,
+        creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+    require(result.returncode == 0 and not result.stderr and 0 < len(result.stdout) <= 32768,
+            'The native capability observation failed.')
+    receipt = validate_capabilities(json.loads(result.stdout, object_pairs_hook=_avx2_pairs),
+                                    expected_process_mask=before[0])
+    require(receipt['system_mask'] == before[1] and receipt['processor_group'] == before[2],
+            'The capability child observed another processor group or system mask.')
+    require(_avx2_affinity(kernel, process) == before,
+            'The optimized worker CPU mask changed during inspection.')
+    return before
+
+optimized = Path(native).name == '@AVX2_DIR@'
+if optimized and (device != 'CPU' or sys.platform != 'win32'
+                  or ctypes.sizeof(ctypes.c_void_p) != 8):
+    raise RuntimeError('The optimized OmniVoice pack requires Windows x64 CPU execution.')
+if not optimized:
+    sys.addaudithook(offline)
+if sys.platform == 'win32':
+    from ctypes import wintypes
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    kernel.GetCurrentProcess.restype = wintypes.HANDLE
+    kernel.GetProcessAffinityMask.argtypes = (wintypes.HANDLE, ctypes.POINTER(ctypes.c_size_t),
+                                             ctypes.POINTER(ctypes.c_size_t))
+    kernel.SetProcessAffinityMask.argtypes = (wintypes.HANDLE, ctypes.c_size_t)
+    process, allowed, system = kernel.GetCurrentProcess(), ctypes.c_size_t(), ctypes.c_size_t()
+    if not kernel.GetProcessAffinityMask(process, ctypes.byref(allowed), ctypes.byref(system)):
+        raise RuntimeError('Could not inspect the worker CPU budget.')
+    remaining, mask = allowed.value, 0
+    requested = int(slots)
+    # The CPU worker must not silently run with fewer slots than requested.
+    # Keep the existing Vulkan path unchanged.
+    if device == 'CPU' and (not 1 <= requested <= 2 or not allowed.value
+                            or allowed.value & ~system.value):
+        raise RuntimeError('The worker cannot obtain the requested CPU budget.')
+    for _ in range(requested):
+        mask |= remaining & -remaining
+        remaining &= remaining - 1
+    if device == 'CPU' and mask.bit_count() != requested:
+        raise RuntimeError('The worker cannot obtain the requested CPU budget.')
+    if not mask or not kernel.SetProcessAffinityMask(process, mask):
+        raise RuntimeError('Could not apply the worker CPU budget.')
+    if device == 'CPU':
+        actual, current_system = ctypes.c_size_t(), ctypes.c_size_t()
+        if (not kernel.GetProcessAffinityMask(process, ctypes.byref(actual), ctypes.byref(current_system))
+                or actual.value != mask or actual.value & ~current_system.value):
+            raise RuntimeError('Could not verify the applied worker CPU budget.')
+if optimized:
+    avx2_state = _avx2_guard(native, kernel, process, mask)
+    # From here onwards even the optimized worker forbids Python subprocesses.
+    sys.addaudithook(offline)
+raw = sys.stdin.buffer.read(1601)
+if len(raw) > 1600:
+    raise ValueError('Choose a short OmniVoice speech segment.')
+text = raw.decode('utf-8')
+if not 1 <= len(text) <= 400:
+    raise ValueError('Choose a short OmniVoice speech segment.')
+import numpy as np
+namespace = {'__name__': '_kx47_omnivoice', '__file__': script}
+exec(compile(source, script, 'exec'), namespace)
+if optimized:
+    require(_avx2_affinity(kernel, process) == avx2_state,
+            'The optimized worker CPU mask changed before the pinned loader opens the DLL.')
+model = namespace['UnifiedVoiceModel'](Path(models), Path.cwd(), Path(native), device=device)
+try:
+    samples, rate = model.synthesize('sample', language, text, steps=8)
+    if (not isinstance(samples, np.ndarray) or samples.dtype.kind != 'f'
+            or rate != 24000 or samples.ndim != 1 or not 1 <= samples.size <= 120 * rate
+            or not np.isfinite(samples).all()):
+        raise ValueError('OmniVoice returned invalid or excessive PCM.')
+    # Promote float16 before clipping: its nearest value to 32767/32768
+    # is 1.0, which would otherwise wrap positive full scale to -32768.
+    samples = samples.astype(np.result_type(samples.dtype, np.float32), copy=False)
+    pcm = (np.clip(samples, -1, 32767 / 32768) * 32768).astype('<i2')
+    if not np.any(pcm):
+        raise ValueError('OmniVoice returned silent PCM.')
+    with wave.open(output, 'wb') as stream:
+        stream.setparams((1, 2, rate, 0, 'NONE', 'not compressed'))
+        stream.writeframes(pcm.tobytes())
+finally:
+    model.close()
+'''.replace('@AVX2_OBSERVER_SHA256@', _AVX2_OBSERVER_SHA256).replace(
+    '@AVX2_DIR@', Path(_AVX2_NATIVE).name)
+
+
+# The sealed portable CPU inventory has its own verified capability contract.
+# Do not route it through the distinct legacy AVX2 observer worker by folder name.
+_PORTABLE_CPU_WORKER = r'''
 from hashlib import sha256
 from pathlib import Path
 import ctypes
@@ -101,9 +310,29 @@ finally:
     model.close()
 '''
 
+def _worker_cpu_slots(device, native):
+    # The separately reviewed baseline and AVX2 CPU packs use the same broker.
+    # Do not increase unbrokered work or change the legacy/Vulkan route.
+    if device != 'CPU':
+        return '2'
+    if native not in (_CPU_NATIVE, _AVX2_NATIVE):
+        return '1'
+    from ..operations.broker import current_cpu_allowance
+    allowed = current_cpu_allowance()
+    if allowed == 0:
+        raise EngineUnavailable('The active local resource reservation has no CPU slots.')
+    return '2' if allowed is not None and allowed >= 2 else '1'
+
 
 def _interpreter(root):
     return root / '.venv-host' / 'Scripts' / 'python.exe'
+
+
+def _worker_environment(stage):
+    env = offline_environment()
+    env.update(TEMP=str(stage), TMP=str(stage), OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
+               MKL_NUM_THREADS='1')
+    return env
 
 
 def _language(value):
@@ -118,11 +347,22 @@ def _catalog(stream):
     raw = stream.read(128 * 1024 + 1)
     if len(raw) > 128 * 1024:
         raise ValueError('The OmniVoice language catalog exceeds its byte budget.')
-    rows = csv.DictReader(raw.decode('utf-8-sig').splitlines(), delimiter='\t')
-    fields = rows.fieldnames or []
-    if fields.count('language_id') != 1 or len(fields) != len(set(fields)):
-        raise ValueError('The OmniVoice language catalog has an invalid header.')
-    codes = {row['language_id'] for row in rows if row.get('language_id')}
+    codes = set()
+    try:
+        rows = csv.DictReader(raw.decode('utf-8-sig').splitlines(), delimiter='\t', strict=True)
+        fields = rows.fieldnames or []
+        if (fields.count('language_id') != 1 or len(fields) != len(set(fields))
+                or not all(fields)):
+            raise ValueError('The OmniVoice language catalog has an invalid header.')
+        for row in rows:
+            if None in row or any(value is None for value in row.values()):
+                raise ValueError('The OmniVoice language catalog has an invalid row.')
+            code = row['language_id']
+            if _language(code) != code or code in codes:
+                raise ValueError('The OmniVoice language catalog contains a duplicate or noncanonical ID.')
+            codes.add(code)
+    except csv.Error as exc:
+        raise ValueError('The OmniVoice language catalog has invalid TSV syntax.') from exc
     if not codes:
         raise ValueError('The OmniVoice language catalog contains no language IDs.')
     return codes
@@ -159,21 +399,55 @@ def _reference(path, *, cancelled=lambda: False):
     _cancelled(cancelled)
 
 
+def _runtime_spec(device=None, *, runtime_sha=None, root=None):
+    """Select a pinned inventory; existing manifests never auto-switch packs."""
+    cpu = {name: checksum for name, checksum in _ASSETS.items()
+           if not name.startswith(_NATIVE + '/')}
+    optimized = dict(cpu)
+    cpu[_CPU_NATIVE + '/libomnivoice.dll'] = _CPU_DLL_SHA256
+    optimized[_AVX2_NATIVE + '/libomnivoice.dll'] = _AVX2_DLL_SHA256
+    optimized[_AVX2_NATIVE + '/capability.exe'] = _AVX2_OBSERVER_SHA256
+    if runtime_sha is None:
+        # Keep the existing CPU preference when both variants are present.
+        # An owner may select the separate AVX2-only toolkit for new enrollment.
+        if device == 'CPU' and root is not None:
+            if os.path.lexists(Path(root) / _CPU_NATIVE):
+                return _CPU_NATIVE, cpu
+            if os.path.lexists(Path(root) / _AVX2_NATIVE):
+                return _AVX2_NATIVE, optimized
+        return _NATIVE, _ASSETS
+    if runtime_sha == digest(_ASSETS):
+        return _NATIVE, _ASSETS
+    if device == 'CPU' and runtime_sha == digest(cpu):
+        return _CPU_NATIVE, cpu
+    if device == 'CPU' and runtime_sha == digest(optimized):
+        return _AVX2_NATIVE, optimized
+    raise ModelManifestError('The OmniVoice runtime identity is not reviewed for this device; choose an exact reviewed runtime profile.')
+
+
 @contextmanager
-def _runtime(root, cancelled, *, interpreter_sha=None, runtime=None):
+def _runtime(root, cancelled, *, interpreter_sha=None, device=None, runtime_sha=None, runtime=None):
+    _cancelled(cancelled)
     root = checked_directory(local_path(root))
-    if runtime is None:
-        runtime = _cpu.RUNTIME_ID if _cpu.selected(root) else digest(_ASSETS)
-    if runtime == _cpu.RUNTIME_ID:
+    if runtime is not None:
+        if runtime_sha is not None and runtime_sha != runtime:
+            raise ModelManifestError('The selected OmniVoice runtime identities disagree.')
+        runtime_sha = runtime
+    if runtime_sha is None and _cpu.selected(root):
+        runtime_sha = _cpu.RUNTIME_ID
+    if runtime_sha == _cpu.RUNTIME_ID:
+        if device is not None and device != 'CPU':
+            raise ModelManifestError('The reviewed portable OmniVoice runtime requires CPU.')
         with _cpu.verified_runtime(root, cancelled, interpreter_sha=interpreter_sha) as (
                 selected_root, python, python_sha, catalog):
             yield selected_root, python, python_sha, _catalog(catalog)
         return
-    if runtime != digest(_ASSETS):
-        raise ModelManifestError('Choose one of the exact reviewed OmniVoice runtime profiles.')
-    if os.name == 'nt':
-        expected_dlls = {Path(name).name for name in _ASSETS if name.startswith(_NATIVE + '/')}
-        if {path.name for path in checked_directory(root / _NATIVE).glob('*.dll')} != expected_dlls:
+    native, assets = _runtime_spec(device, runtime_sha=runtime_sha)
+    if os.name == 'nt' or native in (_CPU_NATIVE, _AVX2_NATIVE):
+        expected_dlls = {Path(name).name for name in assets if name.startswith(native + '/')
+                         and Path(name).suffix.casefold() == '.dll'}
+        if {path.name for path in checked_directory(root / native).iterdir()
+                if path.suffix.casefold() == '.dll'} != expected_dlls:
             raise ModelManifestError('The KX-47 OmniVoice DLL set differs from the reviewed package.')
     python = local_path(_interpreter(root))
     with ExitStack() as stack:
@@ -182,7 +456,7 @@ def _runtime(root, cancelled, *, interpreter_sha=None, runtime=None):
         if interpreter_sha is not None and python_sha != interpreter_sha:
             raise ModelManifestError('The reviewed local Python executable changed.')
         streams = {}
-        for component, expected in _ASSETS.items():
+        for component, expected in assets.items():
             path = local_path(root / component)
             info = regular_file(path)
             streams[component] = stack.enter_context(verified_reader(path, expected_identity=file_identity(info)))
@@ -194,6 +468,9 @@ def _runtime(root, cancelled, *, interpreter_sha=None, runtime=None):
 def profile_parameters(manifest, *, cancelled=lambda: False):
     _cancelled(cancelled)
     cfg = manifest.settings
+    if 'runtime_family' in cfg:
+        from .omnivoice_avx2 import profile_parameters as avx2_profile_parameters
+        return avx2_profile_parameters(manifest, cancelled=cancelled)
     cpu = cfg.get('runtime') == _cpu.RUNTIME_ID
     portable = (set(cfg) == _PROFILE_FIELDS | {'profile_format'}
                 and type(cfg['profile_format']) is int and cfg['profile_format'] == 2)
@@ -203,10 +480,13 @@ def profile_parameters(manifest, *, cancelled=lambda: False):
             or type(cfg['toolkit_root']) is not str or not Path(cfg['toolkit_root']).is_absolute()
             or type(cfg['device']) is not str or not _DEVICE.fullmatch(cfg['device'])
             or type(cfg['interpreter_sha256']) is not str or not re.fullmatch('[a-f0-9]{64}', cfg['interpreter_sha256'])
-            or cfg['runtime'] not in (digest(_ASSETS), _cpu.RUNTIME_ID)
+            or type(cfg['runtime']) is not str
+            or (not portable and cfg['runtime'] != digest(_ASSETS))
             or (cpu and (not portable or cfg['device'] != 'CPU'))
             or manifest.revision != digest({'files': dict(manifest.files), 'settings': cfg})):
         raise ModelManifestError('Choose an authorized profile for the reviewed personal OmniVoice GGUF package.')
+    if not cpu:
+        _runtime_spec(cfg['device'], runtime_sha=cfg['runtime'])
     _reference(manifest.asset(_WAV), cancelled=cancelled)
     with verified_reader(manifest.asset(_TRANSCRIPT)) as transcript:
         raw = transcript.read(16001)
@@ -219,6 +499,22 @@ def profile_parameters(manifest, *, cancelled=lambda: False):
     return languages
 
 
+@contextmanager
+def profile_runtime(manifest, cancelled):
+    """Select only the runtime family explicitly bound by this saved profile."""
+    cfg = manifest.settings
+    if 'runtime_family' in cfg:
+        from .omnivoice_avx2 import runtime, profile_parameters as avx2_profile_parameters
+        avx2_profile_parameters(manifest, cancelled=cancelled)
+        with runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
+                     manifest_sha=cfg['toolkit_manifest_sha256']) as selected:
+            yield selected
+    else:
+        with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
+                      device=cfg['device'], runtime=cfg['runtime']) as selected:
+            yield selected
+
+
 def portable_binding(manifest):
     """Keep v2 scene links portable while each installation is verified locally."""
     cfg = manifest.settings
@@ -229,31 +525,43 @@ def portable_binding(manifest):
 
 
 def prepare_profile(recording, transcript, toolkit, destination, *, name, languages, device, authorized,
-                    cancelled=lambda: False, return_manifest_sha=False):
+                    cancelled=lambda: False, return_manifest_sha=False, runtime_sha=None):
     """Prepare a private profile; optionally return its exact intended manifest SHA."""
     _cancelled(cancelled)
     if type(return_manifest_sha) is not bool:
         raise ValueError('Choose an explicit manifest receipt mode.')
     if authorized is not True:
         raise PermissionError('Confirm permission to use this reference and the personal OmniVoice weights.')
+    if type(device) is str and device == 'CPU-AVX2':
+        if runtime_sha is not None:
+            raise ModelManifestError('Choose the explicit AVX2 runtime family without a legacy runtime identity.')
+        from .omnivoice_avx2 import prepare_profile as prepare_avx2_profile
+        return prepare_avx2_profile(recording, transcript, toolkit, destination,
+            name=name, languages=languages, authorized=authorized, cancelled=cancelled,
+            return_manifest_sha=return_manifest_sha)
     if type(device) is not str or not _DEVICE.fullmatch(device):
         raise ValueError('Choose CPU or the explicit Vulkan device for this voice.')
     name = text(name, 'OmniVoice profile name', maximum=128).strip()
     transcript = text(transcript, 'Exact reference transcript', maximum=4000).strip()
     destination = local_path(destination, must_exist=False)
     cpu = _cpu.selected(toolkit)
-    runtime = _cpu.RUNTIME_ID if cpu else digest(_ASSETS)
     if cpu:
+        if runtime_sha is not None and runtime_sha != _cpu.RUNTIME_ID:
+            raise ModelManifestError('The prepared CPU runtime differs from the selected runtime identity.')
+        runtime = _cpu.RUNTIME_ID
         cpu_root = checked_directory(local_path(toolkit))
         if device != 'CPU':
             raise ValueError('This separately named OmniVoice runtime uses CPU with AVX2 and FMA.')
         if destination == cpu_root or destination.is_relative_to(cpu_root):
             raise ValueError('Choose a private voice-profile folder outside the prepared CPU runtime.')
+    else:
+        _, assets = _runtime_spec(device, runtime_sha=runtime_sha, root=local_path(toolkit))
+        runtime = digest(assets)
     parent = checked_directory(destination.parent).stat()
     with TemporaryDirectory(prefix='.omnivoice-profile-', dir=destination.parent) as temp:
         stage = Path(temp) / 'profile'
         stage.mkdir()
-        with _runtime(toolkit, cancelled, runtime=runtime) as (root, python, python_sha, available):
+        with _runtime(toolkit, cancelled, device=device, runtime=runtime) as (root, python, python_sha, available):
             if cpu:
                 _cpu.check_cpu(python, run=_run, env=offline_environment(), cancelled=cancelled)
             settings = {'profile_format': 2, 'toolkit_root': str(root), 'owner_authorized': True, 'device': device,
@@ -308,14 +616,25 @@ class OmniVoiceEngine:
     def cache_identity(self, voice, *, cancelled=lambda: False):
         manifest, languages = self._selected(voice, cancelled)
         cfg = manifest.settings
+        if 'runtime_family' in cfg:
+            from .omnivoice_avx2 import runtime_id
+            with profile_runtime(manifest, cancelled) as (_, _, _, codes):
+                _languages(languages, frozenset(codes))
+            return {'engine': ENGINE, 'revision': manifest.revision, 'manifest_sha256': manifest.manifest_sha256,
+                    'local_profile_id': self.profile_id, 'adapter': 'omnivoice-avx2-fma-1',
+                    'runtime_family': cfg['runtime_family'], 'runtime': runtime_id()}
         with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
-                      runtime=cfg['runtime']) as (_, _, _, codes):
+                      device=cfg['device'], runtime=cfg['runtime']) as (_, _, _, codes):
             _languages(languages, codes)
         return {'engine': ENGINE, 'revision': manifest.revision, 'manifest_sha256': manifest.manifest_sha256,
                 'local_profile_id': self.profile_id,
                 'adapter': 'kx47-omnivoice-cpu-avx2-1' if cfg['runtime'] == _cpu.RUNTIME_ID else 'kx47-omnivoice-4'}
 
-    def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1, cancelled=lambda: False):
+    def synthesize_admitted(self, text, output, *, resource_lease, **settings):
+        return self.synthesize(text, output, resource_lease=resource_lease, **settings)
+
+    def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1,
+                   cancelled=lambda: False, resource_lease=None):
         _cancelled(cancelled)
         _request(text, language, rate, pitch, volume)
         if rate or pitch:
@@ -328,6 +647,10 @@ class OmniVoiceEngine:
         if len(text) > _MAX_TEXT:
             raise ValueError('OmniVoice renders at most 400 characters per segment.')
         cfg = manifest.settings
+        if 'runtime_family' in cfg:
+            from .omnivoice_avx2 import synthesize as synthesize_avx2
+            return synthesize_avx2(self, manifest, languages, text, output, voice=voice,
+                language=locale, volume=volume, cancelled=cancelled, resource_lease=resource_lease)
         output = _output(output)
         parent = checked_directory(output.parent).stat()
         with TemporaryDirectory(prefix='.omnivoice-render-', dir=output.parent) as temp:
@@ -338,19 +661,23 @@ class OmniVoiceEngine:
                 if actual != assets[name]:
                     raise ModelManifestError('The approved OmniVoice reference changed.')
             ready = stage / 'speech.wav'
-            env = offline_environment()
-            env.update(TEMP=str(stage), TMP=str(stage), OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
-                       MKL_NUM_THREADS='1')
+            env = _worker_environment(stage)
             device = cfg['device']
             # Registration admission also verifies the complete runtime. Keep
             # its descriptor set sequential while retaining the output reader.
             with ExitStack() as output_guard:
                 with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
-                              runtime=cfg['runtime']) as (root, python, _, codes):
+                              device=device, runtime=cfg['runtime']) as (root, python, _, codes):
                     _languages(languages, codes)
                     cpu = cfg['runtime'] == _cpu.RUNTIME_ID
                     if cpu:
                         _cpu.check_cpu(python, run=_run, env=env, cancelled=cancelled)
+                        worker, native, runtime_assets = _PORTABLE_CPU_WORKER, _cpu.NATIVE, _ASSETS
+                        slots = '1'
+                    else:
+                        worker = _WORKER
+                        native, runtime_assets = _runtime_spec(device, runtime_sha=cfg['runtime'])
+                        slots = _worker_cpu_slots(device, native)
                     # Re-admit both private copies after runtime checks and retain
                     # their readers until the child settles, as in direct OpenVoice.
                     with ExitStack() as guard:
@@ -361,9 +688,8 @@ class OmniVoiceEngine:
                                 raise ModelManifestError('A staged OmniVoice reference changed before launch.')
                         command = ([python, '-I', '-B', '-X', 'utf8', '-c'] if cpu
                                    else [python, '-I', '-B', '-c'])
-                        _run([*command, _WORKER, root / _SCRIPT, _ASSETS[_SCRIPT],
-                              root / _MODELS, root / (_cpu.NATIVE if cpu else _NATIVE), device, locale,
-                              '1' if device == 'CPU' else '2', ready],
+                        _run([*command, worker, root / _SCRIPT, runtime_assets[_SCRIPT],
+                              root / _MODELS, root / native, device, locale, slots, ready],
                              data=text.encode('utf-8'), cwd=stage, env=env, output=ready, timeout=600, cancelled=cancelled)
                     # Retain exact output identity through geometry, gain and
                     # registration checks; publication admits that same identity.

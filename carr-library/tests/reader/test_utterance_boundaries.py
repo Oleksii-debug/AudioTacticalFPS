@@ -1,6 +1,6 @@
 """Exact multilingual utterance boundaries; no engine or playback assertions."""
 import pytest
-from carr_library.reader.live_speech import next_utterance
+from carr_library.reader.live_speech import next_utterance, select_range
 
 
 @pytest.mark.parametrize('separator', ['\n', '\r\n', '\r', '\u0085', '\u2028', '\u2029'])
@@ -49,3 +49,44 @@ def test_cutoff_inside_decimal_does_not_invent_sentence_end():
     assert text[span.start:span.end] == 'The selected value is exactly'
     following = next_utterance(text, span.end, len(text), maximum=32)
     assert text[following.start:following.end] == '3.14.'
+
+
+@pytest.mark.parametrize('marks', ['...', '?!', '。', '！？', '。!?', '?!」'])
+def test_punctuation_only_sentence_retains_exact_offsets(marks):
+    prefix = 'First sentence.\n'
+    source = prefix + marks + '\nLast sentence.'
+    for cursor in range(len(prefix), len(prefix) + len(marks)):
+        span = select_range(source, 'sentence', cursor=cursor)
+        assert (span.start, span.end) == (len(prefix), len(prefix) + len(marks))
+    span = select_range(marks, 'sentence', cursor=len(marks))
+    assert (span.start, span.end) == (0, len(marks))
+
+
+@pytest.mark.parametrize('first,second,separator', [
+    ('第一句。!?', '第二句。', ''),
+    ('「日本語です。!?」', 'English follows.', ' '),
+    ('Really?!。', '次の文。', ''),
+    ('«Українська репліка！?»', 'English follows.', ' '),
+    ('First!?！？', 'Second.', ' '),
+    ('第一句！?。', 'Second.', '\u2028'),
+])
+def test_mixed_terminal_marks_remain_with_the_same_utterance(first, second, separator):
+    source = first + separator + second
+    span = next_utterance(source, 0, len(source))
+    assert (span.start, span.end) == (0, len(first))
+    assert source[span.start:span.end] == first
+    following = next_utterance(source, span.end, len(source))
+    assert source[following.start:following.end] == second
+
+
+@pytest.mark.parametrize('source', ['3.14. Next.', 'v1.2.3. Next.', 'What?! Next.'])
+def test_ascii_boundaries_still_preserve_numeric_dots_and_terminal_runs(source):
+    expected = source.index(' ')
+    assert next_utterance(source, 0, len(source)).end == expected
+
+
+def test_mixed_terminal_marks_cannot_extend_explicit_budget():
+    source = '第一句。!?」次の文。'
+    for maximum in range(1, len(source) + 1):
+        span = next_utterance(source, 0, len(source), maximum=maximum)
+        assert 0 < span.end <= maximum

@@ -371,6 +371,8 @@ def validate_runtime_sbom(bom, pins):
         if (type(item) is not dict or type(item.get("name")) is not str
                 or type(item.get("version")) is not str):
             raise ValueError("runtime SBOM does not match the dependency lock")
+        if "components" in item and (type(item["components"]) is not list or item["components"]):
+            raise ValueError("runtime SBOM nested component inventory is not supported")
         name = canonicalize_name(item["name"])
         identity = (name, item["version"])
         if identity in actual:
@@ -378,6 +380,10 @@ def validate_runtime_sbom(bom, pins):
         actual.add(identity)
         if identity not in expected:
             raise ValueError("runtime SBOM does not match the dependency lock")
+        # The selected Python wheel identity must also match any supplied PURL.
+        # The supported flat inventory uses canonical PyPI URLs without qualifiers.
+        if "purl" in item and item["purl"] != f"pkg:pypi/{name}@{item['version']}":
+            raise ValueError("runtime SBOM package URL does not match the dependency lock")
         if "bom-ref" in item:
             ref = item["bom-ref"]
             if type(ref) is not str or not ref.strip() or ref in refs:
@@ -401,7 +407,11 @@ def validate_runtime_sbom(bom, pins):
     metadata = bom.get("metadata", {})
     if type(metadata) is not dict or type(metadata.get("component", {})) is not dict:
         raise ValueError("invalid runtime SBOM root metadata")
-    root = metadata.get("component", {}).get("bom-ref")
+    root_component = metadata.get("component", {})
+    if "components" in root_component and (type(root_component["components"]) is not list
+                                            or root_component["components"]):
+        raise ValueError("runtime SBOM nested component inventory is not supported")
+    root = root_component.get("bom-ref")
     if "bom-ref" in metadata.get("component", {}):
         if type(root) is not str or not root.strip() or root in refs:
             raise ValueError("invalid runtime SBOM root reference")
@@ -581,12 +591,22 @@ def copy_wheel_notices(notices_root, selected_versions, staged):
         for record, body in snapshots:
             target = notices_destination / record["file"]
             with target.open("xb") as stream:
-                stream.write(body)
+                if stream.write(body) != len(body):
+                    raise OSError("short wheel notice write")
         for record, _body in snapshots:
             if sha256(regular(notices_destination / record["file"])) != record["sha256"]:
                 raise ValueError("wheel notice differs from its reviewed source checksum")
-        with (notices_destination / "SOURCES.json").open("x", encoding="utf-8") as stream:
-            stream.write(json.dumps(included, indent=2) + "\n")
+        # Retain the previous platform-specific newline representation, but
+        # bind the staged manifest to the exact approved records, not just
+        # a later inventory hash of whatever bytes happened to be written.
+        manifest = notices_destination / "SOURCES.json"
+        expected = (json.dumps(included, indent=2) + "\n").replace("\n", os.linesep).encode("utf-8")
+        with manifest.open("xb") as stream:
+            if stream.write(expected) != len(expected):
+                raise OSError("short wheel notice inventory write")
+        with regular(manifest).open("rb") as stream:
+            if stream.read(len(expected) + 1) != expected:
+                raise OSError("wheel notice inventory differs from approved records")
 
 
 def publish_bundle(stage, output):

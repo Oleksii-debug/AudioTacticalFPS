@@ -3,6 +3,7 @@ from ..audio.managed import ManagedProjects
 from ..audio.playlist import PlaylistStore, QueueChangeCommittedError
 from ..audio.playback_processing import PlaybackControls
 from .save_all import SaveResult
+from .studio_labels import studio_text
 
 
 class StudioQueue:
@@ -15,6 +16,10 @@ class StudioQueue:
         self.cursor = (None, None, 'not_started')
         self.controls = PlaybackControls()
         self.unregister = lambda: None
+
+    def _text(self, message, **values):
+        language = getattr(getattr(self.owner, 'parent', None), 'ui_language', 'en')
+        return studio_text(language, message, **values)
 
     def bind(self):
         controller = self.owner.controller
@@ -104,7 +109,7 @@ class StudioQueue:
                 return
             self.owner.playlist_choice.SetFocus()
         self.unregister = coordinator.register(
-            'studio.queue.' + str(id(self)), 'Audio Studio playback queue',
+            'studio.queue.' + str(id(self)), self._text('Audio Studio playback queue'),
             dirty=lambda: not self.owner.closed and self.dirty(),
             save=self.save_for_all, focus=focus, revision=revision)
 
@@ -186,8 +191,9 @@ class StudioQueue:
                 self._bound(store, key)
                 self._apply(value, install=True)
                 self.owner._message(
-                    f'Saved {len(value.state.items)} retained recordings. '
-                    'Choose Play selected recording or Resume saved position.', focus=True)
+                    self._text('Saved {count} retained recordings. '
+                               'Choose Play selected recording or Resume saved position.',
+                               count=len(value.state.items)), focus=True)
             def failed(error):
                 if self.key == key and self.store is store:
                     return self._accept_committed(error, reset=True)
@@ -204,14 +210,16 @@ class StudioQueue:
             key = self.key
             self._bound(store, key)
 
-            def selected_device():
-                selected = self.owner.playback_device.GetSelection()
+            def selected_output():
+                selector = self.owner.playback_device
                 ids = self.owner.playback_device_ids
-                if type(selected) is not int or not 0 <= selected < len(ids):
+                inventory = tuple(ids)
+                selected = selector.GetSelection()
+                if type(selected) is not int or not 0 <= selected < len(inventory):
                     raise ValueError('Choose an output device before resuming the saved position.')
-                return ids[selected]
+                return selector, ids, inventory, selected
 
-            device = selected_device() if resume else None
+            output = selected_output() if resume else None
 
             def cancelled():
                 return self._bound_cancelled(store, key)
@@ -225,29 +233,37 @@ class StudioQueue:
                     if state.index is None or state.frame is None:
                         raise ValueError('No measured cursor is saved. Choose a recording and Play from its beginning.')
                     if state.frame == state.items[state.index].frames:
-                        self.owner._message('The saved position is at the end of the recording. '
-                                            'Choose a recording and Play explicitly.', focus=True)
+                        self.owner._message(self._text('The saved position is at the end of the recording. '
+                                                       'Choose a recording and Play explicitly.'), focus=True)
                         return
+
+                    # Restoring a receipt installs a stopped queue. Bind its
+                    # subsequent activation to that exact player/session, not
+                    # just to the saved receipt or a numeric device ID.
+                    player, require_current = self.owner._selected_playback_context()
 
                     def activate():
                         if cancelled() or self.owner.busy or self.review is not value:
                             raise InterruptedError('The saved playback request is no longer current.')
-                        if selected_device() != device:
+                        require_current()
+                        current = selected_output()
+                        if (current[0] is not output[0] or current[1] is not output[1]
+                                or current[2:] != output[2:]):
                             raise ValueError('The output device selection changed. Choose Resume again.')
-                        result = self.owner.playback.play_index(
-                            state.index, device_id=device,
+                        result = player.play_index(
+                            state.index, device_id=output[2][output[3]],
                             start_seconds=state.frame / state.items[state.index].sample_rate)
                         if state.accuracy == 'historical_cursor' and result:
-                            self.owner._message('Resuming the historical saved coordinate; it is not a newly '
-                                                'measured playback position.', focus=True)
+                            self.owner._message(self._text('Resuming the historical saved coordinate; it is not a newly '
+                                                           'measured playback position.'), focus=True)
                         return result
 
                     self.owner._playback_action(activate)
                 else:
                     self.owner._message(
-                        'Saved queue verified and restored in a stopped state. '
-                        'Choose the current output device and an explicit Play or Resume action.' +
-                        (' The saved position is a historical coordinate, not new device evidence.'
+                        self._text('Saved queue verified and restored in a stopped state. '
+                                   'Choose the current output device and an explicit Play or Resume action.') +
+                        (self._text(' The saved position is a historical coordinate, not new device evidence.')
                          if value.state.accuracy == 'historical_cursor' else ''), focus=True)
             def load():
                 if cancelled():
@@ -287,7 +303,7 @@ class StudioQueue:
     def _save(self, completed=None, *, quiet=False):
         if self.owner.closed or self.owner.busy:
             if completed is not None:
-                completed(SaveResult(False, 'The playback queue has a running operation; keep its window open.'))
+                completed(SaveResult(False, self._text('The playback queue has a running operation; keep its window open.')))
             return False
         try:
             self._current()
@@ -319,7 +335,7 @@ class StudioQueue:
             self._bound(store, key)
             self._apply(value)
             if not quiet:
-                self.owner._message('Playback queue, measured position and playback settings saved.', focus=True)
+                self.owner._message(self._text('Playback queue, measured position and playback settings saved.'), focus=True)
             reply(SaveResult(True))
         def failed(error):
             try:
@@ -361,8 +377,8 @@ class StudioQueue:
         except InterruptedError:
             if not closing:
                 raise
-            message = ('The library or project changed. The last saved queue remains intact; '
-                       'the unsaved playback position was not written.')
+            message = self._text('The library or project changed. The last saved queue remains intact; '
+                                 'the unsaved playback position was not written.')
             report = getattr(getattr(self.owner, 'parent', None), 'report', None)
             if callable(report):
                 report(message)

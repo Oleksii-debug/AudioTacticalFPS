@@ -146,6 +146,77 @@ class NativeProbeContracts(unittest.TestCase):
         self.assertIn("0.000 1.130", text)
         self.assertIn("18.000 12.000", text)
 
+    def test_first_half_preserves_disjoint_pcm_four_speakers_and_boundary(self):
+        pack = self.root / "pack"
+        (pack / "fixture").mkdir(parents=True)
+        (pack / "fixture/source.wav").write_bytes(wav_bytes(60, second=b"\x01\x00"))
+        rows = [("a", 0, 15610), ("b", 2500, 2890), ("c", 2860, 3120),
+                ("d", 26750, 27110), ("b", 28030, 31130),
+                ("a", 48000, 60000), ("c", 32000, 34000)]
+        (pack / "fixture/source.rttm").write_bytes(rttm(rows, "ami_en2002d_2132"))
+        first = probe.fixture_for("first-half")
+        before = probe.derive_fixture(pack, fixture_name="first-half")
+        after = probe.derive_fixture(pack)
+        with wave.open(str(pack / first["pcm"]), "rb") as audio:
+            self.assertEqual(audio.readframes(480000), b"\x00\x00" * 480000)
+        self.assertNotEqual(before["cropped_media_sha256"], after["cropped_media_sha256"])
+        data = (pack / first["reference"]).read_text()
+        self.assertIn("28.030 1.970", data)
+        self.assertIn("26.750 0.360", data)
+        self.assertIn(first["recording_id"], data)
+        self.assertNotIn("48.000", data)
+        self.assertIn("0.0--30.0 s PCM frames", probe.attribution_for("first-half"))
+        self.assertIn("has four reference speakers", probe.attribution_for("first-half"))
+
+    def test_fixed_fixture_names_and_crop_boundaries_fail_closed(self):
+        for start, end in ((-1, 30000), (0, 60001), (30000, 30000), (True, 30000)):
+            with self.subTest(start=start, end=end), self.assertRaises(ValueError):
+                probe.crop_reference([], start_ms=start, end_ms=end)
+        with self.assertRaises(ValueError):
+            probe.fixture_for("arbitrary")
+        args = probe.inference_args("local.exe", "fixed.wav", "local.gguf",
+                                    "full-attention", fixture_name="first-half")
+        self.assertEqual(args[-1], probe.fixture_for("first-half")["recording_id"])
+        self.assertEqual(probe.fixture_for("baseline"), probe.FIXTURE)
+
+    def test_full_recording_preserves_both_halves_and_one_continuous_reference(self):
+        pack, evidence = self.root / "pack", self.root / "evidence"
+        (pack / "fixture").mkdir(parents=True)
+        evidence.mkdir()
+        (pack / "fixture/source.wav").write_bytes(wav_bytes(60, second=b"\x01\x00"))
+        rows = [("a", 0, 15610), ("b", 2500, 2890), ("c", 2860, 3120),
+                ("d", 26750, 27110), ("b", 28030, 31130),
+                ("a", 48000, 60000), ("c", 32000, 34000)]
+        (pack / "fixture/source.rttm").write_bytes(rttm(rows, "ami_en2002d_2132"))
+        fixture = probe.fixture_for("full-recording")
+        derived = probe.derive_fixture(pack, fixture_name="full-recording")
+        self.assertEqual(fixture["duration_ms"], 60000)
+        with wave.open(str(pack / fixture["pcm"]), "rb") as audio:
+            self.assertEqual(audio.getnframes(), 960000)
+            self.assertEqual(audio.readframes(480000), b"\x00\x00" * 480000)
+            self.assertEqual(audio.readframes(480000), b"\x01\x00" * 480000)
+        self.assertEqual(derived["original_media_sha256"], derived["cropped_media_sha256"])
+        data = (pack / fixture["reference"]).read_bytes()
+        self.assertEqual(data, rttm(rows, fixture["recording_id"]))
+        self.assertIn(b"28.030 3.100", data)
+        self.assertIn("0.0--60.0 s PCM frames", probe.attribution_for("full-recording"))
+        self.assertIn("has four reference speakers", probe.attribution_for("full-recording"))
+        report = probe.admit_output(pack, evidence, data, fixture_name="full-recording")
+        self.assertEqual(report["duration_ms"], 60000)
+        self.assertEqual(report["metrics"]["der"]["result"]["der"], 0)
+        self.assertEqual(report["metrics"]["wer"]["status"], "NOT_RUN")
+
+    def test_full_recording_streaming_mode_only(self):
+        args = probe.inference_args("local.exe", "fixed.wav", "local.gguf",
+                                    "streaming", fixture_name="full-recording")
+        self.assertIn("--preset", args)
+        self.assertNotIn("--offline", args)
+        self.assertEqual(args[-1], probe.fixture_for("full-recording")["recording_id"])
+        for profile in ("default", "short-turns"):
+            with self.subTest(profile=profile), self.assertRaises(ValueError):
+                probe.inference_args("local.exe", "fixed.wav", "local.gguf",
+                    "full-attention", segmentation_profile=profile, fixture_name="full-recording")
+
     def _pack_for_output(self):
         pack, evidence = self.root / "pack", self.root / "evidence"
         (pack / "fixture").mkdir(parents=True)
@@ -163,6 +234,10 @@ class NativeProbeContracts(unittest.TestCase):
         self.assertEqual(report["schema"], "res07-score-v1")
         self.assertEqual(report["metrics"]["der"]["result"]["der"], 0)
         self.assertEqual(report["metrics"]["der"]["result"]["reference_overlap_ms"], 5000)
+        diagnostic = report["metrics"]["der"]["result"]["diagnostics"]
+        self.assertEqual(diagnostic["reference_strata"]["overlap"]["der"], 0)
+        self.assertEqual(diagnostic["reference_strata"]["overlap"]["wall_ms"], 5000)
+        self.assertEqual(diagnostic["per_reference_speaker"]["a"]["recall"], 1)
         self.assertEqual(report["metrics"]["wer"]["status"], "NOT_RUN")
         self.assertEqual(report["metrics"]["cue_timing"]["status"], "NOT_RUN")
         observation = json.loads((evidence / "hypothesis.observation.json").read_text())
@@ -219,6 +294,29 @@ class NativeProbeContracts(unittest.TestCase):
                       dict(profiles_enabled=[True]), dict(extra=True)):
             with self.subTest(delta=delta):
                 self.assertFalse(probe.firewall_claim(dict(row, **delta), exe))
+
+    def test_workflow_firewall_names_are_admitted_by_the_same_observer(self):
+        import re
+        workflow = (Path(__file__).resolve().parents[4] /
+                    '.github/workflows/res07-native-diarization.yml').read_text('utf-8')
+        prefixes = re.findall(r"\$rule = '([^']+)' \+ \[Guid\]::NewGuid\(\)\.ToString\('N'\)", workflow)
+        self.assertEqual(len(prefixes), 2)
+        with mock.patch.dict(probe.os.environ, {'SystemRoot': str(self.root)}), \
+                mock.patch.object(probe, 'run_process', return_value=mock.Mock(returncode=1)) as runner:
+            for index, prefix in enumerate(prefixes):
+                name = prefix + format(index, '032x')
+                result = probe.observe_firewall(name, self.root / 'nemo-speech.exe')
+                self.assertEqual(result['reason'], 'RULE_OBSERVATION_FAILED')
+                self.assertEqual(runner.call_args.kwargs['env']['RES07_RULE_NAME'], name)
+            with self.assertRaisesRegex(ValueError, 'Invalid task-owned firewall'):
+                probe.observe_firewall('foreign-' + '0' * 32, self.root / 'nemo-speech.exe')
+            self.assertEqual(runner.call_count, 2)
+
+    def test_workflow_retains_anchored_product_hash_and_single_artifact_step(self):
+        workflow = (Path(__file__).resolve().parents[4] /
+                    '.github/workflows/res07-native-diarization.yml').read_text('utf-8')
+        self.assertIn("if ($prepared.product_manifest_sha256 -notmatch '^[0-9a-f]{64}$')", workflow)
+        self.assertEqual(workflow.count('uses: actions/upload-artifact@'), 1)
 
     def test_unavailable_cpu_never_starts_native_and_is_retained_as_preflight_failure(self):
         work, evidence = self.root / "work", self.root / "evidence"
@@ -317,9 +415,79 @@ class NativeProbeContracts(unittest.TestCase):
         score = dict(media_sha256="2"*64, duration_ms=30000, reference_sha256="3"*64,
                      hypothesis_sha256="4"*64, metrics={})
         work, evidence = self._mocked_native_run(ProcessResult(b"fixture", b"", .25, 0),
-            admission=lambda *a: score, persistence=OSError("report disk full"))
+            admission=lambda *a, fixture_name: score, persistence=OSError("report disk full"))
         with self.assertRaisesRegex(OSError, "report disk full"):
             probe.qualify(work, evidence, "0"*64, "1"*40)
+
+    def test_native_inference_modes_are_explicit_and_mutually_exclusive(self):
+        for mode, flags in (("streaming", ["--preset", "v3-offline"]),
+                            ("full-attention", ["--offline"])):
+            with self.subTest(mode=mode):
+                args = probe.inference_args("local.exe", "fixed.wav", "local.gguf", mode)
+                self.assertEqual(args, ["local.exe", "diarize", "fixed.wav", "--model",
+                    "local.gguf", "--backend", "cpu", *flags, "--no-batching",
+                    "--format", "rttm", "--recording-id", probe.RECORDING_ID])
+        with self.assertRaises(ValueError):
+            probe.inference_args("local.exe", "fixed.wav", "local.gguf", "unknown")
+
+    def test_full_attention_mode_reaches_native_process_and_is_recorded(self):
+        from carr_library.audio.capture_process import ProcessResult
+        score = dict(media_sha256="2"*64, duration_ms=30000, reference_sha256="3"*64,
+                     hypothesis_sha256="4"*64, metrics={})
+        work, evidence = self._mocked_native_run(ProcessResult(b"fixture", b"", .25, 0),
+            admission=lambda *a, fixture_name: score)
+        result = probe.qualify(work, evidence, "0"*64, "1"*40,
+                               inference_mode="full-attention")
+        args = probe.run_process.call_args.args[0]
+        self.assertIn("--offline", args)
+        self.assertNotIn("--preset", args)
+        self.assertEqual(result["inference_mode"], "full-attention")
+        self.assertEqual(json.loads((evidence / "report.json").read_text())["inference_mode"],
+                         "full-attention")
+
+    def test_development_segmentation_profiles_do_not_change_inference_mode(self):
+        for profile, flags in (("short-turns", ["--min-duration-on", "0.1"]),
+                               ("lower-threshold", ["--onset", "0.5", "--offset", "0.5"])):
+            with self.subTest(profile=profile):
+                args = probe.inference_args("local.exe", "fixed.wav", "local.gguf", "full-attention",
+                                            segmentation_profile=profile)
+                self.assertEqual(args, ["local.exe", "diarize", "fixed.wav", "--model",
+                    "local.gguf", "--backend", "cpu", "--offline", *flags, "--no-batching",
+                    "--format", "rttm", "--recording-id", probe.RECORDING_ID])
+        for mode, profile in (("streaming", "short-turns"), ("streaming", "lower-threshold"),
+                              ("full-attention", "arbitrary"), ("full-attention", ["default"])):
+            with self.subTest(mode=mode, profile=profile), self.assertRaises(ValueError):
+                probe.inference_args("local.exe", "fixed.wav", "local.gguf", mode,
+                                     segmentation_profile=profile)
+
+    def test_development_segmentation_options_are_retained_with_actual_command(self):
+        from carr_library.audio.capture_process import ProcessResult
+        score = dict(media_sha256="2"*64, duration_ms=30000, reference_sha256="3"*64,
+                     hypothesis_sha256="4"*64, metrics={})
+        work, evidence = self._mocked_native_run(ProcessResult(b"fixture", b"", .25, 0),
+            admission=lambda *a, fixture_name: score)
+        result = probe.qualify(work, evidence, "0"*64, "1"*40,
+                               inference_mode="full-attention", segmentation_profile="short-turns")
+        self.assertIn("--min-duration-on", probe.run_process.call_args.args[0])
+        self.assertEqual(result["segmentation_profile"], "short-turns")
+        self.assertEqual(result["segmentation_options"], ["--min-duration-on", "0.1"])
+        self.assertTrue(result["development_only"])
+        self.assertEqual(result["quality_gate"], "NOT_DEFINED")
+        retained = json.loads((evidence / "report.json").read_text())
+        self.assertEqual(retained["segmentation_defaults"]["min_duration_on"], 0.511)
+        self.assertEqual(retained["segmentation_options"], result["segmentation_options"])
+
+    def test_incompatible_segmentation_profile_never_launches(self):
+        work, evidence = self.root / "work", self.root / "evidence"
+        work.mkdir()
+        evidence.mkdir()
+        with mock.patch.object(probe, "run_process") as runner:
+            with self.assertRaisesRegex(ValueError, "segmentation profile"):
+                probe.qualify(work, evidence, "0"*64, "1"*40, segmentation_profile="short-turns")
+        runner.assert_not_called()
+        report = json.loads((evidence / "report.json").read_text())
+        self.assertEqual(report["phase"], "preflight")
+        self.assertEqual(report["inference"], "NOT_RUN")
 
     def test_manifest_rejects_an_alternate_engine_even_with_callers_hash(self):
         work = self.root / "work"

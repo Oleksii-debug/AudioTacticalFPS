@@ -13,6 +13,7 @@ def bound_source(workspace, edition, revision, fixture_id, raw, start=0, end=Non
     citation = format_citation(anchor)
     hit = SimpleNamespace(edition_id=edition, workspace=workspace, verified=True,
                           quote=anchor.quote, ref=edition, revision=revision,
-                          title=fixture_id, page=locator.display(), citation=citation)
+                          title=fixture_id, author='Unknown author', edition='',
+                          page=locator.display(), citation=citation)
     page = SimpleNamespace(anchor=anchor, raw_text=raw, citation=citation)
     return hit, page

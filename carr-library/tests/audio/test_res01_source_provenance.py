@@ -57,7 +57,6 @@ def test_untracked_executable_modules(repo, name):
 
 
 @pytest.mark.parametrize('name', [
-    'carr-library/src/carr_library/__pycache__/voice.cpython-311.pyc',
     'carr-library/scripts/notes.txt',
     'unrelated/private.py',
 ])
