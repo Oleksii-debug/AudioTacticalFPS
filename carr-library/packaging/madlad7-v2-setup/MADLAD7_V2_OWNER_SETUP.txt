@@ -1,0 +1,256 @@
+MADLAD7 v2 EN ↔ UK — ЛОКАЛЬНИЙ ПЕРЕКЛАДАЧ / LOCAL TRANSLATOR
+================================================================
+
+УКРАЇНСЬКОЮ
+-----------
+
+Цей окремий комплект запускає MADLAD400-7B-MT-BT на процесорі через
+CTranslate2. Вихідна модель — Google; точну конвертацію int8_float32
+опублікувала Nextcloud-AI. Оригінальні картка, ліцензія Apache-2.0 та
+відомості про походження збережені у комплекті. Це окремий локальний
+компонент для англійської й української.
+
+Потрібна поточна встановлена Resonance, яка підтримує профіль MADLAD7,
+і Windows x64. Setup перевіряє точну сумісність із застосунком перед
+завантаженням. Комплект використовує його перевірений Python 3.11.18;
+залежності перекладача зберігаються в окремій папці, поза середовищем
+програми. Працюють два потоки процесора.
+
+Під час першого Setup потрібен Інтернет: п'ять зафіксованих файлів
+моделі займають 8 322 194 965 байтів, приблизно 8,32 ГБ. Чотири оригінальні
+архіви залежностей уже є в комплекті. Модель завантажується один раз.
+Start використовує той самий постійний payload і не копіює модель
+у тимчасову папку.
+
+Setup і Start перевіряють актуально доступні ресурси: щонайменше
+11 533 504 537 байтів вільної фізичної RAM і 28 ГіБ доступного ліміту
+commit, тобто пам'яті, яку Windows може надати з урахуванням файла
+підкачування. Setup показує точні вимоги до диска. Закрийте важкі
+програми, якщо пам'яті недостатньо. Комплект не змінює налаштування Windows;
+автоматичне збільшення файла підкачування самою Windows може
+використати додаткове місце на диску. Наявність 16 ГБ установленої RAM сама по собі не означає,
+що ці перевірки пройдуть. Перевірка commit може тимчасово резервувати
+пам'ять, після чого звільняє її перед завантаженням моделі.
+
+1. ПІДГОТУЙТЕ МОДЕЛЬ
+
+Повністю розпакуйте Resonance-MADLAD7-V2-Owner-Kit.zip у звичайну локальну
+папку. Відкрийте SetupMadlad7V2.cmd. У текстовій консолі введіть папку
+встановленої Resonance, яка містить .venv. Якщо інсталятор створив
+вкладену папку app, виберіть саме app з її .venv.
+
+Виберіть НОВУ папку перекладача поза програмою й поза розпакованим
+комплектом. Enter приймає запропонований шлях:
+%LOCALAPPDATA%\Resonance\runtimes\madlad7-v2
+Наявна папка не перезаписується.
+
+Прочитайте обсяг завантаження, вимоги до пам'яті й диска та оригінальні
+повідомлення у tools\madlad7-v2-setup. MODEL-CARD.md і MODEL-LICENSE.txt
+стосуються моделі; окремі файли CTRANSLATE2, SENTENCEPIECE та WHEEL
+містять збережені ліцензії залежностей. RUNTIME_COMPONENTS.json пов'язує
+кожен такий файл із точним джерелом. Усі чотири архіви wheel зберігаються
+повністю, разом із їхніми оригінальними файлами й RECORD.
+Підтвердьте ліцензії та одноразове завантаження словом YES.
+
+Setup перевірить усі чотири архіви, підготує окреме середовище,
+завантажить п'ять точних файлів Nextcloud-AI та перевірить кожен повний
+SHA256. Готова папка містить madlad7-v2-runtime.json і payload.
+Підготовка завершена лише після повідомлення PREPARED; при помилці
+неповна папка не публікується як готова. Профіль у Resonance створюється
+окремо.
+
+2. ЗАПУСТІТЬ ПЕРЕКЛАДАЧ
+
+Відкрийте StartMadlad7V2.cmd, укажіть папку програми з .venv,
+потім виберіть підготовлений madlad7-v2-runtime.json.
+Підтвердьте запуск словом YES і дочекайтеся «Готово / Ready».
+Повна перевірка файлів і завантаження моделі можуть тривати.
+
+Адреса: http://127.0.0.1:18093
+Назва нового профілю: Local MADLAD7 translation v2
+Точна назва моделі:
+madlad7b-mt-bt-int8_float32-3a41f00-translation-v1
+
+Суфікс v1 у назві моделі позначає зафіксовані ваги й розмір зовнішніх
+запитів. Сам рецепт цього комплекту — v2: окремі ім'я профілю, адреса,
+перевірені core і recipe не підміняють попередній компонент.
+
+Залиште вікно Start відкритим під час перекладу. Для звичайної зупинки
+натисніть Ctrl+C і дочекайтеся завершення. Коли немає активного запиту,
+перекладач отримує до 30 секунд, щоб вивантажити модель і завершити
+перевірку файлів; після цього власні процеси й потоки дочитуються
+та закриваються. Примусове закриття або перерваний активний запит
+не позначаються як успішне нормальне завершення перевірки.
+Другий Start відмовляє, якщо адреса зайнята, і не зупиняє чужий сервер.
+
+3. СТВОРІТЬ НОВИЙ ПРОФІЛЬ У RESONANCE
+
+У налаштуваннях API/підключень додайте окремий новий профіль із назвою
+«Local MADLAD7 translation v2». Не змінюйте адресу старого профілю.
+Виберіть тип:
+«Локальний LibreTranslate: явно вибрана адреса цього комп'ютера, без облікових даних».
+
+Це сумісний локальний протокол окремого компонента. Впишіть адресу
+http://127.0.0.1:18093 та точну назву моделі з пункту 2.
+Ключ API не потрібний; локальна вартість нульова. Збережіть профіль.
+Команди Setup/Start цього комплекту є окремими; вбудована дія
+налаштування керованого перекладача встановлює інший компонент.
+
+4. ПЕРЕКЛАДІТЬ І ПЕРЕВІРТЕ
+
+Відкрийте переклад вибраного матеріалу й виберіть новий профіль.
+Натисніть «Отримати перелік мов (&F)» та підтвердьте діалог
+«Погодити отримання переліку підтримуваних мов». Цей запит отримує
+лише перелік мов; вибраний текст ще не передається.
+
+Явно виберіть English → Ukrainian або Ukrainian → English.
+Автоматичне визначення мови й інші напрямки в цьому профілі недоступні.
+Натисніть «Переглянути (&P)», прочитайте попередній перегляд, потім
+«Перекласти / продовжити (&R)». Окремо підтвердьте діалог
+«Погодити передавання точного тексту».
+
+Застосунок ділить довгу прозу на запити до 1000 символів, віддаючи
+перевагу межам речень і абзаців, потім межам слів. Пробіли, переноси
+та позначені кодові фрагменти залишаються в структурі оригіналу.
+Нерозривний фрагмент прози понад 1000 символів відхиляється до передавання.
+Перекладач обробляє свої внутрішні частини послідовно; на CPU це може
+займати час. Не закривайте Start під час потрібного вам перекладу.
+
+Перевірте імена, числа, заперечення, терміни й пропущені речення.
+Оригінал і похідний переклад зберігаються окремо.
+«Експортувати похідну версію (&E)» створює доступні формати експорту.
+Успішне встановлення або запуск самі по собі не підтверджують мовну якість.
+
+5. ПЕРЕМІЩЕННЯ
+
+Спочатку зупиніть Start і дочекайтеся завершення. Перемістіть УСЮ
+підготовлену папку разом із madlad7-v2-runtime.json, source-lock.json,
+runtime-inputs.json, runtime, notices, preparation і payload.
+Наступного разу виберіть madlad7-v2-runtime.json у новому місці.
+Папку комплекту з командами також збережіть. Не редагуйте модель,
+залежності й службові файли: їхні точні хеші та склад перевіряються.
+
+Якщо Ready не з'явилося, прочитайте повідомлення консолі. Порожній ввід
+у першому запиті або відмова від YES скасовує дію. Після помилки
+перевірки не послаблюються й інша модель не підставляється.
+
+
+ENGLISH
+-------
+
+This separate kit runs Google's MADLAD400-7B-MT-BT on the CPU through
+CTranslate2. Nextcloud-AI published the fixed int8_float32 conversion.
+The original card, Apache-2.0 license and provenance are retained.
+This component exposes English and Ukrainian.
+
+Use Windows x64 and a current installed Resonance that supports the
+MADLAD7 profile. Setup checks the exact application compatibility before
+downloading. The kit uses its verified Python 3.11.18 and keeps translator
+dependencies in a separate folder outside the application's environment.
+It uses two CPU threads.
+
+The first Setup needs Internet access. Its five fixed model files total
+8,322,194,965 bytes, about 8.32 GB. The four original dependency wheels
+are already in the kit. Download the model once; Start uses the same
+persistent payload without copying the model to a temporary directory.
+
+Setup and Start check current resources: at least 11,533,504,537 bytes of
+available physical RAM and 28 GiB of available commit, including Windows
+page-file backing. Setup displays exact disk requirements. Close other
+large programs if needed. The kit does not change Windows settings;
+Windows automatic page-file growth can use additional disk space.
+Having 16 GB of installed RAM alone does not establish sufficient
+available memory. The commit check may temporarily reserve memory,
+then release it before loading the model.
+
+1. PREPARE
+
+Extract the whole Resonance-MADLAD7-V2-Owner-Kit.zip into an ordinary local
+folder. Open SetupMadlad7V2.cmd. Enter the installed application folder
+containing .venv. If there is a nested app folder, choose app and its .venv.
+
+Choose a NEW translator folder outside the application and extracted kit.
+Enter accepts:
+%LOCALAPPDATA%\Resonance\runtimes\madlad7-v2
+An existing folder is never overwritten.
+
+Read the download size, resource requirements and original notices under
+tools\madlad7-v2-setup. MODEL-CARD.md and MODEL-LICENSE.txt concern the
+model. The CTRANSLATE2, SENTENCEPIECE and WHEEL files retain dependency
+licenses. RUNTIME_COMPONENTS.json maps each notice to its exact source.
+All four wheel archives remain complete, with their original files and
+RECORD inventories. Type YES to accept the licenses and one-time download.
+
+Setup checks all four wheels, prepares a separate target site, downloads
+the five exact Nextcloud-AI files, and verifies every complete SHA256.
+The finished folder contains madlad7-v2-runtime.json and payload.
+Preparation is complete only when PREPARED appears. A partial failure is
+not published as a ready folder. Create the application profile separately.
+
+2. START
+
+Open StartMadlad7V2.cmd, enter the application folder containing .venv,
+select the prepared madlad7-v2-runtime.json, and type YES.
+Wait for “Готово / Ready”. Full file checking and model loading can take time.
+
+Endpoint: http://127.0.0.1:18093
+New profile name: Local MADLAD7 translation v2
+Exact model label:
+madlad7b-mt-bt-int8_float32-3a41f00-translation-v1
+
+The model label's v1 suffix binds the fixed weights and outer request
+geometry. This kit uses the distinct v2 recipe, profile name, endpoint
+and checked core/recipe identities.
+
+Keep Start open while translating. For a normal stop, press Ctrl+C and
+wait for completion. When idle, the worker has up to 30 seconds to unload
+the model and finish file checks, followed by owned process and output
+reader settlement. A forced close or interrupted active request is not
+reported as a successful normal after-audit. A second Start refuses an
+occupied endpoint without taking over or stopping another server.
+
+3. ADD A NEW PROFILE
+
+In API/connections, create a separate new profile named
+“Local MADLAD7 translation v2”. Keep older profiles unchanged.
+Choose “Local LibreTranslate service (explicit loopback; no credentials)”.
+Enter http://127.0.0.1:18093 and the exact model label from step 2.
+No API key is needed; local cost is zero. Save the profile.
+This kit has separate Setup/Start commands. The application's managed
+translator setup installs another component.
+
+4. TRANSLATE AND REVIEW
+
+Open Translation for the selected material and select the new profile.
+Choose “Fetch languages” and approve language discovery. This fetches
+only the language list and does not send the selected text.
+
+Choose English → Ukrainian or Ukrainian → English explicitly.
+Automatic detection and other language pairs are not exposed.
+Choose “Preview”, inspect the proposed operation, then “Translate / resume”.
+Separately approve the exact-text transfer before the first text request.
+
+The application divides long prose into requests of at most 1000
+characters, preferring sentence and paragraph boundaries, then whole words.
+Whitespace, line breaks and marked code retain their original structure.
+An unbroken prose fragment over 1000 characters is refused before transfer.
+The translator processes its internal units sequentially; CPU work may
+take time. Keep Start open for translations you want to complete.
+
+Review names, numbers, negation, terminology and omitted sentences.
+The original and derivative remain separate. “Export derivative” creates
+the available formats. Successful setup or startup alone does not
+establish linguistic quality.
+
+5. MOVE
+
+Stop Start and wait for completion. Move the ENTIRE prepared folder,
+including madlad7-v2-runtime.json, source-lock.json, runtime-inputs.json,
+runtime, notices, preparation and payload. Select the manifest at its
+new location on the next Start. Retain the original command kit too.
+Keep all model, dependency and support files unchanged: exact hashes
+and membership are checked.
+
+If Ready does not appear, read the console message. Empty input at the
+first prompt or declining YES cancels. A failed check never weakens
+admission or silently substitutes another model.
