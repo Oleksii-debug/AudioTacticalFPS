@@ -15,6 +15,13 @@ def format_model_proposal_review(goal, draft, *, language='en', reviewed=False, 
     as provenance only and are never applied again to the current JSON.
     """
     encoded = json.dumps(draft, ensure_ascii=False, indent=2, allow_nan=False)
+    # Keep ordinary multilingual text readable while making invisible model
+    # controls explicit in both the editable JSON and the review. Only the
+    # pretty-printer's structural LF remains raw. JSON escapes preserve even
+    # supplementary-plane characters without changing the decoded plan.
+    encoded = ''.join(char if char == '\n' or char.isprintable()
+                      else json.dumps(char, ensure_ascii=True)[1:-1]
+                      for char in encoded)
     unmatched = []
     for number, step in enumerate(draft['steps'], 1):
         if step['tool'] not in ('audio.plan', 'audio.produce'):
