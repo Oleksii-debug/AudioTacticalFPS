@@ -51,11 +51,16 @@ def test_offline_observation_rejects_late_library_change(tmp_path, monkeypatch, 
     def read(*args):
         if change == 'selection':
             app.root = other
-        else:
-            root.rename(tmp_path / 'retained-original')
-            root.mkdir()
         return value
     monkeypatch.setattr(dashboard, '_read_view', read)
+    if change == 'directory-identity':
+        # Replace after list's scandir handle closes (also on Windows).
+        original_live = dashboard._live
+        def settle(values, *, cancelled):
+            root.rename(tmp_path / 'retained-original')
+            root.mkdir()
+            return original_live(values, cancelled=cancelled)
+        monkeypatch.setattr(dashboard, '_live', settle)
     with pytest.raises(ResourceStateError, match='selected data directory changed'):
         invoke(dashboard, route)
 
