@@ -1243,6 +1243,26 @@ Publisher Q, прив'язаний до невдалого M, залишаєть
 
 **IN_PROGRESS — один остаточний source S та прямий контрольний C.** Оновлені власні NVDA-preparation helpers приймаються окремим донором; точний public S має пройти повторну перевірку незмінності всіх collection inputs. Остаточне owner/installed/native/CMD-виконання на C та новий готовий Windows-комплект ще не позначені DONE.
 
+
+## 2026-12-05 UTC — DONE: lexical scope receiver і новий точний Windows collection
+
+**FAILURE збережено на C `86f04a1eef91e73a1db2989d3e2fed4477734f0c`.** Повний CARR run `47513709864` виявив ті самі три AST-harness невдачі translation worker на Linux і Windows; [оригінали й власний keyboard PASS](acceptance/final-carr-first-run-20261205/README_UK.md) залишені. Local-audio run `47513709837` підтвердив той самий дефект у повному наборі з 81 модуля; [його оригінал](acceptance/final-audio-first-run-20261205/README_UK.md) теж збережений.
+
+**DONE — source receiver `bad8443e59dcddc31ce50b74364a58d985b5db08`.** До AST-фабрики додано справжній production `scope_current`; жодне тіло початкових 7 test-функцій, parameterization або assertion не змінено. Повний модуль: 9 PASS, 0 FAIL/SKIP. Production bytes незмінні; [точний patch і receipt](acceptance/final-translation-harness-20261205/README_UK.md).
+
+**DONE — новий actual Windows COLLECTION_ONLY R2.** Run `47515525442`, job `145660093875`, public R2 `bad8443e59dcddc31ce50b74364a58d985b5db08`: 69 focused-модулів / 3 441 випадок; bulk: 243 входження / 7 060 + 121 = 7 181. Незмінний перевірювач перевірив усі 298 selected-модулів та 872 inputs. [Оригінальний архів із 143 записами та provenance](acceptance/final-source-collection-successor-20261205/README_UK.md).
+
+**IN_PROGRESS — S2/C2 після native donor.** Попередній C залишається незмінним. R2 collection не заявляє виконання продукту та не допускає наступних production-змін: виправлення фактичної NVDA-назви library selector вимагає нового Windows collection. Новий контрольний нащадок має зберегти фактичну історію C1, три source control paths та власні source/installed/native/CMD gates.
+
 ## 2026-12-05 UTC — DONE: виправлене джерело NVDA та native підпис бібліотеки
 
 **DONE у межах джерела — 243 PASS у 11 повних source-модулях**, без FAIL/ERROR/SKIP. Виправлено справжній порядок native підпису списку бібліотек, локалізовані speech expectations, читання дослідницького уривка та закриття власних modal вікон. Додано сувору підготовку гучності лише нового власного endpoint і фактичні WASAPI session observations; початковий нульовий PCM не визнано успіхом. [Джерела та оригінальний локальний журнал](acceptance/nvda-runtime-D-source-20261205/README_UK.md). Фактичні Windows native/nonzero PCM, новий R3 collection та повне приймання остаточного встановленого продукту для цього джерела — IN_PROGRESS.
+
+
+## 2026-12-05 UTC — DONE: свіжа Windows-прив’язка D і збереження C1
+
+**DONE — exact R3 COLLECTION_ONLY.** Public D `afe3c272f396809e9d04732f609d53d0e5a68fbe`, run `47516824462`, job `145664118296`: 69 focused-модулів / 3441 випадок; bulk 7060 + 121 = 7181. Незмінний validator перевірив усі 143 оригінальні записи та 872 inputs, включно з виправленим native підписом бібліотеки. [Оригінал і provenance](acceptance/final-source-collection-native-D-20261205/README_UK.md). Це collection, не виконання продукту.
+
+**DONE — збереження десяти component workflows C1.** Дев’ять SUCCESS, audio FAILURE лише на тих самих трьох lexical-scope cases. [Оригінальні докази й межі](acceptance/final-component-C1-20261205/README_UK.md) збережені без перенесення PASS на наступника.
+
+**IN_PROGRESS — S2 та прямий C2.** Історія фактичних D і C1 збережена; три source-control файли залишаються історичною базою до скінченного повторного binding на публічний S2. Остаточні owner/CARR та actual source-native результати мають бути отримані на власних точних ревізіях.
