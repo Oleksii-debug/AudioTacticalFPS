@@ -245,10 +245,20 @@ class ExactSourceBoundaries(unittest.TestCase):
                 self.assertTrue(Path(module.__file__).resolve().is_relative_to(HELPERS))
                 self.assertFalse(Path(module.__file__).resolve().is_relative_to(PRODUCT))
             self.assertFalse(name == "carr_library" or name.startswith("carr_library."))
+        helper = route.source_catalog(HELPERS)
         current = route.source_catalog(PRODUCT)
         for record in family.records:
-            self.assertEqual(current["carr-library/" + record["path"]]["git_blob_sha1"],
-                             record["git_blob_sha1"])
+            path = "carr-library/" + record["path"]
+            raw = route.source_bytes(HELPERS / path)
+            self.assertEqual(helper[path]["mode"], "100644")
+            self.assertEqual(record, dict(path=record["path"], bytes=len(raw),
+                sha256=sha256(raw).hexdigest(), git_blob_sha1=route.blob(raw)))
+            self.assertEqual(helper[path]["git_blob_sha1"], record["git_blob_sha1"])
+            self.assertEqual(current[path]["git_blob_sha1"],
+                             route.blob(route.source_bytes(PRODUCT / path)))
+        for name in ("cleanup", "capture_process"):
+            path = "carr-library/src/carr_library/audio/" + name + ".py"
+            self.assertNotEqual(current[path]["git_blob_sha1"], helper[path]["git_blob_sha1"])
 
 
     def test_actual_empty_tracked_package_is_imported_and_retained_through_the_owner_scope(self):
