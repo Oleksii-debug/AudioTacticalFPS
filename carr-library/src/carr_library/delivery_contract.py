@@ -21,7 +21,8 @@ _SHA256 = re.compile(r'[0-9a-f]{64}')
 
 
 def _identifier(value):
-    if not isinstance(value, str) or _IDENTIFIER.fullmatch(value) is None:
+    # Admission and later hash/equality comparisons must use the same value.
+    if type(value) is not str or _IDENTIFIER.fullmatch(value) is None:
         raise ValueError('A bounded, non-secret integration identifier is required.')
 
 
@@ -161,7 +162,7 @@ class UpdateOffer:
         _identifier(self.target_build_id)
         if type(self.package_bytes) is not int or not 0 < self.package_bytes <= _MAX_INTEGER:
             raise ValueError('Invalid update size.')
-        if not isinstance(self.package_sha256, str) or not _SHA256.fullmatch(self.package_sha256):
+        if type(self.package_sha256) is not str or not _SHA256.fullmatch(self.package_sha256):
             raise ValueError('Invalid update digest.')
 
 
