@@ -1,4 +1,4 @@
-name: RES-11 exact source convergence
+name: RES-11 large catalog complete source qualification
 on:
   push:
     branches: ['resonance/res11-convergence-*']
@@ -8,7 +8,7 @@ permissions:
   contents: read
 concurrency:
   group: res11-source-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   source:
     strategy:
@@ -36,6 +36,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -47,6 +48,26 @@ jobs:
           git rev-parse HEAD | tee res11-source-results/tested-commit.txt
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git rev-parse HEAD:carr-library/src | tee res11-source-results/source-tree.txt
+          python - <<'PY'
+          import json, os, platform, subprocess, sys
+          from pathlib import Path
+          source = 'a5816c56cf012d0e4b5a6192670cfca141e52a55'
+          expected_tree = '27f938429abc4524c2b607714d0c4de08aa1f258'
+          def git(*args):
+              return subprocess.check_output(['git', *args], encoding='utf-8', errors='strict').strip()
+          assert git('rev-parse', 'HEAD^') == source
+          assert git('rev-parse', source + '^{tree}') == expected_tree
+          assert git('diff', '--name-only', source, 'HEAD') == '.github/workflows/res11-convergence-source.yml'
+          assert git('rev-parse', 'HEAD:carr-library') == git('rev-parse', source + ':carr-library')
+          assert not git('diff', '--name-only')
+          modules = ["tests/search/test_literal_scoped.py","tests/search/test_literal_filter.py","tests/search/test_literal_catalog_api.py","tests/search/test_literal_readonly.py","tests/search/test_literal_long_source.py","tests/search/test_res11_literal_admission.py","tests/search/test_res11_literal_control_signals.py","tests/search/test_res11_search_locator.py","tests/search/test_advanced_search.py","tests/search/test_source_pagination.py","tests/search/test_federated.py","tests/search/test_thematic_catalog_handoff.py","tests/search/test_res11_semantic_admission.py","tests/e2e/test_search_operation_budget.py","tests/e2e/test_search_pages_cli.py","tests/e2e/test_result_presentation.py","tests/e2e/test_res10_mixed_corpus.py","tests/assistant/test_local_assistant.py","tests/search/test_federated_independent.py","tests/search/test_federated_pagination.py","tests/search/test_federated_epub.py","tests/search/test_literal_v2_composition.py","tests/search/test_literal_unicode_memory.py","tests/search/test_literal_integrity.py","tests/search/test_res11_advanced_cursor.py","tests/search/test_res11_large_catalog_complete.py"]
+          assert len(modules) == len(set(modules)) == 26
+          receipt = {'pure_source': source, 'pure_tree': expected_tree, 'execution_sha': git('rev-parse', 'HEAD'),
+                     'platform': platform.platform(), 'python': sys.version, 'modules': modules,
+                     'expected_unique_cases': 613, 'application_installed': False}
+          Path('res11-source-results/binding.json').write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(receipt, ensure_ascii=False))
+          PY
           python - <<'PY'
           import importlib.metadata as metadata
           from pathlib import Path
@@ -71,106 +92,54 @@ jobs:
       - name: Strict offline source qualification, skips are not passes
         run: |
           set -euo pipefail
+          unset PYTEST_ADDOPTS PYTEST_PLUGINS
           python scripts/ci_check.py --jobs 2 \
-            tests/storage/test_legacy_state_portability.py \
-            tests/storage/test_legacy_playlist_backup.py \
-            tests/storage/test_canonical_common_backup.py \
-            tests/storage/test_legacy_transcription_recovery.py \
-            tests/research/test_academic_editions.py \
-            tests/research/test_academic_library.py \
-            tests/research/test_bibtex_import.py \
-            tests/research/test_res11_bibtex_depth.py \
-            tests/storage/test_academic_edition_backup.py \
-            tests/storage/test_res11_bibliographic_edition_compat.py \
-            tests/storage/test_academic_migration.py \
-            tests/storage/test_publication_migration.py \
-            tests/storage/test_backup_schema_identity.py \
-            tests/storage/test_schema_boundary.py \
-            tests/storage/test_pending_backup.py \
-            tests/storage/test_complete_pending_backup.py \
-            tests/storage/test_backup_pending_integration.py \
-            tests/storage/test_incremental_backup.py \
-            tests/e2e/test_academic_workflow.py \
-            tests/e2e/test_academic_workflows.py \
-            tests/citations/test_bibliography_workbench.py \
-            tests/citations/test_custom_workbench.py \
-            tests/citations/test_csl.py \
-            tests/ui/test_res11_academic_edition.py \
-            tests/ui/test_res13_academic_locale.py \
-            tests/ui/test_academic_actions.py \
-            tests/ui/test_academic_export_handler.py \
-            tests/ui/test_academic_library_dialog.py \
-            tests/ui/test_academic_tools.py \
-            tests/ui/probe_catalog_insights_actions.py \
-            tests/ui/test_export_destination_approval.py \
-            tests/reader/test_file_export.py \
-            tests/ui/test_search_panel_accessibility.py \
-            tests/ui/test_literal_static_text.py \
-            tests/ui/test_accessibility_provider_values.py \
-            tests/search/test_res11_exact_edition.py \
-            tests/search/test_federated_pagination.py \
-            tests/search/test_federated.py \
-            tests/search/test_federated_independent.py \
-            tests/e2e/test_search_pages_cli.py \
-            tests/e2e/test_advanced_research_search.py \
-            tests/ui/test_res11_exact_edition_search.py \
-            tests/search/test_res11_window_identity_admission.py \
-            tests/search/test_res11_evaluation_input_integrity.py \
-            tests/citations/test_res11_word_transport_boundaries.py \
-            tests/search/test_res11_excerpt_control_signals.py \
+            tests/search/test_literal_scoped.py \
+            tests/search/test_literal_filter.py \
+            tests/search/test_literal_catalog_api.py \
+            tests/search/test_literal_readonly.py \
+            tests/search/test_literal_long_source.py \
+            tests/search/test_res11_literal_admission.py \
             tests/search/test_res11_literal_control_signals.py \
-            tests/search/test_res11_model_manifest_admission.py \
-            tests/test_res11_metadata_aliases.py \
-            tests/test_res11_metadata_cleanup.py \
-            tests/research/test_res11_topic_search_signals.py \
-            tests/research/test_res11_saved_query_binding.py \
-            tests/research/test_res11_saved_query_fts.py \
-            tests/research/test_res11_export_preflight.py \
-            tests/research/test_res11_dossier_admission.py \
-            tests/research/test_res11_export_roundtrip.py \
-            tests/catalog/test_res11_catalog_topic_preflight.py \
-            tests/citations/test_res11_underline_exports.py \
-            tests/e2e/test_res11_topic_export_cancellation.py \
-            tests/search/test_thematic_budget.py \
-            tests/search/test_semantic_cache.py \
-            tests/search/test_res11_semantic_snapshot_bounds.py \
-            tests/search/test_res11_semantic_token_admission.py \
-            tests/search/test_thematic_semantic_windows.py \
-            tests/search/test_res11_semantic_admission.py \
-            tests/search/test_res11_semantic_source_id.py \
-            tests/search/test_res11_thematic_control_signals.py \
-            tests/search/test_res11_thematic_source_cleanup.py \
-            tests/search/test_res11_thematic_source_admission.py \
-            tests/search/test_res11_active_thematic_preflight.py \
-            tests/search/test_thematic_active_locator.py \
-            tests/search/test_thematic_catalog_handoff.py \
-            tests/search/test_res11_paged_source_admission.py \
-            tests/search/test_res11_cursor_bounds.py \
+            tests/search/test_res11_search_locator.py \
+            tests/search/test_advanced_search.py \
             tests/search/test_source_pagination.py \
-            tests/search/test_res11_threshold_selection.py \
-            tests/search/test_res11_prominence_diagnostic.py \
-            tests/search/test_res11_diagnostic_admission.py \
-            tests/search/test_res11_source_evidence_admission.py \
-            tests/search/test_res11_hybrid_terminal_admission.py \
-            tests/search/test_hybrid_clock_budget.py \
-            tests/search/test_thematic_hybrid_handoff.py \
-            tests/search/test_thematic_hybrid_fusion.py \
-            tests/acquisition/test_acquisition_cli.py \
-            tests/acquisition/test_acquisition_security.py \
-            tests/acquisition/test_acquisition_workflow.py \
-            tests/acquisition/test_providers.py \
-            tests/ui/test_res13_composed_menu_contract.py \
-            tests/ui/test_res13_interface_language_dialog.py \
-            tests/ui/test_desktop_handlers.py \
-            tests/extract/test_document_formats_text.py \
-            tests/extract/test_document_formats_xml.py \
-            tests/citations/test_pdf_review_attestation.py \
-            tests/security/test_schema_transition_health.py \
-            tests/security/test_managed_academic_migration.py \
-            tests/security/test_managed_maintenance_entry.py \
-            tests/security/test_managed_installation.py \
-            tests/ui/test_federated_labels.py \
+            tests/search/test_federated.py \
+            tests/search/test_thematic_catalog_handoff.py \
+            tests/search/test_res11_semantic_admission.py \
+            tests/e2e/test_search_operation_budget.py \
+            tests/e2e/test_search_pages_cli.py \
+            tests/e2e/test_result_presentation.py \
+            tests/e2e/test_res10_mixed_corpus.py \
+            tests/assistant/test_local_assistant.py \
+            tests/search/test_federated_independent.py \
+            tests/search/test_federated_pagination.py \
+            tests/search/test_federated_epub.py \
+            tests/search/test_literal_v2_composition.py \
+            tests/search/test_literal_unicode_memory.py \
+            tests/search/test_literal_integrity.py \
+            tests/search/test_res11_advanced_cursor.py \
+            tests/search/test_res11_large_catalog_complete.py \
             2>&1 | tee res11-source-results/strict-source.txt
+          python - <<'PY'
+          import json, re
+          from pathlib import Path
+          root = Path('res11-source-results')
+          binding = json.loads((root / 'binding.json').read_text(encoding='utf-8'))
+          text = (root / 'strict-source.txt').read_text(encoding='utf-8')
+          records = re.findall(r'^PASS: (tests/[^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=[0-9.]+$', text, flags=re.MULTILINE)
+          assert len(records) == len(binding['modules']) == 26, records
+          counts = dict(records)
+          assert len(counts) == 26 and set(counts) == set(binding['modules']), records
+          counts = {name: int(n) for name, n in counts.items()}
+          assert sum(counts.values()) == 613, counts
+          assert counts['tests/search/test_res11_large_catalog_complete.py'] == 28, counts
+          assert 'Required suites complete: 26; passed=26; failed=0' in text
+          assert not re.search(r'^FAIL:', text, flags=re.MULTILINE)
+          receipt = dict(binding, outcome='PASS', unique_cases=sum(counts.values()), module_counts=counts)
+          (root / 'summary.json').write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(receipt, ensure_ascii=False))
+          PY
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
