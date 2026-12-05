@@ -113,7 +113,26 @@ manifest root. settings contains:
 | output_rights_notice | Reviewed model output rights and attribution |
 
 The installation includes checkpoints/vae, checkpoints/Qwen3-Embedding-0.6B,
-and the selected DiT checkpoint. Three critical upstream entrypoints are
+and the selected DiT checkpoint. The parent admission checks each
+component for a recognized nonempty weights artifact. For every listed index
+it reads at most 16 MiB of JSON, checks the index digest against the reviewed
+manifest, requires a nonempty weight_map, and checks every distinct referenced
+shard is an inventoried nonempty file in the same component directory with
+the matching .safetensors or .bin suffix. Duplicate keys, malformed or deeply
+nested JSON, path escapes, absent shards and changed index bytes are refused
+before durable score workspace creation. This is a conservative structural
+profile, not tensor deserialization, verification of tensor completeness, or
+evidence of inference. Independent listening and rights review remain open.
+
+The earlier structural preflight (PR #2348, candidate
+749266da1d794fb866726a44b67e905b12eadba0) completed the
+[exact-source run](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47536172924):
+Linux 1101 and 838 passed (9 skipped in the second selection);
+Windows 1100 and 819 passed (1 and 28 skipped respectively);
+real offline FluidSynth 37 passed. These are selection counts, not unique
+product capabilities. Integrated as 5e82315f35adc59f62e511e6ba6d70a90aa4a816.
+The added shard-index checks require their own exact-head source qualification.
+Three critical upstream entrypoints are
 checked against fixed reviewed SHA256 values, in addition to the whole profile
 inventory. The worker runs Python with -I -S -B, disables executable startup
 site hooks, and adds only the declared package directory.
@@ -260,3 +279,31 @@ production integration, Windows/NVDA, listening, physical devices, model
 inference and distribution gates remain NOT_RUN here. Simulated disk-write
 failure is not actual disk exhaustion. The final focused Studio message
 still needs localized display of the retained correction decision.
+
+
+## Exact two-window MusicGen CPU recovery (2026-12-05)
+
+**DONE — actual inference, cancellation after the first real chunk, and
+continuation from the verified retained PCM parent.** [Run 47542187546,
+job 145742732554](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47542187546/job/145742732554), qualification candidate
+`cdf8d524821101b73dd252e39c63e766cb3615a1`. The system-isolated Linux CPU
+worker rendered 26 seconds / 1,248,000 PCM frames at 48 kHz. First window
+25 seconds: 228.329 s wall time; resume: 117.234 s; 1 reused chunk; peak
+child RSS 4,100,512 KiB; integrated -41.23 LUFS; true peak -18.21 dBFS.
+The second parent SHA-256 exactly matched the first retained chunk
+`7c2555d09f3643b1bf8c7a83d50855bfe6a6507f8d358ff9a1d24f05ea33ef33`.
+Output SHA-256 `4dfbe1b2058d463ab475fd490fbba224a7bb589b1df4d5462417d419aa955840`.
+Manifest SHA-256 `e3d90a90729d8a790f469609906ddfebb0f66d442f9597c6cb9815b00c77b5e9`
+(32,888 files, 4,224,285,852 bytes). No assets were uploaded.
+This is the minimum two-window recovery qualification, not multi-hour
+neural composition, listening, Windows inference, NVDA, ACE-Step inference,
+or commercial distribution clearance. MusicGen weights remain CC-BY-NC-4.0.
+
+The original shard-index candidate #2365 (`30c3aec432df31879924fc379de5bf52762c82a3`)
+[run 47541900224](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47541900224)
+passed Linux 1101 and 857 (9 skipped), plus 37 real offline FluidSynth cases.
+Windows donor selection passed 1100 (1 skipped), but recovery had two pytest
+setup/teardown errors when the 16 MiB fixture was expanded into a test ID and
+exceeded the Windows environment-variable limit. The replacement candidate
+uses 16 explicit short IDs, retaining all original payloads and assertions.
+Exact replacement Windows execution is pending; the old failure is preserved.

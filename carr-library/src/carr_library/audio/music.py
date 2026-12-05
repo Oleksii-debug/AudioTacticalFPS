@@ -24,7 +24,7 @@ import wave
 from .engines import EngineUnavailable, _binary, _number, _output, _publish, _run
 from .jobs import atomic_json, publish_noreplace, regular_file
 from .models import MUSIC_KEYS, MusicDirection
-from .model_manifest import LocalModelManifest, ModelManifestError, digest_file, local_path, offline_environment, read_json
+from .model_manifest import LocalModelManifest, ModelManifestError, digest_file, local_path, offline_environment, read_json, _read_json_snapshot
 
 
 COMPOSER_VERSION = 'procedural-score-2'
@@ -585,6 +585,41 @@ _ACESTEP_WEIGHT_NAMES = (
 )
 
 
+def _acestep_index_shards(manifest, prefix, name, inventory, cancelled):
+    """Check a bounded, reviewed index without deserializing any weights."""
+    relative = prefix + '/' + name
+    asset = manifest.asset(relative)
+    try:
+        index, digest = _read_json_snapshot(asset, max_bytes=16 * 1024**2)
+    except (ValueError, OSError, RecursionError) as exc:
+        raise ModelManifestError('ACE-Step weights artifact index is unreadable or invalid.') from exc
+    if cancelled():
+        raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
+    if digest != inventory[relative]:
+        raise ModelManifestError('ACE-Step weights artifact index changed after verification.')
+    mapping = index.get('weight_map') if isinstance(index, dict) else None
+    if not isinstance(mapping, dict) or not mapping:
+        raise ModelManifestError('ACE-Step weights artifact index requires a nonempty weight_map.')
+    suffix = '.safetensors' if name.endswith('.safetensors.index.json') else '.bin'
+    seen = set()
+    for tensor, shard in mapping.items():
+        if cancelled():
+            raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
+        if (not isinstance(tensor, str) or not tensor.strip()
+                or not isinstance(shard, str) or not shard.endswith(suffix)
+                or any(c in shard for c in ('/', '\\', ':', '\x00'))):
+            raise ModelManifestError('ACE-Step weights artifact index contains an invalid shard reference.')
+        if shard in seen:
+            continue
+        seen.add(shard)
+        shard_relative = prefix + '/' + shard
+        if shard_relative not in inventory:
+            raise ModelManifestError('ACE-Step weights artifact index references an unlisted shard.')
+        shard_path = manifest._asset(shard_relative, inventory)
+        if not shard_path.is_file() or shard_path.stat().st_size == 0:
+            raise ModelManifestError('ACE-Step weights artifact index references an empty or invalid shard.')
+
+
 def _acestep_component_weights(manifest, component, cancelled):
     if cancelled():
         raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
@@ -600,6 +635,8 @@ def _acestep_component_weights(manifest, component, cancelled):
             asset = manifest.asset(relative)
             if not asset.is_file() or asset.stat().st_size == 0:
                 raise ModelManifestError(f'ACE-Step checkpoint contains an empty or invalid weights artifact: {component}.')
+            if name.endswith('.index.json'):
+                _acestep_index_shards(manifest, prefix, name, inventory, cancelled)
             found = True
     if not found:
         raise ModelManifestError(f'ACE-Step checkpoint has no recognized weights artifact: {component}.')
