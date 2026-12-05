@@ -56,6 +56,10 @@ def preview_metadata(snapshot):
             origin = "pdf_document_info"
             values = (info.get("/Title"), info.get("/Author"), None)
         else:
+            # An immutable digest authenticates bytes, not ZIP structure or
+            # expansion bounds. Reuse intake's gate before opening any parts.
+            from .office_archive import validate_office
+            validate_office(data, '.docx')
             from docx import Document
             info = Document(BytesIO(data)).core_properties
             origin = "docx_core_properties"
