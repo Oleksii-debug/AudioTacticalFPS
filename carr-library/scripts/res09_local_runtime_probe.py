@@ -356,8 +356,234 @@ def verify_export(folder, job, *, parts=None, section_parts=None):
     return report['files']
 
 
-def verify_export_details(folder, job, parts, section_parts):
-    """Independently bind every exported representation to accepted receipts."""
+def _same_html_source_range(rows):
+    """A rendered group cannot move across retained pages or source gaps."""
+    if any('origin' not in row for row in rows):
+        return False
+    origins = [row['origin'] for row in rows]
+    if all(origin is None for origin in origins):
+        return True
+    if any(type(origin) is not dict for origin in origins):
+        return False
+    return all(left['location'] == right['location']
+               and left['ordinal'] == right['ordinal'] and left['end'] == right['start']
+               for left, right in zip(origins, origins[1:]))
+
+
+def _html_paragraph_group(rows):
+    """Prove inline source spans without asking the product HTML renderer."""
+    from carr_library.assistant.translation_literals import inline_parts
+    if (not _same_html_source_range(rows)
+            or any(row['kind'] not in ('paragraph', 'literal') for row in rows)
+            or not any(row['kind'] == 'paragraph' for row in rows)
+            or not any(row['kind'] == 'literal' for row in rows)
+            or any(row['kind'] == 'literal' and not row['text'].strip() for row in rows)):
+        return False
+    source = ''.join(row['text'] for row in rows)
+    expected = tuple((row['kind'] == 'literal', row['text']) for row in rows)
+    for markdown in (False, True):
+        # Source capture has no stored mode. Both documented lexical modes
+        # remain candidates; the saved source partition must match exactly.
+        lines = (re.findall(r'[^\r\n]*(?:\r\n|\r|\n|$)', source)
+                 if markdown else source.splitlines(keepends=True))
+        lines = [line for line in lines if line]
+        if any(not line.strip() for line in lines):
+            continue
+        if markdown:
+            blocked = False
+            for line in lines:
+                marker = re.match(r'^[ ]{0,3}(\x60{3,}|~{3,})', line)
+                if (marker and (marker[1][0] == '~' or chr(96) not in line[marker.end():])
+                        or re.match(r'^[ ]{0,3}#{1,6}(?:[ \t]+|(?=\r\n|\r|\n|$))', line)):
+                    blocked = True
+                    break
+            if blocked:
+                continue
+        try:
+            if inline_parts(source, markdown=markdown) == expected:
+                return True
+        except ValueError:
+            continue
+    return False
+
+
+def _html_heading_group(sections, start, end, level):
+    from carr_library.assistant.translation_literals import inline_parts
+    if not start:
+        return False
+    prefix = sections[start - 1]
+    match = re.fullmatch(r'[ ]{0,3}(#{1,6})[ \t]+', prefix['text'])
+    if (prefix['kind'] != 'literal' or match is None or len(match[1]) != level
+            or start > 1 and not sections[start - 2]['text'].endswith(('\r', '\n'))):
+        return False
+    rows = sections[start:end]
+    if (not _same_html_source_range([prefix, *rows])
+            or any(row['kind'] not in ('heading', 'literal')
+                   or row['kind'] == 'heading' and row['level'] != level for row in rows)):
+        return False
+    source = ''.join(row['text'] for row in rows)
+    if '\r' in source or '\n' in source:
+        return False
+    expected = tuple((row['kind'] == 'literal', row['text']) for row in rows)
+    try:
+        return inline_parts(source, markdown=True) == expected
+    except ValueError:
+        return False
+
+
+def _current_expected_html_groups(sections):
+    """Derive exact display boundaries from source capture, never HTML output."""
+    from carr_library.assistant.translation_structure import _blocks, _heading_body
+    require(sections and all('origin' in row for row in sections),
+            'Current structured HTML requires complete source capture.')
+    pages = []
+    if all(row['origin'] is None for row in sections):
+        pages.append((0, len(sections)))
+    else:
+        cursor = 0
+        while cursor < len(sections):
+            row = sections[cursor]
+            if row['origin'] is None:
+                require(row['kind'] == 'literal' and row['level'] == 0 and row['text'] == '\n\n',
+                        'Current structured HTML has an unbound page boundary.')
+                cursor += 1
+                continue
+            start = cursor
+            while cursor < len(sections) and sections[cursor]['origin'] is not None:
+                cursor += 1
+            rows = sections[start:cursor]
+            require(rows[0]['origin']['start'] == 0 and _same_html_source_range(rows),
+                    'Current structured HTML has a discontinuous retained page.')
+            pages.append((start, cursor))
+    candidates = []
+    for markdown in (False, True):
+        fence, groups = None, set()
+        for start, end in pages:
+            rows = sections[start:end]
+            source = ''.join(row['text'] for row in rows)
+            ranges = []
+            try:
+                captured, fence = _blocks(source, markdown=markdown, initial_fence=fence,
+                                           paragraph_ranges=ranges)
+            except ValueError:
+                break
+            signatures = lambda items: [(row['kind'], row['level'], row['text']) for row in items]
+            if signatures(captured) != signatures(rows):
+                break
+            groups.update((start + first, start + last) for first, last in ranges
+                          if last > first + 1
+                          and {row['kind'] for row in rows[first:last]} == {'paragraph', 'literal'})
+        else:
+            candidates.append(groups)
+    require(candidates, 'Current structured HTML source capture profile is not qualified.')
+    # Exact whole-page proof determines the modes. A local OR over isolated
+    # spans must not restore a group that the complete source makes ambiguous.
+    paragraphs = set.intersection(*candidates)
+    result = {index: (index + 1, 'pre' if row['kind'] == 'literal' else
+                      'h' + str(row['level']) if row['kind'] == 'heading' else 'p')
+              for index, row in enumerate(sections)}
+    result.update({start: (end, 'p') for start, end in paragraphs})
+    for index, row in enumerate(sections):
+        marker = re.fullmatch(r'[ ]{0,3}(#{1,6})[ \t]+', row['text'])
+        if (row['kind'] != 'literal' or marker is None
+                or index and not sections[index - 1]['text'].endswith(('\r', '\n'))):
+            continue
+        level, start = len(marker[1]), index + 1
+        end = start
+        while end < len(sections):
+            item = sections[end]
+            if ('\r' in item['text'] or '\n' in item['text']
+                    or item['kind'] not in ('heading', 'literal')
+                    or item['kind'] == 'heading' and item['level'] != level):
+                break
+            end += 1
+        if end < len(sections) and not sections[end]['text'].startswith(('\r', '\n')):
+            continue
+        body, _ = _heading_body(''.join(item['text'] for item in sections[start:end]),
+                                cancelled=lambda: False)
+        stop, size = start, 0
+        while stop < end and size + len(sections[stop]['text']) <= len(body):
+            size += len(sections[stop]['text'])
+            stop += 1
+        if stop > start and size == len(body):
+            result[start] = (stop, 'h' + str(level))
+    return result
+
+
+def _verify_current_export_html(folder, job, payload):
+    """Read strict markup and bind each displayed group to saved source spans.
+
+    This does not call export_structure, _html_sections, or any HTML grouping
+    helper from the product. Shared source capture proves exact source spans
+    only. Tags, languages, source ordering and derivative bytes are
+    checked independently against the already validated checkpoint.
+    """
+    from html import escape, unescape
+    section_pattern = re.compile(
+        r'\n<section lang="(?P<language>[^"<]*)"><(?P<tag>p|pre|h[1-6])>'
+        r'(?P<translated>[^<]*)</(?P=tag)><details lang="en"><summary>Original</summary>'
+        r'<pre lang="(?P<original_language>[^"<]*)">(?P<source>[^<]*)</pre></details></section>')
+    value = (folder / 'structured-bilingual.html').read_bytes().decode('utf-8')
+    prefix = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Translation derivative</title>'
+              '</head><body><p>Machine translation derivative; original source retained.</p>')
+    require(value.startswith(prefix), 'Current structured HTML document or language changed.')
+    cursor = len(prefix)
+    require(len(payload['documents']) == len(job['structure']['documents']),
+            'Current structured HTML document inventory changed.')
+    for item, source in zip(payload['documents'], job['structure']['documents']):
+        heading = '\n<article><h1 lang="">' + escape(source['title']) + '</h1>'
+        require(value.startswith(heading, cursor), 'Current structured HTML document title changed.')
+        cursor += len(heading)
+        sections = source['sections']
+        require(len(item['sections']) == len(sections), 'Current structured HTML section inventory changed.')
+        groups = _current_expected_html_groups(sections)
+        start = 0
+        while start < len(sections):
+            match = section_pattern.match(value, cursor)
+            require(match is not None, 'Current structured HTML markup changed.')
+            original = unescape(match['source'])
+            end, size = start, 0
+            while end < len(sections) and size < len(original):
+                size += len(sections[end]['text'])
+                end += 1
+            rows = sections[start:end]
+            require(rows and ''.join(row['text'] for row in rows) == original
+                    and match['source'] == escape(original),
+                    'Current structured HTML source spans changed.')
+            derivative = ''.join(row['translated'] for row in item['sections'][start:end])
+            require(match['translated'] == escape(derivative),
+                    'Current structured HTML derivative changed.')
+            tag = match['tag']
+            require(groups[start] == (end, tag),
+                    'Current structured HTML changed a proven source group boundary.')
+            if tag == 'pre':
+                valid = len(rows) == 1 and rows[0]['kind'] == 'literal'
+            elif tag == 'p':
+                valid = (len(rows) == 1 and rows[0]['kind'] == 'paragraph'
+                         or len(rows) > 1 and _html_paragraph_group(rows))
+            else:
+                level = int(tag[1])
+                valid = (len(rows) == 1 and rows[0]['kind'] == 'heading' and rows[0]['level'] == level
+                         or _html_heading_group(sections, start, end, level))
+            require(valid, 'Current structured HTML crossed a paragraph, heading, literal or page boundary.')
+            original_language = '' if tag == 'pre' or job['source_language'] == 'auto' else job['source_language']
+            translated_language = '' if tag == 'pre' else job['target_language']
+            require(match['language'] == escape(translated_language, quote=True)
+                    and match['original_language'] == escape(original_language, quote=True),
+                    'Current structured HTML source or target language changed.')
+            cursor, start = match.end(), end
+        require(value.startswith('\n</article>', cursor), 'Current structured HTML document boundary changed.')
+        cursor += len('\n</article>')
+    require(value[cursor:] == '\n</body></html>', 'Current structured HTML has unaccounted content.')
+
+
+def verify_export_details(folder, job, parts, section_parts, *, html_profile='current'):
+    """Independently bind every exported representation to accepted receipts.
+
+    Historical untagged evidence must opt in to its explicit legacy profile.
+    A damaged current export must not silently fall back to that old format.
+    """
+    require(html_profile in ('current', 'legacy'), 'Unsupported structured HTML verification profile.')
     from html import escape
     original = job['source_text']
     receipts = job['receipts']
@@ -383,13 +609,13 @@ def verify_export_details(folder, job, parts, section_parts):
         'Narration derivative or its source history changed.')
     payload = json.loads((folder / 'structured-translation.json').read_text(encoding='utf-8'))
     cursor = 0
-    lines = ['<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Translation derivative</title>'
+    lines = ['<!doctype html><html><head><meta charset="utf-8"><title>Translation derivative</title>'
              '</head><body><p>Machine translation derivative; original source retained.</p>']
     for index, (item, source) in enumerate(zip(payload['documents'], job['structure']['documents'])):
         if index:
             require(parts[cursor] == '\n\n' and receipts[cursor]['text'] == '\n\n', 'Document separator changed.')
             cursor += 1
-        lines.append('<article><h1 lang="">' + escape(source['title']) + '</h1>')
+        lines.append('<article><h1>' + escape(source['title']) + '</h1>')
         for row, section in zip(item['sections'], source['sections']):
             chunks = tuple(section_parts(section))
             end = cursor + len(chunks)
@@ -400,17 +626,16 @@ def verify_export_details(folder, job, parts, section_parts):
                     'Structured derivative moved across section boundaries.')
             cursor = end
             tag = 'pre' if section['kind'] == 'literal' else 'h' + str(section['level']) if section['kind'] == 'heading' else 'p'
-            literal = section['kind'] == 'literal'
-            translated_language = '' if literal else job['target_language']
-            original_language = '' if literal or job['source_language'] == 'auto' else job['source_language']
-            lines.append('<section lang="' + escape(translated_language, quote=True) + '"><' + tag + '>'
-                + escape(row['translated']) + '</' + tag + '><details lang="en"><summary>Original</summary><pre lang="'
-                + escape(original_language, quote=True) + '">' + escape(section['text']) + '</pre></details></section>')
+            lines.append('<section><' + tag + '>' + escape(row['translated']) + '</' + tag +
+                '><details><summary>Original</summary><pre>' + escape(section['text']) + '</pre></details></section>')
         lines.append('</article>')
     require(cursor == len(receipts), 'Unaccounted export receipts.')
     lines.append('</body></html>')
-    require((folder / 'structured-bilingual.html').read_bytes() == '\n'.join(lines).encode(),
-            'Structured HTML derivative changed.')
+    if html_profile == 'legacy':
+        require((folder / 'structured-bilingual.html').read_bytes() == '\n'.join(lines).encode(),
+                'Structured HTML derivative changed.')
+    else:
+        _verify_current_export_html(folder, job, payload)
 
 
 def run(origin_url, model_label, output, *, quality_review=False):
