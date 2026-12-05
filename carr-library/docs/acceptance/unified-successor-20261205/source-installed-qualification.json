@@ -1,0 +1,62 @@
+{
+  "schema": "complete-portable-source-installed-qualification/1",
+  "status": "PASS",
+  "created_utc": "2026-12-05T10:06:31.389710+00:00",
+  "source_commit": "6b672532e2d128794dffdf8f9f1bc5623e6122da",
+  "source_tree": "6f41b7326322c5c5089f06ef829fbd41b109b87f",
+  "product_tree": "31d250c217fdb636db24eb5bf1e8de3de9c3a65a",
+  "platform": "Linux",
+  "python": "3.11.18 (main, Nov 11 2026, 00:16:37) [Clang 23.1.3 ]",
+  "whole_modules_in_each_mode": 224,
+  "unique_primary_case_identities": 9465,
+  "source_primary_cases": 9465,
+  "installed_primary_cases": 9465,
+  "source_and_installed_counts_summed": false,
+  "original_primary_cases_preserved": 9420,
+  "new_primary_cases": 45,
+  "new_primary_cases_by_module": {
+    "tests/audio/test_media_verification_coherence.py": 12,
+    "tests/audio/test_res01_named_openvoice_output_authority.py": 12,
+    "tests/test_transcription_service.py": 21
+  },
+  "phases": [
+    {
+      "name": "ordinary",
+      "whole_modules": 216,
+      "primary_cases_in_each_mode": 9214,
+      "source_elapsed_seconds": 261.712933193,
+      "installed_elapsed_seconds": 264.32919361099994,
+      "source_log_sha256": "633f2776090cbdca4e75eb5509aed914a4abfe4b913e8eedc04e4f9bf85e7c11",
+      "installed_log_sha256": "2c2a10b0a6190b2015e4e0d4011cc64085cf6e41bc60bdd413288a58e2e1400c"
+    },
+    {
+      "name": "loopback",
+      "whole_modules": 8,
+      "primary_cases_in_each_mode": 251,
+      "source_elapsed_seconds": 57.854400274,
+      "installed_elapsed_seconds": 59.484786831000065,
+      "source_log_sha256": "814e1f198a9f8cb5d18de6e5828307d360b2936d4ffd736bc26a6dae7ac48eda",
+      "installed_log_sha256": "d1d7178bace3311793eca2771c2d06fffb9fcaeb0ae7b3f49771f7d1f22d2fa1"
+    }
+  ],
+  "installed_origin_checks": 224,
+  "python_files_per_origin_check": 489,
+  "installed_payload_files_unchanged_before_after": 561,
+  "actual_outer_junit_xml_files": 448,
+  "raw_primary_and_xml_identities_equal": true,
+  "wheel_path": "/workspace/scratch/f4c08050663d/full-qualification-evidence/current/successor/wheel/first/universal_research_library-0.2.0.dev3-py3-none-any.whl",
+  "wheel_bytes": 2866371,
+  "wheel_sha256": "348be1f25af96544f07a1f704314cc9f400958e89f9ae226be9beaa4033164a1",
+  "wheel_independent_builds_byte_identical": true,
+  "exact_dependency_versions": 62,
+  "trusted_client_dependencies_byte_verified": 6,
+  "first_environment_attempt_retained": "first-environment-attempt",
+  "qualified_source_and_tests_modified_during_runs": false,
+  "not_run": [
+    "native Windows execution",
+    "Windows installer build or execution",
+    "physical playback or NVDA",
+    "neural model inference"
+  ],
+  "whole_product_acceptance": false
+}
