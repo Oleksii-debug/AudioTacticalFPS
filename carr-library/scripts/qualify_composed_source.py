@@ -12,6 +12,7 @@ from pathlib import Path
 import platform
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import traceback
@@ -210,26 +211,130 @@ def clean_source(project):
         raise AssertionError("Executable source inventory contains changed or extra files: " + changed)
 
 
-def identity(project, manifest, control_commit):
-    observed = dict(
+FIXTURE_PATHS = (
+    "carr-library/tests/audio/test_job_integrity.py",
+    "carr-library/tests/audio/test_res03_render_stop.py",
+    "carr-library/tests/ui/test_academic_export_handler.py",
+)
+
+
+def checkout_identity(project):
+    return dict(
         commit=git(project, "rev-parse", "HEAD"),
         tree=git(project, "rev-parse", "HEAD^{tree}"),
         source_tree=git(project, "rev-parse", "HEAD:carr-library/src"),
         bootstrap_tree=git(project, "rev-parse", "HEAD:carr-library/bootstrap"),
         ci_check_blob=git(project, "hash-object", "scripts/ci_check.py"))
-    if observed != manifest["product"]:
-        raise AssertionError("Product source differs from the immutable reviewed identity.")
+
+
+def tracked_inventory(project):
+    raw = git(project, "ls-tree", "-r", "--long", "-z", "--full-tree", "HEAD")
+    if not raw.endswith("\0"):
+        raise AssertionError("The complete tracked inventory is not NUL terminated.")
+    rows = {}
+    for record in raw[:-1].split("\0"):
+        header, name = record.split("\t", 1)
+        mode, kind, object_id, size = header.split()
+        if (mode != "100644" or kind != "blob" or not re.fullmatch("[0-9a-f]{40}", object_id)
+                or not size.isascii() or not size.isdecimal() or name in rows
+                or not name or name.startswith("/") or "\\" in name
+                or any(part in ("", ".", "..") for part in name.split("/"))):
+            raise AssertionError("A tracked source row is not its exact ordinary Git blob.")
+        rows[name] = dict(mode=mode, bytes=int(size), git_blob=object_id)
+    return rows
+
+
+def fixture_map_equivalence(release, qualification, changes, total):
+    if (type(total) is not int or total <= 0 or len(release) != total
+            or len(qualification) != total or set(release) != set(qualification)):
+        raise AssertionError("The complete release and qualification tracked inventories differ.")
+    if (type(changes) is not list or len(changes) != len(FIXTURE_PATHS)
+            or any(type(row) is not dict or set(row) != {"path", "before", "after"} for row in changes)
+            or tuple(row["path"] for row in changes) != FIXTURE_PATHS):
+        raise AssertionError("Only the three complete reviewed test fixtures may differ.")
+    changed = sorted(name for name in release if release[name] != qualification[name])
+    if tuple(changed) != FIXTURE_PATHS:
+        raise AssertionError("A nonfixture tracked file changed, or a declared fixture change is missing.")
+    for row in changes:
+        for side, inventory in (("before", release), ("after", qualification)):
+            expected = row[side]
+            if (type(expected) is not dict or set(expected) != {"mode", "bytes", "git_blob", "sha256"}
+                    or expected["mode"] != "100644" or type(expected["bytes"]) is not int
+                    or expected["bytes"] <= 0 or expected["bytes"] > 1024**2
+                    or not isinstance(expected["git_blob"], str)
+                    or not re.fullmatch("[0-9a-f]{40}", expected["git_blob"])
+                    or not isinstance(expected["sha256"], str)
+                    or not re.fullmatch("[0-9a-f]{64}", expected["sha256"])
+                    or inventory[row["path"]] != {key: expected[key] for key in ("mode", "bytes", "git_blob")}):
+                raise AssertionError("The complete fixture's mode, bytes or immutable Git identity changed.")
+    return changes
+
+
+def fixture_original(project, relative, expected):
+    root = Path(git(project, "rev-parse", "--show-toplevel")).resolve(strict=True)
+    path = root / relative
+    before = path.lstat()
+    if not stat.S_ISREG(before.st_mode) or path.is_symlink() or before.st_size != expected["bytes"]:
+        raise AssertionError("A declared whole test fixture is not its exact ordinary file.")
+    def snapshot(value):
+        return value.st_dev, value.st_ino, value.st_size, value.st_mtime_ns, value.st_ctime_ns
+    with path.open("rb") as stream:
+        opened = os.fstat(stream.fileno())
+        if snapshot(opened) != snapshot(before):
+            raise AssertionError("The complete fixture changed before its descriptor opened.")
+        data = stream.read(expected["bytes"] + 1)
+        if snapshot(os.fstat(stream.fileno())) != snapshot(before):
+            raise AssertionError("The complete fixture changed during its bounded read.")
+    if snapshot(path.lstat()) != snapshot(before):
+        raise AssertionError("The complete fixture changed before closed readmission.")
+    actual = dict(mode="100644", bytes=len(data),
+        git_blob=hashlib.sha1(b"blob " + str(len(data)).encode("ascii") + b"\0" + data).hexdigest(),
+        sha256=hashlib.sha256(data).hexdigest())
+    if actual != expected:
+        raise AssertionError("The complete fixture bytes differ from the reviewed original.")
+    return actual
+
+
+def identity(project, manifest, control_commit):
+    # Both clean checkout identities are observed. Only three reviewed whole
+    # test fixtures differ; executable release source remains byte-identical.
+    release = (CONTROL.parents[1] / "release" / "carr-library").resolve(strict=True)
+    observed_release = checkout_identity(release)
+    observed_qualification = checkout_identity(project)
+    if observed_release != manifest["product"]:
+        raise AssertionError("Release product source differs from the immutable reviewed identity.")
+    if observed_qualification != manifest["qualification_checkout"]:
+        raise AssertionError("The actual qualification checkout differs from its reviewed identity.")
+    for name in ("source_tree", "bootstrap_tree", "ci_check_blob"):
+        if observed_release[name] != observed_qualification[name]:
+            raise AssertionError("The fixture revision changed executable release source.")
+    header = git(project, "cat-file", "-p", "HEAD").split("\n\n", 1)[0]
+    parents = [line[7:] for line in header.splitlines()
+               if line.startswith("parent ")]
+    if parents != [observed_release["commit"]]:
+        raise AssertionError("The fixture revision must have only the exact release as its parent.")
     if git(CONTROL, "rev-parse", "HEAD") != control_commit:
         raise AssertionError("Qualification control differs from the requested exact checkout.")
-    clean_source(project)
-    clean_source(CONTROL)
+    for root in (project, release, CONTROL):
+        clean_source(root)
+    for root in (project, release):
+        repository = git(root, "rev-parse", "--show-toplevel")
+        git(Path(repository), "diff", "--exit-code", "HEAD", "--", ".")
+    changes = fixture_map_equivalence(tracked_inventory(release), tracked_inventory(project),
+        manifest["fixture_changes"], manifest["tracked_leaves"])
+    originals = []
+    for row in changes:
+        originals.append(dict(path=row["path"],
+            before=fixture_original(release, row["path"], row["before"]),
+            after=fixture_original(project, row["path"], row["after"])))
     for values in manifest["groups"].values():
         for name in values:
             path = (project / name).resolve(strict=True)
             if not path.is_relative_to(project) or not path.is_file():
                 raise AssertionError("A declared complete module is not a source file: " + name)
-    return dict(product=observed, control_commit=control_commit,
-                control_tree=git(CONTROL, "rev-parse", "HEAD^{tree}"),
+    return dict(product=observed_release, qualification_checkout=observed_qualification,
+                fixture_changes=originals, tracked_leaves=manifest["tracked_leaves"],
+                control_commit=control_commit, control_tree=git(CONTROL, "rev-parse", "HEAD^{tree}"),
                 manifest_sha256=digest(MANIFEST), driver_sha256=digest(Path(__file__)))
 
 
@@ -674,6 +779,10 @@ def finalize(evidence, manifest, control_commit, report):
         expected_status = "NOT_SCHEDULED" if phase == "media" and os.name != "nt" else "PASS"
         if (row.get("phase") != phase or row.get("status") != expected_status
                 or row.get("identity_before", {}).get("product") != manifest["product"]
+                or row.get("identity_before", {}).get("qualification_checkout") != manifest["qualification_checkout"]
+                or row.get("identity_before", {}).get("fixture_changes") != manifest["fixture_changes"]
+                or row.get("identity_before", {}).get("tracked_leaves") != manifest["tracked_leaves"]
+                or row.get("identity_after") != row.get("identity_before")
                 or row.get("identity_before", {}).get("control_commit") != control_commit):
             raise AssertionError("A required exact-source group is missing or unsuccessful: " + phase)
         records[phase] = row

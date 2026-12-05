@@ -540,7 +540,8 @@
     "prior_final375_product": "4406cd27de1f3542a93e8ea3d3c23589d66494cb",
     "prior_final375_source_control": "721d787dfeaff60b7b9cb1189b295f44672e1bcd",
     "assistant_subdialog_locale_donor": "796d77f4fa2c1de2a680386ce9042daa6a58cb5a",
-    "local_model_first_error_successor": "01e2d9df5533df843a80027427b5268184e88b11"
+    "local_model_first_error_successor": "01e2d9df5533df843a80027427b5268184e88b11",
+    "reviewed_three_fixture_revision": "8f4d950925c90a58308b482fb381f2845dc7a9e9"
   },
   "claims": {
     "application_build": "NOT_RUN",
@@ -1372,15 +1373,16 @@
       },
       {
         "path": "tests/audio/test_job_integrity.py",
-        "git_blob": "423c7c0e48126d6c5f718a2208071c5309f7ed04",
-        "bytes": 13199,
+        "git_blob": "96566bf0ad18e23905e6dc6beccec4643b347394",
+        "bytes": 13262,
         "group": "common",
         "previous_product_blob": "423c7c0e48126d6c5f718a2208071c5309f7ed04",
         "already_scheduled_in_prior375": true,
         "changed_from_previous_product": false,
         "execution": "NOT_RUN",
         "methods": 22,
-        "declared_cases": 26
+        "declared_cases": 26,
+        "qualification_checkout": "8f4d950925c90a58308b482fb381f2845dc7a9e9"
       },
       {
         "path": "tests/audio/test_audio_boundaries.py",
@@ -1876,7 +1878,8 @@
         "source_acceptance": "NOT_RUN"
       },
       "required_before_publication": "Root must review the exact c3df product, current380 control and reachable workflow closure. Root alone publishes the fresh branch and obtains actual originals. This preparation creates no ref and provides no execution acceptance."
-    }
+    },
+    "fixture_revision_scope": "The three reviewed whole fixture changes are bound separately by qualification_checkout and fixture_changes. Release executable source and all other tracked files remain exact; earlier composition metadata is retained as provenance."
   },
   "historical_prior332_integration_scope": {
     "status": "SOURCE_ONLY_NOT_RUN",
@@ -3187,5 +3190,61 @@
       },
       "required_before_publication": "Root must review the pending actual source53 originals and this exact final product/controller. No earlier failed, queued or partial source result is a pass for the375-module replay."
     }
-  }
+  },
+  "qualification_checkout": {
+    "commit": "8f4d950925c90a58308b482fb381f2845dc7a9e9",
+    "tree": "c7cf3dbc1c12b88384f41758ed53b1946b4cc653",
+    "source_tree": "9e2d381fa8d26d5a1a050a0b8c24f6d48c848c12",
+    "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+    "ci_check_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39"
+  },
+  "tracked_leaves": 3694,
+  "fixture_changes": [
+    {
+      "path": "carr-library/tests/audio/test_job_integrity.py",
+      "before": {
+        "mode": "100644",
+        "bytes": 13199,
+        "git_blob": "423c7c0e48126d6c5f718a2208071c5309f7ed04",
+        "sha256": "e68c37dfc6d297a98a51f81136dcb1cebf5fb5ffaafabf69f43616ef80bc954b"
+      },
+      "after": {
+        "mode": "100644",
+        "bytes": 13262,
+        "git_blob": "96566bf0ad18e23905e6dc6beccec4643b347394",
+        "sha256": "2f206fcec6cff29c889274b90ba024bdc4aefa603ff1b97c8c3832fff3d15608"
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_render_stop.py",
+      "before": {
+        "mode": "100644",
+        "bytes": 5962,
+        "git_blob": "3d8609c968b04e575043076b25f211735b271cd6",
+        "sha256": "f51448ef5a5edba004f49cc84f434ede55dd7c4489506ee483732d1f757ba6f1"
+      },
+      "after": {
+        "mode": "100644",
+        "bytes": 6274,
+        "git_blob": "8b696dc8e242a420898e063889a75ac906694402",
+        "sha256": "1f8c0c36fdb206fb99eb999f7a9c97754195a5546105b943caccfeb6f24eb342"
+      }
+    },
+    {
+      "path": "carr-library/tests/ui/test_academic_export_handler.py",
+      "before": {
+        "mode": "100644",
+        "bytes": 17552,
+        "git_blob": "ca6013cc92ed4e96f97d99fe46631b7f167e2b61",
+        "sha256": "cbf2a791e27f7908d683fd97472ffadef75498a5bbe35dea448a18d637191172"
+      },
+      "after": {
+        "mode": "100644",
+        "bytes": 17773,
+        "git_blob": "f7816e2d1343a4c8644e361b2160801ada4f173c",
+        "sha256": "4e450b5b2b285aa9a0f33f71ba3fba3fb8341366b660caad883f3d50541af2d2"
+      }
+    }
+  ],
+  "fixture_scope": "Two separate clean checkouts, fully compared before and after each phase. Only three declared whole test fixtures differ; all other tracked leaves and executable release source are identical. Both actual checkout identities are retained."
 }

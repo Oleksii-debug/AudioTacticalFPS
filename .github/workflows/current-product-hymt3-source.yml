@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - verification/current-product-final-source380-20261205
+      - verification/current-product-final-source380-fixtures-20261205
 
 permissions:
   contents: read
@@ -15,6 +15,7 @@ concurrency:
 
 env:
   PRODUCT_SHA: 'c3df7ef157cc132f607ffe2fec68a2432aa13457'
+  QUALIFICATION_SHA: '8f4d950925c90a58308b482fb381f2845dc7a9e9'
   PYTHONDONTWRITEBYTECODE: '1'
   PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
   PYTHONUNBUFFERED: '1'
@@ -60,10 +61,17 @@ jobs:
           path: control
           fetch-depth: 1
           persist-credentials: false
-      - name: Check out the immutable composed product
+      - name: Check out the immutable release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: 'c3df7ef157cc132f607ffe2fec68a2432aa13457'
+          path: release
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check out the complete reviewed fixture revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '8f4d950925c90a58308b482fb381f2845dc7a9e9'
           path: product
           fetch-depth: 1
           persist-credentials: false
@@ -81,6 +89,7 @@ jobs:
           python -I -B -X utf8 - <<'PY'
           import hashlib, json, os, pathlib, platform, shutil, subprocess, sys, tarfile, urllib.request
           product = pathlib.Path('product').resolve(strict=True)
+          release = pathlib.Path('release').resolve(strict=True)
           control = pathlib.Path('control').resolve(strict=True)
           evidence = pathlib.Path(os.environ['RUNNER_TEMP']) / 'composed-source-evidence'
           stage = pathlib.Path(os.environ['RUNNER_TEMP']) / 'composed-source-runtime'
@@ -97,18 +106,21 @@ jobs:
           if git(control, 'rev-parse', 'HEAD') != os.environ['GITHUB_SHA']:
               raise SystemExit('Qualification controller identity mismatch.')
           expected = manifest['product']
-          if (git(product, 'rev-parse', 'HEAD') != os.environ['PRODUCT_SHA']
-              or os.environ['PRODUCT_SHA'] != expected['commit']
-              or git(product, 'rev-parse', 'HEAD^{tree}') != expected['tree']):
-              raise SystemExit('Composed product identity mismatch.')
-          for root in (product, control):
+          qualification = manifest['qualification_checkout']
+          for root, variable, identity in ((release, 'PRODUCT_SHA', expected),
+                                           (product, 'QUALIFICATION_SHA', qualification)):
+              if (git(root, 'rev-parse', 'HEAD') != os.environ[variable]
+                      or os.environ[variable] != identity['commit']
+                      or git(root, 'rev-parse', 'HEAD^{tree}') != identity['tree']):
+                  raise SystemExit('An actual immutable checkout identity differs.')
+          for root in (product, release, control):
               paths = ['carr-library/' + x for x in
                        ('src', 'bootstrap', 'packaging', 'scripts', 'tests', 'pyproject.toml',
                         'docs/reference/kx47/studio-fixture')]
               if git(root, 'status', '--porcelain=v1', '--untracked-files=all',
                      '--ignored=matching', '--', *paths):
                   raise SystemExit('Executable source inventory contains changed or extra files.')
-          observed = dict(bootstrap=sys.version, product=expected,
+          observed = dict(bootstrap=sys.version, product=expected, qualification_checkout=qualification,
                           control_commit=os.environ['GITHUB_SHA'], application_build='NOT_RUN',
                           application_install='NOT_RUN')
           base_python = pathlib.Path(sys.executable)
@@ -205,6 +217,27 @@ jobs:
               or result.expectedFailures or result.unexpectedSuccesses):
               raise SystemExit(1)
           print('PASS: all nine complete platform-obligation receiver contracts; no skipped acceptance.', flush=True)
+          PY
+      - name: Require all complete release and fixture equivalence contracts
+        id: fixture_contracts
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          "$COMPOSED_PYTHON" -I -B -X utf8 - <<'PY' 2>&1 | tee "$COMPOSED_EVIDENCE/fixture-contracts.log"
+          import importlib.util, pathlib, sys, unittest
+          path = pathlib.Path('control/carr-library/tests/packaging/test_composed_fixture_equivalence.py').resolve(strict=True)
+          spec = importlib.util.spec_from_file_location('_composed_fixture_contracts', path)
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          suite = unittest.defaultTestLoader.loadTestsFromModule(module)
+          expected = 14
+          if suite.countTestCases() != expected:
+              raise SystemExit('Every complete fixture-equivalence contract is mandatory.')
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          if (result.testsRun != expected or not result.wasSuccessful() or result.skipped
+                  or result.expectedFailures or result.unexpectedSuccesses):
+              raise SystemExit(1)
+          print('PASS: complete release and fixture equivalence contracts.', flush=True)
           PY
       - name: Prepare the existing observed Linux FluidSynth and Tesseract fixtures
         id: linux_native
