@@ -858,7 +858,7 @@ def _collect_output_records(directory, *, cancelled):
             checksum = sha256_file(path, cancelled=cancelled, expected_identity=identity)
             check_cancelled(cancelled)
             files.append({'name': path.name, 'size': info.st_size, 'sha256': checksum})
-            snapshots.append((path, identity, native_time))
+            snapshots.append((path, identity, native_time, checksum))
     return files, snapshots
 
 
@@ -873,12 +873,14 @@ def _write_output_receipt(marker, result, *, cancelled):
         if sha256_file(marker, cancelled=cancelled, expected_identity=identity) != expected:
             raise RuntimeError('The production completion receipt changed during publication.')
         check_cancelled(cancelled)
-        return marker, identity, native_time
+        return marker, identity, native_time, expected
 
 
 def _publish_verified_output(staged_output, output_dir, snapshots, *, cancelled, source_guard,
                              input_guard=lambda: None):
-    expected_names = {path.name for path, _, _ in snapshots}
+    expected_names = {path.name for path, _, _, _ in snapshots}
+    identities = [(path, identity, native_time)
+                  for path, identity, native_time, _ in snapshots]
 
     def publication_guard():
         if cancelled():
@@ -897,7 +899,14 @@ def _publish_verified_output(staged_output, output_dir, snapshots, *, cancelled,
         if remaining:
             raise RuntimeError('The staged production artifact inventory changed during publication.')
         recheck_inputs = input_guard()
-        _verify_output_snapshots(snapshots, cancelled=cancelled)
+        # Timestamp observations can collide for a same-size in-place write,
+        # including a completion receipt whose mtime was restored. Check the
+        # original sealed bytes, then recheck the complete metadata set.
+        for path, identity, _, checksum in snapshots:
+            check_cancelled(cancelled)
+            if sha256_file(path, cancelled=cancelled, expected_identity=identity) != checksum:
+                raise RuntimeError('A staged production artifact changed during publication.')
+        _verify_output_snapshots(identities, cancelled=cancelled)
         check_cancelled(cancelled)
         if recheck_inputs is not None:
             recheck_inputs()
