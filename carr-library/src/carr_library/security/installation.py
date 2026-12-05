@@ -482,6 +482,9 @@ class UpdateTransaction:
                 self._verify_candidate(self.installed, record)
                 if not self.adapter.health(self.installed, release):
                     raise TrustError('A committed update failed recovery health checks. Preserve data and use owner recovery.')
+                self._verify_candidate(self.installed, record)
+                if not self._anchor_committed(before, release, self.anchor.load()):
+                    raise TrustError('Protected update state changed during recovery. Preserve data and use owner recovery.')
                 self._write(record, 'complete')
                 return 'complete'
             if current != before:
