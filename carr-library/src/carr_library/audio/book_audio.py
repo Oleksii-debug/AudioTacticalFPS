@@ -248,6 +248,9 @@ class BookAudioService:
             _retain_book_error_receipts(error, ())
             raise
         rows = []
+        def checkpoint():
+            _check(lambda: self._stopping(cancelled), lambda: None)
+
         def notify(message):
             if progress is not None:
                 try:
@@ -264,6 +267,7 @@ class BookAudioService:
                 source_guard()
                 _, _, audio = self.managed.paths(plan.job_id(index))
                 notify('Part %d/%d: checking the current managed production.' % (index, len(plan.parts)))
+                checkpoint()
                 # A completed retained production is data: verify it under the
                 # same native guard before considering any live engine discovery.
                 # This keeps a restored accepted book exportable offline.
@@ -274,6 +278,7 @@ class BookAudioService:
                     retained_completion = result is not None
                     if retained_completion:
                         notify('Retained completion reused; no new synthesis or engine qualification.')
+                        checkpoint()
                         exported = export_part(plan, index, result, audio,
                             Path(review.output_parent), review.parent_identity, broker=broker,
                             cancelled=lambda: self._stopping(cancelled), source_guard=source_guard)
@@ -281,12 +286,19 @@ class BookAudioService:
                                      'retained_completion': True, **exported})
                         acknowledged = True
                 if result is None:
+                    checkpoint()
                     ffmpeg = resolve_ffmpeg(self.ffmpeg)
+                    checkpoint()
                     if ffmpeg is None:
                         raise ValueError('Configure the reviewed local FFmpeg runtime before rendering an incomplete part.')
-                    result = renderer(plan.project(index), audio, engine=self._engine(), ffmpeg=ffmpeg,
+                    project = plan.project(index)
+                    checkpoint()
+                    engine = self._engine()
+                    checkpoint()
+                    result = renderer(project, audio, engine=engine, ffmpeg=ffmpeg,
                         cancelled=lambda: self._stopping(cancelled), on_status=notify,
                         broker=broker, operation_id='studio:' + plan.job_id(index), source_guard=source_guard)
+                    checkpoint()
                     # Reacquire the renderer's exact native guard for receipt
                     # validation and copy after the live renderer has settled.
                     with project_lock(audio):
