@@ -1,0 +1,240 @@
+{
+  "schema": "resonance-madlad7-v2-inline46-native-helper-independent-peer/1",
+  "status": "CLEAR_SOURCE_CALLER_AND_API_ONLY",
+  "reviewer": "product_failures",
+  "packet": {
+    "blob": "fa8fc81369a2f7579f00857b49b290c08eecfcc1",
+    "bytes": 28078,
+    "sha256": "e0813d3ad6634f76a5cd546dbc870d8e7bebbfdb11d976e63fddcae22f7d672f"
+  },
+  "sources": {
+    "native_workflow": {
+      "path": ".github/workflows/resonance-madlad7-v2-installed-owner.yml",
+      "blob": "40991c7ccbfa0e6a144ba449c22e1dcb3198cd23",
+      "bytes": 53910,
+      "sha256": "0b661f54c1966227a466116633141903a925a24317928dab41e2133ce070a216",
+      "readback": "EXACT"
+    },
+    "artifact_helper": {
+      "path": "carr-library/scripts/qualification/madlad7_v2/installed_owner_artifact.py",
+      "blob": "0469d72d9de5927c15b60e0ff8ed14cda006fc2b",
+      "bytes": 73388,
+      "sha256": "5a6b23f51540ac8b58df5f70aff9ebdafba86f5a55bcaa24425e9d4dc5d11a7d",
+      "readback": "EXACT"
+    }
+  },
+  "baselines": {
+    "native_workflow": {
+      "blob": "454c2bdfd4e900ae9e8d1bc6b255ad21d8242ebd",
+      "bytes": 55617,
+      "sha256": "d47e6cae2e3d75dcde01407fbdf1608a5d014d1a1efd59df1934e7c5bc5a486c"
+    },
+    "artifact_helper": {
+      "blob": "f0880eec2d90da20cbf1fdd64bef3c4c66409711",
+      "bytes": 74645,
+      "sha256": "64a4484f138ef2fccd7485b36bd6862f8bbf2b5c8e7f327d2724f733660090a7"
+    }
+  },
+  "independent_verification": {
+    "full_unique_forward_and_reverse": [
+      {
+        "label": "native",
+        "regions": 17,
+        "forward": true,
+        "inverse": true,
+        "sha256": "0b661f54c1966227a466116633141903a925a24317928dab41e2133ce070a216"
+      },
+      {
+        "label": "helper",
+        "regions": 6,
+        "forward": true,
+        "inverse": true,
+        "sha256": "5a6b23f51540ac8b58df5f70aff9ebdafba86f5a55bcaa24425e9d4dc5d11a7d"
+      }
+    ],
+    "boundary": {
+      "pinCount": 52,
+      "changedPins": [
+        {
+          "path": "carr-library/scripts/qualification/madlad7_v2/acceptance/source62.json",
+          "old": "__SOURCE62_ORIGINAL_AGGREGATE_BLOB__",
+          "new": "5f0e563cf48b203de62521bbb798d8a9f43939e3"
+        },
+        {
+          "path": "carr-library/scripts/qualification/madlad7_v2/acceptance/source22.json",
+          "old": "__SOURCE22_ORIGINAL_AGGREGATE_BLOB__",
+          "new": null
+        }
+      ],
+      "childBytes": 921,
+      "childSha256": "36d62cd57dde321c0d1d83760a12bcca09750e88d400c5f416170dac88e902c9",
+      "nativeTailBytes": 21598,
+      "nativeTailSha256": "ecec997ecd33b09689ca2e263cb826c1f5d9ec7a7017c82183038be5a2e0eb14",
+      "nativeTailByteExact": true,
+      "order": [
+        {
+          "module": "session",
+          "class_name": "MadladV2SessionEvidenceContracts",
+          "tests": 15,
+          "blob": "29a0f14a443e90da4aaff49b0546583060bf8b6e"
+        },
+        {
+          "module": "witness",
+          "class_name": "MadladV2NativeWitnessContracts",
+          "tests": 7,
+          "blob": "2f95928ba00c5b1a57d2048894b2aab7630b0010"
+        },
+        {
+          "module": "controller",
+          "class_name": "OwnerLifetimeContracts",
+          "tests": 10,
+          "blob": "c5bba5efed2c26f6afae7e19b2611a9470326e84"
+        },
+        {
+          "module": "exports",
+          "class_name": "CompleteExportContracts",
+          "tests": 14,
+          "blob": "26e1639e0124f8b873053dda0067345d4aa79244"
+        }
+      ],
+      "noExternal22Authority": true,
+      "noStale24": true,
+      "noContinueOnError": true,
+      "old22WorkflowRetainedAsSourceOnly": "75d87ecaffa65c447577b5811328af8e3e80a0b2",
+      "totalContracts": 148
+    },
+    "fresh_contract_gate": {
+      "actual_execution": "PENDING",
+      "platform": "Windows2022 / isolated CPython3.11.9 x64",
+      "schema": "resonance-madlad7-v2-installed-owner-source46/1",
+      "path": "source/source46.json",
+      "per_class_seconds": 150,
+      "step_minutes": 12,
+      "total_fresh_tests": 46,
+      "total_prior_tests": 102,
+      "total_contracts": 148,
+      "child_module_class_count_before_run": true,
+      "exact_integer_outcome_counts": true,
+      "zero_failures_errors_skips_expected_failures_unexpected_successes": true,
+      "all_four_results_required": true,
+      "source_before_after_current_map_equality": true,
+      "worktree_clean_and_no_untracked": true,
+      "full_stdout_stderr_original_bytes_retained_within_unchanged_4MiB_each": true,
+      "timeout_original_partial_streams_and_failed_module_retained": true,
+      "original_timeout_rethrown_after_after_audit_and_report": true,
+      "normal_failure_aborts_before_private_input_and_native_actions": true
+    },
+    "reuse": {
+      "labels": [
+        "source40",
+        "source62"
+      ],
+      "source40": {
+        "blob": "f6408d1f198240acb30ec2c6852ffd58779fa54d",
+        "qualifier": "3544871d40ee187c59c2582c854717d9894d2acb",
+        "run": 47428182980,
+        "job": 145374104680,
+        "tests": 40
+      },
+      "source62": {
+        "blob": "5f0e563cf48b203de62521bbb798d8a9f43939e3",
+        "bytes": 15806,
+        "sha256": "54bc0946ca3fc04198a95be3294b12cca40a0b798d5dc132ed7d2c57a7967e4d",
+        "readback": "EXACT",
+        "schema": "resonance-madlad7-v2-owner-boundary-source62/1",
+        "status": "PASS",
+        "qualification_commit": "6ad11fbe943766044959add6443220902250f748",
+        "tests": 62,
+        "expected_tests": 62,
+        "source_before_equals_after": true,
+        "error_type": null,
+        "modules": [
+          {
+            "module": "setup",
+            "class_name": "OwnerSetupContracts",
+            "expected_tests": 31,
+            "report": {
+              "errors": 0,
+              "expected_failures": 0,
+              "failures": 0,
+              "skipped": 0,
+              "status": "PASS",
+              "tests": 31,
+              "unexpected_successes": 0
+            }
+          },
+          {
+            "module": "probe",
+            "class_name": "ProbeObservationContracts",
+            "expected_tests": 8,
+            "report": {
+              "errors": 0,
+              "expected_failures": 0,
+              "failures": 0,
+              "skipped": 0,
+              "status": "PASS",
+              "tests": 8,
+              "unexpected_successes": 0
+            }
+          },
+          {
+            "module": "builder",
+            "class_name": "MadladV2OwnerBuilderContracts",
+            "expected_tests": 23,
+            "report": {
+              "errors": 0,
+              "expected_failures": 0,
+              "failures": 0,
+              "skipped": 0,
+              "status": "PASS",
+              "tests": 23,
+              "unexpected_successes": 0
+            }
+          }
+        ]
+      },
+      "reexecution": false,
+      "current52pins_plus_workflow": 53,
+      "complete_prior_source_subsets_and_class_reports_match_current_pins": true,
+      "standalone_source22_external_authority_removed": true,
+      "standalone_source22_original_failure_and_queue_not_relabelled": true,
+      "corrected_source22_workflow_is_retained_only_as_exact_source_identity": true
+    },
+    "helper": {
+      "all_49_fixed_source_pins_byte_exact": true,
+      "source_receipts_reads_fresh46_four_class_reports_and_all_eight_original_logs": true,
+      "fresh_and_reused_current_APP_and_qualifier_checks_preserved": true,
+      "source_after_current_tree_and_full_source_map_checks_preserved": true,
+      "metadata_transport_function_byte_exact": true,
+      "execution_metadata_original_bytes": 3796,
+      "execution_metadata_original_sha256": "526ce4a061354c6378e153d483cdb9d06a56ccac3242f0d0a30de7be2cc2e89e",
+      "archive_and_original_extraction_kit_core_native_materialize_functions_byte_exact": true
+    },
+    "unchanged_scope": [
+      "all four test-module source bytes",
+      "production worker, runtime, core and backend",
+      "full frozen93 requests and64 formal cases",
+      "464 reconstructed parts,328 generation and2624 score calls",
+      "all14 exports and mandatory installed live evidence",
+      "current Setup authority and installed CORE path",
+      "same owned cleanup, after-audit and complete artifact retention"
+    ],
+    "private_and_fallback_followthrough": {
+      "packet": "7256ba5ce03c64deeea903b23f6bc9f5cb22a040",
+      "private": "81e50de6b62bdf938ca67c9e7780033f15d18dae",
+      "fallback": "e54f95629de4fbb94b827cbd6bdde1cf3c502f5e",
+      "scope": "Authored separately by this reviewer; parent owns its independent review."
+    }
+  },
+  "limits": {
+    "candidate_tree_and_commit": "Parent independently owns complete tree and commit review; this receipt is the source/invocation/API peer.",
+    "source_contract_execution": false,
+    "installed_CORE_execution": false,
+    "native_or_model_execution": false,
+    "semantic_or_installed_owner_acceptance": false,
+    "workflow_polling": false,
+    "ref_or_branch_mutation": false,
+    "source_edits_during_peer": false
+  },
+  "conclusion": "No concrete blocker in the bounded inline46 source gate or its artifact-helper consumer. Actual current-job46 PASS remains mandatory before acquisition; prior standalone22 is not reused as execution evidence."
+}

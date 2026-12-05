@@ -1,0 +1,542 @@
+name: Inspect complete installed MADLAD7 v2 owner originals
+run-name: MADLAD7 v2 installed owner originals / ${{ github.sha }}
+on:
+  push:
+    branches: ["resonance/inspect-madlad7-v2-installed-owner-20261204-764ac38"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: resonance-inspect-madlad7-v2-installed-owner-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  inspect:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      actions: read
+    defaults:
+      run:
+        working-directory: qualification
+        shell: bash
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Preserve committed source bytes
+        working-directory: .
+        run: |
+          set -euo pipefail
+          git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: qualification
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+          architecture: x64
+      - name: Check two pure contracts and retain every original installed-owner text as immutable data
+        timeout-minutes: 55
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python -I -S -B -X utf8 - <<'PY'
+          import ast
+          import base64
+          import hashlib
+          import importlib.util
+          import json
+          import math
+          import os
+          from pathlib import Path
+          import re
+          import stat
+          import subprocess
+          import sys
+          import time
+          import unittest
+          from urllib.error import HTTPError, URLError
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+          
+          APP = "016373a0dbb7270d5f2da8ba45112a91b4d784fa"
+          TREE = "a3f2de3c828f153484be9fb28efb37d6c1051203"
+          WORKFLOW = ".github/workflows/resonance-inspect-madlad7-v2-installed-owner.yml"
+          HELPER = "carr-library/scripts/qualification/madlad7_v2/installed_owner_artifact.py"
+          AUTHORITY = "carr-library/scripts/qualification/madlad7_v2/acceptance/installed-artifact.json"
+          PINS = {
+              HELPER: "0469d72d9de5927c15b60e0ff8ed14cda006fc2b",
+              AUTHORITY: "__INSTALLED_OWNER_ARTIFACT_AUTHORITY_BLOB__",
+          }
+          REPOSITORY_API = "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS"
+          CHUNK_BYTES = 190000
+          MAX_REPORT = 416 * 1024**2
+          MAX_INDEX = 2 * 1024**2
+          MAX_STDOUT = 16384
+          MAX_METADATA = 16 * 1024**2
+          MAX_HELPER_BYTES = 21 * 1024**2 + 65536
+          MAX_DATA_PARTS = (MAX_REPORT + CHUNK_BYTES - 1) // CHUNK_BYTES
+          MAX_INDEX_PARTS = (MAX_INDEX + CHUNK_BYTES - 1) // CHUNK_BYTES
+          OBSERVATIONS = {
+              "api/run.json": 1024**2,
+              "api/jobs.json": 1024**2,
+              "api/artifact.json": 1024**2,
+              "api/commit.json": 1024**2,
+              "api/workflow.json": 1024**2,
+              "materialization.json": 16 * 1024**2,
+              "materialization-failure.json": 65536,
+          }
+          
+          def require(value, message):
+              if not value:
+                  raise RuntimeError(message)
+          
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          
+          def unique(pairs):
+              result = {}
+              for key, value in pairs:
+                  require(key not in result, "Duplicate JSON field in the original receipt.")
+                  result[key] = value
+              return result
+          
+          def bad_constant(value):
+              raise ValueError("Nonfinite JSON value in the original receipt.")
+          
+          def blob_identity(raw):
+              return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+          
+          def chunks(text, *, maximum=MAX_REPORT):
+              require(type(text) is str, "Complete original text must be a string.")
+              require(type(maximum) is int and 0 < maximum <= MAX_REPORT,
+                      "The immutable transport bound is invalid.")
+              raw = text.encode("ascii")
+              require(0 < len(raw) <= maximum, "Complete original text exceeds its fixed bound.")
+              parts = [raw[offset:offset + CHUNK_BYTES] for offset in range(0, len(raw), CHUNK_BYTES)]
+              require(parts and b"".join(parts) == raw
+                      and all(0 < len(part) <= CHUNK_BYTES for part in parts),
+                      "Exact original evidence chunking failed.")
+              return raw, parts
+          
+          def blob_response(raw, status, expected):
+              require(type(raw) is bytes and 0 < len(raw) <= 65536 and status == 201,
+                      "Immutable evidence blob creation did not return its bounded success.")
+              value = json.loads(raw.decode("utf-8"), object_pairs_hook=unique,
+                                 parse_constant=bad_constant)
+              require(type(value) is dict and value.get("sha") == expected
+                      and value.get("url") == REPOSITORY_API + "/git/blobs/" + expected,
+                      "Immutable evidence blob identity or repository differs.")
+              return expected
+          
+          class ChunkContracts(unittest.TestCase):
+              def test_exact_chunk_boundaries_and_roundtrip(self):
+                  original = '{"original":"\\ufeff\\u0410::#"}\n' + "x" * (CHUNK_BYTES * 2 + 7)
+                  raw, parts = chunks(original)
+                  self.assertEqual(raw, original.encode("ascii"))
+                  self.assertEqual(b"".join(parts).decode("utf-8"), original)
+                  self.assertEqual([len(part) for part in parts[:2]], [CHUNK_BYTES, CHUNK_BYTES])
+                  self.assertEqual(len(parts), 3)
+                  self.assertTrue(0 < len(parts[-1]) < CHUNK_BYTES)
+                  self.assertEqual(chunks("a" * CHUNK_BYTES)[1], [b"a" * CHUNK_BYTES])
+                  for invalid in ("", b"x", "\u0410"):
+                      with self.subTest(invalid=repr(invalid)):
+                          with self.assertRaises((RuntimeError, UnicodeEncodeError)):
+                              chunks(invalid)
+          
+              def test_blob_response_refuses_changed_status_repository_and_identity(self):
+                  expected = blob_identity(b"retained original bytes\n")
+                  value = {"sha": expected, "url": REPOSITORY_API + "/git/blobs/" + expected}
+                  good = json.dumps(value).encode("utf-8")
+                  self.assertEqual(blob_response(good, 201, expected), expected)
+                  negatives = [
+                      (good, 200),
+                      (json.dumps(dict(value, sha="0" * 40)).encode("utf-8"), 201),
+                      (json.dumps(dict(value, url="https://api.github.com/repos/foreign/repository/git/blobs/" + expected)).encode("utf-8"), 201),
+                      (b'{"sha":"a","sha":"b"}', 201),
+                      (b'{"sha":NaN}', 201),
+                      (b'[]', 201),
+                      (b'', 201),
+                      (b'x' * 65537, 201),
+                  ]
+                  for data, status in negatives:
+                      with self.subTest(status=status, bytes=len(data)):
+                          with self.assertRaises((RuntimeError, ValueError)):
+                              blob_response(data, status, expected)
+          
+          
+          source_result = unittest.TextTestRunner(verbosity=2).run(
+              unittest.defaultTestLoader.loadTestsFromTestCase(ChunkContracts))
+          require(source_result.testsRun == 2 and source_result.wasSuccessful()
+                  and not source_result.skipped and not source_result.expectedFailures
+                  and not source_result.unexpectedSuccesses,
+                  "The two source-only chunk/response contracts failed.")
+          require(sys.version_info[:3] == (3, 11, 9) and sys.flags.isolated
+                  and sys.flags.no_site and sys.dont_write_bytecode and sys.flags.utf8_mode,
+                  "The exact standard Python data-reader execution differs.")
+          root = Path.cwd().resolve(strict=True)
+          
+          def git(*args):
+              raw = subprocess.check_output(["git", "--no-replace-objects", *args], timeout=30)
+              require(len(raw) <= 8 * 1024**2, "The complete committed tree exceeds its source bound.")
+              return raw
+          
+          def leaves(ref):
+              result = {}
+              for record in git("ls-tree", "-r", "-z", "--full-tree", ref).split(b"\0"):
+                  if record:
+                      metadata, name = record.split(b"\t", 1)
+                      mode, kind, value = metadata.decode("ascii").split()
+                      name = name.decode("utf-8")
+                      require(name not in result, "A committed source path is duplicated.")
+                      result[name] = (mode, kind, value)
+              return result
+          
+          def source_identity(path):
+              info = path.lstat()
+              require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+                      and not getattr(info, "st_file_attributes", 0) & 0x400
+                      and 0 < info.st_size <= 16 * 1024**2,
+                      "A retained reader source is nonordinary or oversized.")
+              raw = path.read_bytes()
+              after = path.stat()
+              require((info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns) ==
+                      (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns)
+                      and len(raw) == info.st_size,
+                      "A retained reader source changed while read.")
+              return raw, {"blob": blob_identity(raw), "bytes": len(raw),
+                           "sha256": hashlib.sha256(raw).hexdigest()}
+          
+          require(git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
+                  and git("rev-list", "--parents", "-n", "1", "HEAD").decode().split()[1:] == [APP]
+                  and git("rev-parse", APP + "^{tree}").decode().strip() == TREE,
+                  "The exact unchanged application parent or reader head differs.")
+          old, current = leaves(APP), leaves("HEAD")
+          require(len(old) == 3260 and len(current) == 3263
+                  and all(current.get(name) == row for name, row in old.items())
+                  and not (set(PINS) & set(old))
+                  and set(current) - set(old) == set(PINS) | {WORKFLOW},
+                  "The reader tree differs outside its exact three data-only additions.")
+          sources, source_raw = {}, {}
+          for name, expected in PINS.items():
+              require(re.fullmatch("[0-9a-f]{40}", expected) is not None,
+                      "The actual installed-owner artifact authority remains deliberately unbound.")
+              raw, observed = source_identity(root / name)
+              require(observed["blob"] == expected and current[name] == ("100644", "blob", expected),
+                      "An exact admitted helper or authority source differs.")
+              sources[name], source_raw[name] = observed, raw
+          workflow_raw, sources[WORKFLOW] = source_identity(root / WORKFLOW)
+          require(current[WORKFLOW] == ("100644", "blob", sources[WORKFLOW]["blob"])
+                  and not git("status", "--porcelain", "--untracked-files=all"),
+                  "The complete reader source or worktree differs.")
+          ast.parse(source_raw[HELPER].decode("utf-8"), filename=HELPER, feature_version=(3, 11))
+          compile(source_raw[HELPER], HELPER, "exec")
+          authority = json.loads(source_raw[AUTHORITY].decode("utf-8"),
+                                 object_pairs_hook=unique, parse_constant=bad_constant)
+          spec = importlib.util.spec_from_file_location("_exact_owner_original_artifact", root / HELPER)
+          require(spec is not None and spec.loader is not None, "The exact data helper could not be loaded.")
+          helper = importlib.util.module_from_spec(spec)
+          sys.modules[spec.name] = helper
+          spec.loader.exec_module(helper)
+          authority = helper.admitted_authority(authority)
+          require(helper.REPOSITORY == "Oleksii-debug/AudioTacticalFPS",
+                  "The shared data helper repository differs.")
+          
+          def safe_json(value):
+              original = json.dumps(value, ensure_ascii=True, sort_keys=True,
+                                    separators=(",", ":"), allow_nan=False)
+              result = original.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
+              require("##[" not in result and "::" not in result
+                      and json.loads(result, object_pairs_hook=unique, parse_constant=bad_constant) == value,
+                      "The immutable JSON framing changed an admitted value.")
+              return result + "\n"
+          
+          def remaining(deadline):
+              value = deadline - time.monotonic()
+              require(math.isfinite(value) and value > 0, "The original-evidence reader deadline expired.")
+              return min(30.0, value)
+          
+          def base64_original(raw):
+              value = base64.b64encode(raw).decode("ascii")
+              require(base64.b64decode(value, validate=True) == raw,
+                      "An exact original byte record did not roundtrip.")
+              return value
+          
+          def safe_observations(work, deadline, records, presence):
+              total = 0
+              for name, maximum in OBSERVATIONS.items():
+                  path = work.joinpath(*name.split("/"))
+                  presence[name] = os.path.lexists(path)
+                  if not presence[name]:
+                      continue
+                  row = helper.file_identity(path, maximum=maximum, deadline=deadline)
+                  raw = helper.read_exact(path, row, deadline=deadline)
+                  total += len(raw)
+                  require(total <= MAX_HELPER_BYTES, "The complete safe helper originals exceed their bound.")
+                  try:
+                      encoding = helper.text_encoding(raw)
+                      encoding_error = None
+                  except (UnicodeError, ValueError, RuntimeError) as error:
+                      # A failed original local write may end within a Unicode code point.
+                      # Retain those exact bytes without claiming complete text or JSON.
+                      encoding, encoding_error = "RAW_BYTES_UNDECODED", type(error).__name__
+                  records[name] = {**row, "encoding": encoding, "encoding_error_type": encoding_error,
+                                   "base64": base64_original(raw)}
+              require(len(records) <= 7 and set(records) <= set(OBSERVATIONS),
+                      "The safe helper-original inventory differs.")
+              return total
+          
+          def after_sources():
+              result = {}
+              for name in sources:
+                  _, result[name] = source_identity(root / name)
+              require(result == sources and not git("status", "--porcelain", "--untracked-files=all"),
+                      "The exact data-reader source or worktree changed after recovery.")
+              return result
+          
+          def write_parts(parts, *, token, deadline):
+              rows = []
+              opener = build_opener(NoRedirect())
+              for number, part in enumerate(parts):
+                  remaining(deadline)
+                  require(type(part) is bytes and 0 < len(part) <= CHUNK_BYTES,
+                          "An immutable original part exceeds its exact bound.")
+                  expected = blob_identity(part)
+                  request_body = json.dumps({"encoding": "utf-8", "content": part.decode("ascii")},
+                                            ensure_ascii=True, separators=(",", ":")).encode("ascii")
+                  require(len(request_body) <= 512 * 1024, "An immutable blob request exceeds its transport bound.")
+                  request = Request(REPOSITORY_API + "/git/blobs", data=request_body, method="POST",
+                      headers={"Authorization": "Bearer " + token,
+                               "Accept": "application/vnd.github+json", "Content-Type": "application/json",
+                               "X-GitHub-Api-Version": "2022-11-28",
+                               "User-Agent": "Resonance-immutable-original-observation-retention"})
+                  try:
+                      with opener.open(request, timeout=remaining(deadline)) as response:
+                          created = blob_response(response.read(65537), response.status, expected)
+                  except HTTPError as error:
+                      error.close()
+                      raise RuntimeError("Immutable evidence blob creation failed.") from None
+                  except (URLError, TimeoutError, OSError):
+                      raise RuntimeError("Immutable evidence blob creation did not complete.") from None
+                  rows.append({"part": number, "bytes": len(part),
+                               "sha256": hashlib.sha256(part).hexdigest(), "git_blob": created})
+              require(len(rows) == len(parts), "The exact ordered immutable-part inventory is incomplete.")
+              return rows
+          
+          def retain_report(report, *, token, deadline):
+              # Raw original bytes occur once as base64, never in a duplicate parsed view.
+              metadata = {**report, "retained_original_base64": {},
+                          "helper_observations": {
+                              name: {key: value for key, value in row.items() if key != "base64"}
+                              for name, row in report["helper_observations"].items()}}
+              require(len(safe_json(metadata).encode("ascii")) <= MAX_METADATA,
+                      "Complete one-copy reader metadata exceeds its fixed16MiB allowance.")
+              complete, parts = chunks(safe_json(report))
+              require(len(parts) <= MAX_DATA_PARTS, "The complete report part count exceeds its bound.")
+              data_rows = write_parts(parts, token=token, deadline=deadline)
+              require(sum(row["bytes"] for row in data_rows) == len(complete),
+                      "The full original report part lengths differ.")
+              inventory_raw = safe_json(report["original_files"]).encode("ascii")
+              index = {
+                  "schema": "resonance-madlad7-v2-installed-owner-original-report-index/1",
+                  "status": "COMPLETE_IMMUTABLE_REPORT_RETAINED",
+                  "report_status": report["status"],
+                  "authority": authority,
+                  "encoding": "ASCII JSON; each original text and safe helper observation stored once as exact base64",
+                  "whole_bytes": len(complete), "whole_sha256": hashlib.sha256(complete).hexdigest(),
+                  "whole_git_identity": blob_identity(complete),
+                  "max_chunk_bytes": CHUNK_BYTES, "chunks": data_rows,
+                  "original_file_count": len(report["original_files"]),
+                  "original_files_canonical_bytes": len(inventory_raw),
+                  "original_files_canonical_sha256": hashlib.sha256(inventory_raw).hexdigest(),
+                  "original_text_file_count": len(report["retained_original_base64"]),
+                  "original_text_bytes": report["original_text_bytes"],
+                  "helper_original_count": len(report["helper_observations"]),
+                  "helper_original_bytes": report["helper_original_bytes"],
+                  "sole_binary_original": report["sole_binary_original"],
+                  "source_chunk_contracts": {"passed": 2, "failed": 0, "skipped": 0},
+                  "bounds": {"report_ascii_bytes": MAX_REPORT, "index_ascii_bytes": MAX_INDEX,
+                             "stdout_ascii_bytes": MAX_STDOUT, "max_data_parts": MAX_DATA_PARTS,
+                             "max_index_parts": MAX_INDEX_PARTS, "levels": 2},
+                  "repository_mutations": "IMMUTABLE_GIT_BLOBS_ONLY; no ref, commit or release changes",
+                  "native_model_build_or_publication": "NOT_RUN",
+                  "linguistic_acceptance": "NOT_INFERRED_BY_DATA_READER",
+              }
+              index_bytes, index_parts = chunks(safe_json(index), maximum=MAX_INDEX)
+              require(len(index_parts) <= MAX_INDEX_PARTS, "The fixed second-level index has too many parts.")
+              index_rows = write_parts(index_parts, token=token, deadline=deadline)
+              compact = {
+                  "schema": "resonance-madlad7-v2-installed-owner-original-root-index/1",
+                  "status": "COMPLETE_TWO_LEVEL_IMMUTABLE_REPORT_RETAINED",
+                  "report_status": report["status"], "authority": authority,
+                  "source_chunk_contracts": {"passed": 2, "failed": 0, "skipped": 0},
+                  "report": {"bytes": len(complete), "sha256": hashlib.sha256(complete).hexdigest(),
+                             "git_identity": blob_identity(complete), "part_count": len(data_rows)},
+                  "index": {"bytes": len(index_bytes), "sha256": hashlib.sha256(index_bytes).hexdigest(),
+                            "git_identity": blob_identity(index_bytes), "parts": index_rows},
+                  "framing": {"order": "JOIN_ALL_INDEX_PARTS_THEN_ALL_REPORT_PARTS_IN_ZERO_BASED_PART_ORDER",
+                              "max_part_bytes": CHUNK_BYTES, "levels": 2, "recursion": False,
+                              "stdout_max_bytes": MAX_STDOUT},
+                  "original_file_count": len(report["original_files"]),
+                  "original_text_file_count": len(report["retained_original_base64"]),
+                  "helper_original_count": len(report["helper_observations"]),
+                  "binary_kit_payload_emitted_as_text": False,
+                  "native_model_build_or_publication": "NOT_RUN",
+                  "linguistic_acceptance": "NOT_INFERRED_BY_DATA_READER",
+              }
+              output = ("MADLAD7_V2_INSTALLED_OWNER_ORIGINAL_ROOT_INDEX_BEGIN\n"
+                        + safe_json(compact)
+                        + "MADLAD7_V2_INSTALLED_OWNER_ORIGINAL_ROOT_INDEX_END\n")
+              require(len(output.encode("ascii")) <= MAX_STDOUT, "The fixed framed root index is too large.")
+              remaining(deadline)
+              print(output, end="", flush=True)
+          
+          require(re.fullmatch("[0-9]+", os.environ["GITHUB_RUN_ID"]) is not None
+                  and re.fullmatch("[0-9]+", os.environ["GITHUB_RUN_ATTEMPT"]) is not None,
+                  "The current data-reader execution identity differs.")
+          temporary = Path(os.environ["RUNNER_TEMP"])
+          require(temporary.is_absolute(), "The new reader work root must be absolute.")
+          helper.ordinary(temporary, directory=True)
+          temporary = temporary.resolve(strict=True)
+          stage = temporary / ("madlad7-v2-installed-owner-originals-" +
+              os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"])
+          require(not os.path.lexists(stage) and not stage.is_relative_to(root) and not root.is_relative_to(stage),
+                  "The original-evidence work directory must be new and outside the checkout.")
+          stage.mkdir(mode=0o700)
+          work = stage / "work"
+          total_deadline = time.monotonic() + 3200
+          token = os.environ.pop("GH_TOKEN")
+          require(type(token) is str and token and token.isascii() and "\r" not in token and "\n" not in token,
+                  "An explicit scoped data-reader credential is required.")
+          materialized = None
+          primary = None
+          secondary_errors = []
+          source_after = None
+          files, encodings, originals = {}, {}, {}
+          helper_originals, helper_presence = {}, {name: None for name in OBSERVATIONS}
+          text_bytes = helper_bytes = 0
+          phase = "materialization"
+          complete_texts = False
+          try:
+              materialized = helper.materialize(authority, work, token=token,
+                  deadline=min(total_deadline, time.monotonic() + 600))
+              require(materialized["status"] == materialized["receipt"]["status"] == "DATA_ONLY_VERIFIED",
+                      "The complete original installed artifact was not admitted.")
+              files = materialized["files"]
+              encodings = materialized["text_encodings"]
+              phase = "complete_original_text_bytes"
+              for name, raw, encoding in helper.iter_text_originals(materialized, deadline=total_deadline):
+                  require(name != helper.KIT_MEMBER and name not in originals,
+                          "A binary or duplicated original entered text transport.")
+                  expected = files[name]
+                  require(len(raw) == expected["bytes"]
+                          and hashlib.sha256(raw).hexdigest() == expected["sha256"]
+                          and encoding == encodings[name],
+                          "An original complete text identity differs during transport.")
+                  text_bytes += len(raw)
+                  require(text_bytes <= 272 * 1024**2, "The complete original text bytes exceed the admitted archive.")
+                  originals[name] = base64_original(raw)
+              require(set(originals) == set(files) - {helper.KIT_MEMBER}
+                      and len(originals) <= 2000,
+                      "The complete original text set differs from the admitted artifact.")
+              complete_texts = True
+          except BaseException as error:
+              primary = error
+          finally:
+              try:
+                  source_after = after_sources()
+              except BaseException as error:
+                  secondary_errors.append({"phase": "source_after", "error_type": type(error).__name__})
+                  if primary is None:
+                      primary, phase = error, "source_after"
+                  else:
+                      primary.add_note("Reader source after-audit also failed: " + type(error).__name__)
+              try:
+                  helper_bytes = safe_observations(work, total_deadline, helper_originals, helper_presence)
+                  if materialized is not None:
+                      expected = set(OBSERVATIONS) - {"materialization-failure.json"}
+                      require(set(helper_originals) == expected
+                              and all(helper_originals[name]["encoding_error_type"] is None for name in expected),
+                              "A successful materialization is missing a complete safe original observation.")
+              except BaseException as error:
+                  secondary_errors.append({"phase": "helper_original_retention", "error_type": type(error).__name__})
+                  if primary is None:
+                      primary, phase = error, "helper_original_retention"
+                  else:
+                      primary.add_note("Safe original helper retention also failed: " + type(error).__name__)
+          
+          helper_bytes = sum(value["bytes"] for value in helper_originals.values())
+          verified = materialized is not None and complete_texts and primary is None
+          kit = None
+          original_archive = None
+          if materialized is not None:
+              kit = {"path": helper.KIT_MEMBER, "bytes": materialized["kit"]["bytes"],
+                     "sha256": materialized["kit"]["sha256"], "member_count": 45,
+                     "members": materialized["kit"]["members"],
+                     "all_member_bytes_and_crc_verified": True,
+                     "binary_payload_emitted_as_text": False}
+              original_archive = {key: materialized["original_archive"][key] for key in ("bytes", "sha256")}
+          report = {
+              "schema": "resonance-madlad7-v2-installed-owner-originals/1",
+              "status": "DATA_ONLY_VERIFIED" if verified else "FAILED_ORIGINAL_RECOVERY",
+              "authority": authority,
+              "reader": {"commit": os.environ["GITHUB_SHA"], "workflow": WORKFLOW,
+                         "run_id": int(os.environ["GITHUB_RUN_ID"]),
+                         "attempt": int(os.environ["GITHUB_RUN_ATTEMPT"])},
+              "source_before": sources, "source_after": source_after,
+              "source_worktree_unchanged": source_after == sources,
+              "source_chunk_contracts": {"passed": 2, "failed": 0, "skipped": 0},
+              "materialization_completed": materialized is not None,
+              "original_archive": original_archive,
+              "original_files": files, "original_text_encodings": encodings,
+              "retained_original_base64": originals,
+              "complete_original_text_bytes_retained": complete_texts,
+              "original_text_bytes": text_bytes,
+              "sole_binary_original": kit,
+              "helper_observations": helper_originals,
+              "helper_observation_presence": helper_presence,
+              "helper_original_bytes": helper_bytes,
+              "helper_observation_paths_relative_to": "materialize() new work directory",
+              "helper_observation_reencoding": False,
+              "error": None if primary is None else {"phase": phase, "error_type": type(primary).__name__},
+              "secondary_errors": secondary_errors,
+              "producer_windows_paths_resolved": False,
+              "original_archive_recompressed": False,
+              "binary_kit_payload_emitted_as_text": False,
+              "native_model_build_or_publication": "NOT_RUN",
+              "linguistic_acceptance": "NOT_INFERRED_BY_DATA_READER",
+              "scope": "Original data only; no accepted installed linguistic authority is required or inferred.",
+              "transport_bounds": {
+                  "original_authored_bytes": 256 * 1024**2,
+                  "original_inventory_bytes": 16 * 1024**2,
+                  "original_expanded_bytes": 272 * 1024**2,
+                  "original_native_controller_bytes": 160 * 1024**2,
+                  "safe_helper_original_bytes": MAX_HELPER_BYTES,
+                  "one_copy_metadata_ascii_bytes": MAX_METADATA,
+                  "complete_ascii_report_bytes": MAX_REPORT,
+                  "index_ascii_bytes": MAX_INDEX, "stdout_ascii_bytes": MAX_STDOUT,
+                  "materialization_seconds": 600, "whole_reader_seconds": 3200,
+                  "no_original_admission_bound_widened": True,
+              },
+          }
+          try:
+              retain_report(report, token=token, deadline=total_deadline)
+          except BaseException as error:
+              # Class-only terminal status never prints credentials or signed URLs.
+              print("Original evidence retention failed: " + type(error).__name__, flush=True)
+              if primary is not None:
+                  print("Original materialization failure: " + type(primary).__name__, flush=True)
+              raise SystemExit(1) from None
+          finally:
+              token = None
+          if primary is not None:
+              raise SystemExit(1) from None
+          
+          PY

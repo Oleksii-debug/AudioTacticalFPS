@@ -1,0 +1,158 @@
+{
+  "schema": "resonance-madlad7-v2-inline46-direct-recovery-independent-peer/1",
+  "verdict": "CLEAR_SOURCE_BINDING_ONLY",
+  "reviewer": "runtime_completion",
+  "scope": "Independent narrow review of root's immutable direct-local recovery/audit binding successors. The separate newly authored helper/native source review belongs to root; this verdict does not self-peer their behavior.",
+  "reviewed": [
+    {
+      "role": "inline46_root_downstream_packet",
+      "blob": "f84319c352e6de06c34b236461576e36a243e093",
+      "bytes": 6605,
+      "sha256": "7e3eb87f9d66830e4ed15e7df4b229b4d398be6061af3e1391a7d1ae84ec0ddf",
+      "full_readback_and_independent_git_bytes_sha256": true
+    },
+    {
+      "role": "inline46_root_python",
+      "blob": "0cadde264217cb4d7668f2fde7b3213a0839253a",
+      "bytes": 22929,
+      "sha256": "a080946f9217ef4d2d2ea0beb706c9a677fd054f6232b94ae362c00ba3370ab1",
+      "full_readback_and_independent_git_bytes_sha256": true
+    },
+    {
+      "role": "inline46_root_javascript",
+      "blob": "d2d3b018c7bd929a20a9f9f1322df51cdd4ee86d",
+      "bytes": 14793,
+      "sha256": "960d1536a65620d9d7ce3260bd7311d2969367f836463fdce0cc836f0610543a",
+      "full_readback_and_independent_git_bytes_sha256": true
+    },
+    {
+      "role": "inline46_root_audit",
+      "blob": "a6d94e96429f0cf09cf6825c1d9c3eda94b33cc2",
+      "bytes": 81730,
+      "sha256": "4910af737d0e614dbd1d851424d0abe6cc2112ee8f5de0d636c6ed27636d582c",
+      "full_readback_and_independent_git_bytes_sha256": true
+    },
+    {
+      "role": "inline46_product_reader",
+      "blob": "e54f95629de4fbb94b827cbd6bdde1cf3c502f5e",
+      "bytes": 31698,
+      "sha256": "34c5525707f649fab89867c9092fd90a1fb69329e84b6cae444f2a40fe5222a8",
+      "full_readback_and_independent_git_bytes_sha256": true
+    }
+  ],
+  "baselines": {
+    "python": {
+      "blob": "c6d0017e305941e6da496be42d042d347b9b0721",
+      "bytes": 22929,
+      "sha256": "406c788b2289e335b6d7ef79e78bfe56b53fd5a1cc3ec9a26f61b12e7815ed4b"
+    },
+    "javascript": {
+      "blob": "042d3c430f97741231bceb06d346fc65e9e0fa41",
+      "bytes": 14782,
+      "sha256": "5a354b2abc46d7d2416ceb2af8b70f24e63bf6ed72df9325d86e1a38d7c2d2ec"
+    },
+    "audit": {
+      "blob": "125007fe6342bd1b68b4498097ea4843c4aefb14",
+      "bytes": 81626,
+      "sha256": "1b528daac5f17934fd1b40dbf1ffc7ed129cd6465fb0008f6be376caf9248386",
+      "readback": true
+    },
+    "original_complete_source_packet": {
+      "blob": "67f92e9d3648b728d17d219ac7b1b154d561cd8c",
+      "bytes": 31345,
+      "sha256": "36bb50821d59f48617069a8c9e315eb0d8873804f8c48ac0c1532d166e09d62c"
+    },
+    "current_helper": {
+      "blob": "0469d72d9de5927c15b60e0ff8ed14cda006fc2b",
+      "bytes": 73388,
+      "sha256": "5a6b23f51540ac8b58df5f70aff9ebdafba86f5a55bcaa24425e9d4dc5d11a7d"
+    }
+  },
+  "proofs": {
+    "python": {
+      "label": "python",
+      "full_forward_and_inverse_exact": true,
+      "unique_regions": 3
+    },
+    "javascript": {
+      "label": "javascript",
+      "full_forward_and_inverse_exact": true,
+      "unique_regions": 3
+    },
+    "audit": {
+      "fields_changed": [
+        "source_pins.artifact_helper",
+        "source_pins.reader",
+        "required_future_closure[3]"
+      ],
+      "full_forward_inverse_byte_exact": true,
+      "all_remaining_fields_deep_exact": true,
+      "programs": [
+        {
+          "name": "original_decoding_and_lexemes",
+          "bytes": 5338,
+          "sha256": "5b5373669439cb65bddc57e69d82b40f8aa3e2880027a4502cceedb38aea2732",
+          "complete_source_byte_exact": true
+        },
+        {
+          "name": "two_level_original_reassembly",
+          "bytes": 9619,
+          "sha256": "e81b838ce8f0cba57e0f0030c173368fa4f9cd1c2647dac3dc9fb96352f728e2",
+          "complete_source_byte_exact": true
+        },
+        {
+          "name": "complete_installed_native_replay",
+          "bytes": 15071,
+          "sha256": "40b76242571fbb8e7cd5792bb2b0cdf2ba0d95ba73bd043e21e52ed054d60314",
+          "complete_source_byte_exact": true
+        },
+        {
+          "name": "complete_installed_export_reconstruction",
+          "bytes": 14543,
+          "sha256": "efdbccc494c4a3a6e021c729854e20958b2d2114089d6a3cc60c993e72679421",
+          "complete_source_byte_exact": true
+        },
+        {
+          "name": "installed_runtime_and_ownership",
+          "bytes": 19751,
+          "sha256": "e2dc8c8b9fd929be43f4f20ef404c282cf5499a7e2abf9f6d8416de1ab2e3b89",
+          "complete_source_byte_exact": true
+        }
+      ]
+    },
+    "actual_helper_pin": "0469d72d9de5927c15b60e0ff8ed14cda006fc2b",
+    "actual_reader_pin": "e54f95629de4fbb94b827cbd6bdde1cf3c502f5e",
+    "metadata_derivation_source_unchanged": true,
+    "source_or_native_execution": false
+  },
+  "coupling": {
+    "helper_pin_in_python_exact": true,
+    "helper_and_python_pins_in_javascript_exact": true,
+    "helper_and_reader_full_objects_in_audit_match_fetched_complete_sources": true,
+    "current_source_admission_scope": "Only actual40+62 reused; fresh current-job15+7+10+14 required as46; total148. No queued22 PASS or individual-result authority is fabricated.",
+    "closure_note_preserves_current_Setup_CORE_delivered45_kit_all_actual_native_source_maps": true,
+    "actual_recovery_host_remains": "Explicit local CPython3.12 data recovery only; no installed CORE claim.",
+    "metadata_validator": {
+      "blob": "75e8e979373336da37b95434ba8c795b4a0ab34a",
+      "bytes": 5015,
+      "sha256": "448574df3f2fd6ac75ce8aa47d2be46978d4226cc7bf830eca93983b80219db9",
+      "unchanged": true
+    },
+    "exact_original_function": {
+      "bytes": 3796,
+      "sha256": "526ce4a061354c6378e153d483cdb9d06a56ccac3242f0d0a30de7be2cc2e89e",
+      "unchanged": true
+    },
+    "whole_original_archives_CRC_encodings_raw_API_documents_bounds_and_lifetime_checks_unchanged_by_these_binding_edits": true,
+    "no_actual_installed_authority_or_result_bound": true
+  },
+  "actions": {
+    "source_changes_by_reviewer": false,
+    "syntax_or_test_program_execution": false,
+    "metadata_validator_or_data_recovery_execution": false,
+    "model_or_native_execution": false,
+    "workflow_polling": false,
+    "branch_or_ref_mutation": false
+  },
+  "limitations": "No actual installed artifact exists in this review. Source46 remains a mandatory future actual prefix; complete installed numerical/export/runtime/linguistic review remains required."
+}

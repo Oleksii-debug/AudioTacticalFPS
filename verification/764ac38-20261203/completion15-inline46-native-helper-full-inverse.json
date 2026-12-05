@@ -1,0 +1,383 @@
+{
+  "schema": "resonance-madlad7-v2-inline46-source-and-consumer-adaptation/1",
+  "status": "SOURCE_ONLY_NO_NEW_CONTRACT_OR_NATIVE_EXECUTION",
+  "purpose": "Execute the same current session15+witness7 source contracts as a mandatory prefix in the installed Windows owner job alongside existing controller10+exports14, while reusing only independently closed actual source40+source62. All148 contracts remain required; no standalone22 PASS is manufactured.",
+  "sources": {
+    "native_workflow": {
+      "path": ".github/workflows/resonance-madlad7-v2-installed-owner.yml",
+      "blob": "40991c7ccbfa0e6a144ba449c22e1dcb3198cd23",
+      "bytes": 53910,
+      "sha256": "0b661f54c1966227a466116633141903a925a24317928dab41e2133ce070a216",
+      "readback": "EXACT"
+    },
+    "artifact_helper": {
+      "path": "carr-library/scripts/qualification/madlad7_v2/installed_owner_artifact.py",
+      "blob": "0469d72d9de5927c15b60e0ff8ed14cda006fc2b",
+      "bytes": 73388,
+      "sha256": "5a6b23f51540ac8b58df5f70aff9ebdafba86f5a55bcaa24425e9d4dc5d11a7d",
+      "readback": "EXACT"
+    }
+  },
+  "baselines": {
+    "native_workflow": {
+      "blob": "454c2bdfd4e900ae9e8d1bc6b255ad21d8242ebd",
+      "bytes": 55617,
+      "sha256": "d47e6cae2e3d75dcde01407fbdf1608a5d014d1a1efd59df1934e7c5bc5a486c"
+    },
+    "artifact_helper": {
+      "blob": "f0880eec2d90da20cbf1fdd64bef3c4c66409711",
+      "bytes": 74645,
+      "sha256": "64a4484f138ef2fccd7485b36bd6862f8bbf2b5c8e7f327d2724f733660090a7"
+    }
+  },
+  "original_source62": {
+    "blob": "5f0e563cf48b203de62521bbb798d8a9f43939e3",
+    "bytes": 15806,
+    "sha256": "54bc0946ca3fc04198a95be3294b12cca40a0b798d5dc132ed7d2c57a7967e4d",
+    "readback": "EXACT",
+    "schema": "resonance-madlad7-v2-owner-boundary-source62/1",
+    "status": "PASS",
+    "qualification_commit": "6ad11fbe943766044959add6443220902250f748",
+    "tests": 62,
+    "expected_tests": 62,
+    "source_before_equals_after": true,
+    "error_type": null,
+    "modules": [
+      {
+        "module": "setup",
+        "class_name": "OwnerSetupContracts",
+        "expected_tests": 31,
+        "report": {
+          "errors": 0,
+          "expected_failures": 0,
+          "failures": 0,
+          "skipped": 0,
+          "status": "PASS",
+          "tests": 31,
+          "unexpected_successes": 0
+        }
+      },
+      {
+        "module": "probe",
+        "class_name": "ProbeObservationContracts",
+        "expected_tests": 8,
+        "report": {
+          "errors": 0,
+          "expected_failures": 0,
+          "failures": 0,
+          "skipped": 0,
+          "status": "PASS",
+          "tests": 8,
+          "unexpected_successes": 0
+        }
+      },
+      {
+        "module": "builder",
+        "class_name": "MadladV2OwnerBuilderContracts",
+        "expected_tests": 23,
+        "report": {
+          "errors": 0,
+          "expected_failures": 0,
+          "failures": 0,
+          "skipped": 0,
+          "status": "PASS",
+          "tests": 23,
+          "unexpected_successes": 0
+        }
+      }
+    ]
+  },
+  "controls": {
+    "actual_prior_gate_labels": [
+      "source40",
+      "source62"
+    ],
+    "actual_prior_tests": 102,
+    "current_fresh_modules": [
+      {
+        "module": "session",
+        "class_name": "MadladV2SessionEvidenceContracts",
+        "tests": 15,
+        "blob": "29a0f14a443e90da4aaff49b0546583060bf8b6e"
+      },
+      {
+        "module": "witness",
+        "class_name": "MadladV2NativeWitnessContracts",
+        "tests": 7,
+        "blob": "2f95928ba00c5b1a57d2048894b2aab7630b0010"
+      },
+      {
+        "module": "controller",
+        "class_name": "OwnerLifetimeContracts",
+        "tests": 10,
+        "blob": "c5bba5efed2c26f6afae7e19b2611a9470326e84"
+      },
+      {
+        "module": "exports",
+        "class_name": "CompleteExportContracts",
+        "tests": 14,
+        "blob": "26e1639e0124f8b873053dda0067345d4aa79244"
+      }
+    ],
+    "fresh_tests_required": 46,
+    "total_contracts_required": 148,
+    "source40_source62_reexecuted": false,
+    "no_external_source22_pass_claim": true,
+    "corrected_source22_workflow_retained_as_source_identity_only": {
+      "path": ".github/workflows/resonance-madlad7-v2-observer-source22.yml",
+      "blob": "75d87ecaffa65c447577b5811328af8e3e80a0b2"
+    },
+    "fresh_schema": "resonance-madlad7-v2-installed-owner-source46/1",
+    "fresh_path": "source/source46.json",
+    "module_report_pattern": "source/source46-{session,witness,controller,exports}.json",
+    "complete_log_pattern": "source/source46-{module}.{stdout,stderr}.log",
+    "fresh_required_step_name": "Execute the fresh session15 witness7 controller10 and export14 contracts",
+    "fresh_step_minutes": 12,
+    "unchanged_per_class_seconds": 150,
+    "rationale_for_step_envelope": "Four unchanged150-second children need up to600 seconds plus bounded source snapshots/git settlement; old8-minute two-class envelope was insufficient for the four maximums. Native/model/request time limits are unchanged.",
+    "unchanged_child_runner_bytes": 921,
+    "child_runner_full_byte_exact": true,
+    "all_current_class_count_checks_and_zero_failure_error_skip_expected_failure_unexpected_success_checks_preserved": true,
+    "full_original_stdout_stderr_and_TimeoutExpired_capture_preserved": true,
+    "unchanged_per_stream_limit_bytes": 4194304,
+    "complete_source_before_after_and_worktree_checks_preserved": true,
+    "mandatory_failed_step_aborts_before_private_setup_or_model_actions": true,
+    "post_prefix_setup_core_kit_native_cleanup_source_after_and_upload_tail_full_byte_exact": true,
+    "qualification_platform": "windows-2022; setup-python3.11.9 x64; actual platform/isolation admission unchanged",
+    "production_runtime_model_recipe_geometry_controller_builder_kit_and_all_tests_unchanged": true
+  },
+  "exact_source_map": {
+    "fixed_source_rows": 49,
+    "fixed_source_rows_all_baseline_exact": true,
+    "native_pins": 52,
+    "source_with_self": 53,
+    "planned_base_tree_leaves": 3260,
+    "planned_candidate_tree_leaves": 3308,
+    "only_removed_pin": "carr-library/scripts/qualification/madlad7_v2/acceptance/source22.json",
+    "only_bound_prior_placeholder": {
+      "path": "carr-library/scripts/qualification/madlad7_v2/acceptance/source62.json",
+      "blob": "5f0e563cf48b203de62521bbb798d8a9f43939e3"
+    },
+    "current_test_identities": {
+      "carr-library/tests/qualification/test_madlad7_v2_session_evidence.py": "29a0f14a443e90da4aaff49b0546583060bf8b6e",
+      "carr-library/tests/qualification/test_madlad7_v2_native_witness.py": "2f95928ba00c5b1a57d2048894b2aab7630b0010",
+      "carr-library/tests/qualification/test_madlad7_v2_owner_controller.py": "c5bba5efed2c26f6afae7e19b2611a9470326e84",
+      "carr-library/tests/qualification/test_madlad7_v2_exports.py": "26e1639e0124f8b873053dda0067345d4aa79244"
+    },
+    "unchanged_dependent_route_tail": true,
+    "current_job_platform": "Windows2022 / CPython3.11.9 x64 / isolated-no-site",
+    "static_only": true
+  },
+  "helper_definition_proof": {
+    "all_other_definitions_byte_exact": true,
+    "changed_definition_names": [
+      "source_receipts"
+    ],
+    "complete_definitions": 33,
+    "execution_metadata_original_bytes": 3796,
+    "execution_metadata_original_sha256": "526ce4a061354c6378e153d483cdb9d06a56ccac3242f0d0a30de7be2cc2e89e",
+    "scope": "STATIC_DEFINITION_BYTES_ONLY"
+  },
+  "unchanged_local_metadata_derivation": {
+    "original_function_bytes": 3796,
+    "original_function_sha256": "526ce4a061354c6378e153d483cdb9d06a56ccac3242f0d0a30de7be2cc2e89e",
+    "derived_validator_blob": "75e8e979373336da37b95434ba8c795b4a0ab34a",
+    "five_derived_transformations_unchanged": true,
+    "explanation": "The helper's metadata function is byte-exact; the new required-step string is provided through its original module globals. The standalone direct adapter's exact helper identity must be rebound separately; no metadata transport or original API bytes change."
+  },
+  "full_inverse_proofs": {
+    "native": {
+      "baseline": {
+        "blob": "454c2bdfd4e900ae9e8d1bc6b255ad21d8242ebd",
+        "bytes": 55617,
+        "sha256": "d47e6cae2e3d75dcde01407fbdf1608a5d014d1a1efd59df1934e7c5bc5a486c"
+      },
+      "successor": {
+        "blob": "40991c7ccbfa0e6a144ba449c22e1dcb3198cd23",
+        "bytes": 53910,
+        "sha256": "0b661f54c1966227a466116633141903a925a24317928dab41e2133ce070a216"
+      },
+      "ordered_unique_regions": 17,
+      "forward_exact": true,
+      "inverse_exact": true,
+      "changes": [
+        {
+          "label": "bind actual source62 and remove only unbound external source22 aggregate",
+          "before": "              \"carr-library/scripts/qualification/madlad7_v2/acceptance/source62.json\": \"__SOURCE62_ORIGINAL_AGGREGATE_BLOB__\",\n              \"carr-library/scripts/qualification/madlad7_v2/acceptance/source22.json\": \"__SOURCE22_ORIGINAL_AGGREGATE_BLOB__\",\n",
+          "after": "              \"carr-library/scripts/qualification/madlad7_v2/acceptance/source62.json\": \"5f0e563cf48b203de62521bbb798d8a9f43939e3\",\n",
+          "occurrences": 1
+        },
+        {
+          "label": "exact reduced one-authority tree and pin counts",
+          "before": "          assert len(before) == 3260 and len(PINS) == 53 and len(after) == 3309",
+          "after": "          assert len(before) == 3260 and len(PINS) == 52 and len(after) == 3308",
+          "occurrences": 1
+        },
+        {
+          "label": "only two completed historical gate authorities",
+          "before": "          GATES = [\n              (\"source40\", \"resonance-madlad7-v2-owner-source40/1\",\n               \"3544871d40ee187c59c2582c854717d9894d2acb\", 47428182980, 145374104680, 40,\n               [(\"worker\", \"OwnerContracts\", 18), (\"runtime\", \"OwnerRuntimeContracts\", 22)]),\n              (\"source62\", \"resonance-madlad7-v2-owner-boundary-source62/1\",\n               \"6ad11fbe943766044959add6443220902250f748\", 47434144247, 145394850934, 62,\n               [(\"setup\", \"OwnerSetupContracts\", 31), (\"probe\", \"ProbeObservationContracts\", 8),\n                (\"builder\", \"MadladV2OwnerBuilderContracts\", 23)]),\n              (\"source22\", \"resonance-madlad7-v2-observer-source22/1\",\n               \"8d54c344372984e6f3d062c055008d5c0d3d2f35\", 47464084164, 145496420864, 22,\n               [(\"session\", \"MadladV2SessionEvidenceContracts\", 15),\n                (\"witness\", \"MadladV2NativeWitnessContracts\", 7)]),\n          ]\n",
+          "after": "          GATES = [\n              (\"source40\", \"resonance-madlad7-v2-owner-source40/1\",\n               \"3544871d40ee187c59c2582c854717d9894d2acb\", 47428182980, 145374104680, 40,\n               [(\"worker\", \"OwnerContracts\", 18), (\"runtime\", \"OwnerRuntimeContracts\", 22)]),\n              (\"source62\", \"resonance-madlad7-v2-owner-boundary-source62/1\",\n               \"6ad11fbe943766044959add6443220902250f748\", 47434144247, 145394850934, 62,\n               [(\"setup\", \"OwnerSetupContracts\", 31), (\"probe\", \"ProbeObservationContracts\", 8),\n                (\"builder\", \"MadladV2OwnerBuilderContracts\", 23)]),\n          ]\n",
+          "occurrences": 1
+        },
+        {
+          "label": "only two historical source subsets",
+          "before": "                  \".github/workflows/resonance-madlad7-v2-owner-boundary62.yml\"\n              ],\n              \"source22\": [\n                  \"carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py\",\n                  \"carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py\",\n                  \"carr-library/scripts/qualification/madlad7_v2/madlad7_v2_owner_worker.py\",\n                  \"carr-library/scripts/qualification/madlad7_v2/madlad7_v2_session_evidence.py\",\n                  \"carr-library/scripts/qualification/madlad7_v2/frozen-request-geometry.json\",\n                  \"carr-library/scripts/qualification/madlad7_v2/probe_installed_madlad7_v2.py\",\n                  \"carr-library/tests/qualification/test_madlad7_v2_core.py\",\n                  \"carr-library/tests/qualification/test_madlad7_v2_session_evidence.py\",\n                  \"carr-library/tests/qualification/test_madlad7_v2_native_witness.py\",\n                  \"carr-library/scripts/res09_quality_cases.py\",\n                  \"carr-library/src/carr_library/assistant/models.py\",\n                  \"carr-library/src/carr_library/assistant/translation_state.py\",\n                  \"carr-library/src/carr_library/assistant/translation_literals.py\",\n                  \"carr-library/src/carr_library/assistant/translation_structure.py\",\n                  \".github/workflows/resonance-madlad7-v2-observer-source22.yml\"\n              ]\n          }\n",
+          "after": "                  \".github/workflows/resonance-madlad7-v2-owner-boundary62.yml\"\n              ]\n          }\n",
+          "occurrences": 1
+        },
+        {
+          "label": "only two historical module maps",
+          "before": "                  \"builder\": \"carr-library/tests/qualification/test_madlad7_v2_owner_builder.py\"\n              },\n              \"source22\": {\n                  \"session\": \"carr-library/tests/qualification/test_madlad7_v2_session_evidence.py\",\n                  \"witness\": \"carr-library/tests/qualification/test_madlad7_v2_native_witness.py\"\n              }\n          }\n",
+          "after": "                  \"builder\": \"carr-library/tests/qualification/test_madlad7_v2_owner_builder.py\"\n              }\n          }\n",
+          "occurrences": 1
+        },
+        {
+          "label": "truthful reuse admission with current46",
+          "before": "              source40_source62_source22_reexecuted=False, fresh_contracts=24,",
+          "after": "              source40_source62_reexecuted=False, fresh_contracts=46,",
+          "occurrences": 1
+        },
+        {
+          "label": "102 prior and46 current count report",
+          "before": "              source_files=len(sources), prior_tests=124, fresh_tests=24, native=\"NOT_RUN\"), sort_keys=True), flush=True)",
+          "after": "              source_files=len(sources), prior_tests=102, fresh_tests=46, native=\"NOT_RUN\"), sort_keys=True), flush=True)",
+          "occurrences": 1
+        },
+        {
+          "label": "mandatory four-class prefix and bounded12-minute envelope",
+          "before": "      - name: Execute only the fresh controller10 and export14 contracts\n        id: source24\n        timeout-minutes: 8\n",
+          "after": "      - name: Execute the fresh session15 witness7 controller10 and export14 contracts\n        id: source46\n        timeout-minutes: 12\n",
+          "occurrences": 1
+        },
+        {
+          "label": "same exact corrected15 and7 before existing10 and14",
+          "before": "          cases = [\n              (\"controller\", \"carr-library/tests/qualification/test_madlad7_v2_owner_controller.py\",\n               \"OwnerLifetimeContracts\", 10),\n              (\"exports\", \"carr-library/tests/qualification/test_madlad7_v2_exports.py\",\n               \"CompleteExportContracts\", 14),\n          ]\n",
+          "after": "          cases = [\n              (\"session\", \"carr-library/tests/qualification/test_madlad7_v2_session_evidence.py\",\n               \"MadladV2SessionEvidenceContracts\", 15),\n              (\"witness\", \"carr-library/tests/qualification/test_madlad7_v2_native_witness.py\",\n               \"MadladV2NativeWitnessContracts\", 7),\n              (\"controller\", \"carr-library/tests/qualification/test_madlad7_v2_owner_controller.py\",\n               \"OwnerLifetimeContracts\", 10),\n              (\"exports\", \"carr-library/tests/qualification/test_madlad7_v2_exports.py\",\n               \"CompleteExportContracts\", 14),\n          ]\n",
+          "occurrences": 1
+        },
+        {
+          "label": "fresh46 complete child report paths",
+          "before": "                  result_path = evidence / (\"source24-\" + label + \".json\")",
+          "after": "                  result_path = evidence / (\"source46-\" + label + \".json\")",
+          "occurrences": 1
+        },
+        {
+          "label": "fresh46 complete captured log paths",
+          "before": "                      (evidence / (\"source24-\" + label + \".\" + stream_name + \".log\")).write_bytes(raw)",
+          "after": "                      (evidence / (\"source46-\" + label + \".\" + stream_name + \".log\")).write_bytes(raw)",
+          "occurrences": 1
+        },
+        {
+          "label": "all four current class results required",
+          "before": "              passed = (primary is None and len(results) == 2 and all(row[\"status\"] == \"PASS\" for row in results)",
+          "after": "              passed = (primary is None and len(results) == 4 and all(row[\"status\"] == \"PASS\" for row in results)",
+          "occurrences": 1
+        },
+        {
+          "label": "truthful current-job46 aggregate schema and count",
+          "before": "              record = dict(schema=\"resonance-madlad7-v2-installed-controller-source24/1\",\n                  status=\"PASS\" if passed else \"FAIL\", tests=actual_tests, expected_tests=24,\n",
+          "after": "              record = dict(schema=\"resonance-madlad7-v2-installed-owner-source46/1\",\n                  status=\"PASS\" if passed else \"FAIL\", tests=actual_tests, expected_tests=46,\n",
+          "occurrences": 1
+        },
+        {
+          "label": "only the two actual prior sources were reused",
+          "before": "                  source40_source62_source22=\"ACTUAL_ORIGINAL_RECEIPTS_REUSED_NOT_REEXECUTED\",",
+          "after": "                  source40_source62=\"ACTUAL_ORIGINAL_RECEIPTS_REUSED_NOT_REEXECUTED\",",
+          "occurrences": 1
+        },
+        {
+          "label": "fresh46 complete original aggregate destination",
+          "before": "              with (evidence / \"source24.json\").open(\"x\", encoding=\"ascii\", newline=\"\\n\") as stream:",
+          "after": "              with (evidence / \"source46.json\").open(\"x\", encoding=\"ascii\", newline=\"\\n\") as stream:",
+          "occurrences": 1
+        },
+        {
+          "label": "fresh46 aggregate console identity",
+          "before": "              print(\"MADLAD7_V2_INSTALLED_SOURCE24 \" + json.dumps(\n                  dict(status=record[\"status\"], tests=actual_tests, expected_tests=24,\n",
+          "after": "              print(\"MADLAD7_V2_INSTALLED_SOURCE46 \" + json.dumps(\n                  dict(status=record[\"status\"], tests=actual_tests, expected_tests=46,\n",
+          "occurrences": 1
+        },
+        {
+          "label": "mandatory all46 zero-outcome gate before private Setup or model",
+          "before": "          assert passed and actual_tests == 24, \"The complete fresh installed controller source24 gate did not pass.\"",
+          "after": "          assert passed and actual_tests == 46, \"The complete fresh installed owner source46 gate did not pass.\"",
+          "occurrences": 1
+        }
+      ]
+    },
+    "helper": {
+      "baseline": {
+        "blob": "f0880eec2d90da20cbf1fdd64bef3c4c66409711",
+        "bytes": 74645,
+        "sha256": "64a4484f138ef2fccd7485b36bd6862f8bbf2b5c8e7f327d2724f733660090a7"
+      },
+      "successor": {
+        "blob": "0469d72d9de5927c15b60e0ff8ed14cda006fc2b",
+        "bytes": 73388,
+        "sha256": "5a6b23f51540ac8b58df5f70aff9ebdafba86f5a55bcaa24425e9d4dc5d11a7d"
+      },
+      "ordered_unique_regions": 6,
+      "forward_exact": true,
+      "inverse_exact": true,
+      "changes": [
+        {
+          "label": "mandatory fresh46 step identity",
+          "before": "\"Execute only the fresh controller10 and export14 contracts\"",
+          "after": "\"Execute the fresh session15 witness7 controller10 and export14 contracts\"",
+          "occurrences": 1
+        },
+        {
+          "label": "only actual source40 and source62 external gates",
+          "before": "GATES = (\n    (\"source40\", \"resonance-madlad7-v2-owner-source40/1\", 40,\n     \"3544871d40ee187c59c2582c854717d9894d2acb\",\n     ((\"worker\", \"OwnerContracts\", 18), (\"runtime\", \"OwnerRuntimeContracts\", 22))),\n    (\"source62\", \"resonance-madlad7-v2-owner-boundary-source62/1\", 62,\n     \"6ad11fbe943766044959add6443220902250f748\",\n     ((\"setup\", \"OwnerSetupContracts\", 31), (\"probe\", \"ProbeObservationContracts\", 8),\n      (\"builder\", \"MadladV2OwnerBuilderContracts\", 23))),\n    (\"source22\", \"resonance-madlad7-v2-observer-source22/1\", 22,\n     \"8d54c344372984e6f3d062c055008d5c0d3d2f35\",\n     ((\"session\", \"MadladV2SessionEvidenceContracts\", 15),\n      (\"witness\", \"MadladV2NativeWitnessContracts\", 7))),\n)",
+          "after": "GATES = (\n    (\"source40\", \"resonance-madlad7-v2-owner-source40/1\", 40,\n     \"3544871d40ee187c59c2582c854717d9894d2acb\",\n     ((\"worker\", \"OwnerContracts\", 18), (\"runtime\", \"OwnerRuntimeContracts\", 22))),\n    (\"source62\", \"resonance-madlad7-v2-owner-boundary-source62/1\", 62,\n     \"6ad11fbe943766044959add6443220902250f748\",\n     ((\"setup\", \"OwnerSetupContracts\", 31), (\"probe\", \"ProbeObservationContracts\", 8),\n      (\"builder\", \"MadladV2OwnerBuilderContracts\", 23))),\n)",
+          "occurrences": 1
+        },
+        {
+          "label": "exact reused source names for only two external gates",
+          "before": "        \".github/workflows/resonance-madlad7-v2-owner-boundary62.yml\"\n    ],\n    \"source22\": [\n        \"carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py\",\n        \"carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py\",\n        \"carr-library/scripts/qualification/madlad7_v2/madlad7_v2_owner_worker.py\",\n        \"carr-library/scripts/qualification/madlad7_v2/madlad7_v2_session_evidence.py\",\n        \"carr-library/scripts/qualification/madlad7_v2/frozen-request-geometry.json\",\n        \"carr-library/scripts/qualification/madlad7_v2/probe_installed_madlad7_v2.py\",\n        \"carr-library/tests/qualification/test_madlad7_v2_core.py\",\n        \"carr-library/tests/qualification/test_madlad7_v2_session_evidence.py\",\n        \"carr-library/tests/qualification/test_madlad7_v2_native_witness.py\",\n        \"carr-library/scripts/res09_quality_cases.py\",\n        \"carr-library/src/carr_library/assistant/models.py\",\n        \"carr-library/src/carr_library/assistant/translation_state.py\",\n        \"carr-library/src/carr_library/assistant/translation_literals.py\",\n        \"carr-library/src/carr_library/assistant/translation_structure.py\",\n        \".github/workflows/resonance-madlad7-v2-observer-source22.yml\"\n    ]\n}",
+          "after": "        \".github/workflows/resonance-madlad7-v2-owner-boundary62.yml\"\n    ]\n}\n",
+          "occurrences": 1
+        },
+        {
+          "label": "truthful two-gate reuse and46 fresh admission",
+          "before": "            and admission[\"source40_source62_source22_reexecuted\"] is False\n            and admission[\"fresh_contracts\"] == 24 and admission[\"source_worktree_unchanged\"] is True,",
+          "after": "            and admission[\"source40_source62_reexecuted\"] is False\n            and admission[\"fresh_contracts\"] == 46 and admission[\"source_worktree_unchanged\"] is True,",
+          "occurrences": 1
+        },
+        {
+          "label": "only two retained original aggregate authority files",
+          "before": "for label in (\"source40\", \"source62\", \"source22\")}",
+          "after": "for label in (\"source40\", \"source62\")}",
+          "occurrences": 1
+        },
+        {
+          "label": "current-job fresh46 complete four modules with all existing outcome/log/source checks",
+          "before": "    fresh = receipts[\"source/source24.json\"]\n    require(fresh[\"schema\"] == \"resonance-madlad7-v2-installed-controller-source24/1\"\n            and fresh[\"status\"] == \"PASS\" and type(fresh[\"tests\"]) is int\n            and type(fresh[\"expected_tests\"]) is int and fresh[\"tests\"] == fresh[\"expected_tests\"] == 24\n            and fresh[\"qualification_commit\"] == qualifier\n            and fresh[\"application_commit\"] == APP and fresh[\"application_tree\"] == TREE\n            and fresh[\"source_before\"] == fresh[\"source_after\"] == sources\n            and fresh[\"error_type\"] is None and fresh[\"source_worktree_unchanged\"] is True\n            and fresh[\"source40_source62_source22\"] == \"ACTUAL_ORIGINAL_RECEIPTS_REUSED_NOT_REEXECUTED\",\n            \"The original fresh24 source result is incomplete.\")\n    check_modules(fresh, ((\"controller\", \"OwnerLifetimeContracts\", 10),\n                          (\"exports\", \"CompleteExportContracts\", 14)))\n    for result in fresh[\"results\"]:\n        name = result[\"module\"]\n        check_test_report(receipts[\"source/source24-\" + name + \".json\"], result[\"expected_tests\"])\n        for stream in (\"stdout\", \"stderr\"):\n            path = \"source/source24-\" + name + \".\" + stream + \".log\"\n            require(files[path] == result[\"logs\"][stream], \"A complete original fresh24 log differs.\")\n",
+          "after": "    fresh = receipts[\"source/source46.json\"]\n    require(fresh[\"schema\"] == \"resonance-madlad7-v2-installed-owner-source46/1\"\n            and fresh[\"status\"] == \"PASS\" and type(fresh[\"tests\"]) is int\n            and type(fresh[\"expected_tests\"]) is int and fresh[\"tests\"] == fresh[\"expected_tests\"] == 46\n            and fresh[\"qualification_commit\"] == qualifier\n            and fresh[\"application_commit\"] == APP and fresh[\"application_tree\"] == TREE\n            and fresh[\"source_before\"] == fresh[\"source_after\"] == sources\n            and fresh[\"error_type\"] is None and fresh[\"source_worktree_unchanged\"] is True\n            and fresh[\"source40_source62\"] == \"ACTUAL_ORIGINAL_RECEIPTS_REUSED_NOT_REEXECUTED\",\n            \"The original fresh46 source result is incomplete.\")\n    check_modules(fresh, ((\"session\", \"MadladV2SessionEvidenceContracts\", 15),\n                          (\"witness\", \"MadladV2NativeWitnessContracts\", 7),\n                          (\"controller\", \"OwnerLifetimeContracts\", 10),\n                          (\"exports\", \"CompleteExportContracts\", 14)))\n    for result in fresh[\"results\"]:\n        name = result[\"module\"]\n        check_test_report(receipts[\"source/source46-\" + name + \".json\"], result[\"expected_tests\"])\n        for stream in (\"stdout\", \"stderr\"):\n            path = \"source/source46-\" + name + \".\" + stream + \".log\"\n            require(files[path] == result[\"logs\"][stream], \"A complete original fresh46 log differs.\")\n",
+          "occurrences": 1
+        }
+      ]
+    }
+  },
+  "syntax_only": {
+    "helper_AST_parse": true,
+    "native_embedded_python_blocks_AST_parsed": 5,
+    "child_runner_AST_parsed": true,
+    "current_PINS_and_cases_and_GATES_AST_literal_values_verified": true,
+    "no_child_script_test_or_native_invocation": true
+  },
+  "downstream_scope": {
+    "root": "Independent native/helper review, exact candidate tree and publication decision; direct Python/JS/audit metadata successors.",
+    "product": "Private91 source46 report block and helper binding; fallbackc463 helper binding.",
+    "original_source22": "Unchanged preserved separate queued authority under release's sole monitoring; no status was queried and no result has been substituted.",
+    "future_current_job": "All46 fresh contracts must actually PASS before acquisition. None is labelled already executed by this source packet."
+  },
+  "actions": {
+    "new_source_tests_executed": false,
+    "native_or_model_executed": false,
+    "workflow_polling": false,
+    "branch_or_ref_created": false,
+    "tree_or_commit_created": false,
+    "actual_installed_acceptance": false
+  }
+}

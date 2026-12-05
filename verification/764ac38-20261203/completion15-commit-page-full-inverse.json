@@ -1,0 +1,187 @@
+{
+  "schema": "resonance-madlad7-v2-direct-commit-identity-page-source-addendum/1",
+  "status": "SOURCE_ONLY_NO_ACTUAL_INSTALLED_RECOVERY_OR_ANALYSIS",
+  "reason": {
+    "source": "Root's actual complete staged native REST commit response observations; this agent performed no endpoint probe.",
+    "qualifier_observed": "f3bbe2e91e75fb68761a276db0e793fa75f1c629",
+    "ordinary_REST_response_reported_bytes": 1126587,
+    "existing_API_document_bound_bytes": 1048576,
+    "real_REST_page1_response_reported_bytes": 60903,
+    "selected_route": "/commits/{actual.qualifier}?per_page=1",
+    "consumed_fields": "Only the original exact commit sha and nested commit.tree.sha identity predicates; the changed-file patch array is not consumed.",
+    "scope": "The entire returned first response page is retained unchanged. It is not represented as the entire changed-file patch collection. Root's separate complete3308-tree/all48-additions proof remains the source-tree authority."
+  },
+  "sources": {
+    "python": {
+      "blob": "e437426ec66ff349757d369135fca5e9a861aa09",
+      "bytes": 23095,
+      "sha256": "26a80305311293961b4ebaf16f2e3daad0041784b12aeed3d440f7848ad8152f",
+      "path": "source46_direct_page1.py",
+      "readback": "EXACT"
+    },
+    "javascript": {
+      "blob": "86f00775a8980b2282d5029d44ff34fb0e6043d8",
+      "bytes": 15151,
+      "sha256": "86058a62b58a4781ae001b4c10f3555e37560ba71f895aa806cfdeef12b80584",
+      "path": "source46_direct_page1.js",
+      "readback": "EXACT"
+    },
+    "derived_metadata": {
+      "blob": "1b97fc020acf4a85b942d4a17ac6e4e713cf41ed",
+      "bytes": 5031,
+      "sha256": "3f092582826059a1256b799e880f704ea2d4b7c5998aef33bf3cdb23da56d2bb",
+      "path": "execution_metadata_page1.py",
+      "retained_filename": "execution_metadata_rest.py",
+      "readback": "EXACT"
+    }
+  },
+  "baselines": {
+    "python": {
+      "blob": "0cadde264217cb4d7668f2fde7b3213a0839253a",
+      "bytes": 22929,
+      "sha256": "a080946f9217ef4d2d2ea0beb706c9a677fd054f6232b94ae362c00ba3370ab1"
+    },
+    "javascript": {
+      "blob": "d2d3b018c7bd929a20a9f9f1322df51cdd4ee86d",
+      "bytes": 14793,
+      "sha256": "960d1536a65620d9d7ce3260bd7311d2969367f836463fdce0cc836f0610543a"
+    },
+    "derived_metadata": {
+      "blob": "75e8e979373336da37b95434ba8c795b4a0ab34a",
+      "bytes": 5015,
+      "sha256": "448574df3f2fd6ac75ce8aa47d2be46978d4226cc7bf830eca93983b80219db9"
+    },
+    "direct_source46_binding_packet": "f84319c352e6de06c34b236461576e36a243e093",
+    "independent_binding_peer": "403f76d5934ed5a06f036b7140cc9e39f35e7931"
+  },
+  "complete_inverse_proofs": {
+    "python": {
+      "unique_regions": 3,
+      "forward_exact": true,
+      "inverse_exact": true,
+      "changes": [
+        {
+          "label": "exact derived metadata whole identity",
+          "before": "    \"derived\": {\"blob\": \"75e8e979373336da37b95434ba8c795b4a0ab34a\", \"bytes\": 5015,\n                \"sha256\": \"448574df3f2fd6ac75ce8aa47d2be46978d4226cc7bf830eca93983b80219db9\"},\n",
+          "after": "    \"derived\": {\"blob\": \"1b97fc020acf4a85b942d4a17ac6e4e713cf41ed\", \"bytes\": 5031,\n                \"sha256\": \"3f092582826059a1256b799e880f704ea2d4b7c5998aef33bf3cdb23da56d2bb\"},\n",
+          "occurrences": 1
+        },
+        {
+          "label": "only first of five original metadata source transforms changes",
+          "before": "        (\"\\\"/git/commits/\\\"\", \"\\\"/commits/\\\"\"),\n",
+          "after": "        (\"\\\"/git/commits/\\\" + actual[\\\"qualifier\\\"]\", \"\\\"/commits/\\\" + actual[\\\"qualifier\\\"] + \\\"?per_page=1\\\"\"),\n",
+          "occurrences": 1
+        },
+        {
+          "label": "exact actual commit response page in supplied manifest",
+          "before": "        \"commit\": \"/commits/\" + actual[\"qualifier\"],\n",
+          "after": "        # Complete returned page for commit identity, not all changed-file patches.\n        \"commit\": \"/commits/\" + actual[\"qualifier\"] + \"?per_page=1\",\n",
+          "occurrences": 1
+        }
+      ]
+    },
+    "javascript": {
+      "unique_regions": 3,
+      "forward_exact": true,
+      "inverse_exact": true,
+      "changes": [
+        {
+          "label": "exact page1 Python adapter identity",
+          "before": "const ADAPTER={blob:\"0cadde264217cb4d7668f2fde7b3213a0839253a\",bytes:22929,\n sha256:\"a080946f9217ef4d2d2ea0beb706c9a677fd054f6232b94ae362c00ba3370ab1\"};",
+          "after": "const ADAPTER={blob:\"e437426ec66ff349757d369135fca5e9a861aa09\",bytes:23095,\n sha256:\"26a80305311293961b4ebaf16f2e3daad0041784b12aeed3d440f7848ad8152f\"};",
+          "occurrences": 1
+        },
+        {
+          "label": "exact page1 derived metadata identity",
+          "before": " derived:{blob:\"75e8e979373336da37b95434ba8c795b4a0ab34a\",bytes:5015,\n  sha256:\"448574df3f2fd6ac75ce8aa47d2be46978d4226cc7bf830eca93983b80219db9\"}",
+          "after": " derived:{blob:\"1b97fc020acf4a85b942d4a17ac6e4e713cf41ed\",bytes:5031,\n  sha256:\"3f092582826059a1256b799e880f704ea2d4b7c5998aef33bf3cdb23da56d2bb\"}",
+          "occurrences": 1
+        },
+        {
+          "label": "exact genuine complete commit response page path, with scope explicit",
+          "before": " const collection=helperViews[\"api/artifact.json\"];\n",
+          "after": " // This is the complete returned commit-identity page, not all changed-file patches.\n const commitPath=\"/commits/\"+expectedAuthority.actual.qualifier+\"?per_page=1\";\n eq(report.input_provenance.api.commit.requested_url,\n   \"https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS\"+commitPath,\n   \"actual complete commit identity response page request\");\n const collection=helperViews[\"api/artifact.json\"];\n",
+          "occurrences": 1
+        }
+      ]
+    },
+    "derived_metadata": {
+      "unique_regions": 1,
+      "forward_exact": true,
+      "inverse_exact": true,
+      "changes": [
+        {
+          "label": "bounded genuine complete REST commit identity response page",
+          "before": "        \"commit\": \"/commits/\" + actual[\"qualifier\"],",
+          "after": "        \"commit\": \"/commits/\" + actual[\"qualifier\"] + \"?per_page=1\",",
+          "occurrences": 1
+        }
+      ]
+    }
+  },
+  "original_metadata_derivation": {
+    "original_source": {
+      "helper": "0469d72d9de5927c15b60e0ff8ed14cda006fc2b",
+      "function": "execution_metadata",
+      "bytes": 3796,
+      "sha256": "526ce4a061354c6378e153d483cdb9d06a56ccac3242f0d0a30de7be2cc2e89e",
+      "computed_function_git_identity": "246c4d1e4c137d03d727f71650c78af8fdb175b3"
+    },
+    "exact_five_region_count": 5,
+    "old_first_transform": [
+      "\"/git/commits/\"",
+      "\"/commits/\""
+    ],
+    "new_first_transform": [
+      "\"/git/commits/\" + actual[\"qualifier\"]",
+      "\"/commits/\" + actual[\"qualifier\"] + \"?per_page=1\""
+    ],
+    "other_four_full_transform_pairs_byte_exact": true,
+    "derived_complete_identity": {
+      "blob": "1b97fc020acf4a85b942d4a17ac6e4e713cf41ed",
+      "bytes": 5031,
+      "sha256": "3f092582826059a1256b799e880f704ea2d4b7c5998aef33bf3cdb23da56d2bb"
+    },
+    "independently_extracted_original_via_Python_AST_then_literal_eval_transforms_and_full_inverse": true,
+    "all_original_run_job_step_artifact_row_commit_tree_workflow_field_assertions_unchanged": true,
+    "complete_artifact_collection_guard_unchanged": true,
+    "raw_API_bytes_or_parsed_values_rewritten": false
+  },
+  "coupling": {
+    "python_metadata_source_pin_exact": true,
+    "manifest_expected_commit_requested_URL": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/commits/{actual.qualifier}?per_page=1",
+    "JS_helperViews_commit": "Complete genuine returned first REST response page, with original nested commit/tree fields.",
+    "JS_requested_URL_guard_matches_manifest_and_derived_path": true,
+    "JS_new_Python_and_metadata_whole_pins_exact": true,
+    "exact_helper": "0469d72d9de5927c15b60e0ff8ed14cda006fc2b",
+    "api_commit_original_file": "api/commit.json",
+    "original_bytes_rehashed_before_after_and_retained_unchanged": true
+  },
+  "unchanged": {
+    "helper": "0469d72d9de5927c15b60e0ff8ed14cda006fc2b",
+    "native": "40991c7ccbfa0e6a144ba449c22e1dcb3198cd23",
+    "private": "81e50de6b62bdf938ca67c9e7780033f15d18dae",
+    "fallback_reader": "e54f95629de4fbb94b827cbd6bdde1cf3c502f5e",
+    "audit_pack": "a6d94e96429f0cf09cf6825c1d9c3eda94b33cc2",
+    "all_five_audit_programs": true,
+    "API_document_cap_bytes": 1048576,
+    "all_other_archive_member_count_CRC_kit_source_runtime_native_deadline_caps_and_checks": true,
+    "model_runtime_recipe_corpus_original_quality_criteria": true
+  },
+  "validation": {
+    "full_Git_byte_SHA_readbacks": true,
+    "all_unique_forward_inverse_proofs": true,
+    "Python_AST_parse_and_static_source_derivation_only": true,
+    "JS_syntax_compile_without_invocation": true
+  },
+  "actions": {
+    "actual_metadata_validator_invoked": false,
+    "actual_recovery_executed": false,
+    "analyses_executed": false,
+    "source_contracts_executed": false,
+    "model_or_native_executed": false,
+    "API_probe_or_polling": false,
+    "workflow_tree_commit_branch_or_ref_changes": false
+  },
+  "handoff": "Use source46_direct_page1.py and source46_direct_page1.js for the future direct-local installed original recovery. Supply the genuine unchanged API page with the exact requested URL. No actual installed authority or acceptance is asserted by this source preparation."
+}
