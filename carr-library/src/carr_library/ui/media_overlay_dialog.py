@@ -423,12 +423,23 @@ class MediaOverlayDialog:
         self._cancel_media()
         serial = self.serial
         def alive():
-            return (not self.closed and not self.close_pending and not self.stop_pending
+            if not (not self.closed and not self.close_pending and not self.stop_pending
                     and self.future is None and self.session is session and self.serial == serial
                     and not self.cancelled.is_set() and self.player is player
                     and session.player is player and session.document is document
                     and player.native is native and self.device.GetSelection() == index
-                    and 0 <= index < len(self.device_ids) and self.device_ids[index] == device_id)
+                    and 0 <= index < len(self.device_ids) and self.device_ids[index] == device_id):
+                return False
+            try:
+                same_settings = self._playback_settings() == (controls, budget)
+            except (TypeError, ValueError, OverflowError):
+                same_settings = False
+            if not same_settings:
+                # Invalidate this admission even if the user later restores its fields.
+                self.serial += 1
+                self._say('Playback settings changed. Choose Play again to use the current settings.')
+                return False
+            return True
         def begin():
             if not alive():
                 return
