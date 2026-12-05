@@ -1,0 +1,31 @@
+{
+  "incremental_backup_sha256": "fc2579ca9e6506390dfc01506ebe8208aa1dfb56dc004a7d44f89db10414cfdb",
+  "expected": "masked",
+  "matched_expectation": true,
+  "cases": [
+    {
+      "operation": "verify",
+      "classification": "masked",
+      "returned_exception": "OSError",
+      "same_primary_exception": false,
+      "primary_retained_only_as_context": true,
+      "read_bytes_before_stop": [
+        1048576
+      ],
+      "media_and_published_snapshots_unchanged": true
+    },
+    {
+      "operation": "parent-create",
+      "classification": "masked",
+      "returned_exception": "OSError",
+      "same_primary_exception": false,
+      "primary_retained_only_as_context": true,
+      "read_bytes_before_stop": [
+        1048576
+      ],
+      "media_and_published_snapshots_unchanged": true
+    }
+  ],
+  "scope": "Linux source, real synthetic canonical snapshots and final Stop; injected cleanup OSError after real cleanup. No native Windows or completion claim.",
+  "commit": "c06dce10e8d16a20a7541a9383b9594b0a67c39a"
+}

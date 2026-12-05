@@ -1,0 +1,86 @@
+{
+  "schema": "resonance.independent-composed-content-review/1",
+  "commit": "d74291f112da1a102448263391574e5dd91e99cf",
+  "tree": "c0eccb5bd41168936c556f63c5c9e47a215868ba",
+  "parent": "e247b7578a9f89d73be2a36e16e7beb9b4cc2d8c",
+  "status": "ACCEPT_EXACT_SOURCE_CORE_SCOPE",
+  "source_manifest_files_verified_after_tests": 544,
+  "source_files": {
+    "audio/jobs.py": "2ebbbb2d49df5906a4e0c7042ebf93c4cee3adf441fc3c259070cff9de6350c9",
+    "audio/media_conversion.py": "cd7faa6cfae60c78fbfa110f3b8de3c063061a6d1b3be6e0d4199799a60e14a2",
+    "audio/kx47_named_voice.py": "ba52b028270e42a801537f14dd55b95728ce3e8d1eea3b576cbf3993638e353d",
+    "audio/kx47_omnivoice.py": "af51b32495f7aaf2723faf365ac139ee6b8cc58ddb279d68530f7074085e990c",
+    "audio/omnivoice_avx2.py": "796aea3d45cb3973b44c05b01551bc844d02ae6d25b3f78c0918fb5faed233aa",
+    "ui/media_conversion.py": "66c40aac33061513b525fecaf608c2ca90a6628c690c7bb33998efcb8288f493"
+  },
+  "independent_voice": {
+    "cases": 56,
+    "passed": 56,
+    "failed": 0,
+    "skipped": 0,
+    "groups": {
+      "named_voice": 14,
+      "three_omnivoice_routes": 42
+    }
+  },
+  "media": {
+    "commit": "d74291f112da1a102448263391574e5dd91e99cf",
+    "accepted": true,
+    "exit_codes": {
+      "independent": 0,
+      "media": 0,
+      "ui": 0,
+      "retained_quota": 0,
+      "event_stop": 0,
+      "content_bound": 0
+    },
+    "pytest": {
+      "independent": {
+        "cases": 46,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "media": {
+        "cases": 91,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "ui": {
+        "cases": 30,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "retained_quota": {
+        "cases": 3,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "counting_note": "Suites overlap; counts are separate, not summed unique features.",
+    "limits": [
+      "Exact committed source only; no native Windows or GUI claim.",
+      "Original local logs retained; summary contains no raw logs or local paths.",
+      "FFmpeg and FFprobe are required for the retained-input quota gate."
+    ]
+  },
+  "reviewed_retention": [
+    "same held raw receipt bytes for strict JSON decode and SHA256",
+    "pending retained input disk allowance",
+    "bounded final media reader with primary InterruptedError before and after each read",
+    "shared voice hash retains length plus one EOF byte and Stop before EOF",
+    "separate pure UI session cancellation, ordinary observers outside final content pass"
+  ],
+  "harness_correction": "An initial invocation named a nonexistent local test file and ran zero cases. The original no-case log is retained separately; the corrected invocation changed only that path, not source or test assertions.",
+  "counting": "The source groups overlap existing author coverage. Report every group separately; do not sum overlapping runs as distinct product features.",
+  "remaining": [
+    "incremental-backup pure cancellation composition and primary-cleanup correction",
+    "final exact source/control binding and focused/bulk inventory",
+    "actual Windows and installed-wheel acceptance",
+    "actual NVDA consumer and original delivery artifacts"
+  ],
+  "scope": "Linux source only. No raw execution logs, XML, environment paths, user content or model data included."
+}
