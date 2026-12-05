@@ -1,6 +1,7 @@
 """Use the reviewed local KX-47 GGUF runtime as a registered Studio voice."""
 from contextlib import ExitStack, contextmanager
 import csv
+import io
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -283,7 +284,8 @@ def _catalog(stream):
         raise ValueError('The OmniVoice language catalog exceeds its byte budget.')
     codes = set()
     try:
-        rows = csv.DictReader(raw.decode('utf-8-sig').splitlines(), delimiter='\t', strict=True)
+        rows = csv.DictReader(io.StringIO(raw.decode('utf-8-sig'), newline=''),
+                              delimiter='\t', strict=True)
         fields = rows.fieldnames or []
         if (fields.count('language_id') != 1 or len(fields) != len(set(fields))
                 or not all(fields)):
@@ -295,6 +297,8 @@ def _catalog(stream):
             if _language(code) != code or code in codes:
                 raise ValueError('The OmniVoice language catalog contains a duplicate or noncanonical ID.')
             codes.add(code)
+            if len(codes) > 1024:
+                raise ValueError('The OmniVoice language count exceeds the profile limit.')
     except csv.Error as exc:
         raise ValueError('The OmniVoice language catalog has invalid TSV syntax.') from exc
     if not codes:

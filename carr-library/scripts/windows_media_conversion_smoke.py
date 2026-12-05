@@ -354,6 +354,30 @@ def run_native(source=None, output_format='flac', video=False, stereo=False, ui_
                           and not broker.snapshot()['leases'])
                     check('verified status is in the selected interface language',
                           view.status.GetValue().startswith(verified_status))
+                    # Inject a refusal at the existing native dispatch boundary,
+                    # not a failure of FFmpeg or a second media implementation.
+                    previous = view.summary
+                    previous_label = view.outputs.GetString(0)
+                    native_dispatch = frame.run_job
+                    refused = []
+                    def refuse(title, operation, **options):
+                        refused.append(title)
+                        return False
+                    frame.run_job = refuse
+                    try:
+                        for action in ('start', 'verify'):
+                            press(view, action)
+                            check('refused native ' + action + ' retains last verified output',
+                                  view.summary is previous
+                                  and view.outputs.GetCount() == 1
+                                  and view.outputs.GetString(0) == previous_label
+                                  and view.buttons['export'].IsEnabled()
+                                  and not view.session.busy and not frame.working)
+                        check('both native dispatch refusals leave receipt and source unchanged',
+                              len(refused) == 2 and service.verify(view.current_job)['outputs']
+                              == [state['output']] and original.read_bytes() == original_bytes)
+                    finally:
+                        frame.run_job = native_dispatch
                     identity = view.current_job
                     if video:
                         exported = service.export(identity, root / 'Витяг Ω')

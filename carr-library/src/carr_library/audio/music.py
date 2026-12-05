@@ -575,6 +575,38 @@ def _validate_fluidsynth_cli_config_version(version):
         raise ModelManifestError('FluidSynth CLI configuration isolation requires a reviewed pre-2.5 runtime; use the library backend.')
 
 
+# Match the pinned ACE-Step model_downloader._contains_model_weights names.
+# A complete inventory proves identity, not that it contains model weights.
+_ACESTEP_WEIGHT_NAMES = (
+    'model.safetensors', 'model.safetensors.index.json',
+    'pytorch_model.bin', 'pytorch_model.bin.index.json',
+    'diffusion_pytorch_model.safetensors', 'diffusion_pytorch_model.safetensors.index.json',
+    'diffusion_pytorch_model.bin', 'diffusion_pytorch_model.bin.index.json',
+)
+
+
+def _acestep_component_weights(manifest, component, cancelled):
+    if cancelled():
+        raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
+    prefix = 'checkpoints/' + component
+    manifest.directory(prefix)
+    inventory = dict(manifest.files)
+    found = False
+    for name in _ACESTEP_WEIGHT_NAMES:
+        if cancelled():
+            raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
+        relative = prefix + '/' + name
+        if relative in inventory:
+            asset = manifest.asset(relative)
+            if not asset.is_file() or asset.stat().st_size == 0:
+                raise ModelManifestError(f'ACE-Step checkpoint contains an empty or invalid weights artifact: {component}.')
+            found = True
+    if not found:
+        raise ModelManifestError(f'ACE-Step checkpoint has no recognized weights artifact: {component}.')
+    if cancelled():
+        raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
+
+
 def _music_profile(manifest, engine, cancelled=lambda: False):
     options = manifest.settings
     _number(options.get('timeout_seconds', 3600), 1, 86400, 'Music worker time budget')
@@ -615,7 +647,7 @@ def _music_profile(manifest, engine, cancelled=lambda: False):
         if not isinstance(name, str) or not re.fullmatch(r'acestep-v15-(turbo|base|sft)', name):
             raise ModelManifestError('Choose a reviewed ACE-Step 1.5 turbo, base or SFT checkpoint.')
         for component in ('vae', 'Qwen3-Embedding-0.6B', name):
-            manifest.directory('checkpoints/' + component)
+            _acestep_component_weights(manifest, component, cancelled)
         _number(options.get('chunk_seconds', 30), 10, 120, 'ACE-Step chunk seconds')
         threads = options.get('threads', 2)
         steps = options.get('inference_steps', 8 if name.endswith('turbo') else 32)

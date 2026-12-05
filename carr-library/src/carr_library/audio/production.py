@@ -910,6 +910,9 @@ def _publish_verified_output(staged_output, output_dir, snapshots, *, cancelled,
         check_cancelled(cancelled)
         if recheck_inputs is not None:
             recheck_inputs()
+            # Input verification can take time after the last output hash.
+            # Recheck output identities again before allowing the native move.
+            _verify_output_snapshots(identities, cancelled=cancelled)
         check_cancelled(cancelled)
         if file_identity(staged_output.lstat()) != directory_identity:
             raise RuntimeError('The staged production artifact inventory changed during publication.')

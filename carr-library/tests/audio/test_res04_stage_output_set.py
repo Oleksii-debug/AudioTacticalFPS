@@ -159,3 +159,72 @@ def test_existing_destination_is_never_replaced(tmp_path):
                                             source_guard=lambda: None)
     assert stage.is_dir()
     assert (output/'owner.txt').read_text('utf-8') == 'existing destination'
+
+
+@pytest.mark.parametrize('target', TARGETS)
+@pytest.mark.parametrize('boundary', [1, 2])
+def test_stage_mutation_during_final_input_recheck_is_refused(tmp_path, target, boundary):
+    import os
+
+    stage, output, _, _, snapshots = stage_output(tmp_path)
+    calls = 0
+    changed = []
+
+    def input_guard():
+        def recheck_inputs():
+            nonlocal calls
+            calls += 1
+            if calls == boundary:
+                path = stage / target
+                before = path.stat()
+                directory_before = production.file_identity(stage.lstat())
+                data = path.read_bytes()
+                path.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+                os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns + 2_000_000_000))
+                assert path.stat().st_size == before.st_size
+                assert path.stat().st_mtime_ns != before.st_mtime_ns
+                assert production.file_identity(stage.lstat()) == directory_before
+                changed.append(target)
+        return recheck_inputs
+
+    with pytest.raises(RuntimeError, match='changed'):
+        production._publish_verified_output(stage, output, snapshots, cancelled=lambda: False,
+            source_guard=lambda: None, input_guard=input_guard)
+    assert changed == [target] and calls == boundary
+    assert stage.is_dir() and not output.exists()
+
+
+def test_unchanged_stage_with_final_input_recheck_publishes(tmp_path):
+    stage, output, _, _, snapshots = stage_output(tmp_path)
+    calls = []
+    before = {p.name: p.read_bytes() for p in stage.iterdir()}
+
+    def input_guard():
+        return lambda: calls.append(True)
+
+    production._publish_verified_output(stage, output, snapshots, cancelled=lambda: False,
+        source_guard=lambda: None, input_guard=input_guard)
+    assert calls == [True, True]
+    assert not stage.exists()
+    assert {p.name: p.read_bytes() for p in output.iterdir()} == before
+
+
+@pytest.mark.parametrize('boundary', [1, 2])
+def test_cancel_during_final_input_recheck_retains_stage(tmp_path, boundary):
+    stage, output, _, _, snapshots = stage_output(tmp_path)
+    calls = 0
+    stopped = False
+
+    def input_guard():
+        def recheck_inputs():
+            nonlocal calls, stopped
+            calls += 1
+            if calls == boundary:
+                stopped = True
+        return recheck_inputs
+
+    with pytest.raises(RenderCancelled):
+        production._publish_verified_output(stage, output, snapshots, cancelled=lambda: stopped,
+            source_guard=lambda: None, input_guard=input_guard)
+    assert calls == boundary and stopped
+    assert stage.is_dir() and not output.exists()
