@@ -217,7 +217,7 @@ class TranslationService:
                 if structure is None else 'ordered documents, exact original sections, paragraph boundaries and explicit heading levels; other layout and translation quality are not qualified')}
 
     def submit(self, profile, value, source, target, *, approval, title='Translation', glossary='',
-               structure=None, cancelled=lambda: False):
+               structure=None, cancelled=lambda: False, expected_language_catalog_sha256=None):
         if cancelled():
             raise InterruptedError('Translation preparation cancelled before a job was committed.')
         structure = _local_structure(profile, value, structure)
@@ -225,6 +225,11 @@ class TranslationService:
             structure = _json_value(validate_structure(structure, value))
             self._verify_structure_sources(structure, cancelled=cancelled)
         preview = self.preview(profile, value, source, target, glossary=glossary, structure=structure)
+        # A reviewed UI inventory must be the one actually bound to the new
+        # checkpoint, not a silently substituted inventory after consent.
+        if (expected_language_catalog_sha256 is not None
+                and preview['language_catalog_sha256'] != expected_language_catalog_sha256):
+            raise PermissionError('The reviewed translation language inventory changed. Preview it again.')
         if not isinstance(approval, JobApproval):
             raise PermissionError('Review a fresh exact translation approval.')
         parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider))
@@ -513,7 +518,8 @@ class TranslationService:
                         'translated.txt': translated, 'original.txt': job['source_text'], 'bilingual.txt': bilingual}
             if job.get('structure') is not None:
                 payloads.update(export_structure(job['structure'], job['receipts'], cancelled=cancelled,
-                    splitter=profile_splitter(job['profile']['provider'], schema=job['schema'])))
+                    splitter=profile_splitter(job['profile']['provider'], schema=job['schema']),
+                    source_language=job['source_language'], target_language=job['target_language']))
             hashes, sizes = {}, {}
             for name, value in payloads.items():
                 if cancelled():
