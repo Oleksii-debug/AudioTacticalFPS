@@ -143,3 +143,67 @@ def test_provenance_and_measured_chapters_jointly(tmp_path, marked, identity, ch
     expected = result if identity in ('valid', 'legacy') and chapter_fault == 'valid' else None
     assert actual == expected
     assert before == {p.name: hashlib.sha256(p.read_bytes()).digest() for p in tmp_path.iterdir()}
+
+
+@pytest.mark.parametrize('marked', (False, True))
+@pytest.mark.parametrize('phase', ('master-geometry', 'marker-master', 'chapter-1', 'chapter-2'))
+@pytest.mark.parametrize('kind', (TimeoutError, OSError))
+def test_retained_pcm_deadline_is_not_corruption(tmp_path, monkeypatch, marked, phase, kind):
+    """Distinguish a deadline from invalid PCM at every nested receipt boundary."""
+    from carr_library.audio import production
+
+    plan, receipt = _fixture(tmp_path, marked=marked)
+    _write(tmp_path, receipt)
+    before = {p.name: hashlib.sha256(p.read_bytes()).digest() for p in tmp_path.iterdir()}
+    real_info = production.audio.wav_info
+    names = []
+    error = kind('Injected one-shot PCM verification failure')
+    target = {'master-geometry': 1, 'marker-master': 2, 'chapter-1': 3, 'chapter-2': 4}[phase]
+
+    def read(path):
+        names.append(path.name)
+        if len(names) == target:
+            raise error
+        return real_info(path)
+
+    monkeypatch.setattr(production.audio, 'wav_info', read)
+    if kind is TimeoutError:
+        with pytest.raises(TimeoutError) as caught:
+            _verified_output(tmp_path, 'key', lambda: False, plan=plan)
+        assert caught.value is error
+    else:
+        assert _verified_output(tmp_path, 'key', lambda: False, plan=plan) is None
+    assert names == ['master.wav', 'master.wav', 'chapter-000001.wav', 'chapter-000002.wav'][:target]
+    assert before == {p.name: hashlib.sha256(p.read_bytes()).digest() for p in tmp_path.iterdir()}
+    monkeypatch.setattr(production.audio, 'wav_info', real_info)
+    assert _verified_output(tmp_path, 'key', lambda: False, plan=plan) == receipt
+
+
+@pytest.mark.parametrize('marked', (False, True))
+def test_one_shot_deadline_during_marker_callback_propagates(tmp_path, monkeypatch, marked):
+    """A subsequent False cancellation probe must not erase the first deadline."""
+    from carr_library.audio import production
+
+    plan, receipt = _fixture(tmp_path, marked=marked)
+    _write(tmp_path, receipt)
+    before = {p.name: hashlib.sha256(p.read_bytes()).digest() for p in tmp_path.iterdir()}
+    real_verify = production.retained_markers_match
+    deadline = TimeoutError('One-shot review deadline')
+    calls = []
+
+    def boundary(directory, plan, result, cancelled):
+        def stop():
+            calls.append(True)
+            if len(calls) == 2:
+                raise deadline
+            return cancelled()
+        return real_verify(directory, plan, result, stop)
+
+    monkeypatch.setattr(production, 'retained_markers_match', boundary)
+    with pytest.raises(TimeoutError) as caught:
+        _verified_output(tmp_path, 'key', lambda: False, plan=plan)
+    assert caught.value is deadline
+    assert len(calls) == 2
+    assert before == {p.name: hashlib.sha256(p.read_bytes()).digest() for p in tmp_path.iterdir()}
+    monkeypatch.setattr(production, 'retained_markers_match', real_verify)
+    assert _verified_output(tmp_path, 'key', lambda: False, plan=plan) == receipt
