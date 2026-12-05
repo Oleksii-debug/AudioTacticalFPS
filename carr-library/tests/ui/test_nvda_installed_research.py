@@ -61,7 +61,7 @@ class OwnedImportOriginTests(unittest.TestCase):
     @contextmanager
     def fixture(self, mode="installed", installed_distribution=None):
         with TemporaryDirectory() as temporary, ExitStack() as stack:
-            root = Path(temporary)
+            root = Path(temporary).resolve(strict=True)
             checkout, prefix = root / "checkout", root / "environment"
             purelib = prefix / "Lib/site-packages"
             source_roots = {"bootstrap": checkout / "bootstrap",
