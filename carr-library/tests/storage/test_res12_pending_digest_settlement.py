@@ -15,7 +15,7 @@ def test_colliding_stamp_does_not_admit_changed_receipt(tmp_path, monkeypatch, r
     baseline = pending._component_inventory(root, restored_paths=restored_paths)
     # Force the documented NTFS failure mode deterministically on either OS.
     monkeypatch.setattr(pending, '_component_inventory', lambda *args, **kwargs: baseline)
-    monkeypatch.setattr(pending, '_needs_final_pending_digest', lambda: True)
+    monkeypatch.setattr(pending, '_needs_final_pending_digest', lambda: True, raising=False)
     real_entry = pending._entry
     touched = []
 
