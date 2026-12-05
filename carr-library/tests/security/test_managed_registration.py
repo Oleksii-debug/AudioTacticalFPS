@@ -179,3 +179,76 @@ def test_interrupted_registration_replay_publishes_root_first_and_can_retry(regi
     monkeypatch.setattr(native.winreg, 'SetValueEx', original)
     native.restore(root, saved)
     assert native.snapshot(root) == saved
+
+
+@pytest.mark.parametrize('fault', ['registry-write', 'registry-delete', 'shortcut-write',
+                                  'shortcut-delete', 'unrelated-loss'])
+def test_restore_refuses_unverified_readback_and_can_retry(registration, monkeypatch, fault):
+    from carr_library.security import windows_registration as wrapper
+
+    native, root, saved = registration
+    native.winreg.values['DisplayVersion'] = ('new build', 1)
+    native.winreg.values['DisplayIcon'] = ('new icon', 1)
+    for name in LINKS:
+        (native.menu_root / name).write_bytes(b'new shortcut')
+    if fault == 'shortcut-delete':
+        saved['shortcuts'][LINKS[0]] = None
+    if fault == 'unrelated-loss':
+        native.winreg.values['ExtraUserNote'] = ('retain me', 1)
+    with monkeypatch.context() as m:
+        if fault == 'registry-write':
+            original = native.winreg.SetValueEx
+
+            def write(key, name, reserved, kind, value):
+                if name != 'DisplayVersion':
+                    return original(key, name, reserved, kind, value)
+
+            m.setattr(native.winreg, 'SetValueEx', write)
+        elif fault == 'registry-delete':
+            m.setattr(native.winreg, 'DeleteValue', lambda key, name: None)
+        elif fault == 'shortcut-write':
+            original = wrapper.atomic_write
+
+            def write(path, data):
+                if path != native.menu_root / LINKS[0]:
+                    return original(path, data)
+
+            m.setattr(wrapper, 'atomic_write', write)
+        elif fault == 'shortcut-delete':
+            original = Path.unlink
+
+            def unlink(path, *args, **kwargs):
+                if path != native.menu_root / LINKS[0]:
+                    return original(path, *args, **kwargs)
+
+            m.setattr(Path, 'unlink', unlink)
+        else:
+            original = native.winreg.FlushKey
+
+            def flush(key):
+                original(key)
+                native.winreg.values.pop('ExtraUserNote', None)
+
+            m.setattr(native.winreg, 'FlushKey', flush)
+        with pytest.raises(TrustError, match='disagree[s]? with the captured original|unrelated registration value changed'):
+            native.restore(root, saved)
+    # Simulate the owner restoring the unrelated value after reviewed recovery.
+    if fault == 'unrelated-loss':
+        native.winreg.values['ExtraUserNote'] = ('retain me', 1)
+    native.restore(root, saved)
+    observed = native.snapshot(root)
+    if fault == 'unrelated-loss':
+        assert observed['values'].pop('ExtraUserNote') == {'type': 1, 'value': 'retain me'}
+    assert observed == saved
+
+
+def test_restore_readback_preserves_extra_unrelated_values_on_repeat(registration):
+    native, root, saved = registration
+    native.winreg.values['ExtraUserNote'] = ('retain me', 1)
+    native.winreg.values['DisplayIcon'] = ('new icon', 1)
+    saved['shortcuts'][LINKS[0]] = None
+    for _ in range(2):
+        native.restore(root, saved)
+        observed = native.snapshot(root)
+        assert observed['values'].pop('ExtraUserNote') == {'type': 1, 'value': 'retain me'}
+        assert observed == saved
