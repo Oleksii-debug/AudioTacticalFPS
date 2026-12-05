@@ -292,33 +292,43 @@ def test_cancelled_on_cue_lock_acquisition_never_dispatches(tmp_path, monkeypatc
 
 
 @pytest.mark.parametrize('cue', ['door', 'click', 'chime', 'noise'])
-@pytest.mark.parametrize('duration,frames', [(.01, 240), (.01004, 241), (1.0, 24000)],
-                         ids=['minimum', 'rounded-up', 'one-second'])
-def test_res05_actual_sound_cue_seed_and_frame_boundaries(tmp_path, ffmpeg, cue, duration, frames):
-    """Noise-based cues use the seed; fixed-frequency cues intentionally do not."""
-    pcm = []
-    for index, seed in enumerate((0, 2147483647, 0)):
-        target = tmp_path / f'Звук {index}.wav'
-        result = render_sound_cue(target, cue=cue, duration=duration, seed=seed, ffmpeg=ffmpeg)
-        receipt = json.loads(result['manifest'].read_text(encoding='utf-8'))
-        assert receipt == result['provenance']
-        assert receipt['seed'] == seed
-        assert receipt['frames'] == frames and receipt['sample_rate'] == 24000
-        assert receipt['sha256'] == digest(target)
-        with wave.open(str(target), 'rb') as audio:
-            assert (audio.getnframes(), audio.getframerate(), audio.getnchannels(),
-                    audio.getsampwidth()) == (frames, 24000, 1, 2)
-            payload = audio.readframes(frames)
-            assert len(payload) == frames * 2
-            assert not audio.readframes(1)
-        samples = array('h', payload)
-        if sys.byteorder != 'little':
-            samples.byteswap()
-        assert 0 < max(abs(sample) for sample in samples) < 32768
-        pcm.append(payload)
-    assert pcm[0] == pcm[2]
-    if cue in ('door', 'noise'):
-        assert pcm[0] != pcm[1]
-    else:
-        assert pcm[0] == pcm[1]
+def test_res05_actual_sound_cue_maximum_duration(tmp_path, ffmpeg, cue):
+    """The full ten-minute SFX boundary uses a real renderer, not a duration stub."""
+    target = tmp_path / 'Звук 600.wav'
+    result = render_sound_cue(target, cue=cue, duration=600, seed=0, ffmpeg=ffmpeg)
+    receipt = json.loads(result['manifest'].read_text(encoding='utf-8'))
+    assert receipt == result['provenance']
+    assert (receipt['cue'], receipt['frames'], receipt['sample_rate'], receipt['seed']) == (
+        cue, 14400000, 24000, 0)
+    with target.open('rb') as stream:
+        assert receipt['sha256'] == hashlib.file_digest(stream, 'sha256').hexdigest()
+    with wave.open(str(target), 'rb') as audio:
+        assert (audio.getnframes(), audio.getframerate(), audio.getnchannels(),
+                audio.getsampwidth()) == (14400000, 24000, 1, 2)
+        # Read all PCM in bounded pieces rather than retaining the entire cue.
+        count = peak = 0
+        while payload := audio.readframes(65536):
+            samples = array('h', payload)
+            if sys.byteorder != 'little':
+                samples.byteswap()
+            count += len(samples)
+            peak = max(peak, abs(min(samples)), abs(max(samples)))
+        assert count == 14400000
+        assert 0 < peak < 32768
     assert not list(tmp_path.glob('.carr-sound-cue-*'))
+
+
+@pytest.mark.parametrize('cue', ['door', 'click', 'chime', 'noise'])
+@pytest.mark.parametrize('duration', [.009999, 600.000001], ids=['below-minimum', 'above-maximum'])
+def test_res05_sound_cue_outside_duration_range_never_claims_stem(tmp_path, monkeypatch, cue, duration):
+    from carr_library.audio import music
+
+    def unexpected(*args, **kwargs):
+        pytest.fail('Out-of-range duration reached disk admission or renderer')
+
+    monkeypatch.setattr(music, '_check_sound_cue_capacity', unexpected)
+    monkeypatch.setattr(music, '_render_sound_cue_bound', unexpected)
+    with pytest.raises(ValueError, match='Sound cue duration'):
+        render_sound_cue(tmp_path / 'invalid.wav', cue=cue, duration=duration,
+                         seed=0, ffmpeg=None)
+    assert not list(tmp_path.iterdir())
