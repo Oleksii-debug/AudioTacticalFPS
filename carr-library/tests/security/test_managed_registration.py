@@ -230,7 +230,7 @@ def test_restore_refuses_unverified_readback_and_can_retry(registration, monkeyp
                 native.winreg.values.pop('ExtraUserNote', None)
 
             m.setattr(native.winreg, 'FlushKey', flush)
-        with pytest.raises(TrustError, match='disagrees with the captured original|unrelated registration value changed'):
+        with pytest.raises(TrustError, match='disagree[s]? with the captured original|unrelated registration value changed'):
             native.restore(root, saved)
     # Simulate the owner restoring the unrelated value after reviewed recovery.
     if fault == 'unrelated-loss':
