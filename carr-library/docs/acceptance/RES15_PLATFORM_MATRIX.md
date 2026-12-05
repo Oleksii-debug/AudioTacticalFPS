@@ -1,5 +1,19 @@
 # RES-15 — єдина матриця приймання 18 напрямів
 
+## 05.12.2026 — фактична відмова source-trust і три точні компонентні прогони кандидата
+
+Receiver `098aabc543b7abf463f89a4b183ca9e76cee3f27`; #2141 candidate `2adac96b248a8069cb4827fdd2613ec084357b9d` (tree e4db193eb3d8c0a979c71a80ddc9b4b9844a584a). No combined PASS on receiver. All 18 final rows remain OPEN.
+
+**FAIL / correction IN_PROGRESS — requirement 17:** [source-trust job](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47448639181/job/145444440305), 29 PASS / 2 FAIL / 1 deselected in source-wheel step, exact checkout. Both failures at tests/packaging/test_source_wheel.py:382, stale reviewed_blob fixture. Actual Windows SBOMs 03aa5cd9b98e8c0e45c885d33d59bb6e7e6447bd and 5ff64eb6788fc059cad5b2b23559f2582414423b match receiver, candidate and merged [#1667](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/1667) exactly. Removing only pypdfium2 5.13.0 selected wheel SHA256 47dcca2a8d507b5fd24f94c3c9d48fb379430f097bc20f01beff6c963ffbcedb restores both historical JSON documents. Both lock blobs still match original test pins. Reuse exact fixture hunk from #2227 (different target, CI queued) in [#2249](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2249), commit 84fe5c7d1e3ce1d17f9a49fafc4b5149bc44f0c4. 22/22 actual fetched-data static checks PASS (11 each); full Python test NOT_RUN in this execution. Only test fixture changed, not SBOM/lock/license/production. [Integrator handoff](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2141#issuecomment-7433293755). Reproduce on patched source: `cd carr-library && python -m pytest -q tests/packaging/test_source_wheel.py -k development_sbom_matches_reviewed_inventory_and_root_revision`. Require new exact-source CI before DONE.
+
+**DONE — evidence audit, requirements 10/11/15/16:** [RES12 run 47448639266](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47448639266), Linux job 145444440561 and Windows 145444440963, each 45 unique strict receipts / 1066 PASS / 0 FAIL/SKIP/exit. Exact checkout confirmed. Windows actual source-only native Save All/Close/Ctrl+S: 98 checks each EN and UK, exact source receipt, NVDA/physical keyboard/installed NOT_RUN. `python scripts/ci_check.py --jobs 2` with logged selectors. Component scope, not full document→search→citation.
+
+**DONE — evidence audit, requirement 9:** [RES09 run 47448639206](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47448639206), Windows job 145444439925 and Linux 145444440285, each 27 unique strict receipts / 1388 PASS / 0 FAIL/SKIP/exit. Exact checkout confirmed; `python scripts/ci_check.py --jobs 2`, plus explicit `--allow-loopback` cohort. Source wire/literal contract, not actual translation quality.
+
+**DONE — evidence audit, requirement 1:** [OmniVoice run 47448639169](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47448639169), Windows job 145444439859 1990 PASS / 1 SKIP, Linux job 145444440410 1991 PASS. Windows skip: tests/audio/test_omnivoice_silence.py:133 POSIX replacement only; Windows retains deny-write/delete handle. Exact checkout confirmed; source-only, not neural voice inference/listening.
+
+Both integrated source jobs for #2141 skipped; [#2228 run 47472683426](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47472683426) remains queued. No compilation/installation, no full assembled routes, no hearing, no NVDA or signed rollback performed here. Counts overlap; never sum across jobs. Current evidence applies only to its exact candidate.
+
 ## 05.12.2026 — завершення скасованої інвентаризації голосів (ТЗ 1, 16, 18)
 
 Receiver `098aabc543b7abf463f89a4b183ca9e76cee3f27`; #2141 candidate `2adac96b248a8069cb4827fdd2613ec084357b9d` unchanged. The two touched blobs match on both trees: language_matrix.py `e779374c9c428d1c02ff0ab454773be1c05e32b7`, test_ui.py `816dcd631d0722c4db85fddea092492749d1addb`. #2237 changes different hunks. 
