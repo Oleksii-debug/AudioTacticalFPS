@@ -1,0 +1,293 @@
+{
+  "schema": "resonance-installed-workflow-connector-representation-update/1",
+  "status": "SOURCE_PREPARATION_ONLY",
+  "reason": "github_fetch contents returns decoded file text; the purpose-built fetch_file returns the genuine complete base64 structured object with immutable URL and Git SHA.",
+  "workflow_original_structured_object": {
+    "blob": "3d5862c74aa7fc390f5b3db4fe2b81709025e342",
+    "bytes": 77769,
+    "sha256": "a08a1adfbdfcf104b07f2c19d3dcc3deee7cb6c88c55e043e70641e9ed9a2e30"
+  },
+  "whole_connector_return": {
+    "blob": "7702d38114a26ee0f3bc475b0fc44ee4e5487a58",
+    "bytes": 77916,
+    "sha256": "db78fe5a7884d9856cabd7c58162ba58538fb47075988b3f0502af0c7063d61f"
+  },
+  "changed_local_data_sources": {
+    "execution_metadata_page1.py": {
+      "old": {
+        "blob": "1b97fc020acf4a85b942d4a17ac6e4e713cf41ed",
+        "bytes": 5031,
+        "sha256": "3f092582826059a1256b799e880f704ea2d4b7c5998aef33bf3cdb23da56d2bb"
+      },
+      "new": {
+        "blob": "da3b287ad71076d2995024509ca4b3e101b62462",
+        "bytes": 5375,
+        "sha256": "ed40ace22d0ec476b6b05280fb616a75b0c9def6880d8d7c4e8ea67ea7fccc79"
+      },
+      "transforms": [
+        {
+          "label": "actual structured workflow predicate",
+          "before": "    require(workflow[\"type\"] == \"file\" and workflow[\"path\"] == WORKFLOW\n            and workflow[\"sha\"] == producer[\"workflow_blob\"] and workflow[\"encoding\"] == \"base64\",\n            \"The installed producer workflow is not in the admitted commit.\")\n",
+          "after": "    require(type(workflow) is dict and set(workflow) ==\n                {\"content\", \"encoding\", \"sha\", \"display_url\", \"display_title\"}\n            and workflow[\"display_url\"] == \"https://github.com/\" + REPOSITORY\n                + \"/blob/\" + actual[\"qualifier\"] + \"/\" + WORKFLOW\n            and workflow[\"display_title\"] == WORKFLOW.rsplit(\"/\", 1)[-1]\n            and workflow[\"sha\"] == producer[\"workflow_blob\"]\n            and workflow[\"encoding\"] == \"base64\" and type(workflow[\"content\"]) is str,\n            \"The complete actual fetch_file response does not bind the immutable workflow.\")\n"
+        }
+      ],
+      "whole_inverse_byte_exact": true
+    },
+    "recover_installed_owner_zip.py": {
+      "old": {
+        "blob": "bf029fcf931c27aa4d8052f4623d909268d1dc2b",
+        "bytes": 23094,
+        "sha256": "743bc24757639efc9db2468716321c7ccb800d69d4be2040abcb32a3cbba7b59"
+      },
+      "new": {
+        "blob": "ae7b9e93ef12b0312f4f21ab0d201a60aecd1917",
+        "bytes": 25029,
+        "sha256": "b31605eedb90d891b1aba37fe2c6e495f14ca4f169775f76ec74b157012a8ae3"
+      },
+      "transforms": [
+        {
+          "label": "truthful transport description",
+          "before": "The original GitHub artifact and five unchanged MCP GitHub response bodies are\ninputs.",
+          "after": "The original GitHub artifact, four unchanged MCP fetch response texts and one\nlossless JSON serialization of the actual fetch_file structured result are inputs."
+        },
+        {
+          "label": "input schema representation version",
+          "before": "resonance-madlad7-v2-direct-local-zip-inputs/1",
+          "after": "resonance-madlad7-v2-direct-local-zip-inputs/2"
+        },
+        {
+          "label": "result schema representation version",
+          "before": "resonance-madlad7-v2-direct-local-original-zip/1",
+          "after": "resonance-madlad7-v2-direct-local-original-zip/2"
+        },
+        {
+          "label": "metadata derived blob",
+          "before": "1b97fc020acf4a85b942d4a17ac6e4e713cf41ed",
+          "after": "da3b287ad71076d2995024509ca4b3e101b62462"
+        },
+        {
+          "label": "metadata derived bytes",
+          "before": "5031",
+          "after": "5375"
+        },
+        {
+          "label": "metadata derived sha256",
+          "before": "3f092582826059a1256b799e880f704ea2d4b7c5998aef33bf3cdb23da56d2bb",
+          "after": "ed40ace22d0ec476b6b05280fb616a75b0c9def6880d8d7c4e8ea67ea7fccc79"
+        },
+        {
+          "label": "metadata derivation description",
+          "before": "    \"\"\"Derive reviewed REST paths and collection selection; keep original predicates.\"\"\"",
+          "after": "    \"\"\"Derive exact REST reads and authentic fetch_file workflow representation.\"\"\""
+        },
+        {
+          "label": "six exact metadata transforms",
+          "before": "    transforms = (\n        (\"\\\"/git/commits/\\\" + actual[\\\"qualifier\\\"]\", \"\\\"/commits/\\\" + actual[\\\"qualifier\\\"] + \\\"?per_page=1\\\"\"),\n        (\"commit[\\\"tree\\\"][\\\"sha\\\"]\", \"commit[\\\"commit\\\"][\\\"tree\\\"][\\\"sha\\\"]\"),\n        (\"\\\"artifact\\\": \\\"/actions/artifacts/\\\" + str(artifact[\\\"id\\\"]),\", \"\\\"artifact\\\": \\\"/actions/runs/\\\" + str(actual[\\\"run_id\\\"]) + \\\"/artifacts?per_page=100\\\",\"),\n        (\"    run, jobs, found, commit, workflow = (values[key] for key in paths)\\n\", \"    run, jobs, artifact_collection, commit, workflow = (values[key] for key in paths)\\n    require(type(artifact_collection) is dict\\n            and integer(artifact_collection.get(\\\"total_count\\\"), 1, 100)\\n            and type(artifact_collection.get(\\\"artifacts\\\")) is list\\n            and len(artifact_collection[\\\"artifacts\\\"]) == artifact_collection[\\\"total_count\\\"]\\n            and all(type(item) is dict and integer(item.get(\\\"id\\\"), 1, 2**53 - 1)\\n                    for item in artifact_collection[\\\"artifacts\\\"])\\n            and len({item[\\\"id\\\"] for item in artifact_collection[\\\"artifacts\\\"]}) ==\\n                artifact_collection[\\\"total_count\\\"],\\n            \\\"The complete run-artifacts collection is missing, partial or ambiguous.\\\")\\n    matching = [item for item in artifact_collection[\\\"artifacts\\\"] if item[\\\"id\\\"] == artifact[\\\"id\\\"]]\\n    require(len(matching) == 1, \\\"The admitted artifact is not unique in the complete run collection.\\\")\\n    found = matching[0]\\n\"),\n        (\"    return {\\\"metadata_originals\\\": observed,\\n\", \"    return {\\\"metadata_originals\\\": observed,\\n            \\\"artifact_metadata_selection\\\": {\\n                \\\"representation\\\": \\\"UNCHANGED_FULL_RUN_ARTIFACTS_COLLECTION\\\",\\n                \\\"path\\\": paths[\\\"artifact\\\"], \\\"total_count\\\": artifact_collection[\\\"total_count\\\"],\\n                \\\"selected_artifact_id\\\": found[\\\"id\\\"], \\\"matching_count\\\": len(matching)},\\n\"),\n    )\n",
+          "after": "    transforms = (('\"/git/commits/\" + actual[\"qualifier\"]', '\"/commits/\" + actual[\"qualifier\"] + \"?per_page=1\"'),\n     ('commit[\"tree\"][\"sha\"]', 'commit[\"commit\"][\"tree\"][\"sha\"]'),\n     ('\"artifact\": \"/actions/artifacts/\" + str(artifact[\"id\"]),',\n      '\"artifact\": \"/actions/runs/\" + str(actual[\"run_id\"]) + \"/artifacts?per_page=100\",'),\n     ('    run, jobs, found, commit, workflow = (values[key] for key in paths)\\n',\n      '    run, jobs, artifact_collection, commit, workflow = (values[key] for key in paths)\\n'\n      '    require(type(artifact_collection) is dict\\n'\n      '            and integer(artifact_collection.get(\"total_count\"), 1, 100)\\n'\n      '            and type(artifact_collection.get(\"artifacts\")) is list\\n'\n      '            and len(artifact_collection[\"artifacts\"]) == artifact_collection[\"total_count\"]\\n'\n      '            and all(type(item) is dict and integer(item.get(\"id\"), 1, 2**53 - 1)\\n'\n      '                    for item in artifact_collection[\"artifacts\"])\\n'\n      '            and len({item[\"id\"] for item in artifact_collection[\"artifacts\"]}) ==\\n'\n      '                artifact_collection[\"total_count\"],\\n'\n      '            \"The complete run-artifacts collection is missing, partial or ambiguous.\")\\n'\n      '    matching = [item for item in artifact_collection[\"artifacts\"] if item[\"id\"] == artifact[\"id\"]]\\n'\n      '    require(len(matching) == 1, \"The admitted artifact is not unique in the complete run collection.\")\\n'\n      '    found = matching[0]\\n'),\n     ('    return {\"metadata_originals\": observed,\\n',\n      '    return {\"metadata_originals\": observed,\\n'\n      '            \"artifact_metadata_selection\": {\\n'\n      '                \"representation\": \"UNCHANGED_FULL_RUN_ARTIFACTS_COLLECTION\",\\n'\n      '                \"path\": paths[\"artifact\"], \"total_count\": artifact_collection[\"total_count\"],\\n'\n      '                \"selected_artifact_id\": found[\"id\"], \"matching_count\": len(matching)},\\n'),\n     ('    require(workflow[\"type\"] == \"file\" and workflow[\"path\"] == WORKFLOW\\n'\n      '            and workflow[\"sha\"] == producer[\"workflow_blob\"] and workflow[\"encoding\"] == \"base64\",\\n'\n      '            \"The installed producer workflow is not in the admitted commit.\")\\n',\n      '    require(type(workflow) is dict and set(workflow) ==\\n'\n      '                {\"content\", \"encoding\", \"sha\", \"display_url\", \"display_title\"}\\n'\n      '            and workflow[\"display_url\"] == \"https://github.com/\" + REPOSITORY\\n'\n      '                + \"/blob/\" + actual[\"qualifier\"] + \"/\" + WORKFLOW\\n'\n      '            and workflow[\"display_title\"] == WORKFLOW.rsplit(\"/\", 1)[-1]\\n'\n      '            and workflow[\"sha\"] == producer[\"workflow_blob\"]\\n'\n      '            and workflow[\"encoding\"] == \"base64\" and type(workflow[\"content\"]) is str,\\n'\n      '            \"The complete actual fetch_file response does not bind the immutable workflow.\")\\n'))\n"
+        },
+        {
+          "label": "six inverse regions",
+          "before": "A metadata change escaped the five declared regions.",
+          "after": "A metadata change escaped the six declared regions."
+        },
+        {
+          "label": "separate actual workflow tool arguments",
+          "before": "        require(type(item) is dict and set(item) ==\n                    {\"path\", \"bytes\", \"sha256\", \"tool\", \"requested_url\", \"representation\"}\n                and item[\"path\"] == \"api/\" + name + \".json\"\n                and item[\"tool\"] == \"mcp__codex_apps__github_fetch\"\n                and item[\"requested_url\"] == helper.API + request_path\n                and item[\"representation\"] == \"UNCHANGED_MCP_RESPONSE_TEXT\",\n                \"An original API document has another request or representation.\")\n",
+          "after": "        if name == \"workflow\":\n            require(type(item) is dict and set(item) ==\n                        {\"path\", \"bytes\", \"sha256\", \"tool\", \"arguments\", \"representation\"}\n                    and item[\"path\"] == \"api/workflow.json\"\n                    and item[\"tool\"] == \"mcp__codex_apps__github_fetch_file\"\n                    and item[\"arguments\"] == {\"repository_full_name\": helper.REPOSITORY,\n                        \"path\": helper.WORKFLOW, \"ref\": actual[\"qualifier\"], \"encoding\": \"base64\"}\n                    and item[\"representation\"] == \"LOSSLESS_MCP_FETCH_FILE_STRUCTURED_CONTENT_JSON\",\n                    \"The original workflow connector object has another request or representation.\")\n        else:\n            require(type(item) is dict and set(item) ==\n                        {\"path\", \"bytes\", \"sha256\", \"tool\", \"requested_url\", \"representation\"}\n                    and item[\"path\"] == \"api/\" + name + \".json\"\n                    and item[\"tool\"] == \"mcp__codex_apps__github_fetch\"\n                    and item[\"requested_url\"] == helper.API + request_path\n                    and item[\"representation\"] == \"UNCHANGED_MCP_RESPONSE_TEXT\",\n                    \"An original API document has another request or representation.\")\n"
+        },
+        {
+          "label": "truthful input object comment",
+          "before": "            # Exact original MCP document source; no HTTP object or response is simulated.",
+          "after": "            # Four exact fetch texts and the unmodified fetch_file object; no REST envelope is simulated."
+        },
+        {
+          "label": "truthful workflow derivation scope",
+          "before": "        # Original predicates remain exact; only the declared REST paths/tree view\n        # and complete-list unique artifact selection are derived. Raw documents\n        # remain whole and unchanged, including the full artifact collection.\n",
+          "after": "        # Run/job/artifact/commit predicates remain exact apart from the declared\n        # REST paths/tree view and complete-list selection. Workflow membership uses\n        # the authentic fetch_file immutable URL, SHA and complete base64 source.\n        # All four response texts and the full structured object are retained.\n"
+        },
+        {
+          "label": "mixed original provenance label",
+          "before": "\"api_document_source\": \"UNCHANGED_MCP_GITHUB_FETCH_RESPONSE_TEXT\"",
+          "after": "\"api_document_source\": \"UNCHANGED_MCP_FETCH_TEXT_AND_LOSSLESS_FETCH_FILE_OBJECT\""
+        }
+      ],
+      "whole_inverse_byte_exact": true
+    },
+    "restore_installed_originals.js": {
+      "old": {
+        "blob": "3cee54610fe6ccb68c508e72b53c09e6016f6d55",
+        "bytes": 15165,
+        "sha256": "69520106ef7a13d4a2b04f8cb202b3c8c3dab537d94a87deddd4fb0125d619b3"
+      },
+      "new": {
+        "blob": "f899936457e15723ffb18796bc2f30b929c8240f",
+        "bytes": 16942,
+        "sha256": "b510b05a26327075e9b44dc431ae1637885262afac8ff42a67b2cb63133b9f4d"
+      },
+      "transforms": [
+        {
+          "label": "adapter blob",
+          "before": "bf029fcf931c27aa4d8052f4623d909268d1dc2b",
+          "after": "ae7b9e93ef12b0312f4f21ab0d201a60aecd1917"
+        },
+        {
+          "label": "adapter bytes",
+          "before": "23094",
+          "after": "25029"
+        },
+        {
+          "label": "adapter sha256",
+          "before": "743bc24757639efc9db2468716321c7ccb800d69d4be2040abcb32a3cbba7b59",
+          "after": "b31605eedb90d891b1aba37fe2c6e495f14ca4f169775f76ec74b157012a8ae3"
+        },
+        {
+          "label": "metadata blob",
+          "before": "1b97fc020acf4a85b942d4a17ac6e4e713cf41ed",
+          "after": "da3b287ad71076d2995024509ca4b3e101b62462"
+        },
+        {
+          "label": "metadata bytes",
+          "before": "5031",
+          "after": "5375"
+        },
+        {
+          "label": "metadata sha256",
+          "before": "3f092582826059a1256b799e880f704ea2d4b7c5998aef33bf3cdb23da56d2bb",
+          "after": "ed40ace22d0ec476b6b05280fb616a75b0c9def6880d8d7c4e8ea67ea7fccc79"
+        },
+        {
+          "label": "result schema representation version",
+          "before": "resonance-madlad7-v2-direct-local-original-zip/1",
+          "after": "resonance-madlad7-v2-direct-local-original-zip/2"
+        },
+        {
+          "label": "input schema representation version",
+          "before": "resonance-madlad7-v2-direct-local-zip-inputs/1",
+          "after": "resonance-madlad7-v2-direct-local-zip-inputs/2"
+        },
+        {
+          "label": "mixed original provenance label",
+          "before": "\"UNCHANGED_MCP_GITHUB_FETCH_RESPONSE_TEXT\"",
+          "after": "\"UNCHANGED_MCP_FETCH_TEXT_AND_LOSSLESS_FETCH_FILE_OBJECT\""
+        },
+        {
+          "label": "unchanged strict base64 utility access",
+          "before": " const {check,eq}=U, {parseOriginalJSON,originalText}=originalUtils;",
+          "after": " const {check,eq}=U, {parseOriginalJSON,originalText,strictBase64}=originalUtils;"
+        },
+        {
+          "label": "independent actual connector object and source verification",
+          "before": "  eq(input.tool,\"mcp__codex_apps__github_fetch\",\"real API tool origin\");\n  eq(input.representation,\"UNCHANGED_MCP_RESPONSE_TEXT\",\"no invented raw HTTP representation\");\n  const raw=readExact(target(input.path,root),wanted,MiB);\n  helperViews[input.path]=parseOriginalJSON(originalText(raw,\"utf-8\")).value;\n",
+          "after": "  if(name===\"workflow\"){\n   eq(Object.keys(input).sort(),[\"arguments\",\"bytes\",\"path\",\"representation\",\"sha256\",\"tool\"],\"complete workflow provenance fields\");\n   eq(input.tool,\"mcp__codex_apps__github_fetch_file\",\"actual file connector origin\");\n   eq(input.arguments,{repository_full_name:\"Oleksii-debug/AudioTacticalFPS\",\n     path:expectedAuthority.producer.workflow_path,ref:expectedAuthority.actual.qualifier,encoding:\"base64\"},\n     \"exact immutable workflow file request\");\n   eq(input.representation,\"LOSSLESS_MCP_FETCH_FILE_STRUCTURED_CONTENT_JSON\",\"truthful full connector object serialization\");\n  }else{\n   eq(input.tool,\"mcp__codex_apps__github_fetch\",\"real API tool origin\");\n   eq(input.representation,\"UNCHANGED_MCP_RESPONSE_TEXT\",\"no invented raw HTTP representation\");\n  }\n  const raw=readExact(target(input.path,root),wanted,MiB);\n  const value=parseOriginalJSON(originalText(raw,\"utf-8\")).value;\n  if(name===\"workflow\"){\n   eq(Object.keys(value).sort(),[\"content\",\"display_title\",\"display_url\",\"encoding\",\"sha\"],\"whole actual file connector shape\");\n   eq(value.display_url,\"https://github.com/Oleksii-debug/AudioTacticalFPS/blob/\"+\n      expectedAuthority.actual.qualifier+\"/\"+expectedAuthority.producer.workflow_path,\"immutable returned workflow URL\");\n   eq(value.display_title,expectedAuthority.producer.workflow_path.split(\"/\").at(-1),\"returned workflow title\");\n   eq(value.encoding,\"base64\",\"actual returned workflow encoding\");\n   eq(value.sha,expectedAuthority.producer.workflow_blob,\"returned workflow Git identity\");\n   check(typeof value.content===\"string\",\"complete actual workflow base64 text\");\n   const source=Buffer.from(strictBase64(value.content.replace(/[ \\t\\r\\n\\f\\v]/g,\"\")));\n   check(source.length>0&&source.length<=256*1024,\"complete bounded workflow bytes\");\n   eq(gid(source),expectedAuthority.producer.workflow_blob,\"independent complete workflow Git hash\");\n   eq(report.api.workflow,{blob:gid(source),...identity(source)},\"independent whole workflow bytes and SHA256\");\n  }\n  helperViews[input.path]=value;\n"
+        }
+      ],
+      "whole_inverse_byte_exact": true
+    },
+    "invoke_installed_integrity.js": {
+      "old": {
+        "blob": "901407abc11a955c230fcc06fb0282d90620937b",
+        "bytes": 11334,
+        "sha256": "2a0d11506d80f2d6fcc6d6c0614ad6ee654939e5d0ae9c8751b76a34e0fed772"
+      },
+      "new": {
+        "blob": "f49dda3b2a2727f5f69b27f38e0c17c226f9ce70",
+        "bytes": 11334,
+        "sha256": "d1bc06762acca9e59c0e596bdb0c492c7079115179bba57f1cdbb2575c2df658"
+      },
+      "transforms": [
+        {
+          "label": "recover_installed_owner_zip.py blob",
+          "before": "bf029fcf931c27aa4d8052f4623d909268d1dc2b",
+          "after": "ae7b9e93ef12b0312f4f21ab0d201a60aecd1917"
+        },
+        {
+          "label": "recover_installed_owner_zip.py bytes",
+          "before": "23094",
+          "after": "25029"
+        },
+        {
+          "label": "recover_installed_owner_zip.py sha256",
+          "before": "743bc24757639efc9db2468716321c7ccb800d69d4be2040abcb32a3cbba7b59",
+          "after": "b31605eedb90d891b1aba37fe2c6e495f14ca4f169775f76ec74b157012a8ae3"
+        },
+        {
+          "label": "restore_installed_originals.js blob",
+          "before": "3cee54610fe6ccb68c508e72b53c09e6016f6d55",
+          "after": "f899936457e15723ffb18796bc2f30b929c8240f"
+        },
+        {
+          "label": "restore_installed_originals.js bytes",
+          "before": "15165",
+          "after": "16942"
+        },
+        {
+          "label": "restore_installed_originals.js sha256",
+          "before": "69520106ef7a13d4a2b04f8cb202b3c8c3dab537d94a87deddd4fb0125d619b3",
+          "after": "b510b05a26327075e9b44dc431ae1637885262afac8ff42a67b2cb63133b9f4d"
+        },
+        {
+          "label": "execution_metadata_page1.py blob",
+          "before": "1b97fc020acf4a85b942d4a17ac6e4e713cf41ed",
+          "after": "da3b287ad71076d2995024509ca4b3e101b62462"
+        },
+        {
+          "label": "execution_metadata_page1.py bytes",
+          "before": "5031",
+          "after": "5375"
+        },
+        {
+          "label": "execution_metadata_page1.py sha256",
+          "before": "3f092582826059a1256b799e880f704ea2d4b7c5998aef33bf3cdb23da56d2bb",
+          "after": "ed40ace22d0ec476b6b05280fb616a75b0c9def6880d8d7c4e8ea67ea7fccc79"
+        }
+      ],
+      "whole_inverse_byte_exact": true
+    }
+  },
+  "unchanged_sources": {
+    "private_owner.yml": {
+      "blob": "43f01a15870d0211b0fb714e26fa4f2b77452103",
+      "bytes": 29748,
+      "sha256": "e7581936f6b2e21dd5e758bcc2cf78dbd8213f9eab936571c7e9f81be1c69e01"
+    },
+    "originals_reader.yml": {
+      "blob": "1287d291176f3f4264f2da93d250dcfefccf8671",
+      "bytes": 31698,
+      "sha256": "7e987f4c611760805b0510283515fef0ce6725cd4c4a4e6ab25eb336c3bdce78"
+    },
+    "installed_data_audit.json": {
+      "blob": "f2a0d0c60b376a0845aad9dc3ecf1aeaaa82eae4",
+      "bytes": 81825,
+      "sha256": "a0821e99c185e88f6ed31a904888458e5671e357d05a2fee7539c9858cb45684"
+    },
+    "installed_owner_artifact.py": {
+      "blob": "b19dde8b4611126449350df3c661abc5a5f941cd",
+      "bytes": 78137,
+      "sha256": "46cd32dc18c790231461327c7c10f2a46a5f5eead0b5a0974b4729a100480b06"
+    },
+    "frozen-request-geometry.json": {
+      "blob": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
+      "bytes": 226434,
+      "sha256": "5c2ec4dc58b32badf31847969f356f09bd65febc6eb73ef38281db52b2e77e56"
+    },
+    "res09_quality_cases.py": {
+      "blob": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+      "bytes": 13346,
+      "sha256": "701c2ff0d0eb6376acd4a3d79c873d80df9befe9bde024bce8ca977d93a858fd"
+    },
+    "sha256_source.js": {
+      "blob": "a46ce1eb621bf9b576ccf80b27737636bbe4a4b4",
+      "bytes": 2165,
+      "sha256": "062f98c937f6c663d1e8a9f4292be7f1bade9b3c920b2c8534bbc6cdbf084ba9"
+    },
+    "owner-caller.yml": {
+      "blob": "e976487536f4d4f47e0e1011c59279af3bdde95d",
+      "bytes": 56202,
+      "sha256": "c52f650b0028183ec0e59b48cb025fc28f943cc289dbf781fb95c27a179df78b"
+    }
+  },
+  "raw_rest_workflow_envelope_manufactured": false,
+  "private_ci_helper_or_native_sources_changed": false,
+  "native_model_source_tests_or_acceptance_executed": false,
+  "future_actual_success_and_complete_reviews_required": true
+}

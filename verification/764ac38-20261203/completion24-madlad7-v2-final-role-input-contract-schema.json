@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "resonance-installed-seven-role-inputs/1",
+  "title": "Actual installed seven-role packaging inputs; not acceptance",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "authority",
+    "recovery_receipt",
+    "integrity_invocation",
+    "reviews",
+    "publication"
+  ],
+  "properties": {
+    "schema": {
+      "const": "resonance-installed-seven-role-inputs/1"
+    },
+    "authority": {
+      "$ref": "#/$defs/completeFile"
+    },
+    "recovery_receipt": {
+      "$ref": "#/$defs/completeFile"
+    },
+    "integrity_invocation": {
+      "$ref": "#/$defs/completeFile"
+    },
+    "reviews": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "root",
+        "product",
+        "integrity"
+      ],
+      "properties": {
+        "root": {
+          "$ref": "#/$defs/completeFile"
+        },
+        "product": {
+          "$ref": "#/$defs/completeFile"
+        },
+        "integrity": {
+          "$ref": "#/$defs/completeFile"
+        }
+      }
+    },
+    "publication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "receipt",
+        "release",
+        "assets",
+        "semantic",
+        "ready",
+        "manifest",
+        "source_admission",
+        "additional"
+      ],
+      "properties": {
+        "receipt": {
+          "$ref": "#/$defs/completeFile"
+        },
+        "release": {
+          "$ref": "#/$defs/completeFile"
+        },
+        "assets": {
+          "$ref": "#/$defs/completeFile"
+        },
+        "semantic": {
+          "$ref": "#/$defs/completeFile"
+        },
+        "ready": {
+          "$ref": "#/$defs/completeFile"
+        },
+        "manifest": {
+          "$ref": "#/$defs/completeFile"
+        },
+        "source_admission": {
+          "$ref": "#/$defs/completeFile"
+        },
+        "additional": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/completeFile"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "completeFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "bytes",
+        "sha256",
+        "git_blob"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Canonical ordinary relative path under the origin root; no absolute path, dot component, colon, backslash, link or reparse point."
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777216
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "git_blob": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    }
+  },
+  "description": "Schema describes structure only. The pinned executable additionally enforces all real producer statuses, exact identities and before/after checks, complete private3 inventory and <=8MiB complete serialized roles. No actual IDs, reviews, result or acceptance are supplied by this schema."
+}

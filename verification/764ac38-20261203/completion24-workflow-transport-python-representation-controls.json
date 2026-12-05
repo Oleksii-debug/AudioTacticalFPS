@@ -1,0 +1,50 @@
+{
+  "schema": "resonance-workflow-connector-local-representation-controls/1",
+  "status": "PASS_LOCAL_DATA_REPRESENTATION_ONLY",
+  "scope": "Actual current immutable fetch_file object and three isolated workflow predicates; no run/job/artifact authority or complete recovery fixture executed.",
+  "actual_object_losslessly_matches_complete_connector_return": true,
+  "actual_workflow_whole_bytes_equal_pinned_current_caller": true,
+  "six_metadata_transforms_byte_exact": true,
+  "four_source_inverses_byte_exact": true,
+  "python_source_syntax": "PASS",
+  "mutation_controls": [
+    {
+      "label": "wrong immutable ref",
+      "result": "REFUSED"
+    },
+    {
+      "label": "wrong path",
+      "result": "REFUSED"
+    },
+    {
+      "label": "wrong title",
+      "result": "REFUSED"
+    },
+    {
+      "label": "wrong declared Git",
+      "result": "REFUSED"
+    },
+    {
+      "label": "wrong encoding",
+      "result": "REFUSED"
+    },
+    {
+      "label": "complete valid base64 but wrong bytes",
+      "result": "REFUSED"
+    },
+    {
+      "label": "invalid base64",
+      "result": "REFUSED"
+    },
+    {
+      "label": "non-string content",
+      "result": "REFUSED"
+    },
+    {
+      "label": "invented REST field",
+      "result": "REFUSED"
+    }
+  ],
+  "native_source_or_model_tests_executed": false,
+  "complete_native_result_or_acceptance_created": false
+}

@@ -1,0 +1,46 @@
+{
+  "schema": "resonance-workflow-connector-js-representation-controls/1",
+  "status": "PASS_LOCAL_DATA_REPRESENTATION_ONLY",
+  "scope": "Exact isolated new workflow bridge branch, actual immutable connector object and existing strict base64 utility; no complete recovery/native fixture.",
+  "actual_workflow_object_and_full_source_hash": "PASS",
+  "javascript_source_syntax": "PASS",
+  "mutation_controls": [
+    {
+      "label": "wrong immutable ref",
+      "result": "REFUSED"
+    },
+    {
+      "label": "wrong path",
+      "result": "REFUSED"
+    },
+    {
+      "label": "wrong title",
+      "result": "REFUSED"
+    },
+    {
+      "label": "wrong declared Git",
+      "result": "REFUSED"
+    },
+    {
+      "label": "wrong encoding",
+      "result": "REFUSED"
+    },
+    {
+      "label": "complete valid base64 but wrong bytes",
+      "result": "REFUSED"
+    },
+    {
+      "label": "invalid base64",
+      "result": "REFUSED"
+    },
+    {
+      "label": "non-string content",
+      "result": "REFUSED"
+    },
+    {
+      "label": "invented REST field",
+      "result": "REFUSED"
+    }
+  ],
+  "complete_recovery_native_model_tests_or_acceptance_executed": false
+}
