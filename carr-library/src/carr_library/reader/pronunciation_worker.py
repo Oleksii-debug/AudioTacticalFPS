@@ -99,6 +99,23 @@ def _expansion_fits(match, template, maximum):
     return True
 
 
+def _candidate_matches(pattern, text, *, regex):
+    """Preserve literal candidates even when an earlier match is displaced."""
+    if regex:
+        # Keep Python's established regex iteration and zero-width semantics.
+        yield from pattern.finditer(text)
+        return
+    position = 0
+    while position < len(text):
+        match = pattern.search(text, position)
+        if match is None:
+            return
+        yield match
+        # A nonempty literal can overlap itself. The parent chooses among
+        # competing rules, so a preceding candidate is not necessarily used.
+        position = match.start() + 1
+
+
 def run():
     # The POSIX hard limit supplements the parent's deadline. Windows uses the
     # same bounded input/response and supervised lifetime; no memory claim is
@@ -145,7 +162,7 @@ def run():
             if any(token in (r'\0', r'\00', r'\000') for token in
                    re.findall(r'\\(?:0[0-7]{0,2}|.)', row['replacement'], re.DOTALL)):
                 return {'error': 'invalid-pattern'}
-        for match in pattern.finditer(data['text']):
+        for match in _candidate_matches(pattern, data['text'], regex=row['regex']):
             if row['regex'] and not _expansion_fits(match, row['replacement'], MAX_RESPONSE - 32 - size):
                 return {'error': 'work-limit'}
             replacement = match.expand(row['replacement']) if row['regex'] else row['replacement']

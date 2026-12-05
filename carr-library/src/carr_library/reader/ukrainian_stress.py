@@ -9,7 +9,10 @@ from ..audio.model_manifest import digest_file, local_path, offline_environment
 
 ACUTE = '\u0301'
 VOWELS = 'аеєиіїоуюяАЕЄИІЇОУЮЯ'
-WORD = re.compile(r"[А-Яа-яІіЇїЄєҐґ́]+(?:['’ʼ-][А-Яа-яІіЇїЄєҐґ́]+)*")
+# Keep combining marks inside the complete lexical token, including decomposed ї/й.
+WORD = re.compile(r"(?<![\u0300-\u036f])[\u0300-\u036f]*[А-Яа-яІіЇїЄєҐґ][А-Яа-яІіЇїЄєҐґ\u0300-\u036f]*(?:['’ʼ-][А-Яа-яІіЇїЄєҐґ\u0300-\u036f]+)*")
+_DECOMPOSED = re.compile(r'[Іі]\u0308|[Ии]\u0306')
+_COMBINING = re.compile(r'[\u0300-\u036f]')
 PACKAGE = 'ukrainian_word_stress'
 FILES = {
     '__init__.py': '38b2b19d9c98d3db2d167fe619aa15135ad0a5cf829679bc5865c94cbb7b50df',
@@ -27,6 +30,7 @@ _WORKER = r'''
 import json
 import re
 import sys
+import unicodedata
 
 def offline(event, args):
     if event.startswith('socket.') or event in ('subprocess.Popen', 'os.system'):
@@ -43,7 +47,31 @@ text = json.load(sys.stdin)
 
 def process(match):
     word = match.group()
-    return word if '\u0301' in word else dictionary(word)
+    if '\u0301' in word:
+        return word
+    # Compose only the two Ukrainian letter pairs, not the retained source.
+    parts = re.findall(r'[Іі]\u0308|[Ии]\u0306|.', word)
+    canonical = ''.join(unicodedata.normalize('NFC', part) for part in parts)
+    if re.search(r'[\u0300-\u036f]', canonical):
+        return word  # Unqualified combining spelling: never analyze fragments.
+    result = dictionary(canonical)
+    if canonical == word:
+        return result
+    # Map the dictionary's insertions back onto the exact original spelling.
+    # Any substitution, removal or surplus mark is rejected by this mapping.
+    output, index = [], 0
+    for part in parts:
+        letter = unicodedata.normalize('NFC', part)
+        if result[index:index + 1] != letter:
+            raise ValueError('Lexical stress changed a canonical letter.')
+        output.append(part)
+        index += 1
+        if result[index:index + 1] == '\u0301':
+            output.append('\u0301')
+            index += 1
+    if index != len(result):
+        raise ValueError('Lexical stress returned an invalid canonical word.')
+    return ''.join(output)
 
 sys.stdout.buffer.write(json.dumps(re.sub(pattern, process, text), ensure_ascii=False).encode('utf-8'))
 '''
@@ -55,22 +83,26 @@ def validate_stress_result(original, proposed):
         raise ValueError('The Ukrainian stress worker returned an invalid suggestion.')
     # Match the worker policy: a token containing an explicit stress mark is
     # returned unchanged, including hyphenated and apostrophized words.
+    # Unsupported combining spellings also remain intact; known ї/й pairs
+    # are eligible and an accent may follow the complete decomposed ї.
     protected = iter((match.start(), match.end()) for match in WORD.finditer(original)
-                     if ACUTE in match.group())
+                     if _COMBINING.search(_DECOMPOSED.sub('', match.group())))
     word = next(protected, None)
     position = 0
     for index, char in enumerate(proposed):
         if position < len(original) and char == original[position]:
             position += 1
-        elif (char != ACUTE or not index or proposed[index - 1] not in VOWELS
-              or (position < len(original) and original[position] == ACUTE)):
+        elif (char != ACUTE or not index
+              or not (proposed[index - 1] in VOWELS or
+                      proposed[index - 2:index] in ('і\u0308', 'І\u0308'))
+              or (position < len(original) and _COMBINING.fullmatch(original[position]))):
             raise ValueError('The Ukrainian stress suggestion changed original characters.')
         else:
             # position is the source offset immediately after the vowel.
             while word is not None and word[1] < position:
                 word = next(protected, None)
             if word is not None and word[0] < position <= word[1]:
-                raise ValueError('The Ukrainian stress suggestion changed an already stressed word.')
+                raise ValueError('The Ukrainian stress suggestion changed an already stressed word or an unsupported combining spelling.')
     if position != len(original):
         raise ValueError('The Ukrainian stress suggestion removed original characters.')
     return proposed
