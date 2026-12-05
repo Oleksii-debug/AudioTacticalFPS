@@ -5,6 +5,7 @@ outer ingest._invoke owner retains every native descendant until it is stopped,
 including cancellation while Pandoc or the existing Unicode OCR bridge runs.
 """
 from hashlib import sha256
+from contextlib import ExitStack
 from io import BytesIO
 import json
 import os
@@ -125,7 +126,7 @@ def _image_records(source, data, suffix, config, budget, deadline):
     from PIL import Image
     from ..extract.ocr_runtime import bind_model_pack, discover_ocr_runtime
     from ..extract.ocr_process import run_ocr
-    from ..extract.page_ocr import _read_ocr_output, _MAX_OCR_OUTPUT_BYTES, config_dict
+    from ..extract.page_ocr import _read_ocr_output, _MAX_OCR_OUTPUT_BYTES, config_dict, _manual_ocr_raster
     from ..extract.pinned_tessdata import POLICY, stage_pinned_models
 
     expected = {'.png': 'PNG', '.jpg': 'JPEG', '.jpeg': 'JPEG', '.bmp': 'BMP',
@@ -188,8 +189,13 @@ def _image_records(source, data, suffix, config, budget, deadline):
                         raise ConversionError('Raster dimensions changed during decoding.')
                     # One decoded frame is retained at a time. White compositing
                     # gives transparent document margins explicit white pixels.
-                    with image.convert('RGBA') as rgba, Image.new('RGB', size, 'white') as raster:
+                    with ExitStack() as raster_scope, image.convert('RGBA') as rgba, Image.new('RGB', size, 'white') as raster:
                         raster.paste(rgba, mask=rgba.getchannel('A'))
+                        raster, manual_rotation = _manual_ocr_raster(raster, config.rotation_clockwise, remaining)
+                        if manual_rotation is not None:
+                            raster_scope.enter_context(raster)
+                        coordinate_frame = ('manual_rotation_pixels_top_left'
+                            if manual_rotation is not None else 'source_render_pixels_top_left')
                         def recognize(selected, name, *, languages=None, psm=3,
                                       maximum=_MAX_OCR_OUTPUT_BYTES, budget=None):
                             from ..extract.ocr_languages import model_ids
@@ -225,14 +231,14 @@ def _image_records(source, data, suffix, config, budget, deadline):
                                              'baseline_retained': True}
                             else:
                                 observations, candidate = language_candidates(
-                                    raster, raw, tsv, config, remaining, recognize)
+                                    raster, raw, tsv, config, remaining, recognize, coordinate_frame=coordinate_frame)
                                 automatic = {'language_detection': observations,
                                              'baseline_retained': candidate is None}
                                 if candidate is not None:
                                     candidate_raw, candidate_tsv = candidate
                                     automatic.update(candidate_raw_tsv=candidate_tsv,
                                         candidate_blocks=_matching_ocr_blocks(candidate_tsv, raster.size, candidate_raw),
-                                        coordinate_frame='source_render_pixels_top_left')
+                                        coordinate_frame=coordinate_frame)
                                 size_bytes = len(json.dumps(automatic, ensure_ascii=False,
                                     allow_nan=False, separators=(',', ':')).encode('utf-8'))
                                 if size_bytes > min(maximum, 2 * MAX_EVIDENCE_BYTES):
@@ -253,12 +259,16 @@ def _image_records(source, data, suffix, config, budget, deadline):
                             # Preserve the established baseline policy. The
                             # orientation suggestion never silently changes text.
                             orientation = orientation_candidate(raster, config, runtime.executable, remaining, run, recognize,
-                                native_cli=runtime.portable or bool(config.model_pack_path) or getattr(runtime, 'managed', False))
+                                native_cli=runtime.portable or bool(config.model_pack_path) or getattr(runtime, 'managed', False),
+                                source_coordinate_frame=coordinate_frame)
                     runtime.assert_unchanged(remaining)
                     locator = {'image_frame': index + 1, 'image_format': expected,
                         'image_size': list(size), 'ocr_engine': version, 'ocr_config': settings,
                         'runtime_manifest_sha256': runtime.manifest_sha256,
                         'orientation_review': orientation}
+                    if manual_rotation is not None:
+                        locator['manual_rotation'] = manual_rotation
+                        locator['ocr_coordinate_frame'] = coordinate_frame
                     if automatic is not None:
                         locator['automatic_language_review'] = automatic
                     yield dict(raw_text=raw, physical_index=None, status='review_required',
