@@ -127,7 +127,13 @@ def test_reused_request_hash_never_skips_corrupt_retained_receipt(checkpoint, ch
         row['source_sha256'] = 'e' * 64
     else:
         row = checkpoint['receipts'][next(index for index, remote in enumerate(mask) if not remote)]
-        row['text'] = 'Changed literal.'
+        # Corrupt the retained literal within its exact source-length budget,
+        # so this case reaches the original preservation check rather than the
+        # earlier generic text-size admission.
+        original_literal = row['text']
+        assert original_literal
+        row['text'] = 'X' + original_literal[1:]
+        assert row['text'] != original_literal and len(row['text']) == len(original_literal)
         row['translation_sha256'] = state.text_hash(row['text'])
     before = deepcopy(checkpoint)
     with pytest.raises(ValueError, match='approved request|content check|preserved'):

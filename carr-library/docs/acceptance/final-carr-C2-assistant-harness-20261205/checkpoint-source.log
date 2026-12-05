@@ -1,0 +1,24 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/060ec3625a11/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/060ec3625a11/final-translation-harness/carr-library
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 14 items
+
+tests/assistant/test_translation_checkpoint_validation.py::test_duplicate_chunks_compute_once_but_keep_all_ordered_receipts PASSED [  7%]
+tests/assistant/test_translation_checkpoint_validation.py::test_each_validation_recomputes_its_own_request_identities PASSED [ 14%]
+tests/assistant/test_translation_checkpoint_validation.py::test_previous_validation_cannot_authorize_changed_request[profile] PASSED [ 21%]
+tests/assistant/test_translation_checkpoint_validation.py::test_previous_validation_cannot_authorize_changed_request[language] PASSED [ 28%]
+tests/assistant/test_translation_checkpoint_validation.py::test_previous_validation_cannot_authorize_changed_request[protocol] PASSED [ 35%]
+tests/assistant/test_translation_checkpoint_validation.py::test_previous_validation_cannot_authorize_changed_request[prompt] PASSED [ 42%]
+tests/assistant/test_translation_checkpoint_validation.py::test_previous_validation_cannot_authorize_changed_request[chunk] PASSED [ 50%]
+tests/assistant/test_translation_checkpoint_validation.py::test_reused_request_hash_never_skips_corrupt_retained_receipt[request] PASSED [ 57%]
+tests/assistant/test_translation_checkpoint_validation.py::test_reused_request_hash_never_skips_corrupt_retained_receipt[operation] PASSED [ 64%]
+tests/assistant/test_translation_checkpoint_validation.py::test_reused_request_hash_never_skips_corrupt_retained_receipt[source] PASSED [ 71%]
+tests/assistant/test_translation_checkpoint_validation.py::test_reused_request_hash_never_skips_corrupt_retained_receipt[literal] PASSED [ 78%]
+tests/assistant/test_translation_checkpoint_validation.py::test_nonbuiltin_chunk_reaches_typed_admission_without_hash_or_equality_hooks PASSED [ 85%]
+tests/assistant/test_translation_checkpoint_validation.py::test_approval_requires_complete_ordered_duplicate_hashes[omitted-duplicate] PASSED [ 92%]
+tests/assistant/test_translation_checkpoint_validation.py::test_approval_requires_complete_ordered_duplicate_hashes[reordered] PASSED [100%]
+
+============================== 14 passed in 0.13s ==============================

@@ -1266,3 +1266,9 @@ Publisher Q, прив'язаний до невдалого M, залишаєть
 **DONE — збереження десяти component workflows C1.** Дев’ять SUCCESS, audio FAILURE лише на тих самих трьох lexical-scope cases. [Оригінальні докази й межі](acceptance/final-component-C1-20261205/README_UK.md) збережені без перенесення PASS на наступника.
 
 **IN_PROGRESS — S2 та прямий C2.** Історія фактичних D і C1 збережена; три source-control файли залишаються історичною базою до скінченного повторного binding на публічний S2. Остаточні owner/CARR та actual source-native результати мають бути отримані на власних точних ревізіях.
+
+## 2026-12-05 UTC — DONE: три інтеграційні assistant harness межі
+
+**DONE у межах джерела — 222 PASS у чотирьох повних модулях.** Donor `c315fb067adc74cfc7ec3812fd4adc681c97ac7f` виправляє fault-hook ownership kwargs, спостереження admitted Piper synthesis із тим самим lease та same-length literal corruption. Усі початкові assertions і cases збережено; додано чотири перевірки lease/error. 720 доставлюваних inputs, CARR workflow та всі 298 R3 selected modules незмінні. [Оригінали, точні blobs і межі](acceptance/final-carr-C2-assistant-harness-20261205/README_UK.md).
+
+**FAILURE C2 збережено.** Run `47517827214`: Windows assistant 145 модулів / 7080 PASS / 3 FAIL / 0 SKIP; подальші bulk/build scopes NOT_RUN. Keyboard і Linux jobs мають власний SUCCESS. Новий повний CARR, окремий C3 owner, source-native PCM та остаточна доставка — IN_PROGRESS; жодний локальний PASS не підміняє їхніх результатів.

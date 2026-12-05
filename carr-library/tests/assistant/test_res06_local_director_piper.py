@@ -599,3 +599,76 @@ def test_direct_receipt_is_bound_to_reviewed_plan(case, tmp_path, variant):
     else:
         with pytest.raises(ValueError):
             probe.verify_direct_receipt(actual, scope, plan)
+
+
+@pytest.mark.parametrize('route', ['plain-delegate', 'admitted-delegate'])
+def test_observed_admitted_synthesis_preserves_the_original_lease_and_exact_calls(case, tmp_path, route):
+    import wave
+    from carr_library.audio.engines import synthesize_with_resources
+
+    probe, _, _, _, _ = case
+    lease = object()
+    cancelled = lambda: False
+    settings = dict(voice=VOICE, language=probe.LANGUAGE, rate=0, pitch=0,
+                    volume=1, cancelled=cancelled)
+    dispatched = []
+
+    def render(text, output, actual, held=None):
+        dispatched.append((text, output, actual, held))
+        with wave.open(str(output), 'wb') as stream:
+            stream.setparams((1, 2, 24000, 32, 'NONE', 'not compressed'))
+            stream.writeframes(b'\x01\x00' * 32)
+        return output
+
+    class Plain:
+        def synthesize(self, text, output, **actual):
+            return render(text, output, actual)
+
+    class Admitted(Plain):
+        def synthesize(self, *args, **kwargs):
+            raise AssertionError('The admitted delegate must keep its existing resource lease.')
+
+        def synthesize_admitted(self, text, output, *, resource_lease, **actual):
+            return render(text, output, actual, resource_lease)
+
+    observed = probe.ObservedRegistry(Admitted() if route == 'admitted-delegate' else Plain())
+    for index, text in enumerate((probe.FIRST, probe.SECOND)):
+        output = tmp_path / f'admitted-{index}.wav'
+        assert synthesize_with_resources(observed, text, output,
+            resource_lease=lease, **settings) is output
+    assert len(dispatched) == len(observed.calls) == 2
+    assert [row[0] for row in dispatched] == [probe.FIRST, probe.SECOND]
+    assert all(row[2] == settings and row[2]['cancelled'] is cancelled for row in dispatched)
+    assert all(row[3] is (lease if route == 'admitted-delegate' else None) for row in dispatched)
+    assert [call['pcm_sha256'] for call in observed.calls] == [
+        hashlib.sha256(row[1].read_bytes()).hexdigest() for row in dispatched]
+    probe.verify_initial_synthesis(observed.calls, VOICE)
+
+
+@pytest.mark.parametrize('failure', ['native-refusal', 'cancellation'])
+def test_observed_admitted_synthesis_preserves_failure_without_retry_or_success_receipt(case, tmp_path, failure):
+    from carr_library.audio.engines import synthesize_with_resources
+    from carr_library.audio.jobs import RenderCancelled
+
+    probe, _, _, _, _ = case
+    error = ValueError('Native fixture refused') if failure == 'native-refusal' else RenderCancelled('Stopped')
+    lease = object()
+    calls = []
+    output = tmp_path / 'partial.wav'
+
+    class Refused:
+        def synthesize_admitted(self, text, destination, *, resource_lease, **settings):
+            calls.append((text, destination, resource_lease, settings))
+            destination.write_bytes(b'Unfinished synthetic fixture')
+            raise error
+
+        def synthesize(self, *args, **kwargs):
+            raise AssertionError('An uncertain admitted call must never be retried through another route.')
+
+    observed = probe.ObservedRegistry(Refused())
+    with pytest.raises(type(error)) as failed:
+        synthesize_with_resources(observed, probe.FIRST, output,
+            resource_lease=lease, voice=VOICE, language=probe.LANGUAGE)
+    assert failed.value is error
+    assert calls == [(probe.FIRST, output, lease, dict(voice=VOICE, language=probe.LANGUAGE))]
+    assert observed.calls == [] and output.read_bytes() == b'Unfinished synthetic fixture'

@@ -1,0 +1,20 @@
+{
+  "error": "The first real speech calls differ from the exact selected voice, language or ordered text.",
+  "underlying_engine_calls": [
+    [
+      "local-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:voice",
+      "uk",
+      "На́ша бібліоте́ка зберіга́є кни́ги."
+    ],
+    [
+      "local-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:voice",
+      "uk",
+      "Кожне сло́во має своє́ мі́сце."
+    ]
+  ],
+  "observer_calls": [],
+  "status": "REPRODUCED_QUALIFICATION_OBSERVER_GAP",
+  "source_commit": "0a05d75e202530f76bf39b8b5786e4ef78715ccf",
+  "cause": "ObservedRegistry.__getattr__ forwards synthesize_admitted directly, bypassing its synthesize observation",
+  "native_piper_inference": "NOT_RUN: synthetic FixtureEngine; real production dispatch and FFmpeg exercised"
+}

@@ -35,13 +35,24 @@ class ObservedRegistry:
     def __getattr__(self, name):
         return getattr(self.registry, name)
 
-    def synthesize(self, text, output, **settings):
+    def _observe(self, operation, text, output, settings):
         started = time.monotonic()
-        result = self.registry.synthesize(text, output, **settings)
+        result = operation()
         self.calls.append({'text_sha256': hashlib.sha256(text.encode()).hexdigest(),
                            'voice': settings['voice'], 'language': settings['language'],
                            'pcm_sha256': sha(output), 'elapsed_seconds': time.monotonic() - started})
         return result
+
+    def synthesize(self, text, output, **settings):
+        return self._observe(lambda: self.registry.synthesize(text, output, **settings),
+                             text, output, settings)
+
+    def synthesize_admitted(self, text, output, *, resource_lease, **settings):
+        # Forward the renderer's existing lease through the ordinary dispatcher.
+        # __getattr__ alone would bypass this observer for admitted synthesis.
+        from carr_library.audio.engines import synthesize_with_resources
+        return self._observe(lambda: synthesize_with_resources(self.registry, text, output,
+            resource_lease=resource_lease, **settings), text, output, settings)
 
 
 def main():

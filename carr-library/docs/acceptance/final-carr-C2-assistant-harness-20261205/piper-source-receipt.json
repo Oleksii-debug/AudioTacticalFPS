@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REGRESSIONS_PASS",
+  "base_source_commit": "0a05d75e202530f76bf39b8b5786e4ef78715ccf",
+  "worktree_changes_uncommitted": true,
+  "files": {
+    "carr-library/scripts/qualify_piper_studio.py": {
+      "bytes": 15125,
+      "sha256": "b23d60f266aed63bfa76606d47297935c25f967465b7cb38e343dfd54fdb98b9",
+      "git_blob": "baf67f0aa3ca9ca913c702b241fadfc8d4c3aa2e"
+    },
+    "carr-library/tests/assistant/test_res06_local_director_piper.py": {
+      "bytes": 34288,
+      "sha256": "c6f7a5ff3dd3d043330ba908e96b5617084bec83a8d2f87d3ce78446b84e12f3",
+      "git_blob": "9a60a7db89a722a3661b527e095b969f014d1135"
+    }
+  },
+  "original_director_cases_retained": 94,
+  "source_modules": {
+    "tests/assistant/test_res06_local_director_piper.py": 98,
+    "tests/assistant/test_res06_registered_profile_handoff.py": 90
+  },
+  "total_passed": 188,
+  "failed": 0,
+  "skipped": 0,
+  "test_log": {
+    "file": "local-director-piper-fixed-source.log",
+    "bytes": 29268,
+    "sha256": "fde9e1a03d3b3b20204a094e1f8919e8af0942010ab7c59c5da3f62c5a50bb75"
+  },
+  "strict_director_qualification_script": "BYTE_UNCHANGED",
+  "shipped_production_files_changed": false,
+  "native_neural_inference": "NOT_RUN: synthetic speech engine, real production dispatch and FFmpeg",
+  "original_failure": "Actual engine2 calls, observer0 calls through forwarded synthesize_admitted",
+  "fix": "Observe admitted synthesis while forwarding the identical lease through the existing dispatcher; retain exact return/error and do not retry"
+}

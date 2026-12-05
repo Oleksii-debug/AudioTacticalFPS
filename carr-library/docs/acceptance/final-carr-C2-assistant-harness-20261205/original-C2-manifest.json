@@ -1,0 +1,104 @@
+{
+  "schema": "resonance.carr-c2-original-evidence/1",
+  "actual_commit": "8ff9c9265a697cd0b6306f83e9ae375081f975a3",
+  "run": 47517827214,
+  "scope": "Original terminal C2 CARR evidence; Windows FAIL remains FAIL, keyboard and Linux independently succeeded. Later bulk/build scopes NOT_RUN.",
+  "archive": {
+    "file": "carr-final-C2-original-evidence-47517827214.tar.xz",
+    "bytes": 1142876,
+    "sha256": "dbf56202e3e11a44f641c382cd13649b615222a98e6e38f2d08d30a546cb5dc0",
+    "members": 17
+  },
+  "original_files": {
+    "assistant-failure-review.json": {
+      "bytes": 10872,
+      "sha256": "e15e918015cd1fd43154e5fbba432e5d96b403570a4593af2f50ba8201ae6862"
+    },
+    "component-artifact-preservation.json": {
+      "bytes": 1842,
+      "sha256": "9d493614471d8ed6ebad609cfbe7fbfc9ad8e226fc2248595ac49aeac8c435f8"
+    },
+    "component-artifacts-provider-fields.json": {
+      "bytes": 1807,
+      "sha256": "69b2a0bf04ce38af1408ad6ff89e19a88054ad2b47973a1db8330b79696e3dfc"
+    },
+    "component-jobs-provider-fields.json": {
+      "bytes": 17952,
+      "sha256": "d82a22d2502bd6c9c8580bed59ea5a0dc796be4f6b313196da88fa3ef6103f41"
+    },
+    "durable-failure-trace.txt": {
+      "bytes": 9087,
+      "sha256": "9eadec6c2625a6b8f885ff9efb008f08033a948fbba71d6b0e7cf040e786edf1"
+    },
+    "keyboard-job-original.log": {
+      "bytes": 217431,
+      "sha256": "9391011b2fdf3205c59e7e5e743853d4f0d5f7f7079f0a1b6ac2dde4f04b429e"
+    },
+    "keyboard-original.zip": {
+      "bytes": 27385,
+      "sha256": "05a104b57905af318b6cd3cdd2e66a489105bf16431cdf6efa9514be8fc49563"
+    },
+    "linux-job-original.log": {
+      "bytes": 2135056,
+      "sha256": "65df104d42a564ca08e17a035b2deb04a601019f684b090b6cc2ad2f9752219f"
+    },
+    "linux-original.zip": {
+      "bytes": 182144,
+      "sha256": "754edcf4524557dc2f8965b39450fb819d037efec949234e8bbfc5b11581c74c"
+    },
+    "piper-failure-trace.txt": {
+      "bytes": 16700,
+      "sha256": "0db61f40e1b4cd6dc413594788cf4e8c7ceeb9877bd51206f0dd758866e92b4b"
+    },
+    "run-api-at-component-completion.json": {
+      "bytes": 13576,
+      "sha256": "75471f5d19dbdfaac665d4ef92cb9b57f289a01fc0b17d1fbf8b3e5af5f75b19"
+    },
+    "terminal-artifacts-provider-fields.json": {
+      "bytes": 2698,
+      "sha256": "a5a24d4017a529c1ca0875a757798d1ee129a10aaa0046f1ffcbdb370c498632"
+    },
+    "terminal-jobs-provider-fields.json": {
+      "bytes": 18196,
+      "sha256": "31409a4e3cbbf42f0de221277ed109d6be24e9519502a5506d035e8aa34e2e67"
+    },
+    "terminal-run-api-original.json": {
+      "bytes": 13579,
+      "sha256": "c8fe106d4249bc62d85ddac33c53d78dc35839ddd5252fa402d35ab5a7d7a3cc"
+    },
+    "translation-failure-trace.txt": {
+      "bytes": 10453,
+      "sha256": "f46d3e834652414e120d902f3962bc57ccec2aef40da285a4399ce806b1f3c91"
+    },
+    "windows-job-original.log": {
+      "bytes": 3859009,
+      "sha256": "e6edc085d3c119dad27b8ed7fb3898d2350864387011917a16e3e17d59cf6ff5"
+    },
+    "windows-original.zip": {
+      "bytes": 530020,
+      "sha256": "3a965daafa3edd9b6bac45a5d0c594739236ea8b680194ab76f481a372fa5684"
+    }
+  },
+  "assistant_xml_counts": {
+    "passed": 7080,
+    "failed": 3,
+    "skipped": 0
+  },
+  "failed_cases": [
+    {
+      "suite": "tests/assistant/test_res06_durable_review_handoff.py",
+      "case": "test_checkpoint_publication_failure_retains_original",
+      "failure": "context = namespace(service=<carr_library.assistant.service.AssistantService object at 0x0000024D58FE79D0>, reopen=<function con...rsion=1, input_kind='script', master_effects=(), master_mix=1.0, markers=(), audio_schema_version=None), dispatches=[])\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000024D58FE5A50>\n\n    def test_checkpoint_publication_failure_retains_original(context, monkeypatch):\n        c = context\n        identity, _ = approved_job(c)\n        path = c.service.store.path(identity)\n        saved = path.read_bytes()\n        record = c.service.store.load(identity)\n        record['message'] = 'Unpublished review message'\n    \n        def fail_publish(source, destination):\n            raise OSError('synthetic publication failure')\n    \n        with monkeypatch.context() as patch:\n            patch.setattr(state_module, 'replace_json_file', fail_publish)\n            with pytest.raises(OSError, match='synthetic publication failure'):\n>               c.service.store.save(record)\n\ntests\\assistant\\test_res06_durable_review_handoff.py:280: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nsrc\\carr_library\\assistant\\state.py:216: in save\n    atomic_json(self.path(value['id']), value)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\npath = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-assistant-ci-3sah1uqf/pytest/test_checkpoint_publication_fa0/private/state/assistant/5c1d5c0f23f14f5aafbddbc221b10afd.json')\nvalue = {'created': '2026-12-05T12:43:35.909715+00:00', 'data_dir': 'C:\\\\Users\\\\runneradmin\\\\AppData\\\\Local\\\\Temp\\\\carr-assist...oint_publication_fa0\\\\private', 'id': '5c1d5c0f23f14f5aafbddbc221b10afd', 'message': 'Unpublished review message', ...}\n\n    def atomic_json(path, value):\n        path = Path(path)\n        local_path(path.parent)\n        parent = path.parent.stat()\n        parent_identity = (parent.st_dev, parent.st_ino)\n        previous = regular(path, missing=True)\n        target_identity = _replacement_identity(previous) if previous is not None else None\n        payload = (canonical(value) + '\\n').encode('utf-8')\n        if len(payload) > MAX_JOB_BYTES:\n            raise ValueError('Assistant checkpoint exceeds the storage budget.')\n        temporary = path.with_name('.' + path.name + '.' + uuid4().hex + '.tmp')\n        owner = None\n        primary = None\n        try:\n            fd = os.open(temporary, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)\n            # Retain descriptor ownership even when the stream cannot be allocated.\n            with _close_stage_resource(fd, label='Assistant checkpoint descriptor', close=os.close):\n                created = os.fstat(fd)\n                owner = (created.st_dev, created.st_ino)\n                with _close_stage_resource(os.fdopen(fd, 'wb', closefd=False),\n                                           label='Assistant checkpoint stream') as stream:\n                    stream.write(payload)\n                    stream.flush()\n                    os.fsync(stream.fileno())\n            admitted = _admit_json_stage(temporary, owner, payload)\n>           replace_json_file(temporary, path, expected_stage_identity=admitted,\n                              expected_parent_identity=parent_identity,\n                              expected_target_identity=target_identity)\nE                             TypeError: test_checkpoint_publication_failure_retains_original.<locals>.fail_publish() got an unexpected keyword argument 'expected_stage_identity'\n\nsrc\\carr_library\\assistant\\state.py:137: TypeError"
+    },
+    {
+      "suite": "tests/assistant/test_res06_local_director_piper.py",
+      "case": "test_direct_route_executes_only_after_review_and_replays_receipt",
+      "failure": "case = (<module 'qualify_local_director_piper' from 'D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\qualif...=None, local=True), <tests.assistant.test_res06_registered_profile_handoff.FixtureEngine object at 0x0000024E0DFDCA50>)\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000024E0E17B010>\n\n    def test_direct_route_executes_only_after_review_and_replays_receipt(case, monkeypatch):\n        import shutil\n        probe, service, scope, profile, _ = case\n    \n        class RegionalFixture(FixtureEngine):\n            def synthesize(self, text, output, *, language, **kwargs):\n                return super().synthesize(text, output, language=language.split('-')[0], **kwargs)\n    \n        binary = shutil.which('ffmpeg')\n        assert binary, 'This source contract requires FFmpeg.'\n        engine = RegionalFixture()\n        observed = probe.ObservedRegistry(VoiceRegistry([engine]))\n        service.production = LocalProduction(service.app.root, registry=observed, ffmpeg=binary)\n        script = probe.script_for(VOICE)\n        monkeypatch.setattr(DirectTransport, 'post', lambda *args, **kwargs:\n            response(probe, probe.exact_arguments(script), tool='audio.produce'))\n        plan, receipt = probe.propose_fixture(service, scope, script, profile.id,\n            selected_voice=VOICE, tool='audio.produce')\n        manual, _ = service.production.editable_plan(probe.exact_arguments(script), max_bytes=scope.max_bytes)\n        assert not observed.calls and not service.store.identities()\n>       proof = probe.run_direct_fixture(service, scope, plan, script, VOICE, observed, manual)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\assistant\\test_res06_local_director_piper.py:368: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nscripts\\qualify_local_director_piper.py:373: in run_direct_fixture\n    verify_initial_synthesis(registry.calls[before_calls:], voice)\nscripts\\qualify_local_director_piper.py:171: in verify_initial_synthesis\n    require(actual == expected,\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\ncondition = False\nmessage = 'The first real speech calls differ from the exact selected voice, language or ordered text.'\n\n    def require(condition, message):\n        if not condition:\n>           raise ValueError(message)\nE           ValueError: The first real speech calls differ from the exact selected voice, language or ordered text.\n\nscripts\\qualify_local_director_piper.py:40: ValueError"
+    },
+    {
+      "suite": "tests/assistant/test_translation_checkpoint_validation.py",
+      "case": "test_reused_request_hash_never_skips_corrupt_retained_receipt[literal]",
+      "failure": "checkpoint = {'allocations': [None, 0, None, None, 0, None, ...], 'approval': {'allow_loopback': True, 'budget_micros': 0, 'currenc...'USD', 'job_id': '990cf3dcf87c4973a3d9960285bb6d5e', ...}, 'created': '2026-12-03T00:00:00+00:00', 'glossary': '', ...}\nchanged = 'literal'\n\n    @pytest.mark.parametrize('changed', ['request', 'operation', 'source', 'literal'])\n    def test_reused_request_hash_never_skips_corrupt_retained_receipt(checkpoint, changed):\n        parts, mask = state.job_parts(checkpoint)\n        repeated = next(part for part, remote in zip(parts, mask) if remote\n                        and sum(other == part and selected for other, selected in zip(parts, mask)) > 1)\n        indexes = [index for index, (part, remote) in enumerate(zip(parts, mask))\n                   if remote and part == repeated]\n        row = checkpoint['receipts'][indexes[0]]\n        if changed == 'request':\n            row['request_hash'] = 'f' * 64\n        elif changed == 'operation':\n            # Identical text/hash does not authorize the other duplicate's index.\n            row['operation_id'] = checkpoint['id'] + '_' + str(indexes[-1])\n        elif changed == 'source':\n            row['source_sha256'] = 'e' * 64\n        else:\n            row = checkpoint['receipts'][next(index for index, remote in enumerate(mask) if not remote)]\n            row['text'] = 'Changed literal.'\n            row['translation_sha256'] = state.text_hash(row['text'])\n        before = deepcopy(checkpoint)\n        with pytest.raises(ValueError, match='approved request|content check|preserved'):\n>           state.validate_translation_job(checkpoint)\n\ntests\\assistant\\test_translation_checkpoint_validation.py:134: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nsrc\\carr_library\\assistant\\translation_state.py:347: in validate_translation_job\n    translated = text(row['text'], 'accepted translation text', maximum=maximum, empty=True)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nvalue = 'Changed literal.', label = 'accepted translation text'\n\n    def text(value, label, *, maximum=8192, empty=False):\n        if not isinstance(value, str) or (not value.strip() and not empty) or len(value) > maximum:\n>           raise ValueError(f'Invalid {label}.')\nE           ValueError: Invalid accepted translation text.\n\nsrc\\carr_library\\assistant\\models.py:27: ValueError\n\nDuring handling of the above exception, another exception occurred:\n\ncheckpoint = {'allocations': [None, 0, None, None, 0, None, ...], 'approval': {'allow_loopback': True, 'budget_micros': 0, 'currenc...'USD', 'job_id': '990cf3dcf87c4973a3d9960285bb6d5e', ...}, 'created': '2026-12-03T00:00:00+00:00', 'glossary': '', ...}\nchanged = 'literal'\n\n    @pytest.mark.parametrize('changed', ['request', 'operation', 'source', 'literal'])\n    def test_reused_request_hash_never_skips_corrupt_retained_receipt(checkpoint, changed):\n        parts, mask = state.job_parts(checkpoint)\n        repeated = next(part for part, remote in zip(parts, mask) if remote\n                        and sum(other == part and selected for other, selected in zip(parts, mask)) > 1)\n        indexes = [index for index, (part, remote) in enumerate(zip(parts, mask))\n                   if remote and part == repeated]\n        row = checkpoint['receipts'][indexes[0]]\n        if changed == 'request':\n            row['request_hash'] = 'f' * 64\n        elif changed == 'operation':\n            # Identical text/hash does not authorize the other duplicate's index.\n            row['operation_id'] = checkpoint['id'] + '_' + str(indexes[-1])\n        elif changed == 'source':\n            row['source_sha256'] = 'e' * 64\n        else:\n            row = checkpoint['receipts'][next(index for index, remote in enumerate(mask) if not remote)]\n            row['text'] = 'Changed literal.'\n            row['translation_sha256'] = state.text_hash(row['text'])\n        before = deepcopy(checkpoint)\n>       with pytest.raises(ValueError, match='approved request|content check|preserved'):\nE       AssertionError: Regex pattern did not match.\nE         Expected regex: 'approved request|content check|preserved'\nE         Actual message: 'Invalid accepted translation text.'\n\ntests\\assistant\\test_translation_checkpoint_validation.py:133: AssertionError"
+    }
+  ]
+}

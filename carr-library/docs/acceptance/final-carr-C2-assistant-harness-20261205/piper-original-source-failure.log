@@ -1,0 +1,162 @@
+RUN: required suite: tests/assistant/test_res06_local_director_piper.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/060ec3625a11/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/060ec3625a11/final-translation-harness/carr-library
+configfile: pyproject.toml
+collecting ... collected 94 items
+
+tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[exact] PASSED [  1%]
+tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[changed-text] PASSED [  2%]
+tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[wrong-voice] PASSED [  3%]
+tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[wrong-language] PASSED [  4%]
+tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[output-override] PASSED [  5%]
+tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[direct-render] PASSED [  6%]
+tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[extra-step] PASSED [  7%]
+tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[malformed] PASSED [  8%]
+tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[wrong-model] PASSED [  9%]
+tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[clarification] PASSED [ 10%]
+tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[missing-title] PASSED [ 11%]
+tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[missing-final-line-break] PASSED [ 12%]
+tests/assistant/test_res06_local_director_piper.py::test_explicit_voice_selection_cannot_diverge_from_authored_source PASSED [ 13%]
+tests/assistant/test_res06_local_director_piper.py::test_cancelled_proposal_never_submits_or_synthesizes[before-dispatch] PASSED [ 14%]
+tests/assistant/test_res06_local_director_piper.py::test_cancelled_proposal_never_submits_or_synthesizes[after-response] PASSED [ 15%]
+tests/assistant/test_res06_local_director_piper.py::test_model_call_is_not_retried_after_uncertain_transport PASSED [ 17%]
+tests/assistant/test_res06_local_director_piper.py::test_wire_budgets_are_enforced_without_another_request[request] PASSED [ 18%]
+tests/assistant/test_res06_local_director_piper.py::test_wire_budgets_are_enforced_without_another_request[response] PASSED [ 19%]
+tests/assistant/test_res06_local_director_piper.py::test_reviewed_model_plan_reopens_as_the_same_editable_project PASSED [ 20%]
+tests/assistant/test_res06_local_director_piper.py::test_first_real_call_receipts_bind_ordered_source_even_with_identical_pcm[exact] PASSED [ 21%]
+tests/assistant/test_res06_local_director_piper.py::test_first_real_call_receipts_bind_ordered_source_even_with_identical_pcm[swapped] PASSED [ 22%]
+tests/assistant/test_res06_local_director_piper.py::test_first_real_call_receipts_bind_ordered_source_even_with_identical_pcm[repeated] PASSED [ 23%]
+tests/assistant/test_res06_local_director_piper.py::test_first_real_call_receipts_bind_ordered_source_even_with_identical_pcm[changed] PASSED [ 24%]
+tests/assistant/test_res06_local_director_piper.py::test_request_explicitly_preserves_title_and_the_final_script_line_break PASSED [ 25%]
+tests/assistant/test_res06_local_director_piper.py::test_recorded_real_proposal_still_requires_title_and_terminal_line_break PASSED [ 26%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_proposal_requires_its_own_exact_review[exact] PASSED [ 27%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_proposal_requires_its_own_exact_review[editable-only] PASSED [ 28%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_proposal_requires_its_own_exact_review[changed-text] PASSED [ 29%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_proposal_requires_its_own_exact_review[wrong-voice] PASSED [ 30%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_proposal_requires_its_own_exact_review[wrong-language] PASSED [ 31%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_proposal_requires_its_own_exact_review[extra-step] PASSED [ 32%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_proposal_requires_its_own_exact_review[missing-title] PASSED [ 34%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_route_executes_only_after_review_and_replays_receipt FAILED [ 35%]
+tests/assistant/test_res06_local_director_piper.py::test_render_proof_requires_complete_confined_receipts[valid] PASSED [ 36%]
+tests/assistant/test_res06_local_director_piper.py::test_render_proof_requires_complete_confined_receipts[empty] PASSED [ 37%]
+tests/assistant/test_res06_local_director_piper.py::test_render_proof_requires_complete_confined_receipts[missing-master] PASSED [ 38%]
+tests/assistant/test_res06_local_director_piper.py::test_render_proof_requires_complete_confined_receipts[missing-stem] PASSED [ 39%]
+tests/assistant/test_res06_local_director_piper.py::test_render_proof_requires_complete_confined_receipts[missing-subtitles] PASSED [ 40%]
+tests/assistant/test_res06_local_director_piper.py::test_render_proof_requires_complete_confined_receipts[missing-timeline] PASSED [ 41%]
+tests/assistant/test_res06_local_director_piper.py::test_render_proof_requires_complete_confined_receipts[duplicate] PASSED [ 42%]
+tests/assistant/test_res06_local_director_piper.py::test_render_proof_requires_complete_confined_receipts[traversal] PASSED [ 43%]
+tests/assistant/test_res06_local_director_piper.py::test_render_proof_requires_complete_confined_receipts[absolute] PASSED [ 44%]
+tests/assistant/test_res06_local_director_piper.py::test_render_proof_requires_complete_confined_receipts[symlink] PASSED [ 45%]
+tests/assistant/test_res06_local_director_piper.py::test_render_proof_requires_complete_confined_receipts[bool-size] PASSED [ 46%]
+tests/assistant/test_res06_local_director_piper.py::test_render_proof_requires_complete_confined_receipts[wrong-stem-directory] PASSED [ 47%]
+tests/assistant/test_res06_local_director_piper.py::test_render_proof_requires_complete_confined_receipts[master-as-stem] PASSED [ 48%]
+tests/assistant/test_res06_local_director_piper.py::test_render_proof_requires_complete_confined_receipts[symlink-master] PASSED [ 50%]
+tests/assistant/test_res06_local_director_piper.py::test_render_proof_requires_complete_confined_receipts[symlink-stem] PASSED [ 51%]
+tests/assistant/test_res06_local_director_piper.py::test_complete_dry_fixture_semantics_accepts_exact_authored_plan[False] PASSED [ 52%]
+tests/assistant/test_res06_local_director_piper.py::test_complete_dry_fixture_semantics_accepts_exact_authored_plan[True] PASSED [ 53%]
+tests/assistant/test_res06_local_director_piper.py::test_complete_dry_fixture_semantics_rejects_typed_drift[title] PASSED [ 54%]
+tests/assistant/test_res06_local_director_piper.py::test_complete_dry_fixture_semantics_rejects_typed_drift[chapter] PASSED [ 55%]
+tests/assistant/test_res06_local_director_piper.py::test_complete_dry_fixture_semantics_rejects_typed_drift[extra-chapter] PASSED [ 56%]
+tests/assistant/test_res06_local_director_piper.py::test_complete_dry_fixture_semantics_rejects_typed_drift[pause-length] PASSED [ 57%]
+tests/assistant/test_res06_local_director_piper.py::test_complete_dry_fixture_semantics_rejects_typed_drift[pause-removed] PASSED [ 58%]
+tests/assistant/test_res06_local_director_piper.py::test_complete_dry_fixture_semantics_rejects_typed_drift[pause-added] PASSED [ 59%]
+tests/assistant/test_res06_local_director_piper.py::test_complete_dry_fixture_semantics_rejects_typed_drift[pause-moved] PASSED [ 60%]
+tests/assistant/test_res06_local_director_piper.py::test_complete_dry_fixture_semantics_rejects_typed_drift[sound] PASSED [ 61%]
+tests/assistant/test_res06_local_director_piper.py::test_complete_dry_fixture_semantics_rejects_typed_drift[background] PASSED [ 62%]
+tests/assistant/test_res06_local_director_piper.py::test_complete_dry_fixture_semantics_rejects_typed_drift[clip] PASSED [ 63%]
+tests/assistant/test_res06_local_director_piper.py::test_complete_dry_fixture_semantics_rejects_typed_drift[duration] PASSED [ 64%]
+tests/assistant/test_res06_local_director_piper.py::test_complete_dry_fixture_semantics_rejects_typed_drift[pan] PASSED [ 65%]
+tests/assistant/test_res06_local_director_piper.py::test_complete_dry_fixture_semantics_rejects_typed_drift[rate] PASSED [ 67%]
+tests/assistant/test_res06_local_director_piper.py::test_complete_dry_fixture_semantics_rejects_typed_drift[pitch] PASSED [ 68%]
+tests/assistant/test_res06_local_director_piper.py::test_complete_dry_fixture_semantics_rejects_typed_drift[volume] PASSED [ 69%]
+tests/assistant/test_res06_local_director_piper.py::test_complete_dry_fixture_semantics_rejects_typed_drift[effect] PASSED [ 70%]
+tests/assistant/test_res06_local_director_piper.py::test_complete_dry_fixture_semantics_rejects_typed_drift[delivery] PASSED [ 71%]
+tests/assistant/test_res06_local_director_piper.py::test_complete_dry_fixture_semantics_rejects_typed_drift[line-language] PASSED [ 72%]
+tests/assistant/test_res06_local_director_piper.py::test_complete_dry_fixture_semantics_rejects_typed_drift[take] PASSED [ 73%]
+tests/assistant/test_res06_local_director_piper.py::test_complete_dry_fixture_semantics_rejects_typed_drift[extra-role] PASSED [ 74%]
+tests/assistant/test_res06_local_director_piper.py::test_complete_dry_fixture_semantics_rejects_typed_drift[master-mix] PASSED [ 75%]
+tests/assistant/test_res06_local_director_piper.py::test_complete_dry_fixture_semantics_rejects_typed_drift[master-effect] PASSED [ 76%]
+tests/assistant/test_res06_local_director_piper.py::test_complete_dry_fixture_semantics_rejects_typed_drift[marker] PASSED [ 77%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_receipt_is_bound_to_reviewed_plan[valid] PASSED [ 78%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_receipt_is_bound_to_reviewed_plan[plan] PASSED [ 79%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_receipt_is_bound_to_reviewed_plan[kind] PASSED [ 80%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_receipt_is_bound_to_reviewed_plan[marker-kind] PASSED [ 81%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_receipt_is_bound_to_reviewed_plan[source] PASSED [ 82%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_receipt_is_bound_to_reviewed_plan[run-key] PASSED [ 84%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_receipt_is_bound_to_reviewed_plan[duration] PASSED [ 85%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_receipt_is_bound_to_reviewed_plan[zero-duration] PASSED [ 86%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_receipt_is_bound_to_reviewed_plan[bool-duration] PASSED [ 87%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_receipt_is_bound_to_reviewed_plan[marker-bool-duration] PASSED [ 88%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_receipt_is_bound_to_reviewed_plan[nan-duration] PASSED [ 89%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_receipt_is_bound_to_reviewed_plan[incomplete] PASSED [ 90%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_receipt_is_bound_to_reviewed_plan[wrong-name] PASSED [ 91%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_receipt_is_bound_to_reviewed_plan[duplicate] PASSED [ 92%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_receipt_is_bound_to_reviewed_plan[missing] PASSED [ 93%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_receipt_is_bound_to_reviewed_plan[wrong-path] PASSED [ 94%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_receipt_is_bound_to_reviewed_plan[wrong-hash] PASSED [ 95%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_receipt_is_bound_to_reviewed_plan[bool-size] PASSED [ 96%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_receipt_is_bound_to_reviewed_plan[outside] PASSED [ 97%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_receipt_is_bound_to_reviewed_plan[symlink-marker] PASSED [ 98%]
+tests/assistant/test_res06_local_director_piper.py::test_direct_receipt_is_bound_to_reviewed_plan[symlink-parent] PASSED [100%]
+
+=================================== FAILURES ===================================
+_______ test_direct_route_executes_only_after_review_and_replays_receipt _______
+
+case = (<module 'qualify_local_director_piper' from '/workspace/scratch/060ec3625a11/final-translation-harness/carr-library/s..._ref=None, local=True), <tests.assistant.test_res06_registered_profile_handoff.FixtureEngine object at 0x7f04b54c3380>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f04b54c3050>
+
+    def test_direct_route_executes_only_after_review_and_replays_receipt(case, monkeypatch):
+        import shutil
+        probe, service, scope, profile, _ = case
+    
+        class RegionalFixture(FixtureEngine):
+            def synthesize(self, text, output, *, language, **kwargs):
+                return super().synthesize(text, output, language=language.split('-')[0], **kwargs)
+    
+        binary = shutil.which('ffmpeg')
+        assert binary, 'This source contract requires FFmpeg.'
+        engine = RegionalFixture()
+        observed = probe.ObservedRegistry(VoiceRegistry([engine]))
+        service.production = LocalProduction(service.app.root, registry=observed, ffmpeg=binary)
+        script = probe.script_for(VOICE)
+        monkeypatch.setattr(DirectTransport, 'post', lambda *args, **kwargs:
+            response(probe, probe.exact_arguments(script), tool='audio.produce'))
+        plan, receipt = probe.propose_fixture(service, scope, script, profile.id,
+            selected_voice=VOICE, tool='audio.produce')
+        manual, _ = service.production.editable_plan(probe.exact_arguments(script), max_bytes=scope.max_bytes)
+        assert not observed.calls and not service.store.identities()
+>       proof = probe.run_direct_fixture(service, scope, plan, script, VOICE, observed, manual)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/assistant/test_res06_local_director_piper.py:368: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/qualify_local_director_piper.py:373: in run_direct_fixture
+    verify_initial_synthesis(registry.calls[before_calls:], voice)
+scripts/qualify_local_director_piper.py:171: in verify_initial_synthesis
+    require(actual == expected,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+condition = False
+message = 'The first real speech calls differ from the exact selected voice, language or ordered text.'
+
+    def require(condition, message):
+        if not condition:
+>           raise ValueError(message)
+E           ValueError: The first real speech calls differ from the exact selected voice, language or ordered text.
+
+scripts/qualify_local_director_piper.py:40: ValueError
+------------- generated xml file: /tmp/carr-ci-w4yy_jy5/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.88s call     tests/assistant/test_res06_local_director_piper.py::test_direct_route_executes_only_after_review_and_replays_receipt
+0.06s call     tests/assistant/test_res06_local_director_piper.py::test_reviewed_model_plan_reopens_as_the_same_editable_project
+0.03s setup    tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[exact]
+0.02s setup    tests/assistant/test_res06_local_director_piper.py::test_first_real_call_receipts_bind_ordered_source_even_with_identical_pcm[exact]
+0.01s setup    tests/assistant/test_res06_local_director_piper.py::test_first_real_call_receipts_bind_ordered_source_even_with_identical_pcm[swapped]
+=========================== short test summary info ============================
+FAILED tests/assistant/test_res06_local_director_piper.py::test_direct_route_executes_only_after_review_and_replays_receipt - ValueError: The first real speech calls differ from the exact selected voice, language or ordered text.
+========================= 1 failed, 93 passed in 2.14s =========================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/assistant/test_res06_local_director_piper.py: junit_passed=93, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=2.40
+Required suites complete: 1; passed=0; failed=1

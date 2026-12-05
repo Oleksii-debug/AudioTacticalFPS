@@ -1,0 +1,39 @@
+RUN: required suite: tests/assistant/test_res06_durable_review_handoff.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/060ec3625a11/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/060ec3625a11/final-translation-harness/carr-library
+configfile: pyproject.toml
+collecting ... collected 20 items
+
+tests/assistant/test_res06_durable_review_handoff.py::test_approved_plan_survives_durable_run_and_detached_edit[False] PASSED [  5%]
+tests/assistant/test_res06_durable_review_handoff.py::test_approved_plan_survives_durable_run_and_detached_edit[True] PASSED [ 10%]
+tests/assistant/test_res06_durable_review_handoff.py::test_stop_before_dispatch_survives_reopen[cancel] PASSED [ 15%]
+tests/assistant/test_res06_durable_review_handoff.py::test_stop_before_dispatch_survives_reopen[pause] PASSED [ 20%]
+tests/assistant/test_res06_durable_review_handoff.py::test_stop_before_dispatch_survives_reopen[callback] PASSED [ 25%]
+tests/assistant/test_res06_durable_review_handoff.py::test_complete_rerun_is_verification_only PASSED [ 30%]
+tests/assistant/test_res06_durable_review_handoff.py::test_captured_result_rejects_changed_durable_state[result] PASSED [ 35%]
+tests/assistant/test_res06_durable_review_handoff.py::test_captured_result_rejects_changed_durable_state[reapproval] PASSED [ 40%]
+tests/assistant/test_res06_durable_review_handoff.py::test_captured_result_rejects_changed_durable_state[missing-output] PASSED [ 45%]
+tests/assistant/test_res06_durable_review_handoff.py::test_final_false_stop_probe_rechecks_real_saved_job[result] PASSED [ 50%]
+tests/assistant/test_res06_durable_review_handoff.py::test_final_false_stop_probe_rechecks_real_saved_job[reapproval] PASSED [ 55%]
+tests/assistant/test_res06_durable_review_handoff.py::test_final_false_stop_probe_rechecks_real_saved_job[missing-output] PASSED [ 60%]
+tests/assistant/test_res06_durable_review_handoff.py::test_tampered_approved_digest_rejected_without_dispatch PASSED [ 65%]
+tests/assistant/test_res06_durable_review_handoff.py::test_malformed_checkpoint_does_not_hide_other_jobs PASSED [ 70%]
+tests/assistant/test_res06_durable_review_handoff.py::test_active_job_lock_refuses_second_run PASSED [ 75%]
+tests/assistant/test_res06_durable_review_handoff.py::test_checkpoint_publication_failure_retains_original PASSED [ 80%]
+tests/assistant/test_res06_durable_review_handoff.py::test_local_http_review_to_durable_studio[run] PASSED [ 85%]
+tests/assistant/test_res06_durable_review_handoff.py::test_local_http_review_to_durable_studio[decline] PASSED [ 90%]
+tests/assistant/test_res06_durable_review_handoff.py::test_local_http_review_to_durable_studio[invalid-json] PASSED [ 95%]
+tests/assistant/test_res06_durable_review_handoff.py::test_local_http_review_to_durable_studio[unknown-voice] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-drq31zb_/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.04s call     tests/assistant/test_res06_durable_review_handoff.py::test_local_http_review_to_durable_studio[run]
+0.03s call     tests/assistant/test_res06_durable_review_handoff.py::test_stop_before_dispatch_survives_reopen[cancel]
+0.03s call     tests/assistant/test_res06_durable_review_handoff.py::test_stop_before_dispatch_survives_reopen[pause]
+0.03s call     tests/assistant/test_res06_durable_review_handoff.py::test_active_job_lock_refuses_second_run
+0.03s call     tests/assistant/test_res06_durable_review_handoff.py::test_approved_plan_survives_durable_run_and_detached_edit[False]
+============================== 20 passed in 0.79s ==============================
+PASS: tests/assistant/test_res06_durable_review_handoff.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.10
+Required suites complete: 1; passed=1; failed=0
