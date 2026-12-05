@@ -376,3 +376,178 @@ def test_installer_registers_one_shared_command_with_no_default_collision(monkey
     open_dialog.assert_not_called()
     actions.open()
     open_dialog.assert_called_once_with(frame)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_media_dialog_native_caption_contract(monkeypatch, tmp_path, language):
+    """Actual constructor/build with controlled wx peers; not native speech."""
+    constants = ('DEFAULT_DIALOG_STYLE', 'RESIZE_BORDER', 'VERTICAL', 'HORIZONTAL',
+                 'VSCROLL', 'ALL', 'EXPAND', 'TE_READONLY', 'TE_MULTILINE',
+                 'ID_CLOSE', 'ID_ANY', 'LB_SINGLE', 'ALIGN_CENTER_VERTICAL')
+    wx = SimpleNamespace(**{name: 1 << index for index, name in enumerate(constants)})
+    for name in ('Dialog', 'ScrolledWindow', 'BoxSizer', 'FlexGridSizer', 'WrapSizer',
+                 'StaticText', 'TextCtrl', 'Button', 'ListBox', 'Choice',
+                 'SpinCtrl', 'SpinCtrlDouble'):
+        setattr(wx, name, Mock(side_effect=lambda *args, **kwargs: Mock()))
+    wx.CallAfter = Mock()
+    monkeypatch.setitem(sys.modules, 'wx', wx)
+    monkeypatch.setattr(ui.MediaConversionDialog, '_bind', lambda self: None)
+    monkeypatch.setattr(ui.MediaConversionDialog, 'controls', lambda self: None)
+    frame = Frame(tmp_path)
+    frame.ui_language = language
+    view = ui.MediaConversionDialog(frame, service=Service(tmp_path))
+    try:
+        if language == 'uk':
+            assert wx.Dialog.call_args.kwargs['title'] == 'Перетворення аудіо й відео'
+            view.dialog.SetName.assert_called_once_with(
+                'Робоче середовище підготовленого перетворення медіа')
+            view.fields['format'].SetName.assert_called_once_with('Вихідний аудіоформат')
+            view.stream.SetName.assert_called_once_with(
+                'Явно вибраний аудіопотік; відеопотоки вибирати не можна')
+            view.buttons['files'].SetName.assert_called_once_with('Додати файли')
+            view.buttons['export'].SetName.assert_called_once_with('Експортувати в нову папку')
+            view.status.SetName.assert_called_once_with('Стан перетворення медіа й перебіг обробки файлів')
+        else:
+            assert wx.Dialog.call_args.kwargs['title'] == 'Audio and video conversion'
+            view.fields['format'].SetName.assert_called_once_with('Output audio format')
+            view.buttons['files'].SetName.assert_called_once_with('Add files')
+            view.buttons['export'].SetName.assert_called_once_with('Export new folder')
+        import re
+        labels = [call.kwargs['label'] for call in wx.Button.call_args_list]
+        keys = [key.upper() for label in labels for key in re.findall(r'&([A-Za-z])', label)]
+        assert sorted(keys) == sorted('FIANJPSUTVEC')
+        assert len(keys) == len(set(keys))
+        assert all('&' not in control.SetName.call_args.args[0]
+                   for control in view.buttons.values())
+        view.dialog.SetEscapeId.assert_called_once_with(wx.ID_CLOSE)
+        assert frame.ui_language == language
+    finally:
+        view.dialog.Destroy()
+
+
+@pytest.mark.parametrize('language,job,notice', [
+    ('en', 'Inspecting selected audio and video',
+     'Select an audio track and apply a preset for every input. Video is not copied into audio outputs.'),
+    ('uk', 'Перевірка вибраного аудіо й відео',
+     'Виберіть аудіопотік і застосуйте профіль до кожного файла. Відео не копіюється у вихідне аудіо.'),
+])
+def test_media_inspection_status_and_job_title_follow_interface_locale(tmp_path, language, job, notice):
+    view, finish = view_fixture(tmp_path)
+    view.frame.ui_language = language
+    view.add_paths((tmp_path / 'Україна {literal}.wav',))
+    view.inspect()
+    assert view.frame.calls[-1][0] == job
+    finish()
+    assert view.status.value == notice
+    assert view.setup.inspections[0].path.endswith('Україна {literal}.wav')
+    assert view.setup.choices == {}
+
+
+@pytest.mark.parametrize('language,notice', [
+    ('en', 'Explicitly choose one audio track.'),
+    ('uk', 'Явно виберіть один аудіопотік.'),
+])
+def test_media_ambiguous_stream_locale_never_selects_on_behalf_of_user(tmp_path, language, notice):
+    view, _ = view_fixture(tmp_path)
+    view.frame.ui_language = language
+    view.setup.inspected((inspected(tmp_path, tracks=2),))
+    view._input_labels()
+    view.source_list.SetSelection(0)
+    view.show_input()
+    view.apply()
+    assert view.status.value == notice
+    assert view.setup.choices == {}
+    assert view.stream.GetSelection() == -1
+
+
+@pytest.mark.parametrize('language,prefix', [('en', 'Loaded '), ('uk', 'Завантажено ')])
+def test_media_saved_preset_notice_preserves_literal_unicode_and_braces(tmp_path, language, prefix):
+    view, finish = view_fixture(tmp_path)
+    view.frame.ui_language = language
+    name = 'Мій {preset} & Ω'
+    view.service.named[name] = ConversionPreset().to_dict()
+    view._presets(view.service.named)
+    view.preset_list.SetSelection(0)
+    view.load_preset()
+    finish()
+    assert view.status.value.startswith(prefix + name + '.')
+    assert view.service.named[name] == ConversionPreset().to_dict()
+    assert view.setup.choices == {}
+
+
+def test_media_unknown_diagnostic_remains_literal(tmp_path):
+    view, _ = view_fixture(tmp_path)
+    view.frame.ui_language = 'uk'
+    view.setup.inspected((inspected(tmp_path),))
+    view._input_labels()
+    view.source_list.SetSelection(0)
+    view.show_input()
+    raw = 'External Ω {diagnostic} & data'
+    view.setup.choose = Mock(side_effect=ValueError(raw))
+    view.apply()
+    assert view.status.value == raw
+
+
+@pytest.mark.parametrize('language,source,stream,prepared,verified,output', [
+    ('en', 'audio track(s)', 'Hz', '33554432 bytes', 'Verified 1/1', 'decoded frames'),
+    ('uk', 'кількість аудіопотоків', 'Гц', '33554432 байтів', 'Перевірено 1/1', 'декодованих кадрів'),
+])
+def test_dynamic_media_lifecycle_locale_preserves_identity(tmp_path, language, source, stream, prepared, verified, output):
+    view, finish = view_fixture(tmp_path)
+    view.frame.ui_language = language
+    name = 'Україна {literal} & Ω.wav'
+    view.add_paths((tmp_path / name,))
+    view.inspect(); finish()
+    assert name in view.source_list.items[0] and source in view.source_list.items[0]
+    assert stream in view.stream.items[0] and 'pcm_s16le' in view.stream.items[0]
+    assert 'Доріжка 0' in view.stream.items[0]
+    view.apply(); view.prepare(); finish()
+    assert prepared in view.frozen_allowance.value
+    assert view.definition['inputs'][0]['name'] == name
+    assert name in view.source_list.items[0]
+    view.start(); finish()
+    assert verified in view.status.value and output in view.outputs.items[0]
+    assert '000001-Україна.flac' in view.outputs.items[0]
+    assert view.summary['completed'] == 1 and view.buttons['export'].enabled
+
+
+@pytest.mark.parametrize('state,caption', [
+    ('prepared', 'підготовлено'), ('running', 'виконується'),
+    ('paused', 'призупинено'), ('cancelled', 'скасовано'),
+    ('failed', 'помилка'), ('complete', 'завершено'),
+])
+def test_saved_job_state_localization_does_not_change_raw_state(tmp_path, state, caption):
+    view, finish = view_fixture(tmp_path)
+    view.frame.ui_language = 'uk'
+    row = dict(id='a' * 32, title='Назва {raw}', status=state, inputs=1, completed=0)
+    view.service.saved_rows = (row,)
+    view.refresh(); finish()
+    assert view.jobs_list.items == ['Назва {raw} — ' + caption + ' — 0/1 — aaaaaaaa']
+    assert view.rows[0]['status'] == state
+
+
+@pytest.mark.parametrize('phase,caption', [
+    ('Inspected local audio streams', 'Перевірено локальні аудіопотоки'),
+    ('Retained the reviewed original', 'Збережено перевірений оригінал'),
+    ('Converting the selected audio stream', 'Перетворення вибраного аудіопотоку'),
+    ('Verified an audio result', 'Перевірено аудіорезультат'),
+    ('external {raw} Ω', 'external {raw} Ω'),
+])
+def test_progress_caption_localizes_only_current_generation(tmp_path, phase, caption):
+    view, _ = view_fixture(tmp_path)
+    view.frame.ui_language = 'uk'
+    view.session.busy, view.session.generation = True, 2
+    view._progress(2, 1, 3, phase)
+    assert view.status.value == '1/3: ' + caption
+    view._progress(1, 3, 3, 'stale')
+    assert view.status.value == '1/3: ' + caption
+
+
+def test_codec_duration_warning_keeps_limits_in_both_languages(tmp_path):
+    view, _ = view_fixture(tmp_path)
+    assert 'not qualified' in ui._duration_note(('wma', 'aac'), view._t)
+    view.frame.ui_language = 'uk'
+    note = ui._duration_note(('wma', 'aac'), view._t)
+    assert 'не підтверджено' in note and 'не підтверджує тривалість' in note
+    assert 'WAV' in note and 'FLAC' in note
+    assert ui._duration_note(('flac',), view._t) == ''
