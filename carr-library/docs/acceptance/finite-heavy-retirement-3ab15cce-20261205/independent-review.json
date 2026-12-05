@@ -1,0 +1,80 @@
+{
+  "schema": "independent-finite-concurrency-workflow-review/2",
+  "reviewer": "large_search",
+  "reviewed_at_utc": "2026-12-05T22:34:48.328101+00:00",
+  "verdict": "ACCEPT_EXACT_19_WORKFLOW_SUBJECT_TO_FINAL_LIVE_ADMISSION_CHECKS",
+  "no_activation_performed": true,
+  "workflow": {
+    "path": "prepared-workflow19.yml",
+    "bytes": 5946,
+    "sha256": "ba2431d359f9335f6b3e10760e5eb2ea5032ce1dcda5d494b5f2a9d0fbc2b0d3",
+    "nonmatrix_bytes_sha256": "615c5a8396b33ab93aab3c84f857cc70877648f4b69bdcf101b08dc8bc4b1938"
+  },
+  "input": {
+    "path": "reviewed19-inputs.json",
+    "bytes": 716070,
+    "sha256": "1f2338f90b0264d1ebc5b76a788ae71fa36f36f47302b1d2b0c9d6b4d66889f8"
+  },
+  "source": "f4c09b76724ea8da53909b18112311938c4cdea5",
+  "superseded_source": "41287d861d2d4c62085d4d04096d5d8a7d818eef",
+  "counts": {
+    "matrix": 19,
+    "strict_queued": 11,
+    "skipped_reader_exception": 8,
+    "removed_started": 7,
+    "distinct_casefold_groups": 19
+  },
+  "checks": {
+    "all_nonmatrix_workflow_bytes_unchanged": "PASS",
+    "exact_approved26_minus7_set": "PASS",
+    "only_retained_matrix_change_is_keeper_annotation": "PASS",
+    "all_retained_target_source_group_and_job_pins_unchanged": "PASS",
+    "all19_raw_run_identity_and_status": "PASS",
+    "all19_complete_raw_jobs_strict_plus_exact_reader_exception": "PASS",
+    "all4_current_source_raw_keeper_identities_and_live_statuses": "PASS",
+    "old_keeper_ids_retained_as_keepouts": "PASS",
+    "strict_ancestry_transitive_through_41287": "PASS"
+  },
+  "removed_started": [
+    47568628155,
+    47568718738,
+    47568863532,
+    47568863536,
+    47568921787,
+    47568975034,
+    47569193164
+  ],
+  "approved_run_ids": [
+    47570540479,
+    47570540542,
+    47570540529,
+    47570540496,
+    47570361134,
+    47570360992,
+    47570361007,
+    47570361064,
+    47570017180,
+    47570017158,
+    47570017182,
+    47569620688,
+    47569620702,
+    47569455262,
+    47569455305,
+    47569301013,
+    47569301067,
+    47569193205,
+    47568921743
+  ],
+  "current_keepers": [
+    47577305150,
+    47577305152,
+    47577305166,
+    47577305205
+  ],
+  "admission_remaining": "Parent is refreshing exact public-group sole membership/date and final run/jobs/current source/keepers immediately before branch creation. Remove additional ineligible rows only; retain every remaining row and all nonmatrix bytes. Any further source or keeper change requires reconciliation.",
+  "limits": [
+    "This static review certifies supplied primary snapshots, not future live state or cancellation completion.",
+    "Snapshot-to-concurrency-admission remains non-atomic.",
+    "No product qualification or installed acceptance claim."
+  ]
+}

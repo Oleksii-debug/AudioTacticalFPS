@@ -1,0 +1,70 @@
+{
+  "schema": "finite-heavy-source-binding/1",
+  "control": {
+    "commit": "3ab15cce7b10c93acadd151674ede97f1fb504de",
+    "tree": "d4f64510dc120d1985c91e13cd241e845ab7bf01",
+    "parent": "3ab869303fd54aeeb56b6e8ebc4d39d9502bf49a",
+    "workflow_blob": "60f26c14f96ae4ea27de65712459889a49970f24",
+    "workflow_sha256": "a887f9ab9f0799b3e454af8ef894ffd3268dec764ab6f6a10eb19e48e4dbed70",
+    "only_added_path": ".github/workflows/resonance-retire-finite-queued-heavy.yml"
+  },
+  "source_at_admission": "f4c09b76724ea8da53909b18112311938c4cdea5",
+  "source_at_outcome_readback": "19f8696cfde1d7a396ce3fbb521eeed25a72feb9",
+  "source_transition": {
+    "status": "ahead",
+    "ahead_by": 3,
+    "behind_by": 0,
+    "base_commit": "f4c09b76724ea8da53909b18112311938c4cdea5",
+    "merge_base": "f4c09b76724ea8da53909b18112311938c4cdea5",
+    "changed_paths": [
+      "carr-library/src/carr_library/audio/backup.py",
+      "carr-library/src/carr_library/ui/audio_studio.py",
+      "carr-library/tests/audio/test_project_backup_publication.py",
+      "carr-library/tests/audio/test_res12_snapshot_native_stamp.py",
+      "carr-library/tests/ui/test_res13_project_lifecycle_locale.py"
+    ]
+  },
+  "workflow_sources": [
+    {
+      "path": ".github/workflows/carr-audio.yml",
+      "ref": "f4c09b76724ea8da53909b18112311938c4cdea5",
+      "blob": "3b53117a57114568c04b547c0c4bdea3ba4ad405",
+      "bytes": 21345,
+      "sha256": "eeb0e4dc78a1aa4529e61d80d57736a17dda367cf5ae81d50a1fa6d3b9fe5b09",
+      "archive_member": "source/f4c09b76-carr-audio.yml"
+    },
+    {
+      "path": ".github/workflows/carr-sync.yml",
+      "ref": "f4c09b76724ea8da53909b18112311938c4cdea5",
+      "blob": "1581f348a7c76eb7015a361b390da5bdce6e58d9",
+      "bytes": 5162,
+      "sha256": "554f630404882d8bc81c1ddd3189093ee71a9e3dccdac4682705e34464d9b51a",
+      "archive_member": "source/f4c09b76-carr-sync.yml"
+    },
+    {
+      "path": ".github/workflows/carr-managed-update.yml",
+      "ref": "f4c09b76724ea8da53909b18112311938c4cdea5",
+      "blob": "3a1feb0479165eba132402d5f0b36e2e062716e4",
+      "bytes": 24491,
+      "sha256": "140ae012c13ae6591e1e1371872bf770b77d2e147dd9514b9a8c9bf0162bb910",
+      "archive_member": "source/f4c09b76-carr-managed-update.yml"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "ref": "f4c09b76724ea8da53909b18112311938c4cdea5",
+      "blob": "3711bc23d59b8a4321622d208648bf757837a757",
+      "bytes": 124250,
+      "sha256": "86e5458187a91a951782627c41d57ab98be92d6197741bb5e46afc0c6b59bc0f",
+      "archive_member": "source/f4c09b76-carr-windows.yml"
+    },
+    {
+      "path": ".github/workflows/resonance-retire-finite-queued-heavy.yml",
+      "ref": "3ab15cce7b10c93acadd151674ede97f1fb504de",
+      "blob": "60f26c14f96ae4ea27de65712459889a49970f24",
+      "bytes": 5751,
+      "sha256": "a887f9ab9f0799b3e454af8ef894ffd3268dec764ab6f6a10eb19e48e4dbed70",
+      "archive_member": "source/3ab15cce-resonance-retire-finite-queued-heavy.yml"
+    }
+  ],
+  "keeper_group_separation": "At f4c, Audio, Sync and Managed Update use PR2227 coalescing groups; Windows uses its exact f4c SHA group. All are disjoint from the 18 old-SHA target groups. The subsequent source comparison changes five product/test paths and no workflow."
+}
