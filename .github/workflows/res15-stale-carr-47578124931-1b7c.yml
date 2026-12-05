@@ -1,0 +1,21 @@
+# Finite retirement of obsolete run47578124931/attempt1 only.
+# Scope: https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227#issuecomment-7447700762
+# Exact immutable source aaccdd5f63ea6331143737bdf7e7168035bfd9b9.
+# Protect current f921/47583231101 and all owner, consumer, NVDA and Studio groups.
+# No token, checkout, runner work, product edit or runtime result is produced.
+name: RES15 retire superseded CARR 47578124931
+on:
+  push:
+    branches: ['diagnostics/res15-stale-carr-handoff-20261205-1b7c']
+    paths: ['.github/workflows/res15-stale-carr-47578124931-1b7c.yml']
+permissions: {}
+concurrency:
+  group: ${{ (github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.ref == 'refs/heads/diagnostics/res15-stale-carr-handoff-20261205-1b7c' && github.event_name == 'push' && github.event.before == '4bfa6e9cc24c074e71167639ed4976b60180825b' && github.run_attempt == 1 && github.run_number == 1) && 'carr-windows-Oleksii-debug/AudioTacticalFPS-aaccdd5f63ea6331143737bdf7e7168035bfd9b9' || format('res15-1b7c-47578124931-noop-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.ref == 'refs/heads/diagnostics/res15-stale-carr-handoff-20261205-1b7c' && github.event_name == 'push' && github.event.before == '4bfa6e9cc24c074e71167639ed4976b60180825b' && github.run_attempt == 1 && github.run_number == 1 }}
+jobs:
+  no-runner:
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: echo 'No runner work; observe original target through Actions metadata.'
