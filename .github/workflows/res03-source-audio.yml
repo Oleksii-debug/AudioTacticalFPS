@@ -29,6 +29,8 @@ on:
       - 'carr-library/tests/audio/test_book_cli.py'
       - 'carr-library/tests/ui/test_book_batch_dialog.py'
       - 'carr-library/tests/audio/test_res03_publication_verify_boundary.py'
+      - 'carr-library/tests/audio/test_res03_retained_asset_review.py'
+      - 'carr-library/tests/audio/test_production.py'
       - 'carr-library/tests/audio/test_res03_publication_source_types.py'
       - 'carr-library/tests/audio/test_res03_chapter_metadata.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt.py'
@@ -66,6 +68,8 @@ on:
       - 'carr-library/tests/audio/test_book_cli.py'
       - 'carr-library/tests/ui/test_book_batch_dialog.py'
       - 'carr-library/tests/audio/test_res03_publication_verify_boundary.py'
+      - 'carr-library/tests/audio/test_res03_retained_asset_review.py'
+      - 'carr-library/tests/audio/test_production.py'
       - 'carr-library/tests/audio/test_res03_publication_source_types.py'
       - 'carr-library/tests/audio/test_res03_chapter_metadata.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt.py'
@@ -90,7 +94,7 @@ permissions:
 
 jobs:
   source-audio:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (startsWith(github.head_ref, 'resonance/res03-event-identity-') || startsWith(github.head_ref, 'resonance/res03-reconcile-')) || startsWith(github.head_ref, 'resonance/res03-professional-pcm-all-') || github.head_ref == 'resonance/res03-snapshot-stop-b875ad3' || github.head_ref == 'resonance/res03-source-receipt-types-04b234a' || github.head_ref == 'resonance/res03-daisy-linear-b744348'
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (startsWith(github.head_ref, 'resonance/res03-event-identity-') || startsWith(github.head_ref, 'resonance/res03-reconcile-')) || startsWith(github.head_ref, 'resonance/res03-professional-pcm-all-') || github.head_ref == 'resonance/res03-snapshot-stop-b875ad3' || github.head_ref == 'resonance/res03-source-receipt-types-04b234a' || github.head_ref == 'resonance/res03-daisy-linear-b744348' || github.head_ref == 'res03/final-asset-binding-098aabc'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
@@ -324,6 +328,17 @@ jobs:
           import xml.etree.ElementTree as ET
           suites = list(ET.parse('res03-source-results/publication-verify-boundary.xml').getroot().iter('testsuite'))
           assert sum(int(x.get('tests', '0')) for x in suites) == 20, suites
+          assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
+          PY
+      - name: Retained WAV freshness and late mutation at publication
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_retained_asset_review.py tests/audio/test_production.py::ProductionRenderTests::test_late_asset_change_does_not_publish_and_retry_reuses_speech tests/audio/test_production.py::ProductionRenderTests::test_late_asset_change_during_replay_preserves_old_completion tests/audio/test_production.py::ProductionRenderTests::test_asset_change_after_output_snapshot_verification_is_rejected --junitxml=res03-source-results/retained-asset-review.xml 2>&1 | tee res03-source-results/retained-asset-review.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/retained-asset-review.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) == 14, suites
           assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
           PY
       - name: Exact completed publication source receipt types
