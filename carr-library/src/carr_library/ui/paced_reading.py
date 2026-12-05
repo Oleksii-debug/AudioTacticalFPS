@@ -86,6 +86,7 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
             self._native_id = self.GetId()
             self.alive, self.invalid, self._destroy_requested = True, False, False
             self.model = self.timer = self.appearance = None
+            self._timed_display_depth = 0
             try:
                 self._build()
             except BaseException:
@@ -253,13 +254,17 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
             self._controls()
 
         def _show_timed(self, model, frame):
-            if (self._show(frame) and self.alive and self and self.model is model
-                    and model.state == 'playing' and model.current == frame):
-                # Time spent checking/highlighting/publishing is not time the
-                # user has had to read the newly displayed group.
-                model.play(monotonic())
-                return True
-            return False
+            self._timed_display_depth += 1
+            try:
+                if (self._show(frame) and self.alive and self and self.model is model
+                        and model.state == 'playing' and model.current == frame):
+                    # Time spent checking/highlighting/publishing is not time the
+                    # user has had to read the newly displayed group.
+                    model.play(monotonic())
+                    return True
+                return False
+            finally:
+                self._timed_display_depth -= 1
 
         def on_start(self, event=None):
             if not self.alive or not self:
@@ -298,7 +303,8 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
                 self._error(exc)
 
         def on_tick(self, event=None):
-            if not self.alive or not self or self.model is None or self.model.state != 'playing':
+            if (not self.alive or not self or self._timed_display_depth
+                    or self.model is None or self.model.state != 'playing'):
                 return
             model = self.model
             if monotonic() < model.deadline:
