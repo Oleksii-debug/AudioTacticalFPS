@@ -12,6 +12,7 @@ import pytest
 
 from carr_library.assistant import production
 from carr_library.audio import jobs
+from carr_library.audio.models import digest
 from carr_library.audio.production import _public_result
 from carr_library.operations import ResourceBroker
 
@@ -19,6 +20,7 @@ from carr_library.operations import ResourceBroker
 RUN_KEY = 'a' * 64
 SOURCE = 'f' * 64
 OPERATION = 'b' * 32
+PLAN_DOCUMENT = {'fixture': 'reviewed typed plan', 'source_sha256': SOURCE}
 
 
 @pytest.fixture
@@ -46,10 +48,27 @@ def harness(tmp_path, monkeypatch):
         published = {
             'schema_version': 1, 'status': 'complete', 'run_key': RUN_KEY,
             'output_name': master.name, 'stem_names': [], 'duration_seconds': 1.0,
-            'source_sha256': SOURCE, 'input_kind': 'script', 'plan_sha256': 'd' * 64,
+            'source_sha256': SOURCE, 'input_kind': 'script', 'plan_sha256': digest(plan.to_dict()),
             'files': [{'name': p.name, 'size': p.stat().st_size,
                        'sha256': sha256(p.read_bytes()).hexdigest()} for p in (master, timeline)],
         }
+        # Change both the persisted marker and the returned projection. Merely
+        # comparing them cannot establish that they belong to the approved plan.
+        if state.variant == 'wrong-plan-both':
+            published['plan_sha256'] = 'e' * 64
+        elif state.variant == 'missing-plan-both':
+            published.pop('plan_sha256')
+        elif state.variant == 'wrong-source-both':
+            published['source_sha256'] = 'e' * 64
+        elif state.variant == 'wrong-kind-both':
+            published['input_kind'] = 'narration'
+        elif state.variant == 'legacy-provenance':
+            published.pop('source_sha256')
+            published.pop('input_kind')
+        elif state.variant == 'wrong-schema-both':
+            published['schema_version'] = 2
+        elif state.variant == 'boolean-schema-both':
+            published['schema_version'] = True
         jobs.atomic_json(state.marker, published)
         result = _public_result(published, directory)
         state.published = published
@@ -67,7 +86,7 @@ def harness(tmp_path, monkeypatch):
     adapter = production.LocalProduction(private, registry=object())
     monkeypatch.setattr(adapter, 'plan', lambda *args, **kwargs: SimpleNamespace(
         synthesis_roles=(), source_sha256=SOURCE, input_kind='script',
-        output_format='wav', scenes=()))
+        output_format='wav', scenes=(), to_dict=lambda: PLAN_DOCUMENT))
 
     def progress(_message):
         if state.variant == 'delete':
@@ -152,3 +171,26 @@ def test_stop_after_publication_still_wins(harness):
     with pytest.raises(jobs.RenderCancelled):
         harness.run()
     assert harness.calls == 1 and harness.marker.is_file()
+
+
+@pytest.mark.parametrize('variant', [
+    'wrong-plan-both', 'missing-plan-both', 'wrong-source-both',
+    'wrong-kind-both', 'wrong-schema-both', 'boolean-schema-both',
+])
+def test_self_consistent_marker_must_still_belong_to_reviewed_plan(harness, variant):
+    harness.variant = variant
+    with pytest.raises(ValueError, match='completion marker does not match'):
+        harness.run()
+    assert harness.calls == 1
+    assert jobs.read_json(harness.marker) == harness.published
+    assert harness.master.read_bytes() == b'synthetic PCM payload'
+
+
+def test_legacy_marker_with_upgraded_plan_hash_keeps_source_identity(harness):
+    harness.variant = 'legacy-provenance'
+    result = harness.run()
+    assert result['source_sha256'] == SOURCE
+    assert result['input_kind'] == 'script'
+    assert harness.published['plan_sha256'] == digest(PLAN_DOCUMENT)
+    assert 'source_sha256' not in harness.published
+    assert 'input_kind' not in harness.published

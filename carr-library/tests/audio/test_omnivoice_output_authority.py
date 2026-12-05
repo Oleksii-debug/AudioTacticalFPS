@@ -27,7 +27,7 @@ from tests.audio.test_omnivoice_avx2_handoff import (
 )
 from tests.audio.test_omnivoice_avx2_admission import result as result_template
 from tests.audio.test_res01_named_openvoice_output_authority import (
-    windows_stat_contract, write_pcm, replace_pcm_preserving_stat,
+    windows_stat_contract, coincident_change_time, write_pcm, replace_pcm_preserving_stat,
 )
 
 
@@ -41,7 +41,7 @@ def voice_case(request, tmp_path, monkeypatch):
         manifest = store.admit(engine.profile_id).manifest
         broker = broker_for(store.library_root)
         template, _, _ = result_template.__wrapped__(tmp_path)
-        module, expected_adapter = avx2, 'omnivoice-avx2-fma-2'
+        module, expected_adapter = avx2, 'omnivoice-avx2-fma-3'
 
         def worker(command, **options):
             assert options['cancelled']() is False
@@ -69,7 +69,7 @@ def voice_case(request, tmp_path, monkeypatch):
             store = EngineProfileStore(library)
             engine = omni.OmniVoiceEngine(store, profile)
             original_run = omni._run
-            expected_adapter = 'kx47-omnivoice-cpu-avx2-2'
+            expected_adapter = 'kx47-omnivoice-cpu-avx2-3'
 
             def worker(command, **options):
                 result = original_run(command, **options)
@@ -89,7 +89,7 @@ def voice_case(request, tmp_path, monkeypatch):
             store = EngineProfileStore(library)
             profile = store.register(path)
             engine = omni.OmniVoiceEngine(store, profile)
-            expected_adapter = 'kx47-omnivoice-5'
+            expected_adapter = 'kx47-omnivoice-6'
 
             def worker(command, **options):
                 assert command[command.index('-c') + 1] == omni._WORKER
@@ -201,6 +201,53 @@ def test_primary_stop_survives_changed_output(
     assert caught.value is stopped
     assert len(events) == 1 and not target.exists()
     assert not voice_case.stages[0].parent.exists()
+
+
+@pytest.mark.parametrize('volume', [1, .5])
+@pytest.mark.parametrize('boundary', ['after-reader-close', 'publisher-admission', 'post-flush'])
+def test_changed_pcm_with_coincident_native_time_is_never_published(
+        voice_case, tmp_path, monkeypatch, coincident_change_time, volume, boundary):
+    monkeypatch.setattr(voice_case.module, 'stream_change_time', native_file_metadata.stream_change_time)
+    test_changed_pcm_with_restored_mtime_is_never_published(
+        voice_case, tmp_path, monkeypatch, None, volume, boundary)
+
+
+@pytest.mark.parametrize('volume', [1, .5])
+@pytest.mark.parametrize('boundary', ['after-reader-close', 'publisher-admission', 'post-flush'])
+def test_primary_stop_survives_coincident_native_time(
+        voice_case, tmp_path, monkeypatch, coincident_change_time, volume, boundary):
+    monkeypatch.setattr(voice_case.module, 'stream_change_time', native_file_metadata.stream_change_time)
+    test_primary_stop_survives_changed_output(
+        voice_case, tmp_path, monkeypatch, None, volume, boundary)
+
+
+@pytest.mark.parametrize('volume', [1, .5])
+@pytest.mark.parametrize('mode', ['requested', 'raised'])
+def test_initial_content_digest_preserves_speech_stop(
+        voice_case, tmp_path, monkeypatch, volume, mode):
+    original = voice_case.module.sha256_file
+    hashing = []
+    stopped = InterruptedError('The caller stopped during output content admission.')
+
+    def admitted_hash(*args, **kwargs):
+        hashing.append(True)
+        return original(*args, **kwargs)
+
+    def cancelled():
+        if hashing:
+            if mode == 'raised':
+                raise stopped
+            return True
+        return False
+
+    monkeypatch.setattr(voice_case.module, 'sha256_file', admitted_hash)
+    target = tmp_path / 'take.wav'
+    with pytest.raises(InterruptedError) as caught:
+        voice_case.render(target, volume=volume, cancelled=cancelled)
+    if mode == 'raised':
+        assert caught.value is stopped
+    assert hashing == [True]
+    assert not target.exists() and not voice_case.stages[0].parent.exists()
 
 
 @pytest.mark.parametrize('volume', [1, .5])

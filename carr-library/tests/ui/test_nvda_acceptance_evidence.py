@@ -4,11 +4,14 @@ These are parser/identity unit tests. They do not execute or impersonate NVDA,
 and their results never qualify native speech, focus, keyboard or audio.
 """
 from copy import deepcopy
+import ast
 import importlib.util
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 
 SCRIPT = Path(__file__).resolve().parents[2] / 'scripts/windows_nvda_reader_smoke.py'
@@ -253,6 +256,74 @@ class FreshSpeechTests(unittest.TestCase):
         self.assertFalse(probe.native_text_matches(expected.replace('2 of 2', '1 of 2'), expected))
         self.assertFalse(probe.native_text_matches(expected + ' ', expected))
 
+
+
+class LocalizedSourceSpeechTests(unittest.TestCase):
+    def setUp(self):
+        self.source = 'First exact source abcdefghijklmnopabcdefghijklmnop. Україна.'
+        self.name = 'Повна сторінка або фрагмент тексту джерела'
+        self.row = dict(sequence=8, kind='speech', target_pid=17,
+                        focus=dict(process_id=17, name=self.name, role='EDITABLETEXT',
+                                   states=['READONLY', 'FOCUSED'], value=self.source,
+                                   text_info=self.source), text=[self.source])
+
+    def find(self, row):
+        return probe.spoken([row], 7, 17, text=self.source.split('.')[0],
+                            name=self.name, native_text=self.source)
+
+    def test_actual_uk_name_and_exact_native_source_qualify_together(self):
+        self.assertIs(self.find(self.row), self.row)
+        self.assertIsNone(probe.spoken([self.row], 7, 17, text=self.source,
+            name='Full source page or text segment', native_text=self.source))
+
+    def test_spoken_phrase_never_replaces_exact_native_value_and_textinfo(self):
+        for key in ('value', 'text_info'):
+            for value in (self.source + ' ', self.source.replace('First', 'Other'), ''):
+                row = deepcopy(self.row)
+                row['focus'][key] = value
+                with self.subTest(field=key, value=value):
+                    self.assertIsNone(self.find(row))
+        row = deepcopy(self.row)
+        row['focus']['text_info'] = None
+        self.assertIsNone(self.find(row))
+
+    def test_editbase_none_value_still_requires_exact_real_textinfo(self):
+        row = deepcopy(self.row)
+        row['focus']['value'] = None
+        self.assertIs(self.find(row), row)
+        row['focus']['text_info'] = 'another source'
+        self.assertIsNone(self.find(row))
+
+    def test_mutable_non_edit_foreign_or_generated_records_cannot_qualify(self):
+        changes = ({'states': ['FOCUSED']}, {'role': 'DIALOG'}, {'process_id': 18},
+                   {'name': 'Different source control'})
+        for change in changes:
+            row = deepcopy(self.row)
+            row['focus'].update(change)
+            self.assertIsNone(self.find(row))
+        self.assertIsNone(self.find({**self.row, 'kind': 'generated_speech'}))
+        self.assertIsNone(self.find({**self.row, 'sequence': 7}))
+        self.assertIsNone(self.find({**self.row, 'text': [self.source.replace('First', 'Other')]}))
+
+    def test_original_split_hex_speech_is_not_normalized_into_a_match(self):
+        expected = 'First exact source 109a8efb1b8847feaa0a20b943a8e891'
+        row = deepcopy(self.row)
+        row['text'] = ['First exact source 109a 8efb 1b 8847feaa 0a 20b 943a 8e 891']
+        self.assertIsNone(probe.spoken([row], 7, 17, text=expected, name=self.name))
+
+    def test_explicit_voice_and_language_must_both_match_actual_observation(self):
+        for language, voice, voice_language in (('en', 'en', 'en-gb'), ('uk', 'uk', 'uk')):
+            row = dict(voice=voice, voice_language=voice_language)
+            probe.validate_voice(row, language)
+            for key, value in (('voice', None), ('voice', 'default'),
+                               ('voice_language', None), ('voice_language', 'wrong')):
+                with self.subTest(language=language, field=key), self.assertRaises(AssertionError):
+                    probe.validate_voice({**row, key: value}, language)
+        with self.assertRaises(AssertionError):
+            probe.validate_voice(dict(voice='en-gb', voice_language='en-gb'), 'en')
+        for language in ('ua', 'uk\n', None):
+            with self.assertRaises(AssertionError):
+                probe.espeak_voice(language)
 
 
 class RealPcmFormatTests(unittest.TestCase):
@@ -526,6 +597,127 @@ class VbCablePinTests(unittest.TestCase):
                     finally:
                         path.write_bytes(data)
                 probe.validate_vbcable_files(audio, root, pf, system)
+
+
+class NativeReaderCheckpointTests(unittest.TestCase):
+    def fixture(self, *, queued=True, exact=True, pump_seconds=10):
+        source, name = 'Second exact source abcdefghijklmnop.', 'Повна сторінка або фрагмент тексту джерела'
+        row = dict(sequence=8, kind='speech', target_pid=17,
+                   focus=dict(process_id=17, name=name, role='EDITABLETEXT', states=['READONLY'],
+                              value=source, text_info=source if exact else source + 'changed'), text=[source])
+        clock, edge_times, observations, report = [0.0], [], [], dict(checks=[])
+        class Action:
+            reported = False
+            def __call__(self):
+                if not self.reported:
+                    edge_times.append(clock[0])
+                    self.reported = len(edge_times) == 8
+                return self.reported
+        action = Action()
+        action.close = Mock()
+        pump_calls = []
+        def pump(predicate, seconds=10):
+            pump_calls.append(seconds)
+            while clock[0] < min(seconds, pump_seconds):
+                if predicate():
+                    return True
+                clock[0] += .02
+            return False
+        namespace = dict(monotonic=lambda: clock[0], read_events=lambda path: [row] if queued else [],
+                         events=None, spoken=probe.spoken, own_pid=17, pump=pump,
+                         require=probe.require, observations=observations, report=report)
+        tree = ast.parse(SCRIPT.read_text(encoding='utf-8'))
+        node, = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == 'checkpoint']
+        exec(compile(ast.Module(body=[node], type_ignores=[]), str(SCRIPT), 'exec'), namespace)
+        def run():
+            return namespace['checkpoint']('next page', 7, source, name, source, action)
+        return SimpleNamespace(run=run, action=action, times=edge_times, observations=observations,
+                               report=report, pump_calls=pump_calls)
+
+    def test_same_focus_page_requires_real_read_edges_then_exact_fresh_speech(self):
+        f = self.fixture()
+        f.run()
+        self.assertEqual(len(f.times), 8)
+        self.assertTrue(all(b - a >= .12 for a, b in zip(f.times, f.times[1:])))
+        self.assertEqual(f.pump_calls, [10])
+        self.assertEqual(f.report['checks'], ['next page'])
+        self.assertEqual(f.observations[0]['sequence'], 8)
+        f.action.close.assert_called_once_with(suppress_errors=False)
+
+    def test_keyboard_completion_without_genuine_speech_is_not_acceptance(self):
+        f = self.fixture(queued=False)
+        with self.assertRaisesRegex(AssertionError, 'did not queue'):
+            f.run()
+        self.assertEqual(f.pump_calls, [10])
+        self.assertEqual(f.report['checks'], [])
+        self.assertEqual(f.observations, [])
+        f.action.close.assert_called_once_with(suppress_errors=True)
+
+    def test_wrong_native_source_stays_failed_after_successful_keyboard_reading(self):
+        f = self.fixture(exact=False)
+        with self.assertRaisesRegex(AssertionError, 'did not queue'):
+            f.run()
+        self.assertEqual(f.report['checks'], [])
+        f.action.close.assert_called_once_with(suppress_errors=True)
+
+    def test_gesture_and_speech_share_one_checkpoint_budget(self):
+        f = self.fixture(pump_seconds=.5)
+        with self.assertRaisesRegex(AssertionError, 'did not queue'):
+            f.run()
+        self.assertLess(len(f.times), 8)
+        self.assertEqual(f.pump_calls, [10])
+        f.action.close.assert_called_once_with(suppress_errors=True)
+
+    def test_successful_speech_does_not_hide_failed_owned_key_cleanup(self):
+        f = self.fixture()
+        primary = RuntimeError('owned release failure')
+        f.action.close.side_effect = primary
+        with self.assertRaises(RuntimeError) as caught:
+            f.run()
+        self.assertIs(caught.exception, primary)
+        f.action.close.assert_called_once_with(suppress_errors=False)
+
+
+class RefreshedReaderNavigationNameTests(unittest.TestCase):
+    def test_native_previous_oracle_matches_actual_keyboard_adapter_refresh(self):
+        from carr_library.ui.builtin_keyboard_commands import builtin_commands
+        from carr_library.ui.command_registry import CommandRegistry
+        from carr_library.ui.keyboard_labels import command_label, interface_language
+        from carr_library.ui.reader_labels import reader_text
+
+        frame = SimpleNamespace(ui_language='uk')
+        original = reader_text(frame, 'Previous source location')
+        button_state = SimpleNamespace(name=original, label=original)
+        button = SimpleNamespace(GetName=lambda: button_state.name,
+            SetName=lambda name: setattr(button_state, 'name', name),
+            SetLabel=lambda label: setattr(button_state, 'label', label))
+        reader = SimpleNamespace(closed=False, command_buttons={'reader.previous': (button, Mock())},
+                                 dialog=SimpleNamespace(SetAcceleratorTable=Mock()))
+        adapter = SimpleNamespace(reader=reader, _disposed=False, _button_captions={}, _ids={})
+        adapter.manager = SimpleNamespace(frame=frame, registry=CommandRegistry(builtin_commands()),
+                                          shortcut=lambda identity: '')
+        # Execute the exact production refresh body and real label functions;
+        # the unrelated persisted-keymap/FileLock dependency is not needed to
+        # exercise this native caption transformation.
+        shortcut_source = SCRIPT.parents[1] / 'src/carr_library/ui/reading_shortcuts.py'
+        shortcut_tree = ast.parse(shortcut_source.read_text(encoding='utf-8'))
+        cls, = [node for node in shortcut_tree.body if isinstance(node, ast.ClassDef)
+                and node.name == 'ReaderKeyboardAdapter']
+        refresh, = [node for node in cls.body if isinstance(node, ast.FunctionDef) and node.name == 'refresh']
+        namespace = dict(command_label=command_label, interface_language=interface_language,
+                         accelerator_tuple=Mock(side_effect=AssertionError('No shortcut is assigned.')))
+        exec(compile(ast.Module(body=[refresh], type_ignores=[]), str(shortcut_source), 'exec'), namespace)
+        with patch.dict('sys.modules', wx=SimpleNamespace(AcceleratorTable=tuple)):
+            namespace['refresh'](adapter)
+        tree = ast.parse(SCRIPT.read_text(encoding='utf-8'))
+        assignment, = [node for node in ast.walk(tree) if isinstance(node, ast.Assign)
+                       and any(isinstance(target, ast.Name) and target.id == 'previous_name'
+                               for target in node.targets)]
+        self.assertNotEqual(button_state.name, original)
+        self.assertEqual(button_state.name, 'Попередня позиція джерела')
+        self.assertEqual(ast.literal_eval(assignment.value), button_state.name)
+        self.assertEqual(button_state.label, button_state.name)
+        reader.dialog.SetAcceleratorTable.assert_called_once_with(())
 
 
 if __name__ == '__main__':

@@ -26,6 +26,8 @@ on:
       - 'carr-library/tests/storage/test_res12_pending_cancel_admission.py'
       - 'carr-library/packaging/build_windows_bundle.py'
       - 'carr-library/src/carr_library/security/academic_migration.py'
+      - 'carr-library/src/carr_library/security/schema_transition_snapshot.py'
+      - 'carr-library/tests/security/test_schema_transition_health.py'
       - 'carr-library/tests/security/test_academic_managed_migration.py'
       - 'carr-library/tests/packaging/test_res14_staged_wheel_runtime.py'
       - 'carr-library/tests/packaging/test_res14_sbom_authority.py'
@@ -53,6 +55,7 @@ on:
       - 'carr-library/src/carr_library/installation_lease.py'
       - 'carr-library/tests/security/test_managed_maintenance_entry.py'
       - 'carr-library/tests/security/test_managed_installation.py'
+      - 'carr-library/tests/security/test_managed_registration.py'
 permissions:
   contents: read
 jobs:
@@ -149,6 +152,16 @@ jobs:
         run: |
           set -euo pipefail
           python -m pytest -ra -q tests/security/test_academic_managed_migration.py tests/security/test_managed_academic_migration.py --junitxml=res14-update-results/academic.xml 2>&1 | tee res14-update-results/academic.txt
+      - name: Installer registration and retry source regression
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/security/test_managed_registration.py --junitxml=res14-update-results/registration.xml 2>&1 | tee res14-update-results/registration.txt
+      - name: Staged schema data enumeration and migration source regression
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/security/test_schema_transition_health.py -k 'payload_snapshot_refuses_incomplete_enumeration or staged_migration_refuses_incomplete_enumeration or real_staged_migration_preserves_sources_notes_and_every_sidecar or selected_profile_is_bound_before_real_archive_validation_and_staged_migration' --junitxml=res14-update-results/staged-schema.xml 2>&1 | tee res14-update-results/staged-schema.txt
       - name: Synthetic bundle admission and sealed setup source regression
         if: ${{ !cancelled() && matrix.os == 'ubuntu-24.04' }}
         run: |
@@ -175,9 +188,11 @@ jobs:
               'focused': {'security.test_res14_update_path_identity': 55, 'security.test_res14_download_identity': 27},
               'trust-paths': {'security.test_trust_file_boundaries': 44},
               'admission': {'security.test_res14_update_admission': 60},
-              'authority': {'security.test_res14_update_commit_authority': 52},
+              'authority': {'security.test_res14_update_commit_authority': 73},
               'recovery': {'security.test_updates': 31, 'security.test_installation': 21, 'security.test_res14_populated_update_recovery': 7, 'security.test_res14_real_tuf_roles': 25},
               'academic': {'security.test_academic_managed_migration': 32, 'security.test_managed_academic_migration': 41},
+              'registration': {'security.test_managed_registration': 16},
+              'staged-schema': {'security.test_schema_transition_health': 14},
               'delivery-focused': {'packaging.test_res14_delivery_shared_admission': 57, 'packaging.test_res14_update_metadata_admission': 26, 'packaging.test_res14_runtime_transfer_rights': 36},
               'delivery-existing': {'packaging.test_delivery_archive': 70, 'packaging.test_res14_update_target_admission': 9, 'packaging.test_res14_delivery_publication': 13},
               'pending': {'storage.test_res12_nested_pending_schema': 64, 'storage.test_res12_pending_cancel_admission': 104},

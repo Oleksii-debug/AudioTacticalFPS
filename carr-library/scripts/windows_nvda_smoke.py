@@ -360,8 +360,42 @@ def app_child(args, report):
         preferences.preference_file = original_preference_file
 
 
+def finish_owned_language(app, nvda, private, streams, primary=None):
+    """Settle every owned family and stream without masking the scenario error."""
+    from carr_library.audio.capture_process import stop_owned_process
+    errors = []
+
+    def attempt(action):
+        try:
+            action()
+        except BaseException as error:
+            errors.append(error)
+
+    if app is not None:
+        attempt(lambda: stop_owned_process(app))
+    if nvda is not None:
+        attempt(lambda: (private / 'stop-nvda').touch(exist_ok=True))
+
+        def wait_for_nvda():
+            try:
+                nvda.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                pass
+        attempt(wait_for_nvda)
+        attempt(lambda: stop_owned_process(nvda))
+    for stream in streams:
+        attempt(stream.close)
+    if errors:
+        first = primary if primary is not None else errors[0]
+        for error in errors:
+            if error is not first:
+                first.add_note('Owned NVDA scenario cleanup also failed: ' + str(error))
+        if primary is None:
+            raise first
+
+
 def run_language(args, output, language):
-    from carr_library.audio.capture_process import start_owned_process, stop_owned_process
+    from carr_library.audio.capture_process import start_owned_process
     private = output / language
     private.mkdir()
     config = private / 'nvda-profile'
@@ -376,6 +410,7 @@ def run_language(args, output, language):
         environment[name] = str(isolated)
     app = nvda = None
     streams = []
+    primary = None
     try:
         for name in ('app-process.log', 'nvda-process.log'):
             streams.append((private / name).open('wb'))
@@ -393,7 +428,7 @@ def run_language(args, output, language):
         environment.update(RESONANCE_NVDA_TARGET_PID=str(app_pid),
             RESONANCE_NVDA_EVENTS=str(private / 'nvda-events.jsonl'),
             RESONANCE_NVDA_STOP=str(private / 'stop-nvda'))
-        nvda = start_owned_process([str(args.nvda_exe), '--minimal', '--config-path=' + str(config),
+        nvda = start_owned_process([str(args.nvda_exe), '--minimal', '--ease-of-access', '--config-path=' + str(config),
             '--log-file=' + str(private / 'nvda.log'), '--log-level=20', '--lang=' + language],
             cwd=str(args.nvda_exe.parent), env=environment, stdout=streams[1], stderr=streams[1])
         deadline = monotonic() + 50
@@ -423,18 +458,11 @@ def run_language(args, output, language):
                       app_launcher_pid=app.pid, app_owned_job_identity='PASS')
         write_json(private / 'result.json', result)
         return result
+    except BaseException as error:
+        primary = error
+        raise
     finally:
-        if app is not None:
-            stop_owned_process(app)
-        if nvda is not None:
-            (private / 'stop-nvda').touch(exist_ok=True)
-            try:
-                nvda.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                pass
-            stop_owned_process(nvda)
-        for stream in streams:
-            stream.close()
+        finish_owned_language(app, nvda, private, streams, primary)
 
 
 def main(argv=None):

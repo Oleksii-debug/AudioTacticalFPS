@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
+from queue import Queue
 from threading import Event, get_ident
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -12,6 +13,7 @@ import pytest
 
 from carr_library.application import LibraryApp
 from carr_library.citations.anchors import format_citation
+from tests.ui.test_desktop_handlers import classes, frame as desktop_frame, close_event
 
 
 class Control:
@@ -327,3 +329,83 @@ def test_invalid_note_completion_is_rejected_before_recovery_or_submission(evide
     current.frame.run_job.assert_not_called()
     assert app.evidence(current.workspace, current.topic)[0].note == 'Saved note'
     assert current.note.GetValue() == 'Unsubmitted editor text'
+
+
+@pytest.mark.parametrize('broken', ['status', 'focus'])
+@pytest.mark.parametrize('broken_fallback', [False, True])
+def test_committed_note_receipt_survives_native_presentation_failure(evidence, broken, broken_fallback):
+    from carr_library.ui.save_all import SaveResult
+    current, app, _ = evidence
+    current.note.SetValue('Durably saved despite native presentation failure')
+    replies = []
+    current.save_note(completed=replies.append)
+    target, method = (current.status, 'SetValue') if broken == 'status' else (current.note, 'SetFocus')
+    setattr(target, method, Mock(side_effect=RuntimeError('Destroyed native presentation control')))
+    if broken_fallback:
+        current.frame.report.side_effect = RuntimeError('Fallback report unavailable')
+    assert execute(current)
+    assert replies == [SaveResult(True)]
+    assert app.evidence(current.workspace, current.topic)[0].note == current.note.GetValue()
+    assert current.displayed.note == current.note.GetValue() and not current._dirty()
+
+
+def test_committed_note_late_completion_error_cannot_erase_saved_view(evidence):
+    current, app, _ = evidence
+    current.note.SetValue('Confirmed note')
+    replies = []
+    def notified(result):
+        replies.append(result)
+        raise RuntimeError('Completion observer failed after its receipt')
+    current.save_note(completed=notified)
+    with pytest.raises(RuntimeError, match='Completion observer'):
+        execute(current)
+    before = current.rows, current.displayed, current.note.GetValue(), current.quote.GetValue()
+    failed = current.frame.run_job.call_args.args[3]
+    failed(RuntimeError('Late completion observer error'))
+    assert len(replies) == 1 and replies[0].saved
+    assert (current.rows, current.displayed, current.note.GetValue(), current.quote.GetValue()) == before
+    assert not current._dirty()
+    assert app.evidence(current.workspace, current.topic)[0].note == 'Confirmed note'
+
+
+@pytest.mark.parametrize('newer_draft', [False, True])
+@pytest.mark.parametrize('broken_notifications', [False, True])
+def test_committed_save_all_settles_real_worker_and_pending_close(
+        evidence, classes, newer_draft, broken_notifications):
+    from carr_library.ui.productivity import install_save_coordinator, save_all
+    current, app, _ = evidence
+    value = desktop_frame(classes)
+    callbacks = Queue()
+    classes[0]['wx'].CallAfter = callbacks.put
+    value.library, value.active, value.evidence = app, (current.workspace, current.topic), current
+    value._restore_note_focus, value.Close, value.status = Mock(), Mock(), Mock()
+    current.frame = value
+    coordinator = install_save_coordinator(value)
+    current.note.SetValue('Worker snapshot')
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        value.executor = pool
+        assert save_all(value) and coordinator.busy
+        event = close_event(True)
+        value.on_close(event)
+        assert event.veto and value._save_close_pending
+        apply = callbacks.get(timeout=5)
+        assert app.evidence(current.workspace, current.topic)[0].note == 'Worker snapshot'
+        if newer_draft:
+            current.note.SetValue('Newer unsaved draft')
+        value.status.SetValue.side_effect = RuntimeError('Main native status unavailable')
+        current.note.SetFocus = Mock(side_effect=RuntimeError('Native note focus unavailable'))
+        if broken_notifications:
+            value.report.side_effect = RuntimeError('Native completion notifications unavailable')
+        apply()
+        assert not coordinator.busy and not value.working and not value._save_close_pending
+        assert current.displayed.note == 'Worker snapshot'
+        assert current.quote.GetValue() == 'Exact'
+        assert app.evidence(current.workspace, current.topic)[0].note == 'Worker snapshot'
+        if newer_draft:
+            assert current.note.GetValue() == 'Newer unsaved draft' and current._dirty()
+            assert callbacks.empty()
+            value.Close.assert_not_called()
+        else:
+            assert not current._dirty()
+            callbacks.get(timeout=5)()
+            value.Close.assert_called_once_with()

@@ -620,10 +620,12 @@ class MediaConversionDialog:
         self.summary = None
         self.outputs.SetItems([])
         def work():
-            self.service.run(identity, cancelled=self.session.stopped, progress=self.progress())
+            self.service.run(identity, cancelled=self.session.stopped,
+                             content_cancelled=self.session.stopped, progress=self.progress())
             # Completion has been published. A late stop cannot replace that
             # truthful result; final read-only verification still checks bytes.
-            return self.service.verify(identity, cancelled=lambda: not self.session.current())
+            current = lambda: not self.session.current()
+            return self.service.verify(identity, cancelled=current, content_cancelled=current)
         self.session.submit('Converting reviewed local media', work, self._verified,
             kind='run', total=len(self.definition['inputs']))
 
@@ -652,7 +654,8 @@ class MediaConversionDialog:
         self.summary = None
         self.outputs.SetItems([])
         self.session.submit('Verifying saved media outputs',
-            lambda: self.service.verify(identity, cancelled=self.session.stopped),
+            lambda: self.service.verify(identity, cancelled=self.session.stopped,
+                                       content_cancelled=self.session.stopped),
             self._verified, kind='verify')
 
     def export(self, event=None):
@@ -683,6 +686,7 @@ class MediaConversionDialog:
             identity = self.current_job
             self.session.submit('Exporting independent verified audio files',
                 lambda: self.service.export(identity, destination, cancelled=self.session.stopped,
+                                            content_cancelled=self.session.stopped,
                                             parent_identity=parent_identity),
                 lambda path: self.report('Verified audio and provenance exported to the selected new folder.'),
                 kind='export', total=self.summary['total'])

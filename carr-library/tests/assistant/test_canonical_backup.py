@@ -363,3 +363,72 @@ def test_assistant_namespace_excludes_only_known_transients_and_external_folders
     with pytest.raises(ValueError, match='Unexpected file'):
         create_backup(app, tmp_path / 'rejected')
     assert not (tmp_path / 'rejected').exists()
+
+
+@pytest.mark.parametrize('route', ['event', 'explicit', 'deadline'])
+def test_self_backup_stop_reaches_actual_final_media_read(
+        local_job, tmp_path, monkeypatch, route):
+    from carr_library.assistant import service as service_module
+    from tests.storage.test_incremental_media_cancellation import (
+        add_completed_media, media_bytes, stop_during_content_read,
+    )
+    app, workspace, service, previous, output = local_job
+    add_completed_media(app, tmp_path)
+    before = media_bytes(app.root)
+    previous_path = service.store.path(previous)
+    previous_bytes = previous_path.read_bytes()
+    identity = service.submit(service.preview(
+        'List books\nBackup "stopped-media"',
+        Scope(workspace, output_root=output, allow_full_backup=True, max_seconds=1)))
+    clock, stop = [1_000_000_000], Event()
+    monkeypatch.setattr(service_module, 'perf_counter_ns', lambda: clock[0])
+    primary = InterruptedError('The explicit media content stop is retained.')
+
+    def signal_stop():
+        if route == 'deadline':
+            clock[0] += 1_000_000_000
+        else:
+            stop.set()
+
+    active, visits, reads = stop_during_content_read(monkeypatch, signal_stop)
+    observations, errors = [], []
+
+    def observer():
+        assert not active, 'The ordinary assistant observer entered the content fence.'
+        observations.append(True)
+        return False
+
+    def pure_stop():
+        if stop.is_set():
+            raise primary
+        return False
+
+    backup = app.backup
+
+    def observed_backup(*args, **kwargs):
+        try:
+            return backup(*args, **kwargs)
+        except BaseException as error:
+            errors.append(error)
+            raise
+
+    monkeypatch.setattr(app, 'backup', observed_backup)
+    options = {'cancelled': stop.is_set if route == 'event' else observer}
+    if route == 'explicit':
+        options['content_cancelled'] = pure_stop
+    result = service.run(identity, **options)
+    assert result.status == 'paused' and result.completed == 1, result.message
+    assert len(errors) == 1 and isinstance(errors[0], InterruptedError)
+    if route == 'explicit':
+        assert errors[0] is primary and result.message == str(primary)
+    if route != 'event':
+        assert observations
+    assert len(visits) == 1 and reads == [1024**2]
+    assert media_bytes(app.root) == before
+    assert previous_path.read_bytes() == previous_bytes
+    assert not (output / 'stopped-media').exists()
+    assert not list(output.glob('.assistant-backup-*'))
+    saved = service.store.load(identity)
+    assert [row['status'] for row in saved['steps']] == ['complete', 'running']
+    assert saved['steps'][1]['result'] is None
+    assert saved['steps'][0]['result'] == result.results[0]

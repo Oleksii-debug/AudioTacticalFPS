@@ -9,6 +9,33 @@ on:
       - 'carr-library/src/carr_library/security/update_http_worker.py'
       - 'carr-library/tests/security/test_update_https.py'
       - '.github/workflows/res14-configured-https-source.yml'
+      - 'carr-library/src/carr_library/security/updates.py'
+      - 'carr-library/src/carr_library/security/_files.py'
+      - 'carr-library/src/carr_library/security/anchors.py'
+      - 'carr-library/src/carr_library/security/entitlements.py'
+      - 'carr-library/src/carr_library/security/installation.py'
+      - 'carr-library/src/carr_library/security/managed_installation.py'
+      - 'carr-library/src/carr_library/security/controller.py'
+      - 'carr-library/src/carr_library/managed_installation.py'
+      - 'carr-library/src/carr_library/delivery_contract.py'
+      - 'carr-library/src/carr_library/storage/revisions.py'
+      - 'carr-library/src/carr_library/library_backup.py'
+      - 'carr-library/src/carr_library/ingest/writer_guard.py'
+      - 'carr-library/src/carr_library/audio/jobs.py'
+      - 'carr-library/packaging/install_windows.py'
+      - 'carr-library/packaging/trusted-client.lock'
+      - 'carr-library/pyproject.toml'
+      - 'carr-library/scripts/ci_check.py'
+      - 'carr-library/tests/conftest.py'
+      - 'carr-library/tests/security/conftest.py'
+      - 'carr-library/tests/security/test_updates.py'
+      - 'carr-library/tests/security/test_res14_real_tuf_roles.py'
+      - 'carr-library/tests/security/test_res14_release_review_binding.py'
+      - 'carr-library/tests/security/test_res14_download_identity.py'
+      - 'carr-library/tests/security/test_res14_update_path_identity.py'
+      - 'carr-library/tests/security/test_res14_cached_metadata_limits.py'
+      - 'carr-library/tests/security/test_res14_update_commit_authority.py'
+      - 'carr-library/tests/packaging/test_res14_https_workflow_admission.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -56,7 +83,7 @@ jobs:
       - name: Preserve local TUF and publication contracts
         run: |
           set -euo pipefail
-          python scripts/ci_check.py --jobs 2 tests/security/test_updates.py tests/security/test_res14_real_tuf_roles.py tests/security/test_res14_release_review_binding.py tests/security/test_res14_download_identity.py tests/security/test_res14_update_path_identity.py tests/security/test_res14_cached_metadata_limits.py tests/security/test_res14_update_commit_authority.py 2>&1 | tee res14-https-results/offline.txt
+          python scripts/ci_check.py --jobs 2 tests/security/test_updates.py tests/security/test_res14_real_tuf_roles.py tests/security/test_res14_release_review_binding.py tests/security/test_res14_download_identity.py tests/security/test_res14_update_path_identity.py tests/security/test_res14_cached_metadata_limits.py tests/security/test_res14_update_commit_authority.py tests/packaging/test_res14_https_workflow_admission.py 2>&1 | tee res14-https-results/offline.txt
       - name: Real TLS synthetic numeric loopback only
         if: ${{ !cancelled() }}
         run: |
