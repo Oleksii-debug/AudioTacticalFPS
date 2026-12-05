@@ -134,7 +134,7 @@ def capture(library, source, kind, *, bookmark_ids=None, cancelled=lambda: False
             raise ValueError('Choose the exact existing bookmark IDs for this source split.')
         state = ReadingState(library.root)
         available = {}
-        for bookmark in state.bookmarks(anchor['workspace'], anchor['edition']):
+        for bookmark in state.bookmarks(anchor['workspace'], anchor['edition'], cancelled=cancelled):
             _check(cancelled)
             available[bookmark.id] = bookmark
         try:
@@ -169,7 +169,7 @@ def available_bookmarks(library, workspace, edition, *, topic=None, revision=Non
     from ..reader.reading_desk import ReadingDesk
     _check(cancelled)
     desk = ReadingDesk(library, workspace, edition, topic=topic, revision=revision, cancelled=cancelled)
-    rows = ReadingState(library.root).bookmarks(workspace, edition)
+    rows = ReadingState(library.root).bookmarks(workspace, edition, cancelled=cancelled)
     # Stale entries remain visible as stale; they can never pass capture.
     result = []
     for bookmark in rows:

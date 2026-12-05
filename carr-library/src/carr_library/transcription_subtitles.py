@@ -560,22 +560,31 @@ def export_project(project, destination, *, private_root, formats=FORMATS, cance
             speaker_labels=('project_edits_with_native_observation'
                 if (project['speaker_annotation'] or {}).get('mode') == 'native_intervals'
                 else 'manual_or_imported'), edited=True)
-        payloads['edited-export.json'] = _bytes(receipt)
+        payloads['edited-export.json'] = _bytes(receipt, cancelled=cancelled)
+        check_cancelled(cancelled)
         with (stage / 'edited-export.json').open('xb') as stream:
             stream.write(payloads['edited-export.json'])
             stream.flush()
             os.fsync(stream.fileno())
-        for name, expected in payloads.items():
+        def verify_directories():
             check_cancelled(cancelled)
+            if (jobs.file_identity(jobs.checked_directory(parent).stat())[:2] != parent_identity
+                    or jobs.file_identity(jobs.checked_directory(stage).stat())[:2] != stage_identity):
+                raise ValueError('The selected export directory changed.')
+
+        # A directory sync can block. Verify the actual stage after it, not
+        # just before it, so changes during the flush cannot be published.
+        verify_directories()
+        jobs._sync_directory(stage)
+        verify_directories()
+        for name, expected in payloads.items():
+            verify_directories()
             if _read(stage / name, cancelled) != expected:
                 raise ValueError('An edited export changed before publication.')
+        verify_directories()
         if set(os.listdir(stage)) != set(payloads):
             raise ValueError('Unexpected file in staged edited export.')
-        jobs._sync_directory(stage)
-        check_cancelled(cancelled)
-        if (jobs.file_identity(jobs.checked_directory(parent).stat())[:2] != parent_identity
-                or jobs.file_identity(jobs.checked_directory(stage).stat())[:2] != stage_identity):
-            raise ValueError('The selected export directory changed.')
+        verify_directories()
         publish_directory_no_replace(stage, destination)
         committed = True
         try:
