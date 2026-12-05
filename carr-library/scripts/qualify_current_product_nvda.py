@@ -73,8 +73,8 @@ CURRENT_PRODUCT_SOURCE_GATE_REFERENCE = {
         "source_tree": "9e2d381fa8d26d5a1a050a0b8c24f6d48c848c12",
         "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212"
     },
-    "control": "e57d096a00706df3857acb7e83e01886e06fbdf8",
-    "control_tree": "023ccb1bddc3a5e99bfb8aed694ca17728cdf378",
+    "control": "f45b215b033ab6729aa019519b3773680f6966ec",
+    "control_tree": "167f67f1b25d576c083e0f759574671e209aa87e",
     "workflow_path": ".github/workflows/current-product-hymt3-source.yml",
     "controller_git_blob": "198c92ea074f2aaf2a9bf40a03c87afbfcef68fa",
     "manifest_git_blob": "1f53ea32ce7c929c4184079370a1f4b35da02547",
