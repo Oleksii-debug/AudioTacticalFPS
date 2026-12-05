@@ -1,0 +1,175 @@
+{
+  "schema": "resonance-exact-source-media-acceptance/1",
+  "authored_review": true,
+  "status": "PASS_SOURCE_THREE_FILE_CORRECTION",
+  "commit": "7894cb16521de200c22f7b147dc5c07fe535c965",
+  "tree": "05d0784fd4030e8234ac716f567eb889893d77ca",
+  "sole_parent": "c9c1448a592f9721482186c662c14c3fca7a8085",
+  "scope": "Exactly one actual execution of the existing six-gate media acceptance manifest against an archive of the full-product-based correction.",
+  "actual_pytest_cases": {
+    "independent": 46,
+    "media": 97,
+    "ui": 30,
+    "retained_quota": 3
+  },
+  "zero_fail_error_skip": true,
+  "all_six_gate_exits_zero": true,
+  "event_stop": {
+    "cases": 4,
+    "all_InterruptedError": true,
+    "durable_job_unchanged": true
+  },
+  "content_bound": {
+    "admitted_bytes": 64,
+    "appended_bytes": 1048576,
+    "read_bytes": 65,
+    "rejected": true
+  },
+  "execution": {
+    "platform": "linux",
+    "python": "3.11.18",
+    "pytest": "9.0.2",
+    "actual_manifest_executions": 1
+  },
+  "snapshot_files_verified_against_exact_commit_after_execution": 2351,
+  "source_snapshot_map_sha256": "a19cf57b979e67bea0da214ee87292fbd0905c044e077f4cb7946f6a103ca60f",
+  "exact_case_ids_sha256": "0c1f3e40600d3222f743e807cff66ed7ff340846041853fab103314fc57b3aad",
+  "manifest_sha256": "259e21da297d48f935174ee01aaedd171eaca5069c7bb2d0ac74b617a5b09b06",
+  "actual_media97_asserted_separately_from_manifest_historical51_minimum": true,
+  "preserved_initial_attempt": {
+    "status": "SETUP_FAILURE",
+    "six_launch_exit_codes": [
+      127,
+      127,
+      127,
+      127,
+      127,
+      127
+    ],
+    "product_cases_executed": 0,
+    "reason": "The previously available Python environment no longer existed. No Python process started. Original diagnostics remain retained separately."
+  },
+  "original_evidence": [
+    {
+      "path": "acceptance-summary.json",
+      "bytes": 972,
+      "sha256": "eeb88feaa1fe2394c6493135fd87be81257fc2bdee6baad49b9e5c53c1d25387"
+    },
+    {
+      "path": "commit.txt",
+      "bytes": 41,
+      "sha256": "a9b52b3f9bbc420f58f087ee7d0f8bb9d02601de7c8e258dd6548f42b510e67d"
+    },
+    {
+      "path": "content-bound.json",
+      "bytes": 1311,
+      "sha256": "702b12442a63f89a77d0a92d1a5b6573e07a3ce32e8cb50b60bf6d8bfbfa506a"
+    },
+    {
+      "path": "content_bound.log",
+      "bytes": 1311,
+      "sha256": "702b12442a63f89a77d0a92d1a5b6573e07a3ce32e8cb50b60bf6d8bfbfa506a"
+    },
+    {
+      "path": "event-stop.json",
+      "bytes": 2241,
+      "sha256": "5974a0172ab9a8b02c58e9816851e2edb3ac93fa4d1459466c2009689cc67d69"
+    },
+    {
+      "path": "event_stop.log",
+      "bytes": 2241,
+      "sha256": "5974a0172ab9a8b02c58e9816851e2edb3ac93fa4d1459466c2009689cc67d69"
+    },
+    {
+      "path": "exact-case-ids.json",
+      "bytes": 21993,
+      "sha256": "0c1f3e40600d3222f743e807cff66ed7ff340846041853fab103314fc57b3aad"
+    },
+    {
+      "path": "harness/check_media_final_read_bound_v2.py",
+      "bytes": 5681,
+      "sha256": "caadc8ac695b0f7817a8d825e2e5f79eae9f0a44981e3b10cce3d0b56fac7f57"
+    },
+    {
+      "path": "harness/check_media_final_stop.py",
+      "bytes": 6682,
+      "sha256": "67a6e41e86d804596f249566f2211ba12b9b275d1e5984385ff6af6dc4bc8705"
+    },
+    {
+      "path": "harness/run_exact_media_acceptance.sh",
+      "bytes": 4143,
+      "sha256": "259e21da297d48f935174ee01aaedd171eaca5069c7bb2d0ac74b617a5b09b06"
+    },
+    {
+      "path": "harness/test_media_coherence_independent.py",
+      "bytes": 12864,
+      "sha256": "ff7deeff9725f9c23cc16bff08525532aa39783e8e24debca0da6367eb02eeff"
+    },
+    {
+      "path": "independent.log",
+      "bytes": 99,
+      "sha256": "1ef84a172338c9ded6eaeb88b44d6a5aa4a530cd4335b070b6efd001194151ab"
+    },
+    {
+      "path": "independent.xml",
+      "bytes": 7190,
+      "sha256": "5c4b25db743cfb88ed744cf44e1bc7173ccf982cf877f95e470cbd9cc8b1fa48"
+    },
+    {
+      "path": "media.log",
+      "bytes": 179,
+      "sha256": "e014152aede6d2e50440f9411bc39b87d317e8402a988e38a1e623d0ddb3677b"
+    },
+    {
+      "path": "media.xml",
+      "bytes": 16515,
+      "sha256": "19892f88add61d7f95bf2f18958c4991387d00a34746c8f7110f5200eafb08a5"
+    },
+    {
+      "path": "retained_quota.log",
+      "bytes": 98,
+      "sha256": "bbaa16e5642a9e4988ed6ddad2681c0d1339328db1203b7ea220d5599b5e06ff"
+    },
+    {
+      "path": "retained_quota.xml",
+      "bytes": 719,
+      "sha256": "ab11901b2b0e3ea86517b1235016c48931c76a7145f747fd88709de8d0380e06"
+    },
+    {
+      "path": "source-review.json",
+      "bytes": 1567,
+      "sha256": "3fbc3d9555ec3babc70f11a0abd0db153ea350b17b232cbd787f6926ebaee1fb"
+    },
+    {
+      "path": "source-snapshot-map.json",
+      "bytes": 649830,
+      "sha256": "a19cf57b979e67bea0da214ee87292fbd0905c044e077f4cb7946f6a103ca60f"
+    },
+    {
+      "path": "status.tsv",
+      "bytes": 73,
+      "sha256": "6493527643c755a8ebd057904cdf73255eda449abc5e2efa463be9ce575318e3"
+    },
+    {
+      "path": "ui.log",
+      "bytes": 99,
+      "sha256": "3206bfb39d1f783b96b69bdc9c65411017d2d3bbf3b8bb20795099a32eed606c"
+    },
+    {
+      "path": "ui.xml",
+      "bytes": 4816,
+      "sha256": "72211cab153018f664008e2ea187b7aeb9ed313d0b10f4c4d26f8c32adc9e150"
+    }
+  ],
+  "windows_inventory_status": "NOT_ADMITTED_FOR_THIS_SOURCE",
+  "windows_inventory_requirement": "Match the actual final post-intake source and input map. Unchanged test blobs alone do not transfer an earlier collection: import-time collection may inspect production or documentation.",
+  "installed_windows_release_status": "NOT_RUN_BY_THIS_ACCEPTANCE",
+  "limits": [
+    "Source tests and finite file-backed checks only; no native Windows, GUI, installed-wheel, voice-model or full-product release claim.",
+    "Suites overlap; the four pytest totals must not be summed as unique product features.",
+    "The four Event Stop checks cover the helper/service final read and close boundaries with unchanged durable job bytes.",
+    "The65-byte adversarial check is a POSIX append fixture, not a multi-file atomic snapshot or cancellation-latency guarantee.",
+    "No producer or external publication ref was activated by this work.",
+    "This authored summary contains hashes of retained original evidence, not the raw logs themselves."
+  ]
+}

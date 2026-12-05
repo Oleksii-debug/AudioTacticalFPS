@@ -1,0 +1,49 @@
+{
+  "schema": "resonance-exact-three-file-intake/1",
+  "authored_review": true,
+  "local_source_commit": "7894cb16521de200c22f7b147dc5c07fe535c965",
+  "base_commit": "c9c1448a592f9721482186c662c14c3fca7a8085",
+  "base_root_tree": "c9bb955b6a7188fff5e5c09ec6bd12932b957e2b",
+  "result_root_tree": "05d0784fd4030e8234ac716f567eb889893d77ca",
+  "patch": {
+    "file": "receipt-stop-and-startup-guides.patch",
+    "bytes": 23524,
+    "sha256": "ceae17aa365d3157e33cae29bb5f4a90d9e6e1aeb6cc3160279dc9f0c05e4921"
+  },
+  "temporary_index_apply_verified": true,
+  "changed_file_count": 3,
+  "files": [
+    {
+      "path": "carr-library/docs/START_UK.txt",
+      "before_blob": "90033b87cc330709533fed3d4224a17772982b72",
+      "after_blob": "c85691e9296c41fe279df6b0d8ca37d748850dbe",
+      "after_sha256": "4f1a311e0ec9055de25632b2bb72efe5a5b6f9a8979737b749774988add06495",
+      "after_bytes": 22297
+    },
+    {
+      "path": "carr-library/docs/START_V3_UK.txt",
+      "before_blob": "87f160e176c2aa15869736fa69fdb389569a4d64",
+      "after_blob": "f5890b4ee84a3c7a9e7e8e2edc8613a44eb95fd0",
+      "after_sha256": "d6e7c6f728db96a676c67898432ce7803bec788a76d1c0999af9203e8f6cbe00",
+      "after_bytes": 41773
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_conversion.py",
+      "before_blob": "5fa7648301184b8f47e2193d037264358aeafccd",
+      "after_blob": "9e64cf6ab084847b0aa990fe59b979baed63585d",
+      "after_sha256": "32f329c9a4fed372dd42aecb473996b3076d88091237125a3874b6bcbb12c44c",
+      "after_bytes": 33091
+    }
+  ],
+  "all_other_tracked_bytes_and_modes_preserved": true,
+  "test_and_selector_bytes_preserved": true,
+  "control_and_workflow_bytes_preserved": true,
+  "donors": {
+    "media_stop_guards": "d74291f112da1a102448263391574e5dd91e99cf",
+    "exact_two_guides": "f4b26a6b35ad50dd8739417b49a4a37c5151bbdb"
+  },
+  "media_change": "Two added media_worker.check(content_cancelled) calls: immediately before the bounded receipt read and immediately after its reader closes. Comments and every other source byte preserved.",
+  "media_ast_equals_accepted_donor": true,
+  "public_base_object_availability": "NOT_CONFIRMED; no claim that ec576 or local full-product source history is publicly fetchable.",
+  "intake": "Apply only the three-file patch or locally cherry-pick the exact donor. Require the listed preimage blobs; for a tree-identical base require the listed result root tree. For a changed base, review actual composition and its new tree independently."
+}
