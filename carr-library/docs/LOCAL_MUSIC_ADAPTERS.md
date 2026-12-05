@@ -113,7 +113,26 @@ manifest root. settings contains:
 | output_rights_notice | Reviewed model output rights and attribution |
 
 The installation includes checkpoints/vae, checkpoints/Qwen3-Embedding-0.6B,
-and the selected DiT checkpoint. Three critical upstream entrypoints are
+and the selected DiT checkpoint. The parent admission checks each
+component for a recognized nonempty weights artifact. For every listed index
+it reads at most 16 MiB of JSON, checks the index digest against the reviewed
+manifest, requires a nonempty weight_map, and checks every distinct referenced
+shard is an inventoried nonempty file in the same component directory with
+the matching .safetensors or .bin suffix. Duplicate keys, malformed or deeply
+nested JSON, path escapes, absent shards and changed index bytes are refused
+before durable score workspace creation. This is a conservative structural
+profile, not tensor deserialization, verification of tensor completeness, or
+evidence of inference. Independent listening and rights review remain open.
+
+The earlier structural preflight (PR #2348, candidate
+749266da1d794fb866726a44b67e905b12eadba0) completed the
+[exact-source run](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47536172924):
+Linux 1101 and 838 passed (9 skipped in the second selection);
+Windows 1100 and 819 passed (1 and 28 skipped respectively);
+real offline FluidSynth 37 passed. These are selection counts, not unique
+product capabilities. Integrated as 5e82315f35adc59f62e511e6ba6d70a90aa4a816.
+The added shard-index checks require their own exact-head source qualification.
+ Three critical upstream entrypoints are
 checked against fixed reviewed SHA256 values, in addition to the whole profile
 inventory. The worker runs Python with -I -S -B, disables executable startup
 site hooks, and adds only the declared package directory.
