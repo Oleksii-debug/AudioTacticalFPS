@@ -144,3 +144,40 @@ def test_unvalidated_settings_rejected_before_discovery():
             ri.runtime_identity(SimpleNamespace(languages='eng', timeout=30,
                                                 orientation=False, model_policy='default'))
         discover.assert_not_called()
+
+
+@pytest.mark.parametrize('detector_available', [True, False])
+@pytest.mark.parametrize('remove_geometry', [True, False])
+def test_automatic_page_coverage_is_bound_to_resume_identity(
+        source_fixture, monkeypatch, detector_available, remove_geometry):
+    from carr_library.extract import language_detection
+    from hashlib import sha256
+
+    for name in ('language_detection.py', 'ocr_regions.py', 'ocr_page_coverage.py'):
+        (source_fixture / name).write_bytes(name.encode())
+
+    def detector(remaining):
+        remaining()
+        if not detector_available:
+            raise language_detection.DetectorUnavailable('synthetic unavailable detector')
+        return {'synthetic': True}
+
+    monkeypatch.setattr(language_detection, 'detector_identity', detector)
+    monkeypatch.setattr(ri.ocr_runtime, 'discover_ocr_runtime', lambda *a, **k: None)
+    automatic = Config(automatic_languages=True)
+    manual = Config()
+    before = ri.runtime_identity(automatic)
+    manual_before = ri.runtime_identity(manual)
+    assert before == ri.runtime_identity(automatic)
+    assert before['source_sha256']['ocr_page_coverage.py'] == sha256(
+        b'ocr_page_coverage.py').hexdigest()
+    assert 'ocr_page_coverage.py' not in manual_before['source_sha256']
+    geometry = source_fixture / 'ocr_page_coverage.py'
+    if remove_geometry:
+        geometry.unlink()
+        with pytest.raises(ri.IdentityError):
+            ri.runtime_identity(automatic)
+    else:
+        geometry.write_bytes(b'changed geometry decision')
+        assert before != ri.runtime_identity(automatic)
+    assert manual_before == ri.runtime_identity(manual)
