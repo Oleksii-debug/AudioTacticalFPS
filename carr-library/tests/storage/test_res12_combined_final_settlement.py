@@ -103,9 +103,15 @@ def test_last_callback_cannot_invalidate_library(library, tmp_path, monkeypatch,
             assert (target / backup.INCOMPLETE).is_file()
             backup.verify_backup(archive, digest)
     assert armed and attempts == [damage]
-    # Settlement is a metadata/namespace comparison, not a second hash of
-    # every catalog/original/sidecar. This check is scoped to the publisher.
-    assert not late_hashes
+    # POSIX keeps the metadata-only settlement. Windows needs one final
+    # streaming digest pass after the last Stop, never repeated per member.
+    if damage == 'none' and backup._needs_final_library_digest():
+        assert len(late_hashes) == len(set(late_hashes))
+        assert target / backup.DATABASE in late_hashes
+        assert any(path.parent == target / backup.ORIGINALS for path in late_hashes)
+        assert any(path.name == Path(relative).name for path in late_hashes)
+    else:
+        assert not late_hashes
     assert (app.root / relative).is_file()
 
 
