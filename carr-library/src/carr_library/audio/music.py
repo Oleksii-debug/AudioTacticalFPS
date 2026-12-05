@@ -651,6 +651,14 @@ def _acestep_component_weights(manifest, component, cancelled):
         raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
 
 
+def _verify_music_manifest(model, cancelled):
+    """Apply the independent-file policy at every music admission boundary."""
+    if model.engine == 'ace-step':
+        model.verify(cancelled=cancelled, require_complete=True, require_unlinked=True)
+    else:
+        model.verify(cancelled=cancelled, require_complete=True)
+
+
 def _music_profile(manifest, engine, cancelled=lambda: False):
     options = manifest.settings
     _number(options.get('timeout_seconds', 3600), 1, 86400, 'Music worker time budget')
@@ -1284,7 +1292,7 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         model = manifest if isinstance(manifest, LocalModelManifest) else LocalModelManifest.load(manifest, engine=engine)
         if model.engine != engine:
             raise ModelManifestError('Wrong local music model engine.')
-        model.verify(cancelled=cancelled, require_complete=True)
+        _verify_music_manifest(model, cancelled)
         _music_profile(model, engine, cancelled)
     elif manifest is not None:
         raise ValueError('Procedural music does not use an installed asset manifest.')
@@ -1428,7 +1436,7 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
             # A status callback or another process may have changed installed
             # weights, runtime code or the SoundFont since the initial review.
             if model is not None:
-                model.verify(cancelled=cancelled, require_complete=True)
+                _verify_music_manifest(model, cancelled)
             # Only the deterministic generated cache filename is replaced. Source
             # audio, other files and any linked paths are never removed.
             if chunk.exists():
@@ -1473,7 +1481,7 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                         if cancelled():
                             return True
                         if model is not None:
-                            model.verify(cancelled=cancelled, require_complete=True)
+                            _verify_music_manifest(model, cancelled)
                         check_binary()
                         if sha256_file(partial, cancelled=cancelled, expected_identity=partial_identity) != digest:
                             raise ValueError('Music chunk changed during checkpoint publication.')
@@ -1634,7 +1642,7 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
             # Recheck the reviewed installation before companions and on both
             # sides of the final WAV flush, including cached-only resumes.
             if model is not None:
-                model.verify(cancelled=cancelled, require_complete=True)
+                _verify_music_manifest(model, cancelled)
             if reuse_midi:
                 check_midi(midi_identity)
             if reuse_metadata:
