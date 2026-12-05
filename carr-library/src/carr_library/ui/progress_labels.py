@@ -2,6 +2,8 @@
 from math import ceil
 
 _UK = {
+    'Loading saved evidence': 'Завантаження збережених доказів',
+    'Saving research note': 'Збереження дослідницької нотатки',
     "Converting reading documents": "Перетворення документів для читання",
     "Checking completed reading text": "Перевірка готового тексту для читання",
     "Registering the local OpenVoice profile": "Реєстрація локального профілю OpenVoice",
