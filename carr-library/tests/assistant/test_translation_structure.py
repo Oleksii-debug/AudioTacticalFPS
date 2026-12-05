@@ -376,3 +376,74 @@ def test_html_inline_rejoin_checks_cancellation_before_publishing_combined_prose
         return calls[0] >= 5
     with pytest.raises(InterruptedError):
         next(_html_sections(rows, cancelled=cancelled))
+
+
+@pytest.mark.parametrize('source,target,value,markdown', [
+    ('en', 'uk', 'QX-17 is ready.', False),
+    ('uk', 'en', 'Збережіть A_B-09', False),
+    ('en', 'uk', 'QX-17 is paired with A_B-09.', False),
+    ('uk', 'en', '`код` потрібно зберегти.', True),
+    ('en', 'uk', 'Read `code`', True),
+    ('uk', 'en', '<https://example.test/a> відкрийте.', True),
+    ('en', 'uk', 'Open <https://example.test/a>', True),
+    ('uk', 'en', '[Посилання](https://example.test/a)', True),
+    ('en', 'uk', '![Description](images/pic.png)', True),
+])
+@pytest.mark.parametrize('surround', [False, True])
+def test_html_rejoins_proven_edge_literals_without_mutating_receipts(
+        source, target, value, markdown, surround):
+    import html
+    from carr_library.assistant.translation_structure import export_structure
+    from carr_library.assistant.translation_state import text_hash
+    original = ('Before.\n\n' + value + '\r\n\r\nAfter.') if surround else value
+    document = capture_text(original, markdown=markdown)
+    parts, mask = parts_and_mask(original, document)
+    receipts = []
+    for index, (part, remote) in enumerate(zip(parts, mask)):
+        derivative = 'Derivative: ' + part if remote else part
+        receipts.append(dict(index=index, source_sha256=text_hash(part), text=derivative,
+            translation_sha256=text_hash(derivative), detected_source=None,
+            operation_id=f'job_{index}' if remote else None,
+            request_hash='a'*64 if remote else None, response_sha256='b'*64 if remote else None))
+    before = deepcopy((document, receipts))
+    result = export_structure(document, receipts, source_language=source, target_language=target)
+    plain = export_structure(document, receipts)
+    assert (document, receipts) == before
+    assert result['structured-translation.json'] == plain['structured-translation.json']
+    sections = json.loads(result['structured-translation.json'])['documents'][0]['sections']
+    assert ''.join(row['text'] for row in sections) == original
+    offset = len('Before.\n\n') if surround else 0
+    selected = []
+    for row in sections:
+        if offset:
+            offset -= len(row['text'])
+            assert offset >= 0
+        else:
+            selected.append(row)
+    # Select by exact source length, not by assumptions about literal count.
+    chosen, length = [], 0
+    for row in selected:
+        if length == len(value):
+            break
+        chosen.append(row)
+        length += len(row['text'])
+    assert ''.join(row['text'] for row in chosen) == value
+    assert any(row['kind'] == 'paragraph' for row in chosen)
+    assert chosen[0]['kind'] == 'literal' or chosen[-1]['kind'] == 'literal'
+    derivative = ''.join(row['translated'] for row in chosen)
+    page = result['structured-bilingual.html']
+    assert page.count(f'<section lang="{target}"><p>') == (3 if surround else 1)
+    assert f'<section lang="{target}"><p>{html.escape(derivative)}</p>' in page
+    assert f'<pre lang="{source}">{html.escape(value)}</pre>' in page
+
+
+@pytest.mark.parametrize('literal', ['arbitrary literal ', '   ', '# ', '~~~', '`unclosed '])
+@pytest.mark.parametrize('leading', [False, True])
+def test_html_does_not_infer_unproven_edge_literal(literal, leading):
+    from carr_library.assistant.translation_structure import _html_sections
+    protected = dict(kind='literal', level=0, text=literal, translated=literal)
+    prose = dict(kind='paragraph', level=0, text='Text.', translated='Текст.')
+    rows = [protected, prose] if leading else [prose, protected]
+    before = deepcopy(rows)
+    assert list(_html_sections(rows, cancelled=lambda: False)) == before
+    assert rows == before
