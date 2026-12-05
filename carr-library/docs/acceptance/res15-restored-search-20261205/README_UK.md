@@ -1,9 +1,62 @@
 # Відновлення великої змішаної бібліотеки — 5 грудня 2026
 
-**DONE: один наскрізний source-сценарій на Linux.** Source commit
+**DONE: наскрізний source-сценарій на Windows і Linux.** Production source
 5e7d57179bb034206fc2fef14c4e3b676940ac79, runtime tree
-aa247375aecd924b05d2cb8ca38501012ba710f1. Це вузьке приймання даних і пошуку;
-фінальна платформа, встановлений застосунок, Windows і NVDA ним не прийняті.
+aa247375aecd924b05d2cb8ca38501012ba710f1; успішний CI control
+dffcc8428a9ca0f04776151e1556f967b0ee1d46. Це приймання даних і пошуку саме
+зафіксованої версії. Встановлений застосунок, NVDA, поточний final HEAD,
+модельна якість та наступні зміни пошуку мають окреме приймання.
+
+## Фактичний Windows/Linux CI
+
+[Run 47567114808](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567114808)
+завершився SUCCESS на обох платформах. [PR №2440](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2440)
+інтегровано як `f828972171c8336246b5d853783e479db0b9694b`; proof-гілка після
+цього результату не змінена. Це окремі фактичні виконання, які не успадковують
+початковий локальний PASS.
+
+| Платформа | Job | Строгий результат JUnit | Незмінні файли | Artifact |
+| --- | --- | --- | --- | --- |
+| Ubuntu 24.04 / CPython 3.11.18 | 145821281499 | 1 PASS, 0 FAIL/ERROR/SKIP; 40.647 s | 2309 | 15953073029; 115586 B |
+| Windows Server 2022 / CPython 3.11.9 | 145821281664 | 1 PASS, 0 FAIL/ERROR/SKIP; 137.798 s | 2309 | 15953600004; 115709 B |
+
+На кожній ОС виконано 524 реальні імпорти, 27 ізольованих документних workers,
+497 inline TXT; усі три великі обходи повернули 520 результатів на 18 сторінках.
+Оригінальні live-корені фізично видалені до restore. Backup bytes, усі
+edition/revision, три незмінні цитати, три query results та чотири результати
+незалежного scope перевірені після відновлення. TXT quotations лишилися
+перевіреними, PDF/DOCX/EPUB — явно неперевіреними для точного копіювання.
+
+Збережені повні архіви GitHub, без повторного пакування чи зміни байтів:
+
+- Linux: [artifact.zip](ci-47567114808/linux/artifact.zip),
+  [повний job.log](ci-47567114808/linux/job.log),
+  [ci-acceptance.json](ci-47567114808/linux/ci-acceptance.json).
+  ZIP SHA-256: `76d1e71fe7260cfec08a4fb285edcb6688cbb9250d2c33a61e421c90b30389ba`.
+- Windows: [artifact.zip](ci-47567114808/windows/artifact.zip),
+  [повний job.log](ci-47567114808/windows/job.log),
+  [ci-acceptance.json](ci-47567114808/windows/ci-acceptance.json).
+  ZIP SHA-256: `e540c99aa3ab16bef8b34857b9b73d8ba73908a9804aba7f424d80a637309065`.
+
+Кожен ZIP містить 13 оригінальних файлів: 7 фаз, command.json,
+qualification.log, JUnit, strict-result, source-before та source-after.
+Квитанції ci-acceptance містять SHA-256 кожного файла; усі 26 файлів, ZIP
+і повні job logs звірені. Source-before зберігає залежності, Python/platform,
+точні source/control/tree та 2309 початкових хешів; source-after підтверджує
+їх незмінність. Розпаковані інвентарі не дублюються в репозиторії.
+
+Windows qualification.log містить діагностичний stack dump на 120-й секунді:
+`faulthandler_timeout=120` виводить стан довгого тесту. Виконання продовжилося
+й завершилося PASS за 137.798 s; процесний timeout 900 s не досягнуто.
+Цей первинний запис збережено. Windows workflow працював з `PYTHONUTF8=1`;
+окрема native-CP1252 перевірка належить іншому evidence scope.
+
+Probe SHA-256: `1f8fe530bb8b5e9ee51fa21c0afd3c5a0b104316b0575b2ea6a978f204befa0e`.
+Workflow SHA-256: `ed009220cf2dd64d15f18cc0cf17102266a7d98bf6013e7ab38164ff0cb7a5aa`.
+Наявний legacy guard понад 500 видань прийнятий саме на source `5e7d571`;
+цей історичний результат не переноситься на майбутню семантику search.
+
+## Початковий локальний Linux-прогін
 
 Фактично пройдено 524 імпорти 520 унікальних синтетичних оригіналів:
 496 TXT і по 8 PDF, DOCX та EPUB у головній бібліотеці, ще чотири джерела в
@@ -48,7 +101,7 @@ production/test/bootstrap дерев, не встановлює застосун
 один успішний JUnit-сценарій без пропусків. Його результат має власні receipts;
 локальний PASS не переноситься автоматично.
 
-## Первинний Windows CI і виправлення підготовки каталогу
+## Первинний CI і виправлення підготовки каталогу
 
 Run 47566624921, Windows job 145819735336, control 0f9b057: setup/dependencies
 пройшли, але pytest tmp_path отримав FileNotFoundError WinError 3, бо workflow
@@ -59,3 +112,21 @@ windows-initial-failure.json. Виправлення додає лише mkdir �
 run-specific parent перед pytest. Probe, production source, усі assertions та
 ліміти незмінні. Новий Windows/Linux результат має окремий run і не успадковує
 локальний PASS.
+
+Той самий run на Linux, job `145819735674`, також отримав `FileNotFoundError`
+через відсутній parent: 0 PASS, 0 FAIL, 1 ERROR, 0 SKIP за 0.97 s; тіло
+сценарію NOT_RUN. Оригінали збережено у [linux-initial-job.log](linux-initial-job.log)
+і [linux-initial-failure.json](linux-initial-failure.json). Виправлений run
+`47567114808` має власні фактичні PASS, наведені вище; setup ERROR не змінено.
+
+## Окремий новіший Linux source-сценарій PR №2455
+
+Для exact source `a5816c56cf012d0e4b5a6192670cfca141e52a55` окремий похідний
+probe пройшов **1 PASS, 0 FAIL/ERROR/SKIP за 41.858 s** на Linux: повний
+дослівний пошук після restore перевірив перші 100 результатів і видання на
+позиції 520 у восьми mode/scope випадках. Усі початкові import/pagination/
+backup/delete/restore assertions збережені; 2626 input-файлів незмінні.
+[Окремий архів і походження probe](complete-search-2455/README_UK.md) містять
+повні первинні докази. **Windows, installed/NVDA та current-final — NOT_RUN
+для цього прогону.** Він має власне джерело й не змінює нативний результат
+`5e7d571` / `dffcc842` або його історичний legacy guard.
