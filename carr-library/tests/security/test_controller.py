@@ -2,9 +2,12 @@ from hashlib import sha256
 import json
 import threading
 import time
+from types import SimpleNamespace
 
 import pytest
 
+import carr_library.security.controller as controller_module
+import carr_library.security.refresh as refresh_module
 from carr_library.security._files import TrustError
 from carr_library.security.controller import TrustController
 from carr_library.security.entitlements import EntitlementStore
@@ -138,8 +141,17 @@ def test_schedule_observer_failure_keeps_successful_signed_import(
 
 @pytest.mark.parametrize('stop', ['cancel', 'deadline'])
 def test_manual_job_rejects_late_transport_reply_without_advancing_grant(
-        tmp_path, signer, policy, clock, integration_context, stop):
+        tmp_path, signer, policy, clock, integration_context, stop, monkeypatch):
     entered, release, cancelled = threading.Event(), threading.Event(), threading.Event()
+    expired = threading.Event()
+    # This case expires the budget after transport entry. Real vault/signature
+    # admission may itself exceed .06 seconds on Windows; that earlier boundary
+    # has its own test below. Keep the same numeric budgets and real thread
+    # waits, but control only these two modules' elapsed clock at this phase.
+    elapsed = SimpleNamespace(monotonic=lambda: .07 if expired.is_set() else 0.0,
+                              sleep=time.sleep)
+    monkeypatch.setattr(controller_module, 'time', elapsed)
+    monkeypatch.setattr(refresh_module, 'time', elapsed)
     store = EntitlementStore(tmp_path / 'client', policy, MemoryAnchor(), clock=clock)
     original = envelope(signer, grant(clock))
     accept(store, original)
@@ -168,10 +180,15 @@ def test_manual_job_rejects_late_transport_reply_without_advancing_grant(
         assert entered.wait(1)
         if stop == 'cancel':
             cancelled.set()
+        else:
+            expired.set()
         thread.join(.5)
         assert not thread.is_alive()
-        assert len(outcome) == 1 and isinstance(outcome[0], (TrustError, InterruptedError))
+        expected = InterruptedError if stop == 'cancel' else TrustError
+        assert len(outcome) == 1 and type(outcome[0]) is expected
+        assert ('cancelled' if stop == 'cancel' else 'time budget') in str(outcome[0])
         assert worker.running
+        assert worker._cancel.is_set()
     finally:
         release.set()
         thread.join(2)
