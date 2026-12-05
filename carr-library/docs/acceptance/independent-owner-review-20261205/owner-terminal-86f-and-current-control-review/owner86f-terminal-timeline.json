@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "scope": "Exact historical owner86f terminal timing and missing outcomes",
+  "run": {
+    "id": 47513706052,
+    "attempt": 1,
+    "job": 145654467453,
+    "owner": "86f04a1eef91e73a1db2989d3e2fed4477734f0c",
+    "status": "completed",
+    "conclusion": "failure",
+    "completed_at": "2026-12-05T12:21:58Z",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47513706052"
+  },
+  "failure": {
+    "step_name": "Exercise installed native desktop and real local runtime with egress blocked",
+    "provider_step_number": 13,
+    "step_started_at": "2026-12-05T11:56:48Z",
+    "step_completed_at": "2026-12-05T12:21:49Z",
+    "outer_timeout_minutes": 25,
+    "provider_error_at": "2026-12-05T12:21:49.8788902Z",
+    "cause": "Provider terminated the aggregate step at its25-minute envelope"
+  },
+  "installed_batch": {
+    "command": "& $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 tests/e2e/test_semantic_runtime.py tests/e2e/test_managed_ocr_import.py tests/e2e/test_epub_import.py tests/reader/test_res02_long_language_route.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_res13_job_control_state.py tests/audio/test_engines.py tests/audio/test_sapi_native_worker_admission.py tests/reader/test_live_speech.py tests/assistant/test_res06_concrete_sapi_voice.py tests/assistant/test_resume_control_ownership.py tests/assistant/test_local_assistant.py tests/assistant/test_scheduling.py tests/assistant/test_checkpoint_publication.py tests/assistant/test_res12_owned_checkpoint.py tests/assistant/test_state_validation.py tests/research/test_academic_library.py tests/research/test_bibtex_import.py tests/research/test_academic_editions.py tests/citations/test_bibliography_workbench.py tests/citations/test_custom_workbench.py tests/audio/test_media_verification_coherence.py tests/audio/test_res12_media_graph.py tests/audio/test_res12_media_recovery.py tests/test_res08_portable_media_names.py tests/storage/test_media_conversion_backup.py tests/test_res08_read_cancellation.py tests/assistant/test_res09_chunk_separators.py tests/assistant/test_res09_join_consumers.py tests/assistant/test_res09_runtime_probe.py tests/assistant/test_res09_probe_export_binding.py tests/assistant/test_res09_cli_boundaries.py tests/assistant/test_res09_export_payload_integrity.py tests/assistant/test_res09_export_folder_binding.py tests/assistant/test_res09_structured_export_cancellation.py tests/assistant/test_res09_inventory_case_boundaries.py tests/assistant/test_res09_literal_reconciliation.py tests/assistant/test_res09_local_detection_receipts.py tests/assistant/test_res09_inline_literals.py tests/assistant/test_translation_markdown_boundaries.py tests/assistant/test_res09_section_receipts.py tests/assistant/test_translation_local_wire.py tests/assistant/test_translation.py tests/assistant/test_translation_advanced.py tests/assistant/test_translation_structure.py tests/assistant/test_res09_structure_job_compatibility.py tests/assistant/test_res09_resume_admission.py tests/storage/test_translation_structure_backup.py tests/ui/test_translation_locale.py tests/ui/test_res15_translation_lifecycle.py tests/packaging/test_incremental_backup_native_probe.py tests/audio/test_res03_render_stop.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_book_cli.py tests/ui/test_book_batch_dialog.py tests/audio/test_res03_batch_run.py tests/audio/test_res03_batch_stop.py tests/audio/test_book_batch.py tests/audio/test_res03_book_admission.py tests/ui/test_desktop_handlers.py tests/extract/test_document_formats_text.py tests/extract/test_document_formats_xml.py tests/citations/test_pdf_review_attestation.py tests/ui/test_res13_keyboard_refresh_guide.py tests/ui/test_res13_job_status_locale.py tests/packaging/test_installed_bulk_qualification.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py tests/audio/test_sapi4_contract.py tests/ui/test_sapi4_setup.py tests/ui/test_engine_settings.py tests/ui/test_res02_voice_status.py tests/ui/test_res13_engine_locale.py tests/ui/test_res13_engine_projection.py tests/audio/test_engine_profiles.py tests/audio/test_model_manifest.py tests/ui/test_transcription_dialog.py tests/audio/test_res02_engine_unavailable_status.py tests/ui/test_res13_sapi4_accessible_names.py tests/packaging/test_sapi4_native_abi.py tests/audio/test_clip_consolidation.py tests/audio/test_res04_consolidation_receipt_bounds.py tests/audio/test_res01_named_openvoice_output_authority.py tests/ingest/test_res12_catalog_acknowledgement.py tests/ingest/test_res12_catalog_postcheck.py tests/ingest/test_res12_catalog_publication_recovery.py tests/ingest/test_res12_terminal_receipt.py tests/storage/test_res12_storage_transaction_owners.py tests/ingest/test_res12_ingest_journal_owners.py tests/storage/test_res12_revision_savepoint_owners.py tests/ingest/test_res12_sqlite_commit_death.py tests/ingest/test_res12_catalog_commit.py tests/ingest/test_res12_catalog_commit_receipt.py tests/ingest/test_res12_post_commit_validation.py tests/ingest/test_res12_retained_verifier_readers.py tests/ingest/test_res12_catalog_publisher_receipt.py tests/ingest/test_res12_catalog_commit_ack.py tests/ingest/test_streamed_ingest.py tests/ingest/test_terminal_replay_registration.py tests/ingest/test_application_atomic_gate.py tests/ingest/test_pipeline.py tests/ingest/test_import_replay_identity.py tests/ingest/test_large_source_profiles.py tests/ingest/test_canonical_publication_binding.py tests/ingest/test_res10_txt_checkpoint_source.py tests/ingest/test_res10_checkpoint_canonical.py tests/ingest/test_txt_replay_registration.py tests/storage/test_revisions.py tests/ingest/test_worker_publication_boundary.py tests/ingest/test_publication_config_compatibility.py tests/storage/test_res12_outer_transaction_owners.py tests/assistant/test_res06_inspection_identity.py tests/audio/test_res03_dialogue_playback_settlement.py tests/e2e/test_google_translation_v3.py tests/ui/test_res09_dialog_admission.py tests/audio/test_res03_landmark_cancel.py tests/reader/test_res02_reading_state_cancel.py tests/test_transcription_quality.py tests/test_res07_minimum_edit_trace.py tests/test_transcription_subtitles.py tests/test_transcription_subtitle_safety.py tests/test_res07_word_review_control.py tests/test_res07_unicode_word_review.py tests/test_transcription_service.py tests/audio/test_pcm_windows_source.py tests/test_supplied_asr_v43_bridge.py tests/audio/test_omnivoice_output_authority.py tests/audio/test_native_stream_cleanup.py tests/ui/test_res07_transcription_progress_delivery.py tests/ui/test_transcription_dialog_language.py tests/ui/test_res07_session_guards.py tests/storage/test_incremental_media_cancellation.py 2>&1 | Tee-Object 'owner-install-results/installed-contracts.txt'",
+    "whole_modules_selected": 134,
+    "completed_modules": 133,
+    "completed_passed_cases": 4301,
+    "reported_failed_cases": 0,
+    "reported_skipped_cases": 0,
+    "first_suite_started_at": "2026-12-05T11:58:11.7720539Z",
+    "overall_batch_outcome": "INCOMPLETE",
+    "required_module_without_completion": "tests/audio/test_omnivoice_output_authority.py",
+    "module_selector_index_1based": 129
+  },
+  "missing_module": {
+    "path": "tests/audio/test_omnivoice_output_authority.py",
+    "installed_RUN_at": "2026-12-05T12:19:54.4665235Z",
+    "installed_completion_at": null,
+    "outer_stop_at": "2026-12-05T12:21:49.8788902Z",
+    "observed_run_window_seconds": 115.412367,
+    "module_budget_seconds": 600,
+    "module_deadline_result": "NOT_OBSERVED",
+    "module_cleanup_failure": "NOT_OBSERVED",
+    "installed_case_result": "NOT_AVAILABLE",
+    "same_head_source_RUN_at": "2026-12-05T11:52:34.2577788Z",
+    "same_head_source_PASS_at": "2026-12-05T11:56:32.4984535Z",
+    "same_head_source_passed_cases": 111,
+    "same_head_source_elapsed_seconds": 238.25
+  },
+  "interpretation": {
+    "established": "The outer step preempted the module while it remained within its own deadline",
+    "not_established": "The uncompleted installed module cannot be labelled passed, hung or cleanup-failed from these receipts",
+    "live_output_limit": "ci_check relays private child spools only after owned-family quiescence; there is no completed child/JUnit outcome for the missing installed module"
+  },
+  "not_executed_after_timeout": [
+    "Remaining installed numeric-loopback command",
+    "Remaining installed integrity command",
+    "69-module source focused cohort",
+    "69-module installed focused cohort and parity",
+    "Installed NVDA text stage",
+    "Direct ZIP archive and delivery verification",
+    "ZIP and guide/verification sidecar uploads"
+  ],
+  "retained_originals": {
+    "artifact": {
+      "id": 15932725893,
+      "bytes": 697323,
+      "sha256": "276f119be7db91701979f17ac5cc9de9ee415649e982828f7b85d641571421c6",
+      "expired_at_metadata_read": false,
+      "expires_at": "2027-01-04T12:21:50Z",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47513706052/artifacts/15932725893"
+    },
+    "decoded_job_log": {
+      "bytes": 3982415,
+      "sha256": "0187681c6ea7ad5526a188694202349c5bf61ddd9f55416a2173f95ff6f57dd3"
+    }
+  },
+  "delivery_archive": "NOT_CREATED",
+  "raw_material_publication": "NONE; originals retained privately",
+  "new_execution_or_activation": "NONE"
+}
