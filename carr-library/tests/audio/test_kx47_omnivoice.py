@@ -508,3 +508,82 @@ def test_private_omnivoice_profile_passes_original_parent_identity_to_publicatio
     assert calls == [(original_parent.st_dev, original_parent.st_ino)]
     assert path == target / 'manifest.json'
     assert sha256(path.read_bytes()).hexdigest() == checksum
+
+
+@pytest.mark.parametrize('probe', [1, 2])
+@pytest.mark.parametrize('mutation', [
+    'manifest.json', 'sample.wav', 'sample.txt', 'extra', 'hardlink', 'oversize', 'stop', 'none',
+])
+def test_private_omnivoice_profile_rechecks_after_publication_observer(
+        enrolled, tmp_path, monkeypatch, probe, mutation):
+    import os
+
+    _, _, toolkit = enrolled
+    source = tmp_path / 'reference.wav'
+    source_bytes = source.read_bytes()
+    target = tmp_path / 'late-profile'
+    external = tmp_path / 'external-late'
+    original_publish = omni.publish_noreplace
+    stage = None
+    calls = 0
+
+    def stop():
+        nonlocal calls
+        if stage is None:
+            return False
+        calls += 1
+        if calls != probe:
+            return False
+        if mutation == 'stop':
+            return True
+        if mutation == 'none':
+            return False
+        if mutation == 'extra':
+            (stage / 'unreviewed.txt').write_bytes(b'extra')
+        elif mutation == 'hardlink':
+            asset = stage / 'sample.txt'
+            external.write_bytes(asset.read_bytes())
+            asset.unlink()
+            os.link(external, asset)
+        elif mutation == 'oversize':
+            with (stage / 'sample.txt').open('r+b') as stream:
+                stream.truncate(omni._REF_BYTES + 16001)
+        else:
+            # Same-size in-place modification; directory identity is unchanged.
+            asset = stage / mutation
+            with asset.open('r+b') as stream:
+                byte = stream.read(1)
+                stream.seek(0)
+                stream.write(bytes([byte[0] ^ 1]))
+        return False
+
+    def publish(source_dir, destination, **kwargs):
+        nonlocal stage
+        stage = source_dir
+        return original_publish(source_dir, destination, **kwargs)
+
+    monkeypatch.setattr(omni, 'publish_noreplace', publish)
+
+    def prepare():
+        return omni.prepare_profile(source, 'Private exact transcript.', toolkit, target,
+            name='Private profile name', languages=('ja', 'pl'), device='CPU',
+            authorized=True, cancelled=stop, return_manifest_sha=True)
+
+    if mutation == 'none':
+        path, checksum = prepare()
+        assert path == target / 'manifest.json'
+        assert sha256(path.read_bytes()).hexdigest() == checksum
+        assert (target / 'sample.wav').read_bytes() == source_bytes
+        assert (target / 'sample.txt').read_text() == 'Private exact transcript.'
+        assert calls == 2
+    else:
+        expected = InterruptedError if mutation == 'stop' else ModelManifestError
+        with pytest.raises(expected):
+            prepare()
+        assert not target.exists()
+        assert calls == probe
+    assert source.read_bytes() == source_bytes
+    assert not list(tmp_path.glob('.omnivoice-profile-*'))
+    if mutation == 'hardlink':
+        assert external.read_bytes() == b'Private exact transcript.'
+        assert external.stat().st_nlink == 1
