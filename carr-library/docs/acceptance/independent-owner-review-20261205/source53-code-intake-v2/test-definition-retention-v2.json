@@ -1,0 +1,591 @@
+{
+  "base_commit": "53cfa8eff3aba1760c6fa33ae36b582dc1b8491f",
+  "prospective_tree": "ee8fe4b0c954c626c08b2cbcaba301dd60b25ea1",
+  "actual_collection_performed": false,
+  "modules": [
+    {
+      "path": "carr-library/scripts/qualification/res07/test_product_diarization_probe.py",
+      "original_test_definitions_retained": [
+        "ParityContracts.test_equal_observations",
+        "ParityContracts.test_exact_execution_and_duration_types",
+        "ParityContracts.test_matching_malformed_der_is_not_parity",
+        "ParityContracts.test_missing_or_changed_hashes",
+        "ParityContracts.test_model_or_decoded_pcm_change",
+        "ParityContracts.test_not_measured_is_not_parity",
+        "ParityContracts.test_python_equal_but_differently_typed_nested_diagnostics",
+        "ParityContracts.test_reference_silence_and_der_above_one_remain_valid",
+        "ParityContracts.test_same_der_scalar_different_components_fails",
+        "ParityContracts.test_stale_or_failed_standalone",
+        "ProductProbeContracts.test_changed_committed_module_is_refused",
+        "ProductProbeContracts.test_containment_and_existing_destination_do_not_modify_source",
+        "ProductProbeContracts.test_empty_silence_round_trips_as_success",
+        "ProductProbeContracts.test_failed_native_attempt_retains_attempt_state_and_firewall_scope",
+        "ProductProbeContracts.test_fixed_native_and_saved_product_reports_use_actual_scorers",
+        "ProductProbeContracts.test_full_attention_mode_must_reach_product_and_retained_provenance",
+        "ProductProbeContracts.test_full_recording_observer_uses_whole_duration_and_separate_silence",
+        "ProductProbeContracts.test_full_recording_preparation_binds_selected_pack",
+        "ProductProbeContracts.test_full_recording_score_rejects_wrong_duration_before_loading_project",
+        "ProductProbeContracts.test_full_recording_score_uses_exact_fixture_id_and_reference",
+        "ProductProbeContracts.test_independent_complete_pack_uses_real_product_inspection",
+        "ProductProbeContracts.test_independent_export_inventory_and_truthful_provenance",
+        "ProductProbeContracts.test_independent_export_semantics_reject_rehashed_payloads",
+        "ProductProbeContracts.test_mutation_of_callers_original_project_is_refused",
+        "ProductProbeContracts.test_primary_native_failure_survives_report_write_failure",
+        "ProductProbeContracts.test_product_qualification_persists_failed_standalone_comparison",
+        "ProductProbeContracts.test_product_score_rejects_mismatched_pcm_before_loading_project",
+        "ProductProbeContracts.test_saved_and_exported_project_preserves_native_provenance",
+        "ProductProbeContracts.test_silence_false_positive_preserves_failed_case_evidence",
+        "ProductProbeContracts.test_source_change_is_refused_before_copy",
+        "ProductProbeContracts.test_source_identity_uses_exact_committed_blobs_and_source_mode",
+        "ProductProbeContracts.test_wrong_retained_mode_is_not_admitted"
+      ],
+      "added_test_definitions": [
+        "ParityContracts.test_complete_diagnostics_remain_valid",
+        "ParityContracts.test_identical_corrupt_speaker_recall_is_not_parity",
+        "ParityContracts.test_identical_corrupt_strata_are_not_parity",
+        "ParityContracts.test_identical_incomplete_diagnostics_are_not_parity"
+      ],
+      "all_original_decorator_asts_identical": true,
+      "actual_collection_performed": false
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/test_product_smoke_matrix.py",
+      "original_test_definitions_retained": [
+        "test_all_modes_are_independent_and_bound",
+        "test_earlier_publication_changed_during_later_case",
+        "test_earlier_publication_redirected_outside_matrix",
+        "test_earlier_report_changed_during_later_case",
+        "test_failure_is_retained_and_other_modes_continue",
+        "test_interrupt_preserves_unrun_modes",
+        "test_interrupt_rechecks_prior_success",
+        "test_invalid_pins_create_no_destination",
+        "test_refuses_existing_destination"
+      ],
+      "added_test_definitions": [
+        "test_accepts_exact_nested_namespace",
+        "test_rejects_consistently_pinned_but_invalid_inventory",
+        "test_rejects_unlisted_export_namespace"
+      ],
+      "all_original_decorator_asts_identical": true,
+      "actual_collection_performed": false
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/test_score_observation.py",
+      "original_test_definitions_retained": [
+        "test_cancelled",
+        "test_empty_and_absent_are_distinct",
+        "test_independent_metrics",
+        "test_media_changed",
+        "test_reject_mismatches",
+        "test_strict_json",
+        "test_surrogate_rejected",
+        "test_symlink_rejected"
+      ],
+      "added_test_definitions": [
+        "test_cer_cli",
+        "test_cer_opt_in_keeps_existing_word_only_length_contract",
+        "test_cer_opt_in_preserves_existing_metrics_and_identity",
+        "test_cer_rechecks_bound_annotations",
+        "test_cer_silence_and_missing"
+      ],
+      "all_original_decorator_asts_identical": true,
+      "actual_collection_performed": false
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_probe_export_binding.py",
+      "original_test_definitions_retained": [
+        "test_counter_binds_exact_selected_profile",
+        "test_exact_all_exports",
+        "test_rehashed_export_cannot_pass_acceptance"
+      ],
+      "added_test_definitions": [
+        "test_rehashed_html_language_change_is_rejected"
+      ],
+      "all_original_decorator_asts_identical": true,
+      "actual_collection_performed": false
+    },
+    {
+      "path": "carr-library/tests/audio/test_media_verification_coherence.py",
+      "original_test_definitions_retained": [
+        "test_changed_media_is_rejected_when_all_timestamps_coincide",
+        "test_content_hash_keeps_the_retained_byte_bound",
+        "test_equal_change_time_cannot_hide_verified_media_mutation",
+        "test_explicit_input_verification_optout_still_checks_results",
+        "test_final_cancel_preserves_completed_checkpoint",
+        "test_final_content_read_cannot_expand_its_admitted_byte_budget",
+        "test_final_verification_callback_cannot_invalidate_accepted_media",
+        "test_hash_preserves_pending_stop_before_the_eof_probe",
+        "test_held_receipt_keeps_strict_json_and_size_admission",
+        "test_later_callback_cannot_change_verified_result_namespace",
+        "test_later_item_callback_cannot_invalidate_accepted_media",
+        "test_only_one_final_content_sweep_follows_the_last_observer",
+        "test_real_stop_is_observed_through_final_content_acceptance",
+        "test_receipt_decode_and_digest_use_the_same_held_raw_bytes",
+        "test_restored_mtime_cannot_hide_same_size_media_changes",
+        "test_resume_final_content_pass_honors_current_control_and_stop",
+        "test_unchanged_timestamps_cannot_authorize_changed_media",
+        "test_unchanged_verified_media_prefix_remains_usable",
+        "test_verify_rechecks_files_after_releasing_its_job_lock"
+      ],
+      "added_test_definitions": [],
+      "all_original_decorator_asts_identical": true,
+      "actual_collection_performed": false
+    },
+    {
+      "path": "carr-library/tests/audio/test_production.py",
+      "original_test_definitions_retained": [
+        "ProductionModelTests.test_bounded_speech_segments_preserve_every_character",
+        "ProductionModelTests.test_delivery_and_take_can_bind_the_same_unchanged_spoken_line",
+        "ProductionModelTests.test_implicit_role_inserts_voice_before_pending_take_and_delivery",
+        "ProductionModelTests.test_late_role_changes_do_not_rewrite_previous_speech",
+        "ProductionModelTests.test_line_language_preserves_words_take_delivery_and_role",
+        "ProductionModelTests.test_multi_hour_duration_is_not_rejected",
+        "ProductionModelTests.test_rejects_plan_nan_bool_ranges_and_unknown_fields",
+        "ProductionModelTests.test_rejects_unsafe_and_unknown_directives",
+        "ProductionModelTests.test_role_voice_keeps_prior_mixing_settings_and_spoken_events",
+        "ProductionModelTests.test_round_trip_preserves_source_and_typed_directives",
+        "ProductionModelTests.test_take_directive_preserves_source_and_existing_line_identity",
+        "ProductionRenderTests.test_cancel_then_restart_reuses_sealed_speech",
+        "ProductionRenderTests.test_changed_sound_asset_invalidates_completed_render",
+        "ProductionRenderTests.test_completed_output_uses_effective_segment_limit_and_retains_short_cached_lines",
+        "ProductionRenderTests.test_corrupted_speech_checkpoint_is_regenerated",
+        "ProductionRenderTests.test_generated_music_companions_survive_complete_render",
+        "ProductionRenderTests.test_incomplete_receipt_rebuilds_missing_chapter_without_new_speech",
+        "ProductionRenderTests.test_line_delivery_uses_dsp_and_applies_exact_pause_outside_subtitle",
+        "ProductionRenderTests.test_long_line_uses_bounded_cached_requests_and_complete_subtitle",
+        "ProductionRenderTests.test_long_managed_voice_line_preserves_subtitle_and_reuses_all_other_language_chunks",
+        "ProductionRenderTests.test_mixer_revision_rebuilds_mix_without_regenerating_speech_or_music",
+        "ProductionRenderTests.test_music_cancellation_retains_engine_chunks_for_next_run",
+        "ProductionRenderTests.test_only_changed_scene_speech_is_regenerated",
+        "ProductionRenderTests.test_output_corruption_is_not_returned_as_success",
+        "ProductionRenderTests.test_pause_persists_the_completed_chunk_and_accepts_stop",
+        "ProductionRenderTests.test_real_ffmpeg_multiscene_output_stems_subtitles_and_cached_resume",
+        "ProductionRenderTests.test_recorded_dialogue_renders_without_a_synthesis_engine",
+        "ProductionRenderTests.test_replacing_a_selected_take_reuses_other_line_and_preserves_subtitles",
+        "ProductionRenderTests.test_switching_a_line_language_preserves_the_clone_and_other_cached_lines",
+        "ProductionRenderTests.test_symlink_project_rejected",
+        "ProductionRenderTests.test_untrusted_completion_output_path_is_not_returned",
+        "ProductionRenderTests.test_unused_default_voice_is_not_resolved"
+      ],
+      "added_test_definitions": [
+        "ProductionRenderTests.test_asset_change_after_output_snapshot_verification_is_rejected",
+        "ProductionRenderTests.test_late_asset_change_does_not_publish_and_retry_reuses_speech",
+        "ProductionRenderTests.test_late_asset_change_during_replay_preserves_old_completion"
+      ],
+      "all_original_decorator_asts_identical": true,
+      "actual_collection_performed": false
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_book_dispatch_stop.py",
+      "original_test_definitions_retained": [],
+      "added_test_definitions": [
+        "test_late_stop_does_not_dispatch_next_stage",
+        "test_without_stop_dispatches_all_parts"
+      ],
+      "all_original_decorator_asts_identical": true,
+      "actual_collection_performed": false
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_literal_silent_publication.py",
+      "original_test_definitions_retained": [],
+      "added_test_definitions": [
+        "test_empty_and_whitespace_fragments_round_trip",
+        "test_exact_literal_pages_and_measured_silence",
+        "test_literal_empty_allowance_does_not_allow_invalid_xml",
+        "test_missing_empty_target_or_changed_whitespace_is_rejected",
+        "test_silent_interval_still_requires_exact_receipt",
+        "test_structured_text_still_cannot_be_blank"
+      ],
+      "all_original_decorator_asts_identical": true,
+      "actual_collection_performed": false
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_publication_verify_boundary.py",
+      "original_test_definitions_retained": [
+        "test_healthy_verification_preserves_source",
+        "test_source_receipt_requires_exact_json_type",
+        "test_stop_preserves_receipt"
+      ],
+      "added_test_definitions": [
+        "test_same_size_publication_change_preserves_receipt"
+      ],
+      "all_original_decorator_asts_identical": true,
+      "actual_collection_performed": false
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_retained_asset_review.py",
+      "original_test_definitions_retained": [],
+      "added_test_definitions": [
+        "test_change_between_inventory_and_review",
+        "test_earlier_input_changed_while_later_input_hashed",
+        "test_empty_inventory_without_assets_directory",
+        "test_final_atomic_directory_boundary",
+        "test_same_size_edit_with_restored_mtime_after_review",
+        "test_stop_after_review",
+        "test_unchanged_files_need_only_one_full_hash_each",
+        "test_wrong_hash_with_current_identity_is_rejected"
+      ],
+      "all_original_decorator_asts_identical": true,
+      "actual_collection_performed": false
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_utf8_plan_admission.py",
+      "original_test_definitions_retained": [],
+      "added_test_definitions": [
+        "test_existing_control_rejection",
+        "test_formfeed_retained_for_narration",
+        "test_invalid_unicode_rejected_at_admission",
+        "test_legacy_json_plan_rejects_escaped_unpaired_surrogate",
+        "test_typed_and_script_entry_points_reject_malformed_text",
+        "test_valid_multilingual_plan_roundtrip_keeps_author_text_and_identity",
+        "test_valid_text_preserves_exact_utf8_digest"
+      ],
+      "all_original_decorator_asts_identical": true,
+      "actual_collection_performed": false
+    },
+    {
+      "path": "carr-library/tests/loopback/test_translation_qwen_adapter.py",
+      "original_test_definitions_retained": [
+        "test_context_chunking_preserves_unicode_and_control_whitespace",
+        "test_detection_glossary_credentials_price_and_old_schema_are_not_reused",
+        "test_identifier_change_is_refused_without_postediting",
+        "test_incomplete_or_unbound_response_cannot_become_accepted_receipt",
+        "test_long_exact_whitespace_receipt_survives_reopen_and_export",
+        "test_malformed_model_discovery_is_refused",
+        "test_native_model_declarations_must_agree_before_languages_are_cached",
+        "test_profile_scope_is_explicit_local_and_model_bound",
+        "test_protocol_and_prompt_bytes_are_part_of_fresh_approval",
+        "test_quiet_native_http_cancellation_keeps_uncertain_intent_and_never_retries",
+        "test_qwen_backup_rejects_rehashed_history_that_disagrees_with_database",
+        "test_qwen_complete_backup_retains_history_and_exports_without_model",
+        "test_real_gateway_checkpoint_reopen_and_structured_export_keep_all_source",
+        "test_versioned_qwen_checkpoint_keeps_legacy_receipts_and_new_identifier_boundary"
+      ],
+      "added_test_definitions": [
+        "test_long_historical_plain_structure_keeps_three_receipt_layout"
+      ],
+      "all_original_decorator_asts_identical": true,
+      "actual_collection_performed": false
+    },
+    {
+      "path": "carr-library/tests/packaging/test_installed_bulk_qualification.py",
+      "original_test_definitions_retained": [
+        "ActualPytestObserver.test_real_pytest_accepts_unittest_subtests_without_extra_parent_cases",
+        "ActualPytestObserver.test_real_pytest_deselection_cannot_be_hidden_by_matching_remaining_count",
+        "ActualPytestObserver.test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused",
+        "ActualPytestObserver.test_real_pytest_keeps_original_duplicate_argument_collection_semantics",
+        "ActualPytestObserver.test_real_pytest_subtests_in_setup_call_and_teardown_keep_one_parent",
+        "ActualPytestObserver.test_real_subtest_failures_skips_and_xfail_keep_original_reasons",
+        "RealOwnedWorkers.test_close_and_evidence_failures_do_not_replace_original_failure",
+        "RealOwnedWorkers.test_completed_leader_cannot_leave_a_descendant_alive",
+        "RealOwnedWorkers.test_deferred_cleanup_retains_both_streams_until_actual_family_settlement",
+        "RealOwnedWorkers.test_failure_marker_cancels_both_before_the_leader_exits",
+        "RealOwnedWorkers.test_failure_stops_parallel_waiting_family_and_preserves_original_trace",
+        "RealOwnedWorkers.test_output_overrun_stops_both_without_accepting_truncation",
+        "RealOwnedWorkers.test_second_stream_open_failure_closes_first_and_stops_existing_family",
+        "RealOwnedWorkers.test_shared_deadline_stops_both_real_families_before_logs_close",
+        "RealOwnedWorkers.test_two_real_children_complete_without_default_600_second_wrapper",
+        "SelectionAndResults.test_any_adverse_phase_or_xfail_and_nonzero_exit_is_refused",
+        "SelectionAndResults.test_duplicate_ordinary_call_report_is_still_refused",
+        "SelectionAndResults.test_equal_junit_count_with_wrong_case_or_failure_is_refused",
+        "SelectionAndResults.test_junit_refuses_forged_totals_or_a_foreign_parent_allowance",
+        "SelectionAndResults.test_junit_subreports_are_bound_to_each_duplicate_parent_occurrence",
+        "SelectionAndResults.test_merge_preserves_duplicate_cases_and_writes_only_after_both_validate",
+        "SelectionAndResults.test_missing_reordered_extra_or_filter_argument_is_refused_before_launch",
+        "SelectionAndResults.test_missing_teardown_is_not_complete_despite_equal_counts",
+        "SelectionAndResults.test_partition_keeps_every_occurrence_and_both_real_duplicates",
+        "SelectionAndResults.test_prefix_only_or_swapped_completed_occurrence_is_refused",
+        "SelectionAndResults.test_shared_deadline_reserves_cleanup_and_does_not_grant_another_hour",
+        "SelectionAndResults.test_subreport_ledger_rejects_adverse_or_foreign_parent_records"
+      ],
+      "added_test_definitions": [
+        "SelectionAndResults.test_final_extension_cannot_replace_duplicate_or_expand_the_retained_prefix"
+      ],
+      "all_original_decorator_asts_identical": true,
+      "actual_collection_performed": false
+    },
+    {
+      "path": "carr-library/tests/security/test_controller.py",
+      "original_test_definitions_retained": [
+        "test_cancelled_explicit_import_does_not_advance_protected_state",
+        "test_cli_checks_and_downloads_an_actual_signed_local_repository",
+        "test_cli_verifies_without_installing_or_claiming_authority",
+        "test_desktop_installs_help_hook",
+        "test_manual_budget_expired_in_local_vault_read_never_starts_transport",
+        "test_manual_job_rejects_late_transport_reply_without_advancing_grant",
+        "test_owner_terms_are_reviewed_as_actual_text_before_import",
+        "test_private_status_has_no_import_or_update_configuration",
+        "test_schedule_observer_failure_keeps_successful_signed_import"
+      ],
+      "added_test_definitions": [],
+      "all_original_decorator_asts_identical": true,
+      "actual_collection_performed": false
+    },
+    {
+      "path": "carr-library/tests/test_transcription_quality.py",
+      "original_test_definitions_retained": [
+        "test_character_review_preserves_attached_marks_and_ignores_editorial_boundaries",
+        "test_character_review_remains_bounded_and_word_review_is_unchanged",
+        "test_comparison_ignores_ukrainian_stress_and_preserves_slovak_diacritics",
+        "test_minimum_word_error_counts",
+        "test_omitted_and_inserted_words_are_visible_and_empty_audio_can_be_reviewed",
+        "test_unsegmented_text_reports_exact_character_omissions",
+        "test_word_error_rate_matches_independent_full_matrix",
+        "test_word_error_rate_retains_input_guards"
+      ],
+      "added_test_definitions": [
+        "test_automatic_dispatch_unchanged",
+        "test_bounds",
+        "test_cancellation",
+        "test_empty_or_invalid_reference",
+        "test_explicit_character_metric",
+        "test_independent_minimum_distance_oracle",
+        "test_known_silence"
+      ],
+      "all_original_decorator_asts_identical": true,
+      "actual_collection_performed": false
+    },
+    {
+      "path": "carr-library/tests/test_transcription_service.py",
+      "original_test_definitions_retained": [
+        "test_actual_child_exit_and_complete_receipt_accept_all_selected_formats",
+        "test_actual_status_writer_waits_for_an_open_snapshot_without_mutating_it",
+        "test_changed_input_fails_before_restart",
+        "test_complete_manifest_accepts_only_explicit_reviewed_local_assets",
+        "test_copy_failure_removes_only_owned_preparation",
+        "test_existing_project_admission_prevents_second_supervisor",
+        "test_exit_zero_alone_or_partial_outputs_never_complete",
+        "test_explicit_folder_selection_does_not_adopt_later_files",
+        "test_invalid_selection_does_not_publish_a_job",
+        "test_observational_status_replacement_does_not_kill_healthy_worker",
+        "test_owned_worker_completes_and_reopens_a_deep_unicode_job",
+        "test_parallel_preparation_reserves_each_simultaneous_worker_capture",
+        "test_pending_job_owns_inputs_and_preserves_originals",
+        "test_portable_definition_rejects_invalid_owned_bindings",
+        "test_post_move_sync_failure_retains_recoverable_published_job",
+        "test_preparation_reserves_worker_capture_space_before_copy",
+        "test_progress_observer_failure_does_not_revoke_a_verified_execution",
+        "test_progress_projection_defers_worker_completion",
+        "test_progress_projection_preserves_pause_resume_without_rewinding",
+        "test_progress_projection_rejects_invalid_worker_status",
+        "test_real_child_stop_is_acknowledged_and_retains_restart_inputs",
+        "test_resources_are_released_after_success_or_worker_failure",
+        "test_restart_archives_prior_bindings_and_live_settings",
+        "test_restored_completed_transcript_is_readable_without_old_runtime",
+        "test_restored_owned_inputs_support_fresh_execution_with_historical_bindings",
+        "test_runtime_admission_fails_before_any_engine_launch",
+        "test_runtime_removed_after_accepted_execution_does_not_destroy_saved_transcript",
+        "test_saved_config_must_remain_bound_to_immutable_settings",
+        "test_standalone_status_peer_matches_native_path_and_handle_binding",
+        "test_standalone_worker_lock_preserves_live_controls_and_execution_before_admission",
+        "test_status_peer_never_retries_unbound_publication",
+        "test_status_peer_retries_only_the_same_owned_stage",
+        "test_stop_during_resource_wait_starts_no_child_and_keeps_owned_inputs",
+        "test_supervisor_does_not_forward_untyped_worker_phase",
+        "test_supplied_python_uses_utf8_for_actual_redirected_streams"
+      ],
+      "added_test_definitions": [
+        "test_metadata_read_does_not_require_retained_audio",
+        "test_metadata_read_honors_stop_before_definition_validation",
+        "test_metadata_read_propagates_stop_to_validation",
+        "test_metadata_read_rejects_replaced_definition",
+        "test_prepare_stop_at_publisher_keeps_original_and_allows_retry",
+        "test_prepare_stop_during_inventory_never_allocates_stage",
+        "test_prepare_stop_in_validation_never_writes_definition",
+        "test_stop_marker_during_admission_validation_never_reserves"
+      ],
+      "all_original_decorator_asts_identical": true,
+      "actual_collection_performed": false
+    },
+    {
+      "path": "carr-library/tests/test_transcription_subtitle_safety.py",
+      "original_test_definitions_retained": [
+        "test_changed_definition_cannot_rebind_a_verified_transcript",
+        "test_edit_between_project_read_and_export_approval_is_rejected",
+        "test_escape_expansion_is_bounded_before_export_publication",
+        "test_excessive_json_depth_is_rejected_before_decoder_allocation",
+        "test_expected_hash_cannot_authorize_overwriting_arbitrary_external_file",
+        "test_expected_hash_cannot_replace_a_different_project_or_source",
+        "test_json_formatting_remains_cancellable_between_cues",
+        "test_json_nesting_counts_containers_not_escaped_subtitle_text",
+        "test_json_nesting_has_an_explicit_interpreter_independent_bound",
+        "test_malformed_format_collections_fail_before_creating_staging",
+        "test_oversized_saved_representation_is_refused_at_load_not_first_edit",
+        "test_speaker_collection_must_not_silently_split_strings",
+        "test_speaker_observation_schema_is_closed",
+        "test_unbounded_json_numbers_and_nesting_fail_with_validation_errors"
+      ],
+      "added_test_definitions": [
+        "test_edited_export_cancels_receipt_serialization",
+        "test_edited_export_rechecks_stage_after_directory_sync"
+      ],
+      "all_original_decorator_asts_identical": true,
+      "actual_collection_performed": false
+    },
+    {
+      "path": "carr-library/tests/ui/test_nvda_distribution_admission.py",
+      "original_test_definitions_retained": [],
+      "added_test_definitions": [
+        "DistributionAdmissionTests.test_changed_release_manifest_and_alias_are_refused",
+        "DistributionAdmissionTests.test_cleanup_and_no_start_evidence_cannot_be_replaced_with_success",
+        "DistributionAdmissionTests.test_complete_payload_verifier_runs_before_admission_and_refuses_changes",
+        "DistributionAdmissionTests.test_data_only_route_never_bypasses_native_audio_and_run_ownership",
+        "DistributionAdmissionTests.test_every_preparation_field_is_required_and_unknown_fields_are_rejected",
+        "DistributionAdmissionTests.test_exact_data_only_receipt_preserves_existing_audio_acceptance",
+        "DistributionAdmissionTests.test_extractor_requires_a_complete_bounded_local_installation",
+        "DistributionAdmissionTests.test_legacy_label_cannot_hide_a_new_preparation_proof",
+        "DistributionAdmissionTests.test_original_complete_receipt_identity_is_bounded_and_typed",
+        "DistributionAdmissionTests.test_pins_agree_with_the_independently_reviewed_official_payload",
+        "DistributionAdmissionTests.test_source_and_executable_identity_cannot_be_relabelled",
+        "DistributionAdmissionTests.test_wrong_source_and_host_extractor_root_are_not_admitted"
+      ],
+      "all_original_decorator_asts_identical": true,
+      "actual_collection_performed": false
+    },
+    {
+      "path": "carr-library/tests/ui/test_nvda_portable_setup.py",
+      "original_test_definitions_retained": [
+        "AdmissionTests.test_exact_current_official_pin_is_admitted",
+        "AdmissionTests.test_existing_or_unobserved_nvda_processes_are_refused",
+        "AdmissionTests.test_nonisolated_preparation_is_refused",
+        "AdmissionTests.test_old_or_unreviewed_pin_is_refused",
+        "AdmissionTests.test_personal_or_non_windows_desktop_is_refused_before_source_checks",
+        "AdmissionTests.test_preexisting_outputs_are_preserved",
+        "AdmissionTests.test_private_owner_import_does_not_change_product_modules_or_sys_path",
+        "AdmissionTests.test_runtime_outside_owned_runner_directory_is_refused",
+        "AdmissionTests.test_size_and_digest_are_both_required_before_execution",
+        "AdmissionTests.test_untracked_or_modified_preparation_inputs_are_refused",
+        "AdmissionTests.test_wrong_source_commit_is_refused_before_loading_helpers",
+        "ExtractionTests.test_empty_executable_is_not_success",
+        "ExtractionTests.test_exit_zero_without_executable_is_not_success",
+        "ExtractionTests.test_failed_family_settlement_after_exit_zero_cannot_be_success",
+        "ExtractionTests.test_family_cleanup_error_cannot_replace_primary_or_remove_live_profile",
+        "ExtractionTests.test_foreign_output_is_preserved_without_starting_extraction",
+        "ExtractionTests.test_nonregular_executable_is_not_success",
+        "ExtractionTests.test_nonzero_extraction_still_settles_family",
+        "ExtractionTests.test_profile_cleanup_error_preserves_primary_extraction_error",
+        "ExtractionTests.test_profile_cleanup_failure_after_success_is_reported",
+        "ExtractionTests.test_spawn_failure_cleans_private_profile_without_inventing_a_process_owner",
+        "ExtractionTests.test_stop_request_preserves_interrupt_after_settling_family",
+        "ExtractionTests.test_success_waits_for_exited_launchers_family_before_removing_private_profile",
+        "ExtractionTests.test_timeout_preserves_original_failure_after_settling_family",
+        "ExtractionTests.test_unconfirmed_family_settlement_retains_profile"
+      ],
+      "added_test_definitions": [
+        "DataOnlyPreparationTests.test_archive_mutation_after_listing_prevents_extraction",
+        "DataOnlyPreparationTests.test_changed_extracted_file_size_is_refused",
+        "DataOnlyPreparationTests.test_cleanup_failure_after_copy_is_not_hidden_by_preparation_success",
+        "DataOnlyPreparationTests.test_cleanup_failure_cannot_replace_original_archive_error",
+        "DataOnlyPreparationTests.test_cli_uses_only_data_copy_with_exact_manifest_and_no_existing_nvda",
+        "DataOnlyPreparationTests.test_deadline_failure_settles_owned_archive_and_preserves_no_receipt",
+        "DataOnlyPreparationTests.test_duplicate_case_prefix_and_link_entries_are_refused",
+        "DataOnlyPreparationTests.test_exact_data_copy_uses_only_archive_tool_and_official_exclusions_and_alias",
+        "DataOnlyPreparationTests.test_existing_receipt_is_preserved_without_starting_archive_tool",
+        "DataOnlyPreparationTests.test_extractor_mutation_after_listing_prevents_second_execution",
+        "DataOnlyPreparationTests.test_foreign_empty_destination_racing_publication_is_preserved",
+        "DataOnlyPreparationTests.test_interrupt_and_family_failure_preserve_primary_and_live_stage",
+        "DataOnlyPreparationTests.test_link_or_reparse_tree_is_refused",
+        "DataOnlyPreparationTests.test_listing_and_file_budgets_are_enforced",
+        "DataOnlyPreparationTests.test_nonzero_archive_exit_settles_and_removes_only_private_stage",
+        "DataOnlyPreparationTests.test_only_exact_final_solid_nsis_member_can_have_unknown_listed_size",
+        "DataOnlyPreparationTests.test_only_known_host_program_files_extractor_is_admitted",
+        "DataOnlyPreparationTests.test_operation_error_inside_caller_except_survives_family_cleanup_failure",
+        "DataOnlyPreparationTests.test_reviewed_tree_readmission_rejects_tamper_missing_alias_or_foreign_file",
+        "DataOnlyPreparationTests.test_unconfirmed_archive_family_cannot_be_success_or_remove_stage",
+        "DataOnlyPreparationTests.test_unconfirmed_family_inside_caller_except_stops_before_second_archive_command",
+        "DataOnlyPreparationTests.test_unlisted_extracted_file_cannot_be_published",
+        "DataOnlyPreparationTests.test_unsafe_listing_paths_are_refused_before_any_extraction",
+        "DataOnlyPreparationTests.test_wrong_reviewed_manifest_does_not_publish"
+      ],
+      "all_original_decorator_asts_identical": true,
+      "actual_collection_performed": false
+    },
+    {
+      "path": "carr-library/tests/ui/test_nvda_wasapi_binding.py",
+      "original_test_definitions_retained": [
+        "CaptureBindingTests.test_capture_cleanup_error_remains_first_and_post_observation_still_runs",
+        "CaptureBindingTests.test_changed_or_missing_wave_bytes_fail_and_do_not_skip_final_identity_check",
+        "CaptureBindingTests.test_changed_topology_after_capture_fails_without_erasing_actual_audio_records",
+        "CaptureBindingTests.test_changed_topology_before_capture_never_opens_audio_or_falls_back",
+        "CaptureBindingTests.test_flow_error_survives_capture_cleanup_and_final_observation_errors",
+        "CaptureBindingTests.test_missing_endpoint_or_native_observer_error_never_selects_another_device",
+        "CaptureBindingTests.test_native_startup_failure_stays_primary_after_close_and_post_observation_failure",
+        "CaptureBindingTests.test_silence_protocol_only_or_incomplete_native_results_do_not_qualify",
+        "CaptureBindingTests.test_two_real_boundary_observations_surround_capture_and_complete_records_are_retained",
+        "ProfileBindingTests.test_actual_ready_observation_must_report_the_exact_configured_device",
+        "ProfileBindingTests.test_literal_configobj_strings_retain_backslashes_comments_and_punctuation",
+        "ProfileBindingTests.test_reader_profile_contains_exact_device_without_modifying_existing_location",
+        "ProfileBindingTests.test_research_profile_uses_same_literal_setting_before_process_creation",
+        "ProfileBindingTests.test_unsafe_profile_scalars_fail_before_any_native_launch",
+        "ReaderCleanupTests.test_cleanup_only_failure_cannot_turn_a_completed_flow_into_success",
+        "ReaderCleanupTests.test_primary_failure_is_retained_while_all_owned_cleanup_is_attempted",
+        "ReceiptBindingTests.test_only_absent_selection_retains_existing_scream_capture",
+        "ReceiptBindingTests.test_present_partial_unknown_or_untyped_selection_cannot_fall_back",
+        "ReceiptBindingTests.test_render_selection_never_relaxes_existing_driver_signature_or_runtime_pins",
+        "ReceiptBindingTests.test_selection_is_exact_and_detached_from_later_receipt_edits",
+        "ReceiptBindingTests.test_topology_and_owned_adapter_are_literal_not_friendly_names_or_aliases"
+      ],
+      "added_test_definitions": [
+        "CaptureBindingTests.test_explicit_speakers_capture_refuses_changed_or_ambiguous_metadata_before_open",
+        "CaptureBindingTests.test_explicit_speakers_selector_is_passed_to_both_observations_of_shared_adapter",
+        "CaptureBindingTests.test_form_factor_change_after_capture_retains_audio_and_fails_binding",
+        "CaptureBindingTests.test_invalid_speakers_receipt_is_rejected_before_loading_native_helpers",
+        "CaptureBindingTests.test_legacy_receipt_accepts_new_native_field_only_for_unambiguous_adapter",
+        "CaptureBindingTests.test_receipt_mutation_cannot_retarget_recorded_speakers_capture",
+        "ReceiptBindingTests.test_explicit_receipt_rejects_non_speakers_untyped_or_extra_selection_metadata",
+        "ReceiptBindingTests.test_explicit_speakers_receipt_retains_exact_seventh_field_and_detaches",
+        "ReceiptBindingTests.test_speakers_metadata_never_replaces_any_required_topology_field"
+      ],
+      "all_original_decorator_asts_identical": true,
+      "actual_collection_performed": false
+    },
+    {
+      "path": "carr-library/tests/ui/test_res03_recovery_ownership.py",
+      "original_test_definitions_retained": [],
+      "added_test_definitions": [
+        "test_changed_saved_base_cannot_publish_new_recovery",
+        "test_forged_same_identity_sidecar_is_not_replaceable",
+        "test_fresh_session_preserves_distinct_pending_draft",
+        "test_reviewed_draft_can_be_updated_and_committed",
+        "test_same_proposed_draft_can_be_committed_without_losing_copy",
+        "test_save_as_does_not_transfer_recovery_acknowledgement",
+        "test_stop_before_recovery_admission_preserves_pending_copy"
+      ],
+      "all_original_decorator_asts_identical": true,
+      "actual_collection_performed": false
+    },
+    {
+      "path": "carr-library/tests/ui/test_windows_render_endpoints.py",
+      "original_test_definitions_retained": [
+        "RenderEndpointContracts.test_actual_walker_follows_topology_twice_and_frees_every_owned_result",
+        "RenderEndpointContracts.test_blocked_native_worker_admits_no_partial_result_and_keeps_cleanup_on_owner",
+        "RenderEndpointContracts.test_cleanup_only_failure_cannot_return_an_inventory",
+        "RenderEndpointContracts.test_com_initialization_lifetime_is_exact_even_for_s_false_or_failure",
+        "RenderEndpointContracts.test_count_flow_state_property_and_topology_refusals_release_owned_com",
+        "RenderEndpointContracts.test_deadline_does_not_skip_cleanup_and_other_threads_cannot_use_owner",
+        "RenderEndpointContracts.test_duplicate_opaque_endpoint_ids_are_not_silently_deduplicated",
+        "RenderEndpointContracts.test_non_windows_cli_never_claims_native_success_or_overwrites_a_report",
+        "RenderEndpointContracts.test_property_error_survives_cleanup_errors_and_all_releases_continue",
+        "RenderEndpointContracts.test_public_observer_owns_a_fresh_thread_and_preserves_worker_failure",
+        "RenderEndpointContracts.test_reviewed_native_abi_and_property_identity",
+        "RenderEndpointContracts.test_second_observation_rejects_changed_adapter_binding",
+        "RenderEndpointContracts.test_selection_requires_one_complete_literal_adapter_id",
+        "RenderEndpointContracts.test_utf16_bounds_nulls_and_surrogates_are_checked_without_id_parsing"
+      ],
+      "added_test_definitions": [
+        "RenderEndpointContracts.test_cli_adapter_only_does_not_infer_speakers_from_ambiguous_inventory",
+        "RenderEndpointContracts.test_cli_explicit_form_requires_owned_adapter_before_any_observation",
+        "RenderEndpointContracts.test_cli_speakers_selection_retains_requested_factor_and_complete_native_row",
+        "RenderEndpointContracts.test_explicit_form_factor_never_hides_duplicate_endpoint_ids",
+        "RenderEndpointContracts.test_explicit_speakers_selection_is_order_independent_and_still_requires_one",
+        "RenderEndpointContracts.test_form_factor_error_is_primary_when_endpoint_cleanup_also_fails",
+        "RenderEndpointContracts.test_form_factor_selection_rejects_untyped_missing_and_out_of_range_metadata",
+        "RenderEndpointContracts.test_native_form_factor_requires_ui4_and_cleans_both_property_values",
+        "RenderEndpointContracts.test_native_speakers_and_line_share_adapter_but_require_explicit_selection",
+        "RenderEndpointContracts.test_second_observation_rejects_form_factor_change_and_keeps_native_cleanup"
+      ],
+      "all_original_decorator_asts_identical": true,
+      "actual_collection_performed": false
+    }
+  ]
+}

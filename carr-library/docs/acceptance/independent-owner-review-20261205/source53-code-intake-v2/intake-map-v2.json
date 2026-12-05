@@ -1,0 +1,632 @@
+{
+  "schema": "resonance-readonly-cross-source-intake/2",
+  "status": "PREPARED_PATCH_NOT_FINAL_SOURCE",
+  "base_commit": "53cfa8eff3aba1760c6fa33ae36b582dc1b8491f",
+  "base_tree": "d4e73604f958384f0fd343d0752bcbbdbaf99723",
+  "donor_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+  "donor_tree": "6ac074daf0585bc5e83a6476c48b38761702b4e0",
+  "prospective_tree": "ee8fe4b0c954c626c08b2cbcaba301dd60b25ea1",
+  "new_commit_created": false,
+  "refs_updated": false,
+  "working_trees_changed": false,
+  "patch": {
+    "file": "source53-runtime-nvda-intake-v2.patch",
+    "bytes": 257668,
+    "sha256": "5e5777bdd915a289832b3606ededb3ba76c221173c01fdf596d0a6c38b1b628a"
+  },
+  "temporary_index_apply_verified": true,
+  "changed_file_count": 45,
+  "changes": [
+    {
+      "path": ".github/workflows/res02-nvda-source-runtime.yml",
+      "before_blob": "0de8f6041e9c769ff0593c0885fa5513d36996b8",
+      "after_blob": "7112882f24d402445bd2f1b7ccb8ee8fff1dd827",
+      "mode": "100644",
+      "bytes": 26173,
+      "sha256": "fa6cc0c82de76400b39296fb363051a61ffce2067c9708e16b8031987371e655",
+      "source_commit": "8db9195378cc2f707d64ae175078e039a5d938fb",
+      "scope": "nvda_cleanup_correction",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/scripts/final_core_selectors.py",
+      "before_blob": "2ef86b9625a9d7ea33cafe3df9d84f0c320ae5aa",
+      "after_blob": "a87c491253b2c9cb5b9c35ae5c76e5216c005d15",
+      "mode": "100644",
+      "bytes": 5416,
+      "sha256": "27d45b2920a34b4f9b02308953c00262e29d2ced4891d78ae78d94ff147f9e9f",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "retained_selector_recipe_and_exact_core_pins",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/scripts/final_core_windows_selectors.json",
+      "before_blob": "9321ed8b5d165ffd72c1224a1e7430c8968c4049",
+      "after_blob": "ff4674141f35a3eab96b388604e009a29a8461a3",
+      "mode": "100644",
+      "bytes": 30621,
+      "sha256": "35721261864a3b0f03fd7b854da3287ce19dabcd2b8b7511fac2ebd6494a6e73",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "retained_selector_recipe_and_exact_core_pins",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/scripts/installed_bulk_qualification.py",
+      "before_blob": "30bf7ba7a96ec7290a480c82777b6f1ee0639db0",
+      "after_blob": "68b4a559b9b0d685ec0fb02d9432c80ed235cea9",
+      "mode": "100644",
+      "bytes": 55184,
+      "sha256": "22556cf0c98ffad8404c979e827cff22459d5488a10ac3eca6d930f2afd06178",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "protected_243_selector_recipe",
+      "exact_donor_blob": false,
+      "composition": "Exact donor AST except unchanged source53/d082 EXPECTED_CASES and EXPECTED_TOTAL; comment explicitly marks those predecessor counts unadmitted."
+    },
+    {
+      "path": "carr-library/scripts/nvda-runtime.json",
+      "before_blob": "1ad21cdc46bb73c349a36f660c90eeb242d454eb",
+      "after_blob": "e177f29674bf0ef694dcefaad575732ccc60bb62",
+      "mode": "100644",
+      "bytes": 856,
+      "sha256": "26510e234578095ecfb23b9ed4ec8505c01cba0614c8c6a085391e40f32914b1",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "nvda_preparation_and_native_contract",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/scripts/nvda_render_capture.py",
+      "before_blob": "2480d2de38cf395e567981ed515276aa27add728",
+      "after_blob": "ac6096a9f1b4425291edec71dee92fd6b96d2789",
+      "mode": "100644",
+      "bytes": 12864,
+      "sha256": "ea18c084ab22af6f1df2fa2622f7d39581894e08cb17ca3810fbd963433d5b31",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "nvda_preparation_and_native_contract",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/scripts/prepare_nvda_acceptance.ps1",
+      "before_blob": "23381ebcfd8e12c4633f9e9e3710b600b30e3954",
+      "after_blob": "f1810716cfee6912037cfae90435a818fec46b3b",
+      "mode": "100644",
+      "bytes": 37999,
+      "sha256": "64c687a1c0876c654352eccb749efa1bd2faf0a3ec0c33ec8adf80c4225eb759",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "nvda_preparation_and_native_contract",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/scripts/prepare_nvda_portable.py",
+      "before_blob": "1423faf9da837cc3e09ff8c98122ef5ded358de4",
+      "after_blob": "a853a4b543318965a8ff48a82174e40694e25f54",
+      "mode": "100644",
+      "bytes": 28869,
+      "sha256": "e4a98dd0b16662786ec419c546cdaffeea2d35d7b28fe3ccfccc17711e364305",
+      "source_commit": "8db9195378cc2f707d64ae175078e039a5d938fb",
+      "scope": "nvda_cleanup_correction",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/compare_native_product.py",
+      "before_blob": "8097b5df544405377e1c0a9be6af957f2021503f",
+      "after_blob": "55f87b5d942491fcee48407ab1d204bb26bd9b91",
+      "mode": "100644",
+      "bytes": 8480,
+      "sha256": "4b69323bc882e82a35e43005178735402ce8b2ca51023cf8ba50053dacac6a76",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "asr_qualification_support",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/run_product_smoke_matrix.py",
+      "before_blob": "fd6917b772dac3ea59e189b7b9f111f321a1a8c1",
+      "after_blob": "77cb4fa6f052db7704ae06ce715ad97ff98d267d",
+      "mode": "100644",
+      "bytes": 10043,
+      "sha256": "3525794ff4d437475720b3e2a1935ba5125bb1bb709512c930bed3bf2e775627",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "asr_qualification_support",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/score_observation.py",
+      "before_blob": "030d54cff9e0a7fab1e88570aa6dadf7943f8ecb",
+      "after_blob": "863d6cf46eb1e995b2701d8d247f5a0457084241",
+      "mode": "100644",
+      "bytes": 9612,
+      "sha256": "526528ded078c531e25f5c24a0b1946166e6c3bad594fa7de6d9a3d8aaced7e1",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "asr_qualification_support",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/test_product_diarization_probe.py",
+      "before_blob": "ba32855e5d05c1d15e990a97ca500b9682cadee0",
+      "after_blob": "086468863d908b3551f0e9a3cd8f37766ed387ac",
+      "mode": "100644",
+      "bytes": 36338,
+      "sha256": "51dcdbfd0728749679b4c753e275a0c1a2c5d10aacbe183f0b5b0811999b3d3c",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "asr_qualification_support",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/test_product_smoke_matrix.py",
+      "before_blob": "f41f5f3fea4507f423e775de5ed96cb4854d6c98",
+      "after_blob": "2bfe6258b132894558583d4932a2219163a314ac",
+      "mode": "100644",
+      "bytes": 15475,
+      "sha256": "b8743e077ee511304fd20d5567c7f4d84d4091a36177ddf75444cf4c7d62310b",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "asr_qualification_support",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/test_score_observation.py",
+      "before_blob": "ab3eb3f7805cf56a40a70626a43f4d8d9bec9555",
+      "after_blob": "338690ae3909fa41b120730ee425244692e73686",
+      "mode": "100644",
+      "bytes": 6336,
+      "sha256": "661f4f91ebdae843c12805720c4a321177d15d271c858adce6c284efd1a75db4",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "asr_qualification_support",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/scripts/windows_nvda_reader_smoke.py",
+      "before_blob": "6195362db7fe58a6a67f95d6259852e1e671d4bf",
+      "after_blob": "0b3f29a4d9da1a3b6319811c5b3d1e453082b665",
+      "mode": "100644",
+      "bytes": 62784,
+      "sha256": "ff3ab9d9130c833aec3a44f0ebf82e59756cefca2a6d36510229d6ffe604686c",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "nvda_preparation_and_native_contract",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/scripts/windows_render_endpoints.py",
+      "before_blob": "4cd75e5908e3a8200951aa89be181075b378cf72",
+      "after_blob": "1194d95102fb94ca25758b5e7b7a538da989eadc",
+      "mode": "100644",
+      "bytes": 20986,
+      "sha256": "2b71b7b034c0608ec7be3e4c5cfe61253e46e2de5fa260ede1e8ed4e193890fa",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "nvda_preparation_and_native_contract",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_audio.py",
+      "before_blob": "71170d5d1f5926e2a4366e29c99b08d8f65a93ae",
+      "after_blob": "ef992eac762f0849120c685774199dd69c51038c",
+      "mode": "100644",
+      "bytes": 20822,
+      "sha256": "f983f0158538ed818813619cfcab3e11514332f92b28766d98edfcb994f862a9",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "runtime",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/daisy.py",
+      "before_blob": "b9896d2cc87720f98b0dade6e97b93292ee0bdcd",
+      "after_blob": "90fb6c7cddf5dbb0ef0b1e9296db9cd61aa7dbda",
+      "mode": "100644",
+      "bytes": 30456,
+      "sha256": "cd4caf7679d878ad1acbae6791b5293bbe3a5205ae8606f76a38fa2a452b8bf0",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "runtime",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/models.py",
+      "before_blob": "fa9e13ece4399c05fd8a65aa0f9ea96224b7e510",
+      "after_blob": "b9dd06f0503444a9ee351d440ee6b4c88b2b858c",
+      "mode": "100644",
+      "bytes": 34116,
+      "sha256": "67a77681a9918dc3effc925e5e7e48a6fcbd8dec77cfd45087056dccb275c9d3",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "runtime",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "before_blob": "5e0f83df305a41cf21a40ed939502cff2652c296",
+      "after_blob": "3c5c641c48b366e95ecb753c14858e6976367831",
+      "mode": "100644",
+      "bytes": 116622,
+      "sha256": "2a42a1086a27ad8771f0300e2aca64d95f541482d3f2d01166947ca06da07bf1",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "runtime",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/publishing.py",
+      "before_blob": "790c9482aef8a864348cbd22fb4956f853e7eb00",
+      "after_blob": "1d60af5e4356ea07b5fa776b935362ea5a528d21",
+      "mode": "100644",
+      "bytes": 94747,
+      "sha256": "e7ef118c213477f3df11332445c9269b35ce6e560fab86a61e7ba6ab275f5fc3",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "runtime",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_quality.py",
+      "before_blob": "1cf3f38f55613059d552006f4154a297e91399db",
+      "after_blob": "568b5169e63e176ec3c932b64890edcc29cc8d3a",
+      "mode": "100644",
+      "bytes": 10970,
+      "sha256": "869dda2e233683c708e63b34a6ef3a941c9735d08fcfa2cf845f88b80dedb355",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "runtime",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "before_blob": "81a68dfd22a80276447d94f8310e7c081ac1dba7",
+      "after_blob": "92bc9c060b4425bc9d417d18e4b53cde1bcad396",
+      "mode": "100644",
+      "bytes": 34310,
+      "sha256": "73e13675bdb7caa668f33ebba8fd602a030bb0e16ec8276606005a7b60dc4ad8",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "runtime",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_subtitles.py",
+      "before_blob": "96fac7d402c1e1fec17eec42fd0f58323391858e",
+      "after_blob": "8e2a7fdeb70b81cff11bb1e02eab67bd4f4b56f9",
+      "mode": "100644",
+      "bytes": 30306,
+      "sha256": "1d5797450b8d7f3541f33d3f30068357a3013400b8c48f3aaa9475def895bbb7",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "runtime",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "before_blob": "a450dcb84e41658e666fb1332db31c5e97398489",
+      "after_blob": "ee052c43cd74ab512d3777f8a43f883aba36217a",
+      "mode": "100644",
+      "bytes": 156333,
+      "sha256": "cdc225c8b824c66dd383a084ba8b5bb2dbbc1206def01f633ae36e97c7e0af74",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "runtime",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/studio_labels.py",
+      "before_blob": "f35a6ad795f33c7b214ff5a0eaea0e8f488d45b7",
+      "after_blob": "b1ab393b6eb447c50c0d84d6519726e2ab07b2ea",
+      "mode": "100644",
+      "bytes": 65591,
+      "sha256": "de2053d8078f29744affa5ed485e97757a5bec197db87d23c2b520a781adf96d",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "runtime",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_probe_export_binding.py",
+      "before_blob": "e19d00acbc7ba0b2de2f7d55fecc28f61b41d290",
+      "after_blob": "a492a20beae0cce0978ebb9a31bd33e35f039a86",
+      "mode": "100644",
+      "bytes": 9263,
+      "sha256": "f67ef28406253b5879494b0f5af2a12332bc6c958ed36691585380d4854b8155",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "tests",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_media_verification_coherence.py",
+      "before_blob": "3b08c0acfdf6c19356f7e22ac942f46a94bdf7ac",
+      "after_blob": "cca46c0ddf11ef086daa5b5d518fbf2e1931f965",
+      "mode": "100644",
+      "bytes": 23753,
+      "sha256": "bfe5af69ccb115943bee956bef9182bed495ee99d63a972c55739bf678d404f6",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "tests",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_production.py",
+      "before_blob": "0fff9a0bd6147de3bb946fefce0b3abb2967060f",
+      "after_blob": "4ee3689bae3e665d4f33ef35b68d94af60e4355f",
+      "mode": "100644",
+      "bytes": 32081,
+      "sha256": "7b86c6e19f2bbd635299e13127c363a34297f207729bd0228b40d1576d3ff83f",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "tests",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_book_dispatch_stop.py",
+      "before_blob": null,
+      "after_blob": "0d6f269590a5ff5854a73c755357ad66c40b43cd",
+      "mode": "100644",
+      "bytes": 3958,
+      "sha256": "5d1dfc7513a2d4d3009a9de52fddb82244ad3db8097ab937fe9d57bc8ac5f64f",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "tests",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_literal_silent_publication.py",
+      "before_blob": null,
+      "after_blob": "94ee3feff6b2fdd90c865fbde99e0999f4a7d00e",
+      "mode": "100644",
+      "bytes": 7195,
+      "sha256": "60809ee87774738473ed867072fecc8cdea4aed49ec9b47cf72dd567b136f3e5",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "tests",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_publication_verify_boundary.py",
+      "before_blob": "4f38a15b4c49e79c58e58cc93e869b412e7d5a09",
+      "after_blob": "6eb1cd58e81d75f111d414017fee8413fcef2297",
+      "mode": "100644",
+      "bytes": 5427,
+      "sha256": "1cd0e2e6454206d794aa6e4b6738b50de41db93de5a3ed39c207ce00a5bba513",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "tests",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_retained_asset_review.py",
+      "before_blob": null,
+      "after_blob": "e30aab976b86b57524f2f8906f599df06fce0c36",
+      "mode": "100644",
+      "bytes": 5948,
+      "sha256": "d4cbb8ba590673585a967a962c4e4344e350ed9e7fb54c5c1ec590c177989059",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "tests",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_utf8_plan_admission.py",
+      "before_blob": null,
+      "after_blob": "4908f5b482f158b8b0fd511acbc8aedfc3a37e73",
+      "mode": "100644",
+      "bytes": 3434,
+      "sha256": "a8ae39595aa9bc9bb4597f07af4e32dc3c5c00f7b4b05cdc67ea21368dd32a19",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "tests",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/tests/loopback/test_translation_qwen_adapter.py",
+      "before_blob": "da7b6a3ffc5dbd33cad4840064d01ca8672cb7af",
+      "after_blob": "fc92f826e7fe59be300ca7be51553c939a327c16",
+      "mode": "100644",
+      "bytes": 26516,
+      "sha256": "75b9d1976202bdb1e33feb8821e1d7b94c2a69fdc850558e68767b108b5a6233",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "tests",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/tests/packaging/test_installed_bulk_qualification.py",
+      "before_blob": "ed0059fc71f01cd0c63fdec06ef0d4db0edd4a85",
+      "after_blob": "3ace8ad86072195834619d619a9da6a5aecedd28",
+      "mode": "100644",
+      "bytes": 34703,
+      "sha256": "390dce806c59c957327721a62ff59fd3acdab9049576eddcdfb542d7c0a31b9a",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "retained_selector_recipe_and_exact_core_pins",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/tests/security/test_controller.py",
+      "before_blob": "08d1f955bafbaaff7a70aa7c558d1daf5c74a61f",
+      "after_blob": "ed264bfee1b21716ccf366e25b81dde5fef9f1e1",
+      "mode": "100644",
+      "bytes": 11794,
+      "sha256": "bbb4f5afdbb56b1528f5e5ff4a9a0930d0086e01024ddabda9898f734350a3df",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "tests",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/tests/test_transcription_quality.py",
+      "before_blob": "3c09bab9daf6dbc4ba5e3b0ef8b65a1be42b8cbb",
+      "after_blob": "9bcd4c9965d7e8b6fd1926a82e5b907f392860b2",
+      "mode": "100644",
+      "bytes": 8887,
+      "sha256": "dc49e1cd8f0a4b2a8f7008a5a73b40cb572e701282c1ad4751bda905b12c310e",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "tests",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/tests/test_transcription_service.py",
+      "before_blob": "12fe31f0a36e5c29a577f72a088389dea2453137",
+      "after_blob": "345d1b342b1407d9b0d2f2d893f4dbd842cdbad4",
+      "mode": "100644",
+      "bytes": 50905,
+      "sha256": "c4fa02235c7b0b9e3021f924d1a3ff27404c31897a22346db7f2e4025218f91a",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "tests",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/tests/test_transcription_subtitle_safety.py",
+      "before_blob": "7b0477500232138220245e0f8b39daf0030d1b93",
+      "after_blob": "4a04bc40ddaf3b6f6684fc9181663d1e1b2f72da",
+      "mode": "100644",
+      "bytes": 9643,
+      "sha256": "995203c47be478d5f0592645e27108f7a7dd9d18bde8a0cceb593c5dfeba4309",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "tests",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_nvda_distribution_admission.py",
+      "before_blob": null,
+      "after_blob": "4965f91b3e9e41968134154f55913007392c720e",
+      "mode": "100644",
+      "bytes": 11275,
+      "sha256": "3a8e99765c3dad6f7623adade5d57f23966f440fa921bd09c53fc28239f7e5e2",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "tests",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_nvda_portable_setup.py",
+      "before_blob": "c1f223f96f4073b22b3133b7801c66cb3bd4ae31",
+      "after_blob": "e5b9c85624dec31b417778760912ae47cc3cb5e6",
+      "mode": "100644",
+      "bytes": 35526,
+      "sha256": "3ed0025a204a57a40e11a17135a9a4d8ce92ca3451bdb17653b67ddbf0858220",
+      "source_commit": "8db9195378cc2f707d64ae175078e039a5d938fb",
+      "scope": "nvda_cleanup_correction",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_nvda_wasapi_binding.py",
+      "before_blob": "d8513e20651a2379c1fb4fe5094dcc2e03317881",
+      "after_blob": "ffd744824d39961e14ad31e89e992655443e7610",
+      "mode": "100644",
+      "bytes": 30182,
+      "sha256": "0f2ddd68893dd802214ad63d908a4789271873ee31a2d4f7caabfb1dc4e689ee",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "tests",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_res03_recovery_ownership.py",
+      "before_blob": null,
+      "after_blob": "1bf99f9e34acec3a41272b3e79ae4bc856c27ee2",
+      "mode": "100644",
+      "bytes": 4920,
+      "sha256": "48532012230919f97a137518baf3a070419d41917cd36e6205d49a226fe77f1b",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "tests",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_windows_render_endpoints.py",
+      "before_blob": "5aeefe3c0291a306bbdc9ed3c8843cca8071fc51",
+      "after_blob": "827bf385ba96574728b07911a289fb6886dd503c",
+      "mode": "100644",
+      "bytes": 32663,
+      "sha256": "be10b70bffd5b1a901218ab6e8b611ba9a8e0290bef7eb70dd03ef557974811d",
+      "source_commit": "dec3113f42db09ef37ddbcfdf810dcc3cb1a6d85",
+      "scope": "tests",
+      "exact_donor_blob": true
+    }
+  ],
+  "preserved_receiver_runtime_paths": [
+    "carr-library/src/carr_library/application.py",
+    "carr-library/src/carr_library/assistant/scheduling.py",
+    "carr-library/src/carr_library/assistant/service.py",
+    "carr-library/src/carr_library/audio/media_conversion.py",
+    "carr-library/src/carr_library/security/schema_transition_health.py",
+    "carr-library/src/carr_library/sync/service.py",
+    "carr-library/src/carr_library/ui/assistant_dialog.py",
+    "carr-library/src/carr_library/ui/portable_sync.py"
+  ],
+  "preserved_receiver_test_paths": [
+    "carr-library/tests/assistant/test_canonical_backup.py",
+    "carr-library/tests/assistant/test_res06_durable_review_handoff.py",
+    "carr-library/tests/assistant/test_scheduling.py",
+    "carr-library/tests/assistant/test_scheduling_handlers.py",
+    "carr-library/tests/loopback/test_translation_local_adapter.py",
+    "carr-library/tests/security/test_schema_transition_health.py",
+    "carr-library/tests/sync/test_media_cancellation.py",
+    "carr-library/tests/ui/test_portable_sync.py",
+    "carr-library/tests/ui/test_translation_structure.py"
+  ],
+  "preserved_controls": [
+    ".github/scripts/canonical_product_source_binding.ps1",
+    ".github/scripts/run_canonical_focused_cohort.py",
+    ".github/workflows/resonance-owner-install.yml"
+  ],
+  "preserved_guides": [
+    "carr-library/docs/START_UK.txt",
+    "carr-library/docs/START_V3_UK.txt"
+  ],
+  "all_other_tracked_paths_modes_and_blobs_unchanged": true,
+  "syntax_compilation_only": true,
+  "new_runtime_tests_or_collection": false,
+  "test_preservation": "All original top-level/class test definitions and their decorator ASTs in replaced test modules are retained; all receiver-only test files remain unchanged. Actual final case-ID collection is still required.",
+  "exclusions": [
+    "No global collection receipts, old-A1 control preparer, evidence/doc bundles or generated owner controls are included.",
+    "The three original owner controls remain byte-identical to source53/d082/fd94. Their actual final source bindings, case totals and paired affected-module selection remain the existing preparer\u2019s work.",
+    "Wider native/OCR/HTTPS source workflow receiving and final Windows counts are not inferred from this narrow intake."
+  ],
+  "ownership": "Prepared for the existing d082 receiving author. This prospective tree is an intake aid, not final S, a control commit, a producer, or acceptance.",
+  "historical_v1": {
+    "base_commit": "d0823c64fc7b2f548c4b455673d7ecc723c46aaa",
+    "prospective_tree": "2daf0c182c550377506b1fedcf2b3dbea45c956e",
+    "patch_sha256": "ce94ce784f11994e76f179496b84d90592ecfc7c85a3a0c313a197eb2aa9bd44",
+    "preserved_unchanged": true
+  },
+  "preserved_source53_refinements": {
+    "literal_path": "carr-library/src/carr_library/assistant/translation_state.py",
+    "literal_blob": "88c65b94741bd7b819ab8dd44d658895632ae5ea",
+    "global_bound_retained_with_additional_early_literal_length_rejection": true,
+    "normalized_implementation_ast_equals_global": true,
+    "piper_commit": "b3661569404567fefae2d8cc38d46ee3b53eddf0",
+    "piper_path": "carr-library/scripts/qualify_piper_studio.py",
+    "piper_blob": "35df1c88682ab7e12295e51d22032179c167bb38",
+    "piper_already_received_and_excluded_from_patch": true
+  },
+  "resolved_cleanup": {
+    "commit": "8db9195378cc2f707d64ae175078e039a5d938fb",
+    "parent": "758d21867c18e7dfd16884862187ff042feb7bd7",
+    "exact_preimages_match_v1": true,
+    "paths": [
+      {
+        "path": ".github/workflows/res02-nvda-source-runtime.yml",
+        "before_blob": "6e1bd0b70114bfc3e2eb7fcf7c2be82ab0c909d6",
+        "after_blob": "7112882f24d402445bd2f1b7ccb8ee8fff1dd827"
+      },
+      {
+        "path": "carr-library/scripts/prepare_nvda_portable.py",
+        "before_blob": "112ac9585b37854b61632e91bdf179a1c18b8fd6",
+        "after_blob": "a853a4b543318965a8ff48a82174e40694e25f54"
+      },
+      {
+        "path": "carr-library/tests/ui/test_nvda_portable_setup.py",
+        "before_blob": "597bec36b82a146622f9eb7f0fe568b77016e2e3",
+        "after_blob": "e5b9c85624dec31b417778760912ae47cc3cb5e6"
+      }
+    ],
+    "actual206_test_execution": "NOT_RUN_BY_THIS_REVIEW"
+  },
+  "bulk": {
+    "original_ordered_occurrences": 242,
+    "final_ordered_occurrences": 243,
+    "unique_selectors": 241,
+    "worker_selector_occurrences": {
+      "A": 237,
+      "B": 6
+    },
+    "whole_new_module": "tests/storage/test_incremental_media_cancellation.py",
+    "all_original_prefix_hashes_options_and_duplicates_preserved": true,
+    "complete_selection_sha256": "b6779ab1d2173454132dbf67f5176cdf043369d8a3c5d9aef21ea93a9d49d506",
+    "retained_predecessor_count_metadata": {
+      "EXPECTED_CASES": {
+        "A": 7040,
+        "B": 121
+      },
+      "EXPECTED_PYTHON_FILES": 489,
+      "EXPECTED_TOTAL": 7161
+    },
+    "count_status": "NOT_ADMITTED_FOR_THIS_PROSPECTIVE_SOURCE; replace from actual final Windows collection before qualification"
+  },
+  "final_core": {
+    "all_109_pins_match_prospective_tree": true,
+    "all_non_pin_plan_fields_equal_source53": true,
+    "selector_counts": {
+      "source": 105,
+      "installed": 81,
+      "installed_media": 19
+    },
+    "reader_plan_sha256_matches": true
+  },
+  "receiving_author_readback": {
+    "head": "53cfa8eff3aba1760c6fa33ae36b582dc1b8491f",
+    "tracked_status": "",
+    "selected_preimage_drift": []
+  }
+}
