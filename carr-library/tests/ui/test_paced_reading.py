@@ -45,12 +45,16 @@ def paced(view, monkeypatch, request):
     current, ranges, restored = [source], [], []
     revoked = [False]
     highlight_delay = [0.0]
+    highlight_hook = [None]
     def guard():
         if revoked[0]:
             raise ValueError('Source scope closed.')
     def highlight(first, last):
         ranges.append((first, last))
         clock[0] += highlight_delay[0]
+        if highlight_hook[0] is not None:
+            callback, highlight_hook[0] = highlight_hook[0], None
+            callback()
         view.control.selection = (first, last)
     def restore():
         restored.append(True)
@@ -60,7 +64,7 @@ def paced(view, monkeypatch, request):
         guard=guard, wx_module=view.wx)
     result = SimpleNamespace(view=view, dialog=dialog, clock=clock, source=source,
         current=current, ranges=ranges, restored=restored, revoked=revoked, initial=initial,
-        focus=focus, highlight_delay=highlight_delay)
+        focus=focus, highlight_delay=highlight_delay, highlight_hook=highlight_hook)
     try:
         yield result
     finally:
@@ -421,3 +425,21 @@ def test_pacing_highlight_rechecks_model_after_initial_source_check(paced, monke
     monkeypatch.setattr(dialog, '_check', change)
     assert dialog._show(frame) is False
     assert paced.ranges == before + ([before[0]] if action == 'replace' else [])
+
+
+@pytest.mark.parametrize('phase', ['start', 'tick'])
+def test_nested_timer_during_highlight_cannot_skip_unpublished_group(paced, phase):
+    dialog = paced.dialog
+    dialog.rate.SetValue(60)
+    if phase == 'tick':
+        dialog.on_start()
+        paced.clock[0] = 10
+    before = len(paced.ranges)
+    paced.highlight_delay[0] = 4
+    paced.highlight_hook[0] = dialog.on_tick
+    getattr(dialog, 'on_' + phase)()
+    assert dialog.model.current.index == (0 if phase == 'start' else 1)
+    assert len(paced.ranges) == before + 1
+    assert dialog.preview.GetValue() == ('first' if phase == 'start' else 'second')
+    assert dialog.model.deadline == paced.clock[0] + 1
+    assert dialog._timed_display_depth == 0 and dialog.timer.running
