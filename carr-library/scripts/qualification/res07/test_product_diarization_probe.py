@@ -11,6 +11,7 @@ import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest import mock
+import wave
 
 import product_diarization_probe as probe
 from compare_native_product import compare
@@ -353,6 +354,76 @@ class ProductProbeContracts(unittest.TestCase):
         self.assertEqual(result['fixture']['duration_ms'], 60000)
         self.assertEqual(result['native_inference'], 'NOT_RUN')
 
+
+
+    def _actual_fixed_fixture_reports(self):
+        """Use actual PCM/RTTM scorers and saved projects; native calls are synthetic."""
+        reviewed = self.reviewed()
+        work = self.root / 'work'
+        media = work / 'pack' / probe.admitted.PCM_FILE
+        media.parent.mkdir(parents=True)
+        with wave.open(str(media), 'wb') as stream:
+            stream.setparams((1, 2, 16000, 0, 'NONE', 'not compressed'))
+            stream.writeframes(bytes(probe.admitted.DURATION_MS * 32))
+        rttm = ('SPEAKER ' + probe.admitted.RECORDING_ID + ' 1 0.000 '
+                + probe.admitted._timestamp(probe.admitted.DURATION_MS)
+                + ' <NA> <NA> speaker_1 <NA> <NA>\n').encode('ascii')
+        (work / 'pack' / probe.admitted.REFERENCE_FILE).write_bytes(rttm)
+        product = self.evidence / 'product'
+        product.mkdir()
+        with mock.patch.object(probe.native, 'diarize_project',
+                side_effect=lambda project, *a, **kw: self.result(project, reviewed)):
+            case = probe.observe_case('ami-public', media, probe.admitted.DURATION_MS,
+                                      reviewed, self.private, product)
+        # Both qualification paths use one synthetic model identity. The real
+        # native process and public model/pack admission are not exercised here.
+        model = dict(probe.admitted.MODEL, sha256=case['runtime']['model_sha256'])
+        result = SimpleNamespace(returncode=0, elapsed=.25, stdout=rttm, stderr=b'')
+        with mock.patch.object(probe.admitted, 'MODEL', model), \
+                mock.patch.object(probe.admitted, 'review_pack', return_value={}), \
+                mock.patch.object(probe.admitted, 'cpu_preflight', return_value={'synthetic': True}), \
+                mock.patch.object(probe.admitted, 'observe_firewall', return_value={'enforced': False}), \
+                mock.patch.object(probe.admitted, 'run_process', return_value=result) as run:
+            standalone = probe.admitted.qualify(work, self.evidence, '1' * 64, 'a' * 40)
+        command = run.call_args.args[0]
+        self.assertEqual(command[command.index('--preset') + 1], 'v3-offline')
+        self.assertNotIn('--offline', command)
+        self.assertEqual(standalone['inference_mode'], 'streaming')
+        self.assertEqual(standalone['segmentation_profile'], 'default')
+        return reviewed, work, case, standalone
+
+    def _qualify_fixed_fixture(self, reviewed, work, case):
+        with mock.patch.object(probe, 'source_identity', return_value={'mode': 'source'}), \
+                mock.patch.object(probe.admitted, 'review_pack', return_value={}), \
+                mock.patch.object(probe.native, 'inspect_runtime', return_value=reviewed), \
+                mock.patch.object(probe.admitted, 'observe_firewall', return_value={'enforced': False}), \
+                mock.patch.object(probe, 'observe_cases', return_value=[case]):
+            return probe.qualify(work, self.evidence, '1' * 64,
+                                 reviewed.manifest.manifest_sha256, 'a' * 40)
+
+    def test_fixed_native_and_saved_product_reports_use_actual_scorers(self):
+        reviewed, work, case, standalone = self._actual_fixed_fixture_reports()
+        report = self._qualify_fixed_fixture(reviewed, work, case)
+        self.assertEqual(report['status'], 'PASS')
+        self.assertEqual(report['standalone_comparison']['status'], 'PASS')
+        self.assertTrue(all(report['standalone_comparison']['checks'].values()))
+        self.assertEqual(report['public_pcm_score']['metrics'], standalone['metrics'])
+        self.assertEqual(report['public_pcm_score']['metrics']['der']['result']['der'], 0.0)
+        self.assertEqual(report['asr_inference'], 'NOT_RUN')
+        self.assertEqual(report['general_acceptance'], 'NOT_CERTIFIED')
+        self.assertFalse(report['os_network_isolation'])
+
+    def test_product_qualification_persists_failed_standalone_comparison(self):
+        reviewed, work, case, standalone = self._actual_fixed_fixture_reports()
+        standalone['child_exit_code'] = False
+        (self.evidence / 'report.json').write_text(json.dumps(standalone), encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'Standalone and product observations differ'):
+            self._qualify_fixed_fixture(reviewed, work, case)
+        report = json.loads((self.evidence / 'product-report.json').read_text('utf-8'))
+        self.assertEqual(report['status'], 'FAIL')
+        self.assertEqual(report['phase'], 'standalone_comparison')
+        self.assertFalse(report['standalone_comparison']['checks']['standalone_execution'])
+        self.assertEqual(report['error_type'], 'ValueError')
 
 
 class ParityContracts(unittest.TestCase):

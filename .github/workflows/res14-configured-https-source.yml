@@ -62,11 +62,13 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/ci_check.py --allow-loopback --jobs 1 tests/security/test_update_https.py 2>&1 | tee res14-https-results/tls.txt
-          grep -E '^PASS: tests/security/test_update_https.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0,' res14-https-results/tls.txt
+          # Require every case to pass via ci_check.py, and reject a truncated suite.
+          # A floor permits additive regressions without falsely rejecting green tests.
+          python -c "import re, pathlib; rows = re.findall(r'^PASS: tests/security/test_update_https[.]py: junit_passed=([0-9]+), failed=0, skipped=0, pytest_exit=0,', pathlib.Path('res14-https-results/tls.txt').read_text(encoding='utf-8'), re.M); assert len(rows) == 1 and int(rows[0]) >= 33, 'Missing or incomplete TLS suite receipt'"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: res14-https-source-${{ matrix.os }}-${{ github.sha }}
+          name: res14-https-source-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}
           path: carr-library/res14-https-results/
           if-no-files-found: warn
           retention-days: 7
