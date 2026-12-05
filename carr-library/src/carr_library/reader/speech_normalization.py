@@ -333,6 +333,11 @@ _DIGIT_RUN = r'[0-9]+(?:[\u00a0\u202f]+[0-9]+)*'
 _UNSIGNED_NUM = _DIGIT_RUN + r'(?:[.,]' + _DIGIT_RUN + r')?'
 _NUM = r'[+−-]?' + _UNSIGNED_NUM
 _UNIT_SPACE = r'[ \t\u00a0\u202f]*'
+# Consume contiguous composite-unit continuations before trying an exact
+# finite unit lookup. An unknown denominator or exponent must not turn a
+# familiar prefix into a different spoken physical quantity. Atomic matching
+# avoids repartitioning long continuations during scanner backtracking.
+_UNIT_CONTINUATION = r'(?>(?:[/·⋅*][^\W\d_]\w*|\^[+−-]?[0-9]+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)*)'
 # Preserve numeric-looking identifiers or malformed punctuation across a
 # nonbreaking group boundary instead of converting just their first digits.
 _GROUPED_LEXEME = (r'(?:[^\W\d_][\w.-]*-[\w.-]*[0-9]|[+−-]?(?:\w+[.,])*\w*[0-9])'
@@ -375,7 +380,7 @@ _TOKEN = re.compile(
     r')|(?P<inline_ticks>`+)'
     r'|(?P<footnote>\[\^[A-Za-z0-9_-]{1,64}\])'
     r'|(?P<date>(?<!\w)[0-9]+(?:[-/.][0-9]+){2,}(?!\w))'
-    r'|(?P<unit>(?<![\w.,])' + _NUM + _UNIT_SPACE + r'(?:' + _UNIT_PATTERN + r')(?!\w))'
+    r'|(?P<unit>(?<![\w.,])' + _NUM + _UNIT_SPACE + r'(?:' + _UNIT_PATTERN + r')' + _UNIT_CONTINUATION + r'(?!\w))'
     r'|(?P<grouped_literal>(?<![\w.,])(?!' + _NUM + _NUMBER_END + r')' + _GROUPED_LEXEME + r')'
     r'|(?P<identifier>(?<![\w.-])(?=[\w.-]*[0-9])(?:[^\W\d_][\w.-]*|[0-9][\w.-]*[^\W\d_][\w.-]*)(?!\w)'
     r'|(?<!\w)[0-9]+(?:,[0-9]+){2,}(?!\w))'
@@ -505,7 +510,12 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
                 notices.add('A date-like token was kept because it is invalid or does not match the selected exact date format.')
             return value if value is not None else token, kind
         if kind == 'unit':
-            number, space, unit = _QUANTITY.fullmatch(token).groups()
+            quantity = _QUANTITY.fullmatch(token)
+            if quantity is None:
+                if options.numbers or options.units or options.math:
+                    notices.add('An unsupported compound quantity was kept literally.')
+                return token, kind
+            number, space, unit = quantity.groups()
             if unit in _UK_UNIT_ALIASES and not uk:
                 return token, kind
             forms = _UNITS[unit]
