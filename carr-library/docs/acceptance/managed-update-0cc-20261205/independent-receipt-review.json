@@ -1,0 +1,312 @@
+{
+  "review": "Independent read-only admission of original Windows managed-update evidence; no new execution",
+  "decision": "ACCEPT_SCOPED_ORIGINAL_EXECUTION",
+  "run_id": 47528112794,
+  "job_id": 145699083003,
+  "attempt": 1,
+  "artifact_id": 15937745368,
+  "artifact_bytes": 204845,
+  "artifact_sha256": "498ac5e3d1f6e2ec0f120e57a76bcc272387cf9567d3edadacb873c445370947",
+  "artifact_members": 66,
+  "source_a": "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141",
+  "source_b": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+  "source_wheels": {
+    "a": {
+      "bundle_manifest_sha256": "70cf75e3a97065b577f7ecf1a81d62ae91b8313ae3053690fd189cda482f82e3",
+      "payload_files": 365,
+      "project_name": "universal-research-library",
+      "project_version": "0.2.0.dev1",
+      "required_runtime_files": 297,
+      "source_commit": "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141",
+      "source_tree": "7113483d1d6287ed60c5115704232d66f7dde501",
+      "wheel_sha256": "e8b3a709b64245ac1b46fdc9e49f96487fa4f2c2adca3c0e0c636f745a98a7f1"
+    },
+    "b": {
+      "bundle_manifest_sha256": "40f5cf15030b12ca4af2161a57a3bb7c7c4d396166f181a5a920e96ae38c4c1c",
+      "payload_files": 561,
+      "project_name": "universal-research-library",
+      "project_version": "0.2.0.dev3",
+      "required_runtime_files": 489,
+      "source_commit": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+      "source_tree": "c2b37f6691e37bb495683a735c99d62e09c9fb7c",
+      "wheel_sha256": "a7aaae20148cc37fb6c6f06f159c65a4fbbe28e9e10b5eed288414cbe646d9c6"
+    }
+  },
+  "receipt_checks": {
+    "unique_regular_members": true,
+    "source_A_B_consistency": true,
+    "exact_B_head": true,
+    "target_binding": true,
+    "a_wheel_all_receipts_match": true,
+    "a_source_and_tree_match": true,
+    "a_setup_binding": true,
+    "a_wheel_bundle_binding": true,
+    "a_payload_count": true,
+    "b_wheel_all_receipts_match": true,
+    "b_source_and_tree_match": true,
+    "b_setup_binding": true,
+    "b_wheel_bundle_binding": true,
+    "b_payload_count": true,
+    "native-managed-update.txt_console_receipt_equality": true,
+    "native-academic-migration.txt_console_receipt_equality": true,
+    "all15_actual_criteria_ordered": true,
+    "original_data_bound_to_receipt": true,
+    "actual-A-seed_identity": true,
+    "actual-A-seed_data_preserved": true,
+    "actual-A-seed_log_receipt_exact": true,
+    "actual-A-seed_all_imports_installed": true,
+    "actual-A-reopens-V5_identity": true,
+    "actual-A-reopens-V5_data_preserved": true,
+    "actual-A-reopens-V5_log_receipt_exact": true,
+    "actual-A-reopens-V5_all_imports_installed": true,
+    "actual-B-opens-V6_identity": true,
+    "actual-B-opens-V6_data_preserved": true,
+    "actual-B-opens-V6_log_receipt_exact": true,
+    "actual-B-opens-V6_all_imports_installed": true,
+    "actual-B-adds-publication-edition_identity": true,
+    "actual-B-adds-publication-edition_data_preserved": true,
+    "actual-B-adds-publication-edition_log_receipt_exact": true,
+    "actual-B-adds-publication-edition_all_imports_installed": true,
+    "actual-B-reopens-new-edition_identity": true,
+    "actual-B-reopens-new-edition_data_preserved": true,
+    "actual-B-reopens-new-edition_log_receipt_exact": true,
+    "actual-B-reopens-new-edition_all_imports_installed": true,
+    "all_four_host_proofs_match": true,
+    "native_health_catalog_matches": true,
+    "no_attention_recovery_receipt": true,
+    "strict-managed-contracts.txt_zero_adverse": true,
+    "installed-academic-migration-contracts.txt_zero_adverse": true,
+    "source_15_and_installed_10_whole_modules": true
+  },
+  "contracts": {
+    "strict-managed-contracts.txt": {
+      "modules": 15,
+      "tests": 433,
+      "zero_adverse": true,
+      "module_cases": {
+        "tests/security/test_managed_registration.py": 16,
+        "tests/packaging/test_managed_launch_boundary.py": 8,
+        "tests/packaging/test_managed_update_native_policy.py": 7,
+        "tests/packaging/test_native_checks.py": 51,
+        "tests/packaging/test_windows_bundle.py": 29,
+        "tests/packaging/test_local_audio_setup.py": 28,
+        "tests/packaging/test_standard_installer.py": 98,
+        "tests/security/test_managed_installation.py": 37,
+        "tests/storage/test_preserved_source_graph.py": 20,
+        "tests/security/test_maintenance_ownership.py": 14,
+        "tests/security/test_managed_maintenance_entry.py": 21,
+        "tests/security/test_academic_managed_migration.py": 32,
+        "tests/packaging/test_academic_migration_native_policy.py": 5,
+        "tests/packaging/test_managed_maintenance_host.py": 26,
+        "tests/security/test_managed_academic_migration.py": 41
+      },
+      "sha256": "c366755e39875d9b51430d266b886a8a61a21691000dbc7083d23337a72f18e0"
+    },
+    "installed-academic-migration-contracts.txt": {
+      "modules": 10,
+      "tests": 241,
+      "zero_adverse": true,
+      "module_cases": {
+        "tests/storage/test_preserved_source_graph.py": 20,
+        "tests/security/test_maintenance_ownership.py": 14,
+        "tests/security/test_managed_maintenance_entry.py": 21,
+        "tests/security/test_academic_managed_migration.py": 32,
+        "tests/packaging/test_academic_migration_native_policy.py": 5,
+        "tests/ingest/test_writer_guard.py": 12,
+        "tests/packaging/test_managed_maintenance_host.py": 26,
+        "tests/operations/test_heavy_admission.py": 15,
+        "tests/operations/test_resources.py": 55,
+        "tests/security/test_managed_academic_migration.py": 41
+      },
+      "sha256": "e6b8cfb71b9b19a78885ab96c65a58b1aef00a91743401641b1aba362b3efcd7"
+    }
+  },
+  "installed_data_receipts": [
+    {
+      "member": "native-academic/actual-A-seed.json",
+      "schema_version": 5,
+      "source_commit": "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141",
+      "package_files": 365,
+      "import_origins": 47,
+      "publication_edition": ""
+    },
+    {
+      "member": "native-academic/actual-A-reopens-V5.json",
+      "schema_version": 5,
+      "source_commit": "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141",
+      "package_files": 365,
+      "import_origins": 47,
+      "publication_edition": ""
+    },
+    {
+      "member": "native-academic/actual-B-opens-V6.json",
+      "schema_version": 6,
+      "source_commit": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+      "package_files": 561,
+      "import_origins": 57,
+      "publication_edition": ""
+    },
+    {
+      "member": "native-academic/actual-B-adds-publication-edition.json",
+      "schema_version": 6,
+      "source_commit": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+      "package_files": 561,
+      "import_origins": 57,
+      "publication_edition": "Друге, виправлене — owned native probe"
+    },
+    {
+      "member": "native-academic/actual-B-reopens-new-edition.json",
+      "schema_version": 6,
+      "source_commit": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+      "package_files": 561,
+      "import_origins": 57,
+      "publication_edition": "Друге, виправлене — owned native probe"
+    }
+  ],
+  "native_managed": {
+    "schema": 1,
+    "status": "PASS",
+    "source_a": "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141",
+    "source_b": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+    "setup_a_sha256": "e58a4b50f80fe7bfc91b0ee287ef01e07d44a2c651b0663a223d46717078a7b7",
+    "setup_b_sha256": "c23a7314532afef92a4fedc3ae9eb807092b8c0a050e6981bed05b6959529022",
+    "target_sha256": "8d1de94e6e22b33875b613497172ececa74e84d1125cafcca87dc0a3cce20519",
+    "host_package": "D:\\a\\_temp\\carr-managed-upgrade-private\\host\\Lib\\site-packages\\carr_library\\__init__.py",
+    "actual_inno": "PASS",
+    "actual_windows_registration": "PASS",
+    "actual_windows_vault": "PASS",
+    "live_app_exclusion": "PASS",
+    "full_wrapper_rollback": "PASS",
+    "actual_backup_restore": "PASS",
+    "update": "PASS",
+    "repair": "PASS",
+    "uninstall": "PASS",
+    "user_source_preserved": "PASS",
+    "production_publisher": "NOT_CONFIGURED",
+    "authenticode": "NOT_CLAIMED",
+    "nvda": "NOT_RUN"
+  },
+  "native_academic": {
+    "actual_inno": "PASS",
+    "actual_source_schema": 5,
+    "actual_target_schema": 6,
+    "actual_windows_vault": "PASS",
+    "authenticode": "NOT_CLAIMED",
+    "check_names": [
+      "immutable_installed_a_v5_source",
+      "actual_public_a_import",
+      "actual_public_a_v5_reference",
+      "reviewed_external_v6_host_and_target",
+      "actual_health_failure_and_v5_inverse",
+      "old_a_reopens_after_rollback",
+      "verified_preupdate_v5_snapshot",
+      "committed_v6_and_protected_anchor",
+      "explicit_recovery_on_both_sides",
+      "complete_catalog_and_original_preserved",
+      "fresh_v5_restore_then_normal_v6_open",
+      "complete_previous_a_retained",
+      "new_edition_refuses_inverse_without_data_loss",
+      "committed_recovery_preserves_new_edition",
+      "actual_standard_uninstall"
+    ],
+    "checks": 15,
+    "complete_catalog": {
+      "rows": 21,
+      "sha256": "1184ec0a787a64f29b876bb6207e554141e24da911506540d49e0849bfa93de5",
+      "tables": 26
+    },
+    "data_directory_retargeted": false,
+    "data_migration": "v5-to-v6-academic-edition",
+    "elapsed_seconds": 479.2809999999995,
+    "external_host_identity": "PASS",
+    "external_host_proofs": [
+      {
+        "host_sha256": "95cfdd7fff315a033fd1e5a51ff7976bf362e65f6e4020c74a9a73687312c496",
+        "package_files": 544,
+        "schema": "carr-maintenance-host-proof/1",
+        "source_and_installed_unchanged": true
+      },
+      {
+        "host_sha256": "95cfdd7fff315a033fd1e5a51ff7976bf362e65f6e4020c74a9a73687312c496",
+        "package_files": 544,
+        "schema": "carr-maintenance-host-proof/1",
+        "source_and_installed_unchanged": true
+      },
+      {
+        "host_sha256": "95cfdd7fff315a033fd1e5a51ff7976bf362e65f6e4020c74a9a73687312c496",
+        "package_files": 544,
+        "schema": "carr-maintenance-host-proof/1",
+        "source_and_installed_unchanged": true
+      },
+      {
+        "host_sha256": "95cfdd7fff315a033fd1e5a51ff7976bf362e65f6e4020c74a9a73687312c496",
+        "package_files": 544,
+        "schema": "carr-maintenance-host-proof/1",
+        "source_and_installed_unchanged": true
+      }
+    ],
+    "external_maintenance_cli": "PASS",
+    "final_publication_edition": "Друге, виправлене — owned native probe",
+    "migration_entry_scope": "EXPLICIT_V6_EXTERNAL_HOST",
+    "new_data_refusal_scope": "ACTUAL_INVERSE_LEAF_UNDER_HELD_NATIVE_OWNERS",
+    "normal_installed_gui": "SEPARATE_CURRENT_SCHEMA_GATE",
+    "nvda": "NOT_RUN",
+    "original_data": {
+      "asset": "a0f84db69d05403e4ce2d6d9cc1cb05c430a483d80ca115cfc0741f1434c6d8a",
+      "edition": "0f2b5c09d33c45dda22b0102f87a5da8",
+      "original_bytes": 121,
+      "original_sha256": "a0f84db69d05403e4ce2d6d9cc1cb05c430a483d80ca115cfc0741f1434c6d8a",
+      "quote_sha256": "3e58bada6a180c0d7f817bdae51fba96a461575b309bfbc17a6918d20c6617c7",
+      "reference": {
+        "authors": [
+          "Original author"
+        ],
+        "created_utc": "2026-12-05T14:25:29.754095Z",
+        "edition_id": null,
+        "id": "528b9815ab84470cb7e94da782c11334",
+        "notes": "Original private bibliography notes.",
+        "title": "Actual A reference — Дослідження",
+        "year": "1998"
+      },
+      "revision": "3b7a3c5e43d43f12709d6e03f527f566cc24d5329ecc97440a09dfafd71e928a",
+      "workspace": "4d9ce8c091144535b86c4877fb9f4ba3"
+    },
+    "owned_operation_deadline_seconds": 660,
+    "production_publisher": "NOT_CONFIGURED",
+    "protected_fixture_cleanup": "PASS",
+    "rollback_fault": "CONTROLLED_REFUSAL_AFTER_SUCCESSFUL_NATIVE_HEALTH",
+    "schema": "carr-managed-academic-native/1",
+    "setup_a_sha256": "e58a4b50f80fe7bfc91b0ee287ef01e07d44a2c651b0663a223d46717078a7b7",
+    "setup_b_sha256": "c23a7314532afef92a4fedc3ae9eb807092b8c0a050e6981bed05b6959529022",
+    "source_a": "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141",
+    "source_a_wheel": {
+      "payload_files": 365,
+      "project_name": "universal-research-library",
+      "project_version": "0.2.0.dev1",
+      "required_runtime_files": 297,
+      "source_commit": "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141",
+      "source_tree": "7113483d1d6287ed60c5115704232d66f7dde501",
+      "wheel_sha256": "e8b3a709b64245ac1b46fdc9e49f96487fa4f2c2adca3c0e0c636f745a98a7f1"
+    },
+    "source_b": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+    "source_b_wheel": {
+      "payload_files": 561,
+      "project_name": "universal-research-library",
+      "project_version": "0.2.0.dev3",
+      "required_runtime_files": 489,
+      "source_commit": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+      "source_tree": "c2b37f6691e37bb495683a735c99d62e09c9fb7c",
+      "wheel_sha256": "a7aaae20148cc37fb6c6f06f159c65a4fbbe28e9e10b5eed288414cbe646d9c6"
+    },
+    "status": "PASS",
+    "target_sha256": "8d1de94e6e22b33875b613497172ececa74e84d1125cafcca87dc0a3cce20519",
+    "unmodified_v5_client_accepts_v6_target": "NOT_CLAIMED"
+  },
+  "limits": [
+    "Original text-only artifact; source wheel/setup hashes cross-bound to executed source verifiers, raw wheel/setup/bundles not retained here",
+    "Immutable A is reviewed synthetic baseline, not a released public predecessor",
+    "Explicit external V6 migration host; unmodified V5 client acceptance and ordinary GUI migration not claimed",
+    "Production publisher not configured; product Authenticode not claimed; NVDA not run",
+    "No final owner artifact or installed-wheel consumer acceptance inferred; all historical failures preserved"
+  ]
+}
