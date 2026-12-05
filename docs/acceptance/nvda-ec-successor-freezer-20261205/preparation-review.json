@@ -1,0 +1,67 @@
+{
+  "schema": "consumer-freeze-finite-successor-preparation/1",
+  "status": "PREPARED_AND_ACTUAL_C_GRAPH_REVIEWED_NOT_FROZEN",
+  "baseline_sha256": "9d8020f8ab2fd5ee7441a3c93e36bae672137dc36233319522b6a26a5375cce5",
+  "utility_sha256": "2a98c6aaf1682058a8a78f422069f4ef35837324cd393b982f7fc8b043c77e1c",
+  "utility_bytes": 37127,
+  "unchanged_function_asts": [
+    "require",
+    "sha",
+    "identity",
+    "assignment",
+    "value_of",
+    "templates",
+    "git",
+    "git_text",
+    "tree",
+    "read_json",
+    "collection",
+    "render",
+    "main"
+  ],
+  "only_changed_existing_function": "freeze",
+  "new_function": "reviewed_predecessor_tree",
+  "actual_immutable_graph": {
+    "canonical_predecessor": {
+      "commit": "ec5903c2f8613d1c1b4c3f55ad05784ec645731f",
+      "tree": "721b46cae1076a529223983162077cf61ece1f98",
+      "sole_parent": "2eddc3e96118b06758ee24a91d76ed70565a289e",
+      "execution_result": "FAILURE_RETAINED_NOT_ACCEPTED"
+    },
+    "source_predecessor": {
+      "commit": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+      "tree": "c2b37f6691e37bb495683a735c99d62e09c9fb7c",
+      "sole_parent": "ec5903c2f8613d1c1b4c3f55ad05784ec645731f",
+      "role": "PR_ONLY_WORKFLOW_INTEGRATION_NOT_CANONICAL_OWNER"
+    },
+    "exact_workflow_inverse": true,
+    "inherited_control_blobs": {
+      ".github/scripts/canonical_product_source_binding.ps1": "855124facf0ad3e6e90906826ca1f9079790ffc9",
+      ".github/scripts/run_canonical_focused_cohort.py": "caaa3c9458c89bb2a567ed30ec395674589d3788",
+      ".github/workflows/resonance-owner-install.yml": "4a8766105c8d364dbb5db281e4c1ff359c8e8185"
+    },
+    "source_only_git_review": true,
+    "owner_success_receipts_used": false
+  },
+  "wrong_expected_identity_negatives": {
+    "PREDECESSOR_TREE": {
+      "result": "REJECTED",
+      "message": "The exact PR integration C identity changed."
+    },
+    "INTEGRATION_WORKFLOW_BLOB": {
+      "result": "REJECTED",
+      "message": "The exact C workflow or inherited ec control bytes changed."
+    },
+    "EC_TREE": {
+      "result": "REJECTED",
+      "message": "The exact historical ec owner identity changed."
+    }
+  },
+  "restored_positive": "PASS",
+  "final_source": "NOT_CREATED_OR_CLAIMED",
+  "final_owner": "NOT_CREATED_OR_CLAIMED",
+  "final_source_freeze": "NOT_RUN",
+  "consumer_helper_changed": false,
+  "consumer_workflow_changed": false,
+  "remote_mutations": []
+}

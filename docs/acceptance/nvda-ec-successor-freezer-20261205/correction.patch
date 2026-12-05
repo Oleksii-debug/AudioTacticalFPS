@@ -1,0 +1,91 @@
+--- before/prepare_consumer_binding.py
++++ after/prepare_consumer_binding.py
+@@ -28,7 +28,18 @@
+     ".github/scripts/run_canonical_focused_cohort.py",
+     OWNER_WORKFLOW,
+ }
+-PREDECESSOR = "fd94a0d98d417f5b1a9a64748ac0b802b9e7ae3f"
++PREDECESSOR = "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba"
++PREDECESSOR_TREE = "c2b37f6691e37bb495683a735c99d62e09c9fb7c"
++EC_COMMIT = "ec5903c2f8613d1c1b4c3f55ad05784ec645731f"
++EC_TREE = "721b46cae1076a529223983162077cf61ece1f98"
++EC_SOURCE = "2eddc3e96118b06758ee24a91d76ed70565a289e"
++INTEGRATION_WORKFLOW = ".github/workflows/res03-source-audio.yml"
++INTEGRATION_WORKFLOW_BLOB = "b2d4dd0ce56dc92fe718f32c01f66a6c23bea107"
++EC_CONTROL_BLOBS = {
++    ".github/scripts/canonical_product_source_binding.ps1": "855124facf0ad3e6e90906826ca1f9079790ffc9",
++    ".github/scripts/run_canonical_focused_cohort.py": "caaa3c9458c89bb2a567ed30ec395674589d3788",
++    ".github/workflows/resonance-owner-install.yml": "4a8766105c8d364dbb5db281e4c1ff359c8e8185",
++}
+ HELPER_SHA256 = "c91f4d1503c66dc3f80dec128a2a758e6a9be19c24a88b6e4e2199d613779ec1"
+ WHEEL_INVENTORY = "carr-library/packaging/source_wheel.py"
+ WHEEL_INVENTORY_SHA256 = "cb970e3ab12efe612dfc12e4afa168211f6a3b32a341129428108e60150e7b1c"
+@@ -225,6 +236,43 @@
+     return raw, record, originals
+ 
+ 
++def reviewed_predecessor_tree(root):
++    """Admit the actual finite ec-to-C integration; never infer owner success."""
++    require(git_text(root, "rev-parse", EC_COMMIT + "^{tree}") == EC_TREE
++            and git_text(root, "show", "-s", "--format=%P", EC_COMMIT).split() == [EC_SOURCE],
++            "The exact historical ec owner identity changed.")
++    require(git_text(root, "rev-parse", PREDECESSOR + "^{tree}") == PREDECESSOR_TREE
++            and git_text(root, "show", "-s", "--format=%P", PREDECESSOR).split() == [EC_COMMIT],
++            "The exact PR integration C identity changed.")
++    before, after = tree(root, EC_COMMIT), tree(root, PREDECESSOR)
++    require(set(before) == set(after)
++            and {p for p in before if before[p] != after[p]} == {INTEGRATION_WORKFLOW},
++            "C must retain every ec entry and change only the reviewed RES03 workflow.")
++    require(after[INTEGRATION_WORKFLOW] == ("100644", "blob", INTEGRATION_WORKFLOW_BLOB)
++            and {p: after[p] for p in OWNER_CONTROLS}
++                == {p: ("100644", "blob", blob) for p, blob in EC_CONTROL_BLOBS.items()},
++            "The exact C workflow or inherited ec control bytes changed.")
++    require(git_text(root, "rev-parse", PREDECESSOR + ":carr-library")
++                == git_text(root, "rev-parse", EC_COMMIT + ":carr-library"),
++            "C must preserve the complete ec product tree.")
++    old = git(root, "show", EC_COMMIT + ":" + INTEGRATION_WORKFLOW)
++    new = git(root, "show", PREDECESSOR + ":" + INTEGRATION_WORKFLOW)
++    count20 = b"assert sum(int(x.get('tests', '0')) for x in suites) == 20, suites"
++    count28 = b"assert sum(int(x.get('tests', '0')) for x in suites) == 28, suites"
++    require(old.count(count20) == new.count(count28) == 1
++            and old.replace(count20, count28) == new,
++            "C must be the exact one-line 20-to-28 correction.")
++    return after, {
++        "canonical_predecessor": {"commit": EC_COMMIT, "tree": EC_TREE, "sole_parent": EC_SOURCE,
++                                  "execution_result": "FAILURE_RETAINED_NOT_ACCEPTED"},
++        "source_predecessor": {"commit": PREDECESSOR, "tree": PREDECESSOR_TREE,
++                               "sole_parent": EC_COMMIT,
++                               "role": "PR_ONLY_WORKFLOW_INTEGRATION_NOT_CANONICAL_OWNER"},
++        "exact_workflow_inverse": True, "inherited_control_blobs": EC_CONTROL_BLOBS,
++        "source_only_git_review": True, "owner_success_receipts_used": False,
++    }
++
++
+ def freeze(root, owner, inventory, originals, helper, external_inventory=None):
+     require(re.fullmatch("[0-9a-f]{40}", owner or ""), "An immutable reviewed owner commit is required.")
+     require(Path(git_text(root, "rev-parse", "--show-toplevel")).resolve() == root.resolve()
+@@ -235,12 +283,13 @@
+     require(len(parents) == 1, "O must have exactly one source parent.")
+     source = parents[0]
+     require(git_text(root, "show", "-s", "--format=%P", source).split() == [PREDECESSOR],
+-            "S must be a direct sole child of the reviewed fd94 predecessor.")
+-    ot, st, pt = tree(root, owner), tree(root, source), tree(root, PREDECESSOR)
++            "S must be a direct sole child of the reviewed PR integration C.")
++    pt, predecessor_review = reviewed_predecessor_tree(root)
++    ot, st = tree(root, owner), tree(root, source)
+     require({p for p in set(ot) | set(st) if ot.get(p) != st.get(p)} == OWNER_CONTROLS,
+             "O must change exactly the three owner controls.")
+     require(all(st.get(p) == pt.get(p) for p in OWNER_CONTROLS),
+-            "S must preserve all three fd94 controls.")
++            "S must preserve all three inherited ec controls.")
+ 
+     def source_file(path):
+         require(ot.get(path, ())[:2] in (("100644", "blob"), ("100755", "blob")),
+@@ -386,6 +435,7 @@
+         "frozen_at_utc": datetime.now(timezone.utc).isoformat(),
+         "owner": {"commit": owner, "tree": owner_tree, "sole_parent": source},
+         "product": {"commit": source, "tree": source_tree, "sole_parent": PREDECESSOR},
++        "predecessor_review": predecessor_review,
+         "owner_control_blobs": {p: ot[p][2] for p in sorted(OWNER_CONTROLS)},
+         "template_files": {p: identity(raw) for p, raw in originals.items()},
+         "source_collection_originals": collection_originals,
