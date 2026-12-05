@@ -45,6 +45,53 @@ jobs:
         python -m pip install pytest==9.0.2
         mkdir -p ci-results
         python -B -m pytest -q tests/ui/test_nvda_probe_contracts.py tests/ui/test_nvda_process_ownership.py tests/ui/test_nvda_portable_setup.py tests/ui/test_federated_labels.py::test_native_form_labels_precede_each_control_without_changing_focus --junitxml=ci-results/nvda-contracts.xml
+    - name: Require the final source's complete native diagnostic contracts unchanged
+      timeout-minutes: 3
+      run: |
+        python -I -B -X utf8 - <<'PYCONTRACTS'
+        import ast, hashlib, json, os, subprocess
+        from pathlib import Path
+        workflow = Path('../.github/workflows/res02-nvda-source-runtime.yml')
+        raw = workflow.read_bytes()
+        assert 0 < len(raw) <= 512 * 1024
+        assert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD'], text=True).strip() == os.environ['PRODUCT_SOURCE_SHA']
+        blob = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
+        assert blob == subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD:.github/workflows/res02-nvda-source-runtime.yml'], text=True).strip()
+        marker = '      - name: Require complete receipt and source origin refusal tests\n'
+        text = raw.decode('utf-8')
+        assert text.count(marker) == 1
+        section = text.split(marker)[1].split('      - name:', 1)[0]
+        opening = "          @'\n"
+        closing = "          '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-source-results/source-contracts.txt\n"
+        assert section.count(opening) == section.count(closing) == 1
+        lines = section.split(opening)[1].split(closing)[0].splitlines()
+        assert lines and all(line.startswith('          ') for line in lines)
+        code = '\n'.join(line[10:] for line in lines) + '\n'
+        tree = ast.parse(code)
+        assignments = [node for node in tree.body if isinstance(node, ast.Assign)
+                       and any(isinstance(target, ast.Name) and target.id == 'modules' for target in node.targets)]
+        assert len(assignments) == 1
+        modules = ast.literal_eval(assignments[0].value)
+        required = {'test_nvda_acceptance_evidence.py', 'test_nvda_source_origin.py',
+                    'test_nvda_owned_research.py', 'test_nvda_wasapi_binding.py',
+                    'test_windows_wasapi_capture.py', 'test_windows_render_endpoints.py',
+                    'test_nvda_process_ownership.py', 'test_nvda_portable_setup.py',
+                    'test_nvda_distribution_admission.py', 'test_windows_audio_session_observer.py',
+                    'test_nvda_installed_research.py'}
+        assert type(modules) is tuple and len(modules) == len(set(modules)) and required.issubset(modules)
+        assert all(type(name) is str and Path(name).name == name and name.startswith('test_') and name.endswith('.py') for name in modules)
+        Path('nvda-source-results').mkdir()
+        Path('ci-results/native-source-contract-executed.py').write_text(code, encoding='utf-8')
+        exec(compile(code, str(workflow), 'exec'), {'__name__': '__main__'})
+        assert workflow.read_bytes() == raw
+        report = json.loads(Path('nvda-source-results/source-contracts.json').read_bytes())
+        assert report['modules'] == list(modules) and report['tests'] > 0
+        assert all(report[key] == 0 for key in ('failures', 'errors', 'skipped', 'expected_failures', 'unexpected_successes'))
+        report.update(source_commit=os.environ['PRODUCT_SOURCE_SHA'], source_workflow_blob=blob,
+                      source_workflow_sha256=hashlib.sha256(raw).hexdigest(),
+                      executed_contract_sha256=hashlib.sha256(code.encode()).hexdigest())
+        Path('ci-results/native-source-contracts.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+        PYCONTRACTS
     - name: Preserve contract results
       if: always()
       uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -56,7 +103,9 @@ jobs:
     name: Exact owner wheel / real NVDA / English and Ukrainian
     if: github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.ref == 'refs/heads/resonance/owner-wheel-nvda-20261205'
     runs-on: windows-2022
-    timeout-minutes: 45
+    # Existing stage budgets total40min; the added PCM gates total28min.
+    # Preserve every existing per-stage bound and allow finite setup overhead.
+    timeout-minutes: 75
     defaults:
       run:
         shell: pwsh
@@ -132,7 +181,12 @@ jobs:
                          'scripts/nvda-runtime.json', 'scripts/prepare_nvda_portable.py',
                          'scripts/windows_automatic_ocr_smoke.py',
                          'scripts/ci_check.py', 'packaging/source_wheel.py',
-                         'packaging/windows-python.json', 'packaging/windows-semantic-cp311.lock'):
+                         'packaging/windows-python.json', 'packaging/windows-semantic-cp311.lock',
+                         'scripts/prepare_nvda_acceptance.ps1', 'scripts/wdk_devcon.ps1',
+                         'scripts/windows_nvda_reader_smoke.py', 'scripts/nvda_acceptance_observer.py',
+                         'scripts/nvda_render_capture.py', 'scripts/windows_render_endpoints.py',
+                         'scripts/windows_wasapi_capture.py', 'scripts/windows_audio_session_observer.py',
+                         'tests/ui/native_nvda_research_smoke.py', 'tests/ui/nvda_capture_plugin.py'):
             raw = Path(relative).read_bytes()
             digest = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
             assert digest == git(source, 'rev-parse', 'HEAD:carr-library/' + relative)
@@ -309,6 +363,7 @@ jobs:
           if ($language.app_owned_job_identity -ne 'PASS' -or $language.app_launcher_pid -le 0 -or $language.app_pid -le 0 -or $language.nvda_runtime.target_pid -ne $language.app_pid) { throw 'The actual interpreter must belong to the owned launch job and match the NVDA target.' }
         }
     - name: Recheck all installed bytes and preserve the exact bounded NVDA scope
+      id: onecore_seal
       timeout-minutes: 3
       run: |
         $ErrorActionPreference = 'Stop'
@@ -357,7 +412,298 @@ jobs:
         '@
         & $env:NVDA_PYTHON -I -B -X utf8 -c $verify 2>&1 | Tee-Object 'ci-results/current-product-nvda-acceptance.log'
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    - name: Preserve only generated textual acceptance evidence
+    - name: Prepare owned signed PCM endpoint and portable NVDA for the same installed wheel
+      id: pcm_prepare
+      timeout-minutes: 8
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $work = Join-Path $env:RUNNER_TEMP ("owner-wheel-nvda-pcm-$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)")
+        New-Item -ItemType Directory -Path 'ci-results/pcm' | Out-Null
+        pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $work -EvidenceDirectory 'ci-results/pcm' -PythonExecutable $env:NVDA_PYTHON -SourceCommit $env:PRODUCT_SOURCE_SHA 2>&1 | Tee-Object 'ci-results/pcm/preparation.txt'
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Require actual installed reader NVDA and non-silent PCM
+      id: pcm_reader
+      if: ${{ always() && steps.pcm_prepare.outcome == 'success' }}
+      timeout-minutes: 4
+      run: |
+        & $env:NVDA_PYTHON -I -B -X utf8 scripts/windows_nvda_reader_smoke.py --nvda-receipt 'ci-results/pcm/nvda-runtime.json' --source-commit $env:PRODUCT_SOURCE_SHA --mode installed --report 'ci-results/pcm/reader/result.json' 2>&1 | Tee-Object 'ci-results/pcm/reader-console.txt'
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Require actual English installed research NVDA and non-silent PCM
+      id: pcm_research_en
+      if: ${{ always() && steps.pcm_prepare.outcome == 'success' }}
+      timeout-minutes: 5
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $runtime = Get-Content -Raw 'ci-results/pcm/nvda-runtime.json' | ConvertFrom-Json
+        & $env:NVDA_PYTHON -I -B -X utf8 tests/ui/native_nvda_research_smoke.py --nvda-root (Split-Path -Parent $runtime.executable) --output 'ci-results/pcm/research-en' --ui-language en --source . --source-commit $env:PRODUCT_SOURCE_SHA --owned-source-receipt 'ci-results/pcm/nvda-runtime.json' --mode installed --speech-output espeak 2>&1 | Tee-Object 'ci-results/pcm/research-en-console.txt'
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Require actual Ukrainian installed research NVDA and non-silent PCM
+      id: pcm_research_uk
+      if: ${{ always() && steps.pcm_prepare.outcome == 'success' }}
+      timeout-minutes: 5
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $runtime = Get-Content -Raw 'ci-results/pcm/nvda-runtime.json' | ConvertFrom-Json
+        & $env:NVDA_PYTHON -I -B -X utf8 tests/ui/native_nvda_research_smoke.py --nvda-root (Split-Path -Parent $runtime.executable) --output 'ci-results/pcm/research-uk' --ui-language uk --source . --source-commit $env:PRODUCT_SOURCE_SHA --owned-source-receipt 'ci-results/pcm/nvda-runtime.json' --mode installed --speech-output espeak 2>&1 | Tee-Object 'ci-results/pcm/research-uk-console.txt'
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Remove only this attempt's owned PCM endpoint and retain cleanup evidence
+      id: pcm_cleanup
+      if: ${{ always() && steps.onecore_seal.outcome == 'success' }}
+      timeout-minutes: 2
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $PSNativeCommandUseErrorActionPreference = $false
+        $work = Join-Path $env:RUNNER_TEMP ("owner-wheel-nvda-pcm-$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)")
+        New-Item -ItemType Directory -Force -Path 'ci-results/pcm' | Out-Null
+        $code = 1
+        try {
+          pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $work -EvidenceDirectory 'ci-results/pcm' -PythonExecutable $env:NVDA_PYTHON -SourceCommit $env:PRODUCT_SOURCE_SHA -CleanupAudio 2>&1 | Tee-Object 'ci-results/pcm/cleanup.txt'
+          $code = $LASTEXITCODE
+        } finally {
+          foreach ($leaf in @('audio-install.log', 'audio-install.log.stderr', 'audio-remove.log', 'audio-remove.log.stderr')) {
+            $path = Join-Path $work $leaf
+            if (Test-Path -LiteralPath $path -PathType Leaf) {
+              Copy-Item -LiteralPath $path -Destination (Join-Path 'ci-results/pcm' $leaf)
+            }
+          }
+        }
+        if ($code -ne 0) { exit $code }
+    - name: Require all original and installed PCM outcomes and reseal the unchanged tested wheel
+      if: always()
+      timeout-minutes: 4
+      env:
+        ORIGINAL_ONECORE_OUTCOME: ${{ steps.onecore_seal.outcome }}
+        PCM_PREPARATION_OUTCOME: ${{ steps.pcm_prepare.outcome }}
+        PCM_READER_OUTCOME: ${{ steps.pcm_reader.outcome }}
+        PCM_RESEARCH_EN_OUTCOME: ${{ steps.pcm_research_en.outcome }}
+        PCM_RESEARCH_UK_OUTCOME: ${{ steps.pcm_research_uk.outcome }}
+        PCM_CLEANUP_OUTCOME: ${{ steps.pcm_cleanup.outcome }}
+      run: |
+        $ErrorActionPreference = 'Stop'
+        New-Item -ItemType Directory -Force -Path 'ci-results' | Out-Null
+        $outcomes = [ordered]@{
+          source_commit = $env:PRODUCT_SOURCE_SHA
+          source_tree = $env:PRODUCT_SOURCE_TREE
+          control_commit = $env:GITHUB_SHA
+          original_onecore_en_uk = $env:ORIGINAL_ONECORE_OUTCOME
+          owned_pcm_preparation = $env:PCM_PREPARATION_OUTCOME
+          installed_reader_pcm = $env:PCM_READER_OUTCOME
+          installed_research_en_pcm = $env:PCM_RESEARCH_EN_OUTCOME
+          installed_research_uk_pcm = $env:PCM_RESEARCH_UK_OUTCOME
+          owned_audio_cleanup = $env:PCM_CLEANUP_OUTCOME
+          application_rebuild = 'NOT_RUN'
+          manual_nvda = 'NOT_RUN'
+          physical_hearing = 'NOT_RUN'
+        }
+        $outcomes | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 'ci-results/installed-pcm-outcomes.json'
+        foreach ($gate in @($env:ORIGINAL_ONECORE_OUTCOME, $env:PCM_PREPARATION_OUTCOME, $env:PCM_READER_OUTCOME, $env:PCM_RESEARCH_EN_OUTCOME, $env:PCM_RESEARCH_UK_OUTCOME, $env:PCM_CLEANUP_OUTCOME)) {
+          if ($gate -cne 'success') { throw 'Every original OneCore, installed PCM and owned cleanup gate must pass.' }
+        }
+        $verify = @'
+        """Literal Python body for the inert consumer's final installed PCM seal."""
+        import hashlib
+        import importlib
+        import importlib.metadata as metadata
+        import json
+        import os
+        from pathlib import Path
+        import re
+        import runpy
+        import subprocess
+        import sys
+
+
+        def sha(path):
+            with Path(path).open('rb') as stream:
+                return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+        def module_path(base, name):
+            parts = name.split('.')
+            assert parts[0] in ('bootstrap', 'carr_library') and all(part.isidentifier() for part in parts)
+            path = base.joinpath(*parts[1:])
+            return (path / '__init__.py' if path.is_dir() else path.with_suffix('.py')).resolve(strict=True)
+
+
+        def require_module_bytes(modules, required, project, roots):
+            assert type(modules) is dict and required.issubset(modules)
+            for name, digest in modules.items():
+                package = name.split('.')[0]
+                source_root = project / ('bootstrap' if package == 'bootstrap' else 'src/carr_library')
+                source = module_path(source_root, name)
+                installed = module_path(roots[package], name)
+                assert installed.is_relative_to(roots[package]) and not installed.is_relative_to(project)
+                assert sha(source) == sha(installed) == digest
+
+
+        def require_pcm_report(report, directory, language, runtime, project, roots):
+            assert report['status'] == 'PASS' and not report.get('failures') and not report.get('cleanup_errors')
+            assert report['mode'] == 'installed' and report['source_commit'] == os.environ['PRODUCT_SOURCE_SHA']
+            assert report['application_installed'] is True and report['source_uninstalled_required'] is False
+            assert type(report['product_pid']) is int and report['product_pid'] > 0
+            reader = language is None
+            if reader:
+                assert report['automated_nvda'] == 'EXECUTED'
+                assert report['manual_nvda'] == report['physical_keyboard'] == report['physical_hearing'] == report['language_quality'] == 'NOT_RUN'
+                receipt, startup = report['nvda_runtime'], report['nvda_startup']
+                assert startup['nvda_pid'] == report['nvda_pid'] and startup['target_pid'] == report['product_pid']
+                nvda_pid = report['nvda_pid']
+                assert startup['synthesizer'] == 'espeak'
+                transcript = directory / 'nvda-events.ndjson'
+                stopped, pid_key, voice = 'stopped', 'nvda_pid', 'uk'
+                observer = project / 'scripts/nvda_acceptance_observer.py'
+                required = {'bootstrap', 'carr_library.application', 'carr_library.ui.desktop_app',
+                            'carr_library.ui.reading_desk', 'carr_library.ui.reading_shortcuts',
+                            'carr_library.reader.reading_desk', 'carr_library.reader.reading_state'}
+            else:
+                assert language in ('en', 'uk') and report['ui_language'] == language
+                assert report['owned_installed_contract'] is True and report['owned_source_contract'] is False
+                assert report['source_override'] is None and Path(report['source_reference']).resolve(strict=True) == project
+                assert report['speech_output'] == report['requested_synth'] == 'espeak'
+                assert report['application_build'] == report['application_install'] == 'NOT_RUN'
+                receipt, startup = report['owned_source_runtime'], report['nvda']
+                assert startup['synth'] == 'espeak'
+                nvda_pid = startup['pid']
+                transcript = directory / 'profile/resonance-speech.jsonl'
+                stopped, pid_key, voice = 'observer_stopped', 'pid', language
+                observer = project / 'tests/ui/nvda_capture_plugin.py'
+                required = {'bootstrap', 'carr_library.application', 'carr_library.ui.desktop_app', 'carr_library.ui.federated_search'}
+                require_module_bytes(report['initial_product_module_sha256'], {'bootstrap', 'carr_library'}, project, roots)
+                assert set(report['origins']) == required - {'bootstrap'}
+                for name, origin in report['origins'].items():
+                    path = module_path(roots[name.split('.')[0]], name)
+                    assert Path(origin['path']).resolve(strict=True) == path and sha(path) == origin['sha256']
+                assert report['probe_sha256'] == sha(project / 'tests/ui/native_nvda_research_smoke.py')
+                assert report['owned_support_sha256'] == sha(project / 'scripts/windows_nvda_reader_smoke.py')
+                for path in report['profile_isolation'].values():
+                    assert Path(path).is_relative_to(Path(os.environ['RUNNER_TEMP']).resolve(strict=True))
+            assert type(nvda_pid) is int and nvda_pid > 0 and startup['kind'] == 'ready'
+            assert startup['voice'] == voice and startup['voice_language'] == ('en-gb' if voice == 'en' else 'uk')
+            assert receipt == runtime and receipt['source_commit'] == os.environ['PRODUCT_SOURCE_SHA']
+            assert receipt['run_id'] == os.environ['GITHUB_RUN_ID'] and receipt['run_attempt'] == os.environ['GITHUB_RUN_ATTEMPT']
+            endpoint = receipt['render_capture']['endpoint']
+            assert receipt['render_capture']['schema'] == 1 and receipt['render_capture']['backend'] == 'wasapi-loopback'
+            assert endpoint['adapter_instance_id'] == receipt['audio_endpoint']['device_ids'][0]
+            assert report['selected_render_endpoint'] == endpoint and startup['configured_output_device'] == endpoint['endpoint_id']
+            assert report['observer_sha256'] == sha(observer)
+            assert sha(transcript) == report['transcript_sha256']
+            rows = [json.loads(line) for line in transcript.read_text(encoding='utf-8').splitlines()]
+            assert len(rows) == report['transcript_records'] and rows and rows[-1]['kind'] == stopped
+            assert all(row[pid_key] == nvda_pid for row in rows)
+            assert rows[-1]['configured_output_device'] == endpoint['endpoint_id']
+            assert rows[-1]['voice'] == voice and rows[-1]['voice_language'] == startup['voice_language']
+            shutdown = report['nvda_shutdown']
+            assert shutdown['status'] == 'PASS' and shutdown['owned_pid'] == nvda_pid
+            assert shutdown['forced_termination'] is False and type(shutdown['exit_code']) is int and shutdown['exit_code'] == 0
+            audio = report['loopback_render_audio']
+            assert audio['status'] == 'PASS' and audio['backend'] == 'wasapi-loopback'
+            assert audio['actual_native'] == 'WASAPI_CAPTURED' and audio['binding_status'] == 'PASS'
+            assert audio['selected_endpoint'] == audio['binding_before'] == audio['binding_after'] == endpoint
+            assert audio['endpoint_id'] == endpoint['endpoint_id']
+            assert audio['cleanup'] == 'OWNED_RESOURCES_CLOSED' and audio['ended_by'] == 'owner_stop'
+            assert audio['capture_error'] is None and not audio['capture_errors']
+            assert type(audio['signal_packets']) is int and audio['signal_packets'] >= 10
+            assert type(audio['nonzero_samples']) is int and audio['nonzero_samples'] > 0
+            assert type(audio['nonzero_packets']) is int and audio['nonzero_packets'] >= 10
+            assert audio['packet_count'] == len(audio['packets']) >= 10 and audio['captured_bytes'] > 0
+            assert audio['physical_hearing'] == 'NOT_RUN' and audio['speaker_or_process_identity'] == 'NOT_ESTABLISHED'
+            assert audio['maximum_seconds'] == 180.0 and audio['maximum_audio_bytes'] == 64 * 1024 * 1024
+            helpers = audio['source_helper_sha256']
+            assert set(helpers) == {'nvda_render_capture.py', 'windows_render_endpoints.py', 'windows_wasapi_capture.py'}
+            for name, digest in helpers.items():
+                assert sha(project / 'scripts' / name) == digest
+            wave = directory / ('synthetic-reader-output.wav' if reader else 'synthetic-research-output.wav')
+            assert Path(audio['output']).resolve(strict=True) == wave.resolve(strict=True)
+            assert type(audio['wav_bytes']) is int and 44 <= audio['wav_bytes'] <= 64 * 1024 * 1024 + 128
+            assert wave.stat().st_size == audio['wav_bytes'] and sha(wave) == audio['wav_sha256']
+            require_module_bytes(report['product_module_sha256'], required, project, roots)
+            return {'report_sha256': sha(directory / 'result.json'), 'transcript_sha256': sha(transcript),
+                    'wav_sha256': sha(wave), 'wav_bytes': wave.stat().st_size, 'mode': 'installed',
+                    'actual_native': audio['actual_native'], 'source_commit': report['source_commit']}
+
+
+        def require_cleanup_receipt(runtime, cleanup, work):
+            cleaned = dict(cleanup)
+            assert cleaned.pop('cleanup') == 'PASS' and cleaned == runtime['audio_endpoint'] and cleaned['status'] == 'PASS'
+            assert cleaned['run_id'] == os.environ['GITHUB_RUN_ID'] and cleaned['run_attempt'] == os.environ['GITHUB_RUN_ATTEMPT']
+            assert Path(cleaned['work_directory']).resolve(strict=True) == work.resolve(strict=True)
+            assert Path(runtime['executable']).resolve(strict=True) == (work / 'portable/nvda.exe').resolve(strict=True)
+
+
+        def main():
+            project = Path.cwd().resolve(strict=True)
+            results = project / 'ci-results'
+            control = Path(os.environ['GITHUB_WORKSPACE']) / 'qualification-control'
+            helper = control / '.github/scripts/admit_owner_nvda_wheel.py'
+            owner = runpy.run_path(str(helper))
+            before = json.loads((results / 'installed-application.json').read_bytes())
+            expected = owner['source_expectations'](owner['binding']())
+            incoming = Path(os.environ['RUNNER_TEMP']) / 'nvda-producer-evidence'
+            assert owner['verify_owner_wheel'](incoming, project) == before['owner_provenance']
+            assert sha(before['wheel_path']) == before['application_wheel']['wheel_sha256']
+            identity = {}
+            exec(runpy.run_path(str(project / 'scripts/ci_check.py'))['INSTALLED_IDENTITY'], identity)
+            roots = {name: Path(importlib.import_module(name).__file__).resolve(strict=True).parent for name in ('carr_library', 'bootstrap')}
+            assert {name: str(path) for name, path in roots.items()} == before['installed_package_roots']
+            prefix = Path(sys.prefix).resolve(strict=True)
+            assert all(path.is_relative_to(prefix) and not path.is_relative_to(project) for path in roots.values())
+            assert identity['verify_packaged_python'](project, roots) == before['installed_python_files'] == expected['runtime_python_files']
+            pins = dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)', (project / 'packaging/windows-semantic-cp311.lock').read_text(), re.M))
+            assert len(pins) == expected['locked_dependencies']
+            assert {name: metadata.version(name) for name in pins} == pins == before['runtime_dependencies']
+            def git(root, *args):
+                return subprocess.check_output(['git', '--no-replace-objects', '-C', str(root), *args], text=True).strip()
+            assert git(project, 'rev-parse', 'HEAD') == os.environ['PRODUCT_SOURCE_SHA']
+            assert git(project, 'rev-parse', 'HEAD^{tree}') == os.environ['PRODUCT_SOURCE_TREE']
+            assert git(control, 'rev-parse', 'HEAD') == os.environ['GITHUB_SHA']
+            assert git(control, 'show', '-s', '--format=%P', 'HEAD').split() == [os.environ['PRODUCT_SOURCE_SHA']]
+            assert not git(project, 'status', '--porcelain', '--untracked-files=no')
+            assert not git(control, 'status', '--porcelain', '--untracked-files=no')
+            binding = json.loads((results / 'source-binding.json').read_bytes())
+            assert binding['product_source'] == os.environ['PRODUCT_SOURCE_SHA'] and binding['product_tree'] == os.environ['PRODUCT_SOURCE_TREE']
+            assert binding['control_commit'] == os.environ['GITHUB_SHA']
+            assert sha(helper) == binding['admission_helper']['sha256']
+            for relative, proof in binding['preserved_inputs'].items():
+                assert sha(project / relative) == proof['sha256']
+            onecore = json.loads((results / 'current-product-nvda-acceptance.json').read_bytes())
+            assert onecore['status'] == 'PASS' and onecore['scope'] == 'ACTUAL_INSTALLED_NVDA_EN_UK_DESKTOP'
+            assert onecore['installed_application'] == before
+            assert onecore['product_source'] == os.environ['PRODUCT_SOURCE_SHA'] and onecore['control_commit'] == os.environ['GITHUB_SHA']
+            assert onecore['nvda_result_sha256'] == sha(results / 'nvda/result.json')
+            for key in ('actual_nvda_queued_speech', 'native_keyboard', 'ordinary_app_and_nvda_shutdown'):
+                assert onecore[key] == 'PASS'
+            pcm = results / 'pcm'
+            runtime = json.loads((pcm / 'nvda-runtime.json').read_text(encoding='utf-8-sig'))
+            cleaned = json.loads((pcm / 'nvda-audio.json').read_text(encoding='utf-8-sig'))
+            work = Path(os.environ['RUNNER_TEMP']) / ('owner-wheel-nvda-pcm-' + os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT'])
+            require_cleanup_receipt(runtime, cleaned, work)
+            reports = {}
+            for name, language in (('reader', None), ('research-en', 'en'), ('research-uk', 'uk')):
+                directory = pcm / name
+                report = json.loads((directory / 'result.json').read_bytes())
+                reports[name] = require_pcm_report(report, directory, language, runtime, project, roots)
+            seal = {'schema': 1, 'status': 'PASS', 'scope': 'EXACT_OWNER_WHEEL_INSTALLED_NVDA_EN_UK_AND_BOUND_NON_SILENT_PCM',
+                    'product_source': os.environ['PRODUCT_SOURCE_SHA'], 'product_tree': os.environ['PRODUCT_SOURCE_TREE'],
+                    'control_commit': os.environ['GITHUB_SHA'], 'original_owner_provenance': before['owner_provenance'],
+                    'application_wheel': before['application_wheel'], 'unchanged_installed_python_files': expected['runtime_python_files'],
+                    'unchanged_locked_dependencies': expected['locked_dependencies'], 'reports': reports,
+                    'original_onecore_acceptance_sha256': sha(results / 'current-product-nvda-acceptance.json'),
+                    'owned_runtime_sha256': sha(pcm / 'nvda-runtime.json'), 'owned_audio_cleanup_sha256': sha(pcm / 'nvda-audio.json'),
+                    'owned_audio_cleanup': 'PASS', 'application_rebuild': 'NOT_RUN',
+                    'execution_profile': 'fresh_venv_exact_tested_owner_wheel', 'complete_core_installation': 'NOT_RUN',
+                    'owner_installed_I_execution': 'NOT_RUN', 'final_download_receiver': 'SEPARATE_REQUIRED_GATE',
+                    'manual_nvda': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN', 'physical_hearing': 'NOT_RUN',
+                    'language_quality': 'NOT_RUN', 'speaker_or_process_identity': 'NOT_ESTABLISHED'}
+            (results / 'current-product-nvda-pcm-acceptance.json').write_text(json.dumps(seal, indent=2) + '\n', encoding='utf-8')
+            print(json.dumps(seal, sort_keys=True))
+
+
+        if __name__ == '__main__':
+            main()
+        '@
+        & $env:NVDA_PYTHON -I -B -X utf8 -c $verify 2>&1 | Tee-Object 'ci-results/current-product-nvda-pcm-acceptance.log'
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Preserve original evidence and bounded synthetic PCM recordings
       if: always()
       uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
       with:
@@ -372,6 +718,13 @@ jobs:
           product/carr-library/ci-results/nvda/*/start.json
           product/carr-library/ci-results/nvda/*/nvda-events.jsonl
           product/carr-library/ci-results/nvda/*/*.log
+          product/carr-library/ci-results/pcm/**/*.json
+          product/carr-library/ci-results/pcm/**/*.txt
+          product/carr-library/ci-results/pcm/**/*.log
+          product/carr-library/ci-results/pcm/**/*.stderr
+          product/carr-library/ci-results/pcm/**/*.ndjson
+          product/carr-library/ci-results/pcm/**/*.jsonl
+          product/carr-library/ci-results/pcm/**/*.wav
         if-no-files-found: error
         retention-days: 30
     needs: contracts
