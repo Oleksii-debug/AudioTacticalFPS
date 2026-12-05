@@ -1,0 +1,277 @@
+{
+  "status": "DONE",
+  "scope": "Exact reconciled PR2456 wheel and isolated installed RES11/search composition qualification",
+  "source_commit": "fe1894de8c1ad2e0deb19cbdc41a898cac6b9679",
+  "source_tree": "72519fcedf68649e2ec4d6db133a7cfc63dcde48",
+  "runtime_source_tree": "020ba75ae2028856fec4d8c33cf12bb655ce8c9b",
+  "pull_request": 2456,
+  "build": {
+    "exit": 0,
+    "command_record": "build-command.json",
+    "build_tools": {
+      "setuptools": "80.9.0",
+      "wheel": "0.45.1"
+    },
+    "wheel_name": "universal_research_library-0.2.0.dev3-py3-none-any.whl",
+    "wheel_bytes": 2883246,
+    "wheel_sha256": "df02fb98dad22614a62c6bc58091fbfd46a58935fc6500da23ef9ad6e6bc8b06"
+  },
+  "wheel_verification": {
+    "source_commit": "fe1894de8c1ad2e0deb19cbdc41a898cac6b9679",
+    "source_tree": "72519fcedf68649e2ec4d6db133a7cfc63dcde48",
+    "wheel_sha256": "df02fb98dad22614a62c6bc58091fbfd46a58935fc6500da23ef9ad6e6bc8b06",
+    "project_name": "universal-research-library",
+    "project_version": "0.2.0.dev3",
+    "payload_files": 561,
+    "required_runtime_files": 489,
+    "verified_utc": "2026-12-05T21:07:17.088217+00:00",
+    "verifier_git_blob": "8e74ae23a7f299824dcee67c326580738be98651"
+  },
+  "installation": {
+    "exit": 0,
+    "command_record": "install-command.json",
+    "app_path": "/home/agent/resonance-b0db/test-env/lib/python3.12/site-packages/carr_library",
+    "bootstrap_path": "/home/agent/resonance-b0db/test-env/lib/python3.12/site-packages/bootstrap",
+    "all_payload_files_match_before_and_after": 561,
+    "pip_check_exit": 0
+  },
+  "qualification": {
+    "status": "PASS",
+    "command_record": "installed-command.json",
+    "raw_log": "installed.log",
+    "start_utc": "2026-12-05T21:07:49.349058+00:00",
+    "finish_utc": "2026-12-05T21:08:18.075104+00:00",
+    "runtime": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "module_count": 18,
+    "passed": 578,
+    "original_16_modules_passed": 539,
+    "composition_modules_passed": 39,
+    "failed": 0,
+    "skipped": 0,
+    "exit": 0,
+    "unique_logged_case_ids": 578,
+    "installed_identity_checks": 18,
+    "python_files_checked_each_child": 489,
+    "modules": [
+      {
+        "status": "PASS",
+        "suite": "tests/citations/test_res11_span_preflight.py",
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.33
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/research/test_res11_csl_metadata_roundtrip.py",
+        "passed": 44,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.55
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_res11_search_locator.py",
+        "passed": 52,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.38
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/research/test_res11_ris_date_interchange.py",
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.5
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_res11_literal_control_signals.py",
+        "passed": 41,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.36
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/research/test_academic_library.py",
+        "passed": 107,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.55
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/research/test_academic_editions.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.67
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_academic_export_handler.py",
+        "passed": 42,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.58
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_academic_library_dialog.py",
+        "passed": 51,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.48
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_academic_actions.py",
+        "passed": 63,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.85
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_source_pagination.py",
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 4.49
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_federated_pagination.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.21
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_federated_independent.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.14
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_search_pages_cli.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 7.06
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_academic_workflow.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.11
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/e2e/test_academic_workflows.py",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 1.06
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/search/test_res11_literal_admission.py",
+        "passed": 33,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 0.39
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_search_paging.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "seconds": 2.98
+      }
+    ]
+  },
+  "after_run": {
+    "source_head_unchanged": true,
+    "source_worktree_clean": true,
+    "wheel_hash_unchanged": true,
+    "all_installed_payload_hashes_unchanged": true,
+    "verified_utc": "2026-12-05T21:09:06.369835+00:00"
+  },
+  "limits": [
+    "This is Linux CPython3.12.16 installed-wheel acceptance, not Windows/native/owner installer or NVDA acceptance.",
+    "This new18-module execution is bound tofe1894de and includes all539 original cases plus33 literal-admission and6 search-paging cases. Prior76dbcaab acceptance is separate, unchanged, and not added to these totals.",
+    "The parallel107-module strict source gate is a separate execution and is not included in this receipt.",
+    "Later receiving or merge source changes need their own identity review; this receipt does not claim a later untested commit.",
+    "Initial shared clone refused unresolved partial-clone objects before any checkout/build/test. Actual successful build used a new owned sparse checkout and bounded declared source input archive."
+  ],
+  "evidence": {
+    "build-command.json": {
+      "bytes": 1387,
+      "sha256": "14407c77ca47b0941aa18f7fa919d9ef72b741145c2dac8b30b1207b9586619b"
+    },
+    "build.log": {
+      "bytes": 142777,
+      "sha256": "8e25e12d44e88ec84d8f24d6489632a5b9ff26ef99ac9c367ea14585ea634867"
+    },
+    "wheel-verification.json": {
+      "bytes": 474,
+      "sha256": "f82a194c23c52f9d9b61e187ec1960ea412b9c012bf9f85d74cd755d7a6c3de9"
+    },
+    "install-command.json": {
+      "bytes": 541,
+      "sha256": "559274631cea3e92994334026c53ed384808de6d5de3750e6c1ec379e949a266"
+    },
+    "install.log": {
+      "bytes": 602,
+      "sha256": "ff0b592008a34dbd14435803913a66853c2eb696f75b9033cfef3a3124e56272"
+    },
+    "installed-command.json": {
+      "bytes": 6406,
+      "sha256": "1911ecfc96dfc193dfd32db91a3d2933cdee8387cb94e8edb97110c222e00e37"
+    },
+    "installed-identity.json": {
+      "bytes": 98332,
+      "sha256": "3018b72c1c785e664c45a48fca3cc96540f43c037294966bde834092a46e23e2"
+    },
+    "installed.log": {
+      "bytes": 102239,
+      "sha256": "9d84854173eca23121b3532f3eaffa2db6e1b11756a2659c880dcfd3e57ec0a6"
+    },
+    "installed-case-ids.json": {
+      "bytes": 69774,
+      "sha256": "56695f9c819a09ffe941ab9c762a0b9bb4700f63d12cece33a30fd762e1099db"
+    },
+    "pip-check.log": {
+      "bytes": 30,
+      "sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
+    }
+  }
+}
