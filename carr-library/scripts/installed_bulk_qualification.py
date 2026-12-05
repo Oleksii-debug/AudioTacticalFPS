@@ -5,7 +5,7 @@ Every other occurrence, including duplicates, stays in A. This script creates
 no new execution budget: the calling step supplies its existing UTC deadline.
 The two bibliography modules include four additional export regression cases.
 The accepted union retains the full original selection with its reviewed
-6,783 case occurrences and 482 declared installed Python files.
+6,786 case occurrences and 482 declared installed Python files.
 """
 from __future__ import annotations
 

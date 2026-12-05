@@ -1,0 +1,37 @@
+{
+  "argv": [
+    "/workspace/scratch/72bb2e44fd80/res07-canonical91-validation/installed-venv/bin/python",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "/workspace/scratch/72bb2e44fd80/res07-canonical91-port/carr-library/scripts/ci_check.py",
+    "--installed",
+    "--jobs",
+    "2",
+    "tests/test_transcription_quality.py",
+    "tests/test_res07_minimum_edit_trace.py",
+    "tests/ui/test_transcription_dialog.py",
+    "tests/test_transcription_subtitles.py",
+    "tests/test_transcription_subtitle_safety.py",
+    "tests/test_res07_word_review_control.py",
+    "tests/test_res07_unicode_word_review.py",
+    "tests/test_transcription_service.py",
+    "tests/packaging/test_installed_bulk_qualification.py"
+  ],
+  "cwd": "/workspace/scratch/72bb2e44fd80/res07-canonical91-port/carr-library",
+  "dependency_paths": [
+    "/workspace/scratch/2b7d77fa8f82/resonance/.venv/lib/python3.12/site-packages",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages"
+  ],
+  "environment": {
+    "CARR_FFMPEG": "/usr/bin/ffmpeg",
+    "HF_HUB_DISABLE_TELEMETRY": "1",
+    "HF_HUB_OFFLINE": "1",
+    "PIP_NO_INDEX": "1",
+    "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "TRANSFORMERS_OFFLINE": "1"
+  },
+  "environment_prebinding": false
+}
