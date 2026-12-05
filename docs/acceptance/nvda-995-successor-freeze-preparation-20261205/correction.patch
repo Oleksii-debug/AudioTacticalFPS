@@ -1,0 +1,185 @@
+--- reviewed-ec-freezer.py
++++ reviewed-995-successor-freezer.py
+@@ -40,6 +40,83 @@
+     ".github/scripts/run_canonical_focused_cohort.py": "caaa3c9458c89bb2a567ed30ec395674589d3788",
+     ".github/workflows/resonance-owner-install.yml": "4a8766105c8d364dbb5db281e4c1ff359c8e8185",
+ }
++FINAL_PREDECESSOR = "70fb26ae2cac8bca0a3583f19dc70c360cf1db37"
++RETAINED_SUCCESSOR_CHAIN = ({'changes': {'carr-library/scripts/installed_sync_probe.py': {'after': ('100644',
++                                                                         'blob',
++                                                                         '19f879d8fa9a8630552f896d9afcb05fb06555e0'),
++                                                               'before': ('100644',
++                                                                          'blob',
++                                                                          'e2c4a6650a32719e63afd5e1e1f4e63089afca0d')},
++              'carr-library/src/carr_library/assistant/service.py': {'after': ('100644',
++                                                                               'blob',
++                                                                               '8f1ebf52e7ae6c969a81c28500525477249410e3'),
++                                                                     'before': ('100644',
++                                                                                'blob',
++                                                                                'f7a2ded0a23d8ff6d5187e597a58c2198f11476a')},
++              'carr-library/src/carr_library/audio/jobs.py': {'after': ('100644',
++                                                                        'blob',
++                                                                        '1464400cb888b7ea538e49db0ff6036a9ac0c008'),
++                                                              'before': ('100644',
++                                                                         'blob',
++                                                                         '0530e5c0022767a48ba5213a3853f05b66c6d3fc')},
++              'carr-library/src/carr_library/native_file_metadata.py': {'after': ('100644',
++                                                                                  'blob',
++                                                                                  'a7280f8b0975c99d7ed6e8beccdda5451c187f65'),
++                                                                        'before': ('100644',
++                                                                                   'blob',
++                                                                                   '148a20112a70b0543d14782061c83a9426246a18')},
++              'carr-library/tests/assistant/test_res06_artifact_receipts.py': {'after': ('100644',
++                                                                                         'blob',
++                                                                                         '657798d2aab980f68354a046599a0d38b0e71ca9'),
++                                                                               'before': ('100644',
++                                                                                          'blob',
++                                                                                          '0dd645403426ff16b7d17cb63264544f259c33d4')}},
++  'commit': '64bbc03bdecf9461c4376dfb1c5540489fb3c1c5',
++  'role': 'RETAINED_SOURCE',
++  'sole_parent': '0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba',
++  'tree': 'b5c6bd9d48679c78bb154c91497cf2d71dc5b471'},
++ {'changes': {'.github/scripts/canonical_product_source_binding.ps1': {'after': ('100644',
++                                                                                 'blob',
++                                                                                 '272c1ff0f386d16a4b0665e542bb12de96617a4a'),
++                                                                       'before': ('100644',
++                                                                                  'blob',
++                                                                                  '855124facf0ad3e6e90906826ca1f9079790ffc9')},
++              '.github/scripts/run_canonical_focused_cohort.py': {'after': ('100644',
++                                                                            'blob',
++                                                                            '55b96a02ef6f586c39ef7f42fa59b50179365213'),
++                                                                  'before': ('100644',
++                                                                             'blob',
++                                                                             'caaa3c9458c89bb2a567ed30ec395674589d3788')},
++              '.github/workflows/resonance-owner-install.yml': {'after': ('100644',
++                                                                          'blob',
++                                                                          '06d735e7f57e26c6aee38461d22688bfb19f231d'),
++                                                                'before': ('100644',
++                                                                           'blob',
++                                                                           '4a8766105c8d364dbb5db281e4c1ff359c8e8185')}},
++  'commit': '995dfdb74761146a0601be25c520ddd82dd0987b',
++  'role': 'FAILED_OWNER',
++  'sole_parent': '64bbc03bdecf9461c4376dfb1c5540489fb3c1c5',
++  'tree': '0b4890ec8ac9c20f775f5ca030e3ea9c9bb91f7b'},
++ {'changes': {'carr-library/tests/packaging/test_full_bundle_evidence.py': {'after': ('100644',
++                                                                                      'blob',
++                                                                                      '35246069ae9a22f3b0d409af211607af82b8744a'),
++                                                                            'before': ('100644',
++                                                                                       'blob',
++                                                                                       '665d2d58d722bddafe5b034172d7830ff1c30b25')}},
++  'commit': '980addec8fd351c1b2bb7957b5e9a402676b35c0',
++  'role': 'PR_ONLY_FIXTURE',
++  'sole_parent': '995dfdb74761146a0601be25c520ddd82dd0987b',
++  'tree': 'f9c4405cae1dfd3fd416c9e172e9522447af8d4b'},
++ {'changes': {'.github/workflows/carr-audio.yml': {'after': ('100644',
++                                                             'blob',
++                                                             'fb41045e4ce4f6926d236a6f533bfaf8ad24c291'),
++                                                   'before': ('100644',
++                                                              'blob',
++                                                              'f6cc06b29b87603a32acdc913c98222c590b057c')}},
++  'commit': '70fb26ae2cac8bca0a3583f19dc70c360cf1db37',
++  'role': 'PR_ONLY_STUDIO_AGGREGATE',
++  'sole_parent': '980addec8fd351c1b2bb7957b5e9a402676b35c0',
++  'tree': '0249b8a76da2177e10cd73dad617995e38e742a3'})
+ HELPER_SHA256 = "c91f4d1503c66dc3f80dec128a2a758e6a9be19c24a88b6e4e2199d613779ec1"
+ WHEEL_INVENTORY = "carr-library/packaging/source_wheel.py"
+ WHEEL_INVENTORY_SHA256 = "cb970e3ab12efe612dfc12e4afa168211f6a3b32a341129428108e60150e7b1c"
+@@ -236,7 +313,7 @@
+     return raw, record, originals
+ 
+ 
+-def reviewed_predecessor_tree(root):
++def reviewed_ec_predecessor_tree(root):
+     """Admit the actual finite ec-to-C integration; never infer owner success."""
+     require(git_text(root, "rev-parse", EC_COMMIT + "^{tree}") == EC_TREE
+             and git_text(root, "show", "-s", "--format=%P", EC_COMMIT).split() == [EC_SOURCE],
+@@ -273,6 +350,62 @@
+     }
+ 
+ 
++def reviewed_predecessor_tree(root):
++    """Retain exact failed-owner and PR-only layers without outcome inference."""
++    before, ec_review = reviewed_ec_predecessor_tree(root)
++    previous = PREDECESSOR
++    reviewed = []
++    for link in RETAINED_SUCCESSOR_CHAIN:
++        commit = link["commit"]
++        require(link["sole_parent"] == previous
++                and git_text(root, "show", "-s", "--format=%P", commit).split() == [previous]
++                and git_text(root, "rev-parse", commit + "^{tree}") == link["tree"],
++                "A retained predecessor parent or tree changed.")
++        after = tree(root, commit)
++        changed = {p for p in set(before) | set(after) if before.get(p) != after.get(p)}
++        require(set(before) == set(after) and changed == set(link["changes"])
++                and all(before.get(p) == tuple(row["before"])
++                        and after.get(p) == tuple(row["after"])
++                        for p, row in link["changes"].items()),
++                "A retained predecessor differs from its finite exact blob/mode map.")
++        if link["role"] == "RETAINED_SOURCE":
++            require({p: before[p] for p in OWNER_CONTROLS}
++                    == {p: after[p] for p in OWNER_CONTROLS},
++                    "The retained S64 source changed inherited owner controls.")
++        elif link["role"] == "FAILED_OWNER":
++            require(changed == OWNER_CONTROLS
++                    and git_text(root, "rev-parse", previous + ":carr-library")
++                        == git_text(root, "rev-parse", commit + ":carr-library"),
++                    "The retained failed O995 changed product bytes.")
++        elif link["role"] in ("PR_ONLY_FIXTURE", "PR_ONLY_STUDIO_AGGREGATE"):
++            require({p: row for p, row in before.items() if p.startswith(PRODUCTION_PREFIXES)}
++                    == {p: row for p, row in after.items() if p.startswith(PRODUCTION_PREFIXES)}
++                    and {p: before[p] for p in OWNER_CONTROLS}
++                        == {p: after[p] for p in OWNER_CONTROLS},
++                    "A PR-only layer changed production or owner control bytes.")
++            if link["role"] == "PR_ONLY_STUDIO_AGGREGATE":
++                path = ".github/workflows/carr-audio.yml"
++                old, new = git(root, "show", previous + ":" + path), git(root, "show", commit + ":" + path)
++                old_limit, new_limit = b"    timeout-minutes: 90\n", b"    timeout-minutes: 180\n"
++                require(old.count(old_limit) == new.count(new_limit) == 1
++                        and old.replace(old_limit, new_limit) == new,
++                        "The PR-only Studio layer is not the exact aggregate allowance correction.")
++        else:
++            raise ValueError("Unknown retained predecessor role.")
++        reviewed.append({"commit": commit, "tree": link["tree"], "sole_parent": previous,
++                         "role": link["role"], "exact_changed_paths": sorted(changed),
++                         "execution_acceptance": "NOT_GRANTED_BY_GIT_REVIEW"})
++        before, previous = after, commit
++    require(previous == FINAL_PREDECESSOR, "The final reviewed predecessor is not G70.")
++    return before, {
++        "retained_ec_predecessor": ec_review,
++        "source_predecessor": reviewed[-1],
++        "retained_layers": reviewed,
++        "failed_owner_995": "FAILURE_RETAINED_NOT_ACCEPTED",
++        "source_only_git_review": True, "owner_success_receipts_used": False,
++    }
++
++
+ def freeze(root, owner, inventory, originals, helper, external_inventory=None):
+     require(re.fullmatch("[0-9a-f]{40}", owner or ""), "An immutable reviewed owner commit is required.")
+     require(Path(git_text(root, "rev-parse", "--show-toplevel")).resolve() == root.resolve()
+@@ -282,14 +415,14 @@
+     parents = git_text(root, "show", "-s", "--format=%P", owner).split()
+     require(len(parents) == 1, "O must have exactly one source parent.")
+     source = parents[0]
+-    require(git_text(root, "show", "-s", "--format=%P", source).split() == [PREDECESSOR],
+-            "S must be a direct sole child of the reviewed PR integration C.")
++    require(git_text(root, "show", "-s", "--format=%P", source).split() == [FINAL_PREDECESSOR],
++            "S must be a direct sole child of the reviewed PR integration G70.")
+     pt, predecessor_review = reviewed_predecessor_tree(root)
+     ot, st = tree(root, owner), tree(root, source)
+     require({p for p in set(ot) | set(st) if ot.get(p) != st.get(p)} == OWNER_CONTROLS,
+             "O must change exactly the three owner controls.")
+     require(all(st.get(p) == pt.get(p) for p in OWNER_CONTROLS),
+-            "S must preserve all three inherited ec controls.")
++            "S must preserve all three inherited failed-O995 controls.")
+ 
+     def source_file(path):
+         require(ot.get(path, ())[:2] in (("100644", "blob"), ("100755", "blob")),
+@@ -434,7 +567,7 @@
+         "schema": FROZEN_SCHEMA, "status": "SOURCE_EXPECTATIONS_FROZEN_PRODUCER_IDS_UNBOUND",
+         "frozen_at_utc": datetime.now(timezone.utc).isoformat(),
+         "owner": {"commit": owner, "tree": owner_tree, "sole_parent": source},
+-        "product": {"commit": source, "tree": source_tree, "sole_parent": PREDECESSOR},
++        "product": {"commit": source, "tree": source_tree, "sole_parent": FINAL_PREDECESSOR},
+         "predecessor_review": predecessor_review,
+         "owner_control_blobs": {p: ot[p][2] for p in sorted(OWNER_CONTROLS)},
+         "template_files": {p: identity(raw) for p, raw in originals.items()},

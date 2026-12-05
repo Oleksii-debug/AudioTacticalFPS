@@ -1,0 +1,113 @@
+{
+  "schema": "actual-G70-predecessor-admission-probe/1",
+  "status": "PASS_SOURCE_HISTORY_ONLY",
+  "utility_sha256": "f6d06026c93d882ee1c80ef4d7dbbba1432a77c5d87ffe5d5a62c060745ca5bb",
+  "actual_positive": {
+    "retained_ec_predecessor": {
+      "canonical_predecessor": {
+        "commit": "ec5903c2f8613d1c1b4c3f55ad05784ec645731f",
+        "tree": "721b46cae1076a529223983162077cf61ece1f98",
+        "sole_parent": "2eddc3e96118b06758ee24a91d76ed70565a289e",
+        "execution_result": "FAILURE_RETAINED_NOT_ACCEPTED"
+      },
+      "source_predecessor": {
+        "commit": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+        "tree": "c2b37f6691e37bb495683a735c99d62e09c9fb7c",
+        "sole_parent": "ec5903c2f8613d1c1b4c3f55ad05784ec645731f",
+        "role": "PR_ONLY_WORKFLOW_INTEGRATION_NOT_CANONICAL_OWNER"
+      },
+      "exact_workflow_inverse": true,
+      "inherited_control_blobs": {
+        ".github/scripts/canonical_product_source_binding.ps1": "855124facf0ad3e6e90906826ca1f9079790ffc9",
+        ".github/scripts/run_canonical_focused_cohort.py": "caaa3c9458c89bb2a567ed30ec395674589d3788",
+        ".github/workflows/resonance-owner-install.yml": "4a8766105c8d364dbb5db281e4c1ff359c8e8185"
+      },
+      "source_only_git_review": true,
+      "owner_success_receipts_used": false
+    },
+    "source_predecessor": {
+      "commit": "70fb26ae2cac8bca0a3583f19dc70c360cf1db37",
+      "tree": "0249b8a76da2177e10cd73dad617995e38e742a3",
+      "sole_parent": "980addec8fd351c1b2bb7957b5e9a402676b35c0",
+      "role": "PR_ONLY_STUDIO_AGGREGATE",
+      "exact_changed_paths": [
+        ".github/workflows/carr-audio.yml"
+      ],
+      "execution_acceptance": "NOT_GRANTED_BY_GIT_REVIEW"
+    },
+    "retained_layers": [
+      {
+        "commit": "64bbc03bdecf9461c4376dfb1c5540489fb3c1c5",
+        "tree": "b5c6bd9d48679c78bb154c91497cf2d71dc5b471",
+        "sole_parent": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+        "role": "RETAINED_SOURCE",
+        "exact_changed_paths": [
+          "carr-library/scripts/installed_sync_probe.py",
+          "carr-library/src/carr_library/assistant/service.py",
+          "carr-library/src/carr_library/audio/jobs.py",
+          "carr-library/src/carr_library/native_file_metadata.py",
+          "carr-library/tests/assistant/test_res06_artifact_receipts.py"
+        ],
+        "execution_acceptance": "NOT_GRANTED_BY_GIT_REVIEW"
+      },
+      {
+        "commit": "995dfdb74761146a0601be25c520ddd82dd0987b",
+        "tree": "0b4890ec8ac9c20f775f5ca030e3ea9c9bb91f7b",
+        "sole_parent": "64bbc03bdecf9461c4376dfb1c5540489fb3c1c5",
+        "role": "FAILED_OWNER",
+        "exact_changed_paths": [
+          ".github/scripts/canonical_product_source_binding.ps1",
+          ".github/scripts/run_canonical_focused_cohort.py",
+          ".github/workflows/resonance-owner-install.yml"
+        ],
+        "execution_acceptance": "NOT_GRANTED_BY_GIT_REVIEW"
+      },
+      {
+        "commit": "980addec8fd351c1b2bb7957b5e9a402676b35c0",
+        "tree": "f9c4405cae1dfd3fd416c9e172e9522447af8d4b",
+        "sole_parent": "995dfdb74761146a0601be25c520ddd82dd0987b",
+        "role": "PR_ONLY_FIXTURE",
+        "exact_changed_paths": [
+          "carr-library/tests/packaging/test_full_bundle_evidence.py"
+        ],
+        "execution_acceptance": "NOT_GRANTED_BY_GIT_REVIEW"
+      },
+      {
+        "commit": "70fb26ae2cac8bca0a3583f19dc70c360cf1db37",
+        "tree": "0249b8a76da2177e10cd73dad617995e38e742a3",
+        "sole_parent": "980addec8fd351c1b2bb7957b5e9a402676b35c0",
+        "role": "PR_ONLY_STUDIO_AGGREGATE",
+        "exact_changed_paths": [
+          ".github/workflows/carr-audio.yml"
+        ],
+        "execution_acceptance": "NOT_GRANTED_BY_GIT_REVIEW"
+      }
+    ],
+    "failed_owner_995": "FAILURE_RETAINED_NOT_ACCEPTED",
+    "source_only_git_review": true,
+    "owner_success_receipts_used": false
+  },
+  "entries": 6023,
+  "negative_refusals": [
+    {
+      "probe": "wrong-G-tree",
+      "status": "REFUSED",
+      "message": "A retained predecessor parent or tree changed."
+    },
+    {
+      "probe": "wrong-F-blob",
+      "status": "REFUSED",
+      "message": "A retained predecessor differs from its finite exact blob/mode map."
+    },
+    {
+      "probe": "wrong-G-parent",
+      "status": "REFUSED",
+      "message": "A retained predecessor parent or tree changed."
+    }
+  ],
+  "restored_positive": true,
+  "exact_unbound_templates": true,
+  "new_source_owner_ids": "UNBOUND",
+  "freeze_binding_or_activation": "NOT_RUN",
+  "tests_or_application_execution": "NOT_RUN"
+}
