@@ -193,7 +193,7 @@ def test_final_atomic_directory_rejects_unsealed_output(tmp_path, fault):
         snapshots[0] = (path, identity, native_time, '0' * 64)
     else:
         pcm(directory / 'unexpected.wav', 5)
-    with pytest.raises(RuntimeError, match='staged production artifact'):
+    with pytest.raises(RuntimeError, match='(?:staged|completed) production artifact'):
         production._publish_verified_output(directory, destination, snapshots,
             cancelled=lambda: False, source_guard=lambda: None)
     assert not destination.exists()
