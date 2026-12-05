@@ -1,0 +1,266 @@
+{
+  "archive": {
+    "bytes": 297575,
+    "file": "controller-source-encoding-ee583c.zip",
+    "git_blob_sha1": "c2135b433ae0ed0a7d2db74b4c83c6331c46d8d0",
+    "members": [
+      "dependencies.json",
+      "installed-contracts.txt",
+      "installed-wheel.json",
+      "package-after.json",
+      "package-before.json",
+      "runtime.json",
+      "source-after.json",
+      "source-before.json",
+      "source-contracts.txt",
+      "tested-commit.txt",
+      "tested-tree.txt"
+    ],
+    "original_bytes_preserved": true,
+    "sha256": "d535ce7f832de732d7ecd13073f4a7f918b8dce35bbff10e65864a0639fcb284"
+  },
+  "artifact": {
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15929641652/zip",
+    "created_at": "2026-12-05T11:14:12Z",
+    "digest": "sha256:d535ce7f832de732d7ecd13073f4a7f918b8dce35bbff10e65864a0639fcb284",
+    "expired": false,
+    "expires_at": "2026-12-12T11:14:11Z",
+    "id": 15929641652,
+    "name": "controller-source-encoding-windows-ee583c784ddade50155d9a2bcd59b617b3518c85",
+    "size_in_bytes": 297575,
+    "updated_at": "2026-12-05T11:14:12Z",
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15929641652",
+    "workflow_run": {
+      "head_branch": "verification/resonance-controller-source-encoding-20261205",
+      "head_repository_id": 1341777614,
+      "head_sha": "ee583c784ddade50155d9a2bcd59b617b3518c85",
+      "id": 47513323427,
+      "repository_id": 1341777614
+    }
+  },
+  "before_after_bindings": {
+    "installed_package": {
+      "after": {
+        "bytes": 64244,
+        "member": "package-after.json",
+        "sha256": "58d8a2c90460de28eab285c301c069e4e6b82ef4ebe5bae69c25244120f357c7"
+      },
+      "before": {
+        "bytes": 64244,
+        "member": "package-before.json",
+        "sha256": "58d8a2c90460de28eab285c301c069e4e6b82ef4ebe5bae69c25244120f357c7"
+      },
+      "declared_python_files": 489,
+      "files": 561,
+      "origins": {
+        "bootstrap": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\bootstrap",
+        "carr_library": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library"
+      },
+      "receipts_byte_identical": true
+    },
+    "source": {
+      "after": {
+        "bytes": 297968,
+        "member": "source-after.json",
+        "sha256": "7ef4d93b364bd8f0bb71a733b5fb20b415ae4a249a3d957086a0ef962efd56f8"
+      },
+      "before": {
+        "bytes": 297968,
+        "member": "source-before.json",
+        "sha256": "7ef4d93b364bd8f0bb71a733b5fb20b415ae4a249a3d957086a0ef962efd56f8"
+      },
+      "files": 2544,
+      "receipts_byte_identical": true
+    }
+  },
+  "documentation_branch": "docs/controller-encoding-acceptance-20261205",
+  "documentation_parent": "0526d99e27902fd4a175b726a6a77d84d27f7d3d",
+  "historical_result": {
+    "conclusion": "failure",
+    "failed_job_id": 145644899997,
+    "failed_test": "tests/security/test_controller.py::test_desktop_installs_help_hook",
+    "failure": "UnicodeDecodeError: cp1252 cannot decode byte 0x9d at offset 36687 in the implicit-encoding source fixture read.",
+    "native_publication_checks": 11,
+    "native_publication_status": "PASS_SEPARATE_EVIDENCE",
+    "run_id": 47510652421,
+    "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47510652421",
+    "tested_commit": "300fcf8ff90d6ef0e843300762fb7354079d6996"
+  },
+  "job": {
+    "conclusion": "success",
+    "id": 145653278826,
+    "logs_url": null,
+    "name": "Windows controller source and installed encoding",
+    "run_id": 47513323427,
+    "status": "completed",
+    "steps": [
+      {
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "number": 2,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "number": 3,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Bind exact source and install declared dependencies",
+        "number": 4,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Require the complete source controller module",
+        "number": 5,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Install the exact source wheel",
+        "number": 6,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Require isolated installed controller tests and unchanged package bytes",
+        "number": 7,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Preserve and verify unchanged source bytes",
+        "number": 8,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Preserve original qualification evidence",
+        "number": 9,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "number": 17,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "number": 18,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 19,
+        "status": "completed"
+      }
+    ]
+  },
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "results": {
+    "installed": {
+      "elapsed_seconds": 1.25,
+      "failed": 0,
+      "node_ids": [
+        "tests/security/test_controller.py::test_private_status_has_no_import_or_update_configuration",
+        "tests/security/test_controller.py::test_owner_terms_are_reviewed_as_actual_text_before_import",
+        "tests/security/test_controller.py::test_cli_checks_and_downloads_an_actual_signed_local_repository",
+        "tests/security/test_controller.py::test_cli_verifies_without_installing_or_claiming_authority",
+        "tests/security/test_controller.py::test_desktop_installs_help_hook",
+        "tests/security/test_controller.py::test_cancelled_explicit_import_does_not_advance_protected_state",
+        "tests/security/test_controller.py::test_schedule_observer_failure_keeps_successful_signed_import",
+        "tests/security/test_controller.py::test_manual_job_rejects_late_transport_reply_without_advancing_grant[cancel]",
+        "tests/security/test_controller.py::test_manual_job_rejects_late_transport_reply_without_advancing_grant[deadline]",
+        "tests/security/test_controller.py::test_manual_budget_expired_in_local_vault_read_never_starts_transport"
+      ],
+      "original_log_member": "installed-contracts.txt",
+      "original_log_sha256": "6635f1b602982f05e92d208a0bf5152bb668ca77e5951aa6fb50be733f0d3c9b",
+      "passed": 10,
+      "pytest_exit": 0,
+      "skipped": 0
+    },
+    "source": {
+      "elapsed_seconds": 1.5,
+      "failed": 0,
+      "node_ids": [
+        "tests/security/test_controller.py::test_private_status_has_no_import_or_update_configuration",
+        "tests/security/test_controller.py::test_owner_terms_are_reviewed_as_actual_text_before_import",
+        "tests/security/test_controller.py::test_cli_checks_and_downloads_an_actual_signed_local_repository",
+        "tests/security/test_controller.py::test_cli_verifies_without_installing_or_claiming_authority",
+        "tests/security/test_controller.py::test_desktop_installs_help_hook",
+        "tests/security/test_controller.py::test_cancelled_explicit_import_does_not_advance_protected_state",
+        "tests/security/test_controller.py::test_schedule_observer_failure_keeps_successful_signed_import",
+        "tests/security/test_controller.py::test_manual_job_rejects_late_transport_reply_without_advancing_grant[cancel]",
+        "tests/security/test_controller.py::test_manual_job_rejects_late_transport_reply_without_advancing_grant[deadline]",
+        "tests/security/test_controller.py::test_manual_budget_expired_in_local_vault_read_never_starts_transport"
+      ],
+      "original_log_member": "source-contracts.txt",
+      "original_log_sha256": "7b923386ff9836ee37768391aac46223613ba0be46b5c32f0f5126af00372aee",
+      "passed": 10,
+      "pytest_exit": 0,
+      "skipped": 0
+    }
+  },
+  "run": {
+    "conclusion": "success",
+    "created_at": "2026-12-05T11:13:01Z",
+    "event": "push",
+    "head_branch": "verification/resonance-controller-source-encoding-20261205",
+    "head_sha": "ee583c784ddade50155d9a2bcd59b617b3518c85",
+    "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47513323427",
+    "id": 47513323427,
+    "name": "Resonance controller source encoding",
+    "run_attempt": 1,
+    "run_number": 1,
+    "run_started_at": "2026-12-05T11:13:01Z",
+    "status": "completed",
+    "updated_at": "2026-12-05T11:14:16Z",
+    "workflow_id": 441924997
+  },
+  "runtime": {
+    "isolated_child": {
+      "encoding": "cp1252",
+      "isolated": 1,
+      "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+      "utf8_mode": 0
+    },
+    "platform": "Windows-10-10.0.20348-SP0",
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "scope": "Complete ten-case controller module; UTF-8 source fixture correction only."
+  },
+  "schema": "resonance.controller-encoding-acceptance/1",
+  "scope": {
+    "acceptance": "Complete ten-case controller module on exact ee583c, source and fresh installed wheel, under actual isolated Windows cp1252 with utf8_mode=0.",
+    "fixture_change": "Only explicit UTF-8 decoding of the desktop source fixture; retained AST assertions and deadline fixture.",
+    "not_run": [
+      "Complete 56-module qualification on ee583c",
+      "Native GUI publication on ee583c",
+      "Manual NVDA acceptance",
+      "Third-party reader interoperability",
+      "Whole-product acceptance"
+    ],
+    "publication": "Documentation-only child of the stated evidence parent; no product, producer or activation change."
+  },
+  "status": "PASS_EXACT_CONTROLLER_SCOPE",
+  "tested_source": {
+    "commit": "ee583c784ddade50155d9a2bcd59b617b3518c85",
+    "tree": "eb9643a5a315a74b7352d38878bfdd346c145d4e"
+  },
+  "wheel": {
+    "bytes": 2867700,
+    "name": "universal_research_library-0.2.0.dev3-py3-none-any.whl",
+    "sha256": "c67bc37bdcf1960ec5cf658400fea5635204720247cd59c0132c212defbfaba2"
+  }
+}
