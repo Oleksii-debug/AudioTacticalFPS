@@ -14,6 +14,7 @@ import re
 import unicodedata
 
 from ..catalog.membership import Catalog
+from ..citations.anchors import Locator
 from ..catalog.read_views import _selection
 from . import literal, thematic
 
@@ -196,6 +197,8 @@ def _read_source(db, row, workspace, check):
             or not isinstance(digest, str) or not _HASH.fullmatch(digest)
             or type(length) is not int or not 0 <= length <= MAX_PAGE_CHARACTERS):
         raise ValueError('Invalid active source identity in search page.')
+    Locator('logical_segment' if physical is None else 'physical_page',
+            ordinal if physical is None else physical, printed, bool(verified))
     check()
     # SQLite length(text) stops at the first NUL. Independently bound the
     # actual byte payload and recheck its complete text identity in SQL,
